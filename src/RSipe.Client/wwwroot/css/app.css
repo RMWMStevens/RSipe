@@ -93,13 +93,16 @@ body {
 /*
  * Two columns: "RSipe" at the start and the buttons at the end (the week plan, the shopping list and the account).
  * The static shell has the same link without the buttons, so "RSipe" does not move when Blazor takes over.
+ * The side padding keeps the logo and the buttons to the wide pages' 72rem on a window wider than 74rem
+ * (1184px without a classic scrollbar), with the phone's offsets (the logo at the content's left edge, the buttons 8px past its right
+ * edge); below that width it stays 0.5rem, as on a phone. The background and the bottom line stay full width.
  */
 .app-header {
     display: grid;
     grid-template-columns: 1fr auto;
     grid-auto-rows: minmax(44px, auto);
     align-items: center;
-    padding: 0.25rem 0.5rem;
+    padding: 0.25rem max(0.5rem, calc((100% - 72rem) / 2 - 0.5rem));
     font-size: 1.5rem;
     font-weight: 600;
     color: var(--accent);
@@ -109,7 +112,9 @@ body {
 
 /*
  * A link to the start screen that looks like a plain title, with a target of 44px. The header's 8px
- * and the link's 8px put the logo 16px from the edge, where the page's content starts on a phone (.app-main).
+ * and the link's 8px put the logo 16px from the edge up to 74rem, as on a phone, where the page's
+ * content starts (.app-main); above that (1184px without a classic scrollbar) the header's padding
+ * puts it at the wide pages' 72rem column's left edge.
  */
 .app-title,
 .app-title:hover {
@@ -231,11 +236,16 @@ button,
     color: var(--muted);
 }
 
+/*
+ * The side padding keeps the text and the buttons to the same 72rem as the top bar on a window wider
+ * than 74rem (1184px without a classic scrollbar): the text starts at the logo's left edge. Below that width it stays 1rem, as on a
+ * phone. The coloured background stays the full width of the window.
+ */
 .banner {
     display: block;
     width: 100%;
     box-sizing: border-box;
-    padding: 0.75rem 1rem;
+    padding: 0.75rem max(1rem, calc((100% - 72rem) / 2));
     border: 0;
     font: inherit;
     text-align: left;
@@ -301,6 +311,21 @@ button,
 .banner-install-action:focus-visible {
     outline: 3px solid var(--on-accent);
     outline-offset: 2px;
+}
+
+/*
+ * On a window wider than 74rem the close button ends where the top bar's last button ends: the
+ * banner's padding puts its content edge at the 72rem column's right edge, and this margin puts the
+ * button 8px past it, as the top bar's buttons sit. Below that width the -0.75rem of .notice-close
+ * stays, so nothing moves. The threshold is in rem, so it tracks the root font size like the padding
+ * does (74.0625rem = 1185px at a 16px root, strictly above 74rem); with a scrollbar it can switch a
+ * few px before the bar moves, where the close still aligns with the top bar's button but sits 4px
+ * off the phone look.
+ */
+@media screen and (min-width: 74.0625rem) {
+    .banner-install .notice-close {
+        margin-right: -0.5rem;
+    }
 }
 
 /*

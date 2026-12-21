@@ -1,6 +1,6 @@
 # Wide layout
 
-Source: the features "Browser and tablet view" (records 1 to 5) and "Wide layout for the admin pages" (records 6 to 9), on 2026-12-18, and "Recipe page: info icon, wide-screen steps, Add a variation, Make it popup width" (records 10 and 11), on 2026-12-20. Only Roel's decisions are here. The page that describes the result is [Wide layout](../features/wide-layout.md).
+Source: the features "Browser and tablet view" (records 1 to 5) and "Wide layout for the admin pages" (records 6 to 9), on 2026-12-18, and "Recipe page: info icon, wide-screen steps, Add a variation, Make it popup width" (records 10 and 11), on 2026-12-20, and "Top bar: logo and icons limited to the page width on big screens" (records 12 and 13), on 2026-12-21. Only Roel's decisions are here. The page that describes the result is [Wide layout](../features/wide-layout.md).
 
 ## 1. Which screens get a wide layout?
 
@@ -48,6 +48,8 @@ Source: the features "Browser and tablet view" (records 1 to 5) and "Wide layout
 - Words next to the icons.
 
 **Why:** there are only three top-level buttons. **Undo:** nothing to undo.
+
+**Replaced in part by** [record 12](#12-how-wide-are-the-top-bars-logo-and-buttons-on-a-big-screen) (2026-12-21): the bar keeps its contents, but the logo and buttons keep to the 72rem width on a big screen.
 
 ## 5. Is there a real tablet or foldable to check on?
 
@@ -131,3 +133,25 @@ Source: the features "Browser and tablet view" (records 1 to 5) and "Wide layout
 - C1: the steps start at the tiles; the left column holds tiles, pills, nutrition, Variation, Start, ingredients; phone and order unchanged.
 
 **Why:** the steps sit higher and the row reads left to right. **Undo:** easy, client only.
+
+## 12. How wide are the top bar's logo and buttons on a big screen?
+
+**Decision:** one width, 72rem, on every page, on a window wider than 74rem, with the phone's offsets (Roel, 2026-12-21, from the autopilot question).
+
+**Alternatives**
+- **One width, 72rem (chosen):** they never move between pages, the start screen's logo cannot jump, one CSS rule; on a 40rem page the logo sits 256 px and the last button 264 px outside the column.
+- Follow each page, 40rem or 72rem: lines up with every page, but jumps 256 px between the two kinds of page and can jump once at the start.
+
+**Why:** on a big screen the logo and icons sat far from the content. **Undo:** easy, CSS only.
+
+**Replaces** [record 4](#4-does-the-top-bar-change-on-a-wide-screen) in part: the logo's and buttons' width changes; and [record 2 of App logo](20261214-app-logo.md#2-where-does-the-logo-sit-in-the-top-bar) in part: on a window wider than 74rem the logo keeps to the 72rem width instead of 16 px from the window's edge.
+
+## 13. Do the update, install and retry banners keep to the same width?
+
+**Decision:** yes, the same 72rem as the top bar; their coloured background stays the full width (Roel, 2026-12-21, from the autopilot question).
+
+**Alternatives**
+- **Same width as the top bar (chosen):** the top of the screen lines up.
+- No, only the top bar.
+
+**Why:** the banners sit directly under the top bar. **Undo:** easy, CSS only.
