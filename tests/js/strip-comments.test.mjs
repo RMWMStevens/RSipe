@@ -6,8 +6,7 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import { stripCss, stripJs } from '../../.github/scripts/strip-comments.mjs';
 
-// Built from parts: a // inside a string literal reads as commented-out code, both to a reader
-// and to the comment guard.
+// Built from parts: a literal // in this file would read as commented-out code.
 const LC = '/' + '/';
 
 test('stripJs removes a line comment but keeps the code before it', () => {
