@@ -892,10 +892,10 @@
     <value>Add at least one step to publish.</value>
   </data>
   <data name="RuleGap" xml:space="preserve">
-    <value>There is a ... in this text. Fill in that spot.</value>
+    <value>There are three dots (...) in this text. Fill in that spot.</value>
   </data>
   <data name="RuleGapIngredient" xml:space="preserve">
-    <value>Fill in the ingredient: a ... is not a name.</value>
+    <value>Fill in the ingredient: three dots (...) are not a name.</value>
   </data>
   <data name="MissingHeading" xml:space="preserve">
     <value>Not in a step yet:</value>

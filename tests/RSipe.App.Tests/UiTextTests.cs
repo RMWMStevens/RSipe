@@ -122,17 +122,20 @@ public sealed class UiTextTests
         Assert.StartsWith(texts["RemoveMember"], texts["RemoveMemberLabel"], StringComparison.Ordinal);
     }
 
-    // The gap error says to fill in the ... spot, in both languages; the ingredient one names the ingredient.
+    // The gap error names the dots in words, in both languages, so a screen reader reads them out at any punctuation level;
+    // the dots stay visible between brackets. The ingredient one names the ingredient.
     [Fact]
     public void GapErrors_SayToFillInTheSpot_InBothLanguages()
     {
         var english = ResourceTexts.Read("Strings.resx");
         var dutch = ResourceTexts.Read("Strings.nl.resx");
 
-        Assert.Contains("...", english["RuleGap"], StringComparison.Ordinal);
-        Assert.Contains("...", dutch["RuleGap"], StringComparison.Ordinal);
-        Assert.Contains("...", english["RuleGapIngredient"], StringComparison.Ordinal);
-        Assert.Contains("...", dutch["RuleGapIngredient"], StringComparison.Ordinal);
+        Assert.Contains("three dots", english["RuleGap"], StringComparison.Ordinal);
+        Assert.Contains("drie puntjes", dutch["RuleGap"], StringComparison.Ordinal);
+        Assert.Contains("three dots", english["RuleGapIngredient"], StringComparison.Ordinal);
+        Assert.Contains("drie puntjes", dutch["RuleGapIngredient"], StringComparison.Ordinal);
+        Assert.Contains("(...)", english["RuleGap"], StringComparison.Ordinal);
+        Assert.Contains("(...)", dutch["RuleGap"], StringComparison.Ordinal);
         Assert.NotEqual(english["RuleGap"], dutch["RuleGap"]);
         Assert.NotEqual(english["RuleGapIngredient"], dutch["RuleGapIngredient"]);
     }
