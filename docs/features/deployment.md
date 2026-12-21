@@ -29,7 +29,7 @@ Then, for what the PR changes:
 - the client's scripts: `node --test tests/js/*.test.mjs`;
 - `tools/`: `node --test` in each changed tool folder, and for `tools/chrome-profile.mjs` also `node --test chrome-profile.test.mjs` in `tools/` (`start-time.yml` runs both for `measure-start`);
 - a shell script: the `shellcheck` line of `ci.yml`;
-- the client or its build: `rm -rf "$TEMP/rsipe-out"`, then the publish and the size check, `RUNTIME_ID=linux-x64 bash .github/scripts/publish-app.sh . "$TEMP/rsipe-out"` (it refuses a folder that is not empty), then `bash .github/scripts/check-download-size.sh "$TEMP/rsipe-out"`; and the start time of `main` and the branch on a phone ([Two builds on a phone](../fast-start.md#how-to-measure));
+- the client or its build: `rm -rf "$TEMP/rsipe-out"`, then the publish and the size check, `RUNTIME_ID=linux-x64 bash .github/scripts/publish-app.sh . "$TEMP/rsipe-out"` (it refuses a folder that is not empty; the publish needs Node on `PATH`), then `bash .github/scripts/check-download-size.sh "$TEMP/rsipe-out"`; and the start time of `main` and the branch on a phone ([Two builds on a phone](../fast-start.md#how-to-measure));
 - `deploy/rsipe-com-ssl.conf`: `bash deploy/tests/check-cloudflare-ips.sh`, which compares its ranges with Cloudflare's lists (the build job runs `deploy/tests/test-check-cloudflare-ips.sh`, the script's own test);
 - `deploy/`, `.github/`, or a migration or model change in `src/RSipe.DAL`: one CI run on the branch, started by hand, for the checks that need Linux (the deploy and backup scripts, Apache, the systemd units) and, for a migration or model change, the migration bundle's run. Which run: see below.
 
