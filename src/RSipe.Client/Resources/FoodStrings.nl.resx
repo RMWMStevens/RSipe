@@ -441,4 +441,7 @@
   <data name="NutritionAdapted" xml:space="preserve">
     <value>Bewerkt: een selectie van de waarden, aangevuld met eigen gegevens over gewichten.</value>
   </data>
+  <data name="NutritionInfoLabel" xml:space="preserve">
+    <value>Over deze waarden</value>
+  </data>
 </root>

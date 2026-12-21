@@ -40,6 +40,21 @@ public sealed partial class ResourceFileTests
         }
     }
 
+    // The rename of "Add your variation" to "Add a variation" (docs/features/variations.md): the old words stay out of
+    // every resource file, so no page shows them again.
+    [Fact]
+    public void NoResourceFile_HoldsTheOldVariationAddWords()
+    {
+        var files = Directory.EnumerateFiles(Path.Combine(Repository.Root(), "src"), "*" + Extension, SearchOption.AllDirectories);
+
+        foreach (var file in files)
+        {
+            var text = File.ReadAllText(file);
+            Assert.DoesNotContain("Add your variation", text, StringComparison.Ordinal);
+            Assert.DoesNotContain("Voeg je variant toe", text, StringComparison.Ordinal);
+        }
+    }
+
     // NameInSentence puts a name in the place of {0}, in a span of its own language (WCAG 3.1.2): it splits the text at
     // that one place. The keys come from the pages: each `Text["Key", NameInSentence.Mark]` or `Food[...]` call.
     [Theory]

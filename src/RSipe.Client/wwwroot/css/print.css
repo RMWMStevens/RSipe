@@ -221,7 +221,7 @@ a.source-badge:hover {
     background: none;
 }
 
-/* The nutrition block is open on paper: the title is text (the button is not printed) and the open part shows. */
+/* The nutrition block is open on paper: the title is text (the buttons are not printed) and both open parts show. */
 .nutrition-toggle {
     display: none !important;
 }
@@ -235,6 +235,11 @@ a.source-badge:hover {
 .nutrition-body[hidden] {
     display: flex !important;
     padding: 0;
+}
+
+.nutrition-info-body,
+.nutrition-info-body[hidden] {
+    display: flex !important;
 }
 
 /* A pill that is a button on screen is a plain pill on paper: the rule above hides every button, so this one (more specific, also
@@ -278,9 +283,12 @@ a.source-badge:hover {
 
 /* Layout B: each group of ingredient lines is a float on the left, stacked under the one before.
    Each group is a float of its own because Chrome moves a float that does not fit the rest of a page, but would fit
-   a page of its own, to the next page whole: that is one group, not the whole column. */
+   a page of its own, to the next page whole: that is one group, not the whole column. The screen wrappers of the
+   recipe page (.recipe-body, .recipe-actions, .recipe-side) are flat on paper, so the page keeps its old flow. */
 .print-ingredients,
-.recipe-columns {
+.recipe-body,
+.recipe-actions,
+.recipe-side {
     display: contents;
 }
 

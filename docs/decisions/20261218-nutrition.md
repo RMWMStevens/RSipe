@@ -1,6 +1,6 @@
 # Nutrition per recipe
 
-Source: the feature "Nutritional info per recipe" (records 1 to 8) and "NEVO seed fixes" (record 9), on 2026-12-18, and "NEVO review of the ingredient seed" (records 10 and 11), on 2026-12-19. Only Roel's decisions are here.
+Source: the feature "Nutritional info per recipe" (records 1 to 8) and "NEVO seed fixes" (record 9), on 2026-12-18, "NEVO review of the ingredient seed" (records 10 and 11), on 2026-12-19, and "Recipe page: info icon, wide-screen steps, Add a variation, Make it popup width" (records 12 and 13), on 2026-12-20. Only Roel's decisions are here.
 
 ## 1. Where do the nutrition values of the ingredients come from?
 
@@ -125,3 +125,24 @@ Source: the feature "Nutritional info per recipe" (records 1 to 8) and "NEVO see
 - About 90: every candidate.
 
 **Why:** covers the clear gaps in one batch. **Undo:** the admin removes rows; a later file adds more.
+
+## 12. Where does the (i) of the nutrition block sit?
+
+**Decision:** in the open block, beside the values; the folded line stays one button (Roel, 2026-12-20, from the autopilot question).
+
+**Alternatives**
+- **In the open block beside the values (chosen):** the folded line stays one button; the (i) shows only when the block is open.
+- On the folded line beside the open arrow: always seen, but two buttons on one line.
+
+**Why:** the values are what the reader looks at; the note and the source are for those who ask. **Undo:** easy, client only.
+
+## 13. Which places get the (i)?
+
+**Decision:** the app and the shared page; paper keeps both lines as text (Roel, 2026-12-20, from the autopilot question).
+
+**Alternatives**
+- **App and shared page, paper keeps the text (chosen):** the CC BY 4.0 credit stays on paper.
+- Only the app: the shared page keeps the long line.
+- Everywhere, also paper: no credit on paper, which the licence asks for.
+
+**Why:** the credit stays reachable everywhere the values show, and on paper as text. **Undo:** easy.

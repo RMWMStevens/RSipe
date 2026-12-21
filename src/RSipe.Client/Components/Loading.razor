@@ -10,15 +10,25 @@
         @switch (Shape)
         {
             case LoadingShape.Recipe:
-                @* The recipe page under its title, photo and tiles: the ingredients and the steps. *@
-                <div class="loading-section">
-                    <span class="loading-shape loading-heading"></span>
-                    @Lines(6)
+                @* The recipe page under its title, photo and tiles: the row of the Variation picker and Start, then the
+                   left column (the pills, the nutrition, the ingredients) beside the steps. The wrappers are the loaded
+                   page's (RecipePage.razor), so the wide grid of css/wide-layout.css places the shapes and the page does
+                   not jump. *@
+                <div class="recipe-actions">
+                    <span class="loading-shape loading-actions"></span>
                 </div>
-                <div class="loading-section">
-                    <span class="loading-shape loading-heading"></span>
-                    @Lines(3)
+                <div class="recipe-side">
+                    <div class="loading-section">
+                        <span class="loading-shape loading-heading"></span>
+                        @Lines(6)
+                    </div>
                 </div>
+                <section class="recipe-section print-steps">
+                    <div class="loading-section">
+                        <span class="loading-shape loading-heading"></span>
+                        @Lines(3)
+                    </div>
+                </section>
                 break;
             case LoadingShape.Cards:
                 @for (var card = 0; card < 6; card++)

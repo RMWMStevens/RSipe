@@ -13,6 +13,8 @@
     --accent: #1b5cc8;
     --accent-hover: #154a9e;
     --focus: #161616;
+    --edge: #767676;
+    --selected: #dbe7fb;
 
     color-scheme: light dark;
     font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
@@ -30,6 +32,8 @@
         --accent: #5b9dff;
         --accent-hover: #8ab8ff;
         --focus: #ececec;
+        --edge: #8a8a8a;
+        --selected: #1d2a40;
     }
 }
 
@@ -57,7 +61,8 @@ a:hover {
     color: var(--accent-hover);
 }
 
-a:focus-visible {
+a:focus-visible,
+.nutrition-info > summary:focus-visible {
     outline: 3px solid var(--focus);
     outline-offset: 2px;
 }
@@ -249,8 +254,9 @@ span.source-badge {
     margin: 0;
 }
 
-/* The nutrition of one portion, open (Sharing/SharePageRenderer.cs). */
+/* The nutrition of one portion (Sharing/SharePageRenderer.cs): the values open, the note and the source behind the (i). */
 .nutrition {
+    position: relative;
     display: flex;
     flex-direction: column;
     gap: 0.375rem;
@@ -263,6 +269,7 @@ span.source-badge {
 }
 
 .nutrition-title {
+    padding-right: 3rem;
     font-weight: 600;
 }
 
@@ -278,6 +285,50 @@ span.source-badge {
 
 .nutrition-none {
     margin: 0 0 1.25rem;
+}
+
+/* The (i) of the nutrition block: a disclosure without script. Its summary sits at the top right of the block, beside
+   the title, and stays there when it opens; the note and the source appear under the values. */
+.nutrition-info > summary {
+    position: absolute;
+    top: 0;
+    right: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 44px;
+    height: 44px;
+    border: 1px solid var(--edge);
+    border-radius: 50%;
+    color: var(--text);
+    background: transparent;
+    cursor: pointer;
+    list-style: none;
+}
+
+.nutrition-info > summary::-webkit-details-marker {
+    display: none;
+}
+
+.nutrition-info[open] > summary {
+    background: var(--selected);
+}
+
+/* The note and the source keep the 0.375rem gap they had as flex children of .nutrition; a details lays its content out
+   itself, so the gap is a margin here. */
+.nutrition-info > p + p {
+    margin-top: 0.375rem;
+}
+
+@media print {
+    /* Paper keeps the note and the source as text: the disclosure is forced open and its button hidden. */
+    .nutrition-info > summary {
+        display: none;
+    }
+
+    .nutrition-info::details-content {
+        content-visibility: visible !important;
+    }
 }
 
 .ingredient-lines {

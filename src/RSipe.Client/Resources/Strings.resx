@@ -1456,7 +1456,7 @@
     <value>Change some ingredients of this recipe and add or replace steps. Everyone who opens the recipe can pick this variation.</value>
   </data>
   <data name="ContributedAddTitle" xml:space="preserve">
-    <value>Add your variation</value>
+    <value>Add a variation</value>
   </data>
   <data name="ContributedChangeTitle" xml:space="preserve">
     <value>Change the variation</value>
@@ -1492,7 +1492,7 @@
     <value>Needs an update</value>
   </data>
   <data name="VariationAddMine" xml:space="preserve">
-    <value>Add your variation</value>
+    <value>Add a variation</value>
   </data>
   <data name="CodeCheckNo" xml:space="preserve">
     <value>The ingredient list says these do not fit {0}: {1}.</value>

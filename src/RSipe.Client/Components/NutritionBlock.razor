@@ -4,11 +4,11 @@
 @inject IStringLocalizer<Strings> Common
 
 @* The nutrition of one portion of the recipe: one folded line "Nutrition per person · about 540 kcal" that opens to protein,
-   carbohydrate and fat, the ingredients that were not counted, a note that the values are rough, and the source line NEVO asks
-   for. The numbers come from RecipeNutrition, which every place that shows them uses, so they agree. The servings the reader
-   picks do not change them. With nothing countable only the "Not counted" line shows. The open part is always in the page and
-   hidden while folded, so paper shows it open (css/print.css), with the title as text since the button is not printed.
-   Docs: docs/features/nutrition.md. *@
+   carbohydrate and fat and the ingredients that were not counted. An (i) button beside the values opens the note that the values
+   are rough and the source line NEVO asks for. The numbers come from RecipeNutrition, which every place that shows them uses, so
+   they agree. The servings the reader picks do not change them. With nothing countable only the "Not counted" line shows. The open
+   parts are always in the page and hidden while folded, so paper shows them open (css/print.css), with the title as text since the
+   buttons are not printed. Docs: docs/features/nutrition.md. *@
 
 @if (_nutrition is { IsEmpty: false } nutrition)
 {
@@ -27,20 +27,28 @@
             </button>
             <p class="print-only nutrition-print-title">@title</p>
             <div id="@_bodyId" class="nutrition-body" hidden="@(!_open)">
-                <dl class="nutrition-facts">
-                    <dt>@Food["NutritionProtein"]</dt>
-                    <dd>@Food["NutritionAbout", NutritionText.Grams(nutrition.Protein, culture) + " g"]</dd>
-                    <dt>@Food["NutritionCarbohydrate"]</dt>
-                    <dd>@Food["NutritionAbout", NutritionText.Grams(nutrition.Carbohydrate, culture) + " g"]</dd>
-                    <dt>@Food["NutritionFat"]</dt>
-                    <dd>@Food["NutritionAbout", NutritionText.Grams(nutrition.Fat, culture) + " g"]</dd>
-                </dl>
+                <div class="nutrition-facts-row">
+                    <dl class="nutrition-facts">
+                        <dt>@Food["NutritionProtein"]</dt>
+                        <dd>@Food["NutritionAbout", NutritionText.Grams(nutrition.Protein, culture) + " g"]</dd>
+                        <dt>@Food["NutritionCarbohydrate"]</dt>
+                        <dd>@Food["NutritionAbout", NutritionText.Grams(nutrition.Carbohydrate, culture) + " g"]</dd>
+                        <dt>@Food["NutritionFat"]</dt>
+                        <dd>@Food["NutritionAbout", NutritionText.Grams(nutrition.Fat, culture) + " g"]</dd>
+                    </dl>
+                    @* The (i) shows the note and the source, which the values themselves do not need. *@
+                    <button type="button" class="nutrition-info" aria-expanded="@(_infoOpen ? "true" : "false")" aria-controls="@_infoId" aria-label="@Food["NutritionInfoLabel"]" title="@Food["NutritionInfoLabel"]" @onclick="() => _infoOpen = !_infoOpen">
+                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9" /><path d="M12 16v-4M12 8h.01" /></svg>
+                    </button>
+                </div>
                 @if (nutrition.NotCounted.Count > 0)
                 {
                     <p class="note nutrition-not-counted">@Food["NutritionNotCounted", NotCountedNames(nutrition)]</p>
                 }
-                <p class="note">@Food["NutritionNote"]</p>
-                <p class="note nutrition-source">@Food["NutritionSource"] <a href="@Food["NutritionLicenseLink"]" target="_blank" rel="noopener">CC BY 4.0<span class="visually-hidden"> @Common["OpensInNewTab"]</span></a>. @Food["NutritionAdapted"]</p>
+                <div id="@_infoId" class="nutrition-info-body" hidden="@(!_infoOpen)">
+                    <p class="note">@Food["NutritionNote"]</p>
+                    <p class="note nutrition-source">@Food["NutritionSource"] <a href="@Food["NutritionLicenseLink"]" target="_blank" rel="noopener">CC BY 4.0<span class="visually-hidden"> @Common["OpensInNewTab"]</span></a>. @Food["NutritionAdapted"]</p>
+                </div>
             </div>
         </div>
     }
@@ -50,8 +58,10 @@
     private static int _nextId;
 
     private readonly string _bodyId = $"nutrition-{Interlocked.Increment(ref _nextId)}";
+    private readonly string _infoId = $"nutrition-info-{Interlocked.Increment(ref _nextId)}";
     private RecipeNutrition? _nutrition;
     private bool _open;
+    private bool _infoOpen;
 
     /// <summary>The ingredient lines shown now (the picked variation's), as the author wrote them.</summary>
     [Parameter, EditorRequired]

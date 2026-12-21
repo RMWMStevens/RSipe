@@ -441,4 +441,7 @@
   <data name="NutritionAdapted" xml:space="preserve">
     <value>Adapted: a selection of the values, with RSipe's own data on weights.</value>
   </data>
+  <data name="NutritionInfoLabel" xml:space="preserve">
+    <value>About these values</value>
+  </data>
 </root>

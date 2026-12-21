@@ -244,7 +244,7 @@ a.source-badge:hover {
 /*
  * A pill that leads to "Make it …" options (Components/MakeItPill.razor): a button with the accent edge and a chevron, so it
  * shows that it can be tapped without motion or colour alone, and at least 44px high. The row is the containing block of the
- * popup, which is as wide as the row. The ring that pulses at the load is in css/motion.css.
+ * popup, which sits at its left. The ring that pulses at the load is in css/motion.css.
  */
 .label-slot,
 .pill-wrap {
@@ -274,11 +274,11 @@ a.source-badge:hover {
     flex: none;
 }
 
+/* As wide as the (+) and More menus (.popup-menu's own width), at the left of the pill row, so a pill near the right edge
+   on a 320 px screen keeps the popup in the window. */
 .popup-menu.make-menu {
     left: 0;
-    right: 0;
-    width: auto;
-    max-width: none;
+    right: auto;
     display: flex;
     flex-direction: column;
 }
@@ -351,6 +351,44 @@ a.more-row:hover {
 
 .nutrition-facts dd {
     margin: 0;
+}
+
+/* The values with the (i) beside them: the (i) opens the note and the source (Components/NutritionBlock.razor). */
+.nutrition-facts-row {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 0.5rem;
+}
+
+.nutrition-info {
+    flex: none;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    box-sizing: border-box;
+    width: 44px;
+    height: 44px;
+    padding: 0;
+    border: 1px solid var(--edge);
+    border-radius: 50%;
+    color: var(--text);
+    background: transparent;
+    cursor: pointer;
+}
+
+.nutrition-info[aria-expanded="true"] {
+    background: var(--selected);
+}
+
+.nutrition-info-body {
+    display: flex;
+    flex-direction: column;
+    gap: 0.375rem;
+}
+
+.nutrition-info-body[hidden] {
+    display: none;
 }
 
 .nutrition-none {

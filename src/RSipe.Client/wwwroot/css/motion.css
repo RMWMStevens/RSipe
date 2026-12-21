@@ -170,6 +170,11 @@
     animation: motion-grow-in var(--motion-base) var(--motion-ease);
 }
 
+/* The Make it popup sits at the left of the pill row, so it grows from its top left corner (Components/MakeItPill.razor). */
+.popup-menu.make-menu {
+    transform-origin: 0 0;
+}
+
 /* Only a fade: a slide would push the page down bit by bit. */
 .banner {
     animation: motion-fade-in var(--motion-base) var(--motion-ease);

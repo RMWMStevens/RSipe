@@ -120,6 +120,10 @@ else
         }
     </div>
 
+    @* The page under the head: on a wide screen one row of the tiles, the Variation picker and Start, then the left
+       column (the pills, the nutrition, the food rule notices, the ingredients) beside the steps (css/wide-layout.css).
+       Otherwise one after the other, and as before on paper (css/print.css). *@
+    <div class="recipe-body">
     @* The tiles and the servings line sit in one row on paper (css/print.css). *@
     <div class="@(_afterKnown ? "recipe-facts no-enter" : "recipe-facts")">
         <RecipeTiles Types="recipe.Types" ReadyInMinutes="recipe.ReadyInMinutes" />
@@ -135,9 +139,8 @@ else
         </p>
     </div>
 
-    <RecipeLabelRow Lines="_applied!.PlainLines" Offer="new MakeItOffer(_source ?? recipe, FromFind)" />
-    <NutritionBlock Lines="_applied!.PlainLines" YieldAmount="recipe.YieldAmount" YieldUnit="recipe.YieldUnit" />
-
+    @* The Variation picker, the "shown as" line and Start: one row on a wide screen, Start at its right end. *@
+    <div class="recipe-actions">
     <VariationPicker Recipe="recipe" Source="_source" Selected="_variation" FromFind="FromFind" OnPick="PickVariation" OnRemoved="VariationRemovedAsync" OnSessionEnded="ShowSignedOut" />
     @* Always in the page, so a screen reader announces the line when the rules arrive and pick a variation. *@
     <div class="no-print" role="status">
@@ -146,7 +149,6 @@ else
             <p class="note food-shown-as"><NameInSentence Sentence="@Food["ShownAs", NameInSentence.Mark]" Name="@shownName" Lang="@VariationLang" /></p>
         }
     </div>
-
     @if (_steps is { Count: > 0 })
     {
         <button type="button" class="button button-primary button-wide cook-start" @onclick="StartCookingAsync">
@@ -154,17 +156,21 @@ else
             @Text["StartCooking"]
         </button>
     }
+    </div>
 
+    @* The pills, the nutrition, the food rule notices and the ingredients: the left column beside the steps on a wide screen. *@
+    <div class="recipe-side">
+    <RecipeLabelRow Lines="_applied!.PlainLines" Offer="new MakeItOffer(_source ?? recipe, FromFind)" />
+    <NutritionBlock Lines="_applied!.PlainLines" YieldAmount="recipe.YieldAmount" YieldUnit="recipe.YieldUnit" />
     <FoodRulesNotice />
     <FoodRuleBlock Report="_report" Swapped="_applied!.SwapsMade" SwapsAvailable="_swapsAvailable" OnShowOriginal="() => PickVariation(RecipeVariations.Original)" OnShowSwaps="ShowSwaps" />
 
-    @* The ingredients and the steps: two columns on a wide screen (css/wide-layout.css), one after the other otherwise, and as before on paper. *@
-    <div class="recipe-columns">
     <section class="recipe-section print-ingredients" aria-labelledby="ingredients-title">
         <h2 id="ingredients-title">@Text["IngredientsTitle"]</h2>
         <RecipeServings Recipe="recipe" Servings="_servings" ServingsChanged="SetServings" />
         <RecipeIngredientList Recipe="recipe" Applied="_applied" Report="_report" Servings="_servings" Lang="@TextLang" />
     </section>
+    </div>
 
     @if (_steps is { Count: > 0 } ordered)
     {
