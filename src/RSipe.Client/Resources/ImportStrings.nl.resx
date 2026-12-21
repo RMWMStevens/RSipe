@@ -37,7 +37,7 @@
     <value>Eén import is één recept. Voeg per pagina een foto toe, in volgorde.</value>
   </data>
   <data name="PhotoInfoAi" xml:space="preserve">
-    <value>Een AI-dienst (Mistral, in de EU) leest de foto's; ze worden niet bewaard. Na Importeren staat het recept op Home terwijl het gelezen wordt.</value>
+    <value>Een AI-dienst (Mistral, in de EU) leest de foto's; ze worden niet bewaard. Na Importeren staat het recept op het startscherm terwijl het gelezen wordt.</value>
   </data>
   <data name="PhotoInfoAuto" xml:space="preserve">
     <value>Auto leest de taal uit het recept. Je kunt die in de editor aanpassen.</value>

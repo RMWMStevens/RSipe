@@ -72,10 +72,10 @@ public sealed class ImportPageMarkupTests
     [Fact]
     public void InfoTexts_MatchTheDesign_AndTheMistralLineIsOnlyBehindTheInfo()
     {
-        foreach (var (file, linkWorks, ai, stored) in new[]
+        foreach (var (file, linkWorks, ai, stored, home) in new[]
                  {
-                     ("ImportStrings.resx", "recipe data on the page", "Mistral", "not stored"),
-                     ("ImportStrings.nl.resx", "receptgegevens op de pagina", "AI-dienst", "niet bewaard"),
+                     ("ImportStrings.resx", "recipe data on the page", "Mistral", "not stored", "Home"),
+                     ("ImportStrings.nl.resx", "receptgegevens op de pagina", "AI-dienst", "niet bewaard", "startscherm"),
                  })
         {
             var texts = ResourceTexts.Read(file);
@@ -83,7 +83,7 @@ public sealed class ImportPageMarkupTests
             Assert.Contains(ai, texts["TextInfoAi"], StringComparison.Ordinal);
             Assert.Contains(ai, texts["PhotoInfoAi"], StringComparison.Ordinal);
             Assert.Contains(stored, texts["PhotoInfoAi"], StringComparison.Ordinal);
-            Assert.Contains("Home", texts["PhotoInfoAi"], StringComparison.Ordinal);
+            Assert.Contains(home, texts["PhotoInfoAi"], StringComparison.Ordinal);
             foreach (var key in new[] { "LinkInfoAuto", "TextInfoAuto", "PhotoInfoAuto" })
             {
                 Assert.Contains("Auto", texts[key], StringComparison.Ordinal);
