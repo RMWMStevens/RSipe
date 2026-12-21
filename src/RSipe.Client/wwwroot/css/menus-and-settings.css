@@ -3,7 +3,8 @@
  * (Components/RecipeAddMenu.razor), the Make it popup of a pill (Components/MakeItPill.razor) and the filters popover
  * (Components/RecipeFiltersMenu.razor) use .menu-backdrop and .popup-menu (it opens under its button, at the right; the
  * filters popover, the "+" menu and the pill popup are placed under their row, see .filters-menu, .page-top:has(.add-wrap) in css/page-top-and-buttons.css, and .make-menu). The sort menu also uses .choice-option with its -checked variant and input rule.
- * The Settings page (Pages/SettingsPage.razor, .settings-group) draws its language and theme as .lang-switch pills.
+ * The Settings page (Pages/SettingsPage.razor, .settings-group) draws its language and theme as .lang-switch pills; its
+ * reminder and invitation rows (Components/ReminderSettings.razor, InviteSettings.razor) use .choice-option too.
  */
 
 /* Under the menu, over the rest of the page, while the menu is open. */
