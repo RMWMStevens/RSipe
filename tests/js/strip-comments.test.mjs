@@ -59,6 +59,14 @@ test('stripJs allows a regex after a control-flow condition', () => {
     assert.equal(stripJs('if (a) /* note */ /\\//.test(b);\n'), 'if (a)  /\\//.test(b);\n');
 });
 
+test('stripJs treats a name after a dot as a property, not a keyword', () => {
+    // After a dot the keyword sets do not apply: in x.if(a) / 2 the ( is a call, not an if
+    // condition, so the / divides; so do x.return / 2 and x.delete / 2 (a property name never
+    // starts a regex).
+    const source = `x.if(a) / 2; ${LC} note\nx.while(a) / 2;\nx.for(a) / 2;\nx.with(a) / 2;\nx.return / 2; ${LC} note\nx.delete / 2;\n`;
+    assert.equal(stripJs(source), 'x.if(a) / 2; \nx.while(a) / 2;\nx.for(a) / 2;\nx.with(a) / 2;\nx.return / 2; \nx.delete / 2;\n');
+});
+
 test('stripJs keeps a comment that must stay', () => {
     assert.equal(stripJs('/*! license */\nx();\n'), '/*! license */\nx();\n');
     assert.equal(stripJs('/* @license MIT */\nx();\n'), '/* @license MIT */\nx();\n');

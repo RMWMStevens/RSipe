@@ -131,7 +131,8 @@ const CONTROL_FLOW_KEYWORDS = new Set(['if', 'while', 'for', 'with']);
 // state.prev tracks the last token for regex vs division; state.stack holds the open template
 // literals ('template') and their ${ ... } substitutions ({ subst: true, braceDepth }).
 // state.parens holds one entry per open paren, true when a control-flow keyword came before
-// it; state.lastWord is the last name lexed, so the paren branch can see it. Comments and
+// it; state.lastWord is the last name lexed, so the paren branch can see it, or the mark '.'
+// when a dot came last (a name after a dot is a property, not a keyword). Comments and
 // whitespace leave prev and lastWord alone.
 function lexJs(source, i, state) {
     const top = state.stack[state.stack.length - 1];
@@ -188,8 +189,16 @@ function lexJs(source, i, state) {
         let j = i + 1;
         while (j < source.length && /[A-Za-z0-9_$]/.test(source[j])) j++;
         const word = source.slice(i, j);
-        state.prev = REGEX_AFTER_KEYWORD.has(word) ? 'operator' : 'value';
-        state.lastWord = word;
+        if (state.lastWord === '.') {
+            // A name after a dot is a property, not a keyword, so the keyword sets do not
+            // apply: in x.if(a) / 2 the ( is a call and the / divides, and x.return / 2
+            // divides too.
+            state.prev = 'value';
+            state.lastWord = null;
+        } else {
+            state.prev = REGEX_AFTER_KEYWORD.has(word) ? 'operator' : 'value';
+            state.lastWord = word;
+        }
         return { end: j, comment: false };
     }
     if (/[0-9]/.test(ch)) {
@@ -240,6 +249,13 @@ function lexJs(source, i, state) {
         state.prev = 'value'; // x++ / 2 divides
         state.lastWord = null;
         return { end: i + 2, comment: false };
+    }
+    if (ch === '.') {
+        // The mark for the word branch above: a name after a dot is a property. Any other
+        // token replaces the mark; whitespace and comments leave it, like the rest of the state.
+        state.prev = 'operator';
+        state.lastWord = '.';
+        return { end: i + 1, comment: false };
     }
     if (/\s/.test(ch)) {
         return { end: i + 1, comment: false };
