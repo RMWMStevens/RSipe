@@ -17,9 +17,9 @@ RSipe has an install page at `/`, the recipe API and the app at `/app`. The app 
 | [Health](features/health.md) | `GET /api/v1/health`, its answers and who uses it | R5 |
 | [Security headers](features/security-headers.md) | The headers on every response, the three content security policies | R11 |
 | [App start](features/app-start.md) | The static shell, service worker cache, start time, "About this version", start-times page | R3, R6 |
-| [Navigation](features/navigation.md), [history](features/history-after-a-save.md) | Back button, title, "RSipe" link; Back after a save | Navigation R1 to R7 |
+| [Navigation](features/navigation.md), [history](features/history-after-a-save.md) | Back button, title, "RSipe" link; history entries | Navigation R1 to R7 |
 | [Recipes](features/recipes.md), [recipe page](features/recipe-page.md) | The start screen and fast start; a recipe's page with plus and More menus | Recipes R1 to R19 |
-| [Recipe editor](features/recipe-editor.md) | The three-page editor, the coverage check, missing ingredients | Coverage check R1 to R10 (its bar replaced by missing ingredients R1 to R11) |
+| [Recipe editor](features/recipe-editor.md), [coverage](features/ingredient-coverage.md) | The three-page editor, missing ingredients | Coverage check R1 to R10, missing ingredients R1 to R11 |
 | [Recipe data](features/recipe-data.md) | Who sees and changes what, the tables, dev sign-in, seed list | Recipes R1 to R19 |
 | [Recipe API](features/recipe-api.md) | The calls and their answers, the rules of a save | Recipes R1 to R19 |
 | [Scaling and amounts in steps](features/scaling.md) | The servings stepper and its rounding, batches for recipes in pieces, the amount in a step | Recipes R1 to R19 |
@@ -28,8 +28,8 @@ RSipe has an install page at `/`, the recipe API and the app at `/app`. The app 
 | [Diet and allergen icons](features/diet-and-allergen-icons.md) | The diet and allergen row under the tiles | Diet and allergen icons R1 to R12 |
 | [Swaps](features/swaps.md), [admin ingredients](features/admin-ingredients.md) | Catalogue swaps, Make it, Fits with swaps; admin ingredient page | Swaps R1 to R16, Admin ingredients R1 to R15 |
 | [Nutrition](features/nutrition.md) | One portion's nutrition, under the label row | Nutrition R1 to R12 |
-| [Food rules](features/food-rules.md) | Diet, avoided allergens and ingredients, warnings, fitting variation, list filter, privacy | Food rules R1 to R17 |
-| [Recipe import](features/import.md), [reading text](features/import-text.md), [photo import](features/photo-import.md) | "Import" on a new recipe: link, text or 1 to 3 photos; the safe fetch; how a line is read; the AI reader, its limits and the background job | Import R1 to R19, import changes R1 to R7 |
+| [Food rules](features/food-rules.md), [details](features/food-rules-details.md) | Diet, avoids, warnings, fitting variation, filter, privacy | Food rules R1 to R17 |
+| [Recipe import](features/import.md), [text](features/import-text.md), [photo](features/photo-import.md), [reader](features/photo-import-reader.md) | "Import" on a new recipe: link, text or 1 to 3 photos; the safe fetch; the AI reader | Import R1 to R19, import changes R1 to R7 |
 | [Login](features/login.md) | Mailed-code sign-in, sessions, limits, the API, the switch, settings, go-live | Login R1 to R18 |
 | [Accounts](features/accounts.md) | The sign-in form, account page, People page and invites, leaving, the tables | Login R1 to R18 |
 | [Groups](features/groups.md), [food rules](features/group-food-rules.md), [notices](features/group-invitation-notices.md) | Pages, lists, rules | Groups R1 to R16, group privacy R1 to R13, group invitations R1 to R13 |
@@ -39,7 +39,7 @@ RSipe has an install page at `/`, the recipe API and the app at `/app`. The app 
 | [Prep ahead](features/prep-ahead.md) | The "All steps" and "Prep ahead" tabs, and how steps are picked | Prep-ahead view R1 to R11 |
 | [Cooking mode](features/cooking-mode.md), [gestures](features/cooking-mode-gestures.md) | "Start": ingredients to tick off, a step per screen, swipe, Back | Cooking mode R1 to R15, full-screen change R1 to R5, Browser toolbars R4 |
 | [Cooking mode details](features/cooking-mode-details.md) | Timers, screen on, variations, food rules, place kept, fast start | Cooking mode R1 to R15 |
-| [Wide layout](features/wide-layout.md) | Tablet or browser window: ingredients beside the steps, card grid, admin pages, the top bar's and the banners' width on a big screen | Browser and tablet view R1 to R12 |
+| [Wide layout](features/wide-layout.md) | Tablet or browser window: ingredients beside the steps, card grid, admin pages, big-screen top bar and banners | Browser and tablet view R1 to R12 |
 | [Printing](features/printing.md) | Print row, steps-beside layout, palette, PDF name | The print layout's R1 to R11, and print steps-beside R1 to R5 (its R1 and R2 replace R12) |
 | [Share links](features/share-links.md) | The Share panel, read-only page at `/r/{code}`, chat preview, limits, logs | Share links R1 to R14 |
 | [Shopping list](features/shopping-list.md), [amounts](features/shopping-list-amounts.md) | Lines by section, whole packs, staples, Share, Copy | Shopping list R1 to R13, pack sizes R1 to R10 |
@@ -61,7 +61,7 @@ RSipe has an install page at `/`, the recipe API and the app at `/app`. The app 
 | [Settings](features/settings.md) | The Settings page: a device's language, theme, reminder | Settings page R1 to R11 |
 | [Motion](features/motion.md) | Where the app moves, how it stays cheap, reduce motion | Motion R1 to R15 |
 | [Loading](features/loading.md) | Grey shapes while content loads, what shows first, recipe memory | Loading R1 to R11 |
-| [Deployment](features/deployment.md) | The checks before a merge, build and deploy on `main`, the Cloudflare-only rule | R7 to R10 |
+| [Deployment](features/deployment.md), [only Cloudflare](features/only-cloudflare.md) | Checks before a merge, build and deploy on `main` | R7 to R10 |
 | [Start-time check](features/start-time-check.md) | The on-demand compare of a PR's cached start with its base's | R6 |
 | [Logging](features/logging.md), [client errors](features/client-errors.md) | Traces, logs, metrics in OpenObserve, uptime check, alerts; app error reports | Logging R1 to R15 |
 

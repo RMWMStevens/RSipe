@@ -56,36 +56,11 @@ flowchart LR
 ```
 
 - **The fitting variation** (`FitVariation.Pick`): the code of a variation must match the rules (Vegan for a vegan diet; Vegetarian or Vegan for a vegetarian diet; Gluten free for avoided gluten; Dairy free for avoided milk), and its lines must give fewer avoided lines than the original. The first one in the author's order wins. Nothing is picked when the original has no avoided line. Only the author's variations are looked at: a variation that another member [contributed](contributed-variations.md) is never opened on its own, because the author did not make it. A member can still pick one by hand.
-- **Names in steps** (`FoodRuleReport.StrikesIn`): the same matching as the amounts in steps (`IngredientMentions`), over every shown ingredient, and only the names of avoided ones are struck. The longest name wins, so "coconut milk" is not struck for an avoided "milk". The match follows the catalogue names and plurals in either language, and the ingredient's [short words](recipe-editor.md#short-words) ("boter" for roomboter).
+- **Names in steps** (`FoodRuleReport.StrikesIn`): the same matching as the amounts in steps (`IngredientMentions`), over every shown ingredient, and only the names of avoided ones are struck. The longest name wins, so "coconut milk" is not struck for an avoided "milk". The match follows the catalogue names and plurals in either language, and the ingredient's [short words](ingredient-coverage.md#short-words) ("boter" for roomboter).
 
-## On the device
+## On the device, API, privacy and data
 
-The rules live in memory only (`FoodRulesStore`), never in `localStorage`: they can hold health data. The store holds `Checked`: the member's own rules and the group part (`Checked.Merged` is what the checks use). It loads them once per sign-in, on the first page that needs them (the start screen, a recipe, cooking mode, the shopping list, the filters popover or the rules page; the shopping list holds its lines until they are in or failed, see [Shopping list amounts](shopping-list-amounts.md#variations-and-swaps)), and again after a change to a group (`Invalidate`). A failed load, while no rules are loaded in this sign-in, sets `LoadFailed` (see "When the rules can't be loaded" above). A page does not wait for them to start: it draws the marks when they arrive. `AccountStore.SignedOutAsync` forgets them, and an answer that was still on its way when the member signed out is dropped. The device copy of the recipe list does not hold `BreaksRules`, so the card mark comes with the fresh list.
-
-## API
-
-All calls need a signed-in member (401 without) and always act on the caller: no route takes a user id.
-
-| Call | Answer |
-|---|---|
-| `GET /api/v1/me/checked-food-rules` | `{mine, group}`: `mine` is the rules as below, `group` is `null` or the part of the others eating: the merge and, per person, the rules and dislikes with names, as [Food rules of a group](group-food-rules.md) says. `?eating=` takes the [Who's eating](whos-eating.md#how-the-pick-reaches-the-checks) pick. The client reads this one |
-| `GET /api/v1/me/food-rules` | `{diet, avoidAllergens, avoidIngredients, dislikeIngredients, shareWithGroups}`: the diet is `null`, `Vegetarian` or `Vegan`; the allergens are flags such as `"Gluten, Milk"`; the ingredients are `IngredientName`s |
-| `PUT /api/v1/me/food-rules` | Replaces everything in one transaction: `{diet, avoidAllergens, avoidIngredients: [ids], dislikeIngredients: [ids], shareWithGroups}` (the last is optional). 200 with the saved rules |
-
-A save answers 400 with ProblemDetails for: a body sent as JSON that does not read as food rules (such as text that is not JSON), or a body without a content type; a diet other than none, Vegetarian or Vegan; an allergen flag that is not one of the 14; a missing or `null` ingredient list; more than 50 ingredient rules; a repeated ingredient; an ingredient in both lists; an id that is not in the catalogue the member can see (an id the member already has in their rules is allowed, so a rule on an ingredient that became hidden can still be saved). Nothing is saved on a 400. The server logs only the name of the broken rule (`Food rules: save rejected, InBothLists`). `JsonOnlyFilter` answers 415 to a body with another content type, such as a form (see [Security headers](security-headers.md#calls-from-other-sites)).
-
-`GET /api/v1/recipes` marks each summary with `breaksRules` and `fitsWithSwaps` (a marked recipe whose every breaking line has a fitting [swap](swaps.md#the-recipe-list)), and `fits=1` leaves out the marked ones that do not fit with swaps, see [Search and filters](search.md#api). With other people eating the mark uses the merged rules (`RuleLookup`). `breaksRules` looks at the lines of the recipe as written (not at the lines a variation adds), and is `true` when a line has an avoided ingredient, an avoided allergen the ingredient is known to have, or a diet the member's diet does not allow. An ingredient with no labels breaks nothing, so the filter keeps its recipe. `IngredientName` carries `allergens` (`null` when not known) in the recipe details, in the variation changes and in `GET /api/v1/ingredients`.
-
-## Privacy
-
-- **Logs, spans, metrics:** none holds a rule, an allergen, the diet or the value of `fits`. The SQL text of a span (parameter values are not exported) does show the shape of a query, and that shape follows the rules: whether the caller has a diet, avoids an allergen or avoids ingredients (and how many), whether a list call used `fits`, and how many rows a save writes. Only the operator reads spans. Making the text the same for every member was left out: a save writes one row per rule, so a count would show anyway. The span of a list call shows its query string as `Redacted` ([Logging](logging.md#what-is-never-sent)). `FoodRulesPrivacyTests` checks the logs, spans and metrics of a save, a read, a list with `fits=1` and a rejected save, and the logs of the group calls. Apache's own access log for rsipe.com does hold the query string of a list call, so `fits=1` ([Search](search.md#api), [record 8 of Logging and monitoring](../decisions/20261207-logging-and-monitoring.md#8-may-apaches-access-log-for-rsipecom-keep-the-query-string)).
-- **Groups:** a member's rules and dislikes count, with the member's name, in the checks of a person in a group both accepted, while the member shares. A person who is only invited, or who switched sharing off, is in no field of any call, only a name under "Not checked". The group part is never stored or logged.
-- **Leaving:** `AccountOrchestrator.RemoveAsync` deletes the member's rules and clears the diet, for leaving and for removal by the admin, see [Accounts](accounts.md#leaving). The "Delete your account?" page says so ("Your food rules and diet are deleted.").
-- **Backups:** the nightly copies of the database hold the rules for up to 30 days ([Backups](backups.md)).
-
-## Data
-
-`Users.Diet` is a nullable `INTEGER`: the catalogue's `DietLevel` (Vegan 1 or Vegetarian 2; empty for none). An ingredient breaks the diet when its level is higher than the member's, so one compare does it. The table `FoodRules` has one row per rule: `UserId`, `Kind` (`AvoidIngredient`, `DislikeIngredient` or `AvoidAllergen`), and an `IngredientId` or an `Allergen` flag. Each avoided allergen is one row, so the list query can match one flag mask. A check constraint keeps `Kind` to the three values, and two unique filtered indexes keep one row per user and allergen, and one per user and ingredient. The foreign key to `Users` cascades, but leaving keeps the `User` row, so `RemoveAsync` deletes the rules by hand. The foreign key to `Ingredients` restricts. The migration `AddFoodRules` only adds, so the release before it runs on the new schema.
+The device keeps the rules in memory only, never in `localStorage`, because they can hold health data. The calls, what is logged and the tables are in [Food rules: device, API, privacy and data](food-rules-details.md).
 
 ## Words and access
 
@@ -99,10 +74,8 @@ Dislikes in a group's extra rules, a maximum spice level, a "check the label" no
 
 - The files for a group's rules are listed in [Food rules of a group](group-food-rules.md#files), those of the pick in [Who's eating](whos-eating.md#files)
 - `src/RSipe.Lib/Food/`, `src/RSipe.Lib/Recipes/IngredientName.cs`, `RecipeSummary.cs`, `RecipeQuery.cs`
-- `src/RSipe.DAL/Entities/FoodRule.cs`, `src/RSipe.DAL/Entities/User.cs`, `src/RSipe.DAL/RSipeDbContext.cs`, `src/RSipe.DAL/Migrations/20261210222952_AddFoodRules.cs`
-- `src/RSipe.App/Food/`, `src/RSipe.App/Recipes/RecipeOrchestrator.cs` and its partial files (`RecipeOrchestrator.List.cs`, `.Lines.cs`, `.Save.cs`), `src/RSipe.App/Recipes/RecipeEndpoints.cs` (`fits`), `src/RSipe.App/Login/AccountOrchestrator.cs`, `src/RSipe.App/Program.cs`, `src/RSipe.Lib/RSipeJsonContext.cs`
+- The files of the device store, the API and the tables are in [Food rules: device, API, privacy and data](food-rules-details.md#files)
 - `src/RSipe.Client/Pages/FoodRulesPage.razor`, `RecipePage.razor` (the rules are applied in `RecipePage.Variations.cs`), `CookingPage.razor`, `RecipeList.razor`, `AccountPage.razor`, `DeleteAccount.razor`
 - `src/RSipe.Client/Components/FoodRuleBlock.razor`, `NameInSentence.razor`, `FoodRulesNotice.razor`, `RuleLine.razor`, `FoodText.cs`, `StepText.razor`, `StepList.razor`, `CookingIngredients.razor`, `RecipeFilterPanel.razor`, `RecipeSearchBar.razor`, `IngredientFilterPicker.razor`
-- `src/RSipe.Client/Services/FoodRulesStore.cs`, `AccountApi.cs`, `AccountStore.cs`, `RecipeSearchState.cs`
 - `src/RSipe.Client/Resources/FoodStrings.cs`, `FoodStrings.resx`, `FoodStrings.nl.resx`, `Strings.resx`, `Strings.nl.resx`, `src/RSipe.Client/wwwroot/css/variations-and-food-rules.css` (the "Food rules" block), `src/RSipe.Client/wwwroot/css/print.css`
-- `tests/RSipe.Lib.Tests/Food/`, `tests/RSipe.App.Tests/FoodRulesApiTests.cs`, `FoodRulesListTests.cs`, `FoodRulesLeaveTests.cs`, `FoodRulesMigrationTests.cs`, `FoodRulesPrivacyTests.cs`, `FoodRulesStoreTests.cs`, `FoodStringsTests.cs`, `SessionEndTests.cs`, `Support/FoodKit.cs`, `tests/RSipe.Lib.Tests/Recipes/RecipeQueryTests.cs`
+- `tests/RSipe.Lib.Tests/Food/`, `tests/RSipe.App.Tests/FoodStringsTests.cs`

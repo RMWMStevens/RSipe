@@ -79,7 +79,7 @@ Source: project notes and the features "Small whole-app fixes", "Seen nearby: CI
 
 **Why:** both builds are measured on the same runner, in turns, so noise stays low; an absolute limit would be flaky on shared runners. A red check is Roel's call, not a block. **Undo:** easy.
 
-**Replaced by** [record 8 of Delivery, CI and code standards](20261206-delivery-and-ci.md#8-how-much-ci-should-run) (2026-12-08): the start-time check runs only when a PR gets the label "start-time".
+**Replaced by** [record 8 of Delivery and CI](20261206-delivery-and-ci.md#8-how-much-ci-should-run) (2026-12-08): the start-time check runs only when a PR gets the label "start-time".
 
 ## 7. Which colour is the spiral in the start animation?
 

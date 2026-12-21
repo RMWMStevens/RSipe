@@ -264,8 +264,8 @@ public sealed class UiTextTests
     }
 
     // The safe button of a question that deletes or removes says "Keep it" ("Bewaren"): it names what happens to the data. A form and
-    // any other question keep "Close". The Share dialog's "Stop sharing" question ends a link, so it keeps "Close" (record 24 of the
-    // navigation decisions). Each row is a file and a part of the line of that safe button.
+    // any other question keep "Close". The Share dialog's "Stop sharing" question ends a link, so it keeps "Close" (record 4 of the
+    // buttons and focus decisions). Each row is a file and a part of the line of that safe button.
     [Theory]
     [InlineData("Components/DeleteRecipeDialog.razor", "autofocus @onclick=\"Close\"")]
     [InlineData("Components/VariationPicker.razor", "@onclick=\"KeepIt\"")]
