@@ -288,8 +288,8 @@ public sealed class UiTextTests
     // A control that is off while its call runs stays focusable: it has aria-disabled="true" (and js/app.js stops its clicks and
     // undoes a pick on a select), not `disabled`, which drops the keyboard focus to the page. A control that is off for another
     // reason (the first row's Up) keeps `disabled`, also together with the busy flag: that part is `aria-disabled`.
-    // One match stays out: the photo field's file input still sets `disabled` from a busy flag, a later fix (record 33 of
-    // the navigation decisions named the Share dialog's author switch too; that one is fixed). Every other control is checked.
+    // One match stays out: the photo field's file input still sets `disabled` from a busy flag, a later fix (record 33 of the
+    // navigation decisions). Every other control is checked.
     [Fact]
     public void Controls_DoNotSetDisabledFromTheBusyFlagAlone()
     {
