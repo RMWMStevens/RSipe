@@ -13,7 +13,7 @@ Source: project notes, the features "Bug list 2026-12-13" and "CI minutes: faste
 
 **Why:** on the Free plan the deploy uses repository secrets; the real limit is on the server, because the deploy key can do nothing else. A rollback moves only the code, so a migration must also work with the previous release.
 
-**Partly replaced by** [record 24](#24-does-a-push-to-main-still-run-the-net-tests-and-the-format-check) (2026-12-21): a push to main no longer runs the .NET tests or the format check.
+**Replaced by** [record 24](#24-does-a-push-to-main-still-run-the-net-tests-and-the-format-check) (2026-12-21), in part: a push to main no longer runs the .NET tests or the format check.
 
 ## 2. Does the server carry its own .NET, or use Ubuntu's?
 
@@ -262,11 +262,13 @@ Source: project notes, the features "Bug list 2026-12-13" and "CI minutes: faste
 
 ## 24. Does a push to main still run the .NET tests and the format check?
 
-**Decision:** no. The `Test` and `Check formatting` steps of `ci.yml` run only in a run started by hand, never on a push to main; the checks the builder runs on the PC before a merge are the test and format run (Roel, 2026-12-21, in the feature note).
+**Decision:** no. The `Test` and `Check formatting` steps of `ci.yml` run only in a run by hand, never on a push to main; the PC checks before a merge are the test and format run (Roel, 2026-12-21, in the feature note).
 
 **Alternatives**
 - **Skip both on main (chosen):** a push to main takes about 5 min 15 s instead of 14 min 55 s (estimate from run 50805419806; the first run measures it).
-- A deploy-only run on main plus a size-only run for branches: not chosen; an idea for later.
-- Leave as is: every push to main keeps costing about 15 min of Actions time.
+- A deploy-only main run plus a size-only branch run: not chosen; idea for later.
+- Leave as is: a push to main keeps costing about 15 min.
 
-**Why:** Actions minutes on GitHub Free are too few, and the pipeline is mainly there to deploy, not to test. The risk: two PRs that pass alone can break each other, and nothing tests the merge result before it deploys; a compile error still fails the build and publish. **Undo:** easy, drop the two `if` conditions.
+**Why:** Actions minutes on GitHub Free are too few; the pipeline is mainly there to deploy, not to test. The risk: two PRs that pass alone can break each other, and nothing tests the merge result before it deploys; a compile error still fails the build and publish. **Undo:** easy, drop the two `if` conditions.
+
+**Replaces** [record 1](#1-how-does-a-release-reach-the-server), in part.
