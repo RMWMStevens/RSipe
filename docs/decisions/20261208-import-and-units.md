@@ -122,8 +122,8 @@ Source: the features "Recipe import", "Import changes", "Navigation: back button
 **Decision:** the small "Import" button on its own line under the top row, at the right (Roel, 2026-12-12, from the autopilot question).
 
 **Alternatives**
-- **Small button on its own line (chosen):** it takes one line under the top row.
-- A wide "Import a recipe" button above the form (recommended): the clearest label, easy to tap.
+- **Small button on its own line (chosen):** takes one line.
+- A wide "Import a recipe" button above the form (recommended): the clearest label, easy to tap; one line too.
 - A round icon at the end of the top row: saves the line, but an icon alone is harder to understand, and the row wraps on a 320 px phone in Dutch.
 
 **Why:** Roel's choice; it keeps the short label and the button he knows. **Undo:** cheap, the app only.
