@@ -76,7 +76,7 @@ The reader is checked against the real model, not in CI (`MistralRecipeReaderTes
 
 ## Tests
 
-`MistralRecipeReaderTests` (request, answer, failures, time-out, registration), `AiImportApiTests` (checks on the body, answers, limits, log, no file written, no key), `RecipeTextParserTests` (`HasHeadings`), `tests/js/photo.test.mjs` (`importPhoto`), `UiTextTests` and `ResourceFileTests` (the new strings in both languages).
+`MistralRecipeReaderTests` (request, answer, failures, time-out, registration), `AiImportApiTests` (checks on the body, answers, limits, log, no file written, no key), `RecipeTextParserTests`, `tests/js/photo.test.mjs` (`importPhoto`), `UiTextTests` and `ResourceFileTests` (the new strings in both languages).
 
 ## Files
 

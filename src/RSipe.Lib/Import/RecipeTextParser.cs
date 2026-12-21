@@ -7,7 +7,7 @@ namespace RSipe.Lib.Import;
 /// the ingredient lines and the steps. It looks for headings in Dutch and English ("Ingrediënten",
 /// "Bereiding", "Ingredients", "Method"). Without headings, a line that starts with an amount is an
 /// ingredient and any other line is a step. It runs in the browser, when the AI reader is not available;
-/// the Import page sends the text to the AI first (<see cref="HasHeadings"/> says whether it has headings).
+/// the Import page sends the text to the AI first.
 /// </summary>
 public static class RecipeTextParser
 {
@@ -40,12 +40,6 @@ public static class RecipeTextParser
         Ingredients,
         Steps,
     }
-
-    /// <summary>
-    /// Whether the text has an ingredients or a steps heading. <see cref="Parse"/> uses the headings to
-    /// split the text.
-    /// </summary>
-    public static bool HasHeadings(string text) => FindHeadings(ReadLines(text)).HasHeadings;
 
     /// <summary>
     /// Whether the text is an ingredients heading ("Ingrediënten", "## Ingredients:"), with or without
