@@ -264,7 +264,7 @@ public sealed class ImportJobApiTests
     }
 
     [Fact]
-    public async Task Job_ThatStillReadsAfterARestart_GetsTheCouldNotBeReadPushWhenItIsEnded()
+    public async Task Job_ThatStillReadsAfterARestart_GetsTheFailedPushWhenItIsEnded()
     {
         var (app, client, userId) = await StartSignedInAsync(new FakeRecipeReader());
         await using var _ = app;
@@ -285,7 +285,7 @@ public sealed class ImportJobApiTests
         Assert.Equal((orphan, ImportJobStatus.Failed, AiImportReason.Stopped), (job.Id, job.Status, job.Reason));
         var push = Assert.Single(app.Push.Sent.Snapshot());
         Assert.Equal(Endpoint + "-phone", push.Target.Endpoint);
-        Assert.Equal(("Recipe could not be read", "Pick the photos again."), (push.Title, push.Body));
+        Assert.Equal(("Photo import failed", "Pick the photos again."), (push.Title, push.Body));
     }
 
     [Fact]

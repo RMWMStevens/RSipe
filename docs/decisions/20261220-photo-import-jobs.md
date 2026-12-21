@@ -113,3 +113,5 @@ Source: the feature "Photo import in the background with Home cards, up to 3 pho
 - Only when ready: a failed read stays silent until Home is opened.
 
 **Why:** the user waits either way. **Undo:** cheap.
+
+**Wording changed** (2026-12-21, [PR 165 (Retitle the failed photo import push)](https://github.com/RMWMStevens/RSipe/pull/165)): the push title is "Photo import failed" ("Foto-import mislukt"), because Chrome showed "Possible spam" in place of "Recipe could not be read". The decision to push also on a failed read stands.

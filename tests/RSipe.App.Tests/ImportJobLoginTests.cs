@@ -77,7 +77,7 @@ public sealed class ImportJobLoginTests : IAsyncLifetime
     }
 
     [Fact]
-    public async Task Failed_SendsACouldNotBeReadPush()
+    public async Task Failed_SendsAPhotoImportFailedPush()
     {
         _reader.Failure = new RecipeReadException(RecipeReadFailure.Unavailable, "failed");
         await _bas.SubscribeAsync(Subscription(Endpoint + "-phone"));
@@ -89,7 +89,7 @@ public sealed class ImportJobLoginTests : IAsyncLifetime
 
         var sent = _app.Push.Sent.Snapshot();
         Assert.Equal(
-            [("Recept kon niet worden gelezen", "Kies de foto's opnieuw."), ("Recipe could not be read", "Pick the photos again.")],
+            [("Foto-import mislukt", "Kies de foto's opnieuw."), ("Photo import failed", "Pick the photos again.")],
             sent.Select(push => (push.Title, push.Body)).Order());
     }
 
@@ -104,7 +104,7 @@ public sealed class ImportJobLoginTests : IAsyncLifetime
 
         Assert.Equal((ImportJobStatus.Failed, AiImportReason.Failed), (job.Status, job.Reason));
         var push = Assert.Single(_app.Push.Sent.Snapshot());
-        Assert.Equal(("Recipe could not be read", "Pick the photos again."), (push.Title, push.Body));
+        Assert.Equal(("Photo import failed", "Pick the photos again."), (push.Title, push.Body));
     }
 
     [Fact]
