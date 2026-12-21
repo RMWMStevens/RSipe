@@ -247,7 +247,7 @@ Source: the features "Recipe import", "Import changes", "Navigation: back button
 
 ## 22. Does pasted text go to the AI?
 
-**Decision:** yes, all of it, with or without headings (Roel, 2026-12-20, from a note line). When the AI is not available (no key, paused, over the daily limit, busy, a failed read), the browser parser reads the text and the draft's banner says to check it well; `NoRecipe` stays an error.
+**Decision:** yes, all of it, with or without headings (Roel, 2026-12-20, from a note line). When the AI is not available (paused, over the daily limit, busy, a failed read), the browser parser reads the text and the draft's banner says to check it well; with no key set up the parser reads it with no message. `NoRecipe` stays an error.
 
 **Alternatives**
 - **AI first, parser with a notice (chosen):** text import always works.
