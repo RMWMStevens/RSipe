@@ -33,6 +33,8 @@ Then, for what the PR changes:
 - `deploy/rsipe-com-ssl.conf`: `bash deploy/tests/check-cloudflare-ips.sh`, which compares its ranges with Cloudflare's lists (the build job runs `deploy/tests/test-check-cloudflare-ips.sh`, the script's own test);
 - `deploy/`, `.github/`, or a migration or model change in `src/RSipe.DAL`: one CI run on the branch, started by hand, for the checks that need Linux (the deploy and backup scripts, Apache, the systemd units) and, for a migration or model change, the migration bundle's run. Which run: see below.
 
+A local publish counts about 5 KiB less than CI ([Download size](#download-size)), so a client PR whose local size comes out above 3044 KiB also gets a full CI run on the branch (`gh workflow run ci.yml --ref <branch>`) before it leaves draft: the size the budget checks is then measured before the merge, not after it.
+
 ### Light run or full run
 
 | The PR changes | Run on the branch | Command |
@@ -96,6 +98,8 @@ The database file, `~/app/data/rsipe.db`, sits outside the releases. A rollback 
 ## Download size
 
 `.github/scripts/check-download-size.sh` adds up every file under `wwwroot/app/` in the publish output, without `.map` files, each at the size of its `.br` copy where one exists. Above 3050 KiB the build fails ([record 14](../decisions/20261207-start-speed.md#14-may-the-download-budget-go-up-for-the-nutrition-block)). The job summary lists the total and the 10 largest files. It also adds up `wwwroot/scanner/` (the [barcode reader](barcode-scan.md#the-scan-in-the-browser), loaded on demand) the same way, fails above 400 KiB, and fails when `service-worker-assets.js` names the folder, so it can't slip into the first download.
+
+A publish on a Windows PC counts about 5 KiB less than the same commit in CI on Linux (measured 5.1 and 5.5 KiB on 2026-12-21, almost all of it in `dotnet.native.wasm`). The budget fails on the CI number, so a local pass close to the budget can still fail there.
 
 ## Start-time check
 

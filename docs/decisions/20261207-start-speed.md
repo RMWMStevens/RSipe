@@ -194,3 +194,14 @@ Source: project notes and the features "Small whole-app fixes", "Seen nearby: CI
 - Use the new list and raise the budget.
 
 **Why:** the gain is inside the spread and the budget would break. **Undo:** easy: record again and measure.
+
+## 16. How does main get back under the download budget?
+
+**Decision:** `RSipeJsonContext` defaults to `JsonSourceGenerationMode.Metadata`; the 4 types the client writes often (`double[]`, `RecipeDetails`, `RecipeSave`, `ContributedVariationSave`) keep `Default` and its fast writer (Roel, 2026-12-21, from the feature note). Measured: 3038.5 KiB local against `main`'s 3045.9.
+
+**Alternatives**
+- **Metadata default, the 4 written types on Default (chosen):** -7.4 KiB, and frequent writes keep their fast writer.
+- All types Metadata: -11.3 KiB, but every recipe save writes through the slower path.
+- Raise the budget: rejected, the budget should keep failing on growth (record 14).
+
+**Why:** CI on `main` measured 3051.0 KiB against the 3050 KiB budget, so the deploy was skipped; a local publish counts about 5 KiB less than CI, so the branch had passed locally. Only the fast writer goes; reads use the generated metadata in both modes. **Undo:** the mode attributes in `RSipeJsonContext.cs`.
