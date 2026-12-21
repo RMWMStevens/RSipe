@@ -86,19 +86,6 @@ public sealed class ImportJobService(ImportJobQueue queue, IServiceScopeFactory 
             await jobs.FailedAsync(work.JobId, reason, cancellationToken);
         }
 
-        await TellAsync(scope.ServiceProvider, work, failure is null, name, cancellationToken);
-    }
-
-    // A push that fails is logged and never changes the job.
-    private async Task TellAsync(IServiceProvider services, ImportJobWork work, bool done, string? name, CancellationToken cancellationToken)
-    {
-        try
-        {
-            await services.GetRequiredService<ImportNoticeOrchestrator>().SendAsync(work.UserId, work.JobId, done, name, cancellationToken);
-        }
-        catch (Exception exception) when (exception is not OperationCanceledException)
-        {
-            logger.LogError(exception, "The push for import job {JobId} failed", work.JobId);
-        }
+        await jobs.TellAsync(work.UserId, work.JobId, failure is null, name, cancellationToken);
     }
 }

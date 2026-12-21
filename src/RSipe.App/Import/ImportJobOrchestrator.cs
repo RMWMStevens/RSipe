@@ -128,17 +128,17 @@ public sealed class ImportJobOrchestrator(
         {
             if (await FailedAsync(job.Id, AiImportReason.Stopped, cancellationToken))
             {
-                await TellStoppedAsync(job.UserId, job.Id, cancellationToken);
+                await TellAsync(job.UserId, job.Id, false, null, cancellationToken);
             }
         }
     }
 
-    // A push that fails is logged and never changes the job.
-    private async Task TellStoppedAsync(int userId, int jobId, CancellationToken cancellationToken)
+    /// <summary>Sends the member the push for a job that ended. A push that fails is logged and never changes the job.</summary>
+    internal async Task TellAsync(int userId, int jobId, bool done, string? name, CancellationToken cancellationToken)
     {
         try
         {
-            await notices.SendAsync(userId, jobId, false, null, cancellationToken);
+            await notices.SendAsync(userId, jobId, done, name, cancellationToken);
         }
         catch (Exception exception) when (exception is not OperationCanceledException)
         {
