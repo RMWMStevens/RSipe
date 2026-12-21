@@ -7,7 +7,7 @@ Source: the feature "Offline use: design and build", on 2026-12-20 and 2026-12-2
 **Decision:** yes: the app works offline also for adding recipes, and the server features are disabled, with a reason shown (Roel, 2026-12-20, from the autopilot question).
 
 **Alternatives**
-- Not recorded, to fill in with Roel.
+- No other options were weighed: Roel's wish.
 
 **Why:** Roel's wish of 2026-12-20 08:16. **Undo:** hard once drafts live on devices.
 
@@ -16,7 +16,7 @@ Source: the feature "Offline use: design and build", on 2026-12-20 and 2026-12-2
 **Decision:** a notice, then an icon next to the logo and the name in the top bar (WCAG 2.2 AA: a text alternative, not colour alone), instead of a banner that stays (Roel, 2026-12-20, from the autopilot question).
 
 **Alternatives**
-- Not recorded, to fill in with Roel.
+- No other options were weighed: Roel's wish.
 
 **Why:** Roel's wish of 2026-12-20 08:19. **Undo:** easy.
 
