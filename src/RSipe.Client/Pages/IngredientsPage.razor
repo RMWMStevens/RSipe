@@ -3,8 +3,8 @@
 @using RSipe.Lib.Text
 @implements IDisposable
 @inject AccountStore Account
-@inject IngredientAdminApi Api
-@inject ApiStatus Connection
+@inject IngredientAdminApi Ingredients
+@inject ApiStatus Api
 @inject StartTimeStore StartTimes
 @inject WideScreen Wide
 @inject IStringLocalizer<Strings> Text
@@ -22,7 +22,7 @@
     }
 </div>
 
-@if (Connection.IsUnreachable)
+@if (Api.IsUnreachable)
 {
     <p class="note" role="alert">@Text["NeedsConnection"]</p>
 }
@@ -191,13 +191,13 @@ else
     {
         Wide.Start();
         Wide.Changed += OnWideChanged;
-        Connection.Changed += OnConnectionChanged;
+        Api.Changed += OnConnectionChanged;
     }
 
     public void Dispose()
     {
         Wide.Changed -= OnWideChanged;
-        Connection.Changed -= OnConnectionChanged;
+        Api.Changed -= OnConnectionChanged;
     }
 
     private void OnConnectionChanged() => _ = InvokeAsync(StateHasChanged);
@@ -275,7 +275,7 @@ else
     private async Task LoadAsync()
     {
         _gone = false;
-        var result = await Api.ListAsync();
+        var result = await Ingredients.ListAsync();
         if (result.IsOk)
         {
             _all = result.Value;
@@ -354,7 +354,7 @@ else
         _addFailed = false;
         try
         {
-            var result = await Api.AddAsync(_draft.ToSave());
+            var result = await Ingredients.AddAsync(_draft.ToSave());
             if (result.Outcome == ApiOutcome.SignedOut)
             {
                 await Account.SessionEndedAsync();

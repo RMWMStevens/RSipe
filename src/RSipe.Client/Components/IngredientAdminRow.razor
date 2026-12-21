@@ -1,6 +1,6 @@
 @using RSipe.Lib.Ingredients
 @inject AccountStore Account
-@inject IngredientAdminApi Api
+@inject IngredientAdminApi Ingredients
 @inject IStringLocalizer<Strings> Text
 @inject IStringLocalizer<IngredientStrings> Words
 
@@ -291,7 +291,7 @@
         _message = null;
         try
         {
-            var result = await Api.ChangeAsync(Item.Id, _draft.ToSave());
+            var result = await Ingredients.ChangeAsync(Item.Id, _draft.ToSave());
             if (await Failed(result))
                 return;
 
@@ -325,7 +325,7 @@
         _replaceWith = 0;
         _replaceMissing = false;
         _message = null;
-        var result = await Api.UsageAsync(Item.Id);
+        var result = await Ingredients.UsageAsync(Item.Id);
         if (await Failed(result))
             return;
 
@@ -354,7 +354,7 @@
         _message = null;
         try
         {
-            var result = await Api.RemoveAsync(Item.Id, _replaceWith == 0 ? null : _replaceWith);
+            var result = await Ingredients.RemoveAsync(Item.Id, _replaceWith == 0 ? null : _replaceWith);
             if (await Failed(result))
                 return;
 

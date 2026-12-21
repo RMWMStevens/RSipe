@@ -2,7 +2,7 @@
 @using RSipe.Lib.Ingredients
 @inject IStringLocalizer<IngredientStrings> Words
 @inject IStringLocalizer<FoodStrings> Food
-@inject IngredientAdminApi Api
+@inject IngredientAdminApi Ingredients
 
 @* The fields of the admin's add and edit form of an ingredient: both names and plurals, the diet, the allergens, and the nutrition (the NEVO food and the grams per piece). A name
    that the translation service made says so under its field. Not a <form>: the page's buttons save. The names bind on every
@@ -209,7 +209,7 @@
         _searchFailed = false;
         try
         {
-            var result = await Api.SearchNevoAsync(_query.Trim());
+            var result = await Ingredients.SearchNevoAsync(_query.Trim());
             _found = result.Outcome == ApiOutcome.Ok ? result.Value : null;
             _searchFailed = result.Outcome != ApiOutcome.Ok;
         }

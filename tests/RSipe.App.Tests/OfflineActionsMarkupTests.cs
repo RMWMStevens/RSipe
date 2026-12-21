@@ -24,7 +24,7 @@ public sealed class OfflineActionsMarkupTests
     [InlineData("Pages/People.razor", "Api")]
     [InlineData("Pages/ContributedVariationPage.razor", "Api")]
     [InlineData("Pages/ImportPage.razor", "Api")]
-    [InlineData("Pages/IngredientsPage.razor", "Connection")]
+    [InlineData("Pages/IngredientsPage.razor", "Api")]
     [InlineData("Scanning/ProductPage.razor", "Api")]
     [InlineData("Components/SignInForm.razor", "Api")]
     public void ServerPage_ShowsTheReasonInsteadOfItsContent(string file, string status)
