@@ -57,4 +57,6 @@ Source: the features "Light mode" and "Import page: short title, photo picker, i
 - **The pill with "Device" (chosen):** one look for every three-way choice; "Same as device" wraps the pill on a phone, "Device" fits (measured on the mockup).
 - The radio rows with "Same as device": the old look, and the long word wraps.
 
-**Why:** one look for every three-way choice. **Undo:** easy, client. **Replaces** [record 1](#1-how-does-someone-pick-light-mode) for the word and the look; the three choices and the default stay.
+**Why:** one look for every three-way choice. **Undo:** easy, client.
+
+**Replaces** [record 1](#1-how-does-someone-pick-light-mode) for the word and the look; the three choices and the default stay.
