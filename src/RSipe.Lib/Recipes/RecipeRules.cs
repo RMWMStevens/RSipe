@@ -110,7 +110,7 @@ public static partial class RecipeRules
     }
 
     // A gap may stay in a draft, but a published recipe holds none: the author fills the spot the reader
-    // left open. The new ingredient name is refused on every save already (<see cref="CheckIngredientLine"/>).
+    // left open. The new ingredient name is refused on every save already (CheckIngredientLine).
     private static void CheckGaps(List<RuleError> errors, RecipeSave recipe)
     {
         Gap(errors, "name", recipe.Name);
