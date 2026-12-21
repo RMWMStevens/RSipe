@@ -262,10 +262,10 @@ Source: project notes, the features "Bug list 2026-12-13" and "CI minutes: faste
 
 ## 24. Does a push to main still run the .NET tests and the format check?
 
-**Decision:** no. The `Test` and `Check formatting` steps of `ci.yml` run only in a run started by hand, never on a push to main; the checks the builder runs on the PC before a merge (`dotnet test RSipe.slnx`, `dotnet format RSipe.slnx --verify-no-changes`) are the test and format run (Roel, 2026-12-21, in the feature note).
+**Decision:** no. The `Test` and `Check formatting` steps of `ci.yml` run only in a run started by hand, never on a push to main; the checks the builder runs on the PC before a merge are the test and format run (Roel, 2026-12-21, in the feature note).
 
 **Alternatives**
-- **Skip both on main (chosen):** a push to main takes about 5 min 15 s instead of 14 min 55 s (estimate from run 50805419806; the first run after the Actions budget returns measures it).
+- **Skip both on main (chosen):** a push to main takes about 5 min 15 s instead of 14 min 55 s (estimate from run 50805419806; the first run measures it).
 - A deploy-only run on main plus a size-only run for branches: not chosen; an idea for later.
 - Leave as is: every push to main keeps costing about 15 min of Actions time.
 
