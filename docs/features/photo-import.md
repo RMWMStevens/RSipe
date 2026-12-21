@@ -1,12 +1,12 @@
 # Photo import and messy text
 
-A member can start a recipe from one to three photos of one recipe, or from pasted text that has no headings. An AI model reads it (Mistral 5 Flash, through `RSipe.Providers.Mistral`). A photo import runs in the background as a job: the upload answers at once, and the read becomes a card on Home that opens in the [editor](recipe-editor.md#the-editor) as a draft, as every [import](import.md) does. Text keeps its wait on the page. Requirements: import R13 to R19 (the notes outside the repo).
+A member can start a recipe from one to three photos of one recipe, or from pasted text that has no headings. An AI model reads it (Mistral 5 Flash, through `RSipe.Providers.Mistral`). A photo import runs in the background as a job: the upload answers at once, and the read becomes a card on Home that opens in the [editor](recipe-editor.md#the-editor) as a draft, as every [import](import.md) does. Text waits on the page. Requirements: import R13 to R19 (the notes outside the repo).
 
 ## What the user sees
 
 - **Photo tab** on the import page, after Link and Text: a file field (`accept="image/*" multiple`, 1 to 3 photos), the bold line "One import is one recipe.", a hint that says the photos are of one recipe in page order, read in the background by an AI service (Mistral, in the EU), and not stored, "Language of the recipe", and the Import button. No photo picked shows "Pick a photo first."; more than 3 shows "Pick at most 3 photos of one recipe." and sends nothing.
-- **After Import** the member goes to Home, where the import is the first card of the recipe list. A link or text import still opens the editor at once.
-- **Text tab:** text with an ingredients or a steps heading is read in the browser and never leaves the device. Text with no heading goes to the AI instead, because the parser only guesses at it (`RecipeTextParser.HasHeadings`). A text read still waits on the page and stops after 25 s (see [Settings](#settings)).
+- **After Import** the member goes to Home, where the import is the first card of the recipe list. A link or text import opens the editor at once.
+- **Text tab:** text with an ingredients or a steps heading is read in the browser and never leaves the device. Text with no heading goes to the AI instead, because the parser only guesses at it (`RecipeTextParser.HasHeadings`). A text read waits on the page and stops after 25 s (see [Settings](#settings)).
 - **The cards on Home** (`ImportJobCards`, between the Pinned row and the list, in the All and Mine views, not in Others and not while a search text is set):
   - *Reading:* not a link, with `role="status"`, "Reading 1 photo…" or "Reading {n} photos…" and the time since the upload (m:ss). No button: a read cannot be stopped.
   - *Done:* a link with the read's recipe name (or "Recipe from photo") and the Draft badge. A tap opens the draft in the editor, with the import banner and the check marks, as a link import does. The first save deletes the job and its card; leaving without a save keeps the card.
