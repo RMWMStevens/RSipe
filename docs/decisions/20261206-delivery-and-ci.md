@@ -311,6 +311,6 @@ Source: project notes, the features "Bug list 2026-12-13" and "CI minutes: faste
 - A deploy-only main run plus a size-only branch run: not chosen; idea for later.
 - Leave as is: a push to main keeps costing about 15 min.
 
-**Why:** Actions minutes on GitHub Free are too few; the pipeline is mainly there to deploy, not to test. The risk: two PRs that pass alone can break each other, and nothing tests the merge result before it deploys; a compile error still fails the build and publish. **Undo:** easy, drop the two `if` conditions.
+**Why:** Actions minutes are too few; the pipeline is mainly there to deploy, not to test. The risk: two PRs that pass alone can break each other, and nothing tests the merge result before it deploys; a compile error still fails the build and publish. **Undo:** easy, drop the two `if` conditions.
 
 **Replaces** [record 1](#1-how-does-a-release-reach-the-server), in part.
