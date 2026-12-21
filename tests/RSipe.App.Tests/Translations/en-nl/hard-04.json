@@ -1,0 +1,80 @@
+{
+ "id": "hard-04",
+ "traps": [
+  "pâte à choux",
+  "crème pâtissière",
+  "fleur de sel",
+  "ribbon stage",
+  "temper",
+  "knob of butter",
+  "dry pan caramel",
+  "switched-off oven",
+  "V-shape",
+  "puffs collapse"
+ ],
+ "request": {
+  "from": "en",
+  "texts": {
+   "name": "Pâte à choux with crème pâtissière and salted caramel",
+   "description": "Light, crisp choux puffs filled with vanilla pastry cream, finished with a salted caramel drizzle. A classic that rewards patience. Makes 24. Contains wheat, eggs, milk and butter.",
+   "line:0:section": "Choux",
+   "line:1:note": "cubed",
+   "line:2:note": "sifted",
+   "line:3:note": "at room temperature, beaten",
+   "line:4:section": "Crème pâtissière",
+   "line:5:note": "whole, split and scraped",
+   "line:6:note": "sifted",
+   "line:7:note": "yolks only",
+   "line:8:section": "Salted caramel",
+   "line:9:note": "fleur de sel",
+   "line:10:note": "warm",
+   "step:0": "Bring the water, butter, salt and sugar to a full boil in a saucepan. Tip in the flour all at once and beat vigorously with a wooden spoon over medium heat until the dough pulls away from the sides and a thin film forms on the pan bottom.",
+   "step:1": "Transfer to a bowl and beat in the eggs one at a time. The dough is ready when it falls from the spatula in a V-shape, glossy and slow to drop (the ribbon stage). You may not need the last egg.",
+   "step:2": "Pipe 4 cm mounds onto lined trays, smooth the peaks with a wet finger and bake at 200°C for 15 minutes, then lower to 170°C for 20 more. Do not open the oven door early, or the puffs will collapse.",
+   "step:3": "Prick each puff with a skewer to let the steam out and dry them in the switched-off oven for 10 minutes.",
+   "step:4": "For the crème pâtissière, heat the milk with the vanilla bean. Whisk the yolks, sugar and cornstarch until pale, temper with the hot milk, return to the pan and cook, whisking, until it thickens and a single bubble breaks. Strain, stir in a knob of butter and press cling film onto the surface.",
+   "step:5": "Melt 200 g sugar in a dry pan to a deep amber without stirring, swirling only. Off the heat carefully whisk in the warm cream (it will spit), then the fleur de sel. Cool until it ribbons.",
+   "step:6": "Fill the choux using a small round nozzle through the base, dip the tops into the caramel and let set. Serve within the hour so they keep their crunch."
+  },
+  "glossary": [
+   {
+    "nl": "eieren",
+    "en": "eggs"
+   },
+   {
+    "nl": "slagroom",
+    "en": "cream"
+   },
+   {
+    "nl": "melk",
+    "en": "milk"
+   },
+   {
+    "nl": "suiker",
+    "en": "sugar"
+   }
+  ],
+  "names": {
+   "n0": {
+    "name": "vanilla bean",
+    "from": "en"
+   },
+   "n1": {
+    "name": "fleur de sel",
+    "from": "en"
+   },
+   "n2": {
+    "name": "cornstarch",
+    "from": "en"
+   },
+   "n3": {
+    "name": "pastry cream",
+    "from": "en"
+   },
+   "n4": {
+    "name": "choux puff",
+    "from": "en"
+   }
+  }
+ }
+}

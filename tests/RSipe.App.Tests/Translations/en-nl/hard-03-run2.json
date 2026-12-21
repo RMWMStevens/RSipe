@@ -1,0 +1,11 @@
+{
+ "id": "hard-03",
+ "run": 2,
+ "status": 200,
+ "seconds": 21.1,
+ "usage": {
+  "prompt_tokens": 892,
+  "completion_tokens": 3898
+ },
+ "content": "{\"texts\":{\"name\":\"Koreaanse gefrituurde kip met gochujangglazuur en snelle kimchisla\",\"description\":\"Dubbel gefrituurde kippenvleugels met een plakkerig, pittig-zoet glazuur. De sla snijdt door de rijke smaak. Voor 4 personen. Bevat soja, sesam en tarwe.\",\"line:0:section\":\"Kip\",\"line:1:note\":\"in drumettes en platte stukken verdeeld\",\"line:2:note\":\"of aardappelzetmeel\",\"line:3:note\":\"indien nodig glutenvrij\",\"line:4:section\":\"Glazuur\",\"line:5:note\":\"Koreaanse rode chilipasta\",\"line:6:note\":\"puur, niet 'gekruide rijstwijnazijn'\",\"line:7:note\":\"mirin of honing\",\"line:8:note\":\"geroosterd\",\"line:9:section\":\"Sla\",\"line:10:note\":\"Chinese kool, fijngesneden\",\"line:11:note\":\"kant-en-klaar, uitgelekt en gehakt\",\"line:12:note\":\"in julienne gesneden\",\"step:0\":\"Dep de kippenvleugels heel droog met keukenpapier. Meng ze met zout, peper en de maïzena tot ze er bestoven uitzien in plaats van nat.\",\"step:1\":\"Verhit de olie in een diepe pan tot 150°C. Frituur de vleugels in porties 10 minuten en schep ze daarna op een rooster. Ze zullen er bleek uitzien; dat klopt.\",\"step:2\":\"Verhoog de temperatuur van de olie tot 190°C. Frituur de vleugels opnieuw 4 tot 5 minuten, tot ze knetteren en hol klinken als je erop tikt. Laat uitlekken.\",\"step:3\":\"Laat in een kleine steelpan de gochujang, sojasaus, rijstazijn, mirin, knoflook en gember 3 minuten sudderen, tot het mengsel aan een lepel blijft plakken en glanzend wordt. Laat het niet aanbranden.\",\"step:4\":\"Schep de hete vleugels om met het glazuur tot elk hoekje een glanzend laagje heeft. Bestrooi met sesamzaadjes en lente-ui in ringetjes.\",\"step:5\":\"Meng voor de sla de Chinese kool, kimchi, wortel en een scheutje van het kimchivocht. Maak aan met sesamolie en een snufje suiker en laat 10 minuten slinken. Breng op smaak met zout, een scheutje limoensap of extra pit.\"},\"names\":{\"n0\":\"gochujang\",\"n1\":\"mirin\",\"n2\":\"Chinese kool\",\"n3\":\"kimchi\",\"n4\":\"sesamzaadjes\"}}"
+}

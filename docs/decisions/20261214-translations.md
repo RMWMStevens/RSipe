@@ -91,3 +91,46 @@ Source: the features "Recipe translations" and "Seen nearby: UI and accessibilit
 - One pull request.
 
 **Why:** the first one is small and turns translations on. **Undo:** n/a: the order only.
+
+## 9. What does a translation do with a unit word in a step?
+
+**Decision:** translate the word and keep the number and measure: tbsp = el, tsp = tl, cup = kop, and back; 2 inch stays 2 inch (Roel, 2026-12-21, from the autopilot question).
+
+**Alternatives**
+- **Translate the word, keep the measure (chosen):** the same words as the ingredient list, and the number check stays exact.
+- Keep the unit as written: today's prompt does that, and a Dutch reader sees "tbsp" mixed in.
+- Convert to metric (1 cup = 250 ml): both models got conversions wrong in the test.
+
+**Why:** one word per measure in both languages, so a program check can compare them exactly. **Undo:** cheap: a prompt line and a check rule.
+
+## 10. Which direction gets the word-list check?
+
+**Decision:** both directions, English to Dutch and Dutch to English, with the English list decided from the kit test first (Roel, 2026-12-21, from the autopilot question).
+
+**Alternatives**
+- **Both, the English list tested first (chosen):** the Dutch-to-English test showed 1.5% false flags per text with an allow list, precise enough.
+- Dutch list only: English later, unmeasured.
+- Both now, unmeasured: the English check might flag too much.
+
+**Why:** only English to Dutch was measured at first; the test settled the English side. **Undo:** cheap: one direction's rules.
+
+## 11. Does a word that is also in the source pass the check?
+
+**Decision:** no: a source word is flagged too, with a short allow list in the code for loanwords cooks use as they are (Roel, 2026-12-21, from the autopilot question).
+
+**Alternatives**
+- **Source words flagged, with an allow list (chosen):** catches English left in, such as "hot sauce"; 17 of 18 hard recipes need a fix call against 10 of 18 when source words pass.
+- Source words pass: fewer fix calls, but misses English left in.
+
+**Why:** the visible defect is a word left in the wrong language. **Undo:** cheap: one rule.
+
+## 12. What happens to a text still flagged after the fix call?
+
+**Decision:** store the version with fewer flags; readers see it with "Machine translated · Show original" as today; the log counts it without words; no new call until the text changes (Roel, 2026-12-21, from the autopilot question).
+
+**Alternatives**
+- **Store the better version, no new call (chosen):** no repeat cost, and the reader already has a way to the original.
+- Show the original and try again hourly: a call an hour, forever.
+- Store it and mark it for a later corrections screen: a new column.
+
+**Why:** no repeat cost and no new screen. **Undo:** cheap.

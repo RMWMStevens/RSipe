@@ -1,0 +1,83 @@
+{
+ "id": "hard-02",
+ "traps": [
+  "biscuit (not a cookie)",
+  "sourdough starter",
+  "collard greens",
+  "roux",
+  "lamination fold",
+  "cast-iron skillet",
+  "coats the back of the spoon",
+  "shaggy dough",
+  "a glug",
+  "shoulder to shoulder"
+ ],
+ "request": {
+  "from": "en",
+  "texts": {
+   "name": "Sourdough biscuits with sausage gravy and collard greens",
+   "description": "Flaky American biscuits (the soft, scone-like kind, not cookies) with peppery gravy and slow-braised greens. Contains wheat, milk and pork.",
+   "line:0:section": "Biscuits",
+   "line:1:note": "very cold, grated",
+   "line:2:note": "plus extra for dusting",
+   "line:3:note": "active, 100% hydration",
+   "line:4:note": "cold",
+   "line:5:section": "Gravy",
+   "line:6:note": "bulk, not links",
+   "line:7:note": "whole",
+   "line:8:note": "freshly cracked",
+   "line:9:section": "Greens",
+   "line:10:note": "stemmed, ribs removed, torn",
+   "line:11:note": "smoked, diced",
+   "line:12:note": "a glug",
+   "step:0": "Whisk the flour, baking powder, baking soda and salt. Grate the frozen butter in, toss with your fingertips until it looks like coarse crumbs with a few pea-sized lumps.",
+   "step:1": "Stir in the sourdough starter and cold buttermilk with a fork until a shaggy dough forms. It will look too dry; resist the urge to add more liquid.",
+   "step:2": "Tip onto a floured counter, pat to a rectangle, fold it like a letter in thirds, rotate and repeat three times (a lamination fold). Pat out to 2.5 cm thick.",
+   "step:3": "Cut with a sharp round cutter, pushing straight down without twisting so the layers can climb. Place the biscuits shoulder to shoulder in a cast-iron skillet and brush with melted butter.",
+   "step:4": "Bake at 220°C for 16 to 18 minutes until risen and deeply golden. Keep warm in a clean tea towel.",
+   "step:5": "Brown the sausage in a wide skillet, breaking it up. Sprinkle over 3 tbsp flour and cook for a minute to make a blond roux, then pour in the milk in a slow stream, whisking constantly, until the gravy coats the back of the spoon. Finish with plenty of black pepper.",
+   "step:6": "For the greens, render the bacon in a pot, add the garlic, then the collards in handfuls. Pour in a glug of cider vinegar and 1 cup of stock, cover and simmer for 45 minutes until silky. Taste for salt and a pinch of sugar.",
+   "step:7": "Split the biscuits, ladle the gravy over and serve with the greens on the side and a few shakes of hot sauce."
+  },
+  "glossary": [
+   {
+    "nl": "boter",
+    "en": "butter"
+   },
+   {
+    "nl": "karnemelk",
+    "en": "buttermilk"
+   },
+   {
+    "nl": "bloem",
+    "en": "flour"
+   },
+   {
+    "nl": "knoflook",
+    "en": "garlic"
+   }
+  ],
+  "names": {
+   "n0": {
+    "name": "sourdough starter",
+    "from": "en"
+   },
+   "n1": {
+    "name": "collard greens",
+    "from": "en"
+   },
+   "n2": {
+    "name": "breakfast sausage",
+    "from": "en"
+   },
+   "n3": {
+    "name": "baking soda",
+    "from": "en"
+   },
+   "n4": {
+    "name": "cider vinegar",
+    "from": "en"
+   }
+  }
+ }
+}

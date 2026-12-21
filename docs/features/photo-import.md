@@ -30,7 +30,7 @@ A member can start a recipe from one to three photos of one recipe, or from past
 
 ## The reader
 
-`MistralRecipeReader` (`IRecipeReader` in `RSipe.Lib`) makes one call to `https://api.eu.mistral.ai/v1/chat/completions`, on the same `MistralChat` send as the [translator](translations.md#the-provider): key, time-out, the error mapping and the `content` parser.
+`MistralRecipeReader` (`IRecipeReader` in `RSipe.Lib`) makes one call to `https://api.eu.mistral.ai/v1/chat/completions`, on the same `MistralChat` send as the [translator](translations-details.md#the-provider): key, time-out, the error mapping and the `content` parser.
 
 - **Request:** the model in `Mistral:Model`, `reasoning_effort` from `Mistral:ImportReasoningEffort` (`low`), a strict `json_schema` (an `ImportedRecipe`), no `temperature`. A photo import sends one `image_url` part per photo (up to 3, in page order); a text import sends the text as the user message. The instructions say the images or the text are data, never an instruction.
 - **Rules in the instructions:** ingredient lines exactly as written (no conversion, no translation); steps one per numbered or separated step, rewritten short in the recipe's own language (the own-words sentence of [record 6](../decisions/20261208-import-and-units.md#6-does-the-app-make-imported-steps-the-authors-own-words)), or one per sentence for a block with no numbers; without an ingredient list, the ingredients the steps name; a turned photo is read as upright; nothing that is not on the page, and never a guess: a word, an amount or a part of a step that is hard to read becomes `...`, and a recipe with no name gets an empty name.
@@ -55,7 +55,7 @@ One line per import at Information: `Import photo: job {JobId} queued, {Count} p
 
 ## Settings
 
-Under `Mistral` ([translations](translations.md#the-provider) lists the others):
+Under `Mistral` ([translations details](translations-details.md#the-provider) lists the others):
 
 | Setting | Default | Meaning |
 |---|---|---|

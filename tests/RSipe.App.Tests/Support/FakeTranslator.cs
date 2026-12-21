@@ -20,6 +20,12 @@ public sealed class FakeTranslator : ITranslator
     /// <summary>Runs while a call is under way, before the answer: what a member can do while the provider works.</summary>
     public Func<Task>? DuringCall { get; set; }
 
+    /// <summary>
+    /// Answers a call with this instead of the default, by call index (0-based) and request; null keeps the default answer.
+    /// The func may throw a <see cref="TranslationException"/>, as a failing provider does.
+    /// </summary>
+    public Func<int, TranslationRequest, TranslationResult?>? Override { get; set; }
+
     public int InputTokens { get; set; } = 120;
 
     public int OutputTokens { get; set; } = 80;
@@ -33,6 +39,11 @@ public sealed class FakeTranslator : ITranslator
         if (DuringCall is { } during)
         {
             await during();
+        }
+
+        if (Override is { } over && over(Calls.Count - 1, request) is { } overridden)
+        {
+            return overridden;
         }
 
         var target = request.From.Target();

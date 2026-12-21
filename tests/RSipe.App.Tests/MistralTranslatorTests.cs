@@ -231,6 +231,57 @@ public sealed class MistralTranslatorTests
         Assert.IsType<MistralTranslator>(Build("Mistral:ApiKey", "key", registered: true).GetService<ITranslator>());
     }
 
+    [Fact]
+    public void BuildBody_ThePrompt_HasTheUnitRuleAndTheGlossaryLine()
+    {
+        var body = MistralTranslator.BuildBody(new MistralOptions { ApiKey = "test-key" }, Request());
+        using var document = JsonDocument.Parse(body.ToJsonString());
+        var system = document.RootElement.GetProperty("messages")[0].GetProperty("content").GetString()!;
+        Assert.Contains("el = tbsp, tl = tsp, kopje = cup", system, StringComparison.Ordinal);
+        Assert.Contains("never convert to another unit", system, StringComparison.Ordinal);
+        Assert.Contains("half-and-half", system, StringComparison.Ordinal);
+        Assert.Contains("maïsgrits", system, StringComparison.Ordinal);
+        Assert.Contains("gietijzeren braadpan", system, StringComparison.Ordinal);
+        Assert.Contains("kraagkool", system, StringComparison.Ordinal);
+        Assert.Contains("raisins in brandy", system, StringComparison.Ordinal);
+        Assert.Contains("marrowfat peas", system, StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public void BuildBody_AFixCall_SendsOnlyTheFlaggedTextsWithTheirPreviousAnswerAndFlags()
+    {
+        var request = new TranslationRequest(
+            TextLanguage.English,
+            new Dictionary<string, string> { ["step:0"] = "Mix the chicken." },
+            [new GlossaryEntry("kip", "chicken")],
+            [],
+            new Dictionary<string, string> { ["step:0"] = "Meng de chicken." },
+            new Dictionary<string, IReadOnlyList<string>> { ["step:0"] = new List<string> { "chicken" } });
+        var body = MistralTranslator.BuildBody(new MistralOptions { ApiKey = "test-key" }, request);
+        using var document = JsonDocument.Parse(body.ToJsonString());
+        var messages = document.RootElement.GetProperty("messages");
+        var system = messages[0].GetProperty("content").GetString()!;
+        Assert.Contains("\"previous\"", system, StringComparison.Ordinal);
+        Assert.Contains("\"flagged\"", system, StringComparison.Ordinal);
+        using var input = JsonDocument.Parse(messages[1].GetProperty("content").GetString()!);
+        Assert.Equal("Mix the chicken.", input.RootElement.GetProperty("texts").GetProperty("step:0").GetString());
+        Assert.Equal("Meng de chicken.", input.RootElement.GetProperty("previous").GetProperty("step:0").GetString());
+        Assert.Equal("chicken", input.RootElement.GetProperty("flagged").GetProperty("step:0")[0].GetString());
+        Assert.Empty(input.RootElement.GetProperty("names").EnumerateObject());
+    }
+
+    [Fact]
+    public void BuildBody_ANormalCall_HasNoPreviousAndNoFlagged()
+    {
+        var body = MistralTranslator.BuildBody(new MistralOptions { ApiKey = "test-key" }, Request());
+        using var document = JsonDocument.Parse(body.ToJsonString());
+        var messages = document.RootElement.GetProperty("messages");
+        Assert.DoesNotContain("\"previous\"", messages[0].GetProperty("content").GetString()!, StringComparison.Ordinal);
+        using var input = JsonDocument.Parse(messages[1].GetProperty("content").GetString()!);
+        Assert.False(input.RootElement.TryGetProperty("previous", out _));
+        Assert.False(input.RootElement.TryGetProperty("flagged", out _));
+    }
+
     private sealed class StubHandler(Func<HttpRequestMessage, HttpResponseMessage> answer) : HttpMessageHandler
     {
         protected override Task<HttpResponseMessage> SendAsync(HttpRequestMessage request, CancellationToken cancellationToken) =>

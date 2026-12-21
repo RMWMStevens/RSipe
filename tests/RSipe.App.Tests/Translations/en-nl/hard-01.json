@@ -1,0 +1,78 @@
+{
+ "id": "hard-01",
+ "traps": [
+  "schmaltz",
+  "Old Bay",
+  "andouille",
+  "hush puppies",
+  "Dutch oven (not a Dutch thing)",
+  "scallions",
+  "quarts and inches kept?",
+  "175°C kept",
+  "rubbery",
+  "season to taste"
+ ],
+ "request": {
+  "from": "en",
+  "texts": {
+   "name": "Low-country shrimp boil with schmaltz-fried hush puppies",
+   "description": "A Southern-style supper from one pot, finished with Old Bay and a squeeze of lemon. Serves 6. Contains shellfish, wheat and eggs.",
+   "line:0:section": "Boil",
+   "line:1:note": "halved",
+   "line:2:note": "cut into 2-inch rounds",
+   "line:3:note": "husked and snapped in thirds",
+   "line:4:note": "heads on if you can get them",
+   "line:5:section": "Hush puppies",
+   "line:6:note": "fine, not coarse",
+   "line:7:note": "a heaped tablespoon",
+   "line:8:note": "scallions, thinly sliced, whites and greens separate",
+   "line:9:note": "rendered, plus more for frying",
+   "step:0": "Fill a large stockpot with 5 quarts of water, add 1/4 cup Old Bay seasoning, 2 tbsp kosher salt and the halved lemons, then bring to a rolling boil over high heat.",
+   "step:1": "Drop in the potatoes and cook for 10 minutes, until a knife meets just a little resistance. Add the andouille, then the corn, and let it come back to the boil.",
+   "step:2": "Kill the heat, tip in the shrimp and give it a stir. Cover and let it sit for 4 minutes: they should be pink and just opaque, never rubbery.",
+   "step:3": "While the pot sits, whisk the cornmeal, flour, baking powder and a pinch of cayenne in a bowl. In another bowl, beat the buttermilk with the egg, fold in the scallions, then stir everything together until it just comes together. Don't overmix, or the hush puppies turn leaden.",
+   "step:4": "Heat about 2 inches of schmaltz or neutral oil in a Dutch oven to 175°C. Drop in tablespoon-sized dollops and fry for 3 minutes per side until deep golden. Drain on a wire rack and sprinkle with flaky salt.",
+   "step:5": "Drain the boil through a colander, pile everything onto newspaper-lined trays and serve with melted butter, hot sauce and the remaining lemon wedges. Season to taste."
+  },
+  "glossary": [
+   {
+    "nl": "garnalen",
+    "en": "shrimp"
+   },
+   {
+    "nl": "maïs",
+    "en": "corn"
+   },
+   {
+    "nl": "karnemelk",
+    "en": "buttermilk"
+   },
+   {
+    "nl": "citroen",
+    "en": "lemon"
+   }
+  ],
+  "names": {
+   "n0": {
+    "name": "andouille sausage",
+    "from": "en"
+   },
+   "n1": {
+    "name": "Old Bay seasoning",
+    "from": "en"
+   },
+   "n2": {
+    "name": "schmaltz",
+    "from": "en"
+   },
+   "n3": {
+    "name": "scallion",
+    "from": "en"
+   },
+   "n4": {
+    "name": "buttermilk",
+    "from": "en"
+   }
+  }
+ }
+}

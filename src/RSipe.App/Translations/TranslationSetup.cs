@@ -15,6 +15,7 @@ public static class TranslationSetup
         services.Configure<TranslationOptions>(builder.Configuration.GetSection(TranslationOptions.Section));
         services.AddSingleton<TranslationWake>();
         services.AddSingleton<TranslationBudget>();
+        services.AddSingleton<ITranslationCheck, TranslationCheck>();
         services.AddMistral(builder.Configuration);
         services.AddScoped<TranslationOrchestrator>();
         services.AddHostedService<TranslationSweepService>();

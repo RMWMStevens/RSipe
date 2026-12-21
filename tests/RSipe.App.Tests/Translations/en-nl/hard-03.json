@@ -1,0 +1,81 @@
+{
+ "id": "hard-03",
+ "traps": [
+  "gochujang",
+  "kimchi",
+  "napa cabbage",
+  "mirin",
+  "drumettes and flats",
+  "cornstarch",
+  "twice-fried",
+  "lacquered",
+  "julienned",
+  "sounds hollow"
+ ],
+ "request": {
+  "from": "en",
+  "texts": {
+   "name": "Korean fried chicken with gochujang glaze and quick kimchi slaw",
+   "description": "Twice-fried wings with a sticky, spicy-sweet glaze. The slaw cuts through the richness. Serves 4. Contains soy, sesame and wheat.",
+   "line:0:section": "Chicken",
+   "line:1:note": "jointed into drumettes and flats",
+   "line:2:note": "or potato starch",
+   "line:3:note": "gluten-free if needed",
+   "line:4:section": "Glaze",
+   "line:5:note": "Korean red chilli paste",
+   "line:6:note": "pure, not 'rice wine vinegar seasoned'",
+   "line:7:note": "mirin or honey",
+   "line:8:note": "toasted",
+   "line:9:section": "Slaw",
+   "line:10:note": "napa cabbage, finely shredded",
+   "line:11:note": "store-bought, drained and chopped",
+   "line:12:note": "julienned",
+   "step:0": "Pat the wings very dry with paper towels. Toss with salt, pepper and the cornstarch until they look dusty rather than wet.",
+   "step:1": "Heat the oil in a deep pot to 150°C. Fry the wings in batches for 10 minutes, then lift them onto a rack. They will look pale; that is correct.",
+   "step:2": "Raise the oil to 190°C. Fry the wings again for 4 to 5 minutes, until they crackle and sound hollow when tapped. Drain.",
+   "step:3": "In a small saucepan, simmer the gochujang, soy sauce, rice vinegar, mirin, garlic and ginger for 3 minutes, until it clings to a spoon and turns glossy. Don't let it scorch.",
+   "step:4": "Toss the hot wings with the glaze until every nook is lacquered. Scatter with sesame seeds and sliced scallions.",
+   "step:5": "For the slaw, combine the napa cabbage, kimchi, carrot and a splash of the kimchi brine. Dress with sesame oil and a pinch of sugar, and let it wilt for 10 minutes. Adjust with salt, a squeeze of lime or more heat to taste."
+  },
+  "glossary": [
+   {
+    "nl": "kip",
+    "en": "chicken"
+   },
+   {
+    "nl": "knoflook",
+    "en": "garlic"
+   },
+   {
+    "nl": "gember",
+    "en": "ginger"
+   },
+   {
+    "nl": "sojasaus",
+    "en": "soy sauce"
+   }
+  ],
+  "names": {
+   "n0": {
+    "name": "gochujang",
+    "from": "en"
+   },
+   "n1": {
+    "name": "mirin",
+    "from": "en"
+   },
+   "n2": {
+    "name": "napa cabbage",
+    "from": "en"
+   },
+   "n3": {
+    "name": "kimchi",
+    "from": "en"
+   },
+   "n4": {
+    "name": "sesame seeds",
+    "from": "en"
+   }
+  }
+ }
+}

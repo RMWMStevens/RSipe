@@ -1,0 +1,80 @@
+{
+ "id": "hard-06",
+ "traps": [
+  "grits",
+  "stone-ground",
+  "okra",
+  "pimento cheese",
+  "half-and-half",
+  "a stick of butter",
+  "tomato gravy",
+  "roux the colour of peanut butter",
+  "bare simmer",
+  "seize up"
+ ],
+ "request": {
+  "from": "en",
+  "texts": {
+   "name": "Fluffy cheese grits with tomato gravy, pickled okra and pimento cheese",
+   "description": "Creamy stone-ground grits, the Southern comfort food that many Europeans have never tried. Serves 4. Contains milk. Vegetarian.",
+   "line:0:section": "Grits",
+   "line:1:note": "stone-ground, not instant",
+   "line:2:note": "plus a splash",
+   "line:3:note": "extra-sharp, freshly grated",
+   "line:4:note": "a stick (113 g), cubed",
+   "line:5:section": "Tomato gravy",
+   "line:6:note": "ripe, or good canned",
+   "line:7:note": "a heaped teaspoon",
+   "line:8:note": "half-and-half",
+   "line:9:section": "To serve",
+   "line:10:note": "quick-pickled okra",
+   "line:11:note": "pimento cheese: cheddar, mayo and roasted red peppers, mashed together",
+   "step:0": "Bring the water and a big pinch of salt to a simmer. Pour in the grits in a thin stream while whisking so no lumps form.",
+   "step:1": "Lower the heat to a bare simmer, cover, and cook for 40 to 50 minutes, stirring every 10 minutes, adding hot water by the splash if the grits seize up. They are done when they are creamy and the grain has no bite.",
+   "step:2": "Beat in the cheddar and the butter off the heat until silky, then season generously with white pepper and hot sauce.",
+   "step:3": "For the gravy, cook the bacon fat with the flour for 2 minutes to make a roux the colour of peanut butter. Add the tomatoes, a pinch of sugar and the half-and-half and simmer for 12 minutes, crushing the fruit with a spoon. Don't boil it hard.",
+   "step:4": "Spoon the grits into warm bowls, make a well and ladle in the tomato gravy. Top with a dollop of pimento cheese and the pickled okra.",
+   "step:5": "Leftover grits set firm: slice, pan-fry in butter until crisp, and eat for breakfast the next day with a fried egg."
+  },
+  "glossary": [
+   {
+    "nl": "boter",
+    "en": "butter"
+   },
+   {
+    "nl": "tomaat",
+    "en": "tomato"
+   },
+   {
+    "nl": "kaas",
+    "en": "cheese"
+   },
+   {
+    "nl": "water",
+    "en": "water"
+   }
+  ],
+  "names": {
+   "n0": {
+    "name": "grits",
+    "from": "en"
+   },
+   "n1": {
+    "name": "okra",
+    "from": "en"
+   },
+   "n2": {
+    "name": "pimento cheese",
+    "from": "en"
+   },
+   "n3": {
+    "name": "half-and-half",
+    "from": "en"
+   },
+   "n4": {
+    "name": "cheddar",
+    "from": "en"
+   }
+  }
+ }
+}

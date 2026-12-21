@@ -1,0 +1,79 @@
+{
+ "id": "hard-05",
+ "traps": [
+  "pot roast / chuck roast",
+  "dredge",
+  "fond",
+  "deglaze",
+  "bouquet garni",
+  "nappe",
+  "parsnip",
+  "tent with foil",
+  "quoted words kept in quotes",
+  "against the grain"
+ ],
+ "request": {
+  "from": "en",
+  "texts": {
+   "name": "Grandma Rose's \"secret\" Sunday pot roast with root vegetables",
+   "description": "The roast my family argues about every week: some call it pot roast, others 'braised chuck'. Slow, forgiving and good for leftovers. Serves 8. Contains celery and wheat.",
+   "line:0:section": "Roast",
+   "line:1:note": "chuck roast, tied, about 1.8 kg",
+   "line:2:note": "for dredging",
+   "line:3:note": "'Rose's rub': paprika, brown sugar, mustard powder",
+   "line:4:section": "Braise",
+   "line:5:note": "dry red",
+   "line:6:note": "quartered",
+   "line:7:note": "cut in thick coins, \"fork-tender\" by the end",
+   "line:8:note": "peeled, in chunks",
+   "line:9:note": "a couple of sprigs, tied with kitchen string",
+   "step:0": "Heat the oven to 160°C. Pat the roast dry, rub it all over with Rose's rub, then dredge in flour and shake off the excess.",
+   "step:1": "In a Dutch oven, sear the roast in hot oil for 4 minutes per side until a dark crust forms. Don't crowd the pot. Set it aside.",
+   "step:2": "Deglaze with the wine, scraping up every brown bit (that's the fond), and let it reduce by half. Stir in tomato paste, the stock and a splash of Worcestershire sauce.",
+   "step:3": "Nestle the roast back in with the onions, carrots, parsnips and the bouquet garni. The liquid should come about halfway up the meat. Cover tightly and braise for 3 hours.",
+   "step:4": "Check at the 2-hour mark and flip the roast. It's done when a fork twists in with no resistance and the meat shreds on its own, 'falling apart' as Grandma says.",
+   "step:5": "Lift out the meat and vegetables onto a platter and tent with foil. Skim the fat, reduce the braising liquid to a gravy that nappes the spoon, and adjust the seasoning.",
+   "step:6": "Slice against the grain, spoon over the gravy, and (here's Rose's trick) finish with a spoonful of horseradish cream. It's non-negotiable."
+  },
+  "glossary": [
+   {
+    "nl": "wortel",
+    "en": "carrot"
+   },
+   {
+    "nl": "ui",
+    "en": "onion"
+   },
+   {
+    "nl": "rode wijn",
+    "en": "red wine"
+   },
+   {
+    "nl": "bloem",
+    "en": "flour"
+   }
+  ],
+  "names": {
+   "n0": {
+    "name": "chuck roast",
+    "from": "en"
+   },
+   "n1": {
+    "name": "parsnip",
+    "from": "en"
+   },
+   "n2": {
+    "name": "bouquet garni",
+    "from": "en"
+   },
+   "n3": {
+    "name": "Worcestershire sauce",
+    "from": "en"
+   },
+   "n4": {
+    "name": "horseradish cream",
+    "from": "en"
+   }
+  }
+ }
+}

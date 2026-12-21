@@ -10,8 +10,10 @@ namespace RSipe.App.Translations;
 
 /// <summary>
 /// Translates what is waiting: each published recipe whose version is not translated yet, and each contributed variation edited
-/// since its last translation. One provider call per recipe or variation, for the texts without a translation of their original only: a text
-/// whose original has the fingerprint of a stored translation reuses it, also at another position. Never logs a recipe's text.
+/// since its last translation. One provider call per recipe or variation, for the texts without a translation of their original only,
+/// plus one fix call when the check flags texts. A text whose original has the fingerprint of a stored translation reuses it, also at
+/// another position. Every translated text is checked against its source, and the version with fewer flags is stored. Never logs a
+/// recipe's text.
 /// </summary>
 public sealed class TranslationOrchestrator(
     RSipeDbContext database,
@@ -19,6 +21,7 @@ public sealed class TranslationOrchestrator(
     TranslationBudget budget,
     TimeProvider clock,
     ILogger<TranslationOrchestrator> logger,
+    ITranslationCheck check,
     ITranslator? translator = null)
 {
     private const int GlossaryMax = 100;
@@ -181,12 +184,11 @@ public sealed class TranslationOrchestrator(
             return false;
         }
 
+        var request = new TranslationRequest(unit.Language, pending.ToDictionary(key => key, key => unit.Texts[key], StringComparer.Ordinal), glossary, names);
         TranslationResult result;
         try
         {
-            result = await Provider.TranslateAsync(
-                new TranslationRequest(unit.Language, pending.ToDictionary(key => key, key => unit.Texts[key], StringComparer.Ordinal), glossary, names),
-                cancellationToken);
+            result = await Provider.TranslateAsync(request, cancellationToken);
         }
         catch (TranslationException exception)
         {
@@ -207,8 +209,33 @@ public sealed class TranslationOrchestrator(
             return true;
         }
 
-        await NameIngredientsAsync(result.Names, cancellationToken);
+        // The program check of every translated text against its source. A flagged word goes to the provider in the fix call
+        // only; the log counts kinds, never a word or a text.
+        var target = unit.Language.Target();
+        var flagged = new Dictionary<string, List<TranslationFlag>>(StringComparer.Ordinal);
         foreach (var (key, text) in result.Texts)
+        {
+            var flags = check.Flags(unit.Texts[key], text, target, request);
+            if (flags.Count > 0)
+            {
+                flagged[key] = flags.ToList();
+            }
+        }
+
+        var stored = new Dictionary<string, string>(result.Texts, StringComparer.Ordinal);
+        var stopSweep = false;
+        if (flagged.Count > 0)
+        {
+            stopSweep = await FixFlaggedAsync(unit, request, result, flagged, stored, target, cancellationToken);
+            if (await unit.CurrentLanguage() != unit.Language)
+            {
+                logger.LogInformation("Translation of {Unit} is dropped: its language is another one now", unit.Label);
+                return true;
+            }
+        }
+
+        await NameIngredientsAsync(result.Names, cancellationToken);
+        foreach (var (key, text) in stored)
         {
             Store(unit, rows, key, hashes[key], text);
         }
@@ -221,7 +248,77 @@ public sealed class TranslationOrchestrator(
         {
             logger.LogWarning("Translation of {Unit} left {Missing} texts untranslated", unit.Label, pending.Count - result.Texts.Count);
         }
-        return await FinishAsync(unit, complete ? markDone : markTried, markTried, cancellationToken);
+        await FinishAsync(unit, complete ? markDone : markTried, markTried, cancellationToken);
+        return !stopSweep;
+    }
+
+    // One fix call for the flagged texts, taking one unit of the daily cap. Per text the version with fewer flags is stored (a tie
+    // keeps the first); unflagged texts keep the first answer. At the cap, or when the call fails, the first answer is kept.
+    // Returns true when the sweep should stop.
+    private async Task<bool> FixFlaggedAsync(
+        Work unit,
+        TranslationRequest request,
+        TranslationResult result,
+        Dictionary<string, List<TranslationFlag>> flagged,
+        Dictionary<string, string> stored,
+        TextLanguage target,
+        CancellationToken cancellationToken)
+    {
+        if (!budget.TryTake())
+        {
+            logger.LogWarning("Translation of {Unit}: {Flagged} texts flagged; the fix call is skipped: the daily cap of calls is reached", unit.Label, flagged.Count);
+            return true;
+        }
+
+        var fixRequest = new TranslationRequest(
+            unit.Language,
+            flagged.Keys.ToDictionary(key => key, key => unit.Texts[key], StringComparer.Ordinal),
+            request.Glossary,
+            [],
+            flagged.Keys.ToDictionary(key => key, key => result.Texts[key], StringComparer.Ordinal),
+            flagged.ToDictionary(pair => pair.Key, pair => (IReadOnlyList<string>)pair.Value.Select(flag => flag.Word).ToList(), StringComparer.Ordinal));
+
+        TranslationResult fix;
+        try
+        {
+            fix = await Provider.TranslateAsync(fixRequest, cancellationToken);
+        }
+        catch (TranslationException exception)
+        {
+            // A bad answer is about this recipe: go on with the next. The other failures hit every recipe: stop.
+            logger.LogWarning(exception, "Translation of {Unit}: the fix call failed: {Failure}; the first answer is kept", unit.Label, exception.Failure);
+            return exception.Failure != TranslationFailure.BadAnswer;
+        }
+
+        var fixedTexts = 0;
+        var stillFlagged = 0;
+        foreach (var (key, firstFlags) in flagged)
+        {
+            if (fix.Texts.TryGetValue(key, out var fixedText))
+            {
+                var fixFlags = check.Flags(unit.Texts[key], fixedText, target, request);
+                if (fixFlags.Count < firstFlags.Count)
+                {
+                    stored[key] = fixedText;
+                    fixedTexts++;
+                    continue;
+                }
+            }
+
+            stillFlagged++;
+        }
+
+        var kinds = flagged.Values.SelectMany(flags => flags).GroupBy(flag => flag.Kind).ToDictionary(group => group.Key, group => group.Count());
+        logger.LogInformation(
+            "Translation of {Unit}: the check flagged {Flagged} texts ({Kinds}); the fix call fixed {Fixed}, {Still} still flagged; {InputTokens} tokens in, {OutputTokens} out",
+            unit.Label,
+            flagged.Count,
+            string.Join(", ", kinds.OrderBy(pair => pair.Key).Select(pair => $"{pair.Key} {pair.Value}")),
+            fixedTexts,
+            stillFlagged,
+            fix.Usage.InputTokens,
+            fix.Usage.OutputTokens);
+        return false;
     }
 
     // Saves the work, then marks the recipe or variation as done. A write that fails (the recipe was deleted meanwhile, a name is taken) is logged and skipped.

@@ -55,6 +55,9 @@ public sealed class AppFactory : WebApplicationFactory<Program>
     /// <summary>A translation service for the app to use, such as <see cref="FakeTranslator"/>. Without one the app translates nothing.</summary>
     public ITranslator? Translator { get; init; }
 
+    /// <summary>The translation check for the app to use, such as the real <see cref="TranslationCheck"/>. Without one a no-op is used.</summary>
+    public ITranslationCheck? Check { get; init; }
+
     /// <summary>A recipe reader for the app to use, such as <see cref="FakeRecipeReader"/>. Without one the app has none, as with no <c>Mistral__ApiKey</c>.</summary>
     public IRecipeReader? RecipeReader { get; init; }
 
@@ -152,6 +155,7 @@ public sealed class AppFactory : WebApplicationFactory<Program>
             services.AddSingleton(ProductSource ?? new NoNetworkProductSource());
             services.RemoveAll<IPushSender>();
             services.AddSingleton<IPushSender>(Push);
+            services.AddSingleton(Check ?? new NoOpTranslationCheck());
         });
 
         if (!LoginEnabled)
