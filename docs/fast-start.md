@@ -52,7 +52,7 @@ It needs git, the .NET SDK with the `wasm-tools` workload, and Google Chrome. It
 - **The start-times page,** `/app/start-times` in the installed app, shows the last 5 start times and their median: the number R6 sets the target for. See [App start](features/app-start.md). The tools read a start's time from `<html data-start-time>`, which the first render sets on whichever page the app starts.
 - **The AOT recording** answers the health check, `GET /api/v1/me` and the recipe list itself, with a member and 30 synthetic recipes, so the recorded start takes a signed-in member's path: the cached member and list at the first render, then the fresh ones.
 - **Two builds on a phone:** a script in the project notes runs build A and build B on a phone connected over adb, in the order A B B A. Compare builds only within one batch: the phone's speed drifted 5 to 8% between batches.
-- **Two builds in CI:** the [start-time check](features/deployment.md#start-time-check) compares a PR's cached start with its base's on a GitHub runner, when the PR gets the label `start-time`.
+- **Two builds in CI:** the [start-time check](features/start-time-check.md) compares a PR's cached start with its base's on a GitHub runner, when the PR gets the label `start-time`.
 - **The first download:** CI reports its size and fails above 3050 KiB. See [Deployment](features/deployment.md#download-size).
 
 ## Files

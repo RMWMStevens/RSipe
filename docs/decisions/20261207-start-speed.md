@@ -1,6 +1,6 @@
 # Start speed and the start animation
 
-Source: project notes and the features "Small whole-app fixes", "Seen nearby: CI, tools and tests" and "Week plan, freezer reminders, add to shopping list", 2026-12-07 to 2026-12-15. Only Roel's decisions are here.
+Source: project notes and the features "Small whole-app fixes", "Seen nearby: CI, tools and tests", "Week plan, freezer reminders, add to shopping list" and "Fix the download size check on main after the photo import merge", 2026-12-07 to 2026-12-21. Only Roel's decisions are here.
 
 ## 1. What should the start animation do when the system asks for less motion?
 
@@ -194,3 +194,13 @@ Source: project notes and the features "Small whole-app fixes", "Seen nearby: CI
 - Use the new list and raise the budget.
 
 **Why:** the gain is inside the spread and the budget would break. **Undo:** easy: record again and measure.
+
+## 16. How does main get back under the download budget?
+
+**Decision:** a size cut in the client, not a higher budget (Roel, 2026-12-21, from a note line).
+
+**Alternatives**
+- **Size cut (chosen):** `RSipeJsonContext` defaults to `Metadata`, the 4 written types keep `Default`, 3039.3 KiB local at `ef5ed142` against `main`'s 3045.9.
+- Raise the budget: rejected, the budget should keep failing on growth ([record 14](#14-may-the-download-budget-go-up-for-the-nutrition-block)).
+
+**Why:** CI on `main` measured 3051.0 KiB against the 3050 KiB budget, so the deploy was skipped; a local publish counts about 5 KiB less than CI, so the branch had passed locally. **Undo:** the mode attributes in `RSipeJsonContext.cs`.

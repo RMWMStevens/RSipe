@@ -1,0 +1,15 @@
+# Start-time check
+
+`.github/workflows/start-time.yml` checks that a pull request does not make a start from the cache slower. It runs only on demand: when a pull request that changes `src/`, `tools/`, the build files or the check's own files gets the label `start-time` (`gh pr edit <number> --add-label start-time`). For another run, remove the label and add it again. A run takes 8 to 11 minutes (the 5 successful runs from 8 to 15 Dec 2026 took 8.2 to 10.7 minutes from start to end), and the comparison on a phone (see [Checks before a merge](deployment.md#checks-before-a-merge)) measures the start before a PR leaves draft.
+
+1. It checks out the PR's merge commit, and the base (the merge commit's first parent) in a second folder.
+2. It publishes both with `.github/scripts/publish-app.sh`, the script the [build job](deployment.md#on-github-actions) uses for the release. Both use the PR's copy of the script, so a change to the script itself is not measured. Each tree gets the SDK and the `wasm-tools` workload set of its own `global.json`, as the build job does, and is published from its own folder, because `dotnet` takes the SDK from the `global.json` of the folder it runs in. So a PR that moves the SDK is compared with a base that still builds with the old one: the base's lock files fail a locked restore with the new SDK. The base is published first, since the PR's workload set replaces the base's when only the patch version differs (one SDK feature band).
+3. It builds the PR's migration bundle and runs it once on a new SQLite file. Both builds use that file.
+4. `tools/measure-start/compare-start.mjs` runs the builds in the order base, PR, PR, base. Each run starts the build and opens it in Google Chrome with a new profile (made by `tools/chrome-profile.mjs`, which stores Chrome's Windows password answer so a PC does not log a failed sign-in), a Dutch browser language, a 412 x 915 window and a dark colour scheme, so the base and the PR draw the same palette. One visit installs the app, then warm-up starts follow: three in the first run, one in the others. Then it counts 5 starts from the cache, each in a new tab with a 4x CPU slowdown. The number is the app's own start time, from `<html data-start-time>`. The app runs as Production with `Login__Enabled=false`, because Production's login needs the mail settings of `app.env`. So the start screen of a PR build says that sign-in is coming: the check measures a start without a signed-in member.
+5. The check fails when the PR's median of 10 starts is more than 10% above the base's. The job summary shows both medians, the change, the largest contentful paint and each run's median.
+
+A red check does not block the merge. Rerun it once to rule out noise. A PR that makes the start slower on purpose says why in its description. A CPU slowdown is not a phone: the check catches more work at start, not effects that only a phone shows.
+
+## Files
+
+- [`.github/workflows/start-time.yml`](../../.github/workflows/start-time.yml), [`tools/measure-start/compare-start.mjs`](../../tools/measure-start/compare-start.mjs), [`tools/chrome-profile.mjs`](../../tools/chrome-profile.mjs)

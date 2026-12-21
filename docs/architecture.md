@@ -38,7 +38,7 @@ flowchart LR
     LibTests[RSipe.Lib.Tests] --> Lib
 ```
 
-`tools/` holds three scripts that open Chrome: `record-aot-profile/` records the client's list of start methods for [partial AOT](fast-start.md#partial-aot), `measure-start/` compares the start time of two builds for the [start-time check](features/deployment.md#start-time-check), and `render-icons/` draws the app icons from the logo SVG (run by hand, never in CI; [Theme](features/theme.md#colours-outside-the-variables)). All three start Chrome through `tools/chrome-profile.mjs`, which gives each new profile the answer to Chrome's Windows password check, so a run does not log a failed sign-in (event 4625). Its test: `node --test chrome-profile.test.mjs` in `tools/`.
+`tools/` holds three scripts that open Chrome: `record-aot-profile/` records the client's list of start methods for [partial AOT](fast-start.md#partial-aot), `measure-start/` compares the start time of two builds for the [start-time check](features/start-time-check.md), and `render-icons/` draws the app icons from the logo SVG (run by hand, never in CI; [Theme](features/theme.md#colours-outside-the-variables)). All three start Chrome through `tools/chrome-profile.mjs`, which gives each new profile the answer to Chrome's Windows password check, so a run does not log a failed sign-in (event 4625). Its test: `node --test chrome-profile.test.mjs` in `tools/`.
 
 `tests/js/` holds Node tests of the client's scripts, outside any project: CI runs them with Node's test runner and installs nothing. The tests of `app.js` share one fake browser, `tests/js/fake-app.mjs`. See [Languages](features/languages.md#tests).
 

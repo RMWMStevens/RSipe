@@ -1,10 +1,10 @@
 # RSipe docs
 
-RSipe is a small recipe app for family and friends, at [rsipe.com](https://rsipe.com): a Blazor WebAssembly PWA with an ASP.NET Core API, on .NET 10. Goal, stack and data model: [the product plan]({plan-link}) in Claude Docs.
+RSipe is a recipe app for family and friends at [rsipe.com](https://rsipe.com): a Blazor WebAssembly PWA with an ASP.NET Core API on .NET 10. Goal, stack and data model: [the product plan]({plan-link}).
 
 ## What RSipe does today
 
-RSipe has an install page at `/`, the recipe API and the app at `/app`. The app lists the member's own, pinned, added and group recipes, with a Find page for the rest. A recipe scales, has step timers and cooks one step per screen, and can have variations, a photo, a share link at `/r/{code}` and a print page. A three-page editor and an import (link, text, photo) add recipes. Invited people sign in by mail. Recipes show diet and allergen icons. A member can set food rules, search, filter, pin and sort recipes, keep a shopping list and a week plan with reminders, and scan a box's barcode for its cooking time. It has a dark and a light theme, in Dutch and English.
+RSipe has an install page at `/`, the recipe API and the app at `/app`. The app lists the member's own, pinned, added and group recipes, with a Find page for the rest. A recipe scales, has step timers and cooks one step per screen, and can have variations, a photo, a share link at `/r/{code}` and a print page. A three-page editor and an import (link, text, photo) add recipes. A member can set food rules, search, filter, pin and sort recipes, keep a shopping list and a week plan with reminders, and scan a box's barcode for its cooking time. It has a dark and a light theme, in Dutch and English.
 
 ## Pages
 
@@ -62,6 +62,7 @@ RSipe has an install page at `/`, the recipe API and the app at `/app`. The app 
 | [Motion](features/motion.md) | Where the app moves, how it stays cheap, reduce motion | Motion R1 to R15 |
 | [Loading](features/loading.md) | Grey shapes while content loads, what shows first, recipe memory | Loading R1 to R11 |
 | [Deployment](features/deployment.md) | The checks before a merge, the build and deploy on `main`, and the Cloudflare-only rule | R7 to R10 |
+| [Start-time check](features/start-time-check.md) | The on-demand compare of a PR's cached start with its base's | R6 |
 | [Logging](features/logging.md), [client errors](features/client-errors.md) | Traces, logs, metrics in OpenObserve, uptime check, alerts; app error reports | Logging R1 to R15 |
 
 Bare R numbers are the first deploy's; all requirements are in the project notes outside this repo.
@@ -74,9 +75,9 @@ Bare R numbers are the first deploy's; all requirements are in the project notes
 
 ## Conventions
 
-- A PR that changes RSipe updates these pages in the same PR, so they always describe `main`.
+- A PR that changes RSipe updates these pages in the same PR.
 - A page starts with what the feature does for the user, in one or two sentences. Then how it works, then the files involved as paths.
-- Diagrams are in Mermaid: `sequenceDiagram` for flows, `stateDiagram-v2` for states, `flowchart` for structure, and `block-beta` for wireframes.
+- Diagrams are in Mermaid: `sequenceDiagram` for flows, `stateDiagram-v2` for states, `flowchart` for structure, `block-beta` for wireframes.
 - Plain English, short sentences. Describe the code as it is now, without its history.
 - Facts come from the code: open the file.
 - A new page goes in the table above.
