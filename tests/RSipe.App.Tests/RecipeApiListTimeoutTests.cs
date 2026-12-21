@@ -6,7 +6,7 @@ using RSipe.Lib.Recipes;
 
 namespace RSipe.App.Tests;
 
-/// <summary>A recipe list call that gets no answer ends as a failure after its own limit, not after the HttpClient's 100 seconds.</summary>
+/// <summary>A recipe list call that gets no answer ends as a failure after its own limit, under the HttpClient's 30 seconds.</summary>
 public sealed class RecipeApiListTimeoutTests
 {
     private static RecipeApi Api(HttpMessageHandler handler, TimeSpan timeout)

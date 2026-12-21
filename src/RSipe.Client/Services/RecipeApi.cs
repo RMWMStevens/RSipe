@@ -21,7 +21,7 @@ namespace RSipe.Client.Services;
 /// </remarks>
 public sealed class RecipeApi(HttpClient http, ILogger<RecipeApi> logger, RecipeMemory memory, EatingCalls eating, ApiStatus status)
 {
-    /// <summary>How long a recipe list call waits for an answer: the limit of the health check, not the HttpClient's 100 seconds.</summary>
+    /// <summary>How long a recipe list call waits for an answer: the limit of the health check, under the HttpClient's 30 seconds.</summary>
     public TimeSpan ListTimeout { get; init; } = ApiStatus.RequestTimeout;
 
     /// <summary>

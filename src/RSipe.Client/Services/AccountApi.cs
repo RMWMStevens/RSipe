@@ -15,7 +15,7 @@ namespace RSipe.Client.Services;
 /// </summary>
 public sealed class AccountApi(HttpClient http, ILogger<AccountApi> logger, EatingCalls eating, ApiStatus status)
 {
-    /// <summary>How long <see cref="MeAsync"/> waits for an answer: the limit of the health check, not the HttpClient's 100 seconds.</summary>
+    /// <summary>How long <see cref="MeAsync"/> waits for an answer: the limit of the health check, under the HttpClient's 30 seconds.</summary>
     public TimeSpan MeTimeout { get; init; } = ApiStatus.RequestTimeout;
 
     /// <summary>Who is signed in. With no answer within <see cref="MeTimeout"/> the result is <see cref="ApiOutcome.Failed"/>.</summary>
