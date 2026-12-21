@@ -45,6 +45,17 @@ public sealed class OfflineActionsMarkupTests
         Assert.Contains("HasSearch && !Api.IsUnreachable", page, StringComparison.Ordinal);
     }
 
+    // FindPage gates its offline markup inline and has no Api.Changed subscription of its own, so the inherited
+    // handler redraws the page on each change of the connection; without that the gate follows only the next tap.
+    [Fact]
+    public void SearchPage_OnApiChanged_RedrawsThePage()
+    {
+        var page = Read("Pages/RecipeSearchPage.cs");
+        var handler = page[page.IndexOf("private void OnApiChanged()", StringComparison.Ordinal)..];
+
+        Assert.Contains("InvokeAsync(StateHasChanged)", handler, StringComparison.Ordinal);
+    }
+
     [Fact]
     public void Scan_WrapsTheScannerInTheGate()
     {
