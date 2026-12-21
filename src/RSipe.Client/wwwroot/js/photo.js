@@ -3,8 +3,8 @@
 // .NET holds a handle, and asks for the preview and the upload by it. The photo import (Photo tab of the
 // import page) keeps the picked files here by handle, one per page, and sends them as one to three JPEGs
 // of one recipe when .NET asks; .NET owns the list and the order. An ES module that .NET imports
-// with JSHost.ImportAsync when page 1 of the editor opens or a photo import starts (Services/PhotoScript.cs),
-// so a start on another page loads nothing of it. tests/js/photo.test.mjs tests it, with fakes for the browser.
+// with JSHost.ImportAsync when page 1 of the editor opens or the member picks the first photo of an import
+// (Services/PhotoScript.cs), so a start on another page loads nothing of it. tests/js/photo.test.mjs tests it, with fakes for the browser.
 //
 // The limits repeat RSipe.Lib's PhotoLimits; the server checks them again (JpegCheck).
 

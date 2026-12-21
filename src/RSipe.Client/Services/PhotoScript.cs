@@ -4,9 +4,9 @@ namespace RSipe.Client.Services;
 
 /// <summary>
 /// js/photo.js: turns a picked file into the two JPEGs the server takes, and sends them; the photo import sends
-/// one to three JPEGs of one recipe. The module loads when page 1 of the editor opens or a photo import starts, with
-/// <see cref="JSHost.ImportAsync"/>, so a start on another page loads nothing of it (docs/fast-start.md, rule 7). Calls go through <c>[JSImport]</c>, as
-/// <see cref="StepTimerScript"/> does. The bytes stay in the browser: .NET holds a handle.
+/// one to three JPEGs of one recipe. The module loads when page 1 of the editor opens or the member picks the first
+/// photo of an import. It loads with <see cref="JSHost.ImportAsync"/>, so a start on another page loads nothing of it
+/// (docs/fast-start.md, rule 7). Calls go through <c>[JSImport]</c>, as <see cref="StepTimerScript"/> does. The bytes stay in the browser: .NET holds a handle.
 /// </summary>
 internal static partial class PhotoScript
 {

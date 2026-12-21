@@ -47,7 +47,7 @@ public sealed class ImportApi(HttpClient http, ILogger<ImportApi> logger)
     /// <summary>
     /// Sends the kept pages of a photo import, in the order of their handles (comma-separated), as one import, with the picked
     /// language (null for the automatic choice). The server starts a job that reads them with the AI (<see cref="ImportJobApi"/>).
-    /// The photos are not kept anywhere. The module loads here, so a start on another page loads nothing of it.
+    /// The photos are not kept anywhere. The first pick loads the module, so a start on another page loads nothing of it.
     /// </summary>
     public async Task<PhotoReading> PhotoAsync(string? language, string handles)
     {
