@@ -1,12 +1,3 @@
-// The browser side of a recipe's photo: it turns a picked file into the two small JPEGs the server
-// accepts and sends them. .NET can't decode an image, so this file does it. The bytes stay here:
-// .NET holds a handle, and asks for the preview and the upload by it. The photo import (Photo tab of the
-// import page) keeps the picked files here by handle, one per page, and sends them as one to three JPEGs
-// of one recipe when .NET asks; .NET owns the list and the order. An ES module that .NET imports
-// with JSHost.ImportAsync when page 1 of the editor opens or the member picks the first photo of an import
-// (Services/PhotoScript.cs), so a start on another page loads nothing of it. tests/js/photo.test.mjs tests it, with fakes for the browser.
-//
-// The limits repeat RSipe.Lib's PhotoLimits; the server checks them again (JpegCheck).
 
 export const LARGE_EDGE = 1600;
 export const SMALL_EDGE = 320;
@@ -14,30 +5,19 @@ export const LARGE_BYTES = 800 * 1024;
 export const SMALL_BYTES = 120 * 1024;
 export const BUNDLE_TYPE = 'application/vnd.rsipe.photo';
 
-// The photo import: at most 3 photos, and each is smaller the more there are, so the whole body stays under the 1 MiB request
-// limit (Program.cs, rsipe-com-ssl.conf). The same as RSipe.Lib's ImportPhotos.
 export const IMPORT_TYPE = 'application/vnd.rsipe.import-photos';
 export const IMPORT_MAX_PHOTOS = 3;
 export const IMPORT_BYTES = { 1: 800 * 1024, 2: 480 * 1024, 3: 320 * 1024 };
 
-// Tried from the best quality down; when even the last is too big, the picture shrinks and the steps run again.
 const QUALITIES = [0.85, 0.75, 0.65, 0.55, 0.45, 0.35];
 const SHRINK = 0.85;
 const MAX_SHRINKS = 6;
 
-/**
- * Scales a size down so its longer edge is at most maxEdge. A smaller picture stays as it is.
- * @param {number} width
- * @param {number} height
- * @param {number} maxEdge
- * @returns {{ width: number, height: number }}
- */
 export function fitSize(width, height, maxEdge) {
     const scale = Math.min(1, maxEdge / Math.max(width, height));
     return { width: Math.max(1, Math.round(width * scale)), height: Math.max(1, Math.round(height * scale)) };
 }
 
-// Returns the position of the next marker's prefix after scan data: FF 00 is a stuffed byte, FF D0 to D7 a restart marker.
 function skipScanData(bytes, position) {
     while (position < bytes.length) {
         if (bytes[position] !== 0xFF) {
@@ -56,8 +36,6 @@ function skipScanData(bytes, position) {
     return position;
 }
 
-// The segments the server accepts (JpegCheck): the quantization and Huffman tables, the restart interval,
-// the scan header, the baseline, extended sequential and progressive frame headers, and an APP0 segment that is JFIF.
 function isKept(marker, bytes, position, length) {
     if (marker === 0xE0) {
         return length >= 7 && bytes[position + 2] === 0x4A && bytes[position + 3] === 0x46
@@ -67,14 +45,6 @@ function isKept(marker, bytes, position, length) {
     return marker === 0xDB || marker === 0xC4 || marker === 0xDD || marker === 0xDA || (marker >= 0xC0 && marker <= 0xC2);
 }
 
-/**
- * Copies a JPEG with only the segments the server accepts: it drops APP1 to APP15 (Exif, XMP, a colour
- * profile), comments, an APP0 that is not JFIF and any marker it does not know.
- * The browser's own encoder writes none or little of it, but the server refuses any, so this makes sure.
- * Throws when the bytes are not a well-formed JPEG.
- * @param {Uint8Array} bytes
- * @returns {Uint8Array}
- */
 export function stripMetadata(bytes) {
     if (bytes.length < 4 || bytes[0] !== 0xFF || bytes[1] !== 0xD8) {
         throw new Error('Not a JPEG.');
@@ -127,13 +97,6 @@ export function stripMetadata(bytes) {
     return result;
 }
 
-/**
- * Joins the two versions into the body of an upload: the large version's length as four bytes
- * (big-endian), the large version, then the small one. The same format as RSipe.Lib's PhotoBundle.
- * @param {Uint8Array} large
- * @param {Uint8Array} small
- * @returns {Uint8Array}
- */
 export function packBundle(large, small) {
     const body = new Uint8Array(4 + large.length + small.length);
     new DataView(body.buffer).setUint32(0, large.length, false);
@@ -142,12 +105,6 @@ export function packBundle(large, small) {
     return body;
 }
 
-/**
- * Joins the photos into the body of a photo import: each photo's length as four bytes (big-endian), then its bytes. The same
- * format as RSipe.Lib's ImportPhotos.
- * @param {Uint8Array[]} photos
- * @returns {Uint8Array}
- */
 export function packPhotos(photos) {
     const body = new Uint8Array(photos.reduce((total, photo) => total + 4 + photo.length, 0));
     const view = new DataView(body.buffer);
@@ -160,21 +117,9 @@ export function packPhotos(photos) {
     return body;
 }
 
-/**
- * Makes the functions on top of an environment, so a test can pass a fake browser.
- * @param {{
- *   document: any,
- *   URL: any,
- *   fetch: any,
- *   decode: (file: any) => Promise<{ width: number, height: number, draw: (context: any, width: number, height: number) => void }>,
- *   makeCanvas: (width: number, height: number) => any,
- * }} env
- */
 export function create(env) {
     let lastHandle = 0;
-    /** @type {Map<string, { body: Uint8Array, previewUrl: string }>} */
     const items = new Map();
-    /** @type {Map<string, { file: any, previewUrl: string }>} The import's picked pages, by handle; .NET owns the list. */
     const importPhotos = new Map();
 
     function toJpeg(canvas, quality) {
@@ -189,7 +134,6 @@ export function create(env) {
         });
     }
 
-    // One version: at most maxEdge on its longer edge, and at most maxBytes after the metadata is stripped.
     async function makeVersion(image, maxEdge, maxBytes) {
         let { width, height } = fitSize(image.width, image.height, maxEdge);
         for (let shrinks = 0; shrinks <= MAX_SHRINKS; shrinks++) {
@@ -210,9 +154,6 @@ export function create(env) {
     }
 
     return {
-        // Reads the file picked in the input with this id and makes both versions. Returns "" when there is
-        // no file, "!" when the browser can't read it; else the handle, the preview address (a blob: address
-        // of the large version), and the large version's width and height, separated by tabs.
         async prepare(inputId) {
             const input = env.document.getElementById(inputId);
             const file = input?.files?.[0];
@@ -231,14 +172,12 @@ export function create(env) {
             } catch {
                 return '!';
             } finally {
-                // So that picking the same file again fires a change.
                 if (input) {
                     input.value = '';
                 }
             }
         },
 
-        // Forgets a prepared photo and frees its preview.
         release(handle) {
             const item = items.get(handle);
             if (item) {
@@ -247,8 +186,6 @@ export function create(env) {
             }
         },
 
-        // Sends a prepared photo with PUT to the url. Returns the status code and the answer's text,
-        // separated by a tab; the status is 0 when there was no answer.
         async upload(handle, url) {
             const item = items.get(handle);
             if (!item) {
@@ -269,10 +206,6 @@ export function create(env) {
             }
         },
 
-        // The photo import, one page at a time: keeps the files picked in the input with this id, up to room more, each
-        // with a preview address, and clears the input so the same file can be picked again. Returns the first line "over"
-        // when the pick held more files than the room left (the first room files are kept), else "ok", then one line per
-        // kept file: its handle and preview address, separated by a tab. Nothing is decoded yet: that happens at the send.
         async addImportPhotos(inputId, room) {
             const input = env.document.getElementById(inputId);
             const files = [...(input?.files ?? [])];
@@ -290,7 +223,6 @@ export function create(env) {
             return [files.length > kept.length ? 'over' : 'ok', ...added].join('\n');
         },
 
-        // Forgets one picked page and frees its preview.
         removeImportPhoto(handle) {
             const item = importPhotos.get(handle);
             if (item) {
@@ -299,13 +231,6 @@ export function create(env) {
             }
         },
 
-        // The photo import: shrinks the kept pages, in the order of the handles, to one JPEG each, as small as
-        // IMPORT_BYTES says for their number, and sends them with POST to the url as one IMPORT_TYPE body, with the
-        // picked language as the X-RSipe-Language header when there is one. Returns "" when there is no page, "+" when
-        // there are more than IMPORT_MAX_PHOTOS (nothing is sent) and "!" when the browser can't read one or a handle is
-        // unknown; else the status code (0 when there was no answer), the Retry-After header's text (empty when none) and
-        // the answer's text, separated by tabs. The answer's text is read for 202 (the job) and 400 (the reason) only.
-        // The pages stay kept, so a failed send can be tried again; .NET removes them when the job starts.
         async sendImportPhotos(url, language, handlesCsv) {
             const handles = handlesCsv.split(',').filter(handle => handle.length > 0);
             if (handles.length === 0) {
@@ -348,7 +273,6 @@ export function create(env) {
     };
 }
 
-// Decodes with an <img>, which draws a photo upright by its orientation tag in every browser this app supports.
 async function decodeFile(file) {
     const url = URL.createObjectURL(file);
     try {
@@ -359,7 +283,6 @@ async function decodeFile(file) {
             width: image.naturalWidth,
             height: image.naturalHeight,
             draw(context, width, height) {
-                // A transparent PNG becomes white, not black, in a JPEG.
                 context.fillStyle = '#ffffff';
                 context.fillRect(0, 0, width, height);
                 context.imageSmoothingQuality = 'high';
@@ -389,7 +312,6 @@ function inBrowser() {
     return browser;
 }
 
-// The functions .NET calls (Services/PhotoScript.cs).
 export const prepare = inputId => inBrowser().prepare(inputId);
 export const release = handle => inBrowser().release(handle);
 export const upload = (handle, url) => inBrowser().upload(handle, url);

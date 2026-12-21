@@ -1,12 +1,3 @@
-/*
- * Every palette colour of the app, in one place: the rules below use these variables, not their own values.
- * Two palettes: dark in :root, and light in the block after it, which sets the same variables.
- * js/app.js picks one before the first paint, with data-theme on <html>.
- * tests/RSipe.App.Tests/ThemeTests.cs checks that both palettes set the same variables and that each
- * pair has enough contrast. The contrast of each pair is in docs/features/theme.md.
- * The theme-color in index.html and js/app.js repeats --panel, and manifest.webmanifest repeats the dark
- * --panel and --bg. The page at / uses the dark palette in its own css/landing.css.
- */
 :root {
     --bg: #161616;
     --panel: #232323;
@@ -28,21 +19,16 @@
     --selected: #1d2a40;
     --draft: #e8c37a;
     --danger: #ff8f80;
-    /* A word a variation swapped into a step: not the accent, so it is not read as a link. */
     --swap: #5fd4b4;
-    /* The icon of a variation's code, next to its name: green for vegan and vegetarian, orange for spicy, yellow for gluten free, purple for dairy free. */
     --code-green: #6fd68a;
     --code-orange: #ffa45c;
     --code-yellow: #f2cc4a;
     --code-purple: #c9a8ff;
     --on-danger: #161616;
-    /* A Save button for a moment after a save (Components/SaveButton.razor). Not --code-green: that one means "vegan". */
     --success: #6fd68a;
     --on-success: #161616;
     --hand-line: #b9b2a8;
-    /* Only here: the spiral is golden yellow on the sauce in both palettes, not the accent (3.5:1 on the sauce at opacity 0.9). */
     --spiral: #f2c14e;
-    /* The opacity the start caption pulses down to under "reduce motion". */
     --pulse-faintest: 0.55;
 
     color-scheme: dark;
@@ -90,10 +76,6 @@ body {
     margin: 0;
 }
 
-/*
- * Two columns: "RSipe" at the start and the buttons at the end (the week plan, the shopping list and the account).
- * The static shell has the same link without the buttons, so "RSipe" does not move when Blazor takes over.
- */
 .app-header {
     display: grid;
     grid-template-columns: 1fr auto;
@@ -107,10 +89,6 @@ body {
     border-bottom: 1px solid var(--border);
 }
 
-/*
- * A link to the start screen that looks like a plain title, with a target of 44px. The header's 8px
- * and the link's 8px put the logo 16px from the edge, where the page's content starts on a phone (.app-main).
- */
 .app-title,
 .app-title:hover {
     display: flex;
@@ -125,7 +103,6 @@ body {
     text-decoration: none;
 }
 
-/* The logo left of the name: decorative, so the link's name stays "RSipe". */
 .app-mark {
     flex: none;
     width: 1.75rem;
@@ -134,7 +111,6 @@ body {
     border-radius: 22%;
 }
 
-/* A column in the middle of the window; on a phone it is the full width. */
 .app-main {
     max-width: 40rem;
     margin: 0 auto;
@@ -171,16 +147,6 @@ textarea:focus-visible {
     outline-offset: 2px;
 }
 
-/*
- * A long press on a control selects its word (with a Copy toolbar), makes Chrome paint its tap box over
- * it and, on a link, opens the browser's link menu. None of that helps on a control, so it is off for
- * every button and every link or label that looks like one. Text elsewhere stays selectable, also a
- * shopping list line (a <summary> that holds an ingredient).
- * The custom property inherits, so app.js also stops the context menu on anything inside a control.
- * This list is the only one: tests/js/press-controls.test.mjs fails when a control in a .razor file
- * has a class that is neither here nor on its list of text links and content labels.
- * The focus rings above are untouched.
- */
 button,
 .food-block summary,
 [role="tab"],
@@ -248,13 +214,11 @@ button,
     cursor: pointer;
 }
 
-/* Inside the banner: it spans the full width, so a ring outside it would run off the window. */
 .banner-update:focus-visible {
     outline-color: var(--on-accent);
     outline-offset: -6px;
 }
 
-/* The "updating" and "updated" bars (Layout/UpdateBanner.razor): the banner's look, but text only. */
 .banner-notice {
     margin: 0;
     cursor: default;
@@ -265,8 +229,6 @@ button,
     background: var(--warning-bg);
 }
 
-/* The install offer (Layout/InstallBanner.razor): the update banner's colours, with its text, an Install button and a close button (.round-button .notice-close). */
-/* The status regions of the install banner and the update banner (.update-region) take focus only so the focus has a place when a button of the banner goes; they show no ring. */
 .install-region:focus,
 .update-region:focus {
     outline: none;
@@ -304,19 +266,7 @@ button,
     outline-offset: 2px;
 }
 
-/*
- * The start animation in the static shell (index.html): the spoon goes round and round, and the
- * sauce turns with it. Only transform and opacity animate, on HTML elements, so the browser can
- * run them apart from the main thread while .NET starts.
- */
 
-/*
- * The animation and its caption, with the middle of the animation at a third of the window height.
- * No ancestor is positioned, so top counts from the top of the window, the top bar included.
- * 88px is half the animation's height. svh is the window height with the browser's bars shown;
- * in the installed app it is the same as vh. The 5rem floor keeps it under the top bar in a short
- * window, such as a phone on its side.
- */
 .start {
     position: absolute;
     top: max(5rem, calc(100svh / 3 - 88px));
@@ -337,14 +287,9 @@ button,
     inset: 0;
     width: 100%;
     height: 100%;
-    /* Lets the sleeve run past the top right corner, where it fades out. */
     overflow: visible;
 }
 
-/*
- * The drawing's colours that come from the palette. The sauce, the herbs, the spoon, the hand's
- * fill and the sleeve keep their own colours in the SVG.
- */
 .start-pan {
     fill: var(--pan);
 }
@@ -353,7 +298,6 @@ button,
     fill: var(--pan-inside);
 }
 
-/* The hole in the handle shows the page behind it. */
 .start-hole {
     fill: var(--bg);
 }
@@ -362,22 +306,15 @@ button,
     stroke: var(--spiral);
 }
 
-/* Darker in the light palette, so the pale hand still shows on the light page. */
 .start-hand-line {
     stroke: var(--hand-line);
 }
 
-/* Turns around the centre of the pan, at (100, 125) in the 220 by 220 drawing. */
 .start-swirl {
     transform-origin: 45.45% 56.82%;
     animation: start-swirl 3.2s linear infinite;
 }
 
-/*
- * Two sine-like moves a quarter turn apart make a circle: left and right on the outer element,
- * up and down on the inner one. The spoon goes round once every 1.6 s, clockwise (left, top,
- * right, bottom), the same way as the sauce.
- */
 .start-stir-x {
     animation: start-stir-x 0.8s cubic-bezier(0.37, 0, 0.63, 1) infinite alternate;
 }
@@ -410,7 +347,6 @@ button,
     }
 }
 
-/* The caption shows in the page language, which js/app.js sets: the language kept on the device, else the browser's. */
 .start-caption {
     margin: 1.5rem 0 0;
     text-align: center;
@@ -420,7 +356,6 @@ button,
     display: none;
 }
 
-/* "Preparing…" at a normal start, "Updating…" after a reload for an update (js/update.js sets data-updating on <html>). */
 html:lang(nl):not([data-updating]) .start-preparing:lang(nl),
 html:lang(en):not([data-updating]) .start-preparing:lang(en),
 html:lang(nl)[data-updating] .start-updating:lang(nl),
@@ -433,12 +368,6 @@ html:lang(en)[data-updating] .start-updating:lang(en) {
         animation: none;
     }
 
-    /*
-     * The spoon stands still: the caption ("Preparing…" or "Updating…") fades out and in instead, once every 1.6 s, to show the
-     * app is working. Opacity runs apart from the main thread, as transform does. In the text
-     * colour, the caption keeps at least 5.3:1 contrast at its faintest (--pulse-faintest), in
-     * both palettes; in the grey of .note it would not.
-     */
     .start-caption {
         color: var(--text);
         animation: start-pulse 0.8s cubic-bezier(0.37, 0, 0.63, 1) infinite alternate;

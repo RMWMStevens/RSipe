@@ -1,20 +1,10 @@
-// Browser features .NET can't reach by itself: localStorage, error reports to the API, the start time,
-// when the app comes back to the foreground, the language, the theme, whether the page is zoomed in,
-// printing, dialogs, the share sheet, the clipboard, full screen, whether the window is wide, the install offer, the history trail
-// and the context menu of links, pictures and controls. Loaded in the head, before Blazor, so the theme is set before the
-// first paint. The service worker and the app updates are in update.js.
 (() => {
     'use strict';
 
-    // How long a print has to show a beforeprint event, in an iPhone or iPad Home Screen app.
     const printNoticeDelayMs = 1000;
-    // Well after the start, so renewing the freezer reminder or the invitation notices costs the start nothing.
     const reminderRenewDelayMs = 10000;
-    // The title of index.html: its <title> comes before this script.
     const appTitle = document.title;
 
-    // localStorage throws in private mode, when it is full, or when the browser blocks it: the app
-    // then runs without what it keeps there. The writes return whether they stored the value.
     function readStorage(key) {
         try {
             return window.localStorage.getItem(key);
@@ -44,21 +34,13 @@
         }
     }
 
-    // The UI text is Dutch or English: the choice on the Settings page, or, with nothing stored, the
-    // language of the browser. Set here, before the first paint, so <html lang>, "Preparing…" and the
-    // .NET culture (AppCulture.cs) follow it from the start. A new pick applies at the next start,
-    // because .NET reads the culture once. tests/js/app-language.test.mjs tests it.
     const languageKey = 'rsipe.language';
     let languageChoice = validLanguage(readStorage(languageKey));
 
-    // 'nl' or 'en', or null for Device.
     function validLanguage(value) {
         return value === 'nl' || value === 'en' ? value : null;
     }
 
-    // Same rule as the landing page on / (PrefersDutch in LandingPageExtensions.cs): the first language
-    // in the browser's list that is Dutch or English decides, with a region counting as its language,
-    // so German first and Dutch second gives Dutch. A list with neither gives English.
     function deviceLanguage() {
         const languages = navigator.languages?.length ? navigator.languages : [navigator.language];
         const preferred = languages.find(language => /^(nl|en)(-|$)/i.test(language)) ?? 'en';
@@ -67,21 +49,15 @@
 
     document.documentElement.lang = languageChoice ?? deviceLanguage();
 
-    // The theme: Light or Dark as picked on this device, or, with nothing stored, the same as the
-    // device. Set here, before the first paint, so the static shell shows in the right colours.
-    // css/app.css holds both palettes; data-theme on <html> picks one.
     const themeKey = 'rsipe.theme';
-    // The --panel of each palette in css/app.css, for the phone's status bar.
     const themeColors = { dark: '#232323', light: '#f8f8f8' };
     const darkDevice = typeof window.matchMedia === 'function' ? window.matchMedia('(prefers-color-scheme: dark)') : null;
     let themeChoice = validTheme(readStorage(themeKey));
 
-    // 'light' or 'dark', or null for Device.
     function validTheme(value) {
         return value === 'light' || value === 'dark' ? value : null;
     }
 
-    // Dark when the browser can't tell: the palette the manifest's colours match.
     function deviceTheme() {
         return darkDevice && !darkDevice.matches ? 'light' : 'dark';
     }
@@ -93,20 +69,16 @@
     }
 
     applyTheme();
-    // With Device, the open app follows the device, for example to dark mode at sunset.
     darkDevice?.addEventListener('change', () => {
         if (!themeChoice) {
             applyTheme();
         }
     });
 
-    // Calls a [JSInvokable] method of .NET. A failure shows in the console with the method's name,
-    // instead of as an unhandled rejection.
     function callDotNet(listener, method, ...args) {
         listener.invokeMethodAsync(method, ...args).catch(error => console.error(`RSipe: ${method} failed.`, error));
     }
 
-    // Opens the share sheet with this data. Closing it without a pick throws AbortError: that is no failure.
     async function openShareSheet(data) {
         try {
             await navigator.share(data);
@@ -120,20 +92,13 @@
         }
     }
 
-    // Error reports (docs/features/client-errors.md): each uncaught error, unhandled rejected promise and
-    // unhandled .NET error goes to the API once per start, at most 10 per start. The API logs it, so
-    // it reaches the server's logs. Nothing runs for it until an error happens.
     const maxReports = 10;
     const versionTimeoutMs = 1000;
-    // The API's limits (ClientErrorEndpoints.cs): longer text is cut here, so a report of mostly ASCII text
-    // stays under the API's 16 KB. The cuts count characters, so a report full of other text can still
-    // be refused with 413.
     const maxMessageLength = 1000;
     const maxStackLength = 8000;
     const maxPathLength = 300;
     const reportedErrors = new Set();
 
-    // The app's version, from .NET when it runs; null when .NET has not started or doesn't answer.
     function clientVersion() {
         const timeout = new Promise(resolve => setTimeout(() => resolve(null), versionTimeoutMs));
         const version = Promise.resolve()
@@ -177,14 +142,8 @@
 
     window.addEventListener('error', event =>
         reportThrown('error', event.error ?? event.message, `${event.filename}:${event.lineno}:${event.colno}`));
-    // Also a start where .NET fails to load: Blazor 10 leaves "Failed to start platform" unhandled.
     window.addEventListener('unhandledrejection', event => reportThrown('rejection', event.reason));
 
-    // No browser menu on a link, a picture or a control: a long press or a right-click opens the browser's
-    // menu (on a link, "Open in new tab"), which CSS cannot stop. app.css marks the controls with
-    // --press-control, which inherits, so this also covers the text and icons inside one. A link or a
-    // picture is found from the element pressed, so the text inside a link is covered too. Other text
-    // keeps the menu, and the text of a link stays selectable: only its menu goes.
     document.addEventListener('contextmenu', event => {
         const target = event.target;
         if (target instanceof Element
@@ -193,10 +152,6 @@
         }
     });
 
-    // The history trail: each entry this page pushes keeps the address of the entry before it in its state
-    // (rsipePrevious, next to Blazor's own fields), so a back button can tell when the entry before is its own
-    // target and go back to it, instead of pushing the address again (Services/NavigationHistory.cs,
-    // docs/features/navigation.md). The state survives a reload. The first entry of a window, and one this script did not make, has none.
     function currentAddress() {
         return window.location.href.split('#')[0];
     }
@@ -205,12 +160,6 @@
         return state !== null && typeof state === 'object' && previous !== null ? { ...state, rsipePrevious: previous } : state;
     }
 
-    // The editor's own entries: an entry at an editor address (a new recipe, or a recipe's edit pages) also keeps
-    // rsipeEditor = { depth, before }. depth counts the entries of this editor visit up to and including this one
-    // (the first one is 1), and before is the address of the entry before the first one, or null when it is not
-    // known. After a save, .NET goes back `depth` entries to leave the editor's pages out of the history
-    // (Services/NavigationHistory.cs). An entry made by a push from a page that is not an editor address starts at
-    // 1. The first entry of a window has no state, so it counts as 1 for the push after it.
     const editorAddress = /\/recipes\/(new|\d+\/edit)(\/|$)/;
 
     function isEditorAddress(url) {
@@ -235,7 +184,6 @@
             }
             return { ...state, rsipeEditor: { depth: (known?.depth ?? 1) + 1, before: known ? known.before : before } };
         }
-        // A replace keeps the entry's place in the editor's visit.
         return { ...state, rsipeEditor: known ?? { depth: 1, before } };
     }
 
@@ -244,16 +192,10 @@
     window.history.pushState = function (state, unused, url) {
         pushState.call(window.history, withEditor(withPrevious(state, currentAddress()), url, true), unused, url);
     };
-    // The entry before does not change, so a replace keeps what this entry knows of it.
     window.history.replaceState = function (state, unused, url) {
         replaceState.call(window.history, withEditor(withPrevious(state, window.history.state?.rsipePrevious ?? null), url, false), unused, url);
     };
 
-    // A control that is off while its call runs has aria-disabled="true", not `disabled`: a disabled control drops the
-    // keyboard focus to the page. So a tap, Enter or Space on it must do nothing: this stops the click before
-    // Blazor's handlers, and before a form submits (Enter in a field clicks the form's first submit button).
-    // A prevented click on a tick box leaves it as it was, with no change event (standard browser behaviour);
-    // a click on its label reaches the box as a click and is stopped here too.
     window.addEventListener('click', event => {
         if (event.target instanceof Element && event.target.closest('button[aria-disabled="true"], input[aria-disabled="true"]')) {
             event.preventDefault();
@@ -261,9 +203,6 @@
         }
     }, true);
 
-    // A change cannot be cancelled, so a pick on a select that is off while its call runs is undone here: the value
-    // goes back to the option Blazor marked selected, and the event is stopped, so Blazor never sees the pick.
-    // This also undoes a pick made from a phone's picker while the call ran.
     window.addEventListener('change', event => {
         const target = event.target;
         if (target instanceof Element && target.matches('select[aria-disabled="true"]')) {
@@ -275,20 +214,13 @@
         }
     }, true);
 
-    // A reload keeps an open popup menu's history entry, but the menu is closed again and Blazor starts with no
-    // history state, so no menu owns the entry and the first Back would do nothing. At the start this script
-    // takes that entry off with a Back, before .NET starts. A move to the entry before is no page load.
-    // The state is PopupHistory.State (Components/PopupHistory.cs), kept in Blazor's userState.
     if (window.history.state?.userState === 'popup-menu') {
         window.history.back();
     }
 
-    // The install offer (Layout/InstallBanner.razor): only on Android, in a browser tab, until it is closed
-    // on this device. Chrome sends beforeinstallprompt early, so it is kept from here, not from the banner.
     const installClosedKey = 'rsipe.install-closed';
     let installEvent = null;
     let installListener = null;
-    // Also kept in memory: when the browser blocks storage, Close still works until the page reloads.
     let installClosed = false;
 
     function closeInstallOffer() {
@@ -296,7 +228,6 @@
         writeStorage(installClosedKey, '1');
     }
 
-    // '' for no offer, 'prompt' when a tap on Install can open the browser's own dialog, else 'menu'.
     function installOffer() {
         if (!/Android/.test(navigator.userAgent)
             || !window.matchMedia?.('(display-mode: browser)').matches
@@ -324,7 +255,6 @@
         tellInstallOffer();
     });
 
-    // Full screen (Components/FullScreenButton.razor): the one way a page can hide the browser's address bar.
     let fullScreenListener = null;
 
     function leaveFullScreen() {
@@ -333,31 +263,22 @@
         }
     }
 
-    // A device with the freezer reminder or the invitation notices on sends its subscription to the server again, some
-    // seconds after the start, so one that got lost comes back. Without either, nothing loads (js/push.js,
-    // docs/features/freezer-reminders.md).
-    if (readStorage('rsipe.reminder') || readStorage('rsipe.invites')) { // secret-ok: the names of localStorage entries
+    if (readStorage('rsipe.reminder') || readStorage('rsipe.invites')) {
         setTimeout(() => import('./push.js')
             .then(push => push.refresh())
             .catch(error => console.warn('RSipe could not renew the reminder.', error)), reminderRenewDelayMs);
     }
 
     window.rsipe = {
-        // The language picked above, for the .NET culture (AppCulture.cs).
         language() {
             return document.documentElement.lang;
         },
 
-        // For the Settings page (Pages/SettingsPage.razor, through Services/BrowserLanguage.cs).
         languageChoice: {
-            // 'system' for Device, 'nl' or 'en'.
             choice() {
                 return languageChoice ?? 'system';
             },
-            // What Device gives: 'nl' or 'en'.
             device: deviceLanguage,
-            // Keeps the pick on this device; it applies at the next start. Returns false when it could
-            // not keep it (no localStorage): the choice then stays as it was.
             choose(choice) {
                 const picked = validLanguage(choice);
                 const kept = picked ? writeStorage(languageKey, picked) : removeStorage(languageKey);
@@ -368,7 +289,6 @@
             },
         },
 
-        // Called by .NET once, at the first render: the tools that measure a start read it here.
         markStart(milliseconds) {
             document.documentElement.dataset.startTime = String(Math.round(milliseconds));
         },
@@ -378,16 +298,11 @@
             set: writeStorage,
         },
 
-        // For Services/NavigationHistory.cs: the address of the history entry before this one without its
-        // #fragment, or null when this entry is the first one of the window or was not made by this script.
         history: {
             previous() {
                 return window.history.state?.rsipePrevious ?? null;
             },
 
-            // For Services/NavigationHistory.cs (leaving the editor): how many entries this editor visit has up to and including
-            // this one, or 0 when this entry is not an editor entry this script made; and the address of the entry before the
-            // visit (without its #fragment), or null when that is not known.
             editorDepth() {
                 return window.history.state?.rsipeEditor?.depth ?? 0;
             },
@@ -396,9 +311,6 @@
                 return window.history.state?.rsipeEditor?.before ?? null;
             },
 
-            // The same as history.go(delta), settled once the browser has made the move (Blazor's own popstate handler runs
-            // first, so the page has started to show the entry). Resolves true when the move came, and false (with a
-            // warning) after a second when none came.
             goAndWait(delta) {
                 return new Promise(resolve => {
                     const finish = moved => {
@@ -416,36 +328,27 @@
                 });
             },
 
-            // For Services/BrowserHistory.cs: the state this entry was pushed with (Blazor's userState, a string), or
-            // null. Blazor reads it only on a move, so after a reload this is the only way to know it.
             entryState() {
                 const state = window.history.state?.userState;
                 return typeof state === 'string' ? state : null;
             },
         },
 
-        // True when the cook pinched the page larger: cooking mode then takes no swipe (Services/BrowserZoom.cs).
         zoomedIn() {
             return (window.visualViewport?.scale ?? 1) > 1.01;
         },
 
-        // The device's day as yyyy-MM-dd, for the week plan (Services/BrowserToday.cs).
         today() {
             const now = new Date();
             const pad = number => String(number).padStart(2, '0');
             return `${now.getFullYear()}-${pad(now.getMonth() + 1)}-${pad(now.getDate())}`;
         },
 
-        // For the Settings page (Pages/SettingsPage.razor, through Services/BrowserTheme.cs).
         theme: {
-            // 'system' for Device, 'light' or 'dark'.
             choice() {
                 return themeChoice ?? 'system';
             },
-            // What Device gives now: 'light' or 'dark'.
             device: deviceTheme,
-            // Applies the pick at once and keeps it on this device. Without localStorage it lasts
-            // until the app closes.
             choose(choice) {
                 themeChoice = validTheme(choice);
                 applyTheme();
@@ -457,17 +360,10 @@
             },
         },
 
-        // For the recipe page (Services/BrowserPrint.cs). docs/features/printing.md.
         print: {
-            // The tab's title, which "Save as PDF" in the print dialog takes as the file's name. No title
-            // (null) puts back the one index.html had when this script ran.
             setTitle(title) {
                 document.title = title || appTitle;
             },
-            // Opens the print dialog. Resolves to false when it is sure that no print started: in an
-            // iPhone or iPad Home Screen app (the only place with navigator.standalone), iOS 27 ignores
-            // window.print() without an error or a beforeprint event (WebKit bug 327504), so no event
-            // within a second means it failed. Everywhere else it resolves to true at once.
             start() {
                 if (navigator.standalone !== true) {
                     window.print();
@@ -487,11 +383,7 @@
             },
         },
 
-        // The modal dialogs (the share panel and the delete dialog): Services/BrowserDialog.cs. Sharing and copying
-        // text (the share panel and the shopping list): Services/BrowserShare.cs. docs/features/share-links.md.
         dialog: {
-            // A modal dialog: the browser makes the page behind it inert, keeps Tab inside, closes it on
-            // Escape and puts the focus back on the button that opened it.
             show(id) {
                 const dialog = document.getElementById(id);
                 if (dialog && !dialog.open) {
@@ -507,15 +399,12 @@
             canShare() {
                 return typeof navigator.share === 'function';
             },
-            // The phone's share sheet, for a link.
             send(title, url) {
                 return openShareSheet({ title, url });
             },
-            // The phone's share sheet, for text: the shopping list.
             sendText(title, text) {
                 return openShareSheet({ title, text });
             },
-            // Copies to the clipboard. When the browser refuses, the field is selected for a copy by hand.
             async copy(text, selectId) {
                 try {
                     await navigator.clipboard.writeText(text);
@@ -526,19 +415,16 @@
                     return false;
                 }
             },
-            // Selects the text of a field, for a field that shows only after a copy was refused.
             select(id) {
                 document.getElementById(id)?.select();
             },
         },
 
         visibility: {
-            // Whether the page is hidden now (another tab, a locked screen), for the cards of the photo imports, which ask only while it shows.
             hidden() {
                 return document.visibilityState === 'hidden';
             },
 
-            // Called by .NET once: the app checks the API again each time it comes back to the foreground.
             subscribe(listener) {
                 document.addEventListener('visibilitychange', () => {
                     if (document.visibilityState === 'visible') {
@@ -548,10 +434,7 @@
             },
         },
 
-        // Whether the window is wide (Services/WideScreen.cs), for the admin Ingredients page, whose form moves out of its row.
-        // The query is the one of css/wide-layout.css.
         wide: {
-            // Called by .NET once. Returns whether the window is wide now; .NET gets OnChanged(wide) each time that changes.
             subscribe(listener) {
                 const query = window.matchMedia?.('screen and (min-width: 840px) and (min-height: 480px)');
                 if (!query) {
@@ -562,12 +445,7 @@
             },
         },
 
-        // The Full screen button of cooking mode. Started by a tap, left by a second tap, Back or Esc.
         fullscreen: {
-            // Called by .NET each time cooking mode opens (Components/FullScreenButton.razor); release undoes it.
-            // Returns false (no button) when the browser has no Fullscreen API, or the
-            // window is full screen already another way (F11, or an app that opens in full screen).
-            // Else .NET gets OnFullScreenChange(active) whenever full screen starts or ends.
             subscribe(listener) {
                 if (!document.fullscreenEnabled
                     || (window.matchMedia?.('(display-mode: fullscreen)').matches && !document.fullscreenElement)) {
@@ -577,7 +455,6 @@
                 document.addEventListener('fullscreenchange', fullScreenListener);
                 return true;
             },
-            // Called by a tap: the browser needs that gesture.
             toggle() {
                 if (document.fullscreenElement) {
                     leaveFullScreen();
@@ -586,7 +463,6 @@
                         .catch(error => console.warn('RSipe could not start full screen.', error));
                 }
             },
-            // Called by .NET when the page closes: full screen ends with cooking mode.
             release() {
                 if (fullScreenListener) {
                     document.removeEventListener('fullscreenchange', fullScreenListener);
@@ -597,13 +473,10 @@
         },
 
         install: {
-            // Called by .NET once, after the first render. Returns the offer now; .NET gets OnInstallOffer(offer) when it changes.
             subscribe(listener) {
                 installListener = listener;
                 return installOffer();
             },
-            // Opens the browser's install dialog (offer 'prompt'). The event works once: when the member
-            // does not accept, the offer falls back to the menu text; when they accept, the banner goes.
             async prompt() {
                 const event = installEvent;
                 installEvent = null;
@@ -617,7 +490,6 @@
                 }
                 tellInstallOffer();
             },
-            // Close on the banner: it stays away on this device.
             close() {
                 closeInstallOffer();
                 tellInstallOffer();
@@ -625,7 +497,6 @@
         },
 
         errors: {
-            // Called by .NET for each unhandled .NET error and each handled failure (Services/ClientErrorLogger.cs).
             report(kind, message, stack) {
                 reportError(kind, message, stack);
             },

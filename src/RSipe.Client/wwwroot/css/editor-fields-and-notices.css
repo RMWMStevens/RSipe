@@ -1,4 +1,3 @@
-/* The editor. */
 
 .field {
     display: flex;
@@ -35,12 +34,10 @@ legend.field-label {
     margin-bottom: 1.125rem;
 }
 
-/* The button row that ends a form has no space under it: the form's own spacing comes after it. */
 .field-wrap.form-buttons-last {
     margin-bottom: 0;
 }
 
-/* Save at the right end of a form's button row, also when it wraps to a line of its own. */
 .form-save {
     margin-left: auto;
 }
@@ -71,7 +68,6 @@ legend.field-label {
     background: var(--panel);
 }
 
-/* The browsers' own placeholder grey is under 4.5:1 on light --panel (Chromium #757575, WebKit #a9a9a9). */
 .input::placeholder {
     color: var(--muted);
     opacity: 1;
@@ -96,7 +92,6 @@ textarea.input {
     border-color: var(--danger);
 }
 
-/* A field that is off while its call runs keeps the focus (aria-disabled, not disabled): the same dimmed look. */
 .input[aria-disabled="true"] {
     cursor: default;
     opacity: 0.6;
@@ -133,13 +128,6 @@ textarea.input {
     accent-color: var(--accent);
 }
 
-/*
- * The language switch (Components/LanguageChoice.razor, Pages/SettingsPage.razor): two or three real radio buttons in
- * one rounded outline, the picked one filled with the accent and bold, so the pick is not shown by colour alone. The
- * buttons are hidden, and a part is at least 44px high. The ring of the keyboard focus is round the focused part,
- * outside the outline: --focus has less than 3:1 on the accent fill. The parts take 0.75rem side padding, so every
- * pill fits on one line at 390 px in both languages (measured on the import-page mockup).
- */
 .lang-switch {
     display: flex;
     flex-wrap: wrap;
@@ -171,7 +159,6 @@ textarea.input {
     border-left: 1px solid var(--edge);
 }
 
-/* The hidden input and the focus ring come from the .choice rules in search-and-recipe-page.css. */
 .lang-option:has(input:checked) {
     background: var(--accent);
     color: var(--on-accent);
@@ -184,8 +171,6 @@ textarea.input {
     box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.25);
 }
 
-/* The (i) button that opens a detail: the nutrition note and source (Components/NutritionBlock.razor) and the import
-   tab's how-it-works (Pages/ImportPage.razor). One shared class, so the two cannot drift apart. Filled while open. */
 .info-button {
     flex: none;
     display: inline-flex;
@@ -206,7 +191,6 @@ textarea.input {
     background: var(--selected);
 }
 
-/* A field label with the (i) at its right end (Pages/ImportPage.razor): the (i) opens that tab's detail. */
 .field-label-row {
     display: flex;
     align-items: center;
@@ -215,8 +199,6 @@ textarea.input {
     min-height: 44px;
 }
 
-/* The detail an (i) opens, under the label row and above the field (Pages/ImportPage.razor). The nutrition block's
-   body keeps its own class (.nutrition-info-body in search-and-recipe-page.css), so its spacing stays. */
 .info-body {
     display: flex;
     flex-direction: column;
@@ -257,7 +239,6 @@ textarea.input {
     cursor: pointer;
 }
 
-/* Picked: a check mark, bold text and a thicker edge, so it does not rely on colour alone. A picked tab has no check mark: its thicker edge and bold text show it. */
 .chip[aria-pressed="true"],
 .chip[role="tab"][aria-selected="true"],
 .choice-on {
@@ -266,18 +247,11 @@ textarea.input {
     background: var(--selected);
 }
 
-/* The thicker edge of a picked tab or radio chip does not make it wider. */
 .chip[role="tab"][aria-selected="true"],
 .choice-on {
     padding: 0 calc(0.875rem - 1px);
 }
 
-/*
- * A recipe type button. It is as wide picked as not picked, so picking one never pushes another behind
- * the "…" button: the unpicked chip keeps the room of the check mark (14px and a 4px gap) as padding on
- * both sides, the picked one spends it on the check mark. The text keeps the room of its bold form (the
- * hidden copy in ::after), so the bold text of a picked chip does not make it wider either.
- */
 .chip-type {
     gap: 0.25rem;
     padding: 0 calc(0.875rem + 9px);
@@ -305,7 +279,6 @@ textarea.input {
     position: relative;
 }
 
-/* A copy of each type button and "…" at their own widths, for js/type-row.js to measure. It takes no room and nobody sees or reaches it. */
 .type-measure {
     position: absolute;
     top: 0;
@@ -322,13 +295,11 @@ textarea.input {
     flex: none;
 }
 
-/* The ready-in slider: two range inputs on one track. Only the handles take taps. */
 .range {
     position: relative;
     height: 44px;
 }
 
-/* The track is inset by half a handle, where the handle's centre stops at each end. */
 .range-track {
     position: absolute;
     top: 20px;
@@ -340,7 +311,6 @@ textarea.input {
     background: var(--edge);
 }
 
-/* Two bars of the same size over the track: the longest time in the accent colour, and the shortest time over it in the track colour, so the accent shows between the handles. They are progress elements, because a style attribute would break the content security policy. */
 .range-fill {
     position: absolute;
     top: 0;
@@ -401,7 +371,6 @@ textarea.input {
     background: transparent;
 }
 
-/* A 44px touch area with a 24px handle in its middle; the focus ring is a second, wider circle in --focus. */
 .range-input::-webkit-slider-thumb {
     -webkit-appearance: none;
     appearance: none;
@@ -446,7 +415,6 @@ textarea.input {
     color: var(--muted);
 }
 
-/* A filter that is on: pressing it removes it. */
 .filter-chip {
     gap: 0.5rem;
     padding: 0 0.625rem 0 0.875rem;
@@ -463,10 +431,6 @@ textarea.input {
     background: var(--panel);
 }
 
-/*
- * The ingredients no step names yet, as plain text above the buttons on page 3 of the editor and on the page of a contributed variation.
- * Docs: docs/features/recipe-editor.md, "Ingredient coverage". Palette variables only, so both themes work.
- */
 .missing-ingredients {
     margin: 1.5rem 0 0;
 }
@@ -482,7 +446,6 @@ textarea.input {
     overflow-wrap: anywhere;
 }
 
-/* A button for each other tab that misses ingredients, in the `.chips` row. Its names wrap like the tabs' (rule below). */
 .missing-tabs {
     margin: 0 0 0.75rem;
     padding: 0;
@@ -498,7 +461,6 @@ textarea.input {
     margin-top: 1rem;
 }
 
-/* A long name wraps inside its tab (or its button in the missing list) instead of making the page scroll sideways. */
 .variation-tabs .chip,
 .missing-tabs .button {
     max-width: 100%;
@@ -507,7 +469,6 @@ textarea.input {
     text-align: start;
 }
 
-/* The picked tab's 2 px edge (rule above) takes 1 px of the block padding, so a wrapped name keeps the same space above and below. */
 .variation-tabs .chip[role="tab"][aria-selected="true"] {
     padding-block: calc(0.25rem - 1px);
 }
@@ -534,7 +495,6 @@ textarea.input {
     border-top: 1px solid var(--border);
 }
 
-/* The button at the very bottom of the account page, under the danger zone. */
 .about-link {
     margin: 1.5rem 0 0;
     text-align: center;
@@ -566,7 +526,6 @@ textarea.input {
     color: inherit;
 }
 
-/* A page's error with the button that opens that page (EditorNotices): the button, then the text beside it while it fits. */
 .notice-item {
     margin: 0.25rem 0;
 }
@@ -585,8 +544,6 @@ textarea.input {
     background: var(--panel);
 }
 
-/* Import. Docs: docs/features/import.md. Palette variables only, so both themes work. */
-/* The import banner on editor page 1 (with .notice): the update banner's colours, in the page column. */
 .notice-accent {
     display: flex;
     align-items: flex-start;
@@ -600,7 +557,6 @@ textarea.input {
     margin: 0;
 }
 
-/* With .round-button, a 44px touch target; the negative margins make it as high as one line of text (24px). */
 .notice-close {
     margin: -0.625rem -0.75rem -0.625rem 0;
     border: 0;
@@ -612,13 +568,11 @@ textarea.input {
     outline-offset: -5px;
 }
 
-/* The Link, Text and Photo tabs are chips, as the variation tabs are, and so are the "All steps" and "Prep ahead" tabs above a recipe's steps (Tabs). */
 .import-tabs,
 .prep-tabs {
     margin-bottom: 1rem;
 }
 
-/* A panel of the recipe's steps spaces its headings and lists as the recipe section does (print.css makes it a block). */
 .steps-panel {
     display: flex;
     flex-direction: column;
@@ -629,7 +583,6 @@ textarea.input {
     display: none;
 }
 
-/* With "Prep ahead" open the full steps stay in the page, so the page still prints whole; only the screen hides them. */
 @media screen {
     .steps-panel-off {
         display: none;
@@ -640,7 +593,6 @@ textarea.input {
     margin-top: 0.75rem;
 }
 
-/* Under an imported line the author must look at (not read whole, or read with a US unit that has a UK size): an icon and words, so it does not rely on colour. */
 .line-check {
     display: flex;
     align-items: center;
@@ -650,14 +602,12 @@ textarea.input {
     color: var(--draft);
 }
 
-/* The sentence under that mark; its left edge lines up with the mark's words (16 px icon and the gap). */
 .line-check-hint {
     margin: 0.125rem 0 0 1.375rem;
     font-size: 0.9375rem;
     color: var(--draft);
 }
 
-/* In the line form the hint sits under the Amount and Unit fields, with no mark above it to line up with. */
 .line-form .line-check-hint {
     margin: 0;
 }
@@ -754,7 +704,6 @@ textarea.input {
     background: var(--panel);
 }
 
-/* The move control: up above the step's number, down below it. */
 .step-move {
     display: flex;
     flex-direction: column;
@@ -797,8 +746,6 @@ main > .button-outline {
     margin-bottom: 1.25rem;
 }
 
-/* The space under an add button ("+ Prep step") that a heading or a field follows, on page 3 of the editor, whose content
-   sits in #steps-panel. It is the same 1.5rem as the space above page 2's "Variations" (.variations). */
 #steps-panel > .button-outline:has(+ h2, + .field) {
     margin-bottom: 1.5rem;
 }
@@ -807,7 +754,6 @@ main > .button-outline {
     display: none;
     position: fixed;
     bottom: 0;
-    /* Above every bar and the sort menu, so its Reload link stays in reach. */
     z-index: 4;
     left: 0;
     width: 100%;
@@ -818,7 +764,6 @@ main > .button-outline {
     box-shadow: 0 -1px 2px var(--shadow);
 }
 
-/* The text colour, not the accent: the accent on this background stays under 4.5:1 contrast. */
 #blazor-error-ui .reload {
     display: inline-flex;
     align-items: center;
