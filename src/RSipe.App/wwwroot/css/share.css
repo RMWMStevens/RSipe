@@ -73,6 +73,17 @@ a:focus-visible,
     border-bottom: 1px solid var(--border);
 }
 
+/*
+ * On a window wider than the content (42rem with its padding, without a classic scrollbar), the logo
+ * lines up with the left edge of the 40rem of text, like the app's top bar does with the wide pages.
+ * Below that width, and on paper, the padding stays 1rem.
+ */
+@media screen {
+    .site-header {
+        padding-inline: max(1rem, calc((100% - 40rem) / 2));
+    }
+}
+
 .brand {
     display: inline-flex;
     align-items: center;

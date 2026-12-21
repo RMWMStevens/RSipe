@@ -89,7 +89,7 @@
 
     private enum Confirm { None, NewLink, Stop }
 
-    private enum FocusTarget { None, Link, Question, MakeButton, NewButton, StopButton, Switch, Retry }
+    private enum FocusTarget { None, Link, Question, MakeButton, NewButton, StopButton, Retry }
 
     private ShareState _state;
     private Confirm _confirm;
@@ -104,7 +104,6 @@
     private ElementReference _makeButton;
     private ElementReference _newButton;
     private ElementReference _stopButton;
-    private ElementReference _switch;
     private ElementReference _retryButton;
 
     [Parameter, EditorRequired]
@@ -139,7 +138,6 @@
             case FocusTarget.MakeButton: await _makeButton.FocusAsync(); break;
             case FocusTarget.NewButton: await _newButton.FocusAsync(); break;
             case FocusTarget.StopButton: await _stopButton.FocusAsync(); break;
-            case FocusTarget.Switch: await _switch.FocusAsync(); break;
             case FocusTarget.Retry: await _retryButton.FocusAsync(); break;
         }
     }
@@ -152,7 +150,7 @@
                     @Text["ShareAuthorSwitch"]
                     <span class="note">@Text["ShareAuthorHint", AuthorName]</span>
                 </span>
-                <input @ref="_switch" type="checkbox" role="switch" checked="@_showAuthor" disabled="@_busy" @onchange="OnSwitchAsync" />
+                <input type="checkbox" role="switch" checked="@_showAuthor" aria-disabled="@(_busy ? "true" : null)" @onchange="OnSwitchAsync" />
             </label>
         }
     </text>;
@@ -235,8 +233,6 @@
         _status = null;
         var result = await Recipes.SetShareAuthorAsync(RecipeId, wanted);
         _busy = false;
-        // A disabled box loses the focus, so it gets it back, whatever the answer was.
-        _focusNext = FocusTarget.Switch;
         if (result.IsOk)
         {
             SetLink(result.Value!);

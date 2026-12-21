@@ -1,6 +1,6 @@
 # Start speed and the start animation
 
-Source: project notes and the features "Small whole-app fixes", "Seen nearby: CI, tools and tests", "Week plan, freezer reminders, add to shopping list", "Admin page for ingredients", "Nutrition per portion on recipes", "Bug list 2026-12-19", "Fix the download size check on main after the photo import merge" and "Seen nearby 2026-12-21", 2026-12-07 to 2026-12-21. Only Roel's decisions are here.
+Source: project notes and the features "Small whole-app fixes", "Seen nearby: CI, tools and tests", "Week plan, freezer reminders, add to shopping list", "Admin page for ingredients", "Nutrition per portion on recipes", "Bug list 2026-12-19", "Fix the download size check on main after the photo import merge", "Strip comments from the wwwroot CSS and JS at publish" and "Seen nearby 2026-12-21", 2026-12-07 to 2026-12-21. Only Roel's decisions are here.
 
 ## 1. What should the start animation do when the system asks for less motion?
 
@@ -205,7 +205,18 @@ Source: project notes and the features "Small whole-app fixes", "Seen nearby: CI
 
 **Why:** CI on `main` measured 3051.0 KiB against the 3050 KiB budget, so the deploy was skipped; a local publish counts about 5 KiB less than CI, so the branch had passed locally. **Undo:** the mode attributes in `RSipeJsonContext.cs`.
 
-## 17. Is the run-to-run drift of the publish size looked into?
+## 17. How do the client's CSS and JS ship without their comments?
+
+**Decision:** strip the comments at publish with a small Node script, hooked into the client's build (Roel, 2026-12-21, from his note).
+
+**Alternatives**
+- **Strip at publish (chosen):** `.github/scripts/strip-comments.mjs` removes only comments, never code or strings; the publish ships the stripped copies from `obj/strip-comments`, so the `.br` copies and the service worker's hashes come from them. Development keeps the readable files.
+- Minify fully (whitespace, names): smaller still, but the shipped code differs from the source, which makes debugging harder.
+- Raise the budget: rejected, the budget should keep failing on growth ([record 14](#14-may-the-download-budget-go-up-for-the-nutrition-block)).
+
+**Why:** the first download sat at the 3050 KiB budget edge and the offline and top-bar work add more. **Undo:** remove the target from `RSipe.Client.csproj`; nothing stored changes.
+
+## 18. Is the run-to-run drift of the publish size looked into?
 
 **Decision:** yes, as research in an ask item (Roel, 2026-12-21, from the autopilot question).
 
