@@ -1,6 +1,6 @@
 # Start speed and the start animation
 
-Source: project notes and the features "Small whole-app fixes", "Seen nearby: CI, tools and tests", "Week plan, freezer reminders, add to shopping list", "Fix the download size check on main after the photo import merge" and "Strip comments from the wwwroot CSS and JS at publish", 2026-12-07 to 2026-12-21. Only Roel's decisions are here.
+Source: project notes and the features "Small whole-app fixes", "Seen nearby: CI, tools and tests", "Week plan, freezer reminders, add to shopping list", "Admin page for ingredients", "Nutrition per portion on recipes", "Bug list 2026-12-19", "Fix the download size check on main after the photo import merge", "Strip comments from the wwwroot CSS and JS at publish" and "Seen nearby 2026-12-21", 2026-12-07 to 2026-12-21. Only Roel's decisions are here.
 
 ## 1. What should the start animation do when the system asks for less motion?
 
@@ -215,3 +215,13 @@ Source: project notes and the features "Small whole-app fixes", "Seen nearby: CI
 - Raise the budget: rejected, the budget should keep failing on growth ([record 14](#14-may-the-download-budget-go-up-for-the-nutrition-block)).
 
 **Why:** the first download sat at the 3050 KiB budget edge and the offline and top-bar work add more. **Undo:** remove the target from `RSipe.Client.csproj`; nothing stored changes.
+
+## 18. Is the run-to-run drift of the publish size looked into?
+
+**Decision:** yes, as research in an ask item (Roel, 2026-12-21, from the autopilot question).
+
+**Alternatives**
+- **Research in an ask item (chosen):** publish one commit twice into empty folders and diff the files.
+- Leave it: the 3043 KiB trigger for a full CI run covers the risk.
+
+**Why:** PR 163 and PR 164 both met the budget edge. **Undo:** n/a.
