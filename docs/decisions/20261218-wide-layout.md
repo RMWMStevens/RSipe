@@ -49,7 +49,7 @@ Source: the features "Browser and tablet view" (records 1 to 5) and "Wide layout
 
 **Why:** there are only three top-level buttons. **Undo:** nothing to undo.
 
-**Replaced in part by** [record 12](#12-how-wide-are-the-top-bars-logo-and-buttons-on-a-big-screen) (2026-12-21): the bar keeps its contents, but the logo and buttons keep to the page width on a big screen.
+**Replaced in part by** [record 12](#12-how-wide-are-the-top-bars-logo-and-buttons-on-a-big-screen) (2026-12-21): the bar keeps its contents, but the logo and buttons keep to the 72rem width on a big screen.
 
 ## 5. Is there a real tablet or foldable to check on?
 
@@ -144,7 +144,7 @@ Source: the features "Browser and tablet view" (records 1 to 5) and "Wide layout
 
 **Why:** on a big screen the logo and icons sat far from the content. **Undo:** easy, CSS only.
 
-**Replaces** [record 4](#4-does-the-top-bar-change-on-a-wide-screen) in part: the logo's and buttons' width changes; and [record 2 of App logo](20261214-app-logo.md#2-where-does-the-logo-sit-in-the-top-bar) in part: on a window wider than 74rem the logo keeps to the page width instead of 16 px from the window's edge.
+**Replaces** [record 4](#4-does-the-top-bar-change-on-a-wide-screen) in part: the logo's and buttons' width changes; and [record 2 of App logo](20261214-app-logo.md#2-where-does-the-logo-sit-in-the-top-bar) in part: on a window wider than 74rem the logo keeps to the 72rem width instead of 16 px from the window's edge.
 
 ## 13. Do the update, install and retry banners keep to the same width?
 
