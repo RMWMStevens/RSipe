@@ -220,6 +220,6 @@ public sealed class ImportPageMarkupTests
         Assert.Contains("_focusInput = !hadPreview;", field, StringComparison.Ordinal);
         var remove = field.IndexOf("private void RemoveClicked", StringComparison.Ordinal);
         Assert.Contains("_focusInput = true;", field[remove..], StringComparison.Ordinal);
-        Assert.Contains("_input.FocusAsync()", field, StringComparison.Ordinal);
+        Assert.Contains("_input.FocusAsync(preventScroll: true)", field, StringComparison.Ordinal);
     }
 }

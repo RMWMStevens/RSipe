@@ -114,14 +114,14 @@
     }
 
     // The empty tile and the preview replace each other, so the control that had the focus leaves the page: after the
-    // first pick and after a remove the focus goes to the new file input. Not an `async` method: that one adds
-    // 2.8 KiB to the first download.
+    // first pick and after a remove the focus goes to the new file input, without a scroll: a mouse or touch user
+    // must see the page stay where it is. Not an `async` method: that one adds 2.8 KiB to the first download.
     protected override Task OnAfterRenderAsync(bool firstRender)
     {
         if (!_focusInput)
             return Task.CompletedTask;
 
         _focusInput = false;
-        return _input.FocusAsync().AsTask();
+        return _input.FocusAsync(preventScroll: true).AsTask();
     }
 }
