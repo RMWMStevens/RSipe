@@ -96,7 +96,7 @@ else
                 @if (_photos.Count == 0)
                 {
                     <PhotoTile Title="@Words["PhotoAdd"]" Sub="@Words["PhotoAddSub"]">
-                        <input id="import-photo" @ref="_addInput" class="visually-hidden" type="file" accept="image/*" multiple @onchange='() => AddPhotosAsync("import-photo")' />
+                        <input id="import-photo" @ref="_addInput" class="visually-hidden" type="file" accept="image/*" multiple aria-describedby="@Described" aria-invalid="@Invalid" @onchange='() => AddPhotosAsync("import-photo")' />
                     </PhotoTile>
                 }
                 else
@@ -117,7 +117,7 @@ else
                         {
                             <li>
                                 <PhotoTile Plus="true" Sub="@Words["PhotoAddPage"]">
-                                    <input id="import-photo-more" @ref="_addInput" class="visually-hidden" type="file" accept="image/*" multiple @onchange='() => AddPhotosAsync("import-photo-more")' />
+                                    <input id="import-photo-more" @ref="_addInput" class="visually-hidden" type="file" accept="image/*" multiple aria-describedby="@Described" aria-invalid="@Invalid" @onchange='() => AddPhotosAsync("import-photo-more")' />
                                 </PhotoTile>
                             </li>
                         }

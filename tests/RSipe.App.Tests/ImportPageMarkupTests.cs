@@ -173,6 +173,14 @@ public sealed class ImportPageMarkupTests
     }
 
     [Fact]
+    public void PhotoInputs_CarryTheErrorAttributes_LikeTheLinkAndTextInputs()
+    {
+        // A photo-tab error marks the file inputs invalid too, not only the link and text inputs; the error text
+        // itself is announced through the FieldError live region either way.
+        Assert.Equal(4, Count(Page, "aria-describedby=\"@Described\" aria-invalid=\"@Invalid\""));
+    }
+
+    [Fact]
     public void PhotoField_ShowsTheSameTileWhileEmpty_AndKeepsThePreviewWithChangeAndRemove()
     {
         var field = Text("Components", "PhotoField.razor");
