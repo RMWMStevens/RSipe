@@ -1,17 +1,19 @@
 # Delivery, CI and code standards
 
-Source: project notes, the features "Bug list 2026-12-13" and "CI minutes: faster tests and fewer runs", the maintenance pass of 2026-12-14, "Seen nearby: CI, tools and tests", "Dependabot: dotnet-sdk 10.0.405", "Bug list 2026-12-15 B", "Tests: in-memory SQLite database" and "Seen nearby 2026-12-21". Dates: 2026-12-06 to 2026-12-21. Only Roel's decisions are here.
+Source: project notes, the features "Bug list 2026-12-13" and "CI minutes: faster tests and fewer runs", the maintenance pass of 2026-12-14, "Seen nearby: CI, tools and tests", "Dependabot: dotnet-sdk 10.0.405", "Bug list 2026-12-15 B", "Tests: in-memory SQLite database", "Seen nearby 2026-12-21" and "CI: skip the .NET tests and the format check on main". Dates: 2026-12-06 to 2026-12-21. Only Roel's decisions are here.
 
 ## 1. How does a release reach the server?
 
-**Decision:** every push to main builds, tests and publishes the app, then deploys over SSH with a key that can only run the deploy script. The script unpacks the release into its own folder, runs the database migration, switches to it and checks the health call; if the check fails, it switches back (Roel, 2026-12-06 and 2026-12-07; alternatives from Roel, 2026-12-18).
+**Decision:** every push to main builds, tests, publishes and deploys over SSH with a key that runs only the deploy script. The script unpacks the release into its own folder, migrates, switches to it and checks health, switching back on failure (Roel, 2026-12-06 and 2026-12-07; alternatives from Roel, 2026-12-18).
 
 **Alternatives**
 - **Deploy over SSH from CI (chosen).**
 - No other options were weighed: Roel's wish.
-- Side choices the note turned down: a GitHub environment (not on the Free plan for a private repo), a rollback drill on production (the CI test of the deploy script proves the same switch), one big wiring PR (reviewed files are safer to install).
+- Turned down: a GitHub environment (not on Free for a private repo), a rollback drill (CI's deploy-script test proves the same switch), one big wiring PR (reviewed files are safer).
 
-**Why:** on the Free plan the deploy uses repository secrets; the real limit is on the server, because the deploy key can do nothing else. A rollback moves only the code, so a migration must also work with the previous release.
+**Why:** the deploy key can do nothing else, so the real limit is the server. Rollback moves only code, so a migration must work with the previous release.
+
+**Replaced by** [record 28](#28-does-a-push-to-main-still-run-the-net-tests-and-the-format-check) (2026-12-21), in part: a push to main no longer runs the .NET tests or the format check.
 
 ## 2. Does the server carry its own .NET, or use Ubuntu's?
 
@@ -157,6 +159,8 @@ Source: project notes, the features "Bug list 2026-12-13" and "CI minutes: faste
 
 **Why:** most `deploy/` changes need only the Linux checks. A change to `src/RSipe.DAL`, `.github/` or a Dependabot NuGet, SDK or Actions PR still gets the full run. **Undo:** revert the PR.
 
+**Replaced by** [record 28](#28-does-a-push-to-main-still-run-the-net-tests-and-the-format-check) (2026-12-21), in part: a push to main no longer runs every step.
+
 ## 15. Which branch runs may the CI-minutes PR start?
 
 **Decision:** one light run and one full run, about 12 billed minutes (Roel, 2026-12-14, from the autopilot question).
@@ -299,3 +303,16 @@ Source: project notes, the features "Bug list 2026-12-13" and "CI minutes: faste
 - Share a SQL helper and a separator setting: less repeated code, but it changes code that migrations already ran.
 
 **Why:** a shared helper can come as a small server PR. **Undo:** easy.
+
+## 28. Does a push to main still run the .NET tests and the format check?
+
+**Decision:** no. The `Test` and `Check formatting` steps of `ci.yml` run only by hand, never on a push to main; the PC checks before a merge are the test and format run (Roel, 2026-12-21, in the feature note).
+
+**Alternatives**
+- **Skip both on main (chosen):** a push to main takes about 5 min 15 s instead of 14 min 55 s (estimate, run 50805419806; the first run measures it).
+- A deploy-only main run plus a size-only branch run: not chosen.
+- Leave as is: a push to main costs about 15 min.
+
+**Why:** Actions minutes are too few; the pipeline is mainly there to deploy, not to test. The risk: two PRs that pass alone can break each other, and nothing tests the merge result before it deploys; a compile error still fails the build. **Undo:** drop the two `if` conditions.
+
+**Replaces** [record 1](#1-how-does-a-release-reach-the-server) and [record 14](#14-can-a-branch-run-be-cheaper-than-the-full-build), in part.

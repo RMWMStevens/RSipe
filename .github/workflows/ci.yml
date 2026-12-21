@@ -1,9 +1,10 @@
 name: CI
 
 # Runs on a push to main and when started by hand, never on a pull request: each run costs Actions
-# minutes on GitHub Free. Before a PR leaves draft, the chat that made it runs the checks in
-# docs/features/deployment.md, "Checks before a merge". Some of them need one run on the branch,
-# started by hand:
+# minutes on GitHub Free. A push to main skips the .NET tests and the format check: the checks the
+# chat runs on the PC before a merge (docs/features/deployment.md, "Checks before a merge") are the
+# test and format run. A full run by hand still runs both, on any branch; the light run below skips
+# them. Some checks need one run on the branch, started by hand:
 #
 #   gh workflow run ci.yml --ref <branch>
 #
@@ -12,8 +13,8 @@ name: CI
 #
 #   gh workflow run ci.yml --ref <branch> -f checks=linux
 #
-# The light run is for a branch only: a run on main always does every step, because the deploy job
-# needs the release. When to use which: docs/features/deployment.md, "Light run or full run".
+# The light run is for a branch only: on main the run keeps every step the deploy job needs,
+# including the build. When to use which: docs/features/deployment.md, "Light run or full run".
 #
 # A push that changes only files in docs/, Markdown files or tools/ starts no run: none of them is
 # a build input, so it builds and deploys nothing new. (The tests in tools/ run on the PC before a
@@ -48,8 +49,9 @@ env:
   RUNTIME_ID: linux-x64
 
 jobs:
-  # Builds, checks and tests the commit, measures the download size of /app, and runs the
-  # migration bundle once. Also runs shellcheck on every shell script, and tests the server files in
+  # Builds and checks the commit, measures the download size of /app, and runs the
+  # migration bundle once. The .NET tests and the format check run only in a run by hand, not on a
+  # push to main. Also runs shellcheck on every shell script, and tests the server files in
   # deploy/: the deploy script against fake releases, the Apache directives in a local Apache, the
   # check of Cloudflare's IP ranges, and the systemd units. A light run by hand (checks=linux, not on
   # main) does only those, and skips the other steps. On main it also packs the release for
@@ -140,16 +142,18 @@ jobs:
           echo "::error::Locked restore failed with .NET SDK $(dotnet --version). When the log shows NU1004 (a lock file is out of date): run 'dotnet restore RSipe.slnx --force-evaluate' with SDK $(dotnet --version), the one in global.json, and commit the changed packages.lock.json files."
           exit 1
 
+      # Skipped on a push to main: the PC checks before a merge are the format run (see the header).
       - name: Check formatting
-        if: env.LIGHT_RUN != 'true'
+        if: github.event_name == 'workflow_dispatch' && env.LIGHT_RUN != 'true'
         run: dotnet format RSipe.slnx --verify-no-changes --no-restore
 
       - name: Build
         if: env.LIGHT_RUN != 'true'
         run: dotnet build RSipe.slnx -c Release --no-restore
 
+      # Skipped on a push to main, as Check formatting above.
       - name: Test
-        if: env.LIGHT_RUN != 'true'
+        if: github.event_name == 'workflow_dispatch' && env.LIGHT_RUN != 'true'
         run: dotnet test RSipe.slnx -c Release --no-build
 
       - name: Test the size check
