@@ -59,7 +59,9 @@ public sealed class ImportJobService(ImportJobQueue queue, IServiceScopeFactory 
             // The endpoint refuses a photo when there is no reader, so a queued job always has one; a missing registration ends the job failed here.
             var reader = scope.ServiceProvider.GetRequiredService<IRecipeReader>();
             var result = await reader.ReadPhotosAsync(work.Photos, cancellationToken);
-            if (result.Recipe.Ingredients.Count == 0 && result.Recipe.Steps.Count == 0)
+            // The member's pick overrides the language the AI read; null (Auto) keeps the AI's own.
+            var recipe = work.Language is { } language ? result.Recipe with { Language = language } : result.Recipe;
+            if (recipe.Ingredients.Count == 0 && recipe.Steps.Count == 0)
             {
                 log.LogInformation("Import job {JobId}: no recipe found, {InputTokens} tokens in, {OutputTokens} out", work.JobId, result.InputTokens, result.OutputTokens);
                 failure = AiImportReason.NoRecipe;
@@ -67,8 +69,8 @@ public sealed class ImportJobService(ImportJobQueue queue, IServiceScopeFactory 
             else
             {
                 log.LogInformation("Import job {JobId}: read, {InputTokens} tokens in, {OutputTokens} out", work.JobId, result.InputTokens, result.OutputTokens);
-                await jobs.DoneAsync(work.JobId, result.Recipe, cancellationToken);
-                name = result.Recipe.Name;
+                await jobs.DoneAsync(work.JobId, recipe, cancellationToken);
+                name = recipe.Name;
             }
         }
         catch (RecipeReadException exception)

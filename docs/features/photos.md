@@ -4,7 +4,7 @@ A recipe can have one photo of the dish, and a recipe from a product can also ha
 
 ## What the user sees
 
-- **In the editor** (page 1): a "Dish photo" field with "Add photo", or the preview (the small 320 px version of a saved photo) with "Change photo" and "Remove photo". With the source set to Product, a "Box photo" field of the same kind shows under the product fields. A photo can be added to a recipe that was not saved yet.
+- **In the editor** (page 1): a "Dish photo" field that, while it holds no photo, is the same tile as the import's photo picker (`PhotoTile`): a camera icon and "Add photo", the label of a hidden file input, 128 px high with a dashed edge. With a photo it shows the preview (the small 320 px version of a saved photo) with "Change photo" and "Remove photo". With the source set to Product, a "Box photo" field of the same kind shows under the product fields. A photo can be added to a recipe that was not saved yet. The import's own picker, with its pages, is in [Photo import](photo-import.md#what-the-user-sees).
 - **On the recipe page:** the dish photo under the title at the full width of the column, at its own aspect ratio and at most 60% of the screen height. The box photo shows at most 64 px wide next to the source badge. A recipe without photos shows no image. Neither prints: `css/print.css` hides both.
 - **On the list:** a card shows a 72 px square: the box photo for a product recipe that has one, else the dish photo. A card without a photo has no image.
 - **On the shared page** (`/r/{code}`): the dish photo under the title (else the box photo), and the box photo next to the source badge when the dish photo is on top. The link preview uses the dish photo, else the box photo, else the app icon. See [Share links](share-links.md).
@@ -53,7 +53,7 @@ sequenceDiagram
 
 `wwwroot/js/photo.js` does the work that .NET can't: it decodes the file through an `<img>`, which draws a photo upright by its orientation tag in every browser the app supports, and scales it on a canvas. The large version has its longer edge at most 1600 px and at most 800 KiB; the small one 320 px and 120 KiB. The JPEG quality steps down from 0.85 to 0.35, and when even that is too large, the picture shrinks by 15% and the steps run again. A transparent PNG gets a white background. The script then keeps only the segments the server accepts (the tables, the restart interval, the frame and scan headers, and a JFIF header) and drops the rest, so Exif, GPS, a colour profile and a comment never leave the phone. A file the browser can't decode gives "This photo can't be read".
 
-The bytes stay in JavaScript: `RecipeEditor` holds a handle per slot (`PhotoSlot`), and the preview is a `blob:` address. The module loads when page 1 opens (`PhotoScript.LoadAsync`), so a start on another page loads nothing of it ([Fast start](../fast-start.md), rule 7). The file input sits inside the label that looks like the button, so the keyboard and a screen reader reach it.
+The bytes stay in JavaScript: `RecipeEditor` holds a handle per slot (`PhotoSlot`), and the preview is a `blob:` address. The module loads when page 1 opens (`PhotoScript.LoadAsync`), so a start on another page loads nothing of it ([Fast start](../fast-start.md), rule 7). The file input sits inside the label that looks like the button or the tile, so the keyboard and a screen reader reach it.
 
 ### On the server
 
@@ -127,6 +127,6 @@ The device keeps the small and the large file of the photos of the recipes on th
 - `src/RSipe.App/Security/SecurityHeadersMiddleware.cs`
 - `src/RSipe.Client/wwwroot/js/photo.js`, `src/RSipe.Client/Services/PhotoScript.cs`, `PhotoSlot.cs`, `RecipeEditor.cs`, `RecipeApi.cs`
 - The kept photos: `src/RSipe.Client/wwwroot/js/copies.js`, `src/RSipe.Client/wwwroot/service-worker.published.js`, `src/RSipe.Client/Services/PhotoCopyPlan.cs`
-- `src/RSipe.Client/Components/PhotoField.razor`, `EditorNotices.razor`, `SourceBadge.razor`, `src/RSipe.Client/Pages/Editor/`, `RecipePage.razor`, `RecipeList.razor`
-- `src/RSipe.Client/wwwroot/css/page-top-and-buttons.css` (the recipe page's photo), `src/RSipe.Client/wwwroot/css/share-dialog-and-recipe-list.css` (the cards' photos), `print.css`
+- `src/RSipe.Client/Components/PhotoField.razor`, `PhotoTile.razor` (the empty field's tile, shared with the import), `EditorNotices.razor`, `SourceBadge.razor`, `src/RSipe.Client/Pages/Editor/`, `RecipePage.razor`, `RecipeList.razor`
+- `src/RSipe.Client/wwwroot/css/page-top-and-buttons.css` (the recipe page's photo), `src/RSipe.Client/wwwroot/css/share-dialog-and-recipe-list.css` (the cards' photos and the photo tile), `print.css`
 - `deploy/rsipe-com-backup-send.sh`, `deploy/rsipe-com-backup-pull.sh`

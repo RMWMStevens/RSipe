@@ -1,19 +1,10 @@
-/*
- * The sort menu (Components/RecipeSortMenu.razor), the More menu (Components/RecipeMoreMenu.razor), the "+" menu
- * (Components/RecipeAddMenu.razor), the Make it popup of a pill (Components/MakeItPill.razor) and the filters popover
- * (Components/RecipeFiltersMenu.razor) use .menu-backdrop and .popup-menu (it opens under its button, at the right; the
- * filters popover, the "+" menu and the pill popup are placed under their row, see .filters-menu, .page-top:has(.add-wrap) in css/page-top-and-buttons.css, and .make-menu). The sort menu also uses .choice-option with its -checked variant and input rule. The radio rows of the Settings page
- * (Pages/SettingsPage.razor, .settings-group) use .choice-option too, plus .choice-option-text and .choice-hint.
- */
 
-/* Under the menu, over the rest of the page, while the menu is open. */
 .menu-backdrop {
     position: fixed;
     inset: 0;
     z-index: 2;
 }
 
-/* Safari on an iPhone sends a tap's click only to an element that looks clickable. */
 @media (hover: none) {
     .menu-backdrop {
         cursor: pointer;
@@ -38,17 +29,10 @@
     box-shadow: 0 4px 16px var(--shadow);
 }
 
-/*
- * The filters popover (Components/RecipeFiltersMenu.razor): the sort menu's look, under the title line instead of under its
- * button. The title line is the containing block, so on a phone the popover is as wide as the column; from 600px it is 28rem,
- * at the right. A taller popover scrolls inside itself: 11rem is the top bar and a title line of two rows (the buttons wrap
- * under a long title) and a margin, so it ends inside the screen (dvh: the screen without the browser bar).
- */
 .page-top:has(.filters-wrap) {
     position: relative;
 }
 
-/* Over the backdrop while the popover is open, so a press on the button closes it, as the button says it does. */
 .filters-wrap:has(.filters-menu) .toolbar-button {
     z-index: 3;
 }
@@ -64,7 +48,6 @@
     overscroll-behavior: contain;
 }
 
-/* It takes focus when it opens, so Tab goes on to its first control; a ring on the box would say nothing. */
 .filters-menu:focus,
 .eating-menu:focus {
     outline: none;
@@ -79,10 +62,6 @@
     }
 }
 
-/*
- * "Who's eating" (Components/EatingButton.razor): a round button as Filters and search are, and its panel under the title
- * line, placed as the filters popover is.
- */
 .page-top:has(.eating) {
     position: relative;
 }
@@ -91,7 +70,6 @@
     z-index: 3;
 }
 
-/* On a phone "New" is its plus alone, so the start screen's title line holds four buttons (its accessible name stays). */
 @media (max-width: 26rem) {
     .button.new-recipe {
         width: 44px;
@@ -109,7 +87,6 @@
     gap: 0.5rem;
 }
 
-/* The sort menu's list of radio buttons. Not .popup-menu: the filters popover holds fieldsets of its own. */
 .sort-menu fieldset,
 .eating-menu fieldset {
     display: flex;
@@ -152,25 +129,11 @@
     accent-color: var(--accent);
 }
 
-/* A tick box that is off while its call runs keeps the focus (aria-disabled, not disabled): the same dimmed look. */
 .choice-option input[aria-disabled="true"] {
     cursor: default;
     opacity: 0.6;
 }
 
-.choice-option-text {
-    display: flex;
-    flex-direction: column;
-}
-
-/* "Now light", "Now English" and so on, under Same as device. */
-.choice-hint {
-    font-size: 0.875rem;
-    font-weight: 400;
-    color: var(--muted);
-}
-
-/* A group of radio rows on the Settings page (Pages/SettingsPage.razor): a title, then the rows. */
 .settings-group {
     display: flex;
     flex-direction: column;
@@ -192,5 +155,13 @@
 }
 
 .settings-group .notice {
+    margin: 0.5rem 0 0;
+}
+
+.settings-pill .lang-switch {
+    margin-top: 0.5rem;
+}
+
+.settings-pill > .note {
     margin: 0.5rem 0 0;
 }

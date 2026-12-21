@@ -1,6 +1,7 @@
 // Tests src/RSipe.Client/wwwroot/js/photo.js, the browser side of a recipe's photo: sizes, the
-// quality steps, the metadata strip, the upload body and the upload call. It runs the real file with
-// fakes for the browser; the real canvas and the orientation tag are checked in the browser (docs/features/photos.md).
+// quality steps, the metadata strip, the upload body and the upload call, and the import's page list
+// (add, remove, limit, order, send). It runs the real file with fakes for the browser; the real canvas
+// and the orientation tag are checked in the browser (docs/features/photos.md).
 // Needs only Node. From the repo root: node --test tests/js/*.test.mjs
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
@@ -116,11 +117,11 @@ function fakeBrowser({ image = { width: 2400, height: 1200 }, sizes = () => 50, 
                 headers: { get: name => (name === 'Retry-After' ? env.retryAfter ?? null : null) },
             };
         },
-        decode: async () => {
+        decode: async file => {
             if (decodeFails) {
                 throw new Error('cannot decode');
             }
-            return { ...image, draw: () => {} };
+            return { width: file?.width ?? image.width, height: file?.height ?? image.height, draw: () => {} };
         },
         makeCanvas(width, height) {
             const canvas = {
@@ -267,84 +268,154 @@ function unpack(body) {
     return photos;
 }
 
-test('importPhoto shrinks one photo under the limits and POSTs it as an import body, with no metadata', async () => {
-    const { env, calls, input } = fakeBrowser({ withExif: true });
-    env.status = 202;
+test('addImportPhotos keeps the picked files up to the room left, each with a handle and a preview, and clears the input', async () => {
+    const { env, calls, input } = fakeBrowser({ files: ['a', 'b'] });
 
-    const answer = await create(env).importPhoto('photo-input', '/api/v1/import/photo');
+    const reply = await create(env).addImportPhotos('photo-input', 3);
+
+    const [status, ...lines] = reply.split('\n');
+    assert.equal(status, 'ok');
+    assert.deepEqual(lines.map(line => line.split('\t')[0]), ['1', '2']);
+    assert.deepEqual(lines.map(line => line.split('\t')[1]), ['blob:fake/1', 'blob:fake/2']);
+    assert.equal(input.value, '', 'the input is cleared, so the same file can be picked again');
+    assert.equal(calls.created.length, 2, 'one preview per kept file');
+});
+
+test('addImportPhotos answers "over" when the pick holds more files than the room left, and keeps the first ones', async () => {
+    const { env } = fakeBrowser({ files: ['a', 'b', 'c'] });
+    const script = create(env);
+
+    const reply = await script.addImportPhotos('photo-input', 2);
+
+    const [status, ...lines] = reply.split('\n');
+    assert.equal(status, 'over');
+    assert.equal(lines.length, 2, 'the first two files are kept');
+    // No room left: a new pick keeps nothing and still says "over".
+    const full = await script.addImportPhotos('photo-input', 0);
+    assert.deepEqual(full.split('\n'), ['over']);
+});
+
+test('addImportPhotos answers "ok" with no line for no file or another input', async () => {
+    assert.equal(await create(fakeBrowser({ files: [] }).env).addImportPhotos('photo-input', 3), 'ok');
+    assert.equal(await create(fakeBrowser().env).addImportPhotos('another-input', 3), 'ok');
+});
+
+test('removeImportPhoto frees the preview and the page, and an unknown handle does nothing', async () => {
+    const { env, calls } = fakeBrowser({ files: ['a'] });
+    const script = create(env);
+    await script.addImportPhotos('photo-input', 3);
+
+    script.removeImportPhoto('1');
+    script.removeImportPhoto('1');
+    script.removeImportPhoto('unknown');
+
+    assert.deepEqual(calls.revoked, ['blob:fake/1']);
+    assert.equal(await script.sendImportPhotos('/x', null, '1'), '!', 'the removed page is gone');
+});
+
+test('sendImportPhotos shrinks the kept pages under the cap for their number and POSTs them in order, with the language header', async () => {
+    const sizes = quality => Math.round(quality * 800 * 1024);
+    const { env, calls } = fakeBrowser({ files: [{ width: 2400, height: 1200 }, { width: 1200, height: 600 }], sizes, withExif: true });
+    env.status = 202;
+    const script = create(env);
+    await script.addImportPhotos('photo-input', 3);
+
+    const answer = await script.sendImportPhotos('/api/v1/import/photo', 'nl', '1,2');
 
     assert.equal(answer, '202\t\t{"name":"abc"}');
-    // Only the large version is made: 1600 px on the long edge, 2400 by 1200 scaled to 1600 by 800.
-    assert.deepEqual(calls.canvases.map(canvas => [canvas.width, canvas.height]), [[1600, 800]]);
     const { url, options } = calls.fetches[0];
     assert.equal(url, '/api/v1/import/photo');
     assert.equal(options.method, 'POST');
     assert.equal(options.headers['Content-Type'], IMPORT_TYPE);
+    assert.equal(options.headers['X-RSipe-Language'], 'nl');
     assert.equal(options.credentials, 'same-origin');
-    const [only, ...rest] = unpack(options.body);
-    assert.deepEqual(rest, []);
-    assert.ok(only.length <= LARGE_BYTES);
-    assert.equal(hasMarker(only, 0xE1), false, 'no Exif');
-    assert.equal(hasMarker(only, 0xE0), true, 'JFIF stays');
-    assert.equal(input.value, 'C:\\fakepath\\a.jpg', 'the file stays picked, so a second try needs no new pick');
-    assert.equal(calls.created.length, 0, 'no preview is made');
+    const photos = unpack(options.body);
+    assert.equal(photos.length, 2);
+    assert.ok(photos.every(photo => photo.length <= 480 * 1024), 'each photo is at most 480 KiB for two pages');
+    assert.ok(options.body.length <= 1024 * 1024, 'the body is under the 1 MiB request limit');
+    assert.equal(hasMarker(photos[0], 0xE1), false, 'no Exif');
+    // The order of the handles is the page order: the first page is the large picture, the second the small one.
+    assert.deepEqual(calls.canvases.map(canvas => [canvas.width, canvas.height]), [[1600, 800], [1200, 600]]);
 });
 
 for (const [count, cap] of [[1, 800], [2, 480], [3, 320]]) {
-    test(`importPhoto with ${count} photo(s) keeps each under ${cap} KiB, so the whole body is under 1 MiB, in the order picked`, async () => {
-        // Every photo is 700 KiB at the best quality and shrinks with the quality: only a smaller cap needs a lower one.
+    test(`sendImportPhotos with ${count} photo(s) keeps each under ${cap} KiB, so the whole body is under 1 MiB`, async () => {
+        // At the best quality each photo is 680 KiB and it shrinks with the quality, so only a smaller cap needs a lower one.
         const sizes = quality => Math.round(quality * 800 * 1024);
         const { env, calls } = fakeBrowser({ files: ['a', 'b', 'c'].slice(0, count), sizes });
         env.status = 202;
+        const script = create(env);
+        await script.addImportPhotos('photo-input', 3);
+        const handles = Array.from({ length: count }, (_, index) => String(index + 1)).join(',');
 
-        await create(env).importPhoto('photo-input', '/x');
+        await script.sendImportPhotos('/x', null, handles);
 
         const photos = unpack(calls.fetches[0].options.body);
         assert.equal(photos.length, count);
         assert.ok(photos.every(photo => photo.length <= cap * 1024), `each photo is at most ${cap} KiB`);
         assert.ok(calls.fetches[0].options.body.length <= 1024 * 1024, 'the body is under the 1 MiB request limit');
-        // The photos come one after the other, so the order picked is the page order.
-        assert.equal(calls.canvases.length >= count, true);
     });
 }
 
-test('importPhoto refuses a fourth photo with "+", and sends nothing', async () => {
-    const { env, calls } = fakeBrowser({ files: ['a', 'b', 'c', 'd'] });
+test('sendImportPhotos sends no language header for the automatic choice', async () => {
+    const { env, calls } = fakeBrowser({ files: ['a'] });
+    env.status = 202;
+    const script = create(env);
+    await script.addImportPhotos('photo-input', 3);
 
-    assert.equal(await create(env).importPhoto('photo-input', '/x'), '+');
-    assert.equal(calls.fetches.length, 0);
-    assert.equal(calls.canvases.length, 0);
+    await script.sendImportPhotos('/x', null, '1');
+
+    assert.equal('X-RSipe-Language' in calls.fetches[0].options.headers, false);
+});
+
+test('sendImportPhotos answers "" for no page, "+" for more than three handles and "!" for an unreadable file or an unknown handle', async () => {
+    const none = fakeBrowser({ files: [] });
+    assert.equal(await create(none.env).sendImportPhotos('/x', null, ''), '');
+
+    const script = create(fakeBrowser({ files: ['a', 'b', 'c', 'd'] }).env);
+    await script.addImportPhotos('photo-input', 4);
+    assert.equal(await script.sendImportPhotos('/x', null, '1,2,3,4'), '+');
+    assert.equal(await script.sendImportPhotos('/x', null, '99'), '!');
+
+    const broken = fakeBrowser({ files: ['a'], decodeFails: true });
+    const brokenScript = create(broken.env);
+    await brokenScript.addImportPhotos('photo-input', 3);
+    assert.equal(await brokenScript.sendImportPhotos('/x', null, '1'), '!');
+    assert.equal(none.calls.fetches.length + broken.calls.fetches.length, 0);
+});
+
+test('sendImportPhotos answers the status and the Retry-After text, and reads the body for 202 and 400 only', async () => {
+    const { env } = fakeBrowser({ files: ['a'] });
+    const script = create(env);
+    await script.addImportPhotos('photo-input', 3);
+
+    env.status = 200;
+    assert.equal(await script.sendImportPhotos('/x', null, '1'), '200\t\t');
+    env.status = 400;
+    assert.equal(await script.sendImportPhotos('/x', null, '1'), '400\t\t{"name":"abc"}');
+    env.status = 429;
+    env.retryAfter = '3600';
+    assert.equal(await script.sendImportPhotos('/x', null, '1'), '429\t3600\t');
+    env.fetchFails = true;
+    assert.equal(await script.sendImportPhotos('/x', null, '1'), '0\t\t');
+});
+
+test('sendImportPhotos keeps the pages after a failed send, so a retry needs no new pick', async () => {
+    const { env, calls } = fakeBrowser({ files: ['a'] });
+    const script = create(env);
+    await script.addImportPhotos('photo-input', 3);
+
+    env.status = 500;
+    assert.equal(await script.sendImportPhotos('/x', null, '1'), '500\t\t');
+    env.status = 202;
+    assert.equal(await script.sendImportPhotos('/x', null, '1'), '202\t\t{"name":"abc"}');
+    assert.equal(calls.fetches.length, 2);
 });
 
 test('packPhotos joins the photos with their lengths, as RSipe.Lib ImportPhotos reads them', () => {
     const body = packPhotos([Uint8Array.of(1, 2, 3), Uint8Array.of(9)]);
 
     assert.deepEqual([...body], [0, 0, 0, 3, 1, 2, 3, 0, 0, 0, 1, 9]);
-});
-
-test('importPhoto answers the status and the Retry-After text, and reads the body for 202 and 400 only', async () => {
-    const { env } = fakeBrowser();
-    const script = create(env);
-
-    env.status = 200;
-    assert.equal(await script.importPhoto('photo-input', '/x'), '200\t\t');
-    env.status = 400;
-    assert.equal(await script.importPhoto('photo-input', '/x'), '400\t\t{"name":"abc"}');
-    env.status = 429;
-    env.retryAfter = '3600';
-    assert.equal(await script.importPhoto('photo-input', '/x'), '429\t3600\t');
-    env.fetchFails = true;
-    assert.equal(await script.importPhoto('photo-input', '/x'), '0\t\t');
-});
-
-test('importPhoto answers with nothing for no file, and "!" for a file the browser cannot read, and sends nothing', async () => {
-    const none = fakeBrowser({ files: [] });
-    assert.equal(await create(none.env).importPhoto('photo-input', '/x'), '');
-    assert.equal(await create(none.env).importPhoto('another-input', '/x'), '');
-
-    const broken = fakeBrowser({ decodeFails: true });
-    assert.equal(await create(broken.env).importPhoto('photo-input', '/x'), '!');
-    assert.equal(none.calls.fetches.length + broken.calls.fetches.length, 0);
 });
 
 test('each prepared photo has its own handle', async () => {

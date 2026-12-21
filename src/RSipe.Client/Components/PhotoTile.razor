@@ -1,0 +1,41 @@
+@* A tile that is the label of a file input, so a click or Enter opens the picker and the keyboard and a screen reader
+   reach the input: the photo import's add tile (Pages/ImportPage.razor) and the editor's empty photo field
+   (Components/PhotoField.razor). The input is the child content, so each user keeps its own id and handlers. *@
+
+<label class="photo-tile">
+    @ChildContent
+    @if (Plus)
+    {
+        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14" /></svg>
+    }
+    else
+    {
+        <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8h3l2-3h6l2 3h3a1 1 0 0 1 1 1v10a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V9a1 1 0 0 1 1-1z" /><circle cx="12" cy="13.5" r="3.5" /></svg>
+    }
+    @if (Title is not null)
+    {
+        <span class="photo-tile-title">@Title</span>
+    }
+    @if (Sub is not null)
+    {
+        <span class="photo-tile-sub">@Sub</span>
+    }
+</label>
+
+@code {
+    /// <summary>The file input inside the tile: the label opens its picker.</summary>
+    [Parameter]
+    public RenderFragment? ChildContent { get; set; }
+
+    /// <summary>The tile's main line, in bold; null for no main line.</summary>
+    [Parameter]
+    public string? Title { get; set; }
+
+    /// <summary>The tile's small line; null for none.</summary>
+    [Parameter]
+    public string? Sub { get; set; }
+
+    /// <summary>True for the plus icon of an add-page tile, false for the camera.</summary>
+    [Parameter]
+    public bool Plus { get; set; }
+}

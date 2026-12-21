@@ -3,12 +3,14 @@ using RSipe.App.Security;
 using RSipe.Lib;
 using RSipe.Lib.Import;
 using RSipe.Lib.Photos;
+using RSipe.Lib.Recipes;
 
 namespace RSipe.App.Import;
 
 /// <summary>
 /// The photo import and its jobs. <c>POST /api/v1/import/photo</c> takes one to three photos of one recipe (an
-/// <see cref="ImportPhotos"/> body), counts one import against the <see cref="AiImportBudget"/>, queues the read and answers
+/// <see cref="ImportPhotos"/> body) and the picked language as the <c>X-RSipe-Language</c> header (absent for the automatic
+/// choice), counts one import against the <see cref="AiImportBudget"/>, queues the read and answers
 /// 202 with the id of the job. The jobs of the signed-in member: <c>GET /api/v1/import/jobs</c> lists them,
 /// <c>GET /api/v1/import/jobs/{id}</c> reads a done one and <c>DELETE</c> removes a done or failed one. A job of another member
 /// is a 404. The photos are kept in memory for the read only, and never logged. See docs/features/photo-import.md.
@@ -38,6 +40,20 @@ public static class ImportJobEndpoints
             return TypedResults.Problem(statusCode: StatusCodes.Status415UnsupportedMediaType);
         }
 
+        // The language the member picked on the Import page; absent means the automatic choice.
+        var header = context.Request.Headers["X-RSipe-Language"].FirstOrDefault();
+        string? language = null;
+        if (!string.IsNullOrEmpty(header))
+        {
+            if (header != RecipeLanguages.Dutch && header != RecipeLanguages.English)
+            {
+                log.LogInformation("Import photo: rejected, the language header is not nl or en");
+                return TypedResults.Problem(statusCode: StatusCodes.Status400BadRequest, title: "The language header is not nl or en.");
+            }
+
+            language = header;
+        }
+
         var body = await RequestBody.ReadWithinAsync(context.Request, ImportPhotos.MaxBodyBytes, cancellationToken);
         if (body is null)
         {
@@ -65,7 +81,7 @@ public static class ImportJobEndpoints
             return TypedResults.Problem(statusCode: StatusCodes.Status429TooManyRequests);
         }
 
-        var id = await jobs.StartAsync(userId, photos, cancellationToken);
+        var id = await jobs.StartAsync(userId, photos, language, cancellationToken);
         log.LogInformation("Import photo: job {JobId} queued, {Count} photos", id, photos.Count);
         return TypedResults.Json(new ImportJobStarted(id), RSipeJsonContext.Default.ImportJobStarted, statusCode: StatusCodes.Status202Accepted);
     }

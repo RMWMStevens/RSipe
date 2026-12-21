@@ -1,0 +1,17 @@
+@* The flag of a recipe language, beside its name in a language switch (Components/LanguageChoice.razor, Pages/SettingsPage.razor).
+   Decorative: the name next to it says the language, so the svg is hidden from a screen reader. *@
+
+@if (Code == RecipeLanguages.Dutch)
+{
+    <svg width="24" height="16" viewBox="0 0 9 6" aria-hidden="true"><rect width="9" height="2" fill="#AE1C28" /><rect y="2" width="9" height="2" fill="#FFFFFF" /><rect y="4" width="9" height="2" fill="#21468B" /></svg>
+}
+else
+{
+    <svg width="24" height="16" viewBox="0 0 60 30" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><clipPath id="flag-uk-clip"><path d="M30,15 h30 v15 z v15 h-30 z h-30 v-15 z v-15 h30 z" /></clipPath><path d="M0,0 v30 h60 v-30 z" fill="#012169" /><path d="M0,0 L60,30 M60,0 L0,30" stroke="#FFFFFF" stroke-width="6" /><path d="M0,0 L60,30 M60,0 L0,30" clip-path="url(#flag-uk-clip)" stroke="#C8102E" stroke-width="4" /><path d="M30,0 v30 M0,15 h60" stroke="#FFFFFF" stroke-width="10" /><path d="M30,0 v30 M0,15 h60" stroke="#C8102E" stroke-width="6" /></svg>
+}
+
+@code {
+    /// <summary>The language whose flag to draw: nl or en.</summary>
+    [Parameter, EditorRequired]
+    public string Code { get; set; } = "";
+}

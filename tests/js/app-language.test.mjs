@@ -74,14 +74,14 @@ for (const { name, languages, stored: values, expected } of stored) {
     });
 }
 
-test('languageChoice reads the stored choice and what Same as device gives', () => {
+test('languageChoice reads the stored choice and what Device gives', () => {
     const page = runApp({ languages: ['nl-NL'] }, { 'rsipe.language': 'en' });
 
     assert.equal(page.rsipe.languageChoice.choice(), 'en');
     assert.equal(page.rsipe.languageChoice.device(), 'nl');
 });
 
-test('languageChoice.choose keeps a pick, and Same as device removes it', () => {
+test('languageChoice.choose keeps a pick, and Device removes it', () => {
     const page = runApp({ languages: ['en-US'] });
 
     assert.equal(page.rsipe.languageChoice.choice(), 'system');

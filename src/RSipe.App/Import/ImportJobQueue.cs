@@ -3,8 +3,8 @@ using System.Threading.Channels;
 
 namespace RSipe.App.Import;
 
-/// <summary>A photo import that waits for the AI: the job, and the photos, which are kept in memory only.</summary>
-public sealed record ImportJobWork(int JobId, int UserId, IReadOnlyList<ReadOnlyMemory<byte>> Photos);
+/// <summary>A photo import that waits for the AI: the job, the photos, which are kept in memory only, and the language the member picked (null for the automatic choice).</summary>
+public sealed record ImportJobWork(int JobId, int UserId, IReadOnlyList<ReadOnlyMemory<byte>> Photos, string? Language);
 
 /// <summary>
 /// The photo imports that wait for their read. The orchestrator that makes a job adds it here and the call answers 202; the

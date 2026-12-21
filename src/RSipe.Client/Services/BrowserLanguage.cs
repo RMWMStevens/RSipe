@@ -20,7 +20,7 @@ internal static partial class BrowserLanguage
     [JSImport("globalThis.rsipe.languageChoice.choice")]
     public static partial string Choice();
 
-    /// <summary>Returns what Same as device gives: <see cref="Dutch"/> or <see cref="English"/>.</summary>
+    /// <summary>Returns what Device gives: <see cref="Dutch"/> or <see cref="English"/>.</summary>
     [JSImport("globalThis.rsipe.languageChoice.device")]
     public static partial string Device();
 

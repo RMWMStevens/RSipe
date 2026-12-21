@@ -1,6 +1,6 @@
 # Theme
 
-The app has a dark and a light palette. Each device picks one of three choices on the [Settings page](settings.md): **Same as device** (the default), **Light** or **Dark**. Same as device follows the phone's or computer's own setting, also when it changes while the app is open, such as dark mode at sunset. Both palettes use the blue accent on neutral greys. Every text pair has a contrast of at least 4.5:1, and every focus ring and edge at least 3:1, as WCAG 2.2 AA asks.
+The app has a dark and a light palette. Each device picks one of three choices on the [Settings page](settings.md): **Device** (the default), **Light** or **Dark**. Device follows the phone's or computer's own setting, also when it changes while the app is open, such as dark mode at sunset. Both palettes use the blue accent on neutral greys. Every text pair has a contrast of at least 4.5:1, and every focus ring and edge at least 3:1, as WCAG 2.2 AA asks.
 
 ## The palettes
 
@@ -52,7 +52,7 @@ sequenceDiagram
 
     Page->>JS: Run app.js, before the body is drawn
     JS->>Store: Read rsipe.theme
-    Store-->>JS: light, dark, or nothing (Same as device)
+    Store-->>JS: light, dark, or nothing (Device)
     JS->>JS: Nothing stored: dark device gives dark, else light
     JS->>Page: data-theme on html, and the theme-color meta
     Note over Page: The static shell draws in that theme
@@ -60,24 +60,24 @@ sequenceDiagram
     Settings->>JS: rsipe.theme.choice(), through [JSImport]
     Settings->>JS: rsipe.theme.choose("light"), on a pick
     JS->>Page: data-theme and theme-color, at once
-    JS->>Store: Write rsipe.theme, or remove it for Same as device
+    JS->>Store: Write rsipe.theme, or remove it for Device
 ```
 
-1. **Before the first paint**, `js/app.js` reads `rsipe.theme` from `localStorage`: `light` or `dark`, or nothing for Same as device. For Same as device it reads the `prefers-color-scheme` media query: dark on a dark device, light on a light one, and dark when the browser can't tell. It sets `data-theme="light"` or `"dark"` on `<html>`, and the `theme-color` meta. It runs in the head, so the static shell and its start animation already draw in the right theme.
-2. **While the app is open** with Same as device, a change of the media query applies at once, without a reload. With Light or Dark stored, it changes nothing.
+1. **Before the first paint**, `js/app.js` reads `rsipe.theme` from `localStorage`: `light` or `dark`, or nothing for Device. For Device it reads the `prefers-color-scheme` media query: dark on a dark device, light on a light one, and dark when the browser can't tell. It sets `data-theme="light"` or `"dark"` on `<html>`, and the `theme-color` meta. It runs in the head, so the static shell and its start animation already draw in the right theme.
+2. **While the app is open** with Device, a change of the media query applies at once, without a reload. With Light or Dark stored, it changes nothing.
 3. **The Settings page** (`Pages/SettingsPage.razor`, at `/app/settings`) reads the choice after Blazor's first render, behind `Task.Yield()`, so the first render runs no JS call for it (see [Fast start](../fast-start.md)). It reads and changes the choice through `Services/BrowserTheme.cs`. The top bar has no theme button.
-4. **A pick** on the page calls `rsipe.theme.choose`: the theme changes at once, and the choice is stored. Same as device removes the key.
+4. **A pick** on the page calls `rsipe.theme.choose`: the theme changes at once, and the choice is stored. Device removes the key.
 5. **Without `localStorage`** (blocked, or private mode), each read gives nothing, so the app follows the device, and a pick lasts until the app closes. Each failed read or write logs a console warning.
 
 The choice is per device, not per person. `tests/js/app-theme.test.mjs` runs `app.js` in a fake browser with Node (`node --test tests/js/*.test.mjs`) and checks these steps: the theme per stored choice and device, following the device, a pick, and a browser without `localStorage`.
 
 ## On the Settings page
 
-The Theme fieldset of the [Settings page](settings.md) is a group of three radio buttons in a fieldset titled "Theme": Same as device, Light and Dark.
+The Theme fieldset of the [Settings page](settings.md) is one three-part pill (`.lang-switch`, real radio buttons) in a fieldset titled "Theme": Light, Device and Dark, the automatic choice in the middle, as on the [Import page](import.md#what-the-user-sees).
 
-- **Pick:** a tap or a click, or the arrow keys, apply the choice at once and store it; the page stays open. Each arrow step applies, so a keyboard user can go from Same as device to Dark.
-- **Same as device** says what it gives now, "Now light" or "Now dark", read when the page opens. A pick in another window of the app reaches this window at its next start: `app.js` doesn't listen for changes to `localStorage`.
-- **Sizes:** each choice is at least 48 px high. The radio buttons get the 3 px focus ring.
+- **Pick:** a tap or a click, or the arrow keys, apply the choice at once and store it; the page stays open. Each arrow step applies, so a keyboard user can go from Device to Dark.
+- **Device** says what it gives now, in the note under the pill while it is picked: "Now light" or "Now dark", read when the page opens. A pick in another window of the app reaches this window at its next start: `app.js` doesn't listen for changes to `localStorage`.
+- **Sizes:** each part is at least 44 px high with 0.75rem side padding, so the pill fits on one line at 390 px in both languages. The hidden radio buttons put the 3 px focus ring round the focused part.
 
 ## Colours outside the variables
 

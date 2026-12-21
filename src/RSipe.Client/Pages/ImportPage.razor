@@ -1,5 +1,7 @@
 @page "/recipes/import"
 @using RSipe.Lib.Import
+@using RSipe.Lib.Photos
+@using JSException = System.Runtime.InteropServices.JavaScript.JSException
 @implements IDisposable
 @inject AccountStore Account
 @inject RecipeEditor Editor
@@ -15,6 +17,8 @@
    browser parser reads the text. One to three photos of ONE recipe also go to the server, where an AI reads them
    in the background: the member goes to Home, where the read is a card that becomes a draft (ImportJobCards).
    Whichever way, the result opens in the editor as a draft the author finishes.
+   The page stays short: one language switch above the tabs, one label and one Import button, and each tab's
+   detail behind its (i). The photos are picked one page at a time and shown as thumbnails in page order.
    Docs: docs/features/import.md, docs/features/photo-import.md. *@
 
 <div class="page-top no-pull-refresh">
@@ -36,42 +40,94 @@
 }
 else
 {
+    <LanguageChoice Name="import-language" Auto="true" @bind-Value="_language" />
+
     <Tabs Class="import-tabs" Label="@Words["TabsLabel"]"
           Items="@(new[] { ("link", Words["TabLink"].Value), ("text", Words["TabText"].Value), ("photo", Words["TabPhoto"].Value) })"
           Selected="@TabKey" SelectedChanged="Select" />
 
-    <div role="tabpanel" id="panel-link" aria-labelledby="tab-link" hidden="@(_tab != Way.Link)">
-        <form @onsubmit="ImportAsync" novalidate>
+    <form @onsubmit="ImportAsync" novalidate>
+        <div role="tabpanel" id="panel-link" aria-labelledby="tab-link" hidden="@(_tab != Way.Link)">
             <div class="field">
-                <label class="field-label" for="import-link">@Words["LinkLabel"]</label>
+                <div class="field-label-row">
+                    <label class="field-label" for="import-link">@Words["LinkLabel"]</label>
+                    <button type="button" class="info-button" aria-expanded="@(_info == Way.Link ? "true" : "false")" aria-controls="info-link" aria-label="@Words["InfoHowItWorks"]" title="@Words["InfoHowItWorks"]" @onclick="() => ToggleInfo(Way.Link)">
+                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9" /><path d="M12 16v-4M12 8h.01" /></svg>
+                    </button>
+                </div>
+                <div id="info-link" class="info-body" hidden="@(_info != Way.Link)">
+                    <p class="note">@Words["LinkInfoWorks"]</p>
+                    <p class="note">@Words["LinkInfoAuto"]</p>
+                </div>
                 <input id="import-link" class="input" type="url" inputmode="url" autocomplete="off" placeholder="https://"
-                       maxlength="@RecipeRules.SourceLinkMax" @bind="_link" aria-describedby="@Described("link-hint")" aria-invalid="@Invalid" />
-                <p class="field-hint" id="link-hint">@Words["LinkHint"]</p>
+                       maxlength="@RecipeRules.SourceLinkMax" @bind="_link" aria-describedby="@Described" aria-invalid="@Invalid" />
             </div>
-            <LanguageChoice Name="import-language-link" Auto="true" @bind-Value="_language" Hint="@Words["LanguageHint"].Value" />
-            <button type="submit" class="button button-primary button-wide" aria-disabled="@(_busy ? "true" : null)">@Label</button>
-        </form>
-    </div>
-
-    <div role="tabpanel" id="panel-text" aria-labelledby="tab-text" hidden="@(_tab != Way.Text)">
-        <div class="field">
-            <label class="field-label" for="import-text">@Words["TextLabel"]</label>
-            <textarea id="import-text" class="input" rows="12" @bind="_text" aria-describedby="@Described("text-hint")" aria-invalid="@Invalid"></textarea>
-            <p class="field-hint" id="text-hint">@Words["TextHint"]</p>
         </div>
-        <LanguageChoice Name="import-language-text" Auto="true" @bind-Value="_language" Hint="@Words["LanguageHint"].Value" />
-        <button type="button" class="button button-primary button-wide" aria-disabled="@(_busy ? "true" : null)" @onclick="ImportAsync">@Label</button>
-    </div>
 
-    <div role="tabpanel" id="panel-photo" aria-labelledby="tab-photo" hidden="@(_tab != Way.Photo)">
-        <div class="field">
-            <label class="field-label" for="import-photo">@Words["PhotoLabel"]</label>
-            <input id="import-photo" class="input" type="file" accept="image/*" multiple aria-describedby="@Described("photo-hint")" aria-invalid="@Invalid" />
-            <p class="field-hint" id="photo-hint"><strong>@Words["PhotoOneRecipe"]</strong> @Words["PhotoHint"]</p>
+        <div role="tabpanel" id="panel-text" aria-labelledby="tab-text" hidden="@(_tab != Way.Text)">
+            <div class="field">
+                <div class="field-label-row">
+                    <label class="field-label" for="import-text">@Words["TextLabel"]</label>
+                    <button type="button" class="info-button" aria-expanded="@(_info == Way.Text ? "true" : "false")" aria-controls="info-text" aria-label="@Words["InfoHowItWorks"]" title="@Words["InfoHowItWorks"]" @onclick="() => ToggleInfo(Way.Text)">
+                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9" /><path d="M12 16v-4M12 8h.01" /></svg>
+                    </button>
+                </div>
+                <div id="info-text" class="info-body" hidden="@(_info != Way.Text)">
+                    <p class="note">@Words["TextInfoAi"]</p>
+                    <p class="note">@Words["TextInfoAuto"]</p>
+                </div>
+                <textarea id="import-text" class="input" rows="12" @bind="_text" aria-describedby="@Described" aria-invalid="@Invalid"></textarea>
+            </div>
         </div>
-        <LanguageChoice Name="import-language-photo" Auto="true" @bind-Value="_language" Hint="@Words["LanguageHint"].Value" />
-        <button type="button" class="button button-primary button-wide" aria-disabled="@(_busy ? "true" : null)" @onclick="ImportAsync">@Label</button>
-    </div>
+
+        <div role="tabpanel" id="panel-photo" aria-labelledby="tab-photo" hidden="@(_tab != Way.Photo)">
+            <div class="field" role="group" aria-labelledby="photo-label">
+                <div class="field-label-row">
+                    <span id="photo-label" class="field-label">@Words["PhotoLabel"]</span>
+                    <button type="button" class="info-button" aria-expanded="@(_info == Way.Photo ? "true" : "false")" aria-controls="info-photo" aria-label="@Words["InfoHowItWorks"]" title="@Words["InfoHowItWorks"]" @onclick="() => ToggleInfo(Way.Photo)">
+                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9" /><path d="M12 16v-4M12 8h.01" /></svg>
+                    </button>
+                </div>
+                <div id="info-photo" class="info-body" hidden="@(_info != Way.Photo)">
+                    <p class="note">@Words["PhotoInfoOneRecipe"]</p>
+                    <p class="note">@Words["PhotoInfoAi"]</p>
+                    <p class="note">@Words["PhotoInfoAuto"]</p>
+                </div>
+                @if (_photos.Count == 0)
+                {
+                    <PhotoTile Title="@Words["PhotoAdd"]" Sub="@Words["PhotoAddSub"]">
+                        <input id="import-photo" @ref="_addInput" class="visually-hidden" type="file" accept="image/*" multiple aria-describedby="@Described" aria-invalid="@Invalid" @onchange='() => AddPhotosAsync("import-photo")' />
+                    </PhotoTile>
+                }
+                else
+                {
+                    <ol class="photo-pages">
+                        @for (var index = 0; index < _photos.Count; index++)
+                        {
+                            var i = index;
+                            <li class="photo-page">
+                                <img src="@_photos[i].PreviewUrl" alt="@Words["PhotoPageAlt", i + 1]" />
+                                <span class="photo-page-number" aria-hidden="true">@(i + 1)</span>
+                                <button type="button" class="photo-page-remove" aria-label="@Words["PhotoPageRemove", i + 1]" @ref="_removeButtons[i]" @onclick="() => RemovePhoto(i)">
+                                    <span><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" /></svg></span>
+                                </button>
+                            </li>
+                        }
+                        @if (_photos.Count < ImportPhotos.MaxCount)
+                        {
+                            <li>
+                                <PhotoTile Plus="true" Sub="@Words["PhotoAddPage"]">
+                                    <input id="import-photo-more" @ref="_addInput" class="visually-hidden" type="file" accept="image/*" multiple aria-describedby="@Described" aria-invalid="@Invalid" @onchange='() => AddPhotosAsync("import-photo-more")' />
+                                </PhotoTile>
+                            </li>
+                        }
+                    </ol>
+                }
+            </div>
+        </div>
+
+        <button type="submit" class="button button-primary button-wide" aria-disabled="@(_busy ? "true" : null)">@Label</button>
+    </form>
 
     @* The wait of a link, a photo or a text read by the AI takes seconds and has no layout to show shapes for: the start screen's stirring pan.
        Always in the page, so a screen reader announces the text when it appears. *@
@@ -96,6 +152,9 @@ else
         Photo,
     }
 
+    // One picked page of the photo import: the handle the browser keeps the file by, and its preview address.
+    private sealed record PickedPhoto(string Handle, string PreviewUrl);
+
     // The id of a tab and of its panel is its key: tab-link and panel-link, and so on.
     private string TabKey => _tab switch
     {
@@ -105,10 +164,16 @@ else
     };
 
     private Way _tab = Way.Link;
+    private Way? _info;
     private string _link = "";
     private string _text = "";
+    private readonly List<PickedPhoto> _photos = [];
+    private ElementReference[] _removeButtons = [];
+    private ElementReference _addInput;
+    private int? _focusRemove;
+    private bool _focusAdd;
 
-    // The language the member picked; null (Automatic) lets the import read it from the page or guess it from the text.
+    // The language the member picked; null (Auto) lets the import read it from the page, the text or the photos.
     private string? _language;
     private string? _error;
     private bool _aiNotAvailable;
@@ -120,22 +185,50 @@ else
 
     private string Label => _busy ? Words["Importing"] : Words["ImportAction"];
 
-    protected override void OnInitialized() => Account.Changed += OnAccountChanged;
-
-    public void Dispose() => Account.Changed -= OnAccountChanged;
-
-    private void OnAccountChanged() => _ = InvokeAsync(StateHasChanged);
+    private string? Described => _error is null ? null : "import-error";
 
     private string? Invalid => _error is null ? null : "true";
 
-    private string Described(string hint) => _error is null ? hint : $"{hint} import-error";
+    protected override void OnInitialized() => Account.Changed += OnAccountChanged;
 
-    protected override void OnAfterRender(bool firstRender)
+    public void Dispose()
+    {
+        Account.Changed -= OnAccountChanged;
+        try
+        {
+            foreach (var photo in _photos)
+            {
+                PhotoScript.RemoveImportPhoto(photo.Handle);
+            }
+        }
+        catch (JSException)
+        {
+            // The JS runtime is gone; the browser frees the previews with the page.
+        }
+    }
+
+    private void OnAccountChanged() => _ = InvokeAsync(StateHasChanged);
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
     {
         // The app can start on this page: then this is Blazor's first render.
         if (firstRender)
         {
             StartTimes.RecordOnce();
+            return;
+        }
+
+        // After a remove or an add the focus goes to the next Remove, else the add tile (its input); a pick that fills
+        // the list to the maximum focuses the first Remove, because no add tile renders then.
+        if (_focusAdd)
+        {
+            _focusAdd = false;
+            await _addInput.FocusAsync();
+        }
+        else if (_focusRemove is { } index && index < _removeButtons.Length)
+        {
+            _focusRemove = null;
+            await _removeButtons[index].FocusAsync();
         }
     }
 
@@ -148,6 +241,63 @@ else
             _ => Way.Link,
         };
         _error = null;
+    }
+
+    private void ToggleInfo(Way tab) => _info = _info == tab ? null : tab;
+
+    // Keeps the files the member picked, up to the room left, and shows the pages as thumbnails.
+    private async Task AddPhotosAsync(string inputId)
+    {
+        _error = null;
+        try
+        {
+            await PhotoScript.LoadAsync();
+            var reply = await PhotoScript.AddImportPhotosAsync(inputId, ImportPhotos.MaxCount - _photos.Count);
+            var (over, added) = ImportApi.ReadAddedPhotos(reply);
+            _photos.AddRange(added.Select(photo => new PickedPhoto(photo.Handle, photo.PreviewUrl)));
+            Array.Resize(ref _removeButtons, _photos.Count);
+            if (added.Length > 0 && _photos.Count < ImportPhotos.MaxCount)
+            {
+                // An add tile still renders: focus its input.
+                _focusAdd = true;
+            }
+            else if (added.Length > 0)
+            {
+                // At the maximum no add tile renders: focus the first Remove button, so Tab stays in the list.
+                _focusRemove = 0;
+            }
+
+            if (over)
+            {
+                _error = Words["ErrTooManyPhotos"];
+            }
+        }
+        catch (Exception exception) when (exception is JSException or PlatformNotSupportedException)
+        {
+            _error = Words["ErrPhotoUnreadable"];
+        }
+    }
+
+    // Removes one page; the rest renumber, and the focus goes to the next Remove, else the add tile.
+    private void RemovePhoto(int index)
+    {
+        _error = null;
+        PhotoScript.RemoveImportPhoto(_photos[index].Handle);
+        _photos.RemoveAt(index);
+        Array.Resize(ref _removeButtons, _photos.Count);
+        _focusRemove = index < _photos.Count ? index : null;
+        _focusAdd = index >= _photos.Count;
+    }
+
+    private void ClearPhotos()
+    {
+        foreach (var photo in _photos)
+        {
+            PhotoScript.RemoveImportPhoto(photo.Handle);
+        }
+
+        _photos.Clear();
+        _removeButtons = [];
     }
 
     private async Task ImportAsync()
@@ -265,10 +415,16 @@ else
         return parsed;
     }
 
-    // The photos are read in the background, as a job. The member goes to Home, where the job is the first card of the list.
+    // The photos are read in the background, as a job, with the picked language. The member goes to Home, where the job is the first card of the list.
     private async Task StartPhotosAsync()
     {
-        var started = await Import.PhotoAsync("import-photo");
+        if (_photos.Count == 0)
+        {
+            _error = Words["ErrNoPhoto"];
+            return;
+        }
+
+        var started = await Import.PhotoAsync(_language, string.Join(",", _photos.Select(photo => photo.Handle)));
         if (started.Refused?.Outcome == ApiOutcome.SignedOut)
         {
             _signedOut = true;
@@ -277,6 +433,7 @@ else
 
         if (started.JobId is not null)
         {
+            ClearPhotos();
             Navigation.BackOrTo("");
             return;
         }
