@@ -24,7 +24,7 @@ dotnet build RSipe.slnx -c Release --no-restore
 dotnet test RSipe.slnx -c Release --no-build
 ```
 
-A push to `main` skips the .NET tests and the format check in CI, so the `dotnet format` and `dotnet test` lines above are the format and test run before a merge. A run started by hand, on `main` too, runs both, and on `main` it runs every step, whatever `checks` says.
+A push to `main` skips the .NET tests and the format check in CI, so the `dotnet format` and `dotnet test` lines above are the format and test run before a merge. A full run started by hand runs both, and on `main` a run by hand is always full, whatever `checks` says. Every other step runs on a push too, because the deploy job needs the release. When one fails there, the deploy job does not run, so the server keeps the release it has.
 
 Then, for what the PR changes:
 
@@ -52,8 +52,6 @@ A Dependabot PR is never a draft and no chat made it. By what it changes:
 - npm, only in `tools/`: no CI run, because nothing in the build reads `tools/`. The chat that merges it runs `npm ci` and `node --test` in each changed tool folder instead (`render-icons` needs Chrome; `record-aot-profile` has no tests).
 
 A NuGet Dependabot PR gets its lock files from Dependabot itself: its restore is not locked, because locked mode is set only in the commands of `ci.yml` and `publish-app.sh`. When its SDK differs from `global.json`, its lock files may need the regeneration of [The .NET SDK](../architecture.md#the-net-sdk).
-
-On `main`, a push runs every other step, because the deploy job needs the release. When one fails there, the deploy job does not run, so the server keeps the release it has.
 
 ## On the server
 
