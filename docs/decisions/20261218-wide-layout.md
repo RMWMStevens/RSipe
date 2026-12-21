@@ -144,7 +144,7 @@ Source: the features "Browser and tablet view" (records 1 to 5) and "Wide layout
 
 **Why:** on a big screen the logo and icons sat far from the content. **Undo:** easy, CSS only.
 
-**Replaces** [record 4](#4-does-the-top-bar-change-on-a-wide-screen) in part: the bar keeps its contents, only their width changes.
+**Replaces** [record 4](#4-does-the-top-bar-change-on-a-wide-screen) in part: the bar keeps its contents, only their width changes; and [record 2 of App logo](20261214-app-logo.md#2-where-does-the-logo-sit-in-the-top-bar) in part: on a window wider than 74rem the logo keeps to the page width instead of 16 px from the window's edge.
 
 ## 13. Do the update, install and retry banners keep to the same width?
 
