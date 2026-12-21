@@ -11,10 +11,11 @@
 @inject IStringLocalizer<ImportStrings> Words
 
 @* Import a recipe from a link, from pasted text or from photos. The link goes to the server, which reads the
-   page's recipe data; text with headings is read here in the browser. Text without headings goes to the server,
-   where an AI reads it. A link or text opens in the editor as a draft the author finishes. One to three photos of ONE
-   recipe also go to the server, where an AI reads them in the background: the member goes to Home, where the read is a
-   card that becomes a draft (ImportJobCards). Docs: docs/features/import.md, docs/features/photo-import.md. *@
+   page's recipe data. Pasted text goes to the server, where an AI reads it; when the AI is not available, the
+   browser parser reads the text. One to three photos of ONE recipe also go to the server, where an AI reads them
+   in the background: the member goes to Home, where the read is a card that becomes a draft (ImportJobCards).
+   Whichever way, the result opens in the editor as a draft the author finishes.
+   Docs: docs/features/import.md, docs/features/photo-import.md. *@
 
 <div class="page-top no-pull-refresh">
     <BackLink Href="recipes/new" Target="@Text["NewRecipeTitle"]" />
@@ -110,6 +111,7 @@ else
     // The language the member picked; null (Automatic) lets the import read it from the page or guess it from the text.
     private string? _language;
     private string? _error;
+    private bool _aiNotAvailable;
     private bool _busy;
     private bool _signedOut;
 
@@ -154,6 +156,7 @@ else
             return;
 
         _error = null;
+        _aiNotAvailable = false;
         var link = _link.Trim();
         var text = _text.Trim();
         if (_tab == Way.Link && link.Length == 0)
@@ -187,8 +190,8 @@ else
             var catalogueCall = Recipes.IngredientsAsync();
             var gramsCall = Import.GramsPerCupAsync();
             var linkCall = _tab == Way.Link ? Import.LinkAsync(link) : null;
-            // Text without headings goes to the AI (the parser only guesses at it); text with headings is read here.
-            var textCall = _tab == Way.Text && !RecipeTextParser.HasHeadings(text) ? Import.TextAsync(text) : null;
+            // Pasted text always goes to the AI; the parser reads it inside ReadAiText when the AI is not available.
+            var textCall = _tab == Way.Text ? Import.TextAsync(text) : null;
             var catalogue = await catalogueCall;
             var grams = await gramsCall;
             var linked = linkCall is null ? null : await linkCall;
@@ -207,11 +210,17 @@ else
                 return;
             }
 
-            var recipe = linked is not null ? ReadLink(linked) : aiText is not null ? ReadAiText(text, aiText) : ReadText(text);
+            // The text tab always has its AI call; the parser reads the text inside ReadAiText when the AI is not available.
+            var recipe = linked is not null ? ReadLink(linked) : ReadAiText(text, aiText!);
             if (recipe is null)
                 return;
 
             var draft = ImportDraftBuilder.Build(recipe, catalogue.Value!, grams.Value!.ToDictionary(value => value.IngredientId, value => value.Grams));
+            if (_aiNotAvailable)
+            {
+                draft = draft with { Report = draft.Report with { AiNotAvailable = true } };
+            }
+
             Editor.StartImported(_language is { } picked ? draft with { Language = picked } : draft);
             // Back to the New recipe page this one came from, so Back from the imported draft leaves it for the page before: the import is no entry to return to.
             Navigation.BackOrReplace("recipes/new");
@@ -233,19 +242,27 @@ else
         return _error is null ? recipe : null;
     }
 
-    // Text without headings comes back from the AI. With no AI set up, the parser reads it as it always did.
+    // Pasted text comes back from the AI. When the AI is not available, the parser reads the text on the
+    // device, and the draft says so, except when no AI is set up at all.
     private ImportedRecipe? ReadAiText(string text, ApiResult<AiImportAnswer> result)
     {
-        var reason = result.Outcome == ApiOutcome.Invalid ? result.Value?.Reason : null;
-        if (reason == AiImportReason.NotSetUp)
-            return ReadText(text);
+        var decision = TextImportRouting.Decide(result);
+        if (decision == TextImportRouting.Decision.UseAiRecipe)
+            return result.Value!.Recipe;
 
-        var recipe = ReadAi(result);
-        if (reason == AiImportReason.NoRecipe)
+        if (decision == TextImportRouting.Decision.NoRecipe)
         {
             _error = Words["ErrNoRecipeInText"];
+            return null;
         }
-        return recipe;
+
+        var parsed = ReadText(text);
+        if (parsed is not null && decision == TextImportRouting.Decision.ReadOnDeviceWithNotice)
+        {
+            _aiNotAvailable = true;
+        }
+
+        return parsed;
     }
 
     // The photos are read in the background, as a job. The member goes to Home, where the job is the first card of the list.
@@ -266,26 +283,22 @@ else
 
         if (started.Refused is { } refused)
         {
-            ReadAi(refused);
+            ShowAiError(refused);
             return;
         }
 
         _error = started.NoFile ? Words["ErrNoPhoto"] : started.TooMany ? Words["ErrTooManyPhotos"] : Words["ErrPhotoUnreadable"];
     }
 
-    // Returns null, with the error set, when the AI gave no recipe.
-    private ImportedRecipe? ReadAi(ApiResult<AiImportAnswer> result)
+    // Sets the error for a photo import the server refused.
+    private void ShowAiError(ApiResult<AiImportAnswer> refused)
     {
-        if (result.Outcome == ApiOutcome.Ok && result.Value?.Recipe is { } recipe)
-            return recipe;
-
-        _error = result.Outcome switch
+        _error = refused.Outcome switch
         {
-            ApiOutcome.Invalid => AiReasonText.Of(Words, result.Value?.Reason),
-            ApiOutcome.TooMany => $"{Words["ErrAiTooMany"]} {AccountText.TryAgain(Text, result.RetryAfter)}",
+            ApiOutcome.Invalid => AiReasonText.Of(Words, refused.Value?.Reason),
+            ApiOutcome.TooMany => $"{Words["ErrAiTooMany"]} {AccountText.TryAgain(Text, refused.RetryAfter)}",
             _ => Words["ErrAiFailed"],
         };
-        return null;
     }
 
     // Returns null, with the error set, when the server gave no recipe.

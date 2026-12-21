@@ -891,6 +891,12 @@
   <data name="RuleNeedsStep" xml:space="preserve">
     <value>Voeg minstens één stap toe om te publiceren.</value>
   </data>
+  <data name="RuleGap" xml:space="preserve">
+    <value>Er staan drie puntjes (...) in deze tekst. Vul die plek in.</value>
+  </data>
+  <data name="RuleGapIngredient" xml:space="preserve">
+    <value>Vul het ingrediënt in: drie puntjes (...) zijn geen naam.</value>
+  </data>
   <data name="MissingHeading" xml:space="preserve">
     <value>Nog niet in een stap:</value>
   </data>

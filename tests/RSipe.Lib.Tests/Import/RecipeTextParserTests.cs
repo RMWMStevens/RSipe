@@ -5,19 +5,6 @@ namespace RSipe.Lib.Tests.Import;
 // RecipeTextParser: the headings, the sections, the bullets and the steps. The yield is in RecipeTextParserYieldTests.
 public sealed class RecipeTextParserTests
 {
-    [Theory]
-    [InlineData("Pannenkoeken\nIngrediënten\n250 g bloem\nBereiding\nMeng.", true)]
-    [InlineData("Soup\nIngredients\n2 eggs", true)]
-    [InlineData("Soup\n2 eggs\nBoil them.", false)]
-    [InlineData("Soup\nMethod\nBoil it.", true)]
-    [InlineData("Granny's cake: take what you have, mix, bake until it smells good.", false)]
-    [InlineData("Soep\n2 eieren\nKook ze.", false)]
-    [InlineData("", false)]
-    public void HasHeadings_IsTrueOnlyWhenTheTextHasAnIngredientsOrAStepsHeading(string text, bool expected)
-    {
-        Assert.Equal(expected, RecipeTextParser.HasHeadings(text));
-    }
-
     [Fact]
     public void Parse_DutchTextWithHeadings_SplitsNameYieldIngredientsAndSteps()
     {

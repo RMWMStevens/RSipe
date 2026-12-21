@@ -11,9 +11,8 @@ namespace RSipe.App.Import;
 
 /// <summary>
 /// The import API: reading a recipe page for a link (<c>POST /api/v1/import/link</c>), and the grams
-/// per cup the browser needs to turn a cup into grams. Every call needs a signed-in member. Text
-/// with headings is read in the browser and has no call; photos and text without headings go to
-/// <see cref="AiImportEndpoints"/>.
+/// per cup the browser needs to turn a cup into grams. Every call needs a signed-in member. Pasted text
+/// goes to <see cref="AiImportEndpoints"/>; photos to <see cref="ImportJobEndpoints"/>.
 /// </summary>
 public static class ImportEndpoints
 {

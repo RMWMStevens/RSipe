@@ -13,7 +13,7 @@ public interface IRecipeReader
     /// </summary>
     Task<RecipeReadResult> ReadPhotosAsync(IReadOnlyList<ReadOnlyMemory<byte>> jpegs, CancellationToken cancellationToken);
 
-    /// <summary>Reads the recipe in pasted text that has no headings.</summary>
+    /// <summary>Reads the recipe in pasted text.</summary>
     Task<RecipeReadResult> ReadTextAsync(string text, CancellationToken cancellationToken);
 }
 

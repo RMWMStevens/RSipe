@@ -462,6 +462,73 @@ public sealed class IngredientLineParserTests
         Assert.Equal(line.Trim(), parsed.NewName);
     }
 
+    [Theory]
+    [InlineData("200 g ...")]
+    [InlineData("200 g …")]
+    public void Parse_GapInsteadOfAName_KeepsTheLineToCheckWithTheGapVisible(string line)
+    {
+        var parsed = Parse(line);
+
+        Assert.True(parsed.ToCheck);
+        Assert.Null(parsed.Amount);
+        Assert.Null(parsed.Ingredient);
+        Assert.Equal("200 g ...", parsed.NewName);
+    }
+
+    [Theory]
+    [InlineData("... g bloem")]
+    [InlineData("… g bloem")]
+    public void Parse_GapWhereTheAmountStands_KeepsTheIngredientAndTheGapInTheNote(string line)
+    {
+        var parsed = Parse(line);
+
+        Assert.Null(parsed.Amount);
+        Assert.Equal(Unit.Gram, parsed.Unit);
+        Assert.Equal(Flour, parsed.Ingredient?.Id);
+        Assert.Equal("", parsed.NewName);
+        Assert.Equal("...", parsed.Note);
+        Assert.True(parsed.ToCheck);
+    }
+
+    [Fact]
+    public void Parse_GapWhereTheAmountStands_WithANote_KeepsBothInTheNote()
+    {
+        var parsed = Parse("... g bloem, gezeefd");
+
+        Assert.Equal(Flour, parsed.Ingredient?.Id);
+        Assert.Equal("..., gezeefd", parsed.Note);
+    }
+
+    [Theory]
+    [InlineData("... cup bloem", "... cup", Flour)]
+    [InlineData("… cup bloem", "... cup", Flour)]
+    [InlineData("... dl melk", "... dl", Milk)]
+    public void Parse_GapWhereTheAmountStands_WithAUnitThatConverts_KeepsTheWordInTheNoteAndNoUnit(string line, string note, int ingredient)
+    {
+        var parsed = Parse(line);
+
+        Assert.Null(parsed.Amount);
+        Assert.Equal(Unit.None, parsed.Unit);
+        Assert.Equal(ingredient, parsed.Ingredient?.Id);
+        Assert.Equal("", parsed.NewName);
+        Assert.Equal(note, parsed.Note);
+        Assert.True(parsed.ToCheck);
+        Assert.False(parsed.UsConverted);
+    }
+
+    [Theory]
+    [InlineData("...")]
+    [InlineData("…")]
+    public void Parse_OnlyAGap_IsALineToCheckWithTheGapAsItsName(string line)
+    {
+        var parsed = Parse(line);
+
+        Assert.True(parsed.ToCheck);
+        Assert.Null(parsed.Amount);
+        Assert.Null(parsed.Ingredient);
+        Assert.Equal("...", parsed.NewName);
+    }
+
     [Fact]
     public void Parse_NeverGivesAnImperialUnit()
     {

@@ -302,6 +302,58 @@ public sealed class ImportClientTests
             Task.FromResult(new HttpResponseMessage(status) { Content = new StringContent(body, Encoding.UTF8, "application/json") });
     }
 
+    private static ApiResult<AiImportAnswer> AiAnswer(ApiOutcome outcome, AiImportReason? reason = null, ImportedRecipe? recipe = null) =>
+        new(outcome, new AiImportAnswer(recipe, reason), []);
+
+    [Fact]
+    public void Decide_AnAiRecipe_UsesIt()
+    {
+        var recipe = new ImportedRecipe("Soup", null, null, null, null, null, [], ["Boil."]);
+
+        Assert.Equal(TextImportRouting.Decision.UseAiRecipe, TextImportRouting.Decide(AiAnswer(ApiOutcome.Ok, recipe: recipe)));
+    }
+
+    [Theory]
+    [InlineData(AiImportReason.Paused)]
+    [InlineData(AiImportReason.Busy)]
+    [InlineData(AiImportReason.Failed)]
+    public void Decide_TheAiWasNotAvailable_ReadsOnDeviceWithANotice(AiImportReason reason)
+    {
+        Assert.Equal(TextImportRouting.Decision.ReadOnDeviceWithNotice, TextImportRouting.Decide(AiAnswer(ApiOutcome.Invalid, reason)));
+    }
+
+    [Fact]
+    public void Decide_OverTheDailyLimit_ReadsOnDeviceWithANotice()
+    {
+        Assert.Equal(TextImportRouting.Decision.ReadOnDeviceWithNotice, TextImportRouting.Decide(AiAnswer(ApiOutcome.TooMany)));
+    }
+
+    [Fact]
+    public void Decide_AnAnswerThatDidNotArrive_ReadsOnDeviceWithANotice()
+    {
+        Assert.Equal(TextImportRouting.Decision.ReadOnDeviceWithNotice, TextImportRouting.Decide(AiAnswer(ApiOutcome.Failed)));
+    }
+
+    [Fact]
+    public void Decide_NoAiSetUp_ReadsOnDeviceWithoutANotice()
+    {
+        Assert.Equal(TextImportRouting.Decision.ReadOnDevice, TextImportRouting.Decide(AiAnswer(ApiOutcome.Invalid, AiImportReason.NotSetUp)));
+    }
+
+    [Fact]
+    public void Decide_NoRecipe_IsAnError()
+    {
+        Assert.Equal(TextImportRouting.Decision.NoRecipe, TextImportRouting.Decide(AiAnswer(ApiOutcome.Invalid, AiImportReason.NoRecipe)));
+    }
+
+    [Fact]
+    public void Summary_AiNotAvailable_AddsTheNotice()
+    {
+        var text = ImportText.Summary(new KeyLocalizer(), new ImportReport(2, 3, 0, 0, AiNotAvailable: true), toCheck: 0);
+
+        Assert.Equal("SummaryStart(IngredientsCountMany(2), StepsCountMany(3)) AiNotAvailableNote OwnWords", text);
+    }
+
     /// <summary>Gives each text as its key and arguments, so a test sees which text was picked.</summary>
     private sealed class KeyLocalizer : IStringLocalizer<ImportStrings>
     {

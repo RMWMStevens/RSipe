@@ -10,8 +10,7 @@ using RSipe.Lib.Import;
 namespace RSipe.Client.Services;
 
 /// <summary>
-/// Calls the import API. Scoped like the HttpClient it uses. Text with headings has no call: the browser
-/// parses it itself; text without headings and photos go to the AI.
+/// Calls the import API. Scoped like the HttpClient it uses. Photos and pasted text go to the AI.
 /// </summary>
 public sealed class ImportApi(HttpClient http, ILogger<ImportApi> logger)
 {
@@ -35,7 +34,7 @@ public sealed class ImportApi(HttpClient http, ILogger<ImportApi> logger)
             logger);
 
     /// <summary>
-    /// Asks the server to read pasted text that has no headings with the AI. The outcome is Ok with the recipe, Invalid with the
+    /// Asks the server to read pasted text with the AI. The outcome is Ok with the recipe, Invalid with the
     /// reason there is none (<see cref="AiImportReason.NotSetUp"/> when no AI is set up), SignedOut, TooMany or Failed.
     /// </summary>
     public Task<ApiResult<AiImportAnswer>> TextAsync(string text) =>

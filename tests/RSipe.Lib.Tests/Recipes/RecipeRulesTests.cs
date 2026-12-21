@@ -251,4 +251,79 @@ public sealed class RecipeRulesTests
     {
         Assert.Empty(RecipeRules.CheckCoverage([], [new RecipeStep("Roer.", null, false)]));
     }
+
+    [Theory]
+    [InlineData("...")]
+    [InlineData("…")]
+    public void CheckSave_NewIngredientNameWithAGap_IsRefusedEvenForADraft(string gap)
+    {
+        var line = new RecipeIngredientSave(200m, Unit.Gram, null, gap, "en", null, null, false);
+
+        var errors = RecipeRules.CheckSave(Valid() with { Ingredients = [line] });
+
+        Assert.Contains(new RuleError("ingredients[0].ingredient", RecipeRule.HasGap), errors);
+    }
+
+    [Fact]
+    public void CheckSave_GapInAChangeLinesNewIngredientName_IsRefused()
+    {
+        var variation = new RecipeVariationSave(
+            "Vegetarian",
+            [new RecipeVariationChangeSave(VariationChangeKind.Add, null, new RecipeIngredientSave(200m, Unit.Gram, null, "...", "en", null, null, false))],
+            []);
+
+        var errors = RecipeRules.CheckSave(Valid() with { Variations = [variation] });
+
+        Assert.Contains(new RuleError("variations[0].changes[0].to.ingredient", RecipeRule.HasGap), errors);
+    }
+
+    [Fact]
+    public void CheckSave_GapInADraftsTextFields_Passes()
+    {
+        var save = Valid() with
+        {
+            Name = "Satay ...",
+            Description = "Sweet …",
+            Ingredients = [new RecipeIngredientSave(600m, Unit.Gram, 1, null, null, "For the sauce ...", "in cubes …", false)],
+            Steps = [new RecipeStep("Cook the rice ...", 12, false)],
+        };
+
+        Assert.DoesNotContain(RecipeRules.CheckSave(save), error => error.Rule == RecipeRule.HasGap);
+    }
+
+    [Fact]
+    public void CheckPublish_GapInTheNameDescriptionLinesAndSteps_ReportsEachField()
+    {
+        var save = Valid() with
+        {
+            Name = "Satay ...",
+            Description = "Sweet …",
+            Ingredients = [new RecipeIngredientSave(600m, Unit.Gram, 1, null, null, "For the sauce ...", "in cubes …", false)],
+            Steps = [new RecipeStep("Cook the rice ...", 12, false)],
+        };
+
+        var errors = RecipeRules.CheckPublish(save);
+
+        Assert.Contains(new RuleError("name", RecipeRule.HasGap), errors);
+        Assert.Contains(new RuleError("description", RecipeRule.HasGap), errors);
+        Assert.Contains(new RuleError("ingredients[0].section", RecipeRule.HasGap), errors);
+        Assert.Contains(new RuleError("ingredients[0].note", RecipeRule.HasGap), errors);
+        Assert.Contains(new RuleError("steps[0].text", RecipeRule.HasGap), errors);
+    }
+
+    [Fact]
+    public void CheckPublish_GapInAVariation_ReportsTheVariationFields()
+    {
+        var variation = new RecipeVariationSave(
+            "Vegetarian ...",
+            [new RecipeVariationChangeSave(VariationChangeKind.Replace, 0, new RecipeIngredientSave(200m, Unit.Gram, 1, null, null, "Saus …", "extra ...", false))],
+            [new RecipeVariationStep("Fry ...", null, false, 0, null)]);
+
+        var errors = RecipeRules.CheckPublish(Valid() with { Variations = [variation] });
+
+        Assert.Contains(new RuleError("variations[0].name", RecipeRule.HasGap), errors);
+        Assert.Contains(new RuleError("variations[0].steps[0].text", RecipeRule.HasGap), errors);
+        Assert.Contains(new RuleError("variations[0].changes[0].to.section", RecipeRule.HasGap), errors);
+        Assert.Contains(new RuleError("variations[0].changes[0].to.note", RecipeRule.HasGap), errors);
+    }
 }

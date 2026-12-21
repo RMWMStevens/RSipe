@@ -79,7 +79,8 @@ public static partial class RecipeRules
 
     /// <summary>
     /// Returns every rule the recipe breaks to be published: the save rules, a type, an ingredient
-    /// and a step, and a change or a step in each variation. A published recipe keeps to these on every save.
+    /// and a step, a change or a step in each variation, and no gap in its texts. A published recipe
+    /// keeps to these on every save.
     /// </summary>
     public static IReadOnlyList<RuleError> CheckPublish(RecipeSave recipe)
     {
@@ -104,7 +105,65 @@ public static partial class RecipeRules
             }
         }
 
+        CheckGaps(errors, recipe);
+
         return errors;
+    }
+
+    // A gap may stay in a draft, but a published recipe holds none: the author fills the spot the reader
+    // left open. The new ingredient name is refused on every save already (CheckIngredientLine).
+    private static void CheckGaps(List<RuleError> errors, RecipeSave recipe)
+    {
+        Gap(errors, "name", recipe.Name);
+        Gap(errors, "description", recipe.Description);
+        for (var index = 0; index < (recipe.Ingredients?.Count ?? 0); index++)
+        {
+            if (recipe.Ingredients![index] is { } line)
+            {
+                Gap(errors, $"ingredients[{index}].section", line.Section);
+                Gap(errors, $"ingredients[{index}].note", line.Note);
+            }
+        }
+
+        for (var index = 0; index < (recipe.Steps?.Count ?? 0); index++)
+        {
+            if (recipe.Steps![index] is { } step)
+            {
+                Gap(errors, $"steps[{index}].text", step.Text);
+            }
+        }
+
+        for (var v = 0; v < (recipe.Variations?.Count ?? 0); v++)
+        {
+            if (recipe.Variations![v] is not { } variation)
+                continue;
+
+            Gap(errors, $"variations[{v}].name", variation.Name);
+            for (var s = 0; s < (variation.Steps?.Count ?? 0); s++)
+            {
+                if (variation.Steps![s] is { } step)
+                {
+                    Gap(errors, $"variations[{v}].steps[{s}].text", step.Text);
+                }
+            }
+
+            for (var c = 0; c < (variation.Changes?.Count ?? 0); c++)
+            {
+                if (variation.Changes![c]?.To is { } to)
+                {
+                    Gap(errors, $"variations[{v}].changes[{c}].to.section", to.Section);
+                    Gap(errors, $"variations[{v}].changes[{c}].to.note", to.Note);
+                }
+            }
+        }
+    }
+
+    private static void Gap(List<RuleError> errors, string field, string? text)
+    {
+        if (Gaps.HasGap(text))
+        {
+            errors.Add(new(field, RecipeRule.HasGap));
+        }
     }
 
     /// <summary>
@@ -245,6 +304,12 @@ public static partial class RecipeRules
 
         if (line.IngredientId is null)
         {
+            // A gap is never a catalogue ingredient's name, so even a draft cannot be saved with one.
+            if (Gaps.HasGap(line.NewIngredientName))
+            {
+                errors.Add(new($"{field}.ingredient", RecipeRule.HasGap));
+            }
+
             CheckLine(errors, $"{field}.ingredient", line.NewIngredientName, IngredientNameMax, required: true);
             if (line.NewIngredientLanguage is not ("nl" or "en"))
             {

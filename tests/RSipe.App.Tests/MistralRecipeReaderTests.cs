@@ -63,7 +63,10 @@ public sealed class MistralRecipeReaderTests
         var image = user.GetProperty("content")[1];
         Assert.Equal("image_url", image.GetProperty("type").GetString());
         Assert.Equal("data:image/jpeg;base64," + Convert.ToBase64String(Photo), image.GetProperty("image_url").GetString());
-        Assert.Contains("turned or sideways", root.GetProperty("messages")[0].GetProperty("content").GetString(), StringComparison.Ordinal);
+        var prompt = root.GetProperty("messages")[0].GetProperty("content").GetString()!;
+        Assert.Contains("turned or sideways", prompt, StringComparison.Ordinal);
+        Assert.Contains("hard to read, write ... in its place", prompt, StringComparison.Ordinal);
+        Assert.DoesNotContain("leave it out", prompt, StringComparison.Ordinal);
     }
 
     [Fact]
@@ -112,7 +115,10 @@ public sealed class MistralRecipeReaderTests
         var root = document.RootElement;
         Assert.Equal("Soup\n2 eggs", root.GetProperty("messages")[1].GetProperty("content").GetString());
         Assert.False(root.TryGetProperty("reasoning_effort", out _));
-        Assert.Contains("no headings", root.GetProperty("messages")[0].GetProperty("content").GetString(), StringComparison.Ordinal);
+        var prompt = root.GetProperty("messages")[0].GetProperty("content").GetString()!;
+        Assert.Contains("hard to read, write ... in its place", prompt, StringComparison.Ordinal);
+        Assert.DoesNotContain("no headings", prompt, StringComparison.Ordinal);
+        Assert.DoesNotContain("leave it out", prompt, StringComparison.Ordinal);
     }
 
     [Fact]
