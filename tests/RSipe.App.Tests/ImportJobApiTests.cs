@@ -285,7 +285,7 @@ public sealed class ImportJobApiTests
         Assert.Equal((orphan, ImportJobStatus.Failed, AiImportReason.Stopped), (job.Id, job.Status, job.Reason));
         var push = Assert.Single(app.Push.Sent.Snapshot());
         Assert.Equal(Endpoint + "-phone", push.Target.Endpoint);
-        Assert.Equal(("Recipe could not be read", "Pick the photos again."), (push.Title, push.Body));
+        Assert.Equal(("Photo import failed", "Pick the photos again."), (push.Title, push.Body));
     }
 
     [Fact]

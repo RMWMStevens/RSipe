@@ -9,12 +9,14 @@ public static class ImportNoticeText
     /// <summary>The page a tap opens: Home, under the app's base path.</summary>
     public const string Opens = "/app/";
 
+    // The failed title is not "Recipe could not be read": Chrome on Android showed its own "Possible spam" warning in place of that
+    // push (live check 2026-12-21, docs/features/photo-import.md). The wording is Chrome's on-device check, not ours.
     public static string Title(string language, bool done) => (language == "nl", done) switch
     {
         (true, true) => "Recept klaar om te controleren",
-        (true, false) => "Recept kon niet worden gelezen",
+        (true, false) => "Foto-import mislukt",
         (false, true) => "Recipe ready to check",
-        (false, false) => "Recipe could not be read",
+        (false, false) => "Photo import failed",
     };
 
     /// <summary>The recipe's name for a done read (a text of its own when the read has none), and a hint for a failed one.</summary>
