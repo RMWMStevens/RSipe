@@ -11,9 +11,9 @@ Source: the features "Light mode" and "Import page: short title, photo picker, i
 - Dark/light switch (the recommended option): dark until you pick light, the phone's own setting is ignored. Simplest, but a phone set to light never gets light by itself.
 - Follow the phone only: no switch. Most phones in light mode would get light by default, against "dark stays the default".
 
-**Why:** Roel's answer. **Undo:** cheap; the default and the choices are in one small piece of code.
+**Why:** Roel's answer. **Undo:** cheap; the choices are one block of code.
 
-**Replaced by** [record 5](#5-what-word-and-look-gets-the-theme-choice) (2026-12-21): now "Device", drawn as one pill.
+**Replaced by** [record 5](#5-what-word-and-look-gets-the-theme-choice) (2026-12-21): "Device", one pill.
 
 ## 2. Where does the theme choice go?
 
