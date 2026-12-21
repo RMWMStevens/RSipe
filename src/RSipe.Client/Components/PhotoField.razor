@@ -2,6 +2,7 @@
 @using Microsoft.Extensions.Logging
 @inject IStringLocalizer<Strings> Text
 @inject ILogger<PhotoField> Logger
+@inject IJSRuntime JS
 
 @* A photo of the recipe on page 1 of the editor. While the field holds no photo it is the same tile as the
    import's photo picker (Components/PhotoTile.razor); with a photo it shows the preview, "Change photo" and
@@ -18,8 +19,8 @@
             <img class="photo-preview" src="@url" width="@width" height="@height" alt="@Title" />
             <div class="photo-actions">
                 <label class="button button-outline photo-pick">
-                    <input id="@InputId" class="visually-hidden" type="file" accept="image/*" disabled="@(Disabled || !_ready)"
-                           aria-describedby="@(_error is null ? null : $"{InputId}-error")" @onchange="PickedAsync" />
+                    <input id="@InputId" class="visually-hidden" type="file" accept="image/*" disabled="@(!_ready)" aria-disabled="@(Disabled ? "true" : null)"
+                           aria-describedby="@(_error is null ? null : $"{InputId}-error")" aria-invalid="@(_error is null ? null : "true")" @onchange="PickedAsync" />
                     @Text["ChangePhoto"]
                 </label>
                 <button type="button" class="button button-outline" aria-disabled="@(Disabled ? "true" : null)" @onclick="RemoveClicked">@Text["RemovePhoto"]</button>
@@ -29,8 +30,8 @@
     else
     {
         <PhotoTile Title="@Text["AddPhoto"]">
-            <input id="@InputId" class="visually-hidden" type="file" accept="image/*" disabled="@(Disabled || !_ready)"
-                   aria-describedby="@(_error is null ? null : $"{InputId}-error")" @onchange="PickedAsync" />
+            <input id="@InputId" class="visually-hidden" type="file" accept="image/*" disabled="@(!_ready)" aria-disabled="@(Disabled ? "true" : null)"
+                   aria-describedby="@(_error is null ? null : $"{InputId}-error")" aria-invalid="@(_error is null ? null : "true")" @onchange="PickedAsync" />
         </PhotoTile>
     }
     <FieldError Id="@($"{InputId}-error")" Message="@_error" Announce="true" />
@@ -47,6 +48,7 @@
 @code {
     private string? _error;
     private bool _ready;
+    private bool _focusInput;
 
     /// <summary>The photo this field edits.</summary>
     [Parameter, EditorRequired]
@@ -99,12 +101,27 @@
             return;
         }
 
+        var hadPreview = Slot.PreviewUrl(RecipeId) is not null;
         Slot.Pick(parts[0], parts[1], width, height);
+        _focusInput = !hadPreview;
     }
 
     private void RemoveClicked()
     {
         _error = null;
         Slot.Delete();
+        _focusInput = true;
+    }
+
+    // The empty tile and the preview replace each other, so the control that had the focus leaves the page. After the
+    // first pick and after a remove the focus then goes to the new file input, when nothing else has it.
+    // Not an `async` method: that makes the first download larger.
+    protected override Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (!_focusInput)
+            return Task.CompletedTask;
+
+        _focusInput = false;
+        return JS.InvokeVoidAsync("rsipe.focusIfLost", $"#{InputId}").AsTask();
     }
 }

@@ -67,3 +67,23 @@ test('rsipe.focus puts the focus on the element the selector finds, and ignores 
 
     assert.deepEqual(focused, ['title']);
 });
+
+// The editor's photo field uses rsipe.focusIfLost after its empty tile and preview replace each other
+// (Components/PhotoField.razor).
+test('rsipe.focusIfLost moves the focus without a scroll, and only when nothing has it', () => {
+    const focused = [];
+    const input = { focus: options => focused.push(options) };
+    const body = {};
+    const document = { body, activeElement: {}, querySelector: selector => (selector === '#dish-photo' ? input : null) };
+    const { page } = runApp({ document });
+
+    page.document.activeElement = {};
+    page.rsipe.focusIfLost('#dish-photo');
+    assert.deepEqual(focused, []);
+
+    page.document.activeElement = page.document.body;
+    page.rsipe.focusIfLost('#dish-photo');
+    page.rsipe.focusIfLost('#missing');
+    // The object comes from the fake browser's own realm, so its value is compared, not the object.
+    assert.deepEqual(focused.map(options => options.preventScroll), [true]);
+});

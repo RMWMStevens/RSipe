@@ -460,7 +460,8 @@
     outline-offset: 3px;
 }
 
-.photo-pick:has(input:disabled) {
+.photo-pick:has(input:disabled),
+.photo-pick:has(input[aria-disabled="true"]) {
     cursor: default;
     opacity: 0.6;
 }
@@ -492,7 +493,8 @@
     outline-offset: 3px;
 }
 
-.photo-tile:has(input:disabled) {
+.photo-tile:has(input:disabled),
+.photo-tile:has(input[aria-disabled="true"]) {
     cursor: default;
     opacity: 0.6;
 }
