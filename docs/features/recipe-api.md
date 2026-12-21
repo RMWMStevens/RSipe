@@ -97,7 +97,7 @@ The check reads character by character, with no regular expression engine, becau
 
 ## Files
 
-- `src/RSipe.Lib/Text/InvisibleText.cs`, `ContactDetails.cs`, `src/RSipe.Lib/Recipes/RecipeCleaning.cs`, `RuleError.cs`, `RecipeRule.cs`, `src/RSipe.Client/Services/DraftCleaning.cs`, `ApiCall.cs`, `tests/RSipe.Lib.Tests/Text/ContactDetailsTests.cs`, `InvisibleTextTests.cs`, `tests/RSipe.Lib.Tests/Recipes/ContactRulesTests.cs`, `tests/RSipe.App.Tests/ContactTextApiTests.cs`, `ContactTextClientTests.cs`
+- `src/RSipe.Lib/Text/InvisibleText.cs`, `ContactDetails.cs`, `Gaps.cs`, `src/RSipe.Lib/Recipes/RecipeCleaning.cs`, `RuleError.cs`, `RecipeRule.cs`, `src/RSipe.Client/Services/DraftCleaning.cs`, `ApiCall.cs`, `tests/RSipe.Lib.Tests/Text/ContactDetailsTests.cs`, `InvisibleTextTests.cs`, `GapsTests.cs`, `tests/RSipe.Lib.Tests/Recipes/ContactRulesTests.cs`, `tests/RSipe.App.Tests/ContactTextApiTests.cs`, `ContactTextClientTests.cs`, `RecipeGapApiTests.cs`
 - `src/RSipe.Lib/Recipes/RecipeSave.cs`, `RecipeDetails.cs`, `RecipeRules.cs`, `RecipeRules.Variations.cs` (the rules for variations), `RecipeRules.Size.cs` (the size budget)
 - The 413: `src/RSipe.App/Hosting/BodyTooLargeMiddleware.cs`, `ErrorHandlingExtensions.cs`, `src/RSipe.Client/Services/ApiCall.cs`, `ApiOutcome.cs`; the tests: `tests/RSipe.Lib.Tests/Recipes/RecipeSizeTests.cs`, `SizedRecipes.cs`, `tests/RSipe.App.Tests/RecipeSizeApiTests.cs`, `BodyTooLargeMiddlewareTests.cs`, `RecipeSizeClientTests.cs`
 - `src/RSipe.App/Recipes/` (`RecipeOrchestrator.cs`, `RecipeOrchestrator.List.cs`, `.Lines.cs`, `.Save.cs`, `RecipeVisibility.cs`, `RecipeMapping.cs`), `src/RSipe.App/Security/RequireMemberFilter.cs`, `src/RSipe.App/Program.cs`

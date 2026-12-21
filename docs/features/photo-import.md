@@ -76,12 +76,12 @@ The reader is checked against the real model, not in CI (`MistralRecipeReaderTes
 
 ## Tests
 
-`MistralRecipeReaderTests` (request, answer, failures, time-out, registration), `AiImportApiTests` (checks on the body, answers, limits, log, no file written, no key), `RecipeTextParserTests`, `tests/js/photo.test.mjs` (`importPhoto`), `UiTextTests` and `ResourceFileTests` (the new strings in both languages).
+`MistralRecipeReaderTests` (request, answer, failures, time-out, registration), `AiImportApiTests` (checks on the body, answers, limits, log, no file written, no key), `RecipeTextParserTests`, `ImportClientTests` (the text routing), `tests/js/photo.test.mjs` (`importPhoto`), `UiTextTests` and `ResourceFileTests` (the new strings in both languages).
 
 ## Files
 
 - `src/RSipe.Lib/Import/` (`IRecipeReader`, `RecipeReadException`, `AiImportAnswer`, `AiImportReason`, `TextImportRequest`, `ImportPaths`, `RecipeTextParser`), `src/RSipe.Lib/RSipeJsonContext.cs`
 - `src/RSipe.Providers.Mistral/` (`MistralRecipeReader`, `MistralChat`, `MistralOptions`, `ServiceCollectionExtensions`)
 - `src/RSipe.App/Import/` (`AiImportEndpoints`, `AiImportBudget`, `ImportEndpoints`)
-- `src/RSipe.Client/Pages/ImportPage.razor`, `src/RSipe.Client/Components/Tabs.razor`, `src/RSipe.Client/Services/` (`ImportApi.cs`, `PhotoReading.cs`, `PhotoScript.cs`), `src/RSipe.Client/wwwroot/js/photo.js`, `src/RSipe.Client/Resources/ImportStrings.resx`, `ImportStrings.nl.resx`
+- `src/RSipe.Client/Pages/ImportPage.razor`, `src/RSipe.Client/Components/Tabs.razor`, `TextImportRouting.cs`, `src/RSipe.Client/Services/` (`ImportApi.cs`, `PhotoReading.cs`, `PhotoScript.cs`), `src/RSipe.Client/wwwroot/js/photo.js`, `src/RSipe.Client/Resources/ImportStrings.resx`, `ImportStrings.nl.resx`
 - `tests/RSipe.App.Tests/` (`MistralRecipeReaderTests`, `AiImportApiTests`, `Support/FakeRecipeReader.cs`), `tests/RSipe.Lib.Tests/Import/RecipeTextParserTests.cs`, `tests/js/photo.test.mjs`
