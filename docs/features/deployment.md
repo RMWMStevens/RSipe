@@ -53,7 +53,7 @@ A Dependabot PR is never a draft and no chat made it. By what it changes:
 
 A NuGet Dependabot PR gets its lock files from Dependabot itself: its restore is not locked, because locked mode is set only in the commands of `ci.yml` and `publish-app.sh`. When its SDK differs from `global.json`, its lock files may need the regeneration of [The .NET SDK](../architecture.md#the-net-sdk).
 
-On `main` a run skips the .NET tests and the format check, whatever `checks` says; every other step runs, because the deploy job needs the release. The build on `main` runs every other check again. When one fails there, the deploy job does not run, so the server keeps the release it has.
+A push to `main` skips the .NET tests and the format check; a run started by hand on `main` runs every step, whatever `checks` says. Every other step runs on a push too, because the deploy job needs the release. When one fails there, the deploy job does not run, so the server keeps the release it has.
 
 ## On the server
 
