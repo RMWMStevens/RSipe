@@ -1,6 +1,6 @@
 # Delivery, CI and code standards
 
-Source: project notes, the features "Bug list 2026-12-13" and "CI minutes: faster tests and fewer runs", the maintenance pass of 2026-12-14, "Seen nearby: CI, tools and tests", "Dependabot: dotnet-sdk 10.0.405", "Bug list 2026-12-15 B", "Tests: in-memory SQLite database" and "CI: skip the .NET test run on main". Dates: 2026-12-06 to 2026-12-21. Only Roel's decisions are here.
+Source: project notes, the features "Bug list 2026-12-13" and "CI minutes: faster tests and fewer runs", the maintenance pass of 2026-12-14, "Seen nearby: CI, tools and tests", "Dependabot: dotnet-sdk 10.0.405", "Bug list 2026-12-15 B", "Tests: in-memory SQLite database" and "CI: skip the .NET tests and the format check on main". Dates: 2026-12-06 to 2026-12-21. Only Roel's decisions are here.
 
 ## 1. How does a release reach the server?
 
