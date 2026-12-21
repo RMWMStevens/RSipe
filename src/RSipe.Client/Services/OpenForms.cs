@@ -54,10 +54,14 @@ public sealed class OpenForms
         var keep = ActiveId(rowIsListed);
         _open.Clear();
         if (keep != 0)
+        {
             _open.Add(keep);
+        }
 
         if (_adding && keep != AddFormId)
+        {
             _adding = false;
+        }
     }
 
     /// <summary>
@@ -69,10 +73,14 @@ public sealed class OpenForms
     {
         Activate(id);
         if (wide)
+        {
             _open.RemoveAll(open => open != id && open != AddFormId);
+        }
 
         if (wide && !addCallRunning)
+        {
             _adding = false;
+        }
     }
 
     /// <summary>A row's form closed (Close, a saved change, a removal): it leaves the list.</summary>
@@ -109,6 +117,8 @@ public sealed class OpenForms
     public void TakeColumnBack(bool wide, Func<int, bool> rowIsListed)
     {
         if (_adding && wide && ActiveId(rowIsListed) != AddFormId)
+        {
             Activate(AddFormId);
+        }
     }
 }

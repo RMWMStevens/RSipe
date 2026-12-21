@@ -194,7 +194,9 @@ else
     private void OnWideChanged()
     {
         if (Wide.IsWide)
+        {
             _forms.WentWide(RowIsListed);
+        }
 
         _ = InvokeAsync(StateHasChanged);
     }
