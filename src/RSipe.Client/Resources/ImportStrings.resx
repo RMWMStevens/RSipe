@@ -28,10 +28,49 @@
     <value>Photo</value>
   </data>
   <data name="PhotoLabel" xml:space="preserve">
-    <value>Recipe photo</value>
+    <value>Recipe photos</value>
+  </data>
+  <data name="PhotoOneRecipe" xml:space="preserve">
+    <value>One import is one recipe.</value>
   </data>
   <data name="PhotoHint" xml:space="preserve">
-    <value>Take or pick one photo of a recipe card or page. An AI service (Mistral, in the EU) reads it. The photo is not stored.</value>
+    <value>Take or pick 1 to 3 photos of the same recipe, in page order. An AI service (Mistral, in the EU) reads them in the background. The photos are not stored.</value>
+  </data>
+  <data name="ErrTooManyPhotos" xml:space="preserve">
+    <value>Pick at most 3 photos of one recipe.</value>
+  </data>
+  <data name="ErrAiTimedOut" xml:space="preserve">
+    <value>The AI took too long. Try again, or use fewer photos.</value>
+  </data>
+  <data name="ErrAiStopped" xml:space="preserve">
+    <value>The read was stopped. Pick the photos again.</value>
+  </data>
+  <data name="JobNoName" xml:space="preserve">
+    <value>Recipe from photo</value>
+  </data>
+  <data name="JobReadingOne" xml:space="preserve">
+    <value>Reading 1 photo…</value>
+  </data>
+  <data name="JobReadingMany" xml:space="preserve">
+    <value>Reading {0} photos…</value>
+  </data>
+  <data name="JobReady" xml:space="preserve">
+    <value>Ready to check</value>
+  </data>
+  <data name="JobTryAgain" xml:space="preserve">
+    <value>Try again</value>
+  </data>
+  <data name="JobRemove" xml:space="preserve">
+    <value>Remove</value>
+  </data>
+  <data name="JobRemoveFailed" xml:space="preserve">
+    <value>Could not remove this. Try again.</value>
+  </data>
+  <data name="JobOpening" xml:space="preserve">
+    <value>Opening the recipe</value>
+  </data>
+  <data name="JobGone" xml:space="preserve">
+    <value>This import is gone. Pick the photos again.</value>
   </data>
   <data name="LanguageHint" xml:space="preserve">
     <value>Automatic reads the language of the page, or guesses it from the text. You can change it in the editor.</value>

@@ -27,6 +27,9 @@ public abstract class EditorPage : ComponentBase, IDisposable
     protected ProductApi Products { get; set; } = default!;
 
     [Inject]
+    protected ImportJobApi ImportJobs { get; set; } = default!;
+
+    [Inject]
     protected StartTimeStore StartTimes { get; set; } = default!;
 
     [Inject]
@@ -191,6 +194,12 @@ public abstract class EditorPage : ComponentBase, IDisposable
             {
                 case ApiOutcome.Ok:
                     Editor.Saved(result.Value!);
+                    // The first save of a recipe from a photo import ends its job, so its card leaves Home. A failed call leaves the card, which has Remove.
+                    if (Editor.TakeImportJob() is { } jobId)
+                    {
+                        _ = ImportJobs.RemoveAsync(jobId);
+                    }
+
                     // The recipe is saved either way; a photo that failed keeps the page, with "Try again".
                     var photosDone = await ApplyPhotosAsync();
                     // The copy on the device follows the save and the photo change that came with it. A photo call that

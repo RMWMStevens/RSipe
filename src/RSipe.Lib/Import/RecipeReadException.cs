@@ -15,8 +15,11 @@ public enum RecipeReadFailure
     /// <summary>The answer was not the JSON that was asked for.</summary>
     BadAnswer,
 
-    /// <summary>A time-out, a network error or a 5xx.</summary>
+    /// <summary>A network error or a 5xx.</summary>
     Unavailable,
+
+    /// <summary>The call ran past its time-out.</summary>
+    TimedOut,
 }
 
 /// <summary>A failed read. The message holds no photo and no text, so it may be logged.</summary>

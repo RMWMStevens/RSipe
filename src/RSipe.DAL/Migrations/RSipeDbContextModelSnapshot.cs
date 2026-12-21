@@ -288,6 +288,45 @@ namespace RSipe.DAL.Migrations
                     b.ToTable("GroupMembers");
                 });
 
+            modelBuilder.Entity("RSipe.DAL.Entities.ImportJob", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("INTEGER");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("TEXT");
+
+                    b.Property<DateTime?>("FinishedAt")
+                        .HasColumnType("TEXT");
+
+                    b.Property<int>("PhotoCount")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<int?>("Reason")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<string>("RecipeName")
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("ResultJson")
+                        .HasColumnType("TEXT");
+
+                    b.Property<int>("Status")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<int>("UserId")
+                        .HasColumnType("INTEGER");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("FinishedAt");
+
+                    b.HasIndex("UserId");
+
+                    b.ToTable("ImportJobs");
+                });
+
             modelBuilder.Entity("RSipe.DAL.Entities.Ingredient", b =>
                 {
                     b.Property<int>("Id")
@@ -1451,6 +1490,15 @@ namespace RSipe.DAL.Migrations
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
 
+                    b.HasOne("RSipe.DAL.Entities.User", null)
+                        .WithMany()
+                        .HasForeignKey("UserId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+                });
+
+            modelBuilder.Entity("RSipe.DAL.Entities.ImportJob", b =>
+                {
                     b.HasOne("RSipe.DAL.Entities.User", null)
                         .WithMany()
                         .HasForeignKey("UserId")

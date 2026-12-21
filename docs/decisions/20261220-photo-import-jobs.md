@@ -1,0 +1,115 @@
+# Photo import in the background
+
+Source: the feature "Photo import in the background with Home cards, up to 3 photos", 2026-12-20. Only Roel's decisions are here.
+
+## 1. How does a photo import wait for the AI read?
+
+**Decision:** a background read with a poll (Roel, 2026-12-20, from the ask's question).
+
+**Alternatives**
+- **Background read and poll (chosen):** the upload answers at once, the read runs on the server, the app asks for its state.
+- Text steps only: the page says what is happening, but the read still fails at 25 s.
+- The same plus a longer Apache time-out: a hand step after each deploy, under Cloudflare's 100 s.
+- Streaming through Apache: the answer arrives in pieces; more moving parts.
+
+**Why:** a read takes 20 to 70 s and the page failed at 25 s; the background read works past 70 s with no hand step. **Undo:** medium, the job path and the table stay.
+
+## 2. How many photos go in one import?
+
+**Decision:** up to 3 photos of one recipe in one AI call, counted as one import (Roel, 2026-12-20, from the ask's question).
+
+**Alternatives**
+- **Up to 3 in one call (chosen):** the pages of one recipe are read together, so page 2 keeps the name and the ingredients of page 1.
+- One call per photo plus a merge: more calls, and the merge can still lose the name.
+- One photo only: page 2 alone read badly (it lost the name and invented ingredients).
+
+**Why:** a recipe on two pages can only be read one page at a time today. **Undo:** cheap, client and reader.
+
+## 3. Where does the member wait for the read?
+
+**Decision:** after the upload the member goes to Home and sees the recipe as a card being processed, not tappable; when the read is done, a tappable Draft card (Roel, 2026-12-20, his wish).
+
+**Alternatives:** no other options were weighed: Roel's wish. It replaces the page poll of the same day for photo import.
+
+**Why:** the member sees the recipe being processed where their recipes are. **Undo:** medium, the Home cards.
+
+## 4. What does the Import page say about several photos?
+
+**Decision:** the page says clearly that one import is ONE recipe; several photos are allowed, all of the same recipe (Roel, 2026-12-20, his wish).
+
+**Alternatives:** no other options were weighed: Roel's wish.
+
+**Why:** the photos are pages of one recipe, not separate recipes. **Undo:** cheap, strings.
+
+## 5. Where does the import job live?
+
+**Decision:** in its own table `ImportJobs`, not as a new recipe state (Roel, 2026-12-20, his go on the 5-PR split).
+
+**Alternatives**
+- **Own table (chosen):** additive, and a job is not a recipe yet.
+- A recipe row in a new state: needs a name, and touches visibility, lists and translation.
+
+**Why:** the job holds a read that is not a recipe until the member saves it. **Undo:** medium, an additive table.
+
+## 6. Where do the import cards show on Home?
+
+**Decision:** the first cards of the recipe list (Roel, 2026-12-20, from the autopilot question).
+
+**Alternatives**
+- **First cards in the list (chosen):** under the Pinned row, above the recipes.
+- Under the notices, above search and Pinned (recommended): further from the recipes.
+- Between Pinned and the list: the same place, named as its own row.
+
+**Why:** they are the member's own recipes in the making. **Undo:** cheap, the app only.
+
+## 7. Can a read be stopped?
+
+**Decision:** no stop; Done and Failed cards get Remove (Roel, 2026-12-20, from the autopilot question).
+
+**Alternatives**
+- **No stop, Remove after (chosen, recommended):** a reading card has no button.
+- A Stop button on the reading card: stops the read, but the daily limit is already taken.
+
+**Why:** stopping saves nothing on the daily limit. **Undo:** cheap.
+
+## 8. How long does a finished job and its read stay?
+
+**Decision:** a Done or Failed card, and its read text on the server, is deleted 30 days after the read (Roel, 2026-12-20, from the autopilot question).
+
+**Alternatives**
+- **30 days (chosen):** long enough to come back to it.
+- 7 days (recommended): shorter storage of the read text.
+- Until removed: the read text stays forever.
+
+**Why:** the member may take a few days to check the draft. **Undo:** cheap, one setting.
+
+## 9. Is a push sent when a photo import is ready?
+
+**Decision:** yes, a push when the read is ready (Roel, 2026-12-20, from the autopilot question).
+
+**Alternatives**
+- **Yes, a push when ready (chosen):** the member hears it without opening the app.
+- No, the Home card only (recommended): less noise.
+
+**Why:** a read takes up to 70 s, long enough to leave the app. **Undo:** cheap, the push call.
+
+## 10. Which devices get the push?
+
+**Decision:** every device of the member with push on, reminder or invitations (Roel, 2026-12-20, from the autopilot question).
+
+**Alternatives**
+- **Every device with push on (chosen, recommended):** the phone and the tablet both.
+- A new "Recipe ready" box in Settings: one more setting to explain.
+- Devices with invitations on: misses a phone with only the reminder.
+
+**Why:** the push only follows his own import. **Undo:** cheap.
+
+## 11. Does a failed read also push?
+
+**Decision:** yes, also when it fails, with "could not be read" (Roel, 2026-12-20, from the autopilot question).
+
+**Alternatives**
+- **Yes, also when it fails (chosen, recommended):** the member hears either way.
+- Only when ready: a failed read stays silent until Home is opened.
+
+**Why:** the user waits either way. **Undo:** cheap.

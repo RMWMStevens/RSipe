@@ -70,8 +70,9 @@ const groupsPath = '/app/account/groups';
 // A push is a freezer reminder, { title, body }, or a group invitation, which also has { tag, invite } (the group, and
 // the words of the buttons and the outcome: this file has no .resx). A browser demands a notification for every
 // push. A reminder has one tag, so a new reminder takes the place of one that was not opened; an invitation has a tag
-// per group. Both still sound (renotify). A tap on the notification opens `data.opens`; an invitation has the buttons
-// Accept and Decline.
+// per group. A photo import that ended has { tag, opens }: a tag per job, and the page a tap opens (Home). All still
+// sound (renotify). A tap on the notification opens `data.opens`, or the week page when it has none; an invitation has
+// the buttons Accept and Decline.
 function onPush(event) {
     let message = {};
     try {
@@ -89,6 +90,8 @@ function onPush(event) {
     if (invite) {
         options.actions = [{ action: 'accept', title: invite.accept }, { action: 'decline', title: invite.decline }];
         options.data = { opens: groupsPath, invite };
+    } else if (typeof message.opens === 'string' && message.opens.startsWith('/app/')) {
+        options.data = { opens: message.opens };
     }
     event.waitUntil(self.registration.showNotification(message.title || 'RSipe', options));
 }

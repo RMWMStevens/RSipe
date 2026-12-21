@@ -4,7 +4,7 @@ namespace RSipe.Client.Services;
 
 /// <summary>
 /// js/photo.js: turns a picked file into the two JPEGs the server takes, and sends them; the photo import sends
-/// one JPEG. The module loads when page 1 of the editor opens or a photo import starts, with
+/// one to three JPEGs of one recipe. The module loads when page 1 of the editor opens or a photo import starts, with
 /// <see cref="JSHost.ImportAsync"/>, so a start on another page loads nothing of it (docs/fast-start.md, rule 7). Calls go through <c>[JSImport]</c>, as
 /// <see cref="StepTimerScript"/> does. The bytes stay in the browser: .NET holds a handle.
 /// </summary>
@@ -41,9 +41,10 @@ internal static partial class PhotoScript
     public static partial Task<string> UploadAsync(string handle, string url);
 
     /// <summary>
-    /// The photo import: shrinks the file picked in the input with this id to one JPEG and sends it to the address with POST. Returns
-    /// an empty text when there is no file and "!" when the browser can't read it; else the status code (0 when there was no answer),
-    /// the <c>Retry-After</c> text and the answer's text, separated by tabs. Nothing is kept in the browser.
+    /// The photo import: shrinks the one to three files picked in the input with this id to one JPEG each and sends them to the
+    /// address with POST, as one body. Returns an empty text when there is no file, "+" when more than three are picked and "!" when
+    /// the browser can't read one; else the status code (0 when there was no answer), the <c>Retry-After</c> text and the answer's
+    /// text, separated by tabs. Nothing is kept in the browser.
     /// </summary>
     [JSImport("importPhoto", Module)]
     public static partial Task<string> ImportPhotoAsync(string inputId, string url);

@@ -81,7 +81,7 @@ Settings, under `Mistral` (the provider) and `Translation` (the sweep):
 | `Mistral:Model` | `mistral-5-flash` | The model |
 | `Mistral:TranslationReasoningEffort` | none | Sent as `reasoning_effort` with a translation call, as written (the Flash test ran `low` and `high`); blank sends none |
 | `Mistral:TimeoutSeconds` | 90 | One translation call |
-| `Mistral:ImportReasoningEffort`, `Mistral:ImportTimeoutSeconds` | `low`, 25 | The photo and text import's effort and time-out ([Photo import](photo-import.md#settings)) |
+| `Mistral:ImportReasoningEffort`, `Mistral:ImportTimeoutSeconds` | `low`, 25 | The import's effort, and the text import's time-out (photos: `Mistral:ImportPhotoTimeoutSeconds`, 120) ([Photo import](photo-import.md#settings)) |
 | `Translation:DailyCap` | 200 | Calls per UTC day |
 | `Translation:SweepMinutes` | 10 | The time between sweeps |
 | `Translation:WakeDelaySeconds` | 30 | The wait after a publish or a save |

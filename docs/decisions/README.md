@@ -76,3 +76,4 @@ The old record keeps its text. A record that only builds on another has no mark.
 | [20261218-admin-ingredients.md](20261218-admin-ingredients.md) | The admin's ingredient page: what can change, remove with a replacement, the author's note, former members, food rules, steps |
 | [20261218-nutrition.md](20261218-nutrition.md) | Nutrition per recipe: the NEVO table, the values shown, the portion, lines it cannot count, where it shows, the admin's link, weights per piece, the folded look, who checks the NEVO links and weights, which parts of the NEVO review of the seed are built, how many foods are added |
 | [20261218-wide-layout.md](20261218-wide-layout.md) | Wide layout: which screens, from what window size, foldables, the top bar, the tablet check, the admin pages |
+| [20261220-photo-import-jobs.md](20261220-photo-import-jobs.md) | Photo import in the background: the wait, up to 3 photos, the Home cards, the job table, no stop, how long a job stays, the push |

@@ -73,6 +73,46 @@ public sealed class ImportClientTests
     }
 
     [Fact]
+    public void TakeImportJob_ReturnsTheJobOnce_AndNothingForOtherDrafts()
+    {
+        var editor = new RecipeEditor();
+
+        editor.StartImported(Imported(), importJobId: 7);
+
+        Assert.Equal(7, editor.TakeImportJob());
+        Assert.Null(editor.TakeImportJob());
+
+        editor.StartImported(Imported());
+        Assert.Null(editor.TakeImportJob());
+    }
+
+    [Fact]
+    public void ImportJob_IsDropped_WhenAnotherDraftStartsOrTheEditorCloses()
+    {
+        var editor = new RecipeEditor();
+
+        editor.StartImported(Imported(), importJobId: 7);
+        editor.StartNew();
+        Assert.Null(editor.TakeImportJob());
+
+        editor.StartImported(Imported(), importJobId: 8);
+        editor.Close();
+        Assert.Null(editor.TakeImportJob());
+    }
+
+    [Theory]
+    [InlineData(AiImportReason.NotSetUp, "ErrAiNotSetUp")]
+    [InlineData(AiImportReason.NoRecipe, "ErrAiNoRecipe")]
+    [InlineData(AiImportReason.TimedOut, "ErrAiTimedOut")]
+    [InlineData(AiImportReason.Stopped, "ErrAiStopped")]
+    [InlineData(AiImportReason.Failed, "ErrAiFailed")]
+    [InlineData(null, "ErrAiFailed")]
+    public void AiReasonText_PicksTheTextOfTheReason(AiImportReason? reason, string key)
+    {
+        Assert.Equal(key, AiReasonText.Of(new KeyLocalizer(), reason));
+    }
+
+    [Fact]
     public void Summary_OneOfEach_UsesTheSingularTexts()
     {
         var text = ImportText.Summary(new KeyLocalizer(), new ImportReport(1, 1, 1, 0), toCheck: 1);
@@ -184,7 +224,19 @@ public sealed class ImportClientTests
         var reading = ImportApi.ReadPhotoReply("");
 
         Assert.True(reading.NoFile);
-        Assert.Null(reading.Answer);
+        Assert.Null(reading.Refused);
+        Assert.Null(reading.JobId);
+    }
+
+    [Fact]
+    public void PhotoReply_Plus_IsMoreThanThreePhotos()
+    {
+        var reading = ImportApi.ReadPhotoReply("+");
+
+        Assert.True(reading.TooMany);
+        Assert.False(reading.NoFile);
+        Assert.Null(reading.JobId);
+        Assert.Null(reading.Refused);
     }
 
     [Fact]
@@ -193,27 +245,28 @@ public sealed class ImportClientTests
         var reading = ImportApi.ReadPhotoReply("!");
 
         Assert.False(reading.NoFile);
-        Assert.Null(reading.Answer);
+        Assert.False(reading.TooMany);
+        Assert.Null(reading.JobId);
+        Assert.Null(reading.Refused);
     }
 
     [Fact]
-    public void PhotoReply_200WithARecipe_IsOk()
+    public void PhotoReply_202WithAJobId_StartsTheJob()
     {
-        var recipe = new ImportedRecipe("Soup", null, null, null, null, null, [], ["Boil."]);
+        var reading = ImportApi.ReadPhotoReply("202\t\t{\"id\":42}");
 
-        var reading = ImportApi.ReadPhotoReply("200\t\t" + AiBody(new AiImportAnswer(recipe, null)));
-
-        Assert.Equal(ApiOutcome.Ok, reading.Answer!.Outcome);
-        Assert.Equal("Soup", reading.Answer.Value!.Recipe!.Name);
+        Assert.Equal(42, reading.JobId);
+        Assert.Null(reading.Refused);
     }
 
     [Fact]
     public void PhotoReply_400WithAReason_IsInvalidWithThatReason()
     {
-        var reading = ImportApi.ReadPhotoReply("400\t\t" + AiBody(new AiImportAnswer(null, AiImportReason.NoRecipe)));
+        var reading = ImportApi.ReadPhotoReply("400\t\t" + AiBody(new AiImportAnswer(null, AiImportReason.NotSetUp)));
 
-        Assert.Equal(ApiOutcome.Invalid, reading.Answer!.Outcome);
-        Assert.Equal(AiImportReason.NoRecipe, reading.Answer.Value!.Reason);
+        Assert.Equal(ApiOutcome.Invalid, reading.Refused!.Outcome);
+        Assert.Equal(AiImportReason.NotSetUp, reading.Refused.Value!.Reason);
+        Assert.Null(reading.JobId);
     }
 
     [Fact]
@@ -221,14 +274,15 @@ public sealed class ImportClientTests
     {
         var reading = ImportApi.ReadPhotoReply("429\t3600\t");
 
-        Assert.Equal(ApiOutcome.TooMany, reading.Answer!.Outcome);
-        Assert.Equal(TimeSpan.FromHours(1), reading.Answer.RetryAfter);
+        Assert.Equal(ApiOutcome.TooMany, reading.Refused!.Outcome);
+        Assert.Equal(TimeSpan.FromHours(1), reading.Refused.RetryAfter);
     }
 
     [Theory]
     [InlineData("0\t\t")]
     [InlineData("504\t\t")]
-    [InlineData("200\t\tnot json")]
+    [InlineData("200\t\t{\"id\":1}")]
+    [InlineData("202\t\tnot json")]
     [InlineData("400\t\t{}")]
     [InlineData("garbage")]
     [InlineData("x\t\t")]
@@ -237,7 +291,8 @@ public sealed class ImportClientTests
         var reading = ImportApi.ReadPhotoReply(reply);
 
         Assert.False(reading.NoFile);
-        Assert.Equal(ApiOutcome.Failed, reading.Answer!.Outcome);
+        Assert.Null(reading.JobId);
+        Assert.Equal(ApiOutcome.Failed, reading.Refused!.Outcome);
     }
 
     // A stand-in server: every call gets the same status and JSON body.

@@ -73,6 +73,7 @@ One browser subscription serves both the reminder and the invitation notices, so
 - `PUT /api/v1/push/subscription` takes `minutes` (a quarter of an hour, or `null` for no reminder) and `invites`. Both off is 400: the page sends `DELETE` instead.
 - 1440 is past the last minute of the day, so no reminder is ever due for the row, also in the release before this one.
 - `js/push.js` keeps `rsipe.invites` ("1" or empty) next to `rsipe.reminder`. Turning one box off saves the other; the browser subscription is removed only when both are off. Both entries are emptied at every end of a session (`AccountStore`), and `app.js` renews the subscription ten seconds after a start when either is on.
+- The photo import's push ([Photo import](photo-import.md#how-a-photo-import-works)) uses the same rows and the same `PushMessage`, but goes to every row of the member with a live session, whatever its `Minutes` and `Invites`: it follows the member's own import, not a setting. Its words sit in `ImportNoticeText`, its tag is `rsipe-import-{jobId}` and a tap opens Home.
 
 ## Data
 
@@ -83,6 +84,7 @@ One browser subscription serves both the reminder and the invitation notices, so
 - `tests/RSipe.App.Tests/InviteNoticeTests.cs` (who gets a push, repeats, ended sessions, the text, the count on `/me`), `InviteNoticeTextTests.cs`, `PushApiTests.cs`, `FreezerReminderTests.cs`, `InviteNoticeMigrationTests.cs`, `InvitationStoreTests.cs`.
 - `tests/RSipe.Lib.Tests/Push/PushRulesTests.cs`; `tests/js/push.test.mjs`, `tests/js/service-worker.test.mjs`, `tests/js/app-reminder.test.mjs`.
 - By hand, because the development service worker has no push handler: a published build, an invitation made from a second browser, then a tap on Accept, on Decline and on the notification (Chrome on Android shows the buttons; Firefox on Windows is not checked, and a browser without buttons has the tap).
+- The photo import's push is checked the same way by hand, on a phone after the deploy: start a photo import, then wait for the push and tap it (it opens Home).
 
 ## Files
 

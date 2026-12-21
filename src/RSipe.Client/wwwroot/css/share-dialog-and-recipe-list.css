@@ -223,6 +223,32 @@
     font-size: 0.9375rem;
 }
 
+/* A photo import's card on Home (Components/ImportJobCards.razor): the card, and under it the Try again and Remove buttons. A card
+   that reads is not a link, so it keeps the card's look without the hover. Its state is in words, not in colour. */
+.import-jobs {
+    margin-bottom: 0.5rem;
+}
+
+.import-job {
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+}
+
+.import-job div.recipe-card:hover {
+    background: var(--panel);
+}
+
+.import-job-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+}
+
+.import-jobs-error:empty {
+    display: none;
+}
+
 /* The clock before the ready-in time on a card. */
 .meta-icon {
     flex: none;

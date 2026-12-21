@@ -1,9 +1,5 @@
 using System.Text.Json;
-using Microsoft.EntityFrameworkCore;
 using RSipe.App.Groups;
-using RSipe.App.Login;
-using RSipe.DAL;
-using RSipe.DAL.Entities;
 using RSipe.Lib.Push;
 
 namespace RSipe.App.Push;
@@ -14,11 +10,8 @@ namespace RSipe.App.Push;
 /// name and the names of the people who accepted, nothing else. See docs/features/group-invitation-notices.md.
 /// </summary>
 public sealed class InviteNoticeOrchestrator(
-    RSipeDbContext database,
     GroupOrchestrator groups,
     PushOrchestrator push,
-    IPushSender sender,
-    TimeProvider clock,
     ILogger<InviteNoticeOrchestrator> logger)
 {
     /// <summary>How long a push service keeps a notice for a device that is away. An invitation waits for an answer anyway.</summary>
@@ -30,15 +23,7 @@ public sealed class InviteNoticeOrchestrator(
     /// </summary>
     public async Task SendAsync(InviteMade invite, CancellationToken cancellationToken)
     {
-        var sessionsSince = clock.GetUtcNow().UtcDateTime - Sessions.Lifetime;
-        var devices = await database.PushSubscriptions.AsNoTracking()
-            .Where(row => row.Invites)
-            .Join(
-                database.Sessions.Where(session => session.UserId == invite.UserId && session.LastUsedAt > sessionsSince),
-                row => row.SessionId,
-                session => session.Id,
-                (row, _) => row)
-            .ToListAsync(cancellationToken);
+        var devices = await push.DevicesAsync(invite.UserId, invitesOnly: true, cancellationToken);
         if (devices.Count == 0)
         {
             return;
@@ -61,7 +46,11 @@ public sealed class InviteNoticeOrchestrator(
             var payload = JsonSerializer.SerializeToUtf8Bytes(message, PushMessageJsonContext.Default.PushMessage);
             try
             {
-                await SendToAsync(device, keys, payload, invitation.GroupId, cancellationToken);
+                var outcome = await push.SendToAsync(device, keys, payload, TimeToLive, cancellationToken);
+                if (outcome != PushOutcome.Gone)
+                {
+                    logger.LogInformation("Invitation notice for group {GroupId} to subscription {SubscriptionId}: {Outcome}", invitation.GroupId, device.Id, outcome);
+                }
             }
             catch (Exception exception) when (exception is not OperationCanceledException)
             {
@@ -69,17 +58,5 @@ public sealed class InviteNoticeOrchestrator(
                 logger.LogError(exception, "Invitation notice for group {GroupId} to subscription {SubscriptionId} failed", invitation.GroupId, device.Id);
             }
         }
-    }
-
-    private async Task SendToAsync(PushSubscription device, VapidKeys keys, byte[] payload, int groupId, CancellationToken cancellationToken)
-    {
-        var outcome = await sender.SendAsync(new PushTarget(device.Endpoint, device.P256dh, device.Auth), keys, payload, TimeToLive, cancellationToken);
-        if (outcome == PushOutcome.Gone)
-        {
-            await push.DropAsync(device.Id, cancellationToken);
-            return;
-        }
-
-        logger.LogInformation("Invitation notice for group {GroupId} to subscription {SubscriptionId}: {Outcome}", groupId, device.Id, outcome);
     }
 }
