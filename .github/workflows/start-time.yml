@@ -2,10 +2,10 @@ name: Start time
 
 # Compares the cached start of a PR's build with its base's, in Chrome on one runner, and fails when
 # the PR is more than 10% slower (tools/measure-start/compare-start.mjs;
-# docs/features/deployment.md). Runs only on demand: add the label "start-time" to a PR that changes
+# docs/features/start-time-check.md). Runs only on demand: add the label "start-time" to a PR that changes
 # the app or its build. For another run, remove the label and add it again. A run takes 8 to 11
-# minutes (docs/features/deployment.md), and a comparison on a phone measures the start before a PR
-# leaves draft ("Checks before a merge" there).
+# minutes (docs/features/start-time-check.md), and a comparison on a phone measures the start before a PR
+# leaves draft ("Checks before a merge" in docs/features/deployment.md).
 on:
   pull_request:
     types: [labeled]
