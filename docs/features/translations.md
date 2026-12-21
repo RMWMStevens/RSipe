@@ -36,6 +36,12 @@ sequenceDiagram
         Orch->>Orch: Hash each text, keep the translations that still match
         Orch->>Mistral: One call: the language, the changed texts, the glossary, the ingredient names
         Mistral-->>Orch: Translated texts, names, token counts
+        Orch->>Orch: Check each text against its source
+        alt one or more texts flagged
+            Orch->>Mistral: One fix call: the flagged texts, the first answer, the flagged words
+            Mistral-->>Orch: The flagged texts re-translated
+            Orch->>Orch: Store per text the version with fewer flags
+        end
         Orch->>DB: Store the rows, set TranslatedVersion
     end
     Member->>API: A reader opens the recipe
@@ -45,7 +51,7 @@ sequenceDiagram
 
 - **One sweep does all the work.** `TranslationSweepService` runs the first sweep a minute after the start and then every 10 minutes. A publish, a save and a saved contributed variation wake it, and it waits 30 seconds first.
 - **What is waiting:** a published recipe with a language whose `TranslatedVersion` is not its `Version`, and a contributed variation whose `TranslatedFor` is not its `UpdatedAt` (its language is its own, else its recipe's). A draft is never translated. One that failed waits an hour for its next try (`TranslationTriedAt`), and a save clears the wait, so a recipe that always fails cannot use the daily cap.
-- **One call per recipe or variation.** The call holds only the texts without a stored translation of their original. Every text has a key (`name`, `description`, `step:2`, `line:1:note`, `line:1:section`, and `v:0:step:1` and so on for the author's variations) and a fingerprint (the first 8 bytes of the SHA-256 of the original text, 16 hex characters). A stored row (`TextTranslations`) keeps the key, the fingerprint and the translation. After an edit only the texts with another fingerprint go to the provider, and a text that moved to another position keeps its translation. A text that was removed loses its row.
+- **One call per recipe or variation, plus one fix call when the check flags texts (below).** The call holds only the texts without a stored translation of their original. Every text has a key (`name`, `description`, `step:2`, `line:1:note`, `line:1:section`, and `v:0:step:1` and so on for the author's variations) and a fingerprint (the first 8 bytes of the SHA-256 of the original text, 16 hex characters). A stored row (`TextTranslations`) keeps the key, the fingerprint and the translation. After an edit only the texts with another fingerprint go to the provider, and a text that moved to another position keeps its translation. A text that was removed loses its row.
 - **A change of the recipe's language** deletes the recipe's stored translations at once (a contributed variation's too, when its own language changes), because they were made the other way round. The next sweep translates every text again.
 - **What the call carries:** the language of the texts, the glossary of the recipe's catalogue ingredient names in both languages (up to 100), so "kippendij" stays "chicken thigh", and the names of ingredients that have one name only, that nobody has verified and that the sweep has not named before. The sweep fills only an empty language slot, sets `MachineNameLanguage` to the language of the slot it filled, and leaves out a name that another ingredient already has.
 - **Line breaks:** only a description and a step keep a line break from the answer, as in the editor. In every other text and in an ingredient name, a line break becomes a space.

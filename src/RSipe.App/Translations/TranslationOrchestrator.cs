@@ -10,9 +10,10 @@ namespace RSipe.App.Translations;
 
 /// <summary>
 /// Translates what is waiting: each published recipe whose version is not translated yet, and each contributed variation edited
-/// since its last translation. One provider call per recipe or variation, for the texts without a translation of their original only: a text
-/// whose original has the fingerprint of a stored translation reuses it, also at another position. Every translated text is checked
-/// against its source; a flagged text gets one fix call, and the version with fewer flags is stored. Never logs a recipe's text.
+/// since its last translation. One provider call per recipe or variation, for the texts without a translation of their original only,
+/// plus one fix call when the check flags texts. A text whose original has the fingerprint of a stored translation reuses it, also at
+/// another position. Every translated text is checked against its source, and the version with fewer flags is stored. Never logs a
+/// recipe's text.
 /// </summary>
 public sealed class TranslationOrchestrator(
     RSipeDbContext database,
