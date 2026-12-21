@@ -113,17 +113,29 @@ public sealed class IngredientLineParser
         var unit = Unit.None;
         var factor = 1m;
         var us = UsUnit.None;
+        // A unit word that converts (a US unit, dl, cl, ons, pond) is not taken when a gap stands where the
+        // amount goes: without an amount nothing converts, so the word goes into the note and the line keeps
+        // no unit.
+        var gapUnitWord = "";
         // A stick of anything but butter ("1 stick cinnamon") is a count: the word stays in the name.
         if (TryReadUnit(text, index, amount is null && !gapInAmount, out var unitEnd, out var word)
             && (word.Us != UsUnit.StickOfButter || MentionsButter(text[unitEnd..])))
         {
-            (unit, factor, us) = (word.Unit, word.Factor, word.Us);
-            if (!gapInAmount)
+            if (gapInAmount && (word.Us != UsUnit.None || word.Factor != 1m))
             {
-                amount ??= 1m;
+                gapUnitWord = text[index..unitEnd].Trim();
+                index = SkipOf(text, SkipSpaces(text, unitEnd));
             }
+            else
+            {
+                (unit, factor, us) = (word.Unit, word.Factor, word.Us);
+                if (!gapInAmount)
+                {
+                    amount ??= 1m;
+                }
 
-            index = SkipOf(text, SkipSpaces(text, SkipAlternativeAmount(text, unitEnd)));
+                index = SkipOf(text, SkipSpaces(text, SkipAlternativeAmount(text, unitEnd)));
+            }
         }
         else if (!gapInAmount && amount is null && TryReadArticle(text, index, out var afterArticle) && IsKnownName(text[afterArticle..]))
         {
@@ -139,7 +151,7 @@ public sealed class IngredientLineParser
 
         _byName.TryGetValue(TextNormalizer.Normalize(name), out var ingredient);
 
-        var converted = us != UsUnit.None && amount is not null;
+        var converted = us != UsUnit.None;
         UkValue? uk = null;
         if (converted)
         {
@@ -159,12 +171,16 @@ public sealed class IngredientLineParser
             return Unread(text);
 
         return new ParsedLine(amount, unit, ingredient, ingredient is null ? name : "",
-            gapInAmount ? GapNote(note) : note, ToCheck: gapInAmount || uk is not null, converted, uk);
+            gapInAmount ? GapNote(note, gapUnitWord) : note, ToCheck: gapInAmount || uk is not null, converted, uk);
     }
 
-    // The gap that stood where the amount stands, kept visible in the note.
-    private static string GapNote(string note) =>
-        note.Length == 0 ? Gaps.Marker : Gaps.Marker + ", " + note;
+    // The gap that stood where the amount stands, kept visible in the note, with the unit word when that
+    // word was not taken as the unit.
+    private static string GapNote(string note, string unitWord)
+    {
+        var gap = unitWord.Length == 0 ? Gaps.Marker : Gaps.Marker + " " + unitWord;
+        return note.Length == 0 ? gap : gap + ", " + note;
+    }
 
     // A line that can't be read whole: its text is the name, and the author checks it.
     private static ParsedLine Unread(string text) =>

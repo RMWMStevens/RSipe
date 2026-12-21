@@ -500,6 +500,23 @@ public sealed class IngredientLineParserTests
     }
 
     [Theory]
+    [InlineData("... cup bloem", "... cup", Flour)]
+    [InlineData("… cup bloem", "... cup", Flour)]
+    [InlineData("... dl melk", "... dl", Milk)]
+    public void Parse_GapWhereTheAmountStands_WithAUnitThatConverts_KeepsTheWordInTheNoteAndNoUnit(string line, string note, int ingredient)
+    {
+        var parsed = Parse(line);
+
+        Assert.Null(parsed.Amount);
+        Assert.Equal(Unit.None, parsed.Unit);
+        Assert.Equal(ingredient, parsed.Ingredient?.Id);
+        Assert.Equal("", parsed.NewName);
+        Assert.Equal(note, parsed.Note);
+        Assert.True(parsed.ToCheck);
+        Assert.False(parsed.UsConverted);
+    }
+
+    [Theory]
     [InlineData("...")]
     [InlineData("…")]
     public void Parse_OnlyAGap_IsALineToCheckWithTheGapAsItsName(string line)
