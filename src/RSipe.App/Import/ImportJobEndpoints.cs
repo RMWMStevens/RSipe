@@ -76,7 +76,8 @@ public static class ImportJobEndpoints
     // A done job answers 200 with the recipe, a failed one 400 with the reason (as the other imports do), one that still reads 409.
     private static async Task<IResult> ReadAsync(int id, HttpContext context, ImportJobOrchestrator jobs, CancellationToken cancellationToken)
     {
-        if (await jobs.ReadAsync(Members.Id(context.User), id, cancellationToken) is not { } read)
+        var read = await jobs.ReadAsync(Members.Id(context.User), id, cancellationToken);
+        if (!read.Found)
             return TypedResults.NotFound();
 
         return read.Answer is null

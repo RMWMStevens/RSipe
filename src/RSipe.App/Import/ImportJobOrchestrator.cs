@@ -55,21 +55,21 @@ public sealed class ImportJobOrchestrator(
     }
 
     /// <summary>
-    /// What a job holds: the recipe of a done job, or the reason of a failed one. Returns <see langword="null"/> for no such job
-    /// of the member (404), and the status <see cref="ImportJobStatus.Reading"/> with no answer for a job that still reads.
+    /// What a job holds: the recipe of a done job, or the reason of a failed one. Found is false for no such job of the member
+    /// (404); Answer is null for a job that still reads (409).
     /// </summary>
-    public async Task<(ImportJobStatus Status, AiImportAnswer? Answer)?> ReadAsync(int userId, int jobId, CancellationToken cancellationToken)
+    public async Task<(bool Found, AiImportAnswer? Answer)> ReadAsync(int userId, int jobId, CancellationToken cancellationToken)
     {
         await EndStoppedAsync(userId, cancellationToken);
         var job = await database.ImportJobs.AsNoTracking().FirstOrDefaultAsync(row => row.Id == jobId && row.UserId == userId, cancellationToken);
         if (job is null)
-            return null;
+            return (false, null);
 
         return job.Status switch
         {
-            ImportJobStatus.Done => (job.Status, new AiImportAnswer(JsonSerializer.Deserialize(job.ResultJson!, RSipeJsonContext.Default.ImportedRecipe), null)),
-            ImportJobStatus.Failed => (job.Status, new AiImportAnswer(null, job.Reason ?? AiImportReason.Failed)),
-            _ => (job.Status, null),
+            ImportJobStatus.Done => (true, new AiImportAnswer(JsonSerializer.Deserialize(job.ResultJson!, RSipeJsonContext.Default.ImportedRecipe), null)),
+            ImportJobStatus.Failed => (true, new AiImportAnswer(null, job.Reason ?? AiImportReason.Failed)),
+            _ => (true, null),
         };
     }
 
