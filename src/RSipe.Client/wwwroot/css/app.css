@@ -112,8 +112,9 @@ body {
 
 /*
  * A link to the start screen that looks like a plain title, with a target of 44px. The header's 8px
- * and the link's 8px put the logo 16px from the edge on a phone, where the page's content starts
- * (.app-main); on a window wider than 74rem the header's padding puts it at the 72rem column's left edge.
+ * and the link's 8px put the logo 16px from the edge up to 74rem, as on a phone, where the page's
+ * content starts (.app-main); above that (1184px without a classic scrollbar) the header's padding
+ * puts it at the wide pages' 72rem column's left edge.
  */
 .app-title,
 .app-title:hover {
