@@ -2,6 +2,7 @@
 @implements IDisposable
 @inject AccountStore Account
 @inject AccountApi Accounts
+@inject ApiStatus Api
 @inject StartTimeStore StartTimes
 @inject NavigationManager Navigation
 @inject IStringLocalizer<Strings> Text
@@ -35,7 +36,11 @@ else
 
     <div class="actions">
         <FieldError Id="delete-error" Message="@_error" Announce />
-        <button type="button" class="button button-danger button-wide" aria-disabled="@(_busy ? "true" : null)" @onclick="DeleteAsync">@Text["DeleteMyAccount"]</button>
+        @if (Api.IsUnreachable)
+        {
+            <p class="note" role="alert">@Text["NeedsConnection"]</p>
+        }
+        <button type="button" class="button button-danger button-wide" aria-disabled="@(_busy || Api.IsUnreachable ? "true" : null)" @onclick="DeleteAsync">@Text["DeleteMyAccount"]</button>
         <a class="button button-outline button-wide" href="account" @onclick='() => Navigation.BackOrTo("account")' @onclick:preventDefault>@Text["KeepMyAccount"]</a>
     </div>
 }
@@ -44,9 +49,17 @@ else
     private bool _busy;
     private string? _error;
 
-    protected override void OnInitialized() => Account.Changed += OnChanged;
+    protected override void OnInitialized()
+    {
+        Account.Changed += OnChanged;
+        Api.Changed += OnChanged;
+    }
 
-    public void Dispose() => Account.Changed -= OnChanged;
+    public void Dispose()
+    {
+        Account.Changed -= OnChanged;
+        Api.Changed -= OnChanged;
+    }
 
     // The app can start on this page: then this is Blazor's first render.
     protected override void OnAfterRender(bool firstRender)
@@ -59,6 +72,11 @@ else
 
     private async Task DeleteAsync()
     {
+        if (Api.IsUnreachable)
+        {
+            return;
+        }
+
         _busy = true;
         _error = null;
         var result = await Accounts.LeaveAsync();

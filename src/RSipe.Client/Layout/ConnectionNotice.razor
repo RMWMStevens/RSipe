@@ -1,0 +1,76 @@
+@implements IDisposable
+@inject ApiStatus Api
+@inject IStringLocalizer<Strings> Text
+
+@* "Not connected", each time the connection drops: it closes by itself after a few seconds or with Close, and the
+   top bar's icon (ConnectionIcon) stays while the app is offline. The region is always in the page: a screen reader
+   may not announce a region that arrives with its text. *@
+
+<div role="status">
+    @if (_show)
+    {
+        <div class="banner banner-retry">
+            <span>@Text["NotConnected"]</span>
+            <button type="button" class="round-button notice-close" aria-label="@Text["Close"]" @onclick="Hide">
+                <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" /></svg>
+            </button>
+        </div>
+    }
+</div>
+
+@code {
+    // How long the notice stays before it closes by itself: long enough to read and to hear announced, with Close beside it.
+    private static readonly TimeSpan ShowFor = TimeSpan.FromSeconds(8);
+
+    private bool _show;
+    private bool _wasUnreachable;
+    private CancellationTokenSource? _timer;
+
+    protected override void OnInitialized() => Api.Changed += OnApiChanged;
+
+    public void Dispose()
+    {
+        Api.Changed -= OnApiChanged;
+        _timer?.Cancel();
+    }
+
+    private void OnApiChanged() => _ = InvokeAsync(UpdateAsync);
+
+    private async Task UpdateAsync()
+    {
+        var unreachable = Api.IsUnreachable;
+        var dropped = unreachable && !_wasUnreachable;
+        _wasUnreachable = unreachable;
+
+        if (dropped)
+        {
+            // A new drop: show the notice again and restart its timer.
+            _show = true;
+            _timer?.Cancel();
+            _timer = new CancellationTokenSource();
+            StateHasChanged();
+            try
+            {
+                await Task.Delay(ShowFor, _timer.Token);
+                _show = false;
+                StateHasChanged();
+            }
+            catch (OperationCanceledException)
+            {
+                // Closed by hand, by the connection coming back, or replaced by a newer drop.
+            }
+        }
+        else if (!unreachable && _show)
+        {
+            _show = false;
+            _timer?.Cancel();
+            StateHasChanged();
+        }
+    }
+
+    private void Hide()
+    {
+        _show = false;
+        _timer?.Cancel();
+    }
+}

@@ -398,6 +398,15 @@ a.edit-button:hover {
     background: var(--selected);
 }
 
+.more-row[aria-disabled="true"] {
+    cursor: default;
+    opacity: 0.6;
+}
+
+.more-row[aria-disabled="true"]:hover {
+    background: transparent;
+}
+
 /* The mark after the name of a pinned recipe (on paper it is hidden by .no-print). */
 .pinned-mark {
     margin-left: 0.375rem;

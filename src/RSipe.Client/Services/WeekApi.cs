@@ -13,7 +13,7 @@ namespace RSipe.Client.Services;
 /// full, or (a new meal, with the meal that is there as the value) the recipe is on the plan on that day already. Scoped like
 /// the HttpClient it uses.
 /// </summary>
-public sealed class WeekApi(HttpClient http, ILogger<WeekApi> logger)
+public sealed class WeekApi(HttpClient http, ILogger<WeekApi> logger, ApiStatus status)
 {
     /// <summary>The meals of a group's plan, or of the member's own with a null <paramref name="groupId"/>, that cover a day from <paramref name="from"/> to <paramref name="to"/>.</summary>
     public Task<ApiResult<WeekMeal[]>> ListAsync(int? groupId, DateOnly from, DateOnly to) =>
@@ -58,5 +58,5 @@ public sealed class WeekApi(HttpClient http, ILogger<WeekApi> logger)
         Func<Task<HttpResponseMessage>> send,
         JsonTypeInfo<T>? typeInfo,
         Func<HttpResponseMessage, Task<ApiResult<T>>>? readConflict = null) =>
-        ApiCall.SendAsync(send, typeInfo, _ => Task.FromResult(new ApiResult<T>(ApiOutcome.Invalid, default, [])), logger, readConflict);
+        ApiCall.SendAsync(send, typeInfo, _ => Task.FromResult(new ApiResult<T>(ApiOutcome.Invalid, default, [])), logger, status, readConflict);
 }

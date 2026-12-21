@@ -21,7 +21,7 @@
         else
         {
             <button type="button" class="round-button round-button-danger page-top-action" aria-label="@Text["DeleteRecipe"]" title="@Text["DeleteRecipe"]"
-                    aria-haspopup="dialog" aria-disabled="@(Busy ? "true" : null)" @onclick="AskDelete">
+                    aria-haspopup="dialog" aria-disabled="@(Busy || Api.IsUnreachable ? "true" : null)" @onclick="AskDelete">
                 <BinIcon Size="20" />
             </button>
         }
@@ -39,6 +39,11 @@
 }
 else
 {
+    @if (Api.IsUnreachable)
+    {
+        <p class="note" role="alert">@Text["NeedsConnection"]</p>
+    }
+
     <EditorNotices IsStale="IsStale" Message="@Message" OtherErrors="OtherErrors().ToList()" OnReload="LoadAsync"
                    PhotoMessage="@PhotoMessage" CanRetryPhoto="PhotoCanRetry" OnRetryPhoto="RetryPhotosAsync" />
 
@@ -107,7 +112,7 @@ else
     }
     else if (Draft.Source == SourceKind.Product)
     {
-        <ScanBoxField Draft="Draft" Disabled="@(Busy || _deleting)" OnFilled="ScanFilled" />
+        <ScanBoxField Draft="Draft" Disabled="@(Busy || _deleting || Api.IsUnreachable)" OnFilled="ScanFilled" />
         <div class="field">
             <label class="field-label" for="source-brand">@Text["ProductBrand"]</label>
             <input id="source-brand" class="input" maxlength="@RecipeRules.SourceNameMax" @bind="Draft.SourceBrand"
@@ -126,7 +131,7 @@ else
                    aria-invalid="@Invalid("sourceLink")" aria-describedby="@Described("sourceLink")" />
             <FieldError Id="sourceLink-error" Message="@ErrorFor("sourceLink")" />
         </div>
-        <PhotoField Slot="Editor.Box" RecipeId="Editor.Id" Title="@Text["BoxPhoto"]" InputId="box-photo" Disabled="@(Busy || _deleting)" />
+        <PhotoField Slot="Editor.Box" RecipeId="Editor.Id" Title="@Text["BoxPhoto"]" InputId="box-photo" Disabled="@(Busy || _deleting || Api.IsUnreachable)" />
     }
 
     @if (Draft.Source != SourceKind.Product && Editor.Box.Current is not null)
@@ -190,7 +195,7 @@ else
     private void AskDelete()
     {
         // The bin is aria-disabled while a save or a photo upload runs (the click guard in app.js stops its click), so a delete never starts while one runs.
-        if (!_deleting)
+        if (!_deleting && !Api.IsUnreachable)
         {
             _deleteDialog?.Open();
         }
@@ -199,6 +204,11 @@ else
     // The dialog closed already: on a failure the page shows the message at the top, as the editor's other messages.
     private async Task DeleteAsync()
     {
+        if (Api.IsUnreachable)
+        {
+            return;
+        }
+
         _deleting = true;
         var id = Editor.Id!.Value;
         var result = await Recipes.DeleteAsync(id);

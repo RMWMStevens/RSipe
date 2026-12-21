@@ -12,7 +12,7 @@ namespace RSipe.Client.Services;
 /// <summary>
 /// Calls the import API. Scoped like the HttpClient it uses. Photos and pasted text go to the AI.
 /// </summary>
-public sealed class ImportApi(HttpClient http, ILogger<ImportApi> logger)
+public sealed class ImportApi(HttpClient http, ILogger<ImportApi> logger, ApiStatus status)
 {
     /// <summary>
     /// Asks the server to read the recipe of the page at <paramref name="url"/>. The outcome is Ok with
@@ -23,7 +23,7 @@ public sealed class ImportApi(HttpClient http, ILogger<ImportApi> logger)
             () => http.PostAsync(ImportPaths.Link, JsonContent.Create(new LinkImportRequest(url), RSipeJsonContext.Default.LinkImportRequest)),
             RSipeJsonContext.Default.LinkImportAnswer,
             response => ReadReasonAsync(response, RSipeJsonContext.Default.LinkImportAnswer, answer => answer.Reason is not null),
-            logger);
+            logger, status);
 
     /// <summary>The grams in a cup of each ingredient that has a value, for turning a cup into grams.</summary>
     public Task<ApiResult<GramsPerCup[]>> GramsPerCupAsync() =>
@@ -31,7 +31,7 @@ public sealed class ImportApi(HttpClient http, ILogger<ImportApi> logger)
             () => http.GetAsync(ImportPaths.GramsPerCup),
             RSipeJsonContext.Default.GramsPerCupArray,
             _ => Task.FromResult(ApiCall.Failed<GramsPerCup[]>()),
-            logger);
+            logger, status);
 
     /// <summary>
     /// Asks the server to read pasted text with the AI. The outcome is Ok with the recipe, Invalid with the
@@ -42,7 +42,7 @@ public sealed class ImportApi(HttpClient http, ILogger<ImportApi> logger)
             () => http.PostAsync(ImportPaths.Text, JsonContent.Create(new TextImportRequest(text), RSipeJsonContext.Default.TextImportRequest)),
             RSipeJsonContext.Default.AiImportAnswer,
             response => ReadReasonAsync(response, RSipeJsonContext.Default.AiImportAnswer, answer => answer.Reason is not null),
-            logger);
+            logger, status);
 
     /// <summary>
     /// Sends the kept pages of a photo import, in the order of their handles (comma-separated), as one import, with the picked

@@ -4,6 +4,7 @@
 @implements IDisposable
 @inject AccountStore Account
 @inject AccountApi Accounts
+@inject ApiStatus Api
 @inject RecipeApi Recipes
 @inject FoodRulesStore FoodStore
 @inject StartTimeStore StartTimes
@@ -21,7 +22,11 @@
     }
 </div>
 
-@if (!Account.IsSignedIn)
+@if (Api.IsUnreachable)
+{
+    <p class="note" role="alert">@Text["NeedsConnection"]</p>
+}
+else if (!Account.IsSignedIn)
 {
     <SignedOutNotice />
 }
@@ -93,12 +98,17 @@ else
     private string? _saved;
     private bool _disposed;
 
-    protected override void OnInitialized() => Account.Changed += OnAccountChanged;
+    protected override void OnInitialized()
+    {
+        Account.Changed += OnAccountChanged;
+        Api.Changed += OnAccountChanged;
+    }
 
     public void Dispose()
     {
         _disposed = true;
         Account.Changed -= OnAccountChanged;
+        Api.Changed -= OnAccountChanged;
     }
 
     protected override async Task OnAfterRenderAsync(bool firstRender)

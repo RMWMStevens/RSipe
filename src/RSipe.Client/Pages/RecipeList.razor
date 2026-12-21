@@ -36,7 +36,9 @@ else
                    An empty circle of its size holds the place, so the other buttons do not move. *@
                 @if (Started)
                 {
-                    <EatingButton OnPicked="OnEatingPickedAsync" />
+                    <OfflineGate>
+                        <EatingButton OnPicked="OnEatingPickedAsync" />
+                    </OfflineGate>
                 }
                 else
                 {

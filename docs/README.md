@@ -45,7 +45,7 @@ RSipe has an install page at `/`, the recipe API and the app at `/app`. The app 
 | [Shopping list](features/shopping-list.md), [amounts](features/shopping-list-amounts.md) | Lines by section, whole packs, staples, Share, Copy | Shopping list R1 to R13, pack sizes R1 to R10 |
 | [Week plan](features/week-plan.md), [reminders](features/freezer-reminders.md) | Meals, freezing, freshness, trips, push | Week plan R1 to R14, freshness R1 to R9 |
 | [App updates](features/app-updates.md) | A new version applies by itself, or by a tap | R4 |
-| [Retry banner](features/retry-banner.md) | "Can't reach RSipe, retrying…" while the API can't be reached | R10 |
+| [Connection state](features/connection.md) | "Not connected" on each drop, then a top-bar icon; server actions off | R10 |
 | [Install banner](features/install-banner.md) | The offer to install the app on Android | Browser toolbars R5 |
 | [Photos](features/photos.md) | Dish and box photos: editor, resize, upload, files, sweep, display | Dish photo R1 to R15 |
 | [Barcode scan](features/barcode-scan.md) | Scan a box: product page, shared cooking time and timer, box photo | Barcode scan R1 to R20 |

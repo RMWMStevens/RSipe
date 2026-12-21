@@ -1,4 +1,5 @@
 @inherits PopupMenuBase
+@inject ApiStatus Api
 @inject IStringLocalizer<Strings> Text
 
 @* The More button of the recipe page's top row, and the menu it opens: Share (a published recipe only), Print, and Pin
@@ -17,9 +18,13 @@
         @* Covers the page while the menu is open: a tap outside the menu lands here and closes it. *@
         <div class="menu-backdrop" @onclick="Close"></div>
         <div id="@MenuId" class="popup-menu more-menu">
+            @if (Api.IsUnreachable)
+            {
+                <p class="note">@Text["NeedsConnection"]</p>
+            }
             @if (ShowShare)
             {
-                <button type="button" class="more-row" @ref="_share" aria-haspopup="dialog" @onclick="() => PickAsync(OnShare)">
+                <button type="button" class="more-row" @ref="_share" aria-haspopup="dialog" aria-disabled="@(Api.IsUnreachable ? "true" : null)" @onclick="ShareAsync">
                     <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="18" cy="5" r="3" /><circle cx="6" cy="12" r="3" /><circle cx="18" cy="19" r="3" /><path d="M8.6 13.5l6.8 4M15.4 6.5l-6.8 4" /></svg>
                     @Text["ShareButton"]
                 </button>
@@ -29,7 +34,7 @@
                 @Text["Print"]
             </button>
             @* A filled pin while the recipe is pinned, and the word says what the row does. *@
-            <button type="button" class="more-row" @onclick="() => PickAsync(OnPin)">
+            <button type="button" class="more-row" aria-disabled="@(Api.IsUnreachable ? "true" : null)" @onclick="PinAsync">
                 <svg width="20" height="20" viewBox="0 0 24 24" fill="@(Pinned ? "currentColor" : "none")" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 3h6l-1 7 4 3v2H6v-2l4-3z" /><path d="M12 15v6" /></svg>
                 @Text[Pinned ? "Unpin" : "Pin"]
             </button>
@@ -61,4 +66,23 @@
     public EventCallback OnPin { get; set; }
 
     protected override ValueTask FocusOnOpenAsync() => (ShowShare ? _share : _print).FocusAsync();
+
+    protected override void OnInitialized()
+    {
+        base.OnInitialized();
+        Api.Changed += OnConnectionChanged;
+    }
+
+    public override void Dispose()
+    {
+        Api.Changed -= OnConnectionChanged;
+        base.Dispose();
+    }
+
+    private void OnConnectionChanged() => _ = InvokeAsync(StateHasChanged);
+
+    // Share and Pin need the server: off while the app is offline, with the reason above the rows.
+    private Task ShareAsync() => Api.IsUnreachable ? Task.CompletedTask : PickAsync(OnShare);
+
+    private Task PinAsync() => Api.IsUnreachable ? Task.CompletedTask : PickAsync(OnPin);
 }

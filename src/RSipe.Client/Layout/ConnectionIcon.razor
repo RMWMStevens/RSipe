@@ -1,0 +1,76 @@
+@inherits PopupMenuBase
+@inject ApiStatus Api
+@inject IJSRuntime JS
+@inject IStringLocalizer<Strings> Text
+
+@* The top bar's offline icon, next to the RSipe name and outside the title link (AppTitle places it there):
+   while the app is offline, a button that opens what works offline and how many changes wait. It looks like
+   the account button: 44 px, its own focus ring, a text alternative in the label, not colour alone. *@
+
+@if (Api.IsUnreachable)
+{
+    <div class="connection-icon" tabindex="-1" @onfocusin="OnFocusIn" @onfocusout="OnFocusOutAsync" @onkeydown="OnKeyDown">
+        <button type="button" class="account-button" @ref="Button" @onclick="Toggle"
+                aria-label="@Text["NotConnected"]" title="@Text["NotConnected"]" aria-haspopup="dialog"
+                aria-expanded="@(IsOpen ? "true" : "false")" aria-controls="@(IsOpen ? "connection" : null)">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M5 12.5a10 10 0 0 1 14 0M8.5 16a5 5 0 0 1 7 0M12 20h.01M3 3l18 18" />
+            </svg>
+        </button>
+        @if (IsOpen)
+        {
+            @* Covers the page while the panel is open: a tap outside it lands here and closes it. *@
+            <div class="menu-backdrop" @onclick="Close"></div>
+            <div id="connection" class="popup-menu connection-menu" role="dialog" aria-label="@Text["NotConnected"]" tabindex="-1" @ref="_dialog">
+                <p>@Text["OfflineWorks"]</p>
+                <p class="note">@Text["OfflineWaitingNone"]</p>
+                <button type="button" class="button button-primary button-wide" @onclick="Close">@Text["Close"]</button>
+            </div>
+        }
+    </div>
+}
+
+@code {
+    private ElementReference _dialog;
+    private bool _focusTitle;
+
+    protected override void OnInitialized()
+    {
+        base.OnInitialized();
+        Api.Changed += OnChanged;
+    }
+
+    public override void Dispose()
+    {
+        Api.Changed -= OnChanged;
+        base.Dispose();
+    }
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        await base.OnAfterRenderAsync(firstRender);
+
+        if (_focusTitle)
+        {
+            _focusTitle = false;
+            // The button and the dialog leave the page with the icon, so the focus would fall to the body:
+            // put it on the title link.
+            await JS.InvokeVoidAsync("rsipe.focus", ".app-title");
+        }
+    }
+
+    protected override ValueTask FocusOnOpenAsync() => _dialog.FocusAsync();
+
+    private void OnChanged()
+    {
+        // The connection came back while the panel was open: close it with its history entry. The focus moves
+        // to the title link after the render, because the dialog that had it leaves the page with the icon.
+        if (!Api.IsUnreachable && IsOpen)
+        {
+            Dismiss();
+            _focusTitle = true;
+        }
+
+        _ = InvokeAsync(StateHasChanged);
+    }
+}

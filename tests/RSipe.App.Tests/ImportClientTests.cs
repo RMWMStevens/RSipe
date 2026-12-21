@@ -172,7 +172,7 @@ public sealed class ImportClientTests
     }
 
     private static ImportApi ApiAnswering(HttpStatusCode status, string body) =>
-        new(new HttpClient(new Answer(status, body)) { BaseAddress = new Uri("https://example.com") }, NullLogger<ImportApi>.Instance);
+        new(new HttpClient(new Answer(status, body)) { BaseAddress = new Uri("https://example.com") }, NullLogger<ImportApi>.Instance, RecipeKit.Status());
 
     [Fact]
     public async Task Link_BadRequestWithAReason_IsInvalidWithThatReason()

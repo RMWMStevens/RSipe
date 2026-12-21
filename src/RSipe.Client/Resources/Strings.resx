@@ -105,8 +105,17 @@
   <data name="ThemeNowDark" xml:space="preserve">
     <value>Now dark</value>
   </data>
-  <data name="RetryBanner" xml:space="preserve">
-    <value>Can't reach RSipe, retrying…</value>
+  <data name="NotConnected" xml:space="preserve">
+    <value>Not connected</value>
+  </data>
+  <data name="NeedsConnection" xml:space="preserve">
+    <value>This needs a connection.</value>
+  </data>
+  <data name="OfflineWorks" xml:space="preserve">
+    <value>You can read the recipes kept on this device, cook them and use the shopping list. Making and changing recipes needs a connection.</value>
+  </data>
+  <data name="OfflineWaitingNone" xml:space="preserve">
+    <value>No changes are waiting to send.</value>
   </data>
   <data name="OfflineCopy" xml:space="preserve">
     <value>No connection: this is the copy kept on this device.</value>

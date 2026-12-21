@@ -2,6 +2,7 @@
 @implements IDisposable
 @inject AccountStore Account
 @inject AccountApi Accounts
+@inject ApiStatus Api
 @inject RecipeApi Recipes
 @inject InvitationStore Invitations
 @inject StartTimeStore StartTimes
@@ -87,8 +88,12 @@ else
 
     <section class="account-section">
         <h2>@Text["SigningOutTitle"]</h2>
-        <button type="button" class="button button-outline button-wide" aria-disabled="@(_busy ? "true" : null)" @onclick="SignOutAsync">@Text["SignOut"]</button>
-        <button type="button" class="button button-outline button-wide" aria-disabled="@(_busy ? "true" : null)" aria-describedby="sign-out-all-help" @onclick="SignOutEverywhereAsync">@Text["SignOutEverywhere"]</button>
+        @if (Api.IsUnreachable)
+        {
+            <p class="note" role="alert">@Text["NeedsConnection"]</p>
+        }
+        <button type="button" class="button button-outline button-wide" aria-disabled="@(_busy || Api.IsUnreachable ? "true" : null)" @onclick="SignOutAsync">@Text["SignOut"]</button>
+        <button type="button" class="button button-outline button-wide" aria-disabled="@(_busy || Api.IsUnreachable ? "true" : null)" aria-describedby="sign-out-all-help" @onclick="SignOutEverywhereAsync">@Text["SignOutEverywhere"]</button>
         <p id="sign-out-all-help" class="note">@Text["SignOutEverywhereHelp"]</p>
         <FieldError Id="sign-out-error" Message="@_error" Announce />
     </section>
@@ -112,12 +117,14 @@ else
     {
         Account.Changed += OnChanged;
         Invitations.Changed += OnChanged;
+        Api.Changed += OnChanged;
     }
 
     public void Dispose()
     {
         Account.Changed -= OnChanged;
         Invitations.Changed -= OnChanged;
+        Api.Changed -= OnChanged;
     }
 
     // The app can start on this page: then this is Blazor's first render.
@@ -160,6 +167,11 @@ else
     // A 401 means the session ended already: signed out all the same.
     private async Task EndAsync(Func<Task<ApiResult<bool>>> signOut)
     {
+        if (Api.IsUnreachable)
+        {
+            return;
+        }
+
         _busy = true;
         _error = null;
         var result = await signOut();

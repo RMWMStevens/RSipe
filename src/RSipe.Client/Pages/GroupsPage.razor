@@ -2,6 +2,7 @@
 @using RSipe.Lib.Groups
 @implements IDisposable
 @inject AccountStore Account
+@inject ApiStatus Api
 @inject GroupApi Groups
 @inject InvitationStore Waiting
 @inject FoodRulesStore FoodStore
@@ -21,7 +22,11 @@
     }
 </div>
 
-@if (!Account.IsSignedIn)
+@if (Api.IsUnreachable)
+{
+    <p class="note" role="alert">@Text["NeedsConnection"]</p>
+}
+else if (!Account.IsSignedIn)
 {
     <SignedOutNotice />
 }
@@ -162,9 +167,17 @@ else
     // After Accept or Decline the clicked button is gone: the focus goes to the page title.
     private bool _focusHeading;
 
-    protected override void OnInitialized() => Account.Changed += OnChanged;
+    protected override void OnInitialized()
+    {
+        Account.Changed += OnChanged;
+        Api.Changed += OnChanged;
+    }
 
-    public void Dispose() => Account.Changed -= OnChanged;
+    public void Dispose()
+    {
+        Account.Changed -= OnChanged;
+        Api.Changed -= OnChanged;
+    }
 
     protected override async Task OnAfterRenderAsync(bool firstRender)
     {

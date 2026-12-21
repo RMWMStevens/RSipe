@@ -4,6 +4,7 @@
 @using JSException = System.Runtime.InteropServices.JavaScript.JSException
 @implements IDisposable
 @inject AccountStore Account
+@inject ApiStatus Api
 @inject RecipeEditor Editor
 @inject RecipeApi Recipes
 @inject ImportApi Import
@@ -34,7 +35,11 @@
     }
 </div>
 
-@if (SignedOut)
+@if (Api.IsUnreachable)
+{
+    <p class="note" role="alert">@Text["NeedsConnection"]</p>
+}
+else if (SignedOut)
 {
     <SignedOutNotice />
 }
@@ -189,11 +194,16 @@ else
 
     private string? Invalid => _error is null ? null : "true";
 
-    protected override void OnInitialized() => Account.Changed += OnAccountChanged;
+    protected override void OnInitialized()
+    {
+        Account.Changed += OnAccountChanged;
+        Api.Changed += OnAccountChanged;
+    }
 
     public void Dispose()
     {
         Account.Changed -= OnAccountChanged;
+        Api.Changed -= OnAccountChanged;
         try
         {
             foreach (var photo in _photos)

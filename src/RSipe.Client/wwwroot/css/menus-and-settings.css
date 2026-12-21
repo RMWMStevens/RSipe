@@ -29,6 +29,17 @@
     box-shadow: 0 4px 16px var(--shadow);
 }
 
+/* The offline panel (Layout/ConnectionIcon.razor) hangs under the top bar across the window's width, so it
+   fits a phone whatever the icon's place; fixed, because the icon sits in the header's first cell. */
+.connection-menu {
+    position: fixed;
+    top: 3.5rem;
+    left: 0.5rem;
+    right: 0.5rem;
+    width: auto;
+    max-width: none;
+}
+
 .page-top:has(.filters-wrap) {
     position: relative;
 }

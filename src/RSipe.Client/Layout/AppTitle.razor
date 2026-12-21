@@ -1,9 +1,14 @@
 @implements IDisposable
 @inject NavigationManager Navigation
 
-@* "RSipe" in the top bar: a link to the start screen from every page, which adds no history entry (Services/NavigationHistory.cs). index.html has the same link in the static shell. *@
+@* "RSipe" in the top bar: a link to the start screen from every page, which adds no history entry (Services/NavigationHistory.cs),
+   with the offline icon (ConnectionIcon) next to it, outside the link, while the app is offline. index.html has the same link
+   in the static shell; the wrapper takes no size of its own, so the page does not jump when .NET takes over. *@
 
-<a class="app-title" href="" @onclick="() => Navigation.BackOrTo(string.Empty)" @onclick:preventDefault aria-current="@(OnStartScreen ? "page" : null)"><img class="app-mark" src="icons/rsipe-logo-192.png" alt="" width="28" height="28">RSipe</a>
+<div class="app-title-wrap">
+    <a class="app-title" href="" @onclick="() => Navigation.BackOrTo(string.Empty)" @onclick:preventDefault aria-current="@(OnStartScreen ? "page" : null)"><img class="app-mark" src="icons/rsipe-logo-192.png" alt="" width="28" height="28">RSipe</a>
+    <ConnectionIcon />
+</div>
 
 @code {
     private bool OnStartScreen => Navigation.ToBaseRelativePath(Navigation.Uri) == "";

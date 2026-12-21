@@ -12,6 +12,8 @@ namespace RSipe.Client.Services;
 /// the app comes back to the foreground. A network error, no answer within
 /// <see cref="RequestTimeout"/>, or any answer other than a 200 with the health JSON marks the API
 /// unreachable; it then asks again every <see cref="RetryInterval"/> until it gets that answer.
+/// A failed API call (a network error, a time-out or a 503, reported by <see cref="ApiCall"/>) and the
+/// browser's own offline event mark it unreachable too, and start the same asking again.
 /// </summary>
 /// <remarks>
 /// When the app is down, Apache answers with an HTML page and 503, or Cloudflare with its own 502
@@ -76,10 +78,49 @@ public class ApiStatus(HttpClient http, BrowserStorage storage, IJSRuntime js, I
     [JSInvokable]
     public Task OnVisibleAsync() => CheckAsync();
 
+    /// <summary>
+    /// A call failed with a network error, a time-out or a 503: the app counts as offline. Starts the health
+    /// checks when none runs, so a health 200 marks the app online again by itself.
+    /// </summary>
+    public void ReportFailedCall() => MarkUnreachableAndCheck();
+
+    /// <summary>
+    /// Called by js/app.js when the browser goes offline: the app counts as offline at once, without waiting
+    /// for a call to fail.
+    /// </summary>
+    [JSInvokable]
+    public Task OnBrowserOfflineAsync()
+    {
+        MarkUnreachableAndCheck();
+        return Task.CompletedTask;
+    }
+
+    /// <summary>
+    /// Called by js/app.js when the browser is back online: asks the health now. Only a 200 marks the app
+    /// online again, so a captive portal's answer does not.
+    /// </summary>
+    [JSInvokable]
+    public Task OnBrowserOnlineAsync() => CheckAsync();
+
     public void Dispose() => _reference?.Dispose();
 
     // Protected only so a test can raise the event of a replacement.
     protected void RaiseChanged() => Changed?.Invoke();
+
+    // Marks the app offline and starts the health checks when none runs, so a health 200 ends it.
+    private void MarkUnreachableAndCheck()
+    {
+        if (!IsUnreachable)
+        {
+            IsUnreachable = true;
+            RaiseChanged();
+        }
+
+        if (!_checking)
+        {
+            _ = CheckAsync();
+        }
+    }
 
     // One check at a time: while the API is unreachable, the retry loop is the check.
     private async Task CheckAsync()

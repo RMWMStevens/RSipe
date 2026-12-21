@@ -3,7 +3,8 @@
 @using RSipe.Lib.Text
 @implements IDisposable
 @inject AccountStore Account
-@inject IngredientAdminApi Api
+@inject IngredientAdminApi Ingredients
+@inject ApiStatus Api
 @inject StartTimeStore StartTimes
 @inject WideScreen Wide
 @inject IStringLocalizer<Strings> Text
@@ -21,7 +22,11 @@
     }
 </div>
 
-@if (!Account.IsSignedIn)
+@if (Api.IsUnreachable)
+{
+    <p class="note" role="alert">@Text["NeedsConnection"]</p>
+}
+else if (!Account.IsSignedIn)
 {
     <SignedOutNotice />
 }
@@ -186,9 +191,16 @@ else
     {
         Wide.Start();
         Wide.Changed += OnWideChanged;
+        Api.Changed += OnConnectionChanged;
     }
 
-    public void Dispose() => Wide.Changed -= OnWideChanged;
+    public void Dispose()
+    {
+        Wide.Changed -= OnWideChanged;
+        Api.Changed -= OnConnectionChanged;
+    }
+
+    private void OnConnectionChanged() => _ = InvokeAsync(StateHasChanged);
 
     // Going wide keeps the form that is open and was opened last: the rows close themselves (Wide and the active id), and so does the add form.
     private void OnWideChanged()
@@ -263,7 +275,7 @@ else
     private async Task LoadAsync()
     {
         _gone = false;
-        var result = await Api.ListAsync();
+        var result = await Ingredients.ListAsync();
         if (result.IsOk)
         {
             _all = result.Value;
@@ -342,7 +354,7 @@ else
         _addFailed = false;
         try
         {
-            var result = await Api.AddAsync(_draft.ToSave());
+            var result = await Ingredients.AddAsync(_draft.ToSave());
             if (result.Outcome == ApiOutcome.SignedOut)
             {
                 await Account.SessionEndedAsync();

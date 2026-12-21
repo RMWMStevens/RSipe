@@ -1,5 +1,9 @@
+using System.Net;
+using System.Net.Http.Json;
 using Microsoft.Extensions.Logging.Abstractions;
 using RSipe.Client.Services;
+using RSipe.Lib;
+using RSipe.Lib.Health;
 using RSipe.Lib.Recipes;
 
 namespace RSipe.App.Tests.Support;
@@ -7,12 +11,33 @@ namespace RSipe.App.Tests.Support;
 /// <summary>Builds the recipe, and the calls around it, that a client test works with.</summary>
 internal static class RecipeKit
 {
+    /// <summary>
+    /// An <see cref="ApiStatus"/> whose health check answers 200 at once: a failed call marks the app offline
+    /// and the check that follows marks it online again, so a test that does not look at the connection state
+    /// sees nothing of it.
+    /// </summary>
+    public static ApiStatus Status()
+    {
+        var http = new HttpClient(new HealthHandler()) { BaseAddress = new Uri("http://localhost") };
+        return new ApiStatus(http, new FakeStorage(), null!, NullLogger<ApiStatus>.Instance);
+    }
+
+    // Answers every request with the health JSON, so the status's own check settles at once.
+    private sealed class HealthHandler : HttpMessageHandler
+    {
+        protected override Task<HttpResponseMessage> SendAsync(HttpRequestMessage request, CancellationToken cancellationToken) =>
+            Task.FromResult(new HttpResponseMessage(HttpStatusCode.OK)
+            {
+                Content = JsonContent.Create(new HealthResponse(HealthStatus.Ok, "1.0"), RSipeJsonContext.Default.HealthResponse),
+            });
+    }
+
     /// <summary>Returns the who's eating calls of a device where nobody is picked: a call goes out once, as it is.</summary>
     public static EatingCalls Eating(HttpClient http)
     {
         var storage = new FakeStorage();
         var choice = new EatingChoice(storage, new FoodRulesStore(), new RecipeListStore(storage), new RecipeSearchState(), new FindSearchState());
-        return new EatingCalls(choice, new GroupApi(http, NullLogger<GroupApi>.Instance));
+        return new EatingCalls(choice, new GroupApi(http, NullLogger<GroupApi>.Instance, Status()));
     }
 
     /// <summary>Returns the account store of a device with nobody signed in, over fake storage: it clears <paramref name="copies"/> when a session ends.</summary>

@@ -17,7 +17,7 @@ public sealed class RecipeApiMemoryTests
     public RecipeApiMemoryTests()
     {
         var http = new HttpClient(_answer) { BaseAddress = new Uri("http://localhost") };
-        _api = new RecipeApi(http, NullLogger<RecipeApi>.Instance, _memory, RecipeKit.Eating(http));
+        _api = new RecipeApi(http, NullLogger<RecipeApi>.Instance, _memory, RecipeKit.Eating(http), RecipeKit.Status());
     }
 
     private void Keep(int id) => _memory.Put(RecipeKit.Details(id), _memory.Generation);

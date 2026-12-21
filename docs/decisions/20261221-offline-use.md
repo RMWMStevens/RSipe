@@ -1,0 +1,113 @@
+# Offline use
+
+Source: the feature "Offline use: design and build", on 2026-12-20 and 2026-12-21, from the autopilot's questions. Only Roel's decisions are here.
+
+## 1. Does the app work offline also for adding recipes?
+
+**Decision:** yes: the app works offline also for adding recipes, and the server features are disabled, with a reason shown (Roel, 2026-12-20, from the autopilot question).
+
+**Alternatives**
+- No other options were weighed: Roel's wish.
+
+**Why:** Roel's wish of 2026-12-20 08:16. **Undo:** hard once drafts live on devices.
+
+## 2. How does "Not connected" show?
+
+**Decision:** a notice, then an icon next to the logo and the name in the top bar (WCAG 2.2 AA: a text alternative, not colour alone), instead of a banner that stays (Roel, 2026-12-20, from the autopilot question).
+
+**Alternatives**
+- No other options were weighed: Roel's wish.
+
+**Why:** Roel's wish of 2026-12-20 08:19. **Undo:** easy.
+
+**Replaces** [record 3 of Hosting](20261206-hosting.md#3-what-does-a-visitor-see-when-the-app-is-stopped-or-restarting), in part: the banner.
+
+## 3. New recipes only offline, or edits of existing recipes too?
+
+**Decision:** edits too: editing existing recipes offline is in the first version, and the design handles conflicts (Roel, 2026-12-21, from the design question).
+
+**Alternatives**
+- **Edits too (chosen):** the member's own recipes, drafts and published, can be edited offline from the device copy.
+- New recipes only: simpler, but an offline edit would be impossible.
+
+**Why:** Roel's pick of 2026-12-21 12:34. **Undo:** medium, the outbox stays.
+
+## 4. Can a recipe be published offline?
+
+**Decision:** no: publishing offline is drafts only — a recipe made offline stays a draft on the device and syncs as a draft; publishing needs a connection (Roel, 2026-12-21, from the design question).
+
+**Alternatives**
+- **Drafts only (chosen).**
+- A publish queue: publish offline and send it later.
+
+**Why:** Roel's pick of 2026-12-21 12:34. **Undo:** easy to add a queue later.
+
+## 5. How is an offline edit of a published recipe kept and sent?
+
+**Decision:** it waits on the device and is saved onto the published recipe by itself once online, like an online Save; a publish-rule refusal stays on the device with its reason (Roel, 2026-12-21, from the design question).
+
+**Alternatives**
+- **Send by itself (chosen):** the same path as an online save, no server change.
+- Send after a tap ("Send 1 change").
+- A hidden server-side draft version, published by hand online: a new server concept, the most work.
+- Drafts only offline.
+
+**Why:** Roel's pick of 2026-12-21 12:46. **Undo:** medium, a tap step can be added later.
+
+## 6. What happens on a conflict (409: the recipe was saved from another device meanwhile)?
+
+**Decision:** the app asks "Keep mine" or "Keep the other"; the device version stays until the member picks (Roel, 2026-12-21, from the design question).
+
+**Alternatives**
+- **Ask mine or the other (chosen):** simple, nothing lost silently.
+- Save mine as a new draft "{name} (offline copy)".
+- Merge per field: much more code.
+- Last save wins: silent loss.
+
+**Why:** Roel's pick of 2026-12-21 12:46; edits are author only, so a conflict needs the same member's second device. **Undo:** easy.
+
+**Review:** opus, 2026-12-21: the offline sync and conflict logic can lose recipes if it is wrong.
+
+## 7. Is the editor device-first for every save, or only offline?
+
+**Decision:** always on the device first, every save through the outbox; online, Save waits for the send, so it feels as today (Roel, 2026-12-21, from the design question).
+
+**Alternatives**
+- **Always device first (chosen):** one path, and typed text survives a reload online too.
+- Only when offline: online as today, two paths, and a reload online still loses text.
+
+**Why:** Roel's pick of 2026-12-21 12:46: one path to test. **Undo:** hard once built.
+
+## 8. What happens to a dish photo picked offline?
+
+**Decision:** it is kept on the device and uploaded once the recipe has its server id, with its own retry (Roel, 2026-12-21, from the design question).
+
+**Alternatives**
+- **Keep and upload later (chosen):** more work and storage.
+- The photo field off offline, with a reason: the least work.
+
+**Why:** Roel's pick of 2026-12-21 12:46. **Undo:** easy, turn the field off offline.
+
+## 9. When does "Not connected" show again?
+
+**Decision:** each time the connection drops; the notice closes by itself after a few seconds or with Close, and the icon stays (Roel, 2026-12-21, from the design question).
+
+**Alternatives**
+- **Each time it drops (chosen):** a new drop is news.
+- Once per app start.
+- Once per day.
+
+**Why:** Roel's pick of 2026-12-21 12:46. **Undo:** easy.
+
+## 10. How long does a call wait for an answer?
+
+**Decision:** every call gives up after 30 seconds; a call with its own limit (the health check, the recipe lists, the Me call) keeps that limit (Roel, 2026-12-21, from the review question).
+
+**Alternatives**
+- **30 seconds on every call (chosen):** under Apache's own cut of 30 s, so the app gives up first and says why, and a hanging save stops holding the editor.
+- The old default of 100 seconds: the wait runs far past Apache's cut, with no answer to show.
+- 10 seconds, the health check's limit, on every call: could cut off a slow call that would have worked, not measured.
+
+**Why:** a save that hung waited 100 s with nothing on screen. **Undo:** easy: one line in `Program.cs`.
+
+**Replaces** [record 13 of Search and filters](20261208-search-and-filters.md#13-how-should-a-recipe-list-call-that-gets-no-answer-end), in part: the other calls.

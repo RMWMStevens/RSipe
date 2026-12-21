@@ -324,9 +324,11 @@ public abstract class RecipeSearchPage : ComponentBase, IDisposable
         }
     }
 
-    // Loads the list again, and the search, when the API answers after it could not be reached.
+    // Redraws on each change of the connection, so a page's own offline markup (Find) follows at once. Loads the
+    // list again, and the search, when the API answers after it could not be reached.
     private void OnApiChanged()
     {
+        _ = InvokeAsync(StateHasChanged);
         if (Api.IsUnreachable)
             return;
 

@@ -3,6 +3,7 @@
 @using RSipe.Lib.Week
 @implements IDisposable
 @inject AccountStore Account
+@inject ApiStatus Api
 @inject GroupApi Groups
 @inject WeekApi Week
 @inject RecipeCopies Copies
@@ -20,7 +21,11 @@
     <h1 tabindex="-1" @ref="_title">@Text["WeekTitle"]</h1>
 </div>
 
-@if (!Account.IsSignedIn)
+@if (Api.IsUnreachable)
+{
+    <p class="note" role="alert">@Text["NeedsConnection"]</p>
+}
+else if (!Account.IsSignedIn)
 {
     <SignedOutNotice />
 }
@@ -150,9 +155,17 @@ else
     private ShoppingDays Shopped => _shoppingDays is { } choice && choice.GroupId == _plan.GroupId ? choice.Days : ShoppingDays.None;
 
     // The page follows the account: a session that ends while it is open shows the sign-in notice.
-    protected override void OnInitialized() => Account.Changed += OnAccountChanged;
+    protected override void OnInitialized()
+    {
+        Account.Changed += OnAccountChanged;
+        Api.Changed += OnAccountChanged;
+    }
 
-    public void Dispose() => Account.Changed -= OnAccountChanged;
+    public void Dispose()
+    {
+        Account.Changed -= OnAccountChanged;
+        Api.Changed -= OnAccountChanged;
+    }
 
     private void OnAccountChanged() => InvokeAsync(StateHasChanged);
 

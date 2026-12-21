@@ -11,6 +11,8 @@ namespace RSipe.Client.Services;
 /// <summary>
 /// Sends one API call and turns the answer into an <see cref="ApiResult{T}"/> instead of throwing,
 /// for the client's API classes (such as <see cref="RecipeApi"/> and <see cref="WeekApi"/>).
+/// A network error, a time-out or a 503 also marks the app offline in the <see cref="ApiStatus"/>. A 4xx
+/// is an answer from the server and does not.
 /// </summary>
 internal static class ApiCall
 {
@@ -24,6 +26,7 @@ internal static class ApiCall
         JsonTypeInfo<T>? typeInfo,
         Func<HttpResponseMessage, Task<ApiResult<T>>> readInvalid,
         ILogger logger,
+        ApiStatus status,
         Func<HttpResponseMessage, Task<ApiResult<T>>>? readConflict = null)
     {
         try
@@ -42,14 +45,28 @@ internal static class ApiCall
                     return await readConflict(response);
                 default:
                     if (OfStatus<T>(response.StatusCode, response.Headers.RetryAfter?.Delta) is { } known)
+                    {
+                        if (known.Outcome == ApiOutcome.Unavailable)
+                        {
+                            status.ReportFailedCall();
+                        }
+
                         return known;
+                    }
                     logger.LogWarning("The API answered {StatusCode}", (int)response.StatusCode);
                     return Failed<T>();
             }
         }
-        catch (Exception exception) when (exception is HttpRequestException or JsonException or TaskCanceledException)
+        catch (Exception exception) when (exception is HttpRequestException or OperationCanceledException)
         {
+            // A network error or a time-out: the app counts as offline. A JsonException is a server bug, not offline.
+            status.ReportFailedCall();
             logger.LogWarning(exception, "The API could not be reached");
+            return Failed<T>();
+        }
+        catch (JsonException exception)
+        {
+            logger.LogWarning(exception, "The API's answer could not be read");
             return Failed<T>();
         }
     }
