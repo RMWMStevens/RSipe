@@ -44,7 +44,7 @@ export function stripCss(source) {
 // Strips the comments of one JS file. The lexer walks strings, template literals (with nested
 // ${}), regex literals and comments, so a // or /* inside any of them is left alone.
 export function stripJs(source) {
-    return stripWith(source, lexJs, { prev: 'start', stack: [] });
+    return stripWith(source, lexJs, { prev: 'start', stack: [], parens: [], lastWord: null });
 }
 
 // Generic driver: lex source into code and comment spans, then rebuild the text without the
@@ -123,9 +123,16 @@ const REGEX_AFTER_KEYWORD = new Set([
     'case', 'do', 'else', 'yield', 'await',
 ]);
 
+// Keywords whose parenthesized condition starts a statement body: a / after the closing
+// paren begins a regex, not a division (if (a) /x/.test(b)).
+const CONTROL_FLOW_KEYWORDS = new Set(['if', 'while', 'for', 'with']);
+
 // JS lexer. Returns the next span from index i; comment spans carry comment: true and keep.
 // state.prev tracks the last token for regex vs division; state.stack holds the open template
 // literals ('template') and their ${ ... } substitutions ({ subst: true, braceDepth }).
+// state.parens holds one entry per open paren, true when a control-flow keyword came before
+// it; state.lastWord is the last name lexed, so the paren branch can see it. Comments and
+// whitespace leave prev and lastWord alone.
 function lexJs(source, i, state) {
     const top = state.stack[state.stack.length - 1];
     if (top === 'template') return lexTemplateText(source, i, state);
@@ -154,16 +161,19 @@ function lexJs(source, i, state) {
             j++;
         }
         state.prev = 'value';
+        state.lastWord = null;
         return { end: j, comment: false };
     }
     if (ch === '`') {
         state.stack.push('template');
         state.prev = 'operator';
+        state.lastWord = null;
         return { end: i + 1, comment: false };
     }
     if (ch === '/') {
         // Regex or division? A regex follows an operator, a keyword like return, or the start;
         // a division follows a value, a name, a number or a closing bracket.
+        state.lastWord = null;
         if (regexAllowed(state.prev)) {
             const end = lexRegex(source, i);
             if (end !== -1) {
@@ -179,21 +189,39 @@ function lexJs(source, i, state) {
         while (j < source.length && /[A-Za-z0-9_$]/.test(source[j])) j++;
         const word = source.slice(i, j);
         state.prev = REGEX_AFTER_KEYWORD.has(word) ? 'operator' : 'value';
+        state.lastWord = word;
         return { end: j, comment: false };
     }
     if (/[0-9]/.test(ch)) {
         let j = i + 1;
         while (j < source.length && /[0-9a-fA-FxXoObB._]/.test(source[j])) j++;
         state.prev = 'value';
+        state.lastWord = null;
         return { end: j, comment: false };
     }
-    if (ch === ')' || ch === ']') {
+    if (ch === '(') {
+        state.parens.push(CONTROL_FLOW_KEYWORDS.has(state.lastWord));
+        state.prev = 'operator';
+        state.lastWord = null;
+        return { end: i + 1, comment: false };
+    }
+    if (ch === ')') {
+        // A paren that closed an if, while, for or with condition starts a statement body,
+        // so a / after it begins a regex; any other ) is a value, and a / after it divides.
+        const controlFlow = state.parens.length > 0 ? state.parens.pop() : false;
+        state.prev = controlFlow ? 'operator' : 'value';
+        state.lastWord = null;
+        return { end: i + 1, comment: false };
+    }
+    if (ch === ']') {
         state.prev = 'value';
+        state.lastWord = null;
         return { end: i + 1, comment: false };
     }
     if (ch === '{') {
         if (top && top.subst) top.braceDepth++;
         state.prev = 'operator';
+        state.lastWord = null;
         return { end: i + 1, comment: false };
     }
     if (ch === '}') {
@@ -205,10 +233,12 @@ function lexJs(source, i, state) {
             }
         }
         state.prev = 'operator';
+        state.lastWord = null;
         return { end: i + 1, comment: false };
     }
     if ((ch === '+' || ch === '-') && next === ch) {
         state.prev = 'value'; // x++ / 2 divides
+        state.lastWord = null;
         return { end: i + 2, comment: false };
     }
     if (/\s/.test(ch)) {
@@ -216,6 +246,7 @@ function lexJs(source, i, state) {
     }
     // Any other punctuator: an operator position, so a / after it starts a regex.
     state.prev = 'operator';
+    state.lastWord = null;
     return { end: i + 1, comment: false };
 }
 
@@ -233,11 +264,13 @@ function lexTemplateText(source, i, state) {
         if (ch === '`') {
             state.stack.pop();
             state.prev = 'value';
+            state.lastWord = null;
             return { end: j + 1, comment: false };
         }
         if (ch === '$' && source[j + 1] === '{') {
             state.stack.push({ subst: true, braceDepth: 0 });
             state.prev = 'operator';
+            state.lastWord = null;
             return { end: j + 2, comment: false };
         }
         j++;

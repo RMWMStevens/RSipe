@@ -50,6 +50,16 @@ test('stripJs tells regex literals from division', () => {
     assert.equal(stripJs(source), source);
 });
 
+test('stripJs allows a regex after a control-flow condition', () => {
+    // A ) that closed an if, while, for or with condition starts a statement body, so a /
+    // after it begins a regex, also when the condition holds a ] or a nested ( ). A ) after
+    // a call or a plain group still divides.
+    const source = 'if (a) /\\//.test(b);\nif (a[0]) /[/]/.test(b);\nwhile (a) /\\/*x/.test(b);\nfor (;;) /x/.test(b);\nwith (a) /x/.test(b);\nif ((a)) /\\//.test(b);\nconst w = (a + b) / c;\nfoo(a) / 2;\nfunction f() { return (a) / b; }\n';
+    assert.equal(stripJs(source), source);
+    // A comment between the ) and the regex goes, the regex stays.
+    assert.equal(stripJs('if (a) /* note */ /\\//.test(b);\n'), 'if (a)  /\\//.test(b);\n');
+});
+
 test('stripJs keeps a comment that must stay', () => {
     assert.equal(stripJs('/*! license */\nx();\n'), '/*! license */\nx();\n');
     assert.equal(stripJs('/* @license MIT */\nx();\n'), '/* @license MIT */\nx();\n');
