@@ -39,7 +39,7 @@ public sealed class OpenForms
     }
 
     /// <summary>Opens the form, or marks it as opened last when it is open already.</summary>
-    public void Activate(int id)
+    private void Activate(int id)
     {
         _open.Remove(id);
         _open.Add(id);

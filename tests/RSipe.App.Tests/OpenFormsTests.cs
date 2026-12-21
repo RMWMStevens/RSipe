@@ -9,7 +9,7 @@ namespace RSipe.App.Tests;
 public sealed class OpenFormsTests
 {
     [Fact]
-    public void Activate_OpenedAgain_MovesToTheEnd()
+    public void RowOpened_OpenedAgain_MovesToTheEnd()
     {
         var forms = new OpenForms();
         forms.RowOpened(1, wide: false, addCallRunning: false);
@@ -17,7 +17,7 @@ public sealed class OpenFormsTests
 
         Assert.Equal(2, forms.ActiveId(id => true));
 
-        forms.Activate(1);
+        forms.RowOpened(1, wide: false, addCallRunning: false);
 
         Assert.Equal(1, forms.ActiveId(id => true));
         Assert.Equal(2, forms.Count);
