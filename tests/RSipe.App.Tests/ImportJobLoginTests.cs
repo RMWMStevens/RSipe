@@ -77,7 +77,7 @@ public sealed class ImportJobLoginTests : IAsyncLifetime
     }
 
     [Fact]
-    public async Task Failed_SendsACouldNotBeReadPush()
+    public async Task Failed_SendsAPhotoImportFailedPush()
     {
         _reader.Failure = new RecipeReadException(RecipeReadFailure.Unavailable, "failed");
         await _bas.SubscribeAsync(Subscription(Endpoint + "-phone"));

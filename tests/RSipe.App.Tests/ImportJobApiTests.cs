@@ -264,7 +264,7 @@ public sealed class ImportJobApiTests
     }
 
     [Fact]
-    public async Task Job_ThatStillReadsAfterARestart_GetsTheCouldNotBeReadPushWhenItIsEnded()
+    public async Task Job_ThatStillReadsAfterARestart_GetsTheFailedPushWhenItIsEnded()
     {
         var (app, client, userId) = await StartSignedInAsync(new FakeRecipeReader());
         await using var _ = app;

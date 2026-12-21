@@ -10,7 +10,8 @@ public static class ImportNoticeText
     public const string Opens = "/app/";
 
     // The failed title is not "Recipe could not be read": Chrome on Android showed its own "Possible spam" warning in place of that
-    // push (live check 2026-12-21, docs/features/photo-import.md). The wording is Chrome's on-device check, not ours.
+    // push (live check 2026-12-21, docs/features/photo-import.md). The warning comes from Chrome's own on-device check, not from this
+    // app; what it reacts to is not documented.
     public static string Title(string language, bool done) => (language == "nl", done) switch
     {
         (true, true) => "Recept klaar om te controleren",
