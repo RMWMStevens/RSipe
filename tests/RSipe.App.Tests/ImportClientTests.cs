@@ -251,7 +251,7 @@ public sealed class ImportClientTests
         new(outcome, new AiImportAnswer(recipe, reason), []);
 
     [Fact]
-    public void TextRouting_AnAiRecipe_UsesIt()
+    public void Decide_AnAiRecipe_UsesIt()
     {
         var recipe = new ImportedRecipe("Soup", null, null, null, null, null, [], ["Boil."]);
 
@@ -262,31 +262,31 @@ public sealed class ImportClientTests
     [InlineData(AiImportReason.Paused)]
     [InlineData(AiImportReason.Busy)]
     [InlineData(AiImportReason.Failed)]
-    public void TextRouting_TheAiWasNotAvailable_ReadsOnDeviceWithANotice(AiImportReason reason)
+    public void Decide_TheAiWasNotAvailable_ReadsOnDeviceWithANotice(AiImportReason reason)
     {
         Assert.Equal(TextImportRouting.Decision.ReadOnDeviceWithNotice, TextImportRouting.Decide(AiAnswer(ApiOutcome.Invalid, reason)));
     }
 
     [Fact]
-    public void TextRouting_OverTheDailyLimit_ReadsOnDeviceWithANotice()
+    public void Decide_OverTheDailyLimit_ReadsOnDeviceWithANotice()
     {
         Assert.Equal(TextImportRouting.Decision.ReadOnDeviceWithNotice, TextImportRouting.Decide(AiAnswer(ApiOutcome.TooMany)));
     }
 
     [Fact]
-    public void TextRouting_AnAnswerThatDidNotArrive_ReadsOnDeviceWithANotice()
+    public void Decide_AnAnswerThatDidNotArrive_ReadsOnDeviceWithANotice()
     {
         Assert.Equal(TextImportRouting.Decision.ReadOnDeviceWithNotice, TextImportRouting.Decide(AiAnswer(ApiOutcome.Failed)));
     }
 
     [Fact]
-    public void TextRouting_NoAiSetUp_ReadsOnDeviceWithoutANotice()
+    public void Decide_NoAiSetUp_ReadsOnDeviceWithoutANotice()
     {
         Assert.Equal(TextImportRouting.Decision.ReadOnDevice, TextImportRouting.Decide(AiAnswer(ApiOutcome.Invalid, AiImportReason.NotSetUp)));
     }
 
     [Fact]
-    public void TextRouting_NoRecipe_IsAnError()
+    public void Decide_NoRecipe_IsAnError()
     {
         Assert.Equal(TextImportRouting.Decision.NoRecipe, TextImportRouting.Decide(AiAnswer(ApiOutcome.Invalid, AiImportReason.NoRecipe)));
     }
