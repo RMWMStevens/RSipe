@@ -3,8 +3,8 @@ name: CI
 # Runs on a push to main and when started by hand, never on a pull request: each run costs Actions
 # minutes on GitHub Free. A push to main skips the .NET tests and the format check: the checks the
 # chat runs on the PC before a merge (docs/features/deployment.md, "Checks before a merge") are the
-# test and format run. A run by hand still runs both, on any branch. Some checks need one run on the
-# branch, started by hand:
+# test and format run. A full run by hand still runs both, on any branch; the light run below skips
+# them. Some checks need one run on the branch, started by hand:
 #
 #   gh workflow run ci.yml --ref <branch>
 #
