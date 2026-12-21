@@ -23,8 +23,13 @@ public sealed class ImportJobCardsSourceTests
         var cards = Source("Components", "ImportJobCards.razor");
         var reading = cards[cards.IndexOf("else", cards.IndexOf("ImportJobStatus.Done", StringComparison.Ordinal), StringComparison.Ordinal)..];
 
+        // One status region per card, before the link-or-card branch, so it stays in the page when the state changes.
+        const string StatusSpan = "<span class=\"visually-hidden\" role=\"status\">@StateText(job)</span>";
+        Assert.Contains(StatusSpan, cards, StringComparison.Ordinal);
+        Assert.True(cards.IndexOf(StatusSpan, StringComparison.Ordinal) < cards.IndexOf("@if (job.Status == ImportJobStatus.Done)", StringComparison.Ordinal));
+
         Assert.Contains("<div class=\"recipe-card\">", reading, StringComparison.Ordinal);
-        Assert.Contains("role=\"status\"", reading, StringComparison.Ordinal);
+        Assert.DoesNotContain("role=\"status\"", reading, StringComparison.Ordinal);
         Assert.DoesNotContain("<a class=\"recipe-card\"", reading, StringComparison.Ordinal);
     }
 

@@ -8,7 +8,8 @@
 @* The member's photo imports, as the first cards of the recipe list on Home (docs/features/photo-import.md). A job that reads is a
    card that is not a link; a done job is a link to its draft; a failed one gives the reason, Try again and Remove. While a job
    reads, the cards ask for the list every few seconds (ImportJobPoller), and only while the page is visible. The text of each card's
-   state is in a status region that is in the page from the first render of the card, so a screen reader announces the change. *@
+   state is in a status region outside the link-or-card branch, so it stays in the page when the state changes and a screen reader
+   announces the change. *@
 
 @if (_jobs is { Length: > 0 })
 {
@@ -16,6 +17,7 @@
         @foreach (var job in _jobs)
         {
             <li @key="job.Id" class="import-job" data-state="@job.Status">
+                <span class="visually-hidden" role="status">@StateText(job)</span>
                 @if (job.Status == ImportJobStatus.Done)
                 {
                     <a class="recipe-card" href="@($"recipes/import/{job.Id}")">
@@ -23,7 +25,7 @@
                             <span class="recipe-card-name">@NameOf(job)</span>
                             <span class="badge-draft">@Text["Draft"]</span>
                         </span>
-                        <span class="recipe-card-meta" role="status">@StateText(job)</span>
+                        <span class="recipe-card-meta">@StateText(job)</span>
                     </a>
                 }
                 else
@@ -32,7 +34,7 @@
                         <span class="recipe-card-title">
                             <span class="recipe-card-name">@Words["JobNoName"]</span>
                         </span>
-                        <span class="recipe-card-meta" role="status">@StateText(job)</span>
+                        <span class="recipe-card-meta">@StateText(job)</span>
                         @if (job.Status == ImportJobStatus.Reading)
                         {
                             <span class="recipe-card-meta import-job-time" aria-hidden="true">@Elapsed(job.Seconds)</span>
