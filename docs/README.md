@@ -56,7 +56,7 @@ RSipe has an install page at `/`, the recipe API and the app at `/app`. The app 
 | [Offline recipes](features/offline-recipes.md) | Copies of recipes and photos on the device, sync, reading offline | The offline recipes' R10 to R18 |
 | [Pins and views](features/pins-and-views.md), [added](features/added-recipes.md) | Sort orders, pins, views; Add to my recipes | Sorting and pins R1 to R12 |
 | [Languages](features/languages.md) | Dutch and English text and formats, and how each part picks one | R2, R3, R7, and the settings page's R4 to R7 |
-| [Translations](features/translations.md) | Machine translation between Dutch and English: what readers see, the sweep | The translations' R1 to R13 |
+| [Translations](features/translations.md), [details](features/translations-details.md) | Machine translation between Dutch and English | Translations R1 to R13 |
 | [Theme](features/theme.md), [focus and long press](features/focus-and-long-press.md), [Save button](features/save-button.md) | Palettes, contrast, theme pick; focus rings, long press; Save result | The install page's R10, light mode's R1 to R10, Browser toolbars R1 to R3 |
 | [Settings](features/settings.md) | The Settings page: a device's language, theme and reminder | Settings page R1 to R11 |
 | [Motion](features/motion.md) | Where the app moves, how it stays cheap, reduce motion | Motion R1 to R15 |
