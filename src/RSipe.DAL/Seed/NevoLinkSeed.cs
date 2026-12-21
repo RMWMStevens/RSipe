@@ -11,7 +11,7 @@ namespace RSipe.DAL.Seed;
 /// Columns: <c>name_en,nevo_code,confidence,note</c>. The confidence of a link is <c>high</c>, <c>medium</c> or <c>low</c>. A row
 /// with no code is an ingredient left out on purpose: its confidence may be empty and its note starts with <c>left out:</c>. Fields are split on commas only,
 /// so the note holds no comma and no quote. The ingredient is found by its normalized English name; a name that is not in the
-/// catalogue changes nothing. The links were matched by name against the NEVO data, not chosen by hand; the confidence column records how sure each match is.
+/// catalogue changes nothing. How the first links were matched is not recorded; the confidence column records how sure each match is.
 /// </remarks>
 public static class NevoLinkSeed
 {
