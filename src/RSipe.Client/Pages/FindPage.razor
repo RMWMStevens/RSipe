@@ -97,7 +97,7 @@
     // Find keeps no list on the device, so there are no name matches before the server answers: the cards of the last answer stay until it does.
     protected override IReadOnlyList<RecipeSummary>? DeviceRecipes => null;
 
-    // The search and filter buttons go with the search bar: both show once there is a list to search.
+    // The search and filter buttons go with the search bar: both show once there is a list to search, and only while the app is online.
     private bool HasSearch => Searching || FindSearch.All is { Count: > 0 };
 
     protected override async Task LoadListAsync()
