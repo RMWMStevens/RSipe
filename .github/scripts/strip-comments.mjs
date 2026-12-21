@@ -195,6 +195,10 @@ function lexJs(source, i, state) {
             // divides too.
             state.prev = 'value';
             state.lastWord = null;
+        } else if (word === 'await' && state.lastWord === 'for') {
+            // for await ( ... ) is a control-flow condition too; keep 'for' as the word the
+            // ( sees, so its ) starts a statement body like the other control-flow parens.
+            state.prev = 'operator';
         } else {
             state.prev = REGEX_AFTER_KEYWORD.has(word) ? 'operator' : 'value';
             state.lastWord = word;

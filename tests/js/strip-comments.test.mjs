@@ -59,6 +59,16 @@ test('stripJs allows a regex after a control-flow condition', () => {
     assert.equal(stripJs('if (a) /* note */ /\\//.test(b);\n'), 'if (a)  /\\//.test(b);\n');
 });
 
+test('stripJs allows a regex after a for await condition', () => {
+    // The condition of for await is control flow too, even with the word await inside it:
+    // a / after the closing paren begins a regex, not a division.
+    const source = 'async function f() { for await (const x of y) /[/*]/.test(x); }\n';
+    assert.equal(stripJs(source), source);
+    // A comment between the ) and the regex goes, the regex stays.
+    assert.equal(stripJs('async function f() { for await (const x of y) /* note */ /[/*]/.test(x); }\n'),
+        'async function f() { for await (const x of y)  /[/*]/.test(x); }\n');
+});
+
 test('stripJs treats a name after a dot as a property, not a keyword', () => {
     // After a dot the keyword sets do not apply: in x.if(a) / 2 the ( is a call, not an if
     // condition, so the / divides; so do x.return / 2 and x.delete / 2 (a property name never
