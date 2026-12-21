@@ -3,6 +3,6 @@
   "private": true,
   "description": "Draws the RSipe app icons (PNG) from logo.svg in Google Chrome.",
   "dependencies": {
-    "playwright": "1.66.0"
+    "playwright": "1.66.1"
   }
 }
