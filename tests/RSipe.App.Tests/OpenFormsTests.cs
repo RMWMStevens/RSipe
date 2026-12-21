@@ -45,6 +45,7 @@ public sealed class OpenFormsTests
         Assert.False(forms.Adding);
         Assert.True(forms.IsOpen(OpenForms.AddFormId)); // its id stays in the list until the form closes
         Assert.Equal(5, forms.ActiveId(id => true));
+        Assert.Equal(0, forms.ActiveId(id => false)); // the gave-way add form does not count as active
     }
 
     [Fact]
