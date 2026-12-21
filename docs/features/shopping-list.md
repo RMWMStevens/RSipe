@@ -64,7 +64,7 @@ Colours are palette variables ([Theme](theme.md)), so contrast holds in both the
 ## Files
 
 - `src/RSipe.Lib/Shopping/` (`ShoppingList`, `ShoppingPick`, `ShoppingSet`, `ShoppingText`), `src/RSipe.Lib/Swaps/` (`SwapPick`), `src/RSipe.Lib/Recipes/RecipeIngredientLine.cs` (`ShopSection`, `IsStaple`, `Pack`), `src/RSipe.Lib/Recipes/ServingRules.cs`, `src/RSipe.Lib/Recipes/Scaling.cs`
-- `src/RSipe.App/Recipes/RecipeMapping.cs` (`ToDetails` sends the section, staple flag and pack size), `src/RSipe.App/Swaps/SwapOrchestrator.cs` (the same three for a swap's new ingredient)
+- `src/RSipe.App/Recipes/RecipeMapping.cs` (`ToDetails` sends the section, staple flag and pack size)
 - `src/RSipe.Client/Services/ShoppingStore.cs`, `src/RSipe.Client/Components/RecipeText.cs` (`VariationAndSwaps`), `src/RSipe.Client/Components/FoodRulesNotice.razor`, `src/RSipe.Client/Services/AccountStore.cs` (`SignedOutAsync`), `src/RSipe.Client/Services/BrowserShare.cs` (`SendTextAsync`, `Select`), `src/RSipe.Client/wwwroot/js/app.js` (`rsipe.share.sendText`)
 - `src/RSipe.Client/Pages/ShoppingPage.razor`, `src/RSipe.Client/Components/RecipeAddMenu.razor` (the "+" menu with the add row), `src/RSipe.Client/Pages/RecipePage.Actions.cs` (`AddToShopping`, the status line), `src/RSipe.Client/Layout/ShoppingButton.razor`, `src/RSipe.Client/Layout/MainLayout.razor`, `src/RSipe.Client/Components/LoadState.razor` (`FailedText`)
 - `src/RSipe.Client/wwwroot/css/account-shopping-and-groups.css` (the `shopping-` classes, `.icon-badge` and the two-column top bar), `src/RSipe.Client/Resources/Strings.resx` and `Strings.nl.resx`, `FoodStrings.resx` and `FoodStrings.nl.resx` (`NoticeNotLoadedShopping`), `src/RSipe.Client/Program.cs`
