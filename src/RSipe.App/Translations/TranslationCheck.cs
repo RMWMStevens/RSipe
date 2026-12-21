@@ -237,7 +237,9 @@ public sealed class TranslationCheck : ITranslationCheck
         return words;
     }
 
-    // A letter outside the Latin script: the Latin blocks, which is what the Unicode name check of the kit's scripts came down to.
+    // A letter outside the Latin script: the Latin blocks. The kit's Unicode name check came down to the same blocks, except at the
+    // margins: ª (U+00AA) and º (U+00BA) pass this range check where the name check flags them. Either way the letter is flagged,
+    // here as a word.
     private static List<TranslationFlag> ScriptFlags(string text)
     {
         var odd = new HashSet<string>(StringComparer.Ordinal);
