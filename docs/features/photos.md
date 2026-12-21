@@ -25,6 +25,8 @@ When the photo call fails, the recipe stays saved, the page stays, and a notice 
 
 When the author changes the source from Product to another kind, the box photo field hides, with the note "The box photo is removed when you save". The save then removes the box photo.
 
+While the field is off (a save or delete runs, or for the box photo the server is unreachable) it keeps the keyboard focus, and a pick or a removal moves the focus to the control that takes its place ([Focus rings](focus-and-long-press.md#a-control-that-is-off-during-its-call)).
+
 ## How a photo gets from the phone to the page
 
 ```mermaid
