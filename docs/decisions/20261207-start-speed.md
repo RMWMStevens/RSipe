@@ -1,6 +1,6 @@
 # Start speed and the start animation
 
-Source: project notes and the features "Small whole-app fixes", "Seen nearby: CI, tools and tests" and "Week plan, freezer reminders, add to shopping list", 2026-12-07 to 2026-12-15. Only Roel's decisions are here.
+Source: project notes and the features "Small whole-app fixes", "Seen nearby: CI, tools and tests", "Week plan, freezer reminders, add to shopping list" and "Fix the download size check on main after the photo import merge", 2026-12-07 to 2026-12-21. Only Roel's decisions are here.
 
 ## 1. What should the start animation do when the system asks for less motion?
 
