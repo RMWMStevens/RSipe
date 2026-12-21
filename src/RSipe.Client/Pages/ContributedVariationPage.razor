@@ -1,6 +1,8 @@
 @page "/recipes/{Id:int}/variations/new"
 @page "/recipes/{Id:int}/variations/{VariationId:int}/edit"
+@implements IDisposable
 @inject RecipeApi Recipes
+@inject ApiStatus Api
 @inject TranslationChoice Translations
 @using RSipe.Lib.Swaps
 @inject SwapStore Swaps
@@ -24,7 +26,11 @@
     }
 </div>
 
-@if (_draft is null)
+@if (Api.IsUnreachable)
+{
+    <p class="note" role="alert">@Text["NeedsConnection"]</p>
+}
+else if (_draft is null)
 {
     if (_isAuthor)
     {
@@ -91,6 +97,12 @@ else
     private string? _message;
     private bool _catalogueFailed;
     private bool _isAuthor;
+
+    protected override void OnInitialized() => Api.Changed += OnConnectionChanged;
+
+    public void Dispose() => Api.Changed -= OnConnectionChanged;
+
+    private void OnConnectionChanged() => _ = InvokeAsync(StateHasChanged);
 
     // What "Make it vegan" filled in, when the address asked for it (?make=vegan).
     private MakeVariation.Made? _made;

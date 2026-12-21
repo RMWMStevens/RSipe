@@ -13,7 +13,7 @@ public sealed class WeekApiClientTests
     private static readonly WeekMealRequest Request = new(null, 5, new DateOnly(2026, 12, 17), 1, 2, 2m, []);
 
     private static WeekApi Api(HttpResponseMessage answer) =>
-        new(new HttpClient(new FixedHandler(answer)) { BaseAddress = new Uri("http://localhost") }, NullLogger<WeekApi>.Instance);
+        new(new HttpClient(new FixedHandler(answer)) { BaseAddress = new Uri("http://localhost") }, NullLogger<WeekApi>.Instance, Support.RecipeKit.Status());
 
     [Fact]
     public async Task CreateAsync_A409WithAMealAsJson_IsConflictWithTheMeal()

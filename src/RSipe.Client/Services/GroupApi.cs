@@ -12,7 +12,7 @@ namespace RSipe.Client.Services;
 /// <see cref="ApiOutcome.NotFound"/>: no such group, or a group the member is not in. A 400 is
 /// <see cref="ApiOutcome.Invalid"/>: a name that breaks the rule, or a member who is not in RSipe any more. Scoped like the HttpClient it uses.
 /// </summary>
-public sealed class GroupApi(HttpClient http, ILogger<GroupApi> logger)
+public sealed class GroupApi(HttpClient http, ILogger<GroupApi> logger, ApiStatus status)
 {
     public Task<ApiResult<GroupSummary[]>> ListAsync() =>
         SendAsync(() => http.GetAsync(GroupPaths.Groups), RSipeJsonContext.Default.GroupSummaryArray);
@@ -71,5 +71,5 @@ public sealed class GroupApi(HttpClient http, ILogger<GroupApi> logger)
 
     // typeInfo null: the answer has no body that matters, and Ok carries true.
     private Task<ApiResult<T>> SendAsync<T>(Func<Task<HttpResponseMessage>> send, JsonTypeInfo<T>? typeInfo) =>
-        ApiCall.SendAsync(send, typeInfo, async response => new ApiResult<T>(ApiOutcome.Invalid, default, await ApiCall.ReadErrorsAsync(response)), logger);
+        ApiCall.SendAsync(send, typeInfo, async response => new ApiResult<T>(ApiOutcome.Invalid, default, await ApiCall.ReadErrorsAsync(response)), logger, status);
 }

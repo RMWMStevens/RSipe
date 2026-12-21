@@ -3,6 +3,7 @@
 @implements IDisposable
 @inject AccountApi Accounts
 @inject AccountStore Account
+@inject ApiStatus Api
 @inject NavigationManager Navigation
 @inject IStringLocalizer<Strings> Text
 
@@ -10,7 +11,11 @@
    goes to the start screen. After each request for a code, the form asks the server every 3 s, for
    up to 90 s, whether the mail failed, and says so under the code field. *@
 
-@if (_sentTo is null)
+@if (Api.IsUnreachable)
+{
+    <p class="note" role="alert">@Text["NeedsConnection"]</p>
+}
+else if (_sentTo is null)
 {
     <h1>@Text["SignInTitle"]</h1>
     <p class="sign-in-text">@Text["SignInIntro", SignInRules.CodeLength]</p>
@@ -85,8 +90,13 @@ else
         _ => "sign-in-code-error sign-in-mail-error",
     };
 
+    protected override void OnInitialized() => Api.Changed += OnConnectionChanged;
+
+    private void OnConnectionChanged() => _ = InvokeAsync(StateHasChanged);
+
     public void Dispose()
     {
+        Api.Changed -= OnConnectionChanged;
         _disposed.Cancel();
         StopMailCheck();
         _disposed.Dispose();

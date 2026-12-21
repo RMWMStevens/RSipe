@@ -19,7 +19,7 @@ namespace RSipe.Client.Services;
 /// A call that changes a recipe (a save, a publish, a delete, a pin, an unpin, an add, a removal of an add, a photo, a contributed variation) drops the recipe from
 /// <paramref name="memory"/> once it is done, also when it failed: the server may have applied it.
 /// </remarks>
-public sealed class RecipeApi(HttpClient http, ILogger<RecipeApi> logger, RecipeMemory memory, EatingCalls eating)
+public sealed class RecipeApi(HttpClient http, ILogger<RecipeApi> logger, RecipeMemory memory, EatingCalls eating, ApiStatus status)
 {
     /// <summary>How long a recipe list call waits for an answer: the limit of the health check, not the HttpClient's 100 seconds.</summary>
     public TimeSpan ListTimeout { get; init; } = ApiStatus.RequestTimeout;
@@ -159,5 +159,5 @@ public sealed class RecipeApi(HttpClient http, ILogger<RecipeApi> logger, Recipe
 
     // typeInfo null: the answer has no body, and Ok carries true.
     private Task<ApiResult<T>> SendAsync<T>(Func<Task<HttpResponseMessage>> send, JsonTypeInfo<T>? typeInfo) =>
-        ApiCall.SendAsync(send, typeInfo, async response => new ApiResult<T>(ApiOutcome.Invalid, default, await ApiCall.ReadErrorsAsync(response)), logger);
+        ApiCall.SendAsync(send, typeInfo, async response => new ApiResult<T>(ApiOutcome.Invalid, default, await ApiCall.ReadErrorsAsync(response)), logger, status);
 }

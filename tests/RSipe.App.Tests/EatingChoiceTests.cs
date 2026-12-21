@@ -132,7 +132,7 @@ public sealed class EatingChoiceTests
     private EatingCalls CallsWithGroups(HttpStatusCode status, GroupSummary[] groups)
     {
         var http = new HttpClient(new Groups(status, groups)) { BaseAddress = new Uri("http://localhost") };
-        return new EatingCalls(_choice, new GroupApi(http, NullLogger<GroupApi>.Instance));
+        return new EatingCalls(_choice, new GroupApi(http, NullLogger<GroupApi>.Instance, RecipeKit.Status()));
     }
 
     private sealed class Groups(HttpStatusCode status, GroupSummary[] groups) : HttpMessageHandler

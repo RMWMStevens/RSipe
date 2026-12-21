@@ -1,0 +1,39 @@
+@implements IDisposable
+@inject ApiStatus Api
+@inject IStringLocalizer<Strings> Text
+
+@* The gate for a page, or a part of a page, that needs the server: while the app is offline it shows the reason
+   instead of its content, and the content again when the connection is back. A page wraps its server-only part in
+   it and adds no connection code of its own. The reason is a plain note, read in the page's order. *@
+
+@if (Api.IsUnreachable)
+{
+    if (Reason is not null)
+    {
+        @Reason
+    }
+    else
+    {
+        <p class="note" role="alert">@Text["NeedsConnection"]</p>
+    }
+}
+else
+{
+    @ChildContent
+}
+
+@code {
+    /// <summary>The server-only content, shown while the app is online.</summary>
+    [Parameter]
+    public RenderFragment? ChildContent { get; set; }
+
+    /// <summary>The reason to show while offline, when the shared one does not fit the page.</summary>
+    [Parameter]
+    public RenderFragment? Reason { get; set; }
+
+    protected override void OnInitialized() => Api.Changed += OnChanged;
+
+    public void Dispose() => Api.Changed -= OnChanged;
+
+    private void OnChanged() => _ = InvokeAsync(StateHasChanged);
+}

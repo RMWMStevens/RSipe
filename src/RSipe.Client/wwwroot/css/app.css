@@ -111,6 +111,23 @@ body {
     border-radius: 22%;
 }
 
+/* The title link and the offline icon (Layout/ConnectionIcon.razor) side by side in the header's first cell.
+   The wrapper takes no size of its own, so the static shell in index.html and the first render line up. */
+.app-title-wrap {
+    display: flex;
+    grid-column: 1;
+    grid-row: 1;
+    align-items: center;
+    justify-self: start;
+    min-width: 0;
+}
+
+.connection-icon {
+    position: relative;
+    display: flex;
+    align-items: center;
+}
+
 .app-main {
     max-width: 40rem;
     margin: 0 auto;
@@ -230,8 +247,20 @@ button,
 }
 
 .banner-retry {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
     color: var(--warning);
     background: var(--warning-bg);
+}
+
+.banner-retry span {
+    flex: 1;
+}
+
+/* The close button's ring in the warning's own colour: --on-accent is for the accent backgrounds. */
+.banner-retry .notice-close:focus-visible {
+    outline-color: var(--warning);
 }
 
 .install-region:focus,

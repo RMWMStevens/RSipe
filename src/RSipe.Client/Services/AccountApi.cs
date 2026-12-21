@@ -13,7 +13,7 @@ namespace RSipe.Client.Services;
 /// Calls the login, account and People API. Every call answers with an <see cref="ApiResult{T}"/>
 /// instead of throwing. Scoped like the HttpClient it uses.
 /// </summary>
-public sealed class AccountApi(HttpClient http, ILogger<AccountApi> logger, EatingCalls eating)
+public sealed class AccountApi(HttpClient http, ILogger<AccountApi> logger, EatingCalls eating, ApiStatus status)
 {
     /// <summary>How long <see cref="MeAsync"/> waits for an answer: the limit of the health check, not the HttpClient's 100 seconds.</summary>
     public TimeSpan MeTimeout { get; init; } = ApiStatus.RequestTimeout;
@@ -65,7 +65,7 @@ public sealed class AccountApi(HttpClient http, ILogger<AccountApi> logger, Eati
 
     // typeInfo null: the answer has no body that matters, and Ok carries true.
     private Task<ApiResult<T>> SendAsync<T>(Func<Task<HttpResponseMessage>> send, JsonTypeInfo<T>? typeInfo) =>
-        ApiCall.SendAsync(send, typeInfo, async response => new ApiResult<T>(ApiOutcome.Invalid, default, [], Failure: await ReadFailureAsync(response)), logger);
+        ApiCall.SendAsync(send, typeInfo, async response => new ApiResult<T>(ApiOutcome.Invalid, default, [], Failure: await ReadFailureAsync(response)), logger, status);
 
     // Only a sign-in answers 400 with a SignInFailure; other 400s are problem details.
     private static async Task<SignInFailure?> ReadFailureAsync(HttpResponseMessage response)

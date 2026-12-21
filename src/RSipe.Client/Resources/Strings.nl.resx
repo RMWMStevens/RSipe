@@ -105,8 +105,17 @@
   <data name="ThemeNowDark" xml:space="preserve">
     <value>Nu donker</value>
   </data>
-  <data name="RetryBanner" xml:space="preserve">
-    <value>Kan RSipe niet bereiken, opnieuw proberen…</value>
+  <data name="NotConnected" xml:space="preserve">
+    <value>Niet verbonden</value>
+  </data>
+  <data name="NeedsConnection" xml:space="preserve">
+    <value>Hiervoor is een verbinding nodig.</value>
+  </data>
+  <data name="OfflineWorks" xml:space="preserve">
+    <value>Je kunt de recepten lezen die op dit apparaat zijn bewaard, ze koken en de boodschappenlijst gebruiken. Recepten maken en wijzigen vraagt een verbinding.</value>
+  </data>
+  <data name="OfflineWaitingNone" xml:space="preserve">
+    <value>Er staan geen wijzigingen klaar om te versturen.</value>
   </data>
   <data name="OfflineCopy" xml:space="preserve">
     <value>Geen verbinding: dit is de kopie op dit apparaat.</value>

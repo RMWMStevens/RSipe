@@ -4,6 +4,7 @@
 @implements IDisposable
 @inject AccountStore Account
 @inject AccountApi Accounts
+@inject ApiStatus Api
 @inject StartTimeStore StartTimes
 @inject IStringLocalizer<Strings> Text
 
@@ -15,7 +16,11 @@
     }
 </div>
 
-@if (!Account.IsSignedIn)
+@if (Api.IsUnreachable)
+{
+    <p class="note" role="alert">@Text["NeedsConnection"]</p>
+}
+else if (!Account.IsSignedIn)
 {
     <SignedOutNotice />
 }
@@ -153,9 +158,17 @@ else
     private string? _status;
     private int? _removing;
 
-    protected override void OnInitialized() => Account.Changed += OnChanged;
+    protected override void OnInitialized()
+    {
+        Account.Changed += OnChanged;
+        Api.Changed += OnChanged;
+    }
 
-    public void Dispose() => Account.Changed -= OnChanged;
+    public void Dispose()
+    {
+        Account.Changed -= OnChanged;
+        Api.Changed -= OnChanged;
+    }
 
     protected override async Task OnAfterRenderAsync(bool firstRender)
     {

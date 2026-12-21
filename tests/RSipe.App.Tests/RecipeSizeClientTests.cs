@@ -19,7 +19,7 @@ public sealed class RecipeSizeClientTests
     private static RecipeApi Api(HttpStatusCode status, string body, string mediaType)
     {
         var http = new HttpClient(new Handler(status, body, mediaType)) { BaseAddress = new Uri("http://localhost") };
-        return new RecipeApi(http, NullLogger<RecipeApi>.Instance, new RecipeMemory(), RecipeKit.Eating(http));
+        return new RecipeApi(http, NullLogger<RecipeApi>.Instance, new RecipeMemory(), RecipeKit.Eating(http), RecipeKit.Status());
     }
 
     [Theory]

@@ -10,7 +10,7 @@ namespace RSipe.Client.Services;
 /// Calls the swaps API. Every call answers with an <see cref="ApiResult{T}"/> instead of throwing. A refused save is
 /// <see cref="ApiOutcome.Invalid"/>. Scoped like the HttpClient it uses.
 /// </summary>
-public sealed class SwapApi(HttpClient http, ILogger<SwapApi> logger)
+public sealed class SwapApi(HttpClient http, ILogger<SwapApi> logger, ApiStatus status)
 {
     /// <summary>Every swap of the catalogue: for each ingredient in its order.</summary>
     public Task<ApiResult<CatalogueSwap[]>> ListAsync() =>
@@ -28,5 +28,5 @@ public sealed class SwapApi(HttpClient http, ILogger<SwapApi> logger)
 
     // typeInfo null: the answer has no body that matters, and Ok carries true.
     private Task<ApiResult<T>> SendAsync<T>(Func<Task<HttpResponseMessage>> send, JsonTypeInfo<T>? typeInfo) =>
-        ApiCall.SendAsync(send, typeInfo, _ => Task.FromResult(new ApiResult<T>(ApiOutcome.Invalid, default, [])), logger);
+        ApiCall.SendAsync(send, typeInfo, _ => Task.FromResult(new ApiResult<T>(ApiOutcome.Invalid, default, [])), logger, status);
 }

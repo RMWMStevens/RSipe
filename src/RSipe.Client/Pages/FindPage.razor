@@ -28,7 +28,7 @@
         }
     </div>
 
-    @if (Suggested)
+    @if (Suggested && !Api.IsUnreachable)
     {
         <FoodRulesNotice />
         @if (!FoodStore.LoadFailed && (ListFailed || Search.Failed))
@@ -37,7 +37,11 @@
         }
     }
 
-    @if (FindSearch.All is null && !Searching)
+    @if (Api.IsUnreachable)
+    {
+        <p class="note" role="alert">@Text["FindNeedsConnection"]</p>
+    }
+    else if (FindSearch.All is null && !Searching)
     {
         @if (ListFailed)
         {

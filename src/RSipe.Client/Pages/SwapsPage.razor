@@ -2,6 +2,7 @@
 @using RSipe.Lib.Swaps
 @implements IDisposable
 @inject AccountStore Account
+@inject ApiStatus Api
 @inject RecipeApi Recipes
 @inject SwapApi SwapCalls
 @inject SwapStore Swaps
@@ -21,7 +22,11 @@
     }
 </div>
 
-@if (!Account.IsSignedIn)
+@if (Api.IsUnreachable)
+{
+    <p class="note" role="alert">@Text["NeedsConnection"]</p>
+}
+else if (!Account.IsSignedIn)
 {
     <SignedOutNotice />
 }
@@ -193,9 +198,17 @@ else
     private bool _focusTitle;
     private (int Id, bool Up)? _focusArrow;
 
-    protected override void OnInitialized() => Swaps.Changed += OnChanged;
+    protected override void OnInitialized()
+    {
+        Swaps.Changed += OnChanged;
+        Api.Changed += OnChanged;
+    }
 
-    public void Dispose() => Swaps.Changed -= OnChanged;
+    public void Dispose()
+    {
+        Swaps.Changed -= OnChanged;
+        Api.Changed -= OnChanged;
+    }
 
     private void OnChanged() => _ = InvokeAsync(StateHasChanged);
 

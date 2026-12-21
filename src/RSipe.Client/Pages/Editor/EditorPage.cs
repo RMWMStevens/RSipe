@@ -41,6 +41,9 @@ public abstract class EditorPage : ComponentBase, IDisposable
     [Inject]
     protected AccountStore Account { get; set; } = default!;
 
+    [Inject]
+    protected ApiStatus Api { get; set; } = default!;
+
     /// <summary>The recipe's id; empty on page 1 of a new recipe.</summary>
     [Parameter]
     public int? Id { get; set; }
@@ -75,9 +78,19 @@ public abstract class EditorPage : ComponentBase, IDisposable
     /// <summary>Returns true for the fields this page shows, such as <c>name</c> on page 1.</summary>
     protected abstract bool ShowsField(string field);
 
-    protected override void OnInitialized() => Account.Changed += OnAccountChanged;
+    protected override void OnInitialized()
+    {
+        Account.Changed += OnAccountChanged;
+        Api.Changed += OnConnectionChanged;
+    }
 
-    public virtual void Dispose() => Account.Changed -= OnAccountChanged;
+    public virtual void Dispose()
+    {
+        Account.Changed -= OnAccountChanged;
+        Api.Changed -= OnConnectionChanged;
+    }
+
+    private void OnConnectionChanged() => _ = InvokeAsync(StateHasChanged);
 
     // The session can end under an open page: the editor closes then, and the page asks to sign in,
     // also after a load that went well.

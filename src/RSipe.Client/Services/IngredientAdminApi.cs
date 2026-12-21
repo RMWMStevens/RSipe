@@ -10,7 +10,7 @@ namespace RSipe.Client.Services;
 /// Calls the admin's ingredient API. Every call answers with an <see cref="ApiResult{T}"/> instead of throwing. A refused call is
 /// <see cref="ApiOutcome.Invalid"/> with the broken rules by field. Scoped like the HttpClient it uses.
 /// </summary>
-public sealed class IngredientAdminApi(HttpClient http, ILogger<IngredientAdminApi> logger)
+public sealed class IngredientAdminApi(HttpClient http, ILogger<IngredientAdminApi> logger, ApiStatus status)
 {
     /// <summary>Every ingredient with its use count, the unchecked ones first.</summary>
     public Task<ApiResult<AdminIngredient[]>> ListAsync() =>
@@ -36,5 +36,5 @@ public sealed class IngredientAdminApi(HttpClient http, ILogger<IngredientAdminA
 
     // typeInfo null: the answer has no body that matters, and Ok carries true.
     private Task<ApiResult<T>> SendAsync<T>(Func<Task<HttpResponseMessage>> send, JsonTypeInfo<T>? typeInfo) =>
-        ApiCall.SendAsync(send, typeInfo, async response => new ApiResult<T>(ApiOutcome.Invalid, default, await ApiCall.ReadErrorsAsync(response)), logger);
+        ApiCall.SendAsync(send, typeInfo, async response => new ApiResult<T>(ApiOutcome.Invalid, default, await ApiCall.ReadErrorsAsync(response)), logger, status);
 }

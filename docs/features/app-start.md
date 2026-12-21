@@ -28,7 +28,7 @@ block-beta
     columns 4
     space header["RSipe"]:2 account["List and account buttons"]
     update["New version, tap to update"]:4
-    retry["Can't reach RSipe, retrying…"]:4
+    retry["Not connected, while offline"]:4
     back["‹ Back"] title["About this version"]:3
     space appLabel["App version"] appValue["0.1.0+abc1234"] space
     space apiLabel["API version"] apiValue["0.1.0+abc1234 (from cache)"] space
@@ -41,7 +41,7 @@ Every app page sits in a column of at most 40rem (640 px) in the middle of the w
 - **App version:** the client's own build version.
 - **API version:** from the [health check](health.md). Until the API answers, it shows the answer cached on the device with "(from cache)", or "unknown" when there is none.
 - **Start time:** this start's time in ms, or "…" until it is recorded.
-- The two banners show only when they apply: see [App updates](app-updates.md) and [Retry banner](retry-banner.md).
+- The banners and the offline notice show only when they apply: see [App updates](app-updates.md) and [Connection state](connection.md).
 
 The start-times page, `/app/start-times`:
 
@@ -102,7 +102,7 @@ sequenceDiagram
 3. **The service worker** has the scope `/app/`. A navigation inside the app gets the cached `index.html`, so a deep link also works offline. Other requests under `/app/` come from the cache, or from the network when a file is not cached. The worker passes requests outside `/app/`, such as `/api`, and every request other than a GET on to the network untouched, except one: a GET of a recipe's photo (`/api/v1/recipes/{id}/photos/{name}[/small]`) is answered from the photos kept for offline use, else from the network. The recipes kept for offline use are not in this cache: they are in IndexedDB, and their photos in the cache `rsipe-photos` ([Offline recipes](offline-recipes.md)).
 4. **Blazor starts.** The methods that run at start are compiled ahead of time; see [Fast start](../fast-start.md#partial-aot). `Program.cs` first sets the culture from the language `app.js` picked; see [Languages](languages.md). Before its first render, `MainLayout` has `ApiStatus` read the cached API version and `AccountStore` the cached member, and the start screen has `RecipeListStore` read the cached recipe list, all as plain text through `[JSImport]`.
 5. **The first render records the start time:** `performance.now()`, the time since navigation start. Every page records it (`RecordOnce`), so the start counts on whichever page the app starts. `StartTimeStore` keeps the last 5 in `localStorage`, under `rsipe.startTimes`, and sets `<html data-start-time>`: the start-time check in CI, the AOT recorder and the phone scripts read it there.
-6. **After the first render,** each behind `Task.Yield()` so the browser can show the first screen first: the start screen fetches the recipe list (see [Recipes](recipes.md#the-start-screen-and-fast-start)), `ApiStatus` starts the health checks (see [Retry banner](retry-banner.md)), `MainLayout` starts `AccountRefresh`, which asks `GET /api/v1/me` who is signed in and asks again after a failure (see [Accounts](accounts.md#the-app)), the update banner subscribes (see [App updates](app-updates.md)), `StepTimerBar` reads the timers kept on the device (see [Step timers](step-timers.md)), `ShoppingButton` reads the stored shopping list (see [Shopping list](shopping-list.md)), and `FocusAfterStart` adds Blazor's `FocusOnNavigate`, which moves the focus to the page's heading.
+6. **After the first render,** each behind `Task.Yield()` so the browser can show the first screen first: the start screen fetches the recipe list (see [Recipes](recipes.md#the-start-screen-and-fast-start)), `ApiStatus` starts the health checks (see [Connection state](connection.md)), `MainLayout` starts `AccountRefresh`, which asks `GET /api/v1/me` who is signed in and asks again after a failure (see [Accounts](accounts.md#the-app)), the update banner subscribes (see [App updates](app-updates.md)), `StepTimerBar` reads the timers kept on the device (see [Step timers](step-timers.md)), `ShoppingButton` reads the stored shopping list (see [Shopping list](shopping-list.md)), and `FocusAfterStart` adds Blazor's `FocusOnNavigate`, which moves the focus to the page's heading.
 7. **When the API answers**, the start screen shows the fresh list and keeps it for the next start, and `ApiStatus` stores the version.
 
 ## The service worker cache

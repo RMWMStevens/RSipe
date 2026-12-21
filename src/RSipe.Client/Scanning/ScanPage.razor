@@ -18,7 +18,9 @@
 }
 else
 {
-    <BarcodeScanner Auto="true" OnCode="OpenProduct" />
+    <OfflineGate>
+        <BarcodeScanner Auto="true" OnCode="OpenProduct" />
+    </OfflineGate>
 }
 
 @code {

@@ -431,6 +431,10 @@
                         callDotNet(listener, 'OnVisibleAsync');
                     }
                 });
+                // The browser's own connection events: offline marks the app offline at once, online asks the
+                // health (only a 200 marks it online again, so a captive portal's answer does not).
+                window.addEventListener('offline', () => callDotNet(listener, 'OnBrowserOfflineAsync'));
+                window.addEventListener('online', () => callDotNet(listener, 'OnBrowserOnlineAsync'));
             },
         },
 

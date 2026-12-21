@@ -264,7 +264,7 @@ public sealed class AccountRefreshTests
     private static AccountApi Api(Handler handler, TimeSpan? timeout = null)
     {
         var http = new HttpClient(handler) { BaseAddress = new Uri("http://localhost") };
-        return new AccountApi(http, NullLogger<AccountApi>.Instance, RecipeKit.Eating(http)) { MeTimeout = timeout ?? ApiStatus.RequestTimeout };
+        return new AccountApi(http, NullLogger<AccountApi>.Instance, RecipeKit.Eating(http), RecipeKit.Status()) { MeTimeout = timeout ?? ApiStatus.RequestTimeout };
     }
 
     private sealed class Status() : ApiStatus(null!, null!, null!, NullLogger<ApiStatus>.Instance)
