@@ -146,14 +146,14 @@ Source: the features "Search box and basic filters", "Home page filters", "Bug l
 **Decision:** a recipe list call (a search, and the start screen's and the Find page's lists) that gets no answer within 10 seconds ends as a failure, and the usual failure shows: the device's matches and "Try again" (Roel, 2026-12-14, from the autopilot question).
 
 **Alternatives**
-- **10 seconds on the recipe list call only (chosen):** the same limit as the health check. It covers searches and the two list loads. Other calls keep the browser's 100 seconds.
+- **10 seconds on the recipe list call only (chosen):** the same limit as the health check. Other calls keep the browser's 100 seconds.
 - 10 seconds, and fail at once when the health check marked the server unreachable.
 - One limit of 15 to 20 seconds on every call: could cut off an AI import, not measured.
 - Leave as is: with a filter on, no card shows for up to 100 seconds.
 
 **Why:** the wait hid the device's matches. **Undo:** easy: one property, `RecipeApi.ListTimeout`.
 
-**Replaced by** [record 10 of Offline use](20261221-offline-use.md#10-how-long-does-a-call-wait-for-an-answer) (2026-12-21), in part: the other calls give up at 30 s too, not the browser's 100 s.
+**Replaced by** [record 10 of Offline use](20261221-offline-use.md#10-how-long-does-a-call-wait-for-an-answer) (2026-12-21), in part: the other calls.
 
 ## 14. How do the filters open?
 
