@@ -338,6 +338,25 @@ test('sendImportPhotos shrinks the kept pages under the cap for their number and
     assert.deepEqual(calls.canvases.map(canvas => [canvas.width, canvas.height]), [[1600, 800], [1200, 600]]);
 });
 
+for (const [count, cap] of [[1, 800], [2, 480], [3, 320]]) {
+    test(`sendImportPhotos with ${count} photo(s) keeps each under ${cap} KiB, so the whole body is under 1 MiB`, async () => {
+        // At the best quality each photo is 680 KiB and it shrinks with the quality, so only a smaller cap needs a lower one.
+        const sizes = quality => Math.round(quality * 800 * 1024);
+        const { env, calls } = fakeBrowser({ files: ['a', 'b', 'c'].slice(0, count), sizes });
+        env.status = 202;
+        const script = create(env);
+        await script.addImportPhotos('photo-input', 3);
+        const handles = Array.from({ length: count }, (_, index) => String(index + 1)).join(',');
+
+        await script.sendImportPhotos('/x', null, handles);
+
+        const photos = unpack(calls.fetches[0].options.body);
+        assert.equal(photos.length, count);
+        assert.ok(photos.every(photo => photo.length <= cap * 1024), `each photo is at most ${cap} KiB`);
+        assert.ok(calls.fetches[0].options.body.length <= 1024 * 1024, 'the body is under the 1 MiB request limit');
+    });
+}
+
 test('sendImportPhotos sends no language header for the automatic choice', async () => {
     const { env, calls } = fakeBrowser({ files: ['a'] });
     env.status = 202;
