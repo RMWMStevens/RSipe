@@ -54,7 +54,7 @@ sequenceDiagram
 
 ## Privacy
 
-Mistral 5 Flash is a preview model: under Mistral's terms the training opt-out and zero data retention do not apply, and Roel accepted that while only he and his partner use the app ([record 7 of Recipe translations](../decisions/20261214-translations.md#7-may-flash-see-real-recipes-while-it-is-a-preview-model)). The photo and the text reach Mistral and RSipe keeps neither; pasted text goes there with or without headings. A text stays in RSipe only when no key is set up or the daily limit is used up, so no call goes out. On a paused, busy or failed read, and on a key Mistral refuses, the call went out: the text reached Mistral and counted against the daily limit, and the parser read it after that. The CSP stays `connect-src 'self'`: the browser calls RSipe only.
+Mistral 5 Flash is a preview model: under Mistral's terms the training opt-out and zero data retention do not apply, and Roel accepted that while only he and his partner use the app ([record 7 of Recipe translations](../decisions/20261214-translations.md#7-may-flash-see-real-recipes-while-it-is-a-preview-model)). The photo and the text reach Mistral and RSipe keeps neither; pasted text goes there with or without headings. A text stays in RSipe only when no key is set up or the daily limit is used up, so no call goes out. On a paused, busy or failed read, and on a key Mistral refuses, the call went out: the text reached Mistral and counted against the daily limit, and the parser read it after that. When no answer arrives, the parser reads the text too, and the app cannot tell whether the call went out. The CSP stays `connect-src 'self'`: the browser calls RSipe only.
 
 ## Logging
 
