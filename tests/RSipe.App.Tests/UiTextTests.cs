@@ -264,8 +264,8 @@ public sealed class UiTextTests
     }
 
     // The safe button of a question that deletes or removes says "Keep it" ("Bewaren"): it names what happens to the data. A form and
-    // any other question keep "Close". The Share dialog's "Stop sharing" question ends a link, so it keeps "Close" (record 24 of the
-    // navigation decisions). Each row is a file and a part of the line of that safe button.
+    // any other question keep "Close". The Share dialog's "Stop sharing" question ends a link, so it keeps "Close" (record 4 of the
+    // buttons and focus decisions). Each row is a file and a part of the line of that safe button.
     [Theory]
     [InlineData("Components/DeleteRecipeDialog.razor", "autofocus @onclick=\"Close\"")]
     [InlineData("Components/VariationPicker.razor", "@onclick=\"KeepIt\"")]
@@ -288,8 +288,8 @@ public sealed class UiTextTests
     // A control that is off while its call runs stays focusable: it has aria-disabled="true" (and js/app.js stops its clicks and
     // undoes a pick on a select), not `disabled`, which drops the keyboard focus to the page. A control that is off for another
     // reason (the first row's Up) keeps `disabled`, also together with the busy flag: that part is `aria-disabled`.
-    // One match stays out: the photo field's file input still sets `disabled` from a busy flag, a later fix (record 33 of the
-    // navigation decisions). Every other control is checked.
+    // One match stays out: the photo field's file input still sets `disabled` from a busy flag, a later fix (record 10 of the
+    // buttons and focus decisions). Every other control is checked.
     [Fact]
     public void Controls_DoNotSetDisabledFromTheBusyFlagAlone()
     {

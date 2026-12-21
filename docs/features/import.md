@@ -96,7 +96,7 @@ How a pasted text and an ingredient line are read, how a US amount becomes metri
 
 ## Settings
 
-None for the link and text import; the Mistral settings of photo import are in [Photo import](photo-import.md#settings). The limits are fixed in code (`LinksPerHour`, `MaxBytes`, `MaxRedirects`, and a `TimeLimit` that only tests change). The browser's CSP stays `connect-src 'self'`: the browser only calls RSipe's own API, and the server makes the outside call.
+None for the link and text import; the Mistral settings of photo import are in [Photo import](photo-import-reader.md#settings). The limits are fixed in code (`LinksPerHour`, `MaxBytes`, `MaxRedirects`, and a `TimeLimit` that only tests change). The browser's CSP stays `connect-src 'self'`: the browser only calls RSipe's own API, and the server makes the outside call.
 
 ## Files
 

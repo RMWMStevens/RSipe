@@ -27,7 +27,7 @@ Link to another record with its number and page title, and the anchor of its hea
 Both records get one line at their end, so a reader finds the change from either side:
 
 - The old record: `**Replaced by** {link to the record} ({date}): {what changed}.` For example, the end of the record linked above.
-- The new record: `**Replaces** {link to the record}.` For example, the end of [record 11 of the same page](20261210-navigation.md#11-how-does-the-recipe-pages-top-row-fit-the-pin-button).
+- The new record: `**Replaces** {link to the record}.` For example, the end of [record 9 of the same page](20261210-navigation.md#9-how-does-the-recipe-pages-top-row-fit-the-pin-button).
 
 The old record keeps its text. A record that only builds on another has no mark.
 
@@ -36,9 +36,10 @@ The old record keeps its text. A record that only builds on another has no mark.
 | Page | Topic |
 |---|---|
 | [20261206-access-and-accounts.md](20261206-access-and-accounts.md) | Email-code login, who invites, the mail service, who sees which recipe, read-only share links, the words the share page and the app share, asking again who is signed in |
-| [20261206-delivery-and-ci.md](20261206-delivery-and-ci.md) | How a release reaches the server, CI, build minutes, code standards, the tests' database |
+| [20261206-delivery-and-ci.md](20261206-delivery-and-ci.md) | How a release reaches the server, CI, build minutes, the .NET SDK |
 | [20261206-hosting.md](20261206-hosting.md) | Where the app runs, Cloudflare, Apache, the domain, the landing and down page |
 | [20261207-install-page.md](20261207-install-page.md) | The install page: colours, iPad steps, the device test, the install banner in the app |
+| [20261207-code-standards-and-tests.md](20261207-code-standards-and-tests.md) | Code standards, the tests' database and files |
 | [20261207-language.md](20261207-language.md) | Dutch and English, the Settings page |
 | [20261207-logging-and-monitoring.md](20261207-logging-and-monitoring.md) | Logs, traces, alerts |
 | [20261207-recipes.md](20261207-recipes.md) | Recipes and ingredients, the editor, the start screen |
@@ -53,10 +54,11 @@ The old record keeps its text. A record that only builds on another has no mark.
 | [20261208-step-timers.md](20261208-step-timers.md) | Step timers |
 | [20261209-variations.md](20261209-variations.md) | Variations, also those that members contribute |
 | [20261210-food-rules.md](20261210-food-rules.md) | Diet and allergen rules, warnings, icons |
-| [20261210-navigation.md](20261210-navigation.md) | Back button, page title, top row, the Delete bin, the More menu, the Close button of a form, no dots on buttons that open a next step, Back after a save or an import, the "Keep it" button, buttons that are off during a call, the focus after "Send a new code", the Settings controls while their call runs, the Share dialog and photo field left for later |
+| [20261210-navigation.md](20261210-navigation.md) | Back button, page title, top row, the More menu, pull-to-refresh, Back after a save or an import |
 | [20261210-photos.md](20261210-photos.md) | Dish photo and box photo |
 | [20261210-shopping-list.md](20261210-shopping-list.md) | The shopping list |
 | [20261211-batches.md](20261211-batches.md) | The Start button and batches |
+| [20261213-buttons-and-focus.md](20261213-buttons-and-focus.md) | The Delete bin and its question, no text links, the Close and "Keep it" buttons, no dots, buttons off during a call, focus |
 | [20261213-motion.md](20261213-motion.md) | Page transitions, closing, the stutter test |
 | [20261213-pins-and-sorting.md](20261213-pins-and-sorting.md) | Pinned and added recipes, the Mine / Others chips, sorting, the recently used views |
 | [20261214-app-logo.md](20261214-app-logo.md) | The logo and app icon |

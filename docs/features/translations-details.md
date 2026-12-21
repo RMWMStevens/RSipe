@@ -15,7 +15,7 @@ Settings, under `Mistral` (the provider) and `Translation` (the sweep):
 | `Mistral:Model` | `mistral-5-flash` | The model |
 | `Mistral:TranslationReasoningEffort` | none | Sent as `reasoning_effort` with a translation call, as written (the Flash test ran `low` and `high`); blank sends none |
 | `Mistral:TimeoutSeconds` | 90 | One translation call |
-| `Mistral:ImportReasoningEffort`, `Mistral:ImportTimeoutSeconds` | `low`, 25 | The import's effort, and the text import's time-out (photos: `Mistral:ImportPhotoTimeoutSeconds`, 120) ([Photo import](photo-import.md#settings)) |
+| `Mistral:ImportReasoningEffort`, `Mistral:ImportTimeoutSeconds` | `low`, 25 | The import's effort, and the text import's time-out (photos: `Mistral:ImportPhotoTimeoutSeconds`, 120) ([Photo import](photo-import-reader.md#settings)) |
 | `Translation:DailyCap` | 200 | Calls per UTC day |
 | `Translation:SweepMinutes` | 10 | The time between sweeps |
 | `Translation:WakeDelaySeconds` | 30 | The wait after a publish or a save |
@@ -27,6 +27,8 @@ To turn it on, once, after the deploy:
 3. The first sweep runs a minute after the restart and translates every published recipe from before that has a language (up to `Translation:DailyCap` calls), so this first run uses the allowance for all of them. Look in `journalctl -u rsipe-com` for the lines "Translated recipe …" (they show the token counts) and open one recipe in the other language. A line "Translation of recipe … failed: Unavailable" can mean the model `mistral-5-flash` is not on `api.eu.mistral.ai`, or a timeout or network error: check the model and the endpoint first.
 
 Mistral 5 Flash is a public preview model. Under Mistral's Commercial Terms (section 4.3, effective 2026-09-25) the training opt-out and zero data retention do not apply to preview models, so recipe text may be used for training while Flash is in preview; Roel accepted this for now, because only he and his partner use the app ([record 7 of Recipe translations](../decisions/20261214-translations.md#7-may-flash-see-real-recipes-while-it-is-a-preview-model)). Check before real users join whether Flash has left preview. Mistral retires a preview model with one month's notice; `Mistral:Model` changes the model without code.
+
+- **What a call costs:** Mistral's list prices for Mistral 5 Flash are $0.21 per 1M input tokens and $0.60 per 1M output tokens, and regional inference (`api.eu.mistral.ai`) costs 1.1 times the list price (docs.mistral.ai/inference/pricing and docs.mistral.ai/inference/regional-inference, read 20 Dec 2026). In the Flash test of 20 Dec 2026 (10 recipes, default effort) a recipe cost about $0.0015 at list price and took 13 s on average, 31 s at most. A fix call for a flagged recipe cost about $0.0006 to $0.0018 and 6 to 15 s in the kit's test of 21 Dec 2026. The logged token counts show the real cost; the Pro plan's API allowance is not published.
 
 ## Data
 
