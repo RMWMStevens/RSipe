@@ -31,6 +31,10 @@ public sealed class ImportJobCardsSourceTests
         Assert.Contains("<div class=\"recipe-card\">", reading, StringComparison.Ordinal);
         Assert.DoesNotContain("role=\"status\"", reading, StringComparison.Ordinal);
         Assert.DoesNotContain("<a class=\"recipe-card\"", reading, StringComparison.Ordinal);
+
+        // The visible state text is aria-hidden: the hidden status region carries it, so a screen reader reads it once.
+        Assert.DoesNotContain("<span class=\"recipe-card-meta\">@StateText(job)</span>", cards, StringComparison.Ordinal);
+        Assert.Equal(2, cards.Split("<span class=\"recipe-card-meta\" aria-hidden=\"true\">@StateText(job)</span>").Length - 1);
     }
 
     [Fact]

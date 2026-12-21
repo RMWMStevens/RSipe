@@ -25,7 +25,7 @@
                             <span class="recipe-card-name">@NameOf(job)</span>
                             <span class="badge-draft">@Text["Draft"]</span>
                         </span>
-                        <span class="recipe-card-meta">@StateText(job)</span>
+                        <span class="recipe-card-meta" aria-hidden="true">@StateText(job)</span>
                     </a>
                 }
                 else
@@ -34,7 +34,7 @@
                         <span class="recipe-card-title">
                             <span class="recipe-card-name">@Words["JobNoName"]</span>
                         </span>
-                        <span class="recipe-card-meta">@StateText(job)</span>
+                        <span class="recipe-card-meta" aria-hidden="true">@StateText(job)</span>
                         @if (job.Status == ImportJobStatus.Reading)
                         {
                             <span class="recipe-card-meta import-job-time" aria-hidden="true">@Elapsed(job.Seconds)</span>
