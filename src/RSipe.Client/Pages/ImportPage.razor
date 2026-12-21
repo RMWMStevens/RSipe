@@ -250,6 +250,7 @@ else
         _error = null;
         try
         {
+            await PhotoScript.LoadAsync();
             var reply = await PhotoScript.AddImportPhotosAsync(inputId, ImportPhotos.MaxCount - _photos.Count);
             var (over, added) = ImportApi.ReadAddedPhotos(reply);
             _photos.AddRange(added.Select(photo => new PickedPhoto(photo.Handle, photo.PreviewUrl)));

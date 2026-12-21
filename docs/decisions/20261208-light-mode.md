@@ -1,10 +1,10 @@
 # Light mode
 
-Source: the feature "Light mode", on 2026-12-08. Only Roel's decisions are here.
+Source: the features "Light mode" and "Import page: short title, photo picker, info icon, language pill", 2026-12-08 to 2026-12-21. Only Roel's decisions are here.
 
 ## 1. How does someone pick light mode?
 
-**Decision:** three choices, "Same as device", "Light" and "Dark", with "Same as device" as the default, kept per device (Roel, 2026-12-08): "Dark/Light/Same as device (phone or computer) and the same as device should be the default (dark in my case)." This replaces the plan's "dark by default".
+**Decision:** three choices, "Same as device", "Light" and "Dark", with "Same as device" as the default, kept per device (Roel, 2026-12-08): "the same as device should be the default (dark in my case)." This replaces the plan's "dark by default".
 
 **Alternatives**
 - **Dark / light / same as device (chosen):** "Same as device" follows the phone or computer and changes with it. Needs a small menu instead of a one-tap button.
@@ -12,6 +12,8 @@ Source: the feature "Light mode", on 2026-12-08. Only Roel's decisions are here.
 - Follow the phone only: no switch. Most phones in light mode would get light by default, against "dark stays the default".
 
 **Why:** Roel's answer. **Undo:** cheap; the default and the choices are in one small piece of code.
+
+**Replaced by** [record 5](#5-what-word-and-look-gets-the-theme-choice) (2026-12-21): now "Device", drawn as one pill.
 
 ## 2. Where does the theme choice go?
 
@@ -46,3 +48,13 @@ Source: the feature "Light mode", on 2026-12-08. Only Roel's decisions are here.
 - Darker grey background: softer, less glare. Still passes: accent 4.9:1, muted text 5.4:1.
 
 **Why:** Roel asked for the same blue accent and no bright white (2026-12-07). The normal blue is only 2.4:1 on a light background, so text and buttons use a darker shade of it. **Undo:** cheap; the colours are one block and a test checks every pair.
+
+## 5. What word and look gets the theme choice?
+
+**Decision:** the same three-part pill as the language choice, Light | Device | Dark, the automatic choice in the middle and named "Device", and the "Now light/dark" note under the pill only while Device is picked (Roel, 2026-12-20, from the autopilot question).
+
+**Alternatives**
+- **The pill with "Device" (chosen):** one look for every three-way choice; "Same as device" wraps the pill on a phone, "Device" fits (measured on the mockup).
+- The radio rows with "Same as device": the old look, and the long word wraps.
+
+**Why:** one look for every three-way choice. **Undo:** easy, client. **Replaces** [record 1](#1-how-does-someone-pick-light-mode) for the word and the look; the three choices and the default stay.
