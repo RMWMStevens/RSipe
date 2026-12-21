@@ -310,12 +310,14 @@ public sealed class TranslationOrchestrator(
 
         var kinds = flagged.Values.SelectMany(flags => flags).GroupBy(flag => flag.Kind).ToDictionary(group => group.Key, group => group.Count());
         logger.LogInformation(
-            "Translation of {Unit}: the check flagged {Flagged} texts ({Kinds}); the fix call fixed {Fixed}, {Still} still flagged",
+            "Translation of {Unit}: the check flagged {Flagged} texts ({Kinds}); the fix call fixed {Fixed}, {Still} still flagged; {InputTokens} tokens in, {OutputTokens} out",
             unit.Label,
             flagged.Count,
             string.Join(", ", kinds.OrderBy(pair => pair.Key).Select(pair => $"{pair.Key} {pair.Value}")),
             fixedTexts,
-            stillFlagged);
+            stillFlagged,
+            fix.Usage.InputTokens,
+            fix.Usage.OutputTokens);
         return false;
     }
 
