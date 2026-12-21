@@ -266,7 +266,7 @@ public sealed class TranslationOrchestrator(
     {
         if (!budget.TryTake())
         {
-            logger.LogWarning("Translation of {Unit}: {Flagged} texts flagged; the fix call waits: the daily cap of calls is reached", unit.Label, flagged.Count);
+            logger.LogWarning("Translation of {Unit}: {Flagged} texts flagged; the fix call is skipped: the daily cap of calls is reached", unit.Label, flagged.Count);
             return true;
         }
 
