@@ -18,4 +18,4 @@ A record is at most 1,000 characters, from its heading to its last line. A page 
 
 ## CI
 
-CI runs only on `main` and when started by hand, because GitHub Free's Actions minutes are limited. Before a PR leaves draft, run the checks in `docs/features/deployment.md`, "Checks before a merge", and name the results in the PR's Verification.
+CI runs only on `main` and when started by hand, because Actions minutes are limited. Before a PR leaves draft, run the checks in `docs/features/deployment.md`, "Checks before a merge", and name the results in the PR's Verification.

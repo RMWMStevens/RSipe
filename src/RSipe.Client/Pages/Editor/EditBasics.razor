@@ -42,7 +42,7 @@ else
     <EditorNotices IsStale="IsStale" Message="@Message" OtherErrors="OtherErrors().ToList()" OnReload="LoadAsync"
                    PhotoMessage="@PhotoMessage" CanRetryPhoto="PhotoCanRetry" OnRetryPhoto="RetryPhotosAsync" />
 
-    <LanguageChoice Name="recipe-language" Switch Value="@Draft.Language" ValueChanged="code => Draft.Language = code ?? Draft.Language" />
+    <LanguageChoice Name="recipe-language" Value="@Draft.Language" ValueChanged="code => Draft.Language = code ?? Draft.Language" />
 
     <div class="field">
         <label class="field-label" for="name">@Text["NameField"]</label>

@@ -22,13 +22,21 @@ public static class ImportJobKit
         return content;
     }
 
-    public static Task<HttpResponseMessage> PostPhotosAsync(this HttpClient client, int count = 1) =>
-        client.PostAsync(ImportPaths.Photo, Content(Body(count)), Token);
+    public static Task<HttpResponseMessage> PostPhotosAsync(this HttpClient client, int count = 1, string? language = null)
+    {
+        var request = new HttpRequestMessage(HttpMethod.Post, ImportPaths.Photo) { Content = Content(Body(count)) };
+        if (language is not null)
+        {
+            request.Headers.Add("X-RSipe-Language", language);
+        }
+
+        return client.SendAsync(request, Token);
+    }
 
     /// <summary>Posts photos, expects 202, and returns the job's id.</summary>
-    public static async Task<int> StartJobAsync(this HttpClient client, int count = 1)
+    public static async Task<int> StartJobAsync(this HttpClient client, int count = 1, string? language = null)
     {
-        var response = await client.PostPhotosAsync(count);
+        var response = await client.PostPhotosAsync(count, language);
         Assert.Equal(HttpStatusCode.Accepted, response.StatusCode);
         return (await response.Content.ReadFromJsonAsync(RSipeJsonContext.Default.ImportJobStarted, Token))!.Id;
     }

@@ -1,6 +1,6 @@
 # Delivery, CI and code standards
 
-Source: project notes, the features "Bug list 2026-12-13" and "CI minutes: faster tests and fewer runs", the maintenance pass of 2026-12-14, "Seen nearby: CI, tools and tests", "Dependabot: dotnet-sdk 10.0.405", "Bug list 2026-12-15 B", "Tests: in-memory SQLite database" and "CI: skip the .NET tests and the format check on main". Dates: 2026-12-06 to 2026-12-21. Only Roel's decisions are here.
+Source: project notes, the features "Bug list 2026-12-13" and "CI minutes: faster tests and fewer runs", the maintenance pass of 2026-12-14, "Seen nearby: CI, tools and tests", "Dependabot: dotnet-sdk 10.0.405", "Bug list 2026-12-15 B", "Tests: in-memory SQLite database", "Seen nearby 2026-12-21" and "CI: skip the .NET tests and the format check on main". Dates: 2026-12-06 to 2026-12-21. Only Roel's decisions are here.
 
 ## 1. How does a release reach the server?
 
@@ -13,7 +13,7 @@ Source: project notes, the features "Bug list 2026-12-13" and "CI minutes: faste
 
 **Why:** the deploy key can do nothing else, so the real limit is the server. Rollback moves only code, so a migration must work with the previous release.
 
-**Replaced by** [record 24](#24-does-a-push-to-main-still-run-the-net-tests-and-the-format-check) (2026-12-21), in part: a push to main no longer runs the .NET tests or the format check.
+**Replaced by** [record 28](#28-does-a-push-to-main-still-run-the-net-tests-and-the-format-check) (2026-12-21), in part: a push to main no longer runs the .NET tests or the format check.
 
 ## 2. Does the server carry its own .NET, or use Ubuntu's?
 
@@ -260,7 +260,49 @@ Source: project notes, the features "Bug list 2026-12-13" and "CI minutes: faste
 
 **Why:** Roel wants the tests to leave his SSD alone and the PC's memory use low. **Undo:** easy, one constructor in `AppFactory`.
 
-## 24. Does a push to main still run the .NET tests and the format check?
+## 24. How do the admin Ingredients page's open-forms rules get a test?
+
+**Decision:** a plain C# class in `src/RSipe.Client` that the page calls, with unit tests (Roel, 2026-12-21, from the autopilot question).
+
+**Alternatives**
+- **A plain class with unit tests (chosen):** no new test dependency, and the page's behaviour stays.
+- Add bUnit, a new test dependency that renders components: the page is tested as it renders, but it is a new dependency.
+- Leave the rules untested: no new code, but a change can break them without a test noticing.
+
+**Why:** Roel's pick: no new dependency and the behaviour stays. **Undo:** easy, the class and its tests go again.
+
+## 25. Do the photo tests keep writing to the temp folder?
+
+**Decision:** yes, on disk (Roel, 2026-12-21, from the autopilot question).
+
+**Alternatives**
+- **On disk (chosen):** a few KB per test, removed after each one.
+- A fake store: the tests would stop proving the real file code (renames, sweep by last write).
+- An in-memory photo store behind an interface in `src/`: no disk writes, but the real file code is not tested.
+
+**Why:** the tests must prove the real file code. **Undo:** a design later.
+
+## 26. Are the brace-only edits of PR 101 and the 9 CSS files of PR 99 read again in full?
+
+**Decision:** no, dropped (Roel, 2026-12-21, from the autopilot question).
+
+**Alternatives**
+- **No, dropped (chosen):** merged 6 days earlier, two maintenance passes since, no flaw known.
+- Read them again in full: certain, but the passes already read the code.
+
+**Why:** read them at the next maintenance pass. **Undo:** easy.
+
+## 27. Do the seed readers share a SQL helper and a separator setting?
+
+**Decision:** no, dropped (Roel, 2026-12-21, from the autopilot question).
+
+**Alternatives**
+- **No, dropped (chosen):** no flaw, and the code is what the migrations already ran.
+- Share a SQL helper and a separator setting: less repeated code, but it changes code that migrations already ran.
+
+**Why:** a shared helper can come as a small server PR. **Undo:** easy.
+
+## 28. Does a push to main still run the .NET tests and the format check?
 
 **Decision:** no. The `Test` and `Check formatting` steps of `ci.yml` run only in a run by hand, never on a push to main; the PC checks before a merge are the test and format run (Roel, 2026-12-21, in the feature note).
 

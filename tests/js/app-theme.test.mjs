@@ -70,7 +70,7 @@ test('with a stored choice, the open app ignores the device', () => {
     assert.equal(app.theme(), 'dark');
 });
 
-test('a pick applies at once and is stored; Same as device removes it', () => {
+test('a pick applies at once and is stored; Device removes it', () => {
     const app = runApp({ device: 'dark' });
     assert.equal(app.page.rsipe.theme.choice(), 'system');
 
@@ -86,7 +86,7 @@ test('a pick applies at once and is stored; Same as device removes it', () => {
     assert.equal(app.page.rsipe.theme.choice(), 'system');
 });
 
-test('rsipe.theme.device() says what Same as device gives now', () => {
+test('rsipe.theme.device() says what Device gives now', () => {
     const app = runApp({ device: 'light', stored: { 'rsipe.theme': 'dark' } });
     assert.equal(app.page.rsipe.theme.device(), 'light');
 
