@@ -9,8 +9,8 @@
 //   npm ci
 //   node record-aot-profile.mjs
 //
-// Needs git, the .NET SDK with the wasm-tools workload, and Google Chrome. It copies the repo to a
-// temporary folder and publishes a build with .NET's AOT profiler there (-p:RecordAotProfile=true):
+// Needs git, Node, the .NET SDK with the wasm-tools workload, and Google Chrome. It copies the repo
+// to a temporary folder and publishes a build with .NET's AOT profiler there (-p:RecordAotProfile=true):
 // in the repo's own obj folder, files left by an AOT publish break that build ("NIY encountered").
 // Then it starts the build and opens the app in Chrome with a Dutch browser language: once to fill
 // the cache, and again for the start the list is about, a start from the cache. It answers the health

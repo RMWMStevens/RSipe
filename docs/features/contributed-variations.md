@@ -106,7 +106,7 @@ A contributed variation's edit does not change the recipe's version. So a cook's
 ## Not covered
 
 - Applying a contributed variation by itself for a diet, and a best-rated order: the picker lists them oldest first.
-- The share page (`/r/{code}`) shows the recipe as the author wrote it. The shopping list sums a contributed variation when it was shown at Add, found by its number; one that is gone or hidden as "Needs an update" falls back to the recipe as written ([Shopping list](shopping-list.md#variations-and-swaps)).
+- The share page (`/r/{code}`) shows the recipe as the author wrote it. The shopping list sums a contributed variation when it was shown at Add, found by its number; one that is gone or hidden as "Needs an update" falls back to the recipe as written ([Shopping list amounts](shopping-list-amounts.md#variations-and-swaps)).
 - A mail to the creator when a variation needs an update: the Account page and the picker say so.
 - Search and filters on a contributed variation's ingredients.
 - A contributed variation that the author's steps pushed over 50 steps: its creator and the admin can still read it in full, and a timer or kept cooking place on step 51 or later is dropped when it loads again (the stored texts allow at most 50 steps). Saving the variation with fewer added steps clears the mark.

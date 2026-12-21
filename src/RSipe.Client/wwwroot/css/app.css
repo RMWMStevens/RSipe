@@ -81,7 +81,7 @@ body {
     grid-template-columns: 1fr auto;
     grid-auto-rows: minmax(44px, auto);
     align-items: center;
-    padding: 0.25rem 0.5rem;
+    padding: 0.25rem max(0.5rem, calc((100% - 72rem) / 2 - 0.5rem));
     font-size: 1.5rem;
     font-weight: 600;
     color: var(--accent);
@@ -198,11 +198,16 @@ button,
     color: var(--muted);
 }
 
+/*
+ * The side padding keeps the text and the buttons to the same 72rem as the top bar on a window wider
+ * than 74rem (1184px without a classic scrollbar): the text starts at the logo's left edge. Below that width it stays 1rem, as on a
+ * phone. The coloured background stays the full width of the window.
+ */
 .banner {
     display: block;
     width: 100%;
     box-sizing: border-box;
-    padding: 0.75rem 1rem;
+    padding: 0.75rem max(1rem, calc((100% - 72rem) / 2));
     border: 0;
     font: inherit;
     text-align: left;
@@ -266,6 +271,11 @@ button,
     outline-offset: 2px;
 }
 
+@media screen and (min-width: 74.0625rem) {
+    .banner-install .notice-close {
+        margin-right: -0.5rem;
+    }
+}
 
 .start {
     position: absolute;
