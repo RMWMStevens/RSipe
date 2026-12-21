@@ -178,8 +178,8 @@ else
     // The forms that are open and the rules around them (the order, the active one, a wide window): OpenForms.
     private readonly OpenForms _forms = new();
 
-    // A row counts as still there while the list holds it. A search never drops a row whose form is open (Shown keeps
-    // it), so for an id in the open list this is the same check ActiveId made through Shown().
+    // A row counts as still there while the catalogue list holds it. Shown() keeps every row whose form is open, so
+    // for an id in the open list checking _all is the same as checking Shown().
     private bool RowIsListed(int id) => _all is not null && _all.Any(ingredient => ingredient.Id == id);
 
     protected override void OnInitialized()
