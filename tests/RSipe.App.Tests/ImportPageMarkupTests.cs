@@ -161,6 +161,18 @@ public sealed class ImportPageMarkupTests
     }
 
     [Fact]
+    public void PhotoPick_FillingTheListToTheMaximum_FocusesTheFirstRemoveButton()
+    {
+        // At the maximum no add tile renders, so the focused input leaves the DOM; the pick must focus the first
+        // Remove button instead, or Tab starts at the top of the page (record 30 of 20261210-navigation.md).
+        var page = Page;
+        var start = page.IndexOf("private async Task AddPhotosAsync", StringComparison.Ordinal);
+        var end = page.IndexOf("private void RemovePhoto", StringComparison.Ordinal);
+        Assert.True(start > 0 && end > start);
+        Assert.Contains("_focusRemove = 0;", page[start..end], StringComparison.Ordinal);
+    }
+
+    [Fact]
     public void PhotoField_ShowsTheSameTileWhileEmpty_AndKeepsThePreviewWithChangeAndRemove()
     {
         var field = Text("Components", "PhotoField.razor");

@@ -218,7 +218,8 @@ else
             return;
         }
 
-        // After a remove or an add the focus goes to the next Remove, else the add tile (its input).
+        // After a remove or an add the focus goes to the next Remove, else the add tile (its input); a pick that fills
+        // the list to the maximum focuses the first Remove, because no add tile renders then.
         if (_focusAdd)
         {
             _focusAdd = false;
@@ -257,8 +258,13 @@ else
             Array.Resize(ref _removeButtons, _photos.Count);
             if (added.Length > 0 && _photos.Count < ImportPhotos.MaxCount)
             {
-                // Only while an add tile still renders: at the maximum no input exists to focus.
+                // An add tile still renders: focus its input.
                 _focusAdd = true;
+            }
+            else if (added.Length > 0)
+            {
+                // At the maximum no add tile renders: focus the first Remove button, so Tab stays in the list.
+                _focusRemove = 0;
             }
 
             if (over)
