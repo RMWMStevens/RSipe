@@ -51,7 +51,7 @@
     const languageKey = 'rsipe.language';
     let languageChoice = validLanguage(readStorage(languageKey));
 
-    // 'nl' or 'en', or null for Same as device.
+    // 'nl' or 'en', or null for Device.
     function validLanguage(value) {
         return value === 'nl' || value === 'en' ? value : null;
     }
@@ -76,7 +76,7 @@
     const darkDevice = typeof window.matchMedia === 'function' ? window.matchMedia('(prefers-color-scheme: dark)') : null;
     let themeChoice = validTheme(readStorage(themeKey));
 
-    // 'light' or 'dark', or null for Same as device.
+    // 'light' or 'dark', or null for Device.
     function validTheme(value) {
         return value === 'light' || value === 'dark' ? value : null;
     }
@@ -93,7 +93,7 @@
     }
 
     applyTheme();
-    // With Same as device, the open app follows the device, for example to dark mode at sunset.
+    // With Device, the open app follows the device, for example to dark mode at sunset.
     darkDevice?.addEventListener('change', () => {
         if (!themeChoice) {
             applyTheme();
@@ -350,11 +350,11 @@
 
         // For the Settings page (Pages/SettingsPage.razor, through Services/BrowserLanguage.cs).
         languageChoice: {
-            // 'system' for Same as device, 'nl' or 'en'.
+            // 'system' for Device, 'nl' or 'en'.
             choice() {
                 return languageChoice ?? 'system';
             },
-            // What Same as device gives: 'nl' or 'en'.
+            // What Device gives: 'nl' or 'en'.
             device: deviceLanguage,
             // Keeps the pick on this device; it applies at the next start. Returns false when it could
             // not keep it (no localStorage): the choice then stays as it was.
@@ -438,11 +438,11 @@
 
         // For the Settings page (Pages/SettingsPage.razor, through Services/BrowserTheme.cs).
         theme: {
-            // 'system' for Same as device, 'light' or 'dark'.
+            // 'system' for Device, 'light' or 'dark'.
             choice() {
                 return themeChoice ?? 'system';
             },
-            // What Same as device gives now: 'light' or 'dark'.
+            // What Device gives now: 'light' or 'dark'.
             device: deviceTheme,
             // Applies the pick at once and keeps it on this device. Without localStorage it lasts
             // until the app closes.
