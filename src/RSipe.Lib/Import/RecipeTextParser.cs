@@ -6,8 +6,8 @@ namespace RSipe.Lib.Import;
 /// Splits pasted text, such as a note from Google Keep, into a recipe: the name, how many it serves,
 /// the ingredient lines and the steps. It looks for headings in Dutch and English ("Ingrediënten",
 /// "Bereiding", "Ingredients", "Method"). Without headings, a line that starts with an amount is an
-/// ingredient and any other line is a step. It runs in the browser: text with headings never leaves the
-/// phone. Text without headings goes to the AI reader when one is set up (<see cref="HasHeadings"/>).
+/// ingredient and any other line is a step. It runs in the browser, when the AI reader is not available;
+/// the Import page sends the text to the AI first (<see cref="HasHeadings"/> says whether it has headings).
 /// </summary>
 public static class RecipeTextParser
 {
@@ -42,10 +42,18 @@ public static class RecipeTextParser
     }
 
     /// <summary>
-    /// Whether the text has an ingredients or a steps heading. Text without one is only guessed at by <see cref="Parse"/>, so
-    /// the import hands it to an AI when one is set up.
+    /// Whether the text has an ingredients or a steps heading. <see cref="Parse"/> uses the headings to
+    /// split the text.
     /// </summary>
     public static bool HasHeadings(string text) => FindHeadings(ReadLines(text)).HasHeadings;
+
+    /// <summary>
+    /// Whether the text is an ingredients heading ("Ingrediënten", "## Ingredients:"), with or without
+    /// markup or a colon. The AI reader sometimes echoes that heading as the section of its ingredient
+    /// lines; the draft builder drops such a section.
+    /// </summary>
+    public static bool IsIngredientsHeading(string? text) =>
+        text is not null && HeadingOf(text, allowIntro: true) == Part.Ingredients;
 
     private static List<string> ReadLines(string text) =>
         text.Replace("\r\n", "\n", StringComparison.Ordinal).Replace('\r', '\n').Split('\n')

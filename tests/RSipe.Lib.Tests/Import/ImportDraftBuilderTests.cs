@@ -164,4 +164,36 @@ public sealed class ImportDraftBuilderTests
 
         Assert.Empty(RecipeRules.CheckPublish(save));
     }
+
+    [Theory]
+    [InlineData("Ingredients")]
+    [InlineData("Ingrediënten:")]
+    [InlineData("## Ingredients")]
+    [InlineData("INGREDIENTS")]
+    public void Build_ASectionThatIsAnIngredientsHeading_IsDropped(string section)
+    {
+        var draft = Build(Recipe([new ImportedLine("200 g bloem", section)]));
+
+        Assert.Null(draft.Lines[0].Section);
+    }
+
+    [Fact]
+    public void Build_OtherSections_Stay()
+    {
+        var draft = Build(Recipe([new ImportedLine("200 g bloem", "Dough"), new ImportedLine("2 eieren", "For the sauce")]));
+
+        Assert.Equal("Dough", draft.Lines[0].Section);
+        Assert.Equal("For the sauce", draft.Lines[1].Section);
+    }
+
+    [Fact]
+    public void Build_GapWhereTheAmountStands_KeepsTheIngredientAndTheGapInTheNote()
+    {
+        var draft = Build(Recipe([new ImportedLine("… g bloem", null)]));
+
+        Assert.Null(draft.Lines[0].Amount);
+        Assert.Equal(Catalogue[0], draft.Lines[0].Ingredient);
+        Assert.Equal("...", draft.Lines[0].Note);
+        Assert.True(draft.Lines[0].ToCheck);
+    }
 }

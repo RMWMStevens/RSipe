@@ -7,8 +7,8 @@ using RSipe.Lib.Photos;
 namespace RSipe.App.Import;
 
 /// <summary>
-/// The imports that an AI reads: one photo (<c>POST /api/v1/import/photo</c>, an <c>image/jpeg</c> body) and pasted text that
-/// has no headings (<c>POST /api/v1/import/text</c>, JSON). Both need a signed-in member, count against
+/// The imports that an AI reads: one photo (<c>POST /api/v1/import/photo</c>, an <c>image/jpeg</c> body) and pasted text
+/// (<c>POST /api/v1/import/text</c>, JSON). Both need a signed-in member, count against
 /// <see cref="AiImportBudget"/> and answer an <see cref="AiImportAnswer"/>: 200 with the recipe, 400 with the reason, or 429
 /// with <c>Retry-After</c>. With no <see cref="IRecipeReader"/> registered (no <c>Mistral__ApiKey</c>) the reason is
 /// <see cref="AiImportReason.NotSetUp"/>. The photo and the text are kept in memory for the call only and are never logged.

@@ -87,8 +87,22 @@ public sealed class IngredientLineParser
         var text = Clean(line);
         var index = 0;
 
+        // A gap where the amount stands ("... g bloem"): the amount is unknown. The rest of the line is
+        // read as it is, and the gap stays visible in the note.
+        var gapInAmount = text.StartsWith(Gaps.Marker, StringComparison.Ordinal);
+        if (gapInAmount)
+        {
+            index = Gaps.Marker.Length;
+            while (index < text.Length && text[index] == '.')
+            {
+                index++;
+            }
+
+            index = SkipSpaces(text, index);
+        }
+
         decimal? amount = null;
-        if (TryReadAmount(text, ref index, out var read, out var unreadable))
+        if (!gapInAmount && TryReadAmount(text, ref index, out var read, out var unreadable))
         {
             if (unreadable)
                 return Unread(text);
@@ -100,14 +114,18 @@ public sealed class IngredientLineParser
         var factor = 1m;
         var us = UsUnit.None;
         // A stick of anything but butter ("1 stick cinnamon") is a count: the word stays in the name.
-        if (TryReadUnit(text, index, amount is null, out var unitEnd, out var word)
+        if (TryReadUnit(text, index, amount is null && !gapInAmount, out var unitEnd, out var word)
             && (word.Us != UsUnit.StickOfButter || MentionsButter(text[unitEnd..])))
         {
             (unit, factor, us) = (word.Unit, word.Factor, word.Us);
-            amount ??= 1m;
+            if (!gapInAmount)
+            {
+                amount ??= 1m;
+            }
+
             index = SkipOf(text, SkipSpaces(text, SkipAlternativeAmount(text, unitEnd)));
         }
-        else if (amount is null && TryReadArticle(text, index, out var afterArticle) && IsKnownName(text[afterArticle..]))
+        else if (!gapInAmount && amount is null && TryReadArticle(text, index, out var afterArticle) && IsKnownName(text[afterArticle..]))
         {
             // "een ui", "an egg": the article is the amount 1. "een beetje zout" and "a few sprigs of
             // thyme" are no amount: the article starts a word for a quantity.
@@ -121,7 +139,7 @@ public sealed class IngredientLineParser
 
         _byName.TryGetValue(TextNormalizer.Normalize(name), out var ingredient);
 
-        var converted = us != UsUnit.None;
+        var converted = us != UsUnit.None && amount is not null;
         UkValue? uk = null;
         if (converted)
         {
@@ -140,8 +158,13 @@ public sealed class IngredientLineParser
         if (amount > RecipeRules.AmountMax)
             return Unread(text);
 
-        return new ParsedLine(amount, unit, ingredient, ingredient is null ? name : "", note, ToCheck: uk is not null, converted, uk);
+        return new ParsedLine(amount, unit, ingredient, ingredient is null ? name : "",
+            gapInAmount ? GapNote(note) : note, ToCheck: gapInAmount || uk is not null, converted, uk);
     }
+
+    // The gap that stood where the amount stands, kept visible in the note.
+    private static string GapNote(string note) =>
+        note.Length == 0 ? Gaps.Marker : Gaps.Marker + ", " + note;
 
     // A line that can't be read whole: its text is the name, and the author checks it.
     private static ParsedLine Unread(string text) =>
@@ -149,6 +172,8 @@ public sealed class IngredientLineParser
 
     private static string Clean(string line)
     {
+        // The ellipsis character is the same gap as three dots.
+        line = line.Replace("…", Gaps.Marker, StringComparison.Ordinal);
         var text = line.Replace(' ', ' ').Replace(' ', ' ').Replace('\t', ' ');
         foreach (var (glyph, replacement) in Fractions)
         {

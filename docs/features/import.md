@@ -3,7 +3,7 @@
 A member can start a recipe from a link, from pasted text or from a photo. "Import" on the first page of a new recipe, at the end of the top row (in Dutch "Import."), opens `/app/recipes/import`, which has three tabs: Link, Text and Photo, and the "Scan" button of the [barcode scan](barcode-scan.md) in its top row. The edit page of an existing recipe has no Import button, and the recipe list has none either. The result opens in the [editor](recipe-editor.md#the-editor) as a new draft that the author checks, changes and publishes. Nothing is saved until the author presses Next, as with a recipe typed by hand.
 
 - **Link:** the server fetches the page and reads the recipe data in it (the `Recipe` JSON-LD that most recipe sites publish).
-- **Text:** the browser reads the pasted text. Text with an ingredients or a steps heading never leaves the device: the page only asks the server for the ingredient catalogue and the grams per cup, as it does for a link too. Text with no heading goes to the AI ([Photo import](photo-import.md)).
+- **Text:** the pasted text goes to the AI on the server ([Photo import](photo-import.md)), with or without headings. When the AI is not available (no key, paused, over the daily limit, busy, a failed read), the browser parser reads the text on the device, and the draft's banner says to check it well.
 - **Photo:** one photo of a recipe card or page, shrunk in the browser and read by an AI on the server ([Photo import](photo-import.md)).
 
 The import is metric. A US amount in the source (cups, ounces, pounds, a stick of butter, °F) becomes grams, millilitres or °C while importing; a US amount in a note, such as `1 (14 oz) can tomatoes`, stays as written. The unit list gets no new unit.
@@ -74,7 +74,7 @@ A member's link makes the server call another address, so the fetch is built not
 
 ### The limit
 
-A member may import 30 links an hour (`ImportEndpoints.LinksPerHour`, through `RequestLimits` (in `Hosting/`) with the key `import-link:{member id}`). The 31st gets 429 with `Retry-After`, and the page says how many minutes to wait. Text with headings has no limit: it costs the server nothing. Photos and text without headings share a daily limit of their own ([Photo import](photo-import.md#limits)).
+A member may import 30 links an hour (`ImportEndpoints.LinksPerHour`, through `RequestLimits` (in `Hosting/`) with the key `import-link:{member id}`). The 31st gets 429 with `Retry-After`, and the page says how many minutes to wait. Photos and pasted text share a daily limit of their own ([Photo import](photo-import.md#limits)); a text the parser reads on the device costs the server nothing.
 
 ### What the JSON-LD reader accepts
 
@@ -90,7 +90,7 @@ How a pasted text and an ingredient line are read, how a US amount becomes metri
 
 - One log event per link import: `Import link {Outcome} for host {Host}`, at Information, and at Warning for `NotAllowed`. The link, its path and its query are never logged, nor is anything from the page. Two more lines at Information: a body that is not a link in JSON, and a member over the limit.
 - One span `import link` from its own `ActivitySource`, `RSipe.Import`, with the tags `url.scheme` and `server.address` only. The `System.Net.Http` instrumentation is not added, because its span carries the whole address, query included. `TelemetryExtensions` adds the source.
-- Text with headings runs in the browser and has no server event. The log of a photo or an AI text read is in [Photo import](photo-import.md#logging).
+- A text the parser reads on the device has no server event. The log of a photo or an AI text read is in [Photo import](photo-import.md#logging).
 
 ## Settings
 

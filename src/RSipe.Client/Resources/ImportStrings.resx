@@ -46,7 +46,7 @@
     <value>Recipe text</value>
   </data>
   <data name="TextHint" xml:space="preserve">
-    <value>Use headings such as Ingredients and Method, and the text stays on your device. Without headings an AI service (Mistral, in the EU) reads it.</value>
+    <value>The text goes to an AI service (Mistral, in the EU). When the AI is not available, it is read on your device.</value>
   </data>
   <data name="ImportAction" xml:space="preserve">
     <value>Import</value>
@@ -67,7 +67,7 @@
     <value>This text is too long. Use at most {0} characters.</value>
   </data>
   <data name="ErrNoRecipeInText" xml:space="preserve">
-    <value>No ingredients or steps found in this text. Use headings such as Ingredients and Method, or put an amount at the start of each ingredient line.</value>
+    <value>No ingredients or steps found in this text. Put an amount at the start of each ingredient line.</value>
   </data>
   <data name="ErrBadLink" xml:space="preserve">
     <value>That is not a web link. A web link starts with https://.</value>
@@ -100,19 +100,19 @@
     <value>Photo import is not set up. Use Link or Text.</value>
   </data>
   <data name="ErrAiPaused" xml:space="preserve">
-    <value>AI import is paused until next month. Use Link, or Text with headings.</value>
+    <value>AI import is paused until next month. Use Link, or paste the text.</value>
   </data>
   <data name="ErrAiBusy" xml:space="preserve">
     <value>AI import is busy. Try again later.</value>
   </data>
   <data name="ErrAiFailed" xml:space="preserve">
-    <value>The AI could not read this. Try again, or use Link or Text with headings.</value>
+    <value>The AI could not read this. Try again, or use Link or paste the text.</value>
   </data>
   <data name="ErrAiNoRecipe" xml:space="preserve">
-    <value>No recipe found. Try a clearer photo, or paste the text with headings.</value>
+    <value>No recipe found. Try a clearer photo, or paste the text.</value>
   </data>
   <data name="ErrAiTooMany" xml:space="preserve">
-    <value>Today's AI imports are used up. Use Link, or Text with headings.</value>
+    <value>Today's AI imports are used up. Use Link, or paste the text.</value>
   </data>
   <data name="ErrFailed" xml:space="preserve">
     <value>The import didn't work. Try again.</value>
@@ -173,6 +173,9 @@
   </data>
   <data name="OwnWords" xml:space="preserve">
     <value>Imported steps: put them in your own words before you publish.</value>
+  </data>
+  <data name="ReadOnDeviceNote" xml:space="preserve">
+    <value>The AI was not available, so the text was read on your device: check it well.</value>
   </data>
   <data name="Close" xml:space="preserve">
     <value>Close</value>
