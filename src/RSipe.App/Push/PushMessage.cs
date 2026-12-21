@@ -4,9 +4,10 @@ namespace RSipe.App.Push;
 
 /// <summary>
 /// What a push holds, for the service worker (service-worker.published.js) to show. A freezer reminder has only the title
-/// and the body. An invitation notice also has a tag of its own and the <see cref="InviteNotice"/>.
+/// and the body. An invitation notice also has a tag of its own and the <see cref="InviteNotice"/>. A photo import notice has
+/// a tag of its own and the page a tap opens (<paramref name="Opens"/>).
 /// </summary>
-public sealed record PushMessage(string Title, string Body, string? Tag = null, InviteNotice? Invite = null);
+public sealed record PushMessage(string Title, string Body, string? Tag = null, InviteNotice? Invite = null, string? Opens = null);
 
 /// <summary>
 /// What the service worker needs to answer an invitation from the notification: the group, the words of the two buttons,

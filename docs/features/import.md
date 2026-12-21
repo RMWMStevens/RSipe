@@ -1,10 +1,10 @@
 # Recipe import
 
-A member can start a recipe from a link, from pasted text or from a photo. "Import" on the first page of a new recipe, at the end of the top row (in Dutch "Import."), opens `/app/recipes/import`, which has three tabs: Link, Text and Photo, and the "Scan" button of the [barcode scan](barcode-scan.md) in its top row. The edit page of an existing recipe has no Import button, and the recipe list has none either. The result opens in the [editor](recipe-editor.md#the-editor) as a new draft that the author checks, changes and publishes. Nothing is saved until the author presses Next, as with a recipe typed by hand.
+A member can start a recipe from a link, from pasted text or from one to three photos. "Import" on the first page of a new recipe, at the end of the top row (in Dutch "Import."), opens `/app/recipes/import`, which has three tabs: Link, Text and Photo, and the "Scan" button of the [barcode scan](barcode-scan.md) in its top row. The edit page of an existing recipe has no Import button, and the recipe list has none either. A link or text import opens in the [editor](recipe-editor.md#the-editor) as a new draft that the author checks, changes and publishes; a photo import becomes a card on Home that opens as that draft when its read is done ([Photo import](photo-import.md)). Nothing is saved until the author presses Next, as with a recipe typed by hand.
 
 - **Link:** the server fetches the page and reads the recipe data in it (the `Recipe` JSON-LD that most recipe sites publish).
 - **Text:** the pasted text goes to the AI on the server ([Photo import](photo-import.md)), with or without headings. When the AI is not available (paused, over the daily limit, busy, a failed read), the browser parser reads the text on the device, and the draft's banner says to check it well; with no key set up the parser reads it with no message.
-- **Photo:** one photo of a recipe card or page, shrunk in the browser and read by an AI on the server ([Photo import](photo-import.md)).
+- **Photo:** one to three photos of one recipe, shrunk in the browser and read by an AI on the server in the background ([Photo import](photo-import.md)).
 
 The import is metric. A US amount in the source (cups, ounces, pounds, a stick of butter, °F) becomes grams, millilitres or °C while importing; a US amount in a note, such as `1 (14 oz) can tomatoes`, stays as written. The unit list gets no new unit.
 
@@ -21,7 +21,7 @@ block-beta
 ```
 
 - **Tabs:** Link, Text and Photo, with the tab pattern: the arrow keys (round the ends), Home and End move between them, only the chosen tab is in the tab order, and a tab is at least 44 px tall. The error goes away when the tab changes. The tabs are the shared `Tabs` component, which the [Prep ahead](prep-ahead.md) tabs use too.
-- **Link tab:** one field and the Import button. **Text tab:** a text box of up to 20,000 characters and the Import button. **Photo tab:** a file field and the Import button ([Photo import](photo-import.md#what-the-user-sees)). Each tab needs a value first: an empty field shows an error and sends nothing.
+- **Link tab:** one field and the Import button. **Text tab:** a text box of up to 20,000 characters and the Import button. **Photo tab:** a file field for 1 to 3 photos of one recipe and the Import button; after Import the member goes to Home, where the read is a card ([Photo import](photo-import.md#what-the-user-sees)). Each tab needs a value first: an empty field shows an error and sends nothing.
 - **Language:** each tab asks "Language of the recipe": Automatic (the default), Dutch or English. Automatic takes the page's `inLanguage` (for a photo or AI text, the language the AI read), else guesses from the text (`RecipeLanguages.Guess`), else keeps the app's language. The editor shows the result on page 1.
 - **While it works** the button says "Importing…" and is off, so a second press does nothing. Under the page the start screen's stirring pan shows with "Reading the recipe…" in a status region (`StirringPan`, [Loading](loading.md#the-import-wait)).
 - **Then** the editor opens on page 1 (`/app/recipes/new`) with the recipe filled in. An import replaces what was typed on the page before.
@@ -74,7 +74,7 @@ A member's link makes the server call another address, so the fetch is built not
 
 ### The limit
 
-A member may import 30 links an hour (`ImportEndpoints.LinksPerHour`, through `RequestLimits` (in `Hosting/`) with the key `import-link:{member id}`). The 31st gets 429 with `Retry-After`, and the page says how many minutes to wait. Photos and pasted text share a daily limit of their own ([Photo import](photo-import.md#limits)). A text the parser reads costs no AI call, and stays in RSipe, only when no key is set up or the daily limit is used up; on a paused, busy or failed read, and on a key Mistral refuses, the text reached Mistral first and counted against that limit. When no answer arrives, the parser reads the text too, and the app cannot tell whether the call went out.
+A member may import 30 links an hour (`ImportEndpoints.LinksPerHour`, through `RequestLimits` (in `Hosting/`) with the key `import-link:{member id}`). The 31st gets 429 with `Retry-After`, and the page says how many minutes to wait. Photos and pasted text share a daily limit of their own, and one photo import counts once whatever its photo count ([Photo import](photo-import.md#limits)). A text the parser reads costs no AI call, and stays in RSipe, only when no key is set up or the daily limit is used up; on a paused, busy or failed read, and on a key Mistral refuses, the text reached Mistral first and counted against that limit. When no answer arrives, the parser reads the text too, and the app cannot tell whether the call went out.
 
 ### What the JSON-LD reader accepts
 

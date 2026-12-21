@@ -11,8 +11,8 @@ namespace RSipe.App.Import;
 
 /// <summary>
 /// The import API: reading a recipe page for a link (<c>POST /api/v1/import/link</c>), and the grams
-/// per cup the browser needs to turn a cup into grams. Every call needs a signed-in member. Photos
-/// and pasted text go to <see cref="AiImportEndpoints"/>.
+/// per cup the browser needs to turn a cup into grams. Every call needs a signed-in member. Pasted text
+/// goes to <see cref="AiImportEndpoints"/>; photos to <see cref="ImportJobEndpoints"/>.
 /// </summary>
 public static class ImportEndpoints
 {
@@ -29,6 +29,11 @@ public static class ImportEndpoints
         builder.Services.AddSingleton<AddressCheck>(PublicAddress.IsPublic);
         builder.Services.AddSingleton<LinkImporter>();
         builder.Services.AddSingleton<AiImportBudget>();
+        builder.Services.AddSingleton<ImportJobQueue>();
+        builder.Services.AddScoped<ImportJobOrchestrator>();
+        builder.Services.AddHostedService<ImportJobService>();
+        builder.Services.AddSingleton<ImportJobSweepService>();
+        builder.Services.AddHostedService(provider => provider.GetRequiredService<ImportJobSweepService>());
         return builder;
     }
 
@@ -38,6 +43,7 @@ public static class ImportEndpoints
         import.MapPost(ImportPaths.Link, LinkAsync);
         import.MapGet(ImportPaths.GramsPerCup, GramsPerCupAsync);
         endpoints.MapAiImportEndpoints();
+        endpoints.MapImportJobEndpoints();
         return endpoints;
     }
 

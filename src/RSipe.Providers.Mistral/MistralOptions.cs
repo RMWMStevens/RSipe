@@ -35,12 +35,16 @@ public sealed class MistralOptions
     public string ImportReasoningEffort { get; set; } = "low";
 
     /// <summary>
-    /// The seconds one photo or text import may take. It stays under Apache's <c>ProxyTimeout</c> of 30 s
-    /// (<c>deploy/rsipe-com-ssl.conf</c>), which cuts the request first. The slowest page of the answer key run took 21.7 s. The same
-    /// stained page took 71 s in the earlier Flash test (plain text, no schema), so a read can pass this limit. To allow more, give
-    /// <c>/api/v1/import/</c> a longer proxy time-out in that file.
+    /// The seconds one text import may take. The request waits for it, so it stays under Apache's <c>ProxyTimeout</c> of 30 s
+    /// (<c>deploy/rsipe-com-ssl.conf</c>), which cuts the request first.
     /// </summary>
     public int ImportTimeoutSeconds { get; set; } = 25;
+
+    /// <summary>
+    /// The seconds a photo import may take. A photo read runs as a background job that no request waits for, so Apache's limit does
+    /// not apply. A stained page took 71 s in the Flash test (2026-12-20), and three photos may take longer.
+    /// </summary>
+    public int ImportPhotoTimeoutSeconds { get; set; } = 120;
 
     public bool HasKey => !string.IsNullOrWhiteSpace(ApiKey);
 }

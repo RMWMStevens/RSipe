@@ -1,5 +1,6 @@
 using Microsoft.EntityFrameworkCore;
 using RSipe.App.Hosting;
+using RSipe.App.Login;
 using RSipe.DAL;
 using RSipe.DAL.Entities;
 using RSipe.Lib.Push;
@@ -7,10 +8,10 @@ using RSipe.Lib.Push;
 namespace RSipe.App.Push;
 
 /// <summary>
-/// Keeps the server's VAPID keys and each device's push subscription, for the freezer reminders and the group invitation
-/// notices. See docs/features/freezer-reminders.md.
+/// Keeps the server's VAPID keys and each device's push subscription, finds the devices of a member that get a push now,
+/// and sends to one device. See docs/features/freezer-reminders.md.
 /// </summary>
-public sealed class PushOrchestrator(RSipeDbContext database, IPushSender sender, ILogger<PushOrchestrator> logger)
+public sealed class PushOrchestrator(RSipeDbContext database, IPushSender sender, TimeProvider clock, ILogger<PushOrchestrator> logger)
 {
     /// <summary>Returns the server's key pair, and makes it at the first need.</summary>
     public async Task<VapidKeys> KeysAsync(CancellationToken cancellationToken)
@@ -66,6 +67,43 @@ public sealed class PushOrchestrator(RSipeDbContext database, IPushSender sender
     {
         await database.PushSubscriptions.Where(row => row.Id == subscriptionId).ExecuteDeleteAsync(cancellationToken);
         logger.LogInformation("Push subscription {SubscriptionId} deleted: the push service dropped it", subscriptionId);
+    }
+
+    /// <summary>
+    /// The devices of a member that get a push now: a subscription whose session is not past <see cref="Sessions.Lifetime"/>.
+    /// <paramref name="invitesOnly"/> keeps only the subscriptions that turned invitation notices on.
+    /// </summary>
+    public async Task<List<PushSubscription>> DevicesAsync(int userId, bool invitesOnly, CancellationToken cancellationToken)
+    {
+        var sessionsSince = clock.GetUtcNow().UtcDateTime - Sessions.Lifetime;
+        var rows = database.PushSubscriptions.AsNoTracking();
+        if (invitesOnly)
+        {
+            rows = rows.Where(row => row.Invites);
+        }
+
+        return await rows
+            .Join(
+                database.Sessions.Where(session => session.UserId == userId && session.LastUsedAt > sessionsSince),
+                row => row.SessionId,
+                session => session.Id,
+                (row, _) => row)
+            .ToListAsync(cancellationToken);
+    }
+
+    /// <summary>
+    /// Sends one device its payload. A device the push service dropped (404 or 410) is deleted. Returns the outcome, so
+    /// the caller logs it; a dropped device is already logged by <see cref="DropAsync"/>.
+    /// </summary>
+    public async Task<PushOutcome> SendToAsync(PushSubscription device, VapidKeys keys, byte[] payload, TimeSpan timeToLive, CancellationToken cancellationToken)
+    {
+        var outcome = await sender.SendAsync(new PushTarget(device.Endpoint, device.P256dh, device.Auth), keys, payload, timeToLive, cancellationToken);
+        if (outcome == PushOutcome.Gone)
+        {
+            await DropAsync(device.Id, cancellationToken);
+        }
+
+        return outcome;
     }
 
     private Task<VapidKeys?> ReadKeysAsync(CancellationToken cancellationToken) =>

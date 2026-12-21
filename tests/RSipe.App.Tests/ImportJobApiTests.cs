@@ -1,0 +1,338 @@
+using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.DependencyInjection;
+using RSipe.App.Import;
+using RSipe.App.Tests.Support;
+using RSipe.DAL.Entities;
+using RSipe.Lib;
+using RSipe.Lib.Import;
+using RSipe.Lib.Photos;
+using RSipe.Lib.Tests.Photos;
+using static RSipe.App.Tests.Support.PushKit;
+
+namespace RSipe.App.Tests;
+
+// The photo import as a background job: the 202 answer, the read in the background, the member's own list, the stopped and the
+// swept jobs, with a fake reader. See docs/features/photo-import.md.
+public sealed class ImportJobApiTests
+{
+    private const string Cook = "Test cook";
+
+    private static CancellationToken Token => TestContext.Current.CancellationToken;
+
+    private static async Task<AppFactory> StartAsync(FakeRecipeReader? reader)
+    {
+        var factory = new AppFactory { RecipeReader = reader };
+        await factory.MigrateDatabaseAsync(Token);
+        return factory;
+    }
+
+    // The sign-in with login on, because only then do the tests control the clock.
+    private static async Task<(AppFactory App, HttpClient Client, int UserId)> StartSignedInAsync(FakeRecipeReader reader)
+    {
+        var app = new AppFactory { RecipeReader = reader, LoginEnabled = true };
+        await app.MigrateDatabaseAsync(Token);
+        var userId = await app.AddMemberAsync("Mia", "mia@example.com");
+        return (app, app.ClientWithSession(await app.SignInAsync("mia@example.com")), userId);
+    }
+
+    private static async Task<AiImportAnswer> AnswerOf(HttpResponseMessage response) =>
+        (await response.Content.ReadFromJsonAsync(RSipeJsonContext.Default.AiImportAnswer, Token))!;
+
+    [Fact]
+    public async Task Photo_WithoutASignedInMember_Gives401_AndNoJobIsMade()
+    {
+        var reader = new FakeRecipeReader();
+        await using var app = await StartAsync(reader);
+        using var client = app.CreateClient();
+
+        var response = await client.PostPhotosAsync();
+
+        Assert.Equal(HttpStatusCode.Unauthorized, response.StatusCode);
+        Assert.Empty(reader.Photos.Snapshot());
+        Assert.Equal(0, await app.WithDatabaseAsync(database => database.ImportJobs.CountAsync(Token)));
+    }
+
+    [Fact]
+    public async Task Photo_Answers202AtOnce_WhileTheAiStillReads_AndTheJobEndsDoneWithTheRecipe()
+    {
+        var hold = new TaskCompletionSource();
+        var reader = new FakeRecipeReader { Hold = hold };
+        await using var app = await StartAsync(reader);
+        using var client = app.CreateClientFor(Cook);
+
+        var id = await client.StartJobAsync(3);
+        await ImportJobKit.WaitUntilAsync(() => reader.PhotoCalls.Count == 1, "the read to start");
+        var reading = (await client.JobsAsync()).Single();
+        hold.SetResult();
+        var done = await client.WaitForJobAsync(id);
+        var read = await client.JobAsync(id);
+
+        Assert.Equal((id, ImportJobStatus.Reading, 3), (reading.Id, reading.Status, reading.PhotoCount));
+        Assert.Equal((ImportJobStatus.Done, "Tomato soup", (AiImportReason?)null), (done.Status, done.RecipeName, done.Reason));
+        Assert.Equal(HttpStatusCode.OK, read.StatusCode);
+        Assert.Equal("Tomato soup", (await AnswerOf(read)).Recipe!.Name);
+        Assert.Equal([3], reader.PhotoCalls.Snapshot());
+        Assert.Equal(3, reader.Photos.Count);
+    }
+
+    [Fact]
+    public async Task Photo_NoReader_AnswersNotSetUp_AndNoJobIsMade()
+    {
+        await using var app = await StartAsync(null);
+        using var client = app.CreateClientFor(Cook);
+
+        var response = await client.PostPhotosAsync();
+
+        Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
+        Assert.Equal(AiImportReason.NotSetUp, (await AnswerOf(response)).Reason);
+        Assert.Empty(await client.JobsAsync());
+    }
+
+    [Fact]
+    public async Task Photo_BadBodies_AreRefused_AndNoJobIsMade()
+    {
+        var reader = new FakeRecipeReader();
+        await using var app = await StartAsync(reader);
+        using var client = app.CreateClientFor(Cook);
+        var photo = PhotoKit.Large();
+
+        var jpegType = await client.PostAsync(ImportPaths.Photo, ImportJobKit.Content(photo, "image/jpeg"), Token);
+        var tooBig = await client.PostAsync(ImportPaths.Photo, ImportJobKit.Content(new byte[ImportPhotos.MaxBodyBytes + 1]), Token);
+        var empty = await client.PostAsync(ImportPaths.Photo, ImportJobKit.Content([]), Token);
+        var notJpeg = await client.PostAsync(ImportPaths.Photo, ImportJobKit.Content(ImportPhotos.Pack(["this is not a photo"u8.ToArray()])), Token);
+        var metadata = await client.PostAsync(ImportPaths.Photo, ImportJobKit.Content(ImportPhotos.Pack([JpegKit.Make(1600, 1200, extra: JpegKit.Exif())])), Token);
+        var four = await client.PostPhotosAsync(ImportPhotos.MaxCount + 1);
+
+        Assert.Equal(HttpStatusCode.UnsupportedMediaType, jpegType.StatusCode);
+        Assert.Equal(HttpStatusCode.RequestEntityTooLarge, tooBig.StatusCode);
+        Assert.Equal(
+            [HttpStatusCode.BadRequest, HttpStatusCode.BadRequest, HttpStatusCode.BadRequest, HttpStatusCode.BadRequest],
+            [empty.StatusCode, notJpeg.StatusCode, metadata.StatusCode, four.StatusCode]);
+        Assert.Empty(reader.PhotoCalls.Snapshot());
+        Assert.Empty(await client.JobsAsync());
+    }
+
+    [Theory]
+    [InlineData(RecipeReadFailure.Unauthorized, AiImportReason.NotSetUp)]
+    [InlineData(RecipeReadFailure.CreditUsedUp, AiImportReason.Paused)]
+    [InlineData(RecipeReadFailure.RateLimited, AiImportReason.Busy)]
+    [InlineData(RecipeReadFailure.BadAnswer, AiImportReason.Failed)]
+    [InlineData(RecipeReadFailure.Unavailable, AiImportReason.Failed)]
+    [InlineData(RecipeReadFailure.TimedOut, AiImportReason.TimedOut)]
+    public async Task Job_WhenTheReaderFails_EndsFailedWithTheReason(RecipeReadFailure failure, AiImportReason reason)
+    {
+        var reader = new FakeRecipeReader { Failure = new RecipeReadException(failure, "failed") };
+        await using var app = await StartAsync(reader);
+        using var client = app.CreateClientFor(Cook);
+
+        var id = await client.StartJobAsync();
+        var job = await client.WaitForJobAsync(id);
+        var read = await client.JobAsync(id);
+
+        Assert.Equal((ImportJobStatus.Failed, reason), (job.Status, job.Reason));
+        Assert.Equal(HttpStatusCode.BadRequest, read.StatusCode);
+        Assert.Equal(reason, (await AnswerOf(read)).Reason);
+    }
+
+    [Fact]
+    public async Task Job_AnAnswerWithNoIngredientsAndNoSteps_EndsFailedAsNoRecipe()
+    {
+        var reader = new FakeRecipeReader { Result = new RecipeReadResult(new ImportedRecipe("", null, null, null, null, null, [], []), 900, 20) };
+        await using var app = await StartAsync(reader);
+        using var client = app.CreateClientFor(Cook);
+
+        var job = await client.WaitForJobAsync(await client.StartJobAsync());
+
+        Assert.Equal((ImportJobStatus.Failed, AiImportReason.NoRecipe), (job.Status, job.Reason));
+    }
+
+    [Fact]
+    public async Task Job_AnImportOfThreePhotosTakesOneOfTheTwentyImportsOfTheDay()
+    {
+        var reader = new FakeRecipeReader();
+        await using var app = await StartAsync(reader);
+        using var client = app.CreateClientFor(Cook);
+
+        for (var count = 0; count < AiImportBudget.PerMember; count++)
+        {
+            await client.StartJobAsync(ImportPhotos.MaxCount);
+        }
+
+        var limited = await client.PostPhotosAsync(ImportPhotos.MaxCount);
+
+        Assert.Equal(HttpStatusCode.TooManyRequests, limited.StatusCode);
+        Assert.True(limited.Headers.RetryAfter?.Delta > TimeSpan.Zero);
+        Assert.Equal(AiImportBudget.PerMember, (await client.JobsAsync()).Length);
+    }
+
+    [Fact]
+    public async Task Jobs_AtMostThreeReadAtTheSameTime_AndTheRestWaitInOrder()
+    {
+        var hold = new TaskCompletionSource();
+        var reader = new FakeRecipeReader { Hold = hold };
+        await using var app = await StartAsync(reader);
+        using var client = app.CreateClientFor(Cook);
+
+        var ids = new List<int>();
+        for (var count = 0; count < 5; count++)
+        {
+            ids.Add(await client.StartJobAsync());
+        }
+
+        await ImportJobKit.WaitUntilAsync(() => reader.PhotoCalls.Count == ImportJobService.Workers, "three reads to start");
+        await Task.Delay(100, Token);
+        Assert.Equal(ImportJobService.Workers, reader.PhotoCalls.Count);
+        hold.SetResult();
+        foreach (var id in ids)
+        {
+            await client.WaitForJobAsync(id);
+        }
+
+        Assert.Equal(5, reader.PhotoCalls.Count);
+        Assert.Equal(ImportJobService.Workers, reader.MostAtOnce);
+    }
+
+    [Fact]
+    public async Task Jobs_AMemberSeesOnlyTheirOwn_AndAnotherMembersJobIsA404ToReadAndToRemove()
+    {
+        await using var app = await StartAsync(new FakeRecipeReader());
+        using var client = app.CreateClientFor(Cook);
+        using var other = app.CreateClientFor("Other cook");
+        var id = await client.StartJobAsync();
+        await client.WaitForJobAsync(id);
+
+        var otherList = await other.JobsAsync();
+        var read = await other.JobAsync(id);
+        var remove = await other.RemoveJobAsync(id);
+
+        Assert.Empty(otherList);
+        Assert.Equal(HttpStatusCode.NotFound, read.StatusCode);
+        Assert.Equal(HttpStatusCode.NotFound, remove.StatusCode);
+        Assert.Single(await client.JobsAsync());
+    }
+
+    [Fact]
+    public async Task Remove_DeletesADoneJob_AndARunningJobIsAConflict()
+    {
+        var hold = new TaskCompletionSource();
+        var reader = new FakeRecipeReader { Hold = hold };
+        await using var app = await StartAsync(reader);
+        using var client = app.CreateClientFor(Cook);
+        var id = await client.StartJobAsync();
+
+        var whileReading = await client.RemoveJobAsync(id);
+        var readWhileReading = await client.JobAsync(id);
+        hold.SetResult();
+        await client.WaitForJobAsync(id);
+        var removed = await client.RemoveJobAsync(id);
+
+        Assert.Equal(HttpStatusCode.Conflict, whileReading.StatusCode);
+        Assert.Equal(HttpStatusCode.Conflict, readWhileReading.StatusCode);
+        Assert.Equal(HttpStatusCode.NoContent, removed.StatusCode);
+        Assert.Empty(await client.JobsAsync());
+        Assert.Equal(HttpStatusCode.NotFound, (await client.RemoveJobAsync(id)).StatusCode);
+    }
+
+    [Fact]
+    public async Task Job_ThatStillReadsAfterARestart_IsStoppedAfter180Seconds_ButAJobTheQueueHoldsIsNot()
+    {
+        var hold = new TaskCompletionSource();
+        var reader = new FakeRecipeReader { Hold = hold };
+        var (app, client, userId) = await StartSignedInAsync(reader);
+        await using var _ = app;
+        using var __ = client;
+        var held = await client.StartJobAsync();
+        // A job row that no read holds: what a restart leaves behind.
+        var orphan = await app.WithDatabaseAsync(async database =>
+        {
+            var job = new ImportJob { UserId = userId, Status = ImportJobStatus.Reading, PhotoCount = 2, CreatedAt = app.Clock.GetUtcNow().UtcDateTime };
+            database.ImportJobs.Add(job);
+            await database.SaveChangesAsync(Token);
+            return job.Id;
+        });
+
+        app.Clock.Advance(TimeSpan.FromSeconds(179));
+        var early = await client.JobsAsync();
+        app.Clock.Advance(TimeSpan.FromSeconds(2));
+        var late = await client.JobsAsync();
+
+        Assert.All(early, job => Assert.Equal(ImportJobStatus.Reading, job.Status));
+        Assert.Equal(ImportJobStatus.Reading, late.Single(job => job.Id == held).Status);
+        var stopped = late.Single(job => job.Id == orphan);
+        Assert.Equal((ImportJobStatus.Failed, AiImportReason.Stopped), (stopped.Status, stopped.Reason));
+        hold.SetResult();
+    }
+
+    [Fact]
+    public async Task Job_ThatStillReadsAfterARestart_GetsTheCouldNotBeReadPushWhenItIsEnded()
+    {
+        var (app, client, userId) = await StartSignedInAsync(new FakeRecipeReader());
+        await using var _ = app;
+        using var __ = client;
+        await client.SubscribeAsync(Subscription(Endpoint + "-phone"));
+        // A job row that no read holds: what a restart leaves behind.
+        var orphan = await app.WithDatabaseAsync(async database =>
+        {
+            var job = new ImportJob { UserId = userId, Status = ImportJobStatus.Reading, PhotoCount = 2, CreatedAt = app.Clock.GetUtcNow().UtcDateTime };
+            database.ImportJobs.Add(job);
+            await database.SaveChangesAsync(Token);
+            return job.Id;
+        });
+
+        app.Clock.Advance(TimeSpan.FromSeconds(181));
+        var job = Assert.Single(await client.JobsAsync());
+
+        Assert.Equal((orphan, ImportJobStatus.Failed, AiImportReason.Stopped), (job.Id, job.Status, job.Reason));
+        var push = Assert.Single(app.Push.Sent.Snapshot());
+        Assert.Equal(Endpoint + "-phone", push.Target.Endpoint);
+        Assert.Equal(("Recipe could not be read", "Pick the photos again."), (push.Title, push.Body));
+    }
+
+    [Fact]
+    public async Task Sweep_DeletesDoneAndFailedJobs30DaysAfterTheyFinished_AndKeepsTheRest()
+    {
+        var hold = new TaskCompletionSource();
+        var reader = new FakeRecipeReader { Hold = hold };
+        var (app, client, userId) = await StartSignedInAsync(reader);
+        await using var _ = app;
+        using var __ = client;
+        var reading = await client.StartJobAsync();
+        var now = app.Clock.GetUtcNow().UtcDateTime;
+        var ids = await app.WithDatabaseAsync(async database =>
+        {
+            var rows = new[]
+            {
+                new ImportJob { UserId = userId, Status = ImportJobStatus.Done, ResultJson = "{}", CreatedAt = now.AddDays(-31), FinishedAt = now.AddDays(-30).AddMinutes(-1) },
+                new ImportJob { UserId = userId, Status = ImportJobStatus.Failed, Reason = AiImportReason.Failed, CreatedAt = now.AddDays(-31), FinishedAt = now.AddDays(-30).AddMinutes(-1) },
+                new ImportJob { UserId = userId, Status = ImportJobStatus.Done, ResultJson = "{}", CreatedAt = now.AddDays(-30), FinishedAt = now.AddDays(-30).AddMinutes(1) },
+            };
+            database.ImportJobs.AddRange(rows);
+            await database.SaveChangesAsync(Token);
+            return rows.Select(row => row.Id).ToArray();
+        });
+
+        await app.Services.GetRequiredService<ImportJobSweepService>().SweepOnceAsync(Token);
+
+        var left = (await client.JobsAsync()).Select(job => job.Id).Order().ToArray();
+        Assert.Equal(new[] { reading, ids[2] }.Order(), left);
+        hold.SetResult();
+    }
+
+    [Fact]
+    public async Task Photo_NothingIsWrittenToTheDataFolder_AndNeitherTheLogNorTheJobHoldsThePhoto()
+    {
+        var reader = new FakeRecipeReader();
+        await using var app = await StartAsync(reader);
+        using var client = app.CreateClientFor(Cook);
+        var photo = PhotoKit.Large();
+
+        await client.WaitForJobAsync(await client.StartJobAsync());
+
+        Assert.False(Directory.Exists(app.PhotoFolder) && Directory.EnumerateFileSystemEntries(app.PhotoFolder, "*", SearchOption.AllDirectories).Any());
+        var marker = Convert.ToBase64String(photo.AsSpan(0, 24));
+        Assert.DoesNotContain(app.Logs.Lines, line => line.Contains(marker, StringComparison.Ordinal));
+        var stored = await app.WithDatabaseAsync(database => database.ImportJobs.Select(job => job.ResultJson + job.RecipeName).SingleAsync(Token));
+        Assert.DoesNotContain(marker, stored, StringComparison.Ordinal);
+        Assert.Contains(app.Logs.Lines, line => line.Contains("Import job", StringComparison.Ordinal) && line.Contains("read, 2100 tokens in, 410 out", StringComparison.Ordinal));
+    }
+}

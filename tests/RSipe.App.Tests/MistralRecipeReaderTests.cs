@@ -46,7 +46,7 @@ public sealed class MistralRecipeReaderTests
             return Json(Answer(Recipe));
         });
 
-        await reader.ReadPhotoAsync(Photo, Token);
+        await reader.ReadPhotosAsync([Photo], Token);
 
         Assert.Equal("https://api.eu.mistral.ai/v1/chat/completions", sent!.RequestUri!.ToString());
         Assert.Equal("test-key", sent.Headers.Authorization!.Parameter);
@@ -67,6 +67,34 @@ public sealed class MistralRecipeReaderTests
         Assert.Contains("turned or sideways", prompt, StringComparison.Ordinal);
         Assert.Contains("hard to read, write ... in its place", prompt, StringComparison.Ordinal);
         Assert.DoesNotContain("leave it out", prompt, StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public async Task ReadPhotos_ThreePhotos_GoInOneCallAsThreeImagesInPageOrder()
+    {
+        string? body = null;
+        var reader = Reader(request =>
+        {
+            body = request.Content!.ReadAsStringAsync(Token).Result;
+            return Json(Answer(Recipe));
+        });
+        byte[] second = [0xFF, 0xD8, 9, 0xFF, 0xD9];
+        byte[] third = [0xFF, 0xD8, 8, 7, 0xFF, 0xD9];
+
+        await reader.ReadPhotosAsync([Photo, second, third], Token);
+
+        using var document = JsonDocument.Parse(body!);
+        var content = document.RootElement.GetProperty("messages")[1].GetProperty("content");
+        Assert.Equal(4, content.GetArrayLength());
+        Assert.Equal("text", content[0].GetProperty("type").GetString());
+        byte[][] pages = [Photo, second, third];
+        for (var page = 0; page < pages.Length; page++)
+        {
+            Assert.Equal("image_url", content[page + 1].GetProperty("type").GetString());
+            Assert.Equal("data:image/jpeg;base64," + Convert.ToBase64String(pages[page]), content[page + 1].GetProperty("image_url").GetString());
+        }
+
+        Assert.Contains("ONE recipe", document.RootElement.GetProperty("messages")[0].GetProperty("content").GetString(), StringComparison.Ordinal);
     }
 
     [Fact]
@@ -96,7 +124,7 @@ public sealed class MistralRecipeReaderTests
     [Fact]
     public async Task Read_MapsTheAnswerToAnImportedRecipe_AndLeavesBlankLinesAndStepsOut()
     {
-        var result = await Reader(_ => Json(Answer(Recipe))).ReadPhotoAsync(Photo, Token);
+        var result = await Reader(_ => Json(Answer(Recipe))).ReadPhotosAsync([Photo], Token);
 
         Assert.Equal(2100, result.InputTokens);
         Assert.Equal(410, result.OutputTokens);
@@ -133,7 +161,7 @@ public sealed class MistralRecipeReaderTests
             usage = new { prompt_tokens = 10, completion_tokens = 20 },
         });
 
-        var result = await Reader(_ => Json(chunks)).ReadPhotoAsync(Photo, Token);
+        var result = await Reader(_ => Json(chunks)).ReadPhotosAsync([Photo], Token);
 
         Assert.Equal("Bladerdeegtaart", result.Recipe.Name);
         Assert.Equal(20, result.OutputTokens);
@@ -160,7 +188,7 @@ public sealed class MistralRecipeReaderTests
     [InlineData("[]")]
     public async Task Read_AnAnswerThatIsNotTheShape_IsABadAnswer(string content)
     {
-        var exception = await Assert.ThrowsAsync<RecipeReadException>(() => Reader(_ => Json(Answer(content))).ReadPhotoAsync(Photo, Token));
+        var exception = await Assert.ThrowsAsync<RecipeReadException>(() => Reader(_ => Json(Answer(content))).ReadPhotosAsync([Photo], Token));
 
         Assert.Equal(RecipeReadFailure.BadAnswer, exception.Failure);
     }
@@ -170,7 +198,7 @@ public sealed class MistralRecipeReaderTests
     {
         var empty = JsonSerializer.Serialize(new { choices = new[] { new { message = new { content = new object[0] } } }, usage = new { prompt_tokens = 1, completion_tokens = 1 } });
 
-        var exception = await Assert.ThrowsAsync<RecipeReadException>(() => Reader(_ => Json(empty)).ReadPhotoAsync(Photo, Token));
+        var exception = await Assert.ThrowsAsync<RecipeReadException>(() => Reader(_ => Json(empty)).ReadPhotosAsync([Photo], Token));
 
         Assert.Equal(RecipeReadFailure.BadAnswer, exception.Failure);
     }
@@ -186,7 +214,7 @@ public sealed class MistralRecipeReaderTests
     {
         var reader = Reader(_ => Json("""{"message":"secret body text"}""", status));
 
-        var exception = await Assert.ThrowsAsync<RecipeReadException>(() => reader.ReadPhotoAsync(Photo, Token));
+        var exception = await Assert.ThrowsAsync<RecipeReadException>(() => reader.ReadPhotosAsync([Photo], Token));
 
         Assert.Equal(failure, exception.Failure);
         Assert.DoesNotContain("secret", exception.ToString(), StringComparison.Ordinal);
@@ -194,22 +222,36 @@ public sealed class MistralRecipeReaderTests
     }
 
     [Fact]
-    public async Task Read_WhenTheCallTimesOut_IsUnavailable()
+    public async Task Read_WhenTheCallTimesOut_IsTimedOut_ForTextAndForPhotos()
     {
-        var reader = new MistralRecipeReader(new HttpClient(new HangingHandler()), Options.Create(new MistralOptions { ApiKey = "k", ImportTimeoutSeconds = 1 }));
+        var reader = new MistralRecipeReader(
+            new HttpClient(new HangingHandler()), Options.Create(new MistralOptions { ApiKey = "k", ImportTimeoutSeconds = 1, ImportPhotoTimeoutSeconds = 1 }));
 
-        var exception = await Assert.ThrowsAsync<RecipeReadException>(() => reader.ReadTextAsync("x", Token));
+        var text = await Assert.ThrowsAsync<RecipeReadException>(() => reader.ReadTextAsync("x", Token));
+        var photos = await Assert.ThrowsAsync<RecipeReadException>(() => reader.ReadPhotosAsync([Photo], Token));
 
-        Assert.Equal(RecipeReadFailure.Unavailable, exception.Failure);
+        Assert.Equal(RecipeReadFailure.TimedOut, text.Failure);
+        Assert.Equal(RecipeReadFailure.TimedOut, photos.Failure);
     }
 
     [Fact]
-    public void ImportSettings_DefaultToLowEffortAndAHundredTwentySeconds()
+    public async Task Read_WhenTheCallerCancels_IsNotATimeOut()
+    {
+        var reader = new MistralRecipeReader(new HttpClient(new HangingHandler()), Options.Create(new MistralOptions { ApiKey = "k" }));
+        using var cancel = CancellationTokenSource.CreateLinkedTokenSource(Token);
+        cancel.CancelAfter(TimeSpan.FromMilliseconds(100));
+
+        await Assert.ThrowsAnyAsync<OperationCanceledException>(() => reader.ReadPhotosAsync([Photo], cancel.Token));
+    }
+
+    [Fact]
+    public void ImportSettings_DefaultToLowEffort_TwentyFiveSecondsForTextAndAHundredTwentyForPhotos()
     {
         var options = new MistralOptions();
 
         Assert.Equal("low", options.ImportReasoningEffort);
         Assert.Equal(25, options.ImportTimeoutSeconds);
+        Assert.Equal(120, options.ImportPhotoTimeoutSeconds);
     }
 
     [Fact]

@@ -1,0 +1,86 @@
+@page "/recipes/import/{Id:int}"
+@using RSipe.Lib.Import
+@inject AccountStore Account
+@inject RecipeEditor Editor
+@inject RecipeApi Recipes
+@inject ImportApi Import
+@inject ImportJobApi Jobs
+@inject StartTimeStore StartTimes
+@inject NavigationManager Navigation
+@inject IStringLocalizer<Strings> Text
+@inject IStringLocalizer<ImportStrings> Words
+
+@* Opens a done photo import job as a draft in the editor, as the Import page does for a link: the read is built into a draft in the
+   browser, with the import banner and the check marks. The card on Home links here. The job stays until the first save of the
+   draft (RecipeEditor.TakeImportJob), so leaving the editor without a save keeps the card. Docs: docs/features/photo-import.md. *@
+
+<div class="page-top no-pull-refresh">
+    <BackLink Href="" Target="@Text["Recipes"]" />
+    <h1>@Words["ImportTitle"]</h1>
+</div>
+
+@if (_error is null)
+{
+    <Loading Shape="LoadingShape.Lines" Label="@Words["JobOpening"]" />
+}
+else
+{
+    <FieldError Id="import-error" Message="@_error" Announce="true" />
+}
+
+@code {
+    [Parameter]
+    public int Id { get; set; }
+
+    private string? _error;
+
+    protected override void OnAfterRender(bool firstRender)
+    {
+        // The app can start on this page: then this is Blazor's first render.
+        if (firstRender)
+        {
+            StartTimes.RecordOnce();
+        }
+    }
+
+    protected override async Task OnInitializedAsync()
+    {
+        // The read, the catalogue and the grams per cup are asked together, so the page waits once.
+        var readCall = Jobs.ReadAsync(Id);
+        var catalogueCall = Recipes.IngredientsAsync();
+        var gramsCall = Import.GramsPerCupAsync();
+        var read = await readCall;
+        var catalogue = await catalogueCall;
+        var grams = await gramsCall;
+
+        if (read.Outcome == ApiOutcome.SignedOut || catalogue.Outcome == ApiOutcome.SignedOut || grams.Outcome == ApiOutcome.SignedOut)
+        {
+            // Home shows the sign-in form.
+            Navigation.BackOrTo("");
+            return;
+        }
+
+        if (read.Outcome == ApiOutcome.NotFound)
+        {
+            _error = Words["JobGone"];
+            return;
+        }
+
+        if (read.Outcome != ApiOutcome.Ok || read.Value?.Recipe is not { } recipe)
+        {
+            _error = read.Outcome == ApiOutcome.Invalid ? AiReasonText.Of(Words, read.Value?.Reason) : Words["ErrAiFailed"];
+            return;
+        }
+
+        if (!catalogue.IsOk || !grams.IsOk)
+        {
+            _error = Words["ErrCatalogue"];
+            return;
+        }
+
+        var draft = ImportDraftBuilder.Build(recipe, catalogue.Value!, grams.Value!.ToDictionary(value => value.IngredientId, value => value.Grams));
+        Editor.StartImported(draft, Id);
+        // The card on Home is the entry before this one: the draft takes this entry's place, so Back from it leaves for Home.
+        Navigation.BackOrReplace("recipes/new");
+    }
+}

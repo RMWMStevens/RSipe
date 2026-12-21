@@ -5,8 +5,8 @@ namespace RSipe.App.Push;
 public static class PushSetup
 {
     /// <summary>
-    /// Registers the push: the sender, the keys and subscriptions, the job that sends the freezer reminders and the queue
-    /// and service that send the invitation notices.
+    /// Registers the push: the sender, the keys and subscriptions, the job that sends the freezer reminders, the queue
+    /// and service that send the invitation notices, and the notices of a finished photo import.
     /// </summary>
     public static WebApplicationBuilder AddRSipePush(this WebApplicationBuilder builder)
     {
@@ -18,6 +18,7 @@ public static class PushSetup
         services.AddHostedService(provider => provider.GetRequiredService<FreezerReminderService>());
         services.AddSingleton<InviteNoticeQueue>();
         services.AddScoped<InviteNoticeOrchestrator>();
+        services.AddScoped<ImportNoticeOrchestrator>();
         services.AddHostedService<InviteNoticeService>();
         return builder;
     }

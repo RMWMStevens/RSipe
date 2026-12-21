@@ -32,9 +32,13 @@ public sealed class RecipeEditor
     /// <summary>True when the editor holds the recipe <paramref name="id"/>, or a new one for <see langword="null"/>.</summary>
     public bool Holds(int? id) => Draft is not null && Id == id;
 
+    /// <summary>The photo import job the draft was made from, until the first save; null for any other draft.</summary>
+    private int? _importJobId;
+
     public void StartNew()
     {
         Draft = new RecipeDraft { Language = RecipeText.Language };
+        _importJobId = null;
         Id = null;
         Version = 0;
         IsPublished = false;
@@ -46,15 +50,28 @@ public sealed class RecipeEditor
     /// Starts a new recipe that holds what an import found, dropping anything typed before. The recipe's language is the
     /// import's, or the app's when the import found none.
     /// </summary>
-    public void StartImported(ImportDraft imported)
+    public void StartImported(ImportDraft imported, int? importJobId = null)
     {
         StartNew();
         ImportDraftMapper.Fill(Draft!, imported);
+        _importJobId = importJobId;
+    }
+
+    /// <summary>
+    /// Returns the photo import job of the draft, once: the first save takes it and ends the job. Null for a draft that came from
+    /// no job, and for a draft whose job was taken.
+    /// </summary>
+    public int? TakeImportJob()
+    {
+        var jobId = _importJobId;
+        _importJobId = null;
+        return jobId;
     }
 
     /// <summary>Starts editing <paramref name="recipe"/>, dropping anything typed before.</summary>
     public void Load(RecipeDetails recipe)
     {
+        _importJobId = null;
         var draft = new RecipeDraft
         {
             Name = recipe.Name,
@@ -169,6 +186,7 @@ public sealed class RecipeEditor
     public void Close()
     {
         Draft = null;
+        _importJobId = null;
         Id = null;
         Dish.Reset(null);
         Box.Reset(null);

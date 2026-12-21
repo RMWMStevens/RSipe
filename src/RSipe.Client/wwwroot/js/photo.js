@@ -1,7 +1,7 @@
 // The browser side of a recipe's photo: it turns a picked file into the two small JPEGs the server
 // accepts and sends them. .NET can't decode an image, so this file does it. The bytes stay here:
 // .NET holds a handle, and asks for the preview and the upload by it. The photo import (Photo tab of the
-// import page) uses the same shrink and sends one JPEG without a handle. An ES module that .NET imports
+// import page) uses the same shrink and sends one to three JPEGs of one recipe without a handle. An ES module that .NET imports
 // with JSHost.ImportAsync when page 1 of the editor opens or a photo import starts (Services/PhotoScript.cs),
 // so a start on another page loads nothing of it. tests/js/photo.test.mjs tests it, with fakes for the browser.
 //
@@ -12,6 +12,12 @@ export const SMALL_EDGE = 320;
 export const LARGE_BYTES = 800 * 1024;
 export const SMALL_BYTES = 120 * 1024;
 export const BUNDLE_TYPE = 'application/vnd.rsipe.photo';
+
+// The photo import: at most 3 photos, and each is smaller the more there are, so the whole body stays under the 1 MiB request
+// limit (Program.cs, rsipe-com-ssl.conf). The same as RSipe.Lib's ImportPhotos.
+export const IMPORT_TYPE = 'application/vnd.rsipe.import-photos';
+export const IMPORT_MAX_PHOTOS = 3;
+export const IMPORT_BYTES = { 1: 800 * 1024, 2: 480 * 1024, 3: 320 * 1024 };
 
 // Tried from the best quality down; when even the last is too big, the picture shrinks and the steps run again.
 const QUALITIES = [0.85, 0.75, 0.65, 0.55, 0.45, 0.35];
@@ -136,6 +142,24 @@ export function packBundle(large, small) {
 }
 
 /**
+ * Joins the photos into the body of a photo import: each photo's length as four bytes (big-endian), then its bytes. The same
+ * format as RSipe.Lib's ImportPhotos.
+ * @param {Uint8Array[]} photos
+ * @returns {Uint8Array}
+ */
+export function packPhotos(photos) {
+    const body = new Uint8Array(photos.reduce((total, photo) => total + 4 + photo.length, 0));
+    const view = new DataView(body.buffer);
+    let position = 0;
+    for (const photo of photos) {
+        view.setUint32(position, photo.length, false);
+        body.set(photo, position + 4);
+        position += 4 + photo.length;
+    }
+    return body;
+}
+
+/**
  * Makes the functions on top of an environment, so a test can pass a fake browser.
  * @param {{
  *   document: any,
@@ -242,20 +266,27 @@ export function create(env) {
             }
         },
 
-        // The photo import: shrinks the file picked in the input with this id to one JPEG (the large version) and sends it
-        // with POST to the url as an image/jpeg body. Nothing is kept: no handle, no preview, and the input keeps its file so
-        // a second try needs no new pick. Returns "" when there is no file and "!" when the browser can't read it; else the
-        // status code (0 when there was no answer), the Retry-After header's text (empty when none) and the answer's text,
-        // separated by tabs. The answer's text is read for 200 and 400 only: the other answers have no body that matters.
+        // The photo import: shrinks the files picked in the input with this id (the pages of one recipe, in the order picked) to
+        // one JPEG each, as small as IMPORT_BYTES says for their number, and sends them with POST to the url as one
+        // IMPORT_TYPE body. Nothing is kept: no handle, no preview, and the input keeps its files so a second try needs no new
+        // pick. Returns "" when there is no file, "+" when there are more than IMPORT_MAX_PHOTOS (nothing is sent) and "!" when the
+        // browser can't read one; else the status code (0 when there was no answer), the Retry-After header's text (empty when
+        // none) and the answer's text, separated by tabs. The answer's text is read for 202 (the job) and 400 (the reason) only:
+        // the other answers have no body that matters.
         async importPhoto(inputId, url) {
-            const file = env.document.getElementById(inputId)?.files?.[0];
-            if (!file) {
+            const files = [...(env.document.getElementById(inputId)?.files ?? [])];
+            if (files.length === 0) {
                 return '';
             }
+            if (files.length > IMPORT_MAX_PHOTOS) {
+                return '+';
+            }
 
-            let large;
+            const photos = [];
             try {
-                large = await makeVersion(await env.decode(file), LARGE_EDGE, LARGE_BYTES);
+                for (const file of files) {
+                    photos.push((await makeVersion(await env.decode(file), LARGE_EDGE, IMPORT_BYTES[files.length])).bytes);
+                }
             } catch {
                 return '!';
             }
@@ -263,11 +294,11 @@ export function create(env) {
             try {
                 const response = await env.fetch(url, {
                     method: 'POST',
-                    headers: { 'Content-Type': 'image/jpeg' },
-                    body: large.bytes,
+                    headers: { 'Content-Type': IMPORT_TYPE },
+                    body: packPhotos(photos),
                     credentials: 'same-origin',
                 });
-                const text = response.status === 200 || response.status === 400 ? await response.text() : '';
+                const text = response.status === 202 || response.status === 400 ? await response.text() : '';
                 return `${response.status}\t${response.headers?.get('Retry-After') ?? ''}\t${text}`;
             } catch {
                 return '0\t\t';

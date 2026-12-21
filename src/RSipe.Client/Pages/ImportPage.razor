@@ -10,10 +10,12 @@
 @inject IStringLocalizer<Strings> Text
 @inject IStringLocalizer<ImportStrings> Words
 
-@* Import a recipe from a link, from pasted text or from a photo. The link goes to the server, which reads the
-   page's recipe data. A photo and pasted text go to the server, where an AI reads them; when the AI is not
-   available, the browser parser reads the text. Whichever way, the result opens in the editor as a draft the
-   author finishes. Docs: docs/features/import.md. *@
+@* Import a recipe from a link, from pasted text or from photos. The link goes to the server, which reads the
+   page's recipe data. Pasted text goes to the server, where an AI reads it; when the AI is not available, the
+   browser parser reads the text. One to three photos of ONE recipe also go to the server, where an AI reads them
+   in the background: the member goes to Home, where the read is a card that becomes a draft (ImportJobCards).
+   Whichever way, the result opens in the editor as a draft the author finishes.
+   Docs: docs/features/import.md, docs/features/photo-import.md. *@
 
 <div class="page-top no-pull-refresh">
     <BackLink Href="recipes/new" Target="@Text["NewRecipeTitle"]" />
@@ -64,8 +66,8 @@ else
     <div role="tabpanel" id="panel-photo" aria-labelledby="tab-photo" hidden="@(_tab != Way.Photo)">
         <div class="field">
             <label class="field-label" for="import-photo">@Words["PhotoLabel"]</label>
-            <input id="import-photo" class="input" type="file" accept="image/*" aria-describedby="@Described("photo-hint")" aria-invalid="@Invalid" />
-            <p class="field-hint" id="photo-hint">@Words["PhotoHint"]</p>
+            <input id="import-photo" class="input" type="file" accept="image/*" multiple aria-describedby="@Described("photo-hint")" aria-invalid="@Invalid" />
+            <p class="field-hint" id="photo-hint"><strong>@Words["PhotoOneRecipe"]</strong> @Words["PhotoHint"]</p>
         </div>
         <LanguageChoice Name="import-language-photo" Auto="true" @bind-Value="_language" Hint="@Words["LanguageHint"].Value" />
         <button type="button" class="button button-primary button-wide" aria-disabled="@(_busy ? "true" : null)" @onclick="ImportAsync">@Label</button>
@@ -178,21 +180,25 @@ else
         _busy = true;
         try
         {
+            if (_tab == Way.Photo)
+            {
+                await StartPhotosAsync();
+                return;
+            }
+
             // The catalogue and the grams per cup are asked together with the link, so the import waits once.
             var catalogueCall = Recipes.IngredientsAsync();
             var gramsCall = Import.GramsPerCupAsync();
             var linkCall = _tab == Way.Link ? Import.LinkAsync(link) : null;
-            // A photo and pasted text go to the AI; the parser reads the text when the AI is not available.
-            var photoCall = _tab == Way.Photo ? Import.PhotoAsync("import-photo") : null;
+            // Pasted text always goes to the AI; the parser reads it inside ReadAiText when the AI is not available.
             var textCall = _tab == Way.Text ? Import.TextAsync(text) : null;
             var catalogue = await catalogueCall;
             var grams = await gramsCall;
             var linked = linkCall is null ? null : await linkCall;
-            var photo = photoCall is null ? (PhotoReading?)null : await photoCall;
             var aiText = textCall is null ? null : await textCall;
 
             if (catalogue.Outcome == ApiOutcome.SignedOut || grams.Outcome == ApiOutcome.SignedOut || linked?.Outcome == ApiOutcome.SignedOut
-                || photo?.Answer?.Outcome == ApiOutcome.SignedOut || aiText?.Outcome == ApiOutcome.SignedOut)
+                || aiText?.Outcome == ApiOutcome.SignedOut)
             {
                 _signedOut = true;
                 return;
@@ -205,7 +211,7 @@ else
             }
 
             // The text tab always has its AI call; the parser reads the text inside ReadAiText when the AI is not available.
-            var recipe = linked is not null ? ReadLink(linked) : photo is { } read ? ReadPhoto(read) : ReadAiText(text, aiText!);
+            var recipe = linked is not null ? ReadLink(linked) : ReadAiText(text, aiText!);
             if (recipe is null)
                 return;
 
@@ -259,21 +265,29 @@ else
         return parsed;
     }
 
-    private ImportedRecipe? ReadPhoto(PhotoReading reading)
+    // The photos are read in the background, as a job. The member goes to Home, where the job is the first card of the list.
+    private async Task StartPhotosAsync()
     {
-        if (reading.NoFile)
+        var started = await Import.PhotoAsync("import-photo");
+        if (started.Refused?.Outcome == ApiOutcome.SignedOut)
         {
-            _error = Words["ErrNoPhoto"];
-            return null;
+            _signedOut = true;
+            return;
         }
 
-        if (reading.Answer is not { } answer)
+        if (started.JobId is not null)
         {
-            _error = Words["ErrPhotoUnreadable"];
-            return null;
+            Navigation.BackOrTo("");
+            return;
         }
 
-        return ReadAi(answer);
+        if (started.Refused is { } refused)
+        {
+            ReadAi(refused);
+            return;
+        }
+
+        _error = started.NoFile ? Words["ErrNoPhoto"] : started.TooMany ? Words["ErrTooManyPhotos"] : Words["ErrPhotoUnreadable"];
     }
 
     // Returns null, with the error set, when the AI gave no recipe.
@@ -284,14 +298,7 @@ else
 
         _error = result.Outcome switch
         {
-            ApiOutcome.Invalid => result.Value?.Reason switch
-            {
-                AiImportReason.NotSetUp => Words["ErrAiNotSetUp"],
-                AiImportReason.Paused => Words["ErrAiPaused"],
-                AiImportReason.Busy => Words["ErrAiBusy"],
-                AiImportReason.NoRecipe => Words["ErrAiNoRecipe"],
-                _ => Words["ErrAiFailed"],
-            },
+            ApiOutcome.Invalid => AiReasonText.Of(Words, result.Value?.Reason),
             ApiOutcome.TooMany => $"{Words["ErrAiTooMany"]} {AccountText.TryAgain(Text, result.RetryAfter)}",
             _ => Words["ErrAiFailed"],
         };

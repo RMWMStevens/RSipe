@@ -1,0 +1,143 @@
+@using RSipe.Lib.Import
+@implements IDisposable
+@inject ImportJobApi Jobs
+@inject IJSRuntime Js
+@inject IStringLocalizer<Strings> Text
+@inject IStringLocalizer<ImportStrings> Words
+
+@* The member's photo imports, as the first cards of the recipe list on Home (docs/features/photo-import.md). A job that reads is a
+   card that is not a link; a done job is a link to its draft; a failed one gives the reason, Try again and Remove. While a job
+   reads, the cards ask for the list every few seconds (ImportJobPoller), and only while the page is visible. The text of each card's
+   state is in a status region outside the link-or-card branch, so it stays in the page when the state changes and a screen reader
+   announces the change. *@
+
+@if (_jobs is { Length: > 0 })
+{
+    <ul class="recipe-list import-jobs">
+        @foreach (var job in _jobs)
+        {
+            <li @key="job.Id" class="import-job" data-state="@job.Status">
+                <span class="visually-hidden" role="status">@StateText(job)</span>
+                @if (job.Status == ImportJobStatus.Done)
+                {
+                    <a class="recipe-card" href="@($"recipes/import/{job.Id}")">
+                        <span class="recipe-card-title">
+                            <span class="recipe-card-name">@NameOf(job)</span>
+                            <span class="badge-draft">@Text["Draft"]</span>
+                        </span>
+                        <span class="recipe-card-meta" aria-hidden="true">@StateText(job)</span>
+                    </a>
+                }
+                else
+                {
+                    <div class="recipe-card">
+                        <span class="recipe-card-title">
+                            <span class="recipe-card-name">@Words["JobNoName"]</span>
+                        </span>
+                        <span class="recipe-card-meta" aria-hidden="true">@StateText(job)</span>
+                        @if (job.Status == ImportJobStatus.Reading)
+                        {
+                            <span class="recipe-card-meta import-job-time" aria-hidden="true">@Elapsed(job.Seconds)</span>
+                        }
+                    </div>
+                }
+                @if (job.Status != ImportJobStatus.Reading)
+                {
+                    <div class="import-job-actions">
+                        @if (job.Status == ImportJobStatus.Failed)
+                        {
+                            <a class="button button-outline" href="recipes/import">@Words["JobTryAgain"]</a>
+                        }
+                        <button type="button" class="button button-outline" @onclick="() => RemoveAsync(job.Id)">@Words["JobRemove"]</button>
+                    </div>
+                }
+            </li>
+        }
+    </ul>
+}
+<p class="note import-jobs-error" role="alert">@(_removeFailed ? Words["JobRemoveFailed"].Value : "")</p>
+
+@code {
+    private readonly CancellationTokenSource _stop = new();
+    private ImportJobSummary[]? _jobs;
+    private bool _removeFailed;
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        // After the first render, so the list of recipes shows before this call is made.
+        if (firstRender)
+        {
+            await LoadAsync();
+        }
+    }
+
+    public void Dispose()
+    {
+        _stop.Cancel();
+        _stop.Dispose();
+    }
+
+    private string NameOf(ImportJobSummary job) => string.IsNullOrWhiteSpace(job.RecipeName) ? Words["JobNoName"] : job.RecipeName.Trim();
+
+    private string StateText(ImportJobSummary job) => job.Status switch
+    {
+        ImportJobStatus.Reading => job.PhotoCount == 1 ? Words["JobReadingOne"] : Words["JobReadingMany", job.PhotoCount],
+        ImportJobStatus.Done => Words["JobReady"],
+        _ => AiReasonText.Of(Words, job.Reason),
+    };
+
+    private static string Elapsed(int seconds) => $"{seconds / 60}:{seconds % 60:00}";
+
+    // Asks for the list once, then starts the loop when a job reads.
+    private async Task LoadAsync()
+    {
+        await RefreshAsync();
+        if (_jobs is not null && Reading(_jobs))
+        {
+            _ = PollAsync();
+        }
+    }
+
+    private async Task PollAsync()
+    {
+        try
+        {
+            await ImportJobPoller.RunAsync(RefreshAsync, PageIsVisible, _stop.Token);
+        }
+        catch (Exception exception)
+        {
+            ClientErrorLogger.ReportHandled($"Asking for the photo imports again failed unexpectedly: {exception.Message}", exception.ToString());
+        }
+    }
+
+    // Returns true while a job reads, also when the call failed.
+    private async Task<bool> RefreshAsync()
+    {
+        var result = await Jobs.ListAsync();
+        if (_stop.IsCancellationRequested)
+            return false;
+
+        if (result.IsOk)
+        {
+            _jobs = result.Value;
+            StateHasChanged();
+            return Reading(_jobs!);
+        }
+
+        return result.Outcome != ApiOutcome.SignedOut && _jobs is not null && Reading(_jobs);
+    }
+
+    private static bool Reading(ImportJobSummary[] jobs) => jobs.Any(job => job.Status == ImportJobStatus.Reading);
+
+    private bool PageIsVisible() => !((IJSInProcessRuntime)Js).Invoke<bool>("rsipe.visibility.hidden");
+
+    private async Task RemoveAsync(int id)
+    {
+        var result = await Jobs.RemoveAsync(id);
+        _removeFailed = result.Outcome is not (ApiOutcome.Ok or ApiOutcome.NotFound);
+        if (!_removeFailed)
+        {
+            _jobs = _jobs?.Where(job => job.Id != id).ToArray();
+        }
+    }
+}

@@ -18,8 +18,11 @@ internal enum MistralFailure
     /// <summary>Too many calls (429).</summary>
     RateLimited,
 
-    /// <summary>A time-out, a network error or any other status.</summary>
+    /// <summary>A network error or any other status.</summary>
     Unavailable,
+
+    /// <summary>The call ran past its time-out.</summary>
+    TimedOut,
 }
 
 /// <summary>A failed call. The message holds the status or the kind of error only, never a body.</summary>
@@ -45,15 +48,16 @@ internal static class MistralChat
         message.Headers.Authorization = new AuthenticationHeaderValue("Bearer", settings.ApiKey);
 
         HttpResponseMessage response;
+        using var timeout = CancellationTokenSource.CreateLinkedTokenSource(cancellationToken);
+        timeout.CancelAfter(TimeSpan.FromSeconds(timeoutSeconds));
         try
         {
-            using var timeout = CancellationTokenSource.CreateLinkedTokenSource(cancellationToken);
-            timeout.CancelAfter(TimeSpan.FromSeconds(timeoutSeconds));
             response = await http.SendAsync(message, timeout.Token);
         }
         catch (Exception exception) when (exception is HttpRequestException or TaskCanceledException && !cancellationToken.IsCancellationRequested)
         {
-            throw new MistralCallException(MistralFailure.Unavailable, "The call did not finish: " + exception.GetType().Name, exception);
+            var failure = timeout.IsCancellationRequested ? MistralFailure.TimedOut : MistralFailure.Unavailable;
+            throw new MistralCallException(failure, "The call did not finish: " + exception.GetType().Name, exception);
         }
 
         using (response)
