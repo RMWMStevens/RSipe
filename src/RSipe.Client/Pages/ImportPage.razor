@@ -283,26 +283,22 @@ else
 
         if (started.Refused is { } refused)
         {
-            ReadAi(refused);
+            ShowAiError(refused);
             return;
         }
 
         _error = started.NoFile ? Words["ErrNoPhoto"] : started.TooMany ? Words["ErrTooManyPhotos"] : Words["ErrPhotoUnreadable"];
     }
 
-    // Returns null, with the error set, when the AI gave no recipe.
-    private ImportedRecipe? ReadAi(ApiResult<AiImportAnswer> result)
+    // Sets the error for a photo import the server refused.
+    private void ShowAiError(ApiResult<AiImportAnswer> refused)
     {
-        if (result.Outcome == ApiOutcome.Ok && result.Value?.Recipe is { } recipe)
-            return recipe;
-
-        _error = result.Outcome switch
+        _error = refused.Outcome switch
         {
-            ApiOutcome.Invalid => AiReasonText.Of(Words, result.Value?.Reason),
-            ApiOutcome.TooMany => $"{Words["ErrAiTooMany"]} {AccountText.TryAgain(Text, result.RetryAfter)}",
+            ApiOutcome.Invalid => AiReasonText.Of(Words, refused.Value?.Reason),
+            ApiOutcome.TooMany => $"{Words["ErrAiTooMany"]} {AccountText.TryAgain(Text, refused.RetryAfter)}",
             _ => Words["ErrAiFailed"],
         };
-        return null;
     }
 
     // Returns null, with the error set, when the server gave no recipe.
