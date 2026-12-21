@@ -136,7 +136,7 @@ Source: the features "Browser and tablet view" (records 1 to 5) and "Wide layout
 
 ## 12. How wide are the top bar's logo and buttons on a big screen?
 
-**Decision:** one width, 72rem, on every page, on a window wider than 74rem (1184 px), with the phone's offsets (Roel, 2026-12-21, from the autopilot question).
+**Decision:** one width, 72rem, on every page, on a window wider than 74rem, with the phone's offsets (Roel, 2026-12-21, from the autopilot question).
 
 **Alternatives**
 - **One width, 72rem (chosen):** they never move between pages, the start screen's logo cannot jump, one CSS rule; on a 40rem page they sit 256 px outside the column.

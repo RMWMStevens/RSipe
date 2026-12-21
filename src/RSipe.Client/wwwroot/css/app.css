@@ -94,7 +94,7 @@ body {
  * Two columns: "RSipe" at the start and the buttons at the end (the week plan, the shopping list and the account).
  * The static shell has the same link without the buttons, so "RSipe" does not move when Blazor takes over.
  * The side padding keeps the logo and the buttons to the wide pages' 72rem on a window wider than 74rem
- * (1184px), with the phone's offsets (the logo at the content's left edge, the buttons 8px past its right
+ * (1184px without a classic scrollbar), with the phone's offsets (the logo at the content's left edge, the buttons 8px past its right
  * edge); below that width it stays 0.5rem, as on a phone. The background and the bottom line stay full width.
  */
 .app-header {
@@ -237,7 +237,7 @@ button,
 
 /*
  * The side padding keeps the text and the buttons to the same 72rem as the top bar on a window wider
- * than 74rem (1184px): the text starts at the logo's left edge. Below that width it stays 1rem, as on a
+ * than 74rem (1184px without a classic scrollbar): the text starts at the logo's left edge. Below that width it stays 1rem, as on a
  * phone. The coloured background stays the full width of the window.
  */
 .banner {
