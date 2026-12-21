@@ -5,8 +5,8 @@ A member can start a recipe from one to three photos of one recipe, or from past
 ## What the user sees
 
 - **Photo tab** on the import page, after Link and Text: a file field (`accept="image/*" multiple`, 1 to 3 photos), the bold line "One import is one recipe.", a hint that says the photos are of one recipe in page order, read in the background by an AI service (Mistral, in the EU), and not stored, "Language of the recipe", and the Import button. No photo picked shows "Pick a photo first."; more than 3 shows "Pick at most 3 photos of one recipe." and sends nothing.
-- **After Import** the member goes to Home, where the import is the first card of the recipe list. A link or text import still opens the editor at once, as before.
-- **Text tab:** text with an ingredients or a steps heading is read in the browser, as before, and never leaves the device. Text with no heading goes to the AI instead, because the parser only guesses at it (`RecipeTextParser.HasHeadings`). A text read still waits on the page and stops after 25 s (see [Settings](#settings)).
+- **After Import** the member goes to Home, where the import is the first card of the recipe list. A link or text import still opens the editor at once.
+- **Text tab:** text with an ingredients or a steps heading is read in the browser and never leaves the device. Text with no heading goes to the AI instead, because the parser only guesses at it (`RecipeTextParser.HasHeadings`). A text read still waits on the page and stops after 25 s (see [Settings](#settings)).
 - **The cards on Home** (`ImportJobCards`, between the Pinned row and the list, in the All and Mine views, not in Others and not while a search text is set):
   - *Reading:* not a link, with `role="status"`, "Reading 1 photo…" or "Reading {n} photos…" and the time since the upload (m:ss). No button: a read cannot be stopped.
   - *Done:* a link with the read's recipe name (or "Recipe from photo") and the Draft badge. A tap opens the draft in the editor, with the import banner and the check marks, as a link import does. The first save deletes the job and its card; leaving without a save keeps the card.
@@ -26,7 +26,7 @@ A member can start a recipe from one to three photos of one recipe, or from past
 - **The sweep** (`ImportJobSweepService`, daily) deletes done and failed jobs 30 days after they finished, with the read they hold. A member who leaves loses their jobs (`AccountOrchestrator.RemoveAsync`).
 - **The push** (`ImportNoticeOrchestrator`) goes to every `PushSubscriptions` row of the member whose session is not past its lifetime, in the row's language, whether the row is a reminder, invitations or both. The payload is `PushMessage`: `title` and `body` (the words sit server-side in `ImportNoticeText`, as `InviteNoticeText` does), the tag `rsipe-import-{jobId}` and `opens` = `/app/`. A push service that answers 404 or 410 loses its row. The push lives one day at the push service while the device is away.
 - **The draft:** the Done card links to `/recipes/import/{id}` (`ImportJobPage`), which reads the job, the catalogue and the grams per cup together, builds the draft in the browser (`ImportDraftBuilder.Build`) and opens the editor (`RecipeEditor.StartImported`). The first save deletes the job (`RecipeEditor.TakeImportJob`); a failed delete leaves the card, which has Remove.
-- **Text:** `POST /api/v1/import/text` takes `{"text": "…"}` (JSON only, 1 to 20,000 characters, 400 otherwise) and calls the same reader, during the call, as before.
+- **Text:** `POST /api/v1/import/text` takes `{"text": "…"}` (JSON only, 1 to 20,000 characters, 400 otherwise) and calls the same reader during the call.
 
 ## The reader
 
@@ -51,7 +51,7 @@ Mistral 5 Flash is a preview model: under Mistral's terms the training opt-out a
 
 ## Logging
 
-One line per import at Information: `Import photo: job {JobId} queued, {Count} photos`, then `Import job {JobId}: read, {InputTokens} tokens in, {OutputTokens} out` (or `no recipe found`), and for text `Import text: read, …` as before; `Import photo: over the daily limit`; a warning for a failure, an error for a refused key or a read that threw unexpectedly; the push per device at Information and a failed one at Error. Never the photo, the text or the answer (`ImportJobApiTests`, `AiImportApiTests`).
+One line per import at Information: `Import photo: job {JobId} queued, {Count} photos`, then `Import job {JobId}: read, {InputTokens} tokens in, {OutputTokens} out` (or `no recipe found`), and for text `Import text: read, …`; `Import photo: over the daily limit`; a warning for a failure, an error for a refused key or a read that threw unexpectedly; the push per device at Information and a failed one at Error. Never the photo, the text or the answer (`ImportJobApiTests`, `AiImportApiTests`).
 
 ## Settings
 
@@ -66,7 +66,7 @@ Under `Mistral` ([translations](translations.md#the-provider) lists the others):
 
 ## The answer key
 
-The reader is checked against the real model, not in CI (`MistralRecipeReaderTests` and `AiImportApiTests` use a fake). On 2026-12-20 the real app read 10 printed synthetic cards and 3 pages of Dutch handwriting at the old one-photo size: 9 of 10 cards and 2 of 3 pages matched the answer key, in 2 to 22 s. The smaller per-photo sizes of a 2- or 3-photo import (480 and 320 KiB) are not yet measured; that check is a step before this change merges.
+The reader is checked against the real model, not in CI (`MistralRecipeReaderTests` and `AiImportApiTests` use a fake). On 2026-12-20 the real app read 10 printed synthetic cards and 3 pages of Dutch handwriting at 800 KiB for one photo: 9 of 10 cards and 2 of 3 pages matched the answer key, in 2 to 22 s. The smaller sizes of a 2- or 3-photo import (480 and 320 KiB) are not measured yet.
 
 ## Tests
 
