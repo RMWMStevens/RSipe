@@ -62,4 +62,59 @@
     <ServiceWorker Include="wwwroot\service-worker.js" PublishedContent="wwwroot\service-worker.published.js" />
   </ItemGroup>
 
+  <!--
+    Strips the comments from the CSS and JS under wwwroot at publish, so the shipped files shrink
+    (docs/features/deployment.md, "Download size"). Runs only in a Release publish: a build, a
+    test run and Development keep the readable source files and need no Node. The source files
+    stay untouched; the publish reads the stripped copies from obj/strip-comments, so the .br and
+    .gz copies, the fingerprints and the service worker's file list all come from the stripped
+    files. The script is .github/scripts/strip-comments.mjs.
+  -->
+  <PropertyGroup>
+    <StripCommentsDir>$(MSBuildProjectDirectory)\obj\strip-comments</StripCommentsDir>
+    <StripCommentsScript>$(MSBuildThisFileDirectory)..\..\.github\scripts\strip-comments.mjs</StripCommentsScript>
+    <!-- A publish reaches this project through several MSBuild calls, and not all of them pass
+         _IsPublishing on; the Blazor publish calls all pass _PublishingBlazorWasmProject. -->
+    <_StripCommentsAtPublish Condition="'$(Configuration)' == 'Release' and ('$(_IsPublishing)' == 'true' or '$(_PublishingBlazorWasmProject)' == 'true')">true</_StripCommentsAtPublish>
+  </PropertyGroup>
+
+  <Target Name="StripWwwrootCommentsAtPublish" BeforeTargets="ResolveProjectStaticWebAssets" Condition="'$(_StripCommentsAtPublish)' == 'true'">
+    <Exec Command="node --version" IgnoreExitCode="true" StandardOutputImportance="Low" ConsoleToMSBuild="false">
+      <Output TaskParameter="ExitCode" PropertyName="_StripCommentsNodeExitCode" />
+    </Exec>
+    <Error Condition="'$(_StripCommentsNodeExitCode)' != '0'"
+           Text="Node.js is needed to publish: it strips the comments from the wwwroot CSS and JS. Install it, for example with: winget install OpenJS.NodeJS.LTS" />
+    <Exec Command="node &quot;$(StripCommentsScript)&quot; &quot;$(MSBuildProjectDirectory)\wwwroot&quot; &quot;$(StripCommentsDir)&quot;" />
+
+    <ItemGroup>
+      <!-- The wwwroot CSS and JS that are content, without the service worker files: the SDK
+           publishes those through the ServiceWorker item, updated below. -->
+      <_StripCommentsSwap Include="@(Content)"
+                          Condition="$([System.String]::Copy('%(Content.Identity)').StartsWith('wwwroot\')) and ('%(Content.Extension)' == '.css' or '%(Content.Extension)' == '.js')" />
+      <_StripCommentsSwap Remove="@(ServiceWorker)" />
+      <_StripCommentsSwap Remove="@(ServiceWorker->'%(PublishedContent)')" />
+      <Content Remove="@(_StripCommentsSwap)" />
+      <!-- The stripped copy takes the URL of the file it replaces. -->
+      <Content Include="$(StripCommentsDir)\%(_StripCommentsSwap.RecursiveDir)%(_StripCommentsSwap.Filename)%(_StripCommentsSwap.Extension)"
+               Link="%(_StripCommentsSwap.Identity)"
+               CopyToPublishDirectory="PreserveNewest"
+               ExcludeFromSingleFile="true" />
+      <!-- The service worker files stay out of Content, as the SDK's _OmitServiceWorkerContent
+           does; this target runs first and has already retargeted PublishedContent, so the SDK's
+           own remove would miss the original published file. -->
+      <Content Remove="@(ServiceWorker)" />
+      <Content Remove="@(ServiceWorker->'%(PublishedContent)')" />
+      <ServiceWorker Update="@(ServiceWorker)" PublishedContent="$(StripCommentsDir)\service-worker.published.js" />
+    </ItemGroup>
+  </Target>
+
+  <!-- The publish calls that resolve the service worker do not all run the target above, so they
+       get the same PublishedContent update. The stripped file exists once the target above ran. -->
+  <Target Name="StripServiceWorkerAtPublish" BeforeTargets="ResolvePublishServiceWorkerStaticWebAssetsConfiguration"
+          Condition="'$(_StripCommentsAtPublish)' == 'true' and Exists('$(StripCommentsDir)\service-worker.published.js')">
+    <ItemGroup>
+      <ServiceWorker Update="@(ServiceWorker)" PublishedContent="$(StripCommentsDir)\service-worker.published.js" />
+    </ItemGroup>
+  </Target>
+
 </Project>
