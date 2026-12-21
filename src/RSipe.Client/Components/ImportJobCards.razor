@@ -61,7 +61,6 @@
     private readonly CancellationTokenSource _stop = new();
     private ImportJobSummary[]? _jobs;
     private bool _removeFailed;
-    private bool _polling;
 
     protected override async Task OnAfterRenderAsync(bool firstRender)
     {
@@ -93,9 +92,8 @@
     private async Task LoadAsync()
     {
         await RefreshAsync();
-        if (_jobs is not null && Reading(_jobs) && !_polling)
+        if (_jobs is not null && Reading(_jobs))
         {
-            _polling = true;
             _ = PollAsync();
         }
     }
@@ -109,10 +107,6 @@
         catch (Exception exception)
         {
             ClientErrorLogger.ReportHandled($"Asking for the photo imports again failed unexpectedly: {exception.Message}", exception.ToString());
-        }
-        finally
-        {
-            _polling = false;
         }
     }
 
