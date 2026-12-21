@@ -1,0 +1,53 @@
+{
+ "id": "nl-02",
+ "traps": [
+  "hutspot, Leidse, klapstuk (no plain English word)",
+  "kapucijners (marrowfat peas), katenspek, soepgroente",
+  "karnemelk, augurk",
+  "op een laag pitje, laten trekken, smeuïg, uitbakken, uitlekken, garen",
+  "tegen de draad in (across the grain)",
+  "1 tl, 2 el, ½ tl, 1 kopje, 1 liter, 200 ml, 200 graden, 2 cm, 1 cm",
+  "2 à 3 uur, 15 à 20 minuten"
+ ],
+ "request": {
+  "from": "nl",
+  "texts": {
+   "name": "Hutspot met klapstuk, kapucijners en karnemelksaus",
+   "description": "Leidse hutspot van winterpeen, uien en aardappelen, met mals klapstuk, geroosterde kapucijners met spekjes en een frisse saus van karnemelk. Voor 4 personen. Bevat melk, mosterd en selderij.",
+   "line:0:section": "Klapstuk",
+   "line:1:note": "in één stuk, met een randje vet",
+   "line:2:note": "grof gesneden",
+   "line:3:section": "Hutspot",
+   "line:4:note": "geschild en in blokjes van 2 cm",
+   "line:5:note": "kruimig",
+   "line:6:note": "op kamertemperatuur",
+   "line:7:section": "Kapucijners",
+   "line:8:note": "uit pot, afgespoeld en uitgelekt",
+   "line:9:note": "katenspek, in reepjes",
+   "line:10:note": "zuur, fijngehakt",
+   "line:11:section": "Karnemelksaus",
+   "line:12:note": "vol, niet mager",
+   "step:0": "Zet het klapstuk met de soepgroente, 1 tl peperkorrels en 1 liter water op. Breng aan de kook, schep het schuim eraf en laat het vlees 2 à 3 uur trekken op een laag pitje.",
+   "step:1": "Schep na 2 uur een kopje van het kookvocht af en leg de winterpeen, de uien en daarna de aardappelen op het vlees. Laat alles nog 30 minuten garen tot de aardappelen uit elkaar vallen.",
+   "step:2": "Haal het vlees eruit en laat het 10 minuten rusten onder folie. Giet de groenten af, maar bewaar het vocht.",
+   "step:3": "Stamp de groenten met een klontje boter en zoveel kookvocht dat de hutspot smeuïg wordt maar niet slap. Er mogen best nog stukjes peen in zitten.",
+   "step:4": "Verwarm de oven voor op 200 graden. Bak de spekjes in een droge koekenpan uit tot ze krokant zijn en laat ze uitlekken op keukenpapier.",
+   "step:5": "Schep de kapucijners met 2 el spekvet en ½ tl paprikapoeder om op een bakplaat en rooster ze 15 à 20 minuten in de oven, tot het velletje knapperig wordt.",
+   "step:6": "Roer voor de saus 200 ml karnemelk los met 1 el mosterd, 2 el fijngehakte augurk en een snufje suiker. Breng op smaak met zout en versgemalen peper.",
+   "step:7": "Snijd het klapstuk tegen de draad in plakken van 1 cm. Schep de hutspot op, leg het vlees erop en strooi de kapucijners en de spekjes erover. Geef de saus er apart bij."
+  },
+  "glossary": [
+   {"nl": "winterpeen", "en": "carrots"},
+   {"nl": "karnemelk", "en": "buttermilk"},
+   {"nl": "uien", "en": "onions"},
+   {"nl": "mosterd", "en": "mustard"}
+  ],
+  "names": {
+   "n0": {"name": "klapstuk", "from": "nl"},
+   "n1": {"name": "kapucijners", "from": "nl"},
+   "n2": {"name": "katenspek", "from": "nl"},
+   "n3": {"name": "augurk", "from": "nl"},
+   "n4": {"name": "soepgroente", "from": "nl"}
+  }
+ }
+}

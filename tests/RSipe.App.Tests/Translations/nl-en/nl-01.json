@@ -1,0 +1,56 @@
+{
+ "id": "nl-01",
+ "traps": [
+  "zuurkoolstamppot, draadjesvlees, sudderlapjes (no plain English word)",
+  "rookworst, Gelderse",
+  "een klontje boter, een snufje, een scheutje",
+  "aanbraden, afblussen, laten sudderen, garen, uitlekken",
+  "op een laag pitje (idiom: low heat)",
+  "2 el, 1 tl, ½ tl, 1 kopje, 1 liter, 800 g, 1 kilo, 2 cm",
+  "2 à 3 uur",
+  "speculaaskruiden in a stew",
+  "jus (gravy)"
+ ],
+ "request": {
+  "from": "nl",
+  "texts": {
+   "name": "Zuurkoolstamppot met draadjesvlees en rookworst",
+   "description": "Een ouderwetse winterpot zoals oma hem maakte: sudderlapjes die 2 à 3 uur op een laag pitje staan, zuurkool met kruimige aardappelen en een rookworst ernaast. Voor 4 personen. Bevat melk, gluten en mosterd.",
+   "line:0:section": "Draadjesvlees",
+   "line:1:note": "in lappen van 2 cm dik",
+   "line:2:note": "plus een klontje voor de stamppot",
+   "line:3:note": "gepeld, in halve ringen",
+   "line:4:note": "vers of gedroogd",
+   "line:5:note": "of half bouillon, half water",
+   "line:6:section": "Stamppot",
+   "line:7:note": "kruimig, geschild en in vieren",
+   "line:8:note": "vers van de markt, niet uit blik",
+   "line:9:note": "een scheutje, lauwwarm",
+   "line:10:note": "een snufje, versgeraspt",
+   "line:11:section": "Erbij",
+   "line:12:note": "Gelderse, ongeveer 275 g",
+   "line:13:note": "grove, naar smaak",
+   "step:0": "Dep 800 g sudderlapjes droog, bestrooi ze met zout en peper en wentel ze door 2 el bloem. Klop de overtollige bloem eraf.",
+   "step:1": "Verhit een klontje boter in een braadpan met een dikke bodem tot het schuim wegtrekt. Braad het vlees in twee porties rondom bruin aan. Niet alles tegelijk aanbraden, anders gaat het vlees koken in plaats van kleuren.",
+   "step:2": "Fruit de uien in het braadvet glazig. Blus af met 1 kopje water en een scheut azijn en schraap de aanbaksels los met een houten lepel.",
+   "step:3": "Doe het vlees terug in de pan met 1 liter bouillon, 2 laurierblaadjes, 4 kruidnagels en 1 tl speculaaskruiden. Laat het met de deksel op een kier 2 à 3 uur zachtjes sudderen, tot het vlees met een vork in draadjes uit elkaar valt.",
+   "step:4": "Kook intussen 1 kilo aardappelen in 20 minuten gaar in water met ½ tl zout. Laat de zuurkool in een vergiet uitlekken en knijp het vocht er met je handen uit.",
+   "step:5": "Leg de rookworst 20 minuten in water dat net niet kookt. Laat het water niet borrelen, anders springt het vel.",
+   "step:6": "Giet de aardappelen af en stamp ze grof met een klontje boter en een scheutje lauwe melk. Schep de zuurkool erdoor en laat alles op laag vuur nog 5 minuten garen. Breng op smaak met een snufje nootmuskaat.",
+   "step:7": "Maak in elke portie stamppot een kuiltje, schep er draadjesvlees met jus in en leg er plakken rookworst naast. Zet de mosterd op tafel."
+  },
+  "glossary": [
+   {"nl": "zuurkool", "en": "sauerkraut"},
+   {"nl": "aardappelen", "en": "potatoes"},
+   {"nl": "boter", "en": "butter"},
+   {"nl": "uien", "en": "onions"}
+  ],
+  "names": {
+   "n0": {"name": "sudderlapjes", "from": "nl"},
+   "n1": {"name": "rookworst", "from": "nl"},
+   "n2": {"name": "laurierblad", "from": "nl"},
+   "n3": {"name": "speculaaskruiden", "from": "nl"},
+   "n4": {"name": "runderbouillon", "from": "nl"}
+  }
+ }
+}

@@ -1,0 +1,51 @@
+{
+ "id": "nl-03",
+ "traps": [
+  "kwark, vla, vanillevla, beschuit, ontbijtkoek, boerenjongens, basterdsuiker",
+  "speculaaskruiden, Sinterklaas",
+  "slagroom lobbig kloppen (soft peaks), opstijven, spatelen",
+  "uitlekken",
+  "1 ½ tl (digit and fraction), 1 kopje, 500 g, 250 ml, 180 graden",
+  "2 à 3 uur, 8 à 10 minuten",
+  "custard uit een pakje"
+ ],
+ "request": {
+  "from": "nl",
+  "texts": {
+   "name": "Kwarkdessert met ontbijtkoek, vla en boerenjongens",
+   "description": "Een feestelijk toetje in glaasjes, voor Sinterklaas of de kerst: lagen van ontbijtkoek, luchtige kwark met speculaaskruiden, vanillevla en verkruimelde beschuit. Voor 6 glazen. Bevat melk, gluten en alcohol.",
+   "line:0:section": "Bodem",
+   "line:1:note": "oud mag, in blokjes",
+   "line:2:note": "verkruimeld",
+   "line:3:note": "lauw, sterk gezet",
+   "line:4:section": "Kwarkcrème",
+   "line:5:note": "volle, minstens 4 uur uitgelekt",
+   "line:6:note": "koud uit de koelkast",
+   "line:7:note": "zeef het als er klontjes in zitten",
+   "line:8:section": "Afwerking",
+   "line:9:note": "dikke vanillevla, geen custard uit een pakje",
+   "line:10:note": "op brandewijn, uitgelekt en grof gehakt",
+   "line:11:note": "een snufje, voor het knapperige randje",
+   "step:0": "Laat 500 g volle kwark minstens 4 uur uitlekken in een zeef met een theedoek, boven een kom in de koelkast. Zo wordt de crème steviger en loopt hij niet uit.",
+   "step:1": "Snijd de ontbijtkoek in blokjes van 1 cm en sprenkel er 1 kopje lauwe koffie over. Druk de blokjes in de glaasjes tot een bodem van 2 cm.",
+   "step:2": "Rooster de verkruimelde beschuit met 1 el boter en 1 el bruine basterdsuiker 8 à 10 minuten op 180 graden, tot de kruimels goudbruin zijn. Laat ze afkoelen.",
+   "step:3": "Klop 250 ml slagroom lobbig met 1 tl vanillesuiker. Lobbig is dikker dan vloeibaar, maar er blijven nog geen pieken staan.",
+   "step:4": "Roer de uitgelekte kwark glad met 3 el poedersuiker, 1 ½ tl speculaaskruiden en een snufje zout. Spatel de slagroom er in twee keer luchtig door.",
+   "step:5": "Schep op elke bodem 2 el kwarkcrème, dan een laagje vla, en herhaal dat. Eindig met kwarkcrème.",
+   "step:6": "Laat de glaasjes 2 à 3 uur opstijven in de koelkast. Strooi vlak voor het serveren de beschuitkruimels en de boerenjongens erover, anders worden de kruimels zacht."
+  },
+  "glossary": [
+   {"nl": "kwark", "en": "quark"},
+   {"nl": "slagroom", "en": "whipping cream"},
+   {"nl": "poedersuiker", "en": "icing sugar"},
+   {"nl": "boter", "en": "butter"}
+  ],
+  "names": {
+   "n0": {"name": "beschuit", "from": "nl"},
+   "n1": {"name": "ontbijtkoek", "from": "nl"},
+   "n2": {"name": "vanillevla", "from": "nl"},
+   "n3": {"name": "boerenjongens", "from": "nl"},
+   "n4": {"name": "bruine basterdsuiker", "from": "nl"}
+  }
+ }
+}

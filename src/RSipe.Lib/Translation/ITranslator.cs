@@ -17,11 +17,15 @@ public interface ITranslator
 /// <param name="Texts">The texts to translate, by key. All are in <paramref name="From"/>.</param>
 /// <param name="Glossary">The catalogue's names of the ingredients in the texts, so a step uses the word the ingredient list uses.</param>
 /// <param name="Names">Ingredient names that exist in one language only, each to be named in the other.</param>
+/// <param name="Previous">A fix call only: the first answer's texts for these keys, so the provider sees what it said before.</param>
+/// <param name="Flagged">A fix call only: the words or numbers a program found wrong in each text, by key.</param>
 public sealed record TranslationRequest(
     TextLanguage From,
     IReadOnlyDictionary<string, string> Texts,
     IReadOnlyList<GlossaryEntry> Glossary,
-    IReadOnlyList<NameToTranslate> Names);
+    IReadOnlyList<NameToTranslate> Names,
+    IReadOnlyDictionary<string, string>? Previous = null,
+    IReadOnlyDictionary<string, IReadOnlyList<string>>? Flagged = null);
 
 public sealed record GlossaryEntry(string Dutch, string English);
 

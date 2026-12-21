@@ -1,0 +1,11 @@
+{
+ "id": "hard-03",
+ "run": 3,
+ "status": 200,
+ "seconds": 38.0,
+ "usage": {
+  "prompt_tokens": 892,
+  "completion_tokens": 4693
+ },
+ "content": "{\n  \"texts\": {\n    \"name\": \"Koreaanse gefrituurde kip met gochujangglazuur en snelle kimchisla\",\n    \"description\": \"Dubbel gefrituurde vleugels met een plakkerig, pittig-zoet glazuur. De sla doorbreekt het rijke karakter. Voor 4 personen. Bevat soja, sesam en tarwe.\",\n    \"line:0:section\": \"Kip\",\n    \"line:1:note\": \"in drumettes en flats verdeeld\",\n    \"line:2:note\": \"of aardappelzetmeel\",\n    \"line:3:note\": \"indien nodig glutenvrij\",\n    \"line:4:section\": \"Glazuur\",\n    \"line:5:note\": \"Koreaanse rode chilipasta\",\n    \"line:6:note\": \"puur, niet 'gekruide rijstazijn'\",\n    \"line:7:note\": \"mirin of honing\",\n    \"line:8:note\": \"geroosterd\",\n    \"line:9:section\": \"Sla\",\n    \"line:10:note\": \"Chinese kool, fijn gesnipperd\",\n    \"line:11:note\": \"kant-en-klaar, uitgelekt en gehakt\",\n    \"line:12:note\": \"in julienne gesneden\",\n    \"step:0\": \"Dep de vleugels heel droog met keukenpapier. Schep ze om met zout, peper en het maïszetmeel tot ze er bestoven uitzien in plaats van nat.\",\n    \"step:1\": \"Verhit de olie in een diepe pan tot 150°C. Frituur de vleugels in porties 10 minuten en schep ze daarna op een rooster. Ze zullen er bleek uitzien; dat hoort zo.\",\n    \"step:2\": \"Verhit de olie tot 190°C. Frituur de vleugels opnieuw 4 tot 5 minuten, tot ze knisperen en hol klinken als je erop tikt. Laat ze uitlekken.\",\n    \"step:3\": \"Laat de gochujang, sojasaus, rijstazijn, mirin, knoflook en gember in een kleine steelpan 3 minuten sudderen, tot het aan een lepel blijft plakken en glanzend wordt. Laat het niet aanbranden.\",\n    \"step:4\": \"Schep de hete vleugels om met het glazuur tot elk hoekje gelakt is. Bestrooi met sesamzaadjes en in ringen gesneden lente-ui.\",\n    \"step:5\": \"Meng voor de sla de Chinese kool, kimchi, wortel en een scheutje vocht van de kimchi. Maak aan met sesamolie en een snufje suiker en laat 10 minuten slinken. Maak naar smaak af met zout, een scheutje limoensap of extra pit.\"\n  },\n  \"names\": {\n    \"n0\": \"gochujang\",\n    \"n1\": \"mirin\",\n    \"n2\": \"Chinese kool\",\n    \"n3\": \"kimchi\",\n    \"n4\": \"sesamzaadjes\"\n  }\n}"
+}

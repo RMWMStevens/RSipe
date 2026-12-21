@@ -25,4 +25,13 @@
     <ProjectReference Include="..\RSipe.Providers.WebPush\RSipe.Providers.WebPush.csproj" />
   </ItemGroup>
 
+  <ItemGroup>
+    <!-- The translation check's word lists: server only, loaded on first check, never in the client download. -->
+    <EmbeddedResource Include="Translations\WordLists\*.txt" LogicalName="RSipe.Translations.WordLists.%(Filename)%(Extension)" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <InternalsVisibleTo Include="RSipe.App.Tests" />
+  </ItemGroup>
+
 </Project>
