@@ -2,8 +2,9 @@
 #
 # Publishes RSipe the way the release is published: framework-dependent, because the server runs
 # Ubuntu's ASP.NET Core 10 runtime, which Ubuntu patches by itself. ci.yml uses it for the release,
-# and start-time.yml for both builds it compares, so they are built alike. Needs the wasm-tools
-# workload, and RUNTIME_ID as both workflows set it:
+# and start-time.yml for both builds it compares, so they are built alike. Needs Node on PATH (the
+# publish strips the wwwroot comments with it), the wasm-tools workload, and RUNTIME_ID as both
+# workflows set it:
 #
 #   RUNTIME_ID=linux-x64 bash .github/scripts/publish-app.sh <source tree> <output folder>
 #
