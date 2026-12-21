@@ -7,7 +7,7 @@ namespace RSipe.App.Tests;
 
 // The program check of a translated text against its source: letters outside the Latin script, numbers, units, and the
 // words of both languages. The rule tests use small in-memory lists; the recorded tests use the real embedded lists on
-// the kit's recorded replies of 2026-12-21 (invented recipes).
+// recorded test replies of 2026-12-21 (invented recipes).
 public sealed class TranslationCheckTests
 {
     private static readonly HashSet<string> NoAllowed = new(StringComparer.Ordinal);
@@ -257,7 +257,7 @@ public sealed class TranslationCheckTests
         Assert.Empty(OfKind(flags, TranslationFlagKind.Word));
     }
 
-    // R4, on the kit's 18 recorded Flash replies (English to Dutch): the known faults are flagged, no allow-list word is.
+    // R4, on the 18 recorded Flash replies of 2026-12-21 (English to Dutch): the known faults are flagged, no allow-list word is.
     [Fact]
     public void Flags_Dutch_TheRecordedFlashReplies_FlagTheKnownFaultsAndNoAllowListWord()
     {
@@ -295,7 +295,7 @@ public sealed class TranslationCheckTests
         }
     }
 
-    // R5, on the kit's 9 recorded Dutch runs (Dutch to English): "à" is flagged, and at most 1 false flag in 204 texts.
+    // R5, on the 9 recorded Dutch runs of 2026-12-21 (Dutch to English): "à" is flagged, and at most 1 false flag in 204 texts.
     [Fact]
     public void Flags_English_TheRecordedDutchRuns_FlagAAndAtMostOneFalseFlag()
     {
@@ -328,7 +328,7 @@ public sealed class TranslationCheckTests
 
     private sealed record RecordedRun(TranslationRequest Request, IReadOnlyDictionary<string, string> AnswerTexts);
 
-    // The kit's recorded runs of one direction: each run file with the request of its recipe (the data file of the same id).
+    // The recorded runs of one direction: each run file with the request of its recipe (the data file of the same id).
     private static List<RecordedRun> RecordedRuns(string direction)
     {
         var folder = Path.Combine(Repository.Root(), "tests", "RSipe.App.Tests", "Translations", direction);

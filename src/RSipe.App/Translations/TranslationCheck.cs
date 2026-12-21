@@ -26,9 +26,9 @@ public interface ITranslationCheck
 }
 
 /// <summary>
-/// The check of the kit's test runs of 2026-12-21 (check2.py and check3.py in projects/rsipe/20261221-flash-dutch-stress):
+/// The check as measured on recorded test replies of 2026-12-21:
 /// letters outside the Latin script, the numbers as a multiset, unit words with their number, and words that are not in the
-/// target language's list. A word of the source text never passes; the request's glossary and names do, as those checks did.
+/// target language's list. A word of the source text never passes; the request's glossary and names do, as that check did.
 /// </summary>
 public sealed class TranslationCheck : ITranslationCheck
 {
@@ -154,7 +154,8 @@ public sealed class TranslationCheck : ITranslationCheck
     }
 
     // The words of the request that pass in the target language: the allow list, the glossary's words both ways for a Dutch
-    // target and its English words only for an English target, and the names for a Dutch target, as the kit's checks did.
+    // target and its English words only for an English target, and the names for a Dutch target, as measured on the recorded
+    // replies of 2026-12-21.
     private static HashSet<string> AllowedWords(TranslationRequest request, TextLanguage target)
     {
         var allowed = new HashSet<string>(StringComparer.Ordinal);
@@ -237,7 +238,7 @@ public sealed class TranslationCheck : ITranslationCheck
         return words;
     }
 
-    // A letter outside the Latin script: the Latin blocks. The kit's Unicode name check came down to the same blocks, except at the
+    // A letter outside the Latin script: the Latin blocks. A Unicode name check comes down to the same blocks, except at the
     // margins: ª (U+00AA) and º (U+00BA) pass this range check where the name check flags them. Either way the letter is flagged,
     // here as a word.
     private static List<TranslationFlag> ScriptFlags(string text)

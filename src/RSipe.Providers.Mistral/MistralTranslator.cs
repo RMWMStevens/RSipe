@@ -29,7 +29,7 @@ public sealed class MistralTranslator(HttpClient http, IOptions<MistralOptions> 
         "grits is \"maïsgrits\" (never gries); bite (of a texture) is \"beet\" or \"stevigheid\"; a Dutch oven is a \"gietijzeren braadpan\". " +
         "Also: collard greens is \"kraagkool\" in Dutch, and boerenjongens is \"raisins in brandy\" and kapucijners is \"marrowfat peas\" in English.";
 
-    // The retry line of a fix call, measured in the kit's test runs of 2026-12-21 (run_step3.py): it fixed every caught fault.
+    // The retry line of a fix call, measured on recorded test replies of 2026-12-21: it fixed every caught fault.
     private const string RetryLine =
         " The user message also has \"previous\": your earlier translation of these texts, and \"flagged\": key to the words or numbers a program found in it. " +
         "Those are not in the target language, a typo, or a number or unit changed: translate again and fix them; " +

@@ -12,13 +12,13 @@ public static class WordLists
     private static readonly Lazy<HashSet<string>> DutchWords = new(() => Load(Folder + "opentaal-nl.txt", afterHeader: false));
     private static readonly Lazy<HashSet<string>> EnglishWords = new(LoadEnglish);
 
-    /// <summary>Loanwords the lists do not hold but Dutch cooks use as they are; fitted on the kit's test runs of 2026-12-21.</summary>
+    /// <summary>Loanwords the lists do not hold but Dutch cooks use as they are; fitted on recorded test replies of 2026-12-21.</summary>
     public static IReadOnlySet<string> DutchAllow { get; } = new HashSet<string>(StringComparer.Ordinal)
     {
         "hush", "puppies", "rub", "drumettes", "comfortfood", "lowcountry", "roux", "kimchi", "gochujang", "maïsgrits",
     };
 
-    /// <summary>Dutch dish and product names that English food writing keeps as they are; fitted on the kit's test runs of 2026-12-21.</summary>
+    /// <summary>Dutch dish and product names that English food writing keeps as they are; fitted on recorded test replies of 2026-12-21.</summary>
     public static IReadOnlySet<string> EnglishAllow { get; } = new HashSet<string>(StringComparer.Ordinal)
     {
         "stamppot", "hutspot", "rookworst", "speculaas", "ontbijtkoek", "beschuit", "vla", "sinterklaas", "gelderland", "gelderse", "gelders",
