@@ -168,7 +168,7 @@ public sealed class RecipeDraft
         [.. variation.Changes.Select(change => new RecipeVariationChange(change.Kind, change.From is null ? null : Lines.IndexOf(change.From), change.To is null ? null : Preview(change.To)))];
 
     // A line as the page shows it. An ingredient typed new has no id yet: one from its name keeps two of them apart.
-    private static RecipeIngredientLine Preview(LineDraft line)
+    internal static RecipeIngredientLine Preview(LineDraft line)
     {
         var ingredient = line.Ingredient;
         if (ingredient is null)

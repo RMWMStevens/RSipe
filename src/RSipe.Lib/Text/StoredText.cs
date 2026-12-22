@@ -17,4 +17,11 @@ public static class StoredText
     /// <summary>Reads digits only, so no sign, no space and no separator passes. Returns false when it is not a number that fits.</summary>
     public static bool TryNumber(string text, out long value) =>
         long.TryParse(text, NumberStyles.None, CultureInfo.InvariantCulture, out value);
+
+    /// <summary>
+    /// Reads a recipe's id: a server id, or the negative id of a recipe that is only on this device. Returns false for zero,
+    /// and for a text with a plus sign or a space.
+    /// </summary>
+    public static bool TryRecipeId(string text, out int id) =>
+        int.TryParse(text, NumberStyles.AllowLeadingSign, CultureInfo.InvariantCulture, out id) && id != 0 && text[0] != '+';
 }

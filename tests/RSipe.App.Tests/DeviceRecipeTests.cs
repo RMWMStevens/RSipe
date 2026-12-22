@@ -1,0 +1,113 @@
+using System.Net;
+using Microsoft.Extensions.Logging.Abstractions;
+using RSipe.App.Tests.Support;
+using RSipe.Client.Services;
+using RSipe.Lib.Accounts;
+using RSipe.Lib.Recipes;
+using RSipe.Lib.Shopping;
+
+namespace RSipe.App.Tests;
+
+/// <summary>What only this device has (docs/features/offline-drafts.md): the form as kept, the recipe the pages show of it, and the ingredient list.</summary>
+public sealed class DeviceRecipeTests
+{
+    private static RecipeDraft Draft()
+    {
+        var draft = new RecipeDraft { Name = "Soup", YieldText = "4", Language = "en" };
+        draft.Lines.Add(new LineDraft { AmountText = "200", Unit = Unit.Gram, NewName = "Lentils", Note = "red" });
+        draft.Steps.Add(new StepDraft { Text = "Boil.", MinutesText = "20" });
+        draft.Steps.Add(new StepDraft { Text = "Blend.", MinutesText = "half" });
+        var variation = new VariationDraft { Name = "Without" };
+        variation.Changes.Add(new ChangeDraft(VariationChangeKind.LeaveOut, draft.Lines[0], null));
+        variation.Steps.Add(new VariationStepDraft(new StepDraft { Text = "Mash." }, draft.Steps[1], null));
+        draft.Variations.Add(variation);
+        return draft;
+    }
+
+    [Fact]
+    public void StoredForm_AfterAReload_KeepsTheTextsAsTypedAndTheLinks()
+    {
+        var store = RecipeKit.Device(out var storage);
+        store.Put(new DeviceRecipe { Id = -1, Form = StoredForm.Of(Draft()), HasTyping = true });
+
+        var draft = RecipeKit.Device(storage).Find(-1)!.Form.ToDraft();
+
+        Assert.Equal("half", draft.Steps[1].MinutesText);
+        Assert.Same(draft.Lines[0], draft.Variations[0].Changes[0].From);
+        Assert.Same(draft.Steps[1], draft.Variations[0].Steps[0].Replaces);
+        Assert.Null(draft.Variations[0].Steps[0].After);
+    }
+
+    [Fact]
+    public async Task GetAsync_ForANegativeId_ShowsTheKeptFormAsTheMembersDraft_WithoutACall()
+    {
+        var store = RecipeKit.Device(out var storage);
+        store.Put(new DeviceRecipe { Id = -1, Form = StoredForm.Of(Draft()), Queued = null });
+        var copies = new RecipeCopies(null!, null!, new RecipeListStore(storage), null!, new RecipeMemory(), RecipeKit.Account(storage), store);
+
+        var result = await copies.GetAsync(-1);
+
+        var recipe = result.Value!;
+        Assert.True(recipe is { IsDraft: true, IsMine: true, Name: "Soup", YieldAmount: 4, ReadyInMinutes: 20 });
+        Assert.Equal("red", Assert.Single(recipe.Ingredients).Note);
+        Assert.Equal(2, recipe.Steps.Count);
+        Assert.Equal(1, Assert.Single(recipe.Variations).Steps[0].ReplacesStep);
+        Assert.Equal(ApiOutcome.NotFound, (await copies.GetAsync(-2)).Outcome);
+    }
+
+    [Fact]
+    public async Task IngredientsAsync_WithoutAConnection_GivesTheKeptList()
+    {
+        var kept = new KeptIngredients(new FakeStorage());
+        var server = new OutboxKit.FakeServer();
+        var http = new HttpClient(server) { BaseAddress = new Uri("http://localhost") };
+        var status = new OutboxKit.FakeStatus { Unreachable = true };
+        kept.Keep([new IngredientName(1, "linzen", null, "lentils", null)]);
+        var api = new RecipeApi(http, NullLogger<RecipeApi>.Instance, new RecipeMemory(), RecipeKit.Eating(http), status, kept);
+
+        var result = await api.IngredientsAsync();
+
+        Assert.True(result is { Outcome: ApiOutcome.Ok, FromCopy: true });
+        Assert.Equal("lentils", Assert.Single(result.Value!).NameEn);
+    }
+
+    [Fact]
+    public async Task SessionEnd_ForgetsTheUnsentRecipesAndTheIngredientList()
+    {
+        var store = RecipeKit.Device(out var storage);
+        var kept = new KeptIngredients(storage);
+        store.Put(new DeviceRecipe { Id = -1, Form = StoredForm.Of(Draft()) });
+        kept.Keep([new IngredientName(1, "linzen", null, null, null)]);
+
+        await RecipeKit.Account(storage).SignedOutAsync();
+
+        Assert.Empty(store.All);
+        Assert.Null(kept.Ingredients);
+    }
+
+    [Fact]
+    public void SignedIn_AsAnotherMemberWithoutASignOut_ForgetsTheLastOnesUnsentRecipes()
+    {
+        var store = RecipeKit.Device(out var storage);
+        var account = RecipeKit.Account(storage);
+        account.SignedIn(new Me(7, "Ann", "ann@example.com", UserRole.Member));
+        store.Put(new DeviceRecipe { Id = -1, Form = StoredForm.Of(Draft()) });
+
+        account.SignedIn(new Me(7, "Ann", "ann@example.com", UserRole.Member));
+        Assert.Single(store.All);
+        account.SignedIn(new Me(8, "Ben", "ben@example.com", UserRole.Member));
+
+        Assert.Empty(store.All);
+    }
+
+    [Fact]
+    public void Rename_KeepsThePickUnderTheServersId()
+    {
+        var storage = new FakeStorage();
+        new ShoppingStore(storage).Set(-1, 4);
+
+        new ShoppingStore(storage).Rename(-1, 41);
+
+        Assert.Equal(41, Assert.Single(new ShoppingStore(storage).Picks).RecipeId);
+    }
+}

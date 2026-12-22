@@ -86,6 +86,17 @@ public sealed class ShoppingList
         return ShoppingSet.Added;
     }
 
+    /// <summary>Gives the pick of <paramref name="recipeId"/> the id <paramref name="newId"/>, in its place. False when it is not on the list.</summary>
+    public bool Rename(int recipeId, int newId)
+    {
+        var index = _picks.FindIndex(pick => pick.RecipeId == recipeId);
+        if (index < 0)
+            return false;
+
+        _picks[index] = _picks[index] with { RecipeId = newId };
+        return true;
+    }
+
     /// <summary>Takes a recipe off the list. The last one going takes the moved staples with it.</summary>
     public void Remove(int recipeId)
     {
@@ -112,7 +123,8 @@ public sealed class ShoppingList
     }
 
     private static bool IsValid(ShoppingPick pick) =>
-        pick.RecipeId >= 1 && ServingRules.IsStorable(pick.Servings)
+        // A negative id is a recipe that is only on this device.
+        pick.RecipeId != 0 && ServingRules.IsStorable(pick.Servings)
         && (pick.Variation is null || pick.Variation <= RecipeRules.VariationsMax)
         && (pick.VariationName is null || pick.VariationName.Length <= RecipeRules.VariationNameMax);
 }

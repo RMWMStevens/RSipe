@@ -1,4 +1,5 @@
 using System.Globalization;
+using System.Text.Json;
 using RSipe.Client.Components;
 using RSipe.Lib.Import;
 using RSipe.Lib.Photos;
@@ -35,6 +36,62 @@ public sealed class RecipeEditor
     /// <summary>The photo import job the draft was made from, until the first save; null for any other draft.</summary>
     private int? _importJobId;
 
+    // The form as the last Mark saw it, so typing since then shows.
+    private string? _marked;
+
+    public int? ImportJobId => _importJobId;
+
+    /// <summary>Returns true when the form differs from the last call, a load or a start. The call keeps the form as it is now.</summary>
+    public bool Mark()
+    {
+        var now = Draft is null ? null : JsonSerializer.Serialize(StoredForm.Of(Draft), DeviceJsonContext.Default.StoredForm);
+        if (now == _marked)
+            return false;
+
+        _marked = now;
+        return true;
+    }
+
+    /// <summary>
+    /// Starts with what the device keeps of a recipe, dropping anything typed before. <paramref name="server"/> is the
+    /// recipe as the server has it, for its photos, or <see langword="null"/> when there is none.
+    /// </summary>
+    public void Restore(DeviceRecipe kept, RecipeDetails? server = null)
+    {
+        if (server is null)
+        {
+            StartNew();
+        }
+        else
+        {
+            Load(server);
+        }
+
+        Draft = kept.Form.ToDraft();
+        Id = kept.Id == DeviceRecipe.Typing ? null : kept.Id;
+        Version = kept.Version;
+        IsPublished = kept.IsPublished;
+        _importJobId = kept.ImportJobId;
+        Mark();
+    }
+
+    /// <summary>A save of the recipe was kept on the device under <paramref name="id"/>.</summary>
+    public void KeptAs(int id)
+    {
+        Id = id;
+        Mark();
+    }
+
+    /// <summary>A save that was sent from the device landed. The recipe <paramref name="id"/> goes on as the server answered.</summary>
+    public void Landed(int id, RecipeDetails recipe, int version)
+    {
+        if (!Holds(id))
+            return;
+
+        Saved(recipe);
+        Version = version;
+    }
+
     public void StartNew()
     {
         Draft = new RecipeDraft { Language = RecipeText.Language };
@@ -44,6 +101,7 @@ public sealed class RecipeEditor
         IsPublished = false;
         Dish.Reset(null);
         Box.Reset(null);
+        Mark();
     }
 
     /// <summary>
@@ -112,6 +170,7 @@ public sealed class RecipeEditor
         IsPublished = !recipe.IsDraft;
         Dish.Reset(recipe.DishPhoto);
         Box.Reset(recipe.BoxPhoto);
+        Mark();
     }
 
     /// <summary>

@@ -18,7 +18,7 @@
         @* Covers the page while the menu is open: a tap outside the menu lands here and closes it. *@
         <div class="menu-backdrop" @onclick="Close"></div>
         <div id="@MenuId" class="popup-menu more-menu">
-            @if (Api.IsUnreachable)
+            @if (Api.IsUnreachable && (ShowShare || ShowPin))
             {
                 <p class="note">@Text["NeedsConnection"]</p>
             }
@@ -33,11 +33,14 @@
                 <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 9V3h10v6M7 18H4v-7a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v7h-3M7 14h10v7H7z" /></svg>
                 @Text["Print"]
             </button>
-            @* A filled pin while the recipe is pinned, and the word says what the row does. *@
-            <button type="button" class="more-row" aria-disabled="@(Api.IsUnreachable ? "true" : null)" @onclick="PinAsync">
-                <svg width="20" height="20" viewBox="0 0 24 24" fill="@(Pinned ? "currentColor" : "none")" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 3h6l-1 7 4 3v2H6v-2l4-3z" /><path d="M12 15v6" /></svg>
-                @Text[Pinned ? "Unpin" : "Pin"]
-            </button>
+            @if (ShowPin)
+            {
+                @* A filled pin while the recipe is pinned, and the word says what the row does. *@
+                <button type="button" class="more-row" aria-disabled="@(Api.IsUnreachable ? "true" : null)" @onclick="PinAsync">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="@(Pinned ? "currentColor" : "none")" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 3h6l-1 7 4 3v2H6v-2l4-3z" /><path d="M12 15v6" /></svg>
+                    @Text[Pinned ? "Unpin" : "Pin"]
+                </button>
+            }
         </div>
     }
 </div>
@@ -51,6 +54,10 @@
     /// <summary>True for a published recipe: a draft has no Share.</summary>
     [Parameter]
     public bool ShowShare { get; set; }
+
+    /// <summary>False for a recipe the server does not have: it can't be pinned.</summary>
+    [Parameter]
+    public bool ShowPin { get; set; } = true;
 
     /// <summary>True while the recipe is pinned: the row says Unpin and shows a filled pin.</summary>
     [Parameter]

@@ -359,7 +359,8 @@ else
         _gone = 0;
         for (var index = 0; index < picks.Length; index++)
         {
-            if (results[index] is { Outcome: ApiOutcome.Ok, Value: { IsDraft: false } recipe })
+            // A draft stays while it is the member's own, such as a recipe that waits on this device to be sent.
+            if (results[index] is { Outcome: ApiOutcome.Ok, Value: { } recipe } && (!recipe.IsDraft || recipe.IsMine))
             {
                 _sources[picks[index].RecipeId] = recipe;
                 loaded[picks[index].RecipeId] = Translations.View(recipe);

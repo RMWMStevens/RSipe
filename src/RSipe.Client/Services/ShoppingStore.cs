@@ -47,6 +47,15 @@ public sealed class ShoppingStore(BrowserStorage storage)
         Persist();
     }
 
+    /// <summary>A recipe made on this device got its id on the server: its pick goes on under that id.</summary>
+    public void Rename(int recipeId, int newId)
+    {
+        if (Load().Rename(recipeId, newId))
+        {
+            Persist();
+        }
+    }
+
     /// <summary>Moves a staple onto the list.</summary>
     public void MoveStaple(int ingredientId)
     {
