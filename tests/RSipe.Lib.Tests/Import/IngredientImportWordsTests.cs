@@ -202,6 +202,7 @@ public sealed class IngredientImportWordsTests
     [InlineData("1 can (400 g) chopped tomatoes", 1, Unit.None, ChoppedTomatoes, "can, 400 g", false)]
     [InlineData("200 g pak choi", 200, Unit.Gram, PakChoi, "", false)]
     [InlineData("200 g slices tomatoes", 200, Unit.Gram, Tomato, "slices", false)]
+    [InlineData("1 (400 g) pak tomatoes", 1, Unit.None, Tomato, "pak, 400 g", true)]
     public void Parse_ACountWordAfterAWeightOrABracket_GoesIntoTheNote(string line, int amount, Unit unit, int id, string note, bool check)
     {
         var parsed = Parse(line, "en");
