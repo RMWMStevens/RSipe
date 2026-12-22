@@ -184,7 +184,7 @@ Source: project notes and the features "Small whole-app fixes", "Seen nearby: CI
 
 **Replaces** [record 13](#13-may-the-download-budget-go-up-for-the-admin-ingredients-page).
 
-**Replaced by** [record 19](#19-may-the-download-budget-go-up-for-new-recipes-offline) (2026-12-22): 3100 KiB.
+**Replaced by** [record 20](#20-may-the-download-budget-go-up-for-new-recipes-offline) (2026-12-22): 3100 KiB.
 
 ## 15. What if the fixed tool's new start list is over the budget?
 
@@ -228,7 +228,7 @@ Source: project notes and the features "Small whole-app fixes", "Seen nearby: CI
 
 **Why:** PR 163 and PR 164 both met the budget edge. **Undo:** n/a.
 
-## 19. May the download budget go up for new recipes offline?
+## 20. May the download budget go up for new recipes offline?
 
 **Decision:** yes, to 3100 KiB (Roel, 2026-12-22, from the autopilot question). Device drafts and the outbox add about 56 KiB: local publishes gave 3016.1 KiB for `main` and 3072.2 KiB for the branch, and CI counts about 5 KiB more.
 
