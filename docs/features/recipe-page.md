@@ -61,6 +61,8 @@ Under the description (after the translation notice) a member sees "The admin re
 - **Add to my recipes** (or "Remove from my recipes" while the recipe is added) puts the recipe of another member on the member's own recipes, or takes it off: see [Added recipes](added-recipes.md#in-the-app). The row changes at once. When the API took the tap, a status line under the top row says "Added to your recipes." or "Removed from your recipes." (its own status region under the shopping line's, always in the page); a failed call puts the row back and shows a warning line instead.
 - **Add a variation** (a published recipe of another member only) is a link to `recipes/{id}/variations/new`, keeping `?from=find`: see [Contributed variations](contributed-variations.md#the-app). Like the Make it links it replaces the menu's own history entry, so Back from the editor comes back to the recipe.
 
+A recipe with a [season](seasons.md) has a third tile, "Season", after "Ready in".
+
 ## The More menu
 
 ```mermaid

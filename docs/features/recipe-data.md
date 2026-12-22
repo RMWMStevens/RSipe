@@ -39,6 +39,7 @@ erDiagram
         string NameNormalized
         string Description
         int Types "flags"
+        int Seasons "flags, 0: none"
         int YieldAmount
         int YieldUnit "people, pieces, tins"
         int ReadyInMinutes

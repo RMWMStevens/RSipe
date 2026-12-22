@@ -25,6 +25,7 @@ block-beta
 block-beta
     columns 1
     type["Type, any of these: (Dinner) (Lunch) … as many as fit on two lines, then (…)"]
+    season["Season, any of these: closed until opened, only with a recipe that has one"]
     ready["Ready in: two-handle slider from the shortest to the longest time of the recipes, shows 'Any time'"]
     status["Status: (All) (Published) (Draft), start screen only"]
     fits["[x] Fits my food rules (only with a diet or an avoid rule)"]
@@ -35,6 +36,7 @@ block-beta
 ```
 
 - **Type** is the editor's type picker, with the hint "(any of these)". A recipe matches when it has any of the chosen types. The first two lines hold as many types as fit, most common first, with a "…" button at the end of the second line that shows the rest on a third line (see [Recipe editor](recipe-editor.md#the-editor) for how the width is measured).
+- **Season** matches any of the picked seasons, see [Seasons](seasons.md#the-filter).
 - **Ready in** is a slider with two handles, a shortest and a longest time, and the range as text next to the label: "Any time", "Up to 45 min", "At least 20 min", "20 min to 1 h 15 min" or "Exactly 45 min". The steps grow: 5 minutes up to 1 hour, 15 minutes up to 2 hours, 30 minutes up to 4 hours, hours up to a day, then days up to 7 (`ReadySteps`, `RSipe.Lib`, 46 steps). The slider's two ends are the shortest and the longest ready-in time of the page's whole list, rounded out to a step. A handle at its end means no limit on that side. The handles cannot cross: a handle stops at the other one. With both limits on, the range then reads "Exactly …". Each handle is a native range input, so the arrow keys, Home and End move it. A limit that is on stays on the slider when the list changes. The slider shows only when at least two different times exist, or a limit is on. A recipe with no ready-in time drops out as soon as a limit is on.
 - **Must have** and **Leave out** are pickers like the editor's ingredient field, which suggests catalogue names in either language, also by their search words ([Recipe editor](recipe-editor.md#the-editor), page 2), at most 6 at a time. A pick becomes a removable chip. Each list holds at most 10 ingredients, and an ingredient is never in both lists. Escape in an open suggestion list closes only the list.
 - **Status** (start screen only): the radio chips All, Published and Draft ("Alles", "Gepubliceerd", "Concept"), All picked by default. It shows only while the list holds a draft or a status filter is on. Published or Draft counts as one filter and shows as a chip.
@@ -66,6 +68,7 @@ While the server has not answered, and when it fails, the page shows the matches
 | `q` | text, at most 100 characters | The search text. Ignored under two letters or digits; only the first 10 different words count |
 | `by` | `home`, `others`, `mine`, or a member id | `home`: own recipes (drafts too), pinned or added ones and the published ones of [group](groups.md#the-lists) members. `others`: published recipes of the rest. `mine`: own recipes. A member id: that member's published recipes. No `by`: every recipe the member may see (old cached apps use it). Any other word gives 400 |
 | `types` | the type flags as one number | Any of these types. 0 or an unknown flag gives 400 |
+| `seasons` | the [season bits](seasons.md#the-values) as one number | Any of these seasons. 0 or an unknown bit gives 400 |
 | `ready` | minutes, 1 to 10080 | Ready in at most this many minutes |
 | `readymin` | minutes, 1 to 10080, not more than `ready` when both are given | Ready in at least this many minutes. Without it, nothing changes: older apps send `ready` only. A value over `ready` gives 400 |
 | `with` | up to 10 ingredient ids, comma separated | The recipe has every one |

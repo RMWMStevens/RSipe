@@ -20,7 +20,7 @@ sequenceDiagram
         Page-->>Member: exactly the server's cards, their number in the title
     else the call fails (no network, server down)
         Page->>Local: Offline(list on the device, query)
-        Local-->>Page: name matches narrowed by Type, Ready in and Status
+        Local-->>Page: name matches narrowed by Type, Season, Ready in and Status
         Page-->>Member: those cards, "Searching names only"
         Note over Page,API: the health check reaches the API again, or the retry wait is over: the search runs again
     end
@@ -33,6 +33,7 @@ sequenceDiagram
 | Filter | On the device |
 |---|---|
 | Type | any of the picked types |
+| Season | any of the picked seasons |
 | Ready in | the shortest and the longest time; a recipe without a time drops out when a limit is on, as on the server |
 | Status | only drafts, or only published recipes |
 | Must have, Leave out, Fits my food rules | not applied: a summary has no ingredients, and the food rule flag is not kept on the device |
