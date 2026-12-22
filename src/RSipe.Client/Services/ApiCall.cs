@@ -12,7 +12,7 @@ namespace RSipe.Client.Services;
 /// Sends one API call and turns the answer into an <see cref="ApiResult{T}"/> instead of throwing,
 /// for the client's API classes (such as <see cref="RecipeApi"/> and <see cref="WeekApi"/>).
 /// A network error, a time-out or a 503 also marks the app offline in the <see cref="ApiStatus"/>. A 4xx
-/// is an answer from the server and does not.
+/// is an answer from the server and does not, and neither is a 503 with a problem body: the app itself sent it.
 /// </summary>
 internal static class ApiCall
 {
@@ -46,7 +46,8 @@ internal static class ApiCall
                 default:
                     if (OfStatus<T>(response.StatusCode, response.Headers.RetryAfter?.Delta) is { } known)
                     {
-                        if (known.Outcome == ApiOutcome.Unavailable)
+                        // A problem body is the app's own answer (the mail could not be sent). A server that is down sends HTML.
+                        if (known.Outcome == ApiOutcome.Unavailable && response.Content.Headers.ContentType?.MediaType != "application/problem+json")
                         {
                             status.ReportFailedCall();
                         }

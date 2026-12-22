@@ -16,22 +16,22 @@ public sealed class OfflineActionsMarkupTests
 
     // A whole server-only page: the reason shows instead of its content while offline.
     [Theory]
-    [InlineData("Pages/WeekPage.razor", "Api")]
-    [InlineData("Pages/GroupsPage.razor", "Api")]
-    [InlineData("Pages/GroupPage.razor", "Api")]
-    [InlineData("Pages/SwapsPage.razor", "Api")]
-    [InlineData("Pages/FoodRulesPage.razor", "Api")]
-    [InlineData("Pages/People.razor", "Api")]
-    [InlineData("Pages/ContributedVariationPage.razor", "Api")]
-    [InlineData("Pages/ImportPage.razor", "Api")]
-    [InlineData("Pages/IngredientsPage.razor", "Api")]
-    [InlineData("Scanning/ProductPage.razor", "Api")]
-    [InlineData("Components/SignInForm.razor", "Api")]
-    public void ServerPage_ShowsTheReasonInsteadOfItsContent(string file, string status)
+    [InlineData("Pages/WeekPage.razor")]
+    [InlineData("Pages/GroupsPage.razor")]
+    [InlineData("Pages/GroupPage.razor")]
+    [InlineData("Pages/SwapsPage.razor")]
+    [InlineData("Pages/FoodRulesPage.razor")]
+    [InlineData("Pages/People.razor")]
+    [InlineData("Pages/ContributedVariationPage.razor")]
+    [InlineData("Pages/ImportPage.razor")]
+    [InlineData("Pages/IngredientsPage.razor")]
+    [InlineData("Scanning/ProductPage.razor")]
+    [InlineData("Components/SignInForm.razor")]
+    public void ServerPage_ShowsTheReasonInsteadOfItsContent(string file)
     {
         var page = Read(file);
 
-        Assert.Contains($"{status}.IsUnreachable", page, StringComparison.Ordinal);
+        Assert.Contains("Api.IsUnreachable", page, StringComparison.Ordinal);
         Assert.Contains("NeedsConnection", page, StringComparison.Ordinal);
     }
 
@@ -69,6 +69,8 @@ public sealed class OfflineActionsMarkupTests
     [Theory]
     [InlineData("Pages/AccountPage.razor", "SignOutAsync")]
     [InlineData("Pages/AccountPage.razor", "SignOutEverywhereAsync")]
+    [InlineData("Pages/DeleteAccount.razor", "DeleteAsync")]
+    [InlineData("Components/EatingButton.razor", "OnClick")]
     [InlineData("Components/RecipeMoreMenu.razor", "ShareAsync")]
     [InlineData("Components/RecipeMoreMenu.razor", "PinAsync")]
     [InlineData("Components/RecipeAddMenu.razor", "WeekAsync")]
@@ -96,13 +98,10 @@ public sealed class OfflineActionsMarkupTests
     }
 
     [Fact]
-    public void StartScreen_EatingAndSettings_AreGated()
+    public void Settings_AreGated()
     {
-        var list = Read("Pages/RecipeList.razor");
         var settings = Read("Pages/SettingsPage.razor");
 
-        Assert.Contains("<OfflineGate>", list, StringComparison.Ordinal);
-        Assert.Contains("EatingButton", list, StringComparison.Ordinal);
         Assert.Contains("<OfflineGate>", settings, StringComparison.Ordinal);
         Assert.Contains("ReminderSettings", settings, StringComparison.Ordinal);
         Assert.Contains("InviteSettings", settings, StringComparison.Ordinal);

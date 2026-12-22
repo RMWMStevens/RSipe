@@ -170,7 +170,9 @@
     animation: motion-grow-in var(--motion-base) var(--motion-ease);
 }
 
-/* The Make it popup sits at the left of the pill row, so it grows from its top left corner (Components/MakeItPill.razor). */
+/* The Make it popup sits at the left of the pill row, and the offline panel at the left of the top bar, so they grow
+   from their top left corner (Components/MakeItPill.razor, Layout/ConnectionIcon.razor). */
+.popup-menu.connection-menu,
 .popup-menu.make-menu {
     transform-origin: 0 0;
 }

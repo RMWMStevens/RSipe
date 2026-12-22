@@ -41,7 +41,7 @@ else
 {
     @if (Api.IsUnreachable)
     {
-        <p class="note" role="alert">@Text["NeedsConnection"]</p>
+        <p class="note">@Text["NeedsConnection"]</p>
     }
 
     <EditorNotices IsStale="IsStale" Message="@Message" OtherErrors="OtherErrors().ToList()" OnReload="LoadAsync"

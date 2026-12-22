@@ -24,7 +24,7 @@
 
 @if (Api.IsUnreachable)
 {
-    <p class="note" role="alert">@Text["NeedsConnection"]</p>
+    <p class="note">@Text["NeedsConnection"]</p>
 }
 else if (!Account.IsSignedIn)
 {
@@ -214,6 +214,41 @@ else
 
     protected override async Task OnAfterRenderAsync(bool firstRender)
     {
+        // Offline the page shows only the reason, so the focus waits until the content is back.
+        if (!Api.IsUnreachable)
+        {
+            await MoveFocusAsync();
+        }
+
+        if (!firstRender)
+            return;
+
+        // The app can start on this page: then this is Blazor's first render.
+        StartTimes.RecordOnce();
+        await Task.Yield();
+        if (!Account.IsAdmin)
+            return;
+
+        var catalogue = Recipes.IngredientsAsync();
+        var swaps = SwapCalls.ListAsync();
+        var named = await catalogue;
+        // Only the checked ones: a new ingredient has no labels, so no rule could ever accept it as a swap.
+        _catalogue = [.. (named.Value ?? []).Where(ingredient => ingredient.Diet is not null && ingredient.Allergens is not null).OrderBy(ingredient => Label(ingredient), StringComparer.CurrentCultureIgnoreCase)];
+        var list = await swaps;
+        _loadFailed = !named.IsOk || !list.IsOk;
+        if (list.IsOk)
+        {
+            Swaps.Set(list.Value!);
+        }
+        if (named.Outcome == ApiOutcome.SignedOut || list.Outcome == ApiOutcome.SignedOut)
+        {
+            await Account.SessionEndedAsync();
+        }
+        StateHasChanged();
+    }
+
+    private async Task MoveFocusAsync()
+    {
         // A button that replaced itself had the focus: it falls to the page, so a button of the same swap takes it.
         var (edit, remove, form, title, arrow) = (_focusEdit, _focusRemove, _focusForm, _focusTitle, _focusArrow);
         (_focusEdit, _focusRemove, _focusForm, _focusTitle, _focusArrow) = (0, 0, 0, false, null);
@@ -247,32 +282,6 @@ else
         {
             await button.FocusAsync();
         }
-
-        if (!firstRender)
-            return;
-
-        // The app can start on this page: then this is Blazor's first render.
-        StartTimes.RecordOnce();
-        await Task.Yield();
-        if (!Account.IsAdmin)
-            return;
-
-        var catalogue = Recipes.IngredientsAsync();
-        var swaps = SwapCalls.ListAsync();
-        var named = await catalogue;
-        // Only the checked ones: a new ingredient has no labels, so no rule could ever accept it as a swap.
-        _catalogue = [.. (named.Value ?? []).Where(ingredient => ingredient.Diet is not null && ingredient.Allergens is not null).OrderBy(ingredient => Label(ingredient), StringComparer.CurrentCultureIgnoreCase)];
-        var list = await swaps;
-        _loadFailed = !named.IsOk || !list.IsOk;
-        if (list.IsOk)
-        {
-            Swaps.Set(list.Value!);
-        }
-        if (named.Outcome == ApiOutcome.SignedOut || list.Outcome == ApiOutcome.SignedOut)
-        {
-            await Account.SessionEndedAsync();
-        }
-        StateHasChanged();
     }
 
     // The swaps by the ingredient they replace, the groups by name; each group in its order.

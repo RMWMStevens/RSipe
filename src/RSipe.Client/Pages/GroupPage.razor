@@ -27,7 +27,7 @@
 
 @if (Api.IsUnreachable)
 {
-    <p class="note" role="alert">@Text["NeedsConnection"]</p>
+    <p class="note">@Text["NeedsConnection"]</p>
 }
 else if (!Account.IsSignedIn)
 {
@@ -265,6 +265,23 @@ else
             StartTimes.RecordOnce();
         }
 
+        // Offline the page shows only the reason, so the focus waits until the content is back.
+        if (!Api.IsUnreachable)
+        {
+            await MoveFocusAsync();
+        }
+
+        // Once, as soon as a member is signed in.
+        if (_loadStarted || !Account.IsSignedIn)
+            return;
+
+        _loadStarted = true;
+        await Task.Yield();
+        await LoadAsync();
+    }
+
+    private async Task MoveFocusAsync()
+    {
         if (_focusSearch)
         {
             _focusSearch = false;
@@ -309,14 +326,6 @@ else
             _focusLeave = false;
             await _leaveButton.FocusAsync();
         }
-
-        // Once, as soon as a member is signed in.
-        if (_loadStarted || !Account.IsSignedIn)
-            return;
-
-        _loadStarted = true;
-        await Task.Yield();
-        await LoadAsync();
     }
 
     private void AskDelete()

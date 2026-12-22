@@ -24,7 +24,7 @@
 
 @if (Api.IsUnreachable)
 {
-    <p class="note" role="alert">@Text["NeedsConnection"]</p>
+    <p class="note">@Text["NeedsConnection"]</p>
 }
 else if (!Account.IsSignedIn)
 {
@@ -220,6 +220,26 @@ else
 
     protected override async Task OnAfterRenderAsync(bool firstRender)
     {
+        // Offline the page shows only the reason, so the focus waits until the content is back.
+        if (!Api.IsUnreachable)
+        {
+            await MoveFocusAsync();
+        }
+
+        if (!firstRender)
+            return;
+
+        // The app can start on this page: then this is Blazor's first render.
+        StartTimes.RecordOnce();
+        await Task.Yield();
+        if (Account.IsAdmin)
+        {
+            await LoadAsync();
+        }
+    }
+
+    private async Task MoveFocusAsync()
+    {
         if (_focusAdd)
         {
             _focusAdd = false;
@@ -250,17 +270,6 @@ else
         {
             _focusSearch = false;
             await _searchInput.FocusAsync();
-        }
-
-        if (!firstRender)
-            return;
-
-        // The app can start on this page: then this is Blazor's first render.
-        StartTimes.RecordOnce();
-        await Task.Yield();
-        if (Account.IsAdmin)
-        {
-            await LoadAsync();
         }
     }
 

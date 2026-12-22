@@ -21,7 +21,7 @@ public enum ApiOutcome
     TooLarge,
     /// <summary>429: a limit is reached; <see cref="ApiResult{T}.RetryAfter"/> says for how long.</summary>
     TooMany,
-    /// <summary>503: the mail could not be sent.</summary>
+    /// <summary>503: the mail could not be sent, or the server is down.</summary>
     Unavailable,
     /// <summary>No answer, or an answer the app can't read.</summary>
     Failed,

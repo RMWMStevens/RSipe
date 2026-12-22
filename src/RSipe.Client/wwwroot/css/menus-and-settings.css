@@ -29,15 +29,16 @@
     box-shadow: 0 4px 16px var(--shadow);
 }
 
-/* The offline panel (Layout/ConnectionIcon.razor) hangs under the top bar across the window's width, so it
-   fits a phone whatever the icon's place; fixed, because the icon sits in the header's first cell. */
+/* The offline panel (Layout/ConnectionIcon.razor) hangs under the top bar: across a phone's width whatever the
+   icon's place, and on a wide window at most 28rem, at the left of the top bar's contents (the same edge as
+   .app-header's padding); fixed, because the icon sits in the header's first cell. */
 .connection-menu {
     position: fixed;
     top: 3.5rem;
-    left: 0.5rem;
+    left: max(0.5rem, calc((100% - 72rem) / 2 - 0.5rem));
     right: 0.5rem;
     width: auto;
-    max-width: none;
+    max-width: 28rem;
 }
 
 .page-top:has(.filters-wrap) {
