@@ -1,9 +1,9 @@
 @using RSipe.Lib.Recipes
 @inject IStringLocalizer<Strings> Text
 
-@* The recipe page's tiles: the type and the ready-in time. The recipe page and its loading look (RecipeLoading) both draw them. *@
+@* The recipe page's tiles: the type, the ready-in time and the season. The recipe page and its loading look (RecipeLoading) both draw them. *@
 
-@if (Types != RecipeTypes.None || ReadyInMinutes is not null)
+@if (Types != RecipeTypes.None || ReadyInMinutes is not null || Seasons != RecipeSeasons.None)
 {
     <dl class="tiles">
         @if (Types != RecipeTypes.None)
@@ -20,6 +20,13 @@
                 <dd>@RecipeText.Minutes(Text, readyIn)</dd>
             </div>
         }
+        @if (Seasons != RecipeSeasons.None)
+        {
+            <div class="tile">
+                <dt>@Text[RecipeSeasonOrder.Split(Seasons).Count() == 1 ? "SeasonLabel" : "SeasonsLabel"]</dt>
+                <dd>@RecipeText.Seasons(Text, Seasons)</dd>
+            </div>
+        }
     </dl>
 }
 
@@ -29,4 +36,7 @@
 
     [Parameter]
     public int? ReadyInMinutes { get; set; }
+
+    [Parameter]
+    public RecipeSeasons Seasons { get; set; }
 }

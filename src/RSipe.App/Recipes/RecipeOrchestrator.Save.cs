@@ -190,7 +190,7 @@ public sealed partial class RecipeOrchestrator
             return false;
 
         save = RemovedWords.Rewrite(save, swaps, used.Select(line => line.Ingredient));
-        var copy = new Recipe { Language = stored.Language, SourceBarcode = stored.SourceBarcode, Version = stored.Version };
+        var copy = new Recipe { Language = stored.Language, SourceBarcode = stored.SourceBarcode, Seasons = stored.Seasons, Version = stored.Version };
         Apply(copy, save, lines, targets);
         foreach (var line in copy.Ingredients)
         {
@@ -230,6 +230,7 @@ public sealed partial class RecipeOrchestrator
         recipe.NameNormalized = TextNormalizer.Normalize(recipe.Name);
         recipe.Description = Blank(save.Description);
         recipe.Types = save.Types;
+        recipe.Seasons = save.Seasons ?? recipe.Seasons;
         recipe.YieldAmount = save.YieldAmount;
         recipe.YieldUnit = save.YieldUnit;
         recipe.ReadyInMinutes = save.ReadyInMinutes;

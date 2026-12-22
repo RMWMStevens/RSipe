@@ -43,7 +43,8 @@ public sealed record RecipeDetails(
     int ContentStamp = 0,
     string? SourceBarcode = null,
     bool IsAdded = false,
-    IReadOnlyList<IngredientReplaced>? ReplacedIngredients = null)
+    IReadOnlyList<IngredientReplaced>? ReplacedIngredients = null,
+    RecipeSeasons Seasons = RecipeSeasons.None)
 {
     /// <summary>
     /// Returns the recipe as a reader in <paramref name="language"/> (<c>nl</c> or <c>en</c>) reads it: the translated copy, or the

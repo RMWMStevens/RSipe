@@ -42,6 +42,11 @@
                 var picked = type;
                 <li>@Chip(RecipeText.Type(Text, picked), () => { State.Types &= ~picked; })</li>
             }
+            @foreach (var season in RecipeSeasonOrder.Split(State.Seasons))
+            {
+                var picked = season;
+                <li>@Chip(RecipeText.Season(Text, picked), () => { State.Seasons &= ~picked; })</li>
+            }
             @if (State.ReadyMin is not null || State.ReadyMax is not null)
             {
                 <li>@Chip(RecipeText.ReadyRange(Text, State.ReadyMin, State.ReadyMax), () => { State.ReadyMin = null; State.ReadyMax = null; })</li>

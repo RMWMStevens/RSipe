@@ -66,6 +66,11 @@ public static class RecipeText
     /// <summary>"Breakfast, Lunch", most common type first.</summary>
     public static string Types(IStringLocalizer<Strings> text, RecipeTypes types) => RecipeWords.Types(Words(text), types);
 
+    public static string Season(IStringLocalizer<Strings> text, RecipeSeasons season) => text[$"Season{season}"];
+
+    /// <summary>"Summer, Christmas", the seasons first.</summary>
+    public static string Seasons(IStringLocalizer<Strings> text, RecipeSeasons seasons) => RecipeWords.Seasons(Words(text), seasons);
+
     // The lookup the shared recipe words (RecipeWords, also used by the share page) take.
     private static Func<string, string> Words(IStringLocalizer<Strings> text) => key => text[key];
 

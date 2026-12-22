@@ -56,6 +56,27 @@ public sealed partial class SharePageTests : SharePageBase
         Assert.DoesNotContain("Vegan", html, StringComparison.Ordinal);
     }
 
+    [Theory]
+    [InlineData(RecipeSeasons.Summer, "<dt>Season</dt><dd>Summer</dd>")]
+    [InlineData(RecipeSeasons.Winter | RecipeSeasons.Christmas, "<dt>Seasons</dt><dd>Winter, Christmas</dd>")]
+    [InlineData(RecipeSeasons.None, null)]
+    public async Task Page_ShowsTheSeasonsAsATile_AndNoneForNone(RecipeSeasons seasons, string? tile)
+    {
+        var recipe = await ShareKit.CreatePublishedAsync(_author, ShareKit.Satay("Seasonal satay") with { Seasons = seasons });
+        var link = await _author.MakeLinkAsync(recipe.Id);
+
+        var html = await _app.Visitor().GetStringAsync(new Uri(ShareKit.PathOf(link), UriKind.Relative), Token);
+
+        if (tile is null)
+        {
+            Assert.DoesNotContain("<dt>Season", html, StringComparison.Ordinal);
+        }
+        else
+        {
+            Assert.Contains(tile, html, StringComparison.Ordinal);
+        }
+    }
+
     [Fact]
     public async Task Page_WithLoginOff_Works()
     {

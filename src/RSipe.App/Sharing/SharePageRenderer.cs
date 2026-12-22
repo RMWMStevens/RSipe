@@ -232,6 +232,13 @@ public static class SharePageRenderer
         {
             Tile(html, text["ReadyIn"], text.Minutes(minutes));
         }
+
+        if (recipe.Seasons != RecipeSeasons.None)
+        {
+            var label = text[RecipeSeasonOrder.Split(recipe.Seasons).Count() == 1 ? "SeasonLabel" : "SeasonsLabel"];
+            Tile(html, label, text.Seasons(recipe.Seasons));
+        }
+
         Tile(html, text[$"Serves{recipe.YieldUnit}"], text.Yield(recipe.YieldAmount, recipe.YieldUnit));
         html.Append("</dl>\n");
     }
