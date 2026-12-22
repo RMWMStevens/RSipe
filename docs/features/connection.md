@@ -75,7 +75,7 @@ Find, the week plan, groups, swaps, food rules, the admin pages, the product pag
 
 When the app is stopped or restarting, Apache answers with `deploy/rsipe-fallback.html` and status 503: "RSipe is back in a moment", in Dutch and English. When the app hangs or crashes during a request, Apache answers 502 or 504, and Cloudflare shows its own error page instead. See [Deployment](deployment.md).
 
-Who sees it: a visitor of `/` or of a shared recipe, and someone who opens `/app/` in a browser that never ran the app. On a device that has the app, the service worker answers from the cache, so the app opens instead.
+Who sees it: a visitor of `/` or of a shared recipe, and someone who opens `/app/` in a browser that has not kept the app yet, from an earlier start or a visit to `/`. On a device that has the app, the service worker answers from the cache, so the app opens instead.
 
 The page shows the logo, the name, both sentences and a "Try again" button on a card, in the look Calm, light or dark as the device asks. The button is a link to the address the visitor asked for. The page loads nothing while the app is down: it has no script, the logo is SVG in the page, and the style is one `<style>` block, which the page's policy allows by its SHA-256 hash (see [Security headers](security-headers.md#the-fallback-page)). A change to that block needs the new hash in `deploy/rsipe-com-ssl.conf` and `deploy/tests/test-apache.sh`; `FallbackPageTests` says which. It also checks the colours against `css/app.css`, their contrast and that the page loads nothing.
 
