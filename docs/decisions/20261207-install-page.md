@@ -87,11 +87,11 @@ Source: the features "Install page", on 2026-12-07, "App without browser toolbar
 
 ## 9. Which theme do the landing page's pictures show?
 
-**Decision:** mainly the dark theme, with one comparison of dark next to light (Roel, 2026-12-22, a change request on the first version). Claude chose the start screen for the comparison, below the feature cards.
+**Decision:** mainly the dark theme, with one comparison of dark next to light (Roel, 2026-12-22, from a note line). Claude chose the start screen for the comparison, below the feature cards.
 
 **Alternatives**
-- **All light:** the first version, one set that reads well on a light and a dark page.
+- **Mainly dark, one comparison (chosen):** a visitor sees both themes, for one extra picture per language.
+- **All light:** one set, which reads well on a light and a dark page, but does not show the dark theme.
 - **All dark:** no extra picture, but a visitor does not see that a light theme exists.
-- **Mainly dark, one comparison (chosen).**
 
 **Why:** Roel's wish: "show mainly dark mode screenshots on the landing page, with one showcase of dark next to light". **Undo:** easy: the theme in `tools/landing-pictures/`, one block in each page and the pictures.

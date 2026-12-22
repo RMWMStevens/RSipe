@@ -179,11 +179,10 @@ async function take(language) {
     await visit('', '.recipe-card');
     await page.locator('.recipe-card-photo').nth(recipes.filter(recipe => recipe.photo).length - 1).waitFor();
     await shot('home');
-    // The same screen once more in light, to show next to the dark one. app.js sets this attribute from the stored theme.
-    const theme = value => page.evaluate(value => { document.documentElement.dataset.theme = value; }, value);
-    await theme('light');
+    // The same screen once more in light, to show next to the dark one. app.js sets this attribute from the
+    // stored theme, so the next page load is dark again.
+    await page.evaluate(() => { document.documentElement.dataset.theme = 'light'; });
     await shot('home-light');
-    await theme('dark');
     // Not the small blurred copy that shows first.
     await visit(`recipes/${ids.soup}`, '.recipe-photo:not(.recipe-photo-blur)');
     await shot('recipe');

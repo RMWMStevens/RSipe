@@ -139,14 +139,19 @@ header {
     gap: 1rem;
 }
 
-.phone {
+/* The frame of a tall picture, at the top and under "Dark or light". */
+.phone,
+.theme-pictures img {
     box-sizing: border-box;
-    width: 17.5rem;
-    max-width: calc(50% - 0.5rem);
     height: auto;
     border: 0.375rem solid var(--frame);
     border-radius: 1.75rem;
     background: var(--selected);
+}
+
+.phone {
+    width: 17.5rem;
+    max-width: calc(50% - 0.5rem);
 }
 
 .phone + .phone {
@@ -422,13 +427,8 @@ header {
 }
 
 .theme-pictures img {
-    box-sizing: border-box;
     width: 100%;
-    height: auto;
     margin-bottom: 0.5rem;
-    border: 0.375rem solid var(--frame);
-    border-radius: 1.75rem;
-    background: var(--selected);
 }
 
 @media (min-width: 56rem) {
