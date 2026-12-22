@@ -62,6 +62,7 @@ public sealed partial class ShareStyleTests(AppFactory factory) : IClassFixture<
         var text = dutch ? SharePageText.Dutch : SharePageText.English;
 
         Assert.NotEmpty(text.Types(RecipeTypeOrder.Defined));
+        Assert.NotEmpty(text.Seasons(RecipeSeasonOrder.Defined));
         foreach (var unit in Enum.GetValues<YieldUnit>())
         {
             Assert.NotEmpty(text.Yield(1, unit));

@@ -192,6 +192,16 @@ public sealed class RecipeRulesTests
     }
 
     [Fact]
+    public void CheckSave_UnknownSeasonBit_IsReported_AndNoSeasonsAtAllIsFine()
+    {
+        var errors = RecipeRules.CheckSave(Valid() with { Seasons = (RecipeSeasons)256 });
+
+        Assert.Equal(new RuleError("seasons", RecipeRule.UnknownValue), Assert.Single(errors));
+        Assert.Empty(RecipeRules.CheckPublish(Valid() with { Seasons = RecipeSeasons.None }));
+        Assert.Empty(RecipeRules.CheckPublish(Valid() with { Seasons = RecipeSeasons.Summer | RecipeSeasons.Christmas }));
+    }
+
+    [Fact]
     public void CheckSave_NewIngredient_NeedsNameAndLanguage()
     {
         var line = new RecipeIngredientSave(1m, Unit.Piece, null, " ", "de", null, null, false);

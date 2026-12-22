@@ -6,7 +6,7 @@
 @inject IStringLocalizer<FoodStrings> Food
 
 @* The filters in the popover of the Filters button (RecipeFiltersMenu): the cook (the Find page only: its Cook list holds
-   the members outside the member's groups), type, ready-in time, the status (the start screen only), the ingredients a recipe must have or leave out, and the switch "Fits my
+   the members outside the member's groups), type, season, ready-in time, the status (the start screen only), the ingredients a recipe must have or leave out, and the switch "Fits my
    food rules". It exists only while the popover is open, and loads the cooks (Find only), the catalogue and the food rules
    then, so a start that never opens it runs none of that (docs/fast-start.md). A change applies at once: the page searches
    after a short pause. *@
@@ -36,6 +36,12 @@
     }
 
     <TypePicker Value="State.Types" ValueChanged="PickTypesAsync" HintKey="AnyOfThese" />
+
+    @* Only with a recipe that has a season on the page's list, or while the filter is on. *@
+    @if (State.Seasons != RecipeSeasons.None || (SliderRecipes?.Any(recipe => recipe.Seasons != RecipeSeasons.None) ?? false))
+    {
+        <SeasonPicker Value="State.Seasons" ValueChanged="PickSeasonsAsync" HintKey="AnyOfThese" />
+    }
 
     @if (SliderSteps() is { } steps)
     {
@@ -108,7 +114,7 @@
 
     /// <summary>
     /// The page's whole list, not the search results: its ready-in times set the ends of the slider, so the ends stay put
-    /// while other filters change, and a draft in it shows the Status group.
+    /// while other filters change, a draft in it shows the Status group and a season in it the Season group.
     /// </summary>
     [Parameter]
     public IReadOnlyList<RecipeSummary>? SliderRecipes { get; set; }
@@ -201,6 +207,12 @@
     private async Task PickTypesAsync(RecipeTypes types)
     {
         State.Types = types;
+        await OnChanged.InvokeAsync();
+    }
+
+    private async Task PickSeasonsAsync(RecipeSeasons seasons)
+    {
+        State.Seasons = seasons;
         await OnChanged.InvokeAsync();
     }
 

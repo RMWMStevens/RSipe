@@ -47,6 +47,9 @@ public abstract class SearchApiBase : IAsyncLifetime
     // Adds a recipe straight to the database, each one a minute newer than the one before. The
     // ingredients are seed catalogue names in Dutch.
     protected Task<int> AddRecipeAsync(int author, string name, RecipeTypes types = RecipeTypes.Dinner, int? readyIn = null, bool published = true, params string[] ingredients) =>
+        AddSeasonRecipeAsync(author, name, RecipeSeasons.None, types, readyIn, published, ingredients);
+
+    protected Task<int> AddSeasonRecipeAsync(int author, string name, RecipeSeasons seasons, RecipeTypes types = RecipeTypes.Dinner, int? readyIn = null, bool published = true, params string[] ingredients) =>
         _app.WithDatabaseAsync(async database =>
         {
             var created = Start.AddMinutes(++_minute);
@@ -56,6 +59,7 @@ public abstract class SearchApiBase : IAsyncLifetime
                 Name = name,
                 NameNormalized = TextNormalizer.Normalize(name),
                 Types = types,
+                Seasons = seasons,
                 YieldAmount = 4,
                 ReadyInMinutes = readyIn,
                 CreatedAt = created,

@@ -3,7 +3,7 @@ namespace RSipe.Lib.Recipes;
 /// <summary>
 /// Matches a search against the recipe list kept on the device, so the start screen has name matches before the
 /// server answers, and still has them when the server does not. A <see cref="RecipeSummary"/> holds the name, the
-/// types, the ready-in time, the draft flag and the mine flag: no ingredients and no author id.
+/// types, the seasons, the ready-in time, the draft flag and the mine flag: no ingredients and no author id.
 /// </summary>
 public static class RecipeLocalSearch
 {
@@ -23,7 +23,7 @@ public static class RecipeLocalSearch
 
     /// <summary>
     /// For a search the server could not answer: the recipes that hold every search word in their name (all of them
-    /// with no search text), and keep to the filters a summary can check: Type (any of them), Ready in and Status.
+    /// with no search text), and keep to the filters a summary can check: Type and Season (any of them), Ready in and Status.
     /// A recipe without a ready-in time drops out when a limit is on, as on the server. The filters that
     /// <see cref="HasUncheckedFilters"/> names are not applied.
     /// </summary>
@@ -35,6 +35,7 @@ public static class RecipeLocalSearch
             .. recipes.Where(recipe =>
                 (words.Count == 0 || RecipeSorter.NameHolds(recipe, words))
                 && (query.Types == RecipeTypes.None || (recipe.Types & query.Types) != RecipeTypes.None)
+                && (query.Seasons == RecipeSeasons.None || (recipe.Seasons & query.Seasons) != RecipeSeasons.None)
                 && (query.ReadyMax is not { } longest || recipe.ReadyInMinutes <= longest)
                 && (query.ReadyMin is not { } shortest || recipe.ReadyInMinutes >= shortest)
                 && (query.Status == RecipeStatus.Any || recipe.IsDraft == (query.Status == RecipeStatus.Draft))),

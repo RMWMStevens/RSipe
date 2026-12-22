@@ -32,6 +32,14 @@ public sealed class RecipeCopyStoreTests
     }
 
     [Fact]
+    public async Task PutAsync_Recipe_KeepsTheSeasons()
+    {
+        await _store.PutAsync(RecipeKit.Details(5) with { Seasons = RecipeSeasons.Summer | RecipeSeasons.Christmas }, _store.Epoch);
+
+        Assert.Equal(RecipeSeasons.Summer | RecipeSeasons.Christmas, (await _store.GetAsync(5))!.Seasons);
+    }
+
+    [Fact]
     public async Task PutAsync_Recipe_KeepsThePackSizeOfALine()
     {
         var line = new RecipeIngredientLine(300, Unit.Gram, new IngredientName(1, "roomboter", null, "butter", null), null, null, false,

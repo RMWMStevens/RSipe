@@ -105,6 +105,8 @@ else
     }
     </div>
 
+    <SeasonHint Lines="Draft.Lines" Value="Draft.Seasons.GetValueOrDefault()" OnUse="season => Draft.Seasons = season" KeepsPlace />
+
     <MissingIngredients Missing="@missing[OpenTab]" OtherTabs="@OtherTabs(missing)" IsPublished="Editor.IsPublished" Alert="_alert" OnOpenTab="OpenTabAsync" />
 
     <div class="actions">
