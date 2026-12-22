@@ -125,7 +125,7 @@ html:has(.cook) {
 
 /*
  * No pull-to-refresh where a reload loses work or makes no sense: cooking mode (a swipe screen), the sign-in form (a new
- * code costs a mail) and whatever is marked .no-pull-refresh because it holds typed input in memory. `contain` stops the
+ * code costs a mail) and whatever is marked .no-pull-refresh because it holds work in memory only. `contain` stops the
  * refresh and keeps the overscroll glow. The other pages keep the browser's pull. An automatic app update also waits on
  * these pages (js/update.js). The list of pages: docs/features/app-updates.md, "Pull-to-refresh".
  */
