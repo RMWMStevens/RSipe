@@ -1,6 +1,6 @@
 # Start speed and the start animation
 
-Source: project notes and the features "Small whole-app fixes", "Seen nearby: CI, tools and tests", "Week plan, freezer reminders, add to shopping list", "Admin page for ingredients", "Nutrition per portion on recipes", "Bug list 2026-12-19", "Fix the download size check on main after the photo import merge", "Strip comments from the wwwroot CSS and JS at publish" and "Seen nearby 2026-12-21", 2026-12-07 to 2026-12-21. Only Roel's decisions are here.
+Source: project notes and the features "Small whole-app fixes", "Seen nearby: CI, tools and tests", "Week plan, freezer reminders, add to shopping list", "Admin page for ingredients", "Nutrition per portion on recipes", "Bug list 2026-12-19", "Fix the download size check on main after the photo import merge", "Strip comments from the wwwroot CSS and JS at publish" and "Seen nearby 2026-12-21", and the maintenance pass of 2026-12-22. Dates: 2026-12-07 to 2026-12-22. Only Roel's decisions are here.
 
 ## 1. What should the start animation do when the system asks for less motion?
 
@@ -225,3 +225,13 @@ Source: project notes and the features "Small whole-app fixes", "Seen nearby: CI
 - Leave it: the 3043 KiB trigger for a full CI run covers the risk.
 
 **Why:** PR 163 and PR 164 both met the budget edge. **Undo:** n/a.
+
+## 19. Do the removed code comments go back into the source?
+
+**Decision:** yes, restore them in the seven JS and CSS files they were taken from on 2026-12-21 to fit the download budget (Roel, 2026-12-22, from the autopilot question).
+
+**Alternatives**
+- **Yes, restore them (chosen):** the source explains itself again; comments that no longer match the code are fixed.
+- No, keep them out: the pick of 2026-12-21 stands, and the files stay without them.
+
+**Why:** the publish now strips comments by itself ([record 17](#17-how-do-the-clients-css-and-js-ship-without-their-comments)), so the shipped size no longer depends on them. **Undo:** easy, remove the comments again.
