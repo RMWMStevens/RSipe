@@ -186,7 +186,7 @@ legend.field-label {
 
 .cook-kicker {
     font-size: 0.875rem;
-    font-weight: 400;
+    font-weight: inherit;
     color: var(--muted);
 }
 
