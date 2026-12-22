@@ -11,7 +11,7 @@
 @inject IStringLocalizer<Strings> Text
 @inject IStringLocalizer<FoodStrings> Food
 
-@* The start screen: the member's own recipes (drafts too), the ones they pinned or added and the published ones of their groupmates, narrowed by the chips "All · Mine · Others". Its first render shows the list kept on the device,
+@* The start screen: the member's own recipes (drafts too), the ones they pinned or added and the published ones of their groupmates, narrowed by the button "All, Mine, Others" beside the sort button. The title holds the number of cards. Its first render shows the list kept on the device,
    read as plain text (docs/fast-start.md, rules 1 to 6); the fresh list follows after the first render. Signed out,
    it is the sign-in form, or "sign-in is coming" while the login is off. With a search or a filter
    on, it shows what the API found for them instead of the list, and until the API answers (or when it can't)
@@ -24,8 +24,28 @@
 else
 {
 <div class="recipes" data-list-state="@(Store.IsFresh ? "fresh" : "cached")">
+    @* What the cards below show, worked out first: the title holds their number. Until the server answers a search, and
+       after it failed, the cards are the recipes of the list on the device that match. Mine and Others list the pinned
+       recipes among the rest, so the Pinned row hides, as it does during a search. *@
+    @{
+        var listed = !Store.SignedOut && (Searching || Store.Recipes is { Count: > 0 });
+        var device = listed && Searching && Search.Results is null ? DeviceMatches() : [];
+        var found = Searching ? Search.Results ?? device : [];
+        IReadOnlyList<RecipeSummary> matches = found.Count > 0 ? Ordered(found, Search.Query.Words, Search.Results is not null) : [];
+        var narrowed = Picked != RecipeOwner.All;
+        List<RecipeSummary> pinned = listed && !Searching && !narrowed ? Pinned(Store.Recipes!) : [];
+        List<RecipeSummary> rest = listed && !Searching ? [.. Ordered(Store.Recipes!, null, Store.HasMarks).Where(recipe => narrowed || !recipe.IsPinned)] : [];
+        var cards = pinned.Count + rest.Count;
+        var count = !listed ? null : Searching ? SearchCount(matches.Count) : $"{cards}";
+    }
     <div class="page-top page-top-tight">
-        <h1>@Text["RecipesTitle"]</h1>
+        <h1 id="recipes-title" class="list-title" tabindex="-1" @ref="Title">
+            @Text["RecipesTitle"]
+            @if (count is not null)
+            {
+                <span class="title-count">@($" ({count})")</span>
+            }
+        </h1>
         @if (!Store.SignedOut)
         {
             @* From 26 rem the visible word is "New" (below it only the plus); the accessible name stays "New recipe", which
@@ -47,7 +67,7 @@ else
                 @if (HasSearch)
                 {
                     <RecipeFiltersMenu @ref="FiltersMenu" State="Search" SliderRecipes="Store.Recipes" Query="Search.Query" ResultCount="ResultCount" OnChanged="OnQueryChanged"
-                                       OnShow="OnFiltersShown" OnClearAll="ClearAll" OnSignedOut="LoadListAsync" />
+                                       OnShow="FocusTitleAfterRender" OnClearAll="ClearAll" OnSignedOut="LoadListAsync" />
                     <button type="button" class="round-button toolbar-button" aria-label="@Text["SearchButton"]"
                             aria-expanded="@(Search.SearchOpen ? "true" : "false")" aria-controls="recipe-search" @onclick="ToggleSearch" @ref="SearchButton">
                         <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.25" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7" /><path d="M20 20l-3.6-3.6" /></svg>
@@ -108,26 +128,19 @@ else
     }
     else
     {
-        @* Until the server answers, and after it failed: the recipes of the list on the device that match. *@
-        var device = Searching && Search.Results is null ? DeviceMatches() : [];
-        var found = Searching ? Search.Results ?? device : null;
         <RecipeSearchBar @ref="Bar" State="Search" Query="Search.Query" ResultCount="ResultCount" OnChanged="OnQueryChanged" DeviceShown="Search.Failed && device.Count > 0"
-                         OnClearAll="ClearAll" OnCloseSearch="CloseSearchFromKeyAsync" FiltersMenu="FiltersMenu">
-            @* The status line above says the count, so the sort button sits at its end, on the same line. *@
-            @if (found is { Count: > 0 })
-            {
+                         OnClearAll="ClearAll" OnCloseSearch="CloseSearchFromKeyAsync" FiltersMenu="FiltersMenu"
+                         ListCount="cards" Whose="@(narrowed ? OwnerName(Picked) : null)" OnChipRemoved="FocusTitleAfterRender">
+            @* One line that stays in its place whatever the list shows: whose recipes, and the order. *@
+            <div class="list-bar">
+                @OwnerButton
                 <RecipeSortMenu Value="HomeSort.Value" OnPick="OnSortPicked" />
-            }
+            </div>
         </RecipeSearchBar>
 
-        @OwnerChoice
         @if (!Searching)
         {
-            // Mine and Others list the pinned recipes among the rest, so the Pinned row hides, as it does during a search.
-            var narrowed = Picked != RecipeOwner.All;
             var ofOwner = RecipeOwnerFilter.Apply(Store.Recipes!, Picked);
-            List<RecipeSummary> pinned = narrowed ? [] : Pinned(Store.Recipes!);
-            var rest = Ordered(Store.Recipes!, null, Store.HasMarks).Where(recipe => narrowed || !recipe.IsPinned).ToList();
             @if (pinned.Count > 0)
             {
                 @PinnedRow(pinned)
@@ -137,10 +150,9 @@ else
             {
                 <ImportJobCards />
             }
-            @* Under "Suggested" nothing may fit: the head, with the sort button, stays. *@
+            @* Under "Suggested" nothing may fit. *@
             @if (rest.Count > 0 || (Suggested && ofOwner.Count > pinned.Count))
             {
-                <RecipeListHead Count="rest.Count" Sort="HomeSort.Value" OnPick="OnSortPicked" />
                 @if (rest.Count == 0)
                 {
                     <p>@Food["SuggestedNone"]</p>
@@ -153,14 +165,13 @@ else
                 <p>@Text["OwnerNone"]</p>
             }
         }
-        else if (found is { Count: > 0 })
+        else if (found.Count > 0)
         {
-            var shown = Ordered(found, Search.Query.Words, Search.Results is not null);
-            @if (shown.Count == 0)
+            @if (matches.Count == 0)
             {
                 <p>@(RecipeOwnerFilter.Apply(found, Picked).Count == 0 ? Text["OwnerNone"] : Food["SuggestedNone"])</p>
             }
-            <RecipeCardList Recipes="shown" Started="Started" FirstRender="FirstRenderCards" />
+            <RecipeCardList Recipes="matches" Started="Started" FirstRender="FirstRenderCards" />
         }
     }
 
@@ -263,35 +274,35 @@ else
     protected override IReadOnlyList<RecipeSummary> Narrowed(IReadOnlyList<RecipeSummary> recipes) =>
         RecipeOwnerFilter.Apply(recipes, Picked);
 
-    // The pick that counts: the member's pick while the list holds a recipe of someone else, else All. The chips are
-    // gone without such a recipe, so a kept Mine or Others pick must not hide the list.
-    private RecipeOwner Picked => RecipeOwnerFilter.Effective(Store.Recipes ?? [], Owner.Value);
+    // The pick that counts: the member's pick while the button shows, else All. The button is gone without a recipe of
+    // someone else and under the Draft filter, so a kept Mine or Others pick must not hide the list.
+    private RecipeOwner Picked => RecipeOwnerFilter.Effective(Store.Recipes ?? [], Owner.Value, HomeSearch.Status);
 
-    // The chips "All · Mine · Others" under the title line: whose recipes the list shows. Radio buttons drawn as chips, as on the Find page.
-    // They show only while the list holds a recipe of someone else.
-    private RenderFragment OwnerChoice => __builder =>
+    // The button beside the sort button: whose recipes the list shows. Each tap goes to the next of All, Mine and Others,
+    // and the dots show which one is on.
+    private RenderFragment OwnerButton => __builder =>
     {
-        if (!RecipeOwnerFilter.HasOthers(Store.Recipes ?? []))
+        if (!RecipeOwnerFilter.Offers(Store.Recipes ?? [], HomeSearch.Status))
         {
             return;
         }
 
-        <fieldset class="owner-choice">
-            <legend class="visually-hidden">@Text["OwnerGroup"]</legend>
-            <div class="chips">
-                @OwnerChip(RecipeOwner.All, Text["OwnerAll"])
-                @OwnerChip(RecipeOwner.Mine, Text["OwnerMine"])
-                @OwnerChip(RecipeOwner.Others, Text["OwnerOthers"])
-            </div>
-        </fieldset>
+        <button type="button" class="sort-button owner-button @(Picked == RecipeOwner.All ? "" : "owner-on")"
+                aria-label="@Text["OwnerButton", OwnerName(Picked)]" @onclick="NextOwner">
+            @OwnerName(Picked)
+            <span class="owner-dots" aria-hidden="true">
+                @foreach (var owner in Enum.GetValues<RecipeOwner>())
+                {
+                    <i class="@(owner == Picked ? "on" : null)"></i>
+                }
+            </span>
+        </button>
     };
 
-    private RenderFragment OwnerChip(RecipeOwner owner, string label) =>
-        ChoiceChips.Chip(this, "owner", Picked == owner, label, () =>
-        {
-            Owner.Value = owner;
-            return Task.CompletedTask;
-        });
+    private string OwnerName(RecipeOwner owner) =>
+        Text[owner switch { RecipeOwner.Mine => "OwnerMine", RecipeOwner.Others => "OwnerOthers", _ => "OwnerAll" }];
+
+    private void NextOwner() => Owner.Value = RecipeOwnerFilter.Next(Picked);
 
     // The pinned recipes, the latest pin first.
     private static List<RecipeSummary> Pinned(IReadOnlyList<RecipeSummary> recipes) =>
