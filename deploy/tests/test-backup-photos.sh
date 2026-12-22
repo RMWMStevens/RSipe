@@ -14,11 +14,11 @@ source "$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)/lib-backup.sh"
 
 # The photo files the home server keeps, and the stamps of the days they were fetched.
 photos() {
-    find "${lserver_home}/copies/photos" -mindepth 1 -maxdepth 1 -printf '%f\n' 2> /dev/null | sort | paste -sd ' ' -
+    find "${home_server}/copies/photos" -mindepth 1 -maxdepth 1 -printf '%f\n' 2> /dev/null | sort | paste -sd ' ' -
 }
 
 stamps() {
-    find "${lserver_home}/copies" -mindepth 1 -maxdepth 1 -name '.photos-*' -printf '%f\n' 2> /dev/null | sort | paste -sd ' ' -
+    find "${home_server}/copies" -mindepth 1 -maxdepth 1 -name '.photos-*' -printf '%f\n' 2> /dev/null | sort | paste -sd ' ' -
 }
 
 # make_photos <folder> <name>...: photo files with their name as content, in the folder.
@@ -106,17 +106,17 @@ test_pull_merges_the_photos() {
     expect "exit code 0" equals "$code" 0
     expect "says what it did" contains "$out" "photos: 2 on the server, 2 new, 0 deleted"
     expect "both files are kept" equals "$(photos)" "aaaaaaaaaaaaaaaaaaaaaa-small.jpg aaaaaaaaaaaaaaaaaaaaaa.jpg"
-    expect "the content is the same" equals "$(cat "${lserver_home}/copies/photos/aaaaaaaaaaaaaaaaaaaaaa.jpg")" "jpeg aaaaaaaaaaaaaaaaaaaaaa.jpg"
-    expect "the files are for their owner only" equals "$(stat -c %a "${lserver_home}/copies/photos/aaaaaaaaaaaaaaaaaaaaaa.jpg")" 600
-    expect "the folder is for its owner only" equals "$(stat -c %a "${lserver_home}/copies/photos")" 700
+    expect "the content is the same" equals "$(cat "${home_server}/copies/photos/aaaaaaaaaaaaaaaaaaaaaa.jpg")" "jpeg aaaaaaaaaaaaaaaaaaaaaa.jpg"
+    expect "the files are for their owner only" equals "$(stat -c %a "${home_server}/copies/photos/aaaaaaaaaaaaaaaaaaaaaa.jpg")" 600
+    expect "the folder is for its owner only" equals "$(stat -c %a "${home_server}/copies/photos")" 700
     expect "a stamp for today" equals "$(stamps)" ".photos-2026-12-08"
-    expect "nothing half-done left" test ! -e "${lserver_home}/copies/.incoming-photos"
-    expect "no archive left" test ! -e "${lserver_home}/copies/.incoming-photos.tar"
+    expect "nothing half-done left" test ! -e "${home_server}/copies/.incoming-photos"
+    expect "no archive left" test ! -e "${home_server}/copies/.incoming-photos.tar"
     expect "the push comes after both fetches" equals "$(calls)" "${SSH_CALL}|${PHOTOS_CALL}|push ${PUSH_URL}"
 }
 
 test_pull_keeps_a_new_photo_that_is_old_on_the_server() {
-    # A photo from 40 days ago that {home-server} does not have yet: the archive holds its old date, and the
+    # A photo from 40 days ago that the home server does not have yet: the archive holds its old date, and the
     # deletion of photos not seen for 30 days must not take it in the same run.
     make_photos "${vps_home}/app/data/photos" oldoldoldoldoldoldold.jpg
     touch -d "40 days ago" "${vps_home}/app/data/photos/oldoldoldoldoldoldold.jpg"
@@ -137,7 +137,7 @@ test_pull_without_photos_on_the_server_still_stamps() {
 }
 
 test_pull_deletes_nothing_when_the_server_sends_no_photos_but_copies_exist() {
-    local folder="${lserver_home}/copies/photos"
+    local folder="${home_server}/copies/photos"
     make_photos "$folder" oldoldoldoldoldoldold.jpg
     touch -d "40 days ago" "${folder}/oldoldoldoldoldoldold.jpg"
     pull "2026-12-08 03:17"
@@ -148,7 +148,7 @@ test_pull_deletes_nothing_when_the_server_sends_no_photos_but_copies_exist() {
 }
 
 test_pull_keeps_photos_the_server_deleted_for_30_days() {
-    local folder="${lserver_home}/copies/photos"
+    local folder="${home_server}/copies/photos"
     make_photos "$folder" oldoldoldoldoldoldold.jpg seenseenseenseenseensee.jpg staystaystaystaystaysta.jpg newnewnewnewnewnewnewne.jpg
     make_photos "${vps_home}/app/data/photos" seenseenseenseenseensee.jpg
     # Not on the server any more: one gone for 40 days, one for 29. The seen one is old but on the server.
@@ -203,7 +203,7 @@ test_pull_names_an_old_send_script() {
 test_pull_refuses_a_bad_photo_archive() {
     local kind
     for kind in wrong-name subfolder symlink traversal garbage; do
-        rm -rf "${lserver_home}/copies"
+        rm -rf "${home_server}/copies"
         : > "$log"
         make_archive "${server}/bad.tar" "$kind"
         echo "${server}/bad.tar" > "${server}/photos-sends"
@@ -213,8 +213,8 @@ test_pull_refuses_a_bad_photo_archive() {
         expect "${kind}: says none were kept" contains "$out" "none were kept"
         expect "${kind}: no photo kept" equals "$(photos)" ""
         expect "${kind}: no stamp" equals "$(stamps)" ""
-        expect "${kind}: nothing written outside the folder" test ! -e "${lserver_home}/aaaaaaaaaaaaaaaaaaaaaa.jpg"
-        expect "${kind}: nothing half-done left" test ! -e "${lserver_home}/copies/.incoming-photos"
+        expect "${kind}: nothing written outside the folder" test ! -e "${home_server}/aaaaaaaaaaaaaaaaaaaaaa.jpg"
+        expect "${kind}: nothing half-done left" test ! -e "${home_server}/copies/.incoming-photos"
         expect "${kind}: no push" not_contains "$(calls)" "push"
     done
 }
@@ -232,12 +232,12 @@ test_pull_photos_past_the_size_limit_are_not_kept() {
     expect "says the limit was reached" contains "$out" "the fetched photos reached the limit of 32 KiB, so none were kept"
     expect "no photo kept" equals "$(photos)" ""
     expect "no stamp" equals "$(stamps)" ""
-    expect "no archive left" test ! -e "${lserver_home}/copies/.incoming-photos.tar"
+    expect "no archive left" test ! -e "${home_server}/copies/.incoming-photos.tar"
 }
 
 test_pull_removes_old_stamps() {
-    mkdir -p "${lserver_home}/copies"
-    touch -d "10 days ago" "${lserver_home}/copies/.photos-2026-11-28"
+    mkdir -p "${home_server}/copies"
+    touch -d "10 days ago" "${home_server}/copies/.photos-2026-11-28"
     pull "2026-12-08 03:17"
 
     expect "exit code 0" equals "$code" 0

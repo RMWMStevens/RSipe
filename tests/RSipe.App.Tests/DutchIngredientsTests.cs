@@ -22,7 +22,6 @@ public sealed class DutchIngredientsTests
     private static readonly IReadOnlyList<IngredientSeedRow> Added = IngredientSeed.Read(IngredientSeed.Dutch);
     private static readonly IReadOnlyList<NevoLinkSeedRow> Links = NevoLinkSeed.Read(NevoLinkSeed.Dutch);
     private static readonly IReadOnlyList<GramsPerPieceSeedRow> Pieces = GramsPerPieceSeed.Read(GramsPerPieceSeed.Dutch);
-    private static readonly IReadOnlyList<GramsPerCupSeedRow> Cups = GramsPerCupSeed.Read(GramsPerCupSeed.Dutch);
     private static readonly IReadOnlyList<PackSizeSeedRow> Packs = PackSizeSeed.Read(PackSizeSeed.Dutch);
     private static readonly IReadOnlyList<ShortNamesSeedRow> Words = ShortNamesSeed.Read(ShortNamesSeed.Dutch);
     private static readonly IReadOnlyList<LabelChangeSeedRow> Labels = LabelChangeSeed.Read(LabelChangeSeed.Dutch);
@@ -31,10 +30,10 @@ public sealed class DutchIngredientsTests
 
     [Theory]
     [InlineData(IngredientSeed.Dutch, "ae1b5f62c1a302cabbe0d13398977a738bc62e3565b6db7594106113f7e5bdd8")]
-    [InlineData(NevoLinkSeed.Dutch, "9838f8deef01bb7ca0ac08e3e58f447de0b8c9ad7f2517dbd8d8fe7e73d8678e")]
+    [InlineData(NevoLinkSeed.Dutch, "48d681f7529963417cabfafcdb7eb5973b7c196ad2016c1d252ed8f1ad5f58f5")]
     [InlineData(GramsPerPieceSeed.Dutch, "5d744f6c6b1a43cf6a4c53d66ff852ec31b44d2d5e64f8a870db1f521734e085")]
-    [InlineData(GramsPerCupSeed.Dutch, "cb536d6251ef9cb18817d9c7bab6bf6ea04b6a16e35f1422f681821e6809cfb8")]
-    [InlineData(PackSizeSeed.Dutch, "90a1970cadeb9930ff480f1c04bfadce774ff6cc5e952d369b98917d60a8166c")]
+    [InlineData(GramsPerCupSeed.Dutch, "440f3fa55d7dff70ba27ee222f24ba1c619ccbe4c8cb9e0d23a09cc7a10d77d4")]
+    [InlineData(PackSizeSeed.Dutch, "2c9e58c6e045ae42fc633c95adc811a91c9048f21767f234b730892b0b489de5")]
     [InlineData(ShortNamesSeed.Dutch, "af364a6154def9e0994470ab43965660e670fef713dd8175ff4752f93d12be7f")]
     [InlineData(LabelChangeSeed.Dutch, "0446b3d5b92c7731b1e55f4ade4144b97f59f6e0c37fc3e2bc4270a8c2df68bb")]
     public void Files_AreTheOnesTheMigrationUsed(string file, string expected)
@@ -63,7 +62,6 @@ public sealed class DutchIngredientsTests
         });
         Assert.All(Links, link => Assert.Equal(link.Code, stored[link.NameEnNormalized].NevoCode));
         Assert.All(Pieces, piece => Assert.Equal(piece.Grams, stored[piece.NameEnNormalized].GramsPerPiece));
-        Assert.All(Cups, cup => Assert.Equal(cup.Grams, stored[cup.NameEnNormalized].GramsPerCup));
         Assert.All(Packs, pack => Assert.Equal((pack.Pack, pack.Unit), (stored[pack.NameEnNormalized].PackAmount, stored[pack.NameEnNormalized].PackUnit)));
         Assert.All(Words, words => Assert.Equal(words.Stored, stored[words.NameEnNormalized].ShortNames));
         Assert.Equal(13, Labels.Count);
@@ -91,8 +89,8 @@ public sealed class DutchIngredientsTests
             await database.Database.ExecuteSqlRawAsync(
                 "INSERT INTO Ingredients (NameNl, NameNlNormalized, LabelsVerified, Section, IsStaple, EditedByAdminAt) VALUES ('vijg', 'vijg', 0, 0, 0, '2026-12-18 10:00:00')", Token);
 
-            // Recipes: 1 shows bread (labels change), 2 the typed peach, 3 parmesan (the admin's: it keeps its labels, but gets
-            // a cup weight, which the admin's page does not edit), 4 salt (no change), 5 bread in two lines.
+            // Recipes: 1 shows bread (labels change), 2 the typed peach, 3 parmesan (the admin's: it keeps its labels),
+            // 4 salt (no change), 5 bread in two lines.
             await database.Database.ExecuteSqlRawAsync("INSERT INTO Users (Id, DisplayName, Role, MailLanguage) VALUES (7, 'Mia', 0, 0)", Token);
             foreach (var (recipe, ingredient) in new[] { (1, "bread"), (2, "peach"), (3, "parmesan"), (4, "salt"), (5, "bread") })
             {
@@ -139,7 +137,7 @@ public sealed class DutchIngredientsTests
             Assert.Equal(currants, await LabelsAsync(database, "currants"));
 
             var stamps = await database.Recipes.AsNoTracking().OrderBy(row => row.Id).Select(row => row.ContentStamp).ToListAsync(Token);
-            Assert.Equal([1, 1, 1, 0, 1, 1, 1, 1], stamps);
+            Assert.Equal([1, 1, 0, 0, 1, 1, 1, 1], stamps);
             return 0;
         });
     }

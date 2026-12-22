@@ -1,6 +1,6 @@
 # systemd unit that runs the migration bundle of a new release, in the same sandbox as the app.
 # The deploy script unpacks the release in ~/app/staging and starts this unit through sudo. Replace
-# __USER__ with the {admin-panel} domain user, then install it as
+# __USER__ with the site's domain user, then install it as
 # /etc/systemd/system/rsipe-com-migrate.service. Don't enable it: it only runs during a deploy.
 
 [Unit]

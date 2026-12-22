@@ -1,6 +1,6 @@
 # RSipe docs
 
-RSipe is a recipe app for family and friends at [rsipe.com](https://rsipe.com): a Blazor WebAssembly PWA with an ASP.NET Core API on .NET 10. Goal, stack and data model: [the product plan]({plan-link}).
+RSipe is a recipe app for family and friends at [rsipe.com](https://rsipe.com): a Blazor WebAssembly PWA with an ASP.NET Core API on .NET 10.
 
 ## What RSipe does today
 

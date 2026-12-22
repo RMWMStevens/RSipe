@@ -20,6 +20,9 @@ public static class DaysFreshSeed
     /// <summary>The seed file the migration <c>AddDaysFresh</c> uses.</summary>
     public const string First = "20261219-days-fresh.csv";
 
+    /// <summary>The USDA FoodKeeper values the migration <c>UseUsdaValues</c> uses.</summary>
+    public const string Usda = "20261222-usda-days-fresh.csv";
+
     private const string Header = "name_en,days_fresh,source";
 
     /// <summary>Sets the days fresh of each ingredient named in the embedded file <paramref name="fileName"/>.</summary>

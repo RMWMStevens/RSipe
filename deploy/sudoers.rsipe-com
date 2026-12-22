@@ -1,5 +1,5 @@
 # Lets the deploy script start the migration unit and restart RSipe, and nothing else. Replace
-# __USER__ with the {admin-panel} domain user, check the file with `visudo -cf`, then install it as
+# __USER__ with the site's domain user, check the file with `visudo -cf`, then install it as
 # /etc/sudoers.d/rsipe-com (owner root, mode 0440).
 #
 __USER__ ALL=(root) NOPASSWD: /usr/bin/systemctl start rsipe-com-migrate
