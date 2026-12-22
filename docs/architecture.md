@@ -13,7 +13,7 @@ RSipe is one ASP.NET Core app that serves three things: a static landing page at
 | `RSipe.Providers.Email` | Sends mail over SMTP with MailKit, for the [login](features/mail.md#mail) | Server |
 | `RSipe.Providers.Mistral` | The app's one client for Mistral's chat API (the `Mistral` settings): translates recipe text between Dutch and English, for the [translations](features/translations-details.md#the-provider), and reads a recipe from a photo or from pasted text, for the [photo import](features/photo-import.md) | Server |
 | `RSipe.Providers.OpenFoodFacts` | Asks Open Food Facts for a box's name, brand, allergens and photo, for the [barcode scan](features/barcode-scan.md#the-server) | Server |
-| `RSipe.Providers.WebPush` | Sends Web Push, for the [freezer reminders](features/freezer-reminders.md) and the [group invitation notices](features/group-invitation-notices.md) | Server |
+| `RSipe.Providers.WebPush` | Sends Web Push, for the [freezer reminders](features/freezer-reminders.md), the [group invitation notices](features/group-invitation-notices.md) and the [photo import](features/photo-import.md) notices | Server |
 | `RSipe.App.Tests` | Tests that run the real app in memory, each on its own in-memory SQLite database | CI |
 | `RSipe.Lib.Tests` | Unit tests of `RSipe.Lib` | CI |
 
@@ -64,8 +64,10 @@ flowchart LR
     Cloudflare --> Apache --> App --> DB
     App -->|"SMTP, login on only"| Migadu
     App -->|"traces, logs, metrics"| OO
-    App -->|"reminders"| PS[Push services]
+    App -->|"reminders, invitations, photo imports"| PS[Push services]
     App -->|"recipe import: one page of a link a member gave"| Sites[Recipe sites]
+    App -->|"recipe text and photos, key set only"| Mistral[Mistral, EU]
+    App -->|"barcode"| OFF[Open Food Facts]
 ```
 
 The only call from the server to a site a member names is the [recipe import](features/import.md#the-safe-fetch), which refuses non-public addresses. The service worker serves the app's files from the device. Calls to `/api` always go to the server. See [App start](features/app-start.md). The app sends its telemetry to OpenObserve when the server sets its endpoint; see [Logging](features/logging.md).
@@ -86,7 +88,7 @@ The only call from the server to a site a member names is the [recipe import](fe
 | `/api/v1/import/link`, `/api/v1/ingredients/grams-per-cup` | The recipe import: read the recipe of a link, and the grams in a cup of an ingredient; 401 without a signed-in member | [Recipe import](features/import.md), [grams per cup](features/import-text.md#grams-per-cup) |
 | `/api/v1/import/photo`, `/api/v1/import/text`, `/api/v1/import/jobs` and below | The AI import: 1 to 3 photos as one background job (202 with its id), or pasted text read during the call, with Mistral; the member's jobs: list, read, remove; 401 without a signed-in member, 400 with a reason, 429 over the daily limit | [Photo import](features/photo-import.md) |
 | `/api/v1/me/food-rules` | The caller's food rules: GET and PUT; 401 without a signed-in member | [Food rules](features/food-rules-details.md#api) |
-| `/api/v1/push` and below | Freezer reminders and group invitation notices; 401 without a member | [Reminders](features/freezer-reminders.md#the-calls) |
+| `/api/v1/push` and below | Freezer reminders, group invitation notices and photo import notices; 401 without a member | [Reminders](features/freezer-reminders.md#the-calls) |
 | `/api/v1/swaps` and below | The catalogue's swaps: every member reads; 401 without a member, 403 for a member on a change | [Swaps](features/swaps.md#data-and-api) |
 | `/api/v1/groups` and below, `/api/v1/members` | The groups, their members and invitations, a group's food rules, the default group, and every member's name; 401 without a member | [Groups](features/groups.md#api) |
 | `/api/v1/week/meals`, `/api/v1/week/shopping-days` | The week plan's meals and the shopping days; 401 without a member | [Week plan](features/week-plan.md#pages-and-calls) |
@@ -126,6 +128,7 @@ Hosted services: the daily photo sweep (`PhotoSweepService`), the daily view swe
 | `ASPNETCORE_ENVIRONMENT` | Server: `Production` (systemd unit). Local runs: `Development`; tests: `Testing` | Development and Testing add the Development sign-in |
 | `Login:Enabled`, `Login:AdminEmail`, `Login:AdminName` | Off unless set. Development and Production: on. Development: `admin@example.com` | The login; see [Login](features/login.md#settings) |
 | `Mail:Host`, `Mail:Port`, `Mail:User`, `Mail:Password`, `Mail:From` | Server: `/etc/rsipe-com/app.env`, never in git | SMTP for the login's mails. With the login on outside Development and Testing, the app stops at start when one is missing |
+| `Mistral:ApiKey` | Server: `/etc/rsipe-com/app.env`, never in git | Turns on the translations and the AI import; see [Translations details](features/translations-details.md#the-provider) |
 
 The app also calls `AddSystemd()`, so systemd knows when it is ready. The limits on requests are in [Security headers](features/security-headers.md#other-protections-in-the-app).
 
