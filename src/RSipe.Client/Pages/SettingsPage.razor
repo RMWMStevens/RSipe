@@ -56,7 +56,8 @@ else if (_started)
         }
     </fieldset>
 
-    <OfflineGate>
+    @* Removed while offline, not hidden: the parts read their state again when they come back. *@
+    <OfflineGate Remove="true">
         <ReminderSettings />
         <InviteSettings />
     </OfflineGate>

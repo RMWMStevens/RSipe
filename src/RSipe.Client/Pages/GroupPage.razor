@@ -25,11 +25,8 @@
     }
 </div>
 
-@if (Api.IsUnreachable)
-{
-    <p class="note">@Text["NeedsConnection"]</p>
-}
-else if (!Account.IsSignedIn)
+<OfflineGate OnBack="OnBackAsync">
+@if (!Account.IsSignedIn)
 {
     <SignedOutNotice />
 }
@@ -194,6 +191,7 @@ else
         }
     </section>
 }
+</OfflineGate>
 
 @code {
     private GroupSummary? _group;
@@ -244,17 +242,12 @@ else
     [Parameter]
     public int Id { get; set; }
 
-    protected override void OnInitialized()
-    {
-        Account.Changed += OnChanged;
-        Api.Changed += OnChanged;
-    }
+    protected override void OnInitialized() => Account.Changed += OnChanged;
 
-    public void Dispose()
-    {
-        Account.Changed -= OnChanged;
-        Api.Changed -= OnChanged;
-    }
+    public void Dispose() => Account.Changed -= OnChanged;
+
+    // The connection is back: what failed to load runs again.
+    private Task OnBackAsync() => _loadFailed ? LoadAsync() : Task.CompletedTask;
 
     protected override async Task OnAfterRenderAsync(bool firstRender)
     {
@@ -264,7 +257,7 @@ else
             StartTimes.RecordOnce();
         }
 
-        // Offline the page shows only the reason, so the focus waits until the content is back.
+        // Offline the content is hidden, so the focus waits until it shows again.
         if (!Api.IsUnreachable)
         {
             await MoveFocusAsync();

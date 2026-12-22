@@ -23,12 +23,12 @@
 
 @media screen and (min-width: 840px) and (min-height: 480px) {
     /* The pages that change are up to 72rem wide, in the middle of the window. */
-    .app-main:has(> .recipe-top, > .recipes, > .admin-columns) {
+    .app-main:has(> .recipe-top, > .recipes, > .admin-columns, > .offline-gate:not([hidden]) > .admin-columns) {
         max-width: 72rem;
     }
 
     /* The timers bar lines up with them. */
-    #app:has(.recipe-top, .recipes, .cook, .admin-columns) .timer-rows {
+    #app:has(.recipe-top, .recipes, .cook, :not([hidden]) > .admin-columns) .timer-rows {
         max-width: 72rem;
     }
 

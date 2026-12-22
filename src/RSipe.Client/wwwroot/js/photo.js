@@ -188,7 +188,7 @@ export function create(env) {
         async upload(handle, url) {
             const item = items.get(handle);
             if (!item) {
-                // Not '0\t': that says the server did not answer, and the app then counts as offline.
+                // Not '0\t': that says the server did not answer, and the app then checks whether it is offline.
                 return '';
             }
 

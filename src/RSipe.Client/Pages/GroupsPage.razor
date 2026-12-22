@@ -2,7 +2,6 @@
 @using RSipe.Lib.Groups
 @implements IDisposable
 @inject AccountStore Account
-@inject ApiStatus Api
 @inject GroupApi Groups
 @inject InvitationStore Waiting
 @inject FoodRulesStore FoodStore
@@ -22,11 +21,8 @@
     }
 </div>
 
-@if (Api.IsUnreachable)
-{
-    <p class="note">@Text["NeedsConnection"]</p>
-}
-else if (!Account.IsSignedIn)
+<OfflineGate OnBack="OnBackAsync">
+@if (!Account.IsSignedIn)
 {
     <SignedOutNotice />
 }
@@ -140,6 +136,7 @@ else
         </div>
     }
 }
+</OfflineGate>
 
 @code {
     private GroupSummary[]? _groups;
@@ -169,17 +166,12 @@ else
     // When the clicked button is gone after Accept or Decline, the focus goes to the page title.
     private bool _focusHeading;
 
-    protected override void OnInitialized()
-    {
-        Account.Changed += OnChanged;
-        Api.Changed += OnChanged;
-    }
+    protected override void OnInitialized() => Account.Changed += OnChanged;
 
-    public void Dispose()
-    {
-        Account.Changed -= OnChanged;
-        Api.Changed -= OnChanged;
-    }
+    public void Dispose() => Account.Changed -= OnChanged;
+
+    // The connection is back: what failed to load runs again.
+    private Task OnBackAsync() => _loadFailed ? LoadAsync() : Task.CompletedTask;
 
     protected override async Task OnAfterRenderAsync(bool firstRender)
     {

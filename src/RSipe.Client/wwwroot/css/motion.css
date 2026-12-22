@@ -123,6 +123,7 @@
  * anchor until the animation ends.
  */
 .app-main.page-motion > .recipe-body > :not(.loading, .no-enter),
+.app-main.page-motion > .offline-gate > :not(dialog, .loading, .no-enter),
 .app-main.page-motion > :not(.cook, dialog, .loading, .no-enter, .recipe-body) {
     animation: motion-page-enter var(--motion-base) var(--motion-ease);
 }

@@ -22,11 +22,8 @@
     }
 </div>
 
-@if (Api.IsUnreachable)
-{
-    <p class="note">@Text["NeedsConnection"]</p>
-}
-else if (!Account.IsSignedIn)
+<OfflineGate OnBack="OnBackAsync">
+@if (!Account.IsSignedIn)
 {
     <SignedOutNotice />
 }
@@ -136,6 +133,7 @@ else
         }
     </div>
 }
+</OfflineGate>
 
 @code {
     // The add form: in the left column on a phone, in the right column on a wide window.
@@ -191,16 +189,12 @@ else
     {
         Wide.Start();
         Wide.Changed += OnWideChanged;
-        Api.Changed += OnConnectionChanged;
     }
 
-    public void Dispose()
-    {
-        Wide.Changed -= OnWideChanged;
-        Api.Changed -= OnConnectionChanged;
-    }
+    public void Dispose() => Wide.Changed -= OnWideChanged;
 
-    private void OnConnectionChanged() => _ = InvokeAsync(StateHasChanged);
+    // The connection is back: a list that failed to load is read again. The open forms keep what was typed.
+    private Task OnBackAsync() => Account.IsAdmin && _loadFailed ? LoadAsync() : Task.CompletedTask;
 
     // Going wide keeps the form that is open and was opened last: the rows close themselves (Wide and the active id), and so does the add form.
     private void OnWideChanged()
@@ -220,7 +214,7 @@ else
 
     protected override async Task OnAfterRenderAsync(bool firstRender)
     {
-        // Offline the page shows only the reason, so the focus waits until the content is back.
+        // Offline the content is hidden, so the focus waits until it shows again.
         if (!Api.IsUnreachable)
         {
             await MoveFocusAsync();

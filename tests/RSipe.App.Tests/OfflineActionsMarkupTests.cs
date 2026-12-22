@@ -14,7 +14,7 @@ public sealed class OfflineActionsMarkupTests
 
     private static string Read(string relative) => File.ReadAllText(Path.Combine(Client, relative.Replace('/', Path.DirectorySeparatorChar)));
 
-    // A whole server-only page: the reason shows instead of its content while offline.
+    // A whole server-only page: the gate hides its content while offline, and the page loads again what failed.
     [Theory]
     [InlineData("Pages/WeekPage.razor")]
     [InlineData("Pages/GroupsPage.razor")]
@@ -23,16 +23,36 @@ public sealed class OfflineActionsMarkupTests
     [InlineData("Pages/FoodRulesPage.razor")]
     [InlineData("Pages/People.razor")]
     [InlineData("Pages/ContributedVariationPage.razor")]
-    [InlineData("Pages/ImportPage.razor")]
     [InlineData("Pages/IngredientsPage.razor")]
+    [InlineData("Pages/ImportJobPage.razor")]
     [InlineData("Scanning/ProductPage.razor")]
-    [InlineData("Components/SignInForm.razor")]
-    public void ServerPage_ShowsTheReasonInsteadOfItsContent(string file)
+    public void ServerPage_IsInTheGate_AndLoadsAgain(string file)
     {
         var page = Read(file);
 
-        Assert.Contains("Api.IsUnreachable", page, StringComparison.Ordinal);
-        Assert.Contains("NeedsConnection", page, StringComparison.Ordinal);
+        Assert.Contains("<OfflineGate OnBack=\"OnBackAsync\">", page, StringComparison.Ordinal);
+        Assert.Contains("</OfflineGate>", page, StringComparison.Ordinal);
+    }
+
+    // These load nothing when they open.
+    [Theory]
+    [InlineData("Pages/ImportPage.razor")]
+    [InlineData("Components/SignInForm.razor")]
+    public void ServerForm_IsInTheGate(string file)
+    {
+        Assert.Contains("<OfflineGate>", Read(file), StringComparison.Ordinal);
+    }
+
+    // The content stays in the page, hidden, so what was typed is there again. The wrapper's display rule
+    // must not beat the hidden attribute.
+    [Fact]
+    public void Gate_HidesItsContent()
+    {
+        var gate = Read("Components/OfflineGate.razor");
+
+        Assert.Contains("hidden=\"@Api.IsUnreachable\"", gate, StringComparison.Ordinal);
+        Assert.Contains("NeedsConnection", gate, StringComparison.Ordinal);
+        Assert.Contains(".offline-gate:not([hidden])", Read("wwwroot/css/app.css"), StringComparison.Ordinal);
     }
 
     [Fact]
@@ -40,13 +60,12 @@ public sealed class OfflineActionsMarkupTests
     {
         var page = Read("Pages/FindPage.razor");
 
-        Assert.Contains("Api.IsUnreachable", page, StringComparison.Ordinal);
-        Assert.Contains("FindNeedsConnection", page, StringComparison.Ordinal);
+        Assert.Contains("<OfflineGate Reason=\"@Text[\"FindNeedsConnection\"]\">", page, StringComparison.Ordinal);
         Assert.Contains("HasSearch && !Api.IsUnreachable", page, StringComparison.Ordinal);
     }
 
-    // FindPage gates its offline markup inline and has no Api.Changed subscription of its own, so the inherited
-    // handler redraws the page on each change of the connection; without that the gate follows only the next tap.
+    // FindPage's header goes offline inline and has no Api.Changed subscription of its own, so the inherited
+    // handler redraws the page on each change of the connection; without that the header follows only the next tap.
     [Fact]
     public void SearchPage_OnApiChanged_RedrawsThePage()
     {
@@ -61,7 +80,8 @@ public sealed class OfflineActionsMarkupTests
     {
         var page = Read("Scanning/ScanPage.razor");
 
-        Assert.Contains("<OfflineGate>", page, StringComparison.Ordinal);
+        // Removed, not hidden: the scanner holds the camera.
+        Assert.Contains("<OfflineGate Remove=\"true\">", page, StringComparison.Ordinal);
         Assert.Contains("BarcodeScanner", page, StringComparison.Ordinal);
     }
 
@@ -105,7 +125,7 @@ public sealed class OfflineActionsMarkupTests
     {
         var settings = Read("Pages/SettingsPage.razor");
 
-        Assert.Contains("<OfflineGate>", settings, StringComparison.Ordinal);
+        Assert.Contains("<OfflineGate Remove=\"true\">", settings, StringComparison.Ordinal);
         Assert.Contains("ReminderSettings", settings, StringComparison.Ordinal);
         Assert.Contains("InviteSettings", settings, StringComparison.Ordinal);
     }

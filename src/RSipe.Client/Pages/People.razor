@@ -16,11 +16,8 @@
     }
 </div>
 
-@if (Api.IsUnreachable)
-{
-    <p class="note">@Text["NeedsConnection"]</p>
-}
-else if (!Account.IsSignedIn)
+<OfflineGate OnBack="OnBackAsync">
+@if (!Account.IsSignedIn)
 {
     <SignedOutNotice />
 }
@@ -146,6 +143,7 @@ else
         </div>
     </div>
 }
+</OfflineGate>
 
 @code {
     private PeopleList? _people;
@@ -171,21 +169,16 @@ else
     private bool _focusKeep;
     private bool _focusTitle;
 
-    protected override void OnInitialized()
-    {
-        Account.Changed += OnChanged;
-        Api.Changed += OnChanged;
-    }
+    protected override void OnInitialized() => Account.Changed += OnChanged;
 
-    public void Dispose()
-    {
-        Account.Changed -= OnChanged;
-        Api.Changed -= OnChanged;
-    }
+    public void Dispose() => Account.Changed -= OnChanged;
+
+    // The connection is back: lists that failed to load are read again. What was typed in the invite form stays.
+    private Task OnBackAsync() => _loadFailed ? LoadAsync() : Task.CompletedTask;
 
     protected override async Task OnAfterRenderAsync(bool firstRender)
     {
-        // Offline the page shows only the reason, so the focus waits until the content is back.
+        // Offline the content is hidden, so the focus waits until it shows again.
         if (!Api.IsUnreachable && Account.IsAdmin && !_notAdmin)
         {
             await MoveFocusAsync();

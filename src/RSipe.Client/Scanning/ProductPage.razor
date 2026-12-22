@@ -1,9 +1,7 @@
 @page "/products/{Code}"
 @using RSipe.Lib.Products
 @using RSipe.Lib.Text
-@implements IDisposable
 @inject ProductApi Products
-@inject ApiStatus Api
 @inject IStringLocalizer<ScanStrings> Text
 @inject IStringLocalizer<Strings> Common
 
@@ -16,11 +14,8 @@
     <h1>@Title</h1>
 </div>
 
-@if (Api.IsUnreachable)
-{
-    <p class="note">@Common["NeedsConnection"]</p>
-}
-else if (_details is null)
+<OfflineGate OnBack="OnBackAsync">
+@if (_details is null)
 {
     @switch (_outcome)
     {
@@ -134,6 +129,7 @@ else
         }
     </section>
 }
+</OfflineGate>
 
 @code {
     private ProductDetails? _details;
@@ -155,11 +151,8 @@ else
 
     private string Title => _details is null ? Text["ScanTitle"].Value : TimerName;
 
-    protected override void OnInitialized() => Api.Changed += OnChanged;
-
-    public void Dispose() => Api.Changed -= OnChanged;
-
-    private void OnChanged() => _ = InvokeAsync(StateHasChanged);
+    // The connection is back: a box that failed to load is looked up again.
+    private Task OnBackAsync() => _details is null && _outcome is ApiOutcome.Failed or ApiOutcome.Unavailable ? LoadAsync() : Task.CompletedTask;
 
     protected override async Task OnParametersSetAsync()
     {

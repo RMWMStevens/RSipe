@@ -11,11 +11,8 @@
    goes to the start screen. After each request for a code, the form asks the server every 3 s, for
    up to 90 s, whether the mail failed, and says so under the code field. *@
 
-@if (Api.IsUnreachable)
-{
-    <p class="note">@Text["NeedsConnection"]</p>
-}
-else if (_sentTo is null)
+<OfflineGate>
+@if (_sentTo is null)
 {
     <h1>@Text["SignInTitle"]</h1>
     <p class="sign-in-text">@Text["SignInIntro", SignInRules.CodeLength]</p>
@@ -62,6 +59,7 @@ else
     </div>
     <p class="note sign-in-text">@Text["StaySignedIn"]</p>
 }
+</OfflineGate>
 
 @code {
     private static readonly TimeSpan MailCheckEvery = TimeSpan.FromSeconds(3);
@@ -92,13 +90,8 @@ else
         _ => "sign-in-code-error sign-in-mail-error",
     };
 
-    protected override void OnInitialized() => Api.Changed += OnConnectionChanged;
-
-    private void OnConnectionChanged() => _ = InvokeAsync(StateHasChanged);
-
     public void Dispose()
     {
-        Api.Changed -= OnConnectionChanged;
         _disposed.Cancel();
         StopMailCheck();
         _disposed.Dispose();
@@ -250,6 +243,10 @@ else
             for (var waited = TimeSpan.Zero; waited < MailCheckFor; waited += MailCheckEvery)
             {
                 await Task.Delay(MailCheckEvery, token);
+                // Offline the form is hidden and asks nothing.
+                if (Api.IsUnreachable)
+                    continue;
+
                 var answer = await Accounts.CodeMailFailedAsync(requestId);
                 token.ThrowIfCancellationRequested();
                 if (answer.Value is { Failed: true })
