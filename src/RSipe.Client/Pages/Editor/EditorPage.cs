@@ -663,5 +663,5 @@ public abstract class EditorPage : ComponentBase, IDisposable
         Editor.Close();
     }
 
-    protected string CancelHref => Id is null ? "" : $"recipes/{Id}";
+    protected string CancelHref => Id is null ? Editor.NewBackHref : $"recipes/{Id}";
 }

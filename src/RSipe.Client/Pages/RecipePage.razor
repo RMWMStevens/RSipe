@@ -24,13 +24,14 @@
 @inject RecipeListStore ListStore
 @inject FindSearchState FindSearch
 @inject NavigationManager Navigation
+@inject RecipeEditor Editor
 @inject IStringLocalizer<Strings> Text
 @inject IJSRuntime JS
 
 @* The recipe page. Its state and life are in RecipePage.State.cs, the picked variation in RecipePage.Variations.cs and
    what a tap does in RecipePage.Actions.cs. *@
 
-<RecipeTopRow @ref="_topRow" Id="Id" FromFind="FromFind" Recipe="_recipe" Known="@(ShowsKnown ? _known : null)" Pinned="_pinned" Added="_added" OnAdded="ToggleAddedAsync" OnShare="OpenShareAsync" OnPrint="PrintAsync" OnPin="TogglePinAsync" OnShopping="AddToShopping" OnWeek="OpenWeekAsync" />
+<RecipeTopRow @ref="_topRow" Id="Id" FromFind="FromFind" Recipe="_recipe" Known="@(ShowsKnown ? _known : null)" Pinned="_pinned" Added="_added" OnAdded="ToggleAddedAsync" OnShare="OpenShareAsync" OnPrint="PrintAsync" OnPin="TogglePinAsync" OnShopping="AddToShopping" OnWeek="OpenWeekAsync" OnCopy="Copy" />
 
 @* What the "+" menu did, under the top row: the status lines of the shopping list, of "Add to my recipes" and of the week plan, and the week plan's form. Always
    in the page, so a screen reader announces the text when it appears. *@
@@ -133,6 +134,10 @@ else
             <RecipePhoto RecipeId="recipe.Id" Name="@dish.Name" Width="dish.Width" Height="dish.Height" Blur="_afterKnown" />
         }
         <SourceBadge Recipe="recipe" />
+        @if (recipe.BasedOn is { } basedOn)
+        {
+            <BasedOnLine BasedOn="basedOn" />
+        }
         @if (!string.IsNullOrEmpty(recipe.Description))
         {
             <p class="recipe-description" lang="@TextLang">@recipe.Description</p>
@@ -282,5 +287,10 @@ else
     @if (!recipe.IsDraft)
     {
         <ShareDialog @ref="_share" RecipeId="recipe.Id" RecipeName="@recipe.Name" AuthorName="@recipe.AuthorName" OnSessionEnded="ShowSignedOut" />
+    }
+
+    @if (!recipe.IsMine && recipe.Variations.Count > 0)
+    {
+        <CopyVariationsDialog @ref="_copySheet" Names="[.. recipe.Variations.Select(variation => variation.Name)]" Lang="@TextLang" AuthorName="@recipe.AuthorName" OnNext="StartCopyFromSheet" />
     }
 }

@@ -157,6 +157,16 @@
     }
 }
 
+/* "Based on": the original's name may wrap. */
+.based-on {
+    padding-block: 0.25rem;
+    overflow-wrap: anywhere;
+}
+
+.based-on svg {
+    flex: none;
+}
+
 /*
  * The type, the time and the season in one card, with lines between them (print.css lays them out on paper). A tile is
  * never narrower than its longest word, so the row wraps. Each tile draws a line left of and above itself, in the gap.

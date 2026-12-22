@@ -1,0 +1,72 @@
+@inject IStringLocalizer<Strings> Text
+
+@* "Take {name}'s variations too?", over the recipe page after "Make my own version": a tick box per variation of the author,
+   none ticked. A modal dialog with the look of DeleteRecipeDialog: Escape, Back and a tap on the dimmed page behind it close it,
+   and nothing is copied. docs/features/recipe-page.md, "Make my own version". *@
+
+<dialog id="@DialogId" class="share-dialog delete-dialog" aria-labelledby="copy-variations-title" @onclick="Close">
+    <div class="delete-body" @onclick:stopPropagation="true">
+        <h2 id="copy-variations-title">@Text["CopyVariationsTitle", RecipeText.Author(Text, AuthorName)]</h2>
+        @for (var index = 0; index < Names.Count; index++)
+        {
+            var position = index;
+            <label class="check">
+                <input type="checkbox" checked="@_picked.Contains(position)" @onchange="change => Pick(position, change.Value is true)" />
+                <span lang="@Lang">@Names[position]</span>
+            </label>
+        }
+        <div class="actions">
+            <button type="button" class="button button-primary button-wide" @onclick="NextAsync">@Text["Next"]</button>
+            <button type="button" class="button button-outline button-wide" @onclick="Close">@Text["Back"]</button>
+        </div>
+    </div>
+</dialog>
+
+@code {
+    private const string DialogId = "copy-variations-dialog";
+
+    private readonly HashSet<int> _picked = [];
+
+    /// <summary>The names of the author's variations, as the page shows them.</summary>
+    [Parameter, EditorRequired]
+    public IReadOnlyList<string> Names { get; set; } = [];
+
+    /// <summary>The <c>lang</c> of the names, or <see langword="null"/> when they are in the app's language.</summary>
+    [Parameter]
+    public string? Lang { get; set; }
+
+    [Parameter]
+    public string? AuthorName { get; set; }
+
+    /// <summary>Called after the dialog closed on Next, with the positions of the ticked variations.</summary>
+    [Parameter, EditorRequired]
+    public EventCallback<IReadOnlyCollection<int>> OnNext { get; set; }
+
+    /// <summary>Opens the question as a modal dialog, with no box ticked.</summary>
+    public void Open()
+    {
+        _picked.Clear();
+        StateHasChanged();
+        BrowserDialog.Show(DialogId);
+    }
+
+    private void Pick(int position, bool ticked)
+    {
+        if (ticked)
+        {
+            _picked.Add(position);
+        }
+        else
+        {
+            _picked.Remove(position);
+        }
+    }
+
+    private void Close() => BrowserDialog.Close(DialogId);
+
+    private async Task NextAsync()
+    {
+        Close();
+        await OnNext.InvokeAsync([.. _picked]);
+    }
+}
