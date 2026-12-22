@@ -1,14 +1,14 @@
 // Takes the pictures of the page at / from a local run of the app, in English and Dutch, as WebP, into
 // src/RSipe.App/wwwroot/img/landing/. All recipes and names in them are made up. See README.md.
 //
-//   node take-pictures.mjs <base url> [css file]
+//   node take-pictures.mjs <base url>
 import fs from 'node:fs';
 import path from 'node:path';
 import { chromium } from 'playwright';
 import { launchChrome } from '../chrome-profile.mjs';
 
-const [base, look] = process.argv.slice(2);
-if (!base) throw new Error('Usage: node take-pictures.mjs <base url> [css file]. See README.md.');
+const [base] = process.argv.slice(2);
+if (!base) throw new Error('Usage: node take-pictures.mjs <base url>. See README.md.');
 // The script writes members, recipes and groups: never to a server that others use.
 if (!/^http:\/\/(127\.0\.0\.1|localhost):\d+$/.test(base)) throw new Error(`Only a local app, such as http://127.0.0.1:5199: ${base}`);
 const photos = path.join(import.meta.dirname, 'photos');
@@ -82,21 +82,14 @@ const contexts = [];
 const pageErrors = [];
 
 async function open(user, language) {
-    const context = await launchChrome(chromium, { viewport: size, deviceScaleFactor: 2, locale: language === 'nl' ? 'nl-NL' : 'en-GB', timezoneId: 'Europe/Amsterdam', reducedMotion: 'reduce', serviceWorkers: 'block', bypassCSP: true });
+    // As a phone: its scrollbar lies over the page. A PC's takes room at the right (scrollbar-gutter).
+    const context = await launchChrome(chromium, { viewport: size, deviceScaleFactor: 2, isMobile: true, hasTouch: true, locale: language === 'nl' ? 'nl-NL' : 'en-GB', timezoneId: 'Europe/Amsterdam', reducedMotion: 'reduce', serviceWorkers: 'block', bypassCSP: true });
     contexts.push(context);
     await context.addCookies([{ name: 'rsipe-dev-user', value: encodeURIComponent(user), url: base }]);
-    const css = look ? fs.readFileSync(look, 'utf8') : null;
-    await context.addInitScript(([language, css]) => {
+    await context.addInitScript(language => {
         localStorage.setItem('rsipe.language', language);
         localStorage.setItem('rsipe.theme', 'dark');
-        if (!css) return;
-        // The classes and attributes that the style mockup's stylesheet selects on.
-        document.addEventListener('DOMContentLoaded', () => {
-            document.documentElement.classList.add('new');
-            Object.assign(document.documentElement.dataset, { look: 'a', accent: 'blue', nav: 'top' });
-            document.head.append(Object.assign(document.createElement('style'), { textContent: css }));
-        });
-    }, [language, css]);
+    }, language);
     const page = await context.newPage();
     // Printed at once too: a run that stops on a missing element never gets to the end.
     page.on('pageerror', error => { console.log(`PAGE ERROR ${error.message}`); pageErrors.push(error.message); });
@@ -146,7 +139,7 @@ async function take(language) {
     const page = pages.me;
     await page.evaluate(text => localStorage.setItem('rsipe.shopping', text), ['v1', '', ...['soup', 'tofu', 'lentil'].map(key => `${ids[key]}${US}4`)].join(RS));
     const encoder = await page.context().newPage();
-    const shot = async (name, clip) => {
+    const shot = async name => {
         await page.waitForLoadState('networkidle');
         // Every photo in view is there, or the script stops: a picture with a grey tile must not pass.
         await page.waitForFunction(() => [...document.images].filter(image => image.getBoundingClientRect().top < innerHeight).every(image => image.complete && image.naturalWidth > 0), null, { timeout: 10000 });
@@ -155,7 +148,7 @@ async function take(language) {
             await Promise.all([...document.images].filter(image => image.getBoundingClientRect().top < innerHeight).map(image => image.decode()));
             await new Promise(drawn => requestAnimationFrame(() => requestAnimationFrame(drawn)));
         });
-        const png = (await page.screenshot({ animations: 'disabled', clip })).toString('base64');
+        const png = (await page.screenshot({ animations: 'disabled' })).toString('base64');
         const webp = await encoder.evaluate(async data => {
             const image = new Image();
             image.src = `data:image/png;base64,${data}`;
@@ -199,7 +192,8 @@ async function take(language) {
     await scrollTo('.app-main h2');
     await shot('week');
     await visit('shopping', '.shopping-line');
-    await scrollTo('.app-main h2', 1);
+    // "To buy" goes under the title row, so the third shop section and its first line are above the bottom bar.
+    await scrollTo('.shopping-section', 0, 68);
     await shot('shopping');
     await visit('recipes/import', '.app-main h1');
     await page.locator('.chips .chip').last().click();
@@ -212,9 +206,7 @@ async function take(language) {
         await page.locator('.cook-step-text', { hasText: amount }).waitFor({ timeout: 5000 });
     }
     await page.locator('.cook .timer-main').first().click({ timeout: 5000 });
-    // Without the app's top bar, so the step, its timer and the buttons fit.
-    await page.setViewportSize({ width: size.width, height: 624 });
-    await shot('cook', { x: 0, y: 64, width: size.width, height: 560 });
+    await shot('cook');
 }
 
 try {

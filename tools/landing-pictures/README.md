@@ -20,7 +20,6 @@ npm ci
 node take-pictures.mjs http://127.0.0.1:5199
 ```
 
-- **A CSS file** as a second argument is laid over the app before each picture. The pictures in the repo were taken with the stylesheet of the look "Calm" from the style mockup (project notes, `20261222-app-style-refresh/refresh.css`), because the app did not have that look yet. Once the app has it, leave the argument out.
 - **Only a local app:** the script writes members and recipes, so it refuses any other address.
 - **It stops** when a photo is missing from a picture. It uses the app's class names, so a change of the layout can need a change here.
 - **Look at each picture** after a run, and check the `alt` texts in `index.html` and `index.nl.html` against them. `LandingPictureTests` checks the sizes.
