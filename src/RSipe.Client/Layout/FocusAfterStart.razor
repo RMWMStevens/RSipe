@@ -1,16 +1,21 @@
 @using RSipe.Client.Pages.Editor
 @using RSipe.Client.Scanning
-@inject IStringLocalizer<Strings> Text
-@inject IStringLocalizer<FoodStrings> Food
-@inject IStringLocalizer<ImportStrings> Import
-@inject IStringLocalizer<IngredientStrings> Ingredients
-@inject IStringLocalizer<ScanStrings> Scan
+@inject IServiceProvider Services
 
 @* Names the browser's tab after the page and gives the page's title the keyboard focus, at the start and on each page
    change. The focus part runs in js/app.js, which waits for a title that is drawn later. *@
 
 @code {
     private bool _started;
+
+    // Looked up when a name is asked for, after the first render: an injected localizer is built during it.
+    private IStringLocalizer<Strings> Text => Localizer<Strings>();
+    private IStringLocalizer<FoodStrings> Food => Localizer<FoodStrings>();
+    private IStringLocalizer<ImportStrings> Import => Localizer<ImportStrings>();
+    private IStringLocalizer<IngredientStrings> Ingredients => Localizer<IngredientStrings>();
+    private IStringLocalizer<ScanStrings> Scan => Localizer<ScanStrings>();
+
+    private IStringLocalizer<T> Localizer<T>() => Services.GetRequiredService<IStringLocalizer<T>>();
 
     [Parameter, EditorRequired]
     public RouteData RouteData { get; set; } = default!;
