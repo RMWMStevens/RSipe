@@ -64,6 +64,7 @@ sequenceDiagram
 Find, the week plan, groups, swaps, food rules, the admin pages, the product page, contributed variations, a photo read's draft, People, sign-in and the Link and Photo panels of [Import](import.md) wrap their content in `OfflineGate` ([record 13](../decisions/20261221-offline-use.md#13-what-happens-to-a-server-only-pages-content-when-the-connection-drops)).
 
 - **While offline** it shows the reason and hides the content (`hidden`: no focus, no screen reader, no click). The content stays in the page, so what was typed is there when the connection returns. Where the gate hides a whole page, the reason is the page's empty state (`EmptyState`: an icon, the sentence and "Try again", which asks the health at once). Where it hides a part of a page (sign-in, Find, the Import panels, Settings), it is one line (`Inline`).
+- **"Try again"** asks through `ApiStatus.TryAgainAsync`, which ends at the next health answer, also a failed one, so up to 10 s. While it runs, the button is `aria-disabled`: it keeps the focus, and a second press does nothing. After a failed answer a line under it says "Still no connection." ("Nog geen verbinding."), in a `role="status"` region, so a screen reader announces it. The next press takes the line away until its own answer.
 - **When the connection returns** a page loads again what had failed (`OnBack`), also when it was opened offline. A form that had loaded is not read again, so it keeps its changes. Find loads through `RecipeSearchPage`, as above.
 - **Removed, not hidden:** the scan page and the reminder and invite settings take their content out (`Remove`). The scanner holds the camera, and the settings read their state when they come back.
 - **Focus:** a focus that was in the hidden content moves to the reason, and back when the content shows again, else to the page title (`rsipe.gate` in `js/app.js`). A dialog in the hidden content closes.
@@ -89,6 +90,6 @@ A deploy does not install the page. After a change, copy it by hand to `/home/rs
 - `src/RSipe.Client/wwwroot/css/app.css` (`.connection-region`, `.offline-gate`), `src/RSipe.Client/wwwroot/css/menus-and-settings.css` (`.connection-menu`), `src/RSipe.Client/wwwroot/css/motion.css`
 - `src/RSipe.Client/wwwroot/js/app.js` (`rsipe.visibility`, the browser's online and offline events, `rsipe.gate`, `rsipe.storage`, `rsipe.focus`), `tests/js/app-offline-gate.test.mjs`, `tests/js/app-connection.test.mjs`
 - `src/RSipe.Client/Services/BrowserStorage.cs`
-- `src/RSipe.Client/Resources/Strings.resx`, `src/RSipe.Client/Resources/Strings.nl.resx` (`NotConnected`, `NeedsConnection`, `OfflineWorks`, `OfflineWaiting*`)
+- `src/RSipe.Client/Resources/Strings.resx`, `src/RSipe.Client/Resources/Strings.nl.resx` (`NotConnected`, `NeedsConnection`, `StillNoConnection`, `OfflineWorks`, `OfflineWaiting*`)
 - `tests/RSipe.App.Tests/ApiStatusConnectionTests.cs`, `tests/RSipe.App.Tests/OfflineActionsMarkupTests.cs`
 - `deploy/rsipe-fallback.html`, `deploy/rsipe-com-ssl.conf`, `tests/RSipe.App.Tests/FallbackPageTests.cs`

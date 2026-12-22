@@ -1200,6 +1200,9 @@
   <data name="TryAgain" xml:space="preserve">
     <value>Opnieuw proberen</value>
   </data>
+  <data name="StillNoConnection" xml:space="preserve">
+    <value>Nog geen verbinding.</value>
+  </data>
   <data name="PageBasics" xml:space="preserve">
     <value>Pagina 1</value>
   </data>

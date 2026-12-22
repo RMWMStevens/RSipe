@@ -35,6 +35,8 @@ public class ApiStatus(HttpClient http, BrowserStorage storage, IJSRuntime js, I
     private bool _announce;
     // Ends the wait between two checks early.
     private CancellationTokenSource? _wait;
+    // Completes at the next answer of the check, for TryAgainAsync.
+    private TaskCompletionSource? _answer;
 
     /// <summary>
     /// Raised when <see cref="Health"/> or <see cref="IsUnreachable"/> changes, and by the answer to a check of the start,
@@ -120,7 +122,19 @@ public class ApiStatus(HttpClient http, BrowserStorage storage, IJSRuntime js, I
     }
 
     /// <summary>
-    /// Called by js/app.js when the browser is back online, and by an offline page's "Try again": asks the health now. Only a 200 marks the app
+    /// An offline page's "Try again": asks the health now, as <see cref="OnBrowserOnlineAsync"/> does, and ends at the next
+    /// answer, also a failed one. <see cref="IsUnreachable"/> then says which it was.
+    /// </summary>
+    public async Task TryAgainAsync()
+    {
+        // Taken before the check is asked, so an answer that comes at once is not missed.
+        var answer = (_answer ??= new(TaskCreationOptions.RunContinuationsAsynchronously)).Task;
+        _ = OnBrowserOnlineAsync();
+        await answer;
+    }
+
+    /// <summary>
+    /// Called by js/app.js when the browser is back online: asks the health now. Only a 200 marks the app
     /// online again, so a captive portal's answer does not.
     /// </summary>
     [JSInvokable]
@@ -178,6 +192,7 @@ public class ApiStatus(HttpClient http, BrowserStorage storage, IJSRuntime js, I
                 }
 
                 MarkUnreachable();
+                Answered();
                 using var wait = _wait = new CancellationTokenSource();
                 await Task.Delay(RetryInterval, wait.Token)
                     .ConfigureAwait(ConfigureAwaitOptions.SuppressThrowing | ConfigureAwaitOptions.ContinueOnCapturedContext);
@@ -187,7 +202,14 @@ public class ApiStatus(HttpClient http, BrowserStorage storage, IJSRuntime js, I
         finally
         {
             _checking = false;
+            Answered();
         }
+    }
+
+    private void Answered()
+    {
+        _answer?.SetResult();
+        _answer = null;
     }
 
     // Returns null when the API did not give a usable answer. The checks run in the background, so
