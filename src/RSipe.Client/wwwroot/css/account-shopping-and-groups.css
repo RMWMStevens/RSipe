@@ -439,7 +439,7 @@
     overflow-wrap: anywhere;
 }
 
-/* An invitation: the group and who is in it, with Accept and Decline. The buttons wrap under the text on a narrow screen. */
+/* An invitation: the group and who is in it, with Accept and Decline in a row under it, each half the width. */
 .group-invite {
     flex-wrap: wrap;
     padding-top: 0.625rem;
@@ -454,6 +454,7 @@
 }
 
 .group-invite .person-actions {
+    flex: 1 1 100%;
     margin-top: 0;
 }
 

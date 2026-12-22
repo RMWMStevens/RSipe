@@ -4,11 +4,11 @@ A member turns reminders on per device, on the [Settings page](settings.md). Onc
 
 ## What a member sees
 
-- **Settings, "Freezer reminders":** "Remind me on this device", off by default. When on, "Time (in the Netherlands)" shows, 20:00 by default, in steps of 15 minutes.
+- **Settings, "Freezer reminders":** a switch, off by default. When on, "Time (in the Netherlands)" shows, 20:00 by default, in steps of 15 minutes.
 - **Turning it on** asks the browser's permission. A browser that blocks notifications gets a line that says to allow them in the site's settings. A browser without push shows only why, and that adding RSipe to the home screen may help on a phone.
 - **The notification:** "For tomorrow: freezer to fridge" ("Voor morgen: van vriezer naar koelkast"), one line per thing to move: the frozen portions ("Chili: 4 portions"), and the ingredients ticked "from the freezer" ("Chili: minced beef"). With more than one plan, each plan's lines follow its name ("Only me" for the own plan). At most 12 lines, fewer when long names would not fit in a push; a last line "…" says there is more. A tap opens the week page.
 - **Nothing to move** means no notification.
-- **It stops** when the box is unticked, at sign-out, "Sign out on all devices", when the session ends and when the member leaves the app.
+- **It stops** when the switch is turned off, at sign-out, "Sign out on all devices", when the session ends and when the member leaves the app.
 
 The text is in the app's language of that device, as it was at the last start or settings visit.
 
