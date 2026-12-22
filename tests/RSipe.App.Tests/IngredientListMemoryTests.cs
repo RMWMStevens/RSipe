@@ -100,7 +100,7 @@ public sealed class IngredientListMemoryTests
 
     [Theory]
     [MemberData(nameof(Changes))]
-    public async Task ACallThatCanChangeTheList_DropsIt_WhateverTheAnswer(string call, HttpStatusCode status)
+    public async Task ACallThatChangesOrNamesTheList_DropsIt_WhateverTheAnswer(string call, HttpStatusCode status)
     {
         await ReadAsync();
         _server.ChangeStatus = status;

@@ -63,8 +63,8 @@ public sealed class KeptIngredients(BrowserStorage storage, TimeProvider? time =
     }
 
     /// <summary>
-    /// The answer of a call that can change which ingredients the member sees, or their names. The list in memory goes when the
-    /// call is done, also when it failed: the server may have applied it.
+    /// The answer of a call that can change which ingredients the member sees, or their names, or that names ingredients of the
+    /// list. The list in memory goes when the call is done, also when it failed: the server may have applied it.
     /// </summary>
     public async Task<T> DropAfterAsync<T>(Task<T> call)
     {
