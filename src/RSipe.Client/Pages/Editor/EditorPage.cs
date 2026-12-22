@@ -289,6 +289,8 @@ public abstract class EditorPage : ComponentBase, IDisposable
         PhotoMessage = null;
         IsStale = false;
 
+        // Another tab may have sent this new recipe since the page last drew.
+        Editor.FollowSent(Device.SentAs);
         var (save, unreadable) = Editor.ToSave();
         var publishing = toPublish || Editor.IsPublished;
         var rules = publishing ? RecipeRules.CheckPublish(save) : RecipeRules.CheckSave(save);

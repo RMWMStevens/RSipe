@@ -86,12 +86,21 @@ public sealed class ShoppingList
         return ShoppingSet.Added;
     }
 
-    /// <summary>Gives the pick of <paramref name="recipeId"/> the id <paramref name="newId"/>, in its place. False when it is not on the list.</summary>
+    /// <summary>
+    /// Gives the pick of <paramref name="recipeId"/> the id <paramref name="newId"/>, in its place. When that id is on the
+    /// list already, its pick stays and this one goes, so no recipe is on the list twice. False when it is not on the list.
+    /// </summary>
     public bool Rename(int recipeId, int newId)
     {
         var index = _picks.FindIndex(pick => pick.RecipeId == recipeId);
         if (index < 0)
             return false;
+
+        if (_picks.Exists(pick => pick.RecipeId == newId))
+        {
+            _picks.RemoveAt(index);
+            return true;
+        }
 
         _picks[index] = _picks[index] with { RecipeId = newId };
         return true;
