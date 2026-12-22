@@ -16,7 +16,6 @@ public sealed partial class PageMarkupRulesTests
     {
         var files = Directory.GetFiles(Client, "*.cs", SearchOption.AllDirectories)
             .Concat(Directory.GetFiles(Client, "*.razor", SearchOption.AllDirectories))
-            .Where(file => !IsBuildOutput(file))
             .ToArray();
 
         // The source of a component: its markup, its partial files and the class it inherits.
@@ -43,12 +42,6 @@ public sealed partial class PageMarkupRulesTests
     [InlineData("ProductPage.razor")]
     public void ScanningPage_BlocksAReload(string page) =>
         Assert.Contains("<div class=\"page-top no-pull-refresh\">", File.ReadAllText(Path.Combine(Client, "Scanning", page)), StringComparison.Ordinal);
-
-    private static bool IsBuildOutput(string file)
-    {
-        var folders = Path.GetRelativePath(Client, file).Split(Path.DirectorySeparatorChar);
-        return folders[0] is "bin" or "obj";
-    }
 
     [GeneratedRegex("^@page ", RegexOptions.Multiline)]
     private static partial Regex PageLine();

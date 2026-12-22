@@ -166,7 +166,7 @@ Source: the feature "Admin page for ingredients" (records 1 to 10) and "Ingredie
 
 ## 16. What happens to a member's notes about replaced ingredients when they leave?
 
-**Decision:** they are deleted with the rest (Roel, 2026-12-22, from the autopilot's pick of the docs-against-code review's bugs).
+**Decision:** they are deleted with the rest (Roel, 2026-12-22, picked from the docs-against-code review's bugs).
 
 **Alternatives**
 - **Delete them (chosen):** leaving deletes everything that is only the member's.

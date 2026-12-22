@@ -297,7 +297,7 @@ Source: the features "Navigation: back button everywhere", "Editor top row: Impo
 
 ## 25. Does the page of a scanned box block the pull and the automatic update?
 
-**Decision:** yes (Roel, 2026-12-22, from the autopilot's pick of the docs-against-code review's bugs).
+**Decision:** yes (Roel, 2026-12-22, picked from the docs-against-code review's bugs).
 
 **Alternatives**
 - **Block both (chosen):** typed minutes are not lost. A failed box loads again with "Try again".
