@@ -1,6 +1,7 @@
 using System.Globalization;
 using System.Text.Json;
 using System.Text.Json.Serialization.Metadata;
+using RSipe.Lib;
 using RSipe.Lib.Import;
 using RSipe.Lib.Recipes;
 
@@ -22,9 +23,9 @@ public sealed class KeptIngredients(BrowserStorage storage, TimeProvider? time =
 
     private readonly TimeProvider _time = time ?? TimeProvider.System;
 
-    public IngredientName[]? Ingredients => Read(IngredientsKey, DeviceJsonContext.Default.IngredientNameArray);
+    public IngredientName[]? Ingredients => Read(IngredientsKey, RSipeJsonContext.Default.IngredientNameArray);
 
-    public GramsPerCup[]? Grams => Read(GramsKey, DeviceJsonContext.Default.GramsPerCupArray);
+    public GramsPerCup[]? Grams => Read(GramsKey, RSipeJsonContext.Default.GramsPerCupArray);
 
     /// <summary>True when the background fetch is due.</summary>
     public bool IsOld =>
@@ -33,11 +34,11 @@ public sealed class KeptIngredients(BrowserStorage storage, TimeProvider? time =
 
     public void Keep(IngredientName[] ingredients)
     {
-        storage.Set(IngredientsKey, JsonSerializer.Serialize(ingredients, DeviceJsonContext.Default.IngredientNameArray));
+        storage.Set(IngredientsKey, JsonSerializer.Serialize(ingredients, RSipeJsonContext.Default.IngredientNameArray));
         storage.Set(FetchedKey, _time.GetUtcNow().UtcTicks.ToString(CultureInfo.InvariantCulture));
     }
 
-    public void Keep(GramsPerCup[] grams) => storage.Set(GramsKey, JsonSerializer.Serialize(grams, DeviceJsonContext.Default.GramsPerCupArray));
+    public void Keep(GramsPerCup[] grams) => storage.Set(GramsKey, JsonSerializer.Serialize(grams, RSipeJsonContext.Default.GramsPerCupArray));
 
     public void Clear()
     {

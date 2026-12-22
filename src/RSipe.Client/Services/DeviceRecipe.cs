@@ -29,9 +29,11 @@ public sealed class DeviceRecipe
     public bool HasTyping { get; set; }
 
     /// <summary>The save that waits to be sent.</summary>
+    [JsonConverter(typeof(SharedJson.Save))]
     public RecipeSave? Queued { get; set; }
 
     /// <summary>A save that was sent and got no answer: it may have landed, so it goes first, as it was.</summary>
+    [JsonConverter(typeof(SharedJson.Save))]
     public RecipeSave? Unanswered { get; set; }
 
     public DeviceProblem Problem { get; set; }

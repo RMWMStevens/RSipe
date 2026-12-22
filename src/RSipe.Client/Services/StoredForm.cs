@@ -1,3 +1,4 @@
+using System.Text.Json.Serialization;
 using RSipe.Lib.Import;
 using RSipe.Lib.Ingredients;
 using RSipe.Lib.Recipes;
@@ -33,7 +34,8 @@ public sealed record StoredForm(
     private const int None = -1;
 
     public sealed record Line(
-        string AmountText, Unit Unit, IngredientName? Ingredient, string NewName, string? Section, string Note, bool DontScale, bool ToCheck, UkValue? Uk);
+        string AmountText, Unit Unit, [property: JsonConverter(typeof(SharedJson.Ingredient))] IngredientName? Ingredient, string NewName, string? Section,
+        string Note, bool DontScale, bool ToCheck, UkValue? Uk);
 
     public sealed record Step(string Text, string MinutesText, bool IsPrep);
 
