@@ -1,6 +1,6 @@
 # Connection state and "Not connected"
 
-When the app has no connection to the API, it keeps running from its cache and says so: a "Not connected" notice each time the connection drops (it closes after 8 s, with its Close button, or when the connection is back), then an icon next to the RSipe name in the top bar while the app is offline. A tap on the icon says what works offline and how many changes wait. Actions that need the server are off while offline, with the reason ("This needs a connection."). Requirement: R10, the app's part. The notice fades in (200 ms; a slide would push the page down bit by bit): see [Motion](motion.md).
+When the app has no connection to the API, it keeps running from its cache and says so: a "Not connected" notice each time the connection drops (it closes after 8 s, with its Close button, or when the connection is back), then an icon next to the RSipe name in the top bar while the app is offline (with the [bottom bar](main-navigation.md), alone in a slim row at the top; cooking mode shows no header, so no icon). A tap on the icon says what works offline and how many changes wait. Actions that need the server are off while offline, with the reason ("This needs a connection."). Requirement: R10, the app's part. The notice fades in (200 ms; a slide would push the page down bit by bit): see [Motion](motion.md).
 
 ## How it works
 

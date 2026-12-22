@@ -59,8 +59,8 @@
             _focusTitle = false;
             // The button and the dialog left the page with the icon, so the focus would fall to the body:
             // put it on the title link.
-            // With the bottom bar the title is away, and Recipes down there goes to the same place.
-            await JS.InvokeVoidAsync("rsipe.focus", ".app-title, .tab-bar .tab");
+            // With the bottom bar the title is away: then Back, or Recipes down there.
+            await JS.InvokeVoidAsync("rsipe.focus", ".app-title, .back-link, .tab-bar .tab");
         }
     }
 

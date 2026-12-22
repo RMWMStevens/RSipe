@@ -145,10 +145,6 @@
         display: none;
     }
 
-    html[data-nav="bottom"] #app:has(.tab-bar) .app-title-wrap {
-        grid-column: 2;
-    }
-
     /* One bar per page: the back arrow, the title at the left, the actions. The start screen's has the logo. */
     html[data-nav="bottom"] #app:has(.tab-bar) :is(.page-top:has(> .back-link), .recipes > .page-top) {
         position: sticky;

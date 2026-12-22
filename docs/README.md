@@ -17,12 +17,12 @@ RSipe has a landing page at `/`, the recipe API and the app at `/app`. The app l
 | [Health](features/health.md) | `GET /api/v1/health`, its answers and who uses it | R5 |
 | [Security headers](features/security-headers.md) | The headers on every response, the three content security policies | R11 |
 | [App start](features/app-start.md), [service worker](features/service-worker.md) | The static shell, service worker cache, start time, "About this version", start-times page | R3, R6 |
-| [Navigation](features/navigation.md), [history](features/history-after-a-save.md) | Back button, title, "RSipe" link; history entries | Navigation R1 to R7 |
+| [Navigation](features/navigation.md), [main bar](features/main-navigation.md), [history](features/history-after-a-save.md) | Back button, title, "RSipe"; bottom or top bar; history | Navigation R1 to R7 |
 | [Recipes](features/recipes.md), [recipe page](features/recipe-page.md) | The start screen and fast start; a recipe's page with plus and More menus | Recipes R1 to R19 |
 | [Recipe editor](features/recipe-editor.md), [coverage](features/ingredient-coverage.md) | The three-page editor, missing ingredients | Coverage check R1 to R10, missing ingredients R1 to R11 |
 | [Recipe data](features/recipe-data.md) | Who sees and changes what, the tables, dev sign-in, seed list | Recipes R1 to R19 |
 | [Recipe API](features/recipe-api.md) | The calls and their answers, the rules of a save | Recipes R1 to R19 |
-| [Scaling and amounts in steps](features/scaling.md) | The servings stepper and its rounding, batches for recipes in pieces, the amount in a step | Recipes R1 to R19 |
+| [Scaling and amounts in steps](features/scaling.md) | The servings stepper, rounding, batches for pieces, amounts in steps | Recipes R1 to R19 |
 | [Variations](features/variations.md) | The author's variations: code, icon, picker, editor, rules, data | Variations R1 to R17 |
 | [Contributed variations](features/contributed-variations.md) | A member adds a variation to another's recipe: rights, API, check | Contributed variations R1 to R14 |
 | [Diet and allergen icons](features/diet-and-allergen-icons.md) | The diet and allergen row under the tiles | Diet and allergen icons R1 to R12 |
@@ -35,7 +35,7 @@ RSipe has a landing page at `/`, the recipe API and the app at `/app`. The app l
 | [Groups](features/groups.md), [food rules](features/group-food-rules.md), [notices](features/group-invitation-notices.md) | Pages, lists, rules | Groups R1 to R16, group privacy R1 to R13, group invitations R1 to R13 |
 | [Who's eating](features/whos-eating.md) | The pick the checks follow, and "Suggested" | Who's eating R1 to R10 |
 | [Login mail](features/mail.md) | The code mail and the invite mail, and the sender with its one retry | Login R1 to R18 |
-| [Step timers](features/step-timers.md) | Several step timers at once, the bar, the chime, screen kept on, background | Step timers R1 to R11 |
+| [Step timers](features/step-timers.md) | Timers, the bar, chime, screen on, background | Step timers R1 to R11 |
 | [Prep ahead](features/prep-ahead.md) | The "All steps" and "Prep ahead" tabs, and how steps are picked | Prep-ahead view R1 to R11 |
 | [Cooking mode](features/cooking-mode.md), [gestures](features/cooking-mode-gestures.md) | "Start": ingredients to tick off, a step per screen, swipe, Back | Cooking mode R1 to R15, full-screen change R1 to R5, Browser toolbars R4 |
 | [Cooking mode details](features/cooking-mode-details.md) | Timers, screen on, variations, food rules, place kept, fast start | Cooking mode R1 to R15 |
@@ -58,7 +58,7 @@ RSipe has a landing page at `/`, the recipe API and the app at `/app`. The app l
 | [Languages](features/languages.md) | Dutch and English text and formats, how each part picks one | R2, R3, R7, and the settings page's R4 to R7 |
 | [Translations](features/translations.md), [details](features/translations-details.md) | Machine translation, Dutch and English | Translations R1 to R13 |
 | [Theme](features/theme.md), [looks and palettes](features/palettes.md), [focus and long press](features/focus-and-long-press.md), [Save button](features/save-button.md) | Looks, theme pick; focus, long press; Saved state | The install page's R10, light mode's R1 to R10, Browser toolbars R1 to R3 |
-| [Settings](features/settings.md) | Language, theme, look, accent, text size, reminder | Settings page R1 to R11 |
+| [Settings](features/settings.md) | Language, theme, look, accent, text size, navigation, reminder | Settings page R1 to R11 |
 | [Motion](features/motion.md) | Where the app moves, how it stays cheap, reduce motion | Motion R1 to R15 |
 | [Loading](features/loading.md) | Grey shapes while content loads, what shows first, recipe memory | Loading R1 to R11 |
 | [Deployment](features/deployment.md), [only Cloudflare](features/only-cloudflare.md) | Checks before a merge, build and deploy on `main` | R7 to R10 |

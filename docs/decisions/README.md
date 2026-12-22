@@ -71,7 +71,7 @@ The old record keeps its text. A record that only builds on another has no mark.
 | [20261214-groups.md](20261214-groups.md) | Groups: their recipes, who changes them, invites, offline copies, food rules, sharing, the default group, who's eating, Save buttons, invitation notices |
 | [20261214-long-press.md](20261214-long-press.md) | A long press on a control, link or picture: no text selection, no tap box, no browser menu; the source link |
 | [20261214-offline-recipes.md](20261214-offline-recipes.md) | Offline recipes: what the device keeps, and the photos |
-| [20261214-translations.md](20261214-translations.md) | Recipe translations: the service and model, when a reader sees it, corrections, what is translated, Flash as a preview model, the PR split, unit words, the check of a translation and its fix call |
+| [20261214-translations.md](20261214-translations.md) | Recipe translations: service and model, when a reader sees it, corrections, what is translated, Flash preview, PR split, unit words, the check and fix call |
 | [20261215-barcode-scan.md](20261215-barcode-scan.md) | Barcode scan: what a scan does, the ingredients, the reader on devices without one, the shared cooking time, the allergens of Open Food Facts |
 | [20261215-loading.md](20261215-loading.md) | Loading: waiting pages, import wait, ingredient list |
 | [20261215-spam-and-abuse.md](20261215-spam-and-abuse.md) | The check on save for links, contact details and invisible characters; insults and food safety |
@@ -81,7 +81,8 @@ The old record keeps its text. A record that only builds on another has no mark.
 | [20261218-nutrition.md](20261218-nutrition.md) | Nutrition per recipe: the NEVO table, values, portion, uncounted lines, where it shows, admin's link, weights per piece, folded look, NEVO checks, added foods |
 | [20261218-wide-layout.md](20261218-wide-layout.md) | Wide layout: which screens and window sizes, foldables, the top bar and its width, the tablet check, admin pages, banners |
 | [20261220-photo-import-jobs.md](20261220-photo-import-jobs.md) | Photo import in the background: the wait, up to 3 photos, the Home cards, the job table, no stop, how long a job stays, the push |
-| [20261221-offline-use.md](20261221-offline-use.md) | Offline use: adding recipes offline, the notice and top-bar icon, edits offline, drafts only, conflicts, device-first saves, kept photos, the 30 s call timeout |
+| [20261221-offline-use.md](20261221-offline-use.md) | Offline use: adding and editing, the notice and icon, drafts, conflicts, device-first saves, kept photos, the 30 s call timeout |
 | [20261222-app-style.md](20261222-app-style.md) | Looks, accent, text size, buttons, pull |
 | [20261222-ci-runs.md](20261222-ci-runs.md) | What a CI run checks, the deploy runner |
+| [20261222-main-navigation.md](20261222-main-navigation.md) | Bottom or top bar |
 | [20261222-seasons.md](20261222-seasons.md) | Seasons on recipes |

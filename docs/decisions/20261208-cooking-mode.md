@@ -1,6 +1,6 @@
 # Cooking mode
 
-Source: the features "Cooking mode", "Cooking mode: full screen and swipe anywhere", "Bug list 2026-12-14", "App without browser toolbars" and "Back after a reload with a menu open", 2026-12-08 to 2026-12-18. Only Roel's decisions are here.
+Source: the features "Cooking mode", "Cooking mode: full screen and swipe anywhere", "Bug list 2026-12-14", "App without browser toolbars", "Back after a reload with a menu open" and "App style: navigation" (record 18), 2026-12-08 to 2026-12-22. Only Roel's decisions are here.
 
 ## 1. What does cooking mode do about allergy warnings?
 
@@ -97,6 +97,8 @@ Source: the features "Cooking mode", "Cooking mode: full screen and swipe anywhe
 
 **Why:** the recommended option; the wish was only about the gap at the bottom of the screen. **Undo:** cheap: a style change.
 
+**Replaced by** [record 18](#18-what-does-cooking-mode-show-around-the-step) (2026-12-22): cooking mode has no main bar.
+
 ## 10. What does the phone's Back button do in cooking mode?
 
 **Decision:** Back returns to the recipe page. "Start cooking" adds a history entry that Close removes again, so the recipe page is in the history once (Roel, 2026-12-08, from a note line).
@@ -182,3 +184,15 @@ Source: the features "Cooking mode", "Cooking mode: full screen and swipe anywhe
 - Leave it inside: each Next rebuilt the list and scrolled it to the top.
 
 **Why:** a cook who reads a long list keeps the place. **Undo:** easy: markup and CSS.
+
+## 18. What does cooking mode show around the step?
+
+**Decision:** no main bar (Roel, 2026-12-22, from the autopilot question).
+
+**Alternatives**
+- **No main bar (chosen):** more room, fewer wrong taps.
+- Keep it.
+
+**Why:** more room, fewer wrong taps. **Undo:** easy.
+
+**Replaces** [record 9](#9-does-cooking-mode-keep-the-apps-top-bar).

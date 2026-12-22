@@ -22,6 +22,8 @@ Source: the feature "Offline use: design and build", on 2026-12-20 and 2026-12-2
 
 **Replaces** [record 3 of Hosting](20261206-hosting.md#3-what-does-a-visitor-see-when-the-app-is-stopped-or-restarting) and [record 8 of Hosting](20261206-hosting.md#8-what-does-a-visitor-see-when-the-app-hangs-or-crashes), in part: the banner.
 
+**Replaced by** [record 2 of Main navigation](20261222-main-navigation.md#2-what-is-at-the-top-with-the-bottom-bar), in part: the place of the icon with the bottom bar.
+
 ## 3. New recipes only offline, or edits of existing recipes too?
 
 **Decision:** edits too: editing existing recipes offline is in the first version, and the design handles conflicts (Roel, 2026-12-21, from the design question).
