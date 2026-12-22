@@ -36,3 +36,5 @@ Source: the feature "App style: navigation", 2026-12-22. Only Roel's decisions a
 **Replaces** [record 7 of Navigation](20261210-navigation.md#7-where-does-the-page-title-sit-in-the-top-row), in part.
 
 **Replaces** [record 18 of Navigation](20261210-navigation.md#18-what-do-the-back-buttons-say), in part.
+
+**Replaces** [record 2 of Offline use](20261221-offline-use.md#2-how-does-not-connected-show), in part.

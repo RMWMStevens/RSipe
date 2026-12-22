@@ -139,7 +139,7 @@
         }
     });
 
-    // Where the main places are (css/navigation.css, docs/features/navigation.md): data-nav="bottom" on <html> for the
+    // Where the main places are (css/navigation.css, docs/features/main-navigation.md): data-nav="bottom" on <html> for the
     // bottom bar, the default. The Settings page can pick the top bar, and a wide window always has it.
     // tests/js/app-navigation.test.mjs tests this and the two parts below.
     const navigationKey = 'rsipe.navigation';

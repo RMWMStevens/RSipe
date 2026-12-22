@@ -11,7 +11,7 @@ public enum MainTab
 }
 
 /// <summary>
-/// The bottom bar's rules per page, from the path relative to the app's base address (docs/features/navigation.md):
+/// The bottom bar's rules per page, from the path relative to the app's base address (docs/features/main-navigation.md):
 /// which tab a page belongs to, and on which pages the bar is away.
 /// </summary>
 public static class MainNavigation
@@ -42,6 +42,16 @@ public static class MainNavigation
         _ => false,
     };
 
+    /// <summary>
+    /// A tab's <c>aria-current</c>, which css/navigation.css also marks for the eye: "page" on the tab's own page, "true"
+    /// on a page under it (a recipe under Recipes), and null on another tab's. <paramref name="address"/> is the tab's
+    /// page, relative to the base address.
+    /// </summary>
+    public static string? CurrentMark(string path, MainTab tab, string address) =>
+        Page(path) == address ? "page" : TabOf(path) == tab ? "true" : null;
+
+    private static string Page(string path) => path.Split('?', '#')[0];
+
     private static string[] Parts(string path) =>
-        path.Split('?', '#')[0].Split('/', StringSplitOptions.RemoveEmptyEntries);
+        Page(path).Split('/', StringSplitOptions.RemoveEmptyEntries);
 }

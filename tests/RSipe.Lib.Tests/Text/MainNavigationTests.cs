@@ -35,7 +35,7 @@ public class MainNavigationTests
     [InlineData("recipes/12/variations/new")]
     [InlineData("recipes/12/variations/3/edit")]
     [InlineData("recipes/12/cook?v=2")]
-    public void HidesBar_OnTheEditorFormsAndCooking(string path) =>
+    public void HidesBar_EditorFormOrCooking_IsTrue(string path) =>
         Assert.True(MainNavigation.HidesBar(path));
 
     [Theory]
@@ -44,6 +44,15 @@ public class MainNavigationTests
     [InlineData("recipes/import")]
     [InlineData("week")]
     [InlineData("account/delete")]
-    public void HidesBar_NotOnOtherPages(string path) =>
+    public void HidesBar_OtherPage_IsFalse(string path) =>
         Assert.False(MainNavigation.HidesBar(path));
+
+    [Theory]
+    [InlineData("", MainTab.Recipes, "", "page")]
+    [InlineData("recipes/12", MainTab.Recipes, "", "true")]
+    [InlineData("week?x=1", MainTab.Week, "week", "page")]
+    [InlineData("recipes/import", MainTab.New, "recipes/new", "true")]
+    [InlineData("week", MainTab.Recipes, "", null)]
+    public void CurrentMark_PageAndTab_MarksTheTabOfThePage(string path, MainTab tab, string address, string? mark) =>
+        Assert.Equal(mark, MainNavigation.CurrentMark(path, tab, address));
 }

@@ -1,5 +1,5 @@
 /*
- * The two places of the main places (docs/features/navigation.md): the top bar (css/app.css, .app-header) and the
+ * Where the main places are (docs/features/main-navigation.md): the top bar (css/app.css, .app-header) or the
  * bottom bar (Layout/TabBar.razor). js/app.js sets data-nav="bottom" on <html> for the bottom bar: the Settings page's
  * choice, the default, in a window under 840 x 480. The bottom bar is for a member only, so its rules also ask for the
  * bar itself. With it, the page's own title row is the one bar at the top. Loaded after the pages' own sheets, so its
@@ -42,6 +42,16 @@
         margin: -0.5rem -1rem 0.5rem;
         padding: 0.5rem 1rem;
         background: var(--bg);
+    }
+
+    /* Find's row has no space of its own under it (css/share-dialog-and-recipe-list.css): the padding takes none. */
+    .recipes > .page-top:has(> .back-link) {
+        margin-bottom: -0.5rem;
+    }
+
+    /* The offline panel's backdrop covers that row too. */
+    .connection-icon > .menu-backdrop {
+        z-index: 3;
     }
 
     /* A focused element scrolls clear of that row (WCAG 2.4.11, technique C43). */
@@ -231,17 +241,5 @@
 
     html[data-nav="bottom"] #app:has(.tab-bar) .bar-title.bar-title-on {
         opacity: 1;
-    }
-}
-
-/* The side column of a wide window stays below the title row (css/wide-layout.css). */
-@media screen and (min-width: 840px) and (min-height: 480px) {
-    .app-main:has(.page-top > .back-link) :is(.recipe-side > .print-ingredients, .admin-sticky) {
-        top: 4rem;
-        max-height: calc(100dvh - 5rem);
-    }
-
-    #app:has(.timer-bar) .app-main:has(.page-top > .back-link) :is(.recipe-side > .print-ingredients, .admin-sticky) {
-        max-height: calc(100dvh - 5rem - var(--timer-bar-max));
     }
 }

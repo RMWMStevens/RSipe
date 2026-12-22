@@ -75,7 +75,7 @@ The static shell in `index.html` has the header with "RSipe". On a device kept a
 
 ## Files
 
-- `src/RSipe.Client/Layout/TabBar.razor`, `TabMark.cs`, `WeekButton.razor`, `ShoppingButton.razor`, `AccountButton.razor`, `MainLayout.razor`, `ConnectionIcon.razor`
+- `src/RSipe.Client/Layout/TabBar.razor`, `WeekButton.razor`, `ShoppingButton.razor`, `AccountButton.razor`, `MainLayout.razor`, `ConnectionIcon.razor`
 - `src/RSipe.Client/Components/BackLink.razor`, `src/RSipe.Client/Components/RecipeTopRow.razor`
 - `src/RSipe.Client/Pages/RecipeList.razor`, `src/RSipe.Client/Pages/CookingPage.razor`, `src/RSipe.Client/Pages/SettingsPage.razor`
 - `src/RSipe.Client/Services/BrowserTheme.cs`

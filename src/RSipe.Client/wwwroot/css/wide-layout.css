@@ -3,7 +3,8 @@
  * PC). Below that the phone layout stays as it is, so a phone turned sideways (under 480px tall) keeps it. The
  * rules follow the window live. Only the recipe page, cooking mode, Home, Find and the admin pages (Ingredients,
  * Swaps, People) change; every other page keeps its 40rem column. `screen` keeps paper as it is (css/print.css).
- * The query is also in js/app.js (rsipe.wide), for the Ingredients page, whose form moves out of its row.
+ * The query is also in js/app.js (wideWindow): for the Ingredients page, whose form moves out of its row, and for the
+ * bottom bar, which a wide window never has.
  * Docs: docs/features/wide-layout.md.
  */
 
@@ -124,19 +125,20 @@
     }
 
     /* The ingredients stay in view while the steps scroll; a list taller than the window scrolls by itself. The same for
-       the column of an admin page that is marked `admin-sticky`. */
+       the column of an admin page that is marked `admin-sticky`. It starts below the page's title row, which stays in
+       view too (css/navigation.css). */
     .recipe-side > .print-ingredients,
     .admin-sticky {
         position: sticky;
-        top: 1rem;
-        max-height: calc(100dvh - 2rem);
+        top: 4rem;
+        max-height: calc(100dvh - 5rem);
         overflow-y: auto;
     }
 
     /* The timers bar sticks to the bottom: the column ends above its tallest size. */
     #app:has(.timer-bar) .recipe-side > .print-ingredients,
     #app:has(.timer-bar) .admin-sticky {
-        max-height: calc(100dvh - 2rem - var(--timer-bar-max));
+        max-height: calc(100dvh - 5rem - var(--timer-bar-max));
     }
 
     /* Home and Find: the cards in a grid of at least 18rem a card; the button under it stays a button, not a bar. */
