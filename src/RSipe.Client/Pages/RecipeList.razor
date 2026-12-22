@@ -28,18 +28,17 @@ else
        after it failed, the cards are the recipes of the list on the device that match. Mine and Others list the pinned
        recipes among the rest, so the Pinned row hides, as it does during a search. *@
     @{
-        var listed = !Store.SignedOut && (Searching || Store.Recipes is { Count: > 0 });
-        var device = listed && Searching && Search.Results is null ? DeviceMatches() : [];
+        var device = HasSearch && Searching && Search.Results is null ? DeviceMatches() : [];
         var found = Searching ? Search.Results ?? device : [];
         IReadOnlyList<RecipeSummary> matches = found.Count > 0 ? Ordered(found, Search.Query.Words, Search.Results is not null) : [];
         var narrowed = Picked != RecipeOwner.All;
-        List<RecipeSummary> pinned = listed && !Searching && !narrowed ? Pinned(Store.Recipes!) : [];
-        List<RecipeSummary> rest = listed && !Searching ? [.. Ordered(Store.Recipes!, null, Store.HasMarks).Where(recipe => narrowed || !recipe.IsPinned)] : [];
+        List<RecipeSummary> pinned = HasSearch && !Searching && !narrowed ? Pinned(Store.Recipes!) : [];
+        List<RecipeSummary> rest = HasSearch && !Searching ? [.. Ordered(Store.Recipes!, null, Store.HasMarks).Where(recipe => narrowed || !recipe.IsPinned)] : [];
         var cards = pinned.Count + rest.Count;
-        var count = !listed ? null : Searching ? SearchCount(matches.Count) : $"{cards}";
+        var count = !HasSearch ? null : Searching ? Search.TitleCount(matches.Count) : $"{cards}";
     }
     <div class="page-top page-top-tight">
-        <h1 id="recipes-title" class="list-title" tabindex="-1" @ref="Title">
+        <h1 id="recipes-title" class="list-title @TitleClass" tabindex="-1" @ref="Title">
             @Text["RecipesTitle"]
             @if (count is not null)
             {

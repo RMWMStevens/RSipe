@@ -25,7 +25,7 @@ public static class RecipeOwnerFilter
     /// Returns the pick that counts: <paramref name="pick"/> while the button shows (<see cref="Offers"/>), else
     /// <see cref="RecipeOwner.All"/>, so a kept pick can't hide a list whose button is gone.
     /// </summary>
-    public static RecipeOwner Effective(IReadOnlyList<RecipeSummary> recipes, RecipeOwner pick, RecipeStatus status = RecipeStatus.Any) =>
+    public static RecipeOwner Effective(IReadOnlyList<RecipeSummary> recipes, RecipeOwner pick, RecipeStatus status) =>
         Offers(recipes, status) ? pick : RecipeOwner.All;
 
     /// <summary>Returns the value a tap on the button goes to: All, Mine, Others and back to All.</summary>

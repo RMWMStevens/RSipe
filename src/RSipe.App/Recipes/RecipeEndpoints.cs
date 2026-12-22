@@ -52,7 +52,7 @@ public static class RecipeEndpoints
         string? readymin = null, string? eating = null, string? status = null)
     {
         EatingPick? pick = null;
-        if (!RecipeQuery.TryParse(q, by, types, ready, with, without, fits, readymin, out var query, out var error, status)
+        if (!RecipeQuery.TryParse(q, by, types, ready, with, without, fits, readymin, status, out var query, out var error)
             || !EatingPick.TryParse(eating, out pick))
         {
             error ??= "eating is not me, a group or people";

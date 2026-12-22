@@ -14,25 +14,25 @@
 <div class="recipes">
     @* What the cards below show, worked out first: the title holds their number. *@
     @{
-        var listed = !Api.IsUnreachable && (Searching || FindSearch.All is { Count: > 0 });
+        var listed = HasSearch && !Api.IsUnreachable;
         IReadOnlyList<RecipeSummary> all = listed && !Searching ? Ordered(FindSearch.All!, null, answered: true) : [];
         IReadOnlyList<RecipeSummary> matches = Searching && Search.Results is { Count: > 0 } results ? Ordered(results, Search.Query.Words, answered: true) : [];
-        var count = !listed ? null : Searching ? SearchCount(matches.Count) : $"{all.Count}";
+        var count = !listed ? null : Searching ? Search.TitleCount(matches.Count) : $"{all.Count}";
     }
     <div class="page-top page-top-tight">
         <BackLink Href="" Target="@Text["Recipes"]" />
-        <h1 class="list-title" tabindex="-1" @ref="Title">
+        <h1 class="list-title @TitleClass" tabindex="-1" @ref="Title">
             @Text["FindTitle"]
             @if (count is not null)
             {
                 <span class="title-count">@($" ({count})")</span>
             }
         </h1>
-        @if (HasSearch && !Api.IsUnreachable)
+        @if (listed)
         {
             <div class="page-actions">
                 <RecipeFiltersMenu @ref="FiltersMenu" State="Search" SliderRecipes="FindSearch.All" Query="Search.Query" ResultCount="ResultCount" OnChanged="OnQueryChanged"
-                                   OnShow="FocusTitleAfterRender"OnClearAll="ClearAll" OnSignedOut="LoadListAsync" />
+                                   OnShow="FocusTitleAfterRender" OnClearAll="ClearAll" OnSignedOut="LoadListAsync" />
                 <button type="button" class="round-button toolbar-button" aria-label="@Text["SearchButton"]"
                         aria-expanded="@(Search.SearchOpen ? "true" : "false")" aria-controls="recipe-search" @onclick="ToggleSearch" @ref="SearchButton">
                     <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.25" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7" /><path d="M20 20l-3.6-3.6" /></svg>

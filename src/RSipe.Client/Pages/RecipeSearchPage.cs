@@ -198,17 +198,17 @@ public abstract class RecipeSearchPage : ComponentBase, IDisposable
 
     // "Show {n} recipes" closed the filters popover, or a filter chip went away: the title, which holds the count, gets
     // the focus once the page has drawn again.
-    protected void FocusTitleAfterRender() => _focusTitle = true;
+    protected void FocusTitleAfterRender()
+    {
+        _focusTitle = true;
+        TitleClass = "title-ring";
+    }
 
     /// <summary>
-    /// The number behind the title while a search or a filter is on: "…" until the server answers the query, and after a
-    /// failed search the number of cards from the device, or none when there are none.
+    /// The title's extra class when the page itself puts the focus on it after a filter action: a keyboard user then sees
+    /// the focus there. A title without it shows no focus ring, so the focus the app gives a title on navigation is not seen.
     /// </summary>
-    /// <param name="cards">How many recipe cards the page shows.</param>
-    protected string? SearchCount(int cards) =>
-        Search.Failed ? (cards > 0 ? $"{cards}" : null)
-        : Search.Waiting || Search.Results is null ? "…"
-        : $"{cards}";
+    protected string? TitleClass { get; private set; }
 
     // A search text or a filter changed: the search call goes out after a pause with no further change.
     protected void OnQueryChanged()

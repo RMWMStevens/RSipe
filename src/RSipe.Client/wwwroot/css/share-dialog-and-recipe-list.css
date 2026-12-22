@@ -262,6 +262,12 @@
     margin-bottom: -0.25rem;
 }
 
+/* The title takes the focus after a filter action: a keyboard user sees it there (app.css hides a title's focus). */
+.page-top h1.title-ring:focus-visible {
+    outline: 3px solid var(--focus);
+    outline-offset: 3px;
+}
+
 /* The number of cards in the title of the start screen and of Find. On a narrow phone both get smaller, so the title,
    the number and the four buttons stay on one line. */
 .title-count {

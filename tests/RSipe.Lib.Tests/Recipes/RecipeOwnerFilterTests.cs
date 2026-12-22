@@ -89,7 +89,7 @@ public sealed class RecipeOwnerFilterTests
     [InlineData(RecipeOwner.Others)]
     public void Effective_WithRecipesOfOthers_IsThePick(RecipeOwner pick)
     {
-        Assert.Equal(pick, RecipeOwnerFilter.Effective(List, pick));
+        Assert.Equal(pick, RecipeOwnerFilter.Effective(List, pick, RecipeStatus.Any));
     }
 
     [Theory]
@@ -100,7 +100,7 @@ public sealed class RecipeOwnerFilterTests
     {
         RecipeSummary[] own = [List[0], List[2]];
 
-        var effective = RecipeOwnerFilter.Effective(own, pick);
+        var effective = RecipeOwnerFilter.Effective(own, pick, RecipeStatus.Any);
 
         Assert.Equal(RecipeOwner.All, effective);
         Assert.Equal([1, 3], Ids(RecipeOwnerFilter.Apply(own, effective)));

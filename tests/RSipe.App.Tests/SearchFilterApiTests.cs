@@ -251,7 +251,7 @@ public sealed class SearchFilterApiTests : SearchApiBase
     [InlineData("?by=home&status=draft", new[] { "Mia concept" })]
     [InlineData("?status=published", new[] { "Bas publiceerde", "Mia publiceerde" })]
     [InlineData("?by=home&status=published", new[] { "Bas publiceerde", "Mia publiceerde" })]
-    [InlineData($"?by=others&status=draft", new string[0])]
+    [InlineData("?by=others&status=draft", new string[0])]
     public async Task Status_GivesDraftsOrPublished_AndNeverAnothersDraft(string query, string[] expected)
     {
         await AddRecipeAsync(_miaId, "Mia publiceerde");

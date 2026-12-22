@@ -106,7 +106,10 @@
     [Parameter, EditorRequired]
     public RecipeSearchState State { get; set; } = default!;
 
-    /// <summary>The recipes whose ready-in times set the ends of the slider: the whole list of the page, not the search results, so the ends stay put while other filters change.</summary>
+    /// <summary>
+    /// The page's whole list, not the search results: its ready-in times set the ends of the slider, so the ends stay put
+    /// while other filters change, and a draft in it shows the Status group.
+    /// </summary>
     [Parameter]
     public IReadOnlyList<RecipeSummary>? SliderRecipes { get; set; }
 

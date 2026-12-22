@@ -61,6 +61,16 @@ public class RecipeSearchState
     /// <summary>True from a change of the query until the server has answered it or the call has failed.</summary>
     public bool Waiting { get; set; }
 
+    /// <summary>
+    /// The number behind the page's title while a search or a filter is on: "…" until the server answers the query, and
+    /// after a failed search the number of cards from the device, or none when there are none.
+    /// </summary>
+    /// <param name="cards">How many recipe cards the page shows.</param>
+    public string? TitleCount(int cards) =>
+        Failed ? (cards > 0 ? $"{cards}" : null)
+        : Waiting || Results is null ? "…"
+        : $"{cards}";
+
     /// <summary>Removes the search text and every filter, and the results. The search field stays as it is.</summary>
     public void Clear()
     {

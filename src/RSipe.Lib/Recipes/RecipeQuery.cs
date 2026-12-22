@@ -94,7 +94,7 @@ public sealed record RecipeQuery(
     /// </summary>
     public static bool TryParse(
         string? text, string? by, string? types, string? ready, string? with, string? without, string? fits, string? readyMin,
-        out RecipeQuery query, out string? error, string? status = null)
+        string? status, out RecipeQuery query, out string? error)
     {
         query = Empty;
         error = null;

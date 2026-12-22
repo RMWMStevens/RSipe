@@ -74,7 +74,7 @@
        (WCAG 4.1.3). "No recipes match" and the failures show; "Searching…" and the counts are for a screen reader only. *@
     <p id="search-status" class="search-status @(StatusShows ? "note" : "visually-hidden")" role="status">@StatusText(Query)</p>
 
-    @if (Query.IsActive && ResultCount == 0 && !State.Failed)
+    @if (Query.IsActive && !State.Waiting && ResultCount == 0 && !State.Failed)
     {
         <button type="button" class="button button-outline" @onclick="ClearEverythingAsync">@Text["ClearSearchAndFilters"]</button>
     }
@@ -132,7 +132,8 @@
     [Parameter]
     public EventCallback OnClearAll { get; set; }
 
-    private bool StatusShows => Query.IsActive && (State.Failed || ResultCount == 0);
+    // While a changed query waits for its answer, the old answer's "No recipes match" must not stay.
+    private bool StatusShows => Query.IsActive && (State.Failed || (!State.Waiting && ResultCount == 0));
 
     /// <summary>Puts the focus in the search field, when it is open.</summary>
     public async Task FocusFieldAsync()
@@ -165,6 +166,7 @@
 
         return ResultCount switch
         {
+            _ when State.Waiting => Text["Searching"],
             null => Text["Searching"],
             0 => Text["NoRecipesMatch"],
             var count => CountText(count.Value),

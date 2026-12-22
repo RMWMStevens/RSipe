@@ -28,7 +28,7 @@ public sealed class ListHeaderMarkupTests
     {
         var source = Source("Pages", page);
 
-        Assert.Contains("class=\"list-title\" tabindex=\"-1\" @ref=\"Title\"", source, StringComparison.Ordinal);
+        Assert.Contains("class=\"list-title @TitleClass\" tabindex=\"-1\" @ref=\"Title\"", source, StringComparison.Ordinal);
         Assert.Contains("<span class=\"title-count\">", source, StringComparison.Ordinal);
     }
 

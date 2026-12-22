@@ -58,6 +58,7 @@ public sealed class SessionEndTests
         _search.SearchOpen = true;
         _search.Fits = true;
         _search.Status = RecipeStatus.Draft;
+        _search.Waiting = true;
         _search.With.Add(new IngredientName(1, "kipfilet", null, null, null));
         _search.Without.Add(new IngredientName(2, "champignons", null, null, null));
         _search.Results = [new RecipeSummary(3, "Ann's secret draft", RecipeTypes.Dinner, 30, "Ann", true, true)];
@@ -75,6 +76,7 @@ public sealed class SessionEndTests
         Assert.False(_search.SearchOpen);
         Assert.False(_search.Fits);
         Assert.Equal(RecipeStatus.Any, _search.Status);
+        Assert.False(_search.Waiting);
         Assert.Empty(_search.With);
         Assert.Empty(_search.Without);
         Assert.Null(_search.Results);
