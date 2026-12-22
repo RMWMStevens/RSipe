@@ -113,12 +113,12 @@ test_counts_br_sizes_once_and_skips_maps() {
     expect "the total in the job summary" contains "$(cat "${work}/case-${cases}/summary.md")" "3.5 KiB in 4 files"
 }
 
-test_uses_3100_kib_by_default() {
+test_uses_3150_kib_by_default() {
     small_client
     check
 
     expect "exit code 0" equals "$code" 0
-    expect "the default budget is named" contains "$out" "(budget 3100 KiB)"
+    expect "the default budget is named" contains "$out" "(budget 3150 KiB)"
 }
 
 test_fails_above_budget() {
@@ -183,7 +183,7 @@ test_fails_without_the_service_worker_list() {
 
 run_test test_fails_without_framework_folder
 run_test test_counts_br_sizes_once_and_skips_maps
-run_test test_uses_3100_kib_by_default
+run_test test_uses_3150_kib_by_default
 run_test test_fails_above_budget
 run_test test_refuses_a_budget_that_is_not_a_number
 run_test test_counts_the_reader_at_its_br_size

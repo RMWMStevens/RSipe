@@ -21,11 +21,11 @@ A picked or removed photo is a pending change in the editor. It is sent after th
 
 "Back", the back button on page 1, drops the pending change. A photo call does not change the recipe's `version`, so the next save of the editor gets no 409 from it. It raises the recipe's `contentStamp` instead (see [Offline recipes](offline-recipes.md#the-sync)).
 
-When the photo call fails, the recipe stays saved, the page stays, and a notice says so with "Try again". "Try again" sends the photo again (a second tap while it sends does nothing); then the author presses Next, Save or Publish again. A photo the server refuses ("The recipe is saved, but the server refused its photo. Pick another photo and save again.") is dropped, and "Try again" shows only when another photo still waits. A 429 says the author sent many photos in the last hour.
+A dish photo is kept on the device at the save and sent from there, so a lost connection, an ended session or a closed app does not lose it ([Offline drafts](offline-drafts.md#a-dish-photo)); the page does not wait for it. When a package photo call or a removal fails, or a dish photo the browser can't keep, the recipe stays saved, the page stays, and a notice says so with "Try again". "Try again" sends the photo again (a second tap while it sends does nothing); then the author presses Next, Save or Publish again. A photo the server refuses on such a call ("The recipe is saved, but the server refused its photo. Pick another photo and save again.") is dropped, and "Try again" shows only when another photo still waits. A 429 there says the author sent many photos in the last hour. A kept dish photo that is refused or limited behaves as [Offline drafts](offline-drafts.md#a-dish-photo) says.
 
 When the author changes the source from Product to another kind, the "Package photo" field hides, with the note "The package photo is removed when you save". The save then removes the box photo.
 
-While the field is off (a save or delete runs, or for the box photo the server is unreachable) it keeps the keyboard focus ([Focus rings](focus-and-long-press.md#a-control-that-is-off-during-its-call)). After the first pick or a removal, when nothing else has the focus, it moves to the control that takes its place ([Focus when a control is replaced](focus-and-long-press.md#focus-when-a-control-is-replaced)).
+While the field is off (a save or delete runs, or for the box photo the server is unreachable; the dish field stays on without a connection, only removing a saved photo is off) it keeps the keyboard focus ([Focus rings](focus-and-long-press.md#a-control-that-is-off-during-its-call)). After the first pick or a removal, when nothing else has the focus, it moves to the control that takes its place ([Focus when a control is replaced](focus-and-long-press.md#focus-when-a-control-is-replaced)).
 
 ## How a photo gets from the phone to the page
 
@@ -33,6 +33,7 @@ While the field is off (a save or delete runs, or for the box photo the server i
 sequenceDiagram
     actor Cook
     participant Editor as Editor (Blazor)
+    participant Outbox
     participant Script as js/photo.js
     participant API as PUT /api/v1/recipes/{id}/photos/{kind}
     participant Disk as ~/app/data/photos
@@ -42,8 +43,10 @@ sequenceDiagram
     Script->>Script: Decodes it upright, scales to 1600 px and 320 px, JPEG quality steps, strips metadata
     Script-->>Editor: Handle, blob preview, size
     Cook->>Editor: Next / Save
+    Editor->>Script: keep(handle, key), for a dish photo
     Editor->>Editor: Saves the recipe first
-    Editor->>Script: upload(handle, url)
+    Outbox->>Script: restore(key), then upload(handle, url): dish photo
+    Editor->>Script: upload(handle, url): package photo
     Script->>API: Bundle: length of the large JPEG, large JPEG, small JPEG
     API->>API: Rights, limit, JpegCheck on both
     API->>Disk: {name}.jpg and {name}-small.jpg, through .tmp
@@ -55,7 +58,7 @@ sequenceDiagram
 
 `wwwroot/js/photo.js` does the work that .NET can't: it decodes the file through an `<img>`, which draws a photo upright by its orientation tag in every browser the app supports, and scales it on a canvas. The large version has its longer edge at most 1600 px and at most 800 KiB; the small one 320 px and 120 KiB. The JPEG quality steps down from 0.85 to 0.35, and when even that is too large, the picture shrinks by 15% and the steps run again. A transparent PNG gets a white background. The script then keeps only the segments the server accepts (the tables, the restart interval, the frame and scan headers, and a JFIF header) and drops the rest, so Exif, GPS, a colour profile and a comment never leave the phone. A file the browser can't decode gives "This photo can't be read".
 
-The bytes stay in JavaScript: `RecipeEditor` holds a handle per slot (`PhotoSlot`), and the preview is a `blob:` address. The module loads when page 1 opens (`PhotoScript.LoadAsync`), so a start on another page loads nothing of it ([Fast start](../fast-start.md), rule 7). The file input sits inside the label that looks like the button or the tile, so the keyboard and a screen reader reach it.
+The bytes stay in JavaScript: `RecipeEditor` holds a handle per slot (`PhotoSlot`), and the preview is a `blob:` address. The module loads when page 1 opens (`PhotoScript.LoadAsync`), or when a kept dish photo is shown, sent or deleted, so a start on another page with none kept loads nothing of it ([Fast start](../fast-start.md), rule 7). The file input sits inside the label that looks like the button or the tile, so the keyboard and a screen reader reach it.
 
 ### On the server
 

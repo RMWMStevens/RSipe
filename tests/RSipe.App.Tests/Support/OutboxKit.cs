@@ -17,7 +17,8 @@ internal sealed class OutboxKit
         var memory = new RecipeMemory();
         var copyStore = new RecipeCopyStore(new FakeRecipeCopies(), NullLogger<RecipeCopyStore>.Instance);
         var list = new RecipeListStore(Storage);
-        Account = RecipeKit.Account(Storage);
+        Photos = new PendingPhotoStore(Storage, Files);
+        Account = RecipeKit.Account(Storage, photos: Photos);
         if (signedIn)
         {
             Account.SignedIn(new Me(7, "Ann", "ann@example.com", UserRole.Member));
@@ -28,7 +29,7 @@ internal sealed class OutboxKit
         Timers = new StepTimerService(Storage, NullLogger<StepTimerService>.Instance);
         Kept = new KeptIngredients(Storage, Clock);
         var recipes = new RecipeApi(http, NullLogger<RecipeApi>.Instance, memory, RecipeKit.Eating(http), RecipeKit.Status(), Kept);
-        var copies = new RecipeCopies(recipes, copyStore, list, Status, memory, Account, Store);
+        var copies = Copies = new RecipeCopies(recipes, copyStore, list, Status, memory, Account, Store);
         Outbox = new Outbox(
             Store,
             recipes,
@@ -43,8 +44,14 @@ internal sealed class OutboxKit
             Shopping,
             Cooking,
             Timers,
+            Photos,
+            Files,
             Clock);
     }
+
+    public FakePhotoFiles Files { get; } = new();
+
+    public PendingPhotoStore Photos { get; }
 
     public FakeStorage Storage { get; } = new();
 
@@ -69,6 +76,8 @@ internal sealed class OutboxKit
     public KeptIngredients Kept { get; }
 
     public Outbox Outbox { get; }
+
+    public RecipeCopies Copies { get; }
 
     /// <summary>Types a recipe with the name <paramref name="name"/> in the editor and saves it to the device, as the editor does.</summary>
     public int Keep(string name, int? id = null, int version = 0)
@@ -182,8 +191,14 @@ internal sealed class OutboxKit
         /// <summary>Runs while a create or save is on its way.</summary>
         public Action? DuringCall { get; set; }
 
+        /// <summary>Reads stay on their way until the test completes it.</summary>
+        public TaskCompletionSource? HeldReads { get; set; }
+
         /// <summary>What a call without a body answers.</summary>
         public HttpStatusCode ReadStatus { get; set; } = HttpStatusCode.NotFound;
+
+        /// <summary>The recipe a read of its own address answers with, over <see cref="ReadStatus"/>.</summary>
+        public RecipeDetails? Recipe { get; set; }
 
         /// <summary>True when a call without a body went to <paramref name="path"/>.</summary>
         public bool HasRead(string path)
@@ -199,6 +214,12 @@ internal sealed class OutboxKit
             {
                 lock (_reads)
                     _reads.Add(request.RequestUri!.AbsolutePath);
+                if (HeldReads is { } held)
+                {
+                    await held.Task;
+                }
+                if (Recipe is { } recipe && request.RequestUri!.AbsolutePath.EndsWith($"/recipes/{recipe.Id}", StringComparison.Ordinal))
+                    return new HttpResponseMessage(HttpStatusCode.OK) { Content = JsonContent.Create(recipe, RSipeJsonContext.Default.RecipeDetails) };
                 return new HttpResponseMessage(ReadStatus);
             }
 

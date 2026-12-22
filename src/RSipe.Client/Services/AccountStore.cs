@@ -20,13 +20,14 @@ namespace RSipe.Client.Services;
 /// (they hold recipe ids), the search text and filters, the food rules (they can hold health data), who's eating (a
 /// group's name or member ids) and the shopping list (it holds recipe ids), the recipes kept in memory for this session,
 /// the offline copies of recipes (they hold drafts), the unsent recipes and the kept ingredient list, and the freezer reminder's time and the invitation notices' switch (the
-/// server drops the subscription with the session; see docs/features/freezer-reminders.md).
+/// server drops the subscription with the session; see docs/features/freezer-reminders.md). A session that ends by itself
+/// keeps the unsent recipes and photos, hidden, for that member (<see cref="DeviceRecipeStore.SetAside"/>).
 /// </para>
 /// </remarks>
 public sealed class AccountStore(
     BrowserStorage storage, RecipeListStore recipeList, RecipeEditor editor, StepTimerService timers,
     CookingStore cooking, RecipeSearchState search, FindSearchState find, FoodRulesStore foodRules, ShoppingStore shopping,
-    RecipeCopyStore copies, RecipeMemory memory, EatingChoice eating, DeviceRecipeStore device, KeptIngredients ingredients)
+    RecipeCopyStore copies, RecipeMemory memory, EatingChoice eating, DeviceRecipeStore device, KeptIngredients ingredients, PendingPhotoStore photos)
 {
     private const string StorageKey = "rsipe.account";
     private const string OffText = "off";
@@ -125,6 +126,9 @@ public sealed class AccountStore(
             ingredients.Clear();
         }
 
+        device.TakeBack(me.Id);
+        // Not awaited: a kept photo names its member, so one that is not deleted yet is neither shown nor sent.
+        _ = photos.KeepOnlyAsync(me.Id);
         _copiesCleared = false;
         Me = me;
         Name = me.Name;
@@ -136,9 +140,13 @@ public sealed class AccountStore(
     /// Forgets the member and the data on the device: after a sign-out, or when the API answers 401.
     /// <see cref="Changed"/> comes last, so the sign-in form shows after the device forgot.
     /// </summary>
-    public async Task SignedOutAsync()
+    /// <param name="keepUnsent">
+    /// True when the session ended by itself: the member did not choose to lose their unsent recipes, so those are set aside
+    /// for when they sign in again.
+    /// </param>
+    public async Task SignedOutAsync(bool keepUnsent = false)
     {
-        await ForgetAsync();
+        await ForgetAsync(keepUnsent);
 
         Me = null;
         _cachedId = null;
@@ -149,7 +157,7 @@ public sealed class AccountStore(
 
     // The offline copies are cleared unless the device kept "signed out" after a clean clear: nothing writes copies while
     // signed out, so a start in that state needs no clear, and loads no module and opens no database for it.
-    private async Task ForgetAsync()
+    private async Task ForgetAsync(bool keepUnsent)
     {
         recipeList.MarkSignedOut();
         editor.Close();
@@ -160,8 +168,26 @@ public sealed class AccountStore(
         cooking.Clear();
         shopping.Clear();
         memory.Clear();
-        device.Clear();
+        if (!keepUnsent)
+        {
+            device.Clear();
+        }
+        else if (MemberId is { } member)
+        {
+            device.SetAside(member);
+        }
+        else if (IsSignedIn)
+        {
+            // An older copy without the member's id: nobody can tell whose work it is.
+            device.Clear();
+        }
+
         ingredients.Clear();
+        if (!keepUnsent)
+        {
+            await photos.ClearAsync();
+        }
+
         // So the next member on this device does not renew the last one's reminder and notices as their own.
         storage.Set(ReminderEntry, "");
         storage.Set(InvitesEntry, "");
@@ -183,19 +209,20 @@ public sealed class AccountStore(
         if (!IsSignedIn)
             return false;
 
-        await SignedOutAsync();
+        await SignedOutAsync(keepUnsent: true);
         return true;
     }
 
     /// <summary>
     /// For a 404 on <c>/api/v1/me</c>: the login is off on the server. A member who was signed in on this device is forgotten
-    /// as <see cref="SignedOutAsync"/> does; from any other state nothing is left to forget.
+    /// as <see cref="SignedOutAsync"/> does, but their unsent work stays, as the member did not choose to lose it; from any
+    /// other state nothing is left to forget.
     /// </summary>
     public async Task LoginOffAsync()
     {
         if (IsSignedIn)
         {
-            await ForgetAsync();
+            await ForgetAsync(keepUnsent: true);
             Role = UserRole.Member;
         }
 

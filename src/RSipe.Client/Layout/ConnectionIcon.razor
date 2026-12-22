@@ -1,6 +1,8 @@
 @inherits PopupMenuBase
 @inject ApiStatus Api
 @inject DeviceRecipeStore Device
+@inject PendingPhotoStore Photos
+@inject AccountStore Account
 @inject IJSRuntime JS
 @inject IStringLocalizer<Strings> Text
 
@@ -24,7 +26,7 @@
             <div class="menu-backdrop" @onclick="Close"></div>
             <div id="connection" class="popup-menu connection-menu" role="dialog" aria-label="@Text["NotConnected"]" tabindex="-1" @ref="_dialog">
                 <p>@Text["OfflineWorks"]</p>
-                @{ var waiting = Device.All.Count(recipe => recipe.IsUnsent); }
+                @{ var waiting = Photos.CountWith(Device.All.Where(recipe => recipe.IsUnsent).Select(recipe => recipe.Id), Account.MemberId); }
                 <p class="note">@(waiting == 0 ? Text["OfflineWaitingNone"] : waiting == 1 ? Text["OfflineWaitingOne"] : Text["OfflineWaiting", waiting])</p>
                 <button type="button" class="button button-primary button-wide" @onclick="Close">@Text["Close"]</button>
             </div>

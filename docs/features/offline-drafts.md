@@ -1,8 +1,6 @@
 # Offline drafts
 
-A new recipe can be typed and saved without a connection. It shows on the start screen as "Not sent yet", opens, cooks and goes on the shopping list, and is sent by itself when the connection is back. Typed text also survives a reload or a closed app. Reading recipes offline is [Offline recipes](offline-recipes.md).
-
-Changing a recipe that is on the server already needs a connection to open the editor. A save whose connection drops is kept and sent like the others.
+A new recipe can be typed and saved without a connection, and so can a change to a recipe the device has a [copy](offline-recipes.md) of. It shows as "Not sent yet", opens, cooks and goes on the shopping list, and is sent by itself when the connection is back. Typed text also survives a reload or a closed app. Reading recipes offline is [Offline recipes](offline-recipes.md).
 
 ## A save
 
@@ -30,11 +28,35 @@ sequenceDiagram
     end
 ```
 
-- **The editor waits** for the send. With an answer it goes on as before. With none, "Next" and "Save" go on too, with the line "Saved on this device", also for a published recipe: that save goes live when it is sent. Publish stays on the page and says that publishing needs a connection. So does a save with a photo to send: photos are not kept on the device.
+- **The editor waits** for the send. With an answer it goes on as before. With none, "Next" and "Save" go on too, with the line "Saved on this device", also for a published recipe: that save goes live when it is sent. Publish stays on the page and says that publishing needs a connection. So does a save with a package photo to send or a photo to remove: only the [dish photo](#a-dish-photo) is kept on the device.
 - **Sent again:** a call with no answer may have landed. It is sent again as it was, before any newer save of the same recipe. The server makes no second recipe and reads no conflict from it ([Recipe API](recipe-api.md#a-create-or-save-that-is-sent-again)). After a create sent again, the next save goes on version 1, so a change made elsewhere in the meantime is not written over.
-- **Refused:** the recipe keeps what was typed, and the recipe page and the editor show why. A new save from the editor is sent again. For a recipe changed on another device (409) the editor offers "Load the newest version", which drops the device's version. A recipe that is gone from the server (404 or 403) shows on the start screen from the device, and its delete button drops it there.
+- **Refused:** the recipe keeps what was typed, and the recipe page and the editor show why. A new save from the editor is sent again. A recipe changed on another device (409) asks [what to keep](#a-recipe-that-changed-elsewhere). A recipe that is gone from the server (404 or 403) shows from the device, and its delete button drops it there.
 - **Order:** one call at a time, the oldest save first. A 401 ends the session.
 - **Retries:** after a failed call, a reconnect within 30 s sends nothing: the retry does, so a call that fails while the health check answers does not repeat without a pause.
+
+## A change that waits
+
+While a save of a recipe on the server waits, or is refused, the recipe page, cooking mode and the shopping list show the typed version (`DeviceView.Over`, laid over the server's answer or the copy at each read). Photos, the pin and what other members added stay the server's; their [variations](contributed-variations.md) point at lines and steps by position, so they are left out while the edit changes those (a shopping list that holds one says it is gone and uses the original until the save lands, and after that too when the edit leaves the variation [needing an update](contributed-variations.md)). What the server and the copy keep does not change ([record 16](../decisions/20261221-offline-use.md)).
+
+## A recipe that changed elsewhere
+
+A 409 keeps the device's version and asks on the recipe page and in the editor (`ConflictChoice`). Both buttons need a connection; a "Keep mine" that fails while online says so.
+
+```mermaid
+flowchart LR
+    Refused["409: changed on another device"] --> Mine["Keep mine"]
+    Refused --> Other["Keep the other"]
+    Mine -->|"read the server's version number, send again"| Server["The typed version is on the server"]
+    Other -->|"confirm"| Drop["The typed version and its waiting photo are dropped"]
+```
+
+A second 409, from a save made between the read and the send, asks again.
+
+## A dish photo
+
+A picked dish photo is kept on the device when the recipe is saved, before the save is sent. The recipe page and the editor show it with "Photo not sent yet". It is sent after the recipe is on the server and no save of it waits, and tried again like a save; after the server's photo limit (429), or a read that fails, the next try is 15 minutes later. A photo the server refuses stays on the device, with the reason on the recipe page and in the editor, until the member picks another or removes it. "Remove photo" on a waiting photo drops only that one, after an upload that is under way.
+
+When the browser can't keep the recipe or the photo, the editor sends it itself after the save. The package photo, and removing a saved photo, need a connection. Both wait for an upload that is under way, so an older photo never lands after them.
 
 ## Typing
 
@@ -66,25 +88,24 @@ An answer that was on its way during such a change is shown but not kept. A new 
 
 ## Where it is kept
 
-`localStorage`, keys `rsipe.drafts` (recipes with unsent work), `rsipe.ingredients`, `rsipe.ingredients-at` and `rsipe.grams-per-cup`. A write is done when it returns, so typing survives a closed app. It is apart from the offline copies, so a failure of their database does not touch unsent work. When the browser refuses a write (storage full), the editor says to keep the app open until the recipe is sent. A stored value that can't be read is logged and set aside under `rsipe.drafts.unreadable`.
+`localStorage`, keys `rsipe.drafts` (recipes with unsent work), `rsipe.drafts.aside` (unsent work of an [ended session](#signing-out)), `rsipe.photos` (the waiting photos), `rsipe.ingredients`, `rsipe.ingredients-at` and `rsipe.grams-per-cup`. The photos' bytes are in IndexedDB `rsipe-pending-photos` (`js/photo.js`). A write is done when it returns, so typing survives a closed app. All of it is apart from the offline copies, so a failure of their database does not touch unsent work. When the browser refuses a write (storage full), the editor says to keep the app open until the recipe is sent. A stored value that can't be read is logged and set aside under `rsipe.drafts.unreadable`.
 
 ## Signing out
 
-Unsent work goes with the session. A sign-out on a device that has some asks first, with the number of recipes, and "Sign out and delete". A session that ends elsewhere (a sign-out on all devices, 180 days without use) deletes it without a warning, and so does a sign-in as another member.
+A sign-out on a device with unsent work asks first, with the number of recipes, and "Sign out and delete". "Delete my account" deletes it too.
 
-The connection icon's panel says how many saves wait.
+A session that ends by itself (a sign-out on all devices, 180 days without use, a login that was turned off) keeps it ([record 15](../decisions/20261221-offline-use.md)): it is set aside, shown to nobody, and comes back when the same member signs in again. A sign-in as another member deletes it.
 
-## Not here yet
-
-Opening the editor offline for a recipe on the server, "Keep mine" or "Keep the other" after a 409, and keeping a photo picked offline ([records 3, 6 and 8 of Offline use](../decisions/20261221-offline-use.md)).
+The connection icon's panel says how many recipes wait.
 
 ## Tests
 
-`OutboxTests` (what is sent and kept, resends, retries, refusals, order), `DeviceRecipeTests` (the stored form, the recipe the pages show, the kept list, the session end), `IngredientListMemoryTests` (the list in memory), `RecipeResendApiTests` (the server's side), `OfflineActionsMarkupTests`.
+`OutboxTests` (what is sent and kept, resends, retries, refusals, order, the conflict choice, waiting photos), `DeviceRecipeTests` (the stored form, the recipe the pages show, the kept list), `SessionEndTests` (what a session end keeps), `tests/js/photo.test.mjs` (the kept photo), `IngredientListMemoryTests` (the list in memory), `RecipeResendApiTests` (the server's side), `OfflineActionsMarkupTests`.
 
 ## Files
 
 - `src/RSipe.Client/Services/Outbox.cs`, `DeviceRecipeStore.cs`, `DeviceRecipes.cs`, `DeviceRecipe.cs`, `DeviceProblem.cs`, `StoredForm.cs`, `DeviceView.cs`, `DeviceJsonContext.cs`, `SharedJson.cs`, `KeptIngredients.cs`
 - `src/RSipe.Client/Services/RecipeEditor.cs`, `RecipeCopies.cs`, `RecipeApi.cs`, `IngredientAdminApi.cs`, `AccountApi.cs`, `GroupApi.cs`, `SwapApi.cs`, `ImportApi.cs`, `AccountStore.cs`, `ShoppingStore.cs`, `CookingStore.cs`, `StepTimerService.cs`, `src/RSipe.Lib/Cooking/CookingPlaces.cs`, `src/RSipe.Lib/Timers/TimerSet.cs`
-- `src/RSipe.Client/Pages/Editor/EditorPage.cs`, `EditBasics.razor`, `src/RSipe.Client/Components/EditorNotices.razor`, `RecipeTopRow.razor`, `RecipeText.cs`
+- `src/RSipe.Client/Services/PendingPhotoStore.cs`, `PendingPhoto.cs`, `IPhotoFiles.cs`, `PhotoSlot.cs`, `PhotoScript.cs`, `AccountRefresh.cs`, `src/RSipe.Client/wwwroot/js/photo.js`
+- `src/RSipe.Client/Pages/Editor/EditorPage.cs`, `EditBasics.razor`, `src/RSipe.Client/Components/EditorNotices.razor`, `ConflictChoice.razor`, `PhotoField.razor`, `RecipeTopRow.razor`, `RecipeText.cs`
 - `src/RSipe.Client/Pages/RecipeList.razor`, `RecipePage.razor`, `RecipePage.State.cs`, `CookingPage.razor`, `ShoppingPage.razor`, `AccountPage.razor`, `src/RSipe.Client/Layout/ConnectionIcon.razor`, `MainLayout.razor`

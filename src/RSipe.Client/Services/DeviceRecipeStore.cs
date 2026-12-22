@@ -7,13 +7,18 @@ namespace RSipe.Client.Services;
 /// The recipes with unsent work, in localStorage: a write is done when it returns, so typed text survives a reload or a
 /// closed app. Each change reads first and writes after, so two tabs don't drop each other's recipes. One per app.
 /// </summary>
-/// <remarks>Forgotten at the end of a session (<c>AccountStore.SignedOutAsync</c>).</remarks>
+/// <remarks>
+/// Forgotten at sign-out (<c>AccountStore.SignedOutAsync</c>). A session that ends by itself sets them aside instead.
+/// </remarks>
 public sealed class DeviceRecipeStore(BrowserStorage storage, ILogger<DeviceRecipeStore> logger)
 {
     public const string Key = "rsipe.drafts";
 
     /// <summary>Where a text that can't be read is set aside.</summary>
     public const string UnreadableKey = "rsipe.drafts.unreadable";
+
+    /// <summary>The unsent recipes of a member whose session ended by itself.</summary>
+    public const string AsideKey = "rsipe.drafts.aside";
 
     private string? _raw;
     private DeviceRecipes _data = new();
@@ -76,9 +81,61 @@ public sealed class DeviceRecipeStore(BrowserStorage storage, ILogger<DeviceReci
         _data = new DeviceRecipes();
         storage.Set(Key, "");
         storage.Set(UnreadableKey, "");
+        storage.Set(AsideKey, "");
         _raw = storage.Get(Key);
         Changed?.Invoke();
     }
+
+    /// <summary>
+    /// The session ended by itself: the recipes of <paramref name="owner"/> leave the list, so nothing shows or sends them,
+    /// until <see cref="TakeBack"/>. When the browser refuses the write, they are dropped.
+    /// </summary>
+    public void SetAside(int owner)
+    {
+        var data = Read();
+        if (data.Items.Count == 0)
+            return;
+
+        // Another tab may have set recipes aside already.
+        var aside = Aside() is { } older && older.Owner == owner ? older : new DeviceRecipes();
+        aside.Owner = owner;
+        aside.Items.RemoveAll(recipe => data.Items.Any(other => other.Id == recipe.Id));
+        aside.Items.AddRange(data.Items);
+        var json = Json(aside);
+        // Cleared first, so a full storage has room for the set-aside copy. The counter stays, so no negative id is used twice.
+        Update(current => current.Items.Clear());
+        storage.Set(AsideKey, json);
+        if (storage.Get(AsideKey) != json)
+        {
+            ClientErrorLogger.ReportHandled("Setting the unsent recipes aside failed: the browser refused the write.", null);
+        }
+    }
+
+    /// <summary>The member signed in: their set-aside recipes come back, another member's are dropped.</summary>
+    public void TakeBack(int member)
+    {
+        var raw = storage.Get(AsideKey);
+        var aside = Aside();
+        // Cleared first, so a full storage has room for them.
+        storage.Set(AsideKey, "");
+        if (aside is null || aside.Owner != member)
+            return;
+
+        Update(data => data.Items.AddRange(aside.Items.Where(recipe => data.Items.All(other => other.Id != recipe.Id))));
+        // A write the browser refused: they stay aside for the next try.
+        if (!IsKept)
+        {
+            storage.Set(AsideKey, raw!);
+        }
+    }
+
+    private DeviceRecipes? Aside()
+    {
+        var raw = storage.Get(AsideKey);
+        return string.IsNullOrEmpty(raw) ? null : Parse(raw);
+    }
+
+    private static string Json(DeviceRecipes data) => JsonSerializer.Serialize(data, DeviceJsonContext.Default.DeviceRecipes);
 
     private DeviceRecipes Read()
     {
@@ -113,7 +170,7 @@ public sealed class DeviceRecipeStore(BrowserStorage storage, ILogger<DeviceReci
     {
         var data = Read();
         change(data);
-        var json = JsonSerializer.Serialize(data, DeviceJsonContext.Default.DeviceRecipes);
+        var json = Json(data);
         storage.Set(Key, json);
         // A refused write leaves the old value: the cache then stays what Read returns.
         _raw = storage.Get(Key);

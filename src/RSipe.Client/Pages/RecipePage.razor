@@ -7,6 +7,7 @@
 @inject RecipeApi Recipes
 @inject RecipeCopies Copies
 @inject DeviceRecipeStore Device
+@inject PendingPhotoStore Photos
 @inject Outbox Outbox
 @inject AddedRecipes Adds
 @inject AccountStore Account
@@ -103,12 +104,31 @@ else
         @if (Device.Find(recipe.Id) is { IsUnsent: true } unsent)
         {
             <p class="no-print"><span class="badge-draft">@Text["NotSentYet"]</span></p>
-            @if (RecipeText.NotSent(Text, unsent) is { } reason)
+            @if (unsent.Problem == DeviceProblem.Changed)
+            {
+                <ConflictChoice Id="recipe.Id" OnPicked="PickedAsync" />
+            }
+            else if (RecipeText.NotSent(Text, unsent) is { } reason)
             {
                 <p class="notice notice-warning no-print">@reason</p>
             }
         }
-        @if (recipe.DishPhoto is { } dish)
+        @if (Photos.Find(recipe.Id, Account.MemberId) is { } waiting)
+        {
+            @* The photo that waits on this device stands in for the server's until it lands. *@
+            @if (_waitingPhoto is { } url)
+            {
+                <div class="recipe-photo-frame">
+                    <img class="recipe-photo" src="@url" width="@waiting.Width" height="@waiting.Height" alt="" decoding="async" />
+                </div>
+            }
+            <p class="no-print"><span class="badge-draft">@Text["PhotoNotSentYet"]</span></p>
+            @if (waiting.Refused)
+            {
+                <p class="notice notice-warning no-print">@Text["PhotoRefused"]</p>
+            }
+        }
+        else if (recipe.DishPhoto is { } dish)
         {
             <RecipePhoto RecipeId="recipe.Id" Name="@dish.Name" Width="dish.Width" Height="dish.Height" Blur="_afterKnown" />
         }

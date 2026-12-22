@@ -51,7 +51,7 @@ public sealed class PhotoFieldMarkupTests
         var field = Text("Components", "PhotoField.razor");
 
         Assert.Contains("_focusInput = !hadPreview;", field, StringComparison.Ordinal);
-        var remove = field.IndexOf("private void RemoveClicked", StringComparison.Ordinal);
+        var remove = field.IndexOf("private async Task RemoveClicked", StringComparison.Ordinal);
         Assert.Contains("_focusInput = true;", field[remove..], StringComparison.Ordinal);
         // Only when nothing has the focus: a pick takes a moment, and the user may be typing elsewhere by then.
         Assert.Contains("\"rsipe.focusIfLost\", $\"#{InputId}\"", field, StringComparison.Ordinal);

@@ -24,6 +24,9 @@ public sealed class PhotoSlot(PhotoKind kind)
 
     public int PickedHeight { get; private set; }
 
+    /// <summary>A photo that is kept on the device until it can be sent (<see cref="PendingPhotoStore"/>), as its preview.</summary>
+    public (string Url, int Width, int Height, bool Refused)? Waiting { get; set; }
+
     /// <summary>True when the photo the server holds goes at the next save.</summary>
     public bool DeletePending { get; private set; }
 
@@ -38,6 +41,7 @@ public sealed class PhotoSlot(PhotoKind kind)
     {
         Drop();
         Current = current;
+        Waiting = null;
     }
 
     /// <summary>Takes a photo the author picked, in place of a pick or a deletion that waited.</summary>
@@ -93,8 +97,11 @@ public sealed class PhotoSlot(PhotoKind kind)
 
     /// <summary>The address of the photo to show: the picked one, else the small version of the one the server holds, else none.</summary>
     public string? PreviewUrl(int? recipeId) =>
-        PickedPreview ?? (Current is not null && !DeletePending && recipeId is { } id ? PhotoPaths.Image(id, Current.Name, small: true) : null);
+        PickedPreview ?? Waiting?.Url ?? (Current is not null && !DeletePending && recipeId is { } id ? PhotoPaths.Image(id, Current.Name, small: true) : null);
 
     /// <summary>The size of the photo <see cref="PreviewUrl"/> shows.</summary>
-    public (int Width, int Height) PreviewSize => PickedPreview is not null ? (PickedWidth, PickedHeight) : (Current?.SmallWidth ?? 0, Current?.SmallHeight ?? 0);
+    public (int Width, int Height) PreviewSize =>
+        PickedPreview is not null ? (PickedWidth, PickedHeight)
+        : Waiting is { } waiting ? (waiting.Width, waiting.Height)
+        : (Current?.SmallWidth ?? 0, Current?.SmallHeight ?? 0);
 }

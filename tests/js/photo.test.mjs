@@ -256,6 +256,68 @@ test('release frees the preview and the photo', async () => {
     assert.equal(await script.upload('1', '/x'), '');
 });
 
+// The one object store the kept photos use, with values by key.
+function fakePendingDb() {
+    const data = new Map();
+    const later = callback => setTimeout(callback, 0);
+    const request = work => ({ result: work() });
+    const db = {
+        createObjectStore: () => {},
+        transaction: () => {
+            const transaction = {
+                objectStore: () => ({
+                    get: key => request(() => data.get(key)),
+                    put: (value, key) => request(() => { data.set(key, value); }),
+                    delete: key => request(() => { data.delete(key); }),
+                    clear: () => request(() => { data.clear(); }),
+                }),
+            };
+            later(() => transaction.oncomplete());
+            return transaction;
+        },
+        close: () => {},
+    };
+    return {
+        data,
+        open: () => {
+            const open = { result: db };
+            later(() => open.onsuccess());
+            return open;
+        },
+    };
+}
+
+test('keep stores a prepared photo, restore gives it back with a preview, and discard deletes it', async () => {
+    const { env } = fakeBrowser();
+    env.indexedDB = fakePendingDb();
+    const script = create(env);
+    await script.prepare('photo-input');
+
+    assert.equal(await script.keep('1', 'a'), true);
+    assert.equal(await script.keep('unknown', 'b'), false);
+    const [handle, url] = (await create(env).restore('a')).split('\t');
+    await script.keep('1', 'c');
+    await script.discard('a');
+
+    assert.equal(handle, '1');
+    assert.match(url, /^blob:fake\//);
+    assert.deepEqual([...env.indexedDB.data.keys()], ['c']);
+    assert.equal(await script.restore('a'), '');
+    await script.discard('');
+    assert.equal(env.indexedDB.data.size, 0);
+});
+
+test('a browser that refuses the database keeps nothing, and a read rejects instead of answering with no photo', async () => {
+    const { env } = fakeBrowser();
+    env.indexedDB = { open: () => { throw new Error('refused'); } };
+    const script = create(env);
+    await script.prepare('photo-input');
+
+    assert.equal(await script.keep('1', 'a'), false);
+    await assert.rejects(script.restore('a'), /refused/);
+    await script.discard('a');
+});
+
 // Splits the body of an import: each photo is its length as four bytes (big-endian), then its bytes.
 function unpack(body) {
     const photos = [];

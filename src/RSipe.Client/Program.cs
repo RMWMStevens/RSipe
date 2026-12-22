@@ -36,6 +36,8 @@ builder.Services.AddScoped<EatingCalls>();
 builder.Services.AddSingleton<SwapStore>();
 builder.Services.AddSingleton<RecipeEditor>();
 builder.Services.AddSingleton<DeviceRecipeStore>();
+builder.Services.AddSingleton<IPhotoFiles, BrowserPhotoFiles>();
+builder.Services.AddSingleton<PendingPhotoStore>();
 builder.Services.AddSingleton<KeptIngredients>();
 builder.Services.AddSingleton<AccountStore>();
 builder.Services.AddSingleton<WideScreen>();

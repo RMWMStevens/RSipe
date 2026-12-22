@@ -4,6 +4,7 @@
 @inject AccountApi Accounts
 @inject ApiStatus Api
 @inject DeviceRecipeStore Device
+@inject PendingPhotoStore Photos
 @inject RecipeApi Recipes
 @inject InvitationStore Invitations
 @inject StartTimeStore StartTimes
@@ -123,7 +124,7 @@ else
     // The sign-out that waits for a yes, because this device has unsent work.
     private Func<Task<ApiResult<bool>>>? _confirm;
 
-    private int Unsent => Device.All.Count(recipe => !recipe.IsEmpty);
+    private int Unsent => Photos.CountWith(Device.All.Where(recipe => !recipe.IsEmpty).Select(recipe => recipe.Id), Account.MemberId);
 
     protected override void OnInitialized()
     {

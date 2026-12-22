@@ -81,6 +81,9 @@ public abstract class EditorPage : ComponentBase, IDisposable
         }
     }
 
+    [Inject]
+    protected PendingPhotoStore Photos { get; set; } = default!;
+
     /// <summary>What the device keeps of the recipe, or <see langword="null"/>.</summary>
     protected DeviceRecipe? Kept => Editor.Id is { } id ? Device.Find(id) : null;
 
@@ -110,6 +113,7 @@ public abstract class EditorPage : ComponentBase, IDisposable
         Account.Changed += OnAccountChanged;
         Api.Changed += OnConnectionChanged;
         Device.Changed += OnKeptChanged;
+        Photos.Changed += OnPhotosChanged;
     }
 
     public virtual void Dispose()
@@ -117,6 +121,7 @@ public abstract class EditorPage : ComponentBase, IDisposable
         Account.Changed -= OnAccountChanged;
         Api.Changed -= OnConnectionChanged;
         Device.Changed -= OnKeptChanged;
+        Photos.Changed -= OnPhotosChanged;
         // What was typed since the last tick: the next page of the editor, or a later visit, starts with it.
         Outbox.KeepTyping();
         _closed.Cancel();
@@ -132,6 +137,53 @@ public abstract class EditorPage : ComponentBase, IDisposable
 
         _keptStatus = status;
         _ = InvokeAsync(StateHasChanged);
+    }
+
+    private void OnPhotosChanged() => _ = InvokeAsync(ShowWaitingPhotoAsync);
+
+    // Shows the dish photo that is kept on the device for the recipe, when there is one.
+    private async Task ShowWaitingPhotoAsync()
+    {
+        var shown = Editor.Dish.Waiting;
+        if (Editor.Id is { } id && Photos.Find(id, Account.MemberId) is { } photo && await Photos.PreviewAsync(photo) is { } open)
+        {
+            Editor.Dish.Waiting = (open.PreviewUrl, photo.Width, photo.Height, photo.Refused);
+        }
+        else
+        {
+            Editor.Dish.Waiting = null;
+        }
+
+        if (shown != Editor.Dish.Waiting)
+        {
+            StateHasChanged();
+        }
+    }
+
+    /// <summary>Drops the kept dish photo that waits for this recipe.</summary>
+    protected async Task RemoveWaitingPhotoAsync()
+    {
+        Editor.Dish.Waiting = null;
+        if (Editor.Id is { } id)
+        {
+            await Outbox.RemoveWaitingPhotoAsync(id);
+        }
+    }
+
+    // Keeps the picked dish photo on the device, to be sent later. False when there is none, or the browser refuses.
+    private async Task<bool> KeepDishPhotoAsync()
+    {
+        var slot = Editor.Dish;
+        // A recipe the device could not keep takes no photo: its negative id would be used again.
+        if (!Device.IsKept || Editor.Id is not { } id || slot.PickedHandle is not { } handle
+            || !await Photos.KeepAsync(id, Account.MemberId, handle, slot.PickedWidth, slot.PickedHeight))
+        {
+            return false;
+        }
+
+        slot.Drop();
+        await ShowWaitingPhotoAsync();
+        return true;
     }
 
     private async Task KeepTypingAsync()
@@ -195,7 +247,10 @@ public abstract class EditorPage : ComponentBase, IDisposable
         {
             await Task.Yield();
             await LoadAsync();
+            return;
         }
+
+        await ShowWaitingPhotoAsync();
     }
 
     /// <summary>Loads the recipe. What the device keeps of it wins over what the server has.</summary>
@@ -226,10 +281,12 @@ public abstract class EditorPage : ComponentBase, IDisposable
                 LoadOutcome = ApiOutcome.NotFound;
             }
             StateHasChanged();
+            await ShowWaitingPhotoAsync();
             return;
         }
 
-        var result = await Recipes.GetAsync(id);
+        // Without a connection the device's copy opens in the editor. "Load the newest" never takes one.
+        var result = newest ? await Recipes.GetAsync(id) : await Copies.GetAsync(id);
         LoadOutcome = result.Outcome;
         // Only an answer of the server drops the device's version: a load that fails keeps it.
         if (newest && result is { IsOk: true, FromCopy: false })
@@ -250,6 +307,33 @@ public abstract class EditorPage : ComponentBase, IDisposable
         {
             Editor.Load(recipe);
         }
+        StateHasChanged();
+        await ShowWaitingPhotoAsync();
+    }
+
+    /// <summary>Closes what the page has open of the recipe's parts, before another version of it takes their place.</summary>
+    protected virtual void CloseOpenForms()
+    {
+    }
+
+    /// <summary>After "Keep mine" or "Keep the other" on a recipe that changed on another device.</summary>
+    protected async Task PickedAsync(bool keptMine)
+    {
+        if (!keptMine)
+        {
+            CloseOpenForms();
+            await LoadAsync();
+            return;
+        }
+
+        IsStale = false;
+        Errors = Kept?.Errors ?? [];
+        // A photo picked before the refused save still waits in the editor.
+        if (Kept is null && (Editor.Dish.HasPending || Editor.Box.HasPending))
+        {
+            await RetryPhotosAsync();
+        }
+
         StateHasChanged();
     }
 
@@ -318,6 +402,15 @@ public abstract class EditorPage : ComponentBase, IDisposable
                 _newId = kept;
             }
 
+            // The picked dish photo is kept before the save is sent: a session that ends or a refused save then loses
+            // neither. Outbox sends it once the recipe is on the server.
+            var photoKept = await KeepDishPhotoAsync();
+            // Not kept: the editor sends the pick or the removal itself, and an older kept photo must not land after it.
+            if (!photoKept && Editor.Dish.HasPending)
+            {
+                await RemoveWaitingPhotoAsync();
+            }
+
             var result = await Outbox.SendAsync(kept);
             switch (result.Outcome)
             {
@@ -349,7 +442,7 @@ public abstract class EditorPage : ComponentBase, IDisposable
                     Message = Text["NotYours"];
                     break;
                 default:
-                    return WaitsOnDevice(toPublish);
+                    return await WaitsOnDeviceAsync(toPublish);
             }
 
             return false;
@@ -361,8 +454,9 @@ public abstract class EditorPage : ComponentBase, IDisposable
     }
 
     // No answer: the save waits on the device and goes by itself. Returns true when the page can go on as after a save.
-    private bool WaitsOnDevice(bool toPublish)
+    private async Task<bool> WaitsOnDeviceAsync(bool toPublish)
     {
+        // The dish photo is kept already. A box photo, or a removal, needs the server.
         Message = !Device.IsKept ? Text["NotKept"].Value
             : Editor.Dish.HasPending || Editor.Box.HasPending ? Text["PhotoNeedsConnection"].Value
             : toPublish ? Text["PublishNeedsConnection"].Value
@@ -471,7 +565,7 @@ public abstract class EditorPage : ComponentBase, IDisposable
         var id = Editor.Id!.Value;
         if (slot.PickedHandle is { } handle)
         {
-            var sent = await Recipes.PutPhotoAsync(id, slot.Kind, handle);
+            var sent = await Outbox.AfterPhotoSendsAsync(() => Recipes.PutPhotoAsync(id, slot.Kind, handle));
             if (sent.IsOk)
             {
                 slot.Done(sent.Value);
@@ -479,7 +573,7 @@ public abstract class EditorPage : ComponentBase, IDisposable
             return sent.IsOk ? null : await PhotoMessageForAsync(sent.Outcome, slot);
         }
 
-        var deleted = await Recipes.DeletePhotoAsync(id, slot.Kind);
+        var deleted = await Outbox.AfterPhotoSendsAsync(() => Recipes.DeletePhotoAsync(id, slot.Kind));
         if (deleted.IsOk)
         {
             slot.Done(null);

@@ -94,7 +94,7 @@ public sealed class AccountRefresh(AccountApi accounts, AccountStore account, Ap
                 account.SignedIn(result.Value!);
                 return null;
             case ApiOutcome.SignedOut:
-                await account.SignedOutAsync();
+                await account.SignedOutAsync(keepUnsent: true);
                 return null;
             case ApiOutcome.NotFound:
                 await account.LoginOffAsync();

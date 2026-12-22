@@ -3,8 +3,8 @@
 // .NET holds a handle, and asks for the preview and the upload by it. The photo import (Photo tab of the
 // import page) keeps the picked files here by handle, one per page, and sends them as one to three JPEGs
 // of one recipe when .NET asks; .NET owns the list and the order. An ES module that .NET imports
-// with JSHost.ImportAsync when page 1 of the editor opens or the member picks the first photo of an import
-// (Services/PhotoScript.cs), so a start on another page loads nothing of it. tests/js/photo.test.mjs tests it, with fakes for the browser.
+// with JSHost.ImportAsync when page 1 of the editor opens, the member picks the first photo of an import, or a
+// kept photo is shown, sent or deleted (Services/PhotoScript.cs), so a start with none loads nothing of it. tests/js/photo.test.mjs tests it, with fakes for the browser.
 //
 // The limits repeat RSipe.Lib's PhotoLimits; the server checks them again (JpegCheck).
 
@@ -18,6 +18,10 @@ export const BUNDLE_TYPE = 'application/vnd.rsipe.photo';
 // limit (Program.cs, rsipe-com-ssl.conf). The same as RSipe.Lib's ImportPhotos.
 export const IMPORT_TYPE = 'application/vnd.rsipe.import-photos';
 export const IMPORT_BYTES = { 1: 800 * 1024, 2: 480 * 1024, 3: 320 * 1024 };
+
+// The photos that wait to be sent (Services/PendingPhotoStore.cs).
+const PENDING_DB = 'rsipe-pending-photos';
+const PENDING_STORE = 'photos';
 
 // Tried from the best quality down; when even the last is too big, the picture shrinks and the steps run again.
 const QUALITIES = [0.85, 0.75, 0.65, 0.55, 0.45, 0.35];
@@ -166,6 +170,7 @@ export function packPhotos(photos) {
  *   URL: any,
  *   fetch: any,
  *   decode: (file: any) => Promise<{ width: number, height: number, draw: (context: any, width: number, height: number) => void }>,
+ *   indexedDB: any,
  *   makeCanvas: (width: number, height: number) => any,
  * }} env
  */
@@ -175,6 +180,29 @@ export function create(env) {
     const items = new Map();
     /** @type {Map<string, { file: any, previewUrl: string }>} The import's picked pages, by handle; .NET owns the list. */
     const importPhotos = new Map();
+
+    // The dish photos that wait for a connection, in a database of their own, so a failure here leaves the offline copies
+    // alone (js/copies.js). Each call opens and closes it: these calls are rare. Rejects when the browser has none or refuses.
+    function pending(mode, run) {
+        return new Promise((resolve, reject) => {
+            const open = env.indexedDB.open(PENDING_DB, 1);
+            open.onupgradeneeded = () => open.result.createObjectStore(PENDING_STORE);
+            open.onerror = () => reject(open.error);
+            open.onsuccess = () => {
+                const db = open.result;
+                const transaction = db.transaction(PENDING_STORE, mode);
+                const request = run(transaction.objectStore(PENDING_STORE));
+                transaction.oncomplete = () => {
+                    db.close();
+                    resolve(request.result);
+                };
+                transaction.onabort = () => {
+                    db.close();
+                    reject(transaction.error);
+                };
+            };
+        });
+    }
 
     function toJpeg(canvas, quality) {
         return new Promise((resolve, reject) => {
@@ -243,6 +271,45 @@ export function create(env) {
             if (item) {
                 env.URL.revokeObjectURL(item.previewUrl);
                 items.delete(handle);
+            }
+        },
+
+        // Keeps a prepared photo on the device under the key, so it outlives the app. False when the browser refuses.
+        async keep(handle, key) {
+            const item = items.get(handle);
+            if (!item) {
+                return false;
+            }
+
+            try {
+                await pending('readwrite', store => store.put(item.body, key));
+                return true;
+            } catch {
+                return false;
+            }
+        },
+
+        // Reads a kept photo back as a prepared one. Returns the handle and the preview address, separated by a tab, or ""
+        // when the device has none under the key. Rejects when the read fails: the app then keeps the photo.
+        async restore(key) {
+            const body = await pending('readonly', store => store.get(key));
+            if (!body) {
+                return '';
+            }
+
+            const length = new DataView(body.buffer, body.byteOffset).getUint32(0, false);
+            const previewUrl = env.URL.createObjectURL(new Blob([body.subarray(4, 4 + length)], { type: 'image/jpeg' }));
+            const handle = String(++lastHandle);
+            items.set(handle, { body, previewUrl });
+            return handle + '\t' + previewUrl;
+        },
+
+        // Deletes the kept photo under the key, or every kept photo for an empty key.
+        async discard(key) {
+            try {
+                await pending('readwrite', store => (key ? store.delete(key) : store.clear()));
+            } catch {
+                // The browser refuses the database. The app's list then names no such photo, so none is shown or sent.
             }
         },
 
@@ -369,6 +436,7 @@ function inBrowser() {
     browser ??= create({
         document,
         URL,
+        indexedDB: globalThis.indexedDB,
         fetch: (url, options) => fetch(url, options),
         decode: decodeFile,
         makeCanvas(width, height) {
@@ -385,6 +453,9 @@ function inBrowser() {
 export const prepare = inputId => inBrowser().prepare(inputId);
 export const release = handle => inBrowser().release(handle);
 export const upload = (handle, url) => inBrowser().upload(handle, url);
+export const keep = (handle, key) => inBrowser().keep(handle, key);
+export const restore = key => inBrowser().restore(key);
+export const discard = key => inBrowser().discard(key);
 export const addImportPhotos = (inputId, room) => inBrowser().addImportPhotos(inputId, room);
 export const removeImportPhoto = handle => inBrowser().removeImportPhoto(handle);
 export const sendImportPhotos = (url, language, handles) => inBrowser().sendImportPhotos(url, language, handles);

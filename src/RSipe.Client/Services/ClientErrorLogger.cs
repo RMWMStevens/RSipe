@@ -35,6 +35,10 @@ public static partial class ClientErrorLogger
     /// </summary>
     public static void ReportHandled(string message, string? stack)
     {
+        // Outside the browser, such as in a test, there is no script to report to.
+        if (!OperatingSystem.IsBrowser())
+            return;
+
         try
         {
             Report("dotnet", message, stack);

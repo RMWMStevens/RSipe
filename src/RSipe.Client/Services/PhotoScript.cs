@@ -4,9 +4,9 @@ namespace RSipe.Client.Services;
 
 /// <summary>
 /// js/photo.js: turns a picked file into the two JPEGs the server takes, and sends them; the photo import sends
-/// one to three JPEGs of one recipe. The module loads when page 1 of the editor opens or the member picks the first
-/// photo of an import. It loads with <see cref="JSHost.ImportAsync"/>, so a start on another page loads nothing of it
-/// (docs/fast-start.md, rule 7). Calls go through <c>[JSImport]</c>, as <see cref="StepTimerScript"/> does. The bytes stay in the browser: .NET holds a handle.
+/// one to three JPEGs of one recipe. The module loads when page 1 of the editor opens, the member picks the first
+/// photo of an import, or a kept photo is shown, sent or deleted. It loads with <see cref="JSHost.ImportAsync"/>, so a
+/// start with no kept photo loads nothing of it (docs/fast-start.md, rule 7). Calls go through <c>[JSImport]</c>, as <see cref="StepTimerScript"/> does. The bytes stay in the browser: .NET holds a handle.
 /// </summary>
 internal static partial class PhotoScript
 {
@@ -39,6 +39,21 @@ internal static partial class PhotoScript
     /// </summary>
     [JSImport("upload", Module)]
     public static partial Task<string> UploadAsync(string handle, string url);
+
+    /// <summary>Keeps a prepared photo on the device under the key. False when the browser refuses.</summary>
+    [JSImport("keep", Module)]
+    public static partial Task<bool> KeepAsync(string handle, string key);
+
+    /// <summary>
+    /// Reads a kept photo back as a prepared one: the handle and the preview address, separated by a tab, or an empty text
+    /// when the device has none under the key.
+    /// </summary>
+    [JSImport("restore", Module)]
+    public static partial Task<string> RestoreAsync(string key);
+
+    /// <summary>Deletes the kept photo under the key, or every kept photo for an empty key.</summary>
+    [JSImport("discard", Module)]
+    public static partial Task DiscardAsync(string key);
 
     /// <summary>
     /// The photo import, one page at a time: keeps the files picked in the input with this id, up to <paramref name="room"/>
