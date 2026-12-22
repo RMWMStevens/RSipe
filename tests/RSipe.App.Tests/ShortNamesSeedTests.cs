@@ -107,6 +107,8 @@ public sealed class ShortNamesSeedTests
         {
             expected[row.NameEnNormalized] = row.Stored;
         }
+        // RemoveCustardWord takes its only word away.
+        Assert.True(expected.Remove("custard powder"));
         Assert.Equal(expected, stored);
     }
 
