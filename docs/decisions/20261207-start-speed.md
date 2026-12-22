@@ -28,10 +28,10 @@ Source: project notes and the features "Small whole-app fixes", "Seen nearby: CI
 
 ## 3. How big may the first download be?
 
-**Decision:** 2900 KiB, compressed, over all the app's files (Roel, 2026-12-07). The first idea, 2 MB, is less than the empty .NET 10 template.
+**Decision:** 2900 KiB compressed, over all files (Roel, 2026-12-07). 2 MB, the first idea, is under the empty .NET 10 template.
 
 **Alternatives**
-- **2900 KiB with language data (chosen):** Dutch formats and local times work; about 5% of room above the app's 2762 KiB.
+- **2900 KiB with language data (chosen):** Dutch formats and local time work; 5% above the app's 2762 KiB.
 - **No time zone data, 2696 KiB:** local time shows UTC.
 - **No language data, 1685 KiB:** under 2 MB; the app sets Dutch formats itself, "é" sorts after "z".
 - **Report only:** never fails.
