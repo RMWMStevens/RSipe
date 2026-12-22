@@ -41,16 +41,24 @@
             BrowserPrint.SetTitle(Name(RouteData.PageType.Name) is { } name ? $"{name} - RSipe" : null);
         }
 
-        // The focus moves for another page, or another record on the same page. A new query or step in the history
-        // renders this again too, and there a menu or a field has the focus. A new record that gets its Id stays.
         var id = RouteData.RouteValues.GetValueOrDefault("Id") ?? RouteData.RouteValues.GetValueOrDefault("Code");
-        if (RouteData.PageType != _focusedPage || (_focusedId is not null && !Equals(id, _focusedId)))
+        if (MovesFocus(_focusedPage, _focusedId, RouteData.PageType, id, old => Services.GetRequiredService<DeviceRecipeStore>().SentAs(old)))
         {
             PageFocus.Open();
         }
         _focusedPage = RouteData.PageType;
         _focusedId = id;
     }
+
+    /// <summary>
+    /// Returns whether the focus goes to the title: for another page, or another record on the same page. Not for a
+    /// new query or step in the history, where a menu or a field has the focus, and not for a new record that gets
+    /// its Id, also one made on the device that the server gave another.
+    /// </summary>
+    /// <param name="sentAs">The server's Id of a recipe made on the device, or null when it has none.</param>
+    public static bool MovesFocus(Type? page, object? id, Type newPage, object? newId, Func<int, int?> sentAs) =>
+        page != newPage
+        || (id is not null && !id.Equals(newId) && !(id is int made && made < 0 && sentAs(made) is { } sent && sent.Equals(newId)));
 
     // A page with more than one route gets null for a value the matched route does not have.
     private bool Has(string value) => RouteData.RouteValues.GetValueOrDefault(value) is not null;

@@ -25,7 +25,7 @@ block-beta
 - **Food rules are not printed.** The warning block, the words "avoid", "check" and "don't like", a cooking step's "Leave out" line and the "Shown as" line are hidden, and the strike-throughs are cancelled (`.food-avoid`, `.food-strike`), in the Print row's print and in the browser's own (Ctrl+P): the rules can hold health data, and a printed page is often handed on. A variation the page opened for the rules prints as a manual pick does ([Food rules](food-rules.md)).
 - **[Swaps](swaps.md):** the Print row prints the recipe as written: the page is drawn without swaps until the print call returns (`PrintAsync`). The browser's own print (Ctrl+P) keeps the swaps on screen, without the star, so it can show what the member avoids; after "Show without swaps" it prints without them. In cooking mode it prints the open screen.
 - **A step with a duration** ends with "· 30 min" on paper, with or without a timer: the timer control is hidden.
-- **The page title** is the recipe's name while the recipe page is open, and "RSipe" on every other page. Chrome and Edge suggest it as the file name in "Save as PDF". A browser may keep the title in its history, which the app cannot clear when a session ends (not tested).
+- **The page title** is the recipe's name while the recipe page is open, and every other page is [named after itself](focus-and-long-press.md#the-pages-title-and-the-tabs-name). Chrome and Edge suggest it as the file name in "Save as PDF". A browser may keep the title in its history, which the app cannot clear when a session ends (not tested).
 - **The browser's own header and footer** (date, title, address, page number) stay. The print dialog has a switch for them. The paper size is the dialog's.
 
 ## The layout
@@ -64,7 +64,7 @@ A step and an ingredient line never break over two pages (`break-inside: avoid`)
 
 ## The Print row
 
-`BrowserPrint.StartAsync()` calls `rsipe.print.start()` in `js/app.js`, which is loaded already, so printing adds no script to the start. Nothing print-related runs before the first render: the call runs on a tap, and the title is set when a recipe shows.
+`BrowserPrint.StartAsync()` calls `rsipe.print.start()` in `js/app.js`, which is loaded already, so printing adds no script to the start. The print call runs on a tap. The title is set while a recipe loads (the name on its card, else "RSipe") and when it shows.
 
 ```mermaid
 sequenceDiagram

@@ -15,7 +15,7 @@ A control that is off only because its call runs (a Save, Add, Remove, Move, Sen
 `Layout/FocusAfterStart.razor` runs after the first render and after each page change:
 
 - **The tab's name** is "{page} - RSipe" in the app's language. A page named after a record gets a general word (a group is "Group", a product "Product"), because the record is not loaded yet. The recipe page names the tab after its recipe alone ([Printing](printing.md)). `UiTextTests.EveryPageWithARoute_HasABrowserTitle` fails on a new page without a name.
-- **The focus** goes to the page's `h1` (`rsipe.pageFocus.open` in `app.js`), without a scroll, also after a sign-in. It does so for another page, or another record on the same page: not for a new query or a step in the history (a menu, the variation picker, a step's place), where a menu or a field has the focus. It waits for a title that comes with its data, and follows a loading title to the page's own. It never moves the focus once the user pressed a key or tapped, nor away from a control that took it itself.
+- **The focus** goes to the page's `h1` (`rsipe.pageFocus.open` in `app.js`), without a scroll, also after a sign-in. It does so for another page, or another record on the same page: not for a new query or a step in the history (a menu, the variation picker, a step's place), where a menu or a field has the focus, and not when a new recipe gets its Id from the server (`FocusAfterStart.MovesFocus`). It waits for a title that comes with its data, and follows a loading title to the page's own. It never moves the focus once the user pressed a key or tapped, nor away from a control that took it itself.
 
 ## Focus after a control goes away
 

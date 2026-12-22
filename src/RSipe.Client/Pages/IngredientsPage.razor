@@ -137,7 +137,7 @@ else
 
 @code {
     // The add form: in the left column on a phone, in the right column on a wide window.
-    private RenderFragment AddForm => @<section class="ingredient-add ingredient-edit" aria-labelledby="ingredient-add-title">
+    private RenderFragment AddForm => @<section class="ingredient-add ingredient-edit" data-form="ingredient-new" aria-labelledby="ingredient-add-title">
         <h2 id="ingredient-add-title" tabindex="-1" @ref="_addHeading">@Words["AddTitle"]</h2>
         <IngredientAdminFields Id="ingredient-new" Draft="_draft" Errors="_errors" />
         <div class="field-row field-wrap">
@@ -225,7 +225,7 @@ else
         if (_focusInvalid)
         {
             _focusInvalid = false;
-            PageFocus.FirstInvalid(".ingredient-add");
+            PageFocus.FirstInvalid("[data-form=\"ingredient-new\"]");
         }
 
         if (!firstRender)

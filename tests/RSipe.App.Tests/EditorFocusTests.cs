@@ -40,7 +40,6 @@ public sealed partial class EditorFocusTests
     [Theory]
     [InlineData("Pages/Editor/EditorPage.cs", "PageFocus.FirstInvalid();")]
     [InlineData("Pages/ContributedVariationPage.razor", "PageFocus.FirstInvalid();")]
-    [InlineData("Pages/Editor/EditIngredients.razor", "_noSectionName = name.Length == 0")]
     [InlineData("Components/IngredientForm.razor", "await (_amountError is null ? _ingredientInput : _amountInput).FocusAsync();")]
     [InlineData("Components/SignInForm.razor", "PageFocus.FirstInvalid();")]
     [InlineData("Pages/GroupsPage.razor", "PageFocus.FirstInvalid();")]
@@ -50,11 +49,18 @@ public sealed partial class EditorFocusTests
     [InlineData("Scanning/BarcodeScanner.razor", "PageFocus.FirstInvalid();")]
     [InlineData("Scanning/ProductPage.razor", "PageFocus.FirstInvalid();")]
     [InlineData("Components/IngredientAdminRow.razor", "PageFocus.FirstInvalid($\"[data-form=")]
-    [InlineData("Pages/IngredientsPage.razor", "PageFocus.FirstInvalid(\".ingredient-add\");")]
+    [InlineData("Pages/IngredientsPage.razor", "PageFocus.FirstInvalid(\"[data-form=\\\"ingredient-new\\\"]\");")]
     [InlineData("Pages/SwapsPage.razor", "PageFocus.FirstInvalid();")]
     public void ARefusedSave_FocusesTheWrongField(string file, string call)
     {
         Assert.Contains(call, File.ReadAllText(Path.Combine(Client, file)), StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public void ASectionWithoutAName_FocusesItsField()
+    {
+        Assert.Matches(@"if \(_noSectionName\)\s*\{\s*_focus = ""#new-section-name"";",
+            File.ReadAllText(Path.Combine(Client, "Pages/Editor/EditIngredients.razor")));
     }
 
     // In a string of C#: "#name", "#name-{value}" and the two of "#first-{value}, #second".
