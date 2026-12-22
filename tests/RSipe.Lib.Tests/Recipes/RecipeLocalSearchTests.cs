@@ -128,6 +128,28 @@ public sealed class RecipeLocalSearchTests
     }
 
     [Fact]
+    public void OnDeviceOnly_ADraftFilterOrASearch_KeepsTheMatches()
+    {
+        RecipeSummary[] recipes = [Recipe(-1, "Kip concept", mine: true) with { IsDraft = true }];
+
+        Assert.Equal([-1], Ids(RecipeLocalSearch.OnDeviceOnly(recipes, Query(), searchFailed: false)));
+        Assert.Equal([-1], Ids(RecipeLocalSearch.OnDeviceOnly(recipes, Query() with { Status = RecipeStatus.Draft }, searchFailed: false)));
+        Assert.Equal([-1], Ids(RecipeLocalSearch.OnDeviceOnly(recipes, Query("kip"), searchFailed: false)));
+        Assert.Empty(RecipeLocalSearch.OnDeviceOnly(recipes, Query("soep"), searchFailed: false));
+        Assert.Empty(RecipeLocalSearch.OnDeviceOnly(recipes, Query() with { Status = RecipeStatus.Published }, searchFailed: false));
+    }
+
+    [Fact]
+    public void OnDeviceOnly_AFilterItCannotCheck_LeavesThemOutUntilTheSearchFails()
+    {
+        foreach (var query in new[] { Query(with: [1]), Query(without: [1]), Query(fits: true) })
+        {
+            Assert.Empty(RecipeLocalSearch.OnDeviceOnly(Recipes, query, searchFailed: false));
+            Assert.Equal([1, 2, 3, 4], Ids(RecipeLocalSearch.OnDeviceOnly(Recipes, query, searchFailed: true)));
+        }
+    }
+
+    [Fact]
     public void HasUncheckedFilters_NamesOneCook_MustHave_LeaveOut_AndFits()
     {
         Assert.False(RecipeLocalSearch.HasUncheckedFilters(Query("kip", types: RecipeTypes.Dinner, readyMax: 30)));

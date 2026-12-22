@@ -111,6 +111,13 @@
     [Parameter]
     public int? ResultCount { get; set; }
 
+    /// <summary>
+    /// What to say for a count of 0 instead of "No recipes match": the search found recipes and the page's choice (Mine,
+    /// Others or "Suggested") hides them all.
+    /// </summary>
+    [Parameter]
+    public string? NoneText { get; set; }
+
     /// <summary>The search failed and the page shows the recipes of the list on the device: their names, and the filters a summary can check.</summary>
     [Parameter]
     public bool DeviceShown { get; set; }
@@ -171,7 +178,7 @@
         return ResultCount switch
         {
             null => Text["Searching"],
-            0 => Text["NoRecipesMatch"],
+            0 => NoneText ?? Text["NoRecipesMatch"].Value,
             var count => CountText(count.Value),
         };
     }

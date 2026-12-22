@@ -18,6 +18,8 @@
         IReadOnlyList<RecipeSummary> all = listed && !Searching ? Ordered(FindSearch.All!, null, answered: true) : [];
         IReadOnlyList<RecipeSummary> matches = Searching && Search.Results is { Count: > 0 } results ? Ordered(results, Search.Query.Words, answered: true) : [];
         var count = !listed ? null : Searching ? Search.TitleCount(matches.Count) : $"{all.Count}";
+        // A search found recipes and "Suggested" hid them all: this is said instead of "No recipes match".
+        var hidden = Searching && matches.Count == 0 && Search.Results is { Count: > 0 } ? Food["SuggestedNone"].Value : null;
     }
     <div class="page-top page-top-tight">
         <BackLink Href="" Target="@Text["Recipes"]" />
@@ -69,7 +71,7 @@
     }
     else
     {
-        <RecipeSearchBar @ref="Bar" State="Search" Query="Search.Query" ResultCount="ResultCount" OnChanged="OnQueryChanged" DeviceShown="false"
+        <RecipeSearchBar @ref="Bar" State="Search" Query="Search.Query" ResultCount="ResultCount" NoneText="@hidden" OnChanged="OnQueryChanged" DeviceShown="false"
                          OnClearAll="ClearAll" OnCloseSearch="CloseSearchFromKeyAsync" FiltersMenu="FiltersMenu"
                          ListCount="all.Count" OnChipRemoved="FocusTitleAfterRender">
             @* The same line as on the start screen, with the order only. *@
@@ -88,9 +90,10 @@
         }
         else if (Search.Results is { Count: > 0 })
         {
-            @if (matches.Count == 0)
+            @* With an answer the status line above says it; while waiting it is said here. *@
+            @if (hidden is not null && ResultCount != 0)
             {
-                <p>@Food["SuggestedNone"]</p>
+                <p>@hidden</p>
             }
             <RecipeCardList Recipes="matches" Started="Started" FirstRender="FirstRenderCards" FromFind="true" />
         }
