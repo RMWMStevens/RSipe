@@ -267,7 +267,8 @@ a.more-row:hover {
     margin: 0;
 }
 
-/* The nutrition block (Components/NutritionBlock.razor): a folded line that is a button of 44 px at least, then the open part. */
+/* A folded line that is a button of 44 px at least: the nutrition block (Components/NutritionBlock.razor) and the season
+   field (Components/SeasonPicker.razor), which share the chevron. Then the open part of the nutrition block. */
 .nutrition {
     margin: 0 0 1.25rem;
 }

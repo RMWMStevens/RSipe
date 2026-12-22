@@ -19,7 +19,7 @@ block-beta
 - **Search box:** closed at each start. The search button opens it on its own line under the title line and puts the focus in it (`aria-expanded` and `aria-controls` on the button follow it). Pressing the button again, or Escape in an empty box, closes it and puts the focus back on the button. Closing it empties the text, so the normal list shows again. A kept search text keeps the box open. The search runs 300 ms after the last key, so fast typing sends one call. Under two letters or digits (punctuation does not count) it is not a search and the normal list shows. The clear button empties the box and puts the focus back in it.
 - **Filters button:** opens the filters popover. With filters on it has a badge with their number and the accessible name "Filters, 3 on". Each type, each ingredient, the ready-in range and each of the other filters counts as one. `aria-expanded` follows the popover, also when "Show n recipes" closes it.
 - **Motion:** the search field drops in 8 px with a fade (150 ms) when it opens, and the popover grows in from its top right corner (200 ms), as the sort menu does. Both go at once when they close. See [Motion](motion.md).
-- **The popover** (`RecipeFiltersMenu`) has the sort menu's look and backdrop. It opens under the title line: the width of the column on a phone, 28 rem at the right from 600 px, as tall as its content up to the screen less 11 rem, then it scrolls inside itself. It is not modal. Opening puts the focus on the popover, and Tab goes to the first control. A tap outside, Escape, the Filters button, "Show n recipes" and the phone's Back button (`PopupHistory`) close it and put the focus on the Filters button (on the title after "Show n recipes"); Tab out of it closes it too. Leaving the page closes it. It holds four filters (the [Find page](find.md) adds a Cook group, the start screen a Status group), a food rules switch for some members, and two buttons:
+- **The popover** (`RecipeFiltersMenu`) has the sort menu's look and backdrop. It opens under the title line: the width of the column on a phone, 28 rem at the right from 600 px, as tall as its content up to the screen less 11 rem, then it scrolls inside itself. It is not modal. Opening puts the focus on the popover, and Tab goes to the first control. A tap outside, Escape, the Filters button, "Show n recipes" and the phone's Back button (`PopupHistory`) close it and put the focus on the Filters button (on the title after "Show n recipes"); Tab out of it closes it too. Leaving the page closes it. It holds five filters, Season only as below (the [Find page](find.md) adds a Cook group, the start screen a Status group), a food rules switch for some members, and two buttons:
 
 ```mermaid
 block-beta
@@ -57,7 +57,7 @@ block-beta
 
 ## On the device
 
-While the server has not answered, and when it fails, the page shows the matches of the list kept on the device: names only, narrowed by type, ready-in time and status after a failure. [Search on the device](search-on-device.md) has the rules, the diagram and the status texts.
+While the server has not answered, and when it fails, the page shows the matches of the list kept on the device: names only, narrowed by type, season, ready-in time and status after a failure. [Search on the device](search-on-device.md) has the rules, the diagram and the status texts.
 
 ## API
 

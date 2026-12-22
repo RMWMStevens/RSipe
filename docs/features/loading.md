@@ -37,7 +37,7 @@ flowchart TD
 
 ## Known first on the recipe page
 
-A card of the start screen or of Find holds the recipe's name, types, time and pin state. `RecipePage` reads that summary (`RecipeListStore`, then `FindSearchState.All`) and, until the recipe arrives, `RecipeLoading` draws:
+A card of the start screen or of Find holds the recipe's name, types, time and pin state; its summary also the seasons. `RecipePage` reads that summary (`RecipeListStore`, then `FindSearchState.All`) and, until the recipe arrives, `RecipeLoading` draws:
 
 1. the title (`RecipeTitle`), the Edit link of a recipe that is the member's own, and round placeholders where the "+" (a published recipe) and More buttons come;
 2. the dish photo's place, from the width and height in the list text, with the small photo blurred (`RecipePhoto Blur`, `Full="false"`); the full photo is in the same grid cell and covers it once it is drawn, and the blurred one is then removed;

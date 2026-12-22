@@ -33,7 +33,7 @@ public sealed class RecipeSeasonsApiTests : IAsyncLifetime
     [InlineData(null, SummerAndChristmas)]
     [InlineData(RecipeSeasons.None, RecipeSeasons.None)]
     [InlineData(RecipeSeasons.Winter, RecipeSeasons.Winter)]
-    public async Task Save_KeepsTheStoredSeasonsWithoutTheField_AndStoresWhatItNames(RecipeSeasons? sent, RecipeSeasons stored)
+    public async Task Save_WithOrWithoutSeasons_StoresThoseItNames_ElseKeepsTheStored(RecipeSeasons? sent, RecipeSeasons stored)
     {
         var cook = _factory.CreateClientFor(Cook);
         var created = await CreateAsync(cook, Satay() with { Seasons = SummerAndChristmas });

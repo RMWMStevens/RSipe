@@ -71,7 +71,7 @@ else
 
     <TypePicker @bind-Value="Draft.Types" Error="@ErrorFor("types")" />
 
-    <SeasonPicker @ref="_seasons" Value="Draft.Seasons.GetValueOrDefault()" ValueChanged="seasons => Draft.Seasons = seasons" Error="@ErrorFor("seasons")">
+    <SeasonPicker @ref="_seasons" Value="Draft.Seasons.GetValueOrDefault()" ValueChanged="seasons => Draft.Seasons = seasons">
         <SeasonHint Lines="Draft.Lines" Value="Draft.Seasons.GetValueOrDefault()" OnUse="season => _seasons!.PickAsync(season)" />
     </SeasonPicker>
 
@@ -172,7 +172,7 @@ else
     }
 
     protected override bool ShowsField(string field) =>
-        field is "name" or "description" or "language" or "types" or "seasons" or "yieldAmount" or "yieldUnit" or "sourceKind" or "sourceName" or "sourceBrand" or "sourceLink";
+        field is "name" or "description" or "language" or "types" or "yieldAmount" or "yieldUnit" or "sourceKind" or "sourceName" or "sourceBrand" or "sourceLink";
 
     private string? Invalid(string field) => ErrorFor(field) is null ? null : "true";
 

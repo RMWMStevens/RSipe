@@ -14,7 +14,7 @@ public sealed class RecipeSeasonsTests
     }
 
     [Fact]
-    public void Words_AreTheSeasonKeys_InThatOrder()
+    public void Seasons_ChristmasAndSummer_GivesTheirKeysInScreenOrder()
     {
         Assert.Equal("SeasonSummer, SeasonChristmas", RecipeWords.Seasons(key => key, RecipeSeasons.Christmas | RecipeSeasons.Summer));
     }

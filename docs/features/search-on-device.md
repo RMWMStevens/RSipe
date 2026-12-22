@@ -2,7 +2,7 @@
 
 While the server has not answered a [search](search.md), and when it can't, the start screen shows the recipes of the list kept on the device that match. The rest of the search is in [Search and filters](search.md).
 
-`RecipeLocalSearch` (`RSipe.Lib`) matches a search against the list kept on the device (`RecipeListStore.Recipes`, the start screen's list as the last `GET /api/v1/recipes?by=home` answered it, see [Recipes](recipes.md#the-start-screen-and-fast-start)). The Find page keeps no list on the device. A summary (`RecipeSummary`) holds the name, the types, the ready-in time, the draft flag and the mine flag, but no ingredients and no author id, so the device matches names only, with the server's own name rule (`RecipeQuery.Words` and `RecipeSorter.NameHolds`, which also checks the translated name the list carries). The page orders the matches in the member's sort order, name matches first as for a server answer.
+`RecipeLocalSearch` (`RSipe.Lib`) matches a search against the list kept on the device (`RecipeListStore.Recipes`, the start screen's list as the last `GET /api/v1/recipes?by=home` answered it, see [Recipes](recipes.md#the-start-screen-and-fast-start)). The Find page keeps no list on the device. A summary (`RecipeSummary`) holds the name, the types, the seasons, the ready-in time, the draft flag and the mine flag, but no ingredients and no author id, so the device matches names only, with the server's own name rule (`RecipeQuery.Words` and `RecipeSorter.NameHolds`, which also checks the translated name the list carries). The page orders the matches in the member's sort order, name matches first as for a server answer.
 
 ```mermaid
 sequenceDiagram

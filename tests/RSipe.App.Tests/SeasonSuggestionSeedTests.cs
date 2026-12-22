@@ -16,7 +16,7 @@ public sealed class SeasonSuggestionSeedTests : IAsyncLifetime
 
     // The catalogue after every migration: the first seed list and the ones added since.
     [Fact]
-    public async Task EveryNameThatGivesASuggestion_IsInTheSeededCatalogue()
+    public async Task Names_AfterEveryMigration_AreInTheCatalogue()
     {
         var catalogue = await _factory.WithDatabaseAsync(database => database.Ingredients.Select(ingredient => ingredient.NameEnNormalized).ToListAsync(Token));
 

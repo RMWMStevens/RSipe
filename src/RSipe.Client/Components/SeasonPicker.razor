@@ -1,8 +1,7 @@
 @inject IStringLocalizer<Strings> Text
 
-@* The seasons and special days as toggle chips, in one row that wraps, folded until the member opens it. It opens at once
-   when a season is picked already, so a pick is never hidden. The content under it is the editor's suggestion, which shows
-   folded or not. *@
+@* The seasons and special days as toggle chips, in one row that wraps, folded until the member opens it. It starts open
+   when a season is picked already. The content under it is the editor's suggestion, which shows folded or not. *@
 
 <div class="field season-field">
     <button type="button" class="season-toggle" aria-expanded="@(_open ? "true" : "false")" aria-controls="@_chipsId" @onclick="() => _open = !_open">
@@ -22,7 +21,6 @@
             </button>
         }
     </div>
-    <FieldError Id="seasons-error" Message="@Error" />
     @ChildContent
 </div>
 
@@ -40,9 +38,6 @@
     [Parameter]
     public EventCallback<RecipeSeasons> ValueChanged { get; set; }
 
-    [Parameter]
-    public string? Error { get; set; }
-
     /// <summary>The resource key of the hint next to the label; the filters panel sets its own.</summary>
     [Parameter]
     public string HintKey { get; set; } = "Optional";
@@ -58,7 +53,6 @@
         _open = true;
         _focus = season;
         await ValueChanged.InvokeAsync(Value | season);
-        StateHasChanged();
     }
 
     protected override async Task OnAfterRenderAsync(bool firstRender)
