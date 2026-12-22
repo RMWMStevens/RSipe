@@ -7,7 +7,7 @@ namespace RSipe.App.Tests;
 
 /// <summary>
 /// Checks the tests' database: it stays in memory, so a test run writes no database files to the disk, and
-/// <c>MigrateDatabaseAsync</c> gives it every migration and the seed data.
+/// <c>MigrateDatabaseAsync</c> gives it every migration and the seed data, and throws when it has tables already.
 /// </summary>
 public sealed class AppFactoryDatabaseTests
 {
