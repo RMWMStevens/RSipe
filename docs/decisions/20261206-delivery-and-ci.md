@@ -1,6 +1,6 @@
 # Delivery and CI
 
-Source: project notes, the features "Bug list 2026-12-13" and "CI minutes: faster tests and fewer runs", "Seen nearby: CI, tools and tests", "Dependabot: dotnet-sdk 10.0.405", "CI: skip the .NET tests and the format check on main" and "Speed review: faster tests and format check". Dates: 2026-12-06 to 2026-12-22. Only Roel's decisions are here. Later CI decisions are in [CI runs and runners](20261222-ci-runs.md).
+Source: project notes, the features "Bug list 2026-12-13" and "CI minutes: faster tests and fewer runs", "Seen nearby: CI, tools and tests", "Dependabot: dotnet-sdk 10.0.405", "CI: skip the .NET tests and the format check on main", "Speed review: faster tests and format check" and "Speed review: smaller download and precompiled server". Dates: 2026-12-06 to 2026-12-22. Only Roel's decisions are here. Later CI decisions are in [CI runs and runners](20261222-ci-runs.md).
 
 ## 1. How does a release reach the server?
 
@@ -234,3 +234,13 @@ Source: project notes, the features "Bug list 2026-12-13" and "CI minutes: faste
 - Change it here too: the PC and CI do the same at once and Linux runs the tests before the merge, for about 15 billed minutes extra.
 
 **Why:** the CI change needs its own full run anyway. **Undo:** easy, one line in `ci.yml`.
+
+## 21. Is the server published precompiled (ReadyToRun)?
+
+**Decision:** yes, together with the request delegate generator (Roel, 2026-12-22, from the autopilot question).
+
+**Alternatives**
+- **Precompile (chosen):** the first calls after a deploy are faster; each release takes about 20 MB more, and CI takes some more time.
+- Leave it: smaller releases, the same speed once warm.
+
+**Why:** the first visitors after a deploy wait less. **Undo:** one setting.
