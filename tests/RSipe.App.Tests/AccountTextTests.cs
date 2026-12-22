@@ -31,6 +31,6 @@ public sealed class AccountTextTests
     [Fact]
     public void Active_WithoutADay_SaysNotYet()
     {
-        Assert.Equal("not active yet", AccountText.Active(English, null, Today));
+        Assert.Equal("not active yet", AccountText.Active(English, null));
     }
 }

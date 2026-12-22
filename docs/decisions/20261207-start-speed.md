@@ -28,22 +28,22 @@ Source: project notes and the features "Small whole-app fixes", "Seen nearby: CI
 
 ## 3. How big may the first download be?
 
-**Decision:** 2900 KiB, compressed, over all the app's files (Roel, 2026-12-07). The first idea was 2 MB, but the empty .NET 10 template alone is over it.
+**Decision:** 2900 KiB, compressed, over all the app's files (Roel, 2026-12-07). The first idea, 2 MB, is less than the empty .NET 10 template.
 
 **Alternatives**
 - **2900 KiB with language data (chosen):** Dutch formats and local times work; about 5% of room above the app's 2762 KiB.
 - **No time zone data, 2696 KiB:** local time shows UTC.
-- **No language data, 1685 KiB:** under 2 MB, but the app sets language and Dutch formats itself, and "é" sorts after "z".
+- **No language data, 1685 KiB:** under 2 MB; the app sets Dutch formats itself, "é" sorts after "z".
 - **Report only:** never fails.
 - Not possible: the strongest trimming (2666 KiB) does not start.
 
-**Why:** the budget catches growth, such as a heavy library at start. **Undo:** one number.
+**Why:** catches growth, such as a heavy library. **Undo:** one number.
 
-**Replaced by** [record 4](#4-how-does-the-app-reach-a-fast-cached-start) (2026-12-07): partial AOT and no .NET language data; 2369 KiB in CI, so 2900 KiB stayed.
+**Replaced by** [record 4](#4-how-does-the-app-reach-a-fast-cached-start) (2026-12-07): partial AOT, no language data; 2369 KiB in CI, 2900 stayed.
 
 **Replaced by** [record 12](#12-may-the-download-budget-go-up-for-the-week-plan) (2026-12-15): 3000 KiB.
 
-**Replaced by** [record 23](#23-is-nets-time-zone-data-dropped-from-the-client) (2026-12-22), in part: the browser names the local day.
+**Replaced by** [record 23](#23-is-nets-time-zone-data-dropped-from-the-client) (2026-12-22), in part: no time zone data.
 
 ## 4. How does the app reach a fast cached start?
 

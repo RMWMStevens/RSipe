@@ -13,7 +13,7 @@ internal static partial class BrowserToday
     public static DateOnly Get() => Parse(Today());
 
     /// <summary>Returns the device's day at a moment given in UTC.</summary>
-    public static DateOnly Of(DateTime utc) => Parse(DayAt(new DateTimeOffset(utc, TimeSpan.Zero).ToUnixTimeMilliseconds()));
+    public static DateOnly DayAt(DateTime utc) => Parse(LocalDay(new DateTimeOffset(utc, TimeSpan.Zero).ToUnixTimeMilliseconds()));
 
     private static DateOnly Parse(string day) => DateOnly.ParseExact(day, "yyyy-MM-dd", CultureInfo.InvariantCulture);
 
@@ -21,5 +21,5 @@ internal static partial class BrowserToday
     private static partial string Today();
 
     [JSImport("globalThis.rsipe.localDay")]
-    private static partial string DayAt(double milliseconds);
+    private static partial string LocalDay(double milliseconds);
 }
