@@ -87,7 +87,7 @@ The document scrolls, so a pull down from the top of a page makes Chrome on Andr
 |---|---|---|
 | Start screen, Find, recipe page, shopping list, week page | kept | read pages: a pull shows the newest data |
 | Account, Settings, About, Delete account, Start times, Not found | kept | nothing unsaved; picks save at once |
-| Scan a box, a scanned box | blocked | a typed barcode is in memory, and so is a typed cooking time ([record 25 of Navigation](../decisions/20261210-navigation.md#25-does-the-page-of-a-scanned-box-block-the-pull-and-the-automatic-update)) |
+| Scan a box, a scanned box | blocked | a typed barcode; a typed cooking time ([record 25 of Navigation](../decisions/20261210-navigation.md#25-does-the-page-of-a-scanned-box-block-the-pull-and-the-automatic-update)) |
 | People | blocked | the invite form is lost |
 | Groups, one group | blocked | the new-group name, the rename and the add-people forms are in memory |
 | Cooking mode | blocked | it covers the whole page (no top bar) and is swipe-driven; a pull while scrolling up a long step restarts the app |
