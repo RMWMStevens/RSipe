@@ -179,6 +179,9 @@ public sealed class ShareOrchestrator(RSipeDbContext database, TimeProvider cloc
         if (recipe is null)
             return null;
 
+        // The page never names the author of a copy's original, whatever the link's switch says.
+        recipe.BasedOn = await RecipeOrigins.ReadAsync(database, recipe.Id, cancellationToken) is { } basedOn ? basedOn with { AuthorName = null } : null;
+
         // The author goes first: the translated copies are made from these details.
         var details = RecipeMapping.ToDetails(recipe, me: 0);
         if (!link.ShowAuthor)

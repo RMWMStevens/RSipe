@@ -95,7 +95,12 @@ public sealed partial class RecipeOrchestrator(RSipeDbContext database, Translat
             .Include(r => r.Contributions).ThenInclude(contribution => contribution.Changes).ThenInclude(change => change.Ingredient)
             .Include(r => r.Contributions).ThenInclude(contribution => contribution.Changes).ThenInclude(change => change.WasIngredient)
             .Include(r => r.Contributions).ThenInclude(contribution => contribution.Steps);
-        return await (tracking ? query : query.AsNoTracking()).FirstOrDefaultAsync(r => r.Id == id, cancellationToken);
+        var recipe = await (tracking ? query : query.AsNoTracking()).FirstOrDefaultAsync(r => r.Id == id, cancellationToken);
+        if (recipe is not null)
+        {
+            recipe.BasedOn = await RecipeOrigins.ReadAsync(database, id, cancellationToken);
+        }
+        return recipe;
     }
 
     // Two saves at the same time: the version check in the UPDATE lets only the first through.

@@ -1,4 +1,5 @@
 using System.Text;
+using RSipe.App.Hosting;
 using RSipe.Lib.Cooking;
 using RSipe.Lib.Food;
 using RSipe.Lib.Ingredients;
@@ -19,6 +20,8 @@ public static class SharePageRenderer
 {
     private const string AppIcon = "/app/icons/rsipe-logo-512.png";
     private const string SmallIcon = "/app/icons/rsipe-logo-192.png";
+
+    private const string CopyIcon = "<svg width=\"16\" height=\"16\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><rect x=\"9\" y=\"9\" width=\"12\" height=\"12\" rx=\"2\"/><path d=\"M5 15H4a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1h10a1 1 0 0 1 1 1v1\"/></svg>";
 
     // The logo, which is decorative, and the name. SmallIcon is also the page's favicon, so it loads once.
     private const string Header = "<header class=\"site-header\"><span class=\"brand\"><img class=\"brand-mark\" src=\"" + SmallIcon
@@ -59,6 +62,7 @@ public static class SharePageRenderer
 
         Source(html, recipe, text, code, withBoxPhoto: recipe.DishPhoto is not null);
         PhotoCredit(html, recipe, text);
+        BasedOn(html, recipe, text);
         if (!string.IsNullOrEmpty(recipe.Description))
         {
             html.Append("<p class=\"description\"").Append(lang).Append('>').Append(Encode(recipe.Description)).Append("</p>\n");
@@ -198,6 +202,27 @@ public static class SharePageRenderer
         {
             html.Append("<p class=\"source\"><span class=\"note\">").Append(Encode(text["By", author])).Append("</span></p>\n");
         }
+    }
+
+    // What a copy was made from: a link to the original in the app, or plain text when it was deleted.
+    private static void BasedOn(StringBuilder html, RecipeDetails recipe, SharePageText text)
+    {
+        if (recipe.BasedOn is not { } basedOn)
+        {
+            return;
+        }
+
+        var tag = basedOn.RecipeId is null ? "span" : "a";
+        html.Append("<p class=\"source\"><").Append(tag).Append(" class=\"source-badge based-on\"");
+        if (basedOn.RecipeId is { } id)
+        {
+            html.Append(" href=\"").Append(ClientHostingExtensions.BasePath).Append("/recipes/").Append(id).Append('"');
+        }
+        var lang = LangAttribute(basedOn.Language, text.Language);
+        var name = lang.Length == 0 ? Encode(basedOn.Name) : $"<span{lang}>{Encode(basedOn.Name)}</span>";
+        html.Append('>').Append(CopyIcon).Append("<span>")
+            .Append(Encode(text["ShareBasedOn", "{0}"]).Replace("{0}", name, StringComparison.Ordinal))
+            .Append("</span></").Append(tag).Append("></p>\n");
     }
 
     // A box photo taken from Open Food Facts is under CC BY-SA: the credit shows wherever the photo does, linked to the box's page there.

@@ -171,6 +171,15 @@ span.source-badge {
     color: var(--text);
 }
 
+/* "Based on": the original's name may wrap. */
+.based-on {
+    padding-block: 0.25rem;
+}
+
+.based-on svg {
+    flex: none;
+}
+
 /* Decorative: the name stands next to them. */
 .share-photo {
     display: block;
