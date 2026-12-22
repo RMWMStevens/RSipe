@@ -39,6 +39,7 @@ flowchart LR
 
 ## Files
 
+- The tests are in [Photos](photos.md#tests)
 - `src/RSipe.Lib/Text/RandomName.cs` (a photo's name, and the share code)
 - `src/RSipe.Lib/Photos/` (`JpegCheck.cs`, `JpegStrip.cs`, `PhotoBundle.cs`, `PhotoLimits.cs`, `PhotoPaths.cs`, `PhotoInfo.cs`, `PhotoKind.cs`, `PhotoRule.cs`)
 - `src/RSipe.DAL/Entities/RecipePhoto.cs`, `src/RSipe.DAL/RSipeDbContext.cs`, `src/RSipe.DAL/Migrations/20261211184100_AddRecipePhotos.cs`

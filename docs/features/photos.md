@@ -90,6 +90,7 @@ The device keeps the small and the large file of the photos of the recipes on th
 
 ## Files
 
+- The files of the upload, the storage and the sweep are in [Photos on the server](photos-server.md#files)
 - `src/RSipe.Lib/Photos/` (`JpegCheck.cs`, `JpegStrip.cs`, `PhotoBundle.cs`, `PhotoLimits.cs`, `PhotoPaths.cs`, `PhotoInfo.cs`, `PhotoKind.cs`, `PhotoRule.cs`)
 - `src/RSipe.Lib/Recipes/RecipeDetails.cs`, `RecipeSummary.cs`, `RecipeListText.cs`
 - `src/RSipe.App/Recipes/RecipeOrchestrator.cs` (with `RecipeOrchestrator.List.cs`, `.Lines.cs` and `.Save.cs`), `src/RSipe.App/Sharing/ShareOrchestrator.cs`, `SharePageRenderer.cs`, `ShareOpenResult.cs`, `src/RSipe.App/wwwroot/css/share.css`

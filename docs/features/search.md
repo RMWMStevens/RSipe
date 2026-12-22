@@ -65,6 +65,7 @@ A failed search keeps the typed text and the filters, and shows the device's mat
 
 ## Files
 
+- The files of the API are in [Search: matching and API](search-api.md#files)
 - `src/RSipe.Lib/Recipes/RecipeQuery.cs`, `RecipeScope.cs`, `RecipeLocalSearch.cs`, `ReadySteps.cs`, `Cook.cs`, `IngredientMatch.cs`, `RecipeStatus.cs`, `RecipePaths.cs` and `src/RSipe.Lib/RSipeJsonContext.cs`
 - `src/RSipe.Client/Pages/RecipeList.razor`, `RecipeSearchPage.cs` (shared with the [Find page](find.md)), `src/RSipe.Client/Services/RetryLoop.cs` (the retry schedule of the lists and searches), `src/RSipe.Client/Components/RecipeSearchBar.razor`, `RecipeFiltersMenu.razor`, `PopupMenuBase.cs`, `RecipeFilterPanel.razor`, `ReadySlider.razor`, `IngredientFilterPicker.razor`, `TypePicker.razor`, `IngredientForm.razor`, `ChoiceChips.razor`, `RecipeText.cs`
 - `src/RSipe.Client/Services/RecipeSearchState.cs`, `RecipeApi.cs`, `TypeRowScript.cs`, `AccountStore.cs` (it calls `RecipeSearchState.Forget` and `FindSearchState.Forget`)

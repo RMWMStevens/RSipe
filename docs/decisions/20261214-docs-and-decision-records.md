@@ -80,7 +80,7 @@ Source: the features "Size scan and decisions into docs/decisions" (2026-12-14) 
 - Trim, keep 10,000: drop the Requirements column of the docs index and cut each topic text to about 60 characters. Full again after roughly 10 rows.
 - Both: the most room, but a shorter text makes a topic harder to find.
 
-**Why:** the indexes had 9,997 and 9,990 bytes. Seven commits since 2026-12-14 only trimmed the docs index, and the decisions index grew from 31 to 50 rows in those 8 days. **Undo:** easy, two lines plus a trim.
+**Why:** the indexes had 9,997 and 9,990 bytes. Eight commits since 2026-12-14 only trimmed the docs index, and the decisions index grew from 31 to 50 rows in those 8 days. **Undo:** easy, two lines plus a trim.
 
 ## 8. Which pages close to the 20,000-byte limit get smaller?
 
