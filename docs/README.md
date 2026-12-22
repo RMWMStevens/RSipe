@@ -75,8 +75,8 @@ Bare R numbers are the first deploy's; requirements are in notes outside this re
 
 ## Conventions
 
-- A page starts with what the feature does for the user, in one or two sentences. Then how it works, then the files involved as paths.
-- Diagrams are in Mermaid: `sequenceDiagram` for flows, `stateDiagram-v2` for states, `flowchart` for structure, `block-beta` for wireframes.
-- Plain English, short sentences. Describe the code as it is now, without its history.
+- A page starts with what the feature does for the user, in 1 or 2 sentences. Then how it works, then the files as paths.
+- Diagrams are Mermaid: `sequenceDiagram` for flows, `stateDiagram-v2` for states, `flowchart` for structure, `erDiagram` for tables, `block-beta` for wireframes.
+- Plain English, short sentences. Describe the code as it is now, no history.
 - A new page goes in the table above.
 - Size limits: `CLAUDE.md`.

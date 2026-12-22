@@ -20,7 +20,7 @@ Source: the feature "Offline use: design and build", on 2026-12-20 and 2026-12-2
 
 **Why:** Roel's wish of 2026-12-20 08:19. **Undo:** easy.
 
-**Replaces** [record 3 of Hosting](20261206-hosting.md#3-what-does-a-visitor-see-when-the-app-is-stopped-or-restarting), in part: the banner.
+**Replaces** [record 3 of Hosting](20261206-hosting.md#3-what-does-a-visitor-see-when-the-app-is-stopped-or-restarting) and [record 8 of Hosting](20261206-hosting.md#8-what-does-a-visitor-see-when-the-app-hangs-or-crashes), in part: the banner.
 
 ## 3. New recipes only offline, or edits of existing recipes too?
 

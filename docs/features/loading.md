@@ -8,13 +8,13 @@ flowchart TD
     Memory -->|"yes"| Full["Show the recipe at once<br/>(RecipeMemory)"]
     Memory -->|"no"| Copy{"Offline copy that matches<br/>the fresh list's version and stamp?"}
     Copy -->|"yes"| Full
-    Copy -->|"no"| Card{"Card summary known?<br/>(list, or Find)"}
+    Copy -->|"no"| Card{"Recipe page, and card summary known?<br/>(list, or Find)"}
     Card -->|"yes"| Known["Title, tiles, Edit and the small photo,<br/>then shapes (RecipeLoading)"]
     Card -->|"no"| Shapes["Shapes only (Loading)"]
-    Full --> Get["GET /api/v1/recipes/id still goes out"]
+    Full --> Get["GET /api/v1/recipes/id still goes out<br/>(not offline with a copy)"]
     Known --> Get
     Shapes --> Get
-    Get -->|"same version and stamp"| Keep["Keep what is shown"]
+    Get -->|"the same recipe"| Keep["Keep what is shown"]
     Get -->|"different, or not shown yet"| Draw["Draw the answer"]
 ```
 
@@ -24,22 +24,22 @@ flowchart TD
 
 | Shape | Used for |
 |---|---|
-| `Page` (default) | a page of text: a title and five lines (sign-in wait, Food rules, the page-level wait of a group) |
+| `Page` (default) | a page of text: a title and five lines (sign-in wait, Food rules, the page-level wait of a group, the box page, and every page with `LoadState`, such as cooking mode, the editor, the shopping list and the week plan) |
 | `Recipe` | the row of the Variation picker and Start, the left column (pills, nutrition, ingredients) and the steps of a recipe: shapes in the loaded page's own wrappers, so the wide grid places them |
 | `Cards` | six recipe cards, with a photo square: the start screen's first list and Find |
-| `Lines` | three lines in a panel or a section: the filter panel, the Share dialog, the groups and people lists |
+| `Lines` | three lines in a panel or a section, such as the filter panel, the Share dialog, the groups and people lists |
 
 - **Words for a screen reader.** The block has `aria-busy="true"`. The shapes are in a `div` with `aria-hidden="true"`, and one `<p class="visually-hidden" role="status">` holds the words ("Loading the recipe…", "Loading the recipes…", or "Loading…" for a section). The words sit next to the busy block, not in it, because a screen reader may hold back changes inside a busy block. A page passes its own words with `Label`, `LoadState` with `LoadingLabel`. The words are inserted together with the shapes, not before them as the [status region pattern](navigation.md#status-regions) says: a screen reader may skip them. ⚠️ UNCERTAIN: not tested with a screen reader (requires human review).
 - **No flash.** The shapes show at once, with no 400 ms delay, and stand where the content comes, so a quick answer swaps them in place. `LoadingTests` fails when a `["Loading"]` text appears outside `Loading.razor`.
 - **The sweep.** A light band crosses each shape in `--motion-sweep` (1600 ms), from `transform: translateX`. Under `prefers-reduced-motion: reduce` it does not run (`display: none` on `.loading-shape::after`). `MotionCssTests` checks both.
 - **Colour.** A shape is `--border` on `--bg`, or on a card's `--panel`. It carries no meaning, so it has no contrast requirement; its edge against the page is 1.43:1 and 1.24:1 in the dark palette, 1.26:1 and 1.37:1 in the light one (calculated from the palette values, 2026-12-15).
-- **Not covered.** A short wait that changes one list on the account page (the member's contributed variations, "Your variations") keeps its text: a shape there would flash and vanish for most members. The invitation count has no wait of its own on that page: it comes with `/api/v1/me`.
+- **Not covered.** A short wait that changes one list on the account page (the member's contributed variations, "Your variations") shows nothing until the answer: a shape there would flash and vanish for most members. The invitation count has no wait of its own on that page: it comes with `/api/v1/me`.
 
 ## Known first on the recipe page
 
 A card of the start screen or of Find holds the recipe's name, types, time and pin state. `RecipePage` reads that summary (`RecipeListStore`, then `FindSearchState.All`) and, until the recipe arrives, `RecipeLoading` draws:
 
-1. the title (`RecipeTitle`), the Edit link of a recipe that is the member's own, and a round placeholder where the More button comes;
+1. the title (`RecipeTitle`), the Edit link of a recipe that is the member's own, and round placeholders where the "+" (a published recipe) and More buttons come;
 2. the dish photo's place, from the width and height in the list text, with the small photo blurred (`RecipePhoto Blur`, `Full="false"`); the full photo is in the same grid cell and covers it once it is drawn, and the blurred one is then removed;
 3. a grey line where the source line ("By Anna") comes;
 4. the type and time tiles (`RecipeTiles`);
@@ -62,9 +62,9 @@ The list text carries `DishPhotoName`, `DishPhotoWidth` and `DishPhotoHeight` of
 - `RecipePage` (`RecipePage.State.cs`) and `CookingPage` read it in `OnInitialized`, so the first render already has the recipe. Back from cooking mode, and Back from the editor, show the recipe page complete at once.
 - Next to it, `RecipeCopies.CurrentCopyAsync` gives the offline copy ([Offline recipes](offline-recipes.md)) when the fresh list's version and content stamp match the copy's, so a recipe the app has kept shows at once in a new session.
 
-The recipe call goes out first and each time, before the copy is read (`RecipeCopies.GetAsync`).
+The recipe call goes out first, before the copy is read (`RecipeCopies.GetAsync`), but not while the API is marked unreachable and there is a copy, nor for a recipe that only the device has.
 
-A page keeps what it shows when the answer has the same version, content stamp and translation, or when the call failed (`RecipeCopies.KeepsShown`), so a second draw never flickers; a different answer replaces it. A translation text that the sweep changes without a new version shows at the next visit, not at this one.
+A page keeps what it shows when the answer has the same version, content stamp, translation and number of replaced-ingredient notes, or when the call failed (`RecipeCopies.KeepsShown`), so a second draw never flickers; a different answer replaces it. A translation text that the sweep changes without a new version shows at the next visit, not at this one.
 
 The recipe page loads the timer script as soon as it shows a recipe, so a tap on Start works before the answer.
 

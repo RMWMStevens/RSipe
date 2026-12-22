@@ -118,14 +118,14 @@ ssh -N -L 5090:127.0.0.1:5090 {user}@{server}
 ## Adding telemetry to a feature
 
 - An event worth counting is a log line with placeholders, for example `logger.LogInformation("Login code sent to user {UserId}", user.Id)`. The rule above applies.
-- The first `HttpClient` call to a fixed address adds `.AddSource("System.Net.Http")` to the tracing in `TelemetryExtensions.cs`: .NET fills that source itself. A call to an address a user typed does not use that source, because its span holds the whole address, query included. A call to a fixed host whose path or query holds a secret does not either, unless its `url.full` is redacted first: the Open Food Facts client puts the barcode in its path (`/api/v2/product/{barcode}.json`), so that source would write the barcode to the trace ([Barcode scan](barcode-scan.md#the-server)). The [recipe import](import.md#logging-and-telemetry) makes its own span with the scheme and the host only.
+- An `HttpClient` call to a fixed address can get a span with `.AddSource("System.Net.Http")` in the tracing in `TelemetryExtensions.cs`: .NET fills that source itself. It is not added, so the calls to Mistral and Open Food Facts have no span. A call to an address a user typed does not use that source, because its span holds the whole address, query included. A call to a fixed host whose path or query holds a secret does not either, unless its `url.full` is redacted first: the Open Food Facts client puts the barcode in its path (`/api/v2/product/{barcode}.json`), so that source would write the barcode to the trace ([Barcode scan](barcode-scan.md#the-server)). The [recipe import](import.md#logging-and-telemetry) makes its own span with the scheme and the host only.
 - A new route shows up in the dashboard's per-route panels by itself.
 
 ## Files
 
-- `src/RSipe.App/Telemetry/TelemetryExtensions.cs`, `src/RSipe.App/Telemetry/StartLog.cs`
+- `src/RSipe.App/Telemetry/TelemetryExtensions.cs`, `src/RSipe.App/Telemetry/StartLog.cs`, `src/RSipe.App/Telemetry/SecretPaths.cs`
 - The client error reports have their own files, listed in [Client error reports](client-errors.md#files).
 - `src/RSipe.App/Health/HealthEndpoints.cs` (its `Version` is the version `StartLog` logs and the telemetry reports)
 - `src/RSipe.App/Program.cs`, `Directory.Packages.props`, `.github/dependabot.yml` (the OpenTelemetry hold)
 - `deploy/rsipe-com.service`, `deploy/openobserve.service`, `deploy/openobserve/`, `deploy/tests/test-units.sh`
-- `tests/RSipe.App.Tests/TelemetryTests.cs`, `tests/RSipe.App.Tests/Support/TelemetryCapture.cs`, `tests/RSipe.App.Tests/Support/LockedList.cs`
+- `tests/RSipe.App.Tests/TelemetryTests.cs`, `tests/RSipe.App.Tests/SecretPathsTests.cs`, `tests/RSipe.App.Tests/ShareLogTests.cs`, `tests/RSipe.App.Tests/Support/TelemetryCapture.cs`, `tests/RSipe.App.Tests/Support/LockedList.cs`
