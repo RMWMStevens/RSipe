@@ -118,8 +118,8 @@ async function take(language) {
     for (const recipe of [...recipes].reverse()) {
         const [name, description, steps] = recipe[language];
         const found = recipe.lines.map(([, , english]) => catalogue.find(item => item.nameEn === english) ?? (() => { throw new Error(`Not in the catalogue: ${english}`); })());
-        // A step reads with the plural for several pieces. A recipe with "each" or "elke" in a step uses the
-        // singular throughout.
+        // A step reads with the plural for several pieces. A recipe with "each", "elk" or "elke" before an
+        // ingredient in a step uses the singular throughout.
         const singular = /\b(each|elke?) \{/.test(steps.join(' '));
         const label = index => {
             const item = found[index], [amount, unit] = recipe.lines[index];
