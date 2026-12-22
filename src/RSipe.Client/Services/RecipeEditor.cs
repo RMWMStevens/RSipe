@@ -9,7 +9,8 @@ namespace RSipe.Client.Services;
 
 /// <summary>
 /// Holds the recipe the editor works on, so its three pages share what was typed: Next, and Back
-/// on pages 2 and 3, keep it; only Back on page 1, the end of the editor or the end of a session drops it. One per app.
+/// on pages 2 and 3, keep it; only Back on page 1, the end of the editor or the end of a session drops it, and so does going
+/// back to the original from a copy nobody changed. One per app.
 /// </summary>
 public sealed partial class RecipeEditor
 {
@@ -55,7 +56,7 @@ public sealed partial class RecipeEditor
     /// <summary>Returns true when the form differs from the last call, a load or a start. The call keeps the form as it is now.</summary>
     public bool Mark()
     {
-        var now = Draft is null ? null : JsonSerializer.Serialize(StoredForm.Of(Draft), DeviceJsonContext.Default.StoredForm);
+        var now = Draft is null ? null : Serialized(Draft);
         if (now == _marked)
             return false;
 

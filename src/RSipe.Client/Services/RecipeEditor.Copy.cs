@@ -1,6 +1,7 @@
 using System.Text.Json;
 using RSipe.Client.Components;
 using RSipe.Lib.Recipes;
+using RSipe.Lib.Text;
 
 namespace RSipe.Client.Services;
 
@@ -13,8 +14,9 @@ public sealed partial class RecipeEditor
     // The form of a copy as it was made, so a change since then shows.
     private string? _copyAsMade;
 
-    /// <summary>True for a copy that is not saved and that nobody changed: dropping it loses nothing that was typed.</summary>
-    public bool IsUntouchedCopy => Id is null && Draft is { BasedOn: not null } && Serialized(Draft) == _copyAsMade;
+    /// <summary>True for a copy that is not saved and that nobody changed, with no photo picked: dropping it loses nothing.</summary>
+    public bool IsUntouchedCopy =>
+        Id is null && !Dish.HasPending && !Box.HasPending && Draft is { BasedOn: not null } && Serialized(Draft) == _copyAsMade;
 
     private static string Serialized(RecipeDraft draft) => JsonSerializer.Serialize(StoredForm.Of(draft), DeviceJsonContext.Default.StoredForm);
 
@@ -41,6 +43,7 @@ public sealed partial class RecipeEditor
         if (!ReferenceEquals(source, shown))
         {
             draft.Language = RecipeText.Language;
+            FitToTheRules(draft);
         }
 
         draft.BasedOn = new RecipeBasedOn(source.Id, source.Name, source.AuthorName, source.Language);
@@ -49,5 +52,27 @@ public sealed partial class RecipeEditor
         Draft = draft;
         _copyAsMade = Serialized(draft);
         _copiedFrom = from ?? PageOf(draft.BasedOn);
+    }
+
+    // A translation has no length limit, and a new recipe with a text over a limit on page 2 or 3 can't be saved to get there.
+    private static void FitToTheRules(RecipeDraft draft)
+    {
+        draft.Name = TextCut.Shorten(draft.Name, RecipeRules.NameMax);
+        draft.Description = TextCut.Shorten(draft.Description, RecipeRules.DescriptionMax);
+        var changed = draft.Variations.SelectMany(variation => variation.Changes).Select(change => change.To).OfType<LineDraft>();
+        foreach (var line in draft.Lines.Concat(changed))
+        {
+            line.Section = line.Section is { } section ? TextCut.Shorten(section, RecipeRules.SectionMax) : null;
+            line.Note = TextCut.Shorten(line.Note, RecipeRules.NoteMax);
+        }
+        var added = draft.Variations.SelectMany(variation => variation.Steps).Select(step => step.Step);
+        foreach (var step in draft.Steps.Concat(added))
+        {
+            step.Text = TextCut.Shorten(step.Text, RecipeRules.StepTextMax);
+        }
+        foreach (var variation in draft.Variations)
+        {
+            variation.Name = TextCut.Shorten(variation.Name, RecipeRules.VariationNameMax);
+        }
     }
 }

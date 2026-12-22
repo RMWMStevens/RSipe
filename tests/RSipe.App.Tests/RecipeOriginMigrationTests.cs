@@ -51,6 +51,9 @@ public sealed class RecipeOriginMigrationTests : IAsyncLifetime
             Assert.Equal(1, await database.Database.SqlQueryRaw<int>("SELECT COUNT(*) AS \"Value\" FROM Recipes WHERE Id = 3 AND Name = 'Soup'").SingleAsync(Token));
 
             // The release before knows nothing of the table: it inserts and deletes a recipe as it did.
+            await database.Database.ExecuteSqlRawAsync(
+                "INSERT INTO Recipes (Id, AuthorId, Name, NameNormalized, Types, YieldAmount, YieldUnit, StepLayout, SourceKind, CreatedAt, UpdatedAt, Version) "
+                + "VALUES (4, 7, 'Stew', 'stew', 1, 4, 0, 0, 0, '2026-12-01', '2026-12-01', 1)", Token);
             await database.Database.ExecuteSqlRawAsync("DELETE FROM Recipes WHERE Id = 3", Token);
             return 0;
         });

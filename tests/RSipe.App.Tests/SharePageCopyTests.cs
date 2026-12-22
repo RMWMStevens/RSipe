@@ -42,6 +42,19 @@ public sealed class SharePageCopyTests : SharePageBase
     }
 
     [Fact]
+    public async Task Page_OfACopyOfARecipeInAnotherLanguage_MarksAndEncodesItsName()
+    {
+        var original = await ShareKit.CreatePublishedAsync(_author, ShareKit.Satay("Fish & chips") with { Language = "en" });
+        var copier = _app.CreateClientFor(Copier);
+        var copy = await ShareKit.CreatePublishedAsync(copier, ShareKit.Satay("My fish") with { BasedOn = original.Id });
+        var link = await copier.MakeLinkAsync(copy.Id, showAuthor: true);
+
+        var page = await _app.Visitor("nl").GetStringAsync(new Uri(ShareKit.PathOf(link), UriKind.Relative), Token);
+
+        Assert.Contains("<span>Gebaseerd op <span lang=\"en\">Fish &amp; chips</span></span>", page, StringComparison.Ordinal);
+    }
+
+    [Fact]
     public async Task Page_OfACopyWhoseOriginalIsDeleted_ShowsTheNameWithoutALink()
     {
         var page = await CopyPageAsync(showAuthor: true, deleteOriginal: true);

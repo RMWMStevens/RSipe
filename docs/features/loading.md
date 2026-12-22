@@ -64,7 +64,7 @@ The list text carries `DishPhotoName`, `DishPhotoWidth` and `DishPhotoHeight` of
 
 The recipe call goes out first, before the copy is read (`RecipeCopies.GetAsync`), but not while the API is marked unreachable and there is a copy, nor for a recipe that only the device has.
 
-A page keeps what it shows when the answer has the same version, content stamp, translation and number of replaced-ingredient notes, or when the call failed (`RecipeCopies.KeepsShown`), so a second draw never flickers; a different answer replaces it. A translation text that the sweep changes without a new version shows at the next visit, not at this one.
+A page keeps what it shows when the answer has the same version, content stamp, translation, number of replaced-ingredient notes and ["Based on" line](copy-a-recipe.md), or when the call failed (`RecipeCopies.KeepsShown`), so a second draw never flickers; a different answer replaces it. A translation text that the sweep changes without a new version shows at the next visit, not at this one.
 
 The recipe page loads the timer script as soon as it shows a recipe, so a tap on Start works before the answer.
 

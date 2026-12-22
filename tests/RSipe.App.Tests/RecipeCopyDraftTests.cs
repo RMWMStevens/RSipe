@@ -17,6 +17,25 @@ public sealed class RecipeCopyDraftTests
     private static readonly IngredientName Rice = new(3, "rijst", null, "rice", null);
     private static readonly IngredientName Tofu = new(4, "tofu", null, "tofu", null);
 
+    [Fact]
+    public void Copy_OfATranslationOverALimit_IsCutSoItCanBeSaved()
+    {
+        var source = Source();
+        var longSection = new string('s', RecipeRules.SectionMax + 1);
+        var translated = source with
+        {
+            Name = new string('n', RecipeRules.NameMax + 1),
+            Ingredients = [Line(Chicken, longSection)],
+            Steps = [new(new string('t', RecipeRules.StepTextMax + 1), null, false)],
+            Variations = [new(new string('v', RecipeRules.VariationNameMax + 1), [new(VariationChangeKind.Add, null, Line(Tofu, longSection))], [])],
+        };
+
+        var save = Copy(source, translated, 0).ToSave().Save;
+
+        Assert.Empty(RecipeRules.CheckSave(save));
+        Assert.EndsWith("…", Assert.Single(save.Steps).Text, StringComparison.Ordinal);
+    }
+
     private static RecipeIngredientLine Line(IngredientName name, string? section = null) => new(100m, Unit.Gram, name, section, "diced", false);
 
     // Another member's published recipe with two variations of the author, one of another member, and both photos.
@@ -203,6 +222,10 @@ public sealed class RecipeCopyDraftTests
         Assert.True(editor.IsUntouchedCopy);
 
         editor.Draft!.Name = "My own soup";
+        Assert.False(editor.IsUntouchedCopy);
+
+        editor = Copy(Source());
+        editor.Dish.Pick("handle", "preview", 800, 600);
         Assert.False(editor.IsUntouchedCopy);
 
         editor = Copy(Source());
