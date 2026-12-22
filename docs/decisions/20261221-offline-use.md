@@ -156,3 +156,24 @@ Source: the feature "Offline use: design and build", on 2026-12-20 and 2026-12-2
 **Why:** Roel's pick: a slow upload on mobile is not cut off. **Undo:** easy.
 
 **Replaces** [record 10](#10-how-long-does-a-call-wait-for-an-answer), in part.
+
+## 15. What happens to unsent work when a session ends by itself?
+
+**Decision:** it stays on the device, shown to nobody, and is sent after the same member signs in again (Roel, 2026-12-22, from the autopilot question).
+
+**Alternatives**
+- **Keep it for them (chosen):** your own "Sign out" still warns and deletes, and another member's sign-in deletes it. On a lost phone it stays in the browser's storage.
+- Delete it: nothing is left on a lost phone, but offline work can vanish without a warning.
+- Keep it per member, also past another member's sign-in: the most work, and more recipes on a shared device.
+
+**Why:** with offline edits and photos more work is at stake. **Undo:** easy.
+
+## 16. Which version do pages show while an offline edit waits?
+
+**Decision:** your edit, marked "Not sent yet": on the recipe page, in cooking mode and on the shopping list (Roel, 2026-12-22, from the autopilot question).
+
+**Alternatives**
+- **Your edit (chosen):** you cook what you typed; more code.
+- The server's version with "Not sent yet": less code, but the save seems to have done nothing.
+
+**Why:** Roel's pick. **Undo:** easy.

@@ -251,6 +251,7 @@ Source: project notes and the features "Small whole-app fixes", "Seen nearby: CI
 **Why:** the growth is a new feature Roel asked for. The budget still fails the build on growth. **Undo:** one number, its test and the docs.
 
 **Replaces** [record 14](#14-may-the-download-budget-go-up-for-the-nutrition-block).
+**Replaced by** [record 22](#22-may-the-download-budget-go-up-for-offline-edits) (2026-12-22): 3150 KiB.
 
 ## 21. Are the two slow queries and the late first calls fixed?
 
@@ -261,3 +262,16 @@ Source: project notes and the features "Small whole-app fixes", "Seen nearby: CI
 - Leave them: the queries grow slower with more recipes and typed ingredients.
 
 **Why:** with 2000 recipes the ingredient list took over 100 ms ([Search speed](../features/search-speed.md#ingredient-list-and-translated-names-22-dec-2026)). **Undo:** easy, no migration.
+
+## 22. May the download budget go up for offline edits?
+
+**Decision:** yes, to 3150 KiB (Claude's pick under Roel's rule of 2026-12-22 not to ask about the size budget). Offline edits, the conflict choice and the kept photo add 13.5 KiB: local publishes gave 3081.4 KiB for `main` and 3094.9 KiB for the branch, and CI counts about 5 KiB more.
+
+**Alternatives**
+- **3150 KiB (chosen):** about 50 KiB of room over CI.
+- Keep 3100 KiB: CI would sit on the limit, and the next change would fail it.
+- Cut size first: the gain is not known.
+
+**Why:** the growth is a feature Roel asked for. The budget still fails the build on growth. **Undo:** one number, its test and the docs.
+
+**Replaces** [record 20](#20-may-the-download-budget-go-up-for-new-recipes-offline).

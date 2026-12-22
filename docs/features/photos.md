@@ -21,11 +21,11 @@ A picked or removed photo is a pending change in the editor. It is sent after th
 
 "Back", the back button on page 1, drops the pending change. A photo call does not change the recipe's `version`, so the next save of the editor gets no 409 from it. It raises the recipe's `contentStamp` instead (see [Offline recipes](offline-recipes.md#the-sync)).
 
-When the photo call fails, the recipe stays saved, the page stays, and a notice says so with "Try again". "Try again" sends the photo again (a second tap while it sends does nothing); then the author presses Next, Save or Publish again. A photo the server refuses ("The recipe is saved, but the server refused its photo. Pick another photo and save again.") is dropped, and "Try again" shows only when another photo still waits. A 429 says the author sent many photos in the last hour.
+A dish photo whose upload gets no answer, or that was picked without a connection, is kept on the device and sent later ([Offline drafts](offline-drafts.md#a-dish-photo)). When another photo call fails, the recipe stays saved, the page stays, and a notice says so with "Try again". "Try again" sends the photo again (a second tap while it sends does nothing); then the author presses Next, Save or Publish again. A photo the server refuses ("The recipe is saved, but the server refused its photo. Pick another photo and save again.") is dropped, and "Try again" shows only when another photo still waits. A 429 says the author sent many photos in the last hour.
 
 When the author changes the source from Product to another kind, the "Package photo" field hides, with the note "The package photo is removed when you save". The save then removes the box photo.
 
-While the field is off (a save or delete runs, or for the box photo the server is unreachable) it keeps the keyboard focus ([Focus rings](focus-and-long-press.md#a-control-that-is-off-during-its-call)). After the first pick or a removal, when nothing else has the focus, it moves to the control that takes its place ([Focus when a control is replaced](focus-and-long-press.md#focus-when-a-control-is-replaced)).
+While the field is off (a save or delete runs, or for the box photo the server is unreachable; the dish field stays on without a connection, only removing a saved photo is off) it keeps the keyboard focus ([Focus rings](focus-and-long-press.md#a-control-that-is-off-during-its-call)). After the first pick or a removal, when nothing else has the focus, it moves to the control that takes its place ([Focus when a control is replaced](focus-and-long-press.md#focus-when-a-control-is-replaced)).
 
 ## How a photo gets from the phone to the page
 
