@@ -205,7 +205,7 @@ public sealed class SessionEndTests
 
         var calls = System.Text.RegularExpressions.Regex.Count(dialog, @"await Recipes\.");
         Assert.Equal(5, calls);
-        Assert.Equal(calls, System.Text.RegularExpressions.Regex.Count(dialog, @"await SessionEndedAsync\(result\.Outcome\)"));
+        Assert.Equal(calls, System.Text.RegularExpressions.Regex.Count(dialog, @"await SignedOutAsync\(result\.Outcome\)"));
         Assert.Matches("<ShareDialog [^>]*OnSessionEnded=\"ShowSignedOut\"", page);
         // The replaced-ingredient note's OK is the page's other call that a component makes.
         Assert.Matches("<ReplacedNotice [^>]*OnSessionEnded=\"ShowSignedOut\"", page);

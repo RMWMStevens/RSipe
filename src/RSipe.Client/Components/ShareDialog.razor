@@ -168,8 +168,24 @@
         {
             ShareState.HasLink => FocusTarget.Link,
             ShareState.NoLink => FocusTarget.MakeButton,
-            _ => FocusTarget.Retry,
+            ShareState.Failed => FocusTarget.Retry,
+            _ => FocusTarget.None,
         };
+    }
+
+    // A 401: the session ended. The panel closes, the device forgets the member and the page shows the sign-in form.
+    private async Task<bool> SignedOutAsync(ApiOutcome outcome)
+    {
+        if (outcome != ApiOutcome.SignedOut)
+            return false;
+
+        Close();
+        if (await Account.SessionEndedAsync())
+        {
+            await OnSessionEnded.InvokeAsync();
+        }
+
+        return true;
     }
 
     private async Task LoadAsync()
@@ -177,7 +193,7 @@
         _state = ShareState.Loading;
         StateHasChanged();
         var result = await Recipes.GetShareAsync(RecipeId);
-        if (await SessionEndedAsync(result.Outcome))
+        if (await SignedOutAsync(result.Outcome))
             return;
 
         switch (result.Outcome)
@@ -213,7 +229,7 @@
         _status = null;
         var result = await Recipes.MakeShareAsync(RecipeId, _showAuthor);
         _busy = false;
-        if (await SessionEndedAsync(result.Outcome))
+        if (await SignedOutAsync(result.Outcome))
             return;
 
         if (result.IsOk)
@@ -244,7 +260,7 @@
         _status = null;
         var result = await Recipes.SetShareAuthorAsync(RecipeId, wanted);
         _busy = false;
-        if (await SessionEndedAsync(result.Outcome))
+        if (await SignedOutAsync(result.Outcome))
             return;
 
         if (result.IsOk)
@@ -287,10 +303,10 @@
         _busy = true;
         var result = await Recipes.RenewShareAsync(RecipeId);
         _busy = false;
-        _confirm = Confirm.None;
-        if (await SessionEndedAsync(result.Outcome))
+        if (await SignedOutAsync(result.Outcome))
             return;
 
+        _confirm = Confirm.None;
         if (result.IsOk)
         {
             SetLink(result.Value!);
@@ -309,10 +325,10 @@
         _busy = true;
         var result = await Recipes.StopShareAsync(RecipeId);
         _busy = false;
-        _confirm = Confirm.None;
-        if (await SessionEndedAsync(result.Outcome))
+        if (await SignedOutAsync(result.Outcome))
             return;
 
+        _confirm = Confirm.None;
         if (result.IsOk)
         {
             _link = null;
@@ -326,21 +342,6 @@
             _status = Text["ShareFailed"];
             _focusNext = FocusTarget.StopButton;
         }
-    }
-
-    // A 401 ends the member's session: the panel closes and the page shows what it shows for any 401.
-    private async Task<bool> SessionEndedAsync(ApiOutcome outcome)
-    {
-        if (outcome != ApiOutcome.SignedOut)
-            return false;
-
-        Close();
-        if (await Account.SessionEndedAsync())
-        {
-            await OnSessionEnded.InvokeAsync();
-        }
-
-        return true;
     }
 
     private void Close() => BrowserDialog.Close(DialogId);
