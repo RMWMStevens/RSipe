@@ -68,6 +68,8 @@
         if (!firstRender)
             return;
 
+        // The first screen shows before the script loads.
+        await Task.Yield();
         try
         {
             await TypeRowScript.LoadAsync();

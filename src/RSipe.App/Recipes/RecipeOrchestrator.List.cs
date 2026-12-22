@@ -56,7 +56,7 @@ public sealed partial class RecipeOrchestrator
                 var ids = matching[index];
                 found = found.Where(r => r.NameNormalized.Contains(word)
                     || r.Ingredients.Any(line => EF.Parameter(ids).Contains(line.IngredientId))
-                    || database.TextTranslations.Any(t => t.RecipeId == r.Id && t.ContributionId == null && t.TextNormalized != null && t.TextNormalized.Contains(word)));
+                    || database.TextTranslations.Any(t => t.RecipeId == r.Id && t.ContributionId == null && t.Key == "name" && t.TextNormalized != null && t.TextNormalized.Contains(word)));
             }
         }
 

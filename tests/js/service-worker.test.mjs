@@ -1,7 +1,8 @@
-// Tests the service worker (src/RSipe.Client/wwwroot/service-worker.published.js): the tap on the update banner, the
-// automatic apply, the pushes and the taps on them, and the kept photos. It runs the real file with a fake worker scope.
+// Tests the service worker (src/RSipe.Client/wwwroot/service-worker.published.js): the install, the tap on the update banner,
+// the automatic apply, the pushes and the taps on them, and the kept photos. It runs the real file with a fake worker scope.
 // Needs only Node. From the repo root: node --test tests/js/*.test.mjs
 import assert from 'node:assert/strict';
+import { createHash } from 'node:crypto';
 import fs from 'node:fs';
 import test from 'node:test';
 import vm from 'node:vm';
@@ -322,6 +323,112 @@ test('a photo lookup that fails goes to the network', async () => {
     const { response } = await worker.get(photoUrl);
 
     assert.equal(response, `network ${photoUrl}`);
+});
+
+const hashOf = text => `sha256-${createHash('sha256').update(text).digest('base64')}`;
+const urlOf = name => `https://rsipe.test/app/${name}`;
+
+// Runs the worker's install. `files`: the new version's files, name to content. `old`: the caches of older versions, cache
+// name to name to content. `failing`: names the server does not answer. `unreadable`: the old caches can't be read.
+// Returns the names downloaded, the new cache's content by name, and whether the install failed.
+async function install(files, { old = {}, failing = [], unreadable = false } = {}) {
+    const listeners = {};
+    const stores = new Map(Object.entries(old).map(([cache, content]) =>
+        [cache, new Map(Object.entries(content).map(([name, text]) => [urlOf(name), text]))]));
+    const downloaded = [];
+    const open = name => {
+        if (!stores.has(name)) {
+            stores.set(name, new Map());
+        }
+        const store = stores.get(name);
+        return {
+            addAll: async requests => {
+                const answers = requests.map(request => {
+                    const file = request.url.slice(urlOf('').length);
+                    assert.equal(request.integrity, hashOf(files[file]));
+                    assert.equal(request.cache, 'no-cache');
+                    downloaded.push(file);
+                    if (failing.includes(file)) {
+                        throw new TypeError(`Failed to fetch ${file}`);
+                    }
+                    return [request.url, files[file]];
+                });
+                answers.forEach(([url, text]) => store.set(url, text));
+            },
+            put: async (url, response) => store.set(url, await response.text()),
+        };
+    };
+    const self = {
+        assetsManifest: { version: 'new', assets: Object.entries(files).map(([name, text]) => ({ url: `app/${name}`, hash: hashOf(text) })) },
+        importScripts: () => {},
+        addEventListener: (type, listener) => { listeners[type] = listener; },
+        origin: 'https://rsipe.test',
+        URL,
+        Request,
+        Response,
+        crypto,
+        btoa,
+        console: { ...console, warn: () => {} },
+        caches: {
+            keys: async () => [...stores.keys()],
+            open: async name => open(name),
+            match: async (url, { cacheName }) => {
+                if (unreadable) {
+                    throw new Error('The cache lookup failed.');
+                }
+                const text = stores.get(cacheName)?.get(url);
+                return text === undefined ? undefined : new Response(text);
+            },
+        },
+    };
+    self.self = self;
+    vm.runInNewContext(workerScript, self, { filename: 'service-worker.published.js' });
+
+    const waiting = [];
+    listeners.install({ waitUntil: promise => waiting.push(promise) });
+    const [outcome] = await Promise.allSettled(waiting);
+    const cached = Object.fromEntries([...(stores.get('offline-cache-new') ?? [])].map(([url, text]) => [url.slice(urlOf('').length), text]));
+    return { downloaded: downloaded.sort(), cached, failed: outcome.status === 'rejected', stores };
+}
+
+const newFiles = { 'a.js': 'same', 'b.css': 'new style', 'index.html': '<p>page</p>' };
+const oldCache = { 'offline-cache-old': { 'a.js': 'same', 'b.css': 'old style', 'index.html': '<p>page</p>' } };
+
+test('an update copies the files with the same content, and downloads the changed ones and the pages', async () => {
+    const did = await install(newFiles, { old: oldCache });
+
+    assert.deepEqual(did.downloaded, ['b.css', 'index.html']);
+    assert.deepEqual(did.cached, newFiles);
+    assert.equal(did.failed, false);
+});
+
+test('a first install downloads every file', async () => {
+    const did = await install(newFiles);
+
+    assert.deepEqual(did.downloaded, ['a.js', 'b.css', 'index.html']);
+    assert.deepEqual(did.cached, newFiles);
+});
+
+test('a damaged file in the old cache is downloaded, not copied', async () => {
+    const did = await install(newFiles, { old: { 'offline-cache-old': { 'a.js': 'damaged', 'b.css': 'new style' } } });
+
+    assert.deepEqual(did.downloaded, ['a.js', 'index.html']);
+    assert.deepEqual(did.cached, newFiles);
+});
+
+test('an old cache that can\'t be read means a download, not a failed update', async () => {
+    const did = await install(newFiles, { old: oldCache, unreadable: true });
+
+    assert.deepEqual(did.downloaded, ['a.js', 'b.css', 'index.html']);
+    assert.equal(did.failed, false);
+});
+
+test('an update with a failed download fails, writes nothing and leaves the old cache as it was', async () => {
+    const did = await install(newFiles, { old: oldCache, failing: ['b.css'] });
+
+    assert.equal(did.failed, true);
+    assert.deepEqual(did.cached, {});
+    assert.deepEqual([...did.stores.get('offline-cache-old').values()], ['same', 'old style', '<p>page</p>']);
 });
 
 test('other API calls and a POST to a photo path are left to the browser', async () => {

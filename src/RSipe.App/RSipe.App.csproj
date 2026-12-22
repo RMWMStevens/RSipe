@@ -3,6 +3,8 @@
   <!-- The server runs Linux, so the lock file covers linux-x64 and CI can publish with locked restore. -->
   <PropertyGroup>
     <RuntimeIdentifiers>linux-x64</RuntimeIdentifiers>
+    <!-- The code behind each endpoint is written at build time, not at each app start. -->
+    <EnableRequestDelegateGenerator>true</EnableRequestDelegateGenerator>
   </PropertyGroup>
 
   <ItemGroup>

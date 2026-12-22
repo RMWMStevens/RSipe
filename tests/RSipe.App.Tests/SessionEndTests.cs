@@ -33,6 +33,7 @@ public sealed class SessionEndTests
     private readonly FakeRecipeCopies _copyBackend = new();
     private readonly RecipeCopyStore _copies;
     private readonly RecipeMemory _memory = new();
+    private readonly KeptIngredients _ingredients;
     private readonly AccountStore _account;
 
     public SessionEndTests()
@@ -42,8 +43,21 @@ public sealed class SessionEndTests
         _cooking = new CookingStore(_storage);
         _shopping = new ShoppingStore(_storage);
         _copies = new RecipeCopyStore(_copyBackend, NullLogger<RecipeCopyStore>.Instance);
+        _ingredients = new KeptIngredients(_storage);
         _account = new AccountStore(_storage, _list, _editor, _timers, _cooking, _search, _find, _food, _shopping, _copies, _memory,
-            new EatingChoice(_storage, _food, _list, _search, _find), RecipeKit.Device(_storage), new KeptIngredients(_storage));
+            new EatingChoice(_storage, _food, _list, _search, _find), RecipeKit.Device(_storage), _ingredients);
+    }
+
+    [Fact]
+    public async Task SessionEndedAsync_ForgetsTheIngredientListInMemory()
+    {
+        _account.SignedIn(new Me(7, "Ann", "ann@example.com", UserRole.Member));
+        _ingredients.Keep([new IngredientName(1, "linzen", null, null, null)]);
+
+        await _account.SessionEndedAsync();
+
+        Assert.Null(_ingredients.InMemory);
+        Assert.Null(_ingredients.Ingredients);
     }
 
     private void FillSearch()
