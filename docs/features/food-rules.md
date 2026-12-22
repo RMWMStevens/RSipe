@@ -13,7 +13,7 @@ block-beta
     avoid["Ingredients you avoid: Add an ingredient + chips"]:3
     dislike["Don't like: Add an ingredient + chips"]:3
     share["[x] Share my food rules with my groups"]:3
-    note["The warnings are an aid, not a guarantee. Only you can change your food rules. Nobody sees them before you accept a group. In a group you accepted, the others see your rules with your name, as long as the switch above is on.   [ Save ]"]:3
+    note["The warnings are an aid, not a guarantee. Only you can change your food rules. Nobody sees them before you join a group. In a group you joined, the others see your rules with your name, as long as the switch above is on.   [ Save ]"]:3
 ```
 
 - **The page** is `/app/account/food-rules`, behind a card on the account page for every member. It loads the rules and the catalogue (`GET /api/v1/ingredients`) when it opens, and saves everything in one call. After a save the "Save" button shows a check mark and "Saved" for 2 seconds, and a hidden status region says "Your food rules are saved." until the next change ([Save button](save-button.md)); a failed save shows a line and the button stays "Save". The [group page](groups.md#the-pages) uses the same controls (`FoodRuleFields`).

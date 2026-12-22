@@ -230,6 +230,14 @@ public sealed class UiTextTests
         Assert.DoesNotContain("PickVariation(", method, StringComparison.Ordinal);
     }
 
+    // The sign-in sentence is markup, so the typed address must be encoded; Find and the editor each name their own error.
+    [Theory]
+    [InlineData("Components/SignInForm.razor", "WebUtility.HtmlEncode(_sentTo)")]
+    [InlineData("Pages/FindPage.razor", "role=\"alert\">@Text[\"ListFailed\"]")]
+    [InlineData("Pages/Editor/EditorPage.cs", "Text[\"ProductPhotoNotLoaded\"]")]
+    public void TheWordingReviewsCodeChanges_Stay(string file, string expected) =>
+        Assert.Contains(expected, File.ReadAllText(Path.Combine(Repository.Root(), "src", "RSipe.Client", file)), StringComparison.Ordinal);
+
     [Fact]
     public void IngredientRemoveQuestionButton_KeepsItsOwnName()
     {

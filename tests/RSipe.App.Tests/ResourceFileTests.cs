@@ -72,7 +72,7 @@ public sealed partial class ResourceFileTests
     [InlineData("Strings.nl.resx", "SignInIntro")]
     [InlineData("Strings.nl.resx", "CodeSent")]
     [InlineData("Strings.nl.resx", "CodeFormat")]
-    public void CodeLengthTexts_HaveExactlyOnePlaceholder_AndNoFixedLength(string file, string key)
+    public void CodeLengthTexts_HoldTheLengthOnce_AndNoFixedLength(string file, string key)
     {
         var text = ResourceTexts.Read(file)[key];
 
