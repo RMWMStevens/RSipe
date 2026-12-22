@@ -124,6 +124,11 @@ public abstract class EditorPage : ComponentBase, IDisposable
         Photos.Changed -= OnPhotosChanged;
         // What was typed since the last tick: the next page of the editor, or a later visit, starts with it.
         Outbox.KeepTyping();
+        // The phone's Back runs no Cancel: a copy nobody changed goes here, so no new recipe is left behind.
+        if (Editor.IsUntouchedCopy)
+        {
+            Cancel();
+        }
         _closed.Cancel();
     }
 

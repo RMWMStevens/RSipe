@@ -197,6 +197,23 @@ public sealed class RecipeCopyDraftTests
     }
 
     [Fact]
+    public void IsUntouchedCopy_IsTrueOnlyForAnUnsavedCopyNobodyChanged()
+    {
+        var editor = Copy(Source());
+        Assert.True(editor.IsUntouchedCopy);
+
+        editor.Draft!.Name = "My own soup";
+        Assert.False(editor.IsUntouchedCopy);
+
+        editor = Copy(Source());
+        editor.KeptAs(-1);
+        Assert.False(editor.IsUntouchedCopy);
+
+        editor.StartNew();
+        Assert.False(editor.IsUntouchedCopy);
+    }
+
+    [Fact]
     public void Copy_TypedAndNeverSaved_KeepsItsLineAndItsWayBack_AfterAReload()
     {
         var kit = new OutboxKit();
