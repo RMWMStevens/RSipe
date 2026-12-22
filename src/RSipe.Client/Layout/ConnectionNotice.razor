@@ -3,15 +3,17 @@
 @inject IStringLocalizer<Strings> Text
 
 @* "Not connected", each time the connection drops: it closes by itself after a few seconds or with Close, and the
-   top bar's icon (ConnectionIcon) stays while the app is offline. The region is always in the page: a screen reader
-   may not announce a region that arrives with its text. *@
+   top bar's icon (ConnectionIcon) stays while the app is offline. It does not close by itself while Close has the focus.
+   The region is always in the page: a screen reader may not announce a region that arrives with its text, and the focus
+   goes to it when Close leaves the page. *@
 
-<div role="status">
+<div role="status" class="connection-region" tabindex="-1" @ref="_region">
     @if (_show)
     {
         <div class="banner banner-retry">
             <span>@Text["NotConnected"]</span>
-            <button type="button" class="round-button notice-close" aria-label="@Text["Close"]" @onclick="Hide">
+            <button type="button" class="round-button notice-close" aria-label="@Text["Close"]" @onclick="HideAsync"
+                    @onfocus="() => _closeFocused = true" @onblur="CloseLeft">
                 <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" /></svg>
             </button>
         </div>
@@ -24,7 +26,11 @@
 
     private bool _show;
     private bool _wasUnreachable;
+    private bool _closeFocused;
+    // The time passed while Close had the focus.
+    private bool _due;
     private CancellationTokenSource? _timer;
+    private ElementReference _region;
 
     protected override void OnInitialized() => Api.Changed += OnApiChanged;
 
@@ -46,14 +52,23 @@
         {
             // A new drop: show the notice again and restart its timer.
             _show = true;
+            _due = false;
             _timer?.Cancel();
             _timer = new CancellationTokenSource();
             StateHasChanged();
             try
             {
                 await Task.Delay(ShowFor, _timer.Token);
-                _show = false;
-                StateHasChanged();
+                if (_closeFocused)
+                {
+                    // It closes once the focus leaves Close.
+                    _due = true;
+                }
+                else
+                {
+                    _show = false;
+                    StateHasChanged();
+                }
             }
             catch (OperationCanceledException)
             {
@@ -62,15 +77,37 @@
         }
         else if (!unreachable && _show)
         {
-            _show = false;
-            _timer?.Cancel();
+            var hadFocus = _closeFocused;
+            Hide();
             StateHasChanged();
+            if (hadFocus)
+            {
+                await _region.FocusAsync(preventScroll: true);
+            }
         }
+    }
+
+    // The focus moves to the region: it would fall to the body with the button.
+    private async Task HideAsync()
+    {
+        Hide();
+        await _region.FocusAsync(preventScroll: true);
     }
 
     private void Hide()
     {
         _show = false;
+        _closeFocused = false;
+        _due = false;
         _timer?.Cancel();
+    }
+
+    private void CloseLeft()
+    {
+        _closeFocused = false;
+        if (_due)
+        {
+            Hide();
+        }
     }
 }

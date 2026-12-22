@@ -90,7 +90,7 @@ Source: project notes, the maintenance pass of 2026-12-14, "Bug list 2026-12-15 
 - **No, dropped (chosen):** merged 6 days earlier, two maintenance passes since, no flaw known.
 - Read them again in full: certain, but the passes already read the code.
 
-**Why:** read them at the next maintenance pass. **Undo:** easy.
+**Why:** two maintenance passes since the merge found no flaw. **Undo:** easy, read them at the next maintenance pass.
 
 ## 9. Do the seed readers share a SQL helper and a separator setting?
 
@@ -100,4 +100,4 @@ Source: project notes, the maintenance pass of 2026-12-14, "Bug list 2026-12-15 
 - **No, dropped (chosen):** no flaw, and the code is what the migrations already ran.
 - Share a SQL helper and a separator setting: less repeated code, but it changes code that migrations already ran.
 
-**Why:** a shared helper can come as a small server PR. **Undo:** easy.
+**Why:** no flaw, and migrations already ran this code. **Undo:** easy, a small server PR.

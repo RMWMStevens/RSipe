@@ -1,8 +1,6 @@
 @page "/recipes/{Id:int}/variations/new"
 @page "/recipes/{Id:int}/variations/{VariationId:int}/edit"
-@implements IDisposable
 @inject RecipeApi Recipes
-@inject ApiStatus Api
 @inject TranslationChoice Translations
 @using RSipe.Lib.Swaps
 @inject SwapStore Swaps
@@ -26,11 +24,8 @@
     }
 </div>
 
-@if (Api.IsUnreachable)
-{
-    <p class="note" role="alert">@Text["NeedsConnection"]</p>
-}
-else if (_draft is null)
+<OfflineGate OnBack="OnBackAsync">
+@if (_draft is null)
 {
     if (_isAuthor)
     {
@@ -85,6 +80,7 @@ else
         <a class="button button-outline button-wide" href="@RecipeAddress" @onclick="() => Navigation.BackOrTo(RecipeAddress)" @onclick:preventDefault>@Text["Close"]</a>
     </div>
 }
+</OfflineGate>
 
 @code {
     private ContributedDraft? _draft;
@@ -98,11 +94,8 @@ else
     private bool _catalogueFailed;
     private bool _isAuthor;
 
-    protected override void OnInitialized() => Api.Changed += OnConnectionChanged;
-
-    public void Dispose() => Api.Changed -= OnConnectionChanged;
-
-    private void OnConnectionChanged() => _ = InvokeAsync(StateHasChanged);
+    // The connection is back: a recipe that failed to load is read again. A draft keeps what was changed.
+    private Task OnBackAsync() => _draft is null && _outcome is not null and not ApiOutcome.Ok ? LoadAsync() : Task.CompletedTask;
 
     // What "Make it vegan" filled in, when the address asked for it (?make=vegan).
     private MakeVariation.Made? _made;

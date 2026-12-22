@@ -3,6 +3,7 @@ using System.Text.Json;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Options;
+using RSipe.Lib.Import;
 using RSipe.Lib.Translation;
 using RSipe.Providers.Mistral;
 
@@ -231,6 +232,22 @@ public sealed class MistralTranslatorTests
         Assert.IsType<MistralTranslator>(Build("Mistral:ApiKey", "key", registered: true).GetService<ITranslator>());
     }
 
+    // A Mistral:TimeoutSeconds above HttpClient's default 100 s must not be cut at 100 s.
+    [Fact]
+    public void AddMistral_TheClients_HaveNoTimeOutOfTheirOwn()
+    {
+        var configuration = new ConfigurationBuilder()
+            .AddInMemoryCollection(new Dictionary<string, string?> { ["Mistral:ApiKey"] = "key" })
+            .Build();
+        var services = new ServiceCollection();
+        services.AddMistral(configuration);
+        using var provider = services.BuildServiceProvider();
+        var factory = provider.GetRequiredService<IHttpClientFactory>();
+
+        Assert.Equal(Timeout.InfiniteTimeSpan, factory.CreateClient(nameof(ITranslator)).Timeout);
+        Assert.Equal(Timeout.InfiniteTimeSpan, factory.CreateClient(nameof(IRecipeReader)).Timeout);
+    }
+
     [Fact]
     public void BuildBody_ThePrompt_HasTheUnitRuleAndTheGlossaryLine()
     {
@@ -239,6 +256,8 @@ public sealed class MistralTranslatorTests
         var system = document.RootElement.GetProperty("messages")[0].GetProperty("content").GetString()!;
         Assert.Contains("el = tbsp, tl = tsp, kopje = cup", system, StringComparison.Ordinal);
         Assert.Contains("never convert to another unit", system, StringComparison.Ordinal);
+        Assert.Contains("1 pond = 500 g and 1 ons = 100 g", system, StringComparison.Ordinal);
+        Assert.Contains("an ounce is oz", system, StringComparison.Ordinal);
         Assert.Contains("half-and-half", system, StringComparison.Ordinal);
         Assert.Contains("maïsgrits", system, StringComparison.Ordinal);
         Assert.Contains("gietijzeren braadpan", system, StringComparison.Ordinal);

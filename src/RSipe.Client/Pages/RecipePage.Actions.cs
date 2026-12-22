@@ -11,11 +11,6 @@ public partial class RecipePage
 {
     private async Task OpenShareAsync()
     {
-        if (Api.IsUnreachable)
-        {
-            return;
-        }
-
         if (_share is not null)
         {
             await _share.OpenAsync();
@@ -25,7 +20,7 @@ public partial class RecipePage
     // Pins or unpins at once and asks the server; when that fails, the state and the pin mark go back and the status line says so.
     private async Task TogglePinAsync()
     {
-        if (Api.IsUnreachable || _pinBusy || _recipe is null)
+        if (_pinBusy || _recipe is null)
             return;
 
         _pinBusy = true;
@@ -73,7 +68,7 @@ public partial class RecipePage
     // line that says so, when the call fails. The list and the offline copy are AddedRecipes'.
     private async Task ToggleAddedAsync()
     {
-        if (Api.IsUnreachable || _addBusy || _source is null || _recipe is null || _recipe.IsMine)
+        if (_addBusy || _source is null || _recipe is null || _recipe.IsMine)
             return;
 
         _addBusy = true;
@@ -119,7 +114,7 @@ public partial class RecipePage
         }
     }
 
-    // A 401 on a call made from the page (a pin, an add, a variation's Remove) ends the member's session: the page shows
+    // A 401 on a call made from the page (a pin, an add, a variation's Remove, the share panel, the replaced note) ends the member's session: the page shows
     // what it shows for a 401 on load ("You are signed out", or the sign-in form), not the recipe.
     private void ShowSignedOut()
     {
@@ -194,11 +189,6 @@ public partial class RecipePage
     // "Add to week plan" of the "+" menu: the form opens under the top row, with the focus on its first field.
     private async Task OpenWeekAsync()
     {
-        if (Api.IsUnreachable)
-        {
-            return;
-        }
-
         if (_weekAdd is not null)
         {
             await _weekAdd.OpenAsync();

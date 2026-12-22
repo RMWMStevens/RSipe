@@ -45,7 +45,7 @@ public static class ImportJobEndpoints
         string? language = null;
         if (!string.IsNullOrEmpty(header))
         {
-            if (header != RecipeLanguages.Dutch && header != RecipeLanguages.English)
+            if (!RecipeLanguages.IsValid(header))
             {
                 log.LogInformation("Import photo: rejected, the language header is not nl or en");
                 return TypedResults.Problem(statusCode: StatusCodes.Status400BadRequest, title: "The language header is not nl or en.");

@@ -105,27 +105,7 @@ sequenceDiagram
 6. **After the first render,** each behind `Task.Yield()` so the browser can show the first screen first: the start screen fetches the recipe list (see [Recipes](recipes.md#the-start-screen-and-fast-start)), `ApiStatus` starts the health checks (see [Connection state](connection.md)), `MainLayout` starts `AccountRefresh`, which asks `GET /api/v1/me` who is signed in and asks again after a failure (see [Accounts](accounts.md#the-app)), the update banner subscribes (see [App updates](app-updates.md)), `StepTimerBar` reads the timers kept on the device (see [Step timers](step-timers.md)), `ShoppingButton` reads the stored shopping list (see [Shopping list](shopping-list.md)), and `FocusAfterStart` adds Blazor's `FocusOnNavigate`, which moves the focus to the page's heading.
 7. **When the API answers**, the start screen shows the fresh list and keeps it for the next start, and `ApiStatus` stores the version.
 
-## The service worker cache
-
-The published worker, `service-worker.published.js`, works as follows:
-
-- **Install:** it reads the asset list `service-worker-assets.js`, which the build writes, and caches each file in it of the types the worker lists (code, `.wasm`, data, styles, images and the manifest), with its hash. It leaves out `.map` files and the worker itself. The cache is named `offline-cache-{version}`, with the version from the asset list.
-- **Activate:** it deletes the caches of older versions. The cache of the kept photos (`rsipe-photos`) has no version and is not touched: the app fills and empties it ([Offline recipes](offline-recipes.md#photos)).
-- **A photo of a recipe:** it looks in `rsipe-photos` (ignoring the `Vary` header, because an `<img>` sends other `Accept` headers than the `fetch` that kept the file) and goes to the network when the file is not there. The photo's name changes with the photo, so a kept answer is never old.
-- **A new version** waits until the page applies it by itself (a start nobody touched yet, or the app in the background, when a reload loses nothing) or the user taps the update banner. See [App updates](app-updates.md).
-- **A push** shows the [freezer reminder](freezer-reminders.md), and a tap on it opens the week page. A push of a [group invitation](group-invitation-notices.md#the-notification) has the buttons Accept and Decline, which the worker answers itself, and a tap on it opens the Groups page.
-
-The landing page at `/` registers the same worker, with the same options, so the app is often in the cache before its first start. See [Landing page](landing-page.md#pre-download).
-
-In development, `service-worker.js` does nothing, so every load comes from the network and a change shows at once. The publish replaces it with `service-worker.published.js`.
-
-## On the server
-
-- `/app` redirects to `/app/` with a 301.
-- A path under `/app/` that is not a file gets the client's `index.html`, so a deep link such as `/app/start-times` reloads. A missing file, such as a wrong name under `/app/_framework/`, gets 404.
-- Files without a hash in their name (`index.html`, `service-worker.js`, `service-worker-assets.js`, `manifest.webmanifest`) get `Cache-Control: no-cache`, so the browser checks for a new version each time.
-- A browser that sends `Accept-Encoding` gets the framework files compressed.
-- `StaticWebAssetBasePath` in `RSipe.Client.csproj` puts the client's files under `/app/`, and `<base href="/app/">` in its `index.html` tells Blazor its base path.
+What the worker caches and what the server does for `/app/`: [Service worker cache](service-worker.md).
 
 ## Install
 
@@ -136,11 +116,9 @@ The size of the first download of `/app` is checked in CI: see [Deployment](depl
 ## Files
 
 - `src/RSipe.Client/wwwroot/index.html`, `src/RSipe.Client/wwwroot/css/app.css` and the eleven files that follow it, in this order: `page-top-and-buttons.css`, `share-dialog-and-recipe-list.css`, `search-and-recipe-page.css`, `step-timers-and-cooking-mode.css`, `account-shopping-and-groups.css`, `editor-fields-and-notices.css`, `menus-and-settings.css`, `variations-and-food-rules.css`, `scan.css`, `motion.css`, `wide-layout.css`; `src/RSipe.Client/wwwroot/css/print.css`, `src/RSipe.Client/wwwroot/js/app.js`, `src/RSipe.Client/wwwroot/js/update.js`
-- `src/RSipe.Client/wwwroot/service-worker.js`, `src/RSipe.Client/wwwroot/service-worker.published.js`
 - `src/RSipe.Client/wwwroot/manifest.webmanifest`, `src/RSipe.Client/wwwroot/icons/`
 - `src/RSipe.Client/Program.cs`, `src/RSipe.Client/App.razor`, `src/RSipe.Client/Layout/MainLayout.razor`, `src/RSipe.Client/Layout/AppTitle.razor`, `src/RSipe.Client/Layout/FocusAfterStart.razor`, `src/RSipe.Client/Layout/StepTimerBar.razor`
 - `src/RSipe.Client/Pages/RecipeList.razor`, `src/RSipe.Client/Pages/About.razor`, `src/RSipe.Client/Pages/StartTimes.razor`, `src/RSipe.Client/Pages/NotFound.razor`
 - `src/RSipe.Client/Services/StartTimeStore.cs`, `src/RSipe.Client/Services/BrowserStorage.cs`
 - `src/RSipe.Lib/Statistics/Median.cs`
-- `src/RSipe.App/Hosting/ClientHostingExtensions.cs`
-- `tests/RSipe.App.Tests/ClientHostingTests.cs`, `tests/RSipe.Lib.Tests/Statistics/MedianTests.cs`
+- `tests/RSipe.Lib.Tests/Statistics/MedianTests.cs`

@@ -108,7 +108,14 @@ test('stripCss drops a line that held only a comment', () => {
     assert.equal(stripCss('/* head\n * note\n */\na { color: red; }\n'), 'a { color: red; }\n');
 });
 
-test('stripCss leaves comment marks inside strings and url() alone', () => {
+test('a comment between two words leaves them apart, and a line break in one stays', () => {
+    assert.equal(stripJs('return/* c */x;\n'), 'return x;\n');
+    assert.equal(stripJs('return /* a\n b */ x;\n'), 'return \n x;\n');
+    assert.equal(stripCss('a { margin:0/**/auto; }\n'), 'a { margin:0 auto; }\n');
+    assert.equal(stripCss('.a/**/.b { color: red; }\n'), '.a.b { color: red; }\n');
+});
+
+test('stripCss leaves comment marks inside strings alone, and a // in url()', () => {
     const source = `a { content: "/*"; background: url(https:${LC}example.test/x.png); }\n`;
     assert.equal(stripCss(source), source);
 });

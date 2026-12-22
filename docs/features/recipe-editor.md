@@ -32,6 +32,28 @@ block-beta
 - **Errors** show under their field, with an icon, before anything is sent: the editor runs the same rules as the server (`RecipeRules`). An error on another page shows at the top with a button that opens that page. A gap (`...` or `…`) in the name, description, a section, a note, a step or a variation blocks publishing and shows "There are three dots (...) in this text. Fill in that spot."; a draft may keep it. In a new ingredient's name it blocks every save, with "Fill in the ingredient: three dots (...) are not a name." A link, email address or phone number in a text is such an error, and its message names the bit to take out; invisible characters are taken out of the draft at a save ([Links, contact details and invisible characters](recipe-api.md#links-contact-details-and-invisible-characters)). A recipe over the [size budget](recipe-api.md#the-size-budget) has no field to blame: Save, Next and Publish show "This recipe is too long to save. Shorten a step, the description or a variation, or remove one." in the notice at the top of the page the cook is on (`EditorNotices`), send nothing and keep what was typed. A 413 from the server or Apache shows the same message, not "Couldn't save".
 - **A save from an older version** gets 409: the editor says the recipe changed on another device, keeps what was typed, and offers to load the newest version.
 
+## Keyboard focus
+
+On pages 2 and 3 a button often goes away with the thing it changed, which would drop the focus to the top of the page. Each such action puts it on what takes the button's place ([record 12 of Buttons and focus](../decisions/20261213-buttons-and-focus.md#12-is-the-lost-focus-on-editor-pages-2-and-3-fixed-now)). The variations part also shows on the [contributed variation](contributed-variations.md#the-app) page, with the same rules.
+
+| Action | The focus goes to |
+|---|---|
+| Open a line or a change; open a section title | The form (named after what it changes) |
+| "+ Section" | The section's name field. "+ Ingredient", "+ Add" and "Next" start in the ingredient field |
+| Close or save a form of page 2 | The line, change or section title it came from. After an added line: "+ Ingredient". Close of a new section: "+ Section" |
+| Save a section with no name; remove a section | The first line that was in it |
+| Move a line | The pressed arrow, or the other one when the line reached the end |
+| Remove a line or a change | The one now in its place, else the one before, else "+ Ingredient" or "+ Replace" |
+| "Keep it" on a line | The form's Remove |
+| "+ Replace", "+ Leave out" | The line pick (the pick's panel when no line is left); its Close and "Leave it out" go back to the button that opened it |
+| Variation Remove, then "Keep it" | "Keep it", then that variation's Remove |
+| Remove a variation | The Remove of the variation in its place, else of the one before, else "+ Variation" |
+| Remove a step | The text of the step in its place, else of the one before, else the add button |
+| "Use original"; remove a variation's own step | "Replace step" of the step it replaced or followed, else "Add a step" |
+| "Comes after" of a variation's own step | The same select, in the step's new place |
+
+A step's move arrows keep the focus as before. The − and + buttons that reach their limit on the week and shopping pages stay `disabled` ([record 7 of Buttons and focus](../decisions/20261213-buttons-and-focus.md#7-which-way-do-buttons-that-are-off-during-a-call-keep-their-focus)).
+
 ## Ingredient coverage
 
 A published recipe names every ingredient in at least one step: page 3 of the editor lists the missing ones, and publishing is blocked until none is left. How the names match, and the server's check, are in [Ingredient coverage](ingredient-coverage.md).
@@ -42,6 +64,7 @@ A published recipe names every ingredient in at least one step: page 3 of the ed
 - `src/RSipe.Client/wwwroot/css/editor-fields-and-notices.css` (the editor rules)
 - `src/RSipe.Client/Services/TypeRowScript.cs`, `src/RSipe.Client/wwwroot/js/type-row.js`, `src/RSipe.Client/Components/TypePicker.razor` (the types row)
 - The delete dialog: `src/RSipe.Client/Components/DeleteRecipeDialog.razor`, `src/RSipe.Client/Pages/Editor/EditBasics.razor`, `src/RSipe.Client/Services/BrowserDialog.cs`, `src/RSipe.Client/wwwroot/js/app.js`
+- The keyboard focus: `src/RSipe.Client/Pages/Editor/EditIngredients.razor`, `EditSteps.razor`, `src/RSipe.Client/Components/IngredientForm.razor`, `VariationsEditor.razor`, `VariationSteps.razor`, `StepCard.razor`, `src/RSipe.Client/Services/ListFocus.cs`, `tests/RSipe.App.Tests/EditorFocusTests.cs`, `ListFocusTests.cs`
 - The files of the coverage check are in [Ingredient coverage](ingredient-coverage.md#files)
 - The size message: `src/RSipe.Client/Pages/Editor/EditorPage.cs` (`TakeTooBig`), `src/RSipe.Client/Components/RecipeText.cs`, `EditorNotices.razor`
 - The language choice: `src/RSipe.Client/Components/LanguageChoice.razor`, `src/RSipe.Client/Pages/Editor/EditBasics.razor`, `src/RSipe.Client/Services/RecipeEditor.cs`, `RecipeDraft.cs`, `src/RSipe.Client/wwwroot/css/editor-fields-and-notices.css` (`.lang-switch`); `tests/RSipe.App.Tests/RecipeLanguageDraftTests.cs`

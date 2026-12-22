@@ -12,9 +12,8 @@ namespace RSipe.App.Tests.Support;
 internal static class RecipeKit
 {
     /// <summary>
-    /// An <see cref="ApiStatus"/> whose health check answers 200 at once: a failed call marks the app offline
-    /// and the check that follows marks it online again, so a test that does not look at the connection state
-    /// sees nothing of it.
+    /// An <see cref="ApiStatus"/> whose health check answers 200 at once: a failed call starts that check and the
+    /// app stays online, so a test that does not look at the connection state sees nothing of it.
     /// </summary>
     public static ApiStatus Status()
     {

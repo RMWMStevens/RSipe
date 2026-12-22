@@ -84,6 +84,9 @@
   <data name="JobRemove" xml:space="preserve">
     <value>Remove</value>
   </data>
+  <data name="JobRemoveLabel" xml:space="preserve">
+    <value>Remove: {0}</value>
+  </data>
   <data name="JobRemoveFailed" xml:space="preserve">
     <value>Could not remove this. Try again.</value>
   </data>

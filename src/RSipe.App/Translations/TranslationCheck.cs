@@ -26,17 +26,20 @@ public interface ITranslationCheck
 }
 
 /// <summary>
-/// The check as measured on recorded test replies of 2026-12-21:
-/// letters outside the Latin script, the numbers as a multiset, unit words with their number, and words that are not in the
-/// target language's list. A word of the source text never passes; the request's glossary and names do, as that check did.
+/// Checks four things: letters outside the Latin script, the numbers, the unit words with their number, and words that are not
+/// in the target language's list. A word of the source text does not pass; the request's glossary does, and for a Dutch target
+/// its names.
 /// </summary>
 public sealed class TranslationCheck : ITranslationCheck
 {
     private static readonly Regex WordRegex = new(@"[\p{L}\p{M}]+(?:['’][\p{L}\p{M}]+)*", RegexOptions.Compiled);
 
     private static readonly Regex NumberRegex = new(
-        @"(\d+)\s*([½¼¾⅓⅔⅛])|(\d+)\s+(\d+)/(\d+)|(\d+(?:[.,]\d+)?)(?:/(\d+))?|([½¼¾⅓⅔⅛])",
+        @"(\d+)\s*([½¼¾⅓⅔⅛⅜⅝⅞])|(\d+)\s+(\d+)/(\d+)|(\d+(?:[.,]\d+)?)(?:/(\d+))?|([½¼¾⅓⅔⅛⅜⅝⅞])",
         RegexOptions.Compiled);
+
+    // A separator before exactly three digits splits thousands (1,000 or 1.000), not decimals.
+    private static readonly Regex Thousands = new(@"^[1-9]\d{0,2}(?:[.,]\d{3})+$", RegexOptions.Compiled);
 
     private static readonly Dictionary<string, double> Fractions = new()
     {
@@ -46,7 +49,54 @@ public sealed class TranslationCheck : ITranslationCheck
         ["⅓"] = 1.0 / 3.0,
         ["⅔"] = 2.0 / 3.0,
         ["⅛"] = 0.125,
+        ["⅜"] = 0.375,
+        ["⅝"] = 0.625,
+        ["⅞"] = 0.875,
     };
+
+    // The amount before a Dutch weight: a number as NumberRegex reads it, or a Dutch amount word.
+    private const string WeightAmount =
+        @"\d+\s*[½¼¾⅓⅔⅛⅜⅝⅞]|\d+\s+\d+/\d+|\d+(?:[.,]\d+)?(?:/\d+)?|[½¼¾⅓⅔⅛⅜⅝⅞]|(?:(?:een|één)\s+)?(?:half|halve|driekwart|kwart)|" +
+        @"anderhalve|anderhalf|één|een|twee|drie|vier|vijf|zes|zeven|acht|negen|tien|per";
+
+    // A Dutch weight with its amount or range: "2 ons", "een half pond", "2 à 3 ons". "bij ons" (us) has no amount before it, and
+    // "onsen" before an egg word is the Japanese egg.
+    private static readonly Regex DutchWeight = new(
+        @"(?<![\p{L}\d])(?:(?<first>" + WeightAmount + @")(?<between>\s*(?:-|–|à|tot|of)\s*))?(?<amount>" + WeightAmount + @")\s*-?\s*" +
+        @"(?<unit>ponden|pond|onsen|ons)(?!\p{L}|-\p{L}|\s+(?:ei|eieren|eitjes?|tamago)(?!\p{L}))",
+        RegexOptions.IgnoreCase | RegexOptions.CultureInvariant | RegexOptions.Compiled);
+
+    private static readonly Dictionary<string, double> AmountWords = new(StringComparer.OrdinalIgnoreCase)
+    {
+        ["per"] = 1,
+        ["een"] = 1,
+        ["één"] = 1,
+        ["half"] = 0.5,
+        ["halve"] = 0.5,
+        ["kwart"] = 0.25,
+        ["driekwart"] = 0.75,
+        ["anderhalf"] = 1.5,
+        ["anderhalve"] = 1.5,
+        ["twee"] = 2,
+        ["drie"] = 3,
+        ["vier"] = 4,
+        ["vijf"] = 5,
+        ["zes"] = 6,
+        ["zeven"] = 7,
+        ["acht"] = 8,
+        ["negen"] = 9,
+        ["tien"] = 10,
+    };
+
+    // An English pound or ounce, but not the "pound" of a pound cake.
+    private static readonly Regex EnglishWeight = new(
+        @"(?<!\p{L})(?:pounds?|lbs?|ounces?|oz)(?!\p{L}|[\s-]?cakes?(?!\p{L}))",
+        RegexOptions.IgnoreCase | RegexOptions.CultureInvariant | RegexOptions.Compiled);
+
+    // The "pound" of a pound cake, which is a name. After a number it is a weight ("1 pound cake flour").
+    private static readonly Regex PoundCake = new(
+        @"(?<![\d½¼¾⅓⅔⅛⅜⅝⅞]\s*-?\s*)(?<!\p{L})pound[\s-]?(?=cakes?(?!\p{L}))",
+        RegexOptions.IgnoreCase | RegexOptions.CultureInvariant | RegexOptions.Compiled);
 
     // Unit word (lower case) to measure; the same measure on both sides is a match. el = tbsp, tl = tsp, kopje = cup, and back.
     private static readonly IReadOnlyDictionary<string, string> Units = new Dictionary<string, string>(StringComparer.Ordinal)
@@ -76,11 +126,13 @@ public sealed class TranslationCheck : ITranslationCheck
         ["grams"] = "g",
         ["gramme"] = "g",
         ["grammes"] = "g",
+        ["grammen"] = "g",
         ["kg"] = "kg",
         ["kilo"] = "kg",
         ["kilos"] = "kg",
         ["kilogram"] = "kg",
         ["kilograms"] = "kg",
+        ["kilogrammen"] = "kg",
         ["l"] = "l",
         ["liter"] = "l",
         ["liters"] = "l",
@@ -92,13 +144,25 @@ public sealed class TranslationCheck : ITranslationCheck
         ["millilitres"] = "ml",
         ["milliliters"] = "ml",
         ["dl"] = "dl",
+        ["deciliter"] = "dl",
+        ["deciliters"] = "dl",
+        ["decilitre"] = "dl",
+        ["decilitres"] = "dl",
         ["cl"] = "cl",
+        ["centiliter"] = "cl",
+        ["centiliters"] = "cl",
+        ["centilitre"] = "cl",
+        ["centilitres"] = "cl",
         ["cm"] = "cm",
         ["centimeter"] = "cm",
         ["centimetre"] = "cm",
         ["centimetres"] = "cm",
         ["centimeters"] = "cm",
         ["mm"] = "mm",
+        ["millimeter"] = "mm",
+        ["millimeters"] = "mm",
+        ["millimetre"] = "mm",
+        ["millimetres"] = "mm",
         ["graden"] = "deg",
         ["degrees"] = "deg",
         ["degree"] = "deg",
@@ -106,6 +170,10 @@ public sealed class TranslationCheck : ITranslationCheck
         ["°"] = "deg",
         ["°f"] = "F",
         ["fahrenheit"] = "F",
+        ["graden fahrenheit"] = "F",
+        ["degrees fahrenheit"] = "F",
+        ["graden f"] = "F",
+        ["degrees f"] = "F",
         ["inch"] = "inch",
         ["inches"] = "inch",
         ["duim"] = "inch",
@@ -120,11 +188,13 @@ public sealed class TranslationCheck : ITranslationCheck
         ["pound"] = "lb",
         ["pounds"] = "lb",
         ["pond"] = "pond",
+        ["ponden"] = "pond",
         ["pint"] = "pint",
         ["pints"] = "pint",
+        ["pinten"] = "pint",
     };
 
-    // \G anchors the match at the end of the number: .NET's Match(text, start) scans on from start, Python's match(text, pos) does not.
+    // \G keeps the match right after the number: Match(text, start) alone also finds a unit further on.
     private static readonly Regex UnitAfter = new(
         @"\G\s*-?\s*(" + string.Join("|", Units.Keys.OrderByDescending(key => key.Length).Select(Regex.Escape)) + @")(?![^\W\d_])",
         RegexOptions.IgnoreCase | RegexOptions.CultureInvariant | RegexOptions.Compiled);
@@ -133,7 +203,7 @@ public sealed class TranslationCheck : ITranslationCheck
     // The others stay as they are (g, ml, kg, inch, quart), so they are not flagged.
     private static readonly HashSet<string> LeftInDutchTarget = new(StringComparer.Ordinal)
     {
-        "tbsp", "tbs", "tablespoon", "tablespoons", "tsp", "teaspoon", "teaspoons", "cup", "cups",
+        "tbsp", "tbs", "tablespoon", "tablespoons", "tsp", "teaspoon", "teaspoons", "cup", "cups", "pound", "pounds", "ounce", "ounces",
     };
 
     private static readonly HashSet<string> LeftInEnglishTarget = new(StringComparer.Ordinal)
@@ -141,8 +211,8 @@ public sealed class TranslationCheck : ITranslationCheck
         "el", "eetlepel", "eetlepels", "tl", "theelepel", "theelepels", "kop", "kopje", "kopjes", "koppen", "graden", "duim",
     };
 
-    // Quart stays in a Dutch text (there is no Dutch word for it), but it is not in the Dutch list, so it stays out of the word check.
-    private static readonly HashSet<string> StayInDutchTarget = new(StringComparer.Ordinal) { "quart", "quarts" };
+    // Quart, lb and oz (also "fl oz") stay in a Dutch text. They are not in the Dutch list, so they stay out of the word check.
+    private static readonly HashSet<string> StayInDutchTarget = new(StringComparer.Ordinal) { "quart", "quarts", "lb", "lbs", "oz", "fl" };
 
     /// <inheritdoc />
     public IReadOnlyList<TranslationFlag> Flags(string source, string translation, TextLanguage target, TranslationRequest request)
@@ -154,8 +224,7 @@ public sealed class TranslationCheck : ITranslationCheck
     }
 
     // The words of the request that pass in the target language: the allow list, the glossary's words both ways for a Dutch
-    // target and its English words only for an English target, and the names for a Dutch target, as measured on the recorded
-    // replies of 2026-12-21.
+    // target and its English words only for an English target, and the names for a Dutch target.
     private static HashSet<string> AllowedWords(TranslationRequest request, TextLanguage target)
     {
         var allowed = new HashSet<string>(StringComparer.Ordinal);
@@ -183,26 +252,53 @@ public sealed class TranslationCheck : ITranslationCheck
 
     internal static List<TranslationFlag> FlagsDutch(string source, string translation, IReadOnlySet<string> list, IReadOnlySet<string> allowed)
     {
-        var flags = new List<TranslationFlag>();
-        flags.AddRange(ScriptFlags(translation));
-        flags.AddRange(NumberFlags(source, translation));
-        flags.AddRange(UnitPairFlags(source, translation));
-        foreach (var word in Words(translation).Distinct())
+        var flags = Flags(source, PoundCake.Replace(translation, ""), LeftInDutchTarget,
+            word => StayInDutchTarget.Contains(word) || IsDutchWord(word, list, allowed));
+
+        // A pound is lb and an ounce oz, never a pond or ons. The number check misses "half a pound" as "een half pond".
+        if (EnglishWeight.IsMatch(source))
         {
-            if (LeftInDutchTarget.Contains(word))
-            {
-                flags.Add(new TranslationFlag(TranslationFlagKind.Unit, word));
-            }
-            else if (!StayInDutchTarget.Contains(word) && !IsDutchWord(word, list, allowed))
-            {
-                flags.Add(new TranslationFlag(TranslationFlagKind.Word, word));
-            }
+            flags.AddRange(DutchWeight.Matches(translation)
+                .Select(match => match.Groups["unit"].Value.ToLowerInvariant())
+                .Distinct()
+                .Select(unit => new TranslationFlag(TranslationFlagKind.Unit, unit)));
         }
 
         return flags;
     }
 
-    internal static List<TranslationFlag> FlagsEnglish(string source, string translation, IReadOnlySet<string> list, IReadOnlySet<string> allowed)
+    // A Dutch pond and ons come back in grams, so the numbers and units are checked against the source in grams.
+    internal static List<TranslationFlag> FlagsEnglish(string source, string translation, IReadOnlySet<string> list, IReadOnlySet<string> allowed) =>
+        Flags(InGrams(source), translation, LeftInEnglishTarget, word => allowed.Contains(word) || IsEnglishWord(word, list));
+
+    // The text with each pond (500 g) and ons (100 g) in grams: "een half pond" is "250 g", "2 à 3 ons" is "200 à 300 g".
+    private static string InGrams(string dutch) => DutchWeight.Replace(dutch, match =>
+    {
+        var perUnit = match.Groups["unit"].Value.StartsWith("pond", StringComparison.OrdinalIgnoreCase) ? 500 : 100;
+        var first = match.Groups["first"].Success ? Grams(match.Groups["first"].Value, perUnit) + match.Groups["between"].Value : "";
+        return first + Grams(match.Groups["amount"].Value, perUnit) + " g";
+    });
+
+    // An amount times the grams of its unit, in whole grams. "per" stays: "per pond" is "per 500 g".
+    private static string Grams(string amount, int perUnit)
+    {
+        var lastWord = amount.Split((char[]?)null, StringSplitOptions.RemoveEmptyEntries)[^1];
+        if (!AmountWords.TryGetValue(lastWord, out var value))
+        {
+            var numbers = NumberSpans(amount);
+            if (numbers.Count == 0)
+            {
+                return amount;
+            }
+
+            value = numbers[0].Value;
+        }
+
+        var grams = Math.Round(value * perUnit, MidpointRounding.AwayFromZero).ToString(CultureInfo.InvariantCulture);
+        return lastWord.Equals("per", StringComparison.OrdinalIgnoreCase) ? "per " + grams : grams;
+    }
+
+    private static List<TranslationFlag> Flags(string source, string translation, IReadOnlySet<string> leftIn, Func<string, bool> isWord)
     {
         var flags = new List<TranslationFlag>();
         flags.AddRange(ScriptFlags(translation));
@@ -210,11 +306,11 @@ public sealed class TranslationCheck : ITranslationCheck
         flags.AddRange(UnitPairFlags(source, translation));
         foreach (var word in Words(translation).Distinct())
         {
-            if (LeftInEnglishTarget.Contains(word))
+            if (leftIn.Contains(word))
             {
                 flags.Add(new TranslationFlag(TranslationFlagKind.Unit, word));
             }
-            else if (!allowed.Contains(word) && !IsEnglishWord(word, list))
+            else if (!isWord(word))
             {
                 flags.Add(new TranslationFlag(TranslationFlagKind.Word, word));
             }
@@ -238,9 +334,7 @@ public sealed class TranslationCheck : ITranslationCheck
         return words;
     }
 
-    // A letter outside the Latin script: the Latin blocks. A Unicode name check comes down to the same blocks, except at the
-    // margins: ª (U+00AA) and º (U+00BA) pass this range check where the name check flags them. Either way the letter is flagged,
-    // here as a word.
+    // A letter outside the Latin blocks of Unicode.
     private static List<TranslationFlag> ScriptFlags(string text)
     {
         var odd = new HashSet<string>(StringComparer.Ordinal);
@@ -256,8 +350,7 @@ public sealed class TranslationCheck : ITranslationCheck
     }
 
     private static bool IsLatin(int codePoint) =>
-        codePoint is <= 0x007F or (>= 0x0080 and <= 0x00FF) or (>= 0x0100 and <= 0x017F) or (>= 0x0180 and <= 0x024F)
-            or (>= 0x0250 and <= 0x02AF) or (>= 0x1D00 and <= 0x1DBF) or (>= 0x1E00 and <= 0x1EFF) or (>= 0x2C60 and <= 0x2C7F)
+        codePoint is <= 0x02AF or (>= 0x1D00 and <= 0x1DBF) or (>= 0x1E00 and <= 0x1EFF) or (>= 0x2C60 and <= 0x2C7F)
             or (>= 0xA720 and <= 0xA7FF) or (>= 0xAB30 and <= 0xAB6F);
 
     // The numbers of a text as a multiset: 1 ½ and 1 1/2 count as 1.5, ½ as 0.5, 2,5 as 2.5. A text whose numbers differ from
@@ -321,7 +414,9 @@ public sealed class TranslationCheck : ITranslationCheck
 
         if (match.Groups[6].Success)
         {
-            if (!double.TryParse(match.Groups[6].Value.Replace(',', '.'), NumberStyles.Number, CultureInfo.InvariantCulture, out var number))
+            var digits = match.Groups[6].Value;
+            var plain = Thousands.IsMatch(digits) ? digits.Replace(",", "").Replace(".", "") : digits.Replace(',', '.');
+            if (!double.TryParse(plain, NumberStyles.Number, CultureInfo.InvariantCulture, out var number))
             {
                 return false;
             }

@@ -1,7 +1,7 @@
 namespace RSipe.Lib.Import;
 
 /// <summary>
-/// Reads a recipe from a photo or from messy text with an AI model. The provider project implements it
+/// Reads a recipe from one to three photos or from pasted text with an AI model. The provider project implements it
 /// (<c>RSipe.Providers.Mistral</c>); with no provider set up, nothing is registered. Each call fails with
 /// a <see cref="RecipeReadException"/>.
 /// </summary>

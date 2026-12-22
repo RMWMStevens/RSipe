@@ -1,6 +1,6 @@
 # Buttons and focus
 
-Source: the features "Editor: step spacing, Delete in the top row, ingredient synonyms" (records 1 and 2), "Bug list 2026-12-17 (c)" (record 3), "Ingredients page: Remove button on the far right" (record 4), "Drop the dots from buttons that open a question" (record 5), "Bug list 2026-12-19" (records 6 and 7), "Vibe test 2: focus follow-up bundle" (records 8 to 10) and "Seen nearby: PhotoField client markup" (record 11), 2026-12-13 to 2026-12-21. Only Roel's decisions are here.
+Source: the features "Editor: step spacing, Delete in the top row, ingredient synonyms" (records 1 and 2), "Bug list 2026-12-17 (c)" (record 3), "Ingredients page: Remove button on the far right" (record 4), "Drop the dots from buttons that open a question" (record 5), "Bug list 2026-12-19" (records 6 and 7), "Vibe test 2: focus follow-up bundle" (records 8 to 10), "Seen nearby: PhotoField client markup" (record 11) and "Maintenance 2026-12-22" (record 12), 2026-12-13 to 2026-12-22. Only Roel's decisions are here.
 
 ## 1. What does the Delete button in the top row look like?
 
@@ -115,7 +115,7 @@ Source: the features "Editor: step spacing, Delete in the top row, ingredient sy
 
 **Why:** the same busy `disabled` flaw is real there, but the bundle was scoped to four items. **Undo:** easy, a later fix.
 
-**Replaced by** [record 11](#11-is-the-photo-fields-focus-fixed-too-also-after-a-pick-and-a-remove) (2026-12-21), in part: the photo field is fixed.
+**Replaced by** [record 11](#11-is-the-photo-fields-focus-fixed-too-also-after-a-pick-and-a-remove) (2026-12-21), in part: the photo field is fixed. The Share dialog's switch was fixed on 2026-12-21 as well (PR 167).
 
 ## 11. Is the photo field's focus fixed too, also after a pick and a remove?
 
@@ -128,3 +128,13 @@ Source: the features "Editor: step spacing, Delete in the top row, ingredient sy
 **Why:** the same lost focus on the same control. **Undo:** easy, client only.
 
 **Replaces** [record 10](#10-are-the-share-dialogs-author-switch-and-the-photo-fields-file-input-fixed-too) for the photo field.
+
+## 12. Is the lost focus on editor pages 2 and 3 fixed now?
+
+**Decision:** yes, in this PR (Roel, 2026-12-22, from the autopilot question): pages 2 and 3 lose the keyboard focus after most actions, so each action puts it on a next button or field ([Recipe editor](../features/recipe-editor.md#keyboard-focus)). The − and + buttons at their limit keep [record 7](#7-which-way-do-buttons-that-are-off-during-a-call-keep-their-focus).
+
+**Alternatives**
+- **Fix it in this PR (chosen):** follows the step cards and the swaps page.
+- Design it first: a focus map to agree on before the build.
+
+**Why:** a keyboard or screen reader user starts at the top again after nearly every action. **Undo:** easy, client only.

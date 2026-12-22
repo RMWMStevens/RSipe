@@ -9,16 +9,17 @@ block-beta
     columns 4
     title["Chicken satay with dragon fruit powder"]:4
     tiles["Type: Dinner   Ready in: 40 min"]:4
+    picker["Variation: (o) Original  ( ) Vegan"]:4
+    start["Start cooking"]:4
     row["(steak) Meat   (wheat) Gluten   (bean) Soybeans"]:4
     unknown["Not known yet: dragon fruit powder"]:4
-    picker["Variation: (o) Original  ( ) Vegan"]:4
 ```
 
 - **The row** sits under Start (after the tiles and the Variation picker) on the recipe page, above the food rules block on cooking mode's ingredients screen, under the rule below the facts on paper, and under the tiles on the shared page. The step screens and the overview of cooking mode don't have it.
 - **The diet chip** is first and bold: a leaf for Vegan and Vegetarian (the leaf of the variation icons), a fish for Pescatarian, a steak for Meat.
 - **An allergen chip** has the allergen's own icon and its name, in the order of the EU list (Gluten, Crustaceans, Eggs, Fish, Peanuts, Soybeans, Milk, Nuts, Celery, Mustard, Sesame, Sulphites, Lupin, Molluscs).
 - **No allergens:** a recipe whose ingredients are all labelled and hold no allergen shows a chip "No allergens listed".
-- **Unknown labels:** a line under the chips, "Not known yet: {ingredient names}", names each ingredient that has no known diet or no known allergens, once each. A member-added ingredient has no labels, and nobody can set them yet. The line is shown on paper and on the shared page too. With an unknown ingredient, the row never says "No allergens listed".
+- **Unknown labels:** a line under the chips, "Not known yet: {ingredient names}", names each ingredient that has no known diet or no known allergens, once each. A member-added ingredient has no labels until the admin sets them on the [ingredients page](admin-ingredients.md). The line is shown on paper and on the shared page too. With an unknown ingredient, the row never says "No allergens listed".
 - **Follows the variation:** picking a variation, or the page opening a fitting one on its own, changes the row. The shared page shows the recipe as written.
 - **The same for everyone:** the row never reads the member's [food rules](food-rules.md). A chip for an allergen the member avoids looks like any other; the warning block above the ingredients is the place for the rules.
 - **Colour and access:** the icons and words use the text colour, and the chip edge `--edge` (3:1 or more on the page and on a card). Colour carries no meaning. Every icon has its word beside it and is hidden from a screen reader. The row is a labelled group ("Diet and allergens") and wraps at 320 px and at 200% zoom.
@@ -62,7 +63,6 @@ The words are in `FoodStrings.resx` and `FoodStrings.nl.resx`: `LabelsTitle`, `L
 ## Not here
 
 - The recipe cards on the home page (they need list fields and a new version of the list copy on the device).
-- A way to set the labels of a member-added ingredient.
 - Filters by diet or allergen, and the shopping list.
 - The nutrition of a portion, which sits right under this row ([Nutrition](nutrition.md)).
 

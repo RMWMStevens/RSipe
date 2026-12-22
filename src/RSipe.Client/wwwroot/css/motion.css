@@ -118,10 +118,13 @@
  * between two recipes). A section a page adds later on a tap does not move. Not a dialog (it has its own
  * animation) and not the loading shapes (they show at once and stand where the content then comes, so they
  * do not move). Not the recipe page's head and facts after the page showed the known parts: they stand where
- * the known parts were (.no-enter). Cooking mode only fades: its swipe arrows are
- * fixed, and a transform on their parent would move their anchor until the animation ends.
+ * the known parts were (.no-enter). The children of the recipe page's .recipe-body move one by one, not the
+ * wrapper. Cooking mode only fades: its swipe arrows are fixed, and a transform on their parent would move their
+ * anchor until the animation ends.
  */
-.app-main.page-motion > :not(.cook, dialog, .loading, .no-enter) {
+.app-main.page-motion > .recipe-body > :not(.loading, .no-enter),
+.app-main.page-motion > .offline-gate > :not(dialog, .loading, .no-enter),
+.app-main.page-motion > :not(.cook, dialog, .loading, .no-enter, .recipe-body) {
     animation: motion-page-enter var(--motion-base) var(--motion-ease);
 }
 
@@ -170,7 +173,9 @@
     animation: motion-grow-in var(--motion-base) var(--motion-ease);
 }
 
-/* The Make it popup sits at the left of the pill row, so it grows from its top left corner (Components/MakeItPill.razor). */
+/* The Make it popup sits at the left of the pill row, and the offline panel at the left of the top bar, so they grow
+   from their top left corner (Components/MakeItPill.razor, Layout/ConnectionIcon.razor). */
+.popup-menu.connection-menu,
 .popup-menu.make-menu {
     transform-origin: 0 0;
 }

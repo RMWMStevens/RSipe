@@ -1,5 +1,5 @@
-// Tests the messages of the service worker (src/RSipe.Client/wwwroot/service-worker.published.js): the
-// tap on the update banner and the automatic apply. It runs the real file with a fake worker scope.
+// Tests the service worker (src/RSipe.Client/wwwroot/service-worker.published.js): the tap on the update banner, the
+// automatic apply, the pushes and the taps on them, and the kept photos. It runs the real file with a fake worker scope.
 // Needs only Node. From the repo root: node --test tests/js/*.test.mjs
 import assert from 'node:assert/strict';
 import fs from 'node:fs';

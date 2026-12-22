@@ -84,6 +84,9 @@
   <data name="JobRemove" xml:space="preserve">
     <value>Verwijderen</value>
   </data>
+  <data name="JobRemoveLabel" xml:space="preserve">
+    <value>Verwijderen: {0}</value>
+  </data>
   <data name="JobRemoveFailed" xml:space="preserve">
     <value>Verwijderen lukte niet. Probeer het opnieuw.</value>
   </data>

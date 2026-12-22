@@ -289,6 +289,7 @@
     {
         _busy = true;
         _message = null;
+        _errors = [];
         try
         {
             var result = await Ingredients.ChangeAsync(Item.Id, _draft.ToSave());
@@ -390,6 +391,9 @@
                 return true;
             case ApiOutcome.NotFound:
                 _mode = Mode.None; // the row is gone after the reload: it must not ask for the column again
+                // The page counts it as closed and removed, so the focus moves as after a remove.
+                await Closed.InvokeAsync(Item.Id);
+                await OnRemoved.InvokeAsync(Item.Id);
                 await OnGone.InvokeAsync();
                 return true;
             default:

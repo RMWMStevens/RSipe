@@ -101,7 +101,11 @@ public sealed partial class RecipeOrchestrator
         // A translation made the other way round is wrong. The old translated name must not find the recipe in a search while the sweep makes the new one.
         if (recipe.Language != languageBefore)
         {
-            await database.TextTranslations.Where(t => t.RecipeId == id && t.ContributionId == null).ExecuteDeleteAsync(cancellationToken);
+            // A contributed variation without a language of its own takes the recipe's: its translations go too.
+            var inheriting = recipe.Contributions.Where(contribution => contribution.Language is null).ToList();
+            var ids = inheriting.Select(contribution => contribution.Id).ToList();
+            await database.TextTranslations.Where(t => t.RecipeId == id && (t.ContributionId == null || ids.Contains(t.ContributionId.Value))).ExecuteDeleteAsync(cancellationToken);
+            inheriting.ForEach(contribution => (contribution.TranslatedFor, contribution.TranslationTriedAt) = (null, null));
         }
         else if (renamed)
         {

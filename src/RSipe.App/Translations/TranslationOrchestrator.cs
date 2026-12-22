@@ -44,7 +44,8 @@ public sealed class TranslationOrchestrator(
     /// <summary>
     /// Translates every recipe and contributed variation that is waiting, the ones tried longest ago first. A recipe with no language
     /// (one saved before the field existed) waits for its next save. Returns false when it stopped before the end: the daily cap, the
-    /// credit, the key or the rate limit stopped it. The next sweep goes on with the rest; a recipe whose call failed waits RetryAfter.
+    /// credit, the key, the rate limit or a provider that is not available stopped it. The next sweep goes on with the rest; a
+    /// recipe whose call failed waits RetryAfter.
     /// </summary>
     public async Task<bool> SweepAsync(CancellationToken cancellationToken)
     {
@@ -175,7 +176,8 @@ public sealed class TranslationOrchestrator(
         if (pending.Count == 0 && names.Count == 0)
         {
             Forget(rows, unit.Texts, hashes);
-            return await FinishAsync(unit, markDone, markTried, cancellationToken);
+            await FinishAsync(unit, markDone, markTried, cancellationToken);
+            return true;
         }
 
         if (!budget.TryTake())
@@ -300,8 +302,12 @@ public sealed class TranslationOrchestrator(
                 if (fixFlags.Count < firstFlags.Count)
                 {
                     stored[key] = fixedText;
-                    fixedTexts++;
-                    continue;
+                    // A better text that still has flags counts as still flagged: the log is the only place a fault shows.
+                    if (fixFlags.Count == 0)
+                    {
+                        fixedTexts++;
+                        continue;
+                    }
                 }
             }
 
@@ -322,7 +328,7 @@ public sealed class TranslationOrchestrator(
     }
 
     // Saves the work, then marks the recipe or variation as done. A write that fails (the recipe was deleted meanwhile, a name is taken) is logged and skipped.
-    private async Task<bool> FinishAsync(Work unit, Func<DateTime, Task<int>> markDone, Func<DateTime, Task<int>> markTried, CancellationToken cancellationToken)
+    private async Task FinishAsync(Work unit, Func<DateTime, Task<int>> markDone, Func<DateTime, Task<int>> markTried, CancellationToken cancellationToken)
     {
         try
         {
@@ -335,8 +341,6 @@ public sealed class TranslationOrchestrator(
             database.ChangeTracker.Clear();
             await markTried(clock.GetUtcNow().UtcDateTime);
         }
-
-        return true;
     }
 
     // Adds or replaces the stored translation of one text.
@@ -351,10 +355,12 @@ public sealed class TranslationOrchestrator(
         }
 
         row.SourceHash = hash;
+        // The service's answer gets the same cleaning as typed text: no control or invisible characters.
+        var clean = InvisibleText.Remove(text)!;
         // Only a description and a step may hold a line break, as in the editor.
-        row.Text = key == "description" || key.Contains("step:", StringComparison.Ordinal) ? text : TextNormalizer.ReplaceControls(text).Trim();
+        row.Text = key == "description" || key.Contains("step:", StringComparison.Ordinal) ? clean : TextNormalizer.ReplaceControls(clean).Trim();
         // Only the recipe's name is searched.
-        row.TextNormalized = unit.ContributionId is null && key == "name" ? TextNormalizer.Normalize(text) : null;
+        row.TextNormalized = unit.ContributionId is null && key == "name" ? TextNormalizer.Normalize(clean) : null;
     }
 
     // Removes the stored translations of texts that are gone, or whose original does not have the fingerprint they were made from.
@@ -397,7 +403,7 @@ public sealed class TranslationOrchestrator(
             if (ingredient.LabelsVerified || (ingredient.NameNl is null) == (ingredient.NameEn is null) || !named.TryGetValue(NameKey(ingredient.Id), out var name))
                 continue;
 
-            name = TextNormalizer.ReplaceControls(name).Trim();
+            name = TextNormalizer.ReplaceControls(InvisibleText.Remove(name)!).Trim();
             var normalized = TextNormalizer.Normalize(name);
             if (name.Length > RecipeRules.IngredientNameMax || normalized.Length == 0 || !taken.Add(normalized))
                 continue;

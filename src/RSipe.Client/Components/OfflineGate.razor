@@ -1,39 +1,80 @@
 @implements IDisposable
 @inject ApiStatus Api
+@inject IJSRuntime Js
 @inject IStringLocalizer<Strings> Text
 
-@* The gate for a page, or a part of a page, that needs the server: while the app is offline it shows the reason
-   instead of its content, and the content again when the connection is back. A page wraps its server-only part in
-   it and adds no connection code of its own. The reason is a plain note, read in the page's order. *@
+@* The gate for a page, or a part of a page, that needs the server: while the app is offline it shows the reason and
+   hides its content. The content stays in the page, so what was typed is there again when the connection is back.
+   A page wraps its server-only part in it, and loads a failed load again in OnBack. The wrapper takes no box
+   (css/app.css .offline-gate). A focus in the hidden content goes to the reason, and back (js/app.js rsipe.gate). *@
 
 @if (Api.IsUnreachable)
 {
-    if (Reason is not null)
-    {
-        @Reason
-    }
-    else
-    {
-        <p class="note" role="alert">@Text["NeedsConnection"]</p>
-    }
+    <p class="note" tabindex="-1" @ref="_reason">@(Reason ?? Text["NeedsConnection"])</p>
 }
-else
+@if (!Remove || !Api.IsUnreachable)
 {
-    @ChildContent
+    <div class="offline-gate" hidden="@Api.IsUnreachable">
+        @ChildContent
+    </div>
 }
 
 @code {
+    private ElementReference _reason;
+    // The connection state at the last change, and the one of the last render.
+    private bool _offline;
+    private bool _hidden;
+
     /// <summary>The server-only content, shown while the app is online.</summary>
     [Parameter]
     public RenderFragment? ChildContent { get; set; }
 
     /// <summary>The reason to show while offline, when the shared one does not fit the page.</summary>
     [Parameter]
-    public RenderFragment? Reason { get; set; }
+    public string? Reason { get; set; }
 
-    protected override void OnInitialized() => Api.Changed += OnChanged;
+    /// <summary>Runs when the connection is back: the page loads what failed.</summary>
+    [Parameter]
+    public EventCallback OnBack { get; set; }
+
+    /// <summary>Takes the content out of the page while offline, for content that must not live on hidden, such as the camera.</summary>
+    [Parameter]
+    public bool Remove { get; set; }
+
+    protected override void OnInitialized()
+    {
+        _offline = _hidden = Api.IsUnreachable;
+        Api.Changed += OnChanged;
+    }
 
     public void Dispose() => Api.Changed -= OnChanged;
 
-    private void OnChanged() => _ = InvokeAsync(StateHasChanged);
+    private void OnChanged() => _ = InvokeAsync(ShowAsync);
+
+    private async Task ShowAsync()
+    {
+        var back = _offline && !Api.IsUnreachable;
+        _offline = Api.IsUnreachable;
+        StateHasChanged();
+        if (back)
+        {
+            await OnBack.InvokeAsync();
+        }
+    }
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (_hidden == Api.IsUnreachable)
+            return;
+
+        _hidden = !_hidden;
+        if (_hidden)
+        {
+            await Js.InvokeVoidAsync("rsipe.gate.hid", _reason);
+        }
+        else
+        {
+            await Js.InvokeVoidAsync("rsipe.gate.shown");
+        }
+    }
 }

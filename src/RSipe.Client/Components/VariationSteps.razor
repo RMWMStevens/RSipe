@@ -1,9 +1,11 @@
 @inject IStringLocalizer<Strings> Text
+@inject IJSRuntime JS
 
 @* The steps of one variation on page 3 of the editor: the steps of the recipe, each with a button that
    replaces it for this variation, and the steps that only this variation has, each after the step it
    follows. A typed step text, or a step replaced or removed, reaches the page through OnChanged, because
-   the list of missing ingredients above the buttons is the page's. *@
+   the list of missing ingredients above the buttons is the page's. A control that goes away puts the
+   keyboard focus on what takes its place (the _focus field). *@
 
 <h2>@Text["VariationStepsTitle", Label]</h2>
 <p class="note">@Text["VariationStepsHelp", Label]</p>
@@ -35,7 +37,7 @@
                         {
                             <p class="note">@Text["VariationStepGone", Label]</p>
                         }
-                        <button type="button" class="button button-outline" @onclick="() => Replace(step, read)">@Text["VariationReplaceStep", number, Label]</button>
+                        <button type="button" id="vreplace-@step.Key" class="button button-outline" @onclick="() => Replace(step, read)">@Text["VariationReplaceStep", number, Label]</button>
                     </div>
                 </div>
             }
@@ -47,11 +49,13 @@
         </li>
     }
 </ol>
-<button type="button" class="button button-outline" @onclick="AddStep">+ @Text["VariationAddStep", Label]</button>
+<button type="button" id="vadd-step" class="button button-outline" @onclick="AddStep">+ @Text["VariationAddStep", Label]</button>
 
 @code {
     private readonly Dictionary<int, ElementReference> _texts = [];
     private int? _focusText;
+    // What else takes the keyboard focus after the next render, as a selector.
+    private string? _focus;
 
     [Parameter, EditorRequired]
     public RecipeDraft Draft { get; set; } = default!;
@@ -76,6 +80,12 @@
         {
             _focusText = null;
             await input.FocusAsync();
+        }
+
+        if (_focus is { } selector)
+        {
+            _focus = null;
+            await JS.InvokeVoidAsync("rsipe.focus", selector);
         }
     }
 
@@ -174,6 +184,10 @@
     {
         _texts.Remove(own.Step.Key);
         Variation.Steps.Remove(own);
+        // The "Replace step" button of the step it replaced or followed, else "Add a step": the add button comes later in the
+        // page, so it is the second choice of the one selector.
+        var near = own.Replaces ?? own.After ?? Draft.Steps.FirstOrDefault();
+        _focus = near is null ? "#vadd-step" : $"#vreplace-{near.Key}, #vadd-step";
         await OnChanged.InvokeAsync();
     }
 
@@ -188,5 +202,7 @@
     {
         var number = int.TryParse(value, System.Globalization.NumberStyles.None, System.Globalization.CultureInfo.InvariantCulture, out var parsed) ? parsed : 0;
         own.After = number >= 1 && number <= Draft.Steps.Count ? Draft.Steps[number - 1] : null;
+        // The step moved in the page, so its select was taken off and put back.
+        _focus = $"#vafter-{own.Step.Key}";
     }
 }

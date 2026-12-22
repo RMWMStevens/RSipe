@@ -1,5 +1,5 @@
-// Tests that app.js renews the freezer reminder only on a device that has it on, and only well after the start
-// (docs/features/freezer-reminders.md). js/push.js has its own tests (push.test.mjs).
+// Tests that app.js renews the push settings only on a device that has the freezer reminder or the invitation notices
+// on, and only well after the start (docs/features/freezer-reminders.md). js/push.js has its own tests (push.test.mjs).
 // Needs only Node. From the repo root: node --test tests/js/*.test.mjs
 import assert from 'node:assert/strict';
 import test from 'node:test';

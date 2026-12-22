@@ -476,6 +476,21 @@ public sealed class IngredientLineParserTests
     }
 
     [Theory]
+    [InlineData("200 g volkoren ...", "volkoren ...", "")]
+    [InlineData("200 g bloem …", "bloem ...", "")]
+    [InlineData("200 g volkoren ... meel", "volkoren ... meel", "")]
+    [InlineData("200 g bloem, ...", "", "...")]
+    public void Parse_GapInOrAfterTheName_StaysAndIsMarkedToCheck(string line, string name, string note)
+    {
+        var parsed = Parse(line);
+
+        Assert.Equal(200, parsed.Amount);
+        Assert.Equal(name, parsed.NewName);
+        Assert.Equal(note, parsed.Note);
+        Assert.True(parsed.ToCheck);
+    }
+
+    [Theory]
     [InlineData("... g bloem")]
     [InlineData("… g bloem")]
     public void Parse_GapWhereTheAmountStands_KeepsTheIngredientAndTheGapInTheNote(string line)

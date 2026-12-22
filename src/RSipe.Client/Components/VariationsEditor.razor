@@ -1,8 +1,10 @@
 @inject IStringLocalizer<Strings> Text
+@inject IJSRuntime JS
 
 @* The variations part of page 2 of the editor: each variation has a name and a list of changes to the
    ingredients (replace one, leave one out, add one). The steps of a variation are on page 3. Only one
-   change form is open at a time, because the ingredient form uses fixed element ids. *@
+   change form is open at a time, because the ingredient form uses fixed element ids. A button that goes
+   away puts the keyboard focus on what takes its place (the _focus field). *@
 
 <section class="variations" aria-labelledby="variations-title">
     <h2 id="variations-title">@Text[Single ? "ContributedTitle" : "VariationsTitle"]</h2>
@@ -52,20 +54,20 @@
                             {
                                 @SectionPick()
                                 <IngredientForm Line="_form" Catalogue="Catalogue" Movable="false" Title="@FormTitle(change.Kind, change.From)"
-                                                OnSave="SaveLine" OnCancel="Close" OnRemove="() => RemoveChange(variation, change)" />
+                                                OnSave="SaveLine" OnCancel="LeaveForm" OnRemove="() => RemoveChange(variation, change)" />
                             }
                             else if (change.Kind == VariationChangeKind.LeaveOut)
                             {
                                 <div class="change-row">
                                     <span class="change-text"><strong>@Text["VariationLeaveOutMark"]</strong> @FromName(change)</span>
-                                    <button type="button" class="round-button" aria-label="@Text["VariationRemoveChange", FromName(change)]" @onclick="() => RemoveChange(variation, change)">
+                                    <button type="button" id="change-@variation.Key-@changeIndex" class="round-button" aria-label="@Text["VariationRemoveChange", FromName(change)]" @onclick="() => RemoveChange(variation, change)">
                                         <BinIcon />
                                     </button>
                                 </div>
                             }
                             else
                             {
-                                <button type="button" class="line-button" @onclick="() => StartEdit(variation, change)">
+                                <button type="button" id="change-@variation.Key-@changeIndex" class="line-button" @onclick="() => StartEdit(variation, change)">
                                     <strong class="change-mark">@Text[change.Kind == VariationChangeKind.Replace ? "VariationReplaceMark" : "VariationAddMark"]</strong>
                                     <IngredientLineText Amount="change.To!.Amount" Unit="change.To.Unit" Ingredient="change.To.Name" Note="@change.To.Note" />
                                     @if (change.Kind == VariationChangeKind.Replace)
@@ -83,7 +85,7 @@
             @if (_active == variation && _picking)
             {
                 var free = FreeLines(variation);
-                <div class="line-form" role="group" aria-labelledby="variation-pick-title">
+                <div id="variation-pick" class="line-form" role="group" aria-labelledby="variation-pick-title" tabindex="-1">
                     <h4 id="variation-pick-title">@Text[_kind == VariationChangeKind.Replace ? "VariationReplaceWhich" : "VariationLeaveOutWhich"]</h4>
                     @if (free.Count == 0)
                     {
@@ -103,7 +105,7 @@
                         </div>
                     }
                     <div class="field-row">
-                        <button type="button" class="button button-outline" @onclick="Close">@Text["Close"]</button>
+                        <button type="button" class="button button-outline" @onclick="LeaveForm">@Text["Close"]</button>
                         @if (free.Count > 0)
                         {
                             <button type="button" class="button button-primary field-grow" @onclick="() => ConfirmPick(variation)">@Text[_kind == VariationChangeKind.Replace ? "Next" : "VariationLeaveOutConfirm"]</button>
@@ -114,14 +116,14 @@
             else if (_active == variation && _form is not null && _editing is null)
             {
                 @SectionPick()
-                <IngredientForm Line="_form" Catalogue="Catalogue" IsNew="true" Movable="false" Title="@FormTitle(_kind, _pending)" OnSave="SaveLine" OnCancel="Close" />
+                <IngredientForm Line="_form" Catalogue="Catalogue" IsNew="true" Movable="false" Title="@FormTitle(_kind, _pending)" OnSave="SaveLine" OnCancel="LeaveForm" />
             }
             else if (!IsOpen)
             {
                 <div class="field-row field-wrap">
-                    <button type="button" class="button button-outline" @onclick="() => StartPick(variation, VariationChangeKind.Replace)">+ @Text["VariationReplaceAction"]</button>
-                    <button type="button" class="button button-outline" @onclick="() => StartPick(variation, VariationChangeKind.LeaveOut)">+ @Text["VariationLeaveOutAction"]</button>
-                    <button type="button" class="button button-outline" @onclick="() => StartAdd(variation)">+ @Text["VariationAddAction"]</button>
+                    <button type="button" id="variation-Replace-@variation.Key" class="button button-outline" @onclick="() => StartPick(variation, VariationChangeKind.Replace)">+ @Text["VariationReplaceAction"]</button>
+                    <button type="button" id="variation-LeaveOut-@variation.Key" class="button button-outline" @onclick="() => StartPick(variation, VariationChangeKind.LeaveOut)">+ @Text["VariationLeaveOutAction"]</button>
+                    <button type="button" id="variation-Add-@variation.Key" class="button button-outline" @onclick="() => StartAdd(variation)">+ @Text["VariationAddAction"]</button>
                 </div>
             }
 
@@ -131,13 +133,13 @@
                     <p>@Text["VariationRemoveAsk", RecipeText.VariationName(Text, variation.Name)]</p>
                     <div class="field-row">
                         <button type="button" class="button button-danger-outline" @onclick="() => RemoveVariation(variation)">@Text["VariationRemove"]</button>
-                        <button type="button" class="button button-outline" @onclick="() => _removing = null">@Text["KeepIt"]</button>
+                        <button type="button" id="variation-keep-@variation.Key" class="button button-outline" @onclick="() => KeepVariation(variation)">@Text["KeepIt"]</button>
                     </div>
                 </div>
             }
             else if (!Single && !IsOpen)
             {
-                <button type="button" class="button button-danger-outline" @onclick="() => _removing = variation">@Text["VariationRemove"]</button>
+                <button type="button" id="variation-remove-@variation.Key" class="button button-danger-outline" @onclick="() => AskRemove(variation)">@Text["VariationRemove"]</button>
             }
         </div>
     }
@@ -146,7 +148,7 @@
     {
         @if (Draft.Variations.Count < RecipeRules.VariationsMax)
         {
-            <button type="button" class="button button-outline" @onclick="AddVariation">+ @Text["Variation"]</button>
+            <button type="button" id="add-variation" class="button button-outline" @onclick="AddVariation">+ @Text["Variation"]</button>
         }
         else
         {
@@ -166,6 +168,8 @@
     private LineDraft? _form;
     private VariationDraft? _removing;
     private int? _focusName;
+    // What else takes the keyboard focus after the next render, as a selector.
+    private string? _focus;
 
     [Parameter, EditorRequired]
     public RecipeDraft Draft { get; set; } = default!;
@@ -212,6 +216,35 @@
             _focusName = null;
             await input.FocusAsync();
         }
+
+        if (_focus is { } selector)
+        {
+            _focus = null;
+            await JS.InvokeVoidAsync("rsipe.focus", selector);
+        }
+    }
+
+    // Close or save of the picker or a form: it closes, and the change that was edited takes the focus, else the button
+    // that opened it.
+    private void LeaveForm()
+    {
+        if (_active is { } variation)
+        {
+            _focus = _editing is { } change ? $"#change-{variation.Key}-{variation.Changes.IndexOf(change)}" : $"#variation-{_kind}-{variation.Key}";
+        }
+        Close();
+    }
+
+    private void AskRemove(VariationDraft variation)
+    {
+        _removing = variation;
+        _focus = $"#variation-keep-{variation.Key}";
+    }
+
+    private void KeepVariation(VariationDraft variation)
+    {
+        _removing = null;
+        _focus = $"#variation-remove-{variation.Key}";
     }
 
     private string? Error(string field) =>
@@ -277,9 +310,12 @@
 
     private void RemoveVariation(VariationDraft variation)
     {
+        var at = Draft.Variations.IndexOf(variation);
         _names.Remove(variation.Key);
         Draft.Variations.Remove(variation);
         _removing = null;
+        var next = ListFocus.After(at, Draft.Variations.Count);
+        _focus = next >= 0 ? $"#variation-remove-{Draft.Variations[next].Key}" : "#add-variation";
     }
 
     private async Task StartPick(VariationDraft variation, VariationChangeKind kind)
@@ -290,6 +326,7 @@
         _kind = kind;
         _picking = true;
         _pick = FreeLines(variation) is [var first, ..] ? Draft.Lines.IndexOf(first) : -1;
+        _focus = _pick >= 0 ? "#variation-line" : "#variation-pick";
     }
 
     private void PickLine(ChangeEventArgs change) =>
@@ -304,7 +341,7 @@
         if (_kind == VariationChangeKind.LeaveOut)
         {
             variation.Changes.Add(new ChangeDraft(VariationChangeKind.LeaveOut, from, null));
-            Close();
+            LeaveForm();
             await OnChanged.InvokeAsync();
             return;
         }
@@ -339,6 +376,7 @@
         {
             _form.Section = Draft.Lines.Count > 0 ? Draft.Lines[^1].Section : null;
         }
+        _focus = "#line-form";
     }
 
     private async Task SaveLine(LineDraft line)
@@ -351,14 +389,17 @@
         {
             variation.Changes.Add(new ChangeDraft(_kind, _kind == VariationChangeKind.Replace ? _pending : null, line));
         }
-        Close();
+        LeaveForm();
         await OnChanged.InvokeAsync();
     }
 
     private async Task RemoveChange(VariationDraft variation, ChangeDraft change)
     {
+        var at = variation.Changes.IndexOf(change);
         variation.Changes.Remove(change);
         Close();
+        var next = ListFocus.After(at, variation.Changes.Count);
+        _focus = next >= 0 ? $"#change-{variation.Key}-{next}" : $"#variation-Replace-{variation.Key}";
         await OnChanged.InvokeAsync();
     }
 }

@@ -6,7 +6,7 @@ using RSipe.Lib.Week;
 
 namespace RSipe.Client.Components;
 
-/// <summary>The words of the week page and the add form that need a rule: a day's name, a count, the freeze note.</summary>
+/// <summary>The words of the week page and the add form that need a rule: a day's name, a count, the freeze note, the freshness note.</summary>
 public static class WeekText
 {
     /// <summary>"Today, Tue 15 Dec", "Tomorrow, Wed 16 Dec" or "Thu 17 Dec".</summary>

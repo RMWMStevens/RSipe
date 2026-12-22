@@ -12,7 +12,7 @@ public static class TextImportRouting
         /// <summary>The AI read the text: use its recipe.</summary>
         UseAiRecipe,
 
-        /// <summary>No AI is set up: the browser parser reads the text, without a notice.</summary>
+        /// <summary>No AI is set up, or Mistral refuses the key: the browser parser reads the text, without a notice.</summary>
         ReadOnDevice,
 
         /// <summary>The AI was not available: the browser parser reads the text, and the draft says so.</summary>

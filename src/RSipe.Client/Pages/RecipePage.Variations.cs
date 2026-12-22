@@ -1,4 +1,5 @@
 using Microsoft.AspNetCore.Components;
+using Microsoft.JSInterop;
 using RSipe.Client.Components;
 using RSipe.Client.Services;
 using RSipe.Lib.Cooking;
@@ -113,6 +114,18 @@ public partial class RecipePage
         if (_recipe is not null)
         {
             SetServings(servings);
+        }
+
+        // The question and the Remove button are gone: the picked variation ("Original" now) takes the focus, or the
+        // recipe's title when no variation is left and the picker is gone too.
+        if (_recipe is { Variations.Count: 0, ContributedVariations.Count: 0 })
+        {
+            await FocusTitleAsync();
+        }
+        else
+        {
+            StateHasChanged();
+            await JS.InvokeVoidAsync("rsipe.focus", ".variation-picker input:checked");
         }
     }
 

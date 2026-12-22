@@ -79,6 +79,18 @@ public sealed class RecipeListStore(BrowserStorage storage)
     }
 
     /// <summary>
+    /// Takes the pin that the server answered for one recipe, so a copy of it shows that pin too (<see cref="RecipeCopies"/>).
+    /// Does nothing when the list agrees or does not hold the recipe.
+    /// </summary>
+    public void SetPinned(int id, bool pinned)
+    {
+        if (Recipes?.FirstOrDefault(recipe => recipe.Id == id) is { } listed && listed.IsPinned != pinned)
+        {
+            Change(id, recipe => recipe with { PinnedAt = pinned ? DateTime.UtcNow : null });
+        }
+    }
+
+    /// <summary>
     /// Adds a recipe to the list when it is not in it, and keeps the copy on the device: another member's recipe the member just
     /// pinned or added, which the start screen then shows at once. Does nothing while no list is known.
     /// </summary>

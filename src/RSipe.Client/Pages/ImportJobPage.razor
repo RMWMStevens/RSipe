@@ -1,6 +1,6 @@
 @page "/recipes/import/{Id:int}"
 @using RSipe.Lib.Import
-@inject AccountStore Account
+@implements IDisposable
 @inject RecipeEditor Editor
 @inject RecipeApi Recipes
 @inject ImportApi Import
@@ -19,6 +19,7 @@
     <h1>@Words["ImportTitle"]</h1>
 </div>
 
+<OfflineGate OnBack="OnBackAsync">
 @if (_error is null)
 {
     <Loading Shape="LoadingShape.Lines" Label="@Words["JobOpening"]" />
@@ -27,12 +28,18 @@ else
 {
     <FieldError Id="import-error" Message="@_error" Announce="true" />
 }
+</OfflineGate>
 
 @code {
     [Parameter]
     public int Id { get; set; }
 
     private string? _error;
+    // The last load failed in a way that a new load can mend: it runs again when the connection is back.
+    private bool _failed;
+    private bool _disposed;
+
+    public void Dispose() => _disposed = true;
 
     protected override void OnAfterRender(bool firstRender)
     {
@@ -43,8 +50,13 @@ else
         }
     }
 
-    protected override async Task OnInitializedAsync()
+    protected override Task OnInitializedAsync() => LoadAsync();
+
+    private Task OnBackAsync() => _failed ? LoadAsync() : Task.CompletedTask;
+
+    private async Task LoadAsync()
     {
+        (_error, _failed) = (null, false);
         // The read, the catalogue and the grams per cup are asked together, so the page waits once.
         var readCall = Jobs.ReadAsync(Id);
         var catalogueCall = Recipes.IngredientsAsync();
@@ -52,6 +64,9 @@ else
         var read = await readCall;
         var catalogue = await catalogueCall;
         var grams = await gramsCall;
+        // The member left the page while it was reading: opening the draft now would take them away from where they are.
+        if (_disposed)
+            return;
 
         if (read.Outcome == ApiOutcome.SignedOut || catalogue.Outcome == ApiOutcome.SignedOut || grams.Outcome == ApiOutcome.SignedOut)
         {
@@ -68,12 +83,14 @@ else
 
         if (read.Outcome != ApiOutcome.Ok || read.Value?.Recipe is not { } recipe)
         {
-            _error = read.Outcome == ApiOutcome.Invalid ? AiReasonText.Of(Words, read.Value?.Reason) : Words["ErrAiFailed"];
+            _failed = read.Outcome != ApiOutcome.Invalid;
+            _error = _failed ? Words["ErrFailed"] : AiReasonText.Of(Words, read.Value?.Reason);
             return;
         }
 
         if (!catalogue.IsOk || !grams.IsOk)
         {
+            _failed = true;
             _error = Words["ErrCatalogue"];
             return;
         }

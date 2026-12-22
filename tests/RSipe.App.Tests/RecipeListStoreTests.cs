@@ -30,6 +30,33 @@ public sealed class RecipeListStoreTests
         Assert.Equal(Listed.AddHours(1), restarted.Recipes![1].PinnedAt);
     }
 
+    [Theory]
+    [InlineData(true)]
+    [InlineData(false)]
+    public void SetPinned_ListDiffersFromTheServer_TakesTheServersPinAndKeepsItOnTheDevice(bool pinned)
+    {
+        var store = new RecipeListStore(_storage);
+        store.Update([new RecipeSummary(1, "Soup", RecipeTypes.Dinner, 30, "Cook", false, true, ListedAt: Listed, PinnedAt: pinned ? null : Listed)]);
+
+        store.SetPinned(1, pinned);
+
+        Assert.Equal(pinned, store.Recipes![0].IsPinned);
+        var restarted = new RecipeListStore(_storage);
+        restarted.ReadCache();
+        Assert.Equal(pinned, restarted.Recipes![0].IsPinned);
+    }
+
+    [Fact]
+    public void SetPinned_ListAgrees_KeepsWhenItWasPinned()
+    {
+        var store = new RecipeListStore(_storage);
+        store.Update([new RecipeSummary(1, "Soup", RecipeTypes.Dinner, 30, "Cook", false, true, ListedAt: Listed, PinnedAt: Listed)]);
+
+        store.SetPinned(1, true);
+
+        Assert.Equal(Listed, store.Recipes![0].PinnedAt);
+    }
+
     [Fact]
     public void Remove_OneOfTwoRecipes_TakesItOut_AndKeepsTheCopyOnTheDevice()
     {

@@ -99,7 +99,7 @@
     // The recipe's lines as the freshness rule reads them, or null when the recipe is not available.
     private FreshLine[]? FreshLines() => Recipe is null
         ? null
-        : [.. Recipe.Ingredients.Select(line => new FreshLine(line.Ingredient.Id, IngredientText.Name(line.Ingredient, null, Unit.None, RecipeText.Language), line.DaysFresh))];
+        : [.. Recipe.Ingredients.Select(line => new FreshLine(line.Ingredient.Id, RecipeText.IngredientName(line.Ingredient, null, Unit.None), line.DaysFresh))];
 
     private async Task SavedAsync(WeekMeal meal)
     {

@@ -11,8 +11,9 @@ namespace RSipe.Client.Services;
 /// <summary>
 /// Sends one API call and turns the answer into an <see cref="ApiResult{T}"/> instead of throwing,
 /// for the client's API classes (such as <see cref="RecipeApi"/> and <see cref="WeekApi"/>).
-/// A network error, a time-out or a 503 also marks the app offline in the <see cref="ApiStatus"/>. A 4xx
-/// is an answer from the server and does not.
+/// A network error, a time-out or a status of <see cref="ApiStatus.IsDown"/> is also reported to the
+/// <see cref="ApiStatus"/>, which then checks the health. A 4xx is an answer from the server and is not, and neither is a
+/// 503 with a problem body: the app itself sent it.
 /// </summary>
 internal static class ApiCall
 {
@@ -44,22 +45,23 @@ internal static class ApiCall
                 case HttpStatusCode.Conflict when readConflict is not null:
                     return await readConflict(response);
                 default:
-                    if (OfStatus<T>(response.StatusCode, response.Headers.RetryAfter?.Delta) is { } known)
+                    // A 503 with a problem body is the app's own answer (the mail could not be sent). A server that is down sends HTML.
+                    if (ApiStatus.IsDown((int)response.StatusCode)
+                        && !(response.StatusCode == HttpStatusCode.ServiceUnavailable && response.Content.Headers.ContentType?.MediaType == "application/problem+json"))
                     {
-                        if (known.Outcome == ApiOutcome.Unavailable)
-                        {
-                            status.ReportFailedCall();
-                        }
-
-                        return known;
+                        status.ReportFailedCall();
                     }
+
+                    if (OfStatus<T>(response.StatusCode, response.Headers.RetryAfter?.Delta) is { } known)
+                        return known;
+
                     logger.LogWarning("The API answered {StatusCode}", (int)response.StatusCode);
                     return Failed<T>();
             }
         }
         catch (Exception exception) when (exception is HttpRequestException or OperationCanceledException)
         {
-            // A network error or a time-out: the app counts as offline. A JsonException is a server bug, not offline.
+            // A network error or a time-out: maybe offline. A JsonException is a server bug, not offline.
             status.ReportFailedCall();
             logger.LogWarning(exception, "The API could not be reached");
             return Failed<T>();

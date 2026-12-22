@@ -13,7 +13,6 @@ namespace RSipe.Client.Components;
 public abstract class PopupMenuBase : ComponentBase, IDisposable
 {
     private PopupHistory _history = default!;
-    private bool _focusInside;
     private FocusTarget _focusAfterRender;
 
     private enum FocusTarget
@@ -28,6 +27,9 @@ public abstract class PopupMenuBase : ComponentBase, IDisposable
 
     /// <summary>True while the menu is open.</summary>
     protected bool IsOpen { get; private set; }
+
+    /// <summary>True while the focus is on the button or in the menu.</summary>
+    protected bool FocusInside { get; set; }
 
     [Inject]
     private NavigationManager Navigation { get; set; } = default!;
@@ -113,16 +115,16 @@ public abstract class PopupMenuBase : ComponentBase, IDisposable
         }
     }
 
-    protected void OnFocusIn() => _focusInside = true;
+    protected void OnFocusIn() => FocusInside = true;
 
     // Focus that leaves the wrapper (Tab away) closes the menu, so the open menu never covers the
     // element with the focus. Focus that moves inside the wrapper sends focusout, then focusin:
     // after the yield, focusin has run.
     protected async Task OnFocusOutAsync()
     {
-        _focusInside = false;
+        FocusInside = false;
         await Task.Yield();
-        if (!_focusInside && IsOpen)
+        if (!FocusInside && IsOpen)
         {
             Dismiss();
         }

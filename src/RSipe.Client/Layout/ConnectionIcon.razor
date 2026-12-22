@@ -55,7 +55,7 @@
         if (_focusTitle)
         {
             _focusTitle = false;
-            // The button and the dialog leave the page with the icon, so the focus would fall to the body:
+            // The button and the dialog left the page with the icon, so the focus would fall to the body:
             // put it on the title link.
             await JS.InvokeVoidAsync("rsipe.focus", ".app-title");
         }
@@ -65,11 +65,17 @@
 
     private void OnChanged()
     {
-        // The connection came back while the panel was open: close it with its history entry. The focus moves
-        // to the title link after the render, because the dialog that had it leaves the page with the icon.
-        if (!Api.IsUnreachable && IsOpen)
+        // The connection came back while the icon or its panel had the focus or the panel was open: close the
+        // panel with its history entry. The focus moves to the title link after the render, because the icon
+        // leaves the page.
+        if (!Api.IsUnreachable && (IsOpen || FocusInside))
         {
-            Dismiss();
+            if (IsOpen)
+            {
+                Dismiss();
+            }
+
+            FocusInside = false;
             _focusTitle = true;
         }
 

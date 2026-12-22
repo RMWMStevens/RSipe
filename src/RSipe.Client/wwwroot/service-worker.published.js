@@ -3,8 +3,9 @@
 // 1. A new version waits until the app sends SKIP_WAITING (a tap on the update banner) or APPLY_IF_ALONE (js/update.js).
 // 2. Asset URLs resolve against the site root, because the asset list names them app/_framework/...
 // 3. Only requests under /app/ go through the cache, and the photos of recipes (below).
-// 4. It shows the freezer reminders and the group invitations that the server pushes. A tap on a reminder opens the week
-//    page, a tap on an invitation the Groups page, and its Accept and Decline buttons answer it.
+// 4. It shows the freezer reminders, the group invitations and the photo import notices that the server pushes. A tap on
+//    a reminder opens the week page, on an invitation the Groups page, on a photo import notice Home; an invitation's
+//    Accept and Decline buttons answer it.
 //
 // A photo of a recipe that the app kept for offline use (js/copies.js, cache `rsipe-photos`) is answered from there, else from
 // the network. A photo's path holds its random name, which changes with the photo, so a kept answer is never stale.
@@ -96,8 +97,8 @@ function onPush(event) {
     event.waitUntil(self.registration.showNotification(message.title || 'RSipe', options));
 }
 
-// A tap on a reminder opens the week page; a tap on an invitation opens the Groups page, and a button answers the
-// invitation here. A window that shows the page already comes forward; any other window of the app keeps its page,
+// A tap on a reminder opens the week page; a tap on a photo import notice opens Home; a tap on an invitation opens the
+// Groups page, and a button answers the invitation here. A window that shows the page already comes forward; any other window of the app keeps its page,
 // so nothing typed there is lost.
 function onNotificationClick(event) {
     event.notification.close();

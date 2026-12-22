@@ -91,7 +91,7 @@ else
         <h2>@Text["SigningOutTitle"]</h2>
         @if (Api.IsUnreachable)
         {
-            <p class="note" role="alert">@Text["NeedsConnection"]</p>
+            <p class="note">@Text["NeedsConnection"]</p>
         }
         <button type="button" class="button button-outline button-wide" aria-disabled="@(_busy || Api.IsUnreachable ? "true" : null)" @onclick="SignOutAsync">@Text["SignOut"]</button>
         <button type="button" class="button button-outline button-wide" aria-disabled="@(_busy || Api.IsUnreachable ? "true" : null)" aria-describedby="sign-out-all-help" @onclick="SignOutEverywhereAsync">@Text["SignOutEverywhere"]</button>

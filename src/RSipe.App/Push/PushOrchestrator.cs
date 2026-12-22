@@ -1,3 +1,4 @@
+using System.Text.Json;
 using Microsoft.EntityFrameworkCore;
 using RSipe.App.Hosting;
 using RSipe.App.Login;
@@ -9,7 +10,7 @@ namespace RSipe.App.Push;
 
 /// <summary>
 /// Keeps the server's VAPID keys and each device's push subscription, finds the devices of a member that get a push now,
-/// and sends to one device. See docs/features/freezer-reminders.md.
+/// and sends to one device or to each of them. See docs/features/freezer-reminders.md.
 /// </summary>
 public sealed class PushOrchestrator(RSipeDbContext database, IPushSender sender, TimeProvider clock, ILogger<PushOrchestrator> logger)
 {
@@ -62,13 +63,6 @@ public sealed class PushOrchestrator(RSipeDbContext database, IPushSender sender
     public Task<int> RemoveAsync(int sessionId, CancellationToken cancellationToken) =>
         database.PushSubscriptions.Where(row => row.SessionId == sessionId).ExecuteDeleteAsync(cancellationToken);
 
-    /// <summary>Deletes a subscription that the push service dropped (it answered 404 or 410).</summary>
-    public async Task DropAsync(int subscriptionId, CancellationToken cancellationToken)
-    {
-        await database.PushSubscriptions.Where(row => row.Id == subscriptionId).ExecuteDeleteAsync(cancellationToken);
-        logger.LogInformation("Push subscription {SubscriptionId} deleted: the push service dropped it", subscriptionId);
-    }
-
     /// <summary>
     /// The devices of a member that get a push now: a subscription whose session is not past <see cref="Sessions.Lifetime"/>.
     /// <paramref name="invitesOnly"/> keeps only the subscriptions that turned invitation notices on.
@@ -93,17 +87,48 @@ public sealed class PushOrchestrator(RSipeDbContext database, IPushSender sender
 
     /// <summary>
     /// Sends one device its payload. A device the push service dropped (404 or 410) is deleted. Returns the outcome, so
-    /// the caller logs it; a dropped device is already logged by <see cref="DropAsync"/>.
+    /// the caller logs it; a dropped device is already logged.
     /// </summary>
     public async Task<PushOutcome> SendToAsync(PushSubscription device, VapidKeys keys, byte[] payload, TimeSpan timeToLive, CancellationToken cancellationToken)
     {
         var outcome = await sender.SendAsync(new PushTarget(device.Endpoint, device.P256dh, device.Auth), keys, payload, timeToLive, cancellationToken);
         if (outcome == PushOutcome.Gone)
         {
-            await DropAsync(device.Id, cancellationToken);
+            await database.PushSubscriptions.Where(row => row.Id == device.Id).ExecuteDeleteAsync(cancellationToken);
+            logger.LogInformation("Push subscription {SubscriptionId} deleted: the push service dropped it", device.Id);
         }
 
         return outcome;
+    }
+
+    /// <summary>
+    /// Sends each of the devices its own message, and logs the outcome with <paramref name="notice"/> naming the push.
+    /// A device whose push fails is logged and the others still get theirs.
+    /// </summary>
+    public async Task SendToAllAsync(
+        IReadOnlyList<PushSubscription> devices,
+        Func<string, PushMessage> messageFor,
+        TimeSpan timeToLive,
+        string notice,
+        CancellationToken cancellationToken)
+    {
+        var keys = await KeysAsync(cancellationToken);
+        foreach (var device in devices)
+        {
+            var payload = JsonSerializer.SerializeToUtf8Bytes(messageFor(device.Language), PushMessageJsonContext.Default.PushMessage);
+            try
+            {
+                var outcome = await SendToAsync(device, keys, payload, timeToLive, cancellationToken);
+                if (outcome != PushOutcome.Gone)
+                {
+                    logger.LogInformation("{Notice} to subscription {SubscriptionId}: {Outcome}", notice, device.Id, outcome);
+                }
+            }
+            catch (Exception exception) when (exception is not OperationCanceledException)
+            {
+                logger.LogError(exception, "{Notice} to subscription {SubscriptionId} failed", notice, device.Id);
+            }
+        }
     }
 
     private Task<VapidKeys?> ReadKeysAsync(CancellationToken cancellationToken) =>

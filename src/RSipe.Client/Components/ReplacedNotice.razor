@@ -1,6 +1,7 @@
 @using RSipe.Lib.Ingredients
 @inject RecipeApi Recipes
 @inject RecipeCopies Copies
+@inject AccountStore Account
 @inject IStringLocalizer<IngredientStrings> Words
 
 @* The note an author sees once, under the title, after the admin replaced an ingredient in their recipe or contributed variation.
@@ -44,6 +45,10 @@
     [Parameter]
     public EventCallback OnClosed { get; set; }
 
+    /// <summary>Called when OK got a 401 and the member was signed out, so the page leaves the recipe for the sign-in form.</summary>
+    [Parameter]
+    public EventCallback OnSessionEnded { get; set; }
+
     // Another recipe, or the recipe again after a close, starts open.
     private int _shownFor;
 
@@ -74,6 +79,16 @@
         try
         {
             var result = await Recipes.CloseReplacedAsync(RecipeId);
+            if (result.Outcome == ApiOutcome.SignedOut)
+            {
+                if (await Account.SessionEndedAsync())
+                {
+                    await OnSessionEnded.InvokeAsync();
+                }
+
+                return;
+            }
+
             _closed = result.IsOk;
             _failed = !result.IsOk;
             if (result.IsOk)

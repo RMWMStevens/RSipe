@@ -1,3 +1,4 @@
+/* The share panel (Components/ShareDialog.razor): a sheet at the bottom of a phone, a card on a wide screen. */
 .share-dialog {
     box-sizing: border-box;
     width: 100%;
@@ -32,6 +33,8 @@
     margin: 0;
 }
 
+/* "Delete this recipe?" (Components/DeleteRecipeDialog.razor) is a share dialog with its padding on the inner element, so a tap
+   on the dimmed page is a click on the dialog itself and a tap inside it is not. */
 .delete-dialog {
     padding: 0;
 }
@@ -145,10 +148,12 @@
     border-radius: 14px;
 }
 
+/* Empty, the live region stays on the page so a screen reader announces its text; a negative margin takes back the gap above it. */
 .share-status:empty {
     margin-top: -1rem;
 }
 
+/* The "New link" button: a neutral edge, so "Stop sharing" is the one that looks serious. */
 .button-outline-edge,
 .button-outline-edge:hover {
     color: var(--text);
@@ -156,6 +161,7 @@
     border-color: var(--edge);
 }
 
+/* Text that shows only on paper; css/print.css shows it. */
 .print-only {
     display: none;
 }
@@ -223,6 +229,8 @@
     font-size: 0.9375rem;
 }
 
+/* A photo import's card on Home (Components/ImportJobCards.razor): the card, and under it the Try again and Remove buttons. A card
+   that reads is not a link, so it keeps the card's look without the hover. Its state is in words, not in colour. */
 .import-jobs {
     margin-bottom: 0.5rem;
 }
@@ -247,10 +255,16 @@
     display: none;
 }
 
+/* The clock before the ready-in time on a card. */
 .meta-icon {
     flex: none;
 }
 
+/*
+ * The line above the cards (Pages/RecipeList.razor): how many recipes there are, and the sort button, which opens a
+ * menu with the .popup-menu and .choice-option rules of menus-and-settings.css (Components/RecipeSortMenu.razor).
+ * Palette variables only.
+ */
 .list-head {
     display: flex;
     align-items: center;
@@ -259,6 +273,7 @@
     margin-bottom: -0.25rem;
 }
 
+/* The chips "All · Mine · Others" above the list (Pages/RecipeList.razor): radio chips, the look of .choice. */
 .owner-choice {
     min-width: 0;
     margin: 0;
@@ -278,6 +293,8 @@
     margin-left: auto;
 }
 
+/* The wrapper takes focus only so a press on the backdrop or on the menu's padding keeps the focus inside it: otherwise the
+   focus-out closes the menu before the backdrop's click. It shows no ring. */
 .sort:focus,
 .more:focus,
 .filters-wrap:focus {
@@ -301,6 +318,7 @@
     cursor: pointer;
 }
 
+/* Open: the thicker accent edge of a pressed button (as the Filters button); the padding keeps the size. */
 .sort-button[aria-expanded="true"] {
     padding: 0 calc(0.875rem - 1px);
     border: 2px solid var(--accent);
@@ -321,6 +339,7 @@
     flex: none;
 }
 
+/* The "Pinned" row: small cards that scroll sideways, a card on each snap point. */
 .pinned-title {
     margin: 0 0 0.5rem;
     font-size: 0.9375rem;
@@ -362,6 +381,7 @@
     background: var(--border);
 }
 
+/* The row clips its content, so the ring goes inside the card. */
 .pin-card:focus-visible {
     outline-offset: -3px;
 }
@@ -376,6 +396,7 @@
     background: var(--border);
 }
 
+/* A recipe without a photo: a plain tile, with no letter. */
 .pin-card-tile {
     background: var(--selected);
 }
@@ -390,6 +411,10 @@
     align-self: flex-start;
 }
 
+/*
+ * Photos (docs/features/photos.md). All of them are decorative next to the name, except the editor's
+ * preview. Not printed (css/print.css).
+ */
 .recipe-card.has-photo {
     display: grid;
     grid-template-columns: 72px 1fr;
@@ -397,6 +422,7 @@
     gap: 0.25rem 0.75rem;
 }
 
+/* Everything but the photo goes in the text column, also a row the card adds (the food rules mark). */
 .recipe-card.has-photo > :not(.recipe-card-photo) {
     grid-column: 2;
 }
@@ -466,6 +492,9 @@
     opacity: 0.6;
 }
 
+/* The photo picker tile (Components/PhotoTile.razor): the label of a hidden file input, so a click or Enter opens the
+   picker and the keyboard and a screen reader reach the input. The import's add tile (Pages/ImportPage.razor) and the
+   editor's empty photo field (Components/PhotoField.razor). */
 .photo-tile {
     position: relative;
     display: flex;
@@ -512,6 +541,8 @@
     color: var(--accent);
 }
 
+/* The picked pages of a photo import (Pages/ImportPage.razor): thumbnails in page order, each with its number and a
+   remove button, then the tile for the next page while there is room. */
 .photo-pages {
     display: grid;
     grid-template-columns: repeat(3, minmax(0, 1fr));
@@ -548,6 +579,7 @@
     text-align: center;
 }
 
+/* The remove button: a 32 px circle you see, inside the 44 px target. */
 .photo-page-remove {
     position: absolute;
     top: 0;
@@ -575,6 +607,7 @@
     background: var(--bg);
 }
 
+/* The add tile inside the list takes the height of a thumbnail, not the 128 px of the big tile. */
 .photo-pages .photo-tile {
     min-height: 0;
     height: 100%;
@@ -582,6 +615,7 @@
     padding: 0.5rem;
 }
 
+/* Text and an edge in the same colour, so the badge does not rely on colour alone. */
 .badge-draft {
     padding: 0.125rem 0.5rem;
     border: 1px solid var(--draft);
@@ -592,6 +626,7 @@
     vertical-align: middle;
 }
 
+/* Search and filters on the start screen. */
 .search {
     display: flex;
     flex-direction: column;

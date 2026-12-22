@@ -35,7 +35,7 @@ internal static partial class PhotoScript
 
     /// <summary>
     /// Sends a prepared photo to the address with PUT. Returns the status code and the answer's text,
-    /// separated by a tab; the status is 0 when there was no answer.
+    /// separated by a tab; the status is 0 when there was no answer. An empty text when the photo is not kept any more.
     /// </summary>
     [JSImport("upload", Module)]
     public static partial Task<string> UploadAsync(string handle, string url);
@@ -46,7 +46,7 @@ internal static partial class PhotoScript
     /// than the room left, else "ok", then one line per kept file: its handle and preview address, separated by a tab.
     /// </summary>
     [JSImport("addImportPhotos", Module)]
-    public static partial Task<string> AddImportPhotosAsync(string inputId, int room);
+    public static partial string AddImportPhotos(string inputId, int room);
 
     /// <summary>Forgets one picked page of the import and frees its preview.</summary>
     [JSImport("removeImportPhoto", Module)]
@@ -55,9 +55,8 @@ internal static partial class PhotoScript
     /// <summary>
     /// The photo import: shrinks the kept pages, in the order of the handles (comma-separated), to one JPEG each and sends
     /// them to the address with POST, as one body, with the picked language as the X-RSipe-Language header when it is not
-    /// null. Returns an empty text when there is no page, "+" when there are more than three and "!" when the browser can't
-    /// read one; else the status code (0 when there was no answer), the <c>Retry-After</c> text and the answer's text,
-    /// separated by tabs. The pages stay kept, so a failed send can be tried again.
+    /// null. Returns "!" when the browser can't read a page; else the status code (0 when there was no answer), the
+    /// <c>Retry-After</c> text and the answer's text, separated by tabs. The pages stay kept, so a failed send can be tried again.
     /// </summary>
     [JSImport("sendImportPhotos", Module)]
     public static partial Task<string> SendImportPhotosAsync(string url, string? language, string handles);

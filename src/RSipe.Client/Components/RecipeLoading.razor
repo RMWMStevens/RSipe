@@ -25,11 +25,11 @@
 @* The same wrappers as the loaded page (RecipePage.razor), so the wide grid of css/wide-layout.css places the tiles and
    the shapes and the page does not jump when the recipe arrives. *@
 <div class="recipe-body">
-<div class="recipe-facts">
-    <RecipeTiles Types="Known.Types" ReadyInMinutes="Known.ReadyInMinutes" />
-</div>
+    <div class="recipe-facts">
+        <RecipeTiles Types="Known.Types" ReadyInMinutes="Known.ReadyInMinutes" />
+    </div>
 
-<Loading Shape="LoadingShape.Recipe" Label="@Text["LoadingRecipe"]" />
+    <Loading Shape="LoadingShape.Recipe" Label="@Text["LoadingRecipe"]" />
 </div>
 
 @code {

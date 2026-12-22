@@ -85,6 +85,9 @@ public sealed partial class MotionCssTests(AppFactory factory) : IClassFixture<A
         var css = await CssAsync();
 
         Assert.Matches(@"\.app-main\.page-motion\s*>\s*:not\([^)]*\.loading[^)]*\.no-enter[^)]*\)\s*\{\s*animation:\s*motion-page-enter", css);
+        // The recipe page's wrapper does not move as one block: its children do, so its loading shapes and facts stay still.
+        Assert.Matches(@"\.app-main\.page-motion\s*>\s*\.recipe-body\s*>\s*:not\(\.loading, \.no-enter\),", css);
+        Assert.Matches(@"\.app-main\.page-motion\s*>\s*:not\([^)]*\.recipe-body[^)]*\)\s*\{", css);
     }
 
     // The light band over the loading shapes does not move under "reduce motion" (docs/features/loading.md).
