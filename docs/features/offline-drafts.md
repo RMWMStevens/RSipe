@@ -1,6 +1,6 @@
 # Offline drafts
 
-A new recipe can be typed and saved without a connection, and so can a change to a recipe the device has a [copy](offline-recipes.md) of. It shows as "Not sent yet", opens, cooks and goes on the shopping list, and is sent by itself when the connection is back. Typed text also survives a reload or a closed app. Reading recipes offline is [Offline recipes](offline-recipes.md).
+A new recipe can be typed, or [imported from pasted text](import.md), and saved without a connection, and so can a change to a recipe the device has a [copy](offline-recipes.md) of. It shows as "Not sent yet", opens, cooks and goes on the shopping list, and is sent by itself when the connection is back. Typed text also survives a reload or a closed app. Reading recipes offline is [Offline recipes](offline-recipes.md).
 
 ## A save
 
@@ -75,7 +75,7 @@ When the create lands, the recipe goes on under the server's id: the shopping li
 
 ## The ingredient list
 
-The editor's ingredient field and the import's cups need the catalogue. The device keeps the ingredient names and the grams per cup (`KeptIngredients`), fetched at most once a day in the background. Without a connection, or with no answer, the kept list is used.
+The editor's ingredient field and the import's cups need the catalogue. The device keeps the ingredient names and the grams per cup (`KeptIngredients`), fetched in the background at most once a day, and also when no grams per cup are kept yet. Without a connection, or with no answer, the kept list is used.
 
 With a connection, the screens that need the ingredient names (the editor, the imports, the search filters, the food rules and the admin pages that pick an ingredient) share one list in memory, so it is asked once ([record 3 of Loading](../decisions/20261215-loading.md#3-does-the-app-keep-the-ingredient-list-in-memory)). It is asked again:
 

@@ -102,6 +102,20 @@ test('in a part inside another one the focus waits until the element shows', () 
     assert.deepEqual(focused.at(-1), ['field', false]);
 });
 
+// The Import page's link and photo panels have their own gate, also while the text tab is open.
+test('a gate in a closed part leaves the focus alone', () => {
+    const titled = [];
+    const { page, element, focused } = runPage({ title: { focus: () => titled.push('title') } });
+    const reason = element('reason');
+    reason.hidden = true;
+
+    page.rsipe.gate.hid(reason);
+    page.rsipe.gate.shown();
+
+    assert.deepEqual(focused, []);
+    assert.deepEqual(titled, []);
+});
+
 test('a dialog in a hidden part closes', () => {
     let closed = 0;
     const { page, element } = runPage({ dialogs: [{ close: () => closed++ }] });

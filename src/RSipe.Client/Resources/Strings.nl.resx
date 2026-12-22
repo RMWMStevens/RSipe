@@ -160,7 +160,7 @@
     <value>Hiervoor is een verbinding nodig.</value>
   </data>
   <data name="OfflineWorks" xml:space="preserve">
-    <value>Je kunt de recepten lezen die op dit apparaat zijn bewaard, ze koken, de boodschappenlijst gebruiken en recepten maken en wijzigen. Wat je opslaat wordt verstuurd zodra er verbinding is.</value>
+    <value>Je kunt de recepten lezen die op dit apparaat zijn bewaard, ze koken, de boodschappenlijst gebruiken, recepten maken (ook uit geplakte tekst) en ze wijzigen. Wat je opslaat wordt verstuurd zodra er verbinding is.</value>
   </data>
   <data name="OfflineWaitingNone" xml:space="preserve">
     <value>Er staan geen wijzigingen klaar om te versturen.</value>

@@ -218,6 +218,20 @@ public sealed class ImportClientTests
         Assert.Equal(ApiOutcome.Failed, result.Outcome);
     }
 
+    [Fact]
+    public async Task Text_WithoutAConnection_AsksNoServer_AndIsReadOnTheDevice()
+    {
+        // The stand-in server would answer Ok, so Unavailable says it was not asked.
+        var server = new Answer(HttpStatusCode.OK, AiBody(new AiImportAnswer(null, null)));
+        var http = new HttpClient(server) { BaseAddress = new Uri("http://localhost") };
+        var api = new ImportApi(http, NullLogger<ImportApi>.Instance, new OutboxKit.FakeStatus { Unreachable = true }, RecipeKit.Kept());
+
+        var result = await api.TextAsync("2 eggs");
+
+        Assert.Equal(ApiOutcome.Unavailable, result.Outcome);
+        Assert.Equal(TextImportRouting.Decision.ReadOnDeviceWithNotice, TextImportRouting.Decide(result));
+    }
+
     private static string AiBody(AiImportAnswer answer) => JsonSerializer.Serialize(answer, RSipeJsonContext.Default.AiImportAnswer);
 
     [Fact]
