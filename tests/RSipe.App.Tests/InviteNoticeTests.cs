@@ -130,7 +130,7 @@ public sealed class InviteNoticeTests : IAsyncLifetime
         Assert.Equal($"rsipe-invite-{_group}", root.GetProperty("tag").GetString());
         Assert.Equal(_group, invite.GetProperty("groupId").GetInt32());
         string[] words = [.. new[] { "accept", "decline", "accepted", "declined" }.Select(name => invite.GetProperty(name).GetString()!)];
-        Assert.Equal(["Accepteren", "Weigeren", "Je zit nu in Home.", "Uitnodiging geweigerd."], words);
+        Assert.Equal(["Accepteren", "Weigeren", "Je zit nu in Home.", "Uitnodiging afgewezen."], words);
         Assert.False(string.IsNullOrEmpty(invite.GetProperty("failed").GetString()));
     }
 

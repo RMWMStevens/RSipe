@@ -1966,7 +1966,7 @@
     <value>Je zit nu in {0}.</value>
   </data>
   <data name="GroupDeclined" xml:space="preserve">
-    <value>Uitnodiging geweigerd.</value>
+    <value>Uitnodiging afgewezen.</value>
   </data>
   <data name="GroupInvitationOne" xml:space="preserve">
     <value>1 uitnodiging</value>

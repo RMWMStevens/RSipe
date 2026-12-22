@@ -40,6 +40,12 @@ public sealed class InviteNoticeTextTests
             (notice.GroupId, notice.Accept, notice.Decline, notice.Accepted, notice.Declined));
     }
 
+    [Theory]
+    [InlineData("en", "Your answer did not reach RSipe.")]
+    [InlineData("nl", "Je antwoord kwam niet aan bij RSipe.")]
+    public void Notice_SaysThatAFailedAnswerDidNotArrive(string language, string failed) =>
+        Assert.Equal(failed, InviteNoticeText.Notice(language, 3, "Home").Failed);
+
     [Fact]
     public void Notice_LongestNamesAndLetters_StaysUnderThePushLimit()
     {

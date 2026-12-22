@@ -9,9 +9,9 @@ public static class ImportNoticeText
     /// <summary>The page a tap opens: Home, under the app's base path.</summary>
     public const string Opens = "/app/";
 
-    // The failed title is not "Recipe could not be read": Chrome on Android showed its own "Possible spam" warning in place of that
-    // push (live check 2026-12-21, docs/features/photo-import.md). The warning comes from Chrome's own on-device check, not from this
-    // app; what it reacts to is not documented.
+    // Check new push words on a phone first (docs/features/group-invitation-notices.md, "Checks"): Chrome on Android shows its own
+    // "Possible spam" warning in place of some, such as the failed title "Recipe could not be read" and most bodies that name a
+    // reason. The check is Chrome's own, on the device; what it reacts to is not documented.
     public static string Title(string language, bool done) => (language == "nl", done) switch
     {
         (true, true) => "Recept klaar om te controleren",
@@ -25,7 +25,7 @@ public static class ImportNoticeText
     {
         var nl = language == "nl";
         if (!done)
-            return nl ? "Kies de foto's opnieuw." : "Pick the photos again.";
+            return nl ? "Open RSipe om te zien waarom." : "Open RSipe to see why.";
 
         return string.IsNullOrWhiteSpace(recipeName) ? (nl ? "Recept van foto" : "Recipe from photo") : recipeName.Trim();
     }

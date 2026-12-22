@@ -149,7 +149,7 @@ const invitePush = {
     title: 'You are invited to Home',
     body: 'With Anna and Ben.',
     tag: 'rsipe-invite-3',
-    invite: { groupId: 3, accept: 'Accept', decline: 'Decline', accepted: 'You are now in Home.', declined: 'Invitation declined.', failed: 'Could not answer. Tap to open RSipe.' },
+    invite: { groupId: 3, accept: 'Accept', decline: 'Decline', accepted: 'You are now in Home.', declined: 'Invitation declined.', failed: 'Your answer did not reach RSipe.' },
 };
 
 // Shows the invitation, and returns what it was shown with and the worker to tap it on.
@@ -249,7 +249,7 @@ for (const [name, options] of [['offline', { offline: true }], ['signed out', { 
             const did = await worker.tap(shown, action);
 
             const outcome = did.shown[1];
-            assert.equal(outcome.title, 'Could not answer. Tap to open RSipe.');
+            assert.equal(outcome.title, 'Your answer did not reach RSipe.');
             assert.equal(outcome.actions, undefined);
             assert.deepEqual(outcome.data, { opens: '/app/account/groups' });
 
