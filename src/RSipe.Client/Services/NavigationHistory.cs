@@ -3,7 +3,7 @@ using Microsoft.AspNetCore.Components;
 namespace RSipe.Client.Services;
 
 /// <summary>
-/// Moves to a page of the app without stacking history entries (docs/features/navigation.md). A plain link or
+/// Moves to a page of the app without stacking history entries (docs/features/history-after-a-save.md). A plain link or
 /// <c>NavigateTo</c> pushes an entry, so the back button to Recipes from a recipe leaves start, recipe and start, and the phone's Back
 /// on the start screen goes to the recipe instead of leaving the app.
 /// </summary>
@@ -20,7 +20,7 @@ internal static class NavigationHistory
 
     /// <summary>
     /// Goes to <paramref name="address"/>, relative to the base address. When the entry before this one is that address, it goes
-    /// back to it. Else this entry takes the place of the address. For a page that leads on to a page of its own history (the
+    /// back to it. Else the address takes the place of this entry. For a page that leads on to a page of its own history (the
     /// import, to the new recipe it filled): the entry it came from must not stay behind it.
     /// </summary>
     public static void BackOrReplace(this NavigationManager navigation, string address) =>
@@ -48,12 +48,6 @@ internal static class NavigationHistory
     {
         var depth = BrowserHistory.EditorDepth();
         var before = BrowserHistory.EditorBefore();
-        if (depth == 0)
-        {
-            navigation.NavigateTo(address, replace: true);
-            return;
-        }
-
         if (before is null)
         {
             if (depth > 1)

@@ -34,7 +34,7 @@ Source: the feature "Offline use: design and build", on 2026-12-20 and 2026-12-2
 
 ## 4. Can a recipe be published offline?
 
-**Decision:** no: publishing offline is drafts only — a recipe made offline stays a draft on the device and syncs as a draft; publishing needs a connection (Roel, 2026-12-21, from the design question).
+**Decision:** no: publishing offline is drafts only. A recipe made offline stays a draft on the device and syncs as a draft; publishing needs a connection (Roel, 2026-12-21, from the design question).
 
 **Alternatives**
 - **Drafts only (chosen).**

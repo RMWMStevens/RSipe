@@ -54,7 +54,7 @@ Other moments that change a copy:
 - **Shown while the API answers:** when the fresh list's version and content stamp equal the copy's (`RecipeCopies.CurrentCopyAsync`), the recipe page and cooking mode draw the copy at once, with no line, and keep it when the answer is the same ([Loading](loading.md#recipes-kept-for-the-session)).
 - **Shopping list:** reads each recipe on it the same way, with the same line when any is a copy. A list that holds a recipe with no copy shows the usual failure for the whole list.
 - **The admin's note:** a copy holds the ["The admin replaced X with Y"](admin-ingredients.md#the-note-for-the-author) notes of the last answer; OK clears them in the copy (`RecipeCopies.KeepClosedAsync`), and a fresh answer with other notes replaces a shown copy (`IsSame`). A page that has a copy only because the API did not answer shows none. An admin's rename, label change or replacement raises the recipe's content stamp, so the copy is fetched again.
-- **Not offline:** the editor's save, pinning, sharing, importing, creating and the Find page need the API. While the app is offline they are off with the reason, and the top bar shows the offline icon ([Connection state](connection.md)).
+- **Not offline:** the editor's save, pinning, sharing, importing, publishing and the Find page need the API. While the app is offline, pinning, sharing, importing, publishing and the Find page are off with the reason; the editor's save stays on and fails without the API. The top bar shows the offline icon ([Connection state](connection.md)).
 
 ## Photos
 

@@ -39,7 +39,7 @@ else
         <FieldError Id="delete-error" Message="@_error" Announce />
         @if (Api.IsUnreachable)
         {
-            <p class="note" role="alert">@Text["NeedsConnection"]</p>
+            <p class="note">@Text["NeedsConnection"]</p>
         }
         <button type="button" class="button button-danger button-wide" aria-disabled="@(_busy || Api.IsUnreachable ? "true" : null)" @onclick="DeleteAsync">@Text["DeleteMyAccount"]</button>
         <a class="button button-outline button-wide" href="account" @onclick='() => Navigation.BackOrTo("account")' @onclick:preventDefault>@Text["KeepMyAccount"]</a>

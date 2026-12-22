@@ -24,7 +24,7 @@
 
 @if (Api.IsUnreachable)
 {
-    <p class="note" role="alert">@Text["NeedsConnection"]</p>
+    <p class="note">@Text["NeedsConnection"]</p>
 }
 else if (!Account.IsSignedIn)
 {
@@ -51,7 +51,7 @@ else
     }
     else
     {
-        <button type="button" class="button button-primary button-wide group-new" @onclick="StartCreating">@Text["NewGroup"]</button>
+        <button type="button" class="button button-primary button-wide group-new" @ref="_newButton" @onclick="StartCreating">@Text["NewGroup"]</button>
     }
 
     <FieldError Id="groups-error" Message="@_error" Announce />
@@ -154,6 +154,8 @@ else
     private bool _loadFailed;
     private bool _creating;
     private bool _focusName;
+    private bool _focusNew;
+    private ElementReference _newButton;
     private bool _busy;
     private bool _savingDefault;
     private bool _hasQueuedDefault;
@@ -191,6 +193,12 @@ else
         {
             _focusName = false;
             await _nameInput.FocusAsync();
+        }
+
+        if (_focusNew)
+        {
+            _focusNew = false;
+            await _newButton.FocusAsync();
         }
 
         if (_focusHeading)
@@ -364,7 +372,12 @@ else
         _nameError = null;
     }
 
-    private void StopCreating() => _creating = false;
+    // Close goes with the form: the focus moves to "New group".
+    private void StopCreating()
+    {
+        _creating = false;
+        _focusNew = true;
+    }
 
     private async Task CreateAsync()
     {

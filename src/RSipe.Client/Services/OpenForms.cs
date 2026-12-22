@@ -11,10 +11,9 @@ public sealed class OpenForms
     public const int AddFormId = -1;
 
     private readonly List<int> _open = [];
-    private bool _adding;
 
     /// <summary>True while the add form is open.</summary>
-    public bool Adding => _adding;
+    public bool Adding => _open.Contains(AddFormId);
 
     /// <summary>The number of forms in the list.</summary>
     public int Count => _open.Count;
@@ -31,7 +30,7 @@ public sealed class OpenForms
         for (var index = _open.Count - 1; index >= 0; index--)
         {
             var id = _open[index];
-            if (id == AddFormId ? _adding : rowIsListed(id))
+            if (id == AddFormId || rowIsListed(id))
                 return id;
         }
 
@@ -57,11 +56,6 @@ public sealed class OpenForms
         {
             _open.Add(keep);
         }
-
-        if (_adding && keep != AddFormId)
-        {
-            _adding = false;
-        }
     }
 
     /// <summary>
@@ -79,7 +73,7 @@ public sealed class OpenForms
 
         if (wide && !addCallRunning)
         {
-            _adding = false;
+            CloseAdd();
         }
     }
 
@@ -92,23 +86,13 @@ public sealed class OpenForms
     /// </summary>
     public bool StartAdd(bool wide)
     {
-        if (_adding && wide)
-        {
-            Activate(AddFormId);
-            return true;
-        }
-
-        _adding = true;
+        var kept = Adding && wide;
         Activate(AddFormId);
-        return false;
+        return kept;
     }
 
     /// <summary>Closes the add form: it leaves the list.</summary>
-    public void CloseAdd()
-    {
-        _adding = false;
-        _open.Remove(AddFormId);
-    }
+    public void CloseAdd() => _open.Remove(AddFormId);
 
     /// <summary>
     /// A call of the add form ended with the form still open (a refusal, a failure): on a wide window it takes the
@@ -116,7 +100,7 @@ public sealed class OpenForms
     /// </summary>
     public void TakeColumnBack(bool wide, Func<int, bool> rowIsListed)
     {
-        if (_adding && wide && ActiveId(rowIsListed) != AddFormId)
+        if (Adding && wide && ActiveId(rowIsListed) != AddFormId)
         {
             Activate(AddFormId);
         }

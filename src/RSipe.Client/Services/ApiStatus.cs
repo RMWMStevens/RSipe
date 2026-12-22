@@ -12,8 +12,8 @@ namespace RSipe.Client.Services;
 /// the app comes back to the foreground. A network error, no answer within
 /// <see cref="RequestTimeout"/>, or any answer other than a 200 with the health JSON marks the API
 /// unreachable; it then asks again every <see cref="RetryInterval"/> until it gets that answer.
-/// A failed API call (a network error, a time-out or a 503, reported by <see cref="ApiCall"/>) and the
-/// browser's own offline event mark it unreachable too, and start the same asking again.
+/// A failed API call (a network error, a time-out or a 503 without a problem body, reported by
+/// <see cref="ApiCall"/>) and the browser's own offline event mark it unreachable too, and start the same asking again.
 /// </summary>
 /// <remarks>
 /// When the app is down, Apache answers with an HTML page and 503, or Cloudflare with its own 502
@@ -30,6 +30,8 @@ public class ApiStatus(HttpClient http, BrowserStorage storage, IJSRuntime js, I
 
     private DotNetObjectReference<ApiStatus>? _reference;
     private bool _checking;
+    // Ends the wait between two checks early.
+    private CancellationTokenSource? _wait;
 
     /// <summary>Raised when <see cref="Health"/> or <see cref="IsUnreachable"/> changes.</summary>
     public event Action? Changed;
@@ -107,7 +109,15 @@ public class ApiStatus(HttpClient http, BrowserStorage storage, IJSRuntime js, I
     /// online again, so a captive portal's answer does not.
     /// </summary>
     [JSInvokable]
-    public Task OnBrowserOnlineAsync() => CheckAsync();
+    public async Task OnBrowserOnlineAsync()
+    {
+        if (_wait is { } wait)
+        {
+            await wait.CancelAsync();
+        }
+
+        await CheckAsync();
+    }
 
     public void Dispose() => _reference?.Dispose();
 
@@ -157,7 +167,10 @@ public class ApiStatus(HttpClient http, BrowserStorage storage, IJSRuntime js, I
                     RaiseChanged();
                 }
 
-                await Task.Delay(RetryInterval);
+                using var wait = _wait = new CancellationTokenSource();
+                await Task.Delay(RetryInterval, wait.Token)
+                    .ConfigureAwait(ConfigureAwaitOptions.SuppressThrowing | ConfigureAwaitOptions.ContinueOnCapturedContext);
+                _wait = null;
             }
         }
         finally

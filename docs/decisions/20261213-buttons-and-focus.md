@@ -115,7 +115,7 @@ Source: the features "Editor: step spacing, Delete in the top row, ingredient sy
 
 **Why:** the same busy `disabled` flaw is real there, but the bundle was scoped to four items. **Undo:** easy, a later fix.
 
-**Replaced by** [record 11](#11-is-the-photo-fields-focus-fixed-too-also-after-a-pick-and-a-remove) (2026-12-21), in part: the photo field is fixed. The Share dialog's switch was fixed on 2026-12-21 as well (PR 167).
+**Replaced by** [record 11](#11-is-the-photo-fields-focus-fixed-too-also-after-a-pick-and-a-remove) (2026-12-21), in part: the photo field is fixed. The Share dialog's switch was fixed the same way on its own.
 
 ## 11. Is the photo field's focus fixed too, also after a pick and a remove?
 

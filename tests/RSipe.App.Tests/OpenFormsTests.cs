@@ -43,9 +43,22 @@ public sealed class OpenFormsTests
         forms.RowOpened(5, wide: true, addCallRunning: false);
 
         Assert.False(forms.Adding);
-        Assert.True(forms.IsOpen(OpenForms.AddFormId)); // its id stays in the list until the form closes
+        Assert.False(forms.IsOpen(OpenForms.AddFormId));
         Assert.Equal(5, forms.ActiveId(id => true));
         Assert.Equal(0, forms.ActiveId(id => false)); // the gave-way add form does not count as active
+    }
+
+    // With nothing left in the list, a narrow window moves the focus after a save or a remove again.
+    [Fact]
+    public void RowClosed_AfterTheAddFormGaveWay_LeavesNoForm()
+    {
+        var forms = new OpenForms();
+        forms.StartAdd(wide: false);
+        forms.RowOpened(5, wide: true, addCallRunning: false);
+
+        forms.RowClosed(5);
+
+        Assert.Equal(0, forms.Count);
     }
 
     [Fact]

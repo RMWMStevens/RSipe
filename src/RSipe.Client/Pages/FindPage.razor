@@ -39,7 +39,7 @@
 
     @if (Api.IsUnreachable)
     {
-        <p class="note" role="alert">@Text["FindNeedsConnection"]</p>
+        <p class="note">@Text["FindNeedsConnection"]</p>
     }
     else if (FindSearch.All is null && !Searching)
     {

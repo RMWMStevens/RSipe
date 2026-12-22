@@ -263,6 +263,7 @@ button,
     outline-color: var(--warning);
 }
 
+.connection-region:focus,
 .install-region:focus,
 .update-region:focus {
     outline: none;

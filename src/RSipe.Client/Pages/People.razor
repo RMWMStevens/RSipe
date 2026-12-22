@@ -12,13 +12,13 @@
     <BackLink Href="account" Target="@Text["Account"]" />
     @if (Account.IsSignedIn)
     {
-        <h1>@Text["PeopleTitle"]</h1>
+        <h1 @ref="_title" tabindex="-1">@Text["PeopleTitle"]</h1>
     }
 </div>
 
 @if (Api.IsUnreachable)
 {
-    <p class="note" role="alert">@Text["NeedsConnection"]</p>
+    <p class="note">@Text["NeedsConnection"]</p>
 }
 else if (!Account.IsSignedIn)
 {
@@ -69,43 +69,46 @@ else
         </div>
 
         <div class="admin-main">
-            <section class="account-section">
-                <h2>@Text["OpenInvitesTitle"]</h2>
-                @if (_people is null)
-                {
-                    @if (_loadFailed)
-                    {
-                        <p class="note" role="alert">@Text["AccountFailed"]</p>
-                    }
-                    else
+            @* A load that failed, also the one after an action: the lists below are old or missing. *@
+            @if (_loadFailed)
+            {
+                <p class="note" role="alert">@Text["AccountFailed"]</p>
+                <button type="button" class="button button-outline" @onclick="TryAgainAsync">@Text["TryAgain"]</button>
+            }
+
+            @if (_people is not null || !_loadFailed)
+            {
+                <section class="account-section">
+                    <h2>@Text["OpenInvitesTitle"]</h2>
+                    @if (_people is null)
                     {
                         <Loading Shape="LoadingShape.Lines" />
                     }
-                }
-                else if (_people.Invites.Length == 0)
-                {
-                    <p class="note">@Text["NoOpenInvites"]</p>
-                }
-                else
-                {
-                    <ul class="people-list">
-                        @foreach (var invite in _people.Invites)
-                        {
-                            <li @key="invite.Id" class="person-card">
-                                <span class="person-name">
-                                    @invite.Name
-                                    <span class="badge-draft">@Text["Waiting"]</span>
-                                </span>
-                                <span class="person-meta">@invite.Email · @Text["InvitedOn", AccountText.ShortDate(invite.CreatedAt)]</span>
-                                <span class="person-actions">
-                                    <button type="button" class="button button-outline" aria-disabled="@(_busy ? "true" : null)" aria-label="@Text["SendAgainLabel", invite.Name]" @onclick="() => SendAgainAsync(invite)">@Text["SendAgain"]</button>
-                                    <button type="button" class="button button-outline" aria-disabled="@(_busy ? "true" : null)" aria-label="@Text["WithdrawLabel", invite.Name]" @onclick="() => WithdrawAsync(invite)">@Text["Withdraw"]</button>
-                                </span>
-                            </li>
-                        }
-                    </ul>
-                }
-            </section>
+                    else if (_people.Invites.Length == 0)
+                    {
+                        <p class="note">@Text["NoOpenInvites"]</p>
+                    }
+                    else
+                    {
+                        <ul class="people-list">
+                            @foreach (var invite in _people.Invites)
+                            {
+                                <li @key="invite.Id" class="person-card">
+                                    <span class="person-name">
+                                        @invite.Name
+                                        <span class="badge-draft">@Text["Waiting"]</span>
+                                    </span>
+                                    <span class="person-meta">@invite.Email · @Text["InvitedOn", AccountText.ShortDate(invite.CreatedAt)]</span>
+                                    <span class="person-actions">
+                                        <button @ref="_sendButtons[invite.Id]" type="button" class="button button-outline" aria-disabled="@(_busy ? "true" : null)" aria-label="@Text["SendAgainLabel", invite.Name]" @onclick="() => SendAgainAsync(invite)">@Text["SendAgain"]</button>
+                                        <button type="button" class="button button-outline" aria-disabled="@(_busy ? "true" : null)" aria-label="@Text["WithdrawLabel", invite.Name]" @onclick="() => WithdrawAsync(invite)">@Text["Withdraw"]</button>
+                                    </span>
+                                </li>
+                            }
+                        </ul>
+                    }
+                </section>
+            }
 
             @if (_people is not null)
             {
@@ -124,14 +127,14 @@ else
                                         <span>@Text["RemoveConfirm", member.Name]</span>
                                         <span class="person-actions">
                                             <button type="button" class="button button-danger" aria-disabled="@(_busy ? "true" : null)" @onclick="() => RemoveAsync(member)">@Text["Remove"]</button>
-                                            <button type="button" class="button button-outline" @onclick="() => _removing = null">@Text["KeepIt"]</button>
+                                            <button @ref="_keepButton" type="button" class="button button-outline" @onclick="KeepIt">@Text["KeepIt"]</button>
                                         </span>
                                     </span>
                                 }
                                 else if (Account.MemberId is not null && !isMe)
                                 {
                                     <span class="person-actions">
-                                        <button type="button" class="button button-outline" aria-label="@Text["RemoveMemberLabel", member.Name]" @onclick="() => _removing = member.Id">@Text["RemoveMember"]</button>
+                                        <button @ref="_removeButtons[member.Id]" type="button" class="button button-outline" aria-label="@Text["RemoveMemberLabel", member.Name]" @onclick="() => AskRemove(member.Id)">@Text["RemoveMember"]</button>
                                     </span>
                                 }
                             </li>
@@ -158,6 +161,16 @@ else
     private string? _status;
     private int? _removing;
 
+    // The button that had the focus can leave the page with its row or its question: these say where the focus goes.
+    private readonly Dictionary<int, ElementReference> _removeButtons = [];
+    private readonly Dictionary<int, ElementReference> _sendButtons = [];
+    private ElementReference _keepButton;
+    private ElementReference _title;
+    private int _focusRemove;
+    private int _focusSend;
+    private bool _focusKeep;
+    private bool _focusTitle;
+
     protected override void OnInitialized()
     {
         Account.Changed += OnChanged;
@@ -172,6 +185,12 @@ else
 
     protected override async Task OnAfterRenderAsync(bool firstRender)
     {
+        // Offline the page shows only the reason, so the focus waits until the content is back.
+        if (!Api.IsUnreachable && Account.IsAdmin && !_notAdmin)
+        {
+            await MoveFocusAsync();
+        }
+
         if (!firstRender)
             return;
 
@@ -179,6 +198,48 @@ else
         StartTimes.RecordOnce();
         await Task.Yield();
         await LoadAsync();
+    }
+
+    private async Task MoveFocusAsync()
+    {
+        var (remove, send, keep, title) = (_focusRemove, _focusSend, _focusKeep, _focusTitle);
+        (_focusRemove, _focusSend, _focusKeep, _focusTitle) = (0, 0, false, false);
+
+        if (keep)
+        {
+            await _keepButton.FocusAsync();
+        }
+        else if (remove != 0 && _removeButtons.TryGetValue(remove, out var removeButton))
+        {
+            await removeButton.FocusAsync();
+        }
+        else if (send != 0 && _sendButtons.TryGetValue(send, out var sendButton))
+        {
+            await sendButton.FocusAsync();
+        }
+        else if (title)
+        {
+            await _title.FocusAsync();
+        }
+    }
+
+    private async Task TryAgainAsync()
+    {
+        await LoadAsync();
+        // The button is gone once the load worked.
+        _focusTitle = !_loadFailed;
+    }
+
+    private void AskRemove(int id)
+    {
+        _removing = id;
+        _focusKeep = true;
+    }
+
+    private void KeepIt()
+    {
+        _focusRemove = _removing ?? 0;
+        _removing = null;
     }
 
     private async Task LoadAsync()
@@ -264,6 +325,8 @@ else
     {
         _status = null;
         _error = null;
+        var invites = _people!.Invites;
+        var neighbour = ListFocus.Neighbour(invites, Array.FindIndex(invites, other => other.Id == invite.Id));
         _busy = true;
         var result = await Accounts.WithdrawAsync(invite.Id);
         _busy = false;
@@ -272,12 +335,22 @@ else
             _error = ErrorFor(result.Outcome, null);
         }
         await LoadAsync();
+
+        // While the row is there, its button keeps the focus.
+        if (_people.Invites.All(other => other.Id != invite.Id))
+        {
+            _focusSend = _people.Invites.Any(other => other.Id == neighbour?.Id) ? neighbour!.Id : 0;
+            _focusTitle = _focusSend == 0;
+        }
     }
 
     private async Task RemoveAsync(PersonSummary member)
     {
         _status = null;
         _error = null;
+        // Only the other members have a Remove button.
+        var others = _people!.Members.Where(other => other.Id != Account.MemberId).ToList();
+        var neighbour = ListFocus.Neighbour(others, others.FindIndex(other => other.Id == member.Id));
         _busy = true;
         var result = await Accounts.RemoveAsync(member.Id);
         _busy = false;
@@ -287,6 +360,12 @@ else
             _error = ErrorFor(result.Outcome, null);
         }
         await LoadAsync();
+
+        // After a failed remove the row's Remove button is back; a removed row hands the focus on.
+        _focusRemove = Listed(member.Id) ? member.Id : neighbour is not null && Listed(neighbour.Id) ? neighbour.Id : 0;
+        _focusTitle = _focusRemove == 0;
+
+        bool Listed(int id) => _people.Members.Any(other => other.Id == id);
     }
 
     private string ErrorFor(ApiOutcome outcome, TimeSpan? retryAfter) => outcome switch

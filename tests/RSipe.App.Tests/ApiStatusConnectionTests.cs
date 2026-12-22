@@ -12,7 +12,8 @@ namespace RSipe.App.Tests;
 /// <summary>
 /// The one connection state (docs/features/connection.md): a failed call (a network error, a time-out or a 503)
 /// marks the app offline and starts the health checks, so a health 200 marks it online again; the browser's own
-/// offline event marks it offline at once. A 4xx is an answer and does not mark it offline.
+/// offline event marks it offline at once. A 4xx, a 503 with a problem body and an unreadable answer do not mark
+/// it offline.
 /// </summary>
 public sealed class ApiStatusConnectionTests
 {
@@ -36,11 +37,13 @@ public sealed class ApiStatusConnectionTests
     private sealed class HealthyHandler : HttpMessageHandler
     {
         protected override Task<HttpResponseMessage> SendAsync(HttpRequestMessage request, CancellationToken cancellationToken) =>
-            Task.FromResult(new HttpResponseMessage(HttpStatusCode.OK)
-            {
-                Content = JsonContent.Create(new HealthResponse(HealthStatus.Ok, "1.0"), RSipeJsonContext.Default.HealthResponse),
-            });
+            Task.FromResult(Healthy());
     }
+
+    private static HttpResponseMessage Healthy() => new(HttpStatusCode.OK)
+    {
+        Content = JsonContent.Create(new HealthResponse(HealthStatus.Ok, "1.0"), RSipeJsonContext.Default.HealthResponse),
+    };
 
     [Fact]
     public void ReportFailedCall_MarksOfflineAndRaisesChanged()
@@ -108,6 +111,50 @@ public sealed class ApiStatusConnectionTests
         Assert.True(status.IsUnreachable);
     }
 
+    // The app answers 503 with a problem body when a mail could not be sent: the server is there.
+    [Fact]
+    public async Task Call_503WithProblemBody_DoesNotMarkOffline()
+    {
+        var status = Status(new SilentHandler());
+        var api = new WeekApi(new HttpClient(new FixedHandler(HttpStatusCode.ServiceUnavailable, "application/problem+json")) { BaseAddress = new Uri("http://localhost") }, NullLogger<WeekApi>.Instance, status);
+
+        var result = await api.ListAsync(null, DateOnly.FromDateTime(DateTime.Today), DateOnly.FromDateTime(DateTime.Today));
+
+        Assert.Equal(ApiOutcome.Unavailable, result.Outcome);
+        Assert.False(status.IsUnreachable);
+    }
+
+    [Fact]
+    public async Task Call_UnreadableBody_DoesNotMarkOffline()
+    {
+        var status = Status(new SilentHandler());
+        var api = new WeekApi(new HttpClient(new FixedHandler(HttpStatusCode.OK, "text/html")) { BaseAddress = new Uri("http://localhost") }, NullLogger<WeekApi>.Instance, status);
+
+        var result = await api.ListAsync(null, DateOnly.FromDateTime(DateTime.Today), DateOnly.FromDateTime(DateTime.Today));
+
+        Assert.Equal(ApiOutcome.Failed, result.Outcome);
+        Assert.False(status.IsUnreachable);
+    }
+
+    [Fact]
+    public async Task OnBrowserOnlineAsync_DuringTheRetryWait_AsksAtOnce()
+    {
+        var health = new HealthyAfterOneHandler();
+        var status = Status(health);
+        status.ReportFailedCall();
+        Assert.True(status.IsUnreachable);
+
+        await status.OnBrowserOnlineAsync();
+
+        // Well under the 5 s wait between two checks.
+        for (var waited = 0; waited < 2000 && status.IsUnreachable; waited += 10)
+        {
+            await Task.Delay(10, TestContext.Current.CancellationToken);
+        }
+
+        Assert.False(status.IsUnreachable);
+    }
+
     [Fact]
     public async Task Call_TimeOut_MarksOffline()
     {
@@ -139,9 +186,21 @@ public sealed class ApiStatusConnectionTests
             throw new HttpRequestException("No connection");
     }
 
-    private sealed class FixedHandler(HttpStatusCode status) : HttpMessageHandler
+    private sealed class FixedHandler(HttpStatusCode status, string? contentType = null) : HttpMessageHandler
     {
         protected override Task<HttpResponseMessage> SendAsync(HttpRequestMessage request, CancellationToken cancellationToken) =>
-            Task.FromResult(new HttpResponseMessage(status));
+            Task.FromResult(new HttpResponseMessage(status)
+            {
+                Content = contentType is null ? null : new StringContent("<html></html>", System.Text.Encoding.UTF8, contentType),
+            });
+    }
+
+    // The first health check gets a 503, every later one the health answer.
+    private sealed class HealthyAfterOneHandler : HttpMessageHandler
+    {
+        private int _calls;
+
+        protected override Task<HttpResponseMessage> SendAsync(HttpRequestMessage request, CancellationToken cancellationToken) =>
+            Task.FromResult(_calls++ == 0 ? new HttpResponseMessage(HttpStatusCode.ServiceUnavailable) : Healthy());
     }
 }
