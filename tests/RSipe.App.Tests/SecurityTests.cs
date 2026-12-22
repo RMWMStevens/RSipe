@@ -1,6 +1,9 @@
 using Microsoft.AspNetCore.Mvc.Testing;
+using Microsoft.AspNetCore.TestHost;
+using Microsoft.Extensions.DependencyInjection;
 using RSipe.App.Security;
 using RSipe.App.Tests.Support;
+using RSipe.DAL;
 
 namespace RSipe.App.Tests;
 
@@ -34,6 +37,22 @@ public sealed class SecurityTests(AppFactory factory) : IClassFixture<AppFactory
         Assert.Equal("same-origin", Assert.Single(response.Headers.GetValues("Cross-Origin-Opener-Policy")));
         Assert.Equal("same-origin", Assert.Single(response.Headers.GetValues("Cross-Origin-Resource-Policy")));
         Assert.False(response.Headers.Contains("Strict-Transport-Security"));
+    }
+
+    // A crash outside /api: the handler keeps the headers on the empty 500.
+    [Fact]
+    public async Task Response_ToACrashOfAPage_IsAnEmpty500WithTheSecurityHeaders()
+    {
+        await using var app = new AppFactory();
+        using var crashing = app.WithWebHostBuilder(builder => builder.ConfigureTestServices(services =>
+            services.AddScoped<RSipeDbContext>(_ => throw new InvalidOperationException("Synthetic test failure"))));
+
+        var response = await crashing.CreateClient().GetAsync(new Uri("/r/abcdefghijklmnopqrstuv", UriKind.Relative), Token);
+
+        Assert.Equal(HttpStatusCode.InternalServerError, response.StatusCode);
+        Assert.Empty(await response.Content.ReadAsStringAsync(Token));
+        Assert.Equal(SecurityHeadersMiddleware.PageContentSecurityPolicy, Assert.Single(response.Headers.GetValues("Content-Security-Policy")));
+        Assert.Equal("nosniff", Assert.Single(response.Headers.GetValues("X-Content-Type-Options")));
     }
 
     [Theory]

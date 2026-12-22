@@ -19,7 +19,7 @@ block-beta
 
 | Screen | Goes to (the target in the accessible name) | Title in the row |
 |---|---|---|
-| Editor page 1 (new or saved recipe) | the recipe, or the start screen for a recipe never saved | New recipe or Edit recipe, and at the end the Import button (new recipe) or the round bin button that deletes the recipe (saved recipe) |
+| Editor page 1 (new or saved recipe) | the recipe, or the start screen for a recipe never saved; for an unsaved [copy](copy-a-recipe.md), the original | New recipe or Edit recipe, and at the end the Import button (new recipe) or the round bin button that deletes the recipe (saved recipe) |
 | Editor page 2 | page 1 | Ingredients |
 | Editor page 3 | page 2 | Steps |
 | Delete account | Account | Delete your account? |
@@ -51,7 +51,7 @@ block-beta
 
 `Layout/AppTitle.razor` draws "RSipe" in the top bar as a link to the start screen (`href=""`, so `/app/`), with the app logo (28 px) on its left, inside the link, at the left of the top bar's contents (on a window wider than 74rem (1184 px without a classic scrollbar), at the left edge of the wide pages' 72rem column, see [Wide layout](wide-layout.md); [record 2 of App logo](../decisions/20261214-app-logo.md#2-where-does-the-logo-sit-in-the-top-bar)). The logo is decorative (`alt=""`), so the link's name stays "RSipe". It looks like a plain title: the text colour, no underline, bold. It is 44 px high and has the focus ring. On the start screen it has `aria-current="page"`. `index.html` has the same link in the static shell, so the header does not move when .NET takes over; a click before .NET starts loads `/app/`.
 
-A recipe being edited stays held, as with the other top bar buttons: opening New recipe again shows what was typed. Only "Back" on page 1 drops it. The click adds no history entry: it goes back when the start screen is the entry before, else it replaces the current entry ([History entries](history-after-a-save.md#history-entries)).
+A recipe being edited stays held, as with the other top bar buttons: opening New recipe again shows what was typed. Only "Back" on page 1 drops it, and going back to the original from a [copy](copy-a-recipe.md) nobody changed. The click adds no history entry: it goes back when the start screen is the entry before, else it replaces the current entry ([History entries](history-after-a-save.md#history-entries)).
 
 ## History entries
 

@@ -1,17 +1,18 @@
 namespace RSipe.App.Hosting;
 
 /// <summary>
-/// Counts calls per key (a client address, or a member for the link import, photos and products) in memory, over a
-/// sliding window: at most <c>limit</c> calls in any <c>window</c>. A restart empties it, which is fine for limits of a
-/// minute or an hour. On <see cref="TimeProvider"/>, so a test can move the clock.
+/// Counts calls per key (a client address, a member, or a group and member) in memory, over a sliding window: at
+/// most <c>limit</c> calls in any <c>window</c> of a day at most. A restart empties it: the limits that must survive
+/// one are counted in the database. On <see cref="TimeProvider"/>, so a test can move the clock.
 /// </summary>
 public sealed class RequestLimits(TimeProvider clock)
 {
-    /// <summary>Above this many keys, the keys with no call in the longest window are dropped, at most once in that window.</summary>
+    /// <summary>Above this many keys, the keys with no call in the longest window are dropped, at most once an hour.</summary>
     private const int PruneAbove = 10_000;
 
     // The longest window of any limit: a key with no call in it is idle for every limit.
-    private static readonly TimeSpan LongestWindow = TimeSpan.FromHours(1);
+    private static readonly TimeSpan LongestWindow = TimeSpan.FromDays(1);
+    private static readonly TimeSpan PruneInterval = TimeSpan.FromHours(1);
 
     private readonly Dictionary<string, Queue<DateTimeOffset>> _calls = new(StringComparer.Ordinal);
     private readonly Lock _lock = new();
@@ -27,7 +28,7 @@ public sealed class RequestLimits(TimeProvider clock)
         var now = clock.GetUtcNow();
         lock (_lock)
         {
-            if (_calls.Count > PruneAbove && now - _lastPrune >= LongestWindow)
+            if (_calls.Count > PruneAbove && now - _lastPrune >= PruneInterval)
             {
                 Prune(now);
             }
@@ -69,7 +70,7 @@ public sealed class RequestLimits(TimeProvider clock)
         }
     }
 
-    // Keys with no call in the longest window (an hour) are idle for every limit.
+    // Keys with no call in the longest window (a day) are idle for every limit.
     private void Prune(DateTimeOffset now)
     {
         _lastPrune = now;

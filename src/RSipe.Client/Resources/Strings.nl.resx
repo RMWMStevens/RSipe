@@ -363,6 +363,24 @@
   <data name="TryAgainInHours" xml:space="preserve">
     <value>Probeer het over {0} uur opnieuw.</value>
   </data>
+  <data name="TooManyRecipes" xml:space="preserve">
+    <value>Je hebt vandaag veel recepten toegevoegd. Dit recept blijft op dit apparaat en wordt later verstuurd.</value>
+  </data>
+  <data name="TooManyNoPhoto" xml:space="preserve">
+    <value>De foto is nog niet verstuurd, houd deze pagina dus open.</value>
+  </data>
+  <data name="TooManyNotPublished" xml:space="preserve">
+    <value>Het is niet gepubliceerd.</value>
+  </data>
+  <data name="TooManyVariations" xml:space="preserve">
+    <value>Je hebt vandaag veel varianten toegevoegd.</value>
+  </data>
+  <data name="TooManyGroups" xml:space="preserve">
+    <value>Je hebt vandaag veel groepen gemaakt.</value>
+  </data>
+  <data name="TooManyInvitations" xml:space="preserve">
+    <value>Je hebt vandaag veel uitnodigingen verstuurd.</value>
+  </data>
   <data name="AccountFailed" xml:space="preserve">
     <value>RSipe is niet bereikbaar. Probeer het opnieuw.</value>
   </data>
@@ -485,6 +503,9 @@
   </data>
   <data name="InvitedOn" xml:space="preserve">
     <value>uitgenodigd {0}</value>
+  </data>
+  <data name="Expired" xml:space="preserve">
+    <value>Verlopen</value>
   </data>
   <data name="SendAgain" xml:space="preserve">
     <value>Opnieuw sturen</value>
@@ -1692,6 +1713,15 @@
   <data name="VariationAdd" xml:space="preserve">
     <value>Voeg een variant toe</value>
   </data>
+  <data name="MakeOwnVersion" xml:space="preserve">
+    <value>Maak mijn eigen versie</value>
+  </data>
+  <data name="BasedOn" xml:space="preserve">
+    <value>Gebaseerd op {0} van {1}</value>
+  </data>
+  <data name="CopyVariationsTitle" xml:space="preserve">
+    <value>Varianten van {0} meenemen?</value>
+  </data>
   <data name="CodeCheckNo" xml:space="preserve">
     <value>Volgens de ingrediëntenlijst passen deze niet bij {0}: {1}.</value>
   </data>
@@ -1807,7 +1837,7 @@
     <value>Het recept is opgeslagen, maar de server heeft de foto geweigerd. Kies een andere foto en sla opnieuw op.</value>
   </data>
   <data name="PhotoTooMany" xml:space="preserve">
-    <value>Het recept is opgeslagen. Je hebt het afgelopen uur veel foto's verstuurd: probeer het later opnieuw.</value>
+    <value>Het recept is opgeslagen. De server neemt nu geen foto's meer aan: probeer het later opnieuw.</value>
   </data>
   <data name="ShoppingButtonOne" xml:space="preserve">
     <value>Boodschappenlijst, 1 recept</value>

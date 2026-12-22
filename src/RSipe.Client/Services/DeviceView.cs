@@ -37,7 +37,8 @@ internal static class DeviceView
             [],
             Language: draft.Language,
             SourceBarcode: NullWhenEmpty(draft.SourceBarcode),
-            Seasons: draft.Seasons ?? RecipeSeasons.None);
+            Seasons: draft.Seasons ?? RecipeSeasons.None,
+            BasedOn: draft.BasedOn);
     }
 
     /// <summary>The <see cref="RecipeDetails.ContentStamp"/> of a recipe with a save on the device laid over it, which no server answer has.</summary>

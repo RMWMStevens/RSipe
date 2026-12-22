@@ -14,7 +14,7 @@ RSipe is one ASP.NET Core app that serves three things: a static landing page at
 | `RSipe.Providers.Mistral` | The app's one client for Mistral's chat API (the `Mistral` settings): translates recipe text between Dutch and English, for the [translations](features/translations-details.md#the-provider), and reads a recipe from a photo or from pasted text, for the [photo import](features/photo-import.md) | Server |
 | `RSipe.Providers.OpenFoodFacts` | Asks Open Food Facts for a box's name, brand, allergens and photo, for the [barcode scan](features/barcode-scan.md#the-server) | Server |
 | `RSipe.Providers.WebPush` | Sends Web Push, for the [freezer reminders](features/freezer-reminders.md), the [group invitation notices](features/group-invitation-notices.md) and the [photo import](features/photo-import.md) notices | Server |
-| `RSipe.App.Tests` | Tests that run the real app in memory, each on its own in-memory SQLite database | The PC [before a merge](features/deployment.md#checks-before-a-merge), and a CI run by hand with `checks=full` |
+| `RSipe.App.Tests` | Tests that run the real app in memory, each on its own in-memory SQLite database | The PC [before a merge](features/deployment.md#checks-before-a-merge), and a [full CI run](features/deployment.md#two-profiles) |
 | `RSipe.Lib.Tests` | Unit tests of `RSipe.Lib` | As above |
 
 Namespaces match project names. Arrows are project references.
@@ -108,14 +108,14 @@ The only call from the server to a site a member names is the [recipe import](fe
 
 1. `UseForwardedHeaders`: takes the client address and the scheme from `X-Forwarded-For` and `X-Forwarded-Proto`, only when they come from a proxy on loopback (Apache).
 2. `UseSecurityHeaders`: adds the [security headers](features/security-headers.md) to every response.
-3. `UseApiErrorHandling`: under `/api`, turns errors into JSON ProblemDetails without exception details.
+3. `UseErrorHandling`: under `/api`, turns errors into JSON ProblemDetails without exception details. On other paths, a crash answers an empty 500 that keeps the security headers.
 4. `UseLandingPageLanguage`: rewrites `/` to `/index.nl.html` for a browser that prefers Dutch.
 5. `UseDefaultFiles`: rewrites `/` to `/index.html`, and redirects `/app` to `/app/`.
 6. `UseRouting`.
 7. `UseAuthentication`: finds the signed-in member, from the session cookie or bearer token when the [login](features/login.md#the-switch) is on, or from the [Development sign-in](features/recipe-data.md#development-sign-in) in Development and Testing. Production with the login off has no scheme.
 8. The endpoints: `MapStaticAssets` (the files), `MapClientErrorEndpoint`, `MapHealthEndpoint`, `MapThirdPartyNotices`, `MapRecipeEndpoints`, `MapFoodRulesEndpoints`, `MapSwapEndpoints`, `MapIngredientAdminEndpoints`, `MapGroupEndpoints`, `MapWeekEndpoints`, `MapPushEndpoints`, `MapShareEndpoints`, `MapPhotoEndpoints`, `MapImportEndpoints`, `MapProductEndpoints`, `MapLoginEndpoints` (login on only), `MapDevelopmentSignIn` (Development and Testing only) and `MapClientFallback`.
 
-Hosted services: the daily photo sweep (`PhotoSweepService`), the daily view sweep (`RecipeViewSweepService`, [Pins and views](features/pins-and-views.md#how-long-views-are-kept)), the daily week meal sweep (`WeekMealSweepService`, [Week plan](features/week-plan.md#data)), the translation sweep (`TranslationSweepService`, [Translations](features/translations.md#how-it-works)), the start log (`StartLog`), `FreezerReminderService`, `InviteNoticeService` ([invitation notices](features/group-invitation-notices.md#the-notification)), the photo import reads (`ImportJobService`, 3 workers) and their daily sweep (`ImportJobSweepService`, [Photo import](features/photo-import.md#how-a-photo-import-works)), and with the login on, the background runner (`BackgroundWorkService`), which mails sign-in codes after the answer, and `MissingMailSettings`, which stops the start with a message that names the missing mail setting.
+Hosted services: the daily photo sweep (`PhotoSweepService`), the daily view sweep (`RecipeViewSweepService`, [Pins and views](features/pins-and-views.md#how-long-views-are-kept)), the daily week meal sweep (`WeekMealSweepService`, [Week plan](features/week-plan.md#data)), the translation sweep (`TranslationSweepService`, [Translations](features/translations.md#how-it-works)), the start log (`StartLog`), `FreezerReminderService`, `InviteNoticeService` ([invitation notices](features/group-invitation-notices.md#the-notification)), the photo import reads (`ImportJobService`, 3 workers) and their daily sweep (`ImportJobSweepService`, [Photo import](features/photo-import.md#how-a-photo-import-works)), and with the login on, the background runner (`BackgroundWorkService`), which mails sign-in codes after the answer, `AdminRoleSync` ([the admin role](features/login.md#sign-in)) and `MissingMailSettings`, which stops the start with a message that names the missing mail setting.
 
 ## Settings
 
@@ -127,7 +127,7 @@ Hosted services: the daily photo sweep (`PhotoSweepService`), the daily view swe
 | `Photos:Folder` | Unset: a `photos` folder next to the SQLite file (`~/app/data/photos` on the server) | Where the recipe photos are kept; see [Photos](features/photos-server.md#storage-and-the-sweep) |
 | `AllowedHosts` | Production: `rsipe.com;www.rsipe.com;127.0.0.1` | A request with another `Host` gets 400 |
 | `ASPNETCORE_URLS` | Server: `http://127.0.0.1:5082` | Where the app listens |
-| `ASPNETCORE_ENVIRONMENT` | Server: `Production` (systemd unit). Local runs: `Development`; tests: `Testing` | Development and Testing add the Development sign-in |
+| `ASPNETCORE_ENVIRONMENT` | Server: `Production` (systemd unit). Local runs: `Development`; tests: `Testing` | Development and Testing add the Development sign-in, not in a published build |
 | `Login:Enabled`, `Login:AdminEmail`, `Login:AdminName` | Off unless set. Development and Production: on. Development: `admin@example.com` | The login; see [Login](features/login.md#settings) |
 | `Mail:Host`, `Mail:Port`, `Mail:User`, `Mail:Password`, `Mail:From` | Server: `/etc/rsipe-com/app.env`, never in git | SMTP for the login's mails. With the login on outside Development and Testing, the app stops at start when one is missing (not the port: 465 unless set) |
 | `Mistral:ApiKey` | Server: `/etc/rsipe-com/app.env`, never in git | Turns on the translations and the AI import; see [Translations details](features/translations-details.md#the-provider) |

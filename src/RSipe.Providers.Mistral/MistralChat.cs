@@ -35,6 +35,19 @@ internal sealed class MistralCallException(MistralFailure failure, string messag
 internal static class MistralChat
 {
     /// <summary>
+    /// The <c>max_tokens</c> of every call, so one request cannot run up a long answer. Far above the answer to a full call (about
+    /// 10,000 tokens for 30,000 characters), because the docs do not say whether a model's thinking counts towards it.
+    /// </summary>
+    public const int MaxTokens = 32_000;
+
+    public const string CutOffMessage = "The answer was cut off at max_tokens";
+
+    /// <summary>Whether this choice of an answer stopped at <see cref="MaxTokens"/>: its text is then not whole.</summary>
+    public static bool IsCutOff(JsonElement choice) =>
+        choice.TryGetProperty("finish_reason", out var reason) && reason.ValueKind == JsonValueKind.String
+        && reason.GetString() is "length" or "model_length";
+
+    /// <summary>
     /// Posts <paramref name="body"/> to the chat completions of the endpoint in <paramref name="settings"/> and returns the
     /// answer's text. Throws a <see cref="MistralCallException"/> when the call fails.
     /// </summary>

@@ -379,7 +379,7 @@ public sealed class TranslationTests : IAsyncLifetime
 
         await SweepAsync();
 
-        Assert.Equal("dragon fruit powder", Assert.Single(_fake.Calls[0].Names).Name);
+        Assert.Equal("dragon fruit powder", Assert.Single(_fake.Calls[1].Names).Name);
         var named = await _app.WithDatabaseAsync(database => database.Ingredients.SingleAsync(i => i.NameEn == "dragon fruit powder", Token));
         Assert.Equal(("[nl] dragon fruit powder", true), (named.NameNl, named.MachineNameLanguage == "nl"));
         Assert.Equal(TextNormalizer.Normalize("[nl] dragon fruit powder"), named.NameNlNormalized);
@@ -393,7 +393,8 @@ public sealed class TranslationTests : IAsyncLifetime
         await SaveAsync(_author, recipe.Id, save with { Version = recipe.Version, Name = "Chicken satay, again" });
         await SweepAsync();
 
-        Assert.Empty(_fake.Calls[1].Names);
+        Assert.Equal(3, _fake.Calls.Count);
+        Assert.Empty(_fake.Calls[2].Names);
         var kept = await _app.WithDatabaseAsync(database => database.Ingredients.SingleAsync(i => i.Id == named.Id, Token));
         Assert.Equal("drakenfruitpoeder", kept.NameNl);
     }
@@ -598,13 +599,120 @@ public sealed class TranslationTests : IAsyncLifetime
         // A minute before midnight UTC, so the next call is on the next day.
         clock.Advance(TimeSpan.FromDays(1) - clock.GetUtcNow().TimeOfDay - TimeSpan.FromMinutes(1));
         Assert.Equal(new TimeSpan(23, 59, 0), clock.GetUtcNow().TimeOfDay);
-        var budget = new TranslationBudget(clock, Microsoft.Extensions.Options.Options.Create(new TranslationOptions { DailyCap = 1 }));
+        var budget = new TranslationBudget(clock, Microsoft.Extensions.Options.Options.Create(new TranslationOptions { DailyCap = 3, AuthorDailyCap = 2 }));
 
-        Assert.True(budget.TryTake());
-        Assert.False(budget.TryTake());
+        Assert.Equal(TranslationAllowance.Taken, budget.TryTake(1));
+        Assert.Equal(TranslationAllowance.Taken, budget.TryTake(1));
+        Assert.Equal(TranslationAllowance.AuthorUsedUp, budget.TryTake(1));
+        Assert.Equal(TranslationAllowance.Taken, budget.TryTake(2));
+        Assert.Equal(TranslationAllowance.DayUsedUp, budget.TryTake(2));
         clock.Advance(TimeSpan.FromMinutes(2));
 
-        Assert.True(budget.TryTake());
+        Assert.Equal(TranslationAllowance.Taken, budget.TryTake(1));
+    }
+
+    [Fact]
+    public async Task Sweep_AnAuthorAtTheirCap_DoesNotStopTheOthers()
+    {
+        await using var app = new AppFactory { Translator = _fake, Settings = new Dictionary<string, string?> { ["Translation:AuthorDailyCap"] = "1" } };
+        await app.MigrateDatabaseAsync(Token);
+        var author = app.CreateClientFor(ShareKit.Cook);
+        var other = app.CreateClientFor(Contributor);
+        var first = await PublishAsync(author);
+        var second = await PublishAsync(author, Satay("Second satay"));
+        var theirs = await PublishAsync(other, Satay("Third satay"));
+
+        await using var scope = app.Services.CreateAsyncScope();
+        var finished = await scope.ServiceProvider.GetRequiredService<TranslationOrchestrator>().SweepAsync(Token);
+
+        Assert.True(finished);
+        Assert.Equal(2, _fake.Calls.Count);
+        Assert.NotNull((await GetAsync(author, first.Id)).Translated);
+        Assert.Null((await GetAsync(author, second.Id)).Translated);
+        Assert.NotNull((await GetAsync(other, theirs.Id)).Translated);
+        Assert.Contains(app.Logs.Lines, line => line.Contains("its author is at the daily cap", StringComparison.Ordinal));
+    }
+
+    [Fact]
+    public async Task Sweep_ARecipeLongerThanOneCall_SendsTheRestInTheNextSweep()
+    {
+        var save = Satay();
+        // Publishing needs the steps that name the ingredients, so the long ones come after them.
+        save = save with { Steps = [.. save.Steps, .. Enumerable.Range(2, 16).Select(index => new RecipeStep($"Step {index} " + new string('a', 1980), null, false))] };
+        var recipe = await PublishAsync(_author, save);
+
+        Assert.True(await SweepAsync());
+
+        var first = Assert.Single(_fake.Calls);
+        Assert.InRange(first.Texts.Values.Sum(text => text.Length), 1, TranslationOrchestrator.CharactersPerCall);
+        Assert.DoesNotContain("step:17", first.Texts.Keys);
+
+        await SweepAsync();
+
+        Assert.Contains("step:17", _fake.Calls[1].Texts.Keys);
+        Assert.Empty(_fake.Calls[1].Texts.Keys.Intersect(first.Texts.Keys));
+        Assert.StartsWith("[nl] Step 17", (await GetAsync(_reader, recipe.Id)).Translated!.Dutch!.Steps[17].Text, StringComparison.Ordinal);
+        await SweepAsync();
+        Assert.Equal(2, _fake.Calls.Count);
+    }
+
+    // The satay with an ingredient of its own, which has one name only.
+    private static RecipeSave SatayWithDragonFruit()
+    {
+        var save = Satay();
+        return save with
+        {
+            Ingredients = [.. save.Ingredients, new RecipeIngredientSave(1m, Unit.Tablespoon, null, "dragon fruit powder", "en", null, null, false)],
+            Steps = [.. save.Steps, new RecipeStep("Stir in the dragon fruit powder.", null, false)],
+        };
+    }
+
+    [Fact]
+    public async Task Sweep_IngredientNames_GoInACallOfTheirOwn_WithoutRecipeText()
+    {
+        await PublishAsync(_author, SatayWithDragonFruit());
+
+        await SweepAsync();
+
+        Assert.Equal(2, _fake.Calls.Count);
+        Assert.Empty(_fake.Calls[0].Names);
+        Assert.NotEmpty(_fake.Calls[0].Texts);
+        Assert.Equal("dragon fruit powder", Assert.Single(_fake.Calls[1].Names).Name);
+        Assert.Empty(_fake.Calls[1].Texts);
+        Assert.Empty(_fake.Calls[1].Glossary);
+    }
+
+    [Theory]
+    [InlineData("Kipsaté, bel 06 12345678")]
+    [InlineData("Kipsaté van www.example.com")]
+    [InlineData("Kipsaté, mail kok@example.com")]
+    [InlineData("Kipsaté, kijk op bit\u200B.ly/abc")]
+    public async Task Sweep_ATranslationWithContactDetails_KeepsTheOriginal_AndAsksNoMore(string answer)
+    {
+        _fake.Known["Chicken satay with rice"] = answer;
+        var recipe = await PublishAsync(_author);
+
+        await SweepAsync();
+
+        var translated = (await GetAsync(_reader, recipe.Id)).Translated!.Dutch!;
+        Assert.Equal("Chicken satay with rice", translated.Name);
+        Assert.StartsWith("[nl] ", translated.Steps[0].Text, StringComparison.Ordinal);
+        var calls = _fake.Calls.Count;
+        await TheTriedTimeWasHoursAgoAsync();
+        await SweepAsync();
+        Assert.Equal(calls, _fake.Calls.Count);
+    }
+
+    [Fact]
+    public async Task Sweep_AnIngredientNameWithContactDetails_KeepsTheOriginal()
+    {
+        _fake.Known["dragon fruit powder"] = "poeder, bel 06 12345678";
+        await PublishAsync(_author, SatayWithDragonFruit());
+
+        await SweepAsync();
+
+        var named = await _app.WithDatabaseAsync(database => database.Ingredients.SingleAsync(i => i.NameEn == "dragon fruit powder", Token));
+        Assert.Equal(("dragon fruit powder", "nl"), (named.NameNl, named.MachineNameLanguage));
     }
 
     [Fact]

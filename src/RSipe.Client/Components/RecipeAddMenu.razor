@@ -5,7 +5,7 @@
 @inject NavigationManager Navigation
 
 @* The "+" button of the recipe page's top row, and the menu it opens: "Add to shopping list", "Add to week plan" and, for
-   a recipe of another member, "Add to my recipes" or "Remove from my recipes", and "Add a variation". A published recipe,
+   a recipe of another member, "Add to my recipes" or "Remove from my recipes", "Add a variation" and "Make my own version". A published recipe,
    or with the shopping list row only a recipe that only this device has. A disclosure, not an ARIA menu: a button with aria-expanded and a list of buttons, so Tab moves
    through the rows. The menu is the More menu's popover (.popup-menu, .menu-backdrop, .more-row); the open, close, focus
    and Back code is in PopupMenuBase. The menu is anchored to the right end of the title line (.page-top:has(.add-wrap) in
@@ -51,6 +51,11 @@
                     <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14" /></svg>
                     @Text["VariationAdd"]
                 </a>
+                @* Works without a connection: it only fills the editor. *@
+                <button type="button" class="more-row" @onclick="CopyAsync">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="12" height="12" rx="2" /><path d="M5 15H4a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1h10a1 1 0 0 1 1 1v1" /></svg>
+                    @Text["MakeOwnVersion"]
+                </button>
             }
         </div>
     }
@@ -61,7 +66,7 @@
 
     private ElementReference _shopping;
 
-    /// <summary>True for a recipe of another member: the rows "Add to my recipes" and "Add a variation" show.</summary>
+    /// <summary>True for a recipe of another member: the rows "Add to my recipes", "Add a variation" and "Make my own version" show.</summary>
     [Parameter]
     public bool CanAdd { get; set; }
 
@@ -90,6 +95,13 @@
     [Parameter]
     public EventCallback OnWeek { get; set; }
 
+    [Parameter]
+    public EventCallback OnCopy { get; set; }
+
+    /// <summary>True when "Make my own version" asks which variations come along: the menu closes before the sheet opens.</summary>
+    [Parameter]
+    public bool CopyAsks { get; set; }
+
     protected override ValueTask FocusOnOpenAsync() => _shopping.FocusAsync();
 
     protected override void OnInitialized()
@@ -110,6 +122,10 @@
     private Task WeekAsync() => Api.IsUnreachable ? Task.CompletedTask : PickAsync(OnWeek);
 
     private Task AddedAsync() => Api.IsUnreachable ? Task.CompletedTask : PickAsync(OnAdded);
+
+    // Without a sheet the page leaves at once, and the editor replaces the menu's history entry: closing the menu first
+    // would go Back while the page navigates.
+    private Task CopyAsync() => CopyAsks ? PickAsync(OnCopy) : OnCopy.InvokeAsync();
 
     private string VariationAddress => $"recipes/{Id}/variations/new{RecipeText.WithFromFind("", FromFind)}";
 

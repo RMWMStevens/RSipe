@@ -188,6 +188,9 @@ internal sealed class OutboxKit
         /// <summary>The version each create and save answers with; null is the next one after the save's.</summary>
         public int? AnswerVersion { get; set; }
 
+        /// <summary>The Retry-After of each 429 in <see cref="Answers"/>, or none.</summary>
+        public TimeSpan? RetryAfter { get; set; }
+
         /// <summary>Runs while a create or save is on its way.</summary>
         public Action? DuringCall { get; set; }
 
@@ -232,6 +235,8 @@ internal sealed class OutboxKit
             var status = Answers.Count > 0 ? Answers.Dequeue() : HttpStatusCode.OK;
             if (status is null)
                 throw new HttpRequestException("No connection.");
+            if (status == HttpStatusCode.TooManyRequests && RetryAfter is { } wait)
+                return new HttpResponseMessage(status.Value) { Headers = { RetryAfter = new(wait) } };
             if (status != HttpStatusCode.OK)
                 return new HttpResponseMessage(status.Value);
 

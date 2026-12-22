@@ -1,4 +1,5 @@
 using Microsoft.EntityFrameworkCore;
+using RSipe.App.Hosting;
 using RSipe.App.Translations;
 using RSipe.DAL;
 using RSipe.DAL.Entities;
@@ -21,7 +22,7 @@ namespace RSipe.App.Recipes;
 /// the ingredient of each line). Who may see a recipe is <see cref="RecipeVisibility"/>, and the mapping to what
 /// the API sends is <see cref="RecipeMapping"/>.
 /// </remarks>
-public sealed partial class RecipeOrchestrator(RSipeDbContext database, TranslationWake wake, TimeProvider clock)
+public sealed partial class RecipeOrchestrator(RSipeDbContext database, TranslationWake wake, TimeProvider clock, RequestLimits limits)
 {
     public async Task<RecipeResult> GetAsync(int id, int me, bool admin, CancellationToken cancellationToken)
     {
@@ -95,7 +96,12 @@ public sealed partial class RecipeOrchestrator(RSipeDbContext database, Translat
             .Include(r => r.Contributions).ThenInclude(contribution => contribution.Changes).ThenInclude(change => change.Ingredient)
             .Include(r => r.Contributions).ThenInclude(contribution => contribution.Changes).ThenInclude(change => change.WasIngredient)
             .Include(r => r.Contributions).ThenInclude(contribution => contribution.Steps);
-        return await (tracking ? query : query.AsNoTracking()).FirstOrDefaultAsync(r => r.Id == id, cancellationToken);
+        var recipe = await (tracking ? query : query.AsNoTracking()).FirstOrDefaultAsync(r => r.Id == id, cancellationToken);
+        if (recipe is not null)
+        {
+            recipe.BasedOn = await RecipeOrigins.ReadAsync(database, id, cancellationToken);
+        }
+        return recipe;
     }
 
     // Two saves at the same time: the version check in the UPDATE lets only the first through.

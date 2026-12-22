@@ -1,5 +1,6 @@
 using System.Text.Json;
 using Microsoft.EntityFrameworkCore;
+using RSipe.App.Hosting;
 using RSipe.DAL.Entities;
 using RSipe.Lib;
 using RSipe.Lib.Photos;
@@ -35,6 +36,9 @@ public sealed partial class RecipeOrchestrator
         var (lines, targets, lineErrors, swaps) = await ResolveAsync(save, save.Language, me, cancellationToken);
         if (lineErrors.Count > 0)
             return RecipeResult.Broken(lineErrors);
+        // Only here, so a resend of a create and a refused recipe count nothing.
+        if (limits.TryCountDay("recipe", me, DailyLimits.NewRecipes) is { } wait)
+            return RecipeResult.Limited(wait);
 
         save = RemovedWords.Rewrite(save, swaps, lines.Select(line => line.Ingredient));
         var now = clock.GetUtcNow().UtcDateTime;
@@ -42,6 +46,7 @@ public sealed partial class RecipeOrchestrator
         Apply(recipe, save, lines, targets);
         await MoveMisfiledNamesAsync(0, recipe.Language, lines, targets, cancellationToken);
         database.Recipes.Add(recipe);
+        await RecipeOrigins.AddAsync(database, recipe, save.BasedOn, cancellationToken);
         await database.SaveChangesAsync(cancellationToken);
         await transaction.CommitAsync(cancellationToken);
 
@@ -171,6 +176,7 @@ public sealed partial class RecipeOrchestrator
         if (Refuse(recipe, me) is { } refused)
             return refused.Outcome;
 
+        await RecipeOrigins.KeepNameAsync(database, recipe!, cancellationToken);
         database.Recipes.Remove(recipe!);
         await database.SaveChangesAsync(cancellationToken);
         return RecipeOutcome.Ok;

@@ -15,9 +15,9 @@ source "$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)/lib-backup.sh"
 # make_old_copies <first day> <days>: copies dated <days> days from <first day> on.
 make_old_copies() {
     local day
-    mkdir -p "${lserver_home}/copies"
+    mkdir -p "${home_server}/copies"
     for (( day = 0; day < $2; day++ )); do
-        echo "copy" > "${lserver_home}/copies/rsipe-$(date -d "$1 +${day} days" +%F).db"
+        echo "copy" > "${home_server}/copies/rsipe-$(date -d "$1 +${day} days" +%F).db"
     done
 }
 
@@ -26,14 +26,14 @@ make_old_copies() {
 test_pull_saves_todays_copy() {
     pull "2026-12-08 03:17"
 
-    local saved="${lserver_home}/copies/rsipe-2026-12-08.db"
+    local saved="${home_server}/copies/rsipe-2026-12-08.db"
     expect "exit code 0" equals "$code" 0
     expect "says it saved the copy" contains "$out" "saved rsipe-2026-12-08.db: "
     expect "says how many migrations" contains "$out" "bytes, 2 migrations"
     expect "only today's copy" equals "$(copies)" "rsipe-2026-12-08.db"
     expect "the copy holds the live data" equals "$(content "$saved")" "$(content "$live")"
     expect "the copy is for its owner only" equals "$(stat -c %a "$saved")" 600
-    expect "the copies folder is for its owner only" equals "$(stat -c %a "${lserver_home}/copies")" 700
+    expect "the copies folder is for its owner only" equals "$(stat -c %a "${home_server}/copies")" 700
     expect "the copy, then the photos, then one push" equals "$(calls)" "${SSH_CALL}|${PHOTOS_CALL}|push ${PUSH_URL}"
     expect "the VPS keeps no temporary file" empty_dir "$vps_tmp"
 }
@@ -69,7 +69,7 @@ test_pushes_only_while_copies_are_on_time() {
     pull "2026-12-08 02:17"
     expect "before 03:00 with yesterday's copy but not its photos: no push" equals "$(calls)" ""
 
-    touch "${lserver_home}/copies/.photos-2026-12-07"
+    touch "${home_server}/copies/.photos-2026-12-07"
     pull "2026-12-08 02:17"
     expect "before 03:00 with yesterday's copy and photos: a push, no fetch" equals "$(calls)" "push ${PUSH_URL}"
 
@@ -87,7 +87,7 @@ test_failed_fetch_keeps_every_copy() {
     expect "exit code 1" equals "$code" 1
     expect "says the fetch failed" contains "$out" "the fetch failed, so there is no copy for 2026-12-08 yet; the next run tries again"
     expect "passes on ssh's error" contains "$out" "Permission denied (publickey)"
-    expect "no copy for today" test ! -e "${lserver_home}/copies/rsipe-2026-12-08.db"
+    expect "no copy for today" test ! -e "${home_server}/copies/rsipe-2026-12-08.db"
     expect "every older copy stays" equals "$(copies | wc -w)" 37
     expect "no push" not_contains "$(calls)" "push"
 }
@@ -102,8 +102,8 @@ test_damaged_fetch_is_not_kept() {
 
     expect "exit code 1" equals "$code" 1
     expect "says the check failed" contains "$out" "the fetched copy failed its check"
-    expect "no copy for today" test ! -e "${lserver_home}/copies/rsipe-2026-12-08.db"
-    expect "nothing half-done left" test ! -e "${lserver_home}/copies/.incoming.db"
+    expect "no copy for today" test ! -e "${home_server}/copies/rsipe-2026-12-08.db"
+    expect "nothing half-done left" test ! -e "${home_server}/copies/.incoming.db"
     expect "every older copy stays" equals "$(copies | wc -w)" 37
     expect "no push" not_contains "$(calls)" "push"
 }
@@ -130,15 +130,15 @@ test_fetch_past_the_size_limit_is_not_kept() {
 
     expect "exit code 1" equals "$code" 1
     expect "says the limit was reached" contains "$out" "the fetched copy reached the limit of 64 KiB, so it was not kept"
-    expect "no copy for today" test ! -e "${lserver_home}/copies/rsipe-2026-12-08.db"
-    expect "nothing half-done left" test ! -e "${lserver_home}/copies/.incoming.db"
+    expect "no copy for today" test ! -e "${home_server}/copies/rsipe-2026-12-08.db"
+    expect "nothing half-done left" test ! -e "${home_server}/copies/.incoming.db"
     expect "every older copy stays" equals "$(copies | wc -w)" 3
     expect "no push" not_contains "$(calls)" "push"
 }
 
 test_keeps_30_days() {
     make_old_copies 2026-10-29 40
-    touch "${lserver_home}/copies/rsipe-notes.db" "${lserver_home}/copies/notes.txt"
+    touch "${home_server}/copies/rsipe-notes.db" "${home_server}/copies/notes.txt"
     pull "2026-12-08 03:17"
 
     local kept
@@ -173,10 +173,10 @@ test_failed_push_keeps_the_copy_and_tries_again() {
 }
 
 test_push_off() {
-    echo "off" > "${lserver_home}/kuma-push-url"
+    echo "off" > "${home_server}/kuma-push-url"
     pull "2026-12-08 03:17"
     expect "exit code 0" equals "$code" 0
-    expect "says Kuma is not told" contains "$out" "Kuma is not told, because ${lserver_home}/kuma-push-url says off"
+    expect "says Kuma is not told" contains "$out" "Kuma is not told, because ${home_server}/kuma-push-url says off"
     expect "the copy and the photos, and no push" equals "$(calls)" "${SSH_CALL}|${PHOTOS_CALL}"
 
     : > "$log"
@@ -188,14 +188,28 @@ test_push_off() {
 test_pull_refuses_a_bad_push_url() {
     local value
     for value in "" "ftp://example.com" "http://127.0.0.1:3001/api/push/a b" 'http://x/"' "http://x/\\"; do
-        printf '%s\n' "$value" > "${lserver_home}/kuma-push-url"
+        printf '%s\n' "$value" > "${home_server}/kuma-push-url"
         pull "2026-12-08 03:17"
         expect "'${value}': exit code 1" equals "$code" 1
         expect "'${value}': says what it needs" contains "$out" "kuma-push-url must hold Kuma's push URL (http://…) or 'off'"
     done
-    rm "${lserver_home}/kuma-push-url"
+    rm "${home_server}/kuma-push-url"
     pull "2026-12-08 03:17"
     expect "missing: says what to do" contains "$out" "kuma-push-url is missing; put Kuma's push URL in it, or 'off'"
+    expect "no fetch" equals "$(calls)" ""
+}
+
+test_pull_refuses_a_bad_server_login() {
+    local value
+    for value in "" "server.example" "-oProxyCommand=x@server.example" "rsipe@server.example extra"; do
+        printf '%s\n' "$value" > "${home_server}/server-login"
+        pull "2026-12-08 03:17"
+        expect "'${value}': exit code 1" equals "$code" 1
+        expect "'${value}': says what it needs" contains "$out" "server-login must hold the server's SSH login, such as user@host"
+    done
+    rm "${home_server}/server-login"
+    pull "2026-12-08 03:17"
+    expect "missing: says what to do" contains "$out" "server-login is missing; put the server's SSH login in it"
     expect "no fetch" equals "$(calls)" ""
 }
 
@@ -208,8 +222,8 @@ test_pull_names_a_missing_tool() {
 }
 
 test_pull_runs_one_at_a_time() {
-    mkdir -p "${lserver_home}/copies"
-    exec 8> "${lserver_home}/copies/.lock"
+    mkdir -p "${home_server}/copies"
+    exec 8> "${home_server}/copies/.lock"
     flock -n 8
     pull "2026-12-08 03:17"
     exec 8>&-
@@ -232,6 +246,7 @@ run_test test_only_today_stays_after_a_long_gap
 run_test test_failed_push_keeps_the_copy_and_tries_again
 run_test test_push_off
 run_test test_pull_refuses_a_bad_push_url
+run_test test_pull_refuses_a_bad_server_login
 run_test test_pull_names_a_missing_tool
 run_test test_pull_runs_one_at_a_time
 

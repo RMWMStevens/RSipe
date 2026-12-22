@@ -397,7 +397,9 @@ else
             }
             else
             {
-                _error = Text["AccountFailed"];
+                _error = result.Outcome == ApiOutcome.TooMany
+                    ? $"{Text["TooManyGroups"]} {AccountText.TryAgain(Text, result.RetryAfter)}"
+                    : Text["AccountFailed"];
             }
             return;
         }

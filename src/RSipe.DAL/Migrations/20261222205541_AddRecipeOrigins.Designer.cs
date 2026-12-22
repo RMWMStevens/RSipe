@@ -11,8 +11,8 @@ using RSipe.DAL;
 namespace RSipe.DAL.Migrations
 {
     [DbContext(typeof(RSipeDbContext))]
-    [Migration("20261222210232_RemoveCustardWord")]
-    partial class RemoveCustardWord
+    [Migration("20261222205541_AddRecipeOrigins")]
+    partial class AddRecipeOrigins
     {
         /// <inheritdoc />
         protected override void BuildTargetModel(ModelBuilder modelBuilder)
@@ -914,6 +914,33 @@ namespace RSipe.DAL.Migrations
                     b.ToTable("RecipeIngredients", (string)null);
                 });
 
+            modelBuilder.Entity("RSipe.DAL.Entities.RecipeOrigin", b =>
+                {
+                    b.Property<int>("RecipeId")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<int>("AuthorId")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<string>("Language")
+                        .HasMaxLength(2)
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("Name")
+                        .IsRequired()
+                        .HasMaxLength(120)
+                        .HasColumnType("TEXT");
+
+                    b.Property<int>("OriginalId")
+                        .HasColumnType("INTEGER");
+
+                    b.HasKey("RecipeId");
+
+                    b.HasIndex("OriginalId");
+
+                    b.ToTable("RecipeOrigins");
+                });
+
             modelBuilder.Entity("RSipe.DAL.Entities.RecipePhoto", b =>
                 {
                     b.Property<int>("Id")
@@ -1662,6 +1689,17 @@ namespace RSipe.DAL.Migrations
                         .IsRequired();
 
                     b.Navigation("Ingredient");
+                });
+
+            modelBuilder.Entity("RSipe.DAL.Entities.RecipeOrigin", b =>
+                {
+                    b.HasOne("RSipe.DAL.Entities.Recipe", "Recipe")
+                        .WithOne()
+                        .HasForeignKey("RSipe.DAL.Entities.RecipeOrigin", "RecipeId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Recipe");
                 });
 
             modelBuilder.Entity("RSipe.DAL.Entities.RecipePhoto", b =>

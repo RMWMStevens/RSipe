@@ -53,12 +53,19 @@ public static class RecipeJsonLd
 
             using (document)
             {
-                var nodes = new Dictionary<string, JsonElement>(StringComparer.Ordinal);
-                CollectNodes(document.RootElement, nodes, 0);
-                if (FindRecipe(document.RootElement, 0) is { } found && Read(found, nodes, link) is { } read)
+                try
                 {
-                    recipe = read;
-                    return true;
+                    var nodes = new Dictionary<string, JsonElement>(StringComparer.Ordinal);
+                    CollectNodes(document.RootElement, nodes, 0);
+                    if (FindRecipe(document.RootElement, 0) is { } found && Read(found, nodes, link) is { } read)
+                    {
+                        recipe = read;
+                        return true;
+                    }
+                }
+                catch (InvalidOperationException)
+                {
+                    // A broken character escape (\ud800) parses, and throws when the text is read: the block has no recipe.
                 }
             }
         }

@@ -408,6 +408,44 @@ public sealed class OutboxTests
     }
 
     [Fact]
+    public async Task SendAllAsync_TooManyNewRecipes_StillSendsEdits_AndSendsTheNewOneAfterTheWait()
+    {
+        _kit.Keep("Soup");
+        _kit.Clock.Advance(TimeSpan.FromMinutes(1));
+        _kit.Keep("Bread", id: 8, version: 1);
+        _kit.Server.Answers.Enqueue(HttpStatusCode.TooManyRequests);
+        _kit.Server.RetryAfter = TimeSpan.FromHours(1);
+
+        await _kit.Outbox.SendAllAsync();
+        _kit.Clock.Advance(TimeSpan.FromMinutes(1));
+        await _kit.Outbox.SendAllAsync();
+
+        Assert.Equal(["Soup", "Bread"], _kit.Server.Sent.Select(sent => sent.Save.Name));
+
+        // The retry sends it by itself once the wait is over.
+        _kit.Clock.Advance(TimeSpan.FromHours(1));
+        await OutboxKit.WaitFor(() => _kit.Server.Sent.Count == 3);
+
+        Assert.Equal("Soup", _kit.Server.Sent[2].Save.Name);
+    }
+
+    [Fact]
+    public async Task SendAsync_NewRecipeDuringTheWait_AnswersTooManyWithTheTimeLeft()
+    {
+        _kit.Keep("Soup");
+        _kit.Server.Answers.Enqueue(HttpStatusCode.TooManyRequests);
+        _kit.Server.RetryAfter = TimeSpan.FromHours(1);
+        await _kit.Outbox.SendAllAsync();
+        _kit.Clock.Advance(TimeSpan.FromMinutes(20));
+        var id = _kit.Keep("Stew");
+
+        var result = await _kit.Outbox.SendAsync(id);
+
+        Assert.Equal((ApiOutcome.TooMany, TimeSpan.FromMinutes(40)), (result.Outcome, result.RetryAfter));
+        Assert.Single(_kit.Server.Sent);
+    }
+
+    [Fact]
     public async Task SendAsync_ResentCreate_GoesOnFromTheFirstVersion()
     {
         var id = _kit.Keep("Soup");

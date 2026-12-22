@@ -1,3 +1,4 @@
+#if DEVELOPMENT_TOOLS
 using System.Globalization;
 using System.Security.Claims;
 using System.Text.Encodings.Web;
@@ -54,3 +55,4 @@ public sealed class DevelopmentSignInHandler(
         return AuthenticateResult.Success(new AuthenticationTicket(principal, DevelopmentSignIn.Scheme));
     }
 }
+#endif

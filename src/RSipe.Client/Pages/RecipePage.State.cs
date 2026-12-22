@@ -79,6 +79,7 @@ public partial class RecipePage
     // True while a change on the device loads the recipe again.
     private bool _reloading;
     private ShareDialog? _share;
+    private CopyVariationsDialog? _copySheet;
     private string? _shoppingStatus;
     private RecipeTopRow? _topRow;
     private RecipeTitle? _title;

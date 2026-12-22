@@ -100,7 +100,7 @@ public sealed class AccountOrchestrator(
             return InviteResult.Of(InviteOutcome.AlreadyMember);
         if (await database.Invites.AnyAsync(invite => invite.Email == email && invite.UserId == null, cancellationToken))
             return InviteResult.Of(InviteOutcome.AlreadyInvited);
-        if (await budget.WaitAsync(database, cancellationToken) is { } wait)
+        if (await budget.WaitAsync(database, MailBudget.PerDay, cancellationToken) is { } wait)
         {
             logger.LogWarning("Invite by user {UserId} refused: the day's {MailsPerDay} mails are used up", adminId, MailBudget.PerDay);
             return InviteResult.Wait(wait);
@@ -145,10 +145,10 @@ public sealed class AccountOrchestrator(
 
     private async Task<InviteResult> MailInviteAsync(Invite invite, int adminId, string siteUrl, CancellationToken cancellationToken)
     {
-        if (!await budget.TryTakeAsync(database, SentMailKind.Invite, cancellationToken))
+        if (!await budget.TryTakeAsync(database, SentMailKind.Invite, MailBudget.PerDay, cancellationToken))
         {
             logger.LogWarning("Invite {InviteId}: not mailed, the day's {MailsPerDay} mails are used up", invite.Id, MailBudget.PerDay);
-            return InviteResult.Wait(await budget.WaitAsync(database, cancellationToken) ?? TimeSpan.FromMinutes(1));
+            return InviteResult.Wait(await budget.WaitAsync(database, MailBudget.PerDay, cancellationToken) ?? TimeSpan.FromMinutes(1));
         }
 
         var inviter = await database.Users.Where(user => user.Id == adminId).Select(user => user.DisplayName).FirstAsync(cancellationToken);
@@ -168,8 +168,8 @@ public sealed class AccountOrchestrator(
         return new InviteResult(InviteOutcome.Sent, ToSummary(invite), null);
     }
 
-    private static InviteSummary ToSummary(Invite invite) =>
-        new(invite.Id, invite.Name, invite.Email, Utc(invite.CreatedAt));
+    private InviteSummary ToSummary(Invite invite) =>
+        new(invite.Id, invite.Name, invite.Email, Utc(invite.CreatedAt), InviteRules.IsExpired(invite, clock.GetUtcNow().UtcDateTime));
 
     // SQLite gives back times without a kind. They are UTC, and the JSON must say so.
     private static DateTime Utc(DateTime time) => DateTime.SpecifyKind(time, DateTimeKind.Utc);

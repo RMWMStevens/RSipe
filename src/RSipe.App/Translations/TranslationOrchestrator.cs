@@ -11,9 +11,11 @@ namespace RSipe.App.Translations;
 /// <summary>
 /// Translates what is waiting: each published recipe whose version is not translated yet, and each contributed variation edited
 /// since its last translation. One provider call per recipe or variation, for the texts without a translation of their original only,
-/// plus one fix call when the check flags texts. A text whose original has the fingerprint of a stored translation reuses it, also at
-/// another position. Every translated text is checked against its source, and the version with fewer flags is stored. Never logs a
-/// recipe's text.
+/// plus one fix call when the check flags texts, and one for ingredient names, which carries no recipe text. A call holds at most
+/// <see cref="CharactersPerCall"/> characters of text; the rest goes in a later sweep. A text whose original has the fingerprint of a
+/// stored translation reuses it, also at another position. Every translated text is checked against its source, and the version with
+/// fewer flags is stored. A translation or name with a link, email address or phone number is not stored: the original is. Never logs
+/// a recipe's text.
 /// </summary>
 public sealed class TranslationOrchestrator(
     RSipeDbContext database,
@@ -24,6 +26,8 @@ public sealed class TranslationOrchestrator(
     ITranslationCheck check,
     ITranslator? translator = null)
 {
+    public const int CharactersPerCall = 30_000;
+
     private const int GlossaryMax = 100;
     private static readonly TimeSpan RetryAfter = TimeSpan.FromHours(1);
 
@@ -36,6 +40,7 @@ public sealed class TranslationOrchestrator(
         string Label,
         int RecipeId,
         int? ContributionId,
+        int AuthorId,
         Dictionary<string, string> Texts,
         List<Ingredient> Ingredients,
         TextLanguage Language,
@@ -93,7 +98,7 @@ public sealed class TranslationOrchestrator(
             .DistinctBy(ingredient => ingredient.Id)
             .ToList();
         var unit = new Work(
-            $"recipe {id}", id, null, RecipeTexts.Of(details), ingredients, language,
+            $"recipe {id}", id, null, recipe.AuthorId, RecipeTexts.Of(details), ingredients, language,
             async () => TextLanguages.Parse(await database.Recipes.AsNoTracking().Where(r => r.Id == id).Select(r => r.Language).FirstOrDefaultAsync(cancellationToken)));
         var version = recipe.Version;
         return await RunAsync(
@@ -125,7 +130,7 @@ public sealed class TranslationOrchestrator(
         var variation = ContributionMapper.ToWire(contribution, me: 0, admin: false, [], []).Variation;
         var ingredients = contribution.Changes.Select(change => change.Ingredient).OfType<Ingredient>().DistinctBy(ingredient => ingredient.Id).ToList();
         var unit = new Work(
-            $"recipe {contribution.RecipeId} variation {id}", contribution.RecipeId, id, RecipeTexts.Of(variation), ingredients, language,
+            $"recipe {contribution.RecipeId} variation {id}", contribution.RecipeId, id, contribution.CreatorId, RecipeTexts.Of(variation), ingredients, language,
             async () => TextLanguages.Parse(
                 await database.Contributions.AsNoTracking().Where(c => c.Id == id)
                     .Select(c => c.Language ?? database.Recipes.Where(r => r.Id == c.RecipeId).Select(r => r.Language).FirstOrDefault())
@@ -180,63 +185,98 @@ public sealed class TranslationOrchestrator(
             return true;
         }
 
-        if (!budget.TryTake())
-        {
-            logger.LogWarning("Translation of {Unit} waits: the daily cap of calls is reached", unit.Label);
-            return false;
-        }
-
-        var request = new TranslationRequest(unit.Language, pending.ToDictionary(key => key, key => unit.Texts[key], StringComparer.Ordinal), glossary, names);
-        TranslationResult result;
-        try
-        {
-            result = await Provider.TranslateAsync(request, cancellationToken);
-        }
-        catch (TranslationException exception)
-        {
-            await markTried(clock.GetUtcNow().UtcDateTime);
-            logger.LogWarning(exception, "Translation of {Unit} failed: {Failure}", unit.Label, exception.Failure);
-            // A bad answer is about this recipe: go on with the next. The other failures hit every recipe: stop. The recipe is marked as tried, so it waits RetryAfter before its next try.
-            return exception.Failure == TranslationFailure.BadAnswer;
-        }
-
-        logger.LogInformation(
-            "Translated {Unit}: {Texts} texts asked, {Done} translated, {Names} names, {InputTokens} tokens in, {OutputTokens} out",
-            unit.Label, pending.Count, result.Texts.Count, result.Names.Count, result.Usage.InputTokens, result.Usage.OutputTokens);
-        // The author can save a new language while the provider works. The answer then went the wrong way round, so it is not stored.
-        // That save woke the sweep, which translates again.
-        if (await unit.CurrentLanguage() != unit.Language)
-        {
-            logger.LogInformation("Translation of {Unit} is dropped: its language is another one now", unit.Label);
-            return true;
-        }
-
-        // The program check of every translated text against its source. A flagged word goes to the provider in the fix call
-        // only; the log counts kinds, never a word or a text.
-        var target = unit.Language.Target();
-        var flagged = new Dictionary<string, List<TranslationFlag>>(StringComparer.Ordinal);
-        foreach (var (key, text) in result.Texts)
-        {
-            var flags = check.Flags(unit.Texts[key], text, target, request);
-            if (flags.Count > 0)
-            {
-                flagged[key] = flags.ToList();
-            }
-        }
-
-        var stored = new Dictionary<string, string>(result.Texts, StringComparer.Ordinal);
+        var batch = FirstBatch(unit.Texts, pending);
+        var stored = new Dictionary<string, string>(StringComparer.Ordinal);
         var stopSweep = false;
-        if (flagged.Count > 0)
+        if (batch.Count > 0)
         {
-            stopSweep = await FixFlaggedAsync(unit, request, result, flagged, stored, target, cancellationToken);
-            if (await unit.CurrentLanguage() != unit.Language)
+            var allowance = budget.TryTake(unit.AuthorId);
+            if (allowance != TranslationAllowance.Taken)
+                return Wait(unit, allowance);
+
+            var request = new TranslationRequest(unit.Language, batch.ToDictionary(key => key, key => unit.Texts[key], StringComparer.Ordinal), glossary, []);
+            TranslationResult result;
+            try
             {
-                logger.LogInformation("Translation of {Unit} is dropped: its language is another one now", unit.Label);
-                return true;
+                result = await Provider.TranslateAsync(request, cancellationToken);
+            }
+            catch (TranslationException exception)
+            {
+                await markTried(clock.GetUtcNow().UtcDateTime);
+                logger.LogWarning(exception, "Translation of {Unit} failed: {Failure}", unit.Label, exception.Failure);
+                // A bad answer is about this recipe: go on with the next. The other failures hit every recipe: stop. The recipe is marked as tried, so it waits RetryAfter before its next try.
+                return exception.Failure == TranslationFailure.BadAnswer;
+            }
+
+            logger.LogInformation(
+                "Translated {Unit}: {Texts} texts asked, {Done} translated, {InputTokens} tokens in, {OutputTokens} out",
+                unit.Label, batch.Count, result.Texts.Count, result.Usage.InputTokens, result.Usage.OutputTokens);
+            // The author can save a new language while the provider works. The answer then went the wrong way round, so it is not stored.
+            // That save woke the sweep, which translates again.
+            if (await unit.CurrentLanguage() != unit.Language)
+                return Dropped(unit);
+
+            // The program check of every translated text against its source. A flagged word goes to the provider in the fix call
+            // only; the log counts kinds, never a word or a text. The words of the ingredients still to be named are allowed.
+            var target = unit.Language.Target();
+            var checkedAgainst = request with { Names = names };
+            var flagged = new Dictionary<string, List<TranslationFlag>>(StringComparer.Ordinal);
+            foreach (var (key, text) in result.Texts)
+            {
+                var flags = check.Flags(unit.Texts[key], text, target, checkedAgainst);
+                if (flags.Count > 0)
+                {
+                    flagged[key] = flags.ToList();
+                }
+
+                stored[key] = text;
+            }
+
+            if (flagged.Count > 0)
+            {
+                stopSweep = await FixFlaggedAsync(unit, checkedAgainst, result, flagged, stored, target, cancellationToken);
+            }
+
+            RefuseContacts(unit, stored);
+        }
+
+        // Ingredient names go in a call of their own: no recipe text that could steer them.
+        TranslationResult? named = null;
+        var namesFailed = false;
+        if (names.Count > 0 && !stopSweep)
+        {
+            var allowance = budget.TryTake(unit.AuthorId);
+            if (allowance != TranslationAllowance.Taken)
+            {
+                stopSweep = !Wait(unit, allowance);
+            }
+            else
+            {
+                try
+                {
+                    named = await Provider.TranslateAsync(
+                        new TranslationRequest(unit.Language, new Dictionary<string, string>(StringComparer.Ordinal), [], names), cancellationToken);
+                    logger.LogInformation(
+                        "Translated {Unit}: {Asked} names asked, {Names} named, {InputTokens} tokens in, {OutputTokens} out",
+                        unit.Label, names.Count, named.Names.Count, named.Usage.InputTokens, named.Usage.OutputTokens);
+                }
+                catch (TranslationException exception)
+                {
+                    namesFailed = true;
+                    stopSweep = exception.Failure != TranslationFailure.BadAnswer;
+                    logger.LogWarning(exception, "Translation of {Unit}: the names call failed: {Failure}", unit.Label, exception.Failure);
+                }
             }
         }
 
-        await NameIngredientsAsync(result.Names, cancellationToken);
+        // The language may have changed during a later call too.
+        if (batch.Count > 0 && await unit.CurrentLanguage() != unit.Language)
+            return Dropped(unit);
+
+        if (named is not null)
+        {
+            await NameIngredientsAsync(named.Names, cancellationToken);
+        }
         foreach (var (key, text) in stored)
         {
             Store(unit, rows, key, hashes[key], text);
@@ -245,14 +285,72 @@ public sealed class TranslationOrchestrator(
 
         // A text the answer left out is asked for again after RetryAfter, because the recipe is marked as tried: the stored ones keep their translation.
         // When the texts are complete, an ingredient name it left out is not asked for again until the next save of the recipe.
-        var complete = result.Texts.Count >= pending.Count;
-        if (!complete)
+        var missing = batch.Count - stored.Count;
+        if (missing > 0)
         {
-            logger.LogWarning("Translation of {Unit} left {Missing} texts untranslated", unit.Label, pending.Count - result.Texts.Count);
+            logger.LogWarning("Translation of {Unit} left {Missing} texts untranslated", unit.Label, missing);
         }
-        await FinishAsync(unit, complete ? markDone : markTried, markTried, cancellationToken);
+
+        // Texts or names that wait for a later sweep leave the recipe as it is: neither done nor tried.
+        var waits = batch.Count < pending.Count || (names.Count > 0 && named is null);
+        var mark = missing > 0 || namesFailed ? markTried : waits ? _ => Task.FromResult(0) : markDone;
+        await FinishAsync(unit, mark, markTried, cancellationToken);
         return !stopSweep;
     }
+
+    // The first of the texts that together stay within one call; a text is never cut.
+    private static List<string> FirstBatch(Dictionary<string, string> texts, List<string> pending)
+    {
+        var batch = new List<string>();
+        var characters = 0;
+        foreach (var key in pending)
+        {
+            characters += texts[key].Length;
+            if (batch.Count > 0 && characters > CharactersPerCall)
+                break;
+
+            batch.Add(key);
+        }
+
+        return batch;
+    }
+
+    // Logs why no call can be made now. Returns false when nothing more can be translated today, so the sweep stops.
+    private bool Wait(Work unit, TranslationAllowance allowance)
+    {
+        if (allowance == TranslationAllowance.DayUsedUp)
+        {
+            logger.LogWarning("Translation of {Unit} waits: the daily cap of calls is reached", unit.Label);
+            return false;
+        }
+
+        logger.LogInformation("Translation of {Unit} waits: its author is at the daily cap", unit.Label);
+        return true;
+    }
+
+    private bool Dropped(Work unit)
+    {
+        logger.LogInformation("Translation of {Unit} is dropped: its language is another one now", unit.Label);
+        return true;
+    }
+
+    // A translation with a link, email address or phone number is stored as its original: the reader sees that, and it is not asked again.
+    private void RefuseContacts(Work unit, Dictionary<string, string> stored)
+    {
+        var refused = stored.Keys.Where(key => HasContact(stored[key])).ToList();
+        foreach (var key in refused)
+        {
+            stored[key] = unit.Texts[key];
+        }
+
+        if (refused.Count > 0)
+        {
+            logger.LogWarning(
+                "Translation of {Unit}: {Refused} texts held a link, email address or phone number; the original is kept", unit.Label, refused.Count);
+        }
+    }
+
+    private static bool HasContact(string text) => ContactDetails.Find(InvisibleText.Remove(text)) is not null;
 
     // One fix call for the flagged texts, taking one unit of the daily cap. Per text the version with fewer flags is stored (a tie
     // keeps the first); unflagged texts keep the first answer. At the cap, or when the call fails, the first answer is kept.
@@ -266,10 +364,12 @@ public sealed class TranslationOrchestrator(
         TextLanguage target,
         CancellationToken cancellationToken)
     {
-        if (!budget.TryTake())
+        var allowance = budget.TryTake(unit.AuthorId);
+        if (allowance != TranslationAllowance.Taken)
         {
-            logger.LogWarning("Translation of {Unit}: {Flagged} texts flagged; the fix call is skipped: the daily cap of calls is reached", unit.Label, flagged.Count);
-            return true;
+            var cap = allowance == TranslationAllowance.DayUsedUp ? "the daily cap of calls" : "the author's daily cap";
+            logger.LogWarning("Translation of {Unit}: {Flagged} texts flagged; the fix call is skipped: {Cap} is reached", unit.Label, flagged.Count, cap);
+            return allowance == TranslationAllowance.DayUsedUp;
         }
 
         var fixRequest = new TranslationRequest(
@@ -404,6 +504,13 @@ public sealed class TranslationOrchestrator(
                 continue;
 
             name = TextNormalizer.ReplaceControls(InvisibleText.Remove(name)!).Trim();
+            // A name with a link, email address or phone number is stored as the name there is, so it is not asked for again.
+            if (ContactDetails.Find(name) is not null)
+            {
+                logger.LogWarning("The name of ingredient {Ingredient} held a link, email address or phone number; the original is kept", ingredient.Id);
+                name = (ingredient.NameNl ?? ingredient.NameEn)!;
+            }
+
             var normalized = TextNormalizer.Normalize(name);
             if (name.Length > RecipeRules.IngredientNameMax || normalized.Length == 0 || !taken.Add(normalized))
                 continue;

@@ -49,6 +49,12 @@ else
     <EditorNotices IsStale="IsStale" Message="@Message" OtherErrors="OtherErrors().ToList()" OnReload="LoadNewestAsync"
                    Kept="Kept" Busy="Busy" PhotoMessage="@PhotoMessage" CanRetryPhoto="PhotoCanRetry" OnRetryPhoto="RetryPhotosAsync" OnPicked="PickedAsync" />
 
+    @* Read only: the author of a copy can't change or remove it. *@
+    @if (Draft.BasedOn is { } basedOn)
+    {
+        <BasedOnLine BasedOn="basedOn" Plain />
+    }
+
     <LanguageChoice Name="recipe-language" Value="@Draft.Language" ValueChanged="code => Draft.Language = code ?? Draft.Language" />
 
     <div class="field">

@@ -87,7 +87,8 @@ internal static class RecipeMapping
         Language: recipe.Language,
         ContentStamp: recipe.ContentStamp,
         SourceBarcode: recipe.SourceBarcode,
-        Seasons: recipe.Seasons);
+        Seasons: recipe.Seasons,
+        BasedOn: recipe.BasedOn);
 
     private static PhotoInfo? PhotoOf(Recipe recipe, PhotoKind kind) =>
         recipe.Photos.Find(p => p.Kind == kind) is { } photo

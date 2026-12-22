@@ -84,5 +84,7 @@ The old record keeps its text. A record that only builds on another has no mark.
 | [20261221-offline-use.md](20261221-offline-use.md) | Offline use: adding and editing, the notice and icon, drafts, conflicts, device-first saves, kept photos, the 30 s call timeout |
 | [20261222-app-style.md](20261222-app-style.md) | Looks, accent, text size, buttons, pull, audit points |
 | [20261222-ci-runs.md](20261222-ci-runs.md) | What a CI run checks, the deploy runner |
+| [20261222-copy-a-recipe.md](20261222-copy-a-recipe.md) | Copying another member's recipe: which recipes, the variations, the photo, the "Based on" line |
 | [20261222-main-navigation.md](20261222-main-navigation.md) | Bottom or top bar |
+| [20261222-public-repository.md](20261222-public-repository.md) | Why the repo is public, its licence, its history, the server details left out |
 | [20261222-seasons.md](20261222-seasons.md) | Seasons on recipes |

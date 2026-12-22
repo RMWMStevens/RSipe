@@ -41,7 +41,7 @@ public sealed class ImportApiTests : IAsyncLifetime
             builder.ConfigureTestServices(services =>
             {
                 services.RemoveAll<AddressCheck>();
-                services.AddSingleton<AddressCheck>(address => IPAddress.IsLoopback(address) || PublicAddress.IsPublic(address));
+                services.AddSingleton<AddressCheck>((address, _) => IPAddress.IsLoopback(address) || PublicAddress.IsPublic(address));
             });
         });
 
@@ -71,6 +71,19 @@ public sealed class ImportApiTests : IAsyncLifetime
         var answer = (await response.Content.ReadFromJsonAsync(RSipeJsonContext.Default.LinkImportAnswer, Token))!;
         Assert.Equal("Synthetic soup", answer.Recipe!.Name);
         Assert.Equal(["2 cups plain flour", "1 ui"], answer.Recipe.Ingredients.Select(line => line.Text));
+    }
+
+    [Fact]
+    public async Task Link_PageWithABrokenCharacterEscape_AnswersThatItHasNoRecipe()
+    {
+        await using var factory = WithLoopback();
+        using var client = factory.CreateClientFor(Cook);
+
+        var response = await client.PostAsync(ImportPaths.Link, Link(_server.BaseAddress + "/broken-escape"), Token);
+
+        Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
+        var answer = (await response.Content.ReadFromJsonAsync(RSipeJsonContext.Default.LinkImportAnswer, Token))!;
+        Assert.Equal((null, LinkImportReason.NoRecipe), (answer.Recipe, answer.Reason));
     }
 
     [Fact]
@@ -178,7 +191,7 @@ public sealed class ImportApiTests : IAsyncLifetime
         Assert.Equal(GramsPerCupSeedCount, values.Length);
         var flour = await _factory.WithDatabaseAsync(async database =>
             await Microsoft.EntityFrameworkCore.EntityFrameworkQueryableExtensions.FirstAsync(database.Ingredients, ingredient => ingredient.NameEn == "plain flour", Token));
-        Assert.Contains(new GramsPerCup(flour.Id, 120), values);
+        Assert.Contains(new GramsPerCup(flour.Id, 125), values);
     }
 
     [Fact]
@@ -210,6 +223,6 @@ public sealed class ImportApiTests : IAsyncLifetime
         Assert.DoesNotContain(Enum.GetNames<Unit>(), name => name is "Cup" or "Ounce" or "Pound" or "FluidOunce");
     }
 
-    private static int GramsPerCupSeedCount =>
-        RSipe.DAL.Seed.GramsPerCupSeed.Read(RSipe.DAL.Seed.GramsPerCupSeed.First).Count + RSipe.DAL.Seed.GramsPerCupSeed.Read(RSipe.DAL.Seed.GramsPerCupSeed.Dutch).Count;
+    // The USDA weights, and couscous from Portie-online.
+    private static int GramsPerCupSeedCount => RSipe.DAL.Seed.GramsPerCupSeed.Read(RSipe.DAL.Seed.GramsPerCupSeed.Usda).Count + 1;
 }

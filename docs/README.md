@@ -1,6 +1,6 @@
 # RSipe docs
 
-RSipe is a recipe app for family and friends at [rsipe.com](https://rsipe.com): a Blazor WebAssembly PWA with an ASP.NET Core API on .NET 10. Goal, stack and data model: [the product plan]({plan-link}).
+RSipe is a recipe app for family and friends at [rsipe.com](https://rsipe.com): a Blazor WebAssembly PWA with an ASP.NET Core API on .NET 10.
 
 ## What RSipe does today
 
@@ -18,13 +18,14 @@ RSipe has a landing page at `/`, the recipe API and the app at `/app`. The app l
 | [Security headers](features/security-headers.md) | The headers on every response, the three content security policies | R11 |
 | [App start](features/app-start.md), [service worker](features/service-worker.md) | The static shell, service worker cache, start time, "About this version", start-times page | R3, R6 |
 | [Navigation](features/navigation.md), [main bar](features/main-navigation.md), [history](features/history-after-a-save.md) | Back button, title, "RSipe"; bottom or top bar; history | Navigation R1 to R7 |
-| [Recipes](features/recipes.md), [recipe page](features/recipe-page.md) | The start screen and fast start; a recipe's page with plus and More menus | Recipes R1 to R19 |
+| [Recipes](features/recipes.md), [recipe page](features/recipe-page.md) | The start screen and fast start, the daily limits per member; a recipe's page with plus and More menus | Recipes R1 to R19 |
 | [Recipe editor](features/recipe-editor.md), [coverage](features/ingredient-coverage.md) | The three-page editor, missing ingredients | Coverage check R1 to R10, missing ingredients R1 to R11 |
 | [Recipe data](features/recipe-data.md) | Who sees and changes what, the tables, dev sign-in, seed list | Recipes R1 to R19 |
 | [Recipe API](features/recipe-api.md) | The calls and their answers, the rules of a save | Recipes R1 to R19 |
 | [Scaling and amounts in steps](features/scaling.md) | The servings stepper, rounding, batches for pieces, amounts in steps | Recipes R1 to R19 |
 | [Variations](features/variations.md) | The author's variations: code, icon, picker, editor, rules, data | Variations R1 to R17 |
 | [Contributed variations](features/contributed-variations.md) | A member adds a variation to another's recipe: rights, API, check | Contributed variations R1 to R14 |
+| [Copy a recipe](features/copy-a-recipe.md) | "Make my own version" of another's recipe, and its "Based on" line | Copy a recipe R1 to R15 |
 | [Diet and allergen icons](features/diet-and-allergen-icons.md) | The diet and allergen row under the tiles | Diet and allergen icons R1 to R12 |
 | [Swaps](features/swaps.md), [admin ingredients](features/admin-ingredients.md) | Catalogue swaps, Make it, Fits with swaps; admin ingredient page | Swaps R1 to R16, Admin ingredients R1 to R15 |
 | [Nutrition](features/nutrition.md) | One portion's nutrition, under the label row | Nutrition R1 to R12 |
