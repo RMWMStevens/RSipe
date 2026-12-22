@@ -43,7 +43,8 @@ On pages 2 and 3 a button often goes away with the thing it changed, which would
 | Open a line or a change; open a section title | The form (named after what it changes) |
 | "+ Section" | The section's name field. "+ Ingredient", "+ Add" and "Next" start in the ingredient field |
 | Close or save a form of page 2 | The line, change or section title it came from. After an added line: "+ Ingredient". Close of a new section: "+ Section" |
-| Save a section with no name; remove a section | The first line that was in it |
+| Save a section with its name emptied; remove a section | The first line that was in it |
+| Save a new section without a name | Its name field, with "Fill this in." |
 | Move a line | The pressed arrow, or the other one when the line reached the end |
 | Remove a line or a change | The one now in its place, else the one before, else "+ Ingredient" or "+ Replace" |
 | "Keep it" on a line | The form's Remove |

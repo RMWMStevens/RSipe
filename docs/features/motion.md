@@ -53,7 +53,7 @@ With "reduce motion" set in the system (`prefers-reduced-motion: reduce`), a `:r
 
 - Nothing flashes: each change is one fade of at most 200 ms, from opacity 0, except the loading sweep and the pill's two pulses of 750 ms.
 - Motion is never the only sign of a change: a new page has a new heading, a new cooking screen has a new heading with the step number, a panel has its button's `aria-expanded` (search, filters and the sort menu) or its own heading (the Share dialog), and the timers bar has its rows.
-- The motion does not move the focus: it goes to the page's `h1` after a change of page (a page whose `h1` comes with its data, such as the recipe page, leaves the focus where it was), and to the new screen's heading in cooking mode.
+- The motion does not move the focus: it goes to the page's `h1` after a change of page, also one that comes with its data ([Focus](focus-and-long-press.md#the-pages-title-and-the-tabs-name)), and to the new screen's heading in cooking mode.
 - Every press target keeps its size: the scale is only on `:active`.
 
 ## Files
