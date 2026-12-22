@@ -136,7 +136,22 @@
     <value>De server nam deze wijziging niet aan. Los dit op en sla opnieuw op: {0}</value>
   </data>
   <data name="NotSentChanged" xml:space="preserve">
-    <value>Niet verstuurd: dit recept is op een ander apparaat gewijzigd. Open de editor om jouw versie en de nieuwste te zien.</value>
+    <value>Op een ander apparaat gewijzigd, dus jouw wijziging is niet verstuurd. Houd de jouwe, of gooi die weg en houd de andere.</value>
+  </data>
+  <data name="PhotoNotSentYet" xml:space="preserve">
+    <value>Foto nog niet verstuurd</value>
+  </data>
+  <data name="KeepMine" xml:space="preserve">
+    <value>De mijne houden</value>
+  </data>
+  <data name="KeepOther" xml:space="preserve">
+    <value>De andere houden</value>
+  </data>
+  <data name="KeepOtherTitle" xml:space="preserve">
+    <value>De andere versie houden?</value>
+  </data>
+  <data name="KeepOtherText" xml:space="preserve">
+    <value>Je wijziging op dit apparaat gaat weg. Dit kun je niet ongedaan maken.</value>
   </data>
   <data name="NotSentGone" xml:space="preserve">
     <value>Niet verstuurd: dit recept is er niet meer, of is niet van jou. Kopieer wat je nodig hebt.</value>

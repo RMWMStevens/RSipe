@@ -136,7 +136,22 @@
     <value>The server did not take this save. Fix this and save again: {0}</value>
   </data>
   <data name="NotSentChanged" xml:space="preserve">
-    <value>Not sent: this recipe was changed on another device. Open the editor to see your version and the newest one.</value>
+    <value>Changed on another device, so your change is not sent. Keep yours, or drop it and keep the other.</value>
+  </data>
+  <data name="PhotoNotSentYet" xml:space="preserve">
+    <value>Photo not sent yet</value>
+  </data>
+  <data name="KeepMine" xml:space="preserve">
+    <value>Keep mine</value>
+  </data>
+  <data name="KeepOther" xml:space="preserve">
+    <value>Keep the other</value>
+  </data>
+  <data name="KeepOtherTitle" xml:space="preserve">
+    <value>Keep the other version?</value>
+  </data>
+  <data name="KeepOtherText" xml:space="preserve">
+    <value>Your change on this device is dropped. This can't be undone.</value>
   </data>
   <data name="NotSentGone" xml:space="preserve">
     <value>Not sent: this recipe is no longer there, or is not yours. Copy what you need.</value>

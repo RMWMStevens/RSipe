@@ -36,6 +36,43 @@ internal static class DeviceView
             SourceBarcode: NullWhenEmpty(draft.SourceBarcode));
     }
 
+    /// <summary>The <see cref="RecipeDetails.ContentStamp"/> of a recipe with a save on the device laid over it, which no server answer has.</summary>
+    public const int Waiting = -1;
+
+    /// <summary>
+    /// The server's recipe with the save that waits on the device laid over it, so the member reads and cooks what they typed.
+    /// Photos, the pin and what other members added stay the server's. Never kept: it is made again at each read.
+    /// </summary>
+    public static RecipeDetails Over(RecipeDetails recipe, DeviceRecipe kept)
+    {
+        var edit = Of(kept, recipe.AuthorName);
+        // What the shop needs to know about an ingredient comes with the server's lines, not with the typed form.
+        var known = recipe.Ingredients.GroupBy(line => line.Ingredient.Id).ToDictionary(group => group.Key, group => group.First());
+        return recipe with
+        {
+            Name = edit.Name,
+            Description = edit.Description,
+            Types = edit.Types,
+            YieldAmount = edit.YieldAmount,
+            YieldUnit = edit.YieldUnit,
+            ReadyInMinutes = edit.ReadyInMinutes,
+            StepLayout = edit.StepLayout,
+            SourceKind = edit.SourceKind,
+            SourceName = edit.SourceName,
+            SourceBrand = edit.SourceBrand,
+            SourceLink = edit.SourceLink,
+            SourceBarcode = edit.SourceBarcode,
+            Language = edit.Language,
+            Ingredients = [.. edit.Ingredients.Select(line => known.TryGetValue(line.Ingredient.Id, out var seen)
+                ? line with { ShopSection = seen.ShopSection, IsStaple = seen.IsStaple, Pack = seen.Pack, DaysFresh = seen.DaysFresh }
+                : line)],
+            Steps = edit.Steps,
+            Variations = edit.Variations,
+            Translated = null,
+            ContentStamp = Waiting,
+        };
+    }
+
     public static RecipeSummary Summary(DeviceRecipe kept)
     {
         var recipe = Of(kept, null);

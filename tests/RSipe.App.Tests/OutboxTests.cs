@@ -4,6 +4,7 @@ using RSipe.App.Tests.Support;
 using RSipe.Client.Services;
 using RSipe.Lib.Accounts;
 using RSipe.Lib.Import;
+using RSipe.Lib.Photos;
 using RSipe.Lib.Recipes;
 using RSipe.Lib.Shopping;
 using RSipe.Lib.Timers;
@@ -34,6 +35,78 @@ public sealed class OutboxTests
         Assert.Equal(OutboxKit.FakeServer.NewId, _kit.Store.SentAs(id));
         Assert.Equal((id, OutboxKit.FakeServer.NewId), created);
         Assert.Equal(OutboxKit.FakeServer.NewId, Assert.Single(_kit.Shopping.Picks).RecipeId);
+    }
+
+    [Fact]
+    public async Task KeepMineAsync_AfterAConflict_SendsTheDeviceVersionOnTheServersOne()
+    {
+        var id = _kit.Keep("Tomato soup", 7, version: 2);
+        _kit.Server.Answers.Enqueue(HttpStatusCode.Conflict);
+        await _kit.Outbox.SendAsync(id);
+        _kit.Server.Recipe = RecipeKit.Details(7, version: 5);
+
+        var result = await _kit.Outbox.KeepMineAsync(id);
+
+        Assert.True(result.IsOk);
+        Assert.Equal(5, _kit.Server.Sent[^1].Save.Version);
+        Assert.Equal("Tomato soup", _kit.Server.Sent[^1].Save.Name);
+        Assert.Empty(_kit.Store.All);
+    }
+
+    [Fact]
+    public async Task KeepOtherAsync_AfterAConflict_DropsTheDeviceVersionAndItsPhoto()
+    {
+        var id = _kit.Keep("Tomato soup", 7, version: 2);
+        _kit.Server.Answers.Enqueue(HttpStatusCode.Conflict);
+        await _kit.Outbox.SendAsync(id);
+        await _kit.Photos.KeepAsync(id, 7, "1", 800, 600);
+
+        await _kit.Outbox.KeepOtherAsync(id);
+
+        Assert.Empty(_kit.Store.All);
+        Assert.Empty(_kit.Photos.All);
+        Assert.Empty(_kit.Files.Kept);
+    }
+
+    [Fact]
+    public async Task SendPhotosAsync_ForANewRecipe_SendsThePhotoAfterTheRecipeIsThere()
+    {
+        var id = _kit.Keep("Soup");
+        await _kit.Photos.KeepAsync(id, 7, "1", 800, 600);
+
+        await _kit.Outbox.SendPhotosAsync();
+        Assert.Empty(_kit.Files.Uploaded);
+
+        await _kit.Outbox.SendAsync(id);
+
+        await OutboxKit.WaitFor(() => _kit.Photos.All.Count == 0);
+        Assert.Equal(PhotoPaths.Upload(OutboxKit.FakeServer.NewId, PhotoKind.Dish), Assert.Single(_kit.Files.Uploaded));
+        Assert.Empty(_kit.Files.Kept);
+    }
+
+    [Theory]
+    [InlineData("400\t", 1, true)]
+    [InlineData("404\t", 0, false)]
+    [InlineData("500\t", 1, false)]
+    public async Task SendPhotosAsync_WhenTheUploadFails_KeepsWhatCanStillLand(string answer, int left, bool refused)
+    {
+        await _kit.Photos.KeepAsync(7, 7, "1", 800, 600);
+        _kit.Files.Answer = answer;
+
+        await _kit.Outbox.SendPhotosAsync();
+
+        Assert.Equal(left, _kit.Photos.All.Count);
+        Assert.Equal(refused, _kit.Photos.All.Any(photo => photo.Refused));
+    }
+
+    [Fact]
+    public async Task SendPhotosAsync_OfAnotherMember_SendsNothing()
+    {
+        await _kit.Photos.KeepAsync(7, 8, "1", 800, 600);
+
+        await _kit.Outbox.SendPhotosAsync();
+
+        Assert.Empty(_kit.Files.Uploaded);
     }
 
     [Fact]

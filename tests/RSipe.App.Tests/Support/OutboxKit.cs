@@ -17,7 +17,8 @@ internal sealed class OutboxKit
         var memory = new RecipeMemory();
         var copyStore = new RecipeCopyStore(new FakeRecipeCopies(), NullLogger<RecipeCopyStore>.Instance);
         var list = new RecipeListStore(Storage);
-        Account = RecipeKit.Account(Storage);
+        Photos = new PendingPhotoStore(Storage, Files);
+        Account = RecipeKit.Account(Storage, photos: Photos);
         if (signedIn)
         {
             Account.SignedIn(new Me(7, "Ann", "ann@example.com", UserRole.Member));
@@ -43,8 +44,14 @@ internal sealed class OutboxKit
             Shopping,
             Cooking,
             Timers,
+            Photos,
+            Files,
             Clock);
     }
+
+    public FakePhotoFiles Files { get; } = new();
+
+    public PendingPhotoStore Photos { get; }
 
     public FakeStorage Storage { get; } = new();
 
@@ -185,6 +192,9 @@ internal sealed class OutboxKit
         /// <summary>What a call without a body answers.</summary>
         public HttpStatusCode ReadStatus { get; set; } = HttpStatusCode.NotFound;
 
+        /// <summary>The recipe a read of its own address answers with, over <see cref="ReadStatus"/>.</summary>
+        public RecipeDetails? Recipe { get; set; }
+
         /// <summary>True when a call without a body went to <paramref name="path"/>.</summary>
         public bool HasRead(string path)
         {
@@ -199,6 +209,8 @@ internal sealed class OutboxKit
             {
                 lock (_reads)
                     _reads.Add(request.RequestUri!.AbsolutePath);
+                if (Recipe is { } recipe && request.RequestUri!.AbsolutePath.EndsWith($"/recipes/{recipe.Id}", StringComparison.Ordinal))
+                    return new HttpResponseMessage(HttpStatusCode.OK) { Content = JsonContent.Create(recipe, RSipeJsonContext.Default.RecipeDetails) };
                 return new HttpResponseMessage(ReadStatus);
             }
 

@@ -17,7 +17,7 @@
 else
 {
     <EditorNotices IsStale="IsStale" Message="@Message" OtherErrors="OtherErrors().ToList()" OnReload="ReloadAsync"
-                   Kept="Kept" Busy="Busy" PhotoMessage="@PhotoMessage" CanRetryPhoto="PhotoCanRetry" OnRetryPhoto="RetryPhotosAsync" />
+                   Kept="Kept" Busy="Busy" PhotoMessage="@PhotoMessage" CanRetryPhoto="PhotoCanRetry" OnRetryPhoto="RetryPhotosAsync" OnPicked="PickedAsync" />
 
     @* The names each tab's steps leave out, made once per render: the tabs' "!" and the list above the buttons read them. *@
     var missing = Draft.MissingByTab(RecipeText.Language);

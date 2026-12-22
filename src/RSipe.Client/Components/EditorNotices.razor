@@ -3,7 +3,11 @@
 @* The editor's messages after a save: the recipe changed on another device, the save failed or waits on
    the device, a photo was not sent, or errors on another page of the editor. What was typed stays in the editor. *@
 
-@if (IsStale || Kept?.Problem == DeviceProblem.Changed)
+@if (Kept is { Problem: DeviceProblem.Changed } changed)
+{
+    <ConflictChoice Id="changed.Id" OnPicked="OnPicked" />
+}
+else if (IsStale)
 {
     <div class="notice notice-warning" role="alert">
         <p>@Text["StaleSave"]</p>
@@ -60,6 +64,10 @@ else if (OtherErrors.Count == 0 && Kept?.Problem != DeviceProblem.Changed && Rec
 
     [Parameter]
     public EventCallback OnReload { get; set; }
+
+    /// <summary>Called after the member picked a version of a recipe that changed elsewhere: true for theirs.</summary>
+    [Parameter]
+    public EventCallback<bool> OnPicked { get; set; }
 
     /// <summary>What the device keeps of the recipe, or <see langword="null"/>.</summary>
     [Parameter]

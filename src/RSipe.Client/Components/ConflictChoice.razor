@@ -1,0 +1,85 @@
+@implements IDisposable
+@inject Outbox Outbox
+@inject ApiStatus Api
+@inject IStringLocalizer<Strings> Text
+
+@* A save on the device was refused because the recipe changed on another device: the member picks which of the two stays.
+   Until then theirs is kept. Both need the server. "Keep the other" asks first, with the Delete dialog's look: it drops the
+   change for good. docs/features/offline-drafts.md, "A recipe that changed elsewhere". *@
+
+<div class="notice notice-warning no-print" role="alert">
+    <p>@Text["NotSentChanged"]</p>
+    <div class="share-actions">
+        <button type="button" class="button button-primary" aria-disabled="@Off" @onclick="KeepMineAsync">@Text["KeepMine"]</button>
+        <button type="button" class="button button-outline" aria-disabled="@Off" aria-haspopup="dialog" @onclick="AskKeepOther">@Text["KeepOther"]</button>
+    </div>
+    @if (Api.IsUnreachable)
+    {
+        <p class="note">@Text["NeedsConnection"]</p>
+    }
+</div>
+<dialog id="@DialogId" class="share-dialog delete-dialog" role="alertdialog" aria-labelledby="keep-other-title" aria-describedby="keep-other-text" @onclick="Close">
+    <div class="delete-body" @onclick:stopPropagation="true">
+        <h2 id="keep-other-title">@Text["KeepOtherTitle"]</h2>
+        <p id="keep-other-text" class="note">@Text["KeepOtherText"]</p>
+        <div class="share-actions">
+            <button type="button" class="button button-danger" @onclick="KeepOtherAsync">@Text["KeepOther"]</button>
+            <button type="button" class="button button-outline" autofocus @onclick="Close">@Text["Close"]</button>
+        </div>
+    </div>
+</dialog>
+
+@code {
+    private const string DialogId = "keep-other-dialog";
+
+    private bool _busy;
+
+    [Parameter, EditorRequired]
+    public int Id { get; set; }
+
+    /// <summary>Called after a pick: true for "Keep mine", false for "Keep the other".</summary>
+    [Parameter, EditorRequired]
+    public EventCallback<bool> OnPicked { get; set; }
+
+    private string? Off => _busy || Api.IsUnreachable ? "true" : null;
+
+    protected override void OnInitialized() => Api.Changed += OnConnectionChanged;
+
+    public void Dispose() => Api.Changed -= OnConnectionChanged;
+
+    private void OnConnectionChanged() => _ = InvokeAsync(StateHasChanged);
+
+    // Off is aria-disabled, so a tap still arrives: each handler checks first.
+    private async Task KeepMineAsync()
+    {
+        if (Off is not null)
+            return;
+
+        _busy = true;
+        await Outbox.KeepMineAsync(Id);
+        _busy = false;
+        await OnPicked.InvokeAsync(true);
+    }
+
+    private void AskKeepOther()
+    {
+        if (Off is null)
+        {
+            BrowserDialog.Show(DialogId);
+        }
+    }
+
+    private void Close() => BrowserDialog.Close(DialogId);
+
+    private async Task KeepOtherAsync()
+    {
+        Close();
+        if (Off is not null)
+            return;
+
+        _busy = true;
+        await Outbox.KeepOtherAsync(Id);
+        _busy = false;
+        await OnPicked.InvokeAsync(false);
+    }
+}

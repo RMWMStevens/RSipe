@@ -52,11 +52,18 @@ public sealed class RecipeCopies(
                 {
                     _ = KeepAsync(result.Value!, epoch);
                 }
-                return result;
+                return result with { Value = WithWaiting(result.Value!) };
             case ApiOutcome.Failed or ApiOutcome.Unavailable when await store.GetAsync(id) is { } copy:
                 return OfCopy(copy);
             case ApiOutcome.NotFound or ApiOutcome.Forbidden:
                 memory.Drop(id);
+                // The recipe of a refused save is gone as well: what the member typed shows from the device.
+                if (device.Find(id) is { IsUnsent: true, Problem: not DeviceProblem.None } stuck)
+                {
+                    stuck.Problem = DeviceProblem.Gone;
+                    device.Put(stuck);
+                    return new(ApiOutcome.Ok, DeviceView.Of(stuck, account.Name), []);
+                }
                 return result;
             default:
                 return result;
@@ -67,7 +74,7 @@ public sealed class RecipeCopies(
     /// The recipe opened earlier in this app session, or <see langword="null"/>: a page shows it in its first render, then asks
     /// <see cref="GetAsync"/>. The pin state is the list's.
     /// </summary>
-    public RecipeDetails? Remembered(int id) => memory.Get(id) is { } kept ? WithListPin(kept) : null;
+    public RecipeDetails? Remembered(int id) => memory.Get(id) is { } kept ? WithWaiting(WithListPin(kept)) : null;
 
     /// <summary>
     /// The offline copy of the recipe when the fresh list says it is current (same version and content stamp), or
@@ -79,7 +86,7 @@ public sealed class RecipeCopies(
             return null;
 
         return await store.GetAsync(id) is { } copy && copy.Version == summary.Version && copy.ContentStamp == summary.ContentStamp
-            ? WithListPin(copy)
+            ? WithWaiting(WithListPin(copy))
             : null;
     }
 
@@ -183,7 +190,12 @@ public sealed class RecipeCopies(
     }
 
     // The pin state is the list's: a pin made after the copy was kept is on the list only.
-    private ApiResult<RecipeDetails> OfCopy(RecipeDetails copy) => new(ApiOutcome.Ok, WithListPin(copy), [], FromCopy: true);
+    private ApiResult<RecipeDetails> OfCopy(RecipeDetails copy) => new(ApiOutcome.Ok, WithWaiting(WithListPin(copy)), [], FromCopy: true);
+
+    // The member's save that waits is what they read, cook and shop with until it is sent. The copy and the memory stay the
+    // server's.
+    private RecipeDetails WithWaiting(RecipeDetails recipe) =>
+        device.Find(recipe.Id) is { IsUnsent: true, Problem: not DeviceProblem.Gone } kept ? DeviceView.Over(recipe, kept) : recipe;
 
     private RecipeDetails WithListPin(RecipeDetails recipe) =>
         recipe with { IsPinned = list.Recipes?.FirstOrDefault(listed => listed.Id == recipe.Id)?.IsPinned ?? recipe.IsPinned };

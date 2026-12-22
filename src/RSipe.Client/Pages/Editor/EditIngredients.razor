@@ -23,7 +23,7 @@
 else
 {
     <EditorNotices IsStale="IsStale" Message="@Message" OtherErrors="OtherErrors().ToList()" OnReload="ReloadAsync"
-                   Kept="Kept" Busy="Busy" PhotoMessage="@PhotoMessage" CanRetryPhoto="PhotoCanRetry" OnRetryPhoto="RetryPhotosAsync" />
+                   Kept="Kept" Busy="Busy" PhotoMessage="@PhotoMessage" CanRetryPhoto="PhotoCanRetry" OnRetryPhoto="RetryPhotosAsync" OnPicked="PickedAsync" />
     <p class="note">@YieldNote</p>
     @* Always in the page, so a screen reader announces the text when it appears. *@
     <div role="status">

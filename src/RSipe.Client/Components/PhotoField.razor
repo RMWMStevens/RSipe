@@ -23,7 +23,7 @@
                            aria-describedby="@(_error is null ? null : $"{InputId}-error")" aria-invalid="@(_error is null ? null : "true")" @onchange="PickedAsync" />
                     @Text["ChangePhoto"]
                 </label>
-                <button type="button" class="button button-outline" aria-disabled="@(Disabled ? "true" : null)" @onclick="RemoveClicked">@Text["RemovePhoto"]</button>
+                <button type="button" class="button button-outline" aria-disabled="@(Disabled || RemoveDisabled ? "true" : null)" @onclick="RemoveClicked">@Text["RemovePhoto"]</button>
             </div>
         </div>
     }
@@ -38,6 +38,10 @@
     @if (Slot.PickedHandle is not null)
     {
         <p class="note">@Text["PhotoWaits"]</p>
+    }
+    else if (Slot.Waiting is not null)
+    {
+        <p class="note">@Text["PhotoNotSentYet"]</p>
     }
     else if (Slot.DeletePending)
     {
@@ -68,6 +72,14 @@
 
     [Parameter]
     public bool Disabled { get; set; }
+
+    /// <summary>True when a saved photo can't be removed, such as without a connection.</summary>
+    [Parameter]
+    public bool RemoveDisabled { get; set; }
+
+    /// <summary>Drops the kept photo that waits, when the member takes it away.</summary>
+    [Parameter]
+    public EventCallback OnRemoveWaiting { get; set; }
 
     // The script loads after the first field has shown; the input stays off until it has.
     private async Task LoadScriptAsync()
@@ -109,10 +121,22 @@
         _focusInput = !hadPreview;
     }
 
-    private void RemoveClicked()
+    // A photo that was only picked or kept goes first; the one the server holds goes with the next tap.
+    private async Task RemoveClicked()
     {
+        if (Disabled || RemoveDisabled)
+            return;
+
         _error = null;
-        Slot.Delete();
+        if (Slot.PickedHandle is null && Slot.Waiting is not null)
+        {
+            await OnRemoveWaiting.InvokeAsync();
+        }
+        else
+        {
+            Slot.Delete();
+        }
+
         _focusInput = true;
     }
 

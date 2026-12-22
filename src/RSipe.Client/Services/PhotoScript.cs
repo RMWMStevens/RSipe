@@ -40,6 +40,21 @@ internal static partial class PhotoScript
     [JSImport("upload", Module)]
     public static partial Task<string> UploadAsync(string handle, string url);
 
+    /// <summary>Keeps a prepared photo on the device under the key. False when the browser refuses.</summary>
+    [JSImport("keep", Module)]
+    public static partial Task<bool> KeepAsync(string handle, string key);
+
+    /// <summary>
+    /// Reads a kept photo back as a prepared one: the handle and the preview address, separated by a tab, or an empty text
+    /// when the device has none under the key.
+    /// </summary>
+    [JSImport("restore", Module)]
+    public static partial Task<string> RestoreAsync(string key);
+
+    /// <summary>Deletes the kept photo under the key, or every kept photo for an empty key.</summary>
+    [JSImport("discard", Module)]
+    public static partial Task DiscardAsync(string key);
+
     /// <summary>
     /// The photo import, one page at a time: keeps the files picked in the input with this id, up to <paramref name="room"/>
     /// more, each with a preview address, and clears the input. Returns the first line "over" when the pick held more files

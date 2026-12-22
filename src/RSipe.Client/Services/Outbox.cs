@@ -1,5 +1,6 @@
 using System.Text.Json;
 using RSipe.Lib;
+using RSipe.Lib.Photos;
 using RSipe.Lib.Recipes;
 
 namespace RSipe.Client.Services;
@@ -22,6 +23,8 @@ public sealed class Outbox(
     ShoppingStore shopping,
     CookingStore cooking,
     StepTimerService timers,
+    PendingPhotoStore photos,
+    IPhotoFiles photoFiles,
     TimeProvider? time = null) : IDisposable
 {
     public static readonly TimeSpan RetryDelay = TimeSpan.FromSeconds(30);
@@ -29,6 +32,9 @@ public sealed class Outbox(
     private readonly TimeProvider _time = time ?? TimeProvider.System;
     private readonly SemaphoreSlim _gate = new(1, 1);
     private readonly CancellationTokenSource _disposed = new();
+    // Its own gate: a photo upload has no time limit, and saves must not wait for it.
+    private readonly SemaphoreSlim _photoGate = new(1, 1);
+    private bool _photosAgain;
     private bool _started;
     private bool _wasUnreachable;
     private bool _isConfirmed;
@@ -156,6 +162,10 @@ public sealed class Outbox(
             {
                 _ = RetryAsync();
             }
+            else if (result.IsOk && photos.All.Count > 0)
+            {
+                _ = SendPhotosAsync();
+            }
 
             return result;
         }
@@ -163,6 +173,185 @@ public sealed class Outbox(
         {
             _gate.Release();
         }
+    }
+
+    /// <summary>Sends what waits again after <see cref="RetryDelay"/>, for a photo that was just kept after a failed upload.</summary>
+    public void RetryLater()
+    {
+        _failedAt = _time.GetUtcNow();
+        _ = RetryAsync();
+    }
+
+    /// <summary>
+    /// Sends the signed-in member's kept photos, each once its recipe is on the server and no save of it waits. A photo that
+    /// gets no answer is tried again with the next retry.
+    /// </summary>
+    public async Task SendPhotosAsync()
+    {
+        if (!await _photoGate.WaitAsync(0))
+        {
+            // The run that holds the gate goes once more: this photo may have been kept after it looked.
+            _photosAgain = true;
+            return;
+        }
+
+        try
+        {
+            var sent = false;
+            do
+            {
+                _photosAgain = false;
+                sent |= await SendPhotosHeldAsync();
+            }
+            while (_photosAgain);
+
+            if (sent)
+            {
+                await ReloadAsync();
+            }
+        }
+        catch (Exception exception)
+        {
+            // Mostly runs in the background, so nobody awaits it: an unexpected error is reported instead of lost.
+            ClientErrorLogger.ReportHandled($"Sending a kept photo failed unexpectedly: {exception.Message}", exception.ToString());
+        }
+        finally
+        {
+            _photoGate.Release();
+        }
+    }
+
+    // Returns true when a photo landed.
+    private async Task<bool> SendPhotosHeldAsync()
+    {
+        var sent = false;
+        foreach (var photo in photos.All.ToList())
+        {
+            if (status.IsUnreachable || (account.Me is null && !account.IsOff))
+                break;
+
+            // The recipe goes first. A negative id is not on the server yet.
+            if (photo.Refused || photo.Member != (account.MemberId ?? 0) || photo.RecipeId < 0 || store.Find(photo.RecipeId) is { IsUnsent: true })
+                continue;
+
+            if (await photos.OpenAsync(photo) is not { } file)
+            {
+                await photos.RemoveKeyAsync(photo.Key);
+                continue;
+            }
+
+            var result = await recipes.PutPhotoAsync(photo.RecipeId, PhotoKind.Dish, file.Handle, photoFiles.UploadAsync);
+            switch (result.Outcome)
+            {
+                case ApiOutcome.Ok:
+                    await photos.RemoveKeyAsync(photo.Key);
+                    if (editor.Holds(photo.RecipeId))
+                    {
+                        editor.Dish.SetCurrent(result.Value);
+                    }
+
+                    _ = copies.RefreshAsync(photo.RecipeId);
+                    sent = true;
+                    break;
+                case ApiOutcome.Invalid:
+                    photos.Refuse(photo.Key);
+                    break;
+                case ApiOutcome.NotFound or ApiOutcome.Forbidden:
+                    await photos.RemoveKeyAsync(photo.Key);
+                    break;
+                case ApiOutcome.SignedOut:
+                    await account.SessionEndedAsync();
+                    return sent;
+                default:
+                    _failedAt = _time.GetUtcNow();
+                    _ = RetryAsync();
+                    return sent;
+            }
+        }
+
+        return sent;
+    }
+
+    /// <summary>
+    /// The member chose "Keep mine" for a recipe that changed on another device: the save that waits goes over the server's
+    /// version. It is refused again when the recipe changes once more in between.
+    /// </summary>
+    public async Task<ApiResult<RecipeDetails>> KeepMineAsync(int id)
+    {
+        await _gate.WaitAsync();
+        try
+        {
+            var rebased = await RebaseAsync(id);
+            if (!rebased.IsOk)
+                return rebased;
+        }
+        finally
+        {
+            _gate.Release();
+        }
+
+        return await SendAsync(id);
+    }
+
+    /// <summary>The member chose "Keep the other": the save on this device is dropped, and the server's version stands.</summary>
+    public async Task KeepOtherAsync(int id)
+    {
+        await _gate.WaitAsync();
+        try
+        {
+            if (store.Find(id) is not { Problem: DeviceProblem.Changed })
+                return;
+
+            store.Remove(id);
+            // The editor would else go on with the dropped version on a later visit.
+            if (editor.Holds(id))
+            {
+                editor.Close();
+            }
+
+            // A photo picked with that change goes with it.
+            await photos.RemoveAsync(id);
+        }
+        finally
+        {
+            _gate.Release();
+        }
+
+        _ = copies.RefreshAsync(id);
+    }
+
+    // Puts the refused save on the server's version, read from the server and never from a copy.
+    private async Task<ApiResult<RecipeDetails>> RebaseAsync(int id)
+    {
+        if (store.Find(id) is not { Problem: DeviceProblem.Changed })
+            return Answer(ApiOutcome.Ok);
+
+        var server = await recipes.GetAsync(id);
+        if (server.Outcome == ApiOutcome.SignedOut)
+        {
+            await account.SessionEndedAsync();
+        }
+
+        if (store.Find(id) is not { } recipe)
+            return server;
+
+        switch (server.Outcome)
+        {
+            case ApiOutcome.Ok:
+                recipe.Version = server.Value!.Version;
+                recipe.IsPublished = !server.Value.IsDraft;
+                recipe.Problem = DeviceProblem.None;
+                recipe.Errors = [];
+                break;
+            case ApiOutcome.NotFound or ApiOutcome.Forbidden:
+                recipe.Problem = DeviceProblem.Gone;
+                break;
+            default:
+                return server;
+        }
+
+        store.Put(recipe);
+        return server;
     }
 
     /// <summary>
@@ -236,8 +425,9 @@ public sealed class Outbox(
             }
 
             current.Unanswered = null;
-            // The member saved again during the call, or before this send of an older body: that save gets its own answer.
-            if (!IsSameSave(current.Queued, body))
+            // The member saved again during the call, or before this send of an older body: that save gets its own answer. So does
+            // a save that another tab put on a newer version meanwhile.
+            if (!IsSameSave(current.Queued, body) || current.Version != body.Version)
             {
                 store.Put(current);
                 continue;
@@ -283,6 +473,7 @@ public sealed class Outbox(
 
         if (id < 0)
         {
+            photos.Move(id, landed.Id);
             store.MarkSent(id, landed.Id);
             shopping.Rename(id, landed.Id);
             // The place goes with the version the cooking page reads, which is the server's.
@@ -341,6 +532,11 @@ public sealed class Outbox(
                 await ReloadAsync();
             }
 
+            if (!justFailed)
+            {
+                await SendPhotosAsync();
+            }
+
             // Fetched before anything needs them, so the editor and the text import have them without a connection.
             if (kept.IsOld && !status.IsUnreachable)
             {
@@ -374,14 +570,19 @@ public sealed class Outbox(
         _retrying = true;
         try
         {
-            while (store.All.Any(recipe => recipe.IsWaiting))
+            while (store.All.Any(recipe => recipe.IsWaiting) || photos.All.Any(photo => !photo.Refused))
             {
                 await Task.Delay(RetryDelay, _time, _disposed.Token);
                 // Without a connection the reconnect sends.
-                if (!status.IsUnreachable && await SendAllAsync())
+                if (status.IsUnreachable)
+                    continue;
+
+                if (await SendAllAsync())
                 {
                     await ReloadAsync();
                 }
+
+                await SendPhotosAsync();
             }
         }
         catch (OperationCanceledException)

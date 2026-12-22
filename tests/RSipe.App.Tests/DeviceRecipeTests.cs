@@ -56,6 +56,24 @@ public sealed class DeviceRecipeTests
     }
 
     [Fact]
+    public async Task GetAsync_ForARecipeWithAWaitingEdit_ShowsTheEdit()
+    {
+        var store = RecipeKit.Device(out var storage);
+        var save = new RecipeSave("Soup", null, RecipeTypes.Dinner, 4, YieldUnit.People, null, StepLayout.OneList, SourceKind.Own, null, null, null, 3, [], []);
+        store.Put(new DeviceRecipe { Id = 7, Form = StoredForm.Of(Draft()), Queued = save, Version = 3 });
+        var memory = new RecipeMemory();
+        memory.Put(RecipeKit.Details(7, version: 3, name: "Old soup"), memory.Generation);
+        var copies = new RecipeCopies(null!, null!, new RecipeListStore(storage), null!, memory, RecipeKit.Account(storage), store);
+
+        var shown = copies.Remembered(7);
+
+        Assert.Equal("Soup", shown?.Name);
+        // The stamp that says the device laid its edit over the server's recipe (DeviceView.Waiting).
+        Assert.Equal(-1, shown?.ContentStamp);
+        Assert.Equal(3, shown?.Version);
+    }
+
+    [Fact]
     public async Task GetAsync_ForARecipeGoneFromTheServer_ShowsWhatTheDeviceKeeps()
     {
         var store = RecipeKit.Device(out var storage);

@@ -78,11 +78,13 @@ public sealed class RecipeApi(HttpClient http, ILogger<RecipeApi> logger, Recipe
     /// Sends the photo the browser holds under <paramref name="handle"/> (<see cref="PhotoScript"/>) as the
     /// recipe's photo of this kind. The browser sends it, so the bytes never pass through .NET.
     /// </summary>
-    public Task<ApiResult<PhotoInfo>> PutPhotoAsync(int id, PhotoKind kind, string handle) => ChangeAsync(id, UploadPhotoAsync(id, kind, handle));
+    /// <param name="upload">Sends the handle to the address, for a kept photo; <see cref="PhotoScript.UploadAsync"/> when null.</param>
+    public Task<ApiResult<PhotoInfo>> PutPhotoAsync(int id, PhotoKind kind, string handle, Func<string, string, Task<string>>? upload = null) =>
+        ChangeAsync(id, UploadPhotoAsync(id, kind, handle, upload ?? PhotoScript.UploadAsync));
 
-    private async Task<ApiResult<PhotoInfo>> UploadPhotoAsync(int id, PhotoKind kind, string handle)
+    private async Task<ApiResult<PhotoInfo>> UploadPhotoAsync(int id, PhotoKind kind, string handle, Func<string, string, Task<string>> upload)
     {
-        var answer = await PhotoScript.UploadAsync(handle, PhotoPaths.Upload(id, kind));
+        var answer = await upload(handle, PhotoPaths.Upload(id, kind));
         if (ApiStatus.MeansOffline(answer))
         {
             status.ReportFailedCall();

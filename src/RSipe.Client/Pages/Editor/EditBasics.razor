@@ -47,7 +47,7 @@ else
     }
 
     <EditorNotices IsStale="IsStale" Message="@Message" OtherErrors="OtherErrors().ToList()" OnReload="LoadNewestAsync"
-                   Kept="Kept" Busy="Busy" PhotoMessage="@PhotoMessage" CanRetryPhoto="PhotoCanRetry" OnRetryPhoto="RetryPhotosAsync" />
+                   Kept="Kept" Busy="Busy" PhotoMessage="@PhotoMessage" CanRetryPhoto="PhotoCanRetry" OnRetryPhoto="RetryPhotosAsync" OnPicked="PickedAsync" />
 
     <LanguageChoice Name="recipe-language" Value="@Draft.Language" ValueChanged="code => Draft.Language = code ?? Draft.Language" />
 
@@ -65,7 +65,9 @@ else
         <FieldError Id="description-error" Message="@ErrorFor("description")" />
     </div>
 
-    <PhotoField Slot="Editor.Dish" RecipeId="Editor.Id" Title="@Text["DishPhoto"]" InputId="dish-photo" Disabled="@(Busy || _deleting || Api.IsUnreachable)" />
+    @* The dish photo can be picked without a connection: it is kept on the device and sent later. A saved one can't be removed then. *@
+    <PhotoField Slot="Editor.Dish" RecipeId="Editor.Id" Title="@Text["DishPhoto"]" InputId="dish-photo" Disabled="@(Busy || _deleting)"
+                RemoveDisabled="@(Api.IsUnreachable && Editor.Dish.PickedHandle is null && Editor.Dish.Waiting is null)" OnRemoveWaiting="RemoveWaitingPhotoAsync" />
 
     <TypePicker @bind-Value="Draft.Types" Error="@ErrorFor("types")" />
 
@@ -263,6 +265,7 @@ else
     private void Gone(int id)
     {
         Device.Remove(id);
+        _ = Photos.RemoveAsync(id);
         Editor.Close();
         Navigation.BackOrTo("");
     }

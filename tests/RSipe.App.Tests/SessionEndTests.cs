@@ -45,7 +45,48 @@ public sealed class SessionEndTests
         _copies = new RecipeCopyStore(_copyBackend, NullLogger<RecipeCopyStore>.Instance);
         _ingredients = new KeptIngredients(_storage);
         _account = new AccountStore(_storage, _list, _editor, _timers, _cooking, _search, _find, _food, _shopping, _copies, _memory,
-            new EatingChoice(_storage, _food, _list, _search, _find), RecipeKit.Device(_storage), _ingredients);
+            new EatingChoice(_storage, _food, _list, _search, _find), RecipeKit.Device(_storage), _ingredients,
+            _photos = new PendingPhotoStore(_storage, _photoFiles));
+    }
+
+    private readonly FakePhotoFiles _photoFiles = new();
+    private readonly PendingPhotoStore _photos;
+
+    [Theory]
+    [InlineData(true, 1)]
+    [InlineData(false, 0)]
+    public async Task SignedOutAsync_KeepsUnsentWork_OnlyWhenTheSessionEndedByItself(bool keepUnsent, int left)
+    {
+        _account.SignedIn(new Me(7, "Ann", "ann@example.com", UserRole.Member));
+        var device = RecipeKit.Device(_storage);
+        device.Put(new DeviceRecipe { Id = -1, Form = StoredForm.Of(new RecipeDraft { Name = "Soup" }) });
+        await _photos.KeepAsync(-1, 7, "1", 800, 600);
+
+        await _account.SignedOutAsync(keepUnsent);
+
+        // Set aside: nobody signed in sees it.
+        Assert.Empty(device.All);
+        _account.SignedIn(new Me(7, "Ann", "ann@example.com", UserRole.Member));
+        Assert.Equal(left, device.All.Count);
+        Assert.Equal(left, _photos.All.Count);
+        Assert.Equal(left, _photoFiles.Kept.Count);
+    }
+
+    [Fact]
+    public async Task SignedIn_AsAnotherMember_DropsTheWorkThatWasSetAside()
+    {
+        _account.SignedIn(new Me(7, "Ann", "ann@example.com", UserRole.Member));
+        var device = RecipeKit.Device(_storage);
+        device.Put(new DeviceRecipe { Id = -1, Form = StoredForm.Of(new RecipeDraft { Name = "Soup" }) });
+        await _photos.KeepAsync(-1, 7, "1", 800, 600);
+        await _account.SessionEndedAsync();
+
+        _account.SignedIn(new Me(8, "Ben", "ben@example.com", UserRole.Member));
+        _account.SignedIn(new Me(7, "Ann", "ann@example.com", UserRole.Member));
+
+        Assert.Empty(device.All);
+        Assert.Empty(_photos.All);
+        Assert.Empty(_photoFiles.Kept);
     }
 
     [Fact]

@@ -47,6 +47,9 @@ public partial class RecipePage
     // In the recipe's yield unit: for a recipe in batches the pieces, so 2 batches of 25 are 50 and half a batch is 12.5.
     private decimal _servings;
     private int _loadedId;
+    // The preview of the dish photo that waits on this device, and the recipe it was looked up for.
+    private string? _waitingPhoto;
+    private int _waitingFor;
     private int _countedId;
     private string? _scrollToStep;
     private bool _printFailed;
@@ -110,6 +113,7 @@ public partial class RecipePage
         Swaps.Changed += OnFoodRulesChanged;
         Account.Changed += LoadFoodRules;
         Device.Changed += OnDeviceChanged;
+        Photos.Changed += OnPhotosChanged;
         Outbox.Created += OnCreated;
         if (Copies.Remembered(Id) is { } remembered)
         {
@@ -136,11 +140,55 @@ public partial class RecipePage
         Swaps.Changed -= OnFoodRulesChanged;
         Account.Changed -= LoadFoodRules;
         Device.Changed -= OnDeviceChanged;
+        Photos.Changed -= OnPhotosChanged;
         Outbox.Created -= OnCreated;
         BrowserPrint.SetTitle(null);
     }
 
-    private void OnDeviceChanged() => _ = InvokeAsync(StateHasChanged);
+    private void OnDeviceChanged() => _ = InvokeAsync(async () =>
+    {
+        // The save that lay over the recipe was sent or dropped: the recipe is the server's again.
+        if (_source is { ContentStamp: DeviceView.Waiting } && Device.Find(Id) is not { IsUnsent: true })
+        {
+            await LoadAsync();
+        }
+
+        StateHasChanged();
+    });
+
+    private Task PickedAsync(bool keptMine) => LoadAsync();
+
+    private void OnPhotosChanged() => _ = InvokeAsync(async () =>
+    {
+        // The waiting photo landed or was dropped: the recipe's own photo is the server's again.
+        var landed = _waitingFor == Id && Photos.Find(Id, Account.MemberId) is null;
+        await ShowWaitingPhotoAsync();
+        if (landed)
+        {
+            await LoadAsync();
+        }
+
+        StateHasChanged();
+    });
+
+    private async Task ShowWaitingPhotoAsync()
+    {
+        var id = Id;
+        if (Photos.Find(id, Account.MemberId) is not { } photo)
+        {
+            _waitingFor = 0;
+            _waitingPhoto = null;
+            return;
+        }
+
+        var open = await Photos.OpenAsync(photo);
+        if (id != Id || _disposed)
+            return;
+
+        _waitingFor = id;
+        _waitingPhoto = open?.PreviewUrl;
+        StateHasChanged();
+    }
 
     // The new recipe on screen reached the server: the page goes on under the server's id.
     private void OnCreated(int oldId, int newId)
@@ -240,6 +288,9 @@ public partial class RecipePage
             ShowAs(sent);
             return;
         }
+
+        // Beside the load: the script and the photo's bytes are read only when one waits.
+        _ = ShowWaitingPhotoAsync();
 
         var addTaps = _addTaps;
         var pinTaps = _pinTaps;

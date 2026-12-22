@@ -44,21 +44,23 @@ internal static class RecipeKit
         Account(new FakeStorage(), copies, list, memory);
 
     /// <summary>Returns an account store over <paramref name="storage"/>, where a test can read and write <c>rsipe.account</c>.</summary>
-    public static AccountStore Account(FakeStorage storage) =>
-        Account(storage, new RecipeCopyStore(new FakeRecipeCopies(), NullLogger<RecipeCopyStore>.Instance), new RecipeListStore(storage), new RecipeMemory());
+    public static AccountStore Account(FakeStorage storage, PendingPhotoStore? photos = null) =>
+        Account(storage, new RecipeCopyStore(new FakeRecipeCopies(), NullLogger<RecipeCopyStore>.Instance), new RecipeListStore(storage), new RecipeMemory(), photos: photos);
 
     /// <summary>Returns an account store that clears <paramref name="kept"/> when a session ends.</summary>
     public static AccountStore Account(FakeStorage storage, KeptIngredients kept) =>
         Account(storage, new RecipeCopyStore(new FakeRecipeCopies(), NullLogger<RecipeCopyStore>.Instance), new RecipeListStore(storage), new RecipeMemory(), kept);
 
-    private static AccountStore Account(FakeStorage storage, RecipeCopyStore copies, RecipeListStore list, RecipeMemory memory, KeptIngredients? kept = null)
+    private static AccountStore Account(FakeStorage storage, RecipeCopyStore copies, RecipeListStore list, RecipeMemory memory, KeptIngredients? kept = null,
+        PendingPhotoStore? photos = null)
     {
         var food = new FoodRulesStore();
         var search = new RecipeSearchState();
         var find = new FindSearchState();
         return new AccountStore(storage, list, new RecipeEditor(), new StepTimerService(storage, NullLogger<StepTimerService>.Instance),
             new CookingStore(storage), search, find, food, new ShoppingStore(storage), copies, memory,
-            new EatingChoice(storage, food, list, search, find), Device(storage), kept ?? new KeptIngredients(storage));
+            new EatingChoice(storage, food, list, search, find), Device(storage), kept ?? new KeptIngredients(storage),
+            photos ?? new PendingPhotoStore(storage, new FakePhotoFiles()));
     }
 
     /// <summary>Returns the kept ingredient lists of an empty device.</summary>
