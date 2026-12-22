@@ -32,6 +32,27 @@ public sealed class RecipeCopyStoreTests
     }
 
     [Fact]
+    public async Task PutAsync_OlderAnswerAfterANewerOne_KeepsTheNewerCopy()
+    {
+        await _store.PutAsync(RecipeKit.Details(5, version: 3), _store.Epoch);
+
+        await _store.PutAsync(RecipeKit.Details(5, version: 2), _store.Epoch);
+
+        Assert.Equal(3, (await _store.GetAsync(5))!.Version);
+    }
+
+    [Fact]
+    public async Task PutAsync_LowerVersionAfterAClear_IsKept()
+    {
+        await _store.PutAsync(RecipeKit.Details(5, version: 3), _store.Epoch);
+        await _store.ClearAsync();
+
+        await _store.PutAsync(RecipeKit.Details(5, version: 2), _store.Epoch);
+
+        Assert.Equal(2, (await _store.GetAsync(5))!.Version);
+    }
+
+    [Fact]
     public async Task PutAsync_Recipe_KeepsTheSeasons()
     {
         await _store.PutAsync(RecipeKit.Details(5) with { Seasons = RecipeSeasons.Summer | RecipeSeasons.Christmas }, _store.Epoch);
