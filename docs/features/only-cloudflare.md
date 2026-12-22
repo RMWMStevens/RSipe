@@ -19,6 +19,8 @@ The rest of the server side is in [Deployment](deployment.md).
   else echo "STOP: not {server}"; fi; echo "--- end"
   ```
 
+  The file also holds the fallback page's policy, with the hash of the page's style: when that changed, install the page after it ([Connection](connection.md#on-the-server)).
+
   Expected: `Syntax OK` and `installed and reloaded`. Then through Cloudflare `/`, `/app/` and `/api/v1/health` give 200, and `curl --resolve rsipe.com:443:<server IP> https://rsipe.com/api/v1/health` gives 403 and `Forbidden`.
 - Before the rsipe.com record at Cloudflare is set to "DNS only" (not proxied), remove the `<Location "/">` block, or every visitor gets 403, and disable the monthly check (`gh workflow disable cloudflare-ips.yml`), which fails without that block.
 
