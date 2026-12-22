@@ -19,12 +19,14 @@ Before a pull request leaves draft, the chat that made it runs the build job's c
 
 ```bash
 dotnet restore RSipe.slnx --locked-mode
-dotnet format RSipe.slnx --verify-no-changes --no-restore
+dotnet format whitespace RSipe.slnx --verify-no-changes --no-restore
 dotnet build RSipe.slnx -c Release --no-restore
 dotnet test RSipe.slnx -c Release --no-build
 ```
 
-A push to `main` skips the .NET tests and the format check in CI, so the `dotnet format` and `dotnet test` lines above are the format and test run before a merge. A full run started by hand runs both, and on `main` a run by hand is always full, whatever `checks` says. Every other step runs on a push too, because the deploy job needs the release. When one fails there, the deploy job does not run, so the server keeps the release it has.
+The format check looks at whitespace only (indentation, line endings, byte order mark, final newline), and takes a fraction of the time of the full check. The build reports the other style and analyzer rules, except three: the order of the `using` lines, a `this.` that is not needed, and `Int32` instead of `int`. Only the full check reports those, so each maintenance pass (`/rs:maintain`) also runs `dotnet format RSipe.slnx --verify-no-changes --no-restore` and fixes what it reports ([record 10](../decisions/20261207-code-standards-and-tests.md#10-what-does-the-format-check-before-a-merge-look-at)).
+
+A push to `main` skips the .NET tests and the format check in CI, so the `dotnet format` and `dotnet test` lines above are the format and test run before a merge. A full run started by hand runs the tests and the full format check, and on `main` a run by hand is always full, whatever `checks` says. Every other step runs on a push too, because the deploy job needs the release. When one fails there, the deploy job does not run, so the server keeps the release it has.
 
 Then, for what the PR changes:
 

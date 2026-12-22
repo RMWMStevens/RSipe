@@ -51,6 +51,36 @@ public sealed class AppFactoryDatabaseTests
         Assert.Equal(0, await second.WithDatabaseAsync(database => database.Users.CountAsync(Token)));
     }
 
+    [Fact]
+    public async Task MigrateDatabase_EmptyDatabase_HasEveryMigrationAndTheSeedData()
+    {
+        await using var factory = new AppFactory();
+        await factory.MigrateDatabaseAsync(Token);
+
+        await factory.WithDatabaseAsync(async database =>
+        {
+            Assert.Empty(await database.Database.GetPendingMigrationsAsync(Token));
+            Assert.NotEqual(0, await database.Ingredients.CountAsync(Token));
+            return 0;
+        });
+    }
+
+    [Fact]
+    public async Task MigrateDatabase_DatabaseWithTables_ThrowsAndKeepsTheRows()
+    {
+        await using var factory = new AppFactory();
+        await factory.MigrateDatabaseAsync(Token);
+        await factory.WithDatabaseAsync(async database =>
+        {
+            database.Users.Add(new User { DisplayName = "Jane Example" });
+            return await database.SaveChangesAsync(Token);
+        });
+
+        await Assert.ThrowsAsync<InvalidOperationException>(() => factory.MigrateDatabaseAsync(Token));
+
+        Assert.Equal(1, await factory.WithDatabaseAsync(database => database.Users.CountAsync(Token)));
+    }
+
     private static string[] FilesNamed(string name) =>
         [.. Directory.GetFileSystemEntries(Path.GetTempPath(), name + "*"), .. Directory.GetFileSystemEntries(Environment.CurrentDirectory, name + "*")];
 }

@@ -13,8 +13,8 @@ namespace RSipe.App.Tests.Support;
 /// OpenTelemetry's in-memory exporter. Use it with <c>factory.WithWebHostBuilder(capture.Configure)</c>.
 /// </summary>
 /// <remarks>
-/// The OTLP export goes to a port where nothing listens, so it fails at once and sends nothing.
-/// Spans come from every app in the test process, because .NET's activity sources are shared, so a
+/// The OTLP export goes to a port where nothing listens, so it sends nothing. It gives up after
+/// 100 ms: with the default, each test waits seconds for it when its app stops. Spans come from every app in the test process, because .NET's activity sources are shared, so a
 /// test picks its own spans by something unique to it.
 /// </remarks>
 public sealed class TelemetryCapture
@@ -36,6 +36,7 @@ public sealed class TelemetryCapture
     public void Configure(IWebHostBuilder builder)
     {
         builder.UseSetting(TelemetryExtensions.EndpointSetting, UnusedEndpoint);
+        builder.UseSetting("OTEL_EXPORTER_OTLP_TIMEOUT", "100");
         builder.ConfigureTestServices(services =>
         {
             services.ConfigureOpenTelemetryTracerProvider(tracing => tracing.AddInMemoryExporter(Spans));
