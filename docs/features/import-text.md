@@ -53,5 +53,5 @@ The editor shows no grams-per-cup field. The [nutrition](nutrition.md) numbers u
 ## Files
 
 - `src/RSipe.Lib/Recipes/PaprikaWord.cs`, `src/RSipe.Lib/Import/` (`UnitWord`, `IngredientLineParser`, `ParsedLine`, `LineScan`, `UnitWords`, `UsUnits`, `UsUnit`, `UkUnits`, `UkValue`, `TemperatureText`, `RecipeTextParser`, `ImportDraftBuilder`, `ImportDraft`, `ImportDraftLine`, `ImportReport`, `GramsPerCup`)
-- `src/RSipe.DAL/Entities/Ingredient.cs`, `src/RSipe.DAL/Seed/20261210-grams-per-cup.csv`, `src/RSipe.DAL/Seed/20261222-usda-grams-per-cup.csv`, `src/RSipe.DAL/Migrations/20261222192834_UseUsdaValues.cs`, `src/RSipe.DAL/Seed/GramsPerCupSeed.cs`, `src/RSipe.DAL/Seed/GramsPerCupSeedRow.cs`, `src/RSipe.DAL/Seed/20261213-short-names.csv`, `src/RSipe.DAL/Migrations/20261210081304_AddGramsPerCup.cs`
+- `src/RSipe.DAL/Entities/Ingredient.cs`, `src/RSipe.DAL/Seed/20261210-grams-per-cup.csv`, `src/RSipe.DAL/Seed/20261222-usda-grams-per-cup.csv`, `src/RSipe.DAL/Migrations/20261222222504_UseUsdaValues.cs`, `src/RSipe.DAL/Seed/GramsPerCupSeed.cs`, `src/RSipe.DAL/Seed/GramsPerCupSeedRow.cs`, `src/RSipe.DAL/Seed/20261213-short-names.csv`, `src/RSipe.DAL/Migrations/20261210081304_AddGramsPerCup.cs`
 - `tests/RSipe.Lib.Tests/Import/`, `tests/RSipe.App.Tests/GramsPerCupSeedTests.cs`
