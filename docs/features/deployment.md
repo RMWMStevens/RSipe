@@ -1,6 +1,6 @@
 # Deployment
 
-A merge to `main` builds and ships RSipe to the server. A script there switches to the new release, and back again when it is not healthy. What CI runs depends on the [profile](#two-profiles); in the fast one a pull request gets no CI run, and before it leaves draft the chat that made it runs the [checks on the PC](#checks-before-a-merge). A push to `main` that changes only files in `docs/`, Markdown files or `tools/` starts no CI run. The [start-time check](start-time-check.md) runs only on demand. rsipe.com [answers only Cloudflare](only-cloudflare.md), and a monthly workflow checks that rule's IP ranges. Requirements: R7 (the size check), R8 (the deploy), R9 and R10 (the server side).
+A merge to `main` builds and ships RSipe to the server. A script there switches to the new release, and back again when it is not healthy. What CI runs depends on the [profile](#two-profiles); in the fast one a pull request gets no CI run, and before it leaves draft the chat that made it runs the [checks on the PC](#checks-before-a-merge). A push to `main` that changes only files in `docs/`, Markdown files or `tools/` starts no CI run. The [start-time check](start-time-check.md) runs only on demand. rsipe.com answers only Cloudflare, and a monthly workflow checks that rule's IP ranges. Requirements: R7 (the size check), R8 (the deploy), R9 and R10 (the server side).
 
 This page is an overview. The details are in the comments of [`ci.yml`](../../.github/workflows/ci.yml) and the files in [`deploy/`](../../deploy).
 
@@ -37,7 +37,7 @@ dotnet test RSipe.slnx -c Release --no-build
 
 The format check looks at whitespace only (indentation, line endings, byte order mark, final newline), and takes a fraction of the time of the full check. The build reports the other style and analyzer rules, except three: the order of the `using` lines, a `this.` that is not needed, and `Int32` instead of `int`. Only the full check reports those, so each maintenance pass (`/rs:maintain`) also runs `dotnet format RSipe.slnx --verify-no-changes --no-restore` and fixes what it reports ([record 10](../decisions/20261207-code-standards-and-tests.md#10-what-does-the-format-check-before-a-merge-look-at)).
 
-In the fast profile a push to `main` and a `build` run skip the .NET tests and the format check, so the `dotnet format` and `dotnet test` lines above are the format and test run before a merge. Only a run by hand with `checks=full` runs both in CI. A push runs every other step the deploy job needs. When a step fails there, the deploy job does not run, so the server keeps the release it has.
+In the fast profile a push to `main` and a `build` run skip the .NET tests and the format check, so the lines above are the format and test run before a merge; in CI only `checks=full` runs both. A push runs every other step the deploy job needs, and when one fails the server keeps the release it has.
 
 Then, for what the PR changes:
 
@@ -129,15 +129,11 @@ A publish on a Windows PC counts about 5 KiB less than the same commit in CI on 
 
 - The app runs as the systemd service `rsipe-com` on Ubuntu's ASP.NET Core 10 runtime, at `http://127.0.0.1:5082`. Its sandbox can write only to `~/app/data`.
 - The unit reads `/etc/rsipe-com/app.env` (root only) when it exists: the place for settings that never go in git. [Logging](logging.md#settings-on-the-server) uses it for OpenObserve's ingestion token (`OTEL_EXPORTER_OTLP_HEADERS`). The [login](login.md#settings) uses it for `Mail__Password` and the other `Mail__*` settings, `Login__AdminEmail` and `Login__AdminName`. [Translations](translations-details.md#the-provider) and [photo import](photo-import-reader.md#settings) use it for `Mistral__ApiKey`: with no key, the app runs, shows the originals and has no AI import.
-- Apache passes rsipe.com on to it (`deploy/rsipe-com-ssl.conf`), behind Cloudflare, and answers [only Cloudflare](only-cloudflare.md). When the app is down, Apache serves `deploy/rsipe-fallback.html` (R10).
+- Apache passes rsipe.com on to it (`deploy/rsipe-com-ssl.conf`), behind Cloudflare, and answers [only Cloudflare](only-cloudflare.md): its IP ranges and the machine itself, so nobody reaches the app by the server's IP. When the app is down, Apache serves `deploy/rsipe-fallback.html` (R10).
 - OpenObserve runs next to it as the systemd service `openobserve` (`deploy/openobserve.service`), on `127.0.0.1:5090`, and keeps the app's telemetry. The deploy doesn't touch it; see [Logging](logging.md#openobserve-on-the-server).
 - The unit files in `deploy/` are installed by hand, once and after each change to them. A deploy changes only the release.
 - The DNS, Cloudflare and three redirects are set up outside this repo: rsepi.com (R9) and www.rsipe.com to rsipe.com, and app.rsipe.com to rsipe.com/app/. Each is a 301 that keeps the path and query.
-- Every night the home server fetches a checked copy of `rsipe.db` and the recipe photos with its own key, which can only run `deploy/rsipe-com-backup-send.sh`; see [Backups](backups.md). The deploy doesn't touch it.
-
-## Only Cloudflare
-
-Apache lets in only Cloudflare's IP ranges and the machine itself, so nobody reaches the app by the server's IP, and a monthly check watches the ranges. The rule, the check and how to install the file: [Only Cloudflare](only-cloudflare.md).
+- Nightly [backups](backups.md) are fetched by a home server; the deploy doesn't touch them.
 
 ## Files
 
