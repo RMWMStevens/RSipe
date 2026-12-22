@@ -75,7 +75,7 @@ var app = builder.Build();
 
 app.UseForwardedHeaders();
 app.UseSecurityHeaders();
-app.UseApiErrorHandling();
+app.UseErrorHandling();
 app.UseLandingPageLanguage();
 
 // Rewrites / to /index.html (the English landing page, unless the line above chose Dutch), and
@@ -102,7 +102,9 @@ app.MapPhotoEndpoints();
 app.MapImportEndpoints();
 app.MapProductEndpoints();
 app.MapLoginEndpoints();
+#if DEVELOPMENT_TOOLS
 app.MapDevelopmentSignIn();
+#endif
 app.MapClientFallback();
 
 app.Run();

@@ -1,4 +1,5 @@
 using Microsoft.EntityFrameworkCore;
+using RSipe.App.Hosting;
 using RSipe.App.Translations;
 using RSipe.DAL;
 using RSipe.DAL.Entities;
@@ -16,7 +17,7 @@ namespace RSipe.App.Recipes;
 /// version it was made on, and another version is refused as stale. These actions never change the recipe's own
 /// version: only the author's save does. They raise the recipe's content stamp, so a device knows its offline copy is old.
 /// </remarks>
-public sealed class ContributionOrchestrator(RSipeDbContext database, RecipeOrchestrator recipes, TranslationWake wake, TimeProvider clock)
+public sealed class ContributionOrchestrator(RSipeDbContext database, RecipeOrchestrator recipes, TranslationWake wake, TimeProvider clock, RequestLimits limits)
 {
     /// <summary>Adds a variation to the recipe, credited to <paramref name="me"/>.</summary>
     public Task<ContributionResult> AddAsync(int recipeId, ContributedVariationSave save, int me, bool admin, CancellationToken cancellationToken) =>
@@ -111,6 +112,8 @@ public sealed class ContributionOrchestrator(RSipeDbContext database, RecipeOrch
             [(RecipeMapping.CoverageChangesOf(save.Changes, targets.Select(target => target?.Ingredient)), save.Steps)]);
         if (coverage.Count > 0)
             return ContributionResult.Broken(coverage);
+        if (existing is null && limits.TryCountDay("variation", me, DailyLimits.NewVariations) is { } wait)
+            return ContributionResult.Limited(wait);
 
         var now = clock.GetUtcNow().UtcDateTime;
         if (existing is null)

@@ -162,20 +162,48 @@ public sealed class ClientErrorTests
     [Fact]
     public async Task Post_OverLimit_Returns429_ButMalformedStillGets400()
     {
-        await using var factory = new AppFactory();
+        // With the login on, the factory lets a test give each request a client address.
+        await using var factory = new AppFactory { LoginEnabled = true };
+        await factory.MigrateDatabaseAsync(Token);
         var client = factory.CreateClient();
 
         for (var i = 0; i < ClientErrorEndpoints.ReportsPerMinute; i++)
         {
-            var accepted = await client.SendAsync(Post(ValidReport), Token);
+            var accepted = await client.SendAsync(From($"198.51.100.{i / ClientErrorEndpoints.ReportsPerClientPerMinute}", ValidReport), Token);
             Assert.Equal(HttpStatusCode.NoContent, accepted.StatusCode);
         }
 
-        var refused = await client.SendAsync(Post(ValidReport), Token);
-        var malformed = await client.SendAsync(Post("""{"kind":"other","message":"Synthetic"}"""), Token);
+        var refused = await client.SendAsync(From("198.51.100.200", ValidReport), Token);
+        var malformed = await client.SendAsync(From("198.51.100.200", """{"kind":"other","message":"Synthetic"}"""), Token);
 
         Assert.Equal(HttpStatusCode.TooManyRequests, refused.StatusCode);
         Assert.Equal(HttpStatusCode.BadRequest, malformed.StatusCode);
+    }
+
+    [Fact]
+    public async Task Post_OneClientAboveItsLimit_Returns429_AndLeavesTheSharedLimitToOthers()
+    {
+        await using var factory = new AppFactory { LoginEnabled = true };
+        await factory.MigrateDatabaseAsync(Token);
+        var client = factory.CreateClient();
+        var statuses = new List<HttpStatusCode>();
+
+        for (var i = 0; i < ClientErrorEndpoints.ReportsPerMinute; i++)
+        {
+            statuses.Add((await client.SendAsync(From("198.51.100.7", ValidReport), Token)).StatusCode);
+        }
+        var other = await client.SendAsync(From("198.51.100.8", ValidReport), Token);
+
+        Assert.Equal(ClientErrorEndpoints.ReportsPerClientPerMinute, statuses.Count(status => status == HttpStatusCode.NoContent));
+        Assert.Equal(HttpStatusCode.TooManyRequests, statuses[^1]);
+        Assert.Equal(HttpStatusCode.NoContent, other.StatusCode);
+    }
+
+    private static HttpRequestMessage From(string address, string json)
+    {
+        var request = Post(json);
+        request.Headers.Add(TestClientAddress.Header, address);
+        return request;
     }
 
     private static HttpRequestMessage Post(string json) =>

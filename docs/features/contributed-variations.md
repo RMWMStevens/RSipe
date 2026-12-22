@@ -23,7 +23,7 @@ Anyone else who tries to change or remove a variation gets 403. A draft is not v
 | Call | Does |
 |---|---|
 | `GET /api/v1/recipes/{id}` | Adds `contributedVariations` after `variations`, oldest first: `id`, the variation (`name`, `code`, `changes`, `steps`), `creatorName` (`null` for a member who left: the app shows "former member"), `isMine`, `canManage`, `needsUpdate`, `language` and `problems` (empty unless the variation is marked and the caller may manage it) |
-| `POST /api/v1/recipes/{id}/variations` | Adds one. Answers 201 with the variation |
+| `POST /api/v1/recipes/{id}/variations` | Adds one. Answers 201 with the variation, or 429 over the [daily limit](recipes.md#daily-limits) |
 | `PUT /api/v1/recipes/{id}/variations/{variationId}` | Replaces the name, code, language, changes and steps, and clears the mark |
 | `DELETE /api/v1/recipes/{id}/variations/{variationId}` | Removes it. Answers 204 |
 | `GET /api/v1/recipes/variations` | The caller's own contributed variations with their recipe's name, for the Account page |

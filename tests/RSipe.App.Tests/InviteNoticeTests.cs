@@ -170,6 +170,27 @@ public sealed class InviteNoticeTests : IAsyncLifetime
     }
 
     [Fact]
+    public async Task Invite_TakenBackAndMadeAgain_SendsOnePushADay_AndTheInvitationStillShows()
+    {
+        await _bas.SubscribeAsync(InviteSubscription(Endpoint + "-bas"));
+        await _cleo.SubscribeAsync(InviteSubscription(Endpoint + "-cleo"));
+        await InviteAsync(_mia, _group, _basId, Token);
+        await WaitForPushesAsync(1);
+
+        await _mia.DeleteAsync(new Uri(GroupPaths.Member(_group, _basId), UriKind.Relative), Token);
+        await InviteAsync(_mia, _group, _basId, Token);
+        var sent = await SentThroughACleoInviteAsync(Endpoint + "-cleo");
+
+        Assert.Equal([Endpoint + "-bas", Endpoint + "-cleo"], sent.Select(push => push.Target.Endpoint));
+        Assert.Single((await _bas.GetFromJsonAsync(GroupPaths.Invitations, RSipeJsonContext.Default.GroupInvitationArray, Token))!);
+
+        _app.Clock.Advance(TimeSpan.FromDays(1));
+        await _mia.DeleteAsync(new Uri(GroupPaths.Member(_group, _basId), UriKind.Relative), Token);
+        await InviteAsync(_mia, _group, _basId, Token);
+        await WaitForPushesAsync(3);
+    }
+
+    [Fact]
     public async Task Invite_ForAMemberWhoLeft_IsRefused_AndSendsNoPush()
     {
         await _bas.SubscribeAsync(InviteSubscription(Endpoint + "-bas"));

@@ -14,6 +14,9 @@ public sealed class TranslationOptions
     /// </summary>
     public int DailyCap { get; set; } = 200;
 
+    /// <summary>The most of those calls for one author's recipes and variations, so one member cannot use up the day for all.</summary>
+    public int AuthorDailyCap { get; set; } = 60;
+
     /// <summary>The minutes between sweeps. A publish or a save also wakes the sweep, after <see cref="WakeDelaySeconds"/>.</summary>
     public int SweepMinutes { get; set; } = 10;
 

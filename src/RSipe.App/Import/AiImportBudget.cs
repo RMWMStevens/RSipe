@@ -2,8 +2,8 @@ namespace RSipe.App.Import;
 
 /// <summary>
 /// Counts the AI imports (photo and text) of the current UTC day: at most <see cref="PerMember"/> for one member and
-/// <see cref="Total"/> for all members together. In memory, so a restart starts the day again. <c>RequestLimits</c> keeps
-/// windows of an hour at most, so a day needs this counter.
+/// <see cref="Total"/> for all members together. In memory, so a restart starts the day again. <c>RequestLimits</c> counts
+/// a sliding window, not the calendar day, so this is a counter of its own.
 /// </summary>
 public sealed class AiImportBudget(TimeProvider clock)
 {

@@ -1,4 +1,5 @@
 @inject IStringLocalizer<Strings> Text
+@inject Outbox Outbox
 
 @* The editor's messages after a save: the recipe changed on another device, the save failed or waits on
    the device, a photo was not sent, or errors on another page of the editor. What was typed stays in the editor. *@
@@ -16,9 +17,10 @@ else if (IsStale)
 }
 @* Always in the page, so a screen reader announces the line when it appears. *@
 <div role="status">
-    @if (Message is null && Kept is { IsWaiting: true } && !Busy)
+    @if (Message is null && Kept is { IsWaiting: true } waiting && !Busy)
     {
-        <p class="note">@Text["SavedOnDevice"]</p>
+        @* A new recipe over the daily limit says so: a connection does not send it. *@
+        <p class="note">@(waiting.Id < 0 && Outbox.NewRecipesWait is { } wait ? $"{Text["TooManyRecipes"]} {AccountText.TryAgain(Text, wait)}" : Text["SavedOnDevice"].Value)</p>
     }
 </div>
 @if (Message is not null)

@@ -140,6 +140,10 @@ public static class PhotoEndpoints
                 logger.LogWarning("Recipe {RecipeId}: photo {Action} refused, the member is over the upload limit", id, action);
                 RequestInfo.SetRetryAfter(context, result.Wait);
                 return TypedResults.Problem(statusCode: StatusCodes.Status429TooManyRequests);
+            case PhotoOutcome.DiskLow:
+                logger.LogWarning("Recipe {RecipeId}: photo {Action} refused, the data disk has less than {MinFreeBytes} bytes free", id, action, PhotoOrchestrator.MinFreeBytes);
+                RequestInfo.SetRetryAfter(context, result.Wait);
+                return TypedResults.Problem(statusCode: StatusCodes.Status429TooManyRequests);
             default:
                 logger.LogWarning("Recipe {RecipeId}: photo {Action} rejected, it breaks the rule {Rule}", id, action, result.Rule);
                 return TypedResults.ValidationProblem(new Dictionary<string, string[]> { ["photo"] = [result.Rule.ToString()!] });

@@ -1,3 +1,4 @@
+#if DEVELOPMENT_TOOLS
 using RSipe.Lib.Mail;
 
 namespace RSipe.App.Login;
@@ -16,3 +17,4 @@ public sealed class DevelopmentMailSender(ILogger<DevelopmentMailSender> logger)
         return Task.CompletedTask;
     }
 }
+#endif

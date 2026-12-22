@@ -16,7 +16,8 @@ namespace RSipe.App.Groups;
 /// invitation is queued for a notice to the invited person's devices (<see cref="InviteNoticeQueue"/>).
 /// See docs/features/groups.md.
 /// </summary>
-public sealed class GroupOrchestrator(RSipeDbContext database, TimeProvider clock, InviteNoticeQueue notices, ILogger<GroupOrchestrator> logger)
+public sealed class GroupOrchestrator(
+    RSipeDbContext database, TimeProvider clock, InviteNoticeQueue notices, RequestLimits limits, ILogger<GroupOrchestrator> logger)
 {
     /// <summary>The caller's groups by name, each with its members by name. An invite is not a group yet.</summary>
     public async Task<GroupSummary[]> ListAsync(int me, CancellationToken cancellationToken)
@@ -93,6 +94,8 @@ public sealed class GroupOrchestrator(RSipeDbContext database, TimeProvider cloc
     {
         if (GroupRules.CheckName(request.Name) is { } broken)
             return GroupResult.Broken(broken);
+        if (limits.TryCountDay("group", me, DailyLimits.NewGroups) is { } wait)
+            return GroupResult.Limited(wait);
 
         var now = clock.GetUtcNow().UtcDateTime;
         await using var transaction = await database.Database.BeginTransactionAsync(cancellationToken);
@@ -136,6 +139,10 @@ public sealed class GroupOrchestrator(RSipeDbContext database, TimeProvider cloc
 
         if (!await database.GroupMembers.AnyAsync(row => row.GroupId == id && row.UserId == userId, cancellationToken))
         {
+            // Only a new invitation counts; inviting a person who is invited already does not.
+            if (limits.TryCountDay("invitation", me, DailyLimits.Invitations) is { } wait)
+                return GroupResult.Limited(wait);
+
             var invite = database.GroupMembers.Add(new GroupMember { GroupId = id, UserId = userId, AddedAt = clock.GetUtcNow().UtcDateTime });
             // Two invites of the same person at the same moment: the unique index lets one row in, and that row is the invite.
             await database.SaveIgnoringConstraintAsync(cancellationToken);

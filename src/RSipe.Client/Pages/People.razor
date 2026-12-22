@@ -93,7 +93,7 @@ else
                                 <li @key="invite.Id" class="person-card">
                                     <span class="person-name">
                                         @invite.Name
-                                        <span class="badge-draft">@Text["Waiting"]</span>
+                                        <span class="badge-draft">@Text[invite.Expired ? "Expired" : "Waiting"]</span>
                                     </span>
                                     <span class="person-meta">@invite.Email · @Text["InvitedOn", AccountText.ShortDate(invite.CreatedAt)]</span>
                                     <span class="person-actions">
@@ -303,6 +303,8 @@ else
         if (result.IsOk)
         {
             _status = Text["InviteSent", invite.Email];
+            // The mail starts the invite's days anew, so an "Expired" row is "Waiting" again.
+            await LoadAsync();
         }
         else
         {

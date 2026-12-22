@@ -12,9 +12,9 @@ namespace RSipe.App.Import;
 /// <summary>
 /// Fetches a recipe page for a member and reads its recipe data. The fetch is safe against calls to
 /// addresses inside a network: only http and https; every connection, also after a redirect, goes
-/// only to a public address that the app checked itself (<see cref="AddressCheck"/>, in the connect
-/// callback, so the address checked is the address used); at most 5 redirects; no cookies and no
-/// proxy; 10 seconds in all; at most 2 MB; HTTP/3 off.
+/// only to port 80 or 443 of a public address that the app checked itself (<see cref="AddressCheck"/>,
+/// in the connect callback, so the address checked is the address used); at most 5 redirects; no
+/// cookies and no proxy; 10 seconds in all; at most 2 MB; HTTP/3 off.
 /// </summary>
 public sealed class LinkImporter : IDisposable
 {
@@ -187,12 +187,12 @@ public sealed class LinkImporter : IDisposable
         return label is not null && label.StartsWith("utf-16", StringComparison.OrdinalIgnoreCase) ? "utf-8" : label;
     }
 
-    // Resolves the name, checks every address, and connects only to those addresses.
+    // Resolves the name, checks every address with the port, and connects only to those addresses.
     private static async ValueTask<Stream> ConnectAsync(SocketsHttpConnectionContext context, AddressCheck allowed, CancellationToken cancellationToken)
     {
         var host = context.DnsEndPoint.Host;
         var addresses = await Dns.GetHostAddressesAsync(host, cancellationToken);
-        if (addresses.Length == 0 || addresses.Any(address => !allowed(address)))
+        if (addresses.Length == 0 || addresses.Any(address => !allowed(address, context.DnsEndPoint.Port)))
             throw new AddressRefusedException();
 
         var socket = new Socket(SocketType.Stream, ProtocolType.Tcp) { NoDelay = true };
@@ -226,6 +226,6 @@ public sealed class LinkImporter : IDisposable
         return new LinkImportAnswer(recipe, reason);
     }
 
-    /// <summary>Thrown by the connect callback for a name that resolves to an address that is not public.</summary>
+    /// <summary>Thrown by the connect callback for an address or port the check refuses.</summary>
     private sealed class AddressRefusedException : Exception;
 }

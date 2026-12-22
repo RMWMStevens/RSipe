@@ -60,7 +60,8 @@ public sealed class PhotoFailureTests : IAsyncLifetime
                 new PhotoFiles(_app.PhotoFolder),
                 TimeProvider.System,
                 new RequestLimits(TimeProvider.System),
-                new ProductLookups(new FakeProductSource(), new ProductCache(TimeProvider.System), new RequestLimits(TimeProvider.System), NullLogger<ProductLookups>.Instance))
+                new ProductLookups(new FakeProductSource(), new ProductCache(TimeProvider.System), new RequestLimits(TimeProvider.System), NullLogger<ProductLookups>.Instance),
+                () => long.MaxValue)
             .PutAsync(_recipe, PhotoKind.Dish, PhotoKit.Body(), _member, Token);
 
     [Fact]

@@ -40,8 +40,23 @@ The start screen follows [Fast start](../fast-start.md):
 4. It stores the fresh list for the next start. A 401 stores "signed out", and forgets the member kept on the device. When the fetch fails, the cached list stays, and the page loads it again after 2, 5, 15 and 30 seconds, then every 60 (`RetryLoop`, also in a tab that stays visible; no Try again button), until it works. The loop pauses while the API is unreachable, and the [connection state](connection.md)'s health check that reaches the API loads the list at once. A start where the list loads has no timer and no second call.
 5. After a fresh list it starts the sync of the [offline copies](offline-recipes.md): a full copy of each recipe on the list, and then its photos, for use without a connection. The recipe page reads the copy when its call fails; the service worker answers the photos from the kept files.
 
+## Daily limits
+
+What one member may add in any 24 hours (`DailyLimits`, counted in memory by `RequestLimits`, so a restart empties the counts):
+
+| Added | In 24 hours | What counts |
+|---|---|---|
+| New recipes | 100 | A create that passes the checks, not a create sent again |
+| Contributed variations | 50 | A new one that passes the checks, not a save of one |
+| Groups | 20 | A new group with a valid name |
+| Group invitations | 50 | A new one, not for a person invited or in the group already |
+| Photos | 60, next to 30 an hour | An upload or a box photo download ([Photos on the server](photos-server.md#on-the-server)) |
+
+Over a limit the server answers 429 with `Retry-After`. For recipes, variations, groups and invitations the app says there were too many and when to try again. A new recipe stays on the device and is sent later ([Offline drafts](offline-drafts.md#a-save)).
+
 ## Files
 
+- `src/RSipe.App/Hosting/DailyLimits.cs`, `src/RSipe.App/Hosting/RequestLimits.cs`, `tests/RSipe.App.Tests/DailyLimitApiTests.cs`
 - `src/RSipe.Lib/Recipes/`, `src/RSipe.Lib/Ingredients/`, `src/RSipe.Lib/Text/TextNormalizer.cs`, `src/RSipe.Lib/RSipeJsonContext.cs`
 - The start screen's list retries on the schedule in `src/RSipe.Client/Services/RetryLoop.cs`, started from `src/RSipe.Client/Pages/RecipeSearchPage.cs`.
 - The sort, pins and views have their own files, listed in [Pins and views](pins-and-views.md#files).

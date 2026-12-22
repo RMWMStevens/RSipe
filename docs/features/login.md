@@ -15,7 +15,7 @@ The People page, leaving and the app side are in [Accounts](accounts.md); the ma
 | Mail sender | None | SMTP when `Mail:Host` is set. Without it, Development and Testing write each mail to the log, code included; any other environment stops at start with a message that names the missing `Mail:*` settings |
 | The app | "Sign-in is coming soon" on the start screen, no form | The sign-in form |
 
-`LoginSetup.AddRSipeLogin` sets this up, and `MapLoginEndpoints` maps nothing while the switch is off.
+`LoginSetup.AddRSipeLogin` sets this up, and `MapLoginEndpoints` maps nothing while the switch is off. A [published build](recipe-data.md#development-sign-in) holds no Development sign-in and no sender that writes mails to the log, whatever its environment.
 
 ## Sign-in
 
@@ -30,7 +30,7 @@ sequenceDiagram
     Mia->>App: email address, Send code
     App->>API: POST /code {email, language}
     API->>API: limit per client address
-    API->>DB: mails in the last 24 h < 10?
+    API->>DB: mails in the last 24 h under 8 (6 after 2 codes)?
     API->>DB: codes of this address (hash): 1 a minute, 5 a day
     API->>DB: insert a code (hashes only), for any address
     API-->>App: 202 {id}, a random request id
@@ -52,11 +52,13 @@ sequenceDiagram
     API-->>App: 200 {id, name, email, role, invitations}, Set-Cookie __Host-rsipe-session
 ```
 
-- **The answer is the same for every address.** Every request stores a code, for a member or not, and answers 202 with `{"id": …}`: 22 random URL-safe characters, new for each request. Only the background runner looks the address up, after the answer, so the answer time doesn't depend on it either. Only a member, an open invite or the address in `Login:AdminEmail` gets the mail.
-- **The page learns that a mail failed by asking.** The runner sends the mail in the background, so the 202 can't say how it went. When the mail to a member, an open invite or the admin setting failed (after its retry), `FailedCodeMails` remembers the request id, in memory, for 10 minutes. A mail that is not sent because the day's mails ran out in the background is not reported: a burst of requests can pass the check at request time and use up the budget, so reporting it would let anyone test which of their addresses are members. `GET /api/v1/auth/code/{id}` answers `{"failed": true}` for such an id and `{"failed": false}` for every other: a mail that went, a request for a stranger's address, an id nobody knows, and an id after 10 minutes. So the answer, and its timing, show nothing about who is a member, except that the mail to a member failed. The ids are random and only a failure is stored, so the memory holds at most the failures of 10 minutes. A restart forgets them. The call is public, like the request. Decision: [record 10 of Access and accounts](../decisions/20261206-access-and-accounts.md#10-how-does-the-sign-in-page-learn-that-the-code-mail-could-not-be-sent).
+- **The answer is the same for every address.** Every request stores a code, for a member or not, and answers 202 with `{"id": …}`: 22 random URL-safe characters, new for each request. Only the background runner looks the address up, after the answer, so the answer time doesn't depend on it either. Only a member, an open invite that has not expired or the address in `Login:AdminEmail` gets the mail.
+- **The page learns that a mail failed by asking.** The runner sends the mail in the background, so the 202 can't say how it went. When the mail to a member, an open invite or the admin setting failed (after its retry), `FailedCodeMails` remembers the request id, in memory, for 10 minutes. A mail that is not sent because the background finds the [mail limit](#limits) reached is not reported: a burst of requests can pass the check at request time and use up the budget, so reporting it would let anyone test which of their addresses are members. `GET /api/v1/auth/code/{id}` answers `{"failed": true}` for such an id and `{"failed": false}` for every other: a mail that went, a request for a stranger's address, an id nobody knows, and an id after 10 minutes. So the answer, and its timing, show nothing about who is a member, except that the mail to a member failed. The ids are random and only a failure is stored, so the memory holds at most the failures of 10 minutes. A restart forgets them. The call is public, like the request. Decision: [record 10 of Access and accounts](../decisions/20261206-access-and-accounts.md#10-how-does-the-sign-in-page-learn-that-the-code-mail-could-not-be-sent).
 - **A code** has 6 digits from `RandomNumberGenerator`, works for 10 minutes, once, and only as the newest code of its address: a new code replaces the older one. The table keeps a SHA-256 of the address and a SHA-256 of the code, never the address or the code. With a million possible codes the hash only keeps the code out of plain sight: the protection is the 10 minutes and the 5 tries.
 - **Every sign-in call uses up a try before the compare**, in one `UPDATE … SET Tries = Tries + 1 WHERE Tries < 5 AND UsedAt IS NULL AND ExpiresAt > now`. So calls at the same time can't compare more than 5 codes. A wrong code answers 400 `{"reason": "WrongCode", "triesLeft": 3}`. After 5 tries, after 10 minutes, or after it signed someone in, the answer is 400 `{"reason": "NewCodeNeeded", "triesLeft": 0}`. A stranger's address has a code row too, so its tries count and answer exactly like a member's.
-- **A right code** is marked used in one `UPDATE … WHERE UsedAt IS NULL`, so of two calls with the same code only one signs in. A first sign-in through an invite creates the member with the invite's name and mail language, and closes the invite. The admin setting's address becomes a member with the role admin; the app never takes the role away.
+- **A right code** is marked used in one `UPDATE … WHERE UsedAt IS NULL`, so of two calls with the same code only one signs in. A first sign-in through an invite creates the member with the invite's name and mail language, and closes the invite. The admin setting's address becomes a member with the role admin.
+- **An invite works for 30 days** after its last mail, or after it was made when no mail went out (`InviteRules`). After that it gives no code and no member until the admin sends it again.
+- **The role admin follows `Login:AdminEmail`.** At each start with the login on, `AdminRoleSync` gives it to the member with that address and takes it from every other member with an address. An empty setting changes nothing and logs a warning.
 
 ## Sessions
 
@@ -72,10 +74,10 @@ sequenceDiagram
 | Limit | Kept in | Over it |
 |---|---|---|
 | Per address: a new code at most once a minute, and 5 a day | `SignInCodes`, by the address hash, so it holds for every address and survives a restart | 429 with `Retry-After` |
-| Per client address: 10 code requests and 30 sign-in tries an hour | Memory (`RequestLimits` in `Hosting/`, a sliding window); a restart empties it | 429 with `Retry-After` |
-| The whole app: 10 mails in any 24 hours, codes and invites together | `SentMails`, without addresses | 429 with `Retry-After`, checked before the address is looked at |
+| Per client address: 6 code requests in 24 hours and 30 sign-in tries an hour | Memory (`RequestLimits` in `Hosting/`, a sliding window); a restart empties it | 429 with `Retry-After` |
+| The whole app: 10 mails in any 24 hours, codes and invites together. Codes stop at 8 mails, and at 6 for an address that asked 2 or more codes in 24 hours. Invites stop at 10 | `SentMails`, without addresses | 429 with `Retry-After`, checked before the member is looked up |
 
-Migadu allows 20 mails a day for all of Roel's domains together, so RSipe keeps half. The client address is what Apache passes on: the server-wide `cloudflare-remoteip` setting makes Apache take the visitor's address from `CF-Connecting-IP`, Apache adds it to `X-Forwarded-For`, and the app uses the last entry ([go-live step 4](#go-live-steps)). An IPv6 address counts by its /64 network, because one connection usually gets a whole /64. `SignInOrchestrator` checks the limits, in the order of the table's last column: the client address, the app's mails, then the address.
+Migadu allows 20 mails a day for all of Roel's domains together, so RSipe keeps half. Codes stop earlier (`MailBudget`), so requests from outside can't use up the mails for invites, or one address the mails of the others. The client address is what Apache passes on: the server-wide `cloudflare-remoteip` setting makes Apache take the visitor's address from `CF-Connecting-IP`, Apache adds it to `X-Forwarded-For`, and the app uses the last entry ([go-live step 4](#go-live-steps)). An IPv6 address counts by its /64 network, because one connection usually gets a whole /64. `SignInOrchestrator` checks the limits, in the order of the table's last column: the client address, the app's mails, then the address.
 
 ## Deny by default
 
@@ -109,7 +111,7 @@ Through `ILogger`, with ids only: a code asked, mailed (to a user id, an invite 
 | Setting | Where | What it does |
 |---|---|---|
 | `Login:Enabled` | `appsettings.Development.json`, `appsettings.Production.json`, the tests | The [switch](#the-switch); off unless set |
-| `Login:AdminEmail`, `Login:AdminName` | Development: `admin@example.com`, `Admin`. Server: `/etc/rsipe-com/app.env` as `Login__AdminEmail` and `Login__AdminName`, never in git | This address signs in without an invite and is the admin |
+| `Login:AdminEmail`, `Login:AdminName` | Development: `admin@example.com`, `Admin`. Server: `/etc/rsipe-com/app.env` as `Login__AdminEmail` and `Login__AdminName`, never in git | This address signs in without an invite and is the admin. The [role follows it](#sign-in) at each start |
 | `Mail:Host`, `Mail:Port` (465), `Mail:User`, `Mail:Password`, `Mail:From` | Server: `/etc/rsipe-com/app.env` as `Mail__Host` and so on | SMTP. With the login on, a missing one (not the port) stops the app at start; in Development and Testing only when `Mail:Host` is set |
 
 ## Go-live steps
@@ -126,7 +128,7 @@ rsipe.com went live with these steps, in this order. Step 7 is the check after t
 
 ## Tests
 
-- `SignInTests` (the code and its mail), `SignInVerifyTests` (sign-in) and `SignInLimitsTests` (limits), `SessionTests` (sessions, deny by default, calls from other sites), `PeopleTests` (invites, leaving, removing), `SessionEndTests` (what the device forgets at a session end), `LoginSwitchTests` (the switch, the start check, the migration against the model), `LoginLogTests` (the log), `LoginPartsTests` (code and token, mail texts, `RequestLimits`, addresses), `SmtpMailSenderTests` (the retry, no retry after a refusal or from the send on, the messages, and the real MailKit client against a local server that never answers).
+- `SignInTests` (the code and its mail), `SignInVerifyTests` (sign-in) and `SignInLimitsTests` (limits), `SessionTests` (sessions, deny by default, calls from other sites), `PeopleTests` (invites, leaving, removing), `SessionEndTests` (what the device forgets at a session end), `LoginSwitchTests` (the switch, the start check, the migration against the model), `LoginLogTests` (the log), `LoginPartsTests` (code and token, mail texts, `RequestLimits`, addresses), `AdminRoleSyncTests` (the role at start), `SmtpMailSenderTests` (the retry, no retry after a refusal or from the send on, the messages, and the real MailKit client against a local server that never answers).
 - Every `AppFactory` keeps a copy of every log line (`LogCapture`). `AppFactory { LoginEnabled = true }` also switches the login on with a test clock (`TestClock`), a fake mail sender that keeps every mail (`FakeMailSender`), and a client address per test client (`TestClientAddress`).
 
 ## Files

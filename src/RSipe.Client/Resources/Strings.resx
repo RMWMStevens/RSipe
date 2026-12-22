@@ -363,6 +363,24 @@
   <data name="TryAgainInHours" xml:space="preserve">
     <value>Try again in {0} hours.</value>
   </data>
+  <data name="TooManyRecipes" xml:space="preserve">
+    <value>You added many recipes today. This one stays on this device and is sent later.</value>
+  </data>
+  <data name="TooManyNoPhoto" xml:space="preserve">
+    <value>The photo is not sent yet, so keep this page open.</value>
+  </data>
+  <data name="TooManyNotPublished" xml:space="preserve">
+    <value>It is not published.</value>
+  </data>
+  <data name="TooManyVariations" xml:space="preserve">
+    <value>You added many variations today.</value>
+  </data>
+  <data name="TooManyGroups" xml:space="preserve">
+    <value>You made many groups today.</value>
+  </data>
+  <data name="TooManyInvitations" xml:space="preserve">
+    <value>You sent many invitations today.</value>
+  </data>
   <data name="AccountFailed" xml:space="preserve">
     <value>Can't reach RSipe. Try again.</value>
   </data>
@@ -485,6 +503,9 @@
   </data>
   <data name="InvitedOn" xml:space="preserve">
     <value>invited {0}</value>
+  </data>
+  <data name="Expired" xml:space="preserve">
+    <value>Expired</value>
   </data>
   <data name="SendAgain" xml:space="preserve">
     <value>Send again</value>
@@ -1813,7 +1834,7 @@
     <value>The recipe is saved, but the server refused its photo. Pick another photo and save again.</value>
   </data>
   <data name="PhotoTooMany" xml:space="preserve">
-    <value>The recipe is saved. You sent many photos in the last hour: try again later.</value>
+    <value>The recipe is saved. The server takes no more photos for now: try again later.</value>
   </data>
   <data name="ShoppingButtonOne" xml:space="preserve">
     <value>Shopping list, 1 recipe</value>
