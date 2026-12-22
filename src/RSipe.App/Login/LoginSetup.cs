@@ -30,18 +30,22 @@ public static class LoginSetup
     public static WebApplicationBuilder AddRSipeLogin(this WebApplicationBuilder builder)
     {
         var services = builder.Services;
-        var local = DevelopmentSignIn.IsAvailable(builder.Environment);
+        // A published build holds none of the Development tools (RSipe.App.csproj), so there it is never local.
+        var local = false;
+#if DEVELOPMENT_TOOLS
+        local = DevelopmentSignIn.IsAvailable(builder.Environment);
+#endif
 
         if (!IsEnabled(builder.Configuration))
         {
+#if DEVELOPMENT_TOOLS
             if (local)
             {
                 services.AddAuthentication(DevelopmentSignIn.Scheme).AddDevelopmentSignIn();
+                return builder;
             }
-            else
-            {
-                services.AddAuthentication();
-            }
+#endif
+            services.AddAuthentication();
             return builder;
         }
 
@@ -51,18 +55,21 @@ public static class LoginSetup
         services.AddSingleton<FailedCodeMails>();
         services.AddSingleton<BackgroundWork>();
         services.AddHostedService<BackgroundWorkService>();
+        services.AddHostedService<AdminRoleSync>();
         services.AddScoped<Sessions>();
         services.AddScoped<SignInOrchestrator>();
         services.AddScoped<AccountOrchestrator>();
 
         var authentication = services.AddAuthentication(local ? ChooseScheme : Sessions.Scheme)
             .AddScheme<AuthenticationSchemeOptions, SessionAuthenticationHandler>(Sessions.Scheme, configureOptions: null);
+#if DEVELOPMENT_TOOLS
         if (local)
         {
             authentication.AddDevelopmentSignIn().AddPolicyScheme(ChooseScheme, displayName: null, options =>
                 options.ForwardDefaultSelector = context =>
                     context.Request.Cookies.ContainsKey(DevelopmentSignIn.CookieName) ? DevelopmentSignIn.Scheme : Sessions.Scheme);
         }
+#endif
 
         return builder;
     }
@@ -74,11 +81,13 @@ public static class LoginSetup
     private static void AddMailSender(WebApplicationBuilder builder, bool local)
     {
         var settings = builder.Configuration.GetSection(SmtpMailOptions.Section).Get<SmtpMailOptions>() ?? new SmtpMailOptions();
+#if DEVELOPMENT_TOOLS
         if (local && string.IsNullOrWhiteSpace(settings.Host))
         {
             builder.Services.AddSingleton<IMailSender, DevelopmentMailSender>();
             return;
         }
+#endif
 
         var missing = settings.Missing().ToList();
         if (missing.Count > 0)

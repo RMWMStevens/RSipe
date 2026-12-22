@@ -18,4 +18,6 @@ public enum RecipeOutcome
     Stale,
     /// <summary>The recipe breaks rules; the result lists them.</summary>
     Invalid,
+    /// <summary>The caller added too many in the last 24 hours; the result says how long to wait.</summary>
+    TooMany,
 }

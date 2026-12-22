@@ -102,7 +102,9 @@ app.MapPhotoEndpoints();
 app.MapImportEndpoints();
 app.MapProductEndpoints();
 app.MapLoginEndpoints();
+#if DEVELOPMENT_TOOLS
 app.MapDevelopmentSignIn();
+#endif
 app.MapClientFallback();
 
 app.Run();

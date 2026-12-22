@@ -486,6 +486,9 @@
   <data name="InvitedOn" xml:space="preserve">
     <value>uitgenodigd {0}</value>
   </data>
+  <data name="Expired" xml:space="preserve">
+    <value>Verlopen</value>
+  </data>
   <data name="SendAgain" xml:space="preserve">
     <value>Opnieuw sturen</value>
   </data>

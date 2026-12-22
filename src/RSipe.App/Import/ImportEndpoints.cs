@@ -29,7 +29,7 @@ public static class ImportEndpoints
     /// </summary>
     public static WebApplicationBuilder AddRSipeImport(this WebApplicationBuilder builder)
     {
-        builder.Services.AddSingleton<AddressCheck>(PublicAddress.IsPublic);
+        builder.Services.AddSingleton<AddressCheck>(PublicAddress.MayConnect);
         builder.Services.AddSingleton<LinkImporter>();
         builder.Services.AddSingleton<AiImportBudget>();
         builder.Services.AddSingleton<ImportJobQueue>();

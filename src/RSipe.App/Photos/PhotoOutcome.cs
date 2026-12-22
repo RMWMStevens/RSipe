@@ -10,8 +10,10 @@ public enum PhotoOutcome
     NotAuthor,
     /// <summary>The upload breaks a rule; the result says which.</summary>
     Invalid,
-    /// <summary>The member is over the upload limit; the result says how long to wait.</summary>
+    /// <summary>The member is over an upload limit; the result says how long to wait.</summary>
     TooMany,
+    /// <summary>The data disk is too full to take a photo; the result says how long to wait.</summary>
+    DiskLow,
     /// <summary>The product source has no photo for the recipe's barcode, or none could be downloaded.</summary>
     NoProductPhoto,
 }

@@ -22,5 +22,6 @@ if [[ -e "$output" && -n "$(ls -A "$output")" ]]; then
 fi
 
 # The publish runs its own restore (start-time.yml has no restore step), so it locks it here.
+# DevelopmentTools=false leaves the Development sign-in and mail sender out of the release (RSipe.App.csproj).
 dotnet publish "${source_tree}/src/RSipe.App" -c Release -r "$runtime_id" --no-self-contained \
-  -p:RestoreLockedMode=true -o "$output"
+  -p:RestoreLockedMode=true -p:DevelopmentTools=false -o "$output"

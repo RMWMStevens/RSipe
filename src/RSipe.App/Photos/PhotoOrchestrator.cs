@@ -17,10 +17,14 @@ namespace RSipe.App.Photos;
 /// version alone, so the editor's next save is not stale, and raises its content stamp instead,
 /// so a device knows its offline copy is old.
 /// </summary>
-public sealed class PhotoOrchestrator(RSipeDbContext database, PhotoFiles files, TimeProvider clock, RequestLimits limits, ProductLookups products)
+public sealed class PhotoOrchestrator(
+    RSipeDbContext database, PhotoFiles files, TimeProvider clock, RequestLimits limits, ProductLookups products, FreeSpace freeSpace)
 {
-    /// <summary>The most photo uploads one member makes in an hour.</summary>
+    /// <summary>The most photo uploads one member makes in an hour; <see cref="DailyLimits.Photos"/> caps the day.</summary>
     public const int UploadsPerHour = 30;
+
+    /// <summary>With less free space than this on the data disk, no photo is stored: the database needs the room.</summary>
+    public const long MinFreeBytes = 5L * 1024 * 1024 * 1024;
 
     private static readonly TimeSpan Window = TimeSpan.FromHours(1);
 
@@ -35,8 +39,8 @@ public sealed class PhotoOrchestrator(RSipeDbContext database, PhotoFiles files,
         if (state.Refused is { } refused)
             return PhotoResult.Of(refused);
 
-        if (limits.TryCount($"photo:{me}", UploadsPerHour, Window) is { } wait)
-            return new PhotoResult(PhotoOutcome.TooMany, Wait: wait);
+        if (RefuseUpload(me) is { } limited)
+            return limited;
 
         if (PhotoBundle.TryRead(body, out var upload) is { } broken)
             return new PhotoResult(PhotoOutcome.Invalid, Rule: broken);
@@ -70,8 +74,8 @@ public sealed class PhotoOrchestrator(RSipeDbContext database, PhotoFiles files,
         if (recipe.Box is { } box)
             return new PhotoResult(PhotoOutcome.Ok, new PhotoInfo(box.FileName, box.Width, box.Height, box.SmallWidth, box.SmallHeight, box.FromOpenFoodFacts));
 
-        if (limits.TryCount($"photo:{me}", UploadsPerHour, Window) is { } wait)
-            return new PhotoResult(PhotoOutcome.TooMany, Wait: wait);
+        if (RefuseUpload(me) is { } limited)
+            return limited;
 
         var lookup = await products.LookupAsync(recipe.SourceBarcode, cancellationToken);
         if (lookup.Product is not { HasPhoto: true } product || await products.DownloadPhotoAsync(product, cancellationToken) is not { } photo)
@@ -84,6 +88,17 @@ public sealed class PhotoOrchestrator(RSipeDbContext database, PhotoFiles files,
             return new PhotoResult(PhotoOutcome.Invalid, Rule: broken);
 
         return await StoreAsync(recipeId, PhotoKind.Box, upload!, fromOpenFoodFacts: true, cancellationToken);
+    }
+
+    // Why a photo can't be stored now: a full disk, or the member's limit of the hour or the day. Else counts one upload.
+    private PhotoResult? RefuseUpload(int me)
+    {
+        if (freeSpace() < MinFreeBytes)
+            return new PhotoResult(PhotoOutcome.DiskLow, Wait: TimeSpan.FromHours(1));
+
+        return (limits.TryCount($"photo:{me}", UploadsPerHour, Window) ?? limits.TryCountDay("photo", me, DailyLimits.Photos)) is { } wait
+            ? new PhotoResult(PhotoOutcome.TooMany, Wait: wait)
+            : null;
     }
 
     // The files first, then the row.

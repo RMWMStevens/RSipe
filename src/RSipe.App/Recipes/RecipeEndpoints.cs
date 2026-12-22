@@ -78,9 +78,11 @@ public static class RecipeEndpoints
         HttpContext context, RecipeOrchestrator recipes, ILoggerFactory loggers, CancellationToken cancellationToken)
     {
         var save = await ReadBodyAsync(context.Request, cancellationToken);
-        return save is null
-            ? BodyNotARecipe(loggers, null)
-            : Respond(await recipes.CreateAsync(save, Members.Id(context.User), cancellationToken), null, "create", loggers);
+        if (save is null)
+            return BodyNotARecipe(loggers, null);
+
+        var result = await recipes.CreateAsync(save, Members.Id(context.User), cancellationToken);
+        return result.Outcome == RecipeOutcome.TooMany ? Limited(context, result.Wait, null, "create", loggers) : Respond(result, null, "create", loggers);
     }
 
     private static async Task<IResult> SaveAsync(
@@ -157,9 +159,13 @@ public static class RecipeEndpoints
         int id, HttpContext context, ContributionOrchestrator contributions, ILoggerFactory loggers, CancellationToken cancellationToken)
     {
         var save = await JsonBody.ReadAsync(context.Request, RSipeJsonContext.Default.ContributedVariationSave, cancellationToken);
-        return save is null
-            ? BodyNotAVariation(loggers, id)
-            : RespondVariation(await contributions.AddAsync(id, save, Members.Id(context.User), Members.IsAdmin(context.User), cancellationToken), id, "add variation", loggers);
+        if (save is null)
+            return BodyNotAVariation(loggers, id);
+
+        var result = await contributions.AddAsync(id, save, Members.Id(context.User), Members.IsAdmin(context.User), cancellationToken);
+        return result.Outcome == RecipeOutcome.TooMany
+            ? Limited(context, result.Wait, id, "add variation", loggers)
+            : RespondVariation(result, id, "add variation", loggers);
     }
 
     private static async Task<IResult> SaveVariationAsync(
@@ -191,6 +197,14 @@ public static class RecipeEndpoints
         RecipeOutcome.Created => TypedResults.Json(result.Variation, RSipeJsonContext.Default.ContributedVariation, statusCode: StatusCodes.Status201Created),
         _ => Refuse(result.Outcome, result.Errors, id, action, loggers),
     };
+
+    // The answer above the daily limit: 429 with Retry-After.
+    private static ProblemHttpResult Limited(HttpContext context, TimeSpan wait, int? id, string action, ILoggerFactory loggers)
+    {
+        loggers.CreateLogger(LogCategory).LogWarning("Recipe {RecipeId}: {Action} refused, the member is over the daily limit", id, action);
+        RequestInfo.SetRetryAfter(context, wait);
+        return TypedResults.Problem(statusCode: StatusCodes.Status429TooManyRequests);
+    }
 
     // The answer for an action that did not go through: a status code, with the broken rules for a 400.
     private static IResult Refuse(RecipeOutcome outcome, IReadOnlyList<RuleError> errors, int? id, string action, ILoggerFactory loggers)
