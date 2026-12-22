@@ -6,6 +6,8 @@ namespace RSipe.App.Push;
 /// </summary>
 public static class InviteNoticeText
 {
+    // Check new words on a phone first (see ImportNoticeText): Chrome shows "Possible spam" in place of "Uitnodiging geweigerd.".
+
     // A push holds under 4 KB, and the JSON writes a letter such as é as six bytes: with a group name of 60 characters
     // and names of 80, five names fit with room to spare.
     private const int NamesMax = 5;
@@ -35,7 +37,6 @@ public static class InviteNoticeText
         return (nl ? "Met " : "With ") + list + ".";
     }
 
-    // Check new words on a phone first: Chrome on Android shows its "Possible spam" warning in place of some (ImportNoticeText).
     /// <summary>What the service worker needs to answer the invitation, in the device's language.</summary>
     public static InviteNotice Notice(string language, int groupId, string group) => language == "nl"
         ? new InviteNotice(groupId, "Accepteren", "Weigeren", $"Je zit nu in {group}.", "Uitnodiging afgewezen.", "Je antwoord kwam niet aan bij RSipe.")

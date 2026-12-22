@@ -9,9 +9,9 @@ public static class ImportNoticeText
     /// <summary>The page a tap opens: Home, under the app's base path.</summary>
     public const string Opens = "/app/";
 
-    // Check new push words on a phone first: Chrome on Android shows its own "Possible spam" warning in place of some (phone checks,
-    // docs/features/photo-import.md). Some of those are a failed title "Recipe could not be read" and bodies that name a reason.
-    // The check is Chrome's own, on the device; what it reacts to is not documented.
+    // Check new push words on a phone first (docs/features/group-invitation-notices.md, "Checks"): Chrome on Android shows its own
+    // "Possible spam" warning in place of some, such as the failed title "Recipe could not be read" and most bodies that name a
+    // reason. The check is Chrome's own, on the device; what it reacts to is not documented.
     public static string Title(string language, bool done) => (language == "nl", done) switch
     {
         (true, true) => "Recept klaar om te controleren",

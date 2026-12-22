@@ -8,9 +8,7 @@ A person who is invited to a [group](groups.md) sees it where the app opens: a l
 - **The account button** has a number badge like the shopping button's, on every page. Its name says it: "Your account, 1 invitation".
 - **The account page** shows the same number on its Groups card ("Groups · 1 invitation"). It reads the count of `InvitationStore`, which comes with `/api/v1/me`, so the card makes no request of its own; an invite made while the app is open shows there after the next `/me` answer (a reload or new start), or when the Groups page is opened.
 - **Settings, "Group invitations":** "Notify me on this device", off by default, per device, apart from the [freezer reminder](freezer-reminders.md). Ticking asks the browser's permission. A device with neither box on has no subscription.
-- **The notification:** "You are invited to Home" ("Je bent uitgenodigd voor Home"), "With Anna and Ben." ("Met Anna en Ben."), in the device's language, with the buttons Accept and Decline ("Accepteren", "Weigeren"). A tap on the notification opens `/app/account/groups`. A button answers from the service worker and shows the outcome as a notification with no buttons: "You are now in Home.", "Invitation declined." ("Uitnodiging afgewezen."), or "Your answer did not reach RSipe." ("Je antwoord kwam niet aan bij RSipe.") when offline, signed out or the invitation is gone. A browser that shows no buttons has the tap.
-- **Push words** are checked on a phone first: Chrome on Android shows its own "Possible spam" warning in place of some texts (`ImportNoticeText`, `InviteNoticeText`).
-- **Not in scope:** mail, notices for other group events, naming who invited, closing a notification when the invitation is answered on another device.
+- **The notification:** "You are invited to Home" ("Je bent uitgenodigd voor Home"), "With Anna and Ben." ("Met Anna en Ben."), in the device's language, with the buttons Accept and Decline ("Accepteren", "Weigeren"). A tap on the notification opens `/app/account/groups`. A button answers from the service worker and shows the outcome as a notification with no buttons: "You are now in Home.", "Invitation declined." ("Uitnodiging afgewezen."), or "Your answer did not reach RSipe." ("Je antwoord kwam niet aan bij RSipe.") when offline, signed out or the invitation is gone. A browser that shows no buttons has the tap.- **Not in scope:** mail, notices for other group events, naming who invited, closing a notification when the invitation is answered on another device.
 
 ## The count and the line
 
@@ -86,6 +84,7 @@ One browser subscription serves both the reminder and the invitation notices, so
 - `tests/RSipe.Lib.Tests/Push/PushRulesTests.cs`; `tests/js/push.test.mjs`, `tests/js/service-worker.test.mjs`, `tests/js/app-reminder.test.mjs`.
 - By hand, because the development service worker has no push handler: a published build, an invitation made from a second browser, then a tap on Accept, on Decline and on the notification (Chrome on Android shows the buttons; Firefox on Windows is not checked, and a browser without buttons has the tap).
 - The photo import's push is checked the same way by hand, on a phone after the deploy: start a photo import, then wait for the push and tap it (it opens Home).
+- **New push words** are checked on a phone before the merge: show the text from a page of the site with `registration.showNotification` in Chrome on Android. Chrome shows its own "Possible spam" warning in place of some texts, and keeps one warning with a count for all of them, so such a text can look as if nothing was shown.
 
 ## Files
 
