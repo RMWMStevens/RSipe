@@ -1,20 +1,18 @@
 name: CI
 
 # Runs on a push to main and when started by hand, never on a pull request: each run costs Actions
-# minutes. A push to main skips the .NET tests and the format check: the checks the
-# chat runs on the PC before a merge (docs/features/deployment.md, "Checks before a merge") are the
-# test and format run. A full run by hand still runs both, on any branch; the light run below skips
-# them. Some checks need one run on the branch, started by hand:
+# minutes. The checks the chat runs on the PC before a merge (docs/features/deployment.md, "Checks
+# before a merge") are the test and format run. Some checks need one run on the branch, started by
+# hand, with the checks choice:
 #
-#   gh workflow run ci.yml --ref <branch>
+#   gh workflow run ci.yml --ref <branch>                  build: every step but .NET tests and format
+#   gh workflow run ci.yml --ref <branch> -f checks=full   full: every step
+#   gh workflow run ci.yml --ref <branch> -f checks=linux  linux: only shellcheck and the deploy/ tests
 #
-# That run builds everything. A change only in deploy/ can use the light run instead, which runs only
-# shellcheck and the tests of deploy/ (about 1 billed minute, not 15 to 19):
-#
-#   gh workflow run ci.yml --ref <branch> -f checks=linux
-#
-# The light run is for a branch only: on main the run keeps every step the deploy job needs,
-# including the build. When to use which: docs/features/deployment.md, "Light run or full run".
+# A push runs what a build run does, but skips shellcheck and the tests of deploy/ when deploy/ and
+# .github/ are the same as in the last green run on main. linux is for a branch only: on main it
+# counts as build, as the deploy job needs the release. Which run when:
+# docs/features/deployment.md, "Which run on a branch".
 #
 # A push that changes only files in docs/, Markdown files or tools/ starts no run: none of them is
 # a build input, so it builds and deploys nothing new. (The tests in tools/ run on the PC before a
@@ -29,10 +27,10 @@ on:
   workflow_dispatch:
     inputs:
       checks:
-        description: "full: every step (default). linux: only shellcheck and the tests of deploy/ (ignored on main)."
+        description: "build: no .NET tests or format check (default). full: every step. linux: only shellcheck and the tests of deploy/ (build on main)."
         type: choice
-        options: [full, linux]
-        default: full
+        options: [build, full, linux]
+        default: build
 
 permissions:
   contents: read
@@ -50,31 +48,50 @@ env:
 
 jobs:
   # Builds and checks the commit, measures the download size of /app, and runs the
-  # migration bundle once. The .NET tests and the format check run only in a run by hand, not on a
-  # push to main. Also runs shellcheck on every shell script, and tests the server files in
-  # deploy/: the deploy script against fake releases, the backup scripts, the Apache directives in a local Apache, the
-  # check of Cloudflare's IP ranges, and the systemd units. A light run by hand (checks=linux, not on
-  # main) does only those, and skips the other steps. On main it also packs the release for
-  # the deploy job. Has no access to any secret. One job, because GitHub rounds each job up to a
-  # whole minute.
+  # migration bundle once. The .NET tests and the format check run only in a full run. Also runs
+  # shellcheck on every shell script, and tests the server files in deploy/: the deploy script
+  # against fake releases, the backup scripts, the Apache directives in a local Apache, the check of
+  # Cloudflare's IP ranges, and the systemd units. A push skips those when nothing they test changed
+  # (.github/scripts/linux-checks-needed.sh). A light run (checks=linux) does only those, and skips
+  # the other steps. On main it also packs the release for the deploy job. Has no access to any
+  # secret of the repository. One job, because GitHub rounds each job up to a whole minute.
   build:
     name: build
     runs-on: ubuntu-latest
     timeout-minutes: 30
+    # actions: read is for the list of runs, in "Decide whether the Linux checks run".
+    permissions:
+      actions: read
+      contents: read
     env:
       # "true" only for a run by hand on another branch with checks=linux. A step with
       # "if: env.LIGHT_RUN != 'true'" is skipped then. On main this is always "false".
       LIGHT_RUN: ${{ github.event_name == 'workflow_dispatch' && inputs.checks == 'linux' && github.ref != 'refs/heads/main' }}
+      # "true" only for a run by hand with checks=full, also on main.
+      FULL_RUN: ${{ github.event_name == 'workflow_dispatch' && inputs.checks == 'full' }}
     steps:
-      # Keeps the .git folder: the SDK adds the commit sha to the version the app shows.
+      # Keeps the .git folder: the SDK adds the commit sha to the version the app shows. The full
+      # history, for the compare with the last green run.
       - name: Check out
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
+          fetch-depth: 0
+
+      - name: Decide whether the Linux checks run
+        id: linux
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: bash .github/scripts/linux-checks-needed.sh
 
       # First, because these take seconds and need no .NET.
       - name: Check shell scripts
+        if: steps.linux.outputs.needed == 'true'
         run: shellcheck -x deploy/*.sh deploy/tests/*.sh .github/scripts/*.sh .github/scripts/tests/*.sh
+
+      - name: Test the decision on the Linux checks
+        if: steps.linux.outputs.needed == 'true'
+        run: bash .github/scripts/tests/test-linux-checks-needed.sh
 
       # The Node tests of the client's scripts in tests/js/, with the runner's own Node and Node's
       # own test runner, so nothing is installed.
@@ -86,6 +103,7 @@ jobs:
 
       # One file per group of cases: a new test-deploy-*.sh file runs without a change here.
       - name: Test the deploy script
+        if: steps.linux.outputs.needed == 'true'
         run: |
           for file in deploy/tests/test-deploy-*.sh; do
             bash "$file"
@@ -94,18 +112,22 @@ jobs:
       # The copy step, the VPS's send script and the home server's pull script, with the runner's
       # own sqlite3, so nothing is installed. One file per group of cases, as for the deploy script.
       - name: Test the backup scripts
+        if: steps.linux.outputs.needed == 'true'
         run: |
           for file in deploy/tests/test-backup-*.sh; do
             bash "$file"
           done
 
       - name: Test the Apache directives
+        if: steps.linux.outputs.needed == 'true'
         run: bash deploy/tests/test-apache.sh
 
       - name: Test the Cloudflare range check
+        if: steps.linux.outputs.needed == 'true'
         run: bash deploy/tests/test-check-cloudflare-ips.sh
 
       - name: Check the systemd units
+        if: steps.linux.outputs.needed == 'true'
         run: bash deploy/tests/test-units.sh
 
       # Exactly the SDK in global.json, not the newest 10.0 SDK: the SDK adds three packages to the
@@ -142,18 +164,25 @@ jobs:
           echo "::error::Locked restore failed with .NET SDK $(dotnet --version). When the log shows NU1004 (a lock file is out of date): run 'dotnet restore RSipe.slnx --force-evaluate' with SDK $(dotnet --version), the one in global.json, and commit the changed packages.lock.json files."
           exit 1
 
-      # Skipped on a push to main: the PC checks before a merge are the format run (see the header).
+      # Only in a full run: the checks on the PC before a merge are the format run (see the header).
       - name: Check formatting
-        if: github.event_name == 'workflow_dispatch' && env.LIGHT_RUN != 'true'
-        run: dotnet format RSipe.slnx --verify-no-changes --no-restore
+        if: env.FULL_RUN == 'true'
+        run: dotnet format whitespace RSipe.slnx --verify-no-changes --no-restore
 
-      - name: Build
-        if: env.LIGHT_RUN != 'true'
+      # A push and a build run compile only the app and what it references, for the migration
+      # bundle's --no-build. Nothing tests or ships this build, and the publish links the WebAssembly
+      # runtime itself, so it skips that link step.
+      - name: Build the app
+        if: env.LIGHT_RUN != 'true' && env.FULL_RUN != 'true'
+        run: dotnet build src/RSipe.App -c Release --no-restore -p:WasmBuildOnlyAfterPublish=true
+
+      # A full run tests this build, so it has every project and the link step.
+      - name: Build the solution
+        if: env.FULL_RUN == 'true'
         run: dotnet build RSipe.slnx -c Release --no-restore
 
-      # Skipped on a push to main, as Check formatting above.
       - name: Test
-        if: github.event_name == 'workflow_dispatch' && env.LIGHT_RUN != 'true'
+        if: env.FULL_RUN == 'true'
         run: dotnet test RSipe.slnx -c Release --no-build
 
       - name: Test the size check
@@ -189,8 +218,8 @@ jobs:
 
       # Framework-dependent, as the app. The bundle runs the app's startup, which stops without a
       # connection string.
-      # rsipe-com-migrate.service sets the real one on the server. --no-build: the Build and Publish
-      # steps compiled the projects already.
+      # rsipe-com-migrate.service sets the real one on the server. --no-build: the build and publish
+      # steps above compiled the projects already.
       - name: Build the migration bundle
         if: env.LIGHT_RUN != 'true'
         env:
@@ -237,7 +266,8 @@ jobs:
     name: deploy
     needs: [build]
     if: github.ref == 'refs/heads/main' && vars.DEPLOY_ENABLED == 'true'
-    runs-on: ubuntu-latest
+    # A small runner, at a third of the price of ubuntu-latest: the job needs only ssh, curl and jq.
+    runs-on: ubuntu-slim
     timeout-minutes: 15
     steps:
       - name: Download release
