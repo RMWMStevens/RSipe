@@ -608,8 +608,7 @@ public sealed class Outbox(
             }
 
             // Fetched before anything needs them, so the editor and the text import have them without a connection.
-            // The two are kept apart: a failed grams call alone must not leave them missing for a day.
-            if ((kept.IsOld || kept.Grams is null) && !status.IsUnreachable)
+            if (kept.IsOld && !status.IsUnreachable)
             {
                 await imports.GramsPerCupAsync();
                 await recipes.IngredientsAsync();

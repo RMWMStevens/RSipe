@@ -144,7 +144,7 @@ else
     </div>
 
     <div class="import-error">
-        <FieldError Id="import-error" Message="@_error" Announce="true" />
+        <FieldError Id="import-error" Message="@Error" Announce="true" />
     </div>
 }
 
@@ -168,6 +168,7 @@ else
     };
 
     private Way _tab = Way.Link;
+    private bool _tabPicked;
     private Way? _info;
     private string _link = "";
     private string _text = "";
@@ -189,9 +190,12 @@ else
 
     private string Label => _busy ? Words["Importing"] : Words["ImportAction"];
 
-    private string? Described => _error is null ? null : "import-error";
+    // A tab that is off shows the reason in its panel; the error of an earlier try would contradict it.
+    private string? Error => TabIsOff ? null : _error;
 
-    private string? Invalid => _error is null ? null : "true";
+    private string? Described => Error is null ? null : "import-error";
+
+    private string? Invalid => Error is null ? null : "true";
 
     // A link and photos are read by the server.
     private bool TabIsOff => _tab != Way.Text && Api.IsUnreachable;
@@ -205,14 +209,14 @@ else
         }
 
         Account.Changed += OnChanged;
-        Api.Changed += OnChanged;
+        Api.Changed += OnApiChanged;
     }
 
     public void Dispose()
     {
         _disposed = true;
         Account.Changed -= OnChanged;
-        Api.Changed -= OnChanged;
+        Api.Changed -= OnApiChanged;
         try
         {
             foreach (var photo in _photos)
@@ -227,6 +231,22 @@ else
     }
 
     private void OnChanged() => _ = InvokeAsync(StateHasChanged);
+
+    private void OnApiChanged()
+    {
+        // The app can start on this page without a connection, which the first check says only after the first render.
+        if (Api.IsUnreachable && !Api.HealthIsFresh && !_tabPicked)
+        {
+            _tab = Way.Text;
+        }
+
+        if (!Api.IsUnreachable && _error == Text["NeedsConnection"].Value)
+        {
+            _error = null;
+        }
+
+        OnChanged();
+    }
 
     protected override async Task OnAfterRenderAsync(bool firstRender)
     {
@@ -254,6 +274,7 @@ else
 
     private void Select(string key)
     {
+        _tabPicked = true;
         _tab = key switch
         {
             "text" => Way.Text,
@@ -387,7 +408,7 @@ else
                 return;
             }
 
-            // Not a link, so the text tab: its AI call always ran.
+            // Not a link, so the text tab: TextAsync always gave an answer.
             var recipe = linked is not null ? ReadLink(linked) : ReadAiText(text, aiText!);
             if (recipe is null)
                 return;

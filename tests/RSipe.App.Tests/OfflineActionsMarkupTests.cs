@@ -34,12 +34,11 @@ public sealed class OfflineActionsMarkupTests
         Assert.Contains("</OfflineGate>", page, StringComparison.Ordinal);
     }
 
-    // These load nothing when they open.
-    [Theory]
-    [InlineData("Components/SignInForm.razor")]
-    public void ServerForm_IsInTheGate(string file)
+    // It loads nothing when it opens.
+    [Fact]
+    public void SignInForm_IsInTheGate()
     {
-        Assert.Contains("<OfflineGate>", Read(file), StringComparison.Ordinal);
+        Assert.Contains("<OfflineGate>", Read("Components/SignInForm.razor"), StringComparison.Ordinal);
     }
 
     // Pasted text is read on the device, so only the link and photo panels are gated, and their Import is off.

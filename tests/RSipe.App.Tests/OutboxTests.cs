@@ -497,6 +497,7 @@ public sealed class OutboxTests
         Assert.True(_kit.Kept.IsOld);
 
         _kit.Kept.Keep([new IngredientName(1, "linzen", null, null, null)]);
+        _kit.Kept.Keep([new GramsPerCup(1, 200)]);
         Assert.False(_kit.Kept.IsOld);
 
         _kit.Clock.Advance(KeptIngredients.MaxAge + TimeSpan.FromMinutes(1));

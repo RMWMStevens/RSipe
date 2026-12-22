@@ -112,7 +112,7 @@
     <value>This needs a connection.</value>
   </data>
   <data name="OfflineWorks" xml:space="preserve">
-    <value>You can read the recipes kept on this device, cook them, use the shopping list, and make and change recipes, also from pasted text. What you save is sent when there is a connection.</value>
+    <value>You can read the recipes kept on this device, cook them, use the shopping list, make recipes (also from pasted text) and change them. What you save is sent when there is a connection.</value>
   </data>
   <data name="OfflineWaitingNone" xml:space="preserve">
     <value>No changes are waiting to send.</value>

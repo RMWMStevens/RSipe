@@ -41,10 +41,14 @@ public sealed class KeptIngredients(BrowserStorage storage, TimeProvider? time =
 
     public GramsPerCup[]? Grams => Read(GramsKey, RSipeJsonContext.Default.GramsPerCupArray);
 
-    /// <summary>True when the background fetch is due.</summary>
+    /// <summary>
+    /// True when the background fetch is due: the list is <see cref="MaxAge"/> old, or no grams per cup are kept, which a
+    /// failed call of their own would else leave missing for that long.
+    /// </summary>
     public bool IsOld =>
         !long.TryParse(storage.Get(FetchedKey), NumberStyles.None, CultureInfo.InvariantCulture, out var ticks)
-        || _time.GetUtcNow().UtcTicks - ticks > MaxAge.Ticks;
+        || _time.GetUtcNow().UtcTicks - ticks > MaxAge.Ticks
+        || string.IsNullOrEmpty(storage.Get(GramsKey));
 
     public void Keep(IngredientName[] ingredients)
     {
