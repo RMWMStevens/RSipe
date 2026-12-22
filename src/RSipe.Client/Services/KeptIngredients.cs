@@ -56,7 +56,7 @@ public sealed class KeptIngredients(BrowserStorage storage, TimeProvider? time =
     public void Keep(GramsPerCup[] grams) => storage.Set(GramsKey, JsonSerializer.Serialize(grams, RSipeJsonContext.Default.GramsPerCupArray));
 
     /// <summary>Forgets the list in memory. The device's copy stays, for use without a connection.</summary>
-    public void Drop()
+    private void Drop()
     {
         Generation++;
         _inMemory = null;

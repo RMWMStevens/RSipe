@@ -36,7 +36,7 @@ internal static class RecipeKit
     {
         var storage = new FakeStorage();
         var choice = new EatingChoice(storage, new FoodRulesStore(), new RecipeListStore(storage), new RecipeSearchState(), new FindSearchState());
-        return new EatingCalls(choice, new GroupApi(http, NullLogger<GroupApi>.Instance, Status()));
+        return new EatingCalls(choice, new GroupApi(http, NullLogger<GroupApi>.Instance, Status(), Kept()));
     }
 
     /// <summary>Returns the account store of a device with nobody signed in, over fake storage: it clears <paramref name="copies"/> when a session ends.</summary>

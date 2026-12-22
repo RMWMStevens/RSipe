@@ -4,14 +4,16 @@ using Microsoft.Extensions.Logging.Abstractions;
 using RSipe.App.Tests.Support;
 using RSipe.Client.Services;
 using RSipe.Lib;
+using RSipe.Lib.Food;
 using RSipe.Lib.Ingredients;
 using RSipe.Lib.Recipes;
+using RSipe.Lib.Swaps;
 
 namespace RSipe.App.Tests;
 
 /// <summary>
-/// The ingredient list in memory: asked once, dropped after a call that can change it, and asked again after an hour
-/// (docs/features/offline-drafts.md, The ingredient list).
+/// The ingredient list in memory: asked once, dropped after a call that can change it or that names its ingredients, and asked
+/// again after an hour (docs/features/offline-drafts.md, The ingredient list).
 /// </summary>
 public sealed class IngredientListMemoryTests
 {
@@ -24,6 +26,9 @@ public sealed class IngredientListMemoryTests
     private readonly KeptIngredients _kept;
     private readonly RecipeApi _recipes;
     private readonly IngredientAdminApi _admin;
+    private readonly AccountApi _account;
+    private readonly GroupApi _groups;
+    private readonly SwapApi _swaps;
 
     public IngredientListMemoryTests()
     {
@@ -32,6 +37,9 @@ public sealed class IngredientListMemoryTests
         _kept = new KeptIngredients(new FakeStorage(), _clock);
         _recipes = new RecipeApi(http, NullLogger<RecipeApi>.Instance, new RecipeMemory(), RecipeKit.Eating(http), status, _kept);
         _admin = new IngredientAdminApi(http, NullLogger<IngredientAdminApi>.Instance, status, _kept);
+        _groups = new GroupApi(http, NullLogger<GroupApi>.Instance, status, _kept);
+        _account = new AccountApi(http, NullLogger<AccountApi>.Instance, RecipeKit.Eating(http), status, _kept);
+        _swaps = new SwapApi(http, NullLogger<SwapApi>.Instance, status, _kept);
     }
 
     private async Task<string> ReadAsync()
@@ -63,7 +71,7 @@ public sealed class IngredientListMemoryTests
     public static TheoryData<string, HttpStatusCode> Changes()
     {
         var data = new TheoryData<string, HttpStatusCode>();
-        foreach (var call in (string[])["create", "save", "publish", "delete", "add variation", "save variation", "remove variation", "admin add", "admin change", "admin remove"])
+        foreach (var call in (string[])["create", "save", "publish", "delete", "add variation", "save variation", "remove variation", "admin add", "admin change", "admin remove", "food rules", "group food rules", "add swap"])
         {
             data.Add(call, HttpStatusCode.NoContent);
             data.Add(call, HttpStatusCode.InternalServerError);
@@ -84,6 +92,9 @@ public sealed class IngredientListMemoryTests
         "admin add" => _admin.AddAsync(Ingredient),
         "admin change" => _admin.ChangeAsync(1, Ingredient),
         "admin remove" => _admin.RemoveAsync(1, null),
+        "food rules" => _account.SaveFoodRulesAsync(new FoodRulesSave(null, Allergens.None, [1], [])),
+        "group food rules" => _groups.SaveFoodRulesAsync(3, new GroupFoodRulesSave(null, Allergens.None, [1])),
+        "add swap" => _swaps.AddAsync(new SwapSave(1, 2, 1m, null, null, null)),
         _ => throw new ArgumentOutOfRangeException(nameof(call)),
     };
 

@@ -58,6 +58,7 @@ The editor's ingredient field and the import's cups need the catalogue. The devi
 With a connection, the screens that need the ingredient names (the editor, the imports, the search filters, the food rules and the admin pages that pick an ingredient) share one list in memory, so it is asked once ([record 3 of Loading](../decisions/20261215-loading.md#3-does-the-app-keep-the-ingredient-list-in-memory)). It is asked again:
 
 - after a call that can change it, also a failed one: create, save, publish or delete a recipe; add, save or remove a contributed variation; the admin's add, change and remove of an ingredient;
+- after a save that names ingredients of the list (food rules, a group's food rules, a new swap), so a save refused for a removed ingredient can be tried again with a fresh list;
 - after an hour, for what another member or a deploy added, and at the next app start;
 - after a sign-out, an ended session or a sign-in as another member, because the list holds the member's own ingredients.
 
@@ -84,6 +85,6 @@ Opening the editor offline for a recipe on the server, "Keep mine" or "Keep the 
 ## Files
 
 - `src/RSipe.Client/Services/Outbox.cs`, `DeviceRecipeStore.cs`, `DeviceRecipes.cs`, `DeviceRecipe.cs`, `DeviceProblem.cs`, `StoredForm.cs`, `DeviceView.cs`, `DeviceJsonContext.cs`, `SharedJson.cs`, `KeptIngredients.cs`
-- `src/RSipe.Client/Services/RecipeEditor.cs`, `RecipeCopies.cs`, `RecipeApi.cs`, `IngredientAdminApi.cs`, `ImportApi.cs`, `AccountStore.cs`, `ShoppingStore.cs`, `CookingStore.cs`, `StepTimerService.cs`, `src/RSipe.Lib/Cooking/CookingPlaces.cs`, `src/RSipe.Lib/Timers/TimerSet.cs`
+- `src/RSipe.Client/Services/RecipeEditor.cs`, `RecipeCopies.cs`, `RecipeApi.cs`, `IngredientAdminApi.cs`, `AccountApi.cs`, `GroupApi.cs`, `SwapApi.cs`, `ImportApi.cs`, `AccountStore.cs`, `ShoppingStore.cs`, `CookingStore.cs`, `StepTimerService.cs`, `src/RSipe.Lib/Cooking/CookingPlaces.cs`, `src/RSipe.Lib/Timers/TimerSet.cs`
 - `src/RSipe.Client/Pages/Editor/EditorPage.cs`, `EditBasics.razor`, `src/RSipe.Client/Components/EditorNotices.razor`, `RecipeTopRow.razor`, `RecipeText.cs`
 - `src/RSipe.Client/Pages/RecipeList.razor`, `RecipePage.razor`, `RecipePage.State.cs`, `CookingPage.razor`, `ShoppingPage.razor`, `AccountPage.razor`, `src/RSipe.Client/Layout/ConnectionIcon.razor`, `MainLayout.razor`
