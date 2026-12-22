@@ -12,6 +12,8 @@ node render-icons.mjs
 
 It writes `rsipe-logo-192.png`, `rsipe-logo-512.png` and `rsipe-logo-maskable-512.png` into `src/RSipe.Client/wwwroot/icons/`. Options: `--svg <file>` and `--out <folder>`.
 
+`deploy/rsipe-fallback.html`, the page shown when the app is down, holds a copy of the logo's shapes: change it too (`FallbackPageTests` compares them), and install it on the server by hand ([Connection](../../docs/features/connection.md#on-the-server)).
+
 - **Maskable check:** Android may cut the maskable icon to a circle of 80% of its width. The script fails, and names the pixel, when anything but the background colour lies outside that circle. When the logo only touches the edge of the circle (the R's stem corners do), the maskable icon draws the logo at 98%.
 - **New logo, new file names:** Chrome on Android doesn't download an icon again while its URL stays the same. Change the file names in `ICONS` in `render-icons.mjs`, then the manifest, `index.html`, both pages of `src/RSipe.App/wwwroot/`, `SharePageRenderer.cs`, `src/RSipe.Client/Layout/AppTitle.razor`, `src/RSipe.Client/wwwroot/service-worker.published.js` (the reminder notification's icon) and the tests that name them.
 - **Tests:** `node --test` in this folder. It runs the script on a logo that breaks the maskable rule, so it needs Chrome.

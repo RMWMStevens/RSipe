@@ -38,18 +38,18 @@ Source: the features "Light mode" and "Import page: short title, photo picker, i
 
 **Why:** less work for a page people see once. **Undo:** possible, at the cost of that extra work.
 
-**Replaced by** [record 8 of Install page](20261207-install-page.md#8-what-does-the-landing-page-show-besides-how-to-install-rsipe) (2026-12-22), in part: the install page has a light palette too.
+**Replaced by** [record 8 of Install page](20261207-install-page.md#8-what-does-the-landing-page-show-besides-how-to-install-rsipe) and [record 12 of Hosting](20261206-hosting.md#12-which-look-does-the-down-page-get) (2026-12-22), in part: both pages have a light palette too.
 
 ## 4. Which light colours does the app use?
 
-**Decision:** the colours as drawn in the mockup (Roel, 2026-12-08): "I can't see it right now but you can continue and I'll do some steering later. So, approve as drawn." Roel may still change them after he has looked.
+**Decision:** the colours as drawn in the mockup (Roel, 2026-12-08): "I can't see it right now but you can continue and I'll do some steering later. So, approve as drawn." Roel may still change them after looking.
 
 **Alternatives** (every text pair at least 4.5:1, computed)
-- **Approve as drawn (chosen):** light grey background, slightly lighter grey bars and cards, no bright white. The build computes every pair again and runs the accessibility check on every screen in light mode.
-- Lighter background: closer to white. Still passes: accent 5.7:1, muted text 6.1:1.
-- Darker grey background: softer, less glare. Still passes: accent 4.9:1, muted text 5.4:1.
+- **Approve as drawn (chosen):** light grey background, slightly lighter grey bars and cards, no bright white. The build checks every pair and screen again.
+- Lighter background: closer to white; passes (accent 5.7:1, muted text 6.1:1).
+- Darker grey background: softer, less glare; passes (accent 4.9:1, muted text 5.4:1).
 
-**Why:** Roel asked for the same blue accent and no bright white (2026-12-07). The normal blue is only 2.4:1 on a light background, so text and buttons use a darker shade of it. **Undo:** cheap; the colours are one block and a test checks every pair.
+**Why:** Roel asked for the same blue accent and no bright white (2026-12-07). The normal blue is only 2.4:1 on light, so text and buttons use a darker shade. **Undo:** cheap: one block of colours, with a test.
 
 **Replaced by** [record 1 of App style](20261222-app-style.md#1-which-look-does-the-app-get) (2026-12-22): the look "Calm" and its colours.
 
