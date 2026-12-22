@@ -4,6 +4,9 @@
 @inject SwapStore Swaps
 @inject SwapApi SwapCalls
 @inject IStringLocalizer<FoodStrings> Food
+@inject IJSRuntime JS
+
+@* Page 2 of the editor. A button that goes away puts the keyboard focus on what takes its place (the _focus field). *@
 
 <div class="page-top no-pull-refresh">
     <BackLink Href="@($"recipes/{Id}/edit")" />
@@ -37,14 +40,14 @@ else
         {
             @if (_renaming == group.Start)
             {
-                <div class="line-form" role="group" aria-labelledby="section-form-title">
+                <div id="section-form" class="line-form" role="group" aria-labelledby="section-form-title" tabindex="-1">
                     <h2 id="section-form-title" class="ingredient-section">@Text["SectionTitle"]</h2>
                     <div class="field">
                         <label class="field-label" for="section-name">@Text["SectionName"]</label>
                         <input id="section-name" class="input" maxlength="@RecipeRules.SectionMax" @bind="_sectionName" />
                     </div>
                     <div class="field-row">
-                        <button type="button" class="button button-outline" @onclick="() => _renaming = -1">@Text["Close"]</button>
+                        <button type="button" class="button button-outline" @onclick="LeaveForm">@Text["Close"]</button>
                         <button type="button" class="button button-primary field-grow" @onclick="() => RenameSection(group)">@Text["SaveLine"]</button>
                     </div>
                     <button type="button" class="button button-danger-outline" @onclick="() => RemoveSection(group)">@Text["RemoveSection"]</button>
@@ -53,7 +56,7 @@ else
             else
             {
                 <h2 class="ingredient-section">
-                    <button type="button" class="section-button" aria-label="@Text["ChangeSection", group.Section]" @onclick="() => StartRename(group)">@group.Section</button>
+                    <button type="button" id="section-@group.Start" class="section-button" aria-label="@Text["ChangeSection", group.Section]" @onclick="() => StartRename(group)">@group.Section</button>
                 </h2>
             }
         }
@@ -65,9 +68,9 @@ else
                 <li @key="line">
                     @if (_editing == number && _form is not null)
                     {
-                        <IngredientForm @ref="_lineForm" Line="_form" Catalogue="_catalogue" Title="@Text["ChangeLine"]"
+                        <IngredientForm Line="_form" Catalogue="_catalogue" Title="@Text["ChangeLine"]"
                                         CanMoveUp="number > 0" CanMoveDown="number < Draft.Lines.Count - 1"
-                                        OnSave="SaveLine" OnCancel="CloseForm" OnMoveUp="() => Move(number, -1)" OnMoveDown="() => Move(number, 1)"
+                                        OnSave="SaveLine" OnCancel="LeaveForm" OnMoveUp="() => Move(number, -1)" OnMoveDown="() => Move(number, 1)"
                                         OnRemove="() => Remove(number)" />
                         @if (_askRemove == line)
                         {
@@ -82,7 +85,7 @@ else
                     }
                     else
                     {
-                        <button type="button" class="line-button" @onclick="() => StartEdit(number)">
+                        <button type="button" id="line-@number" class="line-button" @onclick="() => StartEdit(number)">
                             <IngredientLineText Amount="line.Amount" Unit="line.Unit" Ingredient="line.Name" Note="@line.Note" />
                         </button>
                         @if (line.ToCheck)
@@ -100,7 +103,7 @@ else
     {
         <IngredientForm Line="_form" Catalogue="_catalogue" IsNew="true"
                         Title="@(_form.Section is { } section ? Text["AddLineTo", section] : Text["AddLine"])"
-                        OnSave="SaveLine" OnCancel="CloseForm" />
+                        OnSave="SaveLine" OnCancel="LeaveForm" />
     }
     else if (_newSection)
     {
@@ -111,7 +114,7 @@ else
                 <input id="new-section-name" class="input" maxlength="@RecipeRules.SectionMax" placeholder="@Text["SectionExample"]" @bind="_sectionName" />
             </div>
             <div class="field-row">
-                <button type="button" class="button button-outline" @onclick="CloseForm">@Text["Close"]</button>
+                <button type="button" class="button button-outline" @onclick="LeaveForm">@Text["Close"]</button>
                 <button type="button" class="button button-primary field-grow" @onclick="StartSection">@Text["Next"]</button>
             </div>
         </div>
@@ -119,8 +122,8 @@ else
     else if (_editing < 0 && _renaming < 0)
     {
         <div class="field-row field-wrap">
-            <button type="button" class="button button-outline" @onclick="StartAdd">+ @Text["Ingredient"]</button>
-            <button type="button" class="button button-outline" @onclick="() => { _variations?.Close(); _newSection = true; _sectionName = string.Empty; }">+ @Text["Section"]</button>
+            <button type="button" id="add-line" class="button button-outline" @onclick="StartAdd">+ @Text["Ingredient"]</button>
+            <button type="button" id="add-section" class="button button-outline" @onclick="StartNewSection">+ @Text["Section"]</button>
         </div>
     }
 
@@ -143,9 +146,9 @@ else
     private int _renaming = -1;
     private string _sectionName = "";
     private LineDraft? _askRemove;
-    private IngredientForm? _lineForm;
-    private bool _focusRemove;
     private VariationsEditor? _variations;
+    // What takes the keyboard focus after the next render, as a selector.
+    private string? _focus;
 
     private sealed record Group(string? Section, int Start, int End);
 
@@ -187,13 +190,10 @@ else
     {
         await base.OnAfterRenderAsync(firstRender);
         await MakeItAsync();
-        if (_focusRemove)
+        if (_focus is { } selector)
         {
-            _focusRemove = false;
-            if (_lineForm is not null)
-            {
-                await _lineForm.FocusRemoveAsync();
-            }
+            _focus = null;
+            await JS.InvokeVoidAsync("rsipe.focus", selector);
         }
 
         if (!firstRender)
@@ -242,6 +242,7 @@ else
         _variations?.Close();
         _editing = index;
         _form = Draft.Lines[index].Copy();
+        _focus = "#line-form";
     }
 
     private void StartAdd()
@@ -250,6 +251,14 @@ else
         _variations?.Close();
         _adding = true;
         _form = new LineDraft { Section = Draft.Lines.Count > 0 ? Draft.Lines[^1].Section : null };
+    }
+
+    private void StartNewSection()
+    {
+        _variations?.Close();
+        _newSection = true;
+        _sectionName = string.Empty;
+        _focus = "#new-section-name";
     }
 
     private void StartSection()
@@ -276,6 +285,16 @@ else
         {
             Draft.Lines[_editing].CopyFrom(line);
         }
+        LeaveForm();
+    }
+
+    // Close or save of a form: it closes, and what opened it takes the focus (after an added line, "+ Ingredient").
+    private void LeaveForm()
+    {
+        _focus = _renaming >= 0 ? $"#section-{_renaming}"
+            : _editing >= 0 ? $"#line-{_editing}"
+            : _newSection ? "#add-section"
+            : "#add-line";
         CloseForm();
     }
 
@@ -310,13 +329,16 @@ else
         }
 
         _form!.Section = line.Section;
+        // The moved line, and its form with it, was taken off the page and put back: the pressed arrow takes the focus again.
+        var up = direction < 0;
+        _focus = ListFocus.UpArrow(up, _editing > 0, _editing < Draft.Lines.Count - 1) ? "#line-up" : "#line-down";
     }
 
     // The question goes with the Keep it button that had the focus: the form's Remove button, which asked it, takes the focus.
     private void KeepLine()
     {
         _askRemove = null;
-        _focusRemove = true;
+        _focus = "#line-remove";
     }
 
     // A line that variations change asks first: those changes go with it.
@@ -331,6 +353,8 @@ else
 
         Draft.RemoveLine(line);
         CloseForm();
+        var next = ListFocus.After(index, Draft.Lines.Count);
+        _focus = next >= 0 ? $"#line-{next}" : "#add-line";
     }
 
     private void StartRename(Group group)
@@ -339,6 +363,7 @@ else
         _variations?.Close();
         _renaming = group.Start;
         _sectionName = group.Section ?? "";
+        _focus = "#section-form";
     }
 
     private void RenameSection(Group group)
@@ -351,6 +376,8 @@ else
             Draft.Lines[index].Section = section;
         }
         CloseForm();
+        // The heading over these lines, which may now be the one of the section before; with no name, their first line.
+        _focus = section is null ? $"#line-{group.Start}" : $"#section-{Groups().Last(other => other.Start <= group.Start).Start}";
     }
 
     // The lines stay, under the section before them.
@@ -363,6 +390,7 @@ else
             Draft.Lines[index].Section = previous;
         }
         CloseForm();
+        _focus = $"#line-{group.Start}";
     }
 
     private async Task ReloadAsync()
