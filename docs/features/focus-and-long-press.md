@@ -4,7 +4,7 @@ The keyboard focus ring and what a long press does on a button, a link and a pic
 
 ## The focus ring
 
-The ring is 3 px in `--focus`: 3 px outside a link, a button, a chip, a part of a pill, a photo tile or a slider's handle, 2 px outside a field, a tick box or a radio button, 1 px outside "RSipe" and the top bar's buttons, which sit 4 px under the top of the window, and 3 px inside a pinned card. On the update banner it sits 6 px inside, in `--on-accent`: the banner spans the full width, so a ring outside it would run off the window. A banner's close button has the ring 5 px inside, in `--on-accent`, or in `--warning` on the "Not connected" notice. The Install button has it 2 px outside, in `--on-accent`. The colours and their contrast are in [Theme](theme.md#the-palettes).
+The ring is 3 px in `--focus`: 3 px outside a link, a button, a chip, a part of a pill, a photo tile or a slider's handle, 2 px outside a field, a tick box or a radio button, 1 px outside "RSipe" and the top bar's buttons, which sit 4 px under the top of the window, and 3 px inside a pinned card. On the update banner it sits 6 px inside, in `--on-accent`: the banner spans the full width, so a ring outside it would run off the window. A banner's close button has the ring 5 px inside, in `--on-accent`, or in `--warning` on the "Not connected" notice. The Install button has it 2 px outside, in `--on-accent`. The colours and their contrast are in [Theme](theme.md#the-palettes). A page's heading shows no ring, except the list title of the start screen and of Find after "Show n recipes" or a removed chip puts the focus on it (`.title-ring`).
 
 ## A control that is off during its call
 
@@ -26,6 +26,6 @@ A long press on a control selects nothing, paints no tap box and opens no browse
 ## Files
 
 - `src/RSipe.Client/wwwroot/css/app.css` (the focus rules and the press rule), `src/RSipe.Client/wwwroot/js/app.js` (`contextmenu`, the click and change guards for `aria-disabled`, `rsipe.focusIfLost`)
-- `src/RSipe.Client/Components/PhotoField.razor`
-- `src/RSipe.Client/wwwroot/css/page-top-and-buttons.css`, `account-shopping-and-groups.css`, `motion.css`, `menus-and-settings.css`, `editor-fields-and-notices.css`, `share-dialog-and-recipe-list.css` (the look of `[aria-disabled="true"]`)
+- `src/RSipe.Client/Components/PhotoField.razor`, `src/RSipe.Client/Pages/RecipeSearchPage.cs` (`FocusTitleAfterRender`, the title's ring)
+- `src/RSipe.Client/wwwroot/css/page-top-and-buttons.css`, `account-shopping-and-groups.css`, `motion.css`, `menus-and-settings.css`, `editor-fields-and-notices.css`, `share-dialog-and-recipe-list.css` (the look of `[aria-disabled="true"]`; the title's ring)
 - `tests/js/press-controls.test.mjs`, `tests/js/app-history.test.mjs` (the click and change guards), `tests/js/app-connection.test.mjs` (`rsipe.focusIfLost`), `tests/RSipe.App.Tests/UiTextTests.cs`

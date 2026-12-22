@@ -183,6 +183,16 @@ public sealed partial class RecipeOrchestrator
             found = found.Where(r => r.ReadyInMinutes != null && r.ReadyInMinutes >= shortest);
         }
 
+        // The recipes are the visible ones already, so Draft gives only the caller's own drafts.
+        if (query.Status == RecipeStatus.Draft)
+        {
+            found = found.Where(r => r.PublishedAt == null);
+        }
+        else if (query.Status == RecipeStatus.Published)
+        {
+            found = found.Where(r => r.PublishedAt != null);
+        }
+
         foreach (var ingredientId in query.With)
         {
             found = found.Where(r => r.Ingredients.Any(line => line.IngredientId == ingredientId));

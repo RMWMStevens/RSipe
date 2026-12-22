@@ -37,6 +37,9 @@ public class RecipeSearchState
 
     public List<IngredientName> Without { get; } = [];
 
+    /// <summary>The "Status" filter of the start screen: drafts or published recipes only. The Find page lists published ones only and has no such filter.</summary>
+    public RecipeStatus Status { get; set; }
+
     /// <summary>True while the search field is open. It stays open after a visit to a recipe (Back), with its text.</summary>
     public bool SearchOpen { get; set; }
 
@@ -50,10 +53,23 @@ public class RecipeSearchState
     public int Request { get; private set; }
 
     public RecipeQuery Query => new(
-        Text, false, Cook?.Id, Types, ReadyMax, With.Select(i => i.Id).ToArray(), Without.Select(i => i.Id).ToArray(), Fits, ReadyMin, Scope);
+        Text, false, Cook?.Id, Types, ReadyMax, With.Select(i => i.Id).ToArray(), Without.Select(i => i.Id).ToArray(), Fits, ReadyMin, Scope, Status);
 
     /// <summary>Starts a new search: older answers still on their way are dropped.</summary>
     public int NextRequest() => ++Request;
+
+    /// <summary>True from a change of the query until the server has answered it or the call has failed.</summary>
+    public bool Waiting { get; set; }
+
+    /// <summary>
+    /// The number behind the page's title while a search or a filter is on: "…" until the server answers the query, and
+    /// after a failed search the number of cards from the device, or none when there are none.
+    /// </summary>
+    /// <param name="cards">How many recipe cards the page shows.</param>
+    public string? TitleCount(int cards) =>
+        Failed ? (cards > 0 ? $"{cards}" : null)
+        : Waiting || Results is null ? "…"
+        : $"{cards}";
 
     /// <summary>Removes the search text and every filter, and the results. The search field stays as it is.</summary>
     public void Clear()
@@ -64,10 +80,12 @@ public class RecipeSearchState
         Fits = false;
         ReadyMax = null;
         ReadyMin = null;
+        Status = RecipeStatus.Any;
         With.Clear();
         Without.Clear();
         Results = null;
         Failed = false;
+        Waiting = false;
         NextRequest();
     }
 

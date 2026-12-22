@@ -19,6 +19,7 @@ public abstract class RecipeSearchPage : ComponentBase, IDisposable
     private static readonly TimeSpan SearchPause = TimeSpan.FromMilliseconds(300);
 
     private bool _focusSearch;
+    private bool _focusTitle;
     private CancellationTokenSource? _pause;
     // Ends the retry loops when the page goes.
     private readonly CancellationTokenSource _stop = new();
@@ -62,10 +63,13 @@ public abstract class RecipeSearchPage : ComponentBase, IDisposable
 
     protected ElementReference SearchButton { get; set; }
 
+    /// <summary>The page's h1, which holds the count of its recipes.</summary>
+    protected ElementReference Title { get; set; }
+
     protected RecipeFiltersMenu? FiltersMenu { get; set; }
 
-    // How many recipes the search shows, or null while no search is on or before the first answer.
-    protected int? ResultCount => Searching && Search.Results is { } results ? Shown(results, answered: true).Count : null;
+    // How many recipes the search shows, or null while no search is on or the query has no answer.
+    protected int? ResultCount => Searching && !Search.Waiting && Search.Results is { } results ? Shown(results, answered: true).Count : null;
 
     /// <summary>True when the member's order is "Suggested".</summary>
     protected bool Suggested => SortChoice.Value == RecipeSortBy.Suggested;
@@ -141,6 +145,12 @@ public abstract class RecipeSearchPage : ComponentBase, IDisposable
             await Bar.FocusFieldAsync();
         }
 
+        if (_focusTitle)
+        {
+            _focusTitle = false;
+            await Title.FocusAsync();
+        }
+
         if (!firstRender)
             return;
 
@@ -186,8 +196,19 @@ public abstract class RecipeSearchPage : ComponentBase, IDisposable
         OnQueryChanged();
     }
 
-    // "Show {n} recipes" closed the filters popover: the count gets the focus.
-    protected void OnFiltersShown() => Bar?.FocusStatusAfterRender();
+    // "Show {n} recipes" closed the filters popover, or a filter chip went away: the title, which holds the count, gets
+    // the focus once the page has drawn again.
+    protected void FocusTitleAfterRender()
+    {
+        _focusTitle = true;
+        TitleClass = "title-ring";
+    }
+
+    /// <summary>
+    /// The title's extra class when the page itself puts the focus on it after a filter action: a keyboard user then sees
+    /// the focus there. A title without it shows no focus ring, so the focus the app gives a title on navigation is not seen.
+    /// </summary>
+    protected string? TitleClass { get; private set; }
 
     // A search text or a filter changed: the search call goes out after a pause with no further change.
     protected void OnQueryChanged()
@@ -196,6 +217,7 @@ public abstract class RecipeSearchPage : ComponentBase, IDisposable
         // Drops an answer that is still on its way for the older query.
         Search.NextRequest();
         Search.Failed = false;
+        Search.Waiting = Searching;
         if (!Searching)
         {
             Search.Results = null;
@@ -257,6 +279,7 @@ public abstract class RecipeSearchPage : ComponentBase, IDisposable
                 break;
         }
 
+        Search.Waiting = false;
         if (!Disposed)
         {
             StateHasChanged();

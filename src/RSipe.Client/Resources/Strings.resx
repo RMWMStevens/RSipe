@@ -516,8 +516,17 @@
   <data name="Pinned" xml:space="preserve">
     <value>Pinned</value>
   </data>
-  <data name="OwnerGroup" xml:space="preserve">
-    <value>Whose recipes</value>
+  <data name="OwnerButton" xml:space="preserve">
+    <value>Whose recipes: {0}</value>
+  </data>
+  <data name="StatusGroup" xml:space="preserve">
+    <value>Status</value>
+  </data>
+  <data name="StatusAll" xml:space="preserve">
+    <value>All</value>
+  </data>
+  <data name="StatusPublished" xml:space="preserve">
+    <value>Published</value>
   </data>
   <data name="OwnerAll" xml:space="preserve">
     <value>All</value>

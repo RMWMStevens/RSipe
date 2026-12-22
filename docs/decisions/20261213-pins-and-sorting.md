@@ -1,6 +1,6 @@
 # Pins, sorting and views
 
-Source: the features "Home page sorting and pins", "Bug list 2026-12-13", "My recipes and Find recipes", "Home page: own and others' recipes, two type rows" and "Bug list 2026-12-17 (c)", 2026-12-13 to 2026-12-17. Only Roel's decisions are here.
+Source: the features "Home page sorting and pins", "Bug list 2026-12-13", "My recipes and Find recipes", "Home page: own and others' recipes, two type rows", "Bug list 2026-12-17 (c)" and "Recipe list header and Draft filter", 2026-12-13 to 2026-12-22. Only Roel's decisions are here.
 
 ## 1. Where do pinned recipes go?
 
@@ -141,6 +141,8 @@ Source: the features "Home page sorting and pins", "Bug list 2026-12-13", "My re
 
 **Replaces** [record 1 of Search and filters](20261208-search-and-filters.md#1-what-does-the-filter-do-about-my-groups), in part: "Mine".
 
+**Replaced by** [record 17](#17-which-control-replaces-the-three-chips) (2026-12-22), in part: the chips.
+
 ## 13. Does the "Add to my recipes" row wait for the "+" menu?
 
 **Decision:** no: the server side, the start list, the chips and the type rows are built first, and the row follows in its own small change once the "+" menu has merged (Roel, 2026-12-17, from the autopilot question).
@@ -171,3 +173,45 @@ Source: the features "Home page sorting and pins", "Bug list 2026-12-13", "My re
 - Added recipes count as Mine, or the row is renamed: not chosen.
 
 **Why:** the chips are about the author. **Undo:** easy: one rule in `RecipeOwnerFilter`.
+
+## 16. Where do the recipe count and the All / Mine / Others control go?
+
+**Decision:** the count goes in the title, "Recipes (3)", instead of on the sort line, and the control goes on the sort line (Roel, 2026-12-19, from a note line).
+
+**Alternatives**
+- No other options were weighed: Roel's wish.
+
+**Why:** Roel's wish: the chips took too much space. **Undo:** easy: the client only.
+
+## 17. Which control replaces the three chips?
+
+**Decision:** one button, where each tap goes to the next of All, Mine and Others, with three dots (Roel, 2026-12-22, from the autopilot question; his own idea).
+
+**Alternatives**
+- **One button that steps through the values (chosen, recommended):** the fewest taps; Others is two taps away.
+- A button that opens a small menu, like the sort button: all options show, but every change takes two taps.
+- One joined pill with the three values: one tap each, but in Dutch it does not fit beside the sort button at 390 px or less.
+
+**Why:** it takes the least space. **Undo:** easy: the client only.
+
+**Replaces** [record 12](#12-where-does-the-all--mine--others-filter-go), in part: the chips.
+
+## 18. Is the line with the two buttons above or below the Pinned row?
+
+**Decision:** above the Pinned row (Roel, 2026-12-22, from the autopilot question).
+
+**Alternatives**
+- **Above (chosen, recommended):** the line never moves.
+- Below: the sort button stays right above the cards it sorts, but the line jumps up from All to Mine.
+
+**Why:** Mine and Others hide the Pinned row, so a button under it would move away under the finger. **Undo:** easy.
+
+## 19. Does the count in the title include the pinned recipes?
+
+**Decision:** yes: it counts every recipe shown (Roel, 2026-12-22, from the autopilot question).
+
+**Alternatives**
+- **Every recipe shown (chosen, recommended).**
+- Only the cards below the Pinned row.
+
+**Why:** the title is above the whole page. **Undo:** easy.
