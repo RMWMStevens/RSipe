@@ -20,7 +20,8 @@
 <span class="step-timer">
     @if (!done)
     {
-        <button @ref="_main" type="button" class="@(timer is null ? "button button-outline timer-main" : "round-button timer-main")"
+        @* A timer that ends takes this button away: its focus goes to Stop. *@
+        <button @ref="_main" type="button" class="@(timer is null ? "button button-outline timer-main" : "round-button timer-main")" data-focus-next="#timer-stop-product"
                 aria-label="@(timer is null ? StartLabel : Text[running ? "TimerPause" : "TimerResume", Name])" @onclick="MainAsync">
             @if (running)
             {
@@ -53,7 +54,7 @@
                 <span class="note">@Common["TimerPaused"]</span>
             }
         }
-        <button type="button" class="@(done ? "button button-outline timer-stop-text" : "round-button")" aria-label="@Text["TimerStopProduct", Name]" @onclick="StopAsync">
+        <button type="button" id="timer-stop-product" class="@(done ? "button button-outline timer-stop-text" : "round-button")" aria-label="@Text["TimerStopProduct", Name]" @onclick="StopAsync">
             @if (done)
             {
                 @Common["TimerStop"]

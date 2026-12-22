@@ -87,7 +87,7 @@ else
         @if (_loadFailed)
         {
             <p class="note" role="alert">@Text["AccountFailed"]</p>
-            <button type="button" class="button button-outline" @onclick="LoadAsync">@Text["TryAgain"]</button>
+            <button type="button" class="button button-outline retry" data-focus-next="h1, .retry" @onclick="LoadAsync">@Text["TryAgain"]</button>
         }
         else
         {
@@ -151,6 +151,7 @@ else
     private bool _loadFailed;
     private bool _creating;
     private bool _focusName;
+    private bool _focusInvalid;
     private bool _focusNew;
     private ElementReference _newButton;
     private bool _busy;
@@ -185,6 +186,12 @@ else
         {
             _focusName = false;
             await _nameInput.FocusAsync();
+        }
+
+        if (_focusInvalid)
+        {
+            _focusInvalid = false;
+            PageFocus.FirstInvalid();
         }
 
         if (_focusNew)
@@ -378,7 +385,10 @@ else
         var name = _name = GroupRules.Clean(_name);
         _nameError = GroupRules.CheckName(name) is { } broken ? GroupText.NameError(Text, broken) : null;
         if (_nameError is not null)
+        {
+            _focusInvalid = true;
             return;
+        }
 
         _busy = true;
         var result = await Groups.CreateAsync(name);
@@ -394,6 +404,7 @@ else
             if (result.Outcome == ApiOutcome.Invalid)
             {
                 _nameError = GroupText.NameError(Text, result.Errors.FirstOrDefault());
+                _focusInvalid = true;
             }
             else
             {

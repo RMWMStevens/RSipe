@@ -107,7 +107,7 @@ public partial class RecipePage
     private string? VariationLang => RecipeText.VariationLang(_source, _recipe, _variation);
 
     // A recipe opened earlier in this session shows complete in the first render; the server is asked after it (LoadAsync).
-    // The memory is empty when the app starts on this page, so this adds nothing to a start (docs/fast-start.md).
+    // The memory is empty when the app starts on this page, so a start shows nothing from it (docs/fast-start.md).
     protected override void OnInitialized()
     {
         FoodStore.Changed += OnFoodRulesChanged;
@@ -128,6 +128,12 @@ public partial class RecipePage
     {
         _known = ListStore.Recipes?.FirstOrDefault(listed => listed.Id == Id) ?? FindSearch.All?.FirstOrDefault(listed => listed.Id == Id);
         _afterKnown = _recipe is null && _known is not null;
+
+        // While it loads, the tab has the recipe's name or the app's, not the page or recipe before.
+        if (_recipe is null)
+        {
+            BrowserPrint.SetTitle(_known?.Name);
+        }
     }
 
     // The loading look with the card's parts, until the recipe or its failure arrives.
@@ -273,7 +279,8 @@ public partial class RecipePage
         _added = source?.IsAdded ?? false;
         _addFailed = false;
         ApplyVariation();
-        BrowserPrint.SetTitle(_recipe?.Name);
+        // A recipe page without a recipe, as after a failed load, has a general name.
+        BrowserPrint.SetTitle(_recipe?.Name ?? $"{Text["PageTitleRecipe"]} - RSipe");
         _servings = _recipe?.YieldAmount ?? 1;
         _scrollToStep = StepIdInAddress();
     }

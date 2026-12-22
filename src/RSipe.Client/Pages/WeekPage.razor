@@ -47,6 +47,9 @@ else
     @* Always drawn, so the page does not jump when the plan's days arrive. *@
     <ShoppingDaysPick Days="Shopped" Failed="@(DaysChoice?.Failed == true)" Waiting="DaysChoice is null" OnToggle="ToggleShoppingDayAsync" />
 
+    @* Always in the page, so a screen reader announces the text when it appears. *@
+    <span class="visually-hidden" role="status">@_moved</span>
+
     <div class="week-nav">
         <button type="button" class="button button-outline" aria-disabled="@(_meals is null ? "true" : null)" @onclick="() => MoveAsync(-WeekRules.DaysMax)">@Words["Earlier"]</button>
         <span class="week-range" role="status">@Words["Range", WeekText.ShortDay(From), WeekText.ShortDay(To)]</span>
@@ -119,6 +122,9 @@ else
 @code {
     private ElementReference _title;
     private bool _focusTitle;
+
+    // What the last edit of a meal moved, for a screen reader.
+    private string? _moved;
 
     // The plan to open on: a group's id, or "me" for "Only me". Without it the default group opens.
     [SupplyParameterFromQuery(Name = "plan")]
@@ -322,8 +328,17 @@ else
         return false;
     }
 
-    // Reads the same days again after a meal changed, without the loading shapes.
-    private Task ReloadAsync() => ReadMealsAsync();
+    // Reads the same days again after a meal changed, without the loading shapes. A meal that moved to another day is said.
+    private async Task ReloadAsync(WeekMeal saved)
+    {
+        _moved = null;
+        var before = _meals?.FirstOrDefault(meal => meal.Id == saved.Id)?.Day;
+        await ReadMealsAsync();
+        if (before is { } day && day != saved.Day)
+        {
+            _moved = Words["MealMoved", _recipes.GetValueOrDefault(saved.RecipeId)?.Name ?? Words["NotAvailable"], WeekText.ShortDay(saved.Day)];
+        }
+    }
 
     private async Task RemovedAsync()
     {

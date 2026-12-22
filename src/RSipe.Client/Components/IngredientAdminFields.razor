@@ -14,7 +14,7 @@
     <div class="field">
         <label class="field-label" for="@(Id)-name-en">@Words["NameEn"]</label>
         <input id="@(Id)-name-en" class="input" autocomplete="off" maxlength="@RecipeRules.IngredientNameMax" @bind="Draft.NameEn" @bind:event="oninput"
-               aria-invalid="@(Error("nameEn") is null ? null : "true")" aria-describedby="@Describe("nameEn", MachineLanguage == "en" ? "-en-made" : null)" />
+               aria-invalid="@(Error("nameEn") is null && Error("name") is null ? null : "true")" aria-describedby="@Describe("nameEn", MachineLanguage == "en" ? "-en-made" : null, Error("name") is null ? null : "-name-error")" />
         @if (MachineLanguage == "en")
         {
             <p id="@(Id)-en-made" class="line-check"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l10 18H2z" /><path d="M12 10v5M12 17.5v.5" /></svg>@Words["MachineMade"]</p>
@@ -270,6 +270,6 @@
         };
     }
 
-    private string? Describe(string field, string? suffix) =>
-        string.Join(' ', new[] { Error(field) is null ? null : $"{Id}-{field}-error", suffix is null ? null : Id + suffix }.OfType<string>()) is { Length: > 0 } ids ? ids : null;
+    private string? Describe(string field, string? suffix, string? second = null) =>
+        string.Join(' ', new[] { Error(field) is null ? null : $"{Id}-{field}-error", suffix is null ? null : Id + suffix, second is null ? null : Id + second }.OfType<string>()) is { Length: > 0 } ids ? ids : null;
 }

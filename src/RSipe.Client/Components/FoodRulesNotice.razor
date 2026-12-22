@@ -15,7 +15,7 @@
 {
     <div class="notice notice-warning no-print" role="alert">
         <p>@Food[ForShopping ? "NoticeNotLoadedShopping" : "NoticeNotLoaded"]</p>
-        <button type="button" class="button button-outline" @onclick="() => Store.EnsureLoadedAsync(Accounts)">@Text["TryAgain"]</button>
+        <button type="button" class="button button-outline retry" data-focus-next=".food-block summary, h1, .retry" @onclick="() => Store.EnsureLoadedAsync(Accounts)">@Text["TryAgain"]</button>
     </div>
 }
 else if (Swaps.LoadFailed && Store.Checked.Merged.HasAvoidRules)
@@ -23,7 +23,7 @@ else if (Swaps.LoadFailed && Store.Checked.Merged.HasAvoidRules)
     @* The rules are there but the catalogue's swaps are not: the lines keep their warnings, and the notice says why. *@
     <div class="notice notice-warning no-print" role="alert">
         <p>@Food["NoticeSwapsNotLoaded"]</p>
-        <button type="button" class="button button-outline" @onclick="() => Swaps.EnsureLoadedAsync(SwapCalls)">@Text["TryAgain"]</button>
+        <button type="button" class="button button-outline retry" data-focus-next=".food-block summary, h1, .retry" @onclick="() => Swaps.EnsureLoadedAsync(SwapCalls)">@Text["TryAgain"]</button>
     </div>
 }
 

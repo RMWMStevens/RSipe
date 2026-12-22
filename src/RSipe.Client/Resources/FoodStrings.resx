@@ -252,6 +252,9 @@
   <data name="SwapsOff" xml:space="preserve">
     <value>The swaps are off.</value>
   </data>
+  <data name="SwapsOn" xml:space="preserve">
+    <value>The swaps are on.</value>
+  </data>
   <data name="FitsWithSwaps" xml:space="preserve">
     <value>Fits with swaps</value>
   </data>

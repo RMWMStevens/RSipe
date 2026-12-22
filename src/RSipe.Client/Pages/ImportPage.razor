@@ -52,7 +52,7 @@ else
           Items="@(new[] { ("link", Words["TabLink"].Value), ("text", Words["TabText"].Value), ("photo", Words["TabPhoto"].Value) })"
           Selected="@TabKey" SelectedChanged="Select" />
 
-    <form @onsubmit="ImportAsync" @onfocusin="() => _inUse = true" novalidate>
+    <form @onsubmit="SubmitAsync" @onfocusin="() => _inUse = true" novalidate>
         <div role="tabpanel" id="panel-link" aria-labelledby="tab-link" hidden="@(_tab != Way.Link)">
             <OfflineGate Inline="true">
                 <div class="field">
@@ -176,6 +176,7 @@ else
     private ElementReference[] _removeButtons = [];
     private int? _focusRemove;
     private bool _focusAdd;
+    private bool _focusInvalid;
 
     // The language the member picked; null (Auto) lets the import read it from the page, the text or the photos.
     private string? _language;
@@ -255,6 +256,12 @@ else
         {
             StartTimes.RecordOnce();
             return;
+        }
+
+        if (_focusInvalid)
+        {
+            _focusInvalid = false;
+            PageFocus.FirstInvalid();
         }
 
         // After a remove or an add the focus goes to the next Remove, else the add tile (its input); a pick that fills
@@ -343,6 +350,13 @@ else
 
         _photos.Clear();
         _removeButtons = [];
+    }
+
+    private async Task SubmitAsync()
+    {
+        await ImportAsync();
+        // A refused import puts the focus on what is wrong.
+        _focusInvalid = _error is not null;
     }
 
     private async Task ImportAsync()
