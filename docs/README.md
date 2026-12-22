@@ -51,7 +51,7 @@ RSipe has a landing page at `/`, the recipe API and the app at `/app`. The app l
 | [Barcode scan](features/barcode-scan.md) | Scan a product: product page, shared cooking time and timer, box photo | Barcode scan R1 to R20 |
 | [Backups](features/backups.md) | Nightly off-server copy, alert, restore | Backups R1 to R9 |
 | [Search and filters](features/search.md), [on the device](features/search-on-device.md), [seasons](features/seasons.md) | Filters, matching, API parameters, device matches | Search R1 to R15, Seasons R1 to R14 |
-| [Search speed](features/search-speed.md) | Timings and query plans | Search feature |
+| [Search speed](features/search-speed.md) | Timings, query plans | Search |
 | [Find recipes](features/find.md) | The Find page: recipes outside the groups, Cook filter and sort | My recipes and Find recipes R1 to R9 |
 | [Offline recipes](features/offline-recipes.md), [drafts](features/offline-drafts.md) | Device copies, offline reading and writing | Offline recipes R10 to R18, offline use R4 to R12 |
 | [Pins and views](features/pins-and-views.md), [added](features/added-recipes.md) | Sort orders, pins, views; Add to my recipes | Sorting and pins R1 to R12 |
