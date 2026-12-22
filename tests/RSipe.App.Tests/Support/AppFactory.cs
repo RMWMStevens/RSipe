@@ -28,6 +28,16 @@ public sealed class AppFactory : WebApplicationFactory<Program>
     public const string AdminEmail = "admin@example.com";
     public const string AdminName = "Admin";
 
+    // Never closed: the database lives in this connection, until the test process ends.
+    private static readonly Lazy<SqliteConnection> MigratedDatabase = new(() =>
+    {
+        var connection = new SqliteConnection("Data Source=:memory:");
+        connection.Open();
+        using var database = new RSipeDbContext(new DbContextOptionsBuilder<RSipeDbContext>().UseSqlite(connection).Options);
+        database.Database.Migrate();
+        return connection;
+    });
+
     private readonly SqliteConnection _keeper;
 
     public AppFactory()
@@ -85,11 +95,28 @@ public sealed class AppFactory : WebApplicationFactory<Program>
     /// <summary>The push sender of every factory, so no test reaches a real push service.</summary>
     public FakePushSender Push { get; } = new();
 
+    /// <summary>
+    /// Starts the app and fills its empty database with a copy of one that has every migration applied,
+    /// so the migrations run once per test run. To run migrations on a database that has tables, call
+    /// EF's <c>MigrateAsync</c>: this copy would replace everything in it, so it throws.
+    /// </summary>
     public async Task MigrateDatabaseAsync(CancellationToken cancellationToken)
     {
-        await using var scope = Services.CreateAsyncScope();
-        var database = scope.ServiceProvider.GetRequiredService<RSipeDbContext>();
-        await database.Database.MigrateAsync(cancellationToken);
+        _ = Services;
+
+        await using var database = new SqliteConnection(ConnectionString);
+        await database.OpenAsync(cancellationToken);
+        await using var tables = database.CreateCommand();
+        tables.CommandText = "SELECT COUNT(*) FROM sqlite_master";
+        if ((long)(await tables.ExecuteScalarAsync(cancellationToken))! > 0)
+            throw new InvalidOperationException("The database has tables already. Call database.Database.MigrateAsync instead.");
+
+        var migrated = MigratedDatabase.Value;
+        // All tests share this one connection, and a connection takes one call at a time.
+        lock (migrated)
+        {
+            migrated.BackupDatabase(database);
+        }
     }
 
     /// <summary>Runs <paramref name="work"/> on a database context of its own.</summary>
