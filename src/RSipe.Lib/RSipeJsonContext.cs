@@ -35,6 +35,8 @@ namespace RSipe.Lib;
 [JsonSerializable(typeof(ContributedVariation))]
 [JsonSerializable(typeof(ContributedVariationSave), GenerationMode = JsonSourceGenerationMode.Default)]
 [JsonSerializable(typeof(MyVariation[]))]
+[JsonSerializable(typeof(PersonalNote[]))]
+[JsonSerializable(typeof(PersonalNoteSave), GenerationMode = JsonSourceGenerationMode.Default)]
 [JsonSerializable(typeof(IngredientName[]))]
 [JsonSerializable(typeof(LinkImportRequest))]
 [JsonSerializable(typeof(LinkImportAnswer))]

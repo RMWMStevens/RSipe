@@ -14,6 +14,11 @@ public partial class RecipePage
 
     // The recipe as the API sent it, with its translated copies; _recipe is the one shown.
     private RecipeDetails? _source;
+    // The notes on the recipe shown. Apart from _source: newer notes must not replace that object, because the page knows that
+    // the original is on screen by _source and _recipe being the same one (RecipeText.LangOf, RecipeEditor.StartCopy).
+    private IReadOnlyList<PersonalNote>? _notes;
+    // _source with those notes, for what builds a list entry from the recipe: the entry holds their stamp.
+    private RecipeDetails? SourceWithNotes => _source is null ? null : _source with { Notes = _notes };
     private AppliedRecipe? _applied;
     private CookingSteps? _steps;
     private PrepAhead? _prepAhead;
@@ -84,6 +89,10 @@ public partial class RecipePage
     private RecipeTopRow? _topRow;
     private RecipeTitle? _title;
     private RecipeWeekAdd? _weekAdd;
+    private RecipeNoteSection? _noteSection;
+
+    // The last notes the server took from this page: a load that ran meanwhile does not undo them.
+    private (int Id, IReadOnlyList<PersonalNote> Notes)? _savedNotes;
 
     [Parameter]
     public int Id { get; set; }
@@ -292,6 +301,7 @@ public partial class RecipePage
             _showPrep = false;
         }
         _source = source;
+        _notes = source?.Notes;
         _recipe = source is null ? null : Translations.View(source);
         _pinned = _recipe?.IsPinned ?? false;
         _pinFailed = false;
@@ -322,6 +332,7 @@ public partial class RecipePage
 
         var addTaps = _addTaps;
         var pinTaps = _pinTaps;
+        var savedNotes = _savedNotes;
         // The page does not wait for the rules: the marks come when they arrive (OnFoodRulesChanged).
         LoadFoodRules();
 
@@ -359,12 +370,19 @@ public partial class RecipePage
             {
                 _added = answer.IsAdded;
                 _pinned = answer.IsPinned;
+                // The same for the notes: a groupmate's note may be newer than the kept recipe.
+                _notes = answer.Notes;
             }
         }
         else
         {
             _outcome = result.Outcome;
             Show(result.Value, result.FromCopy);
+        }
+
+        if (_savedNotes != savedNotes && _savedNotes is (var savedId, var notes) && savedId == id)
+        {
+            NotesChanged(savedId, notes);
         }
 
         // A tap on the add row or the pin started or ended since this load began, or one is still running: the server may have read the

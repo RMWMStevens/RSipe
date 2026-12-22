@@ -1,5 +1,6 @@
 using Microsoft.EntityFrameworkCore;
 using RSipe.App.Food;
+using RSipe.App.Groups;
 using RSipe.DAL.Entities;
 using RSipe.Lib.Food;
 using RSipe.Lib.Groups;
@@ -106,6 +107,12 @@ public sealed partial class RecipeOrchestrator
         [
             .. rows.Select(row => row.Disliked.Count == 0 ? row.Summary : row.Summary with { Dislikes = DislikeCount.Of(row.Disliked, rules.Dislikers) }),
         ];
+        var noteStamps = await PersonalNoteOrchestrator.StampsAsync(database, me, cancellationToken);
+        if (noteStamps.Count > 0)
+        {
+            list = [.. list.Select(recipe => noteStamps.TryGetValue(recipe.Id, out var stamp) ? recipe with { NotesStamp = stamp } : recipe)];
+        }
+
         list = await WithTranslatedNamesAsync(list, cancellationToken);
         if (words.Count == 0)
             return list;
@@ -150,12 +157,7 @@ public sealed partial class RecipeOrchestrator
         return cooks.OrderByName(cook => cook.Name, cook => cook.Id).ToArray();
     }
 
-    // The members who share a group with the caller, not the caller. Both have accepted the group: an invite counts for nothing.
-    private IQueryable<int> Groupmates(int me) =>
-        database.GroupMembers
-            .Where(other => other.UserId != me && other.AcceptedAt != null
-                && database.GroupMembers.Any(mine => mine.UserId == me && mine.GroupId == other.GroupId && mine.AcceptedAt != null))
-            .Select(other => other.UserId);
+    private IQueryable<int> Groupmates(int me) => GroupmateIds.Of(database, me);
 
     // The visible recipes that keep to the filters of the query (not its search text): the start screen's (the
     // caller's own, the ones they pinned or added and the published ones of their groupmates), the published ones of members

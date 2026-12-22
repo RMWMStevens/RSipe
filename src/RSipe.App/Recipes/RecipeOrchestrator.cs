@@ -40,7 +40,10 @@ public sealed partial class RecipeOrchestrator(RSipeDbContext database, Translat
             .ToListAsync(cancellationToken);
         // The pin and the add go in first: the translated copies are made from these details.
         var details = RecipeMapping.ToDetails(recipe, me, admin) with { IsPinned = pinned, IsAdded = added, ReplacedIngredients = replaced.Count == 0 ? null : replaced };
-        return new RecipeResult(RecipeOutcome.Ok, details with { Translated = await StoredTranslations.BuildAsync(database, recipe, details, cancellationToken) }, []);
+        var translated = await StoredTranslations.BuildAsync(database, recipe, details, cancellationToken);
+        // Set after the translated copies are made, so the notes go out once and stay in the writer's words.
+        var notes = await PersonalNoteOrchestrator.ReadAsync(database, id, me, cancellationToken);
+        return new RecipeResult(RecipeOutcome.Ok, details with { Translated = translated, Notes = notes.Length == 0 ? null : notes }, []);
     }
 
     /// <summary>

@@ -580,3 +580,51 @@ a.more-row:hover {
 .step-duration {
     white-space: nowrap;
 }
+
+/* A personal note as a card, on the recipe page and in cooking mode (Components/NoteCard.razor and RecipeNoteSection.razor). */
+.note-card {
+    padding: 0.75rem 1rem;
+    border: 1px solid var(--card-line);
+    border-radius: var(--radius-l);
+    background: var(--panel);
+    box-shadow: var(--lift);
+}
+
+.note-card-head {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    min-height: 44px;
+}
+
+/* Two classes: it wins over ".cook h2", which loads later. */
+.note-card .note-card-head h2 {
+    flex: 1;
+    margin: 0;
+    font-size: var(--text-m);
+}
+
+.note-card-head svg {
+    flex: none;
+}
+
+.note-card-text {
+    margin: 0;
+    line-height: 1.5;
+    white-space: pre-line;
+    overflow-wrap: anywhere;
+}
+
+.note-card .note {
+    margin: 0.25rem 0 0;
+}
+
+.note-card .person-actions {
+    margin-top: 0.75rem;
+}
+
+.note-card-who {
+    margin: 0.75rem 0 0;
+    padding: 0;
+    border: 0;
+}

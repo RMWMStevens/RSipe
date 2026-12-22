@@ -45,5 +45,5 @@ public sealed class AddedRecipes(RecipeApi recipes, RecipeListStore list, Recipe
             PhotoName: (source.BoxPhoto ?? source.DishPhoto)?.Name, ListedAt: listedAt, PinnedAt: pinnedAt,
             Language: source.Language, TranslatedName: shownName != source.Name ? shownName : null, Version: source.Version,
             ContentStamp: source.ContentStamp, DishPhotoName: source.DishPhoto?.Name, DishPhotoWidth: source.DishPhoto?.Width ?? 0, DishPhotoHeight: source.DishPhoto?.Height ?? 0,
-            Seasons: source.Seasons);
+            Seasons: source.Seasons, NotesStamp: PersonalNoteRules.Stamp(source.Notes));
 }

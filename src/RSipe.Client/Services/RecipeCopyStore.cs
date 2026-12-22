@@ -12,7 +12,8 @@ namespace RSipe.Client.Services;
 /// <param name="DishPhoto">The name of the dish photo the copy names, or null.</param>
 /// <param name="BoxPhoto">The name of the box photo the copy names, or null.</param>
 /// <param name="ContentStamp">The recipe's <see cref="RecipeDetails.ContentStamp"/> when the copy was made.</param>
-public sealed record RecipeCopyInfo(int Version, bool Translated, string? DishPhoto = null, string? BoxPhoto = null, int ContentStamp = 0);
+/// <param name="NotesStamp">The <see cref="PersonalNoteRules.Stamp(IEnumerable{PersonalNote})"/> of the notes the copy holds.</param>
+public sealed record RecipeCopyInfo(int Version, bool Translated, string? DishPhoto = null, string? BoxPhoto = null, int ContentStamp = 0, long NotesStamp = 0);
 
 /// <summary>What <see cref="RecipeCopyStore.KeepPhotoAsync"/> did.</summary>
 public enum PhotoKeep
@@ -47,7 +48,7 @@ public sealed class RecipeCopyStore(IRecipeCopyBackend backend, ILogger<RecipeCo
     /// The format of a copy's text and its record. Raise it whenever <see cref="RecipeDetails"/> or the record changes, as the list's text
     /// does with its version: a copy of another format counts as old, so the next sync fetches the recipe again.
     /// </summary>
-    public const int Format = 9;
+    public const int Format = 10;
 
     /// <summary>True after the browser refused a call: the copies are not used until the app restarts.</summary>
     public bool IsBroken { get; private set; }
@@ -79,8 +80,10 @@ public sealed class RecipeCopyStore(IRecipeCopyBackend backend, ILogger<RecipeCo
             {
                 // A copy of another format is as good as an old one: version -1 is lower than any recipe's.
                 copies[recipeId] = format == Format.ToString(CultureInfo.InvariantCulture)
-                    && rest is [_, _, var stampText] && int.TryParse(stampText, NumberStyles.None, CultureInfo.InvariantCulture, out var stamp)
-                    ? new RecipeCopyInfo(recipeVersion, translated == "1", PhotoAt(rest, 0), PhotoAt(rest, 1), stamp)
+                    && rest is [_, _, var stampText, var notesText] && int.TryParse(stampText, NumberStyles.None, CultureInfo.InvariantCulture, out var stamp)
+                    // The notes stamp is a sum that may wrap, so it may be negative.
+                    && long.TryParse(notesText, NumberStyles.AllowLeadingSign, CultureInfo.InvariantCulture, out var notes)
+                    ? new RecipeCopyInfo(recipeVersion, translated == "1", PhotoAt(rest, 0), PhotoAt(rest, 1), stamp, notes)
                     : new RecipeCopyInfo(-1, false);
             }
         }
@@ -128,7 +131,7 @@ public sealed class RecipeCopyStore(IRecipeCopyBackend backend, ILogger<RecipeCo
         var json = JsonSerializer.Serialize(recipe, RSipeJsonContext.Default.RecipeDetails);
         await TryAsync(async () =>
         {
-            await backend.PutAsync(recipe.Id, recipe.Version, recipe.Translated is not null, Format, recipe.DishPhoto?.Name ?? "", recipe.BoxPhoto?.Name ?? "", recipe.ContentStamp, json);
+            await backend.PutAsync(recipe.Id, recipe.Version, recipe.Translated is not null, Format, recipe.DishPhoto?.Name ?? "", recipe.BoxPhoto?.Name ?? "", recipe.ContentStamp, PersonalNoteRules.Stamp(recipe.Notes), json);
             return true;
         });
     }

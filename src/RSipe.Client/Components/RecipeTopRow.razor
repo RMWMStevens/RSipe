@@ -14,7 +14,7 @@
         <div class="page-actions">
             @if (!Recipe.IsDraft || Recipe.Id < 0)
             {
-                <RecipeAddMenu @ref="_add" Id="Id" FromFind="FromFind" OnShopping="OnShopping" OnWeek="OnWeek" CanAdd="@(!Recipe.IsMine)" Added="Added" OnAdded="OnAdded" ShoppingOnly="@(Recipe.Id < 0)" CopyAsks="@(Recipe.Variations.Count > 0)" OnCopy="OnCopy" />
+                <RecipeAddMenu @ref="_add" Id="Id" FromFind="FromFind" OnShopping="OnShopping" OnWeek="OnWeek" ShowNote="ShowNote" OnNote="OnNote" CanAdd="@(!Recipe.IsMine)" Added="Added" OnAdded="OnAdded" ShoppingOnly="@(Recipe.Id < 0)" CopyAsks="@(Recipe.Variations.Count > 0)" OnCopy="OnCopy" />
             }
             @if (Recipe.IsMine)
             {
@@ -80,6 +80,12 @@
 
     [Parameter]
     public EventCallback OnWeek { get; set; }
+
+    [Parameter]
+    public bool ShowNote { get; set; }
+
+    [Parameter]
+    public EventCallback OnNote { get; set; }
 
     [Parameter]
     public EventCallback OnCopy { get; set; }
