@@ -146,7 +146,7 @@ Every night the home server fetches a checked copy of `rsipe.db` and the photos,
 
 `RSipe.App` turns on .NET's request delegate generator (`EnableRequestDelegateGenerator`): the code that reads each endpoint's parameters and writes its answer is made at build time, not at each app start.
 
-`.editorconfig` sets the code style. The build reports its rules, except the order of the `using` lines, a `this.` that is not needed and `Int32` for `int`: only the full `dotnet format` reports those ([Checks before a merge](features/deployment.md#checks-before-a-merge)). An `if`, `else` or loop body has braces, unless it is one `return`, `break`, `continue`, `throw` or `yield break` on the line below a one-line condition. The build's IDE0011 cannot tell that exception apart, so `BracesTests` reads every `.cs` and `.razor` file under `src` and `tests` (not `Migrations`) and names the file and line of each other body without braces, when its `if`, `else` or loop statement starts a line. Records 3 and 4 of [Code standards and tests](decisions/20261207-code-standards-and-tests.md#3-braces-after-an-if-add-them-or-change-the-rule).
+`.editorconfig` sets the code style. The build reports its warning rules, except whitespace (indentation, line endings, byte order mark, final newline), the order of the `using` lines, a `this.` that is not needed and `Int32` for `int`. `dotnet format whitespace` reports the first, only the full `dotnet format` the other three ([Checks before a merge](features/deployment.md#checks-before-a-merge)). An `if`, `else` or loop body has braces, unless it is one `return`, `break`, `continue`, `throw` or `yield break` on the line below a one-line condition. The build's IDE0011 cannot tell that exception apart, so `BracesTests` reads every `.cs` and `.razor` file under `src` and `tests` (not `Migrations`) and names the file and line of each other body without braces, when its `if`, `else` or loop statement starts a line. Records 3 and 4 of [Code standards and tests](decisions/20261207-code-standards-and-tests.md#3-braces-after-an-if-add-them-or-change-the-rule).
 
 The version is `VersionPrefix` from `Directory.Build.props` plus the commit sha, which the .NET SDK adds. `AppVersion.Of` shortens the sha to 7 characters: `0.1.0+abc1234`.
 
@@ -158,7 +158,7 @@ The version is `VersionPrefix` from `Directory.Build.props` plus the commit sha,
 
 - `RSipe.slnx`, `Directory.Build.props`, `Directory.Packages.props`, `global.json`, `.editorconfig`
 - `.github/dependabot.yml`
-- `src/RSipe.App/Program.cs`, `src/RSipe.App/Telemetry/TelemetryExtensions.cs`
+- `src/RSipe.App/RSipe.App.csproj`, `src/RSipe.App/Program.cs`, `src/RSipe.App/Telemetry/TelemetryExtensions.cs`
 - `src/RSipe.App/appsettings.json`, `src/RSipe.App/appsettings.Development.json`, `src/RSipe.App/appsettings.Production.json`
 - `src/RSipe.DAL/RSipeDbContext.cs`, `src/RSipe.DAL/ServiceCollectionExtensions.cs`, `src/RSipe.DAL/Migrations/`
 - `src/RSipe.App/Security/DevelopmentSignIn.cs`, `src/RSipe.App/Login/LoginSetup.cs`, `src/RSipe.App/Login/BackgroundWork.cs`, `src/RSipe.App/Login/BackgroundWorkService.cs`

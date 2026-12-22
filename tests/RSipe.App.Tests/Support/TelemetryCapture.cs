@@ -14,7 +14,8 @@ namespace RSipe.App.Tests.Support;
 /// </summary>
 /// <remarks>
 /// The OTLP export goes to a port where nothing listens, so it sends nothing. It gives up after
-/// 100 ms: with the default, each test waits seconds for it when its app stops. Spans come from every app in the test process, because .NET's activity sources are shared, so a
+/// 100 ms: with the default, each test waits seconds for it when its app stops.
+/// Spans come from every app in the test process, because .NET's activity sources are shared, so a
 /// test picks its own spans by something unique to it.
 /// </remarks>
 public sealed class TelemetryCapture

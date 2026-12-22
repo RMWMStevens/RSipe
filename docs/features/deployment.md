@@ -15,7 +15,7 @@ The build job has no access to any secret.
 
 ## Checks before a merge
 
-Before a pull request leaves draft, the chat that made it runs the build job's checks on the PC, in Git Bash from the repo folder:
+Before a pull request leaves draft, the chat that made it runs these checks on the PC, in Git Bash from the repo folder. They are the build job's, with a shorter format check:
 
 ```bash
 dotnet restore RSipe.slnx --locked-mode

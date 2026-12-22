@@ -5,7 +5,10 @@ using RSipe.DAL.Entities;
 
 namespace RSipe.App.Tests;
 
-/// <summary>Checks that the tests keep their database in memory, so a test run does not write database files to the disk.</summary>
+/// <summary>
+/// Checks the tests' database: it stays in memory, so a test run writes no database files to the disk, and
+/// <c>MigrateDatabaseAsync</c> gives it every migration and the seed data.
+/// </summary>
 public sealed class AppFactoryDatabaseTests
 {
     private static CancellationToken Token => TestContext.Current.CancellationToken;
