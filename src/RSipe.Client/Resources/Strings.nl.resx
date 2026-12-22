@@ -367,7 +367,7 @@
     <value>Je hebt vandaag veel recepten toegevoegd. Dit recept blijft op dit apparaat en wordt later verstuurd.</value>
   </data>
   <data name="TooManyNoPhoto" xml:space="preserve">
-    <value>De foto is nog niet verstuurd.</value>
+    <value>De foto is nog niet verstuurd, houd deze pagina dus open.</value>
   </data>
   <data name="TooManyNotPublished" xml:space="preserve">
     <value>Het is niet gepubliceerd.</value>
