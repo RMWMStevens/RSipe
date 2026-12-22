@@ -1,3 +1,4 @@
+using System.Globalization;
 using Microsoft.EntityFrameworkCore.Migrations;
 
 namespace RSipe.DAL.Seed;
@@ -40,7 +41,7 @@ public static class GramsPerCupSeed
     public static IReadOnlyList<GramsPerCupSeedRow> Parse(string csv, string source) =>
         SeedCsv.Parse(csv, source, Header, 3, (fields, line) =>
         {
-            if (!int.TryParse(fields[1], System.Globalization.NumberStyles.None, System.Globalization.CultureInfo.InvariantCulture, out var grams) || grams is < 1 or > 1000)
+            if (!int.TryParse(fields[1], NumberStyles.None, CultureInfo.InvariantCulture, out var grams) || grams is < 1 or > 1000)
                 throw new InvalidDataException($"{source}, line {line}: grams_per_cup '{fields[1]}' is not a whole number from 1 to 1000.");
             if (fields[2].Length == 0)
                 throw new InvalidDataException($"{source}, line {line}: the source is empty.");

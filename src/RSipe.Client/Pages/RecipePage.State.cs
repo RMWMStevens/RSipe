@@ -147,6 +147,7 @@ public partial class RecipePage
             _printFailed = false;
             _pinFailed = false;
             _addStatus = null;
+            _addFailed = false;
             _shoppingStatus = null;
             SetKnown();
             await LoadAsync();

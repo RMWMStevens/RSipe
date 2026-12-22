@@ -63,6 +63,27 @@ public sealed class DaysFreshMigrationTests : IAsyncLifetime
         });
     }
 
+    [Fact]
+    public async Task Migration_FillsARowTheAdminEditedToo()
+    {
+        await _factory.WithDatabaseAsync(async database =>
+        {
+            var migrations = database.Database.GetMigrations().ToList();
+            var target = migrations.Single(name => name.EndsWith("_AddDaysFresh", StringComparison.Ordinal));
+            var migrator = database.GetService<IMigrator>();
+            await migrator.MigrateAsync(migrations[migrations.IndexOf(target) - 1], Token);
+            var row = DaysFreshSeed.Read(DaysFreshSeed.First).Single(row => row.NameEnNormalized == "apple");
+            Assert.Equal(1, await database.Database.ExecuteSqlAsync(
+                $"UPDATE Ingredients SET EditedByAdminAt = '2026-12-01 00:00:00' WHERE NameEnNormalized = {row.NameEnNormalized}", Token));
+
+            await migrator.MigrateAsync(target, Token);
+
+            var apple = (await DumpIngredientsAsync(database)).Single(ingredient => (string?)ingredient["NameEnNormalized"] == row.NameEnNormalized);
+            Assert.Equal((long)row.Days, apple["DaysFresh"]);
+            return 0;
+        });
+    }
+
     // Every column of every ingredient row, so the comparison above sees a change in any column but DaysFresh.
     private static async Task<List<Dictionary<string, object?>>> DumpIngredientsAsync(RSipeDbContext database)
     {

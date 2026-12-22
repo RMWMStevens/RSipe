@@ -1,7 +1,7 @@
 name: CI
 
 # Runs on a push to main and when started by hand, never on a pull request: each run costs Actions
-# minutes on GitHub Free. A push to main skips the .NET tests and the format check: the checks the
+# minutes. A push to main skips the .NET tests and the format check: the checks the
 # chat runs on the PC before a merge (docs/features/deployment.md, "Checks before a merge") are the
 # test and format run. A full run by hand still runs both, on any branch; the light run below skips
 # them. Some checks need one run on the branch, started by hand:
@@ -9,7 +9,7 @@ name: CI
 #   gh workflow run ci.yml --ref <branch>
 #
 # That run builds everything. A change only in deploy/ can use the light run instead, which runs only
-# shellcheck and the tests of deploy/ (about 1 billed minute, not 6 to 11):
+# shellcheck and the tests of deploy/ (about 1 billed minute, not 15 to 19):
 #
 #   gh workflow run ci.yml --ref <branch> -f checks=linux
 #
@@ -52,7 +52,7 @@ jobs:
   # Builds and checks the commit, measures the download size of /app, and runs the
   # migration bundle once. The .NET tests and the format check run only in a run by hand, not on a
   # push to main. Also runs shellcheck on every shell script, and tests the server files in
-  # deploy/: the deploy script against fake releases, the Apache directives in a local Apache, the
+  # deploy/: the deploy script against fake releases, the backup scripts, the Apache directives in a local Apache, the
   # check of Cloudflare's IP ranges, and the systemd units. A light run by hand (checks=linux, not on
   # main) does only those, and skips the other steps. On main it also packs the release for
   # the deploy job. Has no access to any secret. One job, because GitHub rounds each job up to a
@@ -60,7 +60,7 @@ jobs:
   build:
     name: build
     runs-on: ubuntu-latest
-    timeout-minutes: 20
+    timeout-minutes: 30
     env:
       # "true" only for a run by hand on another branch with checks=linux. A step with
       # "if: env.LIGHT_RUN != 'true'" is skipped then. On main this is always "false".
@@ -182,6 +182,11 @@ jobs:
         if: env.LIGHT_RUN != 'true'
         run: bash .github/scripts/check-download-size.sh out
 
+      # The strip hook uses internal names of the SDK: an SDK update could switch it off unseen.
+      - name: Check the publish holds no comments
+        if: env.LIGHT_RUN != 'true'
+        run: node .github/scripts/strip-comments.mjs --check out/wwwroot/app _framework
+
       # Framework-dependent, as the app. The bundle runs the app's startup, which stops without a
       # connection string.
       # rsipe-com-migrate.service sets the real one on the server. --no-build: the Build and Publish
@@ -221,14 +226,13 @@ jobs:
           # The tarball is already gzipped; compressing it again only costs time.
           compression-level: 0
           # The deploy job uses it within minutes, and a rollback uses the releases on the server.
-          # A short life keeps the artifacts inside GitHub Free's 500 MB of storage.
+          # A short life keeps the artifact storage small.
           retention-days: 1
           if-no-files-found: error
 
   # Ships main to the server. Runs only when the repository variable DEPLOY_ENABLED is "true".
-  # A private repo on GitHub Free has no environments, so the key and the host key are repository
-  # secrets. Host, port and user are repository variables: as secrets, GitHub would mask "rsipe"
-  # everywhere in the log.
+  # The key and the host key are repository secrets, not environment secrets. Host, port and user are
+  # repository variables: as secrets, GitHub would mask "rsipe" everywhere in the log.
   deploy:
     name: deploy
     needs: [build]

@@ -1503,7 +1503,7 @@
   <data name="VariationNeedsUpdate" xml:space="preserve">
     <value>Needs an update</value>
   </data>
-  <data name="VariationAddMine" xml:space="preserve">
+  <data name="VariationAdd" xml:space="preserve">
     <value>Add a variation</value>
   </data>
   <data name="CodeCheckNo" xml:space="preserve">

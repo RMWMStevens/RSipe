@@ -18,6 +18,7 @@ on:
       - "RSipe.slnx"
       - ".config/**"
       - ".github/scripts/publish-app.sh"
+      - ".github/scripts/strip-comments.mjs"
       - ".github/workflows/start-time.yml"
 
 permissions:

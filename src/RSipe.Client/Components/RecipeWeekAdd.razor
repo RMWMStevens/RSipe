@@ -1,7 +1,6 @@
 @using RSipe.Lib.Week
 @inject GroupApi Groups
 @inject AccountStore Account
-@inject ApiStatus Api
 @inject IStringLocalizer<WeekStrings> Words
 
 @* "Add to week plan" on the recipe page, under the top row: the "+" menu's row calls OpenAsync, which opens the meal form. Nothing
@@ -46,11 +45,6 @@
     // Reads the member's groups, then shows the form. A form that is open stays as it is, and gets the focus.
     public async Task OpenAsync()
     {
-        if (Api.IsUnreachable)
-        {
-            return;
-        }
-
         if (_plans is not null && _form is not null)
         {
             await _form.FocusAsync();

@@ -1,5 +1,6 @@
 @using RSipe.Lib.Sharing
 @inject RecipeApi Recipes
+@inject AccountStore Account
 @inject IStringLocalizer<Strings> Text
 
 @* The share panel of a published recipe: a modal dialog (css/share-dialog-and-recipe-list.css .share-dialog) that makes, copies,
@@ -116,6 +117,10 @@
     [Parameter]
     public string? AuthorName { get; set; }
 
+    /// <summary>Called when a call got a 401 and the member was signed out, so the page leaves the recipe for the sign-in form.</summary>
+    [Parameter]
+    public EventCallback OnSessionEnded { get; set; }
+
     /// <summary>Opens the panel and reads the recipe's link.</summary>
     public async Task OpenAsync()
     {
@@ -163,8 +168,24 @@
         {
             ShareState.HasLink => FocusTarget.Link,
             ShareState.NoLink => FocusTarget.MakeButton,
-            _ => FocusTarget.Retry,
+            ShareState.Failed => FocusTarget.Retry,
+            _ => FocusTarget.None,
         };
+    }
+
+    // A 401: the session ended. The panel closes, the device forgets the member and the page shows the sign-in form.
+    private async Task<bool> SignedOutAsync(ApiOutcome outcome)
+    {
+        if (outcome != ApiOutcome.SignedOut)
+            return false;
+
+        Close();
+        if (await Account.SessionEndedAsync())
+        {
+            await OnSessionEnded.InvokeAsync();
+        }
+
+        return true;
     }
 
     private async Task LoadAsync()
@@ -172,6 +193,9 @@
         _state = ShareState.Loading;
         StateHasChanged();
         var result = await Recipes.GetShareAsync(RecipeId);
+        if (await SignedOutAsync(result.Outcome))
+            return;
+
         switch (result.Outcome)
         {
             case ApiOutcome.Ok:
@@ -205,6 +229,9 @@
         _status = null;
         var result = await Recipes.MakeShareAsync(RecipeId, _showAuthor);
         _busy = false;
+        if (await SignedOutAsync(result.Outcome))
+            return;
+
         if (result.IsOk)
         {
             SetLink(result.Value!);
@@ -233,6 +260,9 @@
         _status = null;
         var result = await Recipes.SetShareAuthorAsync(RecipeId, wanted);
         _busy = false;
+        if (await SignedOutAsync(result.Outcome))
+            return;
+
         if (result.IsOk)
         {
             SetLink(result.Value!);
@@ -273,6 +303,9 @@
         _busy = true;
         var result = await Recipes.RenewShareAsync(RecipeId);
         _busy = false;
+        if (await SignedOutAsync(result.Outcome))
+            return;
+
         _confirm = Confirm.None;
         if (result.IsOk)
         {
@@ -292,6 +325,9 @@
         _busy = true;
         var result = await Recipes.StopShareAsync(RecipeId);
         _busy = false;
+        if (await SignedOutAsync(result.Outcome))
+            return;
+
         _confirm = Confirm.None;
         if (result.IsOk)
         {
