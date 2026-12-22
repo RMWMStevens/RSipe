@@ -8,7 +8,7 @@ public static class ErrorHandlingExtensions
     /// Other paths answer with the bare status code, a crash too: handled here, the 500 keeps the
     /// security headers, which Kestrel would drop from an unhandled one.
     /// </summary>
-    public static WebApplication UseApiErrorHandling(this WebApplication app)
+    public static WebApplication UseErrorHandling(this WebApplication app)
     {
         app.UseWhen(context => ApiPaths.IsApi(context.Request.Path), api =>
         {

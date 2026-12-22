@@ -441,12 +441,8 @@ public abstract class EditorPage : ComponentBase, IDisposable
                 case ApiOutcome.Forbidden or ApiOutcome.NotFound:
                     Message = Text["NotYours"];
                     break;
-                // Only a new recipe has a limit; it stays on the device and goes by itself.
-                case ApiOutcome.TooMany when kept < 0 && Device.IsKept:
-                    Message = $"{Text["TooManyRecipes"]} {AccountText.TryAgain(Text, result.RetryAfter)}";
-                    break;
                 default:
-                    return await WaitsOnDeviceAsync(toPublish);
+                    return await WaitsOnDeviceAsync(toPublish, result);
             }
 
             return false;
@@ -457,12 +453,16 @@ public abstract class EditorPage : ComponentBase, IDisposable
         }
     }
 
-    // No answer: the save waits on the device and goes by itself. Returns true when the page can go on as after a save.
-    private async Task<bool> WaitsOnDeviceAsync(bool toPublish)
+    // No answer, or too many new recipes today: the save waits on the device and goes by itself. Returns true when the page
+    // can go on as after a save.
+    private async Task<bool> WaitsOnDeviceAsync(bool toPublish, ApiResult<RecipeDetails> result)
     {
         // The dish photo is kept already. A box photo, or a removal, needs the server.
+        var photoWaits = Editor.Dish.HasPending || Editor.Box.HasPending;
         Message = !Device.IsKept ? Text["NotKept"].Value
-            : Editor.Dish.HasPending || Editor.Box.HasPending ? Text["PhotoNeedsConnection"].Value
+            : result.Outcome == ApiOutcome.TooMany && (photoWaits || toPublish)
+                ? $"{Text["TooManyRecipes"]} {Text[photoWaits ? "TooManyNoPhoto" : "TooManyNotPublished"]} {AccountText.TryAgain(Text, result.RetryAfter)}"
+            : photoWaits ? Text["PhotoNeedsConnection"].Value
             : toPublish ? Text["PublishNeedsConnection"].Value
             : null;
         return Message is null;

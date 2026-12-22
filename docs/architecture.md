@@ -107,7 +107,7 @@ The only call from the server to a site a member names is the [recipe import](fe
 
 1. `UseForwardedHeaders`: takes the client address and the scheme from `X-Forwarded-For` and `X-Forwarded-Proto`, only when they come from a proxy on loopback (Apache).
 2. `UseSecurityHeaders`: adds the [security headers](features/security-headers.md) to every response.
-3. `UseApiErrorHandling`: under `/api`, turns errors into JSON ProblemDetails without exception details. On other paths, a crash answers an empty 500 that keeps the security headers.
+3. `UseErrorHandling`: under `/api`, turns errors into JSON ProblemDetails without exception details. On other paths, a crash answers an empty 500 that keeps the security headers.
 4. `UseLandingPageLanguage`: rewrites `/` to `/index.nl.html` for a browser that prefers Dutch.
 5. `UseDefaultFiles`: rewrites `/` to `/index.html`, and redirects `/app` to `/app/`.
 6. `UseRouting`.

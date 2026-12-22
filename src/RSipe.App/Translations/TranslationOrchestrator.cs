@@ -242,14 +242,12 @@ public sealed class TranslationOrchestrator(
 
         // Ingredient names go in a call of their own: no recipe text that could steer them.
         TranslationResult? named = null;
-        var namesWait = false;
         var namesFailed = false;
         if (names.Count > 0 && !stopSweep)
         {
             var allowance = budget.TryTake(unit.AuthorId);
             if (allowance != TranslationAllowance.Taken)
             {
-                namesWait = true;
                 stopSweep = !Wait(unit, allowance);
             }
             else
@@ -294,9 +292,8 @@ public sealed class TranslationOrchestrator(
         }
 
         // Texts or names that wait for a later sweep leave the recipe as it is: neither done nor tried.
-        var mark = missing > 0 || namesFailed ? markTried
-            : batch.Count < pending.Count || namesWait || (stopSweep && names.Count > 0 && named is null) ? _ => Task.FromResult(0)
-            : markDone;
+        var waits = batch.Count < pending.Count || (names.Count > 0 && named is null);
+        var mark = missing > 0 || namesFailed ? markTried : waits ? _ => Task.FromResult(0) : markDone;
         await FinishAsync(unit, mark, markTried, cancellationToken);
         return !stopSweep;
     }
@@ -370,7 +367,8 @@ public sealed class TranslationOrchestrator(
         var allowance = budget.TryTake(unit.AuthorId);
         if (allowance != TranslationAllowance.Taken)
         {
-            logger.LogWarning("Translation of {Unit}: {Flagged} texts flagged; the fix call is skipped: the daily cap of calls is reached", unit.Label, flagged.Count);
+            var cap = allowance == TranslationAllowance.DayUsedUp ? "the daily cap of calls" : "the author's daily cap";
+            logger.LogWarning("Translation of {Unit}: {Flagged} texts flagged; the fix call is skipped: {Cap} is reached", unit.Label, flagged.Count, cap);
             return allowance == TranslationAllowance.DayUsedUp;
         }
 

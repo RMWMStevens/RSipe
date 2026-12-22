@@ -49,6 +49,9 @@ public sealed class Outbox(
     // Set after the server refused a new recipe as one too many: new ones wait until then, edits still go.
     private DateTimeOffset _newPausedUntil;
 
+    /// <summary>How long new recipes still wait after the server refused one as one too many, or <see langword="null"/>.</summary>
+    public TimeSpan? NewRecipesWait => _newPausedUntil - _time.GetUtcNow() is var wait && wait > TimeSpan.Zero ? wait : null;
+
     /// <summary>Raised after a new recipe landed, with the negative id it had and its id on the server.</summary>
     public event Action<int, int>? Created;
 
@@ -462,7 +465,7 @@ public sealed class Outbox(
             if (status.IsUnreachable)
                 return Answer(ApiOutcome.Unavailable);
 
-            if (id < 0 && _newPausedUntil - _time.GetUtcNow() is var wait && wait > TimeSpan.Zero)
+            if (id < 0 && NewRecipesWait is { } wait)
                 return Answer(ApiOutcome.TooMany) with { RetryAfter = wait };
 
             var resent = recipe.Unanswered is not null;

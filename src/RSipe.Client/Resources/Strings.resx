@@ -366,6 +366,12 @@
   <data name="TooManyRecipes" xml:space="preserve">
     <value>You added many recipes today. This one stays on this device and is sent later.</value>
   </data>
+  <data name="TooManyNoPhoto" xml:space="preserve">
+    <value>The photo is not sent yet.</value>
+  </data>
+  <data name="TooManyNotPublished" xml:space="preserve">
+    <value>It is not published.</value>
+  </data>
   <data name="TooManyVariations" xml:space="preserve">
     <value>You added many variations today.</value>
   </data>
