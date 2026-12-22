@@ -235,7 +235,7 @@ public sealed class UiTextTests
     [InlineData("Components/SignInForm.razor", "WebUtility.HtmlEncode(_sentTo)")]
     [InlineData("Pages/FindPage.razor", "role=\"alert\">@Text[\"ListFailed\"]")]
     [InlineData("Pages/Editor/EditorPage.cs", "Text[\"ProductPhotoNotLoaded\"]")]
-    public void TheWordingReviewsCodeChanges_Stay(string file, string expected) =>
+    public void SignInFindAndEditor_EncodeTheAddressAndNameTheirOwnErrors(string file, string expected) =>
         Assert.Contains(expected, File.ReadAllText(Path.Combine(Repository.Root(), "src", "RSipe.Client", file)), StringComparison.Ordinal);
 
     [Fact]
