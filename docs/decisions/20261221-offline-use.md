@@ -104,10 +104,55 @@ Source: the feature "Offline use: design and build", on 2026-12-20 and 2026-12-2
 **Decision:** every call gives up after 30 seconds; a call with its own limit (the health check, the recipe lists, the Me call) keeps that limit (Roel, 2026-12-21, from the review question).
 
 **Alternatives**
-- **30 seconds on every call (chosen):** under Apache's own cut of 30 s, so the app gives up first and says why, and a hanging save stops holding the editor.
+- **30 seconds on every call (chosen):** under Apache's own cut of 30 s, so the app gives up first and says why.
 - The old default of 100 seconds: the wait runs far past Apache's cut, with no answer to show.
 - 10 seconds, the health check's limit, on every call: could cut off a slow call that would have worked, not measured.
 
 **Why:** a save that hung waited 100 s with nothing on screen. **Undo:** easy: one line in `Program.cs`.
 
 **Replaces** [record 13 of Search and filters](20261208-search-and-filters.md#13-how-should-a-recipe-list-call-that-gets-no-answer-end), in part: the other calls.
+
+**Replaced by** [record 14](#14-does-sending-photos-get-a-time-limit) (2026-12-22), in part: photo sends have no limit.
+
+## 11. Does one failed call mark the whole app "Not connected"?
+
+**Decision:** no: a failed call starts the health check, and the app counts as offline only when that check fails too (Roel, 2026-12-22, from the autopilot question).
+
+**Alternatives**
+- **Check first (chosen):** when a network hangs, the notice can come up to 10 s later. The browser's offline event still marks at once.
+- Design it first.
+
+**Why:** one slow or refused call marked the whole app offline, even when the server answered. **Undo:** easy.
+
+## 12. Do 502, 504 and Cloudflare's errors count as not connected, like 503?
+
+**Decision:** yes: 502, 504 and Cloudflare's 520 to 527 and 530 count like 503 (Roel, 2026-12-22, from the autopilot question).
+
+**Alternatives**
+- **Yes (chosen):** the server or Cloudflare answers these when the app can't be reached. Record 11's health check then decides.
+- Leave it: only a network error, a time-out and 503 count.
+- Design it first.
+
+**Why:** Roel's pick: they mean the same as a 503. **Undo:** easy: `ApiStatus.IsDown`.
+
+## 13. What happens to a server-only page's content when the connection drops?
+
+**Decision:** it stays in the page, hidden, and shows again on return, and a page that failed loads then; the scanner still leaves the page, as it holds the camera (Roel, 2026-12-22, from the autopilot question).
+
+**Alternatives**
+- **Keep it hidden (chosen):** what was typed is there again.
+- Design it first.
+
+**Why:** a drop removed the page's content and what was typed. **Undo:** easy: `OfflineGate`.
+
+## 14. Does sending photos get a time limit?
+
+**Decision:** no: the recipe photo and the photo import are sent without a limit, the one exception to record 10 (Roel, 2026-12-22, from the autopilot question).
+
+**Alternatives**
+- **No limit (chosen):** a slow upload on mobile is not cut off.
+- A limit of 2 minutes.
+
+**Why:** Roel's pick: a slow upload on mobile is not cut off. **Undo:** easy.
+
+**Replaces** [record 10](#10-how-long-does-a-call-wait-for-an-answer), in part.
