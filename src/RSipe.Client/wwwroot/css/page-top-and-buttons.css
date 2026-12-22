@@ -9,8 +9,10 @@ h2 {
     letter-spacing: -0.01em;
 }
 
-:where(html[data-look="ink"]) h2 {
-    font-weight: 800;
+@media screen {
+    :where(html[data-look="ink"]) h2 {
+        font-weight: 800;
+    }
 }
 
 /* The line width of every icon drawn on the 24px grid. */
@@ -224,6 +226,17 @@ html[data-look="ink"] .loading-card {
     width: 80px;
     height: 80px;
     border-radius: var(--radius-m);
+}
+
+/* Ink's photo is 72px, at the right. */
+html[data-look="ink"] .loading-card {
+    grid-template-columns: 1fr 72px;
+}
+
+html[data-look="ink"] .loading-thumb {
+    grid-column: 2;
+    width: 72px;
+    height: 72px;
 }
 
 .loading-card > .loading-line {
@@ -454,6 +467,14 @@ a.edit-button:hover {
     border-color: var(--accent);
     color: var(--text);
     background: var(--selected);
+}
+
+/* Forced colours give every button the same edge, so a pressed one takes the system's highlight. */
+@media (forced-colors: active) {
+    .toolbar-button[aria-expanded="true"],
+    .toolbar-on {
+        border-color: Highlight;
+    }
 }
 
 /* The number on the Filters button; the colours and the text are the icon badge's (.icon-badge, account-shopping-and-groups.css). */

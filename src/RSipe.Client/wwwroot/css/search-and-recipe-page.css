@@ -155,10 +155,17 @@ a.source-badge:hover {
     background: var(--selected);
 }
 
-/* The type and the time in one card, with a line between them (print.css lays them out on paper). */
+/*
+ * The type, the time and the season in one card, with lines between them (print.css lays them out on paper). A tile is
+ * never narrower than its longest word, so the row wraps. Each tile draws a line left of and above itself, in the gap.
+ * For the first of a row and for the first row that line falls outside the card, which clips it.
+ */
 @media screen {
     .tiles {
         display: flex;
+        flex-wrap: wrap;
+        gap: 0.125rem;
+        overflow: hidden;
         margin: 0 0 1.25rem;
         border: 1px solid var(--card-line);
         border-radius: var(--radius-l);
@@ -167,17 +174,24 @@ a.source-badge:hover {
     }
 
     .tile {
+        position: relative;
         flex: 1;
-        min-width: 0;
+        min-width: min-content;
         padding: 0.75rem 1rem;
     }
 
-    .tile + .tile {
+    .tile::before {
+        content: "";
+        position: absolute;
+        inset: -1px 0 0 -1px;
+        border-top: 1px solid var(--border);
         border-left: 1px solid var(--border);
+        pointer-events: none;
     }
 
-    /* Ink: lines above and under, no card. */
+    /* Ink: lines above and under, no card. The text starts at the page's edge, so the gap holds the space. */
     html[data-look="ink"] .tiles {
+        column-gap: 2rem;
         border-width: 1px 0;
         border-radius: 0;
         background: none;
@@ -185,11 +199,11 @@ a.source-badge:hover {
     }
 
     html[data-look="ink"] .tile {
-        padding-left: 0;
+        padding-inline: 0;
     }
 
-    html[data-look="ink"] .tile + .tile {
-        padding-left: 1rem;
+    html[data-look="ink"] .tile::before {
+        inset: -1px -1rem 0;
     }
 }
 

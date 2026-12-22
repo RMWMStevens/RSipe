@@ -142,6 +142,25 @@ public sealed partial class ThemeTests(AppFactory factory) : IClassFixture<AppFa
         Assert.True(ratio >= 3, Invariant($"The spiral on the sauce: {ratio:0.00}:1, needs 3:1"));
     }
 
+    // The Settings page's accent samples repeat palette colours in css/menus-and-settings.css: the --fill of the accent,
+    // and in Ink the dark palette's in both themes.
+    [Theory]
+    [MemberData(nameof(Palettes))]
+    public async Task AccentSample_RepeatsThePaletteFill(string look, string theme, string accent)
+    {
+        var fill = Palette(await BlocksAsync(), look, look == Ink ? Dark : theme, accent)["fill"];
+        var css = Comment().Replace(await GetAsync("/app/css/menus-and-settings.css"), "");
+
+        // The rules that match, as the cascade takes them: one with a :root[...] in front beats one without, then the later one.
+        var sample = SwatchRule().Matches(css)
+            .Where(rule => rule.Groups["accent"].Value == accent
+                && (!rule.Groups["name"].Success || rule.Groups["value"].Value == (rule.Groups["name"].Value == "theme" ? theme : look)))
+            .OrderBy(rule => rule.Groups["name"].Success)
+            .Last();
+
+        Assert.Equal(fill, sample.Groups["colour"].Value);
+    }
+
     // The status bar takes theme-color, the colour of the page and the top bar: index.html holds Calm's dark --bg,
     // js/app.js sets the one of each look and theme. The manifest holds Calm's dark --bg.
     [Fact]
@@ -247,10 +266,12 @@ public sealed partial class ThemeTests(AppFactory factory) : IClassFixture<AppFa
             ("muted", "soft", 4.5),
             ("warning", "warning-bg", 4.5),
 
-            // A filled button: its text, and its fill on the page and in a card.
+            // A filled button: its text, and its fill on the page, in a card and on the language switch's pill (--field).
+            // Never a fill on --soft or --selected: dark Calm's is under 3:1 there.
             ("on-accent", "fill", 4.5),
             ("fill", "bg", 3),
             ("fill", "panel", 3),
+            ("fill", "field", 3),
 
             // A soft button or chip.
             ("on-soft", "soft", 4.5),
@@ -267,7 +288,7 @@ public sealed partial class ThemeTests(AppFactory factory) : IClassFixture<AppFa
             ("accent-hover", "border", 4.5),
             ("accent-hover", "selected", 4.5),
 
-            // The "Draft" badge, field errors and "Delete".
+            // The "Check this line" mark and hint (--draft), field errors and "Delete". The "Draft" badge is --warning on --warning-bg.
             ("draft", "bg", 4.5),
             ("draft", "panel", 4.5),
             ("danger", "bg", 4.5),
@@ -423,6 +444,9 @@ public sealed partial class ThemeTests(AppFactory factory) : IClassFixture<AppFa
 
     [GeneratedRegex(@"--(?<name>[\w-]+):\s*(?<value>[^;]+);")]
     private static partial Regex Variable();
+
+    [GeneratedRegex(@"(?m)^(:root\[data-(?<name>theme|look)=""(?<value>[a-z]+)""\] )?\.swatch-(?<accent>[a-z]+) \{ --dot: (?<colour>#[0-9a-f]{6}); \}")]
+    private static partial Regex SwatchRule();
 
     // The sauce is the circle with its own fill right after the pan's inside; the spiral is the path with
     // class start-spiral.

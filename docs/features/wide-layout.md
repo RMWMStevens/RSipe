@@ -41,14 +41,14 @@ block-beta
 block-beta
     columns 3
     top["Close, recipe name, Full screen, All steps, progress bar"]:3
-    side["Ingredients with tick boxes (a third)"]:1 step["Step n of m, the step at 2rem, its timer (two thirds)"]:2
+    side["Ingredients with tick boxes (a third)"]:1 step["Step n of m, the step text, its timer (two thirds)"]:2
     space:1 nav["Back and Next"]:2
 ```
 
 - Only the step screens have the side column: a `<section class="cook-side">` before the keyed screen (both in `.cook-body`, a grid), so it keeps its place and scroll from step to step while the step slides, with a heading "Ingredients" and the same `CookingIngredients` as the ingredients screen, so ticks, the diet and allergen row, food rules and swaps are the same (its section names are level 3, and the "not loaded" alert is left out, so a screen reader does not hear it on every step). It is `display: none` below the breakpoint, so a phone neither shows nor reads it. A tick made there is the tick of the ingredients screen.
 - The column is as high as the free height of the screen and scrolls inside (`contain: size`), so a long list never pushes Back and Next out of the window.
 - The step (heading, text, tips, timer) is wrapped in `.cook-step`, which is `display: contents` on a phone, so its layout is unchanged.
-- `.cook` takes 72rem. The step text is 2rem (1.625rem on a phone). Lines in the side column are 44 px high (48 px on a phone).
+- `.cook` takes 72rem. The step text is 1.75rem, as on a phone. Lines in the side column are 44 px high (48 px on a phone).
 - Back and Next sit under the step column. The ingredients screen and "All steps", and their row, stay a 40rem column in the middle.
 - Swipe, the buttons, the timers bar and Full screen work as before; the swipe listener is still on `.cook`. The swipe hint's arrows show for 4 s on a device with touch and can sit over the ingredients column.
 - The amount in cooking mode's ingredient lines keeps 0.5rem from the name also when its text is wider than the 4.5rem minimum (`.cook-lines .amount`, on every size).

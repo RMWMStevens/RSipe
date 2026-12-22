@@ -2,7 +2,7 @@
  * The shared recipe page at /r/ (Sharing/SharePageRenderer.cs): no script, no app, and the colours of
  * the device's light or dark setting. The palettes repeat Calm's in the client's css/app.css, and
  * tests/RSipe.App.Tests/ShareStyleTests.cs checks that, so the contrast calculated for the app holds
- * here (docs/features/theme.md).
+ * here (docs/features/palettes.md).
  */
 :root {
     --bg: #f2f4f7;

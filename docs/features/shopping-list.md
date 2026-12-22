@@ -59,7 +59,7 @@ The list follows [Fast start](../fast-start.md):
 
 All text is in both resource files (`Shopping…` keys, and `ShopSection{Name}` for each `SupermarketSection`; a test checks each section has its key in both languages). The buttons and the stepper are real buttons with a visible keyboard focus and 44 px targets. The count on the shopping list button is not read twice: the button's label holds the number and the badge is hidden from a screen reader. The status lines on the recipe page and the notices on the shopping page are `role="status"`, and they stay in the page, visually hidden, while empty, so a screen reader announces the text that comes into them. A line's recipes open as a native `<details>`, so the keyboard and a screen reader work without script. The focus moves when the thing it was on leaves: after a moved staple to the staples heading (to "To buy" after the last one), after a removed recipe to the recipes heading (to the title after the last one), after Clear list to the title, and when the clipboard refuses to the text field, with its text selected.
 
-Colours are palette variables ([Theme](theme.md)), so contrast holds in both themes. The count badge uses `--accent` with `--on-accent`. An axe-core run on the page passed in dark and light at 390 and 1280 px.
+Colours are palette variables ([Looks and palettes](palettes.md)), so contrast holds in every palette. The count badge uses `--fill` with `--on-accent`. An axe-core run on the page passed in dark and light at 390 and 1280 px.
 
 ## Files
 

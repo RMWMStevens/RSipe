@@ -261,20 +261,22 @@
     opacity: 0.6;
 }
 
-:root[data-look="ink"] .set-head {
-    margin-left: 0;
-    font-size: var(--text-m);
-    font-weight: 800;
-    color: var(--text);
-}
+@media screen {
+    :root[data-look="ink"] .set-head {
+        margin-left: 0;
+        font-size: var(--text-m);
+        font-weight: 800;
+        color: var(--text);
+    }
 
-:root[data-look="ink"] .set-card {
-    border-inline: 0;
-    border-radius: 0;
-}
+    :root[data-look="ink"] .set-card {
+        border-inline: 0;
+        border-radius: 0;
+    }
 
-:root[data-look="ink"] :is(.set-row, .set-card > .note) {
-    padding-inline: 0;
+    :root[data-look="ink"] :is(.set-row, .set-card > .note) {
+        padding-inline: 0;
+    }
 }
 
 /* The accent colours: radio buttons drawn as round samples with their names. The chosen one has a ring, a tick and a bold name. */
@@ -328,7 +330,11 @@
     box-shadow: 0 0 0 3px var(--panel), 0 0 0 5px var(--text);
 }
 
-/* Each sample is the --fill of its accent in this look and theme (css/app.css). */
+/*
+ * Each sample is the --fill of its accent (css/app.css), written out because the page holds only the picked one's
+ * variables. Calm follows the theme. Ink shows the dark palette's in both themes: in light Ink the fill stays ink
+ * and an accent only colours what is picked. ThemeTests compares each --dot with its palette.
+ */
 .swatch-blue { --dot: #1b5cc8; }
 .swatch-green { --dot: #1a7436; }
 .swatch-plum { --dot: #6a3fb5; }

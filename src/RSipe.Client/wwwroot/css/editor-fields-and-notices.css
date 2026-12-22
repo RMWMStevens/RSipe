@@ -189,16 +189,17 @@ textarea.input[readonly] {
         background: var(--panel);
     }
 
+    /* The accent, not the fill: a ticked box also sits on --selected, where dark Calm's fill is under 3:1. */
     :where(input[type="checkbox"]):checked {
-        border-color: var(--fill);
-        background: var(--fill);
+        border-color: var(--accent);
+        background: var(--accent);
     }
 
     :where(input[type="checkbox"]):checked::after {
         content: "";
         width: 5px;
         height: 11px;
-        border: solid var(--on-accent);
+        border: solid var(--panel);
         border-width: 0 2px 2px 0;
         transform: translateY(-1px) rotate(45deg);
     }
@@ -252,7 +253,8 @@ textarea.input[readonly] {
 
 /*
  * The language switch (Components/LanguageChoice.razor, Pages/SettingsPage.razor): two or three real radio buttons in
- * one soft pill, the picked one filled and bold, so the pick is not shown by colour alone. The buttons are hidden,
+ * one pill, the picked one filled and bold, so the pick is not shown by colour alone. The pill has the field colour:
+ * on --soft, dark Calm's fill is under 3:1. The buttons are hidden,
  * and a part is at least 44px high. The ring of the keyboard focus is round the focused part. The parts take 0.75rem
  * side padding, so every pill fits on one line at 390 px in both languages (measured on the import-page mockup).
  */
@@ -261,9 +263,10 @@ textarea.input[readonly] {
     flex-wrap: wrap;
     align-self: flex-start;
     max-width: 100%;
-    padding: 0.25rem;
+    padding: calc(0.25rem - 1px);
+    border: 1px solid var(--border);
     border-radius: var(--radius-pill);
-    background: var(--soft);
+    background: var(--field);
 }
 
 .lang-option {
@@ -276,7 +279,7 @@ textarea.input[readonly] {
     min-height: 44px;
     padding: 0 0.75rem;
     border-radius: var(--radius-pill);
-    color: var(--on-soft);
+    color: var(--text);
     white-space: nowrap;
     cursor: pointer;
 }
@@ -397,6 +400,15 @@ textarea.input[readonly] {
     font-weight: 600;
     color: var(--text);
     background: var(--selected);
+}
+
+/* Forced colours give every chip the same edge, so a picked one takes the system's highlight. */
+@media (forced-colors: active) {
+    .chip[aria-pressed="true"],
+    .chip[role="tab"][aria-selected="true"],
+    .choice-on {
+        border-color: Highlight;
+    }
 }
 
 /*

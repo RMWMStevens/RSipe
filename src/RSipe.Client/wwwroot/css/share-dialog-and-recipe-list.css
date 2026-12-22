@@ -581,9 +581,11 @@
     background: var(--panel);
 }
 
+/* height: auto, or the img's height attribute beats the aspect ratio. */
 .photo-preview {
     display: block;
     width: 100%;
+    height: auto;
     aspect-ratio: 16 / 9;
     object-fit: cover;
 }

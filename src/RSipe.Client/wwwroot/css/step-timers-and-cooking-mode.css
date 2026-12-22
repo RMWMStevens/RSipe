@@ -110,8 +110,8 @@ html:has(.timer-bar) {
 
 /*
  * Cooking mode: one screen at a time, in large text. Docs: docs/features/cooking-mode.md.
- * Palette variables only, so both themes work. Targets are 44px (Close and All steps) and 48px (the
- * ingredient lines) to 56px (the overview rows, Back, Next and the timer buttons).
+ * Palette variables only, so both themes work. Targets are 44px (Close and All steps), 48px (the
+ * ingredient lines), 56px (the overview rows and the timer buttons) and 64px (Back and Next).
  */
 
 .cook-start {

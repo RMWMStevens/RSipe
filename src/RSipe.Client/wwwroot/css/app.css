@@ -13,7 +13,7 @@
  * (only Ink draws one), --over a button on a photo.
  *
  * tests/RSipe.App.Tests/ThemeTests.cs checks the contrast of each pair in all 16 palettes. The contrast of
- * each pair is in docs/features/theme.md.
+ * each pair is in docs/features/palettes.md.
  * The theme-color in index.html and js/app.js repeats --bg, and manifest.webmanifest repeats Calm's dark
  * --bg. The page at / has its own light and dark palettes in css/landing.css.
  */
@@ -245,11 +245,14 @@
     --icon-line: 2;
 }
 
-:root:where([data-look="ink"]) {
-    --radius-s: 4px;
-    --radius-m: 6px;
-    --radius-l: 8px;
-    --radius-pill: 8px;
+/* Ink's tighter corners and heavier headings are for the screen: paper is the same in both looks. */
+@media screen {
+    :root:where([data-look="ink"]) {
+        --radius-s: 4px;
+        --radius-m: 6px;
+        --radius-l: 8px;
+        --radius-pill: 8px;
+    }
 }
 
 /* The text size picked on the Settings page: every size is in rem, so it follows. css/print.css keeps its own. */
@@ -354,14 +357,16 @@ h1 {
 }
 
 /* Ink's headings are heavier. :where keeps the weight of an h1 rule, so a rule with a class still wins. */
-:where(html[data-look="ink"]) h1 {
-    font-size: var(--text-2xl);
-    font-weight: 800;
-    letter-spacing: -0.03em;
-}
+@media screen {
+    :where(html[data-look="ink"]) h1 {
+        font-size: var(--text-2xl);
+        font-weight: 800;
+        letter-spacing: -0.03em;
+    }
 
-:where(html[data-look="ink"]) .app-header {
-    font-weight: 800;
+    :where(html[data-look="ink"]) .app-header {
+        font-weight: 800;
+    }
 }
 
 h1:focus {
@@ -546,10 +551,10 @@ button,
  * On a window wider than 74rem the close button ends where the top bar's last button ends: the
  * banner's padding puts its content edge at the 72rem column's right edge, and this margin puts the
  * button 8px past it, as the top bar's buttons sit. Below that width the -0.75rem of .notice-close
- * stays, so nothing moves. The threshold is in rem, so it tracks the root font size like the padding
- * does (74.0625rem = 1185px at a 16px root, strictly above 74rem); with a scrollbar it can switch a
- * few px before the bar moves, where the close still aligns with the top bar's button but sits 4px
- * off the phone look.
+ * stays, so nothing moves. A rem in a media query follows the browser's font size, not the Text size
+ * setting: 74.0625rem is 1185px at the browser's 16px, strictly above 74rem there. With a larger Text
+ * size, or a scrollbar, it switches before the bar moves, where the close still aligns with the top
+ * bar's button but sits 4px off the phone look.
  */
 @media screen and (min-width: 74.0625rem) {
     .banner-install .notice-close {
