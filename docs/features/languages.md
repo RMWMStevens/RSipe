@@ -33,6 +33,10 @@ These are cases from `tests/RSipe.Lib.Tests/Globalization/AppCulturesTests.cs`. 
 - A third language needs changes wherever `nl` is named: a method and a case in `AppCultures`, its resource file, the pick in `js/app.js`, `SatelliteResourceLanguages`, and the caption in the client's `index.html`.
 - `SatelliteResourceLanguages` in `RSipe.Client.csproj` is `nl;en`, so the publish ships only the Dutch and English resources of the framework.
 
+### Days without time zone data
+
+The client also ships without .NET's time zone data (`InvariantTimezone`), so .NET's local time in the browser is UTC, without an error. The browser names a day on the device's clock: `rsipe.today()` and `rsipe.localDay(milliseconds)` in `js/app.js`, through `BrowserToday`. A moment uses its own offset, so summer and winter time are right. `ClientLocalTimeTests` reads the `.cs` and `.razor` files of `RSipe.Client` and `RSipe.Lib` and fails on a call for .NET's local time. The server keeps its time zone data: the [freezer reminder](freezer-reminders.md) needs `Europe/Amsterdam`.
+
 ## On the landing page
 
 The server picks Dutch or English from `Accept-Language`, and can't read the device's choice from the Settings page: of the languages that are Dutch or English, the one with the highest quality (`q=`) wins, and on a tie the first. See [Landing page](landing-page.md#how-the-language-is-picked).
@@ -78,4 +82,5 @@ Some text shows outside the Blazor app: before it runs, when it has failed, or w
 - `src/RSipe.App/Sharing/SharePageText.cs`
 - `src/RSipe.App/Hosting/LandingPageExtensions.cs`
 - `tests/RSipe.App.Tests/ResourceFileTests.cs`, `tests/js/app-language.test.mjs`, `tests/RSipe.App.Tests/LandingPageTests.cs`
+- `src/RSipe.Client/Services/BrowserToday.cs`, `tests/RSipe.App.Tests/ClientLocalTimeTests.cs`, `tests/js/app-today.test.mjs`
 - `deploy/rsipe-fallback.html`

@@ -1,6 +1,6 @@
 # Start speed and the start animation
 
-Source: project notes and the features "Small whole-app fixes", "Seen nearby: CI, tools and tests", "Week plan, freezer reminders, add to shopping list", "Admin page for ingredients", "Nutrition per portion on recipes", "Bug list 2026-12-19", "Fix the download size check on main after the photo import merge", "Strip comments from the wwwroot CSS and JS at publish", "Seen nearby 2026-12-21" and "Speed review: fewer round trips and faster queries", and the maintenance pass of 2026-12-22. Dates: 2026-12-07 to 2026-12-22. Only Roel's decisions are here.
+Source: project notes and the features "Small whole-app fixes", "Seen nearby: CI, tools and tests", "Week plan, freezer reminders, add to shopping list", "Admin page for ingredients", "Nutrition per portion on recipes", "Bug list 2026-12-19", "Fix the download size check on main after the photo import merge", "Strip comments from the wwwroot CSS and JS at publish", "Seen nearby 2026-12-21", "Speed review: fewer round trips and faster queries" and "Speed review: smaller download and precompiled server", and the maintenance pass of 2026-12-22. Dates: 2026-12-07 to 2026-12-22. Only Roel's decisions are here.
 
 ## 1. What should the start animation do when the system asks for less motion?
 
@@ -28,20 +28,22 @@ Source: project notes and the features "Small whole-app fixes", "Seen nearby: CI
 
 ## 3. How big may the first download be?
 
-**Decision:** 2900 KiB, compressed, over all the app's files (Roel, 2026-12-07). The first idea was 2 MB, but the empty .NET 10 template alone is over it.
+**Decision:** 2900 KiB compressed, over all files (Roel, 2026-12-07). 2 MB, the first idea, is under the empty .NET 10 template.
 
 **Alternatives**
-- **2900 KiB with language data (chosen):** Dutch formats and local times work; about 5% of room above the app's 2762 KiB.
+- **2900 KiB with language data (chosen):** Dutch formats and local time work; 5% above the app's 2762 KiB.
 - **No time zone data, 2696 KiB:** local time shows UTC.
-- **No language data, 1685 KiB:** under 2 MB, but the app sets language and Dutch formats itself, and "é" sorts after "z".
+- **No language data, 1685 KiB:** under 2 MB; the app sets Dutch formats itself, "é" sorts after "z".
 - **Report only:** never fails.
-- Not possible: the strongest trimming (2666 KiB) does not start.
+- Not possible: the strongest trim (2666 KiB) won't start.
 
-**Why:** the budget catches growth, such as a heavy library at start. **Undo:** one number.
+**Why:** catches growth, such as a heavy library. **Undo:** one number.
 
-**Replaced by** [record 4](#4-how-does-the-app-reach-a-fast-cached-start) (2026-12-07): partial AOT and no .NET language data; 2369 KiB in CI, so 2900 KiB stayed.
+**Replaced by** [record 4](#4-how-does-the-app-reach-a-fast-cached-start) (2026-12-07): partial AOT, no language data; 2369 KiB in CI, 2900 stayed.
 
 **Replaced by** [record 12](#12-may-the-download-budget-go-up-for-the-week-plan) (2026-12-15): 3000 KiB.
+
+**Replaced by** [record 23](#23-is-nets-time-zone-data-dropped-from-the-client) (2026-12-22), in part: no time zone data.
 
 ## 4. How does the app reach a fast cached start?
 
@@ -275,3 +277,15 @@ Source: project notes and the features "Small whole-app fixes", "Seen nearby: CI
 **Why:** the growth is a feature Roel asked for. The budget still fails the build on growth. **Undo:** one number, its test and the docs.
 
 **Replaces** [record 20](#20-may-the-download-budget-go-up-for-new-recipes-offline).
+
+## 23. Is .NET's time zone data dropped from the client?
+
+**Decision:** yes, and the browser names the local day (Roel, 2026-12-22, from the autopilot question).
+
+**Alternatives**
+- **Drop it (chosen):** 71.5 KiB less for every first visit (local publishes, 2026-12-22).
+- Keep it: local time works in .NET itself, for two lines on the People page.
+
+**Why:** [record 3](#3-how-big-may-the-first-download-be) turned this down because local time would show UTC; asking the browser solves that. **Undo:** one setting.
+
+**Replaces** [record 3](#3-how-big-may-the-first-download-be), in part.
