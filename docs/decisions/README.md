@@ -69,7 +69,7 @@ The old record keeps its text. A record that only builds on another has no mark.
 | [20261214-groups.md](20261214-groups.md) | Groups: where their recipes show, who changes a group, adding people, invites, offline copies, a group's food rules, sharing, the default group, who's eating, how a Save button shows a save, where an invitation shows and how its notification works |
 | [20261214-long-press.md](20261214-long-press.md) | A long press on a control, link or picture: no text selection, no tap box, no browser menu; the source link |
 | [20261214-offline-recipes.md](20261214-offline-recipes.md) | Offline recipes: what the device keeps, and the photos |
-| [20261214-translations.md](20261214-translations.md) | Recipe translations: the service and model, when a reader sees it, corrections, what is translated, Flash as a preview model, the PR split |
+| [20261214-translations.md](20261214-translations.md) | Recipe translations: the service and model, when a reader sees it, corrections, what is translated, Flash as a preview model, the PR split, unit words, the check of a translation and its fix call |
 | [20261215-barcode-scan.md](20261215-barcode-scan.md) | Barcode scan: what a scan does, the ingredients, the reader on devices without one, the shared cooking time, the allergens of Open Food Facts |
 | [20261215-loading.md](20261215-loading.md) | Loading: what a waiting page shows, the import wait |
 | [20261215-spam-and-abuse.md](20261215-spam-and-abuse.md) | The check on save for links, contact details and invisible characters; insults and food safety |

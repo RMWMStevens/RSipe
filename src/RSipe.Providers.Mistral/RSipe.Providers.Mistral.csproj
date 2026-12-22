@@ -1,6 +1,6 @@
 <Project Sdk="Microsoft.NET.Sdk">
 
-  <!-- The app's one client for Mistral (translations). Only the server uses it, so its lock file covers linux-x64. -->
+  <!-- The app's one client for Mistral (translations and AI import). Only the server uses it, so its lock file covers linux-x64. -->
   <PropertyGroup>
     <RuntimeIdentifiers>linux-x64</RuntimeIdentifiers>
   </PropertyGroup>

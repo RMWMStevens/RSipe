@@ -61,11 +61,32 @@ public sealed class TranslationCheckTests
     [InlineData("Use 1 1/2 cups", "Gebruik 1,5 kopjes")]
     [InlineData("Use 1 ½ cups", "Gebruik 1,5 kopjes")]
     [InlineData("Use ½ cup", "Gebruik 1/2 kopje")]
+    [InlineData("Use ⅜ cup", "Gebruik 3/8 kopje")]
+    [InlineData("Use ⅝ cup", "Gebruik 0,625 kopje")]
+    [InlineData("Use 1⅞ cups", "Gebruik 1 7/8 kopjes")]
     public void Flags_TheSameNumbersInAnotherShape_FlagNoNumber(string source, string translation)
     {
         var flags = Dutch(source, translation, List("kook", "minuten", "gebruik", "kopjes", "kopje"));
 
         Assert.Empty(OfKind(flags, TranslationFlagKind.Number));
+    }
+
+    // A unit written out is the same measure as its short form.
+    [Theory]
+    [InlineData("Add 5 g", "5 grammen")]
+    [InlineData("Add 2 kg", "2 kilogrammen")]
+    [InlineData("Add 5 mm", "5 millimeter")]
+    [InlineData("Add 5 mm", "5 millimetres")]
+    [InlineData("Add 2 cl", "2 centiliter")]
+    [InlineData("Add 1 deciliter", "1 dl")]
+    [InlineData("Add 2 pints", "2 pinten")]
+    [InlineData("Heat to 350°F", "350 graden Fahrenheit")]
+    [InlineData("Heat to 350 degrees F", "350 graden F")]
+    public void Flags_AUnitWrittenOut_FlagsNoUnit(string source, string translation)
+    {
+        var flags = Dutch(source, translation, List());
+
+        Assert.Empty(OfKind(flags, TranslationFlagKind.Unit));
     }
 
     [Fact]

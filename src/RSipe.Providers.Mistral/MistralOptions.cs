@@ -25,6 +25,7 @@ public sealed class MistralOptions
     /// </summary>
     public string TranslationReasoningEffort { get; set; } = "";
 
+    /// <summary>The seconds one translation call may take.</summary>
     public int TimeoutSeconds { get; set; } = 90;
 
     /// <summary>
