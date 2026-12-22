@@ -1,6 +1,6 @@
 # Search and filters
 
-Source: the features "Search box and basic filters", "Home page filters", "Bug list 2026-12-13", "Bug list 2026-12-14", "Seen nearby: client and app code tidy", "Home page: own and others' recipes, two type rows", "Recipe list photo lookups", "Recipe list header and Draft filter" and "Wording fixes from the wording review", 2026-12-08 to 2026-12-22. Only Roel's decisions are here.
+Source: the features "Search box and basic filters", "Home page filters", "Bug list 2026-12-13", "Bug list 2026-12-14", "Seen nearby: client and app code tidy", "Home page: own and others' recipes, two type rows", "Recipe list photo lookups", "Recipe list header and Draft filter", "Wording fixes from the wording review" and "Maintenance pass 2026-12-22 evening", 2026-12-08 to 2026-12-22. Only Roel's decisions are here.
 
 ## 1. What does the filter do about "My groups"?
 
@@ -258,3 +258,25 @@ Source: the features "Search box and basic filters", "Home page filters", "Bug l
 - Keep "Moet bevatten" and "Laat weg": stricter and clearer the first time.
 
 **Why:** the filter and its chips use the same words. **Undo:** easy, texts only.
+
+## 23. Are recipes that are only on the device searched and filtered?
+
+**Decision:** yes: the matches show above the results and count in the title (Roel, 2026-12-22, from the autopilot question).
+
+**Alternatives**
+- **Search and filter them too (chosen, recommended):** the Status group also shows when the only draft is unsent.
+- Design it first: a tracker row, nothing changes now.
+- Keep them hidden during a search or filter, and say so in the docs: no code, but the newest drafts go missing.
+
+**Why:** with the Draft filter on, the newest drafts were gone and the count was too low. **Undo:** easy.
+
+## 24. How many messages show when Mine, Others or Suggested hides every match?
+
+**Decision:** one, about the choice, with "Clear search and filters" (Roel, 2026-12-22, from the autopilot question).
+
+**Alternatives**
+- **One message (chosen, recommended):** also on the Find page for Suggested.
+- Design it first: a tracker row, nothing changes now.
+- Keep both: no change, but "No recipes match" is wrong there.
+
+**Why:** recipes do match the search; the choice hides them. **Undo:** easy.

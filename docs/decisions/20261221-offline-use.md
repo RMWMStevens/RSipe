@@ -1,6 +1,6 @@
 # Offline use
 
-Source: the feature "Offline use: design and build", on 2026-12-20 and 2026-12-21, and "Maintenance 2026-12-22" (records 11 to 14), from the autopilot's questions. Only Roel's decisions are here.
+Source: the feature "Offline use: design and build", on 2026-12-20 and 2026-12-21, and "Maintenance 2026-12-22" (records 11 to 14) and "Maintenance pass 2026-12-22 evening" (record 17), from the autopilot's questions. Only Roel's decisions are here.
 
 ## 1. Does the app work offline also for adding recipes?
 
@@ -177,3 +177,14 @@ Source: the feature "Offline use: design and build", on 2026-12-20 and 2026-12-2
 - The server's version with "Not sent yet": less code, but the save seems to have done nothing.
 
 **Why:** Roel's pick. **Undo:** easy.
+
+## 17. What does "Try again" show when the app is still offline?
+
+**Decision:** the button looks disabled while it checks, then a line says "Still no connection." (Roel, 2026-12-22, from the autopilot question).
+
+**Alternatives**
+- **Busy button and a line (chosen, recommended):** a little more code; the Dutch line is "Nog geen verbinding.".
+- Design it first: a tracker row, nothing changes now.
+- Keep it as it is: no code, but the button looks broken for up to 10 seconds.
+
+**Why:** a failed check showed nothing. **Undo:** easy.

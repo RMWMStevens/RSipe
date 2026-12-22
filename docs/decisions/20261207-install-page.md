@@ -1,6 +1,6 @@
 # Install page
 
-Source: the features "Install page", on 2026-12-07, "App without browser toolbars", on 2026-12-15, and "Landing page with screenshots and reasons to use it", on 2026-12-22. Only Roel's decisions are here.
+Source: the features "Install page", on 2026-12-07, "App without browser toolbars", on 2026-12-15, and "Landing page with screenshots and reasons to use it" and "Maintenance pass 2026-12-22 evening", on 2026-12-22. Only Roel's decisions are here.
 
 ## 1. When does the install page go live?
 
@@ -95,3 +95,14 @@ Source: the features "Install page", on 2026-12-07, "App without browser toolbar
 - **All dark:** no extra picture, but a visitor does not see that a light theme exists.
 
 **Why:** Roel's wish: "show mainly dark mode screenshots on the landing page, with one showcase of dark next to light". **Undo:** easy: the theme in `tools/landing-pictures/`, one block in each page and the pictures.
+
+## 10. When are the landing page's pictures taken again?
+
+**Decision:** now, in the maintenance pass's pull request (Roel, 2026-12-22, from the autopilot question).
+
+**Alternatives**
+- **Retake now (chosen, recommended):** 18 pictures from the current app, new descriptions and docs, and the mockup code leaves the picture script.
+- Design it first: a tracker row, and the old pictures stay for now.
+- Leave it as the open step of the landing page's note: no work now, old pictures longer.
+
+**Why:** the style pull requests the retake waited for are merged, and the pictures showed the old look. **Undo:** easy.
