@@ -15,7 +15,7 @@ block-beta
     unknown["Not known yet: dragon fruit powder"]:4
 ```
 
-- **The row** sits under Start (after the tiles and the Variation picker) on the recipe page, above the food rules block on cooking mode's ingredients screen, under the rule below the facts on paper, and under the tiles on the shared page. The step screens and the overview of cooking mode don't have it.
+- **The row** sits under Start (after the tiles and the Variation picker) on the recipe page, above the food rules block on cooking mode's ingredients screen, under the rule below the facts on paper, and under the tiles on the shared page. The overview of cooking mode doesn't have it; a step screen has it only in the [wide layout's](wide-layout.md) side column.
 - **The diet chip** is first and bold: a leaf for Vegan and Vegetarian (the leaf of the variation icons), a fish for Pescatarian, a steak for Meat.
 - **An allergen chip** has the allergen's own icon and its name, in the order of the EU list (Gluten, Crustaceans, Eggs, Fish, Peanuts, Soybeans, Milk, Nuts, Celery, Mustard, Sesame, Sulphites, Lupin, Molluscs).
 - **No allergens:** a recipe whose ingredients are all labelled and hold no allergen shows a chip "No allergens listed".
@@ -23,7 +23,7 @@ block-beta
 - **Follows the variation:** picking a variation, or the page opening a fitting one on its own, changes the row. The shared page shows the recipe as written.
 - **The same for everyone:** the row never reads the member's [food rules](food-rules.md). A chip for an allergen the member avoids looks like any other; the warning block above the ingredients is the place for the rules.
 - **Colour and access:** the icons and words use the text colour, and the chip edge `--edge` (3:1 or more on the page and on a card). Colour carries no meaning. Every icon has its word beside it and is hidden from a screen reader. The row is a labelled group ("Diet and allergens") and wraps at 320 px and at 200% zoom.
-- **Pills that are buttons:** on the recipe page only, a pill that leads to a "Make it …" option is a button (`MakeItPill`): the accent edge, a chevron, at least 44 px high, and a popup with the options ([Swaps](swaps.md#what-a-member-sees) says which pill offers which). Its name is the pill's word and "Make it options". Every other pill, and every pill on cooking mode's ingredients screen, on paper and on the shared page, stays plain text: on paper the button is drawn as a plain pill without its chevron.
+- **Pills that are buttons:** on the recipe page only, a pill that leads to a "Make it …" option is a button (`MakeItPill`): the accent edge, a chevron, at least 44 px high, and a popup with the options ([Swaps](swaps.md#what-a-member-sees) says which pill offers which). Its name is the pill's word and "Make it options". Every other pill, and every pill in cooking mode, on paper and on the shared page, stays plain text: on paper the button is drawn as a plain pill without its chevron.
 
 ## How the row is worked out
 

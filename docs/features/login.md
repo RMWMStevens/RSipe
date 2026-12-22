@@ -49,7 +49,7 @@ sequenceDiagram
     API->>DB: UPDATE used WHERE not used (one call wins)
     API->>DB: the member, or a new one from the invite or the admin setting
     API->>DB: insert a session (token hash)
-    API-->>App: 200 {id, name, email, role}, Set-Cookie __Host-rsipe-session
+    API-->>App: 200 {id, name, email, role, invitations}, Set-Cookie __Host-rsipe-session
 ```
 
 - **The answer is the same for every address.** Every request stores a code, for a member or not, and answers 202 with `{"id": …}`: 22 random URL-safe characters, new for each request. Only the background runner looks the address up, after the answer, so the answer time doesn't depend on it either. Only a member, an open invite or the address in `Login:AdminEmail` gets the mail.
@@ -79,7 +79,7 @@ Migadu allows 20 mails a day for all of Roel's domains together, so RSipe keeps 
 
 ## Deny by default
 
-Every `/api` endpoint group carries `RequireMemberFilter` (401 without a member), except health, `POST /api/v1/auth/code`, `GET /api/v1/auth/code/{id}`, `POST /api/v1/auth/verify` and `POST /api/v1/client-errors` (see [Client error reports](client-errors.md#what-the-endpoint-answers)), and the Development sign-in in Development and Testing. The People group and the swaps' changing calls also carry `RequireAdminFilter` (403 for a member). `SessionTests` calls every mapped `/api` endpoint without a session and expects 401 for all others, so a new endpoint without the filter fails the test. How calls from other sites are stopped (the cookie, JSON only, no CORS) is in [Security headers](security-headers.md#calls-from-other-sites).
+Every `/api` endpoint group carries `RequireMemberFilter` (401 without a member), except health, `POST /api/v1/auth/code`, `GET /api/v1/auth/code/{id}`, `POST /api/v1/auth/verify` and `POST /api/v1/client-errors` (see [Client error reports](client-errors.md#what-the-endpoint-answers)), and the Development sign-in in Development and Testing. The People group, the admin's ingredient calls and the swaps' changing calls also carry `RequireAdminFilter` (403 for a member). `SessionTests` calls every mapped `/api` endpoint without a session and expects 401 for all others, so a new endpoint without the filter fails the test. How calls from other sites are stopped (the cookie, JSON only, no CORS) is in [Security headers](security-headers.md#calls-from-other-sites).
 
 ## API
 
@@ -87,10 +87,10 @@ Every `/api` endpoint group carries `RequireMemberFilter` (401 without a member)
 |---|---|
 | `POST /api/v1/auth/code` `{email, language}` | 202 with `{id}`, a random request id, for every address. 400 for no address, 429 over a limit |
 | `GET /api/v1/auth/code/{id}` | 200 with `{failed}`: true only when the mail of that request failed in the last 10 minutes. Open to anyone |
-| `POST /api/v1/auth/verify` `{email, code, language}` | 200 with `{id, name, email, role}` and the cookie; 400 with the reason and the tries left |
+| `POST /api/v1/auth/verify` `{email, code, language}` | 200 with `{id, name, email, role, invitations}` and the cookie; 400 with the reason and the tries left |
 | `POST /api/v1/auth/sign-out` | 204; ends this session |
 | `POST /api/v1/auth/sign-out-everywhere` | 204; ends all sessions of the member |
-| `GET /api/v1/me` | 200 with `{id, name, email, role}` |
+| `GET /api/v1/me` | 200 with `{id, name, email, role, invitations}` |
 | `DELETE /api/v1/me` | 204; [leaving](accounts.md#leaving) |
 | `GET /api/v1/people` | Admin: the members, and the invites nobody signed in with yet |
 | `POST /api/v1/people/invites` `{name, email, language}` | Admin: 201 with the invite, after the mail went out. 409 for a member's address or an open invite's; 429 when the day's mails are used up; 503 when the mail failed (the invite stays) |
@@ -110,7 +110,7 @@ Through `ILogger`, with ids only: a code asked, mailed (to a user id, an invite 
 |---|---|---|
 | `Login:Enabled` | `appsettings.Development.json`, `appsettings.Production.json`, the tests | The [switch](#the-switch); off unless set |
 | `Login:AdminEmail`, `Login:AdminName` | Development: `admin@example.com`, `Admin`. Server: `/etc/rsipe-com/app.env` as `Login__AdminEmail` and `Login__AdminName`, never in git | This address signs in without an invite and is the admin |
-| `Mail:Host`, `Mail:Port` (465), `Mail:User`, `Mail:Password`, `Mail:From` | Server: `/etc/rsipe-com/app.env` as `Mail__Host` and so on | SMTP; with the login on outside Development and Testing, a missing one stops the app at start |
+| `Mail:Host`, `Mail:Port` (465), `Mail:User`, `Mail:Password`, `Mail:From` | Server: `/etc/rsipe-com/app.env` as `Mail__Host` and so on | SMTP. With the login on, a missing one (not the port) stops the app at start; in Development and Testing only when `Mail:Host` is set |
 
 ## Go-live steps
 

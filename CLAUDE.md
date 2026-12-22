@@ -18,4 +18,4 @@ A record is at most 1,000 characters, from its heading to its last line. A page 
 
 ## CI
 
-CI runs only on `main` and when started by hand, because Actions minutes are limited. Before a PR leaves draft, run the checks in `docs/features/deployment.md`, "Checks before a merge", and name the results in the PR's Verification.
+`ci.yml` runs only on a push to `main` and when started by hand, because Actions minutes are limited. A push to `main` runs no .NET tests and no format check: only a full run by hand does. Two small workflows run apart from it: `start-time.yml` when a PR gets the label `start-time`, and `cloudflare-ips.yml` once a month. Before a PR leaves draft, run the checks in `docs/features/deployment.md`, "Checks before a merge", and name the results in the PR's Verification.

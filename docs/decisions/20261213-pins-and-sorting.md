@@ -139,6 +139,8 @@ Source: the features "Home page sorting and pins", "Bug list 2026-12-13", "My re
 
 **Why:** one tap, and the pick stays. **Undo:** cheap: markup and one device setting.
 
+**Replaces** [record 1 of Search and filters](20261208-search-and-filters.md#1-what-does-the-filter-do-about-my-groups), in part: "Mine".
+
 **Replaced by** [record 17](#17-which-control-replaces-the-three-chips) (2026-12-22), in part: the chips.
 
 ## 13. Does the "Add to my recipes" row wait for the "+" menu?

@@ -6,13 +6,13 @@ A member sorts the start screen's recipe list in nine ways (the [Find page](find
 
 ```mermaid
 block-beta
-    columns 4
-    title["Recipes (12)"] filters["(filters icon)"] search["(search icon)"] new["+ New"]
-    owner["All (3 dots)"]:2 sort["(sort icon) Newest"]:2
-    pinnedtitle["Pinned"]:4
-    pin1["Thaise curry (clock) 35 min"]:2 pin2["Overnight oats (clock) 10 min"]:2
-    card1["Chicken satay with rice · (clock) 40 min · Dinner"]:4
-    menu["Sort by: Suggested · Recent · Newest · Oldest · Popular · A to Z · Z to A · Time (up) · Time (down)"]:4
+    columns 5
+    title["Recipes (12)"] people["(who's eating icon)"] filters["(filters icon)"] search["(search icon)"] new["+ New"]
+    owner["All (3 dots)"]:3 sort["(sort icon) Newest"]:2
+    pinnedtitle["Pinned"]:5
+    pin1["Thaise curry (clock) 35 min"]:3 pin2["Overnight oats (clock) 10 min"]:2
+    card1["Chicken satay with rice · (clock) 40 min · Dinner"]:5
+    menu["Sort by: Suggested · Recent · Newest · Oldest · Popular · A to Z · Z to A · Time (up) · Time (down)"]:5
 ```
 
 - **The line of buttons** (`.list-bar`): under the title, the search box and the filter chips, above the Pinned row. The whose-recipes button is at the left, the sort button at the right. The line shows with a list or a search, also with no results, so the buttons keep their place. The Find page has it with the sort button only.
