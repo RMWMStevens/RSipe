@@ -129,7 +129,7 @@ Source: the feature "Offline use: design and build", on 2026-12-20 and 2026-12-2
 **Decision:** yes: 502, 504 and Cloudflare's 520 to 527 and 530 count like 503 (Roel, 2026-12-22, from the autopilot question).
 
 **Alternatives**
-- **Yes (chosen):** the server or Cloudflare answers these when the app can't be reached. Record 11's health check then decides.
+- **Yes (chosen):** the server or Cloudflare answers these when the app can't be reached. The health check of [record 11](#11-does-one-failed-call-mark-the-whole-app-not-connected) then decides.
 - Leave it: only a network error, a time-out and 503 count.
 - Design it first.
 
@@ -147,7 +147,7 @@ Source: the feature "Offline use: design and build", on 2026-12-20 and 2026-12-2
 
 ## 14. Does sending photos get a time limit?
 
-**Decision:** no: the recipe photo and the photo import are sent without a limit, the one exception to record 10 (Roel, 2026-12-22, from the autopilot question).
+**Decision:** no: the recipe photo and the photo import are sent without a limit, the one exception to [record 10](#10-how-long-does-a-call-wait-for-an-answer) (Roel, 2026-12-22, from the autopilot question).
 
 **Alternatives**
 - **No limit (chosen):** a slow upload on mobile is not cut off.

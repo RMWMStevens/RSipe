@@ -9,17 +9,11 @@ namespace RSipe.App.Tests;
 /// </summary>
 public sealed partial class ClientLocalTimeTests
 {
-    private static readonly string[] Skipped = ["bin", "obj"];
-
     [Fact]
     public void NoBrowserCode_AsksDotNetForLocalTime()
     {
         var root = Repository.Root();
-        var offenders = new[] { "src/RSipe.Client", "src/RSipe.Lib" }
-            .SelectMany(folder => Directory.EnumerateFiles(Path.Combine(root, folder), "*.*", SearchOption.AllDirectories))
-            .Where(file => file.EndsWith(".cs", StringComparison.Ordinal) || file.EndsWith(".razor", StringComparison.Ordinal))
-            .Select(file => Path.GetRelativePath(root, file).Replace('\\', '/'))
-            .Where(file => !file.Split('/').Any(Skipped.Contains))
+        var offenders = Repository.SourceFiles("src/RSipe.Client", "src/RSipe.Lib")
             .SelectMany(file => File.ReadLines(Path.Combine(root, file))
                 .Select((line, index) => (line, number: index + 1))
                 .Where(entry => LocalTime().IsMatch(entry.line))

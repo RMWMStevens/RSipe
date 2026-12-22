@@ -37,7 +37,7 @@ sequenceDiagram
 
 ## A change that waits
 
-While a save of a recipe on the server waits, or is refused, the recipe page, cooking mode and the shopping list show the typed version (`DeviceView.Over`, laid over the server's answer or the copy at each read). Photos, the pin and what other members added stay the server's; their [variations](contributed-variations.md) point at lines and steps by position, so they are left out while the edit changes those (a shopping list that holds one says it is gone and uses the original until the save lands, and after that too when the edit leaves the variation [needing an update](contributed-variations.md)). What the server and the copy keep does not change ([record 16](../decisions/20261221-offline-use.md#16-which-version-do-pages-show-while-an-offline-edit-waits)). A save drops cooking mode's [kept place](cooking-mode-details.md#the-place-is-kept) of the recipe: its positions of lines and steps may no longer fit.
+While a save of a recipe on the server waits, or is refused, the recipe page, cooking mode and the shopping list show the typed version (`DeviceView.Over`, laid over the server's answer or the copy at each read). Photos, the pin and what other members added stay the server's; their [variations](contributed-variations.md) point at lines and steps by position, so they are left out while the edit changes those (a shopping list that holds one says it is gone and uses the original until the save lands, and after that too when the edit leaves the variation [needing an update](contributed-variations.md)). What the server and the copy keep does not change ([record 16 of Offline use](../decisions/20261221-offline-use.md#16-which-version-do-pages-show-while-an-offline-edit-waits)). A save drops cooking mode's [kept place](cooking-mode-details.md#the-place-is-kept) of the recipe: its positions of lines and steps may no longer fit.
 
 ## A recipe that changed elsewhere
 
@@ -78,7 +78,7 @@ When the create lands, the recipe goes on under the server's id: the shopping li
 
 The editor's ingredient field and the import's cups need the catalogue. The device keeps the ingredient names and the grams per cup (`KeptIngredients`), fetched in the background at most once a day, and also when no grams per cup are kept yet. Without a connection, or with no answer, the kept list is used.
 
-With a connection, the screens that need the ingredient names (the editor, the imports, the search filters, the food rules and the admin pages that pick an ingredient) share one list in memory, so it is asked once ([record 3 of Loading](../decisions/20261215-loading.md#3-does-the-app-keep-the-ingredient-list-in-memory)). It is asked again:
+With a connection, the screens that need the ingredient names (the editor, a contributed variation, the imports, the search filters, the food rules, a group's page and the admin pages that pick an ingredient) share one list in memory, so it is asked once ([record 3 of Loading](../decisions/20261215-loading.md#3-does-the-app-keep-the-ingredient-list-in-memory)). It is asked again:
 
 - after a call that can change it, also a failed one: create, save, publish or delete a recipe; add, save or remove a contributed variation; the admin's add, change and remove of an ingredient;
 - after a save that names ingredients of the list (food rules, a group's food rules, a new swap), also a refused one, so a screen opened after it has a list without a removed ingredient;
@@ -95,7 +95,7 @@ An answer that was on its way during such a change is shown but not kept. A new 
 
 A sign-out on a device with unsent work asks first, with the number of recipes, and "Sign out and delete". "Delete my account" deletes it too.
 
-A session that ends by itself (a sign-out on all devices, 180 days without use, a login that was turned off) keeps it ([record 15](../decisions/20261221-offline-use.md#15-what-happens-to-unsent-work-when-a-session-ends-by-itself)): it is set aside, shown to nobody, and comes back when the same member signs in again. A sign-in as another member deletes it.
+A session that ends by itself (a sign-out on all devices, 180 days without use, a login that was turned off) keeps it ([record 15 of Offline use](../decisions/20261221-offline-use.md#15-what-happens-to-unsent-work-when-a-session-ends-by-itself)): it is set aside, shown to nobody, and comes back when the same member signs in again. A sign-in as another member deletes it.
 
 The connection icon's panel says how many recipes wait.
 

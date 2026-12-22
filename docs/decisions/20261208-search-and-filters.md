@@ -166,7 +166,7 @@ Source: the features "Search box and basic filters", "Home page filters", "Bug l
 **Alternatives**
 - **Popover like the sort menu (chosen):** the sort menu's look and code, no dimmed page and no focus trap.
 - Modal sheet like the Share panel: dimmed page and a focus trap; the on-screen keyboard may cover the lower fields.
-- Panel under the search row (record 2): the first cards looked like part of the filters.
+- Panel under the search row ([record 2](#2-where-do-the-filters-show-on-the-start-screen)): the first cards looked like part of the filters.
 
 **Why:** cards right under the last filter line looked like part of the filters (Roel's row of the plan, 2026-12-14). **Undo:** cheap: client only.
 

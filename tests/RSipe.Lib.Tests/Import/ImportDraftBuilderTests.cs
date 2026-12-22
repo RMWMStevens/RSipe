@@ -18,6 +18,28 @@ public sealed class ImportDraftBuilderTests
     private static ImportDraft Build(ImportedRecipe recipe) =>
         ImportDraftBuilder.Build(recipe, Catalogue, new Dictionary<int, int> { [1] = 120 }, "en");
 
+    // "200 g paprika" is the vegetable in Dutch and the spice in English, so the id shows which language read the line.
+    [Theory]
+    [InlineData("en", "nl", "en", 1)]
+    [InlineData("nl", null, "en", 1)]
+    [InlineData(null, null, "nl", 1)]
+    [InlineData(null, null, "en", 2)]
+    public void Build_Paprika_IsReadInThePickedThenTheRecipeThenTheAppLanguage(
+        string? pageLanguage, string? pickedLanguage, string appLanguage, int id)
+    {
+        IngredientName[] peppers =
+        [
+            new(1, "rode paprika", null, "red pepper", null, ShortNames: "paprika"),
+            new(2, "paprikapoeder", null, "paprika", null),
+        ];
+        // No word here says which language it is, so only the three settings decide.
+        var recipe = new ImportedRecipe("", null, null, null, null, null, [new ImportedLine("200 g paprika", null)], [], pageLanguage);
+
+        var draft = ImportDraftBuilder.Build(recipe, peppers, new Dictionary<int, int>(), appLanguage, pickedLanguage);
+
+        Assert.Equal(id, draft.Lines[0].Ingredient?.Id);
+    }
+
     [Fact]
     public void Build_RecipeWithinTheLimits_FillsTheDraftAndTheReport()
     {

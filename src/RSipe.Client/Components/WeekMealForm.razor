@@ -148,7 +148,7 @@
     [Parameter]
     public WeekMeal? Meal { get; set; }
 
-    // The plans a new meal can go on; the first plan of the page is picked unless Plan says another.
+    // The plans a new meal can go on. Plan is the one picked at first; without it, the last one ("Only me").
     [Parameter]
     public IReadOnlyList<WeekPlan> Plans { get; set; } = [];
 

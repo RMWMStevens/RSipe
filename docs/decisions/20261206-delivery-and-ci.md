@@ -4,14 +4,14 @@ Source: project notes, the features "Bug list 2026-12-13" and "CI minutes: faste
 
 ## 1. How does a release reach the server?
 
-**Decision:** every push to main builds, tests, publishes and deploys over SSH with a key that runs only the deploy script. The script unpacks the release into its own folder, migrates, switches to it and checks health, switching back on failure (Roel, 2026-12-06 and 2026-12-07; alternatives from Roel, 2026-12-18).
+**Decision:** every push to main builds, tests, publishes and deploys over SSH with a key that runs only the deploy script. The script unpacks the release into a new folder, migrates, switches and checks health, switching back on failure (Roel, 2026-12-06 and 2026-12-07; alternatives from Roel, 2026-12-18).
 
 **Alternatives**
 - **Deploy over SSH from CI (chosen).**
 - No other options were weighed: Roel's wish.
-- Turned down: a GitHub environment (not on Free for a private repo), a rollback drill (CI's deploy-script test proves the same switch), one big wiring PR (reviewed files are safer).
+- Turned down: a GitHub environment (not on Free for private repos), a rollback drill (CI's script test proves the same switch), one big wiring PR (reviewed files are safer).
 
-**Why:** the deploy key can do nothing else, so the real limit is the server. Rollback moves only code, so a migration must work with the previous release.
+**Why:** the deploy key can do nothing else, so the server is the limit. Rollback moves only code, so migrations must work with the previous release. **Undo:** new job and script.
 
 **Replaced by** [record 19](#19-does-a-push-to-main-still-run-the-net-tests-and-the-format-check) (2026-12-21), in part: a push to main no longer runs the .NET tests or the format check.
 

@@ -14,7 +14,7 @@ Source: the features "Browser and tablet view" (records 1 to 5) and "Wide layout
 
 **Replaces** [record 14](#14-how-are-the-app-pages-laid-out-on-a-wide-screen) for these pages.
 
-**Replaced in part by** [records 6 to 8](#6-how-does-the-admin-ingredients-page-use-a-wide-screen) (2026-12-18): the admin pages too.
+**Replaced by** [records 6 to 8](#6-how-does-the-admin-ingredients-page-use-a-wide-screen) (2026-12-18), in part: the admin pages too.
 
 ## 2. From what screen size does the wide layout start?
 
@@ -49,7 +49,7 @@ Source: the features "Browser and tablet view" (records 1 to 5) and "Wide layout
 
 **Why:** there are only three top-level buttons. **Undo:** nothing to undo.
 
-**Replaced in part by** [record 12](#12-how-wide-are-the-top-bars-logo-and-buttons-on-a-big-screen) (2026-12-21): the bar keeps its contents, but the logo and buttons keep to the 72rem width on a big screen.
+**Replaced by** [record 12](#12-how-wide-are-the-top-bars-logo-and-buttons-on-a-big-screen) (2026-12-21), in part: the bar keeps its contents, but the logo and buttons keep to the 72rem width on a big screen.
 
 ## 5. Is there a real tablet or foldable to check on?
 
@@ -73,7 +73,7 @@ Source: the features "Browser and tablet view" (records 1 to 5) and "Wide layout
 
 **Why:** the form stays in view next to a long list. **Undo:** medium: the page code and CSS.
 
-**Replaces** [record 1](#1-which-screens-get-a-wide-layout) in part.
+**Replaces** [record 1](#1-which-screens-get-a-wide-layout), in part, and [record 14](#14-how-are-the-app-pages-laid-out-on-a-wide-screen), in part.
 
 ## 7. How does the admin Swaps page use a wide screen?
 
@@ -86,7 +86,7 @@ Source: the features "Browser and tablet view" (records 1 to 5) and "Wide layout
 
 **Why:** the same split as the other wide pages. **Undo:** easy: CSS.
 
-**Replaces** [record 1](#1-which-screens-get-a-wide-layout) in part.
+**Replaces** [record 1](#1-which-screens-get-a-wide-layout), in part, and [record 14](#14-how-are-the-app-pages-laid-out-on-a-wide-screen), in part.
 
 ## 8. How does the admin People page use a wide screen?
 
@@ -99,7 +99,7 @@ Source: the features "Browser and tablet view" (records 1 to 5) and "Wide layout
 
 **Why:** the same split as Swaps. **Undo:** easy: CSS.
 
-**Replaces** [record 1](#1-which-screens-get-a-wide-layout) in part.
+**Replaces** [record 1](#1-which-screens-get-a-wide-layout), in part, and [record 14](#14-how-are-the-app-pages-laid-out-on-a-wide-screen), in part.
 
 ## 9. Do the other pages get the wide layout now?
 

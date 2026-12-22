@@ -243,7 +243,7 @@
   <data name="BlockSwapped" xml:space="preserve">
     <value>Vervangen: {0} → {1} ({2})</value>
   </data>
-  <data name="SwapShowOriginal" xml:space="preserve">
+  <data name="SwapShowWithout" xml:space="preserve">
     <value>Zonder vervangers tonen</value>
   </data>
   <data name="SwapShowSwaps" xml:space="preserve">

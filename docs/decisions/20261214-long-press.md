@@ -40,6 +40,7 @@ Source: the features "Buttons: no text selection on long press", 2026-12-14, "Ap
 **Why:** no press should open a new tab. **Undo:** easy: the `a[href]` part of the `contextmenu` listener in `app.js`.
 
 **Replaces** [record 2](#2-what-does-a-long-press-on-a-link-styled-as-a-button-do), for text links.
+
 **Replaced by** [record 7](#7-what-do-ctrl-and-shift-click-do) (2026-12-22), in part: Ctrl and Shift click.
 
 ## 4. What does a long press on a picture do?

@@ -34,6 +34,8 @@ public sealed class SessionEndTests
     private readonly RecipeCopyStore _copies;
     private readonly RecipeMemory _memory = new();
     private readonly KeptIngredients _ingredients;
+    private readonly FakePhotoFiles _photoFiles = new();
+    private readonly PendingPhotoStore _photos;
     private readonly AccountStore _account;
 
     public SessionEndTests()
@@ -44,13 +46,10 @@ public sealed class SessionEndTests
         _shopping = new ShoppingStore(_storage);
         _copies = new RecipeCopyStore(_copyBackend, NullLogger<RecipeCopyStore>.Instance);
         _ingredients = new KeptIngredients(_storage);
+        _photos = new PendingPhotoStore(_storage, _photoFiles);
         _account = new AccountStore(_storage, _list, _editor, _timers, _cooking, _search, _find, _food, _shopping, _copies, _memory,
-            new EatingChoice(_storage, _food, _list, _search, _find), RecipeKit.Device(_storage), _ingredients,
-            _photos = new PendingPhotoStore(_storage, _photoFiles));
+            new EatingChoice(_storage, _food, _list, _search, _find), RecipeKit.Device(_storage), _ingredients, _photos);
     }
-
-    private readonly FakePhotoFiles _photoFiles = new();
-    private readonly PendingPhotoStore _photos;
 
     [Theory]
     [InlineData(true, 1)]

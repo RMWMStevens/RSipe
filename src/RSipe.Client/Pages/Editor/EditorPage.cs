@@ -433,10 +433,11 @@ public abstract class EditorPage : ComponentBase, IDisposable
             {
                 case ApiOutcome.Ok:
                     // The recipe is saved either way; a photo that failed keeps the page, with "Try again".
+                    var photosChange = Editor.Dish.HasPending || Editor.Box.HasPending || Draft.BoxPhotoFromProduct;
                     var photosDone = await ApplyPhotosAsync();
-                    // The copy on the device follows the save and the photo change that came with it. A photo call that
-                    // answers 401 ends the session and closes the editor: no recipe to refresh then.
-                    if (Editor.Id is { } savedId)
+                    // Outbox refreshes the copy on the device after the save; a photo change here needs one more. A photo
+                    // call that answers 401 ends the session and closes the editor: no recipe to refresh then.
+                    if (photosChange && Editor.Id is { } savedId)
                     {
                         _ = Copies.RefreshAsync(savedId);
                     }

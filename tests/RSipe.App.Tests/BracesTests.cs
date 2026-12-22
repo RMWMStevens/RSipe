@@ -10,16 +10,13 @@ namespace RSipe.App.Tests;
 /// </summary>
 public sealed partial class BracesTests
 {
-    private static readonly string[] Skipped = ["bin", "obj", "Migrations", "node_modules"];
+    private static readonly string[] Skipped = ["Migrations", "node_modules"];
 
     [Fact]
     public void EveryBodyWithoutBraces_IsAnExit()
     {
         var root = Repository.Root();
-        var offenders = new[] { "src", "tests" }
-            .SelectMany(folder => Directory.EnumerateFiles(Path.Combine(root, folder), "*.*", SearchOption.AllDirectories))
-            .Where(file => file.EndsWith(".cs", StringComparison.Ordinal) || file.EndsWith(".razor", StringComparison.Ordinal))
-            .Select(file => Path.GetRelativePath(root, file).Replace('\\', '/'))
+        var offenders = Repository.SourceFiles("src", "tests")
             .Where(file => !file.Split('/').Any(Skipped.Contains))
             .SelectMany(file => Offenders(File.ReadAllLines(Path.Combine(root, file))).Select(line => $"{file}:{line}"))
             .ToList();

@@ -31,7 +31,9 @@ public sealed class AccountOrchestrator(
     /// <summary>
     /// Clears the member's name and email address and keeps the row, so their published recipes
     /// and the variations they added show "former member". Ends their sessions, and deletes their codes, invites, drafts,
-    /// food rules, pins, adds, views, photo import jobs, notes about replaced ingredients, their own week plan and group memberships (so the view counts of other recipes drop a little, and a group they were the last member of is gone), and clears their diet, default group and shopping days. Returns <see langword="false"/> when there is no such member.
+    /// food rules, pins, adds, views, photo import jobs, notes about replaced ingredients, their own week plan and group
+    /// memberships (so the view counts of other recipes drop a little, and a group they were the last member of is gone),
+    /// and clears their diet, default group and shopping days. Returns <see langword="false"/> when there is no such member.
     /// </summary>
     public async Task<bool> RemoveAsync(int userId, CancellationToken cancellationToken)
     {

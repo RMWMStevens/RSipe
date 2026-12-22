@@ -56,6 +56,25 @@ public sealed partial class PageMarkupRulesTests
     public void ScanningPage_BlocksAReload(string page) =>
         Assert.Contains("<div class=\"page-top no-pull-refresh\">", File.ReadAllText(Path.Combine(Client, "Scanning", page)), StringComparison.Ordinal);
 
+    // Food rules can hold health data, so the "Leave out" line of cooking mode stays off paper (docs/features/printing.md).
+    [Fact]
+    public void CookingLeaveOutLine_IsNotPrinted() =>
+        Assert.Contains(
+            "class=\"food-cook-leave-out no-print\"",
+            File.ReadAllText(Path.Combine(Client, "Components", "CookingStepBody.razor")),
+            StringComparison.Ordinal);
+
+    // The session ends before the page leaves, so Home shows the sign-in form and not the member's data.
+    [Fact]
+    public void ImportJobPage_OnSignedOut_EndsTheSessionBeforeItLeaves()
+    {
+        var page = File.ReadAllText(Path.Combine(Client, "Pages", "ImportJobPage.razor"));
+        var ended = page.IndexOf("await Account.SessionEndedAsync();", StringComparison.Ordinal);
+        var left = page.IndexOf("Navigation.BackOrTo(\"\")", StringComparison.Ordinal);
+
+        Assert.True(ended >= 0 && left > ended);
+    }
+
     [GeneratedRegex("^@page ", RegexOptions.Multiline)]
     private static partial Regex PageLine();
 

@@ -81,5 +81,6 @@ The check covers the recipe as a whole, and each variation as the cook reads it 
 
 - `src/RSipe.Client/Components/MissingIngredients.razor`, `src/RSipe.Client/wwwroot/css/editor-fields-and-notices.css` (the editor rules and the "missing-ingredients" block)
 - The short words: `src/RSipe.DAL/Seed/20261213-short-names.csv`, `ShortNamesSeed.cs`, `ShortNamesSeedRow.cs`, `src/RSipe.DAL/Migrations/20261213115942_AddIngredientShortNames.cs`; `tests/RSipe.App.Tests/ShortNamesSeedTests.cs`, `tests/RSipe.Lib.Tests/Recipes/ShortNamesTests.cs`
+- The words of the Dutch kitchen ingredients: `src/RSipe.DAL/Seed/20261222-dutch-short-names.csv`, `src/RSipe.DAL/Migrations/20261222071940_AddDutchIngredients.cs`
 - The matching: `src/RSipe.Lib/Recipes/IngredientMentions.cs`, `IngredientMention.cs`, `IngredientCoverage.cs`, `CoverageIngredient.cs`
 - `tests/RSipe.Lib.Tests/Recipes/IngredientMentionsTests.cs`, `tests/RSipe.Lib.Tests/Text/TextNormalizerTests.cs`, `tests/RSipe.App.Tests/VariationDraftTests.cs` (`MissingByTab`)

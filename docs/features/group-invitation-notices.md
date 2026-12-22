@@ -1,6 +1,6 @@
 # Group invitation notices
 
-A person who is invited to a [group](groups.md) sees it where the app opens: a line on the start screen and a number on the account button. A device that turned it on also gets a Web Push notification when the invitation is made, with Accept and Decline in it. An invited person sees only the group's name and the names of the people who accepted. Decisions: [Groups](../decisions/20261214-groups.md) records 23 to 26.
+A person who is invited to a [group](groups.md) sees it where the app opens: a line on the start screen and a number on the account button. A device that turned it on also gets a Web Push notification when the invitation is made, with Accept and Decline in it. An invited person sees only the group's name and the names of the people who accepted. Decisions: [records 23](../decisions/20261214-groups.md#23-where-does-a-waiting-group-invitation-show) to [26 of Groups](../decisions/20261214-groups.md#26-what-does-the-invitation-notification-say-and-offer).
 
 ## What a member sees
 

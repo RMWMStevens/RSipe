@@ -17,8 +17,9 @@ namespace RSipe.Client.Services;
 /// so a page can show the right text for each outcome. Scoped like the HttpClient it uses.
 /// </summary>
 /// <remarks>
-/// A call that changes a recipe (a save, a publish, a delete, a pin, an unpin, an add, a removal of an add, a photo, a contributed variation) drops the recipe from
-/// <paramref name="memory"/> once it is done, also when it failed: the server may have applied it. A call that can change which
+/// A call that changes a recipe (a save, a publish, a delete, a pin, an unpin, an add, a removal of an add, a photo, a
+/// contributed variation, closing the notes about replaced ingredients) drops the recipe from <paramref name="memory"/> once it
+/// is done, also when it failed: the server may have applied it. A call that can change which
 /// ingredients the member sees (a recipe create, save, publish or delete, a contributed variation) drops the ingredient list
 /// in memory the same way (<see cref="KeptIngredients.DropAfterAsync"/>).
 /// </remarks>

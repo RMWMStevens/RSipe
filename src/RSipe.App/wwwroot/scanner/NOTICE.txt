@@ -11,4 +11,6 @@ barcode reader, and only from rsipe.com.
 The package's own default loads the wasm file from a CDN. RSipe never uses that: js/barcode.js in the app sets
 locateFile to this folder (tests/js/barcode.test.mjs checks it).
 
-To update: take the same three files from a newer zxing-wasm release, then change the version here and in docs/features/barcode-scan.md.
+To update: take the same three files from a newer zxing-wasm release, then change the version here, in
+docs/features/barcode-scan.md and in THIRD-PARTY-NOTICES.md (with the zxing-cpp commit and the licence texts of the parts
+compiled in).

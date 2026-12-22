@@ -72,10 +72,6 @@ The swaps are catalogue data every member may read. Which swaps a member's rules
 
 `RuleLookup` reads, with the rules, the ids of the ingredients that have a swap whose new ingredient passes the rules (one query, empty when the member has no avoid rule). A recipe line breaks the rules as before (`Breaks`); `BreaksWithoutSwap` adds "and no fitting swap". `FitsWithSwaps` is true when some line breaks and none is left without a swap, and `fits=1` leaves out the recipes with a line left without a swap. Both are in the one list query.
 
-## Size and start
-
-The feature adds a page and a few components to the client. The download size and the start time are in the PR's Verification.
-
 ## Tests
 
 `tests/RSipe.Lib.Tests/Swaps/RecipeSwapsTests.cs` (pick, amount, overlay on variations, tips, Make it builder, offer and pill map, rules), `tests/RSipe.App.Tests/SwapApiTests.cs`, `SwapSeedTests.cs`, `SwapMigrationTests.cs`, `SwapListTests.cs`, `SwapStoreTests.cs`, `MakeItOfferTests.cs` (who gets which Make it option, and its address).

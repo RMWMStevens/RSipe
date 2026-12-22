@@ -255,6 +255,19 @@ test_gives_up_on_an_upload_that_never_ends() {
     expect "no staging folder or upload left" equals "$(leftovers)" ""
 }
 
+test_refuses_an_upload_that_is_cut_off() {
+    make_release good healthy
+    deploy "deploy ${RELEASE_1}" "${work}/good.tar.gz"
+    head -c $(($(stat -c %s "${work}/good.tar.gz") / 2)) "${work}/good.tar.gz" > "${work}/cut.tar.gz"
+    deploy "deploy ${RELEASE_2}" "${work}/cut.tar.gz"
+
+    expect "exit code 1" equals "$code" 1
+    expect "the reason is given" contains "$out" "the upload can't be unpacked, it may be cut off; the live release was not changed"
+    expect "the release before is still live" equals "$(live)" "$RELEASE_1"
+    expect "no folder for the cut off release" equals "$(releases)" "$RELEASE_1"
+    expect "no staging folder or upload left" equals "$(leftovers)" ""
+}
+
 test_refuses_without_data_folder() {
     make_release good healthy
     rmdir "${home}/app/data"
@@ -336,6 +349,7 @@ run_test test_refuses_an_existing_release
 run_test test_refuses_an_empty_upload
 run_test test_refuses_an_oversized_upload
 run_test test_gives_up_on_an_upload_that_never_ends
+run_test test_refuses_an_upload_that_is_cut_off
 run_test test_refuses_without_data_folder
 run_test test_keeps_the_newest_three_releases
 run_test test_never_deletes_the_live_release

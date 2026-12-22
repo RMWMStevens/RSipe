@@ -16,8 +16,10 @@ name: CI
 #
 # A push that changes only files in docs/, Markdown files or tools/ starts no run: none of them is
 # a build input, so it builds and deploys nothing new. (The tests in tools/ run on the PC before a
-# merge; start-time.yml also runs those of measure-start and chrome-profile when a PR gets the start-time label.) One that also changes other files still runs.
-# The exception is THIRD-PARTY-NOTICES.md: the server holds it (RSipe.App.csproj), so a change to it runs and deploys.
+# merge; start-time.yml also runs those of measure-start and chrome-profile when a PR gets the
+# start-time label.) One that also changes other files still runs.
+# The exception is THIRD-PARTY-NOTICES.md: the server holds it (RSipe.App.csproj), so a change to
+# it runs and deploys.
 on:
   push:
     branches: [main]
@@ -222,9 +224,8 @@ jobs:
         run: node .github/scripts/strip-comments.mjs --check out/wwwroot/app _framework
 
       # Framework-dependent, as the app. The bundle runs the app's startup, which stops without a
-      # connection string.
-      # rsipe-com-migrate.service sets the real one on the server. --no-build: the build and publish
-      # steps above compiled the projects already.
+      # connection string. rsipe-com-migrate.service sets the real one on the server. --no-build:
+      # the build and publish steps above compiled the projects already.
       - name: Build the migration bundle
         if: env.LIGHT_RUN != 'true'
         env:

@@ -256,11 +256,11 @@
     // ingredient is offered unless one has the same name.
     private List<Option> Suggest(string query)
     {
-        if (TextNormalizer.Normalize(query).Length == 0)
+        var wanted = TextNormalizer.Normalize(query);
+        if (wanted.Length == 0)
             return [];
 
         var found = IngredientMatch.Find(Catalogue, query, Label, out var same).ToList();
-        var wanted = TextNormalizer.Normalize(query);
         if (Paprika(wanted) is { } meant)
         {
             found.Remove(meant);

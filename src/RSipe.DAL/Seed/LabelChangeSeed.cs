@@ -27,10 +27,7 @@ public static class LabelChangeSeed
     {
         foreach (var row in Read(fileName))
         {
-            var name = row.NameEnNormalized.Replace("'", "''", StringComparison.Ordinal);
-            migrationBuilder.Sql(
-                $"UPDATE \"Ingredients\" SET \"Diet\" = {(int)row.Diet}, \"Allergens\" = {(int)row.Allergens} WHERE \"NameEnNormalized\" = '{name}' AND \"EditedByAdminAt\" IS NULL " +
-                $"AND NOT EXISTS (SELECT 1 FROM \"RemovedIngredients\" WHERE \"NameEnNormalized\" = '{name}');");
+            SeedSql.UpdateUnedited(migrationBuilder, row.NameEnNormalized, $"\"Diet\" = {(int)row.Diet}, \"Allergens\" = {(int)row.Allergens}");
         }
     }
 
