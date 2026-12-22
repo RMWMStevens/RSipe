@@ -50,6 +50,8 @@ test('fitCount: a width that holds eight chips and "…" on two lines gives eigh
 function fakeBrowser({ lineWidth = 328, chipWidths = widths, moreWidth = 44, connected = true, scale = 1 } = {}) {
     const calls = { observed: 0, disconnected: 0 };
     let resize = null;
+    const frames = [];
+    const draw = () => frames.splice(0).forEach(frame => frame());
     const chips = [...chipWidths, moreWidth].map(width => ({ getBoundingClientRect: () => ({ width: width * scale }) }));
     const row = { isConnected: connected, clientWidth: lineWidth, offsetWidth: lineWidth, getBoundingClientRect: () => ({ width: lineWidth * scale }) };
     const measureRow = { isConnected: connected, children: chips };
@@ -62,8 +64,10 @@ function fakeBrowser({ lineWidth = 328, chipWidths = widths, moreWidth = 44, con
             observe() { calls.observed++; }
             disconnect() { calls.disconnected++; }
         },
+        requestAnimationFrame: callback => frames.push(callback),
     };
-    return { env, row, calls, resize: () => resize() };
+    // resize: the observer reports a new width, and the next frame is drawn.
+    return { env, row, calls, resize: () => { resize(); draw(); }, report: () => resize(), draw };
 }
 
 test('observe: tells the callback the count at once', () => {
@@ -104,6 +108,33 @@ test('observe: a resize with the same count calls nothing, a new count calls onc
     resize();
 
     assert.deepEqual(counts, [5, 9]);
+});
+
+test('observe: a new width is measured in the next frame, not inside the observer\'s call', () => {
+    const { env, row, report, draw } = fakeBrowser();
+    const counts = [];
+    create(env).observe('types-row', 'types-measure', count => counts.push(count));
+
+    row.clientWidth = 640;
+    report();
+    assert.deepEqual(counts, [5]);
+    draw();
+
+    assert.deepEqual(counts, [5, 9]);
+});
+
+test('stop: a frame that waits does nothing', () => {
+    const { env, row, report, draw } = fakeBrowser();
+    const counts = [];
+    const script = create(env);
+    script.observe('types-row', 'types-measure', count => counts.push(count));
+
+    row.clientWidth = 1000;
+    report();
+    script.stop();
+    draw();
+
+    assert.deepEqual(counts, [5]);
 });
 
 test('observe: a missing row or measuring row does nothing', () => {

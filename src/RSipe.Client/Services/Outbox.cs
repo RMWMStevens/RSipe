@@ -470,10 +470,12 @@ public sealed class Outbox(
             // Kept before the call: an app that closes during it then knows the call may have landed.
             recipe.Unanswered = body;
             store.Put(recipe);
+            // Before the call: a sign-out during it must keep nothing of this member in the copies.
+            var epoch = copies.Epoch;
             var result = id < 0 ? await recipes.CreateAsync(body) : await recipes.SaveAsync(id, body);
             if (result.Outcome == ApiOutcome.Ok)
             {
-                id = Landed(id, body, resent, result.Value!);
+                id = Landed(id, body, resent, result.Value!, epoch);
                 last = result;
                 continue;
             }
@@ -529,7 +531,7 @@ public sealed class Outbox(
     }
 
     // Returns the id the recipe has from now on.
-    private int Landed(int id, RecipeSave body, bool resent, RecipeDetails landed)
+    private int Landed(int id, RecipeSave body, bool resent, RecipeDetails landed, int epoch)
     {
         // A create sent again answers with the recipe as it is now, which may have been changed elsewhere since. What is
         // saved next then goes on the first version, so that change is not written over: the server refuses the save.
@@ -579,7 +581,7 @@ public sealed class Outbox(
             _ = importJobs.RemoveAsync(jobId);
         }
 
-        _ = copies.RefreshAsync(landed.Id);
+        _ = copies.RefreshAsync(landed, epoch);
         if (id < 0)
         {
             Created?.Invoke(id, landed.Id);

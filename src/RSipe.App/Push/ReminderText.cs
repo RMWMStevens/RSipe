@@ -18,8 +18,9 @@ public static class ReminderText
     // the body has a budget of bytes as written, with room left for the title.
     private const int BodyBytesMax = 3000;
 
+    // Check new push words on a phone first (see ImportNoticeText): Chrome can show "Possible spam" in place of some.
     public static string Title(string language) =>
-        language == "nl" ? "Voor morgen: van vriezer naar koelkast" : "For tomorrow: freezer to fridge";
+        language == "nl" ? "Voor morgen, van de vriezer naar de koelkast" : "For tomorrow, move from the freezer to the fridge";
 
     /// <summary>
     /// One line per thing to move. With more than one plan, each plan's lines come under its name. A last line "…" says

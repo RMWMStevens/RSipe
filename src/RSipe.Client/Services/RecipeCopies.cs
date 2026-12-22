@@ -134,6 +134,38 @@ public sealed class RecipeCopies(
         }
     }
 
+    /// <summary>
+    /// Which member's copies these are (<see cref="RecipeCopyStore.Epoch"/>): read before a save or publish is sent, for
+    /// <see cref="RefreshAsync(RecipeDetails, int)"/>.
+    /// </summary>
+    public int Epoch => store.Epoch;
+
+    /// <summary>
+    /// After a save or publish: keeps the server's answer as the copy at once, so a connection that drops now leaves the saved
+    /// version on the device, then fetches as <see cref="RefreshAsync(int)"/> does. Does nothing after a sign-out since <paramref name="epoch"/>.
+    /// </summary>
+    public async Task RefreshAsync(RecipeDetails saved, int epoch)
+    {
+        if (store.IsBroken || epoch != store.Epoch)
+            return;
+
+        // The answer to a save lacks the pin, the added mark, the replaced-ingredient notes and the translation. The first three
+        // come from the list and the old copy; the translation belongs to the old text. A copy of this version or a newer one
+        // holds more than the answer, so it stays.
+        var copy = await store.GetAsync(saved.Id);
+        if (copy is null || copy.Version < saved.Version)
+        {
+            await store.PutAsync(
+                WithListPin(saved with { IsPinned = copy?.IsPinned ?? false, IsAdded = copy?.IsAdded ?? false, ReplacedIngredients = copy?.ReplacedIngredients }),
+                epoch);
+        }
+
+        if (epoch == store.Epoch)
+        {
+            await RefreshAsync(saved.Id);
+        }
+    }
+
     /// <summary>Fetches the recipe and keeps it as its copy, after a save or a photo change on this device.</summary>
     public async Task RefreshAsync(int id)
     {

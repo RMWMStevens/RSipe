@@ -9,7 +9,7 @@ namespace RSipe.Lib.Import;
 /// Reads one ingredient line such as "1 1/2 cups plain flour, sifted": amount, unit, ingredient and
 /// note. It matches the name exactly (ignoring case, accents, and singular or plural, in either
 /// language) with the catalogue, or with a short name that only one ingredient has, turns US units into metric ones and keeps what it can't read as a
-/// name for the author to check. A word such as "can" or "pak" is a count and goes into the note. "paprika" follows
+/// name for the author to check. A word such as "can" or "pak" goes into the note, as a count or after a weight. "paprika" follows
 /// <see cref="PaprikaWord"/>. One parser serves every way of importing.
 /// </summary>
 public sealed class IngredientLineParser
@@ -168,6 +168,20 @@ public sealed class IngredientLineParser
         var (name, note) = SplitNote(text[index..]);
         if (name.Length == 0 || LooksLikeLeftoverAmount(name))
             return Unread(text);
+
+        // "400 g can chopped tomatoes", "1 (400 g) tin tomatoes": a count word after the weight or the bracket. The amount and
+        // unit stay, and the word goes into the note, when the rest is a known name and the whole is not.
+        if (amount is not null && countWord.Length == 0 && unit is Unit.None or Unit.Gram or Unit.Kilogram or Unit.Millilitre or Unit.Litre
+            && !IsKnownName(name))
+        {
+            var wordEnd = 0;
+            if (TryReadUnitWord(name, ref wordEnd, out var pack) && pack.InNote && name[SkipOf(name, SkipSpaces(name, wordEnd))..] is var rest
+                && IsKnownName(rest))
+            {
+                // With a weight, a word such as "slice" needs no mark: the weight is the amount.
+                (countWord, name, check) = (name[..wordEnd], rest, check || (unit == Unit.None && pack.Check));
+            }
+        }
 
         var normalized = TextNormalizer.Normalize(name);
         var wanted = PaprikaWord.Lookup(normalized, unit, amount is not null && countWord.Length == 0, _language);

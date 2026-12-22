@@ -247,6 +247,46 @@ public sealed class RecipeCopiesTests : RecipeCopiesBase
     }
 
     [Fact]
+    public async Task RefreshAsync_SavedAnswer_IsKeptWhenTheFetchFails_WithThePinAndTheNotes()
+    {
+        ServerHolds((1, 1));
+        _api.Recipes[1] = RecipeKit.Details(1) with { ReplacedIngredients = [new("Butter", "Margarine", null)] };
+        await _copies.SyncAsync();
+        _list.Change(1, listed => listed with { PinnedAt = DateTime.UtcNow });
+        _api.Mode = ApiMode.Offline;
+
+        await _copies.RefreshAsync(RecipeKit.Details(1, version: 2, name: "Saved"), _copies.Epoch);
+
+        var copy = (await _copies.GetAsync(1)).Value!;
+        Assert.Equal(("Saved", 2, true), (copy.Name, copy.Version, copy.IsPinned));
+        Assert.Equal("Butter", Assert.Single(copy.ReplacedIngredients!).Was);
+    }
+
+    // An answer to a save has no translation and no notes, so it never replaces a copy of the same version.
+    [Fact]
+    public async Task RefreshAsync_SavedAnswer_LeavesACopyOfTheSameVersion()
+    {
+        ServerHolds((1, 2));
+        await _copies.SyncAsync();
+        _api.Mode = ApiMode.Offline;
+
+        await _copies.RefreshAsync(RecipeKit.Details(1, version: 2, name: "Other"), _copies.Epoch);
+
+        Assert.Equal("Soup", (await _copies.GetAsync(1)).Value!.Name);
+    }
+
+    [Fact]
+    public async Task RefreshAsync_SavedAnswerAfterASignOut_KeepsNothing()
+    {
+        var epoch = _copies.Epoch;
+        await _store.ClearAsync();
+
+        await _copies.RefreshAsync(RecipeKit.Details(1), epoch);
+
+        Assert.Null(await _store.GetAsync(1));
+    }
+
+    [Fact]
     public async Task GetAsync_ApiAnswers_KeepsTheRecipeInMemoryWithTheListsPinState()
     {
         ServerHolds((1, 1));

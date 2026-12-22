@@ -3,9 +3,12 @@
 @inject RecipeCopies Copies
 @inject AccountStore Account
 @inject IStringLocalizer<IngredientStrings> Words
+@inject IStringLocalizer<Strings> Text
+@inject ApiStatus Api
+@implements IDisposable
 
 @* The note an author sees once, under the description, after the admin replaced an ingredient in their recipe or contributed variation.
-   OK closes it for good; Change opens the line to edit. Docs: docs/features/admin-ingredients.md. *@
+   OK closes it for good, and is off while the app is offline; Change opens the line to edit. Docs: docs/features/admin-ingredients.md. *@
 
 <div role="status">
     @if (Notes.Count > 0 && !_closed)
@@ -16,12 +19,16 @@
                 <p>@Sentence(note)</p>
             }
             <div class="field-row">
-                <button type="button" class="button button-outline" aria-label="@Words["ReplacedOkLabel"]" aria-disabled="@(_busy ? "true" : null)" @onclick="CloseAsync">@Words["ReplacedOk"]</button>
+                <button type="button" class="button button-outline" aria-label="@Words["ReplacedOkLabel"]" aria-disabled="@(_busy || Api.IsUnreachable ? "true" : null)" @onclick="CloseAsync">@Words["ReplacedOk"]</button>
                 @foreach (var note in Notes)
                 {
                     <a class="button button-outline" href="@ChangeAddress(note)" aria-label="@Words["ReplacedChangeLabel", note.Now]">@Words["ReplacedChange"]</a>
                 }
             </div>
+            @if (Api.IsUnreachable)
+            {
+                <p class="note">@Text["NeedsConnection"]</p>
+            }
             @if (_failed)
             {
                 <p>@Words["ReplacedFailed"]</p>
@@ -72,8 +79,19 @@
     private string ChangeAddress(IngredientReplaced note) =>
         note.VariationId is { } variation ? $"recipes/{RecipeId}/variations/{variation}/edit" : $"recipes/{RecipeId}/edit/ingredients";
 
+    protected override void OnInitialized() => Api.Changed += OnApiChanged;
+
+    public void Dispose() => Api.Changed -= OnApiChanged;
+
+    private void OnApiChanged() => _ = InvokeAsync(StateHasChanged);
+
     private async Task CloseAsync()
     {
+        if (_busy || Api.IsUnreachable)
+        {
+            return;
+        }
+
         _busy = true;
         _failed = false;
         try
