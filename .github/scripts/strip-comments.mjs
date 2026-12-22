@@ -35,8 +35,8 @@ function keepsComment(text, isBlock) {
 // check mode does not count it.
 const SDK_VERSION_STAMP = /^\/\* Manifest version: .* \*\/\r?\n/;
 
-// Strips the comments of one CSS file. CSS has /* */ comments and strings; url() and
-// content: "/*" must survive, so strings are lexed.
+// Strips the comments of one CSS file. CSS has /* */ comments and strings, so strings are lexed.
+// Quote a url() that holds /*.
 export function stripCss(source) {
     return stripWith(source, lexCss);
 }
@@ -85,7 +85,12 @@ function stripWith(source, lex, state) {
             out = out.slice(0, out.length - (span.start - lineStart));
             cursor = lineEnd < source.length ? lineEnd + 1 : lineEnd;
         } else {
-            // Only the comment characters go; the surrounding text and whitespace stay.
+            // Only the comment characters go; the surrounding text and whitespace stay. A line break
+            // inside the comment stays, as JS reads "return" and a line break as a full statement. A
+            // space takes its place where two words would join (return/**/x, margin:0/**/auto), and
+            // nowhere else: in CSS .a/**/.b is one selector, not two.
+            if (source.slice(span.start, span.end).includes('\n')) out += '\n';
+            else if (/[\w$%+-]$/.test(before) && /^[\w$+-]/.test(after)) out += ' ';
             cursor = span.end;
         }
     }
@@ -273,7 +278,7 @@ function lexJs(source, i, state) {
 }
 
 function regexAllowed(prev) {
-    return prev === 'operator' || prev === 'start' || prev === 'template';
+    return prev === 'operator' || prev === 'start';
 }
 
 // Lexes template literal text from index i: escapes, the closing backtick and the ${ that opens
@@ -360,7 +365,7 @@ export function main(args) {
     } else {
         const [sourceDir, outDir] = args;
         if (!sourceDir || !outDir || !existsSync(sourceDir)) {
-            console.error('strip-comments: usage: node strip-comments.mjs <source dir> <output dir> | --check <dir>');
+            console.error('strip-comments: usage: node strip-comments.mjs <source dir> <output dir> | --check <dir> [skip]');
             process.exit(2);
         }
         const files = listFiles(sourceDir);

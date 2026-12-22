@@ -9,7 +9,7 @@ name: CI
 #   gh workflow run ci.yml --ref <branch>
 #
 # That run builds everything. A change only in deploy/ can use the light run instead, which runs only
-# shellcheck and the tests of deploy/ (about 1 billed minute, not 6 to 11):
+# shellcheck and the tests of deploy/ (about 1 billed minute, not 15 to 19):
 #
 #   gh workflow run ci.yml --ref <branch> -f checks=linux
 #
@@ -60,7 +60,7 @@ jobs:
   build:
     name: build
     runs-on: ubuntu-latest
-    timeout-minutes: 20
+    timeout-minutes: 30
     env:
       # "true" only for a run by hand on another branch with checks=linux. A step with
       # "if: env.LIGHT_RUN != 'true'" is skipped then. On main this is always "false".
@@ -181,6 +181,11 @@ jobs:
       - name: Check the download size of /app
         if: env.LIGHT_RUN != 'true'
         run: bash .github/scripts/check-download-size.sh out
+
+      # The strip hook uses internal names of the SDK: an SDK update could switch it off unseen.
+      - name: Check the publish holds no comments
+        if: env.LIGHT_RUN != 'true'
+        run: node .github/scripts/strip-comments.mjs --check out/wwwroot/app _framework
 
       # Framework-dependent, as the app. The bundle runs the app's startup, which stops without a
       # connection string.
