@@ -1,0 +1,51 @@
+@using RSipe.Lib.Text
+@implements IDisposable
+@inject AccountStore Account
+@inject NavigationManager Navigation
+@inject IStringLocalizer<Strings> Text
+
+@* The bottom bar with the five main places, while someone is signed in. It is always in the page: css/navigation.css
+   shows it only with the Navigation setting "Bottom bar" in a window under 840 x 480 (js/app.js sets data-nav), and the
+   other rules of that setting look for it. On the editor forms and in cooking mode it is hidden. Week, Shopping and You
+   are the header's own buttons with their word, so their counts stay in one place. *@
+
+@if (Account.IsSignedIn)
+{
+    <nav class="tab-bar" aria-label="@Text["MainNavigation"]" hidden="@MainNavigation.HidesBar(Path)">
+        <a class="tab" href="" aria-current="@MainNavigation.CurrentMark(Path, "")" @onclick="() => Navigation.BackOrTo(string.Empty)" @onclick:preventDefault>
+            <span class="tab-icon">
+                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 4h13v16H6a1 1 0 0 1-1-1zM5 17h13M9 8h5" /></svg>
+            </span>
+            <span>@Text["RecipesTitle"]</span>
+        </a>
+        <WeekButton Tab="true" />
+        <a class="tab tab-new" href="recipes/new" aria-label="@Text["NewRecipe"]" aria-current="@MainNavigation.CurrentMark(Path, "recipes/new")">
+            <span class="tab-icon">
+                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14" /></svg>
+            </span>
+            <span>@Text["New"]</span>
+        </a>
+        <ShoppingButton Tab="true" />
+        <AccountButton Tab="true" />
+    </nav>
+}
+
+@code {
+    private string Path => Navigation.ToBaseRelativePath(Navigation.Uri);
+
+    protected override void OnInitialized()
+    {
+        Account.Changed += OnChanged;
+        Navigation.LocationChanged += OnLocationChanged;
+    }
+
+    public void Dispose()
+    {
+        Account.Changed -= OnChanged;
+        Navigation.LocationChanged -= OnLocationChanged;
+    }
+
+    private void OnChanged() => InvokeAsync(StateHasChanged);
+
+    private void OnLocationChanged(object? sender, LocationChangedEventArgs e) => InvokeAsync(StateHasChanged);
+}

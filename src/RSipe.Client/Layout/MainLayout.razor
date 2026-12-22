@@ -5,7 +5,8 @@
 @inject Outbox Outbox
 @inject NavigationManager Navigation
 
-@* Same structure as the static shell in index.html, so the page does not jump when .NET takes over. *@
+@* Same structure as the static shell in index.html, so the page does not jump when .NET takes over. With the Navigation
+   setting "Bottom bar" (css/navigation.css) this header is away and TabBar below holds the main places. *@
 <header class="app-header">
     <AppTitle />
     <div class="header-end">
@@ -20,7 +21,10 @@
 <main class="@MainClass">
     @Body
 </main>
-<StepTimerBar />
+<div class="bottom-bars">
+    <StepTimerBar />
+    <TabBar />
+</div>
 
 @code {
     // A class on main (css/motion.css), set only after a change of path that follows the first

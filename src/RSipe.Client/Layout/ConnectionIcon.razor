@@ -59,7 +59,8 @@
             _focusTitle = false;
             // The button and the dialog left the page with the icon, so the focus would fall to the body:
             // put it on the title link.
-            await JS.InvokeVoidAsync("rsipe.focus", ".app-title");
+            // With the bottom bar the title is away: then Back, or Recipes down there.
+            await JS.InvokeVoidAsync("rsipe.focus", ".app-title, .back-link, .tab-bar .tab");
         }
     }
 
@@ -68,7 +69,7 @@
     private void OnChanged()
     {
         // The connection came back while the icon or its panel had the focus or the panel was open: close the
-        // panel with its history entry. The focus moves to the title link after the render, because the icon
+        // panel with its history entry. The focus moves after the render (OnAfterRenderAsync), because the icon
         // leaves the page.
         if (!Api.IsUnreachable && (IsOpen || FocusInside))
         {

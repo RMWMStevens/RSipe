@@ -84,10 +84,22 @@ public sealed partial class MotionCssTests(AppFactory factory) : IClassFixture<A
     {
         var css = await CssAsync();
 
-        Assert.Matches(@"\.app-main\.page-motion\s*>\s*:not\([^)]*\.loading[^)]*\.no-enter[^)]*\)\s*\{\s*animation:\s*motion-page-enter", css);
+        Assert.Matches(@"\.app-main\.page-motion\s*>\s*:not\([^)]*\.loading[^)]*\.no-enter[^)]*\)\s*\{\s*animation:\s*var\(--page-enter\)", css);
         // The recipe page's wrapper does not move as one block: its children do, so its loading shapes and facts stay still.
         Assert.Matches(@"\.app-main\.page-motion\s*>\s*\.recipe-body\s*>\s*:not\(\.loading, \.no-enter\),", css);
         Assert.Matches(@"\.app-main\.page-motion\s*>\s*:not\([^)]*\.recipe-body[^)]*\)\s*\{", css);
+    }
+
+    // A new page comes from the right, the page before from the left, and a place of the bottom bar only fades
+    // (docs/features/motion.md). js/app.js sets data-way; tests/js/app-navigation.test.mjs.
+    [Fact]
+    public async Task PageEnter_TakesItsSideFromTheWay()
+    {
+        var css = await CssAsync();
+
+        Assert.Matches(@"(?m)^\.app-main\s*\{\s*--page-enter:\s*motion-slide-from-end;", css);
+        Assert.Matches(@"html\[data-way=""back""\] \.app-main\s*\{\s*--page-enter:\s*motion-slide-from-start;", css);
+        Assert.Matches(@"html\[data-way=""switch""\] \.app-main\s*\{\s*--page-enter:\s*motion-fade-in;", css);
     }
 
     // The light band over the loading shapes does not move under "reduce motion" (docs/features/loading.md).

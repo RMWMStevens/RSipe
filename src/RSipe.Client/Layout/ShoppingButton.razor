@@ -1,3 +1,4 @@
+@using RSipe.Lib.Text
 @implements IDisposable
 @inject AccountStore Account
 @inject ShoppingStore Shopping
@@ -6,16 +7,23 @@
 
 @* The header's shopping list button, next to the account button, while someone is signed in. The number of
    recipes on the list is read after the first render, so the first render does not decode the list
-   (docs/fast-start.md, rules 3 and 5). *@
+   (docs/fast-start.md, rules 3 and 5). With Tab it is the bottom bar's "Shopping" (TabBar.razor). *@
 
 @if (Account.IsSignedIn)
 {
-    <a class="shopping-button" href="shopping" aria-label="@Label" aria-current="@(OnShoppingPage ? "page" : null)">
-        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 6h.01M4 12h.01M4 18h.01M9 6h12M9 12h12M9 18h12" /></svg>
-        @if (_count > 0)
+    <a class="@(Tab ? "tab" : "shopping-button")" href="shopping" aria-label="@Label"
+       aria-current="@(Tab ? MainNavigation.CurrentMark(Path, "shopping") : Path == "shopping" ? "page" : null)">
+        <span class="tab-icon">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 6h.01M4 12h.01M4 18h.01M9 6h12M9 12h12M9 18h12" /></svg>
+            @if (_count > 0)
+            {
+                @* A filled badge in the primary button's colours. The link's label holds the number for a screen reader. *@
+                <span class="icon-badge" aria-hidden="true">@_count</span>
+            }
+        </span>
+        @if (Tab)
         {
-            @* A filled badge in the primary button's colours. The link's label holds the number for a screen reader. *@
-            <span class="icon-badge" aria-hidden="true">@_count</span>
+            <span>@Text["TabShopping"]</span>
         }
     </a>
 }
@@ -23,7 +31,10 @@
 @code {
     private int _count;
 
-    private bool OnShoppingPage => Navigation.ToBaseRelativePath(Navigation.Uri) == "shopping";
+    [Parameter]
+    public bool Tab { get; set; }
+
+    private string Path => Navigation.ToBaseRelativePath(Navigation.Uri);
 
     private string Label => _count == 0
         ? Text["ShoppingTitle"]

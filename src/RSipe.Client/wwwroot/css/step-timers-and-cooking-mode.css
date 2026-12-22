@@ -75,9 +75,8 @@ html:has(.timer-bar) {
     scroll-padding-bottom: var(--timer-bar-max);
 }
 
+/* It sits at the bottom of the window with the tab bar (.bottom-bars, css/navigation.css). */
 .timer-bar {
-    position: sticky;
-    bottom: 0;
     /* More rows than fit scroll inside the bar. */
     max-height: var(--timer-bar-max);
     overflow-y: auto;
@@ -134,8 +133,8 @@ html:has(.cook, .sign-in-form, .no-pull-refresh) {
 }
 
 /*
- * Cooking mode fills the page part of the window, edge to edge, between the app header and the timers
- * bar (#app is a column of 100dvh, above): main has no padding and no 40rem limit, so a swipe
+ * Cooking mode fills the window above the timers bar, edge to edge (#app is a column of 100dvh,
+ * above): main has no padding and no 40rem limit, so a swipe
  * anywhere in it reaches .cook, and .cook takes the height that is left, so Back and Next sit 1rem above
  * its bottom. The side padding keeps the text in a 40rem column in the middle, at least 1rem from the
  * edge. A screen taller than the window makes the page scroll, and the buttons follow the content.

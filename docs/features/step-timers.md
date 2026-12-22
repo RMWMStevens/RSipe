@@ -25,7 +25,7 @@ block-beta
 - **The timers bar:** at the bottom of the window on every app page while a timer runs, is paused or is done. One row per timer: the recipe's name, the step number and the time left or "Done". A tap on a row opens that recipe at that step: for the open recipe Blazor's link handling scrolls the step to the top of the window, for another recipe the page loads it and scrolls the step to the middle. While that recipe's [cooking mode](cooking-mode.md) is open, the row shows that step's screen there instead. Stop is on each row, so a ringing timer can be stopped from any page. Above three rows the bar scrolls inside itself. A focused button or link scrolls clear of the bar (`scroll-padding-bottom` on `html`). The bar grows up from its bottom edge (200 ms) when a tap on Start brings the first timer; a bar read from the device at the start of the app, and a new row in a bar that is there already, do not move ([Motion](motion.md)).
 - **One timer per step.** A step with a timer shows Pause and Stop, not Start.
 
-Pages without timers keep their normal layout, except [cooking mode](cooking-mode.md), which is a column as high as the window with or without a bar. With a bar, `#app:has(.timer-bar)` makes the page a column as high as the window, and the bar is `position: sticky; bottom: 0`: it sits at the bottom of a short page, stays at the bottom of the window on a long one, and never covers content.
+Pages without timers keep their normal layout, except [cooking mode](cooking-mode.md), which is a column as high as the window with or without a bar. With a bar, `#app:has(.timer-bar)` makes the page a column as high as the window. The bar and the [bottom bar](main-navigation.md) under it are in `.bottom-bars`, which is `position: sticky; bottom: 0`: it sits at the bottom of a short page, stays at the bottom of the window on a long one, and never covers content.
 
 ## A timer
 
@@ -129,5 +129,5 @@ A free kitchen timer, a change of a running timer's length, a choice of sound, t
 - `src/RSipe.Client/Components/StepTimerControl.razor` (the `Variation` parameter), `src/RSipe.Client/Components/RecipeText.cs`, `src/RSipe.Client/Components/StepList.razor`
 - `src/RSipe.Client/Layout/StepTimerBar.razor`, `src/RSipe.Client/Layout/MainLayout.razor`, `src/RSipe.Client/Pages/RecipePage.razor`, `src/RSipe.Client/Pages/RecipePage.State.cs` (`PrepareTimersAsync`), `src/RSipe.Client/Components/CookingStepBody.razor` (a step with its timer in cooking mode)
 - `src/RSipe.Client/Scanning/ProductTimerControl.razor`, `src/RSipe.Client/Scanning/ProductTimerRow.razor` (the box timer)
-- `src/RSipe.Client/wwwroot/js/step-timers.js`, `src/RSipe.Client/wwwroot/css/step-timers-and-cooking-mode.css` (the "Step timers" block)
+- `src/RSipe.Client/wwwroot/js/step-timers.js`, `src/RSipe.Client/wwwroot/css/step-timers-and-cooking-mode.css` (the "Step timers" block), `src/RSipe.Client/wwwroot/css/navigation.css` (`.bottom-bars`)
 - `tests/RSipe.Lib.Tests/Timers/`, `tests/js/step-timers.test.mjs`, `tests/RSipe.App.Tests/SessionEndTests.cs` (`ClearAsync`), `tests/RSipe.App.Tests/RecipeTextTimerTests.cs` (the timer row texts)

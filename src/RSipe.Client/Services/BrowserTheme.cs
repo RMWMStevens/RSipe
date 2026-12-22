@@ -23,6 +23,17 @@ internal static partial class BrowserTheme
     public const string LargeText = "large";
     public const string LargerText = "larger";
 
+    public const string BottomBar = "bottom";
+    public const string TopBar = "top";
+
+    /// <summary>Returns <see cref="BottomBar"/> or <see cref="TopBar"/>: the pick, also in a wide window.</summary>
+    [JSImport("globalThis.rsipe.theme.navigation")]
+    public static partial string Navigation();
+
+    /// <summary>Applies the navigation at once and keeps it on this device.</summary>
+    [JSImport("globalThis.rsipe.theme.chooseNavigation")]
+    public static partial void ChooseNavigation(string navigation);
+
     /// <summary>The accent colours a look offers, its own first: the same lists as in js/app.js.</summary>
     public static IReadOnlyList<string> Accents(string look) => look == Ink ? InkAccents : CalmAccents;
 

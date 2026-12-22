@@ -13,6 +13,8 @@ Source: the features "Navigation: back button everywhere", "Editor top row: Impo
 
 **Why:** one tap home from anywhere, without taking the other buttons' taps. **Undo:** cheap, the app only.
 
+**Replaced by** [record 1 of Main navigation](20261222-main-navigation.md#1-where-do-the-main-places-go-on-a-phone) (2026-12-22), in part: the bottom bar.
+
 ## 2. How does someone go back?
 
 **Decision:** a back button on every page that goes back (Roel, 2026-12-11).
@@ -54,12 +56,14 @@ Source: the features "Navigation: back button everywhere", "Editor top row: Impo
 **Decision:** a rounded button with a chevron and a word, such as "‹ Recipes" or "‹ Back" (Roel, 2026-12-12). The words are short: see [record 6](#6-which-words-go-on-the-back-buttons).
 
 **Alternatives**
-- **A button with a chevron and a word (chosen):** the word says where the button goes. On a small phone it is too wide for some title and page count together, so the page count wraps to the next line first.
+- **A button with a chevron and a word (chosen):** the word says where the button goes. On a small phone it is too wide for some titles with a page count, so the count wraps first.
 - A round button with only a chevron, the same kind as Share and Print (recommended): small enough to put the title beside it. A screen reader says where it goes.
 
 **Why:** the word says where the button goes, also for a first-time user. **Undo:** cheap, the app only.
 
 **Replaced by** [record 8](#8-where-does-the-editors-page-count-go) (2026-12-12): the page count no longer sits in the row.
+
+**Replaced by** [record 2 of Main navigation](20261222-main-navigation.md#2-what-is-at-the-top-with-the-bottom-bar) (2026-12-22), in part: the bottom bar.
 
 ## 6. Which words go on the back buttons?
 
@@ -81,12 +85,14 @@ Source: the features "Navigation: back button everywhere", "Editor top row: Impo
 
 **Alternatives**
 - **Centred on every such page (chosen, recommended):** the title's text is centred between two equal sides, so a button at the end keeps it in the middle. How a title too wide for those sides sits is in [Navigation](../features/navigation.md#the-back-button).
-- Centred on the editor's pages only: the other pages keep the title left, so the pages differ.
-- Left, beside the back button (as built): it takes the free space and does not look centred.
+- Centred on the editor's pages only: the pages differ.
+- Left, beside the back button (as built): does not look centred.
 
 **Why:** the title looks centred, and every page keeps the same row ([record 3](#3-where-does-the-page-title-go)). **Undo:** cheap, the app only.
 
 **Replaces** [record 3](#3-where-does-the-page-title-go).
+
+**Replaced by** [record 2 of Main navigation](20261222-main-navigation.md#2-what-is-at-the-top-with-the-bottom-bar) (2026-12-22), in part: the bottom bar.
 
 ## 8. Where does the editor's page count go?
 
@@ -219,18 +225,22 @@ Source: the features "Navigation: back button everywhere", "Editor top row: Impo
 
 **Replaces** [record 15 of Groups](20261214-groups.md#15-where-is-the-whos-eating-button), in part: the button is first of the row, not next to "New".
 
+**Replaced by** [record 1 of Main navigation](20261222-main-navigation.md#1-where-do-the-main-places-go-on-a-phone) (2026-12-22), in part: the bottom bar.
+
 ## 18. What do the back buttons say?
 
 **Decision:** every back button says "Back" ("Terug") with its chevron, and its accessible name names the target, "Back to Recipes" (Roel, 2026-12-17, from a note line: "Back everywhere, unless you can think of a better text or icon").
 
 **Alternatives**
-- **"Back" plus the target in the accessible name (chosen):** short, and a screen reader still hears where it goes. No better text or icon was found.
-- The page name on the button (as built, [record 6](#6-which-words-go-on-the-back-buttons)): clearer by sight, but wider, so a title has less room on a small phone.
+- **"Back" plus the target in the accessible name (chosen):** short, and a screen reader hears where it goes. No better text or icon was found.
+- The page name on the button (as built, [record 6](#6-which-words-go-on-the-back-buttons)): clearer by sight, but leaves a title less room on a small phone.
 - The chevron alone: the smallest, but less clear than a word.
 
 **Why:** Roel's wish; it frees width in every top row. **Undo:** easy: client only (`BackLink` and the pages' targets).
 
 **Replaces** [record 6](#6-which-words-go-on-the-back-buttons).
+
+**Replaced by** [record 2 of Main navigation](20261222-main-navigation.md#2-what-is-at-the-top-with-the-bottom-bar) (2026-12-22), in part: the bottom bar.
 
 ## 19. Does an open meal form block pull-to-refresh and the automatic update?
 

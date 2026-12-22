@@ -147,6 +147,30 @@
   <data name="TextSizeLarger" xml:space="preserve">
     <value>Groter</value>
   </data>
+  <data name="NavigationTitle" xml:space="preserve">
+    <value>Navigatie</value>
+  </data>
+  <data name="NavigationBottom" xml:space="preserve">
+    <value>Onderbalk</value>
+  </data>
+  <data name="NavigationTop" xml:space="preserve">
+    <value>Bovenbalk</value>
+  </data>
+  <data name="NavigationWide" xml:space="preserve">
+    <value>Een breed scherm heeft altijd de bovenbalk.</value>
+  </data>
+  <data name="MainNavigation" xml:space="preserve">
+    <value>Hoofdmenu</value>
+  </data>
+  <data name="TabWeek" xml:space="preserve">
+    <value>Week</value>
+  </data>
+  <data name="TabShopping" xml:space="preserve">
+    <value>Boodschappen</value>
+  </data>
+  <data name="TabYou" xml:space="preserve">
+    <value>Account</value>
+  </data>
   <data name="AppLanguageTitle" xml:space="preserve">
     <value>Taal van de app</value>
   </data>
