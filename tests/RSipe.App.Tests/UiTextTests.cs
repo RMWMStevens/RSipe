@@ -291,7 +291,8 @@ public sealed class UiTextTests
         Assert.Equal(["BackLink.razor", "CookingNav.razor"], backUses);
         Assert.All(
             ["IngredientAdminRow.razor", "IngredientsPage.razor", "WeekMealForm.razor", "GroupsPage.razor", "SwapsPage.razor",
-             "IngredientForm.razor", "VariationsEditor.razor", "EditIngredients.razor", "ShareDialog.razor", "ContributedVariationPage.razor"],
+             "IngredientForm.razor", "VariationsEditor.razor", "EditIngredients.razor", "ShareDialog.razor", "ContributedVariationPage.razor",
+             "CopyVariationsDialog.razor"],
             file => Assert.Contains(file, closeUses));
         Assert.DoesNotContain("Cancel", ResourceTexts.Read("Strings.resx").Keys);
         Assert.DoesNotContain("Cancel", ResourceTexts.Read("Strings.nl.resx").Keys);

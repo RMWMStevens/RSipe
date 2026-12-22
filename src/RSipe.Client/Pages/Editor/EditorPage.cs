@@ -124,6 +124,11 @@ public abstract class EditorPage : ComponentBase, IDisposable
         Photos.Changed -= OnPhotosChanged;
         // What was typed since the last tick: the next page of the editor, or a later visit, starts with it.
         Outbox.KeepTyping();
+        // The phone's Back runs no Cancel: going back to the original drops a copy nobody changed, so no new recipe is left behind.
+        if (Editor.IsDroppedOnLeaveTo(Navigation.ToBaseRelativePath(Navigation.Uri)))
+        {
+            Cancel();
+        }
         _closed.Cancel();
     }
 
@@ -678,5 +683,5 @@ public abstract class EditorPage : ComponentBase, IDisposable
         Editor.Close();
     }
 
-    protected string CancelHref => Id is null ? "" : $"recipes/{Id}";
+    protected string CancelHref => Id is null ? Editor.NewBackHref : $"recipes/{Id}";
 }

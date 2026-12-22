@@ -61,7 +61,7 @@ When the browser can't keep the recipe or the photo, the editor sends it itself 
 
 ## Typing
 
-While the editor is open, it keeps the form on the device every 500 ms when it changed, and once more when a page of the editor closes. The form is kept as typed (`StoredForm`): a half-typed number stays as it is. An ingredient line that is still in its input form, before "Add", is not part of it, and "Ready in" counts once its field is left. "Back" on page 1 drops typing that no save took; a save that waits stays.
+While the editor is open, it keeps the form on the device every 500 ms when it changed, and once more when a page of the editor closes. The form is kept as typed (`StoredForm`): a half-typed number stays as it is, and a [copy](copy-a-recipe.md) keeps its "Based on" line. An ingredient line that is still in its input form, before "Add", is not part of it, and "Ready in" counts once its field is left. "Back" on page 1 drops typing that no save took; a save that waits stays.
 
 ## A new recipe on the device
 

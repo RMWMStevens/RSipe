@@ -95,4 +95,7 @@ public sealed class Recipe
 
     /// <summary>The dish photo and the box photo: at most one of each.</summary>
     public List<RecipePhoto> Photos { get; set; } = [];
+
+    /// <summary>For a copy, the recipe it was made from as it is now. Not a column: the server reads it with the recipe from <see cref="RecipeOrigin"/>.</summary>
+    public RecipeBasedOn? BasedOn { get; set; }
 }

@@ -7,6 +7,6 @@ public enum SourceKind
     Own = 0,
     Website = 1,
     Product = 2,
-    /// <summary>Copied from another RSipe recipe. Only the copy feature sets it; the editor does not offer it.</summary>
+    /// <summary>Not used: a copy keeps the original's source, and its "Based on" line holds what it was made from. The number stays reserved.</summary>
     Copied = 3,
 }
