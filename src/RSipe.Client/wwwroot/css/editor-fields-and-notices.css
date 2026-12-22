@@ -63,6 +63,48 @@ legend.field-label {
     flex: 0 0 6rem;
 }
 
+/* The Paste button keeps its width; the link field takes the rest (Components/LinkField.razor). */
+.link-field > .input {
+    flex: 1;
+    min-width: 0;
+}
+
+.link-field > .button {
+    flex: none;
+    white-space: nowrap;
+}
+
+.paste-note {
+    margin: 0.25rem 0 0;
+}
+
+.paste-note:empty {
+    position: absolute;
+}
+
+/* A page with nothing to show (Components/EmptyState.razor). */
+.empty-state {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 0.75rem;
+    padding: 2.5rem 1rem;
+    text-align: center;
+}
+
+.empty-state svg {
+    color: var(--muted);
+}
+
+.empty-state h1,
+.empty-state p {
+    margin: 0;
+}
+
+.empty-state h1 {
+    font-size: var(--text-l);
+}
+
 .field-row .field {
     margin: 0;
 }
@@ -78,10 +120,6 @@ legend.field-label {
     font-size: var(--text-m);
     color: var(--text);
     background: var(--field);
-}
-
-.input:focus-visible {
-    outline-offset: 0;
 }
 
 /* The browsers' own placeholder grey is under 4.5:1 on light --panel (Chromium #757575, WebKit #a9a9a9). */
@@ -868,6 +906,7 @@ textarea.input[readonly] {
 }
 
 .section-button {
+    min-width: 44px;
     min-height: 44px;
     padding: 0;
     border: 0;
@@ -954,11 +993,21 @@ main > .offline-gate > .button-outline {
     box-shadow: 0 -1px 2px var(--shadow);
 }
 
-/* The text colour, not the accent: the accent on this background stays under 4.5:1 contrast. */
+/* The text in the page's language only (index.html holds both, as "Preparing…" does). */
+#blazor-error-ui span {
+    display: none;
+}
+
+#blazor-error-ui span:lang(nl):where(html:lang(nl) *),
+#blazor-error-ui span:lang(en):where(html:lang(en) *) {
+    display: inline;
+}
+
+/* The warning's own colour, not the accent: the accent on this background stays under 4.5:1 contrast. */
 #blazor-error-ui .reload {
-    display: inline-flex;
-    align-items: center;
     min-height: 44px;
     margin-left: 0.5rem;
+    border-color: var(--warning);
     color: inherit;
+    background: none;
 }

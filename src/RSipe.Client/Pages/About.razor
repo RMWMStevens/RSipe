@@ -19,21 +19,25 @@
     <h1>@Text["AboutTitle"]</h1>
 </div>
 
-<dl class="facts">
-    <dt>@Text["AppVersion"]</dt>
-    <dd id="app-version">@ClientVersion</dd>
-
-    <dt>@Text["ApiVersion"]</dt>
-    <dd id="api-version">
-        @(Api.Health?.Version ?? Text["Unknown"])
-        @if (Api.Health is not null && !Api.HealthIsFresh)
-        {
-            <span class="note">(@Text["FromCache"])</span>
-        }
-    </dd>
-
-    <dt>@Text["StartTime"]</dt>
-    <dd id="start-time">@(StartTimes.ThisStart is { } milliseconds ? $"{milliseconds:0} ms" : "…")</dd>
+<dl class="about-facts">
+    <div>
+        <dt>@Text["AppVersion"]</dt>
+        <dd id="app-version">@ClientVersion</dd>
+    </div>
+    <div>
+        <dt>@Text["ApiVersion"]</dt>
+        <dd id="api-version">
+            @(Api.Health?.Version ?? Text["Unknown"])
+            @if (Api.Health is not null && !Api.HealthIsFresh)
+            {
+                <span class="note">(@Text["FromCache"])</span>
+            }
+        </dd>
+    </div>
+    <div>
+        <dt>@Text["StartTime"]</dt>
+        <dd id="start-time">@(StartTimes.ThisStart is { } milliseconds ? $"{milliseconds:0} ms" : "…")</dd>
+    </div>
 </dl>
 
 <p><GoButton Href="start-times">@Text["StartTimesLink"]</GoButton></p>

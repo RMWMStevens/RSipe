@@ -11,7 +11,9 @@
         <SignedOutNotice />
         break;
     case ApiOutcome.NotFound:
-        <h1>@Text["RecipeNotFound"]</h1>
+        <EmptyState Title="true" Icon="@EmptyState.SearchIcon" Message="@Text["RecipeNotFound"]">
+            <a class="button button-primary" href="">@Text["ShoppingEmptyAction"]</a>
+        </EmptyState>
         break;
     case ApiOutcome.Forbidden:
         <p>@Text["NotYours"]</p>

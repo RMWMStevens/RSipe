@@ -10,7 +10,16 @@
 
 @if (Api.IsUnreachable)
 {
-    <p class="note" tabindex="-1" @ref="_reason">@(Reason ?? Text["NeedsConnection"])</p>
+    @if (Inline)
+    {
+        <p class="note" tabindex="-1" @ref="_reason">@(Reason ?? Text["NeedsConnection"])</p>
+    }
+    else
+    {
+        <EmptyState @ref="_state" Icon="@EmptyState.OfflineIcon" Message="@(Reason ?? Text["NeedsConnection"])">
+            <button type="button" class="button button-outline" @onclick="Api.OnBrowserOnlineAsync">@Text["TryAgain"]</button>
+        </EmptyState>
+    }
 }
 @if (!Remove || !Api.IsUnreachable)
 {
@@ -21,6 +30,7 @@
 
 @code {
     private ElementReference _reason;
+    private EmptyState? _state;
     // The connection state at the last change, and the one of the last render.
     private bool _offline;
     private bool _hidden;
@@ -40,6 +50,10 @@
     /// <summary>Takes the content out of the page while offline, for content that must not live on hidden, such as the camera.</summary>
     [Parameter]
     public bool Remove { get; set; }
+
+    /// <summary>The gate hides a part of a page: the reason is one line, not the page's empty state.</summary>
+    [Parameter]
+    public bool Inline { get; set; }
 
     protected override void OnInitialized()
     {
@@ -70,7 +84,7 @@
         _hidden = !_hidden;
         if (_hidden)
         {
-            await Js.InvokeVoidAsync("rsipe.gate.hid", _reason);
+            await Js.InvokeVoidAsync("rsipe.gate.hid", _state?.Element ?? _reason);
         }
         else
         {

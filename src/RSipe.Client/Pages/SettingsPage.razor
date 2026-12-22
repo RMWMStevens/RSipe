@@ -108,7 +108,7 @@ else if (_started)
     <h2 class="set-head">@Text["NotificationsTitle"]</h2>
     <div class="set-card">
         @* Removed while offline, not hidden: the parts read their state again when they come back. *@
-        <OfflineGate Remove="true">
+        <OfflineGate Remove="true" Inline="true">
             <ReminderSettings />
             <InviteSettings />
         </OfflineGate>

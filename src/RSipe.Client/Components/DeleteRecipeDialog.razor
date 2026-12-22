@@ -10,9 +10,9 @@
     <div class="delete-body" @onclick:stopPropagation="true">
         <h2 id="delete-title">@Text["DeleteDialogTitle", RecipeName]</h2>
         <p id="delete-text" class="note">@Text["DeleteDialogText"]</p>
-        <div class="share-actions">
-            <button type="button" class="button button-danger" @onclick="DeleteAsync">@Text["Delete"]</button>
-            <button type="button" class="button button-outline" autofocus @onclick="Close">@Text["KeepIt"]</button>
+        <div class="actions">
+            <button type="button" class="button button-danger button-wide" @onclick="DeleteAsync">@Text["Delete"]</button>
+            <button type="button" class="button button-outline button-wide" autofocus @onclick="Close">@Text["KeepIt"]</button>
         </div>
     </div>
 </dialog>

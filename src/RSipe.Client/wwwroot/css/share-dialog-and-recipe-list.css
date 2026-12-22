@@ -193,9 +193,11 @@
     box-shadow: var(--lift);
 }
 
-.recipe-card:hover {
-    color: var(--text);
-    background: var(--border);
+@media (hover: hover) {
+    .recipe-card:hover {
+        color: var(--text);
+        background: var(--border);
+    }
 }
 
 .recipe-card-title {
@@ -232,8 +234,10 @@
     gap: 0.5rem;
 }
 
-.import-job div.recipe-card:hover {
-    background: var(--panel);
+@media (hover: hover) {
+    .import-job div.recipe-card:hover {
+        background: var(--panel);
+    }
 }
 
 .import-job-actions {
@@ -346,6 +350,7 @@
 }
 
 .sort-menu .choice-option {
+    position: relative;
     min-height: 44px;
 }
 
@@ -357,6 +362,27 @@
 
 .sort-arrow {
     flex: none;
+}
+
+/* The chosen row has a tick; the radio button stays for the keyboard and screen readers, out of sight. */
+.sort-menu input {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    margin: 0;
+    opacity: 0;
+    pointer-events: none;
+}
+
+.sort-menu .choice-option:has(input:focus-visible) {
+    outline: 3px solid var(--focus);
+    outline-offset: -3px;
+}
+
+.sort-tick {
+    flex: none;
+    margin-left: auto;
+    color: var(--accent);
 }
 
 /* The "Pinned" row: small cards that scroll sideways, a card on each snap point. */
@@ -404,9 +430,11 @@
     margin-inline: 0.75rem;
 }
 
-.pin-card:hover {
-    color: var(--text);
-    background: var(--border);
+@media (hover: hover) {
+    .pin-card:hover {
+        color: var(--text);
+        background: var(--border);
+    }
 }
 
 /* The row clips its content, so the ring goes inside the card. */
@@ -649,8 +677,10 @@
     cursor: pointer;
 }
 
-.photo-tile:hover {
-    border-color: var(--accent);
+@media (hover: hover) {
+    .photo-tile:hover {
+        border-color: var(--accent);
+    }
 }
 
 .photo-tile:has(input:focus-visible) {

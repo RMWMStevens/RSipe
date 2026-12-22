@@ -1,0 +1,38 @@
+@* A page with nothing to show (empty, offline or not found): an icon, one sentence and what to do about it. *@
+
+<div class="empty-state" tabindex="-1" @ref="Element">
+    <svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="@Icon" /></svg>
+    @if (Title)
+    {
+        <h1>@Message</h1>
+    }
+    else
+    {
+        <p>@Message</p>
+    }
+    @ChildContent
+</div>
+
+@code {
+    public const string OfflineIcon = "M5 12.5a10 10 0 0 1 14 0M8.5 16a5 5 0 0 1 7 0M12 20h.01M3 3l18 18";
+    public const string SearchIcon = "M11 4a7 7 0 1 0 0 14a7 7 0 1 0 0-14M16 16l4.5 4.5";
+    public const string RecipesIcon = "M5 4h11a3 3 0 0 1 3 3v13H8a3 3 0 0 1-3-3zM5 17a3 3 0 0 1 3-3h11";
+    public const string ShoppingIcon = "M3 4h2l2.5 11h10L20 7H6M9 20h.01M17 20h.01";
+    public const string GroupIcon = "M9 4.5a3.5 3.5 0 1 0 0 7a3.5 3.5 0 1 0 0-7M2.5 20a6.5 6.5 0 0 1 13 0M16 5a3.5 3.5 0 0 1 0 6.5M18 14.5a6.5 6.5 0 0 1 3.5 5.5";
+
+    /// <summary>The SVG path of the icon, on a 24 by 24 grid.</summary>
+    [Parameter, EditorRequired]
+    public string Icon { get; set; } = "";
+
+    [Parameter, EditorRequired]
+    public string Message { get; set; } = "";
+
+    /// <summary>The sentence is the page's title.</summary>
+    [Parameter]
+    public bool Title { get; set; }
+
+    [Parameter]
+    public RenderFragment? ChildContent { get; set; }
+
+    public ElementReference Element { get; private set; }
+}

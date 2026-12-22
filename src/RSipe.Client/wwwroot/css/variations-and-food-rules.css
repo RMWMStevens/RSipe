@@ -313,6 +313,11 @@
     padding: 0.25rem 1rem 1rem 2.5rem;
 }
 
+/* A line that is only a button has no bullet. */
+.food-block-lines li:has(.button) {
+    list-style: none;
+}
+
 .food-block .note {
     color: inherit;
 }
@@ -441,8 +446,13 @@
 }
 
 .food-group h2,
+.food-group h3,
 .food-group p {
     margin: 0;
+}
+
+.food-group h3 {
+    font-size: var(--text-m);
 }
 
 .food-allergens {

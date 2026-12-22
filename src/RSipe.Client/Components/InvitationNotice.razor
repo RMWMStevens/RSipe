@@ -7,7 +7,7 @@
    list is asked after the first render, and only while the count is above 0 (docs/fast-start.md, rule 5).
    Docs: docs/features/group-invitation-notices.md. *@
 
-@if (Invitations.Count > 0 && (Invitations.List is not null || Invitations.LoadFailed))
+@if (Invitations.Count > 0)
 {
     <a class="nav-card invitation-notice" href="account/groups">
         @if (Invitations.Count == 1 && Invitations.List is [var only])

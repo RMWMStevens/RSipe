@@ -110,7 +110,7 @@ else
     <MissingIngredients Missing="@missing[OpenTab]" OtherTabs="@OtherTabs(missing)" IsPublished="Editor.IsPublished" Alert="_alert" OnOpenTab="OpenTabAsync" />
 
     <div class="actions">
-        <p class="note actions-note">@Text["PageOf", 3, 3]</p>
+        <PageProgress Page="3" />
         @if (Editor.IsPublished)
         {
             <button type="button" class="button button-primary button-wide" aria-disabled="@(Busy ? "true" : null)" @onclick="SaveAndCloseAsync">@Text["Save"]</button>

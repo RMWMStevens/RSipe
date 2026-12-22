@@ -76,6 +76,15 @@
     overscroll-behavior: contain;
 }
 
+/* The page behind an open dialog or one of these panels does not scroll. */
+html:has(dialog[open], .filters-menu, .eating-menu) {
+    overflow: hidden;
+}
+
+dialog[open] {
+    overscroll-behavior: contain;
+}
+
 /* It takes focus when it opens, so Tab goes on to its first control; a ring on the box would say nothing. */
 .filters-menu:focus,
 .eating-menu:focus {

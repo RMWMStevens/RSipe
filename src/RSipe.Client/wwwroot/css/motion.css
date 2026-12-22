@@ -202,11 +202,11 @@ html[data-way="switch"] .app-main {
     animation: motion-grow-up var(--motion-base) var(--motion-ease);
 }
 
-/* A press: the button shrinks a little while it is down. */
-:is(button, .button, .back-link):not(:disabled, [aria-disabled="true"], .link-button, .banner) {
+/* A press: a button, a card or a menu row shrinks a little while it is down. */
+:is(button, .button, .back-link, a.recipe-card, .pin-card, .nav-card, a.more-row, .choice-option):not(:disabled, [aria-disabled="true"], .link-button, .banner) {
     transition: transform var(--motion-quick) var(--motion-ease);
 }
 
-:is(button, .button, .back-link):not(:disabled, [aria-disabled="true"], .link-button, .banner):active {
+:is(button, .button, .back-link, a.recipe-card, .pin-card, .nav-card, a.more-row, .choice-option):not(:disabled, [aria-disabled="true"], .link-button, .banner):active {
     transform: scale(var(--motion-press-to));
 }

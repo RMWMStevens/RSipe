@@ -51,7 +51,7 @@
     }
 
     @* RecipeSearchPage loads the list again when the connection is back, so the gate runs nothing. *@
-    <OfflineGate Reason="@Text["FindNeedsConnection"]">
+    <OfflineGate Reason="@Text["FindNeedsConnection"]" Inline="true">
     @if (FindSearch.All is null && !Searching)
     {
         @if (ListFailed)

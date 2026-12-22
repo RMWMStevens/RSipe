@@ -32,6 +32,10 @@
                         <input type="radio" name="sort" value="@choice" checked="@isChecked" @ref="_options[index]" aria-label="@Spoken(choice)"
                                @onclick="() => Pick(choice)" @onchange="() => Pick(choice)" />
                         <span class="sort-option-text">@Label(choice) @Arrow(choice)</span>
+                        @if (isChecked)
+                        {
+                            <svg class="sort-tick" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l5 5 9-10" /></svg>
+                        }
                     </label>
                 }
             </fieldset>

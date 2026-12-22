@@ -44,10 +44,8 @@ else
         </div>
     }
 
-    @if (_shoppingDays is { } choice && choice.GroupId == _plan.GroupId)
-    {
-        <ShoppingDaysPick Days="choice.Days" Failed="choice.Failed" OnToggle="ToggleShoppingDayAsync" />
-    }
+    @* Always drawn, so the page does not jump when the plan's days arrive. *@
+    <ShoppingDaysPick Days="Shopped" Failed="@(DaysChoice?.Failed == true)" Waiting="DaysChoice is null" OnToggle="ToggleShoppingDayAsync" />
 
     <div class="week-nav">
         <button type="button" class="button button-outline" aria-disabled="@(_meals is null ? "true" : null)" @onclick="() => MoveAsync(-WeekRules.DaysMax)">@Words["Earlier"]</button>
@@ -149,7 +147,10 @@ else
 
     private DateOnly To => From.AddDays(WeekRules.DaysMax - 1);
 
-    private ShoppingDays Shopped => _shoppingDays is { } choice && choice.GroupId == _plan.GroupId ? choice.Days : ShoppingDays.None;
+    // The shown plan's choice, or null while it is not read yet.
+    private ShoppingDaysChoice? DaysChoice => _shoppingDays is { } choice && choice.GroupId == _plan.GroupId ? choice : null;
+
+    private ShoppingDays Shopped => DaysChoice?.Days ?? ShoppingDays.None;
 
     // The page follows the account: a session that ends while it is open shows the sign-in notice.
     protected override void OnInitialized() => Account.Changed += OnAccountChanged;
@@ -356,7 +357,7 @@ else
     private async Task ToggleShoppingDayAsync(DayOfWeek day)
     {
         _shopStatus = null;
-        if (await _shoppingDays!.ToggleAsync(day) == ApiOutcome.SignedOut)
+        if (DaysChoice is { } choice && await choice.ToggleAsync(day) == ApiOutcome.SignedOut)
         {
             await Account.SessionEndedAsync();
         }

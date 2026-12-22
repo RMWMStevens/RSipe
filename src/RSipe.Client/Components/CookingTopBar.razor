@@ -6,7 +6,7 @@
     <button type="button" class="round-button" aria-label="@Text["CookingClose"]" @onclick="OnClose">
         <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" /></svg>
     </button>
-    <span class="cook-recipe"><span lang="@Lang">@Recipe.Name</span>@if (Applied?.VariationName is { } variationName)
+    <span class="cook-recipe"><span class="recipe-text" lang="@Lang">@Recipe.Name</span>@if (Applied?.VariationName is { } variationName)
     {
         <span class="cook-variation"> · <span class="variation-name">@if (Applied.Code is { } code)
         {

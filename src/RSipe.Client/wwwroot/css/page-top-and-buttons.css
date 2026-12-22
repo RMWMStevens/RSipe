@@ -340,10 +340,23 @@ html[data-look="ink"] .loading-thumb {
     padding: 0;
     border: 0;
     font: inherit;
+    font-weight: 600;
     color: var(--accent);
-    text-decoration: underline;
     background: none;
     cursor: pointer;
+}
+
+/* The links that stand apart from a text show in the accent, without a line. In light Ink the accent is the text
+   colour, so they keep theirs there. */
+.timer-row-link,
+.week-recipe,
+.shopping-recipe-name,
+.link-button {
+    text-decoration: none;
+}
+
+html[data-look="ink"][data-theme="light"] :is(.timer-row-link, .week-recipe, .shopping-recipe-name, .link-button:not(:disabled, [aria-disabled="true"])) {
+    text-decoration: underline;
 }
 
 .round-button,
@@ -429,17 +442,19 @@ a.edit-button:hover {
     cursor: pointer;
 }
 
-.more-row:hover {
-    background: var(--selected);
-}
-
 .more-row[aria-disabled="true"] {
     cursor: default;
     opacity: 0.6;
 }
 
-.more-row[aria-disabled="true"]:hover {
-    background: transparent;
+@media (hover: hover) {
+    .more-row:hover {
+        background: var(--selected);
+    }
+
+    .more-row[aria-disabled="true"]:hover {
+        background: transparent;
+    }
 }
 
 /* The mark after the name of a pinned recipe (on paper it is hidden by .no-print). */

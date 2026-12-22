@@ -13,7 +13,7 @@ block-beta
     columns 3
     back["‹ Back"] title["New recipe"] import["Import (new recipe) or bin (saved recipe)"]
     name["Name …"]:3
-    count["Page 1 of 3"]:3
+    count["Progress bar: 1 of 3"]:3
     next["Next"]:3
 ```
 
@@ -23,7 +23,8 @@ block-beta
 | Editor page 2 | page 1 | Ingredients |
 | Editor page 3 | page 2 | Steps |
 | Delete account | Account | Delete your account? |
-| Start times, Not found | Recipes (the start screen) | the page's title |
+| Start times | Recipes (the start screen) | the page's title |
+| Not found | Recipes (the start screen) | none: the title is under the row, with an icon and a "Go to the recipes" button |
 | Your account, Shopping list, Week plan, a finished photo import that opens | Recipes (the start screen) | the page's title |
 | Food rules, Settings, People, Groups, Swaps (admin), Ingredients (admin) | Account | the page's title |
 | One group | Groups | the group's name |
@@ -41,10 +42,10 @@ block-beta
 - **Look:** at least 44 px high, a fill of `--soft` without an edge (forced colours show one), text in `--on-soft`, no underline, and the keyboard focus ring of every link. The contrast is in [Looks and palettes](palettes.md). On paper it has an outline instead ([Printing](printing.md)).
 - **The title in the middle** (with the top bar; with the bottom bar it is at the left): a row that holds the back button and a title is three columns (`minmax(max-content, 1fr)`, the title, `minmax(max-content, 1fr)`), so the title is in the middle of the row (`.page-top:has(> .back-link + h1)` in `css/page-top-and-buttons.css`). The title's text is centred, and the side columns are equal, so a button at the end (Import, or the bin) keeps it in the middle of the page. Neither side is narrower than what it holds on one line: plain `1fr` columns left the Find page's two buttons 64 px in Dutch at 412 px, and they need 94 px (Edge, 17 Dec 2026). A title wider than the space between two equal sides moves away from the wider of the two side items, and wraps between its words only when it is wider than the space left beside them. It never goes under the button. With the short "‹ Back" button, a title sits at most 42 px off the middle at 360 to 412 px (Edge on Windows, 18 Dec 2026). A title beside a wider item at the end sits off the middle by the difference of the two sides: Find's title in Dutch sits 5 px left, because its two buttons (94 px) are wider than "‹ Terug" (83 px). Rows that do not hold a back button followed by a title (the recipe page, the cooking page while it loads, the start screen's title line) keep their own layout.
 - **Below 22.5 rem (360 px):** the row is a wrapping flex row instead: the title is beside the button, to the left, takes the free space and wraps in it. A title whose longest word is wider than the space beside the button (Dutch "Boodschappenlijst" beside "‹ Terug") goes to the next line, rather than running out of the window. A centred title could not do this: a single long word does not wrap in its column, and a centred "Boodschappenlijst" in the three columns runs past the side padding below 332 px (Edge on Windows, 18 Dec 2026; a phone's font may differ by a few pixels). So below this width the title is not in the middle. At 320 px in Dutch, a long title leaves no room for the buttons beside "‹ Terug": they sit under the row's first line (Edge, 18 Dec 2026, with the old title "Recepten zoeken"). The Dutch Find title is "Zoeken" (`FindTitle`, [record 21](../decisions/20261210-navigation.md#21-how-does-the-find-title-fit-at-320-px-in-dutch)) so the row can fit; ⚠️ not measured. The Import page's Scan button wraps the same way.
-- **Import** is at the end of the top row on page 1 of a new recipe only (`page-top-action`: the third column, or the right end of the flex row). On page 1 of a saved recipe the same place holds the round bin button ("Delete recipe", 44 px, in the danger colour), which opens a dialog: see [the editor](recipe-editor.md#the-editor). A Dutch "Recept bewerken" is one line from 390 px beside the bin, and two lines below that (measured with the real stylesheets, Edge, 13 Dec 2026). The editor's page count is not in the row: see [the editor](recipe-editor.md#the-editor).
+- **Import** is at the end of the top row on page 1 of a new recipe only (`page-top-action`: the third column, or the right end of the flex row). On page 1 of a saved recipe the same place holds the round bin button ("Delete recipe", 44 px, in the danger colour), which opens a dialog: see [the editor](recipe-editor.md#the-editor). A Dutch "Recept bewerken" is one line from 390 px beside the bin, and two lines below that (measured with the real stylesheets, Edge, 13 Dec 2026). The editor's progress bar is not in the row: see [the editor](recipe-editor.md#the-editor).
 - **Back on page 1** drops what was typed and not saved (`RecipeEditor.Close`). `BackLink` runs its `OnClick` before the link opens its address, and the [import](import.md) banner's close button puts the focus on it (`BackLink.FocusAsync`).
 - **Not back buttons:** the "Close" ("Sluiten") buttons inside forms, inside questions that do not delete or remove anything, and at the bottom of a contributed variation (they close the form or the question and drop what was typed; in a form with a Save, Close is at the left and Save at the right end, except in the questions and the stacked buttons of the contributed variation: [record 4 of Buttons and focus](../decisions/20261213-buttons-and-focus.md#4-what-does-the-button-that-closes-a-form-say)); the safe button of each of the 10 questions that delete or remove something, which says "Keep it" ("Bewaren"; [record 6 of Buttons and focus](../decisions/20261213-buttons-and-focus.md#6-what-does-the-safe-button-of-a-delete-or-remove-question-say); the Share dialog's "Stop sharing" ends a link and keeps "Close"); "Keep my account", the cooking page's step "Back" and the recipe page's "Back to 4" (servings) are other controls, styled on their own.
-- **"Recipe not found":** a page that fails to load shows its own back button at the top; `LoadState` has no extra "Back" link.
+- **"Recipe not found":** a page that fails to load shows its own back button at the top; `LoadState` has no extra "Back" link. Under it are an icon, "Recipe not found" and a "Go to the recipes" button (`EmptyState`).
 
 ## The "RSipe" link
 
@@ -69,7 +70,9 @@ An in-app move is a button or a card, never a link inside a sentence ([record 3 
 | About this version | Start times | the start times page |
 | The bottom of the account page | About this version | the About page |
 
-Left as they are: links to a page that look like a button or a card (`BackLink`, "RSipe", the cards of the account and Groups pages, the recipe cards), the recipe names in the shopping list and on the product page, the variation names under "Your variations" on the account page, the rows of the timer bar (the whole row is the target), the "Reload" link of the error banner in `index.html` (static HTML, before .NET runs), and the links to outside sites (the recipe's source, the Open Food Facts credit and the licence of the nutrition data, which open a new tab, [record 5 of Long press and links](../decisions/20261214-long-press.md#5-what-does-a-tap-on-the-recipes-source-link-do)). A new in-app move in a sentence uses `GoButton`.
+Left as they are: links to a page that look like a button or a card (`BackLink`, "RSipe", the rows of the account page, the cards of the Groups page, the recipe cards), the recipe names in the shopping list, the week plan and on the product page, the variation names under "Your variations" on the account page, the rows of the timer bar (the whole row is the target), and the links to outside sites (the recipe's source, the Open Food Facts credit and the licence of the nutrition data, which open a new tab, [record 5 of Long press and links](../decisions/20261214-long-press.md#5-what-does-a-tap-on-the-recipes-source-link-do)). A new in-app move in a sentence uses `GoButton`.
+
+The links that stand apart from a text (a meal's and the shopping list's recipe name, a timer row's name, a `.link-button`) show in the accent colour without a line. In light Ink the accent is the text colour, so there they are underlined ([record 7 of App style](../decisions/20261222-app-style.md#7-how-many-small-audit-points-go-in)).
 
 ## A page that is loading
 
@@ -86,7 +89,7 @@ Which pages block a pull down from the top (it reloads the page in Chrome on And
 ## Files
 
 - The history code and its tests are in [History](history-after-a-save.md#files)
-- `src/RSipe.Client/Components/BackLink.razor`, `src/RSipe.Client/Components/GoButton.razor`, `src/RSipe.Client/Components/RecipeTopRow.razor`, `src/RSipe.Client/Components/Loading.razor`, `src/RSipe.Client/Components/LoadState.razor`, `src/RSipe.Client/Components/SignedOutNotice.razor`
+- `src/RSipe.Client/Components/BackLink.razor`, `src/RSipe.Client/Components/GoButton.razor`, `src/RSipe.Client/Components/RecipeTopRow.razor`, `src/RSipe.Client/Components/Loading.razor`, `src/RSipe.Client/Components/LoadState.razor`, `src/RSipe.Client/Components/SignedOutNotice.razor`, `src/RSipe.Client/Components/EmptyState.razor`
 - `src/RSipe.Client/Layout/AppTitle.razor`, `src/RSipe.Client/Layout/MainLayout.razor`, `src/RSipe.Client/wwwroot/index.html`
 - `src/RSipe.Client/wwwroot/css/page-top-and-buttons.css` (`.back-link`, `.page-top`, `.page-top-action`, `.loading`), `src/RSipe.Client/wwwroot/css/app.css` (`.app-title`, `.app-mark`), `src/RSipe.Client/wwwroot/css/navigation.css` (the row that stays in view) and `src/RSipe.Client/wwwroot/css/step-timers-and-cooking-mode.css` (the pull-to-refresh rule next to `html:has(.cook)`)
 - `src/RSipe.Client/Pages/About.razor`, `AccountPage.razor`, `ContributedVariationPage.razor`, `CookingPage.razor` (with `CookingPage.Loading.cs`), `DeleteAccount.razor`, `FindPage.razor`, `FoodRulesPage.razor`, `GroupPage.razor`, `GroupsPage.razor`, `ImportJobPage.razor`, `ImportPage.razor`, `IngredientsPage.razor`, `NotFound.razor`, `People.razor`, `RecipeList.razor`, `RecipePage.razor` (with `RecipePage.State.cs`, `.Variations.cs` and `.Actions.cs`), `SettingsPage.razor`, `ShoppingPage.razor`, `StartTimes.razor`, `SwapsPage.razor`, `WeekPage.razor`; `src/RSipe.Client/Scanning/ScanPage.razor` and `ProductPage.razor`

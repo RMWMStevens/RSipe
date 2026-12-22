@@ -150,9 +150,11 @@
     background: var(--soft);
 }
 
-a.source-badge:hover {
-    color: var(--on-soft);
-    background: var(--selected);
+@media (hover: hover) {
+    a.source-badge:hover {
+        color: var(--on-soft);
+        background: var(--selected);
+    }
 }
 
 /*

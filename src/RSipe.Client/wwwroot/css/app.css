@@ -268,6 +268,34 @@ body {
     margin: 0;
 }
 
+/* No tap box anywhere: a control shrinks while it is down (css/motion.css). */
+html {
+    -webkit-tap-highlight-color: transparent;
+}
+
+/*
+ * A long press selects only recipe text: a recipe's name, description, ingredients, steps and notes. On any
+ * other text it would open Copy and a search bar. For a finger only: a mouse has no long press, so a PC
+ * keeps the browser's selection everywhere.
+ */
+@media (pointer: coarse) {
+    html {
+        -webkit-user-select: none;
+        user-select: none;
+    }
+
+    input,
+    textarea,
+    .recipe-text,
+    .recipe-description,
+    .ingredient-section,
+    .ingredient-lines,
+    .cook-lines {
+        -webkit-user-select: text;
+        user-select: text;
+    }
+}
+
 /*
  * Two columns: "RSipe" at the start and the buttons at the end (the week plan, the shopping list and the account).
  * The static shell has the same link without the buttons, so "RSipe" does not move when Blazor takes over.
@@ -377,8 +405,11 @@ a {
     color: var(--accent);
 }
 
-a:hover {
-    color: var(--accent-hover);
+/* Only for a mouse: after a tap a finger's hover colour would stay. */
+@media (hover: hover) {
+    a:hover {
+        color: var(--accent-hover);
+    }
 }
 
 a:focus-visible,
@@ -387,18 +418,23 @@ button:focus-visible {
     outline-offset: 3px;
 }
 
+/* A text field and a select also show their ring after a tap, so it is a thin edge in the accent. */
 input:focus-visible,
 select:focus-visible,
 textarea:focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: -1px;
+}
+
+input:is([type="checkbox"], [type="radio"], [type="range"]):focus-visible {
     outline: 3px solid var(--focus);
     outline-offset: 2px;
 }
 
 /*
- * A long press on a control selects its word (with a Copy toolbar), makes Chrome paint its tap box over
- * it and, on a link, opens the browser's link menu. None of that helps on a control, so it is off for
- * every button and every link or label that looks like one. Text elsewhere stays selectable, also a
- * shopping list line (a <summary> that holds an ingredient).
+ * A long press on a control selects its word (with a Copy toolbar) and, on a link, opens the browser's
+ * link menu. Neither helps on a control, so it is off for every button and every link or label that looks
+ * like one, also inside recipe text and with a mouse.
  * The custom property inherits, so app.js also stops the context menu on anything inside a control.
  * This list is the only one: tests/js/press-controls.test.mjs fails when a control in a .razor file
  * has a class that is neither here nor on its list of text links and content labels.
@@ -437,21 +473,6 @@ button,
     user-select: none;
     -webkit-tap-highlight-color: transparent;
     -webkit-touch-callout: none;
-}
-
-.facts {
-    display: grid;
-    grid-template-columns: max-content 1fr;
-    gap: 0.5rem 1rem;
-    margin: 0 0 1rem;
-}
-
-.facts dt {
-    font-weight: 600;
-}
-
-.facts dd {
-    margin: 0;
 }
 
 .note {

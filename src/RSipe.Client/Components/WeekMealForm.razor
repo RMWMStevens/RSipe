@@ -43,9 +43,15 @@
 
     @if (Recipe is { YieldUnit: YieldUnit.People })
     {
-        <div class="field">
-            <label class="field-label" for="week-people">@Words["PeopleField"]</label>
-            <input id="week-people" class="input" type="number" inputmode="numeric" min="1" max="@WeekRules.PeopleMax" value="@_people" @onchange="PickPeople" />
+        <div class="field" role="group" aria-labelledby="week-people-label">
+            <span class="field-label" id="week-people-label">@Words["PeopleField"]</span>
+            <span class="shopping-servings">
+                <button type="button" class="round-button" aria-label="@Text["ShoppingFewer", RecipeText.UnitNameMany(Text, YieldUnit.People), Recipe.Name]"
+                        disabled="@(_people <= 1)" @onclick="() => _people--">−</button>
+                <span class="shopping-amount">@_people</span>
+                <button type="button" class="round-button" aria-label="@Text["ShoppingMore", RecipeText.UnitNameMany(Text, YieldUnit.People), Recipe.Name]"
+                        disabled="@(_people >= WeekRules.PeopleMax)" @onclick="() => _people++">+</button>
+            </span>
         </div>
         <p class="note">@Words["ServingsNote", RecipeText.ServingsText(Text, Recipe.YieldUnit, Recipe.YieldAmount, PeopleServings)]</p>
     }
@@ -238,8 +244,6 @@
     }
 
     private void PickDays(ChangeEventArgs change) => _days = int.TryParse(change.Value?.ToString(), out var days) ? Math.Clamp(days, 1, WeekRules.DaysMax) : _days;
-
-    private void PickPeople(ChangeEventArgs change) => _people = int.TryParse(change.Value?.ToString(), out var people) ? Math.Clamp(people, 1, WeekRules.PeopleMax) : _people;
 
     private void StepServings(int direction) => _servings = ServingRules.Step(Recipe!.YieldUnit, Recipe.YieldAmount, _servings, direction);
 

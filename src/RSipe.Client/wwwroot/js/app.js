@@ -730,6 +730,15 @@
                     return false;
                 }
             },
+            // The clipboard's text, or null when the browser refuses to read it.
+            async paste() {
+                try {
+                    return await navigator.clipboard.readText();
+                } catch (error) {
+                    console.warn('RSipe could not read the clipboard.', error);
+                    return null;
+                }
+            },
             // Selects the text of a field, for a field that shows only after a copy was refused.
             select(id) {
                 document.getElementById(id)?.select();

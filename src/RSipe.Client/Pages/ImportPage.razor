@@ -54,7 +54,7 @@ else
 
     <form @onsubmit="ImportAsync" @onfocusin="() => _inUse = true" novalidate>
         <div role="tabpanel" id="panel-link" aria-labelledby="tab-link" hidden="@(_tab != Way.Link)">
-            <OfflineGate>
+            <OfflineGate Inline="true">
                 <div class="field">
                     <div class="field-label-row">
                         <label class="field-label" for="import-link">@Words["LinkLabel"]</label>
@@ -64,8 +64,7 @@ else
                         <p class="note">@Words["LinkInfoWorks"]</p>
                         <p class="note">@Words["LinkInfoAuto"]</p>
                     </div>
-                    <input id="import-link" class="input" type="url" inputmode="url" autocomplete="off" placeholder="https://"
-                           maxlength="@RecipeRules.SourceLinkMax" @bind="_link" aria-describedby="@Described" aria-invalid="@Invalid" />
+                    <LinkField Id="import-link" @bind-Value="_link" Described="@Described" Invalid="@Invalid" />
                 </div>
             </OfflineGate>
         </div>
@@ -85,7 +84,7 @@ else
         </div>
 
         <div role="tabpanel" id="panel-photo" aria-labelledby="tab-photo" hidden="@(_tab != Way.Photo)">
-            <OfflineGate>
+            <OfflineGate Inline="true">
                 <div class="field" role="group" aria-labelledby="photo-label">
                     <div class="field-label-row">
                         <span id="photo-label" class="field-label">@Words["PhotoLabel"]</span>

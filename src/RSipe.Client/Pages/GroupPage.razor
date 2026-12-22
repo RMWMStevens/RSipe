@@ -32,7 +32,9 @@
 }
 else if (_notFound)
 {
-    <p>@Text["GroupNotFound"]</p>
+    <EmptyState Icon="@EmptyState.GroupIcon" Message="@Text["GroupNotFound"]">
+        <a class="button button-primary" href="account/groups">@Text["GroupsTitle"]</a>
+    </EmptyState>
 }
 else if (_group is null)
 {

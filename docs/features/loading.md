@@ -33,7 +33,7 @@ flowchart TD
 - **No flash.** The shapes show at once, with no 400 ms delay, and stand where the content comes, so a quick answer swaps them in place. `LoadingTests` fails when a `["Loading"]` text appears outside `Loading.razor`.
 - **The sweep.** A light band crosses each shape in `--motion-sweep` (1600 ms), from `transform: translateX`. Under `prefers-reduced-motion: reduce` it does not run (`display: none` on `.loading-shape::after`). `MotionCssTests` checks both.
 - **Colour.** A shape is `--border` on `--bg`, or on a card's `--panel`. It carries no meaning, so it has no contrast requirement.
-- **Not covered.** A short wait that changes one list on the account page (the member's contributed variations, "Your variations") shows nothing until the answer: a shape there would flash and vanish for most members. The invitation count has no wait of its own on that page: it comes with `/api/v1/me`.
+- **Not covered.** A short wait that changes one list on the account page (the member's contributed variations, "Your variations") shows nothing until the answer: a shape there would flash and vanish for most members. The invitation count has no wait of its own on that page: it comes with `/api/v1/me`, and until then it is the [count kept on the device](group-invitation-notices.md#the-count-and-the-line).
 
 ## Known first on the recipe page
 

@@ -9,7 +9,7 @@
 @{
     var offset = 0;
 }
-<span lang="@Lang">@foreach (var piece in Pieces)
+<span class="recipe-text" lang="@Lang">@foreach (var piece in Pieces)
 {
     @Plain(piece.Text, offset)
     @if (piece.Lines.Count > 0)

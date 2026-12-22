@@ -1,3 +1,4 @@
+using System.Globalization;
 using RSipe.Lib.Accounts;
 using RSipe.Lib.Groups;
 
@@ -14,20 +15,27 @@ namespace RSipe.Client.Services;
 /// (docs/fast-start.md, rule 5). A fresh answer of <c>/api/v1/me</c> drops the list, and the Groups page sets it each
 /// time it reads it (when it opens, and after Accept and Decline). A sign-out drops both.
 /// Docs: docs/features/group-invitation-notices.md.
+/// The device keeps the last count (<see cref="CountEntry"/>), so the start screen's line stands there before the account's
+/// answer and the list does not move down when it comes.
 /// </remarks>
 public sealed class InvitationStore : IDisposable
 {
+    /// <summary>The name of the localStorage entry with the last known count.</summary>
+    internal const string CountEntry = "rsipe.invitations";
+
     private readonly AccountStore _account;
     private readonly GroupApi _groups;
+    private readonly BrowserStorage _storage;
     private GroupInvitation[]? _list;
     private Me? _seenMe;
     private bool _loading;
     private int _version;
 
-    public InvitationStore(AccountStore account, GroupApi groups)
+    public InvitationStore(AccountStore account, GroupApi groups, BrowserStorage storage)
     {
         _account = account;
         _groups = groups;
+        _storage = storage;
         _seenMe = account.Me;
         account.Changed += OnAccountChanged;
     }
@@ -41,8 +49,13 @@ public sealed class InvitationStore : IDisposable
     /// <summary>True when the last ask for the list failed. The count is still known from the account.</summary>
     public bool LoadFailed { get; private set; }
 
-    /// <summary>The number of invitations: from the list when it is known, else from the account's answer. 0 when nobody is signed in.</summary>
-    public int Count => !_account.IsSignedIn ? 0 : _list?.Length ?? _account.Me?.Invitations ?? 0;
+    /// <summary>
+    /// The number of invitations: from the list when it is known, else from the account's answer, else the kept count.
+    /// 0 when nobody is signed in.
+    /// </summary>
+    public int Count => !_account.IsSignedIn ? 0 : _list?.Length ?? _account.Me?.Invitations ?? KeptCount;
+
+    private int KeptCount => int.TryParse(_storage.Get(CountEntry), out var count) ? count : 0;
 
     public void Dispose() => _account.Changed -= OnAccountChanged;
 
@@ -53,7 +66,8 @@ public sealed class InvitationStore : IDisposable
     public async Task LoadAsync()
     {
         // A failed ask is not repeated until a fresh answer of the account: the line shows the count without the name.
-        if (_loading || _list is not null || LoadFailed || Count == 0)
+        // The kept count alone asks nothing: the account's answer comes first.
+        if (_loading || _list is not null || LoadFailed || _account.Me is null || Count == 0)
         {
             return;
         }
@@ -93,6 +107,7 @@ public sealed class InvitationStore : IDisposable
         _version++;
         _list = list;
         LoadFailed = false;
+        Keep(list.Length);
         Changed?.Invoke();
     }
 
@@ -105,8 +120,20 @@ public sealed class InvitationStore : IDisposable
             _version++;
             _list = null;
             LoadFailed = false;
+            if (_account.Me is { } me)
+            {
+                Keep(me.Invitations);
+            }
         }
 
         Changed?.Invoke();
+    }
+
+    private void Keep(int count)
+    {
+        if (count != KeptCount)
+        {
+            _storage.Set(CountEntry, count == 0 ? "" : count.ToString(CultureInfo.InvariantCulture));
+        }
     }
 }
