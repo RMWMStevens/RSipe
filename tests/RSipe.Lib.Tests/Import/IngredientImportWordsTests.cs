@@ -16,6 +16,9 @@ public sealed class IngredientImportWordsTests
     private const int Yoghurt = 5;
     private const int GreekYoghurt = 6;
     private const int BayLeaf = 7;
+    private const int Rosemary = 8;
+    private const int Margarine = 9;
+    private const int Lettuce = 10;
 
     // Synthetic catalogue with the names and short words the seed list has for these words.
     private static readonly IngredientName[] Catalogue =
@@ -27,6 +30,9 @@ public sealed class IngredientImportWordsTests
         new(Yoghurt, "yoghurt", null, "yoghurt", null, ShortNames: "yogurt"),
         new(GreekYoghurt, "griekse yoghurt", null, "greek yoghurt", null, ShortNames: "yoghurt;yogurt"),
         new(BayLeaf, "laurierblad", "laurierbladeren", "bay leaf", "bay leaves"),
+        new(Rosemary, "rozemarijn", null, "rosemary", null, ShortNames: "takje rozemarijn"),
+        new(Margarine, "margarine", null, "margarine", null, ShortNames: "pakje margarine"),
+        new(Lettuce, "kropsla", null, "lettuce", null, ShortNames: "sla;krop sla"),
     ];
 
     private static ParsedLine Parse(string line, string language = "nl") =>
@@ -121,6 +127,29 @@ public sealed class IngredientImportWordsTests
         var parsed = Parse("1 blik tomaat, uitgelekt");
 
         Assert.Equal((Tomato, "blik, uitgelekt"), (parsed.Ingredient?.Id, parsed.Note));
+    }
+
+    // The whole of each line is also a search word; the count word is still read, because the rest is a name too.
+    [Theory]
+    [InlineData("1 takje rozemarijn", Rosemary, "takje", false)]
+    [InlineData("een takje rozemarijn", Rosemary, "takje", false)]
+    [InlineData("1 pakje margarine", Margarine, "pakje", true)]
+    [InlineData("1 krop sla", Lettuce, "krop", false)]
+    public void Parse_ACountWordInASearchWord_IsStillACount(string line, int id, string word, bool check)
+    {
+        var parsed = Parse(line);
+
+        Assert.Equal((id, (decimal?)1m, word, check), (parsed.Ingredient?.Id, parsed.Amount, parsed.Note, parsed.ToCheck));
+    }
+
+    [Theory]
+    [InlineData("1 blik/400 g tomaat", "blik/400 g")]
+    [InlineData("1 tin/400g tomatoes", "tin/400g")]
+    public void Parse_ACountWithAWeight_KeepsTheWeightInTheNote_AndAsksToCheck(string line, string note)
+    {
+        var parsed = Parse(line);
+
+        Assert.Equal((Tomato, (decimal?)1m, note, true), (parsed.Ingredient?.Id, parsed.Amount, parsed.Note, parsed.ToCheck));
     }
 
     [Theory]

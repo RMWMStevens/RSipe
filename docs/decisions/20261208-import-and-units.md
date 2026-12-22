@@ -224,11 +224,11 @@ Source: the features "Recipe import", "Import changes", "Navigation: back button
 
 ## 20. What does the import make of "pak", "blik" and the like?
 
-**Decision:** a count, with the word in the note, and "Check this line" where the weight can be wrong (taken for Roel by the autopilot under auto mode, 2026-12-22, from the autopilot question).
+**Decision:** a count, with the word in the note, and "Check this line" for pak, struik, plak, blad and their English words, but not for blik, zakje, krop, takje, bosje or handje (taken for Roel by the autopilot under auto mode, 2026-12-22, from the autopilot question).
 
 **Alternatives**
 - **A count and a note (chosen, recommended):** nothing is invented, and the author sees the doubtful ones.
 - The pack size for "pak": another brand's pack can differ, and "1 pakje vanillesuiker" would be 80 g instead of 8 g.
 - A count without a mark: a wrong weight goes unseen.
 
-**Why:** a weight per piece may be for something else than the packet or bunch. **Undo:** code only.
+**Why:** a weight per piece may be for something else than the packet or slice. **Undo:** code only.

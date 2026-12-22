@@ -31,10 +31,10 @@ public sealed class DutchIngredientsTests
 
     [Theory]
     [InlineData(IngredientSeed.Dutch, "ae1b5f62c1a302cabbe0d13398977a738bc62e3565b6db7594106113f7e5bdd8")]
-    [InlineData(NevoLinkSeed.Dutch, "9a85ca4c0d4f076baf1dd482d3b62b6e7b5c96aafdfcd533f30005c5310e0f68")]
-    [InlineData(GramsPerPieceSeed.Dutch, "efa51e38a5443162214c4916b4962925f9d323257dacddfdf2f935b13efc2552")]
-    [InlineData(GramsPerCupSeed.Dutch, "9106ddaaaee2d133ff408b632e6bbc2d6d240abc8f2d477b48c147ca68e5ee9c")]
-    [InlineData(PackSizeSeed.Dutch, "d1b213dddbba301d56be129f9e99275f59e68a3feade313dc32f529bc7bcf893")]
+    [InlineData(NevoLinkSeed.Dutch, "9838f8deef01bb7ca0ac08e3e58f447de0b8c9ad7f2517dbd8d8fe7e73d8678e")]
+    [InlineData(GramsPerPieceSeed.Dutch, "5d744f6c6b1a43cf6a4c53d66ff852ec31b44d2d5e64f8a870db1f521734e085")]
+    [InlineData(GramsPerCupSeed.Dutch, "cb536d6251ef9cb18817d9c7bab6bf6ea04b6a16e35f1422f681821e6809cfb8")]
+    [InlineData(PackSizeSeed.Dutch, "90a1970cadeb9930ff480f1c04bfadce774ff6cc5e952d369b98917d60a8166c")]
     [InlineData(ShortNamesSeed.Dutch, "af364a6154def9e0994470ab43965660e670fef713dd8175ff4752f93d12be7f")]
     [InlineData(LabelChangeSeed.Dutch, "0446b3d5b92c7731b1e55f4ade4144b97f59f6e0c37fc3e2bc4270a8c2df68bb")]
     public void Files_AreTheOnesTheMigrationUsed(string file, string expected)
@@ -103,7 +103,28 @@ public sealed class DutchIngredientsTests
             }
             await database.Database.ExecuteSqlRawAsync(
                 "INSERT INTO RecipeIngredients (RecipeId, Position, IngredientId, Unit, DontScale) SELECT 5, 1, Id, 0, 0 FROM Ingredients WHERE NameEnNormalized = 'bread'", Token);
-            var before = await ParmesanAsync(database);
+
+            // Recipes that show bread outside their own lines: 6 in a variation, 7 in a contributed variation, 8 as the
+            // ingredient a contributed variation replaces.
+            foreach (var recipe in new[] { 6, 7, 8 })
+            {
+                await database.Database.ExecuteSqlAsync(
+                    $"INSERT INTO Recipes (Id, AuthorId, Name, NameNormalized, Types, YieldAmount, YieldUnit, StepLayout, SourceKind, CreatedAt, UpdatedAt, Version) VALUES ({recipe}, 7, 'Soup', 'soup', 1, 4, 0, 0, 0, '2026-12-01', '2026-12-01', 1)", Token);
+            }
+            await database.Database.ExecuteSqlRawAsync("INSERT INTO Variations (Id, RecipeId, Position, Name, Code) VALUES (1, 6, 0, 'With bread', 0)", Token);
+            await database.Database.ExecuteSqlRawAsync(
+                "INSERT INTO VariationChanges (VariationId, Position, Kind, IngredientId, Unit, DontScale) SELECT 1, 0, 0, Id, 0, 0 FROM Ingredients WHERE NameEnNormalized = 'bread'", Token);
+            await database.Database.ExecuteSqlRawAsync(
+                "INSERT INTO ContributedVariations (Id, RecipeId, CreatorId, CreatedAt, UpdatedAt, Name, Code) VALUES (1, 7, 7, '2026-12-01', '2026-12-01', 'With bread', 0), (2, 8, 7, '2026-12-01', '2026-12-01', 'Without bread', 0)", Token);
+            await database.Database.ExecuteSqlRawAsync(
+                "INSERT INTO ContributedVariationChanges (ContributionId, Position, Kind, IngredientId, WasUnit, Unit, DontScale) SELECT 1, 0, 0, Id, 0, 0, 0 FROM Ingredients WHERE NameEnNormalized = 'bread'", Token);
+            await database.Database.ExecuteSqlRawAsync(
+                "INSERT INTO ContributedVariationChanges (ContributionId, Position, Kind, WasIngredientId, WasUnit, Unit, DontScale) SELECT 2, 0, 0, Id, 0, 0, 0 FROM Ingredients WHERE NameEnNormalized = 'bread'", Token);
+
+            // The admin removed currants once: the label change leaves a row with that name alone.
+            await database.Database.ExecuteSqlRawAsync("INSERT INTO RemovedIngredients (OldId, NameEnNormalized, RemovedAt) VALUES (9998, 'currants', '2026-12-18 10:00:00')", Token);
+            var currants = await LabelsAsync(database, "currants");
+            var before = await LabelsAsync(database, "parmesan");
 
             await migrator.MigrateAsync(target, Token);
 
@@ -114,10 +135,11 @@ public sealed class DutchIngredientsTests
             Assert.Equal((null, null, null, 3), (nectarine.NameNl, nectarine.NevoCode, nectarine.GramsPerPiece, (int)nectarine.Diet!));
             var fig = await database.Ingredients.AsNoTracking().SingleAsync(row => row.NameNlNormalized == "vijg", Token);
             Assert.Equal((null, false), (fig.NameEn, fig.LabelsVerified));
-            Assert.Equal(before, await ParmesanAsync(database));
+            Assert.Equal(before, await LabelsAsync(database, "parmesan"));
+            Assert.Equal(currants, await LabelsAsync(database, "currants"));
 
             var stamps = await database.Recipes.AsNoTracking().OrderBy(row => row.Id).Select(row => row.ContentStamp).ToListAsync(Token);
-            Assert.Equal([1, 1, 1, 0, 1], stamps);
+            Assert.Equal([1, 1, 1, 0, 1, 1, 1, 1], stamps);
             return 0;
         });
     }
@@ -179,9 +201,20 @@ public sealed class DutchIngredientsTests
         [.. (await database.Ingredients.AsNoTracking().OrderBy(row => row.Id).ToListAsync(Token))
             .Select(row => new IngredientName(row.Id, row.NameNl, row.PluralNl, row.NameEn, row.PluralEn, ShortNames: row.ShortNames))];
 
-    private static async Task<(DietLevel?, Allergens?)> ParmesanAsync(RSipeDbContext database)
+    private static async Task<(DietLevel?, Allergens?)> LabelsAsync(RSipeDbContext database, string name)
     {
-        var row = await database.Ingredients.AsNoTracking().SingleAsync(row => row.NameEnNormalized == "parmesan", Token);
+        var row = await database.Ingredients.AsNoTracking().SingleAsync(row => row.NameEnNormalized == name, Token);
         return (row.Diet, row.Allergens);
+    }
+
+    [Theory]
+    [InlineData("wrong,header\nbread,vegan,gluten,soy\n")]
+    [InlineData("name_en,diet,allergens,reason\nbread,vegan,gluten\n")]
+    [InlineData("name_en,diet,allergens,reason\nbread,plant,gluten,read\n")]
+    [InlineData("name_en,diet,allergens,reason\nbread,vegan,wheat,read\n")]
+    [InlineData("name_en,diet,allergens,reason\nbread,vegan,gluten,\n")]
+    public void Parse_ABrokenLabelChangeFile_NamesTheProblem(string csv)
+    {
+        Assert.Throws<InvalidDataException>(() => LabelChangeSeed.Parse(csv, "test.csv"));
     }
 }

@@ -1,3 +1,4 @@
+using System.Runtime.CompilerServices;
 using RSipe.Lib.Text;
 
 namespace RSipe.Lib.Recipes;
@@ -14,18 +15,26 @@ public static class IngredientMatch
     // A match on a search word ranks after every match on a name.
     private const int SearchWord = 3;
 
-    // 0 for the same text, 1 for a name that starts with it, 2 for one that holds it.
-    private static int Score(string? name, string wanted)
-    {
-        if (string.IsNullOrEmpty(name))
-            return int.MaxValue;
+    // The names and search words of an ingredient, normalized once: a picker asks again at each keystroke.
+    private static readonly ConditionalWeakTable<IngredientName, Normalized> Known = [];
 
-        var normalized = TextNormalizer.Normalize(name);
-        if (normalized == wanted)
+    private sealed record Normalized(string NameNl, string NameEn, string[] Words);
+
+    private static Normalized Normalize(IngredientName ingredient) => new(
+        TextNormalizer.Normalize(ingredient.NameNl ?? ""),
+        TextNormalizer.Normalize(ingredient.NameEn ?? ""),
+        [.. ingredient.ShortWords.Select(word => TextNormalizer.Normalize(word))]);
+
+    // 0 for the same text, 1 for a name that starts with it, 2 for one that holds it.
+    private static int Score(string name, string wanted)
+    {
+        if (name.Length == 0)
+            return int.MaxValue;
+        if (name == wanted)
             return 0;
-        if (normalized.StartsWith(wanted, StringComparison.Ordinal))
+        if (name.StartsWith(wanted, StringComparison.Ordinal))
             return 1;
-        return normalized.Contains(wanted, StringComparison.Ordinal) ? 2 : int.MaxValue;
+        return name.Contains(wanted, StringComparison.Ordinal) ? 2 : int.MaxValue;
     }
 
     /// <summary>The ingredients that match, best first, at most <see cref="Suggestions"/>.</summary>
@@ -50,10 +59,11 @@ public static class IngredientMatch
         var matches = new List<(int Score, string Label, IngredientName Ingredient)>();
         foreach (var ingredient in catalogue)
         {
-            var score = Math.Min(Score(ingredient.NameNl, wanted), Score(ingredient.NameEn, wanted));
+            var names = Known.GetValue(ingredient, Normalize);
+            var score = Math.Min(Score(names.NameNl, wanted), Score(names.NameEn, wanted));
             if (score == int.MaxValue)
             {
-                foreach (var word in ingredient.ShortWords)
+                foreach (var word in names.Words)
                 {
                     var found = Score(word, wanted);
                     score = found == int.MaxValue ? score : Math.Min(score, found + SearchWord);

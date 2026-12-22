@@ -14,7 +14,7 @@
     <div class="field-row">
         <div class="field field-amount">
             <label class="field-label" for="amount">@Text["AmountField"]</label>
-            <input id="amount" class="input" inputmode="decimal" autocomplete="off" @bind="Line.AmountText"
+            <input id="amount" class="input" inputmode="decimal" autocomplete="off" @bind="Line.AmountText" @bind:after="Resuggest"
                    aria-invalid="@(_amountError is null ? null : "true")" aria-describedby="@AmountDescribedBy" />
         </div>
         <div class="field field-grow">
@@ -200,7 +200,12 @@
     private void OnUnit(ChangeEventArgs change)
     {
         Line.Unit = Enum.TryParse<Unit>(change.Value?.ToString(), out var unit) ? unit : Line.Unit;
-        // The unit can change what a typed "paprika" is, so the list follows it.
+        Resuggest();
+    }
+
+    // The unit and the amount can change what a typed "paprika" is, so an open list follows them.
+    private void Resuggest()
+    {
         if (_open)
         {
             _options = Suggest(_query);

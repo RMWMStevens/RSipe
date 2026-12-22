@@ -127,9 +127,10 @@ public sealed class IngredientLineParser
         var countWord = "";
         var check = false;
         // A stick of anything but butter ("1 stick cinnamon") is a count: the word stays in the name.
-        // A line whose whole name is a catalogue name keeps its first word: "1 pak choi" is pak choi.
-        if (!StartsWithKnownName(text, index)
-            && TryReadUnit(text, index, amount is null && !gapInAmount, out var unitEnd, out var word)
+        // A line whose whole name is a catalogue name keeps its first word: "1 pak choi" is pak choi. A count word goes
+        // all the same when the rest is a name too: "1 takje rozemarijn" is a search word as a whole, and still a sprig.
+        if (TryReadUnit(text, index, amount is null && !gapInAmount, out var unitEnd, out var word)
+            && (!StartsWithKnownName(text, index) || word.InNote && IsKnownName(text[unitEnd..]))
             && (word.Us != UsUnit.StickOfButter || MentionsButter(text[unitEnd..])))
         {
             if (gapInAmount && (word.Us != UsUnit.None || word.Factor != 1m))
@@ -140,10 +141,12 @@ public sealed class IngredientLineParser
             else
             {
                 (unit, factor, us) = (word.Unit, word.Factor, word.Us);
+                var afterAmounts = SkipAlternativeAmount(text, unitEnd);
                 if (word.InNote)
                 {
-                    countWord = text[index..unitEnd].Trim().Split(' ')[^1];
-                    check = word.Check;
+                    // In "1 tin/400g tomatoes" the second amount is the only weight, not the same one again: it stays in the note.
+                    countWord = text[index..unitEnd].Trim().Split(' ')[^1] + text[unitEnd..afterAmounts].TrimEnd();
+                    check = word.Check || afterAmounts != unitEnd;
                 }
 
                 if (!gapInAmount)
@@ -151,7 +154,7 @@ public sealed class IngredientLineParser
                     amount ??= 1m;
                 }
 
-                index = SkipOf(text, SkipSpaces(text, SkipAlternativeAmount(text, unitEnd)));
+                index = SkipOf(text, SkipSpaces(text, afterAmounts));
             }
         }
         else if (!gapInAmount && amount is null && TryReadArticle(text, index, out var afterArticle) && IsKnownName(text[afterArticle..]))
