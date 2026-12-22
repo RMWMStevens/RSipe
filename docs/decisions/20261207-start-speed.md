@@ -184,6 +184,8 @@ Source: project notes and the features "Small whole-app fixes", "Seen nearby: CI
 
 **Replaces** [record 13](#13-may-the-download-budget-go-up-for-the-admin-ingredients-page).
 
+**Replaced by** [record 19](#19-may-the-download-budget-go-up-for-new-recipes-offline) (2026-12-22): 3100 KiB.
+
 ## 15. What if the fixed tool's new start list is over the budget?
 
 **Decision:** fix the recording tool, then decide from the Zenfone numbers, as in [record 11](#11-should-the-fresh-aot-start-list-go-in-if-it-is-over-the-download-budget) (Roel, 2026-12-19, from the autopilot question). Measured the same day: no gain, so the old list stays.
@@ -225,3 +227,17 @@ Source: project notes and the features "Small whole-app fixes", "Seen nearby: CI
 - Leave it: the 3043 KiB trigger for a full CI run covers the risk.
 
 **Why:** PR 163 and PR 164 both met the budget edge. **Undo:** n/a.
+
+## 19. May the download budget go up for new recipes offline?
+
+**Decision:** yes, to 3100 KiB (Roel, 2026-12-22, from the autopilot question). Device drafts and the outbox add about 56 KiB: local publishes gave 3016.1 KiB for `main` and 3072.2 KiB for the branch, and CI counts about 5 KiB more.
+
+**Alternatives**
+- **3100 KiB (chosen):** about 23 KiB of room over CI, so the next offline parts have some.
+- 3085 KiB: about 8 KiB of room, a stricter check.
+- Cut size first: the gain is not known, and getting all of it back is unlikely.
+- Load the offline code after the start: a redesign, its gain not measured, and the unsent recipes are read at the start.
+
+**Why:** the growth is a new feature Roel asked for. The budget still fails the build on growth. **Undo:** one number, its test and the docs.
+
+**Replaces** [record 14](#14-may-the-download-budget-go-up-for-the-nutrition-block).
