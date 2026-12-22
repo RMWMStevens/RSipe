@@ -73,5 +73,5 @@ The connection icon's panel says how many saves wait.
 
 - `src/RSipe.Client/Services/Outbox.cs`, `DeviceRecipeStore.cs`, `DeviceRecipes.cs`, `DeviceRecipe.cs`, `DeviceProblem.cs`, `StoredForm.cs`, `DeviceView.cs`, `DeviceJsonContext.cs`, `SharedJson.cs`, `KeptIngredients.cs`
 - `src/RSipe.Client/Services/RecipeEditor.cs`, `RecipeCopies.cs`, `RecipeApi.cs`, `ImportApi.cs`, `AccountStore.cs`, `ShoppingStore.cs`, `CookingStore.cs`, `StepTimerService.cs`, `src/RSipe.Lib/Cooking/CookingPlaces.cs`, `src/RSipe.Lib/Timers/TimerSet.cs`
-- `src/RSipe.Client/Pages/Editor/EditorPage.cs`, `EditBasics.razor`, `src/RSipe.Client/Components/EditorNotices.razor`, `RecipeText.cs`
+- `src/RSipe.Client/Pages/Editor/EditorPage.cs`, `EditBasics.razor`, `src/RSipe.Client/Components/EditorNotices.razor`, `RecipeTopRow.razor`, `RecipeText.cs`
 - `src/RSipe.Client/Pages/RecipeList.razor`, `RecipePage.razor`, `RecipePage.State.cs`, `CookingPage.razor`, `ShoppingPage.razor`, `AccountPage.razor`, `src/RSipe.Client/Layout/ConnectionIcon.razor`, `MainLayout.razor`
