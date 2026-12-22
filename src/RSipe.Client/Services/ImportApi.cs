@@ -42,9 +42,11 @@ public sealed class ImportApi(HttpClient http, ILogger<ImportApi> logger, ApiSta
     /// <summary>
     /// Asks the server to read pasted text with the AI. The outcome is Ok with the recipe, Invalid with the
     /// reason there is none (<see cref="AiImportReason.NotSetUp"/> when no AI is set up or Mistral refuses the key), SignedOut, TooMany or Failed.
+    /// Without a connection it is Unavailable at once, with no call, so the text is read on the device.
     /// </summary>
-    public Task<ApiResult<AiImportAnswer>> TextAsync(string text) =>
-        ApiCall.SendAsync(
+    public Task<ApiResult<AiImportAnswer>> TextAsync(string text) => status.IsUnreachable
+        ? Task.FromResult(new ApiResult<AiImportAnswer>(ApiOutcome.Unavailable, null, []))
+        : ApiCall.SendAsync(
             () => http.PostAsync(ImportPaths.Text, JsonContent.Create(new TextImportRequest(text), RSipeJsonContext.Default.TextImportRequest)),
             RSipeJsonContext.Default.AiImportAnswer,
             response => ReadReasonAsync(response, RSipeJsonContext.Default.AiImportAnswer, answer => answer.Reason is not null),

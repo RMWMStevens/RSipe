@@ -482,6 +482,16 @@ public sealed class OutboxTests
     }
 
     [Fact]
+    public async Task Start_WithoutKeptGramsPerCup_FetchesThemAlthoughTheListIsNew()
+    {
+        _kit.Kept.Keep([new IngredientName(1, "linzen", null, null, null)]);
+
+        _kit.Outbox.Start();
+
+        await OutboxKit.WaitFor(() => _kit.Server.HasRead(ImportPaths.GramsPerCup));
+    }
+
+    [Fact]
     public void KeptIngredients_AreOldAfterADay()
     {
         Assert.True(_kit.Kept.IsOld);

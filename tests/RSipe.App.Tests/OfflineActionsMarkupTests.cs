@@ -36,11 +36,28 @@ public sealed class OfflineActionsMarkupTests
 
     // These load nothing when they open.
     [Theory]
-    [InlineData("Pages/ImportPage.razor")]
     [InlineData("Components/SignInForm.razor")]
     public void ServerForm_IsInTheGate(string file)
     {
         Assert.Contains("<OfflineGate>", Read(file), StringComparison.Ordinal);
+    }
+
+    // Pasted text is read on the device, so only the link and photo panels are gated, and their Import is off.
+    [Fact]
+    public void Import_OnlyTheTextTabWorksOffline()
+    {
+        var page = Read("Pages/ImportPage.razor");
+        var link = page.IndexOf("id=\"panel-link\"", StringComparison.Ordinal);
+        var text = page.IndexOf("id=\"panel-text\"", StringComparison.Ordinal);
+        var photo = page.IndexOf("id=\"panel-photo\"", StringComparison.Ordinal);
+        var submit = page.IndexOf("type=\"submit\"", StringComparison.Ordinal);
+
+        Assert.Contains("<OfflineGate>", page[link..text], StringComparison.Ordinal);
+        Assert.DoesNotContain("OfflineGate", page[text..photo], StringComparison.Ordinal);
+        Assert.Contains("<OfflineGate>", page[photo..submit], StringComparison.Ordinal);
+        Assert.DoesNotContain("OfflineGate", page[..link], StringComparison.Ordinal);
+        Assert.Contains("aria-disabled=\"@(_busy || TabIsOff ? \"true\" : null)\"", page, StringComparison.Ordinal);
+        Assert.Contains("if (_busy || TabIsOff)", page, StringComparison.Ordinal);
     }
 
     // The content stays in the page, hidden, so what was typed is there again. The wrapper's display rule

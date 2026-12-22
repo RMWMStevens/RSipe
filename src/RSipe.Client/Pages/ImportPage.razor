@@ -5,6 +5,7 @@
 @using JSException = System.Runtime.InteropServices.JavaScript.JSException
 @implements IDisposable
 @inject AccountStore Account
+@inject ApiStatus Api
 @inject RecipeEditor Editor
 @inject RecipeApi Recipes
 @inject ImportApi Import
@@ -20,6 +21,8 @@
    browser parser reads the text. One to three photos of ONE recipe also go to the server, where an AI reads them
    in the background: the member goes to Home, where the read is a card that becomes a draft (ImportJobCards).
    Whichever way, the result opens in the editor as a draft the author finishes.
+   Without a connection only the text tab works, with the browser parser and the kept ingredient list; the link
+   and photo panels show the reason, and the page opens on the text tab.
    The page stays short: one language switch above the tabs, one label and one Import button, and each tab's
    detail behind its (i). The photos are picked one page at a time and shown as thumbnails in page order.
    Docs: docs/features/import.md, docs/features/photo-import.md. *@
@@ -37,7 +40,6 @@
     }
 </div>
 
-<OfflineGate>
 @if (SignedOut)
 {
     <SignedOutNotice />
@@ -52,18 +54,20 @@ else
 
     <form @onsubmit="ImportAsync" novalidate>
         <div role="tabpanel" id="panel-link" aria-labelledby="tab-link" hidden="@(_tab != Way.Link)">
-            <div class="field">
-                <div class="field-label-row">
-                    <label class="field-label" for="import-link">@Words["LinkLabel"]</label>
-                    <InfoButton Open="_info == Way.Link" Controls="info-link" Label="@Words["InfoHowItWorks"]" OnClick="() => ToggleInfo(Way.Link)" />
+            <OfflineGate>
+                <div class="field">
+                    <div class="field-label-row">
+                        <label class="field-label" for="import-link">@Words["LinkLabel"]</label>
+                        <InfoButton Open="_info == Way.Link" Controls="info-link" Label="@Words["InfoHowItWorks"]" OnClick="() => ToggleInfo(Way.Link)" />
+                    </div>
+                    <div id="info-link" class="info-body" hidden="@(_info != Way.Link)">
+                        <p class="note">@Words["LinkInfoWorks"]</p>
+                        <p class="note">@Words["LinkInfoAuto"]</p>
+                    </div>
+                    <input id="import-link" class="input" type="url" inputmode="url" autocomplete="off" placeholder="https://"
+                           maxlength="@RecipeRules.SourceLinkMax" @bind="_link" aria-describedby="@Described" aria-invalid="@Invalid" />
                 </div>
-                <div id="info-link" class="info-body" hidden="@(_info != Way.Link)">
-                    <p class="note">@Words["LinkInfoWorks"]</p>
-                    <p class="note">@Words["LinkInfoAuto"]</p>
-                </div>
-                <input id="import-link" class="input" type="url" inputmode="url" autocomplete="off" placeholder="https://"
-                       maxlength="@RecipeRules.SourceLinkMax" @bind="_link" aria-describedby="@Described" aria-invalid="@Invalid" />
-            </div>
+            </OfflineGate>
         </div>
 
         <div role="tabpanel" id="panel-text" aria-labelledby="tab-text" hidden="@(_tab != Way.Text)">
@@ -81,50 +85,52 @@ else
         </div>
 
         <div role="tabpanel" id="panel-photo" aria-labelledby="tab-photo" hidden="@(_tab != Way.Photo)">
-            <div class="field" role="group" aria-labelledby="photo-label">
-                <div class="field-label-row">
-                    <span id="photo-label" class="field-label">@Words["PhotoLabel"]</span>
-                    <InfoButton Open="_info == Way.Photo" Controls="info-photo" Label="@Words["InfoHowItWorks"]" OnClick="() => ToggleInfo(Way.Photo)" />
+            <OfflineGate>
+                <div class="field" role="group" aria-labelledby="photo-label">
+                    <div class="field-label-row">
+                        <span id="photo-label" class="field-label">@Words["PhotoLabel"]</span>
+                        <InfoButton Open="_info == Way.Photo" Controls="info-photo" Label="@Words["InfoHowItWorks"]" OnClick="() => ToggleInfo(Way.Photo)" />
+                    </div>
+                    <div id="info-photo" class="info-body" hidden="@(_info != Way.Photo)">
+                        <p class="note">@Words["PhotoInfoOneRecipe"]</p>
+                        <p class="note">@Words["PhotoInfoAi"]</p>
+                        <p class="note">@Words["PhotoInfoAuto"]</p>
+                    </div>
+                    @if (_photos.Count == 0)
+                    {
+                        <PhotoTile Title="@Words["PhotoAdd"]" Sub="@Words["PhotoAddSub"]">
+                            <input id="import-photo" class="visually-hidden" type="file" accept="image/*" multiple aria-describedby="@Described" aria-invalid="@Invalid" @onchange='() => AddPhotosAsync("import-photo")' />
+                        </PhotoTile>
+                    }
+                    else
+                    {
+                        <ol class="photo-pages">
+                            @for (var index = 0; index < _photos.Count; index++)
+                            {
+                                var i = index;
+                                <li class="photo-page">
+                                    <img src="@_photos[i].PreviewUrl" alt="@Words["PhotoPageAlt", i + 1]" />
+                                    <span class="photo-page-number" aria-hidden="true">@(i + 1)</span>
+                                    <button type="button" class="photo-page-remove" aria-label="@Words["PhotoPageRemove", i + 1]" @ref="_removeButtons[i]" @onclick="() => RemovePhoto(i)">
+                                        <span><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" /></svg></span>
+                                    </button>
+                                </li>
+                            }
+                            @if (_photos.Count < ImportPhotos.MaxCount)
+                            {
+                                <li>
+                                    <PhotoTile Plus="true" Sub="@Words["PhotoAddPage"]">
+                                        <input id="import-photo-more" class="visually-hidden" type="file" accept="image/*" multiple aria-describedby="@Described" aria-invalid="@Invalid" @onchange='() => AddPhotosAsync("import-photo-more")' />
+                                    </PhotoTile>
+                                </li>
+                            }
+                        </ol>
+                    }
                 </div>
-                <div id="info-photo" class="info-body" hidden="@(_info != Way.Photo)">
-                    <p class="note">@Words["PhotoInfoOneRecipe"]</p>
-                    <p class="note">@Words["PhotoInfoAi"]</p>
-                    <p class="note">@Words["PhotoInfoAuto"]</p>
-                </div>
-                @if (_photos.Count == 0)
-                {
-                    <PhotoTile Title="@Words["PhotoAdd"]" Sub="@Words["PhotoAddSub"]">
-                        <input id="import-photo" class="visually-hidden" type="file" accept="image/*" multiple aria-describedby="@Described" aria-invalid="@Invalid" @onchange='() => AddPhotosAsync("import-photo")' />
-                    </PhotoTile>
-                }
-                else
-                {
-                    <ol class="photo-pages">
-                        @for (var index = 0; index < _photos.Count; index++)
-                        {
-                            var i = index;
-                            <li class="photo-page">
-                                <img src="@_photos[i].PreviewUrl" alt="@Words["PhotoPageAlt", i + 1]" />
-                                <span class="photo-page-number" aria-hidden="true">@(i + 1)</span>
-                                <button type="button" class="photo-page-remove" aria-label="@Words["PhotoPageRemove", i + 1]" @ref="_removeButtons[i]" @onclick="() => RemovePhoto(i)">
-                                    <span><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" /></svg></span>
-                                </button>
-                            </li>
-                        }
-                        @if (_photos.Count < ImportPhotos.MaxCount)
-                        {
-                            <li>
-                                <PhotoTile Plus="true" Sub="@Words["PhotoAddPage"]">
-                                    <input id="import-photo-more" class="visually-hidden" type="file" accept="image/*" multiple aria-describedby="@Described" aria-invalid="@Invalid" @onchange='() => AddPhotosAsync("import-photo-more")' />
-                                </PhotoTile>
-                            </li>
-                        }
-                    </ol>
-                }
-            </div>
+            </OfflineGate>
         </div>
 
-        <button type="submit" class="button button-primary button-wide" aria-disabled="@(_busy ? "true" : null)">@Label</button>
+        <button type="submit" class="button button-primary button-wide" aria-disabled="@(_busy || TabIsOff ? "true" : null)">@Label</button>
     </form>
 
     @* The wait of a link, a photo or a text read by the AI takes seconds and has no layout to show shapes for: the start screen's stirring pan.
@@ -141,7 +147,6 @@ else
         <FieldError Id="import-error" Message="@_error" Announce="true" />
     </div>
 }
-</OfflineGate>
 
 @code {
     private enum Way
@@ -188,12 +193,26 @@ else
 
     private string? Invalid => _error is null ? null : "true";
 
-    protected override void OnInitialized() => Account.Changed += OnAccountChanged;
+    // A link and photos are read by the server.
+    private bool TabIsOff => _tab != Way.Text && Api.IsUnreachable;
+
+    protected override void OnInitialized()
+    {
+        // Pasted text is the one way that works without a connection.
+        if (Api.IsUnreachable)
+        {
+            _tab = Way.Text;
+        }
+
+        Account.Changed += OnChanged;
+        Api.Changed += OnChanged;
+    }
 
     public void Dispose()
     {
         _disposed = true;
-        Account.Changed -= OnAccountChanged;
+        Account.Changed -= OnChanged;
+        Api.Changed -= OnChanged;
         try
         {
             foreach (var photo in _photos)
@@ -207,7 +226,7 @@ else
         }
     }
 
-    private void OnAccountChanged() => _ = InvokeAsync(StateHasChanged);
+    private void OnChanged() => _ = InvokeAsync(StateHasChanged);
 
     protected override async Task OnAfterRenderAsync(bool firstRender)
     {
@@ -307,7 +326,7 @@ else
 
     private async Task ImportAsync()
     {
-        if (_busy)
+        if (_busy || TabIsOff)
             return;
 
         _error = null;
@@ -363,7 +382,8 @@ else
 
             if (!catalogue.IsOk || !grams.IsOk)
             {
-                _error = Words["ErrCatalogue"];
+                // Offline there is no kept list yet, so trying again does not help.
+                _error = Api.IsUnreachable ? Text["NeedsConnection"] : Words["ErrCatalogue"];
                 return;
             }
 
