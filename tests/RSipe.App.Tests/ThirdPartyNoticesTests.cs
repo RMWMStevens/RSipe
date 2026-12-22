@@ -33,6 +33,7 @@ public sealed class ThirdPartyNoticesTests(AppFactory factory) : IClassFixture<A
     [InlineData("NEVO-online version 2025/9.0")]
     [InlineData("Portie-online versie 2026/2.1")]
     [InlineData("Open Database License")]
+    [InlineData("FoodData Central")]
     public void File_HoldsTheNotice(string notice) =>
         Assert.Contains(notice, File.ReadAllText(FilePath), StringComparison.Ordinal);
 

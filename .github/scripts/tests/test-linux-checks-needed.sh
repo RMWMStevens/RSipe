@@ -20,6 +20,9 @@ gh() {
 }
 export -f gh
 
+# The cases below are those of a fast run, also when a full CI run runs this test.
+export FULL_RUN=false
+
 git_quiet() {
     git -C "${work}/repo" -c user.name=test -c user.email=test@example.com -c commit.gpgsign=false \
         -c core.autocrlf=false "$@" > /dev/null
@@ -76,6 +79,8 @@ expect "no green run" true push "" 0 src/c.cs
 expect "an unknown commit" true push 0123456789012345678901234567890123456789 0 src/c.cs
 expect "gh fails" true push "$green" 1 src/c.cs
 expect "a run by hand" true workflow_dispatch "$green" 0
+expect "a pull request" true pull_request "$green" 0 src/c.cs
+FULL_RUN=true expect "a push in a full run" true push "$green" 0 src/c.cs
 
 echo "${passed} passed, ${failed} failed"
 (( failed == 0 ))

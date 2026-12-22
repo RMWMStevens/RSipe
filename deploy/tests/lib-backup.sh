@@ -15,15 +15,16 @@ source "${script_dir}/lib-assert.sh"
 readonly DEPLOY_DIR="${script_dir}/.."
 readonly PULL_SCRIPT="${DEPLOY_DIR}/rsipe-com-backup-pull.sh"
 readonly PUSH_URL="http://127.0.0.1:3001/api/push/test-token?status=up&msg=OK&ping="
-readonly SSH_CALL="ssh -C -o BatchMode=yes -o StrictHostKeyChecking=yes -o ConnectTimeout=30 -o ServerAliveInterval=15 -o ServerAliveCountMax=4 rsipe@{server} send"
-readonly PHOTOS_CALL="ssh -o BatchMode=yes -o StrictHostKeyChecking=yes -o ConnectTimeout=30 -o ServerAliveInterval=15 -o ServerAliveCountMax=4 rsipe@{server} photos"
+readonly SERVER_LOGIN="rsipe@server.example"
+readonly SSH_CALL="ssh -C -o BatchMode=yes -o StrictHostKeyChecking=yes -o ConnectTimeout=30 -o ServerAliveInterval=15 -o ServerAliveCountMax=4 ${SERVER_LOGIN} send"
+readonly PHOTOS_CALL="ssh -o BatchMode=yes -o StrictHostKeyChecking=yes -o ConnectTimeout=30 -o ServerAliveInterval=15 -o ServerAliveCountMax=4 ${SERVER_LOGIN} photos"
 
 # The fake machines of the running test.
 server=""
 vps_home=""
 vps_tmp=""
 send_script=""
-lserver_home=""
+home_server=""
 # The pull script the test runs; a test can give it a smaller size limit.
 pull_script=""
 log=""
@@ -35,14 +36,15 @@ new_server() {
     vps_home="${server}/vps-home"
     vps_tmp="${server}/vps-tmp"
     send_script="${server}/usr/local/bin/rsipe-com-backup-send"
-    lserver_home="${server}/{home-server}-home"
+    home_server="${server}/home-server"
     pull_script="$PULL_SCRIPT"
     log="${server}/calls.log"
     live="${vps_home}/app/data/rsipe.db"
-    mkdir -p "${vps_home}/app/data" "$vps_tmp" "${server}/usr/local/bin" "$lserver_home" "${server}/bin"
+    mkdir -p "${vps_home}/app/data" "$vps_tmp" "${server}/usr/local/bin" "$home_server" "${server}/bin"
     : > "$log"
     make_database "$live"
-    echo "$PUSH_URL" > "${lserver_home}/kuma-push-url"
+    echo "$PUSH_URL" > "${home_server}/kuma-push-url"
+    echo "$SERVER_LOGIN" > "${home_server}/server-login"
 
     # As on the VPS: the send script and the copy step in one folder, under their installed names.
     install -m 0755 "${DEPLOY_DIR}/rsipe-com-backup-send.sh" "$send_script"
@@ -58,12 +60,12 @@ set -o pipefail
 echo "ssh \$*" >> "\$FAKE_LOG"
 fake="\${FAKE_LOG%/*}"
 if [[ -f "\${fake}/ssh-refused" ]]; then
-    echo "rsipe@{server}: Permission denied (publickey)." >&2
+    echo "${SERVER_LOGIN}: Permission denied (publickey)." >&2
     exit 255
 fi
 if [[ "\${*: -1}" == photos ]]; then
     if [[ -f "\${fake}/photos-refused" ]]; then
-        echo "rsipe@{server}: Permission denied (publickey)." >&2
+        echo "${SERVER_LOGIN}: Permission denied (publickey)." >&2
         exit 255
     fi
     if [[ -f "\${fake}/photos-sends" ]]; then
@@ -141,14 +143,14 @@ pull() {
         fi
     done
     set +e
-    out="$(HOME="$lserver_home" PATH="$path" FAKE_LOG="$log" FAKE_NOW="$1" "$BASH" "$pull_script" 2>&1)"
+    out="$(HOME="$home_server" PATH="$path" FAKE_LOG="$log" FAKE_NOW="$1" "$BASH" "$pull_script" 2>&1)"
     code=$?
     set -e
 }
 
 # The files in the copies folder that belong to the database copies: not the lock, the photos or their stamps.
 copies() {
-    find "${lserver_home}/copies" -mindepth 1 -maxdepth 1 ! -name .lock ! -name photos ! -name '.photos-*' -printf '%f\n' 2> /dev/null \
+    find "${home_server}/copies" -mindepth 1 -maxdepth 1 ! -name .lock ! -name photos ! -name '.photos-*' -printf '%f\n' 2> /dev/null \
         | sort | paste -sd ' ' -
 }
 
