@@ -242,11 +242,12 @@ test_gives_up_on_an_upload_that_never_ends() {
     # The same script with a 1 s limit, installed in place of the real one.
     sed 's/^readonly UPLOAD_TIMEOUT=.*/readonly UPLOAD_TIMEOUT=1s/' "$DEPLOY_SCRIPT" > "${work}/short-timeout-deploy"
     install -m 0755 "${work}/short-timeout-deploy" "${server}/usr/local/bin/rsipe-com-deploy"
-    # A pipe that stays open for writing, as a half open connection.
+    # A pipe whose writer sends nothing, as a half open connection. The writer ends by itself, so
+    # without the limit the test fails instead of hanging.
     mkfifo "${server}/stalled-upload"
-    exec 7<> "${server}/stalled-upload"
+    sleep 10 > "${server}/stalled-upload" &
     deploy "deploy ${RELEASE_1}" "${server}/stalled-upload"
-    exec 7>&-
+    kill "$!" 2> /dev/null || true
 
     expect "exit code 1" equals "$code" 1
     expect "the limit is named" contains "$out" "took longer than 1s"
