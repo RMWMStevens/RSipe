@@ -50,8 +50,12 @@ public static class MainNavigation
     public static string? CurrentMark(string path, string address) =>
         Page(path) == address ? "page" : TabOf(path) == TabOf(address) ? "true" : null;
 
-    /// <summary>The mark of the header's button: only on its own page, not on the pages under it.</summary>
-    public static string? PageMark(string path, string address) => Page(path) == address ? "page" : null;
+    /// <summary>
+    /// The <c>aria-current</c> of a button that is a tab or sits in the header: the header's button is marked only on its
+    /// own page, not on the pages under it.
+    /// </summary>
+    public static string? ButtonMark(string path, string address, bool tab) =>
+        tab || Page(path) == address ? CurrentMark(path, address) : null;
 
     private static string Page(string path) => path.Split('?', '#')[0];
 
