@@ -1,6 +1,6 @@
 # Photo import in the background
 
-Source: the feature "Photo import in the background with Home cards, up to 3 photos", 2026-12-20, and "Maintenance 2026-12-22" (record 12). Only Roel's decisions are here.
+Source: the feature "Photo import in the background with Home cards, up to 3 photos", 2026-12-20, "Maintenance 2026-12-22" (record 12) and "Bug list 2026-12-22" (record 13). Only Roel's decisions are here.
 
 ## 1. How does a photo import wait for the AI read?
 
@@ -125,3 +125,18 @@ Source: the feature "Photo import in the background with Home cards, up to 3 pho
 - Fix it in the maintenance PR: one push body per group of reasons, not checked on a phone before the merge.
 
 **Why:** a marked push reads worse than an unhelpful line. **Undo:** n/a: nothing built yet.
+
+**Replaced by** [record 13](#13-what-does-the-push-of-a-failed-photo-import-say-under-its-title) (2026-12-22): every failed import says "Open RSipe to see why.".
+
+## 13. What does the push of a failed photo import say under its title?
+
+**Decision:** always "Open RSipe to see why." ("Open RSipe om te zien waarom.") (Roel, 2026-12-22, from the autopilot question).
+
+**Alternatives**
+- **This one text (chosen, recommended):** true for every failure and the smallest change, but the reason shows only after the tap.
+- An own text for the used-up monthly allowance only: that reason shows without a tap, a bit more code.
+- Three texts by reason: the most detail, and the most to keep right.
+
+**Why:** the card on Home gives the exact reason, and Chrome shows its spam warning in place of most texts that name one. **Undo:** cheap, the app's words.
+
+**Replaces** [record 12](#12-what-does-the-push-say-when-pick-the-photos-again-does-not-help).
