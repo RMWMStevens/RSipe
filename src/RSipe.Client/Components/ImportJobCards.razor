@@ -2,6 +2,7 @@
 @implements IDisposable
 @inject ApiStatus Api
 @inject ImportJobApi Jobs
+@inject AccountStore Account
 @inject IJSRuntime Js
 @inject IStringLocalizer<Strings> Text
 @inject IStringLocalizer<ImportStrings> Words
@@ -184,6 +185,12 @@
             return;
 
         var result = await Jobs.RemoveAsync(id);
+        if (result.Outcome == ApiOutcome.SignedOut)
+        {
+            await Account.SessionEndedAsync();
+            return;
+        }
+
         _removeFailed = result.Outcome is not (ApiOutcome.Ok or ApiOutcome.NotFound);
         if (_removeFailed || _jobs is null)
             return;
