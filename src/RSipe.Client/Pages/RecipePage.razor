@@ -31,7 +31,7 @@
 @* The recipe page. Its state and life are in RecipePage.State.cs, the picked variation in RecipePage.Variations.cs and
    what a tap does in RecipePage.Actions.cs. *@
 
-<RecipeTopRow @ref="_topRow" Id="Id" FromFind="FromFind" Recipe="_recipe" Known="@(ShowsKnown ? _known : null)" Pinned="_pinned" Added="_added" OnAdded="ToggleAddedAsync" OnShare="OpenShareAsync" OnPrint="PrintAsync" OnPin="TogglePinAsync" OnShopping="AddToShopping" OnWeek="OpenWeekAsync" ShowNote="@(_source?.Notes?.Any(note => note.By is null) != true)" OnNote="OpenNoteAsync" OnCopy="Copy" />
+<RecipeTopRow @ref="_topRow" Id="Id" FromFind="FromFind" Recipe="_recipe" Known="@(ShowsKnown ? _known : null)" Pinned="_pinned" Added="_added" OnAdded="ToggleAddedAsync" OnShare="OpenShareAsync" OnPrint="PrintAsync" OnPin="TogglePinAsync" OnShopping="AddToShopping" OnWeek="OpenWeekAsync" ShowNote="@(_notes?.Any(note => note.By is null) != true)" OnNote="OpenNoteAsync" OnCopy="Copy" />
 
 @* What the "+" menu did, under the top row: the status lines of the shopping list, of "Add to my recipes" and of the week plan, and the week plan's form. Always
    in the page, so a screen reader announces the text when it appears. *@
@@ -149,8 +149,7 @@ else
         }
         @if (!recipe.IsDraft && recipe.Id > 0)
         {
-            var noted = recipe.Id;
-            <RecipeNoteSection @key="noted" @ref="_noteSection" RecipeId="noted" Notes="_source!.Notes" OnChanged="notes => NotesChanged(noted, notes)" OnClosed="FocusAddAsync" />
+            <RecipeNoteSection @key="recipe.Id" @ref="_noteSection" RecipeId="recipe.Id" Notes="_notes" OnChanged="notes => NotesChanged(recipe.Id, notes)" OnClosed="FocusAddAsync" />
         }
         @if (_applied?.VariationName is { } variationName)
         {

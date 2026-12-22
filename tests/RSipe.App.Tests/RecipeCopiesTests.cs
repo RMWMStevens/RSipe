@@ -294,6 +294,18 @@ public sealed class RecipeCopiesTests : RecipeCopiesBase
     }
 
     [Fact]
+    public async Task KeepNotesAsync_TheListTakesTheStamp_SoTheCopyStaysCurrent()
+    {
+        ServerHolds((1, 3));
+        await _copies.SyncAsync();
+        _list.Update([Summary(1, 3)]);
+
+        await _copies.KeepNotesAsync(1, [Note("Less salt")]);
+
+        Assert.Equal("Less salt", Assert.Single((await _copies.CurrentCopyAsync(1))!.Notes!).Text);
+    }
+
+    [Fact]
     public async Task SignedIn_AnotherMemberWithoutASignOut_ClearsTheCopiesAndTheRecipesInMemory()
     {
         ServerHolds((1, 3));

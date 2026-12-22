@@ -3,8 +3,8 @@
 @* One personal note as a card: on the recipe page, in cooking mode and on paper. The reader's own note says who reads it;
    on paper it is headed "Note", because the page is often handed on. Docs: docs/features/personal-notes.md. *@
 
-<section class="@(Class is null ? "own-note" : $"own-note {Class}")" aria-labelledby="@HeadingId">
-    <div class="own-note-head">
+<section class="@(Class is null ? "note-card" : $"note-card {Class}")" aria-labelledby="@HeadingId">
+    <div class="note-card-head">
         <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 3h14v12l-6 6H5zM13 21v-6h6M9 8h6M9 12h3" /></svg>
         <h2 id="@HeadingId">
             @if (Note.By is { } by)
@@ -18,7 +18,7 @@
         </h2>
         @Action
     </div>
-    <p class="own-note-text">@Note.Text</p>
+    <p class="note-card-text">@Note.Text</p>
     @if (Note.By is null)
     {
         <p class="note no-print">@Words[Note.ForGroups ? "GroupsSee" : "OnlyYouSee"]</p>

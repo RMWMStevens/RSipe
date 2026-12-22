@@ -14,6 +14,9 @@ public partial class RecipePage
 
     // The recipe as the API sent it, with its translated copies; _recipe is the one shown.
     private RecipeDetails? _source;
+    // The notes on the recipe shown. Apart from _source: newer notes must not replace that object, because the page knows that
+    // the original is on screen by _source and _recipe being the same one (RecipeText.LangOf, RecipeEditor.StartCopy).
+    private IReadOnlyList<PersonalNote>? _notes;
     private AppliedRecipe? _applied;
     private CookingSteps? _steps;
     private PrepAhead? _prepAhead;
@@ -276,6 +279,7 @@ public partial class RecipePage
             _showPrep = false;
         }
         _source = source;
+        _notes = source?.Notes;
         _recipe = source is null ? null : Translations.View(source);
         _pinned = _recipe?.IsPinned ?? false;
         _pinFailed = false;
@@ -345,7 +349,7 @@ public partial class RecipePage
                 _added = answer.IsAdded;
                 _pinned = answer.IsPinned;
                 // The same for the notes: a groupmate's note may be newer than the kept recipe.
-                _source = shown with { Notes = answer.Notes };
+                _notes = answer.Notes;
             }
         }
         else
@@ -354,9 +358,9 @@ public partial class RecipePage
             Show(result.Value, result.FromCopy);
         }
 
-        if (_savedNotes != savedNotes && _savedNotes is (var notedId, var notes) && notedId == id)
+        if (_savedNotes != savedNotes && _savedNotes is (var savedId, var notes) && savedId == id)
         {
-            NotesChanged(notedId, notes);
+            NotesChanged(savedId, notes);
         }
 
         // A tap on the add row or the pin started or ended since this load began, or one is still running: the server may have read the

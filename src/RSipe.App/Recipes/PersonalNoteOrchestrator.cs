@@ -15,7 +15,7 @@ namespace RSipe.App.Recipes;
 public sealed class PersonalNoteOrchestrator(RSipeDbContext database, TimeProvider clock)
 {
     /// <summary>The notes <paramref name="me"/> reads on the recipe: their own first, then by the writer's name.</summary>
-    public static async Task<PersonalNote[]> ReadAsync(RSipeDbContext database, int recipeId, int me, CancellationToken cancellationToken)
+    internal static async Task<PersonalNote[]> ReadAsync(RSipeDbContext database, int recipeId, int me, CancellationToken cancellationToken)
     {
         var rows = await (
             from note in Readable(database, me)
@@ -31,7 +31,7 @@ public sealed class PersonalNoteOrchestrator(RSipeDbContext database, TimeProvid
     }
 
     /// <summary>The <see cref="PersonalNoteRules.Stamp(IEnumerable{DateTime})"/> of each recipe with a note <paramref name="me"/> reads.</summary>
-    public static async Task<Dictionary<int, long>> StampsAsync(RSipeDbContext database, int me, CancellationToken cancellationToken)
+    internal static async Task<Dictionary<int, long>> StampsAsync(RSipeDbContext database, int me, CancellationToken cancellationToken)
     {
         var notes = await Readable(database, me).Select(note => new { note.RecipeId, note.UpdatedAt }).ToListAsync(cancellationToken);
         return notes.GroupBy(note => note.RecipeId).ToDictionary(group => group.Key, group => PersonalNoteRules.Stamp(group.Select(note => note.UpdatedAt)));
@@ -39,19 +39,20 @@ public sealed class PersonalNoteOrchestrator(RSipeDbContext database, TimeProvid
 
     /// <summary>
     /// Saves the caller's note on a published recipe they may see, in place of the one they had. It changes neither the
-    /// recipe's version nor its content stamp. Of two saves at the same time the last one stays.
+    /// recipe's version nor its content stamp. Of two saves at the same time the last one stays. Ok gives the notes the caller
+    /// reads on the recipe now.
     /// </summary>
-    public async Task<(RecipeOutcome Outcome, IReadOnlyList<RuleError> Errors)> SaveAsync(int id, PersonalNoteSave save, int me, CancellationToken cancellationToken)
+    public async Task<(RecipeOutcome Outcome, IReadOnlyList<RuleError> Errors, PersonalNote[] Notes)> SaveAsync(int id, PersonalNoteSave save, int me, CancellationToken cancellationToken)
     {
         save = PersonalNoteRules.Clean(save);
         // BEGIN IMMEDIATE, so of two sends the second waits and finds the first one's row.
         await using var transaction = await database.Database.BeginTransactionAsync(cancellationToken);
         if (!await RecipeVisibility.Visible(database.Recipes, me).AnyAsync(recipe => recipe.Id == id && recipe.PublishedAt != null, cancellationToken))
-            return (RecipeOutcome.NotFound, []);
+            return (RecipeOutcome.NotFound, [], []);
 
         var errors = PersonalNoteRules.Check(save);
         if (errors.Count > 0)
-            return (RecipeOutcome.Invalid, errors);
+            return (RecipeOutcome.Invalid, errors, []);
 
         var note = await database.RecipeNotes.FirstOrDefaultAsync(row => row.RecipeId == id && row.UserId == me, cancellationToken);
         if (note is null)
@@ -63,14 +64,18 @@ public sealed class PersonalNoteOrchestrator(RSipeDbContext database, TimeProvid
         (note.Text, note.ForGroups, note.UpdatedAt) = (save.Text!, save.ForGroups, clock.GetUtcNow().UtcDateTime);
         await database.SaveChangesAsync(cancellationToken);
         await transaction.CommitAsync(cancellationToken);
-        return (RecipeOutcome.Ok, []);
+        return (RecipeOutcome.Ok, [], await ReadAsync(database, id, me, cancellationToken));
     }
 
     /// <summary>
-    /// Deletes the caller's note on the recipe. It deletes only the caller's own row and gives the same answer when there is none.
+    /// Deletes the caller's note on the recipe and gives the notes the caller still reads there. It deletes only the caller's
+    /// own row and gives the same answer when there is none.
     /// </summary>
-    public Task DeleteAsync(int id, int me, CancellationToken cancellationToken) =>
-        database.RecipeNotes.Where(note => note.RecipeId == id && note.UserId == me).ExecuteDeleteAsync(cancellationToken);
+    public async Task<PersonalNote[]> DeleteAsync(int id, int me, CancellationToken cancellationToken)
+    {
+        await database.RecipeNotes.Where(note => note.RecipeId == id && note.UserId == me).ExecuteDeleteAsync(cancellationToken);
+        return await ReadAsync(database, id, me, cancellationToken);
+    }
 
     private static IQueryable<RecipeNote> Readable(RSipeDbContext database, int me)
     {

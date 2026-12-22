@@ -208,9 +208,9 @@ public partial class RecipePage
     private void NotesChanged(int id, IReadOnlyList<PersonalNote> notes)
     {
         _savedNotes = (id, notes);
-        if (_source is { } source && source.Id == id)
+        if (_source?.Id == id)
         {
-            _source = source with { Notes = notes };
+            _notes = notes;
         }
     }
 

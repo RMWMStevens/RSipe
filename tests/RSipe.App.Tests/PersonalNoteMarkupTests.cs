@@ -21,7 +21,22 @@ public sealed class PersonalNoteMarkupTests
         var note = menu.IndexOf("@Notes[\"Add\"]", StringComparison.Ordinal);
         Assert.True(week > 0 && note > week && note < menu.IndexOf("@if (CanAdd)", StringComparison.Ordinal));
         Assert.Contains("@if (ShowNote)", menu[week..note], StringComparison.Ordinal);
-        Assert.Contains("ShowNote=\"@(_source?.Notes?.Any(note => note.By is null) != true)\"", Text("Pages", "RecipePage.razor"), StringComparison.Ordinal);
+        Assert.Contains("ShowNote=\"@(_notes?.Any(note => note.By is null) != true)\"", Text("Pages", "RecipePage.razor"), StringComparison.Ordinal);
+    }
+
+    // The page knows that the original is on screen by _source and _recipe being one object (RecipeText.LangOf,
+    // RecipeEditor.StartCopy). A new _source for newer notes would break that: a copy of the original would get the wrong
+    // language, and its text would lose its lang attribute.
+    [Fact]
+    public void NewerNotes_DoNotReplaceTheRecipe()
+    {
+        var pages = Directory.GetFiles(Path.Combine(Client, "Pages"))
+            .Where(file => Path.GetFileName(file).StartsWith("RecipePage", StringComparison.Ordinal) || Path.GetFileName(file).StartsWith("CookingPage", StringComparison.Ordinal))
+            .Select(File.ReadAllText)
+            .ToList();
+
+        Assert.All(pages, page => Assert.DoesNotMatch(@"_source\s*=\s*\w+ with\b", page));
+        Assert.Contains(pages, page => page.Contains("_notes = answer.Notes;", StringComparison.Ordinal));
     }
 
     [Fact]
@@ -40,7 +55,7 @@ public sealed class PersonalNoteMarkupTests
     {
         var section = Text("Components", "RecipeNoteSection.razor");
 
-        Assert.Contains("<form class=\"own-note no-pull-refresh no-print\"", section, StringComparison.Ordinal);
+        Assert.Contains("<form class=\"note-card no-pull-refresh no-print\"", section, StringComparison.Ordinal);
         Assert.Contains("_forGroups = own?.ForGroups ?? false;", section, StringComparison.Ordinal);
         Assert.Contains("@if (_hasGroups)", section, StringComparison.Ordinal);
         Assert.Contains("maxlength=\"@PersonalNoteRules.TextMax\"", section, StringComparison.Ordinal);

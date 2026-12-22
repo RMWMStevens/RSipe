@@ -58,13 +58,13 @@ The list text carries `DishPhotoName`, `DishPhotoWidth` and `DishPhotoHeight` of
 `RecipeMemory` holds the last 20 recipes the app got in this session, as `RecipeDetails`, in memory only. It is empty at the start of the app, so it adds no work to a start ([Fast start](../fast-start.md)).
 
 - `RecipeCopies.GetAsync` puts each answer in it, with the generation it read before the call: a call that started before a change cannot put the old recipe back.
-- `RecipeApi` drops a recipe's entry after each change to it (save, publish, delete, pin, unpin, a photo, a variation), `RecipeCopies.RemoveAsync` when the recipe leaves the device, `GetAsync` when the API says not found or forbidden, and `AccountStore.ForgetAsync` empties it at sign-out.
+- `RecipeApi` drops a recipe's entry after each change to it (save, publish, delete, pin, unpin, a photo, a variation, a [note](personal-notes.md)), `RecipeCopies.RemoveAsync` when the recipe leaves the device, `GetAsync` when the API says not found or forbidden, and `AccountStore.ForgetAsync` empties it at sign-out.
 - `RecipePage` (`RecipePage.State.cs`) and `CookingPage` read it in `OnInitialized`, so the first render already has the recipe. Back from cooking mode, and Back from the editor, show the recipe page complete at once.
-- Next to it, `RecipeCopies.CurrentCopyAsync` gives the offline copy ([Offline recipes](offline-recipes.md)) when the fresh list's version and content stamp match the copy's, so a recipe the app has kept shows at once in a new session.
+- Next to it, `RecipeCopies.CurrentCopyAsync` gives the offline copy ([Offline recipes](offline-recipes.md)) when the fresh list's version, content stamp and [notes stamp](personal-notes.md#how-the-device-keeps-up) match the copy's, so a recipe the app has kept shows at once in a new session.
 
 The recipe call goes out first, before the copy is read (`RecipeCopies.GetAsync`), but not while the API is marked unreachable and there is a copy, nor for a recipe that only the device has.
 
-A page keeps what it shows when the answer has the same version, content stamp, translation, number of replaced-ingredient notes and ["Based on" line](copy-a-recipe.md), or when the call failed (`RecipeCopies.KeepsShown`), so a second draw never flickers; a different answer replaces it. A translation text that the sweep changes without a new version shows at the next visit, not at this one.
+A page keeps what it shows when the answer has the same version, content stamp, translation, number of replaced-ingredient notes and ["Based on" line](copy-a-recipe.md), or when the call failed (`RecipeCopies.KeepsShown`), so a second draw never flickers; a different answer replaces it. A kept page takes the answer's [personal notes](personal-notes.md) all the same. A translation text that the sweep changes without a new version shows at the next visit, not at this one.
 
 The recipe page loads the timer script as soon as it shows a recipe, so a tap on Start works before the answer.
 

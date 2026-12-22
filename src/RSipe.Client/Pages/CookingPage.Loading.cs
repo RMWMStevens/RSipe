@@ -54,7 +54,7 @@ public partial class CookingPage
             // The server's notes all the same: a groupmate's note may be newer than the kept recipe.
             if (!result.FromCopy && result.Value is { } answer)
             {
-                _source = shown with { Notes = answer.Notes };
+                _notes = answer.Notes;
             }
 
             StateHasChanged();
@@ -81,6 +81,7 @@ public partial class CookingPage
     private bool Open(RecipeDetails source, int? variationNumber)
     {
         _source = source;
+        _notes = source.Notes;
         var recipe = Translations.View(source);
 
         var variation = RecipeVariations.Pick(variationNumber, recipe);

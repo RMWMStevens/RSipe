@@ -21,8 +21,8 @@
 
     @* no-pull-refresh: what is typed here lives only in memory, so a pull and an automatic app update wait while the form is
        open (docs/features/app-updates.md, "Pull-to-refresh"). *@
-    <form class="own-note no-pull-refresh no-print" @onsubmit="SaveAsync" novalidate>
-        <div class="own-note-head">
+    <form class="note-card no-pull-refresh no-print" @onsubmit="SaveAsync" novalidate>
+        <div class="note-card-head">
             <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 3h14v12l-6 6H5zM13 21v-6h6M9 8h6M9 12h3" /></svg>
             <h2><label for="own-note-field">@Words["Yours"]</label></h2>
             <button type="button" class="round-button" aria-label="@Text["Close"]" title="@Text["Close"]" @onclick="CloseAsync">
@@ -34,7 +34,7 @@
         <FieldError Id="own-note-error" Message="@_error" Announce />
         @if (_hasGroups)
         {
-            <fieldset class="own-note-who">
+            <fieldset class="note-card-who">
                 <legend class="field-label">@Words["Who"]</legend>
                 <div class="chips">
                     @ChoiceChips.Chip(this, "own-note-who", !_forGroups, Words["OnlyMe"], () => Pick(false))
@@ -43,6 +43,11 @@
             </fieldset>
         }
         <p class="note" id="own-note-who">@Words[_forGroups ? "GroupsSee" : "OnlyYouSee"]</p>
+
+        @if (Api.IsUnreachable)
+        {
+            <p class="note">@Text["NeedsConnection"]</p>
+        }
 
         @if (_confirmDelete)
         {
@@ -54,10 +59,6 @@
         }
         else
         {
-            @if (Api.IsUnreachable)
-            {
-                <p class="note">@Text["NeedsConnection"]</p>
-            }
             <div class="person-actions">
                 <button type="submit" class="button button-primary" aria-disabled="@(Off ? "true" : null)">@Text["Save"]</button>
                 @if (Own is not null)
@@ -265,6 +266,8 @@ else if (Own is { } own)
         _error = null;
         var result = await Recipes.DeleteNoteAsync(RecipeId);
         _confirmDelete = false;
+        // A failed delete puts the Delete button back where the question was: it takes the focus.
+        _focusDelete = result.Outcome is not (ApiOutcome.Ok or ApiOutcome.SignedOut);
         await TakeAsync(result, Words["DeleteFailed"]);
     }
 

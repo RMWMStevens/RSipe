@@ -78,7 +78,7 @@ else
                 {
                     case CookingScreenKind.Ingredients:
                         <h1 tabindex="-1" @ref="_heading">@Text["IngredientsTitle"]</h1>
-                        @if (_source?.Notes is { Count: > 0 } notes)
+                        @if (_notes is { Count: > 0 } notes)
                         {
                             <NoteList Notes="notes" />
                         }
@@ -118,6 +118,10 @@ else
 
     // The recipe as the API sent it, with its translated copies; _recipe is the one shown.
     private RecipeDetails? _source;
+
+    // The notes on the recipe shown. Apart from _source: newer notes must not replace that object, because the page knows that
+    // the original is on screen by _source and _recipe being the same one (RecipeText.LangOf).
+    private IReadOnlyList<PersonalNote>? _notes;
 
     // The `lang` of the recipe's own text: the author's language when the original shows, none for a translated copy.
     private string? TextLang => RecipeText.LangOf(_source, _recipe);

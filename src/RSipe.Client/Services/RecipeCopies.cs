@@ -217,11 +217,12 @@ public sealed class RecipeCopies(
     }
 
     /// <summary>
-    /// Sets the notes in the recipe's kept copy, once the API took the member's save or removal: the answer holds them all.
-    /// Does nothing when there is no copy.
+    /// Sets the notes in the recipe's kept copy and their stamp in the list, once the API took the member's save or removal:
+    /// the answer holds them all. So the copy still shows at once (<see cref="CurrentCopyAsync"/>).
     /// </summary>
     public async Task KeepNotesAsync(int id, IReadOnlyList<PersonalNote> notes)
     {
+        list.Change(id, listed => listed with { NotesStamp = PersonalNoteRules.Stamp(notes) });
         if (store.IsBroken)
             return;
 
