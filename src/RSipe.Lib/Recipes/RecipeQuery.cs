@@ -19,6 +19,7 @@ namespace RSipe.Lib.Recipes;
 /// <param name="Fits">Leave out the recipes that break the caller's food rules (<see cref="RecipeSummary.BreaksRules"/>) with a line that no swap fits (<see cref="RecipeSummary.FitsWithSwaps"/>).</param>
 /// <param name="ReadyMin">A recipe matches when it is ready in at least this many minutes. A recipe without a ready-in time never matches a ready-in limit.</param>
 /// <param name="Scope">Which recipes the query starts from: every visible one, the start screen's (<see cref="RecipeScope.Home"/>) or those of members outside the caller's groups (<see cref="RecipeScope.Others"/>). Not a filter: it is not counted.</param>
+/// <param name="Status">Only drafts or only published recipes (<see cref="RecipeStatus"/>).</param>
 public sealed record RecipeQuery(
     string Text,
     bool Mine,
@@ -29,7 +30,8 @@ public sealed record RecipeQuery(
     IReadOnlyList<int> Without,
     bool Fits = false,
     int? ReadyMin = null,
-    RecipeScope Scope = RecipeScope.All)
+    RecipeScope Scope = RecipeScope.All,
+    RecipeStatus Status = RecipeStatus.Any)
 {
     public const int TextMax = 100;
 
@@ -76,7 +78,8 @@ public sealed record RecipeQuery(
         + (ReadyMax is null && ReadyMin is null ? 0 : 1)
         + With.Count
         + Without.Count
-        + (Fits ? 1 : 0);
+        + (Fits ? 1 : 0)
+        + (Status == RecipeStatus.Any ? 0 : 1);
 
     /// <summary>True when the query changes the list: a search text with at least <see cref="TextMin"/> letters and digits, or any filter.</summary>
     public bool IsActive => Words.Count > 0 || FilterCount > 0;
@@ -87,10 +90,11 @@ public sealed record RecipeQuery(
     /// is <c>1</c> (or <c>0</c>, which is the same as none); <paramref name="ready"/> is the longest and
     /// <paramref name="readyMin"/> the shortest ready-in time, and the shortest is not more than the longest.
     /// Returns false, with a short reason, for a value that is too long, too many, out of range or malformed.
+    /// The same for a <paramref name="status"/> other than <c>draft</c> or <c>published</c>.
     /// </summary>
     public static bool TryParse(
         string? text, string? by, string? types, string? ready, string? with, string? without, string? fits, string? readyMin,
-        out RecipeQuery query, out string? error)
+        string? status, out RecipeQuery query, out string? error)
     {
         query = Empty;
         error = null;
@@ -164,7 +168,25 @@ public sealed record RecipeQuery(
             return false;
         }
 
-        query = new RecipeQuery(text, mine, cook, typeFlags, readyMax, withIds, withoutIds, fits == "1", readyMinimum, scope);
+        var picked = RecipeStatus.Any;
+        if (!string.IsNullOrEmpty(status))
+        {
+            if (status == "draft")
+            {
+                picked = RecipeStatus.Draft;
+            }
+            else if (status == "published")
+            {
+                picked = RecipeStatus.Published;
+            }
+            else
+            {
+                error = "status is not draft or published";
+                return false;
+            }
+        }
+
+        query = new RecipeQuery(text, mine, cook, typeFlags, readyMax, withIds, withoutIds, fits == "1", readyMinimum, scope, picked);
         return true;
     }
 
@@ -215,6 +237,10 @@ public sealed record RecipeQuery(
         if (Fits)
         {
             parts.Add("fits=1");
+        }
+        if (Status != RecipeStatus.Any)
+        {
+            parts.Add(Status == RecipeStatus.Draft ? "status=draft" : "status=published");
         }
         return parts.Count == 0 ? "" : "?" + string.Join('&', parts);
     }

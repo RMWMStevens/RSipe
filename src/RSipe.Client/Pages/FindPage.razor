@@ -12,14 +12,27 @@
    Docs: docs/features/find.md. *@
 
 <div class="recipes">
+    @* What the cards below show, worked out first: the title holds their number. *@
+    @{
+        var listed = HasSearch && !Api.IsUnreachable;
+        IReadOnlyList<RecipeSummary> all = listed && !Searching ? Ordered(FindSearch.All!, null, answered: true) : [];
+        IReadOnlyList<RecipeSummary> matches = Searching && Search.Results is { Count: > 0 } results ? Ordered(results, Search.Query.Words, answered: true) : [];
+        var count = !listed ? null : Searching ? Search.TitleCount(matches.Count) : $"{all.Count}";
+    }
     <div class="page-top page-top-tight">
         <BackLink Href="" Target="@Text["Recipes"]" />
-        <h1>@Text["FindTitle"]</h1>
-        @if (HasSearch && !Api.IsUnreachable)
+        <h1 class="list-title @TitleClass" tabindex="-1" @ref="Title">
+            @Text["FindTitle"]
+            @if (count is not null)
+            {
+                <span class="title-count">@($" ({count})")</span>
+            }
+        </h1>
+        @if (listed)
         {
             <div class="page-actions">
                 <RecipeFiltersMenu @ref="FiltersMenu" State="Search" SliderRecipes="FindSearch.All" Query="Search.Query" ResultCount="ResultCount" OnChanged="OnQueryChanged"
-                                   OnShow="OnFiltersShown" OnClearAll="ClearAll" OnSignedOut="LoadListAsync" />
+                                   OnShow="FocusTitleAfterRender" OnClearAll="ClearAll" OnSignedOut="LoadListAsync" />
                 <button type="button" class="round-button toolbar-button" aria-label="@Text["SearchButton"]"
                         aria-expanded="@(Search.SearchOpen ? "true" : "false")" aria-controls="recipe-search" @onclick="ToggleSearch" @ref="SearchButton">
                     <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.25" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7" /><path d="M20 20l-3.6-3.6" /></svg>
@@ -57,32 +70,29 @@
     else
     {
         <RecipeSearchBar @ref="Bar" State="Search" Query="Search.Query" ResultCount="ResultCount" OnChanged="OnQueryChanged" DeviceShown="false"
-                         OnClearAll="ClearAll" OnCloseSearch="CloseSearchFromKeyAsync" FiltersMenu="FiltersMenu">
-            @* The status line above says the count, so the sort button sits at its end, on the same line. *@
-            @if (Searching && Search.Results is { Count: > 0 })
-            {
+                         OnClearAll="ClearAll" OnCloseSearch="CloseSearchFromKeyAsync" FiltersMenu="FiltersMenu"
+                         ListCount="all.Count" OnChipRemoved="FocusTitleAfterRender">
+            @* The same line as on the start screen, with the order only. *@
+            <div class="list-bar">
                 <RecipeSortMenu Value="FindSort.Value" OnPick="OnSortPicked" />
-            }
+            </div>
         </RecipeSearchBar>
 
         @if (!Searching)
         {
-            var all = Ordered(FindSearch.All!, null, answered: true);
-            <RecipeListHead Count="all.Count" Sort="FindSort.Value" OnPick="OnSortPicked" />
             @if (all.Count == 0)
             {
                 <p>@Food["SuggestedNone"]</p>
             }
             <RecipeCardList Recipes="all" Started="Started" FirstRender="FirstRenderCards" FromFind="true" />
         }
-        else if (Search.Results is { Count: > 0 } found)
+        else if (Search.Results is { Count: > 0 })
         {
-            var shown = Ordered(found, Search.Query.Words, answered: true);
-            @if (shown.Count == 0)
+            @if (matches.Count == 0)
             {
                 <p>@Food["SuggestedNone"]</p>
             }
-            <RecipeCardList Recipes="shown" Started="Started" FirstRender="FirstRenderCards" FromFind="true" />
+            <RecipeCardList Recipes="matches" Started="Started" FirstRender="FirstRenderCards" FromFind="true" />
         }
     }
     </OfflineGate>
@@ -96,7 +106,8 @@
     // Find keeps no list on the device, so there are no name matches before the server answers: the cards of the last answer stay until it does.
     protected override IReadOnlyList<RecipeSummary>? DeviceRecipes => null;
 
-    // The search and filter buttons go with the search bar: both show once there is a list to search, and only while the app is online.
+    // True once there is a list to search, or a search is on: the cards, the title's number and the search and filter
+    // buttons show then, only while the app is online.
     private bool HasSearch => Searching || FindSearch.All is { Count: > 0 };
 
     protected override async Task LoadListAsync()

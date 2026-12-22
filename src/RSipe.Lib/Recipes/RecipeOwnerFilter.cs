@@ -14,15 +14,27 @@ public static class RecipeOwnerFilter
         _ => recipes,
     };
 
-    /// <summary>Returns true when <paramref name="recipes"/> holds a recipe of someone else: only then do the chips All, Mine and Others show.</summary>
-    public static bool HasOthers(IReadOnlyList<RecipeSummary> recipes) => recipes.Any(recipe => !recipe.IsMine);
+    /// <summary>
+    /// Returns true when the button All, Mine, Others shows: <paramref name="recipes"/> holds a recipe of someone else, and the
+    /// "Status" filter is not on <see cref="RecipeStatus.Draft"/>, because drafts are always the member's own.
+    /// </summary>
+    public static bool Offers(IReadOnlyList<RecipeSummary> recipes, RecipeStatus status) =>
+        status != RecipeStatus.Draft && recipes.Any(recipe => !recipe.IsMine);
 
     /// <summary>
-    /// Returns the pick that counts for <paramref name="recipes"/>: <paramref name="pick"/> while the list holds a recipe of
-    /// someone else, else <see cref="RecipeOwner.All"/>, so a kept pick can't hide a list whose chips are gone.
+    /// Returns the pick that counts: <paramref name="pick"/> while the button shows (<see cref="Offers"/>), else
+    /// <see cref="RecipeOwner.All"/>, so a kept pick can't hide a list whose button is gone.
     /// </summary>
-    public static RecipeOwner Effective(IReadOnlyList<RecipeSummary> recipes, RecipeOwner pick) =>
-        HasOthers(recipes) ? pick : RecipeOwner.All;
+    public static RecipeOwner Effective(IReadOnlyList<RecipeSummary> recipes, RecipeOwner pick, RecipeStatus status) =>
+        Offers(recipes, status) ? pick : RecipeOwner.All;
+
+    /// <summary>Returns the value a tap on the button goes to: All, Mine, Others and back to All.</summary>
+    public static RecipeOwner Next(RecipeOwner owner) => owner switch
+    {
+        RecipeOwner.All => RecipeOwner.Mine,
+        RecipeOwner.Mine => RecipeOwner.Others,
+        _ => RecipeOwner.All,
+    };
 
     /// <summary>The text that keeps the pick on the device.</summary>
     public static string Key(RecipeOwner owner) => owner.ToString();

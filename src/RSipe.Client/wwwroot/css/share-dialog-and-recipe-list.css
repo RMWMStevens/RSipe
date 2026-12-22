@@ -260,31 +260,40 @@
     flex: none;
 }
 
-/*
- * The line above the cards (Pages/RecipeList.razor): how many recipes there are, and the sort button, which opens a
- * menu with the .popup-menu and .choice-option rules of menus-and-settings.css (Components/RecipeSortMenu.razor).
- * Palette variables only.
- */
-.list-head {
+/* The line above the cards: whose recipes at the left, the sort button at the right (.sort's margin). It wraps on a
+   very narrow screen. */
+.list-bar {
     display: flex;
+    flex-wrap: wrap;
     align-items: center;
     justify-content: space-between;
-    gap: 0.75rem;
+    gap: 0.5rem;
     margin-bottom: -0.25rem;
 }
 
-/* The chips "All · Mine · Others" above the list (Pages/RecipeList.razor): radio chips, the look of .choice. */
-.owner-choice {
-    min-width: 0;
-    margin: 0;
-    padding: 0;
-    border: 0;
+/* The title takes the focus after a filter action: a keyboard user sees it there (app.css hides a title's focus). */
+.page-top h1.title-ring:focus-visible {
+    outline: 3px solid var(--focus);
+    outline-offset: 3px;
 }
 
-.list-count {
-    margin: 0;
+/* The number of cards in the title of the start screen and of Find. On a narrow phone both get smaller, so the title,
+   the number and the four buttons stay on one line. */
+.title-count {
     color: var(--muted);
-    font-size: 0.9375rem;
+    font-size: 1.125rem;
+    font-weight: 400;
+    white-space: nowrap;
+}
+
+@media (max-width: 24rem) {
+    .page-top h1.list-title {
+        font-size: 1.25rem;
+    }
+
+    .title-count {
+        font-size: 1rem;
+    }
 }
 
 .sort,
@@ -318,11 +327,32 @@
     cursor: pointer;
 }
 
-/* Open: the thicker accent edge of a pressed button (as the Filters button); the padding keeps the size. */
-.sort-button[aria-expanded="true"] {
+/* Open, or whose recipes narrowed: the thicker accent edge of a pressed button (as the Filters button); the padding keeps
+   the size. */
+.sort-button[aria-expanded="true"],
+.sort-button.owner-on {
     padding: 0 calc(0.875rem - 1px);
     border: 2px solid var(--accent);
     background: var(--selected);
+}
+
+/* Which of All, Mine and Others the button is on: the filled dot (the word says it too). */
+.owner-dots {
+    display: inline-flex;
+    gap: 4px;
+}
+
+.owner-dots i {
+    box-sizing: border-box;
+    width: 7px;
+    height: 7px;
+    border: 1px solid var(--edge);
+    border-radius: 50%;
+}
+
+.owner-dots i.on {
+    border-color: var(--accent);
+    background: var(--accent);
 }
 
 .sort-menu .choice-option {
