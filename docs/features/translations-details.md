@@ -30,6 +30,19 @@ Mistral 5 Flash is a public preview model. Under Mistral's Commercial Terms (sec
 
 - **What a call costs:** Mistral's list prices for Mistral 5 Flash are $0.21 per 1M input tokens and $0.60 per 1M output tokens, and regional inference (`api.eu.mistral.ai`) costs 1.1 times the list price (docs.mistral.ai/inference/pricing and docs.mistral.ai/inference/regional-inference, read 20 Dec 2026). In the Flash test of 20 Dec 2026 (10 recipes, default effort) a recipe cost about $0.0015 at list price and took 13 s on average, 31 s at most. A fix call for a flagged recipe cost about $0.0006 to $0.0018 and 6 to 15 s in a test of 21 Dec 2026. The logged token counts show the real cost; the Pro plan's API allowance is not published.
 
+## Pounds and ounces
+
+The prompt and the check share one rule ([record 13](../decisions/20261214-translations.md#13-how-do-pound-pond-ons-oz-and-lb-translate)):
+
+| Source | Translation | Examples |
+|---|---|---|
+| Dutch pond, ons | English, in grams: 500 g and 100 g | "een half pond" is 250 g, "2 à 3 ons" is 200 to 300 g, "per pond" is per 500 g |
+| English pound, lb, ounce, oz | Dutch lb and oz, never pond or ons | "2 pounds" is "2 lb", "8 fluid ounces" is "8 fl oz" |
+
+- **Dutch to English:** before the number and unit check, `TranslationCheck` reads each pond and ons of the source as grams. It knows numbers, fractions, ranges, "per", and the words een, half, kwart, driekwart, anderhalf and twee to tien. "bij ons" has no amount before it, so it is not a weight, and "onsen eieren" is the Japanese egg.
+- **English to Dutch:** pound, pounds, ounce and ounces left in are flagged; lb, lbs, oz and "fl oz" pass. When the source holds a pound or an ounce, a pond or ons with an amount is flagged, also "een half pond". "pound cake" is a name and passes.
+- **Not covered:** a weight with no amount ("a few pounds", "ponden aardappelen") is left to the model.
+
 ## Data
 
 ```mermaid
@@ -64,4 +77,5 @@ erDiagram
 
 - `src/RSipe.Providers.Mistral/MistralTranslator.cs`, `src/RSipe.Providers.Mistral/MistralChat.cs`, `src/RSipe.Providers.Mistral/MistralOptions.cs`, `src/RSipe.Providers.Mistral/ServiceCollectionExtensions.cs`
 - `src/RSipe.DAL/Entities/TextTranslation.cs`, `src/RSipe.DAL/Migrations/20261214112927_AddRecipeTranslations.cs`
-- `tests/RSipe.App.Tests/MistralTranslatorTests.cs`
+- `src/RSipe.App/Translations/TranslationCheck.cs`
+- `tests/RSipe.App.Tests/MistralTranslatorTests.cs`, `tests/RSipe.App.Tests/TranslationCheckTests.cs`

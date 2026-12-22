@@ -115,3 +115,13 @@ Source: the feature "Photo import in the background with Home cards, up to 3 pho
 **Why:** the user waits either way. **Undo:** cheap.
 
 **Wording changed** (2026-12-21, [PR 165 (Retitle the failed photo import push)](https://github.com/RMWMStevens/RSipe/pull/165)): the push title is "Photo import failed" ("Foto-import mislukt"), because Chrome showed "Possible spam" in place of "Recipe could not be read". The decision to push also on a failed read stands.
+
+## 12. What does the push say when "Pick the photos again" does not help?
+
+**Decision:** design it first; it is on the open bugs (Roel, 2026-12-22, from the autopilot question). The push still always says "Pick the photos again.", also when the monthly AI allowance is used up or the key is refused.
+
+**Alternatives**
+- **Design it first (chosen):** new push wording needs a check on a phone, because Chrome once marked an earlier wording as spam.
+- Fix it in the maintenance PR: one push body per group of reasons, not checked on a phone before the merge.
+
+**Why:** a marked push reads worse than an unhelpful line. **Undo:** n/a: nothing built yet.

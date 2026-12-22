@@ -256,6 +256,8 @@ public sealed class MistralTranslatorTests
         var system = document.RootElement.GetProperty("messages")[0].GetProperty("content").GetString()!;
         Assert.Contains("el = tbsp, tl = tsp, kopje = cup", system, StringComparison.Ordinal);
         Assert.Contains("never convert to another unit", system, StringComparison.Ordinal);
+        Assert.Contains("1 pond = 500 g and 1 ons = 100 g", system, StringComparison.Ordinal);
+        Assert.Contains("an ounce is oz", system, StringComparison.Ordinal);
         Assert.Contains("half-and-half", system, StringComparison.Ordinal);
         Assert.Contains("maïsgrits", system, StringComparison.Ordinal);
         Assert.Contains("gietijzeren braadpan", system, StringComparison.Ordinal);

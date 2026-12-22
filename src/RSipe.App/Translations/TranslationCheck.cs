@@ -54,6 +54,50 @@ public sealed class TranslationCheck : ITranslationCheck
         ["⅞"] = 0.875,
     };
 
+    // The amount before a Dutch weight: a number as NumberRegex reads it, or a Dutch amount word.
+    private const string WeightAmount =
+        @"\d+\s*[½¼¾⅓⅔⅛⅜⅝⅞]|\d+\s+\d+/\d+|\d+(?:[.,]\d+)?(?:/\d+)?|[½¼¾⅓⅔⅛⅜⅝⅞]|(?:(?:een|één)\s+)?(?:half|halve|driekwart|kwart)|" +
+        @"anderhalve|anderhalf|één|een|twee|drie|vier|vijf|zes|zeven|acht|negen|tien|per";
+
+    // A Dutch weight with its amount or range: "2 ons", "een half pond", "2 à 3 ons". "bij ons" (us) has no amount before it, and
+    // "onsen" before an egg word is the Japanese egg.
+    private static readonly Regex DutchWeight = new(
+        @"(?<![\p{L}\d])(?:(?<first>" + WeightAmount + @")(?<between>\s*(?:-|–|à|tot|of)\s*))?(?<amount>" + WeightAmount + @")\s*-?\s*" +
+        @"(?<unit>ponden|pond|onsen|ons)(?!\p{L}|-\p{L}|\s+(?:ei|eieren|eitjes?|tamago)(?!\p{L}))",
+        RegexOptions.IgnoreCase | RegexOptions.CultureInvariant | RegexOptions.Compiled);
+
+    private static readonly Dictionary<string, double> AmountWords = new(StringComparer.OrdinalIgnoreCase)
+    {
+        ["per"] = 1,
+        ["een"] = 1,
+        ["één"] = 1,
+        ["half"] = 0.5,
+        ["halve"] = 0.5,
+        ["kwart"] = 0.25,
+        ["driekwart"] = 0.75,
+        ["anderhalf"] = 1.5,
+        ["anderhalve"] = 1.5,
+        ["twee"] = 2,
+        ["drie"] = 3,
+        ["vier"] = 4,
+        ["vijf"] = 5,
+        ["zes"] = 6,
+        ["zeven"] = 7,
+        ["acht"] = 8,
+        ["negen"] = 9,
+        ["tien"] = 10,
+    };
+
+    // An English pound or ounce, but not the "pound" of a pound cake.
+    private static readonly Regex EnglishWeight = new(
+        @"(?<!\p{L})(?:pounds?|lbs?|ounces?|oz)(?!\p{L}|[\s-]?cakes?(?!\p{L}))",
+        RegexOptions.IgnoreCase | RegexOptions.CultureInvariant | RegexOptions.Compiled);
+
+    // The "pound" of a pound cake, which is a name. After a number it is a weight ("1 pound cake flour").
+    private static readonly Regex PoundCake = new(
+        @"(?<![\d½¼¾⅓⅔⅛⅜⅝⅞]\s*-?\s*)(?<!\p{L})pound[\s-]?(?=cakes?(?!\p{L}))",
+        RegexOptions.IgnoreCase | RegexOptions.CultureInvariant | RegexOptions.Compiled);
+
     // Unit word (lower case) to measure; the same measure on both sides is a match. el = tbsp, tl = tsp, kopje = cup, and back.
     private static readonly IReadOnlyDictionary<string, string> Units = new Dictionary<string, string>(StringComparer.Ordinal)
     {
@@ -144,6 +188,7 @@ public sealed class TranslationCheck : ITranslationCheck
         ["pound"] = "lb",
         ["pounds"] = "lb",
         ["pond"] = "pond",
+        ["ponden"] = "pond",
         ["pint"] = "pint",
         ["pints"] = "pint",
         ["pinten"] = "pint",
@@ -158,7 +203,7 @@ public sealed class TranslationCheck : ITranslationCheck
     // The others stay as they are (g, ml, kg, inch, quart), so they are not flagged.
     private static readonly HashSet<string> LeftInDutchTarget = new(StringComparer.Ordinal)
     {
-        "tbsp", "tbs", "tablespoon", "tablespoons", "tsp", "teaspoon", "teaspoons", "cup", "cups",
+        "tbsp", "tbs", "tablespoon", "tablespoons", "tsp", "teaspoon", "teaspoons", "cup", "cups", "pound", "pounds", "ounce", "ounces",
     };
 
     private static readonly HashSet<string> LeftInEnglishTarget = new(StringComparer.Ordinal)
@@ -166,8 +211,8 @@ public sealed class TranslationCheck : ITranslationCheck
         "el", "eetlepel", "eetlepels", "tl", "theelepel", "theelepels", "kop", "kopje", "kopjes", "koppen", "graden", "duim",
     };
 
-    // Quart stays in a Dutch text (there is no Dutch word for it), but it is not in the Dutch list, so it stays out of the word check.
-    private static readonly HashSet<string> StayInDutchTarget = new(StringComparer.Ordinal) { "quart", "quarts" };
+    // Quart, lb and oz (also "fl oz") stay in a Dutch text. They are not in the Dutch list, so they stay out of the word check.
+    private static readonly HashSet<string> StayInDutchTarget = new(StringComparer.Ordinal) { "quart", "quarts", "lb", "lbs", "oz", "fl" };
 
     /// <inheritdoc />
     public IReadOnlyList<TranslationFlag> Flags(string source, string translation, TextLanguage target, TranslationRequest request)
@@ -205,11 +250,53 @@ public sealed class TranslationCheck : ITranslationCheck
         return allowed;
     }
 
-    internal static List<TranslationFlag> FlagsDutch(string source, string translation, IReadOnlySet<string> list, IReadOnlySet<string> allowed) =>
-        Flags(source, translation, LeftInDutchTarget, word => StayInDutchTarget.Contains(word) || IsDutchWord(word, list, allowed));
+    internal static List<TranslationFlag> FlagsDutch(string source, string translation, IReadOnlySet<string> list, IReadOnlySet<string> allowed)
+    {
+        var flags = Flags(source, PoundCake.Replace(translation, ""), LeftInDutchTarget,
+            word => StayInDutchTarget.Contains(word) || IsDutchWord(word, list, allowed));
 
+        // A pound is lb and an ounce oz, never a pond or ons. The number check misses "half a pound" as "een half pond".
+        if (EnglishWeight.IsMatch(source))
+        {
+            flags.AddRange(DutchWeight.Matches(translation)
+                .Select(match => match.Groups["unit"].Value.ToLowerInvariant())
+                .Distinct()
+                .Select(unit => new TranslationFlag(TranslationFlagKind.Unit, unit)));
+        }
+
+        return flags;
+    }
+
+    // A Dutch pond and ons come back in grams, so the numbers and units are checked against the source in grams.
     internal static List<TranslationFlag> FlagsEnglish(string source, string translation, IReadOnlySet<string> list, IReadOnlySet<string> allowed) =>
-        Flags(source, translation, LeftInEnglishTarget, word => allowed.Contains(word) || IsEnglishWord(word, list));
+        Flags(InGrams(source), translation, LeftInEnglishTarget, word => allowed.Contains(word) || IsEnglishWord(word, list));
+
+    // The text with each pond (500 g) and ons (100 g) in grams: "een half pond" is "250 g", "2 à 3 ons" is "200 à 300 g".
+    private static string InGrams(string dutch) => DutchWeight.Replace(dutch, match =>
+    {
+        var perUnit = match.Groups["unit"].Value.StartsWith("pond", StringComparison.OrdinalIgnoreCase) ? 500 : 100;
+        var first = match.Groups["first"].Success ? Grams(match.Groups["first"].Value, perUnit) + match.Groups["between"].Value : "";
+        return first + Grams(match.Groups["amount"].Value, perUnit) + " g";
+    });
+
+    // An amount times the grams of its unit, in whole grams. "per" stays: "per pond" is "per 500 g".
+    private static string Grams(string amount, int perUnit)
+    {
+        var lastWord = amount.Split((char[]?)null, StringSplitOptions.RemoveEmptyEntries)[^1];
+        if (!AmountWords.TryGetValue(lastWord, out var value))
+        {
+            var numbers = NumberSpans(amount);
+            if (numbers.Count == 0)
+            {
+                return amount;
+            }
+
+            value = numbers[0].Value;
+        }
+
+        var grams = Math.Round(value * perUnit, MidpointRounding.AwayFromZero).ToString(CultureInfo.InvariantCulture);
+        return lastWord.Equals("per", StringComparison.OrdinalIgnoreCase) ? "per " + grams : grams;
+    }
 
     private static List<TranslationFlag> Flags(string source, string translation, IReadOnlySet<string> leftIn, Func<string, bool> isWord)
     {
