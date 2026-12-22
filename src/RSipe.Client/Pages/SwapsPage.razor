@@ -51,7 +51,7 @@ else
                 <form @onsubmit="AddAsync" novalidate>
                     <div class="field">
                         <label class="field-label" for="swap-from">@Food["SwapsFrom"]</label>
-                        <select id="swap-from" class="input" @bind="_from">
+                        <select id="swap-from" class="input" @bind="_from" aria-invalid="@(WrongAt(0) == "from" ? "true" : null)" aria-describedby="@(WrongAt(0) == "from" ? "swap-add-error" : null)">
                             <option value="0">@Food["SwapsPick"]</option>
                             @foreach (var ingredient in _catalogue)
                             {
@@ -61,7 +61,7 @@ else
                     </div>
                     <div class="field">
                         <label class="field-label" for="swap-to">@Food["SwapsTo"]</label>
-                        <select id="swap-to" class="input" @bind="_to">
+                        <select id="swap-to" class="input" @bind="_to" aria-invalid="@(WrongAt(0) == "to" ? "true" : null)" aria-describedby="@(WrongAt(0) == "to" ? "swap-add-error" : null)">
                             <option value="0">@Food["SwapsPick"]</option>
                             @foreach (var ingredient in _catalogue)
                             {
@@ -70,14 +70,15 @@ else
                         </select>
                     </div>
                     <SwapFields Id="swap-new" Factor="@_factor" FactorChanged="value => _factor = value" Chosen="_unit" ChosenChanged="value => _unit = value"
-                                TipNl="@_tipNl" TipNlChanged="value => _tipNl = value" TipEn="@_tipEn" TipEnChanged="value => _tipEn = value" />
+                                TipNl="@_tipNl" TipNlChanged="value => _tipNl = value" TipEn="@_tipEn" TipEnChanged="value => _tipEn = value"
+                                Wrong="@WrongAt(0)" ErrorId="swap-add-error" />
                     <button type="submit" class="button button-primary button-wide" aria-disabled="@(_busy ? "true" : null)">@Food["SwapsAddButton"]</button>
                 </form>
             </section>
             <div role="status">
                 @if (_message is not null && _messageAt == 0)
                 {
-                    <p class="notice notice-warning">@_message</p>
+                    <p id="swap-add-error" class="notice notice-warning">@_message</p>
                 }
             </div>
         </div>
@@ -113,7 +114,8 @@ else
                                     @* Named, and it takes the focus when Edit opens it (the Edit button is gone then). *@
                                     <div role="group" tabindex="-1" aria-label="@Food["SwapsEditNamed", Label(swap.To), Label(swap.From)]" @ref="_forms[swap.Id]">
                                         <SwapFields Id="@($"swap-{swap.Id}")" Factor="@_editFactor" FactorChanged="value => _editFactor = value" Chosen="_editUnit" ChosenChanged="value => _editUnit = value"
-                                                    TipNl="@_editTipNl" TipNlChanged="value => _editTipNl = value" TipEn="@_editTipEn" TipEnChanged="value => _editTipEn = value" />
+                                                    TipNl="@_editTipNl" TipNlChanged="value => _editTipNl = value" TipEn="@_editTipEn" TipEnChanged="value => _editTipEn = value"
+                                                    Wrong="@WrongAt(swap.Id)" ErrorId="@($"swap-error-{swap.Id}")" />
                                         <div class="field-row field-wrap">
                                             <button type="button" class="button button-outline" @onclick="() => CloseEdit(swap)">@Text["Close"]</button>
                                             <button type="button" class="button button-outline form-save" aria-disabled="@(_busy ? "true" : null)" @onclick="() => SaveAsync(swap)">@Food["SwapsSave"]</button>
@@ -142,7 +144,7 @@ else
                                 @* A refusal or a failed call on this swap shows here, next to its buttons. *@
                                 @if (_message is not null && _messageAt == swap.Id)
                                 {
-                                    <p class="notice notice-warning" role="alert">@_message</p>
+                                    <p id="swap-error-@swap.Id" class="notice notice-warning" role="alert">@_message</p>
                                 }
                             </li>
                         }
@@ -163,6 +165,9 @@ else
     private string? _message;
     // The swap the message is about; 0 for the add form (its message shows under it, above the list).
     private int _messageAt;
+    // The field the message is about ("from", "to", "factor", "tipNl", "tipEn"), and whether the focus goes there next.
+    private string? _wrong;
+    private bool _focusInvalid;
     private int _from;
     private int _to;
     private int _editing;
@@ -211,6 +216,12 @@ else
         if (!Api.IsUnreachable)
         {
             await MoveFocusAsync();
+        }
+
+        if (_focusInvalid)
+        {
+            _focusInvalid = false;
+            PageFocus.FirstInvalid();
         }
 
         if (!firstRender)
@@ -283,18 +294,18 @@ else
     {
         if (_from == 0 || _to == 0)
         {
-            Refuse(Food["SwapsPickBoth"].Value, 0);
+            Refuse(Food["SwapsPickBoth"].Value, 0, _from == 0 ? "from" : "to");
             return;
         }
         if (!AmountText.TryParse(_factor, out var factor))
         {
-            Refuse(Food["SwapsError_Factor"].Value, 0);
+            Refuse(Food["SwapsError_Factor"].Value, 0, "factor");
             return;
         }
 
         if (TipMessage(new SwapChange(factor, _unit, _tipNl, _tipEn)) is { } refused)
         {
-            Refuse(refused, 0);
+            Refuse(refused.Message, 0, refused.Field);
             return;
         }
 
@@ -338,14 +349,14 @@ else
     {
         if (!AmountText.TryParse(_editFactor, out var factor))
         {
-            Refuse(Food["SwapsError_Factor"].Value, swap.Id);
+            Refuse(Food["SwapsError_Factor"].Value, swap.Id, "factor");
             return;
         }
 
         var change = new SwapChange(factor, _editUnit, _editTipNl, _editTipEn);
         if (TipMessage(change) is { } refused)
         {
-            Refuse(refused, swap.Id);
+            Refuse(refused.Message, swap.Id, refused.Field);
             return;
         }
 
@@ -375,16 +386,20 @@ else
     }
 
     // The message names the tip and the bit to take out. The server refuses the same, without them.
-    private string? TipMessage(SwapChange change) =>
+    private (string Message, string Field)? TipMessage(SwapChange change) =>
         SwapRules.FindContactInTips(change) is { } found
-            ? $"{Food[found.Field == "tipNl" ? "SwapsTipNl" : "SwapsTipEn"]}: {RecipeText.RuleOutsideRecipe(Text, found)}"
+            ? ($"{Food[found.Field == "tipNl" ? "SwapsTipNl" : "SwapsTipEn"]}: {RecipeText.RuleOutsideRecipe(Text, found)}", found.Field == "tipNl" ? "tipNl" : "tipEn")
             : null;
 
-    private void Refuse(string message, int at)
+    private void Refuse(string message, int at, string field)
     {
         _message = message;
         _messageAt = at;
+        _wrong = field;
+        _focusInvalid = true;
     }
+
+    private string? WrongAt(int at) => _message is not null && _messageAt == at ? _wrong : null;
 
     private async Task RemoveAsync(CatalogueSwap swap)
     {
@@ -444,6 +459,7 @@ else
         _busy = true;
         _message = null;
         _messageAt = at;
+        _wrong = null;
         try
         {
             var result = await call();

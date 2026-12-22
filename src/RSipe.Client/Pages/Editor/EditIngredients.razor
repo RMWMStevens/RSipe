@@ -111,7 +111,9 @@ else
             <h2 id="new-section-title" class="ingredient-section">@Text["NewSection"]</h2>
             <div class="field">
                 <label class="field-label" for="new-section-name">@Text["SectionName"]</label>
-                <input id="new-section-name" class="input" maxlength="@RecipeRules.SectionMax" placeholder="@Text["SectionExample"]" @bind="_sectionName" />
+                <input id="new-section-name" class="input" maxlength="@RecipeRules.SectionMax" placeholder="@Text["SectionExample"]" @bind="_sectionName"
+                       aria-invalid="@(_noSectionName ? "true" : null)" aria-describedby="@(_noSectionName ? "new-section-error" : null)" />
+                <FieldError Id="new-section-error" Message="@(_noSectionName ? Text["RuleRequired"].Value : null)" />
             </div>
             <div class="field-row">
                 <button type="button" class="button button-outline" @onclick="LeaveForm">@Text["Close"]</button>
@@ -143,6 +145,7 @@ else
     private int _editing = -1;
     private bool _adding;
     private bool _newSection;
+    private bool _noSectionName;
     private int _renaming = -1;
     private string _sectionName = "";
     private LineDraft? _askRemove;
@@ -268,14 +271,19 @@ else
         _variations?.Close();
         _newSection = true;
         _sectionName = string.Empty;
+        _noSectionName = false;
         _focus = "#new-section-name";
     }
 
     private void StartSection()
     {
         var name = _sectionName.Trim();
-        if (name.Length == 0)
+        _noSectionName = name.Length == 0;
+        if (_noSectionName)
+        {
+            _focus = "#new-section-name";
             return;
+        }
 
         CloseForm();
         _variations?.Close();

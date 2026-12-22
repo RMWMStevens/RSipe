@@ -249,8 +249,18 @@ public abstract class EditorPage : ComponentBase, IDisposable
         }
     }
 
+    // Set after a refused save or publish.
+    private bool _focusInvalid;
+
     protected override async Task OnAfterRenderAsync(bool firstRender)
     {
+        // Once after a refused save: the focus goes to the first wrong field.
+        if (_focusInvalid)
+        {
+            _focusInvalid = false;
+            PageFocus.FirstInvalid();
+        }
+
         if (!firstRender)
             return;
 
@@ -412,7 +422,10 @@ public abstract class EditorPage : ComponentBase, IDisposable
         Errors = [.. unreadable, .. rules.Where(rule => unreadable.All(error => error.Field != rule.Field))];
         var tooBig = TakeTooBig();
         if (Errors.Count > 0 || tooBig)
+        {
+            _focusInvalid = true;
             return false;
+        }
 
         Busy = true;
         try
@@ -455,6 +468,7 @@ public abstract class EditorPage : ComponentBase, IDisposable
                 case ApiOutcome.Invalid:
                     Errors = result.Errors;
                     TakeTooBig();
+                    _focusInvalid = true;
                     break;
                 case ApiOutcome.TooLarge:
                     Message = RecipeText.TooBig(Text);
@@ -650,6 +664,7 @@ public abstract class EditorPage : ComponentBase, IDisposable
                     return true;
                 case ApiOutcome.Invalid:
                     Errors = result.Errors;
+                    _focusInvalid = true;
                     break;
                 case ApiOutcome.Conflict:
                     IsStale = true;

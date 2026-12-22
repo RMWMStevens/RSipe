@@ -21,7 +21,8 @@
 <span class="step-timer">
     @if (!done)
     {
-        <button @ref="_main" type="button" class="@(timer is null ? "button button-outline timer-main" : "round-button timer-main")"
+        @* A timer that ends takes this button away: its focus goes to the step's Stop. *@
+        <button @ref="_main" type="button" class="@(timer is null ? "button button-outline timer-main" : "round-button timer-main")" data-focus-next="#@StopId"
                 aria-label="@(timer is null ? StartLabel : Text[running ? "TimerPause" : "TimerResume", Step])" @onclick="MainAsync">
             @if (running)
             {
@@ -54,7 +55,7 @@
                 <span class="note">@Text["TimerPaused"]</span>
             }
         }
-        <button type="button" class="@(done ? "button button-outline timer-stop-text" : "round-button")" aria-label="@Text["TimerStopStep", Step]" @onclick="StopAsync">
+        <button type="button" id="@StopId" class="@(done ? "button button-outline timer-stop-text" : "round-button")" aria-label="@Text["TimerStopStep", Step]" @onclick="StopAsync">
             @if (done)
             {
                 @Text["TimerStop"]
@@ -92,6 +93,8 @@
     public int Variation { get; set; }
 
     private TimerKey Key => new(RecipeId, Step, Variation);
+
+    private string StopId => $"timer-stop-{RecipeId}-{Variation}-{Step}";
 
     // Ends with the same words as the button shows ("12 min"), so the name holds the visible text (WCAG 2.5.3).
     private string StartLabel => Text["TimerStart", Step, RecipeText.Minutes(Text, Minutes)];

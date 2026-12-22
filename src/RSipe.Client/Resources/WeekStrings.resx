@@ -216,4 +216,7 @@
   <data name="ReminderOffFailed" xml:space="preserve">
     <value>The reminder could not be turned off. Try again.</value>
   </data>
+  <data name="MealMoved" xml:space="preserve">
+    <value>{0} is now on {1}.</value>
+  </data>
 </root>

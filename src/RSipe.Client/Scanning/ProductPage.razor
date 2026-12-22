@@ -31,11 +31,11 @@
             break;
         case ApiOutcome.TooMany:
             <p role="alert">@Text["ProductTooMany"]</p>
-            <button type="button" class="button button-outline" @onclick="LoadAsync">@Common["TryAgain"]</button>
+            <button type="button" class="button button-outline retry" data-focus-next="h1, .retry" @onclick="LoadAsync">@Common["TryAgain"]</button>
             break;
         default:
             <p role="alert">@Text["ProductLoadFailed"]</p>
-            <button type="button" class="button button-outline" @onclick="LoadAsync">@Common["TryAgain"]</button>
+            <button type="button" class="button button-outline retry" data-focus-next="h1, .retry" @onclick="LoadAsync">@Common["TryAgain"]</button>
             break;
     }
 }
@@ -141,6 +141,7 @@ else
     private string? _timeError;
     private string? _nameError;
     private bool _timeSaved;
+    private bool _focusInvalid;
     private bool _saving;
     // True once the first screen has shown.
     private bool _shown;
@@ -159,6 +160,12 @@ else
 
     protected override async Task OnAfterRenderAsync(bool firstRender)
     {
+        if (_focusInvalid)
+        {
+            _focusInvalid = false;
+            PageFocus.FirstInvalid();
+        }
+
         if (!firstRender)
             return;
 
@@ -226,6 +233,7 @@ else
         if (!int.TryParse(_minutesText.Trim(), System.Globalization.NumberStyles.None, System.Globalization.CultureInfo.InvariantCulture, out var minutes) || !ProductRules.IsValidMinutes(minutes))
         {
             _timeError = "TimeInvalid";
+            _focusInvalid = true;
             return;
         }
 
@@ -233,6 +241,7 @@ else
         if (ProductRules.FindContactInName(name) is { } found)
         {
             _nameError = RecipeText.RuleOutsideRecipe(Common, found);
+            _focusInvalid = true;
             return;
         }
 
@@ -257,6 +266,7 @@ else
                     break;
                 case ApiOutcome.Invalid:
                     _timeError = "TimeInvalid";
+                    _focusInvalid = true;
                     break;
                 case ApiOutcome.TooMany:
                     _timeError = "TimeTooMany";

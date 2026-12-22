@@ -18,7 +18,8 @@
                 @RecipeName(meal)
                 <span class="note">@WeekText.Amount(Words, Text, meal, Recipe)@(meal.Days > 1 ? " · " + WeekText.Days(Words, meal.Days) : "")</span>
             </span>
-            <button type="button" class="button button-outline" aria-expanded="@(_editing ? "true" : "false")" aria-label="@Words["EditMeal", Recipe?.Name ?? Words["NotAvailable"]]" @ref="_editButton" @onclick="() => _editing = !_editing">@Text["Edit"]</button>
+            @* A meal moved to another day is drawn there anew: its Edit button there takes the focus, else the page's title. *@
+            <button type="button" id="meal-edit-@meal.Id" class="button button-outline" data-focus-next="#meal-edit-@meal.Id, h1" aria-expanded="@(_editing ? "true" : "false")" aria-label="@Words["EditMeal", Recipe?.Name ?? Words["NotAvailable"]]" @ref="_editButton" @onclick="() => _editing = !_editing">@Text["Edit"]</button>
         </div>
         @if (meal.Days > WeekFreeze.FridgeDays)
         {
@@ -69,9 +70,9 @@
     [Parameter]
     public DateOnly WeekFrom { get; set; }
 
-    // Raised after the meal is edited, so the page reads the plan again.
+    // Raised with the saved meal after an edit, so the page reads the plan again.
     [Parameter]
-    public EventCallback OnChanged { get; set; }
+    public EventCallback<WeekMeal> OnChanged { get; set; }
 
     // Raised after the meal is deleted: the row is gone with the next read, so the page moves the focus.
     [Parameter]
@@ -104,7 +105,7 @@
     private async Task SavedAsync(WeekMeal meal)
     {
         await CloseAsync();
-        await OnChanged.InvokeAsync();
+        await OnChanged.InvokeAsync(meal);
     }
 
     private async Task CloseAsync()

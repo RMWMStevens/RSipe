@@ -7,6 +7,9 @@
    can hold health data, and a printed page is often handed on.
    Docs: docs/features/food-rules.md. *@
 
+@* Always in the page, so a screen reader announces the text when it appears. *@
+<span class="visually-hidden" role="status">@Said</span>
+
 @if (!Report.IsEmpty || Report.HasGaps || Swapped.Count > 0 || SwapsAvailable)
 {
     // One entry per ingredient: a recipe may use it on two lines.
@@ -28,13 +31,17 @@
             {
                 <li>@Food["BlockSwapped", RecipeText.IngredientName(made.From, null, Unit.None), RecipeText.IngredientName(made.To, null, Unit.None), FoodText.Reason(Food, made.Why)]</li>
             }
-            @if (Swapped.Count > 0)
+            @* One button whose words change, so it keeps the keyboard focus. *@
+            @if (Swapped.Count > 0 || SwapsAvailable)
             {
-                <li><button type="button" class="button button-outline" @onclick="OnShowWithoutSwaps">@Food["SwapShowWithout"]</button></li>
-            }
-            else if (SwapsAvailable)
-            {
-                <li>@Food["SwapsOff"] <button type="button" class="button button-outline" @onclick="OnShowSwaps">@Food["SwapShowSwaps"]</button></li>
+                var off = Swapped.Count == 0;
+                <li>
+                    @if (off)
+                    {
+                        <span>@Food["SwapsOff"] </span>
+                    }
+                    <button type="button" class="button button-outline" @onclick="() => ToggleSwapsAsync(off)">@Food[off ? "SwapShowSwaps" : "SwapShowWithout"]</button>
+                </li>
             }
             @if (check.Count > 0)
             {
@@ -72,6 +79,23 @@
 
     [Parameter]
     public EventCallback OnShowSwaps { get; set; }
+
+    // Whether the last press turned the swaps on; null before a press.
+    private bool? _turnedOn;
+
+    // What a screen reader hears after a press, while it is still true.
+    private string? Said => _turnedOn switch
+    {
+        true when Swapped.Count > 0 => Food["SwapsOn"].Value,
+        false when SwapsAvailable => Food["SwapsOff"].Value,
+        _ => null,
+    };
+
+    private Task ToggleSwapsAsync(bool on)
+    {
+        _turnedOn = on;
+        return (on ? OnShowSwaps : OnShowWithoutSwaps).InvokeAsync();
+    }
 
     private static string Name(AppliedLine line) => RecipeText.IngredientName(line.Line.Ingredient, null, Unit.None);
 }

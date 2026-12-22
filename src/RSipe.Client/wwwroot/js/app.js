@@ -353,6 +353,101 @@
         turnPage(() => 'forward');
     };
 
+    // The keyboard focus. Docs: docs/features/focus-and-long-press.md.
+    const shows = element => element.getClientRects().length > 0;
+    const hasNoFocus = () => !document.activeElement || document.activeElement === document.body;
+
+    // A heading is not focusable by itself.
+    function focusHeadingOrControl(element, options) {
+        if (element.matches('h1, h2, h3') && !element.hasAttribute('tabindex')) {
+            element.tabIndex = -1;
+        }
+        element.focus(options);
+    }
+
+    // The page's title takes the focus, also one drawn later or a second one after a loading title. It takes it only
+    // from what had it when the page opened, or when nothing has it, and it stops at the first key or tap.
+    const inputEvents = ['keydown', 'pointerdown', 'click'];
+    let titleObserver = null;
+
+    function stopTitleFocus() {
+        titleObserver?.disconnect();
+        titleObserver = null;
+        inputEvents.forEach(type => window.removeEventListener(type, stopTitleFocus, true));
+    }
+
+    function focusPageTitle() {
+        stopTitleFocus();
+        let from = document.activeElement;
+        const look = () => {
+            if (!hasNoFocus() && document.activeElement !== from)
+                return;
+
+            const title = [...document.querySelectorAll('h1')].find(shows);
+            if (title && title !== document.activeElement) {
+                focusHeadingOrControl(title, { preventScroll: true });
+                from = title;
+            }
+        };
+        titleObserver = new MutationObserver(look);
+        titleObserver.observe(document.body, { childList: true, subtree: true, attributeFilter: ['hidden'] });
+        inputEvents.forEach(type => window.addEventListener(type, stopTitleFocus, true));
+        look();
+    }
+
+    // A control that takes itself off the page would drop the focus. With data-focus-next="selector, …" on it, what
+    // matches takes the focus instead: of the first selector that shows anything, the one in the control's old place,
+    // else the last one. It waits until one shows, and stops when the focus or a tap goes elsewhere.
+    let followed = null;
+
+    function stopFollowing() {
+        followed?.observer.disconnect();
+        followed = null;
+    }
+
+    function follow(target) {
+        const control = target?.closest?.('[data-focus-next]') ?? null;
+        stopFollowing();
+        const wanted = control?.dataset?.focusNext;
+        if (!wanted)
+            return;
+
+        const selectors = wanted.split(',').map(selector => selector.trim());
+        const place = [...document.querySelectorAll(selectors[0])].indexOf(control);
+        const observer = new MutationObserver(moveOn);
+        followed = { control, selectors, place, observer };
+        observer.observe(document.body, { childList: true, subtree: true, attributeFilter: ['hidden'] });
+    }
+
+    function moveOn() {
+        if (!followed)
+            return;
+
+        const { control, selectors, place } = followed;
+        if (control.isConnected && shows(control))
+            return;
+
+        if (!hasNoFocus() && document.activeElement !== control) {
+            stopFollowing();
+            return;
+        }
+
+        for (const selector of selectors) {
+            const matches = [...document.querySelectorAll(selector)].filter(shows);
+            if (matches.length > 0) {
+                stopFollowing();
+                const next = matches[place] ?? matches[matches.length - 1];
+                // To the page's title, the focus goes as on a new page: a loading title can give way to the page's own.
+                if (next.matches('h1')) {
+                    focusPageTitle();
+                } else {
+                    focusHeadingOrControl(next);
+                }
+                return;
+            }
+        }
+    }
+
     // A control that is off while its call runs has aria-disabled="true", not `disabled`: a disabled control drops the
     // keyboard focus to the page. So a tap, Enter or Space on it must do nothing: this stops the click before
     // Blazor's handlers, and before a form submits (Enter in a field clicks the form's first submit button).
@@ -387,6 +482,16 @@
                 target.value = kept.value;
             }
             event.stopPropagation();
+        }
+    }, true);
+
+    // For data-focus-next (follow, above).
+    window.addEventListener('focusin', event => follow(event.target));
+    // Not every browser focuses a button on a tap.
+    window.addEventListener('click', event => follow(event.target), true);
+    window.addEventListener('pointerdown', event => {
+        if (followed && !followed.control.contains(event.target)) {
+            stopFollowing();
         }
     }, true);
 
@@ -506,6 +611,36 @@
             if (document.activeElement === document.body) {
                 document.querySelector(selector)?.focus({ preventScroll: true });
             }
+        },
+
+        // For Services/PageFocus.cs.
+        pageFocus: {
+            open: focusPageTitle,
+
+            // For a page that drops its content, such as on an ended session: only when nothing has the focus.
+            openIfLost() {
+                if (hasNoFocus()) {
+                    focusPageTitle();
+                }
+            },
+
+            // After a refused save: the first field that is marked wrong, or else the first error message, takes the focus.
+            // With `within`, only the fields of that form: a page can have more than one open.
+            firstInvalid(within) {
+                const form = within ? document.querySelector(within) : document;
+                const wrong = [...form?.querySelectorAll('[aria-invalid="true"]:not([type="file"]), .field-error') ?? []].find(shows);
+                if (!wrong)
+                    return;
+
+                if (wrong.matches('.field-error')) {
+                    wrong.tabIndex = -1;
+                }
+                // A field that has the focus already, after Enter in it: leaving it first has it read out again.
+                if (document.activeElement === wrong) {
+                    wrong.blur();
+                }
+                wrong.focus();
+            },
         },
 
         // For Components/OfflineGate.razor, which hides its content while offline: the focus is never lost unseen.

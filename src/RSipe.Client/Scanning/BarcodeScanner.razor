@@ -50,6 +50,7 @@
     private bool _running;
     private bool _preparing;
     private bool _invalid;
+    private bool _focusInvalid;
     private bool _loaded;
     private bool _disposed;
     private string _typed = "";
@@ -74,6 +75,13 @@
         if (firstRender && Auto)
         {
             await StartAsync();
+        }
+
+        // Once after a wrong typed number: the focus goes to its field, which reads the error.
+        if (_focusInvalid)
+        {
+            _focusInvalid = false;
+            PageFocus.FirstInvalid();
         }
     }
 
@@ -172,7 +180,10 @@
     {
         _invalid = !Barcode.TryNormalize(_typed, out var code);
         if (_invalid)
+        {
+            _focusInvalid = true;
             return;
+        }
 
         StopCamera();
         await OnCode.InvokeAsync(code);
