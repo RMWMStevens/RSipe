@@ -54,7 +54,7 @@ fi
         echo "Remove the Require line for:"
         echo "$extra"
     fi
-    echo 'Then install the file on the server again: docs/features/deployment.md, "Only Cloudflare".'
+    echo 'Then install the file on the server again: docs/features/only-cloudflare.md.'
     echo 'Also add each new range as a RemoteIPTrustedProxy line in /etc/apache2/conf-available/cloudflare-remoteip.conf (server-wide), so the per-client limits see the visitor.'
 } >&2
 exit 1

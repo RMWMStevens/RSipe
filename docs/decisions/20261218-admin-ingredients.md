@@ -1,6 +1,6 @@
 # Admin ingredients
 
-Source: the feature "Admin page for ingredients" (records 1 to 10) and "Ingredients page: Remove button on the far right" (records 11 to 13), on 2026-12-18. Only Roel's decisions are here.
+Source: the feature "Admin page for ingredients" (records 1 to 10) and "Ingredients page: Remove button on the far right" (records 11 to 13), on 2026-12-18, and "Bug list docs review 2026-12-22" (record 16), on 2026-12-22. Only Roel's decisions are here.
 
 ## 1. What does the admin page do with an ingredient that recipes use?
 
@@ -163,3 +163,13 @@ Source: the feature "Admin page for ingredients" (records 1 to 10) and "Ingredie
 - The page title for all.
 
 **Why:** the focus stays where the user was working. **Undo:** easy: client only.
+
+## 16. What happens to a member's notes about replaced ingredients when they leave?
+
+**Decision:** they are deleted with the rest (Roel, 2026-12-22, picked from the docs-against-code review's bugs).
+
+**Alternatives**
+- **Delete them (chosen):** leaving deletes everything that is only the member's.
+- Keep them: they hold ingredient names and a member number, no name or address.
+
+**Why:** nobody can read them any more. **Undo:** easy in code, but deleted notes do not come back.

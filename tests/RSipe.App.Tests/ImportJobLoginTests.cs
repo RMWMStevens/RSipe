@@ -76,10 +76,13 @@ public sealed class ImportJobLoginTests : IAsyncLifetime
         _ = noPush;
     }
 
-    [Fact]
-    public async Task Failed_SendsAPhotoImportFailedPush()
+    [Theory]
+    [InlineData(RecipeReadFailure.Unavailable)]
+    [InlineData(RecipeReadFailure.CreditUsedUp)]
+    [InlineData(RecipeReadFailure.Unauthorized)]
+    public async Task Failed_SendsTheSamePhotoImportFailedPush_WhateverTheReason(RecipeReadFailure failure)
     {
-        _reader.Failure = new RecipeReadException(RecipeReadFailure.Unavailable, "failed");
+        _reader.Failure = new RecipeReadException(failure, "failed");
         await _bas.SubscribeAsync(Subscription(Endpoint + "-phone"));
         var tablet = await SessionAsync(Bas);
         await tablet.SubscribeAsync(Subscription(Endpoint + "-tablet", language: "nl"));
@@ -89,7 +92,7 @@ public sealed class ImportJobLoginTests : IAsyncLifetime
 
         var sent = _app.Push.Sent.Snapshot();
         Assert.Equal(
-            [("Foto-import mislukt", "Kies de foto's opnieuw."), ("Photo import failed", "Pick the photos again.")],
+            [("Foto-import mislukt", "Open RSipe om te zien waarom."), ("Photo import failed", "Open RSipe to see why.")],
             sent.Select(push => (push.Title, push.Body)).Order());
     }
 
@@ -104,7 +107,7 @@ public sealed class ImportJobLoginTests : IAsyncLifetime
 
         Assert.Equal((ImportJobStatus.Failed, AiImportReason.Failed), (job.Status, job.Reason));
         var push = Assert.Single(_app.Push.Sent.Snapshot());
-        Assert.Equal(("Photo import failed", "Pick the photos again."), (push.Title, push.Body));
+        Assert.Equal(("Photo import failed", "Open RSipe to see why."), (push.Title, push.Body));
     }
 
     [Fact]

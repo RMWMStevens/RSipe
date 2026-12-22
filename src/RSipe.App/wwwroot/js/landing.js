@@ -8,7 +8,7 @@
     const root = document.documentElement;
 
     // Opened as an installed app, for example from a Home Screen icon that saved this page. No view
-    // matches "installed", so only the header shows while /app/ loads.
+    // matches "installed", so no install steps show while /app/ loads.
     if (window.matchMedia('(display-mode: standalone)').matches) {
         root.dataset.platform = 'installed';
         window.location.replace(appPath);

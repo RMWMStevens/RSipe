@@ -1,6 +1,6 @@
 # Navigation and the recipe page top row
 
-Source: the features "Navigation: back button everywhere", "Editor top row: Import beside the title", "Bug list 2026-12-13", "Bug list 2026-12-14", "Seen nearby: UI and accessibility", "Seen nearby: client and app code tidy", "Bug list 2026-12-17", "Recipe page: Make it button and plus menu" (record 16), "Bug list 2026-12-17 (c)" (record 17), "Find buttons side by side and Back on every back button" (record 18), "Bug list 2026-12-19" (records 22 and 23) and "Maintenance 2026-12-22" (record 24), 2026-12-10 to 2026-12-22. Only Roel's decisions are here.
+Source: the features "Navigation: back button everywhere", "Editor top row: Import beside the title", "Bug list 2026-12-13", "Bug list 2026-12-14", "Seen nearby: UI and accessibility", "Seen nearby: client and app code tidy", "Bug list 2026-12-17", "Recipe page: Make it button and plus menu" (record 16), "Bug list 2026-12-17 (c)" (record 17), "Find buttons side by side and Back on every back button" (record 18), "Bug list 2026-12-19" (records 22 and 23), "Maintenance 2026-12-22" (record 24) and "Bug list docs review 2026-12-22" (record 25), 2026-12-10 to 2026-12-22. Only Roel's decisions are here.
 
 ## 1. What does the top bar do when tapped?
 
@@ -294,3 +294,13 @@ Source: the features "Navigation: back button everywhere", "Editor top row: Impo
 - Design it first, to also avoid the double start screen.
 
 **Why:** an empty form after the photos were sent is a dead end. **Undo:** easy: one call on the Import page.
+
+## 25. Does the page of a scanned box block the pull and the automatic update?
+
+**Decision:** yes (Roel, 2026-12-22, picked from the docs-against-code review's bugs).
+
+**Alternatives**
+- **Block both (chosen):** typed minutes are not lost. A failed box loads again with "Try again".
+- Leave it: a pull or an update can lose the typed minutes.
+
+**Why:** [record 12](#12-which-pages-block-pull-to-refresh) says a page whose form is only in memory blocks them. **Undo:** easy: one class.

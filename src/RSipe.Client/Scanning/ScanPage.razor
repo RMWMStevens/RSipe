@@ -1,13 +1,14 @@
 @page "/scan"
 @inject NavigationManager Navigation
 @inject AccountStore Account
+@inject StartTimeStore StartTimes
 @inject IStringLocalizer<ScanStrings> Text
 @inject IStringLocalizer<ImportStrings> Common
 
 @* The scan page: the camera and the number field (BarcodeScanner), then the box's page. Signed out, it is the sign-in form: the
    lookup needs a member. *@
 
-<div class="page-top">
+<div class="page-top no-pull-refresh">
     <BackLink Href="recipes/import" Target="@Common["ImportTitle"]" />
     <h1>@Text["ScanTitle"]</h1>
 </div>
@@ -25,5 +26,14 @@ else
 }
 
 @code {
+    protected override void OnAfterRender(bool firstRender)
+    {
+        // The app can start on this page: then this is Blazor's first render.
+        if (firstRender)
+        {
+            StartTimes.RecordOnce();
+        }
+    }
+
     private void OpenProduct(string barcode) => Navigation.NavigateTo($"products/{barcode}");
 }
