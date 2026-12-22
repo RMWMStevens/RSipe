@@ -68,7 +68,7 @@ Some cases of the app's pick:
 Some text shows outside the Blazor app: before it runs, when it has failed, or when the server is down. So it can't come from the resource files.
 
 - The caption under the start animation, in the client's `index.html`, holds two pairs: "Wordt bereid…" and "Preparing…", and "Wordt bijgewerkt…" and "Updating…" (after a reload for an update, see [App updates](app-updates.md#what-the-user-sees)). `css/app.css` shows only the pair that fits the start and, in it, the one that matches `<html lang>`.
-- The error bar in the client's `index.html` shows both languages: "Er ging iets mis. / Something went wrong."
+- The error bar in the client's `index.html` holds both languages ("Er ging iets mis." and "Something went wrong.", with a "Reload" button) and shows the one that matches `<html lang>`.
 - The fallback page `deploy/rsipe-fallback.html`, which Apache serves when the app is down, shows both languages.
 - The shared recipe page at `/r/{code}` is built on the server, in the language `PrefersDutch` picks. Its words are in `SharePageText`, not in a resource file; `ShareStyleTests` checks that the keys match in both languages and that the words equal the app's, see [Share links](share-links.md#the-shared-page-rcode).
 

@@ -76,6 +76,24 @@
     overscroll-behavior: contain;
 }
 
+/*
+ * The page behind an open dialog or one of these panels does not scroll. Under a banner it still does with a panel
+ * open: the banner pushes the panel down, and its last buttons are reached by scrolling.
+ */
+html:has(dialog[open]),
+html:has(.filters-menu, .eating-menu):not(:has(.banner)) {
+    overflow: hidden;
+}
+
+/* A PC's scrollbar keeps its place while the page does not scroll, so the page does not jump sideways. */
+html {
+    scrollbar-gutter: stable;
+}
+
+dialog[open] {
+    overscroll-behavior: contain;
+}
+
 /* It takes focus when it opens, so Tab goes on to its first control; a ring on the box would say nothing. */
 .filters-menu:focus,
 .eating-menu:focus {

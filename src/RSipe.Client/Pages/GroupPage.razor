@@ -19,7 +19,7 @@
 
 <div class="page-top no-pull-refresh">
     <BackLink Href="account/groups" Target="@Text["GroupsTitle"]" />
-    @if (Account.IsSignedIn && _group is not null)
+    @if (Account.IsSignedIn && _group is not null && !_notFound)
     {
         <h1>@_group.Name</h1>
     }
@@ -32,7 +32,9 @@
 }
 else if (_notFound)
 {
-    <p>@Text["GroupNotFound"]</p>
+    <EmptyState MessageIsTitle="true" Icon="@EmptyState.GroupIcon" Message="@Text["GroupNotFound"]">
+        <a class="button button-primary" href="account/groups">@Text["GroupsTitle"]</a>
+    </EmptyState>
 }
 else if (_group is null)
 {

@@ -177,7 +177,8 @@ public sealed class ImportPageMarkupTests
     {
         // A photo-tab error marks the file inputs invalid too, not only the link and text inputs; the error text
         // itself is announced through the FieldError live region either way.
-        Assert.Equal(4, Count(Page, "aria-describedby=\"@Described\" aria-invalid=\"@Invalid\""));
+        Assert.Equal(3, Count(Page, "aria-describedby=\"@Described\" aria-invalid=\"@Invalid\""));
+        Assert.Contains("Described=\"@Described\" Invalid=\"@Invalid\"", Page, StringComparison.Ordinal);
     }
 
     [Fact]

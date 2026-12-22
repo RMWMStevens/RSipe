@@ -63,10 +63,11 @@ sequenceDiagram
 
 Find, the week plan, groups, swaps, food rules, the admin pages, the product page, contributed variations, a photo read's draft, People, sign-in and the Link and Photo panels of [Import](import.md) wrap their content in `OfflineGate` ([record 13](../decisions/20261221-offline-use.md#13-what-happens-to-a-server-only-pages-content-when-the-connection-drops)).
 
-- **While offline** it shows the reason and hides the content (`hidden`: no focus, no screen reader, no click). The content stays in the page, so what was typed is there when the connection returns.
+- **While offline** it shows the reason and hides the content (`hidden`: no focus, no screen reader, no click). The content stays in the page, so what was typed is there when the connection returns. Where the gate hides a whole page, the reason is the page's empty state (`EmptyState`: an icon, the sentence and "Try again", which asks the health at once). Where it hides a part of a page (sign-in, Find, the Import panels, Settings), it is one line (`Inline`).
 - **When the connection returns** a page loads again what had failed (`OnBack`), also when it was opened offline. A form that had loaded is not read again, so it keeps its changes. Find loads through `RecipeSearchPage`, as above.
 - **Removed, not hidden:** the scan page and the reminder and invite settings take their content out (`Remove`). The scanner holds the camera, and the settings read their state when they come back.
 - **Focus:** a focus that was in the hidden content moves to the reason, and back when the content shows again, else to the page title (`rsipe.gate` in `js/app.js`). A dialog in the hidden content closes.
+- **Back online:** when a whole page's gate opens and nothing has the focus ("Try again" is gone), the page title takes it, or the Back link where the title takes no focus.
 - **Calls:** the sign-in form does not ask whether its mail failed while offline.
 - **Layout:** the wrapper takes no box (`.offline-gate` in `app.css`), so a CSS rule for a direct child of `main` names it too.
 
@@ -78,7 +79,7 @@ When the app is stopped or restarting, Apache answers with `deploy/rsipe-fallbac
 
 - `src/RSipe.Client/Services/ApiStatus.cs`, `src/RSipe.Client/Services/ApiCall.cs`
 - `src/RSipe.Client/Layout/ConnectionNotice.razor`, `src/RSipe.Client/Layout/ConnectionIcon.razor`, `src/RSipe.Client/Layout/AppTitle.razor`, `src/RSipe.Client/Layout/MainLayout.razor`
-- `src/RSipe.Client/Components/OfflineGate.razor`, `src/RSipe.Client/Components/EatingButton.razor`, `src/RSipe.Client/Components/PopupMenuBase.cs`
+- `src/RSipe.Client/Components/OfflineGate.razor`, `src/RSipe.Client/Components/EmptyState.razor`, `src/RSipe.Client/Components/EatingButton.razor`, `src/RSipe.Client/Components/PopupMenuBase.cs`
 - `src/RSipe.Client/wwwroot/css/app.css` (`.connection-region`, `.offline-gate`), `src/RSipe.Client/wwwroot/css/menus-and-settings.css` (`.connection-menu`), `src/RSipe.Client/wwwroot/css/motion.css`
 - `src/RSipe.Client/wwwroot/js/app.js` (`rsipe.visibility`, the browser's online and offline events, `rsipe.gate`, `rsipe.storage`, `rsipe.focus`), `tests/js/app-offline-gate.test.mjs`, `tests/js/app-connection.test.mjs`
 - `src/RSipe.Client/Services/BrowserStorage.cs`

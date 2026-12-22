@@ -1,6 +1,6 @@
 # Admin ingredients
 
-The admin has a page, `/app/ingredients` (a card on the account page, after "Swaps"), to look after the ingredient catalogue. It lists every ingredient: the ones members typed first ("Not checked": no diet or allergen labels yet), then the checked ones, with a search box, the number of recipes that use each, and an "Add ingredient" button. The admin fixes names, plurals, diet and allergens in the row, and removes an ingredient by saying which ingredient takes its place. A member sees none of it, only the effects: a fixed spelling, and a note on the recipe page once.
+The admin has a page, `/app/ingredients` (a row on the account page, after "Swaps"), to look after the ingredient catalogue. It lists every ingredient: the ones members typed first ("Not checked": no diet or allergen labels yet), then the checked ones, with a search box, the number of recipes that use each, and an "Add ingredient" button. The admin fixes names, plurals, diet and allergens in the row, and removes an ingredient by saying which ingredient takes its place. A member sees none of it, only the effects: a fixed spelling, and a note on the recipe page once.
 
 The ingredients are the [recipe data](recipe-data.md#data)'s `Ingredients` table; the decisions are in [Admin ingredients](../decisions/20261218-admin-ingredients.md). On a wide window (840 x 480 px or more) the list is the left column and the form or remove question of the picked row the right one: [Wide layout](wide-layout.md#the-ingredients-page).
 

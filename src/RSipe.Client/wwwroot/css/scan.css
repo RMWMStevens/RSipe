@@ -34,6 +34,11 @@
     align-items: stretch;
 }
 
+.scanner-type .field-row .button {
+    flex: none;
+    white-space: nowrap;
+}
+
 .scan-box {
     display: flex;
     flex-direction: column;

@@ -69,6 +69,14 @@ test('copy puts the text on the clipboard and selects nothing', async () => {
     assert.deepEqual(selected, []);
 });
 
+test('paste returns the clipboard text, or null when the browser refuses', async () => {
+    const allowed = runApp({ clipboard: { readText: async () => 'https://rsipe.com/r/abc' } });
+    const refused = runApp({ clipboard: { readText: async () => { throw failure('NotAllowedError'); } } });
+
+    assert.equal(await allowed.share.paste(), 'https://rsipe.com/r/abc');
+    assert.equal(await refused.share.paste(), null);
+});
+
 test('select selects the text of the field with that id', () => {
     const { share, selected } = runApp({});
 

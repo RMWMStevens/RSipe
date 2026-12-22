@@ -24,7 +24,7 @@
 {
     @if (group.Section is not null)
     {
-        <h2 class="ingredient-section" lang="@Lang" aria-level="@(InSideColumn ? 3 : null)">@group.Section</h2>
+        <h2 class="ingredient-section recipe-text" lang="@Lang" aria-level="@(InSideColumn ? 3 : null)">@group.Section</h2>
     }
     <ul class="cook-lines">
         @for (var index = 0; index < group.Lines.Count; index++)

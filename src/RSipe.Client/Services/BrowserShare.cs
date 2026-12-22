@@ -3,7 +3,7 @@ using System.Runtime.InteropServices.JavaScript;
 namespace RSipe.Client.Services;
 
 /// <summary>
-/// What the share panel and the shopping list need from the browser, through js/app.js: the clipboard and the phone's
+/// What the share panel, the shopping list and the link fields need from the browser, through js/app.js: the clipboard and the phone's
 /// share sheet. The modal dialog is <see cref="BrowserDialog"/>.
 /// </summary>
 /// <remarks>
@@ -33,6 +33,10 @@ internal static partial class BrowserShare
     /// </summary>
     [JSImport("globalThis.rsipe.share.copy")]
     public static partial Task<bool> CopyAsync(string text, string selectId);
+
+    /// <summary>Returns the clipboard's text, or <see langword="null"/> when the browser refuses to read it.</summary>
+    [JSImport("globalThis.rsipe.share.paste")]
+    public static partial Task<string?> PasteAsync();
 
     /// <summary>Selects the text of the field with this id, so the person can copy it by hand.</summary>
     [JSImport("globalThis.rsipe.share.select")]

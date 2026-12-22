@@ -173,18 +173,34 @@
     border-bottom: 1px solid var(--border);
 }
 
-/* The triangle of a native details element is the sign that the line opens; the whole line is the target. */
+/* The chevron is the sign that the line opens; the whole line is the target. */
 .shopping-line summary {
-    display: list-item;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem;
     box-sizing: border-box;
     min-height: 44px;
     padding: 0.625rem 0;
-    margin-left: 1.25rem;
+    list-style: none;
     cursor: pointer;
 }
 
+.shopping-line summary::-webkit-details-marker {
+    display: none;
+}
+
+.shopping-line summary svg {
+    flex: none;
+    color: var(--muted);
+}
+
+.shopping-line details[open] > summary svg {
+    transform: rotate(180deg);
+}
+
 .shopping-parts {
-    margin: 0 0 0.75rem 1.25rem;
+    margin: 0 0 0.75rem;
     padding-left: 0.75rem;
     border-left: 3px solid var(--border);
 }
@@ -240,20 +256,43 @@
     cursor: default;
 }
 
-.account-facts {
+/* Who is signed in: the name, the email address and the role, without labels. */
+.account-card {
     padding: 0.875rem 1rem;
-    border: 1px solid var(--card-line);
-    border-radius: var(--radius-l);
-    background: var(--panel);
-    box-shadow: var(--lift);
+    overflow-wrap: anywhere;
 }
 
-.account-facts dt {
-    font-weight: 400;
+.account-card p {
+    margin: 0;
     color: var(--muted);
 }
 
-.account-facts dd {
+.account-card .account-name {
+    font-size: var(--text-m);
+    font-weight: 600;
+    color: var(--text);
+}
+
+/* The facts of the About page: one row per fact, the value at the end of its line. */
+.about-facts > div {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: 0.25rem 1rem;
+    padding: 0.875rem 1rem;
+}
+
+.about-facts > div + div {
+    border-top: 1px solid var(--border);
+}
+
+.about-facts dt {
+    color: var(--muted);
+    font-weight: 400;
+}
+
+.about-facts dd {
+    margin: 0;
     overflow-wrap: anywhere;
 }
 
@@ -277,6 +316,57 @@
 .nav-card svg {
     flex: none;
     color: var(--accent);
+}
+
+/* The start screen's list has its own gap, so its invitation line needs no margin. */
+.recipes > .nav-card {
+    margin-bottom: 0;
+}
+
+/* The cards of the Account and About pages. In Ink they have lines above and below them instead. */
+.account-card,
+.nav-group,
+.about-facts {
+    margin: 0 0 1.5rem;
+    border: 1px solid var(--card-line);
+    border-radius: var(--radius-l);
+    background: var(--panel);
+    box-shadow: var(--lift);
+}
+
+/* The places of the Account page: rows of one card, each with its icon before the words. */
+.nav-group {
+    overflow: hidden;
+}
+
+.nav-group > .nav-card {
+    justify-content: flex-start;
+    gap: 0.75rem;
+    margin: 0;
+    border: 0;
+    border-radius: 0;
+    background: none;
+    box-shadow: none;
+}
+
+.nav-group > .nav-card + .nav-card {
+    border-top: 1px solid var(--border);
+}
+
+/* The card clips its rows, so the ring goes inside the row. */
+.nav-group > .nav-card:focus-visible {
+    outline-offset: -3px;
+}
+
+.nav-group .nav-card > span {
+    margin-right: auto;
+}
+
+@media screen {
+    html[data-look="ink"] :is(.account-card, .nav-group, .about-facts) {
+        border-inline: 0;
+        border-radius: 0;
+    }
 }
 
 /* The group's name in the start screen's invitation line: plain and muted beside the bold label. */
@@ -494,6 +584,12 @@
     padding: 0 0.25rem;
 }
 
+/* The plan's days are not read yet. */
+.week-day-toggles .chip[aria-disabled="true"] {
+    cursor: default;
+    opacity: 0.6;
+}
+
 .week-nav {
     display: flex;
     align-items: center;
@@ -558,6 +654,28 @@
 .week-recipe,
 .week-where {
     font-weight: 600;
+}
+
+/* The whole meal row opens the recipe: the link covers it, and the row's button stays on top. */
+.week-meal,
+.week-entry > .week-meal-text {
+    position: relative;
+    min-height: 44px;
+}
+
+.week-entry > .week-meal-text {
+    align-content: center;
+}
+
+a.week-recipe::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+}
+
+.week-meal > .button {
+    position: relative;
+    z-index: 1;
 }
 
 .week-freeze {

@@ -285,7 +285,7 @@
     // menu (on a link, "Open in new tab"), which CSS cannot stop. app.css marks the controls with
     // --press-control, which inherits, so this also covers the text and icons inside one. A link or a
     // picture is found from the element pressed, so the text inside a link is covered too. Other text
-    // keeps the menu, and the text of a link stays selectable: only its menu goes.
+    // keeps the menu, and with a mouse the text of a link stays selectable: only its menu goes.
     document.addEventListener('contextmenu', event => {
         const target = event.target;
         if (target instanceof Element
@@ -728,6 +728,15 @@
                     console.warn('RSipe could not copy to the clipboard.', error);
                     document.getElementById(selectId)?.select();
                     return false;
+                }
+            },
+            // The clipboard's text, or null when the browser refuses to read it.
+            async paste() {
+                try {
+                    return await navigator.clipboard.readText();
+                } catch (error) {
+                    console.warn('RSipe could not read the clipboard.', error);
+                    return null;
                 }
             },
             // Selects the text of a field, for a field that shows only after a copy was refused.

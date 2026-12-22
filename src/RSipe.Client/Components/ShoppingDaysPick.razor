@@ -14,7 +14,7 @@
             var shortName = names.GetAbbreviatedDayName(day);
             @* The spoken name starts with the word shown, for voice control, and then says the day in full. *@
             <button type="button" class="chip" aria-pressed="@(on ? "true" : "false")" aria-label="@($"{shortName}, {names.GetDayName(day)}")"
-                    @onclick="() => OnToggle.InvokeAsync(day)">
+                    aria-disabled="@(Waiting ? "true" : null)" @onclick="() => OnToggle.InvokeAsync(day)">
                 @if (on)
                 {
                     <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l5 5 9-10" /></svg>
@@ -33,6 +33,10 @@
 
     [Parameter]
     public bool Failed { get; set; }
+
+    /// <summary>The plan's days are not read yet: the toggles show, off.</summary>
+    [Parameter]
+    public bool Waiting { get; set; }
 
     [Parameter, EditorRequired]
     public EventCallback<DayOfWeek> OnToggle { get; set; }

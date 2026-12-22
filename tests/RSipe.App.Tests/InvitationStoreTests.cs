@@ -23,9 +23,14 @@ public sealed class InvitationStoreTests
     public InvitationStoreTests()
     {
         _account = RecipeKit.Account(_storage);
-        var http = new HttpClient(_api) { BaseAddress = new Uri("http://localhost") };
-        _store = new InvitationStore(_account, new GroupApi(http, NullLogger<GroupApi>.Instance, RecipeKit.Status(), RecipeKit.Kept()));
+        _store = Store(_account);
         _store.Changed += () => _changed++;
+    }
+
+    private InvitationStore Store(AccountStore account)
+    {
+        var http = new HttpClient(_api) { BaseAddress = new Uri("http://localhost") };
+        return new InvitationStore(account, new GroupApi(http, NullLogger<GroupApi>.Instance, RecipeKit.Status(), RecipeKit.Kept()), _storage);
     }
 
     private void SignIn(int invitations) => _account.SignedIn(new Me(7, "Ann", "ann@example.com", UserRole.Member, invitations));
@@ -75,9 +80,11 @@ public sealed class InvitationStoreTests
 
         _store.Set([Home]);
         Assert.Equal(1, _store.Count);
+        Assert.Equal("1", _storage.Get("rsipe.invitations"));
 
         _store.Set([]);
         Assert.Equal(0, _store.Count);
+        Assert.Equal("", _storage.Get("rsipe.invitations"));
         Assert.Equal(0, _api.Calls);
         Assert.Equal(changed + 2, _changed);
     }
@@ -110,6 +117,31 @@ public sealed class InvitationStoreTests
 
         Assert.Equal(0, _store.Count);
         Assert.Null(_store.List);
+    }
+
+    [Fact]
+    public async Task Count_IsKeptOnTheDevice_UntilASignOut()
+    {
+        SignIn(2);
+        Assert.Equal("2", _storage.Get("rsipe.invitations"));
+
+        await _account.SignedOutAsync();
+
+        Assert.True(string.IsNullOrEmpty(_storage.Get("rsipe.invitations")));
+    }
+
+    [Fact]
+    public async Task Count_BeforeTheAccountsAnswer_IsTheKeptCount_AndAsksNothing()
+    {
+        SignIn(2);
+        // The next start: the member and the count come from the device, before /api/v1/me answers.
+        var account = RecipeKit.Account(_storage);
+        account.ReadCache();
+        var store = Store(account);
+
+        await store.LoadAsync();
+
+        Assert.Equal((2, 0), (store.Count, _api.Calls));
     }
 
     [Fact]

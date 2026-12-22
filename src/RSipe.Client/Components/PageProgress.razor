@@ -1,0 +1,18 @@
+@inject IStringLocalizer<Strings> Text
+
+@* Which of the editor's three pages is open: cooking mode's progress bar in three parts. *@
+
+<div class="cook-progress" role="progressbar" aria-label="@Text["PageOf", Page, Pages]" aria-valuemin="0" aria-valuemax="@Pages" aria-valuenow="@Page">
+    @for (var number = 1; number <= Pages; number++)
+    {
+        <i class="@(number <= Page ? "done" : null)"></i>
+    }
+</div>
+
+@code {
+    private const int Pages = 3;
+
+    /// <summary>The open page, from 1.</summary>
+    [Parameter, EditorRequired]
+    public int Page { get; set; }
+}

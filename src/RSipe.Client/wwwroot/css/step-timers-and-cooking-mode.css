@@ -219,7 +219,7 @@ html:has(.cook, .sign-in-form, .no-pull-refresh) {
     }
 }
 
-/* One segment per step, filled up to the current one. The words under the bar give the step too. */
+/* One segment per step, filled up to the current one: cooking mode's steps, or the editor's pages. */
 .cook-progress {
     display: flex;
     gap: 0.25rem;

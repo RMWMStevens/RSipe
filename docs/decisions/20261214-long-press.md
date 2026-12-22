@@ -13,6 +13,8 @@ Source: the features "Buttons: no text selection on long press", 2026-12-14, and
 
 **Why:** the selection and the box feel strange on a control. On the phones, Chrome and Firefox select the word under the finger, and Chrome first paints its tap box over the whole button (measured on an ASUS Zenfone 9). **Undo:** easy: remove one CSS rule in `app.css`.
 
+**Replaced by** [record 6](#6-what-can-a-long-press-select) (2026-12-22), in part: on touch, only recipe text selects.
+
 ## 2. What does a long press on a link styled as a button do?
 
 **Decision:** nothing: the browser's link menu is blocked on every control, for a finger and for a right-click (Roel, 2026-12-14, from the autopilot question). Text and links stay copyable another way.
@@ -58,3 +60,15 @@ Source: the features "Buttons: no text selection on long press", 2026-12-14, and
 - The same window, with the browser's bar: an outside site cannot show inside the app, so Back would be needed to return.
 
 **Why:** an outside site shows with the browser's own bar either way. **Undo:** easy: `target="_blank"` on the source badge.
+
+## 6. What can a long press select?
+
+**Decision:** only the text of a recipe (its name, description, ingredients, steps and notes) and what is typed in a field (Roel, 2026-12-22, from the autopilot question). It holds on a touch screen; a mouse still selects any text.
+
+**Alternatives**
+- **Only recipe text (chosen).**
+- All text outside the controls.
+
+**Why:** a press on a label opens Copy and a search bar. **Undo:** easy, CSS.
+
+**Replaces** [record 1](#1-what-does-a-long-press-on-a-button-do), in part.

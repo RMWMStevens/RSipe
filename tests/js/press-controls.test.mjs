@@ -14,7 +14,7 @@ const appCss = fs.readFileSync(new URL('wwwroot/css/app.css', clientRoot), 'utf8
 // text stays selectable, or there is no text. Add a class here only when its text is content or a text link.
 // A link has no browser menu either way: the contextmenu listener stops it on every a[href].
 const notControls = new Map([
-    ['source-badge', 'a text link to the recipe source: selectable text, no browser menu'],
+    ['source-badge', 'a text link to the recipe source: selectable with a mouse, no browser menu'],
     ['shopping-recipe-name', 'a text link in the shopping list'],
     ['cook-line', 'an ingredient or step line in cooking mode: content text'],
     ['field-label', 'the label of a text field'],
@@ -104,8 +104,23 @@ test('the rule marks the controls of the app and names every class it covers', (
     assert.ok(!selectors.includes('summary'), 'a bare summary would also cover the shopping list lines, which hold ingredient text');
     const css = appCss.replace(/\/\*[\s\S]*?\*\//g, '');
     const block = css.match(/\{([^{}]*--press-control: 1;[^{}]*)\}/)[1];
-    for (const declaration of ['-webkit-user-select: none', 'user-select: none', '-webkit-tap-highlight-color: transparent', '-webkit-touch-callout: none']) {
+    for (const declaration of ['-webkit-user-select: none', 'user-select: none', '-webkit-touch-callout: none']) {
         assert.ok(block.includes(declaration), `the rule should set ${declaration}`);
+    }
+    // The tap box is off for the whole page, so a control inherits it.
+    assert.match(css, /\bhtml \{\s*-webkit-tap-highlight-color: transparent;/);
+});
+
+test('on a touch screen only fields and the text of a recipe can be selected', () => {
+    const css = appCss.replace(/\/\*[\s\S]*?\*\//g, '');
+    const touch = css.match(/@media \(pointer: coarse\) \{\s*html \{([^}]*)\}\s*([^{}]*)\{([^}]*)\}/);
+    assert.ok(touch[1].includes('user-select: none'));
+    assert.ok(touch[3].includes('user-select: text'));
+    assert.deepEqual(touch[2].split(',').map(selector => selector.trim()),
+        ['input', 'textarea', '.recipe-text', '.recipe-description', '.ingredient-lines', '.cook-lines']);
+    for (const file of ['Components/RecipeTitle.razor', 'Components/CookingTopBar.razor', 'Components/StepText.razor',
+        'Components/RecipeIngredientList.razor', 'Components/CookingIngredients.razor']) {
+        assert.match(fs.readFileSync(new URL(file, clientRoot), 'utf8'), /class="(ingredient-section )?recipe-text"/, file);
     }
 });
 

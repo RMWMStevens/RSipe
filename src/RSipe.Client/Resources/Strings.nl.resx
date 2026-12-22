@@ -372,12 +372,6 @@
   <data name="NameLabel" xml:space="preserve">
     <value>Naam</value>
   </data>
-  <data name="EmailLabel" xml:space="preserve">
-    <value>E-mail</value>
-  </data>
-  <data name="RoleLabel" xml:space="preserve">
-    <value>Rol</value>
-  </data>
   <data name="RoleAdmin" xml:space="preserve">
     <value>Beheerder</value>
   </data>
@@ -547,7 +541,7 @@
     <value>Kan de recepten nu niet laden. Probeer het zo opnieuw.</value>
   </data>
   <data name="NoRecipesYet" xml:space="preserve">
-    <value>Nog geen eigen recepten. Voeg er een toe met de knop + (Nieuw recept), of zoek recepten van anderen.</value>
+    <value>Nog geen eigen recepten. Voeg er een toe, of zoek recepten van anderen.</value>
   </data>
   <data name="FindRecipes" xml:space="preserve">
     <value>Recepten zoeken</value>
@@ -1251,6 +1245,18 @@
   <data name="Optional" xml:space="preserve">
     <value>(niet verplicht)</value>
   </data>
+  <data name="PasteLinkHint" xml:space="preserve">
+    <value>Plak een link</value>
+  </data>
+  <data name="Paste" xml:space="preserve">
+    <value>Plakken</value>
+  </data>
+  <data name="PasteRefused" xml:space="preserve">
+    <value>De browser liet het plakken niet toe. Plak de link zelf in het veld.</value>
+  </data>
+  <data name="PasteEmpty" xml:space="preserve">
+    <value>Er is geen tekst om te plakken.</value>
+  </data>
   <data name="YieldField" xml:space="preserve">
     <value>Voor</value>
   </data>
@@ -1836,7 +1842,7 @@
   <data name="ShoppingEmpty" xml:space="preserve">
     <value>Je boodschappenlijst is leeg. Open een recept en kies "Zet op boodschappenlijst".</value>
   </data>
-  <data name="ShoppingEmptyAction" xml:space="preserve">
+  <data name="GoToRecipes" xml:space="preserve">
     <value>Naar de recepten</value>
   </data>
   <data name="ShoppingRecipes" xml:space="preserve">

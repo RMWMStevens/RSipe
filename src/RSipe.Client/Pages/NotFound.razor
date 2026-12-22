@@ -4,8 +4,11 @@
 
 <div class="page-top">
     <BackLink Href="" Target="@Text["Recipes"]" />
-    <h1>@Text["NotFoundTitle"]</h1>
 </div>
+
+<EmptyState MessageIsTitle="true" Icon="@EmptyState.SearchIcon" Message="@Text["NotFoundTitle"]">
+    <a class="button button-primary" href="">@Text["GoToRecipes"]</a>
+</EmptyState>
 
 @code {
     // The app can start on this page: then this is Blazor's first render.

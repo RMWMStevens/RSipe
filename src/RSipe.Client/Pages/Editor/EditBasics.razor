@@ -113,8 +113,7 @@ else
         </div>
         <div class="field">
             <label class="field-label" for="source-link">@Text["WebsiteLink"]</label>
-            <input id="source-link" class="input" type="url" inputmode="url" maxlength="@RecipeRules.SourceLinkMax" placeholder="https://" @bind="Draft.SourceLink" @bind:event="oninput"
-                   aria-invalid="@Invalid("sourceLink")" aria-describedby="@Described("sourceLink")" />
+            <LinkField Id="source-link" @bind-Value="Draft.SourceLink" Invalid="@Invalid("sourceLink")" Described="@Described("sourceLink")" />
             <FieldError Id="sourceLink-error" Message="@ErrorFor("sourceLink")" />
         </div>
     }
@@ -135,8 +134,7 @@ else
         </div>
         <div class="field">
             <label class="field-label" for="source-link">@Text["ProductLink"] <span class="field-hint">@Text["Optional"]</span></label>
-            <input id="source-link" class="input" type="url" inputmode="url" maxlength="@RecipeRules.SourceLinkMax" placeholder="https://" @bind="Draft.SourceLink" @bind:event="oninput"
-                   aria-invalid="@Invalid("sourceLink")" aria-describedby="@Described("sourceLink")" />
+            <LinkField Id="source-link" @bind-Value="Draft.SourceLink" Invalid="@Invalid("sourceLink")" Described="@Described("sourceLink")" />
             <FieldError Id="sourceLink-error" Message="@ErrorFor("sourceLink")" />
         </div>
         <PhotoField Slot="Editor.Box" RecipeId="Editor.Id" Title="@Text["BoxPhoto"]" InputId="box-photo" Disabled="@(Busy || _deleting || Api.IsUnreachable)" />
@@ -148,7 +146,7 @@ else
     }
 
     <div class="actions">
-        <p class="note actions-note">@Text["PageOf", 1, 3]</p>
+        <PageProgress Page="1" />
         <button type="button" class="button button-primary button-wide" aria-disabled="@(Busy || _deleting ? "true" : null)" @onclick="NextAsync">@Text["NextIngredients"]</button>
     </div>
 

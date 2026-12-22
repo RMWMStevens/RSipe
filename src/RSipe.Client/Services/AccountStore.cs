@@ -191,6 +191,7 @@ public sealed class AccountStore(
         // So the next member on this device does not renew the last one's reminder and notices as their own.
         storage.Set(ReminderEntry, "");
         storage.Set(InvitesEntry, "");
+        storage.Set(InvitationStore.CountEntry, "");
         await timers.ClearAsync();
         if (!_copiesCleared)
         {

@@ -1,6 +1,6 @@
 # Ingredient coverage
 
-A published recipe names every ingredient in at least one step. Page 3 of the editor lists the ones the steps still miss, right above the page count and the buttons, so the author can fix it before saving. When no ingredient is missing, nothing about it shows.
+A published recipe names every ingredient in at least one step. Page 3 of the editor lists the ones the steps still miss, right above the progress bar and the buttons, so the author can fix it before saving. When no ingredient is missing, nothing about it shows.
 
 The rest of the editor is in [Recipe editor](recipe-editor.md). Requirements: the coverage check's R1 to R10 (its bar replaced by missing ingredients R1 to R11).
 

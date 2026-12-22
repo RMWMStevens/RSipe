@@ -1,0 +1,48 @@
+@inject IStringLocalizer<Strings> Text
+
+@* A field for a web link, with a button that fills it from the clipboard. *@
+
+<div class="field-row link-field">
+    <input id="@Id" class="input" type="url" inputmode="url" autocomplete="off" placeholder="@Text["PasteLinkHint"]" maxlength="@RecipeRules.SourceLinkMax"
+           value="@Value" @oninput="args => SetAsync(args.Value as string)" aria-invalid="@Invalid" aria-describedby="@Described" />
+    <button type="button" class="button button-outline" @onclick="PasteAsync">@Text["Paste"]</button>
+</div>
+<p class="note paste-note" role="status">@_problem</p>
+
+@code {
+    // Why the last Paste filled nothing.
+    private string? _problem;
+
+    [Parameter, EditorRequired]
+    public string Id { get; set; } = "";
+
+    [Parameter]
+    public string? Value { get; set; }
+
+    [Parameter]
+    public EventCallback<string> ValueChanged { get; set; }
+
+    /// <summary>The field's aria-invalid.</summary>
+    [Parameter]
+    public string? Invalid { get; set; }
+
+    /// <summary>The field's aria-describedby.</summary>
+    [Parameter]
+    public string? Described { get; set; }
+
+    private Task SetAsync(string? value)
+    {
+        _problem = null;
+        return ValueChanged.InvokeAsync(value ?? string.Empty);
+    }
+
+    private async Task PasteAsync()
+    {
+        var text = await BrowserShare.PasteAsync();
+        _problem = text is null ? Text["PasteRefused"].Value : string.IsNullOrWhiteSpace(text) ? Text["PasteEmpty"].Value : null;
+        if (!string.IsNullOrWhiteSpace(text))
+        {
+            await ValueChanged.InvokeAsync(text.Trim());
+        }
+    }
+}
