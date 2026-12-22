@@ -5,7 +5,7 @@ A member who wants to change another member's recipe makes a version of their ow
 ## What the user sees
 
 - **The row** "Make my own version" ("Maak mijn eigen versie") is the last row of the recipe page's ["+" menu](recipe-page.md#the-plus-menu), on a published recipe of another member. It is not on the member's own recipe or on a draft.
-- **The variations question.** When the recipe's author added [variations](variations.md), a modal dialog first asks "Take {name}'s variations too?", with a tick box per variation, none ticked, and "Next" and "Back". Without such variations there is no question.
+- **The variations question.** When the recipe's author added [variations](variations.md), a modal dialog first asks "Take {name}'s variations too?", with a tick box per variation, none ticked, and "Next" and "Close". Without such variations there is no question.
 - **The editor** opens at `/app/recipes/new` with the recipe filled in. Nothing is saved until "Next". "Back" on page 1 returns to the original and leaves nothing behind.
 - **The line** "Based on {name} by {author}" ("Gebaseerd op {name} van {author}") is on the copy: on the recipe page under the source line, as a pill that opens the original, and as text at the top of page 1 of the editor and on paper. The member can't change or remove it.
 

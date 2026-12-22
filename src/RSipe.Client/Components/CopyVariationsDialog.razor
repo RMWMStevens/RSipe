@@ -1,8 +1,8 @@
 @inject IStringLocalizer<Strings> Text
 
 @* "Take {name}'s variations too?", over the recipe page after "Make my own version": a tick box per variation of the author,
-   none ticked. A modal dialog with the look of DeleteRecipeDialog: Escape, Back and a tap on the dimmed page behind it close it,
-   and nothing is copied. docs/features/recipe-page.md, "Make my own version". *@
+   none ticked. A modal dialog with the look of DeleteRecipeDialog: "Close", Escape and a tap on the dimmed page behind it close
+   it, and nothing is copied. docs/features/copy-a-recipe.md. *@
 
 <dialog id="@DialogId" class="share-dialog delete-dialog" aria-labelledby="copy-variations-title" @onclick="Close">
     <div class="delete-body" @onclick:stopPropagation="true">
@@ -17,7 +17,7 @@
         }
         <div class="actions">
             <button type="button" class="button button-primary button-wide" @onclick="NextAsync">@Text["Next"]</button>
-            <button type="button" class="button button-outline button-wide" @onclick="Close">@Text["Back"]</button>
+            <button type="button" class="button button-outline button-wide" @onclick="Close">@Text["Close"]</button>
         </div>
     </div>
 </dialog>
