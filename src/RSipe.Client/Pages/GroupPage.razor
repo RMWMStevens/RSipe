@@ -239,7 +239,6 @@ else
     // field; with no one left to add and no search text (no search field then) to the heading of that section.
     private readonly Dictionary<int, ElementReference> _addButtons = [];
     private int _focusAddId;
-    private bool _focusAddTitle;
     private ElementReference _addTitle;
 
     [Parameter]
@@ -282,13 +281,6 @@ else
 
     private async Task MoveFocusAsync()
     {
-        if (_focusSearch)
-        {
-            _focusSearch = false;
-            // The search field is in the page only while it holds text or someone can be added.
-            await (_search.Length > 0 || Candidates.Count > 0 ? _searchInput : _addTitle).FocusAsync();
-        }
-
         if (_focusAddId != 0)
         {
             var id = _focusAddId;
@@ -300,14 +292,15 @@ else
             }
             else
             {
-                // Same target as the search branch above.
-                await (_search.Length > 0 || Candidates.Count > 0 ? _searchInput : _addTitle).FocusAsync();
+                _focusSearch = true;
             }
         }
-        else if (_focusAddTitle)
+
+        if (_focusSearch)
         {
-            _focusAddTitle = false;
-            await _addTitle.FocusAsync();
+            _focusSearch = false;
+            // The search field is in the page only while it holds text or someone can be added.
+            await (_search.Length > 0 || Candidates.Count > 0 ? _searchInput : _addTitle).FocusAsync();
         }
 
         if (_focusCloseDelete)
@@ -461,15 +454,14 @@ else
         _error = null;
         var candidates = Candidates;
         var index = candidates.FindIndex(other => other.Id == person.Id);
-        var neighbour = candidates.ElementAtOrDefault(index + 1) ?? (index > 0 ? candidates[index - 1] : null);
+        var neighbour = ListFocus.Neighbour(candidates, index);
         var result = await RunAsync(() => Groups.AddMemberAsync(Id, person.Id));
         if (result?.Value is { } group)
         {
             Show(group);
             _status = Text["GroupAdded", person.Name];
             _focusAddId = neighbour?.Id ?? 0;
-            _focusSearch = neighbour is null && _search.Length > 0;
-            _focusAddTitle = neighbour is null && _search.Length == 0;
+            _focusSearch = neighbour is null;
             await RefreshPeopleAsync();
         }
         else if (result?.Outcome == ApiOutcome.Invalid)

@@ -23,7 +23,7 @@ else if (_sentTo is null)
         <div class="field">
             <label class="field-label" for="sign-in-email">@Text["EmailField"]</label>
             <input id="sign-in-email" class="input" type="email" autocomplete="email" maxlength="@EmailAddress.MaxLength"
-                   @bind="_email" @bind:event="oninput"
+                   @ref="_emailInput" @bind="_email" @bind:event="oninput"
                    aria-invalid="@(_emailError is null ? null : "true")" aria-describedby="@(_emailError is null ? null : "sign-in-email-error")" />
             <FieldError Id="sign-in-email-error" Message="@_emailError" Announce />
         </div>
@@ -70,6 +70,8 @@ else
     private readonly CancellationTokenSource _disposed = new();
     private CancellationTokenSource? _mailCheck;
     private ElementReference _codeInput;
+    private ElementReference _emailInput;
+    private bool _focusEmail;
     private string _email = "";
     private string? _sentTo;
     private string _code = "";
@@ -104,11 +106,17 @@ else
 
     protected override async Task OnAfterRenderAsync(bool firstRender)
     {
-        if (!_focusCode)
-            return;
+        if (_focusCode)
+        {
+            _focusCode = false;
+            await _codeInput.FocusAsync();
+        }
 
-        _focusCode = false;
-        await _codeInput.FocusAsync();
+        if (_focusEmail)
+        {
+            _focusEmail = false;
+            await _emailInput.FocusAsync();
+        }
     }
 
     private static MailLanguage Language => MailLanguages.From(CultureInfo.CurrentUICulture.Name);
@@ -221,6 +229,8 @@ else
         _codeError = null;
         _mailError = null;
         _newCodeSent = false;
+        // The button goes with this step.
+        _focusEmail = true;
     }
 
     // Asks every few seconds whether the mail of this request failed, and says so when it did. A

@@ -82,9 +82,10 @@
         Draft.BoxPhotoFromProduct = false;
         _credit = false;
         _message = null;
+        _focusToggle = true;
     }
 
-    // The scanner closes after a scan and takes the focus with it: the toggle button gets it.
+    // The scanner closes after a scan, and Remove goes with the barcode: the focus moves to the toggle button.
     protected override async Task OnAfterRenderAsync(bool firstRender)
     {
         if (_focusToggle)

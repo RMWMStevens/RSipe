@@ -252,19 +252,9 @@ else
         // A button that replaced itself had the focus: it falls to the page, so a button of the same swap takes it.
         var (edit, remove, form, title, arrow) = (_focusEdit, _focusRemove, _focusForm, _focusTitle, _focusArrow);
         (_focusEdit, _focusRemove, _focusForm, _focusTitle, _focusArrow) = (0, 0, 0, false, null);
-        // A swap whose edit form is open has no Edit or arrow buttons in the page: their references are stale, so the form takes the focus.
-        if (edit != 0 && _editing == edit && _forms.TryGetValue(edit, out var openForm))
-        {
-            await openForm.FocusAsync();
-        }
-        else if (edit != 0 && _editButtons.TryGetValue(edit, out var editButton))
+        if (edit != 0 && _editButtons.TryGetValue(edit, out var editButton))
         {
             await editButton.FocusAsync();
-        }
-        else if (remove != 0 && _editing == remove && _forms.TryGetValue(remove, out var removeForm))
-        {
-            // Edit was pressed while the remove call ran: the Remove button is gone, the form has the focus.
-            await removeForm.FocusAsync();
         }
         else if (remove != 0 && _removeButtons.TryGetValue(remove, out var removeButton))
         {
@@ -278,7 +268,7 @@ else
         {
             await _title.FocusAsync();
         }
-        else if (arrow is { } moved && _editing != moved.Id && ArrowToFocus(moved.Id, moved.Up) is { } button)
+        else if (arrow is { } moved && ArrowToFocus(moved.Id, moved.Up) is { } button)
         {
             await button.FocusAsync();
         }
@@ -361,11 +351,15 @@ else
         }
 
         var result = await RunAsync(() => SwapCalls.ChangeAsync(swap.Id, change), swap.Id);
-        if (result is { IsOk: true })
+        // Not when the admin went on to another swap's form while the call ran: that form stays open.
+        if (result is { IsOk: true } && _editing == swap.Id)
         {
             CloseEdit(swap);
         }
     }
+
+    // A form that opened while a call ran has the focus: it stays there. `before` is the open form at the call's start.
+    private bool OpenedSince(int before) => _editing != 0 && _editing != before;
 
     // The Edit button comes back where the fields were: it takes the focus.
     private void CloseEdit(CatalogueSwap swap)
@@ -399,10 +393,17 @@ else
         // The swap's row goes: the focus goes to the Edit button of the next swap, else of the one before it, else to the page title.
         var order = Groups().SelectMany(group => group).ToList();
         var index = order.FindIndex(other => other.Id == swap.Id);
-        var neighbour = order.ElementAtOrDefault(index + 1) ?? (index > 0 ? order[index - 1] : null);
+        var neighbour = ListFocus.Neighbour(order, index);
+        var before = _editing;
         var result = await RunAsync(() => SwapCalls.RemoveAsync(swap.Id), swap.Id);
 
-        if (result.Outcome == ApiOutcome.SignedOut)
+        // The removed swap's own form, opened during the call, leaves with its row.
+        if (result.IsOk && _editing == swap.Id)
+        {
+            _editing = 0;
+        }
+
+        if (result.Outcome == ApiOutcome.SignedOut || OpenedSince(before))
             return;
 
         if (!result.IsOk)
@@ -410,13 +411,18 @@ else
             // The question is gone, so a failed remove would drop the focus: it goes to the swap's Remove button.
             _focusRemove = swap.Id;
         }
-        else if (neighbour is not null)
+        else if (neighbour is null)
         {
-            _focusEdit = neighbour.Id;
+            _focusTitle = true;
+        }
+        else if (neighbour.Id == _editing)
+        {
+            // Its edit form is open, so it has no Edit button.
+            _focusForm = neighbour.Id;
         }
         else
         {
-            _focusTitle = true;
+            _focusEdit = neighbour.Id;
         }
     }
 
@@ -424,8 +430,9 @@ else
     private async Task MoveAsync(CatalogueSwap swap, bool up)
     {
         _askRemove = 0;
+        var before = _editing;
         var result = await RunAsync(() => SwapCalls.MoveAsync(swap.Id, up), swap.Id);
-        if (result.Outcome != ApiOutcome.SignedOut)
+        if (result.Outcome != ApiOutcome.SignedOut && !OpenedSince(before))
         {
             _focusArrow = (swap.Id, up);
         }
