@@ -75,6 +75,44 @@ public sealed partial class PageMarkupRulesTests
         Assert.True(ended >= 0 && left > ended);
     }
 
+    // Back to another editor page during a send keeps the editor's recipe: its photos and publish still go.
+    [Fact]
+    public void SaveAsync_EditorStillHoldsTheRecipe_GoesOnAfterTheSend()
+    {
+        var page = File.ReadAllText(Path.Combine(Client, "Pages", "Editor", "EditorPage.cs"));
+
+        Assert.Matches(@"await Outbox\.SendAsync\(kept\);\s+(//.*\s+)*if \(!StillHolds\(kept\)\)\s+return false;", page);
+        Assert.Contains("return photosDone && StillHolds(kept);", page, StringComparison.Ordinal);
+    }
+
+    // A page the member left must not pull them back.
+    [Theory]
+    [InlineData("EditBasics.razor", @"if \(Closed\)\s+return;\s+(//.*\s+)*if \(isNew\)")]
+    [InlineData("EditIngredients.razor", @"if \(Closed\)\s+return;\s+GoTo\(""/edit/steps""\)")]
+    [InlineData("EditSteps.razor", @"SaveAsync\(toPublish: false\)\)\s+\{\s+(//.*\s+)*if \(!Closed\)")]
+    public void EditorPage_LeftDuringASave_DoesNotNavigate(string page, string guard) =>
+        Assert.Matches(guard, File.ReadAllText(Path.Combine(Client, "Pages", "Editor", page)));
+
+    // PickedAsync puts the focus on the back button after the conflict choice.
+    [Theory]
+    [InlineData("EditBasics.razor")]
+    [InlineData("EditIngredients.razor")]
+    [InlineData("EditSteps.razor")]
+    public void EditorPage_AfterTheConflictChoice_HasABackButtonToFocus(string page) =>
+        Assert.Contains("@ref=\"BackButton\"", File.ReadAllText(Path.Combine(Client, "Pages", "Editor", page)), StringComparison.Ordinal);
+
+    [Fact]
+    public void RecipePage_AfterTheConflictChoice_FocusesTheTitle() =>
+        Assert.Matches(
+            @"Task PickedAsync\(bool keptMine\)\s+\{[^}]*await FocusTitleAsync\(\);",
+            File.ReadAllText(Path.Combine(Client, "Pages", "RecipePage.State.cs")));
+
+    [Fact]
+    public void TypePicker_PickFromOutsideOnTheThirdLine_OpensIt() =>
+        Assert.Matches(
+            @"if \(HasPickedBeyond\(_fit, Value & ~_shown\)\)\s+\{\s+_showAll = true;",
+            File.ReadAllText(Path.Combine(Client, "Components", "TypePicker.razor")));
+
     [GeneratedRegex("^@page ", RegexOptions.Multiline)]
     private static partial Regex PageLine();
 

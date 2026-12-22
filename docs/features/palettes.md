@@ -2,7 +2,7 @@
 
 The app has two looks, **Calm** (the default) and **Ink and yellow**, each in a dark and a light palette with a choice of accent colours: 16 palettes. Calm is soft cards on a quiet page with a blue accent. Ink and yellow is the logo's two colours, lines instead of cards and tighter corners. Each device picks on the [Settings page](settings.md); how a pick is applied is in [Theme](theme.md#choosing-the-theme).
 
-Every text pair has a contrast of at least 4.5:1, and every focus ring, field edge and filled control at least 3:1, as WCAG 2.2 AA asks. Over all 16 palettes, of the pairs `ThemeTests` checks, the lowest text pair is 4.64:1 (`--danger` on `--border`, light Ink), the lowest variation icon 4.57:1 (`--code-green` on `--selected`, same palette) and the lowest non-text pair 3.02:1 (`--fill` on `--panel`, dark Calm with plum), computed 22 Dec 2026.
+Every text pair has a contrast of at least 4.5:1, and every focus ring, field edge and filled control at least 3:1, as WCAG 2.2 AA asks. Over all 16 palettes, of the pairs `ThemeTests` checks, the lowest text pair is 4.64:1 (`--danger` on `--border`, light Ink), the lowest variation icon 4.57:1 (`--code-green` on `--selected`, light Ink with plum) and the lowest non-text pair 3.02:1 (`--fill` on `--panel`, dark Calm with plum), computed 22 Dec 2026.
 
 In dark Calm `--fill` is under 3:1 on `--soft` (2.43 to 2.74) and on `--selected` (2.15 to 2.64), so no control or state is drawn with it there. A count badge can sit there: its number on `--fill` has at least 4.5:1.
 

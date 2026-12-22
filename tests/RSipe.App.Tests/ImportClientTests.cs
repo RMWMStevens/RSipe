@@ -402,7 +402,7 @@ public sealed class ImportClientTests
         Assert.Equal("SummaryStart(IngredientsCountMany(2), StepsCountMany(3)) AiNotAvailableNote OwnWords", text);
     }
 
-    /// <summary>Gives each text as its key and arguments, so a test sees which text was picked.</summary>
+    /// <summary>Gives the English texts of ImportStrings.resx.</summary>
     private sealed class EnglishImportWords : IStringLocalizer<ImportStrings>
     {
         private static readonly Dictionary<string, string> Texts = ResourceTexts.Read("ImportStrings.resx");
@@ -414,6 +414,7 @@ public sealed class ImportClientTests
         public IEnumerable<LocalizedString> GetAllStrings(bool includeParentCultures) => [];
     }
 
+    /// <summary>Gives each text as its key and arguments, so a test sees which text was picked.</summary>
     private sealed class KeyLocalizer : IStringLocalizer<ImportStrings>
     {
         public LocalizedString this[string name] => new(name, name);

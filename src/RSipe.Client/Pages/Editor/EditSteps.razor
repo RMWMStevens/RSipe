@@ -355,7 +355,11 @@ else
     {
         if (await SaveAsync(toPublish: false))
         {
-            await CloseAsync();
+            // The member may have left the page during the save.
+            if (!Closed)
+            {
+                await CloseAsync();
+            }
             return;
         }
 

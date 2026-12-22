@@ -427,6 +427,10 @@ else
         if (!Editor.IsPublished && !await SaveAsync(toPublish: false))
             return;
 
+        // The member left the page during the save.
+        if (Closed)
+            return;
+
         GoTo("/edit/steps");
     }
 }

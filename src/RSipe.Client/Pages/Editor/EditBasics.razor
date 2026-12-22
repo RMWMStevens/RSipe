@@ -188,6 +188,10 @@ else
             return;
         }
 
+        // The member left the page during the save: a page that is gone navigates nowhere.
+        if (Closed)
+            return;
+
         // The new recipe has an id now: Back from page 2 must reach its page 1, which keeps what
         // was typed, not /recipes/new, which starts over.
         if (isNew)

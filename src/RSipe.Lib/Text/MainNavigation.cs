@@ -50,6 +50,9 @@ public static class MainNavigation
     public static string? CurrentMark(string path, string address) =>
         Page(path) == address ? "page" : TabOf(path) == TabOf(address) ? "true" : null;
 
+    /// <summary>The mark of the header's button: only on its own page, not on the pages under it.</summary>
+    public static string? PageMark(string path, string address) => Page(path) == address ? "page" : null;
+
     private static string Page(string path) => path.Split('?', '#')[0];
 
     private static string[] Parts(string path) =>

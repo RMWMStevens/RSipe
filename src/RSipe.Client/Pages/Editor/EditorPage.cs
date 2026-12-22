@@ -425,8 +425,8 @@ public abstract class EditorPage : ComponentBase, IDisposable
             }
 
             var result = await Outbox.SendAsync(kept);
-            // The member left the page during the send: the save stands, and this page goes nowhere.
-            if (Closed)
+            // The editor closed, or holds another recipe: the save stands, and there is nothing more to do here.
+            if (!StillHolds(kept))
                 return false;
 
             switch (result.Outcome)
@@ -442,7 +442,7 @@ public abstract class EditorPage : ComponentBase, IDisposable
                         _ = Copies.RefreshAsync(savedId);
                     }
 
-                    return photosDone && !Closed;
+                    return photosDone && StillHolds(kept);
                 case ApiOutcome.Invalid:
                     Errors = result.Errors;
                     TakeTooBig();
@@ -470,6 +470,9 @@ public abstract class EditorPage : ComponentBase, IDisposable
             Busy = false;
         }
     }
+
+    // A sent new recipe goes by the server's id: the editor may hold it under either id.
+    private bool StillHolds(int kept) => Editor.Holds(kept) || (Device.SentAs(kept) is { } sent && Editor.Holds(sent));
 
     // No answer: the save waits on the device and goes by itself. Returns true when the page can go on as after a save.
     private async Task<bool> WaitsOnDeviceAsync(bool toPublish)

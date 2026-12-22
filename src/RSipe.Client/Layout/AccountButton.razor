@@ -12,7 +12,7 @@
 @if (Account.IsSignedIn)
 {
     <a class="@(Tab ? "tab" : "account-button")" href="account" aria-label="@Label"
-       aria-current="@Mark">
+       aria-current="@(Tab ? MainNavigation.CurrentMark(Path, "account") : MainNavigation.PageMark(Path, "account"))">
         <span class="tab-icon">
             <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="8" r="4" /><path d="M4 21c0-4.4 3.6-7 8-7s8 2.6 8 7" /></svg>
             @if (Invitations.Count > 0)
@@ -33,9 +33,6 @@
     public bool Tab { get; set; }
 
     private string Path => Navigation.ToBaseRelativePath(Navigation.Uri);
-
-    // The header's button is marked only on its own page, a tab also on the pages under it.
-    private string? Mark => MainNavigation.CurrentMark(Path, "account") is var mark && (Tab || mark == "page") ? mark : null;
 
     // A control's name holds the word it shows, so someone who speaks to their phone can say it (WCAG 2.5.3).
     private string Label => Tab ? $"{Text["TabYou"]}: {AccountLabel}" : AccountLabel;

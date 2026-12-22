@@ -55,4 +55,11 @@ public class MainNavigationTests
     [InlineData("week", "", null)]
     public void CurrentMark_PageAndTab_MarksTheTabOfThePage(string path, string address, string? mark) =>
         Assert.Equal(mark, MainNavigation.CurrentMark(path, address));
+
+    [Theory]
+    [InlineData("week?x=1", "week", "page")]
+    [InlineData("account/groups/2", "account", null)]
+    [InlineData("", "week", null)]
+    public void PageMark_PageUnderTheButtons_MarksOnlyItsOwnPage(string path, string address, string? mark) =>
+        Assert.Equal(mark, MainNavigation.PageMark(path, address));
 }
