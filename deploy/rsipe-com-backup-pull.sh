@@ -15,8 +15,8 @@
 #
 # From FIRST_HOUR, when today's copy is missing, it fetches a copy over SSH with the user's key
 # (the VPS runs rsipe-com-backup-send for it), checks it, and saves it as
-# ~/copies/rsipe-{yyyy-MM-dd}.db. After a good copy it deletes the copies from 30 days ago or before. A failed fetch or check keeps
-# no file and deletes nothing; the next hourly run tries again.
+# ~/copies/rsipe-{yyyy-MM-dd}.db. After a good copy it deletes the copies from 30 days ago or
+# before. A failed fetch or check keeps no file and deletes nothing; the next hourly run tries again.
 #
 # The photos follow, once a day, with the same key (the send script's `photos` command: a tar archive
 # of the photo files). They are merged into ~/copies/photos, which holds every photo the server has
@@ -26,8 +26,8 @@
 #
 # Each run that finds the copies on time (today's copy and today's photos, or yesterday's before
 # FIRST_HOUR) calls Uptime Kuma's push URL, which ~/kuma-push-url holds ("off" until Kuma has the
-# monitor). Kuma alerts when the calls stop for 3 hours. Every hour, not once a day, because Kuma checks a push
-# monitor first one interval after it starts, and the home server restarts every night.
+# monitor). Kuma alerts when the calls stop for 3 hours. Every hour, not once a day, because Kuma
+# checks a push monitor first one interval after it starts, and the home server restarts every night.
 
 set -euo pipefail
 umask 077
