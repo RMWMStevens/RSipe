@@ -44,8 +44,8 @@
         background: var(--bg);
     }
 
-    /* The rows of the start screen and Find have no space under them (css/share-dialog-and-recipe-list.css): the
-       negative margin takes the bar's bottom padding back. */
+    /* The title rows of the start screen and Find have no space under them (css/share-dialog-and-recipe-list.css): the
+       negative margin takes their bottom padding back. */
     html[data-nav="bottom"] #app:has(.tab-bar) .recipes > .page-top,
     .recipes > .page-top:has(> .back-link) {
         margin-bottom: -0.5rem;

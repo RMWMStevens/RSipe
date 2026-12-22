@@ -55,8 +55,9 @@ test('the app back in the foreground still asks .NET', () => {
     assert.deepEqual(listener.calls, [['OnVisibleAsync']]);
 });
 
-// The connection icon uses rsipe.focus to move the focus to the title link, or with the bottom bar to Back or a tab when the connection returns
-// while its panel is open (Layout/ConnectionIcon.razor): the panel leaves the page with the icon.
+// The connection icon uses rsipe.focus to move the focus to the title link (with the bottom bar: to Back or a tab)
+// when the connection returns while its panel is open (Layout/ConnectionIcon.razor): the panel leaves the page with
+// the icon.
 test('rsipe.focus puts the focus on the first match that shows, and ignores a miss', () => {
     const focused = [];
     const element = (name, shows) => ({ focus: () => focused.push(name), getClientRects: () => (shows ? [{}] : []) });
