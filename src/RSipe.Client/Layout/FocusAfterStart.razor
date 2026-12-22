@@ -37,14 +37,17 @@
     }
 
     // A test holds this list to every page with a route.
+    // A page with more than one route gets null for a value the matched route does not have.
+    private bool Has(string value) => RouteData.RouteValues.GetValueOrDefault(value) is not null;
+
     private string? Name(string page) => page switch
     {
         nameof(Pages.About) => Text["AboutTitle"],
         nameof(Pages.AccountPage) => Text["YourAccount"],
-        nameof(Pages.ContributedVariationPage) => Text[RouteData.RouteValues.ContainsKey("VariationId") ? "ContributedChangeTitle" : "ContributedAddTitle"],
+        nameof(Pages.ContributedVariationPage) => Text[Has("VariationId") ? "ContributedChangeTitle" : "ContributedAddTitle"],
         nameof(Pages.CookingPage) => Text["PageTitleCooking"],
         nameof(Pages.DeleteAccount) => Text["DeleteAccountQuestion"],
-        nameof(EditBasics) => Text[RouteData.RouteValues.ContainsKey("Id") ? "EditRecipeTitle" : "NewRecipeTitle"],
+        nameof(EditBasics) => Text[Has("Id") ? "EditRecipeTitle" : "NewRecipeTitle"],
         nameof(EditIngredients) => Text["IngredientsTitle"],
         nameof(EditSteps) => Text["StepsTitle"],
         nameof(Pages.FindPage) => Text["FindTitle"],
@@ -54,7 +57,7 @@
         nameof(Pages.ImportJobPage) => Import["ImportTitle"],
         nameof(Pages.ImportPage) => Import["ImportTitle"],
         nameof(Pages.IngredientsPage) => Ingredients["Title"],
-        nameof(Pages.NotFound) => Text["NotFoundTitle"],
+        nameof(Pages.NotFound) => Text["NotFoundTitle"].Value.TrimEnd('.'),
         nameof(Pages.People) => Text["PeopleTitle"],
         nameof(ProductPage) => Text["PageTitleProduct"],
         nameof(Pages.RecipeList) => Text["RecipesTitle"],

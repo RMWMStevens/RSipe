@@ -151,6 +151,7 @@ else
     private bool _loadFailed;
     private bool _creating;
     private bool _focusName;
+    private bool _focusInvalid;
     private bool _focusNew;
     private ElementReference _newButton;
     private bool _busy;
@@ -185,6 +186,12 @@ else
         {
             _focusName = false;
             await _nameInput.FocusAsync();
+        }
+
+        if (_focusInvalid)
+        {
+            _focusInvalid = false;
+            PageFocus.FirstInvalid();
         }
 
         if (_focusNew)
@@ -379,7 +386,7 @@ else
         _nameError = GroupRules.CheckName(name) is { } broken ? GroupText.NameError(Text, broken) : null;
         if (_nameError is not null)
         {
-            _focusName = true;
+            _focusInvalid = true;
             return;
         }
 
@@ -397,7 +404,7 @@ else
             if (result.Outcome == ApiOutcome.Invalid)
             {
                 _nameError = GroupText.NameError(Text, result.Errors.FirstOrDefault());
-                _focusName = true;
+                _focusInvalid = true;
             }
             else
             {

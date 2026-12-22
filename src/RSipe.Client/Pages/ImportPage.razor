@@ -52,7 +52,7 @@ else
           Items="@(new[] { ("link", Words["TabLink"].Value), ("text", Words["TabText"].Value), ("photo", Words["TabPhoto"].Value) })"
           Selected="@TabKey" SelectedChanged="Select" />
 
-    <form @onsubmit="SubmitAsync"@onfocusin="() => _inUse = true" novalidate>
+    <form @onsubmit="SubmitAsync" @onfocusin="() => _inUse = true" novalidate>
         <div role="tabpanel" id="panel-link" aria-labelledby="tab-link" hidden="@(_tab != Way.Link)">
             <OfflineGate Inline="true">
                 <div class="field">
