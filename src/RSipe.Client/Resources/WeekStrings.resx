@@ -154,7 +154,7 @@
     <value>This plan is full. Remove a meal first.</value>
   </data>
   <data name="Gone" xml:space="preserve">
-    <value>This meal or plan is not there any more.</value>
+    <value>This meal or plan no longer exists.</value>
   </data>
   <data name="Failed" xml:space="preserve">
     <value>The meal could not be saved. Try again.</value>

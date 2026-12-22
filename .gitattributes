@@ -9,5 +9,6 @@
 *.png binary
 *.ico binary
 *.jpg binary
+*.webp binary
 *.gz binary
 *.aotprofile binary

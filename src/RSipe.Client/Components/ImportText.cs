@@ -45,8 +45,8 @@ public static class ImportText
     }
 
     /// <summary>
-    /// The hint under the mark of a line read with a US pint, quart, gallon or fluid ounce: "Read with the
-    /// US pint. With the UK pint this is 570 ml." The amount is that of the whole line, not of one unit.
+    /// The hint under the mark of a line read with a US pint, quart, gallon or fluid ounce: "Read as a
+    /// US pint. A UK pint is 570 ml." The amount is that of the whole line, not of one unit.
     /// </summary>
     public static string UkHint(IStringLocalizer<ImportStrings> words, IStringLocalizer<Strings> text, UkValue uk) =>
         words["LineCheckUk", words[$"Us{uk.Unit}"], RecipeText.Amount(text, uk.Millilitres, Unit.Millilitre)];

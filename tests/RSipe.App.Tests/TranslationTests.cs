@@ -475,10 +475,10 @@ public sealed class TranslationTests : IAsyncLifetime
 
         Assert.Contains("<h1>[nl] Chicken satay with rice</h1>", dutch, StringComparison.Ordinal);
         Assert.Contains("Automatisch vertaald", dutch, StringComparison.Ordinal);
-        Assert.Contains("href=\"?original=1\">Toon origineel</a>", dutch, StringComparison.Ordinal);
+        Assert.Contains("href=\"?original=1\">Origineel tonen</a>", dutch, StringComparison.Ordinal);
         Assert.Contains("<h1 lang=\"en\">Chicken satay with rice</h1>", original, StringComparison.Ordinal);
         Assert.Contains("Originele tekst", original, StringComparison.Ordinal);
-        Assert.Contains($"href=\"{path}\">Toon vertaling</a>", original, StringComparison.Ordinal);
+        Assert.Contains($"href=\"{path}\">Vertaling tonen</a>", original, StringComparison.Ordinal);
         Assert.Contains("<h1>Chicken satay with rice</h1>", english, StringComparison.Ordinal);
         Assert.DoesNotContain("translat", english, StringComparison.OrdinalIgnoreCase);
 

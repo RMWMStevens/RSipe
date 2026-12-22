@@ -16,12 +16,13 @@ flowchart TD
 
 ## What a member sees
 
-- **A swapped line** shows the new amount and ingredient with a star after it. The star is a button of 44 px with the hidden words "replaced from the original recipe"; a tap shows "Original: 100 g butter" under it, scaled to the servings. The line is no longer struck through. A line that no swap fits keeps its warning.
-- **The rule block** says "Swapped: butter → plant butter (milk)" for each swap, with the buttons "Show original" and, when the original is shown, "Show swaps". It starts open while a swap is made or turned off.
+- **A swapped line** shows the new amount and ingredient with a star after it. The star is a button of 44 px with the hidden words "changed from the original recipe"; a tap shows "Original: 100 g butter" under it, scaled to the servings. The line is no longer struck through. A line that no swap fits keeps its warning.
+- **The rule block** says "Swapped: butter → plant butter (milk)" for each swap, with the buttons "Show without swaps" and, when the swaps are off, "Show swaps". It starts open while a swap is made or turned off.
 - **Steps** name the new ingredient as a variation does (swap colour, dotted underline, hidden "(instead of …)"), and the amounts in steps follow the new lines. The swap's tip shows under the first step that names the new ingredient: "Tip for plant butter: …".
-- **Cooking mode** swaps the same way. "Show original" there drops the swaps and keeps the variation (`FoodRulesStore.SwapsTurnedOff`, apart from the pick of the original, so a fitting variation still opens on the recipe page). "Show swaps", or a pick of a variation on the recipe page, turns them on again.
+- **Cooking mode** swaps the same way.
+- **Show without swaps**, on the recipe page and in cooking mode, drops the swaps and keeps the variation shown (`FoodRulesStore.SwapsTurnedOff`, apart from the pick of the original, so a fitting variation still opens on the recipe page). "Show swaps", or a pick of a variation on the recipe page, turns them on again.
 - **Which variation:** a fitting author variation still opens first ([Food rules](food-rules.md#what-the-member-sees)); the swaps then replace each line still avoided in what is shown: the original, that variation, one picked by hand, and its added lines (`RecipeSwaps`).
-- **Show original** is the pick of "Original": the recipe as written, with its warnings, kept for that recipe until the member picks a variation or "Show swaps", opens or saves the food rules, changes who's eating, or the session ends (`FoodRulesStore.PickedOriginal`).
+- **"Original" in the variation picker** shows the recipe as written, with its warnings, kept for that recipe until the member picks a variation or "Show swaps", opens or saves the food rules, changes who's eating, or the session ends (`FoodRulesStore.PickedOriginal`).
 - **Print and the share page** show the recipe as written. The Print row draws the page without swaps (`RecipePage.Actions.cs`), and the share page has no member. The browser's own print (Ctrl+P) keeps the swaps ([Printing](printing.md#what-the-member-sees)).
 - **The shopping list** follows the swaps: "Add to shopping list" keeps the shown variation and whether the swaps were on, and the list sums the swapped lines ([Shopping list amounts](shopping-list-amounts.md#variations-and-swaps)).
 - **The recipe list** says "Fits with swaps" instead of "Breaks your food rules" when every breaking line of the recipe as written has a fitting swap. The "Fits my food rules" filter keeps those recipes.

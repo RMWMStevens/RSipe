@@ -61,7 +61,7 @@
     <value>Geen Engelse naam</value>
   </data>
   <data name="EditNamed" xml:space="preserve">
-    <value>{0} wijzigen</value>
+    <value>Wijzig {0}</value>
   </data>
   <data name="EditGroup" xml:space="preserve">
     <value>{0} wijzigen</value>
@@ -79,7 +79,7 @@
     <value>Meervoud (Nederlands)</value>
   </data>
   <data name="MachineMade" xml:space="preserve">
-    <value>Machinaal gemaakt</value>
+    <value>Automatisch vertaald</value>
   </data>
   <data name="SpellingHintOne" xml:space="preserve">
     <value>Een andere spelling verandert ook het woord in de stappen van het recept dat het gebruikt.</value>
@@ -115,7 +115,7 @@
     <value>Het wordt gebruikt in:</value>
   </data>
   <data name="RemoveNeedsReplacement" xml:space="preserve">
-    <value>Geen recept gebruikt het, maar een ingevroren maaltijd of een eerdere verwijdering wijst er nog naar.</value>
+    <value>Geen recept gebruikt het, maar een weekplanning of een eerdere verwijdering wijst er nog naar. Kies een vervanger.</value>
   </data>
   <data name="RemoveUnused" xml:space="preserve">
     <value>Niets gebruikt het.</value>
@@ -124,10 +124,10 @@
     <value>{0} van een oud-lid</value>
   </data>
   <data name="UsageVariationOne" xml:space="preserve">
-    <value>1 variatie</value>
+    <value>1 variant</value>
   </data>
   <data name="UsageVariationMany" xml:space="preserve">
-    <value>{0} variaties</value>
+    <value>{0} varianten</value>
   </data>
   <data name="UsageRuleOne" xml:space="preserve">
     <value>1 voedselregel</value>
@@ -145,13 +145,13 @@
     <value>Vervangen door</value>
   </data>
   <data name="ReplaceNote" xml:space="preserve">
-    <value>Elke regel gaat naar het ingrediënt dat je kiest, en het woord in de stappen verandert mee. Elke auteur ziet één keer een bericht.</value>
+    <value>Elke regel gaat naar het ingrediënt dat je kiest, en het woord in de stappen verandert mee. Elke maker ziet één keer een bericht.</value>
   </data>
   <data name="ReplaceAndRemove" xml:space="preserve">
-    <value>Vervang en verwijder</value>
+    <value>Vervangen en verwijderen</value>
   </data>
   <data name="ReplaceAndRemoveNamed" xml:space="preserve">
-    <value>Vervang en verwijder {0}</value>
+    <value>Vervangen en verwijderen: {0}</value>
   </data>
   <data name="RemoveOnly" xml:space="preserve">
     <value>Verwijderen</value>
@@ -160,7 +160,7 @@
     <value>Een ander ingrediënt heeft deze naam al.</value>
   </data>
   <data name="ErrorName" xml:space="preserve">
-    <value>Geef een naam van hooguit {0} tekens, in het Engels of Nederlands.</value>
+    <value>Geef een naam van hoogstens {0} tekens, in het Engels of Nederlands.</value>
   </data>
   <data name="ErrorLabels" xml:space="preserve">
     <value>Kies een dieet, en de allergenen of "Geen van deze".</value>
@@ -178,7 +178,7 @@
     <value>De beheerder heeft {0} in dit recept vervangen door {1}.</value>
   </data>
   <data name="ReplacedInVariation" xml:space="preserve">
-    <value>De beheerder heeft {0} in jouw variatie van dit recept vervangen door {1}.</value>
+    <value>De beheerder heeft {0} in jouw variant van dit recept vervangen door {1}.</value>
   </data>
   <data name="ReplacedOk" xml:space="preserve">
     <value>OK</value>
@@ -187,10 +187,10 @@
     <value>OK, sluit dit bericht</value>
   </data>
   <data name="ReplacedChange" xml:space="preserve">
-    <value>Aanpassen</value>
+    <value>Wijzig</value>
   </data>
   <data name="ReplacedChangeLabel" xml:space="preserve">
-    <value>Aanpassen: regel met {0}</value>
+    <value>Wijzig de regel met {0}</value>
   </data>
   <data name="ReplacedFailed" xml:space="preserve">
     <value>Het bericht kon niet worden gesloten. Probeer het opnieuw.</value>

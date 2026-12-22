@@ -31,7 +31,7 @@
 else
 {
     <h1>@Text["CheckEmailTitle"]</h1>
-    <p class="sign-in-text">@Text["CodeSentBefore", SignInRules.CodeLength] <strong class="sign-in-address">@_sentTo</strong>@Text["CodeSentAfter", SignInRules.CodeLifetimeMinutes]</p>
+    <p class="sign-in-text">@CodeSentSentence()</p>
     <form class="sign-in-form" @onsubmit="VerifyAsync" novalidate>
         <div class="field">
             <label class="field-label" for="sign-in-code">@Text["CodeField"]</label>
@@ -89,6 +89,15 @@ else
         (null, not null) => "sign-in-mail-error",
         _ => "sign-in-code-error sign-in-mail-error",
     };
+
+    // The address is what someone typed, so it is encoded before it goes into the sentence as markup.
+    private MarkupString CodeSentSentence() =>
+        new(string.Format(
+            CultureInfo.CurrentCulture,
+            Text["CodeSent"].Value,
+            SignInRules.CodeLength,
+            $"<strong class=\"sign-in-address\">{System.Net.WebUtility.HtmlEncode(_sentTo)}</strong>",
+            SignInRules.CodeLifetimeMinutes));
 
     public void Dispose()
     {

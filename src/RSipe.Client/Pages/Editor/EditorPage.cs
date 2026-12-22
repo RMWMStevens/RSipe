@@ -548,7 +548,8 @@ public abstract class EditorPage : ComponentBase, IDisposable
                 PhotoMessage = Text["PhotoTooMany"];
                 return false;
             default:
-                PhotoMessage = Text["PhotoNotSent"];
+                // Not PhotoNotSent: the server is not asked again, so "Save again to send it" would be false.
+                PhotoMessage = Text["ProductPhotoNotLoaded"];
                 return false;
         }
     }

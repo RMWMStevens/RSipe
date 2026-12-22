@@ -202,6 +202,42 @@ public sealed class UiTextTests
         }
     }
 
+    // The same for the ingredient row's Edit button, whose visible word is the shared one.
+    [Theory]
+    [InlineData("")]
+    [InlineData(".nl")]
+    public void IngredientEditButton_NameHoldsTheVisibleWord(string language)
+    {
+        var name = ResourceTexts.Read($"IngredientStrings{language}.resx")["EditNamed"];
+
+        Assert.Contains(ResourceTexts.Read($"Strings{language}.resx")["Edit"], name, StringComparison.OrdinalIgnoreCase);
+    }
+
+    // "Show without swaps" turns only the swaps off, on the recipe page as in cooking mode: picking Original would drop the variation too.
+    [Theory]
+    [InlineData("RecipePage.razor", "RecipePage.Variations.cs")]
+    [InlineData("CookingPage.razor", "CookingPage.razor")]
+    public void ShowWithoutSwaps_TurnsOnlyTheSwapsOff(string markup, string code)
+    {
+        var pages = Path.Combine(Repository.Root(), "src", "RSipe.Client", "Pages");
+        var source = File.ReadAllText(Path.Combine(pages, code));
+        var start = source.IndexOf("void ShowWithoutSwaps()", StringComparison.Ordinal);
+        var method = source[start..source.IndexOf("void ShowSwaps()", start, StringComparison.Ordinal)];
+
+        Assert.Contains("OnShowWithoutSwaps=\"ShowWithoutSwaps\"", File.ReadAllText(Path.Combine(pages, markup)), StringComparison.Ordinal);
+        Assert.Contains(".TurnSwapsOff(", method, StringComparison.Ordinal);
+        Assert.DoesNotContain("PickOriginal(", method, StringComparison.Ordinal);
+        Assert.DoesNotContain("PickVariation(", method, StringComparison.Ordinal);
+    }
+
+    // The sign-in sentence is markup, so the typed address must be encoded; Find and the editor each name their own error.
+    [Theory]
+    [InlineData("Components/SignInForm.razor", "WebUtility.HtmlEncode(_sentTo)")]
+    [InlineData("Pages/FindPage.razor", "role=\"alert\">@Text[\"ListFailed\"]")]
+    [InlineData("Pages/Editor/EditorPage.cs", "Text[\"ProductPhotoNotLoaded\"]")]
+    public void SignInFindAndEditor_EncodeTheAddressAndNameTheirOwnErrors(string file, string expected) =>
+        Assert.Contains(expected, File.ReadAllText(Path.Combine(Repository.Root(), "src", "RSipe.Client", file)), StringComparison.Ordinal);
+
     [Fact]
     public void IngredientRemoveQuestionButton_KeepsItsOwnName()
     {

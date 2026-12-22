@@ -34,7 +34,7 @@
     <value>{0} t/m {1}</value>
   </data>
   <data name="ForTomorrow" xml:space="preserve">
-    <value>Voor morgen: haal uit de vriezer en leg in de koelkast:</value>
+    <value>Voor morgen, van de vriezer naar de koelkast:</value>
   </data>
   <data name="ThawLine" xml:space="preserve">
     <value>{0}: {1}</value>
@@ -58,7 +58,7 @@
     <value>{0} recepten staan op je boodschappenlijst.</value>
   </data>
   <data name="ShopNotAdded" xml:space="preserve">
-    <value>De lijst kan maximaal {0} recepten bevatten. Niet toegevoegd: {1}.</value>
+    <value>De lijst kan hoogstens {0} recepten bevatten. Niet toegevoegd: {1}.</value>
   </data>
   <data name="ShoppingDays" xml:space="preserve">
     <value>Boodschappendagen</value>
@@ -73,7 +73,7 @@
     <value>Alle getoonde dagen</value>
   </data>
   <data name="ShopPicked" xml:space="preserve">
-    <value>Zet erop</value>
+    <value>Toevoegen</value>
   </data>
   <data name="Today" xml:space="preserve">
     <value>Vandaag</value>
@@ -178,7 +178,7 @@
     <value>Zet op de weekplanning</value>
   </data>
   <data name="Open" xml:space="preserve">
-    <value>Open de weekplanning</value>
+    <value>Weekplanning openen</value>
   </data>
   <data name="PlansFailed" xml:space="preserve">
     <value>Je planningen konden niet worden geladen. Probeer het opnieuw.</value>
@@ -208,7 +208,7 @@
     <value>Herinneringen staan uit op dit apparaat.</value>
   </data>
   <data name="ReminderUnsupported" xml:space="preserve">
-    <value>Deze browser kan geen herinneringen tonen. Zet RSipe op een telefoon eerst op je beginscherm.</value>
+    <value>Deze browser kan geen herinneringen tonen. Zet RSipe op een telefoon eerst op het startscherm van die telefoon.</value>
   </data>
   <data name="ReminderDenied" xml:space="preserve">
     <value>Je browser blokkeert meldingen van RSipe. Sta ze toe in de instellingen van de browser voor deze site en zet dit daarna weer aan.</value>

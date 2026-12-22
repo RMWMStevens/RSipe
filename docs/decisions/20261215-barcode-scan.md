@@ -1,6 +1,6 @@
 # Barcode scan
 
-Source: the features "Barcode scan" and "Who's eating", on 2026-12-15 and 2026-12-16. Only Roel's decisions are here.
+Source: the features "Barcode scan", "Who's eating" and "Wording fixes from the wording review", 2026-12-15 to 2026-12-22. Only Roel's decisions are here.
 
 ## 1. What should a scan do in the first version?
 
@@ -65,3 +65,13 @@ Source: the features "Barcode scan" and "Who's eating", on 2026-12-15 and 2026-1
 - On the start screen next to "New", as before: the title line wraps on a phone.
 
 **Why:** Roel's pick. **Undo:** easy: one link moves.
+
+## 7. What is a scanned box called?
+
+**Decision:** a product, in both languages (Roel, 2026-12-22, from a note line: the wording review's marks).
+
+**Alternatives**
+- **"Product" (chosen, recommended):** the page title says "Product" already, and Dutch shoppers say "pak", not "doos".
+- Keep "box" and "doos", the words of the scan design.
+
+**Why:** one word on the scan button and the product page. **Undo:** easy, texts only.

@@ -1,6 +1,6 @@
 # Search and filters
 
-Source: the features "Search box and basic filters", "Home page filters", "Bug list 2026-12-13", "Bug list 2026-12-14", "Seen nearby: client and app code tidy", "Home page: own and others' recipes, two type rows", "Recipe list photo lookups" and "Recipe list header and Draft filter", 2026-12-08 to 2026-12-22. Only Roel's decisions are here.
+Source: the features "Search box and basic filters", "Home page filters", "Bug list 2026-12-13", "Bug list 2026-12-14", "Seen nearby: client and app code tidy", "Home page: own and others' recipes, two type rows", "Recipe list photo lookups", "Recipe list header and Draft filter" and "Wording fixes from the wording review", 2026-12-08 to 2026-12-22. Only Roel's decisions are here.
 
 ## 1. What does the filter do about "My groups"?
 
@@ -248,3 +248,13 @@ Source: the features "Search box and basic filters", "Home page filters", "Bug l
 - Always: the same panel for everyone, but Draft then finds nothing.
 
 **Why:** without a draft it does nothing, as with the food rules switch. **Undo:** easy.
+
+## 22. What do the two ingredient filters say in Dutch?
+
+**Decision:** "Met" and "Zonder" (Roel, 2026-12-22, from a note line: the wording review's marks).
+
+**Alternatives**
+- **"Met" and "Zonder" (chosen, recommended):** short, and the chips under the search say "Met {0}" and "Zonder {0}".
+- Keep "Moet bevatten" and "Laat weg": stricter and clearer the first time.
+
+**Why:** the filter and its chips use the same words. **Undo:** easy, texts only.

@@ -1,6 +1,6 @@
 # Install page
 
-Source: the features "Install page", on 2026-12-07, and "App without browser toolbars", on 2026-12-15. Only Roel's decisions are here.
+Source: the features "Install page", on 2026-12-07, "App without browser toolbars", on 2026-12-15, and "Landing page with screenshots and reasons to use it", on 2026-12-22. Only Roel's decisions are here.
 
 ## 1. When does the install page go live?
 
@@ -31,6 +31,8 @@ Source: the features "Install page", on 2026-12-07, and "App without browser too
 - **The first mockup's orange:** `#e8895c` on the blue-tinted `#16181d`.
 
 **Why:** the orange "reminds me too much of your color scheme" (Roel). **Undo:** easy: the colour values, with a contrast check.
+
+**Replaced by** [record 8](#8-what-does-the-landing-page-show-besides-how-to-install-rsipe) (2026-12-22), in part: the page now follows the device, light or dark.
 
 ## 4. Does the whole product get the new palette?
 
@@ -71,3 +73,25 @@ Source: the features "Install page", on 2026-12-07, and "App without browser too
 - The install page only.
 
 **Why:** a member who opens `/app/` from a link or a bookmark never sees the install page, and an installed app has no browser bars. **Undo:** easy: remove the banner from `MainLayout.razor`.
+
+## 8. What does the landing page show besides how to install RSipe?
+
+**Decision:** pictures of RSipe and some of its features, and a list of reasons to use it (Roel, 2026-12-22, from a note line). He left the design to Claude, which took the app's look "Calm", light or dark as the device asks.
+
+**Alternatives**
+- No other options were weighed: Roel's wish.
+
+**Why:** "update the RSipe landing page (not the app) with screenshots of mockups of what it looks like and certain features. List why someone might want to use it" (Roel). **Undo:** easy: the two pages, one stylesheet and the pictures.
+
+**Replaces** [record 3](#3-which-colours-does-the-install-page-use), [record 11 of Hosting](20261206-hosting.md#11-what-do-the-landing-page-and-the-down-page-look-like-and-in-which-language) and [record 3 of Light and dark theme](20261208-light-mode.md#3-which-pages-get-light-mode), in part.
+
+## 9. Which theme do the landing page's pictures show?
+
+**Decision:** mainly the dark theme, with one comparison of dark next to light (Roel, 2026-12-22, from a note line). Claude chose the start screen for the comparison, below the feature cards.
+
+**Alternatives**
+- **Mainly dark, one comparison (chosen):** a visitor sees both themes, for one extra picture per language.
+- **All light:** one set, which reads well on a light and a dark page, but does not show the dark theme.
+- **All dark:** no extra picture, but a visitor does not see that a light theme exists.
+
+**Why:** Roel's wish: "show mainly dark mode screenshots on the landing page, with one showcase of dark next to light". **Undo:** easy: the theme in `tools/landing-pictures/`, one block in each page and the pictures.

@@ -1,10 +1,36 @@
 # Landing page
 
-`https://rsipe.com/` is the install page: it shows how to put RSipe on this device, in Dutch or English, and downloads the app in the background so its first start is fast. It is the only page that search engines may index. Requirements: R2, and R1 to R9 of the install page (project notes).
+`https://rsipe.com/` says what RSipe is, how to put it on this device and why to use it, with pictures of it, in Dutch or English. It downloads the app in the background so its first start is fast. It is the only page that search engines may index. Requirements: R2, R1 to R9 of the install page, and R1 to R11 of the landing page with screenshots (project notes).
 
 ## What it shows
 
-The page has four views. One small script picks the one that fits the device, before the first paint. Every view has the same header (the logo, 96 px, above "RSipe" and "Recipes for family and friends."; the logo is decorative, `alt=""`, and is the 512 icon of the app, which the page's CSP allows as `img-src 'self'`) and footer ("RSipe is still being built, and is invite-only.").
+```mermaid
+block-beta
+    columns 1
+    header["Logo, RSipe, Recipes for family and friends, one sentence on what it does"]
+    view["The view for this device (below)"]
+    invite["You need an invite to sign in. Why use RSipe? (link)"]
+    phones["Two pictures: the start screen and a recipe page"]
+    reasons["Why use RSipe? Six reasons"]
+    features["What it looks like: six cards, each a picture and a few lines"]
+    themes["Dark or light: the start screen in both themes, side by side"]
+    footer["Still being built, invite-only. The recipes and names in the pictures are made up."]
+```
+
+On a window of 56 rem or wider, the two pictures sit beside the text above them, and the reasons and cards form columns. The logo is decorative (`alt=""`) and is the 512 icon of the app, which the page's CSP allows as `img-src 'self'`.
+
+The reasons are: recipes in one place with search, groups, food rules, offline use, Dutch and English, and no ads, trackers or password. The cards show cooking mode, amounts for any number of people, the food rules, the week plan, the shopping list and import. The page says only what the app does, within its limits (for example, offline covers the recipes on the start screen): a change to one of these features checks the words here.
+
+## The pictures
+
+18 WebP files in `src/RSipe.App/wwwroot/img/landing/`, 9 per language, taken from the real app with made-up recipes and members by [`tools/landing-pictures/`](../../tools/landing-pictures/README.md). Per language, 8 show the app's dark theme, on a light and on a dark device, and one shows the start screen in light (`home-light`), next to the dark one under "Dark or light" ([record 9](../decisions/20261207-install-page.md#9-which-theme-do-the-landing-pages-pictures-show)). Until the app has the look "Calm", they are taken with that look's stylesheet laid over the app, so the app looks different from them.
+
+- **The app's download and start:** they are outside `RSipe.Client`, so the service worker's list and the [download size](deployment.md#download-size) do not include them. All are `loading="lazy"`, so none holds the `load` event that starts the [pre-download](#pre-download). The installed app that opens `/` fetches none.
+- **Size:** at most 70 KiB a picture and 300 KiB a language. `LandingPictureTests` checks that, and that each has an `alt` text, the file's own `width` and `height`, and the page's language.
+
+## The four views
+
+One small script picks the view that fits the device, before the first paint.
 
 Android, once Chrome offers its install dialog:
 
@@ -73,7 +99,7 @@ flowchart TD
     nojs["No JavaScript"] --> pc
 ```
 
-- **Installed app:** when `/` opens with `display-mode: standalone`, the script moves on to `/app/` with `location.replace`, so the page is not in the history. This covers a Home Screen icon that saved `/` instead of `/app/`. It sets `data-platform="installed"` first, which no view matches, so only the header and footer show while `/app/` loads.
+- **Installed app:** when `/` opens with `display-mode: standalone`, the script moves on to `/app/` with `location.replace`, so the page is not in the history. This covers a Home Screen icon that saved `/` instead of `/app/`. It sets `data-platform="installed"` first, which no view matches and which hides everything below the views, so only the header shows while `/app/` loads and no picture is fetched.
 - **iPad:** Safari on an iPad asks for the desktop site and then says it is a Mac. A Mac has no touch screen, so `Macintosh` with `navigator.maxTouchPoints > 1` counts as an iPad.
 - **Install button (Android only):** the script keeps Chrome's `beforeinstallprompt` event and shows the button. A tap calls `prompt()`. When the user accepts, or on `appinstalled`, `data-install="done"` shows "Open RSipe", and after a tap the focus moves to it. When the user dismisses the dialog, or it fails, the menu steps show again and the focus moves to their heading. On a PC the script leaves the event alone, so Chrome keeps its own install icon in the address bar.
 
@@ -149,11 +175,12 @@ These are cases from `Root_ShowsTheBrowsersLanguage` in `tests/RSipe.App.Tests/L
 
 ## Colours and accessibility
 
-Text `#ececec` on `#161616`, muted text `#a3a3a3`, panels `#232323`, and the accent `#5b9dff` for the title, links and buttons, with `#161616` text on a button. Every text pair has a contrast of at least 4.5:1; the ratios are in a comment at the top of `css/landing.css`. This is the app's dark palette; the page has no light mode. See [Theme](theme.md). Links and buttons get a 3 px `#ececec` focus ring and are at least 44 px high. A long press on a button selects no text and paints no grey tap box (`user-select`, `-webkit-tap-highlight-color` and `-webkit-touch-callout` on `.button`, as in the app: [record 1](../decisions/20261214-long-press.md#1-what-does-a-long-press-on-a-button-do)); Chrome and Firefox keep their menu on the "Open RSipe" link (CSS cannot stop it; the app's `app.js` does, the install page has no such script). The steps are an ordered list, and an icon next to a word is labelled for screen readers. Sizes are in `rem`, and a long word wraps, so the page still fits at 320 px wide and at 200% text size.
+The colours are those of the look "Calm", light or dark as the device asks (`prefers-color-scheme`); both palettes are variables at the top of `css/landing.css`. `LandingStyleTests` calculates that every text pair has a contrast of at least 4.5:1 in both. See [Theme](theme.md). Links and buttons get a 3 px focus ring in the text colour and are at least 44 px high. A long press on a button selects no text and paints no grey tap box (`user-select`, `-webkit-tap-highlight-color` and `-webkit-touch-callout` on `.button`, as in the app: [record 1](../decisions/20261214-long-press.md#1-what-does-a-long-press-on-a-button-do)); Chrome and Firefox keep their menu on the "Open RSipe" link (CSS cannot stop it; the app's `app.js` does, the install page has no such script). The steps are an ordered list, and an icon next to a word is labelled for screen readers. Sizes are in `rem`, and a long word wraps, so the page still fits at 320 px wide and at 200% text size.
 
 ## Files
 
 - `src/RSipe.App/Hosting/LandingPageExtensions.cs`
 - `src/RSipe.App/wwwroot/index.html`, `src/RSipe.App/wwwroot/index.nl.html`
 - `src/RSipe.App/wwwroot/css/landing.css`, `src/RSipe.App/wwwroot/js/landing.js`
-- `tests/RSipe.App.Tests/LandingPageTests.cs`, `tests/js/landing.test.mjs` (the view pick: iPhone, iPad, a Mac with a touch screen, Android, PC, the installed app)
+- `src/RSipe.App/wwwroot/img/landing/`, `tools/landing-pictures/`
+- `tests/RSipe.App.Tests/LandingPageTests.cs`, `LandingPictureTests.cs`, `LandingStyleTests.cs`, `tests/js/landing.test.mjs` (the view pick: iPhone, iPad, a Mac with a touch screen, Android, PC, the installed app)

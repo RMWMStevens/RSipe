@@ -16,7 +16,7 @@
     <value>Importeren</value>
   </data>
   <data name="TabsLabel" xml:space="preserve">
-    <value>Waar komt het recept vandaan</value>
+    <value>Waar het recept vandaan komt</value>
   </data>
   <data name="TabLink" xml:space="preserve">
     <value>Link</value>
@@ -34,13 +34,13 @@
     <value>Hoe werkt het?</value>
   </data>
   <data name="PhotoInfoOneRecipe" xml:space="preserve">
-    <value>Eén import is één recept. Voeg per pagina een foto toe, in volgorde.</value>
+    <value>Eén import is één recept. Voeg per pagina één foto toe, in de volgorde van de pagina's.</value>
   </data>
   <data name="PhotoInfoAi" xml:space="preserve">
     <value>Een AI-dienst (Mistral, in de EU) leest de foto's; ze worden niet bewaard. Na Importeren staat het recept op het startscherm terwijl het gelezen wordt.</value>
   </data>
   <data name="PhotoInfoAuto" xml:space="preserve">
-    <value>Auto leest de taal uit het recept. Je kunt die in de editor aanpassen.</value>
+    <value>Auto leest de taal uit het recept. Je kunt die in de editor wijzigen.</value>
   </data>
   <data name="PhotoAdd" xml:space="preserve">
     <value>Foto's toevoegen</value>
@@ -103,7 +103,7 @@
     <value>Werkt met de meeste receptensites: RSipe leest de receptgegevens op de pagina.</value>
   </data>
   <data name="LinkInfoAuto" xml:space="preserve">
-    <value>Auto neemt de taal van de pagina. Je kunt die in de editor aanpassen.</value>
+    <value>Auto neemt de taal van de pagina. Je kunt die in de editor wijzigen.</value>
   </data>
   <data name="TextLabel" xml:space="preserve">
     <value>Recepttekst</value>
@@ -112,7 +112,7 @@
     <value>De tekst gaat naar een AI-dienst (Mistral, in de EU). Als de AI niet beschikbaar is, wordt hij op je apparaat gelezen.</value>
   </data>
   <data name="TextInfoAuto" xml:space="preserve">
-    <value>Auto schat de taal uit de tekst. Je kunt die in de editor aanpassen.</value>
+    <value>Auto raadt de taal uit de tekst. Je kunt die in de editor wijzigen.</value>
   </data>
   <data name="ImportAction" xml:space="preserve">
     <value>Importeren</value>
@@ -142,7 +142,7 @@
     <value>RSipe kan dat adres niet openen. Kopieer de recepttekst en plak die.</value>
   </data>
   <data name="ErrRefused" xml:space="preserve">
-    <value>Deze site staat het niet toe: kopieer de recepttekst en plak die.</value>
+    <value>Deze site staat importeren niet toe. Kopieer de recepttekst en plak die.</value>
   </data>
   <data name="ErrUnreachable" xml:space="preserve">
     <value>De site antwoordde niet. Controleer de link, of kopieer de recepttekst en plak die.</value>
@@ -169,10 +169,10 @@
     <value>AI-import staat stil tot volgende maand. Gebruik Link, of plak de tekst.</value>
   </data>
   <data name="ErrAiBusy" xml:space="preserve">
-    <value>AI-import is druk. Probeer het later opnieuw.</value>
+    <value>Het is druk bij de AI-dienst. Probeer het later opnieuw.</value>
   </data>
   <data name="ErrAiFailed" xml:space="preserve">
-    <value>De AI kon dit niet lezen. Probeer het opnieuw, of gebruik Link of plak de tekst.</value>
+    <value>De AI kon dit niet lezen. Probeer het opnieuw, gebruik Link, of plak de tekst.</value>
   </data>
   <data name="ErrAiNoRecipe" xml:space="preserve">
     <value>Geen recept gevonden. Probeer een scherpere foto, of plak de tekst.</value>

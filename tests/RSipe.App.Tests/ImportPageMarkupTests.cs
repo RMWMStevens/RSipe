@@ -74,7 +74,7 @@ public sealed class ImportPageMarkupTests
     {
         foreach (var (file, linkWorks, ai, stored, home) in new[]
                  {
-                     ("ImportStrings.resx", "recipe data on the page", "Mistral", "not stored", "Home"),
+                     ("ImportStrings.resx", "recipe data on the page", "Mistral", "not stored", "start screen"),
                      ("ImportStrings.nl.resx", "receptgegevens op de pagina", "AI-dienst", "niet bewaard", "startscherm"),
                  })
         {
