@@ -1,6 +1,8 @@
 using System.Security.Cryptography;
 using System.Text;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.EntityFrameworkCore.Infrastructure;
+using Microsoft.EntityFrameworkCore.Migrations;
 using RSipe.App.Tests.Support;
 using RSipe.DAL.Seed;
 using RSipe.Lib.Text;
@@ -48,8 +50,63 @@ public sealed class GramsPerCupSeedTests
         var stored = await factory.WithDatabaseAsync(database =>
             database.Ingredients.Where(ingredient => ingredient.GramsPerCup != null).ToDictionaryAsync(ingredient => ingredient.NameEnNormalized!, ingredient => ingredient.GramsPerCup!.Value, TestContext.Current.CancellationToken));
 
-        // The first file, with what AddDutchIngredients writes on top.
-        Assert.Equal(Rows.Concat(GramsPerCupSeed.Read(GramsPerCupSeed.Dutch)).ToDictionary(row => row.NameEnNormalized, row => row.Grams), stored);
+        // UseUsdaValues replaces or removes every weight of the two older files, but couscous, which is from Portie-online.
+        var couscous = GramsPerCupSeed.Read(GramsPerCupSeed.Dutch).Where(row => row.NameEnNormalized == "couscous");
+        Assert.Equal(GramsPerCupSeed.Read(GramsPerCupSeed.Usda).Concat(couscous).ToDictionary(row => row.NameEnNormalized, row => row.Grams), stored);
+    }
+
+    [Fact]
+    public void Usda_IsTheFileTheMigrationUses()
+    {
+        var hash = Convert.ToHexStringLower(SHA256.HashData(Encoding.UTF8.GetBytes(IngredientSeed.ReadText(GramsPerCupSeed.Usda))));
+
+        Assert.True(hash == "ae4b792f6c28b7b6f1bf1e65a63b1a2de703478219ea1f1bd2af307ec83ea617",
+            $"{GramsPerCupSeed.Usda} changed. Put the change in a new seed file with a new migration, and leave this file as it was.");
+    }
+
+    [Fact]
+    public void Usda_RowsNameOlderWeights_AndTheirSource()
+    {
+        var rows = GramsPerCupSeed.Read(GramsPerCupSeed.Usda);
+        var older = Rows.Concat(GramsPerCupSeed.Read(GramsPerCupSeed.Dutch)).Select(row => row.NameEnNormalized).ToHashSet(StringComparer.Ordinal);
+
+        Assert.All(rows, row => Assert.StartsWith("USDA FoodData Central", row.Source, StringComparison.Ordinal));
+        Assert.All(rows, row => Assert.Contains(row.NameEnNormalized, older));
+        Assert.Equal(rows.Count, rows.Select(row => row.NameEnNormalized).Distinct(StringComparer.Ordinal).Count());
+    }
+
+    [Fact]
+    public async Task Migrate_UsdaWeights_RaisesTheStampsOfRecipesThatShowThem()
+    {
+        await using var factory = new AppFactory();
+        var token = TestContext.Current.CancellationToken;
+        await factory.WithDatabaseAsync(async database =>
+        {
+            var migrations = database.Database.GetMigrations().ToList();
+            var target = migrations.Single(name => name.EndsWith("_UseUsdaValues", StringComparison.Ordinal));
+            var migrator = database.GetService<IMigrator>();
+            await migrator.MigrateAsync(migrations[migrations.IndexOf(target) - 1], token);
+
+            // Recipes that show a weight that changes (sugar), one that goes (mascarpone) and one that stays (couscous).
+            await database.Database.ExecuteSqlRawAsync("INSERT INTO Users (Id, DisplayName, Role, MailLanguage) VALUES (7, 'Mia', 0, 0)", token);
+            foreach (var (recipe, ingredient) in new[] { (1, "sugar"), (2, "mascarpone"), (3, "couscous") })
+            {
+                await database.Database.ExecuteSqlAsync(
+                    $"INSERT INTO Recipes (Id, AuthorId, Name, NameNormalized, Types, YieldAmount, YieldUnit, StepLayout, SourceKind, CreatedAt, UpdatedAt, Version) VALUES ({recipe}, 7, 'Soup', 'soup', 1, 4, 0, 0, 0, '2026-12-01', '2026-12-01', 1)", token);
+                await database.Database.ExecuteSqlAsync(
+                    $"INSERT INTO RecipeIngredients (RecipeId, Position, IngredientId, Unit, DontScale) SELECT {recipe}, 0, Id, 0, 0 FROM Ingredients WHERE NameEnNormalized = {ingredient}", token);
+            }
+
+            var before = await StampsAsync();
+            await migrator.MigrateAsync(target, token);
+
+            Assert.Equal([before[0] + 1, before[1] + 1, before[2]], await StampsAsync());
+            var mascarpone = await database.Ingredients.AsNoTracking().SingleAsync(row => row.NameEnNormalized == "mascarpone", token);
+            Assert.Null(mascarpone.GramsPerCup);
+            return 0;
+
+            Task<List<int>> StampsAsync() => database.Recipes.AsNoTracking().OrderBy(row => row.Id).Select(row => row.ContentStamp).ToListAsync(token);
+        });
     }
 
     [Theory]

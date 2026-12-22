@@ -22,7 +22,6 @@ public sealed class DutchIngredientsTests
     private static readonly IReadOnlyList<IngredientSeedRow> Added = IngredientSeed.Read(IngredientSeed.Dutch);
     private static readonly IReadOnlyList<NevoLinkSeedRow> Links = NevoLinkSeed.Read(NevoLinkSeed.Dutch);
     private static readonly IReadOnlyList<GramsPerPieceSeedRow> Pieces = GramsPerPieceSeed.Read(GramsPerPieceSeed.Dutch);
-    private static readonly IReadOnlyList<GramsPerCupSeedRow> Cups = GramsPerCupSeed.Read(GramsPerCupSeed.Dutch);
     private static readonly IReadOnlyList<PackSizeSeedRow> Packs = PackSizeSeed.Read(PackSizeSeed.Dutch);
     private static readonly IReadOnlyList<ShortNamesSeedRow> Words = ShortNamesSeed.Read(ShortNamesSeed.Dutch);
     private static readonly IReadOnlyList<LabelChangeSeedRow> Labels = LabelChangeSeed.Read(LabelChangeSeed.Dutch);
@@ -63,7 +62,6 @@ public sealed class DutchIngredientsTests
         });
         Assert.All(Links, link => Assert.Equal(link.Code, stored[link.NameEnNormalized].NevoCode));
         Assert.All(Pieces, piece => Assert.Equal(piece.Grams, stored[piece.NameEnNormalized].GramsPerPiece));
-        Assert.All(Cups, cup => Assert.Equal(cup.Grams, stored[cup.NameEnNormalized].GramsPerCup));
         Assert.All(Packs, pack => Assert.Equal((pack.Pack, pack.Unit), (stored[pack.NameEnNormalized].PackAmount, stored[pack.NameEnNormalized].PackUnit)));
         Assert.All(Words, words => Assert.Equal(words.Stored, stored[words.NameEnNormalized].ShortNames));
         Assert.Equal(13, Labels.Count);
