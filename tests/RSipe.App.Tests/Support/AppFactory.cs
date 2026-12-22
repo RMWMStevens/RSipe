@@ -7,6 +7,7 @@ using Microsoft.EntityFrameworkCore.Diagnostics;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.DependencyInjection.Extensions;
 using Microsoft.Extensions.Logging;
+using RSipe.App.Photos;
 using RSipe.App.Security;
 using RSipe.App.Translations;
 using RSipe.DAL;
@@ -95,15 +96,17 @@ public sealed class AppFactory : WebApplicationFactory<Program>
     /// <summary>The push sender of every factory, so no test reaches a real push service.</summary>
     public FakePushSender Push { get; } = new();
 
+    /// <summary>The free space the app sees on the photo disk.</summary>
+    public long FreeBytes { get; set; } = long.MaxValue;
+
     /// <summary>
-    /// Starts the app and fills its empty database with a copy of one that has every migration applied,
-    /// so the migrations run once per test run. To run migrations on a database that has tables, call
-    /// EF's <c>MigrateAsync</c>: this copy would replace everything in it, so it throws.
+    /// Fills the app's empty database with a copy of one that has every migration applied, so the migrations
+    /// run once per test run, then starts the app: at start it reads the database, as after the server's
+    /// migration bundle. To run migrations on a database that has tables, call EF's <c>MigrateAsync</c>:
+    /// this copy would replace everything in it, so it throws.
     /// </summary>
     public async Task MigrateDatabaseAsync(CancellationToken cancellationToken)
     {
-        _ = Services;
-
         await using var database = new SqliteConnection(ConnectionString);
         await database.OpenAsync(cancellationToken);
         await using var tables = database.CreateCommand();
@@ -117,6 +120,8 @@ public sealed class AppFactory : WebApplicationFactory<Program>
         {
             migrated.BackupDatabase(database);
         }
+
+        _ = Services;
     }
 
     /// <summary>Runs <paramref name="work"/> on a database context of its own.</summary>
@@ -178,6 +183,8 @@ public sealed class AppFactory : WebApplicationFactory<Program>
 
         builder.ConfigureTestServices(services =>
         {
+            services.RemoveAll<FreeSpace>();
+            services.AddSingleton<FreeSpace>(() => FreeBytes);
             services.RemoveAll<IProductSource>();
             services.AddSingleton(ProductSource ?? new NoNetworkProductSource());
             services.RemoveAll<IPushSender>();

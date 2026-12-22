@@ -2,8 +2,10 @@ using System.Net.Http.Json;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Logging.Abstractions;
 using RSipe.App.Groups;
+using RSipe.App.Hosting;
 using RSipe.App.Push;
 using RSipe.App.Tests.Support;
+using RSipe.DAL;
 using RSipe.DAL.Entities;
 using RSipe.Lib;
 using RSipe.Lib.Groups;
@@ -39,6 +41,9 @@ public sealed class GroupInviteRaceTests : IAsyncLifetime
 
     public async ValueTask DisposeAsync() => await _app.DisposeAsync();
 
+    private static GroupOrchestrator Orchestrator(RSipeDbContext database, InviteNoticeQueue notices) =>
+        new(database, TimeProvider.System, notices, new RequestLimits(TimeProvider.System), NullLogger<GroupOrchestrator>.Instance);
+
     [Fact]
     public async Task AddMember_AnotherCallInvitedTheSamePersonFirst_IsNotAnError_AndKeepsOneRow()
     {
@@ -51,7 +56,7 @@ public sealed class GroupInviteRaceTests : IAsyncLifetime
         await using var database = _app.NewContext(other);
 
         var notices = new InviteNoticeQueue();
-        var result = await new GroupOrchestrator(database, TimeProvider.System, notices, NullLogger<GroupOrchestrator>.Instance)
+        var result = await Orchestrator(database, notices)
             .AddMemberAsync(_groupId, _miaId, _basId, Token);
 
         Assert.Equal(GroupOutcome.Ok, result.Outcome);
@@ -67,7 +72,7 @@ public sealed class GroupInviteRaceTests : IAsyncLifetime
         await using var database = _app.NewContext(failing);
 
         await Assert.ThrowsAsync<DbUpdateException>(async () =>
-            await new GroupOrchestrator(database, TimeProvider.System, new InviteNoticeQueue(), NullLogger<GroupOrchestrator>.Instance).AddMemberAsync(_groupId, _miaId, _basId, Token));
+            await Orchestrator(database, new InviteNoticeQueue()).AddMemberAsync(_groupId, _miaId, _basId, Token));
         Assert.Equal(1, await _app.WithDatabaseAsync(verify => verify.GroupMembers.CountAsync(row => row.GroupId == _groupId, Token)));
     }
 }

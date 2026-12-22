@@ -28,7 +28,7 @@ public sealed class SignInOrchestrator(
     ILogger<SignInOrchestrator> logger)
 {
     public const int CodesPerDay = 5;
-    public const int CodeRequestsPerHour = 10;
+    public const int CodeRequestsPerDay = 6;
     public const int SignInTriesPerHour = 30;
 
     private static readonly TimeSpan Hour = TimeSpan.FromHours(1);
@@ -38,18 +38,24 @@ public sealed class SignInOrchestrator(
     private static readonly SemaphoreSlim CodeLock = new(1, 1);
 
     /// <summary>
-    /// Asks for a code. The checks run in this order: the client address's hourly limit, the app's
-    /// mails of the day (before the address is looked at, so the answer does not depend on who it
-    /// is), then the address's limits. Then it stores a code and queues its mail, and the address is
-    /// only looked up in the background, after the answer.
+    /// Asks for a code. The checks run in this order: the client address's daily limit, the app's
+    /// mails of the day, then the address's limits. The mail check follows only from the mail count and
+    /// the address's own requests (<see cref="MailBudget.CodeLimit"/>), which a stranger has too, so the
+    /// answer does not depend on who the address is. Then it stores a code and queues its mail, and the
+    /// address is only looked up in the background, after the answer.
     /// </summary>
     public async Task<CodeRequestOutcome> RequestCodeAsync(
         string normalizedEmail, MailLanguage language, string clientKey, CancellationToken cancellationToken)
     {
-        if (limits.TryCount($"code:{clientKey}", CodeRequestsPerHour, Hour) is { } clientWait)
-            return Refused(clientWait, $"the client address asked for {CodeRequestsPerHour} codes in the last hour");
-        if (await budget.WaitAsync(database, cancellationToken) is { } budgetWait)
-            return Refused(budgetWait, $"the day's {MailBudget.PerDay} mails are used up");
+        if (limits.TryCount($"code:{clientKey}", CodeRequestsPerDay, Day) is { } clientWait)
+            return Refused(clientWait, $"the client address asked for {CodeRequestsPerDay} codes in the last 24 hours");
+
+        var emailHash = Secrets.EmailHash(normalizedEmail);
+        var since = clock.GetUtcNow().UtcDateTime - Day;
+        var earlier = await database.SignInCodes.CountAsync(row => row.EmailHash == emailHash && row.CreatedAt > since, cancellationToken);
+        var limit = MailBudget.CodeLimit(earlier);
+        if (await budget.WaitAsync(database, limit, cancellationToken) is { } budgetWait)
+            return Refused(budgetWait, $"{limit} of the day's mails are used up, the limit for this address's codes");
 
         var (codeId, code, addressWait) = await AddCodeAsync(normalizedEmail, cancellationToken);
         if (addressWait is { } wait)
@@ -76,11 +82,16 @@ public sealed class SignInOrchestrator(
             return;
         }
 
-        if (!await budget.TryTakeAsync(database, SentMailKind.SignInCode, cancellationToken))
+        // The same limit as at the request: the codes of this address from before this one.
+        var emailHash = Secrets.EmailHash(normalizedEmail);
+        var since = clock.GetUtcNow().UtcDateTime - Day;
+        var earlier = await database.SignInCodes.CountAsync(row => row.EmailHash == emailHash && row.CreatedAt > since && row.Id < codeId, cancellationToken);
+        var limit = MailBudget.CodeLimit(earlier);
+        if (!await budget.TryTakeAsync(database, SentMailKind.SignInCode, limit, cancellationToken))
         {
             // Not marked failed: a burst of requests passes the check at request time, so anyone could
             // use up the budget on purpose and read from the marks which addresses are members.
-            logger.LogWarning("Sign-in code {CodeId}: not mailed, the day's {MailsPerDay} mails are used up", codeId, MailBudget.PerDay);
+            logger.LogWarning("Sign-in code {CodeId}: not mailed, {MailsPerDay} of the day's mails are used up", codeId, limit);
             return;
         }
 
@@ -225,7 +236,7 @@ public sealed class SignInOrchestrator(
         if (member is not null)
             return ($"user {member.Id}", member.DisplayName);
 
-        var invite = await OpenInvite(normalizedEmail).Select(row => new { row.Id, row.Name }).FirstOrDefaultAsync(cancellationToken);
+        var invite = await OpenInvite(normalizedEmail, clock.GetUtcNow().UtcDateTime).Select(row => new { row.Id, row.Name }).FirstOrDefaultAsync(cancellationToken);
         if (invite is not null)
             return ($"invite {invite.Id}", invite.Name);
 
@@ -248,7 +259,7 @@ public sealed class SignInOrchestrator(
             return member;
         }
 
-        var invite = await OpenInvite(normalizedEmail).FirstOrDefaultAsync(cancellationToken);
+        var invite = await OpenInvite(normalizedEmail, now).FirstOrDefaultAsync(cancellationToken);
         if (invite is null && !isAdmin)
             return null;
 
@@ -278,8 +289,13 @@ public sealed class SignInOrchestrator(
         return user;
     }
 
-    private IQueryable<Invite> OpenInvite(string normalizedEmail) =>
-        database.Invites.Where(invite => invite.Email == normalizedEmail && invite.UserId == null);
+    // An invite nobody used yet, and not older than its lifetime.
+    private IQueryable<Invite> OpenInvite(string normalizedEmail, DateTime now)
+    {
+        var oldest = now - InviteRules.Lifetime;
+        return database.Invites.Where(invite => invite.Email == normalizedEmail && invite.UserId == null
+            && (invite.LastSentAt ?? invite.CreatedAt) > oldest);
+    }
 
     private string AdminName() => string.IsNullOrWhiteSpace(options.Value.AdminName) ? "Admin" : options.Value.AdminName.Trim();
 }

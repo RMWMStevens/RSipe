@@ -18,7 +18,13 @@ public static class PhotoSetup
             folder = Path.Combine(Path.GetDirectoryName(Path.GetFullPath(dataSource))!, "photos");
         }
 
-        builder.Services.AddSingleton(new PhotoFiles(Path.GetFullPath(folder)));
+        var full = Path.GetFullPath(folder);
+        builder.Services.AddSingleton(new PhotoFiles(full));
+        builder.Services.AddSingleton<FreeSpace>(() =>
+        {
+            Directory.CreateDirectory(full);
+            return new DriveInfo(full).AvailableFreeSpace;
+        });
         builder.Services.AddScoped<PhotoOrchestrator>();
         builder.Services.AddSingleton<PhotoSweepService>();
         builder.Services.AddHostedService(services => services.GetRequiredService<PhotoSweepService>());

@@ -41,7 +41,7 @@ public sealed class ImportApiTests : IAsyncLifetime
             builder.ConfigureTestServices(services =>
             {
                 services.RemoveAll<AddressCheck>();
-                services.AddSingleton<AddressCheck>(address => IPAddress.IsLoopback(address) || PublicAddress.IsPublic(address));
+                services.AddSingleton<AddressCheck>((address, _) => IPAddress.IsLoopback(address) || PublicAddress.IsPublic(address));
             });
         });
 
@@ -71,6 +71,19 @@ public sealed class ImportApiTests : IAsyncLifetime
         var answer = (await response.Content.ReadFromJsonAsync(RSipeJsonContext.Default.LinkImportAnswer, Token))!;
         Assert.Equal("Synthetic soup", answer.Recipe!.Name);
         Assert.Equal(["2 cups plain flour", "1 ui"], answer.Recipe.Ingredients.Select(line => line.Text));
+    }
+
+    [Fact]
+    public async Task Link_PageWithABrokenCharacterEscape_AnswersThatItHasNoRecipe()
+    {
+        await using var factory = WithLoopback();
+        using var client = factory.CreateClientFor(Cook);
+
+        var response = await client.PostAsync(ImportPaths.Link, Link(_server.BaseAddress + "/broken-escape"), Token);
+
+        Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
+        var answer = (await response.Content.ReadFromJsonAsync(RSipeJsonContext.Default.LinkImportAnswer, Token))!;
+        Assert.Equal((null, LinkImportReason.NoRecipe), (answer.Recipe, answer.Reason));
     }
 
     [Fact]

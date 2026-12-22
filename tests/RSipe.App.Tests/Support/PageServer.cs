@@ -72,11 +72,13 @@ public sealed class PageServer : IAsyncDisposable
                 await context.Response.Body.WriteAsync(chunk);
             }
         });
+        app.MapGet("/broken-escape", () => Results.Content(Recipe.Replace("Synthetic soup", "\\ud800", StringComparison.Ordinal), "text/html; charset=utf-8"));
         app.MapGet("/plain", () => Results.Content("<html><body>no recipe</body></html>", "text/html"));
         app.MapGet("/forbidden", () => Results.StatusCode(StatusCodes.Status403Forbidden));
         app.MapGet("/error", () => Results.StatusCode(StatusCodes.Status500InternalServerError));
         app.MapGet("/redirect", () => Results.Redirect("/recipe"));
         app.MapGet("/redirect-private", () => Results.Redirect("http://10.0.0.1/secret"));
+        app.MapGet("/redirect-port", () => Results.Redirect("http://127.0.0.1:22/x"));
         app.MapGet("/redirect-ftp", () => Results.Redirect("ftp://example.com/x"));
         app.MapGet("/loop", () => Results.Redirect("/loop"));
         app.MapGet("/big", () => Results.Content(new string('a', 2 * 1024 * 1024 + 10), "text/html"));

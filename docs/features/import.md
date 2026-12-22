@@ -51,7 +51,7 @@ sequenceDiagram
         Page->>API: POST /import/link
     end
     API->>API: Limit of 30 an hour per member
-    API->>API: Resolve the host, refuse a non-public address
+    API->>API: Resolve the host, check the address and port
     API->>Site: GET (no cookies, at most 5 redirects, 10 s, 2 MB)
     Site-->>API: HTML
     API->>API: Read the Recipe JSON-LD
@@ -66,15 +66,15 @@ The server only fetches and reads the JSON-LD. Everything else is in `RSipe.Lib.
 
 A member's link makes the server call another address, so the fetch is built not to be turned against the server or its network (SSRF).
 
-- Only `http` and `https`, and a link of at most 500 characters (the save limit for a source link).
-- `SocketsHttpHandler.ConnectCallback` resolves the host itself. It refuses the whole request when any resolved address is not public, and it connects only to the addresses it checked, so a name that answers differently a second time (DNS rebinding) gains nothing. The check refuses the IPv4 ranges for loopback, private networks (10/8, 172.16/12, 192.168/16), link-local (the cloud metadata address 169.254.169.254 is in it), carrier-grade NAT, documentation, benchmarking, multicast and reserved space, and the IPv6 loopback, unspecified, link-local, unique-local, multicast and documentation ranges. An IPv6 address that embeds an IPv4 one (mapped, NAT64, 6to4) is checked as that IPv4 address. IPv4-compatible (`::/96`) and Teredo (`2001::/32`) addresses are refused outright. A link with an address in it (`http://2130706433/`, `http://[::1]/`) is refused the same way.
+- Only `http` and `https`, only ports 80 and 443, and a link of at most 500 characters (the save limit for a source link).
+- `SocketsHttpHandler.ConnectCallback` resolves the host itself. It refuses the whole request when any resolved address is not public or is one of the machine's own, and it connects only to the addresses it checked, so a name that answers differently a second time (DNS rebinding) gains nothing. The check refuses the IPv4 ranges for loopback, private networks (10/8, 172.16/12, 192.168/16), link-local (the cloud metadata address 169.254.169.254 is in it), carrier-grade NAT, documentation, benchmarking, multicast and reserved space. Of IPv6, only global unicast (`2000::/3`) is public, without its special ranges (protocol assignments such as Teredo, documentation, 6to4). An IPv6 address that holds an IPv4 one (mapped or NAT64) is checked as that IPv4 address. A link with an address in it (`http://2130706433/`, `http://[::1]/`) is refused the same way.
 - No automatic redirects. The importer follows at most 5 itself and checks each target like the first link: scheme, then the address at connect time.
 - No cookies, no proxy, no credentials, and no `traceparent` header (`ActivityHeadersPropagator` is off), so a site gets no trace id of the app. HTTP/2 or HTTP/1.1 only: the version is pinned to 2.0 with `RequestVersionOrLower`, so HTTP/3 is never requested.
 - At most 2 MB of body, read in pieces, and 10 s for the whole import, redirects included. The body is read in the charset of the `Content-Type` header, or when the header has none, in the one that a `<meta charset>` or `<meta http-equiv="Content-Type">` tag names in the first 1,024 bytes (as browsers read it). `windows-1252` and `iso-8859-1` are both read as windows-1252, as browsers do; a page with no charset, a UTF-16 label in a tag, or an unknown charset is read as UTF-8.
 - The user agent is `RSipe/1.0 (+https://rsipe.com)`, so a site owner can see who asked and decide.
 - Failures answer 400 with `{"recipe": null, "reason": "..."}`. The reasons are `BadLink`, `NotAllowed`, `Refused`, `Unreachable`, `TooBig` and `NoRecipe`. A caller that cancels is not an error.
 
-`PublicAddress.IsPublic` is the address check, and `AddressCheck` is the delegate the importer takes, so tests can allow the loopback server they start (`PageServer`). The default check is the one in the app.
+`PublicAddress.MayConnect` is the address and port check, and `AddressCheck` is the delegate the importer takes, so tests can allow the loopback server they start (`PageServer`). The default check is the one in the app.
 
 ### The limit
 
@@ -82,7 +82,7 @@ A member may import 30 links an hour (`ImportEndpoints.LinksPerHour`, through `R
 
 ### What the JSON-LD reader accepts
 
-`RecipeJsonLd` reads every `<script type="application/ld+json">` block and takes the first recipe it finds: a single object, an `@graph`, a top-level list, or a publisher given as a reference. It reads the name, description, yield (text, number or list), time (`totalTime`, else `prepTime` plus `cookTime`; ISO 8601, such as `PT1H30M`), the `publisher` as the source name (the author is not read), `inLanguage` (text, a `Language` object or a list: the first Dutch or English one), ingredients, and steps (plain strings, `HowToStep`, or `HowToSection` with the section name put in front of its first step). HTML entities and tags in the text are cleaned: a `br`, `p`, `li`, `ul`, `ol`, `div`, `section`, heading (`h1` to `h6`) or table row or cell tag ends a line, or is a space where the text is one line, so words on both sides of it stay apart. A block that is not valid JSON is skipped. A recipe with no ingredient and no step is not a recipe.
+`RecipeJsonLd` reads every `<script type="application/ld+json">` block and takes the first recipe it finds: a single object, an `@graph`, a top-level list, or a publisher given as a reference. It reads the name, description, yield (text, number or list), time (`totalTime`, else `prepTime` plus `cookTime`; ISO 8601, such as `PT1H30M`), the `publisher` as the source name (the author is not read), `inLanguage` (text, a `Language` object or a list: the first Dutch or English one), ingredients, and steps (plain strings, `HowToStep`, or `HowToSection` with the section name put in front of its first step). HTML entities and tags in the text are cleaned: a `br`, `p`, `li`, `ul`, `ol`, `div`, `section`, heading (`h1` to `h6`) or table row or cell tag ends a line, or is a space where the text is one line, so words on both sides of it stay apart. A block that is not valid JSON, or holds a broken character escape (half a surrogate pair), is skipped. A recipe with no ingredient and no step is not a recipe.
 
 The description of the page is put in the draft's description (at most 2,000 characters). The source of the draft is "Website", with the page's address as the link and the site's name, or the host when the page gives no name.
 

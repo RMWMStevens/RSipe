@@ -14,6 +14,7 @@ public static class ClientErrorEndpoints
 
     public const int MaxBodyBytes = 16 * 1024;
     public const int ReportsPerMinute = 20;
+    public const int ReportsPerClientPerMinute = 5;
     public const int MaxMessageLength = 1_000;
     public const int MaxStackLength = 8_000;
     public const int MaxVersionLength = 100;
@@ -26,8 +27,9 @@ public static class ClientErrorEndpoints
     /// <remarks>
     /// The checks, in order: 403 for a request from another site, 415 when the body is not JSON, 413
     /// above <see cref="MaxBodyBytes"/>, 400 for a report that is not valid, and 429 above
-    /// <see cref="ReportsPerMinute"/> reports a minute for all senders together. Only valid reports
-    /// count toward the limit, so junk can't use it up.
+    /// <see cref="ReportsPerClientPerMinute"/> reports a minute from one client address, then above
+    /// <see cref="ReportsPerMinute"/> for all senders together. Only valid reports count toward the
+    /// limits, so junk can't use them up.
     /// </remarks>
     public static IEndpointRouteBuilder MapClientErrorEndpoint(this IEndpointRouteBuilder endpoints)
     {
@@ -71,6 +73,11 @@ public static class ClientErrorEndpoints
 
         if (report is null || !report.IsValid)
             return TypedResults.StatusCode(StatusCodes.Status400BadRequest);
+
+        // Before the shared limit, so one address can't use that one up.
+        var limits = request.HttpContext.RequestServices.GetRequiredService<RequestLimits>();
+        if (limits.TryCount($"client-error:{RequestInfo.ClientKey(request.HttpContext)}", ReportsPerClientPerMinute, TimeSpan.FromMinutes(1)) is not null)
+            return TypedResults.StatusCode(StatusCodes.Status429TooManyRequests);
 
         using var lease = limiter.AttemptAcquire();
         if (!lease.IsAcquired)

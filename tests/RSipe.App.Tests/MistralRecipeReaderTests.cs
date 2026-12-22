@@ -53,6 +53,7 @@ public sealed class MistralRecipeReaderTests
         using var document = JsonDocument.Parse(body!);
         var root = document.RootElement;
         Assert.Equal("mistral-5-flash", root.GetProperty("model").GetString());
+        Assert.Equal(32_000, root.GetProperty("max_tokens").GetInt32());
         var format = root.GetProperty("response_format");
         Assert.Equal("json_schema", format.GetProperty("type").GetString());
         Assert.True(format.GetProperty("json_schema").GetProperty("strict").GetBoolean());
@@ -191,6 +192,21 @@ public sealed class MistralRecipeReaderTests
         var exception = await Assert.ThrowsAsync<RecipeReadException>(() => Reader(_ => Json(Answer(content))).ReadPhotosAsync([Photo], Token));
 
         Assert.Equal(RecipeReadFailure.BadAnswer, exception.Failure);
+    }
+
+    [Fact]
+    public async Task Read_AnAnswerCutOffAtMaxTokens_IsABadAnswerThatSaysSo()
+    {
+        var body = JsonSerializer.Serialize(new
+        {
+            choices = new[] { new { finish_reason = "length", message = new { content = """{"name":"Blader""" } } },
+            usage = new { prompt_tokens = 1, completion_tokens = 1 },
+        });
+
+        var exception = await Assert.ThrowsAsync<RecipeReadException>(() => Reader(_ => Json(body)).ReadTextAsync("x", Token));
+
+        Assert.Equal(RecipeReadFailure.BadAnswer, exception.Failure);
+        Assert.Contains("cut off at max_tokens", exception.Message, StringComparison.Ordinal);
     }
 
     [Fact]

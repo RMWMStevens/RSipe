@@ -34,6 +34,7 @@ sequenceDiagram
 - **Refused:** the recipe keeps what was typed, and the recipe page and the editor show why. A new save from the editor is sent again. A recipe changed on another device (409) asks [what to keep](#a-recipe-that-changed-elsewhere). A recipe that is gone from the server (404 or 403) shows from the device, and its delete button drops it there.
 - **Order:** one call at a time, the oldest save first. A 401 ends the session.
 - **Retries:** after a failed call, a reconnect within 30 s sends nothing: the retry does, so a call that fails while the health check answers does not repeat without a pause.
+- **Too many new recipes:** over the [daily limit](recipes.md#daily-limits) a create answers 429. The editor goes on as without a connection, and its note says that there were too many and when to try again. A publish, or a photo that only the server can take, keeps the page and says so. New recipes wait for the `Retry-After`; edits still go.
 
 ## A change that waits
 

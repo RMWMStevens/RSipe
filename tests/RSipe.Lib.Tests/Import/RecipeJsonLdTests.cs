@@ -187,6 +187,21 @@ public sealed class RecipeJsonLdTests
         Assert.Equal("Late", recipe.Name);
     }
 
+    // Half of a surrogate pair is valid JSON, and reading that string throws. The next block still counts.
+    [Theory]
+    [InlineData("{\"@type\":\"Recipe\",\"name\":\"\\ud800\",\"recipeIngredient\":[\"1 ui\"]}")]
+    [InlineData("{\"@type\":\"Recipe\",\"name\":\"X\",\"recipeIngredient\":[\"\\ud800\"]}")]
+    [InlineData("{\"@type\":\"\\ud800\"}")]
+    public void TryRead_ABrokenCharacterEscape_GivesNoRecipe_AndALaterBlockCounts(string broken)
+    {
+        var alone = Page(broken);
+        var followed = alone + Page("""{"@type":"Recipe","name":"Late","recipeIngredient":["1 ui"]}""");
+
+        Assert.False(RecipeJsonLd.TryRead(alone, Link, out _));
+        Assert.True(RecipeJsonLd.TryRead(followed, Link, out var recipe));
+        Assert.Equal("Late", recipe.Name);
+    }
+
     [Theory]
     [InlineData("<html><body>no data</body></html>")]
     [InlineData("<script type=\"application/ld+json\">{\"@type\":\"Article\",\"name\":\"News\"}</script>")]

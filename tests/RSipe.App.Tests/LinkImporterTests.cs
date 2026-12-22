@@ -10,7 +10,7 @@ namespace RSipe.App.Tests;
 // show that nothing was fetched.
 public sealed class LinkImporterTests : IAsyncLifetime
 {
-    private static readonly AddressCheck AllowLoopback = address => IPAddress.IsLoopback(address) || PublicAddress.IsPublic(address);
+    private static readonly AddressCheck AllowLoopback = (address, _) => IPAddress.IsLoopback(address) || PublicAddress.IsPublic(address);
 
     private readonly LogCapture _logs = new();
     private PageServer _server = null!;
@@ -163,7 +163,7 @@ public sealed class LinkImporterTests : IAsyncLifetime
     [Fact]
     public async Task ImportAsync_WithTheDefaultCheck_RefusesTheLoopbackServer_AndNothingReachesIt()
     {
-        using var importer = Importer(check: PublicAddress.IsPublic);
+        using var importer = Importer(check: PublicAddress.MayConnect);
 
         var answer = await importer.ImportAsync(_server.BaseAddress + "/recipe", Token);
 
@@ -181,11 +181,25 @@ public sealed class LinkImporterTests : IAsyncLifetime
     [InlineData("http://[::ffff:127.0.0.1]/")]
     [InlineData("https://localhost/")]
     [InlineData("http://2130706433/")]
-    public async Task ImportAsync_AnAddressInsideANetwork_IsRefused(string link)
+    // A public address, but not on a web port.
+    [InlineData("http://93.184.215.14:22/x")]
+    public async Task ImportAsync_AnAddressTheDefaultCheckRefuses_IsNotAllowed(string link)
     {
-        using var importer = Importer(check: PublicAddress.IsPublic);
+        using var importer = Importer(check: PublicAddress.MayConnect);
 
         Assert.Equal(LinkImportReason.NotAllowed, (await importer.ImportAsync(link, Token)).Reason);
+    }
+
+    [Fact]
+    public async Task ImportAsync_ARedirectToAnotherPort_IsCheckedWithThatPort()
+    {
+        var server = new Uri(_server.BaseAddress).Port;
+        using var importer = Importer(check: (address, port) => IPAddress.IsLoopback(address) && port == server);
+
+        var answer = await importer.ImportAsync(_server.BaseAddress + "/redirect-port", Token);
+
+        Assert.Equal(LinkImportReason.NotAllowed, answer.Reason);
+        Assert.Single(_server.Requests);
     }
 
     [Theory]

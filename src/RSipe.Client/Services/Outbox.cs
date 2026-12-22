@@ -46,6 +46,11 @@ public sealed class Outbox(
     private bool _retrying;
     private bool _reloadDue;
     private DateTimeOffset? _failedAt;
+    // Set after the server refused a new recipe as one too many: new ones wait until then, edits still go.
+    private DateTimeOffset _newPausedUntil;
+
+    /// <summary>How long new recipes still wait after the server refused one as one too many, or <see langword="null"/>.</summary>
+    public TimeSpan? NewRecipesWait => _newPausedUntil - _time.GetUtcNow() is var wait && wait > TimeSpan.Zero ? wait : null;
 
     /// <summary>Raised after a new recipe landed, with the negative id it had and its id on the server.</summary>
     public event Action<int, int>? Created;
@@ -79,6 +84,12 @@ public sealed class Outbox(
     {
         var was = _isConfirmed;
         _isConfirmed = account.Me is not null;
+        // The limit counts per member, and the next one signed in may be another.
+        if (!_isConfirmed)
+        {
+            _newPausedUntil = default;
+        }
+
         if (_isConfirmed && !was)
         {
             _ = ResumeAsync();
@@ -437,7 +448,8 @@ public sealed class Outbox(
         {
             var result = await SendAsync(id);
             landed |= result.IsOk;
-            if (result.Outcome is ApiOutcome.SignedOut or ApiOutcome.Unavailable or ApiOutcome.TooMany)
+            // A new recipe that was one too many holds back no edit of another.
+            if (result.Outcome is ApiOutcome.SignedOut or ApiOutcome.Unavailable || (result.Outcome == ApiOutcome.TooMany && id >= 0))
                 break;
         }
 
@@ -452,6 +464,9 @@ public sealed class Outbox(
         {
             if (status.IsUnreachable)
                 return Answer(ApiOutcome.Unavailable);
+
+            if (id < 0 && NewRecipesWait is { } wait)
+                return Answer(ApiOutcome.TooMany) with { RetryAfter = wait };
 
             var resent = recipe.Unanswered is not null;
             var body = recipe.Unanswered ?? recipe.Queued! with { Version = recipe.Version, CreateKey = id < 0 ? recipe.CreateKey : null };
@@ -471,6 +486,11 @@ public sealed class Outbox(
             if (result.Outcome is ApiOutcome.Failed or ApiOutcome.Unavailable or ApiOutcome.TooMany)
             {
                 _failedAt = _time.GetUtcNow();
+            }
+
+            if (result.Outcome == ApiOutcome.TooMany && id < 0)
+            {
+                _newPausedUntil = _time.GetUtcNow() + (result.RetryAfter ?? RetryDelay);
             }
 
             // Gone from the device while the call ran: deleted, or the session ended.
