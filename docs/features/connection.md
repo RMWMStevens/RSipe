@@ -12,15 +12,17 @@ stateDiagram-v2
     [*] --> Checking: First screen shown, with the cached version
     Checking --> Reachable: 200 with the health JSON
     Checking --> Unreachable: Any other result
-    Reachable --> Checking: App back in the foreground, or browser online
-    Reachable --> Unreachable: A failed call, a failed check, the browser offline event
+    Reachable --> Checking: A failed call, app back in the foreground, or browser online
+    Reachable --> Unreachable: The browser offline event
     Unreachable --> Unreachable: Wait 5 s, ask again, any other result
     Unreachable --> Reachable: 200 with the health JSON
     note right of Unreachable: The icon shows only here
 ```
 
 - **When it checks:** at start, just after the first render: `MainLayout` calls `StartChecksAsync()` in `OnAfterRenderAsync`, and that waits for a `Task.Yield()` first. Then each time the app comes back to the foreground (`js/app.js` calls `OnVisibleAsync`), when the browser comes back online (`OnBrowserOnlineAsync`, which also ends the wait between two checks), and when a call reports a failure (`ReportFailedCall`, which starts the checks when none runs).
-- **What marks it offline:** a failed health check; a failed API call with a network error, a time-out or a 503, reported by `ApiCall` (a 4xx is an answer from the server and does not, and neither is a 503 with a problem body, which the app sends when a mail could not be sent); a photo upload or photo import send with no answer or a 503 (these go through `js/photo.js` and have no time limit); the browser's own `offline` event (`OnBrowserOfflineAsync`, at once, without waiting for a call).
+- **What marks it offline:** only a failed health check, and the browser's own `offline` event (`OnBrowserOfflineAsync`, at once, without waiting for a check).
+- **A failed call only starts a check:** an API call with a network error, a time-out or a 503, reported by `ApiCall` (a 4xx is an answer from the server and is not, and neither is a 503 with a problem body, which the app sends when a mail could not be sent), and a photo upload or photo import send with no answer or a 503 (these go through `js/photo.js` and have no time limit). So one slow or refused call on a healthy server does not mark the app offline. With a network that hangs, the notice comes up to 10 s after the failed call.
+- **`Changed`:** the check after a failed call raises it only when the answer changes something. The checks at start, in the foreground and at the `online` event raise it on every answer, and failed loads then run again. So a load that fails on a healthy server keeps its retry schedule.
 - **What counts as reachable:** only a 200 with the health JSON. A network error, no answer within 10 s, another status or another body counts as unreachable. Apache's 503 page and Cloudflare's 502 page fail on their status. A 200 with another body, such as an HTML page, fails because it is not the health JSON. A 503 from the app itself, when its database is not ready, also counts as unreachable. The browser's `online` event only asks the health; a captive portal's answer does not mark the app online.
 - **While unreachable,** it waits 5 s after each failed try, then asks again, until it gets that answer. One check runs at a time: a foreground event during the retry loop does nothing, because the loop is the check.
 - **An unexpected error** in a check is logged to the browser console and counts as a failed try, so the loop keeps going.

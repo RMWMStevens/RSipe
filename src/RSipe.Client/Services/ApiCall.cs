@@ -11,8 +11,8 @@ namespace RSipe.Client.Services;
 /// <summary>
 /// Sends one API call and turns the answer into an <see cref="ApiResult{T}"/> instead of throwing,
 /// for the client's API classes (such as <see cref="RecipeApi"/> and <see cref="WeekApi"/>).
-/// A network error, a time-out or a 503 also marks the app offline in the <see cref="ApiStatus"/>. A 4xx
-/// is an answer from the server and does not, and neither is a 503 with a problem body: the app itself sent it.
+/// A network error, a time-out or a 503 is also reported to the <see cref="ApiStatus"/>, which then checks the health.
+/// A 4xx is an answer from the server and is not, and neither is a 503 with a problem body: the app itself sent it.
 /// </summary>
 internal static class ApiCall
 {
@@ -60,7 +60,7 @@ internal static class ApiCall
         }
         catch (Exception exception) when (exception is HttpRequestException or OperationCanceledException)
         {
-            // A network error or a time-out: the app counts as offline. A JsonException is a server bug, not offline.
+            // A network error or a time-out: maybe offline. A JsonException is a server bug, not offline.
             status.ReportFailedCall();
             logger.LogWarning(exception, "The API could not be reached");
             return Failed<T>();
