@@ -17,6 +17,8 @@ public partial class RecipePage
     // The notes on the recipe shown. Apart from _source: newer notes must not replace that object, because the page knows that
     // the original is on screen by _source and _recipe being the same one (RecipeText.LangOf, RecipeEditor.StartCopy).
     private IReadOnlyList<PersonalNote>? _notes;
+    // _source with those notes, for what builds a list entry from the recipe: the entry holds their stamp.
+    private RecipeDetails? SourceWithNotes => _source is null ? null : _source with { Notes = _notes };
     private AppliedRecipe? _applied;
     private CookingSteps? _steps;
     private PrepAhead? _prepAhead;

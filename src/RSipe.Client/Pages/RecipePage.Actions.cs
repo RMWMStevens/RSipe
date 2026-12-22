@@ -28,7 +28,7 @@ public partial class RecipePage
         _pinFailed = false;
         // This recipe, kept before the await: a tap on the timers bar can open another one while the call runs.
         var recipe = _recipe;
-        var source = _source;
+        var source = SourceWithNotes;
         var id = recipe.Id;
         _pinTapId = id;
         var pin = !_pinned;
@@ -75,7 +75,7 @@ public partial class RecipePage
         _addTaps++;
         _addFailed = false;
         _addStatus = null;
-        var source = _source;
+        var source = SourceWithNotes!;
         _addTapId = source.Id;
         var add = !_added;
         _added = add;
