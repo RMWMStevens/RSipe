@@ -67,8 +67,10 @@ A tile "Season" ("Seasons" with more than one), after "Ready in", on the [recipe
 
 ## Files
 
-- `src/RSipe.Lib/Recipes/RecipeSeasons.cs`, `RecipeSeasonOrder.cs`, `SeasonSuggestion.cs`, `RecipeWords.cs`
+- `src/RSipe.Lib/Recipes/RecipeSeasons.cs`, `RecipeSeasonOrder.cs`, `SeasonSuggestion.cs`, `RecipeWords.cs`, `RecipeQuery.cs`, `RecipeRules.cs`, `RecipeSave.cs`, `RecipeLocalSearch.cs`, `RecipeListText.cs`
 - `src/RSipe.DAL/Migrations/20261222125000_AddRecipeSeasons.cs`
+- `src/RSipe.App/Recipes/RecipeOrchestrator.List.cs`, `RecipeOrchestrator.Save.cs`, `src/RSipe.App/Sharing/SharePageRenderer.cs`, `SharePageText.cs`
 - `src/RSipe.Client/Components/SeasonPicker.razor`, `SeasonHint.razor`, `RecipeTiles.razor`, `RecipeFilterPanel.razor`, `RecipeSearchBar.razor`
+- `src/RSipe.Client/Services/RecipeSearchState.cs`, `RecipeDraft.cs`, `StoredForm.cs`, `DeviceView.cs`
 - `src/RSipe.Client/Pages/Editor/EditBasics.razor`, `EditSteps.razor`
-- `tests/RSipe.Lib.Tests/Recipes/RecipeSeasonsTests.cs`, `SeasonSuggestionTests.cs`, `tests/RSipe.App.Tests/RecipeSeasonsApiTests.cs`, `RecipeSeasonsMigrationTests.cs`, `SeasonSuggestionSeedTests.cs`, `SeasonMarkupTests.cs`
+- `tests/RSipe.Lib.Tests/Recipes/RecipeSeasonsTests.cs`, `SeasonSuggestionTests.cs`, `tests/RSipe.App.Tests/RecipeSeasonsApiTests.cs`, `RecipeSeasonsMigrationTests.cs`, `SeasonSuggestionSeedTests.cs`, `SeasonMarkupTests.cs`, `DeviceRecipeTests.cs`, `SearchFilterApiTests.cs`

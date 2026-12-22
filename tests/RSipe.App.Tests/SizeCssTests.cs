@@ -10,8 +10,6 @@ namespace RSipe.App.Tests;
 /// </summary>
 public sealed partial class SizeCssTests(AppFactory factory) : IClassFixture<AppFactory>
 {
-    private const string PrintSheet = "css/print.css";
-
     [Fact]
     public async Task EveryFontSize_IsOneOfTheTextSizes()
     {
@@ -39,15 +37,9 @@ public sealed partial class SizeCssTests(AppFactory factory) : IClassFixture<App
     // Each "file: value" of the property that the check refuses.
     private async Task<List<string>> LooseValuesAsync(Regex property, Func<string, bool> allowed)
     {
-        using var client = factory.CreateClient();
-        var page = await client.GetStringAsync(new Uri("/app/index.html", UriKind.Relative));
-        var sheets = Stylesheet().Matches(page).Select(match => match.Groups["path"].Value).Where(path => path != PrintSheet).ToList();
-        Assert.NotEmpty(sheets);
-
         var loose = new List<string>();
-        foreach (var sheet in sheets)
+        foreach (var (sheet, css) in await ScreenStylesheets.ReadAsync(factory, TestContext.Current.CancellationToken))
         {
-            var css = Comment().Replace(await client.GetStringAsync(new Uri($"/app/{sheet}", UriKind.Relative)), "");
             foreach (Match match in property.Matches(css))
             {
                 var value = match.Groups["value"].Value.Trim();
@@ -79,12 +71,6 @@ public sealed partial class SizeCssTests(AppFactory factory) : IClassFixture<App
 
         return rem == 0.125m || rem % 0.25m == 0;
     }
-
-    [GeneratedRegex("""<link rel="stylesheet" href="(?<path>css/[^"]+\.css)">""")]
-    private static partial Regex Stylesheet();
-
-    [GeneratedRegex(@"/\*.*?\*/", RegexOptions.Singleline)]
-    private static partial Regex Comment();
 
     [GeneratedRegex(@"(?<![\w-])font-size\s*:(?<value>[^;{}]+)")]
     private static partial Regex FontSize();

@@ -38,7 +38,7 @@
     <TypePicker Value="State.Types" ValueChanged="PickTypesAsync" HintKey="AnyOfThese" />
 
     @* Only with a recipe that has a season on the page's list, or while the filter is on. *@
-    @if (State.Seasons != RecipeSeasons.None || (SliderRecipes?.Any(recipe => recipe.Seasons != RecipeSeasons.None) ?? false))
+    @if (State.Seasons != RecipeSeasons.None || (PageRecipes?.Any(recipe => recipe.Seasons != RecipeSeasons.None) ?? false))
     {
         <SeasonPicker Value="State.Seasons" ValueChanged="PickSeasonsAsync" HintKey="AnyOfThese" />
     }
@@ -49,7 +49,7 @@
     }
 
     @* The start screen only (the Find page lists published recipes), and only with a draft to tell apart, or while the filter is on. *@
-    @if (State.Scope == RecipeScope.Home && (State.Status != RecipeStatus.Any || (SliderRecipes?.Any(recipe => recipe.IsDraft) ?? false)))
+    @if (State.Scope == RecipeScope.Home && (State.Status != RecipeStatus.Any || (PageRecipes?.Any(recipe => recipe.IsDraft) ?? false)))
     {
         <fieldset class="field">
             <legend class="field-label">@Text["StatusGroup"]</legend>
@@ -117,7 +117,7 @@
     /// while other filters change, a draft in it shows the Status group and a season in it the Season group.
     /// </summary>
     [Parameter]
-    public IReadOnlyList<RecipeSummary>? SliderRecipes { get; set; }
+    public IReadOnlyList<RecipeSummary>? PageRecipes { get; set; }
 
     /// <summary>
     /// The query now. The Filters button passes a new object on each render, so this panel draws again when the
@@ -224,7 +224,7 @@
 
     // The slider's steps: from the shortest to the longest ready-in time among the page's recipes.
     private IReadOnlyList<int>? SliderSteps() => ReadySteps.ForList(
-        (SliderRecipes ?? []).Where(recipe => recipe.ReadyInMinutes is > 0).Select(recipe => recipe.ReadyInMinutes!.Value),
+        (PageRecipes ?? []).Where(recipe => recipe.ReadyInMinutes is > 0).Select(recipe => recipe.ReadyInMinutes!.Value),
         State.ReadyMin, State.ReadyMax);
 
     private async Task PickReadyAsync((int? Min, int? Max) range)

@@ -79,7 +79,7 @@ else
                 }
                 @if (HasSearch)
                 {
-                    <RecipeFiltersMenu @ref="FiltersMenu" State="Search" SliderRecipes="Store.Recipes" Query="Search.Query" ResultCount="ResultCount" OnChanged="OnQueryChanged"
+                    <RecipeFiltersMenu @ref="FiltersMenu" State="Search" PageRecipes="Store.Recipes" Query="Search.Query" ResultCount="ResultCount" OnChanged="OnQueryChanged"
                                        OnShow="FocusTitleAfterRender" OnClearAll="ClearAll" OnSignedOut="LoadListAsync" />
                     <button type="button" class="round-button toolbar-button" aria-label="@Text["SearchButton"]"
                             aria-expanded="@(Search.SearchOpen ? "true" : "false")" aria-controls="recipe-search" @onclick="ToggleSearch" @ref="SearchButton">

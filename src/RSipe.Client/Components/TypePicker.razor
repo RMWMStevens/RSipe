@@ -46,6 +46,7 @@
     private bool _moreByHand;
     private bool _scriptReady;
     private bool _disposed;
+    private RecipeTypes _shown;
 
     [Parameter, EditorRequired]
     public RecipeTypes Value { get; set; }
@@ -60,8 +61,17 @@
     [Parameter]
     public string HintKey { get; set; } = "OneOrMore";
 
-    protected override void OnInitialized() =>
-        _showAll = HasPickedBeyond(_fit);
+    // Shows the third line for a pick on it that comes from outside too, such as a newer version of the recipe.
+    // Only a new pick does, so a fold by hand stays.
+    protected override void OnParametersSet()
+    {
+        if (HasPickedBeyond(_fit, Value & ~_shown))
+        {
+            _showAll = true;
+        }
+
+        _shown = Value;
+    }
 
     protected override async Task OnAfterRenderAsync(bool firstRender)
     {
@@ -104,7 +114,7 @@
             return;
 
         _fit = count;
-        _showAll = HasPickedBeyond(count) || (_moreByHand && _showAll && count < RecipeTypeOrder.All.Count);
+        _showAll = HasPickedBeyond(count, Value) || (_moreByHand && _showAll && count < RecipeTypeOrder.All.Count);
         _ = InvokeAsync(StateHasChanged);
     }
 
@@ -114,8 +124,8 @@
         _moreByHand = _showAll;
     }
 
-    private bool HasPickedBeyond(int count) =>
-        RecipeTypeOrder.All.Skip(count).Any(type => Value.HasFlag(type));
+    private static bool HasPickedBeyond(int count, RecipeTypes picked) =>
+        RecipeTypeOrder.All.Skip(count).Any(type => picked.HasFlag(type));
 
     private RenderFragment Chip(RecipeTypes type) => __builder =>
     {

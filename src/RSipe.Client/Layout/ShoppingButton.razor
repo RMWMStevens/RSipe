@@ -12,7 +12,7 @@
 @if (Account.IsSignedIn)
 {
     <a class="@(Tab ? "tab" : "shopping-button")" href="shopping" aria-label="@Label"
-       aria-current="@(Tab ? MainNavigation.CurrentMark(Path, "shopping") : Path == "shopping" ? "page" : null)">
+       aria-current="@Mark">
         <span class="tab-icon">
             <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 6h.01M4 12h.01M4 18h.01M9 6h12M9 12h12M9 18h12" /></svg>
             @if (_count > 0)
@@ -35,6 +35,9 @@
     public bool Tab { get; set; }
 
     private string Path => Navigation.ToBaseRelativePath(Navigation.Uri);
+
+    // The header's button is marked only on its own page, a tab also on the pages under it.
+    private string? Mark => MainNavigation.CurrentMark(Path, "shopping") is var mark && (Tab || mark == "page") ? mark : null;
 
     private string Label => _count == 0
         ? Text["ShoppingTitle"]

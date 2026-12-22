@@ -282,7 +282,6 @@ html[data-look="ink"] .cook-progress i {
 .cook-timer .round-button {
     width: 56px;
     height: 56px;
-    border-radius: var(--radius-pill);
 }
 
 .cook-nav {

@@ -1,8 +1,9 @@
 // Browser features .NET can't reach by itself: localStorage, error reports to the API, the start time,
-// when the app comes back to the foreground, the language, the theme and style, whether the page is zoomed in,
-// printing, dialogs, the share sheet, the clipboard, full screen, whether the window is wide, the install offer, the history trail
-// and the context menu of links, pictures and controls. Loaded in the head, before Blazor, so the theme is set before the
-// first paint. The service worker and the app updates are in update.js.
+// when the app comes back to the foreground, the language, the theme and style, where the main places are, the side a new
+// page comes from, the recipe's name in the top bar, whether the page is zoomed in, printing, dialogs, the share sheet, the
+// clipboard, full screen, whether the window is wide, the install offer, the history trail and the context menu of links,
+// pictures and controls. Loaded in the head, before Blazor, so the theme is set before the first paint. The service worker
+// and the app updates are in update.js.
 (() => {
     'use strict';
 

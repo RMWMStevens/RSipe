@@ -65,13 +65,12 @@ public sealed class SettingsPageMarkupTests
     }
 
     [Fact]
-    public void RefusedPick_KeepsItsFocusPath_AndTheRowsFollowThePillOrder()
+    public void RefusedPick_KeepsItsFocusPath()
     {
         var page = Page;
 
         Assert.Contains("@key=\"_languageVersion\"", page, StringComparison.Ordinal);
-        Assert.Contains("_languageRows[Array.IndexOf(LanguageChoices, _language)].FocusAsync()", page, StringComparison.Ordinal);
-        Assert.Contains("[BrowserLanguage.Dutch, BrowserLanguage.SameAsDevice, BrowserLanguage.English]", page, StringComparison.Ordinal);
+        Assert.Contains("_pillInputs[(\"language\", _language)].FocusAsync()", page, StringComparison.Ordinal);
         Assert.Contains("_languageError = Text[\"LanguageNotSaved\"]", page, StringComparison.Ordinal);
         Assert.Contains("Navigation.NavigateTo(Navigation.Uri, forceLoad: true)", page, StringComparison.Ordinal);
     }

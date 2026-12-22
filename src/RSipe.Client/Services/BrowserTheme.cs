@@ -4,8 +4,9 @@ namespace RSipe.Client.Services;
 
 /// <summary>
 /// The theme and style choices on this device, kept by js/app.js: the theme (<see cref="SameAsDevice"/>,
-/// <see cref="Light"/> or <see cref="Dark"/>), the look, the accent colour and the text size. js/app.js
-/// applies them before the first paint; the Settings page reads and changes them here.
+/// <see cref="Light"/> or <see cref="Dark"/>), the look, the accent colour, the text size and the navigation
+/// (<see cref="BottomBar"/> or <see cref="TopBar"/>). js/app.js applies them before the first paint; the Settings
+/// page reads and changes them here.
 /// </summary>
 /// <remarks>
 /// Through <c>[JSImport]</c>, as <see cref="BrowserStorage"/>: the strings pass as they are, without JSON.
@@ -25,14 +26,6 @@ internal static partial class BrowserTheme
 
     public const string BottomBar = "bottom";
     public const string TopBar = "top";
-
-    /// <summary>Returns <see cref="BottomBar"/> or <see cref="TopBar"/>: the pick, also in a wide window.</summary>
-    [JSImport("globalThis.rsipe.theme.navigation")]
-    public static partial string Navigation();
-
-    /// <summary>Applies the navigation at once and keeps it on this device.</summary>
-    [JSImport("globalThis.rsipe.theme.chooseNavigation")]
-    public static partial void ChooseNavigation(string navigation);
 
     /// <summary>The accent colours a look offers, its own first: the same lists as in js/app.js.</summary>
     public static IReadOnlyList<string> Accents(string look) => look == Ink ? InkAccents : CalmAccents;
@@ -75,4 +68,12 @@ internal static partial class BrowserTheme
     /// <summary>Applies the text size at once and keeps it on this device.</summary>
     [JSImport("globalThis.rsipe.theme.chooseTextSize")]
     public static partial void ChooseTextSize(string size);
+
+    /// <summary>Returns <see cref="BottomBar"/> or <see cref="TopBar"/>: the pick, also in a wide window.</summary>
+    [JSImport("globalThis.rsipe.theme.navigation")]
+    public static partial string Navigation();
+
+    /// <summary>Applies the navigation at once and keeps it on this device.</summary>
+    [JSImport("globalThis.rsipe.theme.chooseNavigation")]
+    public static partial void ChooseNavigation(string navigation);
 }

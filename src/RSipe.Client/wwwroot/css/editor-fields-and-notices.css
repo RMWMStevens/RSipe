@@ -122,7 +122,7 @@ legend.field-label {
     background: var(--field);
 }
 
-/* The browsers' own placeholder grey is under 4.5:1 on light --panel (Chromium #757575, WebKit #a9a9a9). */
+/* The browsers' own placeholder grey is under 4.5:1 on --field: Chromium's #757575 in dark, WebKit's #a9a9a9 in light. */
 .input::placeholder {
     color: var(--muted);
     opacity: 1;
@@ -635,6 +635,8 @@ textarea.input[readonly] {
 }
 
 .chip-more[aria-expanded="true"] {
+    border-color: var(--accent);
+    color: var(--text);
     background: var(--selected);
 }
 
@@ -750,11 +752,6 @@ textarea.input[readonly] {
     color: var(--warning);
     border-color: var(--warning);
     background: transparent;
-}
-
-.notice-danger {
-    border: 2px solid var(--danger);
-    background: var(--panel);
 }
 
 /* Import. Docs: docs/features/import.md. Palette variables only, so both themes work. */
@@ -1003,7 +1000,7 @@ main > .offline-gate > .button-outline {
     display: inline;
 }
 
-/* The warning's own colour, not the accent: the accent on this background stays under 4.5:1 contrast. */
+/* The warning's own colour and an edge, as a button in a warning notice. */
 #blazor-error-ui .reload {
     min-height: 44px;
     margin-left: 0.5rem;

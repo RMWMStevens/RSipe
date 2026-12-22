@@ -108,6 +108,7 @@ public sealed class SessionEndTests
         _find.All = [new RecipeSummary(5, "Ben's lentil dal", RecipeTypes.Dinner, 30, "Ben", false, false)];
         _search.Cook = new Cook(4, "Bas");
         _search.Types = RecipeTypes.Dinner;
+        _search.Seasons = RecipeSeasons.Summer;
         _search.ReadyMax = 30;
         _search.ReadyMin = 15;
         _search.SearchOpen = true;
@@ -126,6 +127,7 @@ public sealed class SessionEndTests
         Assert.Null(_find.All);
         Assert.Null(_search.Cook);
         Assert.Equal(RecipeTypes.None, _search.Types);
+        Assert.Equal(RecipeSeasons.None, _search.Seasons);
         Assert.Null(_search.ReadyMax);
         Assert.Null(_search.ReadyMin);
         Assert.False(_search.SearchOpen);

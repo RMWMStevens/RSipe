@@ -26,7 +26,7 @@
         @* Covers the page while the popover is open: a tap outside it lands here and closes it. *@
         <div class="menu-backdrop" @onclick="Close"></div>
         <div id="filters" class="popup-menu filters-menu" role="dialog" aria-label="@Text["Filters"]" tabindex="-1" @ref="_dialog">
-            <RecipeFilterPanel State="State" SliderRecipes="SliderRecipes" Query="Query" ResultCount="ResultCount" OnChanged="OnChanged"
+            <RecipeFilterPanel State="State" PageRecipes="PageRecipes" Query="Query" ResultCount="ResultCount" OnChanged="OnChanged"
                                OnShow="ShowAsync" OnClearAll="OnClearAll" OnSignedOut="OnSignedOut" />
         </div>
     }
@@ -41,7 +41,7 @@
 
     /// <summary>The page's whole list, not the search results: the panel's ready-in slider and its Status and Season groups are built from it.</summary>
     [Parameter]
-    public IReadOnlyList<RecipeSummary>? SliderRecipes { get; set; }
+    public IReadOnlyList<RecipeSummary>? PageRecipes { get; set; }
 
     /// <summary>
     /// The query now. The page passes a new object on each render, so the panel draws again when the page changed

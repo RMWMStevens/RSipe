@@ -355,12 +355,12 @@ a.more-row:hover {
     }
 }
 
-.nutrition-chevron {
+.fold-chevron {
     flex: none;
 }
 
-.nutrition-toggle[aria-expanded="true"] .nutrition-chevron,
-.season-toggle[aria-expanded="true"] .nutrition-chevron {
+.nutrition-toggle[aria-expanded="true"] .fold-chevron,
+.season-toggle[aria-expanded="true"] .fold-chevron {
     transform: rotate(180deg);
 }
 

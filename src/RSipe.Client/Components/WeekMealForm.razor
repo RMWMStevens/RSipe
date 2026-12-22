@@ -48,7 +48,7 @@
             <span class="shopping-servings">
                 <button type="button" class="round-button" aria-label="@Text["ShoppingFewer", RecipeText.UnitNameMany(Text, YieldUnit.People), Recipe.Name]"
                         disabled="@(_people <= 1)" @onclick="() => _people--">−</button>
-                <span class="shopping-amount">@_people</span>
+                <span class="shopping-amount" aria-live="polite">@_people</span>
                 <button type="button" class="round-button" aria-label="@Text["ShoppingMore", RecipeText.UnitNameMany(Text, YieldUnit.People), Recipe.Name]"
                         disabled="@(_people >= WeekRules.PeopleMax)" @onclick="() => _people++">+</button>
             </span>
@@ -62,7 +62,7 @@
             <span class="shopping-servings">
                 <button type="button" class="round-button" aria-label="@Text["ShoppingFewer", RecipeText.UnitNameMany(Text, Recipe.YieldUnit), Recipe.Name]"
                         disabled="@(!ServingRules.CanStep(Recipe.YieldUnit, Recipe.YieldAmount, _servings, -1))" @onclick="() => StepServings(-1)">−</button>
-                <span class="shopping-amount">@RecipeText.ServingsWithPieces(Text, Recipe.YieldUnit, Recipe.YieldAmount, _servings)</span>
+                <span class="shopping-amount" aria-live="polite">@RecipeText.ServingsWithPieces(Text, Recipe.YieldUnit, Recipe.YieldAmount, _servings)</span>
                 <button type="button" class="round-button" aria-label="@Text["ShoppingMore", RecipeText.UnitNameMany(Text, Recipe.YieldUnit), Recipe.Name]"
                         disabled="@(!ServingRules.CanStep(Recipe.YieldUnit, Recipe.YieldAmount, _servings, 1))" @onclick="() => StepServings(1)">+</button>
             </span>

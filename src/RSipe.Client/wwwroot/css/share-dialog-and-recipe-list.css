@@ -559,10 +559,8 @@
     }
 
     html[data-look="ink"] .pin-card {
-        gap: 0.5rem;
         padding: 0;
         border: 0;
-        border-radius: var(--radius-l);
         background: none;
         box-shadow: none;
     }
@@ -579,6 +577,13 @@
         font-size: var(--text-m);
         font-weight: 800;
         color: var(--text);
+    }
+
+    /* A row has no background to change under the mouse, so its name gets a line. A card that reads is not a link. */
+    @media (hover: hover) {
+        html[data-look="ink"] :is(a.recipe-card:hover .recipe-card-name, .pin-card:hover .pin-card-name) {
+            text-decoration: underline;
+        }
     }
 }
 

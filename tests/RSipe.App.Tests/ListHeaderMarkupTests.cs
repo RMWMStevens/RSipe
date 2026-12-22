@@ -32,6 +32,14 @@ public sealed class ListHeaderMarkupTests
         Assert.Contains("<span class=\"title-count\">", source, StringComparison.Ordinal);
     }
 
+    [Fact]
+    public void StatusGroup_ShowsOnlyOnTheStartScreen_WithADraftOrWhileOn()
+    {
+        var panel = Source("Components", "RecipeFilterPanel.razor");
+
+        Assert.Contains("@if (State.Scope == RecipeScope.Home && (State.Status != RecipeStatus.Any || (PageRecipes?.Any(recipe => recipe.IsDraft) ?? false)))", panel, StringComparison.Ordinal);
+    }
+
     // One element that only changes its class: a second one, or one drawn under a condition, is not announced.
     [Fact]
     public void SearchBar_HasOneStatusRegion()

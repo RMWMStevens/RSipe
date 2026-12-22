@@ -90,6 +90,14 @@
         outline-offset: -3px;
     }
 
+    /* A word that is too wide for its tab breaks, so the words never overlap with large text. */
+    .tab > span:last-child {
+        max-width: 100%;
+        text-align: center;
+        overflow-wrap: anywhere;
+        hyphens: auto;
+    }
+
     .tab-bar .tab-icon {
         position: relative;
         display: flex;
@@ -182,7 +190,9 @@
         scroll-padding-top: 4rem;
     }
 
+    /* The row wraps here, so a long word takes the next line, not the three columns' min-width of 0. */
     html[data-nav="bottom"] #app:has(.tab-bar) .page-top > .back-link + h1 {
+        min-width: min-content;
         text-align: left;
     }
 
