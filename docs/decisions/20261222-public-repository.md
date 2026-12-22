@@ -55,3 +55,36 @@ Source: project notes, the feature "Copyright notice and public readiness". Date
 - Move them to the private notes: nothing personal is public, but the rules and many links change.
 
 **Why:** the repo's rules use them. **Undo:** easy to move later, but what was public stays known.
+
+## 6. Where do cup weights and days fresh come from?
+
+**Decision:** USDA FoodData Central and USDA FoodKeeper, both CC0; a value they lack is removed and listed, never guessed (Roel, 2026-12-22, from a note line).
+
+**Alternatives**
+- **USDA (chosen):** free to publish; US foods and US advice.
+- Keep King Arthur and Voedingscentrum: no work, but no clear right to publish their values.
+- Ask their permission: keeps the Dutch advice, but it can take weeks or be refused.
+
+**Why:** a public repo may only hold data that can be published. **Undo:** a new seed file and migration.
+
+**Replaces** [record 8 of Week plan](20261215-week-plan.md#8-where-do-the-days-fresh-values-come-from), in part.
+
+## 7. Do the old seed files keep the replaced values?
+
+**Decision:** no, they are emptied of the King Arthur and Voedingscentrum values (Roel, 2026-12-22).
+
+**Alternatives**
+- **Empty them (chosen):** a database ends the same, because a later migration writes every value. It breaks the rule that a used seed file never changes, this once.
+- Keep the old files: the public repo publishes the old values until the planned new baseline migration.
+
+**Why:** the values leave the repo, and the history filter can then take them out of the history. **Undo:** the private repo keeps the old files.
+
+## 8. Who adds the deploy secrets that auto mode blocked?
+
+**Decision:** Claude, with the values of the repo variables of the same name; nothing is deleted (Roel, 2026-12-22).
+
+**Alternatives**
+- **Claude adds them (chosen):** no step for Roel before the merge.
+- Roel adds them on GitHub: the pull request waits for that step.
+
+**Why:** without them the deploy after the merge fails. **Undo:** delete the two secrets.
