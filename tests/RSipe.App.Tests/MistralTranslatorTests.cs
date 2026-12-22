@@ -55,7 +55,7 @@ public sealed class MistralTranslatorTests
         var root = document.RootElement;
         Assert.Equal("mistral-5-flash", root.GetProperty("model").GetString());
         Assert.Equal(32_000, root.GetProperty("max_tokens").GetInt32());
-        Assert.Equal("json_object",root.GetProperty("response_format").GetProperty("type").GetString());
+        Assert.Equal("json_object", root.GetProperty("response_format").GetProperty("type").GetString());
         // Flash answers HTTP 400 to a temperature of 0, and no effort is set by default.
         Assert.False(root.TryGetProperty("temperature", out _));
         Assert.False(root.TryGetProperty("reasoning_effort", out _));

@@ -294,6 +294,9 @@ else
             case ApiOutcome.Conflict:
                 _stale = true;
                 break;
+            case ApiOutcome.TooMany:
+                _message = $"{Text["TooManyVariations"]} {AccountText.TryAgain(Text, result.RetryAfter)}";
+                break;
             case ApiOutcome.SignedOut:
                 if (await Account.SessionEndedAsync())
                 {

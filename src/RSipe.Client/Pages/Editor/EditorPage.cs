@@ -441,6 +441,10 @@ public abstract class EditorPage : ComponentBase, IDisposable
                 case ApiOutcome.Forbidden or ApiOutcome.NotFound:
                     Message = Text["NotYours"];
                     break;
+                // Only a new recipe has a limit; it stays on the device and goes by itself.
+                case ApiOutcome.TooMany when kept < 0 && Device.IsKept:
+                    Message = $"{Text["TooManyRecipes"]} {AccountText.TryAgain(Text, result.RetryAfter)}";
+                    break;
                 default:
                     return await WaitsOnDeviceAsync(toPublish);
             }
