@@ -39,7 +39,7 @@ public sealed class PersonalNoteMarkupTests
         Assert.Contains(pages, page => page.Contains("_notes = answer.Notes;", StringComparison.Ordinal));
         // What builds a list entry gets the newer notes too.
         var actions = Text("Pages", "RecipePage.Actions.cs");
-        Assert.DoesNotContain("var source = _source;\n        var id", actions.ReplaceLineEndings("\n"), StringComparison.Ordinal);
+        Assert.Contains("var source = SourceWithNotes;", actions, StringComparison.Ordinal);
         Assert.Contains("var source = SourceWithNotes!;", actions, StringComparison.Ordinal);
     }
 
