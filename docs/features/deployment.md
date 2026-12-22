@@ -54,7 +54,7 @@ A Dependabot PR is never a draft and no chat made it. By what it changes:
 - NuGet, .NET SDK or GitHub Actions (workflow files): a `build` run on its branch, started by hand, and the `dotnet format` and `dotnet test` of the checks above on the PC, before the merge.
 - npm, only in `tools/`: no CI run, because nothing in the build reads `tools/`. The chat that merges it runs `npm ci` and `node --test` in each changed tool folder instead (`render-icons` needs Chrome; `record-aot-profile` and `landing-pictures` have no tests).
 
-A NuGet Dependabot PR gets its lock files from Dependabot itself: its restore is not locked, because locked mode is set only in the commands of `ci.yml` and `publish-app.sh`. When its SDK differs from `global.json`, its lock files may need the regeneration of [The .NET SDK](../architecture.md#the-net-sdk).
+A NuGet Dependabot PR gets its lock files from Dependabot itself: its restore is not locked, because locked mode is set only in the commands of `ci.yml` and `publish-app.sh`. Dependabot can miss the lock files of projects that get the package only through a project reference ([dependabot-core 13950](https://github.com/dependabot/dependabot-core/issues/13950)). Then `dotnet restore RSipe.slnx --locked-mode` fails with `NU1004`. In that case, make an own branch with the PR's version change, run `dotnet restore RSipe.slnx` with the SDK of `global.json`, and commit the changed lock files with it. When its SDK differs from `global.json`, its lock files may need the regeneration of [The .NET SDK](../architecture.md#the-net-sdk).
 
 ## On the server
 

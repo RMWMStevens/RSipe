@@ -36,7 +36,7 @@
 
   <!-- Microsoft advises MailKit over SmtpClient for new code (SmtpClient's remarks in the .NET docs). -->
   <ItemGroup Label="Mail">
-    <PackageVersion Include="MailKit" Version="5.1.1" />
+    <PackageVersion Include="MailKit" Version="5.2.0" />
   </ItemGroup>
 
   <ItemGroup Label="Tests">
