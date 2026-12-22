@@ -27,8 +27,8 @@ block-beta
 | One group | Groups | the group's name |
 | About this version | Account, or Recipes when signed out | About this version |
 | Import | New recipe | Import |
-| Scan a box (`/app/scan`) | Import | Scan a box |
-| A scanned box (`/app/products/{barcode}`) | Scan a box (the scan page) | the box's name, or "Scan a box" while it loads |
+| Scan a product (`/app/scan`) | Import | Scan a product |
+| A scanned box (`/app/products/{barcode}`) | Scan a product (the scan page) | the box's name, or "Scan a product" while it loads |
 | Contributed variation | the recipe page, in that variation (with `?from=find` when the recipe was opened from the Find page) | the page's title |
 | Find recipes | Recipes (the start screen) | Find recipes, and at the end the Filters and search buttons ([search](find.md)); the two buttons stay together, see "The title in the middle" below |
 | Recipe page, opened from a card of the Find page (`?from=find`) | Find recipes (the Find page, as it was left) | none, as the recipe page below |

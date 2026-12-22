@@ -10,7 +10,7 @@ namespace RSipe.App.Tests;
 
 /// <summary>
 /// The client's copy of the catalogue's swaps (loaded once, a failure noted once) and the two ways a recipe shows without
-/// swaps in <see cref="FoodRulesStore"/>: the pick of the original, and cooking mode's "Show original".
+/// swaps in <see cref="FoodRulesStore"/>: the pick of the original, and "Show without swaps".
 /// </summary>
 public sealed class SwapStoreTests
 {

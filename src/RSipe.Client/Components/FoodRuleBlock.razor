@@ -29,7 +29,7 @@
             }
             @if (Swapped.Count > 0)
             {
-                <li><button type="button" class="button button-outline" @onclick="OnShowOriginal">@Food["SwapShowOriginal"]</button></li>
+                <li><button type="button" class="button button-outline" @onclick="OnShowWithoutSwaps">@Food["SwapShowOriginal"]</button></li>
             }
             else if (SwapsAvailable)
             {
@@ -58,16 +58,16 @@
     [Parameter, EditorRequired]
     public FoodRuleReport Report { get; set; } = default!;
 
-    /// <summary>The catalogue swaps made in the lines shown: one line each in the block, with the button "Show original".</summary>
+    /// <summary>The catalogue swaps made in the lines shown: one line each in the block, with the button "Show without swaps".</summary>
     [Parameter]
     public IReadOnlyList<RSipe.Lib.Swaps.MadeSwap> Swapped { get; set; } = [];
 
-    /// <summary>True when the member showed the recipe as written and their rules would swap lines: the block offers "Show swaps".</summary>
+    /// <summary>True when the swaps are off and the member's rules would swap lines: the block offers "Show swaps".</summary>
     [Parameter]
     public bool SwapsAvailable { get; set; }
 
     [Parameter]
-    public EventCallback OnShowOriginal { get; set; }
+    public EventCallback OnShowWithoutSwaps { get; set; }
 
     [Parameter]
     public EventCallback OnShowSwaps { get; set; }

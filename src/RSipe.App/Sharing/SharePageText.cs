@@ -162,10 +162,10 @@ public sealed class SharePageText
         ["ShareNutritionCarbohydrate"] = "Koolhydraten",
         ["ShareNutritionFat"] = "Vet",
         ["ShareNutritionNotCounted"] = "Niet meegeteld: {0}",
-        ["ShareNutritionNote"] = "Ruwe waarden uit voedingstabellen, geen advies.",
+        ["ShareNutritionNote"] = "Geschatte waarden uit voedingstabellen, geen advies.",
         ["ShareNutritionSource"] = "Bron: Nederlands Voedingsstoffenbestand, NEVO-online versie 2025/9.0, Rijksinstituut voor Volksgezondheid en Milieu (RIVM). Licentie:",
         ["ShareNutritionLicenseLink"] = "https://creativecommons.org/licenses/by/4.0/deed.nl",
-        ["ShareNutritionAdapted"] = "Bewerkt: een selectie van de waarden, aangevuld met eigen gegevens over gewichten.",
+        ["ShareNutritionAdapted"] = "Bewerkt: een selectie van de waarden, aangevuld met eigen gegevens van RSipe over gewichten.",
         ["ShareNutritionInfoLabel"] = "Over deze waarden",
         ["ShareLabelDietVegan"] = "Vegan",
         ["ShareLabelDietVegetarian"] = "Vegetarisch",
@@ -192,9 +192,9 @@ public sealed class SharePageText
         ["ShareTooManyTitle"] = "Te veel verzoeken",
         ["ShareTooManyText"] = "Probeer het over een tijdje opnieuw.",
         ["TranslatedNotice"] = "Automatisch vertaald",
-        ["ShowOriginal"] = "Toon origineel",
+        ["ShowOriginal"] = "Origineel tonen",
         ["OriginalNotice"] = "Originele tekst",
-        ["ShowTranslation"] = "Toon vertaling",
+        ["ShowTranslation"] = "Vertaling tonen",
     };
 
     // After the word lists: static members start in the order they are written.

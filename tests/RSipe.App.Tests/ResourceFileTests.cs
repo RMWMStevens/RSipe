@@ -67,10 +67,10 @@ public sealed partial class ResourceFileTests
 
     [Theory]
     [InlineData("Strings.resx", "SignInIntro")]
-    [InlineData("Strings.resx", "CodeSentBefore")]
+    [InlineData("Strings.resx", "CodeSent")]
     [InlineData("Strings.resx", "CodeFormat")]
     [InlineData("Strings.nl.resx", "SignInIntro")]
-    [InlineData("Strings.nl.resx", "CodeSentBefore")]
+    [InlineData("Strings.nl.resx", "CodeSent")]
     [InlineData("Strings.nl.resx", "CodeFormat")]
     public void CodeLengthTexts_HaveExactlyOnePlaceholder_AndNoFixedLength(string file, string key)
     {
@@ -80,11 +80,45 @@ public sealed partial class ResourceFileTests
         Assert.DoesNotContain("6", text);
     }
 
+    // The sign-in form fills the address into {1} and the minutes into {2}.
+    [Theory]
+    [InlineData("Strings.resx")]
+    [InlineData("Strings.nl.resx")]
+    public void CodeSent_HoldsTheAddressAndTheMinutesOnce(string file)
+    {
+        var text = ResourceTexts.Read(file)["CodeSent"];
+
+        Assert.Equal(1, text.Split("{1}").Length - 1);
+        Assert.Equal(1, text.Split("{2}").Length - 1);
+    }
+
+    // One word for one thing: these words have another one in the app. A word after or before a hyphen ("e-mail") is another word.
+    [Theory]
+    [InlineData(DutchExtension, "variaties?|auteurs?|catalogus|optioneel|optionele|hooguit|maximaal|nog eens|beginscherm|mijden|mijdt")]
+    [InlineData(Extension, "catalogues?|mails?")]
+    public void NoText_UsesAWordTheAppHasAnotherWordFor(string extension, string words)
+    {
+        var files = Directory.EnumerateFiles(Path.Combine(Repository.Root(), "src"), "*" + Extension, SearchOption.AllDirectories)
+            .Where(file => file.EndsWith(DutchExtension, StringComparison.OrdinalIgnoreCase) == (extension == DutchExtension))
+            .ToList();
+        var word = new Regex($@"(?<![\p{{L}}-])(?:{words})(?![\p{{L}}-])", RegexOptions.IgnoreCase);
+
+        var found = files.SelectMany(file => XDocument.Load(file).Root!.Elements("data")
+            .Where(data => word.IsMatch((string)data.Element("value")!))
+            .Select(data => $"{Path.GetFileName(file)}: {(string)data.Attribute("name")!}"))
+            .ToList();
+
+        Assert.NotEmpty(files);
+        Assert.True(found.Count == 0, string.Join(", ", found));
+    }
+
     // The editor shows these after the recipe itself is saved, so each must say the recipe is saved.
     [Theory]
     [InlineData("Strings.resx", "PhotoRefused", "is saved")]
     [InlineData("Strings.resx", "PhotoNotSent", "is saved")]
     [InlineData("Strings.resx", "PhotoTooMany", "is saved")]
+    [InlineData("Strings.resx", "ProductPhotoNotLoaded", "is saved")]
+    [InlineData("Strings.nl.resx", "ProductPhotoNotLoaded", "is opgeslagen")]
     [InlineData("Strings.nl.resx", "PhotoRefused", "is opgeslagen")]
     [InlineData("Strings.nl.resx", "PhotoNotSent", "is opgeslagen")]
     [InlineData("Strings.nl.resx", "PhotoTooMany", "is opgeslagen")]

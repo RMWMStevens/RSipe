@@ -13,7 +13,7 @@
     <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
   </resheader>
   <data name="ScanTitle" xml:space="preserve">
-    <value>Scan a box</value>
+    <value>Scan a product</value>
   </data>
   <data name="ScanVideoLabel" xml:space="preserve">
     <value>Camera view</value>
@@ -64,19 +64,19 @@
     <value>Brand: {0}</value>
   </data>
   <data name="ProductLoading" xml:space="preserve">
-    <value>Loading the box…</value>
+    <value>Loading the product…</value>
   </data>
   <data name="ProductNotFound" xml:space="preserve">
-    <value>Open Food Facts does not know this box. You can still set its cooking time.</value>
+    <value>Open Food Facts does not know this product. You can still set its cooking time.</value>
   </data>
   <data name="ProductUnavailable" xml:space="preserve">
-    <value>The details of this box are not available right now. You can still use its cooking time.</value>
+    <value>The details of this product are not available right now. You can still use its cooking time.</value>
   </data>
   <data name="ProductLoadFailed" xml:space="preserve">
-    <value>Can't load this box now.</value>
+    <value>Can't load this product now. Try again later.</value>
   </data>
   <data name="ProductTooMany" xml:space="preserve">
-    <value>Too many lookups. Try again in a minute.</value>
+    <value>You looked up too many products. Try again in a minute.</value>
   </data>
   <data name="ProductBadBarcode" xml:space="preserve">
     <value>That is not a barcode number.</value>
@@ -97,13 +97,13 @@
     <value>Every member sees this time, and anyone can change it.</value>
   </data>
   <data name="TimeNone" xml:space="preserve">
-    <value>Nobody has set a cooking time for this box yet.</value>
+    <value>Nobody has set a cooking time for this product yet.</value>
   </data>
   <data name="TimeMinutes" xml:space="preserve">
     <value>Minutes (1 to 600)</value>
   </data>
   <data name="TimeName" xml:space="preserve">
-    <value>Name of this box</value>
+    <value>Name of this product</value>
   </data>
   <data name="TimeSave" xml:space="preserve">
     <value>Save time</value>
@@ -139,16 +139,16 @@
     <value>Timer for {0} is done.</value>
   </data>
   <data name="ProductRecipes" xml:space="preserve">
-    <value>Recipes with this box</value>
+    <value>Recipes with this product</value>
   </data>
   <data name="ProductNoRecipes" xml:space="preserve">
-    <value>No recipe uses this box yet.</value>
+    <value>No recipe uses this product yet.</value>
   </data>
   <data name="ProductDraft" xml:space="preserve">
     <value>draft</value>
   </data>
   <data name="ScanBox" xml:space="preserve">
-    <value>Scan box</value>
+    <value>Scan product</value>
   </data>
   <data name="ScanBoxClose" xml:space="preserve">
     <value>Close the scanner</value>
@@ -157,10 +157,10 @@
     <value>Brand and name taken from Open Food Facts. Check them.</value>
   </data>
   <data name="ScanBoxUnknown" xml:space="preserve">
-    <value>Open Food Facts does not know this box. Type the brand and name yourself.</value>
+    <value>Open Food Facts does not know this product. Type the brand and name yourself.</value>
   </data>
   <data name="ScanBoxUnavailable" xml:space="preserve">
-    <value>The details of this box are not available right now. Type the brand and name yourself.</value>
+    <value>The details of this product are not available right now. Type the brand and name yourself.</value>
   </data>
   <data name="ScanBoxBarcode" xml:space="preserve">
     <value>Barcode {0}</value>
@@ -169,6 +169,6 @@
     <value>Remove the barcode</value>
   </data>
   <data name="ScanBoxPhotoNote" xml:space="preserve">
-    <value>When the recipe is saved, the box photo comes from Open Food Facts, if you add none.</value>
+    <value>When the recipe is saved, the package photo comes from Open Food Facts, if you add none.</value>
   </data>
 </root>

@@ -61,7 +61,7 @@ else
                 <section class="cook-side" aria-labelledby="cook-side-title">
                     <h2 id="cook-side-title">@Text["IngredientsTitle"]</h2>
                     <CookingIngredients Lang="@TextLang" Recipe="recipe" Applied="_applied!" Report="_report" Servings="_servings" Ticked="_ticked" OnToggle="Toggle"
-                                         SwapsAvailable="_swapsAvailable" OnShowOriginal="ShowOriginal" OnShowSwaps="ShowSwaps" InSideColumn="true" />
+                                         SwapsAvailable="_swapsAvailable" OnShowWithoutSwaps="ShowWithoutSwaps" OnShowSwaps="ShowSwaps" InSideColumn="true" />
                 </section>
             }
 
@@ -73,7 +73,7 @@ else
                     case CookingScreenKind.Ingredients:
                         <h1 tabindex="-1" @ref="_heading">@Text["IngredientsTitle"]</h1>
                         <CookingIngredients Lang="@TextLang" Recipe="recipe" Applied="_applied!" Report="_report" Servings="_servings" Ticked="_ticked" OnToggle="Toggle"
-                                             SwapsAvailable="_swapsAvailable" OnShowOriginal="ShowOriginal" OnShowSwaps="ShowSwaps" />
+                                             SwapsAvailable="_swapsAvailable" OnShowWithoutSwaps="ShowWithoutSwaps" OnShowSwaps="ShowSwaps" />
                         <TranslationNotice Source="_source!" OnChanged="TranslationChanged" />
                         break;
 
@@ -368,8 +368,8 @@ else
         StateHasChanged();
     });
 
-    // "Show original": the lines as written, with their warnings. In cooking mode the variation stays.
-    private void ShowOriginal()
+    // "Show without swaps": the lines without the swaps, with their warnings. The variation stays.
+    private void ShowWithoutSwaps()
     {
         FoodStore.TurnSwapsOff(Id);
         Redraw();

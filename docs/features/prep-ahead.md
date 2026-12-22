@@ -10,14 +10,14 @@ The view reads the recipe the page already has, so it makes no server call, foll
 block-beta
     columns 4
     tabs["(All steps) [Prep ahead]"]:4
-    note["Picked by words in the steps."]:4
+    note["RSipe picked these by the words in the steps."]:4
     step2["② Preheat the oven to 200 °C."]:4
     step3["③ Snijd de wortel (150 g) in ringen."]:4
 ```
 
 - The tabs sit above the steps, under the "amounts in brackets" note of a scaled recipe. They are chips with the same look and keyboard keys as the tabs of the [import page](import.md): one tab stop, the arrow keys, Home and End. The open tab has a thicker edge and bold text, so colour is not the only sign.
 - "Prep ahead" shows each step with the number it has under "All steps", so "step 3" means the same step in both. Amounts in brackets, food-rule strikes, variation marks and timers are the same as in "All steps": both lists are the `StepList` component with the page's amounts. A timer started in one tab is the same timer in the other.
-- A line "Picked by words in the steps." (Dutch "Gekozen op woorden in de stappen.") shows under the tabs when the words picked the steps, not the author.
+- A line "RSipe picked these by the words in the steps." (Dutch "RSipe koos deze op woorden in de stappen.") shows under the tabs when the words picked the steps, not the author.
 - Print always prints the full recipe, whichever tab is open. The tabs and the line are not printed.
 
 ## Which steps count

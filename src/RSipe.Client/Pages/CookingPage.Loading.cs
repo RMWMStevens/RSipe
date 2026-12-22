@@ -129,7 +129,7 @@ public partial class CookingPage
         Redraw();
     }
 
-    // The lines, steps, amounts and tips of the recipe shown, worked out again: after a translation, new rules or new swaps, or "Show original".
+    // The lines, steps, amounts and tips of the recipe shown, worked out again: after a translation, new rules or new swaps, or "Show without swaps".
     private void Redraw()
     {
         if (_recipe is not { } recipe)

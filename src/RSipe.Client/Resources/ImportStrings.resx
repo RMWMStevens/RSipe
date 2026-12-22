@@ -37,7 +37,7 @@
     <value>One import is one recipe. Add one photo per page, in page order.</value>
   </data>
   <data name="PhotoInfoAi" xml:space="preserve">
-    <value>An AI service (Mistral, in the EU) reads the photos; they are not stored. After Import, the recipe shows on Home while it is read.</value>
+    <value>An AI service (Mistral, in the EU) reads the photos; they are not stored. After Import, the recipe shows on the start screen while it is read.</value>
   </data>
   <data name="PhotoInfoAuto" xml:space="preserve">
     <value>Auto reads the language from the recipe. You can change it in the editor.</value>
@@ -64,7 +64,7 @@
     <value>The AI took too long. Try again, or use fewer photos.</value>
   </data>
   <data name="ErrAiStopped" xml:space="preserve">
-    <value>The read was stopped. Pick the photos again.</value>
+    <value>Reading was stopped. Pick the photos again.</value>
   </data>
   <data name="JobNoName" xml:space="preserve">
     <value>Recipe from photo</value>
@@ -94,7 +94,7 @@
     <value>Opening the recipe</value>
   </data>
   <data name="JobGone" xml:space="preserve">
-    <value>This import is gone. Pick the photos again.</value>
+    <value>This import no longer exists. Pick the photos again.</value>
   </data>
   <data name="LinkLabel" xml:space="preserve">
     <value>Link to the recipe</value>
@@ -142,7 +142,7 @@
     <value>RSipe can't open that address. Copy the recipe text and paste it instead.</value>
   </data>
   <data name="ErrRefused" xml:space="preserve">
-    <value>This site doesn't allow it: copy the recipe text and paste it.</value>
+    <value>This site doesn't allow importing. Copy the recipe text and paste it.</value>
   </data>
   <data name="ErrUnreachable" xml:space="preserve">
     <value>The site didn't answer. Check the link, or copy the recipe text and paste it.</value>
@@ -169,10 +169,10 @@
     <value>AI import is paused until next month. Use Link, or paste the text.</value>
   </data>
   <data name="ErrAiBusy" xml:space="preserve">
-    <value>AI import is busy. Try again later.</value>
+    <value>The AI service is busy. Try again later.</value>
   </data>
   <data name="ErrAiFailed" xml:space="preserve">
-    <value>The AI could not read this. Try again, or use Link or paste the text.</value>
+    <value>The AI could not read this. Try again, use Link, or paste the text.</value>
   </data>
   <data name="ErrAiNoRecipe" xml:space="preserve">
     <value>No recipe found. Try a clearer photo, or paste the text.</value>
@@ -223,7 +223,7 @@
     <value>Check this line</value>
   </data>
   <data name="LineCheckUk" xml:space="preserve">
-    <value>Read with the US {0}. With the UK {0} this is {1}.</value>
+    <value>Read as a US {0}. A UK {0} is {1}.</value>
   </data>
   <data name="UsPint" xml:space="preserve">
     <value>pint</value>

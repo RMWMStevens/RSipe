@@ -94,6 +94,16 @@ public partial class RecipePage
         Navigation.NavigateTo(address, new NavigationOptions { ReplaceHistoryEntry = true });
     }
 
+    // "Show without swaps": the variation shown stays, as in cooking mode. "Original" in the picker shows the recipe as written.
+    private void ShowWithoutSwaps()
+    {
+        if (_recipe is { } shown)
+        {
+            FoodStore.TurnSwapsOff(shown.Id);
+            ApplyVariation();
+        }
+    }
+
     // "Show swaps": the member's rules swap the lines again, for the variation the address names or the one that fits.
     private void ShowSwaps()
     {
