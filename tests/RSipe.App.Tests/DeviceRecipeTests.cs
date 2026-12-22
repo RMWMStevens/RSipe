@@ -104,25 +104,30 @@ public sealed class DeviceRecipeTests
         store.Put(new DeviceRecipe { Id = -1, Form = StoredForm.Of(Draft()) });
         kept.Keep([new IngredientName(1, "linzen", null, null, null)]);
 
-        await RecipeKit.Account(storage).SignedOutAsync();
+        await RecipeKit.Account(storage, kept).SignedOutAsync();
 
         Assert.Empty(store.All);
         Assert.Null(kept.Ingredients);
+        Assert.Null(kept.InMemory);
     }
 
     [Fact]
-    public void SignedIn_AsAnotherMemberWithoutASignOut_ForgetsTheLastOnesUnsentRecipes()
+    public void SignedIn_AsAnotherMemberWithoutASignOut_ForgetsTheLastOnesUnsentRecipesAndIngredients()
     {
         var store = RecipeKit.Device(out var storage);
-        var account = RecipeKit.Account(storage);
+        var kept = new KeptIngredients(storage);
+        var account = RecipeKit.Account(storage, kept);
         account.SignedIn(new Me(7, "Ann", "ann@example.com", UserRole.Member));
         store.Put(new DeviceRecipe { Id = -1, Form = StoredForm.Of(Draft()) });
+        kept.Keep([new IngredientName(1, "linzen", null, null, null)]);
 
         account.SignedIn(new Me(7, "Ann", "ann@example.com", UserRole.Member));
         Assert.Single(store.All);
+        Assert.NotNull(kept.InMemory);
         account.SignedIn(new Me(8, "Ben", "ben@example.com", UserRole.Member));
 
         Assert.Empty(store.All);
+        Assert.Null(kept.InMemory);
     }
 
     [Fact]

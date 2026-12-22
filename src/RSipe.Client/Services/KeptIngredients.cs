@@ -8,8 +8,8 @@ using RSipe.Lib.Recipes;
 namespace RSipe.Client.Services;
 
 /// <summary>
-/// The ingredient list and the grams per cup kept on this device, for the pages that need them without a connection.
-/// One per app.
+/// The ingredient list and the grams per cup kept on this device, for the pages that need them without a connection. The
+/// ingredient list is also kept in memory, so the next screen that needs it asks no server. One per app.
 /// </summary>
 /// <remarks>Forgotten at the end of a session (<c>AccountStore.SignedOutAsync</c>): the list holds the member's own ingredients.</remarks>
 public sealed class KeptIngredients(BrowserStorage storage, TimeProvider? time = null)
@@ -21,7 +21,21 @@ public sealed class KeptIngredients(BrowserStorage storage, TimeProvider? time =
     /// <summary>After this long the lists are fetched again in the background.</summary>
     public static readonly TimeSpan MaxAge = TimeSpan.FromDays(1);
 
+    /// <summary>After this long the list in memory is asked again, for what another member or a deploy put in it.</summary>
+    public static readonly TimeSpan MemoryAge = TimeSpan.FromHours(1);
+
     private readonly TimeProvider _time = time ?? TimeProvider.System;
+    private IngredientName[]? _inMemory;
+    private DateTimeOffset _inMemorySince;
+
+    /// <summary>
+    /// Counts the drops and clears. An answer to a call that started at another number may lack a change, so
+    /// <see cref="RecipeApi.IngredientsAsync"/> does not keep it.
+    /// </summary>
+    public int Generation { get; private set; }
+
+    /// <summary>The list in memory, or <see langword="null"/> when there is none or it is <see cref="MemoryAge"/> old.</summary>
+    public IngredientName[]? InMemory => _time.GetUtcNow() - _inMemorySince < MemoryAge ? _inMemory : null;
 
     public IngredientName[]? Ingredients => Read(IngredientsKey, RSipeJsonContext.Default.IngredientNameArray);
 
@@ -34,14 +48,39 @@ public sealed class KeptIngredients(BrowserStorage storage, TimeProvider? time =
 
     public void Keep(IngredientName[] ingredients)
     {
+        (_inMemory, _inMemorySince) = (ingredients, _time.GetUtcNow());
         storage.Set(IngredientsKey, JsonSerializer.Serialize(ingredients, RSipeJsonContext.Default.IngredientNameArray));
         storage.Set(FetchedKey, _time.GetUtcNow().UtcTicks.ToString(CultureInfo.InvariantCulture));
     }
 
     public void Keep(GramsPerCup[] grams) => storage.Set(GramsKey, JsonSerializer.Serialize(grams, RSipeJsonContext.Default.GramsPerCupArray));
 
+    /// <summary>Forgets the list in memory. The device's copy stays, for use without a connection.</summary>
+    private void Drop()
+    {
+        Generation++;
+        _inMemory = null;
+    }
+
+    /// <summary>
+    /// The answer of a call that can change which ingredients the member sees, or their names, or that names ingredients of the
+    /// list. The list in memory goes when the call is done, also when it failed: the server may have applied it.
+    /// </summary>
+    public async Task<T> DropAfterAsync<T>(Task<T> call)
+    {
+        try
+        {
+            return await call;
+        }
+        finally
+        {
+            Drop();
+        }
+    }
+
     public void Clear()
     {
+        Drop();
         storage.Set(IngredientsKey, "");
         storage.Set(GramsKey, "");
         storage.Set(FetchedKey, "");

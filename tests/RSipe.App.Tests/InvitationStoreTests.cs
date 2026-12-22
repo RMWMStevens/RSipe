@@ -24,7 +24,7 @@ public sealed class InvitationStoreTests
     {
         _account = RecipeKit.Account(_storage);
         var http = new HttpClient(_api) { BaseAddress = new Uri("http://localhost") };
-        _store = new InvitationStore(_account, new GroupApi(http, NullLogger<GroupApi>.Instance, RecipeKit.Status()));
+        _store = new InvitationStore(_account, new GroupApi(http, NullLogger<GroupApi>.Instance, RecipeKit.Status(), RecipeKit.Kept()));
         _store.Changed += () => _changed++;
     }
 

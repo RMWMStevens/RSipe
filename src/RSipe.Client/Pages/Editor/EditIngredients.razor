@@ -199,6 +199,8 @@ else
         if (!firstRender)
             return;
 
+        // The first screen shows before the call.
+        await Task.Yield();
         var result = await Recipes.IngredientsAsync();
         _catalogue = result.Value ?? [];
         _catalogueFailed = !result.IsOk && result.Outcome != ApiOutcome.SignedOut;

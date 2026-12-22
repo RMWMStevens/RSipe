@@ -12,7 +12,7 @@ namespace RSipe.Client.Services;
 /// <see cref="ApiOutcome.NotFound"/>: no such group, or a group the member is not in. A 400 is
 /// <see cref="ApiOutcome.Invalid"/>: a name that breaks the rule, or a member who is not in RSipe any more. Scoped like the HttpClient it uses.
 /// </summary>
-public sealed class GroupApi(HttpClient http, ILogger<GroupApi> logger, ApiStatus status)
+public sealed class GroupApi(HttpClient http, ILogger<GroupApi> logger, ApiStatus status, KeptIngredients kept)
 {
     public Task<ApiResult<GroupSummary[]>> ListAsync() =>
         SendAsync(() => http.GetAsync(GroupPaths.Groups), RSipeJsonContext.Default.GroupSummaryArray);
@@ -59,7 +59,8 @@ public sealed class GroupApi(HttpClient http, ILogger<GroupApi> logger, ApiStatu
 
     /// <summary>Replaces the extra food rules of a group. A 400 is <see cref="ApiOutcome.Invalid"/>.</summary>
     public Task<ApiResult<FoodRules>> SaveFoodRulesAsync(int id, GroupFoodRulesSave save) =>
-        SendAsync(() => http.PutAsync(GroupPaths.FoodRules(id), JsonContent.Create(save, RSipeJsonContext.Default.GroupFoodRulesSave)), RSipeJsonContext.Default.FoodRules);
+        // A refused save can name a removed ingredient, so the list is asked again.
+        kept.DropAfterAsync(SendAsync(() => http.PutAsync(GroupPaths.FoodRules(id), JsonContent.Create(save, RSipeJsonContext.Default.GroupFoodRulesSave)), RSipeJsonContext.Default.FoodRules));
 
     /// <summary>The group the member checks recipes against next to their own rules.</summary>
     public Task<ApiResult<DefaultGroup>> DefaultAsync() =>

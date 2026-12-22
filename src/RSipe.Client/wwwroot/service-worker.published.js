@@ -6,6 +6,7 @@
 // 4. It shows the freezer reminders, the group invitations and the photo import notices that the server pushes. A tap on
 //    a reminder opens the week page, on an invitation the Groups page, on a photo import notice Home; an invitation's
 //    Accept and Decline buttons answer it.
+// 5. A new version copies the unchanged files from the old cache and downloads only the rest.
 //
 // A photo of a recipe that the app kept for offline use (js/copies.js, cache `rsipe-photos`) is answered from there, else from
 // the network. A photo's path holds its random name, which changes with the photo, so a kept answer is never stale.
@@ -33,14 +34,47 @@ const scopeUrl = new URL('/app/', self.origin).href;
 const indexUrl = new URL('/app/index.html', self.origin).href;
 const manifestUrlList = self.assetsManifest.assets.map(asset => new URL(asset.url, siteRoot).href);
 
+// Caches every matching item of the assets manifest: a file an older cache holds with the same content is copied from
+// there, the rest is downloaded. The copies are written after the download: addAll keeps nothing when one file fails, and
+// then nothing is copied either.
 async function onInstall() {
-    // Fetch and cache all matching items from the assets manifest.
-    const assetsRequests = self.assetsManifest.assets
+    const assets = self.assetsManifest.assets
         .filter(asset => offlineAssetsInclude.some(pattern => pattern.test(asset.url)))
         .filter(asset => !offlineAssetsExclude.some(pattern => pattern.test(asset.url)))
-        .map(asset => new Request(new URL(asset.url, siteRoot).href, { integrity: asset.hash, cache: 'no-cache' }));
+        .map(asset => ({ url: new URL(asset.url, siteRoot).href, hash: asset.hash }));
+    const oldCaches = (await caches.keys()).filter(key => key.startsWith(cacheNamePrefix));
+    const copies = await Promise.all(assets.map(asset => unchangedCopy(asset, oldCaches)));
     const cache = await caches.open(cacheName);
-    await cache.addAll(assetsRequests);
+    await cache.addAll(assets
+        .filter((_, index) => !copies[index])
+        .map(asset => new Request(asset.url, { integrity: asset.hash, cache: 'no-cache' })));
+    await Promise.all(copies.map((copy, index) => copy && cache.put(assets[index].url, copy)));
+}
+
+// The response an older cache holds for the asset, when its SHA-256 is the one the manifest lists; else undefined. An HTML
+// page is always asked from the server (an unchanged one answers 304): its headers, such as the Content-Security-Policy,
+// come with it. A read that fails means a download too.
+async function unchangedCopy({ url, hash }, oldCaches) {
+    if (url.endsWith('.html')) {
+        return undefined;
+    }
+    try {
+        for (const name of oldCaches) {
+            const kept = await caches.match(url, { cacheName: name });
+            if (kept && await sha256(kept.clone()) === hash) {
+                return kept;
+            }
+        }
+    } catch (error) {
+        console.warn('RSipe could not read an old file, so it downloads it.', error);
+    }
+    return undefined;
+}
+
+// As the manifest writes it: sha256-{base64}.
+async function sha256(response) {
+    const digest = await crypto.subtle.digest('SHA-256', await response.arrayBuffer());
+    return `sha256-${btoa(String.fromCharCode(...new Uint8Array(digest)))}`;
 }
 
 // SKIP_WAITING: the user tapped the update banner, so the new version takes over. APPLY_IF_ALONE: the

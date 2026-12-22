@@ -73,9 +73,11 @@ public sealed partial class RecipeOrchestrator(RSipeDbContext database, Translat
     {
         var recipes = RecipeVisibility.Visible(database.Recipes, me);
         return database.Ingredients.Where(i => i.LabelsVerified
-            || recipes.Any(r => r.Ingredients.Any(line => line.IngredientId == i.Id)
-                || r.Variations.Any(variation => variation.Changes.Any(change => change.IngredientId == i.Id))
-                || r.Contributions.Any(contribution => contribution.Changes.Any(change => change.IngredientId == i.Id))));
+            || database.Set<RecipeIngredient>().Any(line => line.IngredientId == i.Id && recipes.Any(r => r.Id == line.RecipeId))
+            || database.Set<VariationChange>().Any(change => change.IngredientId == i.Id
+                && database.Set<Variation>().Any(variation => variation.Id == change.VariationId && recipes.Any(r => r.Id == variation.RecipeId)))
+            || database.Set<ContributionChange>().Any(change => change.IngredientId == i.Id
+                && database.Contributions.Any(contribution => contribution.Id == change.ContributionId && recipes.Any(r => r.Id == contribution.RecipeId))));
     }
 
     // Someone else's draft counts as not found; someone else's published recipe as not theirs to change.

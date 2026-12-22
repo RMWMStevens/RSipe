@@ -10,14 +10,15 @@ namespace RSipe.Client.Services;
 /// Calls the swaps API. Every call answers with an <see cref="ApiResult{T}"/> instead of throwing. A refused save is
 /// <see cref="ApiOutcome.Invalid"/>. Scoped like the HttpClient it uses.
 /// </summary>
-public sealed class SwapApi(HttpClient http, ILogger<SwapApi> logger, ApiStatus status)
+public sealed class SwapApi(HttpClient http, ILogger<SwapApi> logger, ApiStatus status, KeptIngredients kept)
 {
     /// <summary>Every swap of the catalogue: for each ingredient in its order.</summary>
     public Task<ApiResult<CatalogueSwap[]>> ListAsync() =>
         SendAsync(() => http.GetAsync(SwapPaths.Swaps), RSipeJsonContext.Default.CatalogueSwapArray);
 
     public Task<ApiResult<CatalogueSwap>> AddAsync(SwapSave save) =>
-        SendAsync(() => http.PostAsync(SwapPaths.Swaps, JsonContent.Create(save, RSipeJsonContext.Default.SwapSave)), RSipeJsonContext.Default.CatalogueSwap);
+        // A refused save can name a removed ingredient, so the list is asked again.
+        kept.DropAfterAsync(SendAsync(() => http.PostAsync(SwapPaths.Swaps, JsonContent.Create(save, RSipeJsonContext.Default.SwapSave)), RSipeJsonContext.Default.CatalogueSwap));
 
     public Task<ApiResult<CatalogueSwap>> ChangeAsync(int id, SwapChange change) =>
         SendAsync(() => http.PutAsync(SwapPaths.Swap(id), JsonContent.Create(change, RSipeJsonContext.Default.SwapChange)), RSipeJsonContext.Default.CatalogueSwap);

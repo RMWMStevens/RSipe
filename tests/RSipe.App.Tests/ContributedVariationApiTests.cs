@@ -281,4 +281,31 @@ public sealed class ContributedVariationApiTests : ContributedVariationApiBase
 
         Assert.Contains(catalogue!, ingredient => ingredient.NameNl == "zwarte knoflook" || ingredient.NameEn == "zwarte knoflook");
     }
+
+    [Fact]
+    public async Task ListIngredients_ALineOnlyAContributedVariationOfADraftUses_IsForTheRecipesAuthorUntilItIsPublished()
+    {
+        var recipe = await PublishedSatayAsync();
+        var save = Vegan(recipe.Version) with
+        {
+            Changes = [new(VariationChangeKind.Add, null, Typed("zwarte knoflook", 1m, Unit.Piece))],
+            Steps = [new("Stir in the zwarte knoflook.", null, false, null, 1)],
+        };
+        await AddedAsync(_bo, recipe.Id, save);
+        // No call takes a recipe back to a draft, so the test does it in the database.
+        await _app.WithDatabaseAsync(database => database.Recipes.Where(r => r.Id == recipe.Id)
+            .ExecuteUpdateAsync(set => set.SetProperty(r => r.PublishedAt, (DateTime?)null), Token));
+
+        async Task<bool> ListedForAsync(HttpClient client) =>
+            (await client.GetFromJsonAsync(RecipePaths.Ingredients, RSipeJsonContext.Default.IngredientNameArray, Token))!
+                .Any(ingredient => ingredient.NameEn == "zwarte knoflook");
+
+        Assert.True(await ListedForAsync(_ann));
+        Assert.False(await ListedForAsync(_bo));
+        Assert.False(await ListedForAsync(_cy));
+
+        Assert.Equal(HttpStatusCode.OK, (await _ann.PostAsync(RecipePaths.Publish(recipe.Id), content: null, Token)).StatusCode);
+
+        Assert.True(await ListedForAsync(_cy));
+    }
 }

@@ -308,7 +308,8 @@ public sealed class FoodRulesStoreTests
         var http = new HttpClient(handler) { BaseAddress = new Uri("http://localhost") };
         var storage = new FakeStorage();
         var choice = new EatingChoice(storage, new FoodRulesStore(), new RecipeListStore(storage), new RecipeSearchState(), new FindSearchState());
-        return new AccountApi(http, NullLogger<AccountApi>.Instance, new EatingCalls(choice, new GroupApi(http, NullLogger<GroupApi>.Instance, RecipeKit.Status())), RecipeKit.Status());
+        var groups = new GroupApi(http, NullLogger<GroupApi>.Instance, RecipeKit.Status(), RecipeKit.Kept());
+        return new AccountApi(http, NullLogger<AccountApi>.Instance, new EatingCalls(choice, groups), RecipeKit.Status(), RecipeKit.Kept());
     }
 
     private sealed class Handler(HttpStatusCode status) : HttpMessageHandler
