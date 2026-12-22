@@ -33,7 +33,7 @@
   <data name="StartTimesLink" xml:space="preserve">
     <value>Starttijden</value>
   </data>
-  <data name="NoticesLink" xml:space="preserve">
+  <data name="ThirdPartyNoticesLink" xml:space="preserve">
     <value>Licenties en bronnen</value>
   </data>
   <data name="StartTimesTitle" xml:space="preserve">

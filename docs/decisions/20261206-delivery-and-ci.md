@@ -120,7 +120,7 @@ Source: project notes, the features "Bug list 2026-12-13" and "CI minutes: faste
 
 ## 11. Should a change only in `tools/` start a CI run?
 
-**Decision:** no: `tools/**` is in `paths-ignore` of `ci.yml`, so a push to main that changes only `tools/` builds and deploys nothing. A Dependabot PR only in `tools/` gets no branch run: the chat runs the tool's own tests on the PC (Roel, 2026-12-14, in his design note).
+**Decision:** no: `ci.yml` leaves out `tools/**`, so a push to main that changes only `tools/` builds and deploys nothing. A Dependabot PR only in `tools/` gets no branch run: the chat runs the tool's own tests on the PC (Roel, 2026-12-14, in his design note).
 
 **Alternatives**
 - **Ignore `tools/` (chosen):** no project, test or script reads `tools/`; each such merge cost 9 to 12 minutes.

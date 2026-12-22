@@ -1,5 +1,6 @@
 @page "/about"
 @implements IDisposable
+@using RSipe.Lib.Licences
 @using RSipe.Lib.Versioning
 @inject AccountStore Account
 @inject ApiStatus Api
@@ -43,7 +44,7 @@
 <p><GoButton Href="start-times">@Text["StartTimesLink"]</GoButton></p>
 
 @* The server's page, outside the app: it opens in a new tab, as a link to another site does. *@
-<p><a class="button button-outline" href="/third-party-notices" target="_blank" rel="noopener">@Text["NoticesLink"]<span class="visually-hidden"> @Text["OpensInNewTab"]</span></a></p>
+<p><a class="button button-outline" href="@ThirdPartyNoticesPaths.Page" target="_blank" rel="noopener">@Text["ThirdPartyNoticesLink"]<span class="visually-hidden"> @Text["OpensInNewTab"]</span></a></p>
 
 @code {
     private static readonly string ClientVersion = AppVersion.Of(typeof(About).Assembly);

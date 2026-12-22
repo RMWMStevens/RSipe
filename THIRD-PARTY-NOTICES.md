@@ -12,7 +12,7 @@ RSipe uses the software, data and pictures below. Each keeps its own licence. Th
 
 ### .NET, ASP.NET Core and Blazor
 
-The app in the browser is built with .NET 10.0.16. The app's service worker and error bar come from the Blazor project template. All of it is under the MIT license:
+The app in the browser is built with .NET 10. The app's service worker and error bar come from the Blazor project template. All of it is under the MIT license:
 
 ~~~~text
 The MIT License (MIT)

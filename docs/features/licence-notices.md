@@ -16,20 +16,20 @@ flowchart LR
 
 **Keeping it right:**
 
-- **A new package:** `NoticesTests` reads every `src/*/packages.lock.json` and fails with the names that have no row. Add the row with the licence and copyright its `.nuspec` names. A package the browser gets goes in part 1, another in part 5.
-- **A new .NET version:** the version number and the three notice texts in part 1 come from .NET's packs and packages. Copy the new ones when they differ.
+- **A new package:** `ThirdPartyNoticesTests` reads every `src/*/packages.lock.json` and fails with the names that have no row. Add the row with the licence and copyright its `.nuspec` names. A package the browser gets goes in part 1, another in part 5.
+- **A new .NET version:** the three notice texts in part 1 come from .NET's packs and packages. Copy the new ones when they differ ([The .NET SDK](../dotnet-sdk.md#the-pin)).
 - **A new barcode reader, data source or picture:** add its notice here too.
 
 ## Credits on the screen
 
 - **Nutrition:** behind the (i), on the recipe page, in cooking mode and on the share page, the source line names NEVO and Portie-online with their references ([Nutrition](nutrition.md)).
 - **Open Food Facts:** each screen that shows its data credits it, and a box photo's credit links to CC BY-SA ([Barcode scan](barcode-scan.md)).
-- **Seed data:** `src/RSipe.DAL/Seed/README.md` names each source and its licence.
+- **Seed data:** `src/RSipe.DAL/Seed/README.md` names each source, with its licence where it has one.
 
 ## Files
 
 - `THIRD-PARTY-NOTICES.md`
-- `src/RSipe.App/Hosting/NoticesExtensions.cs`, `src/RSipe.App/RSipe.App.csproj`
+- `src/RSipe.App/Hosting/ThirdPartyNoticesExtensions.cs`, `src/RSipe.App/RSipe.App.csproj`, `src/RSipe.Lib/Licences/ThirdPartyNoticesPaths.cs`
 - `src/RSipe.Client/Pages/About.razor`, `src/RSipe.App/wwwroot/scanner/NOTICE.txt`
 - `src/RSipe.DAL/Seed/README.md`
-- `tests/RSipe.App.Tests/NoticesTests.cs`
+- `tests/RSipe.App.Tests/ThirdPartyNoticesTests.cs`
