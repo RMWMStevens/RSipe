@@ -39,6 +39,34 @@ public sealed class DeviceRecipeTests
     }
 
     [Fact]
+    public void StoredForm_AfterAReload_KeepsThePickedSeasons()
+    {
+        var store = RecipeKit.Device(out var storage);
+        var draft = Draft();
+        draft.Seasons = RecipeSeasons.Summer | RecipeSeasons.Christmas;
+        store.Put(new DeviceRecipe { Id = -1, Form = StoredForm.Of(draft) });
+
+        Assert.Equal(draft.Seasons, RecipeKit.Device(storage).Find(-1)!.Form.ToDraft().Seasons);
+    }
+
+    // A form that an older app kept has no season at all: the recipe's own stay.
+    [Theory]
+    [InlineData(null, RecipeSeasons.Winter)]
+    [InlineData(RecipeSeasons.None, RecipeSeasons.None)]
+    [InlineData(RecipeSeasons.Summer, RecipeSeasons.Summer)]
+    public void Remembered_ForARecipeWithAWaitingEdit_ShowsTheSeasonsOfTheForm_OrTheRecipesWhenItHasNone(RecipeSeasons? kept, RecipeSeasons shown)
+    {
+        var store = RecipeKit.Device(out var storage);
+        var save = new RecipeSave("Soup", null, RecipeTypes.Dinner, 4, YieldUnit.People, null, StepLayout.OneList, SourceKind.Own, null, null, null, 3, [], [], Seasons: kept);
+        store.Put(new DeviceRecipe { Id = 7, Form = StoredForm.Of(Draft()) with { Seasons = kept }, Queued = save, Version = 3 });
+        var memory = new RecipeMemory();
+        memory.Put(RecipeKit.Details(7, version: 3) with { Seasons = RecipeSeasons.Winter }, memory.Generation);
+        var copies = new RecipeCopies(null!, null!, new RecipeListStore(storage), null!, memory, RecipeKit.Account(storage), store);
+
+        Assert.Equal(shown, copies.Remembered(7)!.Seasons);
+    }
+
+    [Fact]
     public async Task GetAsync_ForANegativeId_ShowsTheKeptFormAsTheMembersDraft_WithoutACall()
     {
         var store = RecipeKit.Device(out var storage);

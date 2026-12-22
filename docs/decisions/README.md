@@ -56,7 +56,7 @@ The old record keeps its text. A record that only builds on another has no mark.
 | [20261208-step-timers.md](20261208-step-timers.md) | Step timers |
 | [20261209-variations.md](20261209-variations.md) | Variations, also those that members contribute |
 | [20261210-food-rules.md](20261210-food-rules.md) | Diet and allergen rules, warnings, icons |
-| [20261210-navigation.md](20261210-navigation.md) | Back button, page title, top row, the More menu, pull-to-refresh, Back after a save or an import |
+| [20261210-navigation.md](20261210-navigation.md) | Back button, page title, top row, More menu, pull-to-refresh, Back after a save or import |
 | [20261210-photos.md](20261210-photos.md) | Dish photo and box photo |
 | [20261210-shopping-list.md](20261210-shopping-list.md) | The shopping list |
 | [20261211-batches.md](20261211-batches.md) | The Start button and batches |
@@ -68,7 +68,7 @@ The old record keeps its text. A record that only builds on another has no mark.
 | [20261214-diet-and-allergen-icons.md](20261214-diet-and-allergen-icons.md) | The diet and allergen row: where it shows, which diets, the chips |
 | [20261214-big-file-splits.md](20261214-big-file-splits.md) | Splitting big files: the order of the work, `app.css`, `RecipeOrchestrator`, the client files |
 | [20261214-docs-and-decision-records.md](20261214-docs-and-decision-records.md) | Size limits for docs pages and decision records, the sweep of the project notes |
-| [20261214-groups.md](20261214-groups.md) | Groups: their recipes, who changes them, invites, offline copies, food rules, sharing, the default group, who's eating, a Save button after a save, invitation notices |
+| [20261214-groups.md](20261214-groups.md) | Groups: their recipes, who changes them, invites, offline copies, food rules, sharing, the default group, who's eating, Save buttons, invitation notices |
 | [20261214-long-press.md](20261214-long-press.md) | A long press on a control, link or picture: no text selection, no tap box, no browser menu; the source link |
 | [20261214-offline-recipes.md](20261214-offline-recipes.md) | Offline recipes: what the device keeps, and the photos |
 | [20261214-translations.md](20261214-translations.md) | Recipe translations: the service and model, when a reader sees it, corrections, what is translated, Flash as a preview model, the PR split, unit words, the check of a translation and its fix call |
@@ -78,9 +78,10 @@ The old record keeps its text. A record that only builds on another has no mark.
 | [20261215-swaps.md](20261215-swaps.md) | Swaps: who fills them, how they meet variations, Make it and the list mark, no mockup |
 | [20261215-week-plan.md](20261215-week-plan.md) | The week plan: who owns a plan, how a day is laid out, the freezer reminder and what it holds, shopping days, the freshness warning |
 | [20261218-admin-ingredients.md](20261218-admin-ingredients.md) | The admin's ingredient page: what can change, remove with a replacement, the author's note, former members, food rules, steps |
-| [20261218-nutrition.md](20261218-nutrition.md) | Nutrition per recipe: the NEVO table, the values, the portion, uncounted lines, where it shows, the admin's link, weights per piece, the fold, NEVO checks |
-| [20261218-wide-layout.md](20261218-wide-layout.md) | Wide layout: which screens, from what window size, foldables, the top bar, the tablet check, the admin pages, the top bar's width and the banners on a big screen |
+| [20261218-nutrition.md](20261218-nutrition.md) | Nutrition per recipe: the NEVO table, values, portion, uncounted lines, where it shows, admin's link, weights per piece, folded look, NEVO checks, added foods |
+| [20261218-wide-layout.md](20261218-wide-layout.md) | Wide layout: which screens and window sizes, foldables, the top bar and its width, the tablet check, admin pages, banners |
 | [20261220-photo-import-jobs.md](20261220-photo-import-jobs.md) | Photo import in the background: the wait, up to 3 photos, the Home cards, the job table, no stop, how long a job stays, the push |
 | [20261221-offline-use.md](20261221-offline-use.md) | Offline use: adding recipes offline, the notice and top-bar icon, edits offline, drafts only, conflicts, device-first saves, kept photos, the 30 s call timeout |
-| [20261222-ci-runs.md](20261222-ci-runs.md) | What a CI run checks, the deploy runner |
 | [20261222-app-style.md](20261222-app-style.md) | Looks, accent colour, text size, buttons without an edge |
+| [20261222-ci-runs.md](20261222-ci-runs.md) | What a CI run checks, the deploy runner |
+| [20261222-seasons.md](20261222-seasons.md) | Seasons on recipes |

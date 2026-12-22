@@ -33,7 +33,8 @@ internal static class DeviceView
             [.. draft.Variations.Select(variation => Variation(draft, variation))],
             [],
             Language: draft.Language,
-            SourceBarcode: NullWhenEmpty(draft.SourceBarcode));
+            SourceBarcode: NullWhenEmpty(draft.SourceBarcode),
+            Seasons: draft.Seasons ?? RecipeSeasons.None);
     }
 
     /// <summary>The <see cref="RecipeDetails.ContentStamp"/> of a recipe with a save on the device laid over it, which no server answer has.</summary>
@@ -55,6 +56,8 @@ internal static class DeviceView
             Name = edit.Name,
             Description = edit.Description,
             Types = edit.Types,
+            // A form of an app without the field keeps the server's, as its save does.
+            Seasons = kept.Form.Seasons ?? recipe.Seasons,
             YieldAmount = edit.YieldAmount,
             YieldUnit = edit.YieldUnit,
             ReadyInMinutes = edit.ReadyInMinutes,
@@ -85,7 +88,7 @@ internal static class DeviceView
     public static RecipeSummary Summary(DeviceRecipe kept)
     {
         var recipe = Of(kept, null);
-        return new RecipeSummary(recipe.Id, recipe.Name, recipe.Types, recipe.ReadyInMinutes, null, IsDraft: true, IsMine: true, Language: recipe.Language);
+        return new RecipeSummary(recipe.Id, recipe.Name, recipe.Types, recipe.ReadyInMinutes, null, IsDraft: true, IsMine: true, Language: recipe.Language, Seasons: recipe.Seasons);
     }
 
     private static RecipeVariation Variation(RecipeDraft draft, VariationDraft variation) => new(

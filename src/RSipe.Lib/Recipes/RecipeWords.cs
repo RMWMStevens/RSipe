@@ -3,8 +3,8 @@ using System.Globalization;
 namespace RSipe.Lib.Recipes;
 
 /// <summary>
-/// The recipe words the app and the shared recipe page both write: the types, the yield and the amount of a
-/// line. Each takes the lookup of the words in the language of the reader (the app's resource files, or the
+/// The recipe words the app and the shared recipe page both write: the types, the seasons, the yield and
+/// the amount of a line. Each takes the lookup of the words in the language of the reader (the app's resource files, or the
 /// share page's own list) and the culture of its numbers, so the two cannot drift apart.
 /// </summary>
 public static class RecipeWords
@@ -12,6 +12,10 @@ public static class RecipeWords
     /// <summary>"Dinner, Lunch", most common type first.</summary>
     public static string Types(Func<string, string> word, RecipeTypes types) =>
         string.Join(", ", RecipeTypeOrder.Split(types).Select(type => word($"Type{type}")));
+
+    /// <summary>"Summer, Christmas", in the order of <see cref="RecipeSeasonOrder.All"/>.</summary>
+    public static string Seasons(Func<string, string> word, RecipeSeasons seasons) =>
+        string.Join(", ", RecipeSeasonOrder.Split(seasons).Select(season => word($"Season{season}")));
 
     /// <summary>The name of a yield unit: "people" or "person", "tins" or "tin".</summary>
     public static string YieldUnitName(Func<string, string> word, YieldUnit unit, int amount) =>

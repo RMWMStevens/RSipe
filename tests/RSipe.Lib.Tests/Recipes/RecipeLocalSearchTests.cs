@@ -112,6 +112,22 @@ public sealed class RecipeLocalSearchTests
     }
 
     [Fact]
+    public void Offline_Seasons_MatchesAnyOfThePicked_AndNoRecipeWithout()
+    {
+        RecipeSummary[] recipes =
+        [
+            Recipe(1, "Tart") with { Seasons = RecipeSeasons.Summer },
+            Recipe(2, "Stamppot") with { Seasons = RecipeSeasons.Winter | RecipeSeasons.Christmas },
+            Recipe(3, "Pasta"),
+        ];
+
+        Assert.Equal([1], Ids(RecipeLocalSearch.Offline(recipes, Query() with { Seasons = RecipeSeasons.Summer })));
+        Assert.Equal([1, 2], Ids(RecipeLocalSearch.Offline(recipes, Query() with { Seasons = RecipeSeasons.Summer | RecipeSeasons.Christmas })));
+        Assert.False(RecipeLocalSearch.HasUncheckedFilters(Query() with { Seasons = RecipeSeasons.Summer }));
+        Assert.Empty(RecipeLocalSearch.NameMatches(recipes, Query("tart") with { Seasons = RecipeSeasons.Summer }));
+    }
+
+    [Fact]
     public void HasUncheckedFilters_NamesOneCook_MustHave_LeaveOut_AndFits()
     {
         Assert.False(RecipeLocalSearch.HasUncheckedFilters(Query("kip", types: RecipeTypes.Dinner, readyMax: 30)));

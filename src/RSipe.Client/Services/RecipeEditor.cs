@@ -146,6 +146,7 @@ public sealed class RecipeEditor
             Name = recipe.Name,
             Description = recipe.Description ?? "",
             Types = recipe.Types,
+            Seasons = recipe.Seasons,
             YieldText = recipe.YieldAmount.ToString(CultureInfo.InvariantCulture),
             YieldUnit = recipe.YieldUnit,
             Layout = recipe.StepLayout,
@@ -324,7 +325,8 @@ public sealed class RecipeEditor
             steps,
             variations,
             draft.Language,
-            draft.Source == SourceKind.Product ? draft.SourceBarcode : null);
+            draft.Source == SourceKind.Product ? draft.SourceBarcode : null,
+            Seasons: draft.Seasons);
         return (save, errors);
     }
 

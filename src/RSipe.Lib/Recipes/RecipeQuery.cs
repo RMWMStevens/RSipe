@@ -20,6 +20,7 @@ namespace RSipe.Lib.Recipes;
 /// <param name="ReadyMin">A recipe matches when it is ready in at least this many minutes. A recipe without a ready-in time never matches a ready-in limit.</param>
 /// <param name="Scope">Which recipes the query starts from: every visible one, the start screen's (<see cref="RecipeScope.Home"/>) or those of members outside the caller's groups (<see cref="RecipeScope.Others"/>). Not a filter: it is not counted.</param>
 /// <param name="Status">Only drafts or only published recipes (<see cref="RecipeStatus"/>).</param>
+/// <param name="Seasons">A recipe matches when it has any of these seasons; none means no season filter.</param>
 public sealed record RecipeQuery(
     string Text,
     bool Mine,
@@ -31,7 +32,8 @@ public sealed record RecipeQuery(
     bool Fits = false,
     int? ReadyMin = null,
     RecipeScope Scope = RecipeScope.All,
-    RecipeStatus Status = RecipeStatus.Any)
+    RecipeStatus Status = RecipeStatus.Any,
+    RecipeSeasons Seasons = RecipeSeasons.None)
 {
     public const int TextMax = 100;
 
@@ -75,6 +77,7 @@ public sealed record RecipeQuery(
     public int FilterCount =>
         (Mine || CookId is not null ? 1 : 0)
         + RecipeTypeOrder.Split(Types).Count()
+        + RecipeSeasonOrder.Split(Seasons).Count()
         + (ReadyMax is null && ReadyMin is null ? 0 : 1)
         + With.Count
         + Without.Count
@@ -91,10 +94,11 @@ public sealed record RecipeQuery(
     /// <paramref name="readyMin"/> the shortest ready-in time, and the shortest is not more than the longest.
     /// Returns false, with a short reason, for a value that is too long, too many, out of range or malformed.
     /// The same for a <paramref name="status"/> other than <c>draft</c> or <c>published</c>.
+    /// <paramref name="seasons"/> are flags as one number, like the types.
     /// </summary>
     public static bool TryParse(
         string? text, string? by, string? types, string? ready, string? with, string? without, string? fits, string? readyMin,
-        string? status, out RecipeQuery query, out string? error)
+        string? status, string? seasons, out RecipeQuery query, out string? error)
     {
         query = Empty;
         error = null;
@@ -147,6 +151,19 @@ public sealed record RecipeQuery(
             typeFlags = (RecipeTypes)number;
         }
 
+        var seasonFlags = RecipeSeasons.None;
+        if (!string.IsNullOrEmpty(seasons))
+        {
+            if (!int.TryParse(seasons, NumberStyles.None, CultureInfo.InvariantCulture, out var number)
+                || number == 0 || ((RecipeSeasons)number & ~RecipeSeasonOrder.Defined) != 0)
+            {
+                error = "seasons is not a set of known seasons";
+                return false;
+            }
+
+            seasonFlags = (RecipeSeasons)number;
+        }
+
         if (!TryParseMinutes(ready, "ready", out var readyMax, out error)
             || !TryParseMinutes(readyMin, "readymin", out var readyMinimum, out error))
         {
@@ -186,7 +203,7 @@ public sealed record RecipeQuery(
             }
         }
 
-        query = new RecipeQuery(text, mine, cook, typeFlags, readyMax, withIds, withoutIds, fits == "1", readyMinimum, scope, picked);
+        query = new RecipeQuery(text, mine, cook, typeFlags, readyMax, withIds, withoutIds, fits == "1", readyMinimum, scope, picked, seasonFlags);
         return true;
     }
 
@@ -217,6 +234,10 @@ public sealed record RecipeQuery(
         if (Types != RecipeTypes.None)
         {
             parts.Add("types=" + ((int)Types).ToString(CultureInfo.InvariantCulture));
+        }
+        if (Seasons != RecipeSeasons.None)
+        {
+            parts.Add("seasons=" + ((int)Seasons).ToString(CultureInfo.InvariantCulture));
         }
         if (ReadyMax is { } minutes)
         {

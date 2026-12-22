@@ -71,6 +71,10 @@ else
 
     <TypePicker @bind-Value="Draft.Types" Error="@ErrorFor("types")" />
 
+    <SeasonPicker @ref="_seasons" Value="Draft.Seasons.GetValueOrDefault()" ValueChanged="seasons => Draft.Seasons = seasons">
+        <SeasonHint Lines="Draft.Lines" Value="Draft.Seasons.GetValueOrDefault()" OnUse="season => _seasons!.PickAsync(season)" />
+    </SeasonPicker>
+
     <div class="field" role="group" aria-labelledby="yield-label">
         <span id="yield-label" class="field-label">@Text["YieldField"]</span>
         <div class="field-row">
@@ -159,6 +163,8 @@ else
     private BackLink? _backLink;
 
     private DeleteRecipeDialog? _deleteDialog;
+
+    private SeasonPicker? _seasons;
 
     // A scan filled the brand and the name: the callback itself draws the page again, so the fields show them.
     private void ScanFilled()
