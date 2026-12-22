@@ -45,7 +45,7 @@
     pointer-events: none;
 }
 
-/* Two classes: `.input` comes later in this file and would reset the padding. */
+/* Two classes: `.input` (editor-fields-and-notices.css) loads later and would reset the padding. */
 .input.search-input {
     padding-left: 42px;
     padding-right: 48px;

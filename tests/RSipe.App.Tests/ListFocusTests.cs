@@ -21,4 +21,20 @@ public sealed class ListFocusTests
     {
         Assert.Null(ListFocus.Neighbour(["a"], 0));
     }
+
+    [Theory]
+    [InlineData(0, 2, 0)]
+    [InlineData(1, 2, 1)]
+    [InlineData(2, 2, 1)]
+    [InlineData(0, 0, -1)]
+    public void After_ARemovedRow_GivesTheRowInItsPlaceElseTheOneBefore(int removed, int count, int expected) =>
+        Assert.Equal(expected, ListFocus.After(removed, count));
+
+    [Theory]
+    [InlineData(true, true, true, true)]
+    [InlineData(true, false, true, false)]
+    [InlineData(false, true, true, false)]
+    [InlineData(false, true, false, true)]
+    public void UpArrow_AfterAMove_IsThePressedArrowElseTheOther(bool pressedUp, bool canMoveUp, bool canMoveDown, bool expected) =>
+        Assert.Equal(expected, ListFocus.UpArrow(pressedUp, canMoveUp, canMoveDown));
 }

@@ -1,6 +1,6 @@
 # Buttons and focus
 
-Source: the features "Editor: step spacing, Delete in the top row, ingredient synonyms" (records 1 and 2), "Bug list 2026-12-17 (c)" (record 3), "Ingredients page: Remove button on the far right" (record 4), "Drop the dots from buttons that open a question" (record 5), "Bug list 2026-12-19" (records 6 and 7), "Vibe test 2: focus follow-up bundle" (records 8 to 10) "Seen nearby: PhotoField client markup" (record 11) and "Maintenance 2026-12-22" (record 12), 2026-12-13 to 2026-12-22. Only Roel's decisions are here.
+Source: the features "Editor: step spacing, Delete in the top row, ingredient synonyms" (records 1 and 2), "Bug list 2026-12-17 (c)" (record 3), "Ingredients page: Remove button on the far right" (record 4), "Drop the dots from buttons that open a question" (record 5), "Bug list 2026-12-19" (records 6 and 7), "Vibe test 2: focus follow-up bundle" (records 8 to 10), "Seen nearby: PhotoField client markup" (record 11) and "Maintenance 2026-12-22" (record 12), 2026-12-13 to 2026-12-22. Only Roel's decisions are here.
 
 ## 1. What does the Delete button in the top row look like?
 

@@ -184,8 +184,7 @@ textarea.input {
     box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.25);
 }
 
-/* The (i) button that opens a detail: the nutrition note and source (Components/NutritionBlock.razor) and the import
-   tab's how-it-works (Pages/ImportPage.razor). One shared class, so the two cannot drift apart. Filled while open. */
+/* The (i) button that opens a detail (Components/InfoButton.razor). Filled while open. */
 .info-button {
     flex: none;
     display: inline-flex;

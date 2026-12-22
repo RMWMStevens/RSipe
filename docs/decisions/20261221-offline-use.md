@@ -1,6 +1,6 @@
 # Offline use
 
-Source: the feature "Offline use: design and build", on 2026-12-20 and 2026-12-21, from the autopilot's questions. Only Roel's decisions are here.
+Source: the feature "Offline use: design and build", on 2026-12-20 and 2026-12-21, and "Maintenance 2026-12-22" (records 11 to 14), from the autopilot's questions. Only Roel's decisions are here.
 
 ## 1. Does the app work offline also for adding recipes?
 

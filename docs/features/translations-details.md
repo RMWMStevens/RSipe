@@ -41,7 +41,7 @@ The prompt and the check share one rule ([record 13](../decisions/20261214-trans
 
 - **Dutch to English:** before the number and unit check, `TranslationCheck` reads each pond and ons of the source as grams. It knows numbers, fractions, ranges, "per", and the words een, half, kwart, driekwart, anderhalf and twee to tien. "bij ons" has no amount before it, so it is not a weight, and "onsen eieren" is the Japanese egg.
 - **English to Dutch:** pound, pounds, ounce and ounces left in are flagged; lb, lbs, oz and "fl oz" pass. When the source holds a pound or an ounce, a pond or ons with an amount is flagged, also "een half pond". "pound cake" is a name and passes.
-- **Not covered:** a weight with no amount ("a few pounds", "ponden aardappelen") is left to the model.
+- **Not covered:** a weight with no amount ("a few pounds", "ponden aardappelen") is left to the model. A whole number and a half in words ("twee en een half pond", "tweeënhalf pond") is not read as that weight, so a correct translation in grams can be flagged.
 
 ## Data
 

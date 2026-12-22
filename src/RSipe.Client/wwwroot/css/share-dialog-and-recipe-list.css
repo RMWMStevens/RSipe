@@ -262,7 +262,8 @@
 
 /*
  * The line above the cards (Pages/RecipeList.razor): how many recipes there are, and the sort button, which opens a
- * menu with the .popup-menu and .choice-option rules below (Components/RecipeSortMenu.razor). Palette variables only.
+ * menu with the .popup-menu and .choice-option rules of menus-and-settings.css (Components/RecipeSortMenu.razor).
+ * Palette variables only.
  */
 .list-head {
     display: flex;

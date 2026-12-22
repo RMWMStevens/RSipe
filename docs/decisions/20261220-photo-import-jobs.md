@@ -1,6 +1,6 @@
 # Photo import in the background
 
-Source: the feature "Photo import in the background with Home cards, up to 3 photos", 2026-12-20. Only Roel's decisions are here.
+Source: the feature "Photo import in the background with Home cards, up to 3 photos", 2026-12-20, and "Maintenance 2026-12-22" (record 12). Only Roel's decisions are here.
 
 ## 1. How does a photo import wait for the AI read?
 

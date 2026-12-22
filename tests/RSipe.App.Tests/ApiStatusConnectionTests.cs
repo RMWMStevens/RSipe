@@ -11,10 +11,9 @@ namespace RSipe.App.Tests;
 
 /// <summary>
 /// The one connection state (docs/features/connection.md): a failed call (a network error, a time-out, or a 503 or
-/// another gateway error)
-/// starts a health check, and the app counts as offline only when that check fails too; a health 200 marks it
-/// online again. The browser's own offline event marks it offline at once. A 4xx, a 503 with a problem body and
-/// an unreadable answer start no check.
+/// another gateway error) starts a health check, and the app counts as offline only when that check fails too; a
+/// health 200 marks it online again. The browser's own offline event marks it offline at once. A 4xx, a 503 with a
+/// problem body and an unreadable answer start no check.
 /// </summary>
 public sealed class ApiStatusConnectionTests
 {

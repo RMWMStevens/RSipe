@@ -1,6 +1,6 @@
 # Decisions: recipe translations
 
-Source: the features "Recipe translations" and "Seen nearby: UI and accessibility" (the design questions of 2026-12-14). How it works: [Translations](../features/translations.md).
+Source: the features "Recipe translations" and "Seen nearby: UI and accessibility" (the design questions of 2026-12-14), and "Maintenance 2026-12-22" (records 13 and 14). How it works: [Translations](../features/translations.md).
 
 ## 1. Which service translates recipes?
 
@@ -103,7 +103,7 @@ Source: the features "Recipe translations" and "Seen nearby: UI and accessibilit
 
 **Why:** one word per measure in both languages, so a program check can compare them exactly. **Undo:** cheap: a prompt line and a check rule.
 
-**Replaced by** [record 13](#13-how-do-pound-pond-ons-oz-and-lb-translate) (2026-12-22, in part): a Dutch pond and ons become grams.
+**Replaced by** [record 13](#13-how-do-pound-pond-ons-oz-and-lb-translate) (2026-12-22), in part: a Dutch pond and ons become grams.
 
 ## 10. Which direction gets the word-list check?
 

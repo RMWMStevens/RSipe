@@ -196,7 +196,7 @@
     // The history trail: each entry this page pushes keeps the address of the entry before it in its state
     // (rsipePrevious, next to Blazor's own fields), so a back button can tell when the entry before is its own
     // target and go back to it, instead of pushing the address again (Services/NavigationHistory.cs,
-    // docs/features/navigation.md). The state survives a reload. The first entry of a window, and one this script did not make, has none.
+    // docs/features/history-after-a-save.md). The state survives a reload. The first entry of a window, and one this script did not make, has none.
     function currentAddress() {
         return window.location.href.split('#')[0];
     }

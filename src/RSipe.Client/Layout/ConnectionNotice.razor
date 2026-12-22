@@ -13,7 +13,7 @@
         <div class="banner banner-retry">
             <span>@Text["NotConnected"]</span>
             <button type="button" class="round-button notice-close" aria-label="@Text["Close"]" @onclick="HideAsync"
-                    @onfocus="() => _closeFocused = true" @onblur="() => _closeFocused = false">
+                    @onfocus="() => _closeFocused = true" @onblur="CloseLeft">
                 <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" /></svg>
             </button>
         </div>
@@ -27,6 +27,8 @@
     private bool _show;
     private bool _wasUnreachable;
     private bool _closeFocused;
+    // The time passed while Close had the focus.
+    private bool _due;
     private CancellationTokenSource? _timer;
     private ElementReference _region;
 
@@ -50,13 +52,19 @@
         {
             // A new drop: show the notice again and restart its timer.
             _show = true;
+            _due = false;
             _timer?.Cancel();
             _timer = new CancellationTokenSource();
             StateHasChanged();
             try
             {
                 await Task.Delay(ShowFor, _timer.Token);
-                if (!_closeFocused)
+                if (_closeFocused)
+                {
+                    // It closes once the focus leaves Close.
+                    _due = true;
+                }
+                else
                 {
                     _show = false;
                     StateHasChanged();
@@ -90,6 +98,16 @@
     {
         _show = false;
         _closeFocused = false;
+        _due = false;
         _timer?.Cancel();
+    }
+
+    private void CloseLeft()
+    {
+        _closeFocused = false;
+        if (_due)
+        {
+            Hide();
+        }
     }
 }
