@@ -114,7 +114,7 @@ public partial class RecipePage
         }
     }
 
-    // A 401 on a call made from the page (a pin, an add, a variation's Remove) ends the member's session: the page shows
+    // A 401 on a call made from the page (a pin, an add, a variation's Remove, the share panel, the replaced note) ends the member's session: the page shows
     // what it shows for a 401 on load ("You are signed out", or the sign-in form), not the recipe.
     private void ShowSignedOut()
     {

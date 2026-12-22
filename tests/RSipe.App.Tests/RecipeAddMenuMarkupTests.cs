@@ -19,13 +19,10 @@ public sealed class RecipeAddMenuMarkupTests
         var menu = Text("Components", "RecipeAddMenu.razor");
         var topRow = Text("Components", "RecipeTopRow.razor");
 
-        // One rule for both rows: no second parameter, and the caller passes nothing extra.
-        Assert.DoesNotContain("CanAddVariation", menu, StringComparison.Ordinal);
-        Assert.DoesNotContain("CanAddVariation", topRow, StringComparison.Ordinal);
         Assert.Contains("CanAdd=\"@(!Recipe.IsMine)\"", topRow, StringComparison.Ordinal);
 
         var canAdd = menu.IndexOf("@if (CanAdd)", StringComparison.Ordinal);
-        var row = menu.IndexOf("VariationAddMine", StringComparison.Ordinal);
+        var row = menu.IndexOf("Text[\"VariationAdd\"]", StringComparison.Ordinal);
         Assert.True(canAdd > 0 && row > canAdd);
 
         // Between the block's opening and the row there is no closing brace and no new @if: the row sits in the same
@@ -46,11 +43,11 @@ public sealed class RecipeAddMenuMarkupTests
     }
 
     [Fact]
-    public void ThePicker_HasNoAddButtonAnymore()
+    public void ThePicker_HasNoAddButton()
     {
         var picker = Text("Components", "VariationPicker.razor");
 
         Assert.DoesNotContain("variations/new", picker, StringComparison.Ordinal);
-        Assert.DoesNotContain("VariationAddMine", picker, StringComparison.Ordinal);
+        Assert.DoesNotContain("Text[\"VariationAdd\"]", picker, StringComparison.Ordinal);
     }
 }

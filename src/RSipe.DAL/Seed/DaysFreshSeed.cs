@@ -1,3 +1,4 @@
+using System.Globalization;
 using Microsoft.EntityFrameworkCore.Migrations;
 
 namespace RSipe.DAL.Seed;
@@ -43,7 +44,7 @@ public static class DaysFreshSeed
     public static IReadOnlyList<DaysFreshSeedRow> Parse(string csv, string source) =>
         SeedCsv.Parse(csv, source, Header, 3, (fields, line) =>
         {
-            if (!int.TryParse(fields[1], System.Globalization.NumberStyles.None, System.Globalization.CultureInfo.InvariantCulture, out var days) || days is < 0 or > 60)
+            if (!int.TryParse(fields[1], NumberStyles.None, CultureInfo.InvariantCulture, out var days) || days is < 0 or > 60)
                 throw new InvalidDataException($"{source}, line {line}: days_fresh '{fields[1]}' is not a whole number from 0 to 60.");
             if (fields[2].Length == 0)
                 throw new InvalidDataException($"{source}, line {line}: the source is empty.");

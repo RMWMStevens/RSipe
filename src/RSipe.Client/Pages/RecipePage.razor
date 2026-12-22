@@ -106,7 +106,7 @@ else
         <TranslationNotice Source="_source!" OnChanged="TranslationChanged" />
         @if (_source?.ReplacedIngredients is { Count: > 0 } replaced && !_fromCopy)
         {
-            <ReplacedNotice RecipeId="recipe.Id" Notes="replaced" OnClosed="FocusTitleAsync" />
+            <ReplacedNotice RecipeId="recipe.Id" Notes="replaced" OnClosed="FocusTitleAsync" OnSessionEnded="ShowSignedOut" />
         }
         @if (_applied?.VariationName is { } variationName)
         {
@@ -122,7 +122,7 @@ else
 
     @* The page under the head: on a wide screen one row of the tiles, the Variation picker and Start, then the left
        column (the pills, the nutrition, the food rule notices, the ingredients) beside the steps (css/wide-layout.css).
-       Otherwise one after the other, and as before on paper (css/print.css). *@
+       Otherwise, and on paper, one after the other (css/print.css). *@
     <div class="recipe-body">
     @* The tiles and the servings line sit in one row on paper (css/print.css). *@
     <div class="@(_afterKnown ? "recipe-facts no-enter" : "recipe-facts")">
@@ -247,6 +247,6 @@ else
 
     @if (!recipe.IsDraft)
     {
-        <ShareDialog @ref="_share" RecipeId="recipe.Id" RecipeName="@recipe.Name" AuthorName="@recipe.AuthorName" />
+        <ShareDialog @ref="_share" RecipeId="recipe.Id" RecipeName="@recipe.Name" AuthorName="@recipe.AuthorName" OnSessionEnded="ShowSignedOut" />
     }
 }

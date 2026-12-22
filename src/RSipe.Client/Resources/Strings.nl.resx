@@ -1503,7 +1503,7 @@
   <data name="VariationNeedsUpdate" xml:space="preserve">
     <value>Moet worden bijgewerkt</value>
   </data>
-  <data name="VariationAddMine" xml:space="preserve">
+  <data name="VariationAdd" xml:space="preserve">
     <value>Voeg een variant toe</value>
   </data>
   <data name="CodeCheckNo" xml:space="preserve">
