@@ -54,7 +54,24 @@ public sealed class PendingPhotoStore(BrowserStorage storage, IPhotoFiles files)
         return false;
     }
 
-    /// <summary>The kept photo, ready to show and to send, or <see langword="null"/> when its bytes are gone.</summary>
+    /// <summary>As <see cref="OpenAsync"/>, to show it: a read that fails gives no preview now, and keeps the photo.</summary>
+    public async Task<(string Handle, string PreviewUrl)?> PreviewAsync(PendingPhoto photo)
+    {
+        try
+        {
+            return await OpenAsync(photo);
+        }
+        catch (Exception exception)
+        {
+            ClientErrorLogger.ReportHandled($"Showing a kept photo failed: {exception.Message}", exception.ToString());
+            return null;
+        }
+    }
+
+    /// <summary>
+    /// The kept photo, ready to show and to send, or <see langword="null"/> when its bytes are gone. Throws when the browser
+    /// can't read them.
+    /// </summary>
     public async Task<(string Handle, string PreviewUrl)?> OpenAsync(PendingPhoto photo)
     {
         if (_open.TryGetValue(photo.Key, out var open))
@@ -83,12 +100,9 @@ public sealed class PendingPhotoStore(BrowserStorage storage, IPhotoFiles files)
     /// <summary>Another member signed in: the last one's photos go.</summary>
     public Task KeepOnlyAsync(int member) => RemoveAsync(photo => photo.Member != member && photo.Member != 0);
 
-    /// <summary>Drops every kept photo.</summary>
+    /// <summary>Drops every kept photo, also bytes the list does not name, such as after a delete that failed.</summary>
     public async Task ClearAsync()
     {
-        if (Read().Count == 0)
-            return;
-
         await RemoveAsync(photo => true);
         await DiscardAsync("");
     }

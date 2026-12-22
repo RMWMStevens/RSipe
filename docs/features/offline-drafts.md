@@ -36,11 +36,11 @@ sequenceDiagram
 
 ## A change that waits
 
-While a save of a recipe on the server waits, or is refused, the recipe page, cooking mode and the shopping list show the typed version (`DeviceView.Over`, laid over the server's answer or the copy at each read). Photos, the pin and what other members added stay the server's. What the server and the copy keep does not change ([record 16](../decisions/20261221-offline-use.md)).
+While a save of a recipe on the server waits, or is refused, the recipe page, cooking mode and the shopping list show the typed version (`DeviceView.Over`, laid over the server's answer or the copy at each read). Photos, the pin and what other members added stay the server's; their [variations](contributed-variations.md) point at lines and steps by position, so they are left out while the edit changes those. What the server and the copy keep does not change ([record 16](../decisions/20261221-offline-use.md)).
 
 ## A recipe that changed elsewhere
 
-A 409 keeps the device's version and asks on the recipe page and in the editor (`ConflictChoice`). Both buttons need a connection.
+A 409 keeps the device's version and asks on the recipe page and in the editor (`ConflictChoice`). Both buttons need a connection; a "Keep mine" that fails while online says so.
 
 ```mermaid
 flowchart LR
@@ -54,9 +54,9 @@ A second 409, from a save made between the read and the send, asks again.
 
 ## A dish photo
 
-A dish photo picked without a connection, or whose upload gets no answer, is kept on the device when the recipe is saved. The recipe page and the editor show it with "Photo not sent yet". It is sent after the recipe is on the server and no save of it waits, and tried again like a save. A photo the server refuses stays on the device, with the reason on the recipe page, until the member picks another or removes it. "Remove photo" on a waiting photo drops only that one.
+A picked dish photo is kept on the device when the recipe is saved, before the save is sent. The recipe page and the editor show it with "Photo not sent yet". It is sent after the recipe is on the server and no save of it waits, and tried again like a save; after the server's photo limit (429), or a read that fails, photos wait 15 minutes. A photo the server refuses stays on the device, with the reason on the recipe page and in the editor, until the member picks another or removes it. "Remove photo" on a waiting photo drops only that one, after an upload that is under way.
 
-The package photo, and removing a saved photo, need a connection.
+When the browser can't keep the photo, the editor sends it itself after the save. The package photo, and removing a saved photo, need a connection. Both wait for an upload that is under way, so an older photo never lands after them.
 
 ## Typing
 
@@ -92,9 +92,9 @@ An answer that was on its way during such a change is shown but not kept. A new 
 
 ## Signing out
 
-A sign-out on a device with unsent work asks first, with the number of recipes, and "Sign out and delete". "Delete my account" and a login that was turned off delete it too.
+A sign-out on a device with unsent work asks first, with the number of recipes, and "Sign out and delete". "Delete my account" deletes it too.
 
-A session that ends by itself (a sign-out on all devices, 180 days without use) keeps it ([record 15](../decisions/20261221-offline-use.md)): it is set aside, shown to nobody, and comes back when the same member signs in again. A sign-in as another member deletes it.
+A session that ends by itself (a sign-out on all devices, 180 days without use, a login that was turned off) keeps it ([record 15](../decisions/20261221-offline-use.md)): it is set aside, shown to nobody, and comes back when the same member signs in again. A sign-in as another member deletes it.
 
 The connection icon's panel says how many recipes wait.
 

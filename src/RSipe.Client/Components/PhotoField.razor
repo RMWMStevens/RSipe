@@ -39,6 +39,10 @@
     {
         <p class="note">@Text["PhotoWaits"]</p>
     }
+    else if (Slot.Waiting is { Refused: true })
+    {
+        <p class="notice notice-warning">@Text["PhotoRefused"]</p>
+    }
     else if (Slot.Waiting is not null)
     {
         <p class="note">@Text["PhotoNotSentYet"]</p>

@@ -137,10 +137,12 @@ else
     private int _tab;
     private readonly Dictionary<int, ElementReference> _tabs = [];
 
-    // The newest version may have fewer variations, so it opens on the original.
+    // Another version may have fewer variations, so it opens on the original.
+    protected override void CloseOpenForms() => _tab = 0;
+
     private async Task ReloadAsync()
     {
-        _tab = 0;
+        CloseOpenForms();
         await LoadNewestAsync();
     }
 

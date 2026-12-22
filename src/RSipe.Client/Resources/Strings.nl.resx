@@ -112,7 +112,7 @@
     <value>Hiervoor is een verbinding nodig.</value>
   </data>
   <data name="OfflineWorks" xml:space="preserve">
-    <value>Je kunt de recepten lezen die op dit apparaat zijn bewaard, ze koken, de boodschappenlijst gebruiken en nieuwe recepten maken. Wat je maakt wordt verstuurd zodra er verbinding is. Een eerder opgeslagen recept wijzigen vraagt een verbinding.</value>
+    <value>Je kunt de recepten lezen die op dit apparaat zijn bewaard, ze koken, de boodschappenlijst gebruiken en recepten maken en wijzigen. Wat je opslaat wordt verstuurd zodra er verbinding is.</value>
   </data>
   <data name="OfflineWaitingNone" xml:space="preserve">
     <value>Er staan geen wijzigingen klaar om te versturen.</value>
@@ -124,7 +124,7 @@
     <value>Er staan {0} wijzigingen klaar om te versturen.</value>
   </data>
   <data name="OfflineEditing" xml:space="preserve">
-    <value>Je hebt geen verbinding. Voor foto's, de scanner en publiceren is verbinding nodig. Wat je opslaat blijft op dit apparaat en wordt later verstuurd.</value>
+    <value>Je hebt geen verbinding. Voor de foto van de verpakking, een opgeslagen foto verwijderen, de scanner en publiceren is verbinding nodig. Wat je opslaat blijft op dit apparaat en wordt later verstuurd.</value>
   </data>
   <data name="SavedOnDevice" xml:space="preserve">
     <value>Op dit apparaat opgeslagen. Het wordt verstuurd zodra er verbinding is.</value>

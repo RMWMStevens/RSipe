@@ -181,7 +181,7 @@ public partial class RecipePage
             return;
         }
 
-        var open = await Photos.OpenAsync(photo);
+        var open = await Photos.PreviewAsync(photo);
         if (id != Id || _disposed)
             return;
 

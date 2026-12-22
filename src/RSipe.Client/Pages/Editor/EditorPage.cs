@@ -145,9 +145,9 @@ public abstract class EditorPage : ComponentBase, IDisposable
     private async Task ShowWaitingPhotoAsync()
     {
         var shown = Editor.Dish.Waiting;
-        if (Editor.Id is { } id && Photos.Find(id, Account.MemberId) is { } photo && await Photos.OpenAsync(photo) is { } open)
+        if (Editor.Id is { } id && Photos.Find(id, Account.MemberId) is { } photo && await Photos.PreviewAsync(photo) is { } open)
         {
-            Editor.Dish.Waiting = (open.PreviewUrl, photo.Width, photo.Height);
+            Editor.Dish.Waiting = (open.PreviewUrl, photo.Width, photo.Height, photo.Refused);
         }
         else
         {
@@ -166,7 +166,7 @@ public abstract class EditorPage : ComponentBase, IDisposable
         Editor.Dish.Waiting = null;
         if (Editor.Id is { } id)
         {
-            await Photos.RemoveAsync(id);
+            await Outbox.RemoveWaitingPhotoAsync(id);
         }
     }
 
@@ -310,11 +310,17 @@ public abstract class EditorPage : ComponentBase, IDisposable
         await ShowWaitingPhotoAsync();
     }
 
+    /// <summary>Closes what the page has open of the recipe's parts, before another version of it takes their place.</summary>
+    protected virtual void CloseOpenForms()
+    {
+    }
+
     /// <summary>After "Keep mine" or "Keep the other" on a recipe that changed on another device.</summary>
     protected async Task PickedAsync(bool keptMine)
     {
         if (!keptMine)
         {
+            CloseOpenForms();
             await LoadAsync();
             return;
         }
@@ -395,8 +401,11 @@ public abstract class EditorPage : ComponentBase, IDisposable
                 _newId = kept;
             }
 
-            // A new pick or a removal takes the place of a photo that still waits, so an older one is never sent after it.
-            if (Editor.Dish.HasPending)
+            // The picked dish photo is kept before the save is sent: a session that ends or a refused save then loses
+            // neither. Outbox sends it once the recipe is on the server.
+            var photoKept = await KeepDishPhotoAsync();
+            // Not kept: the editor sends the pick or the removal itself, and an older kept photo must not land after it.
+            if (!photoKept && Editor.Dish.HasPending)
             {
                 await RemoveWaitingPhotoAsync();
             }
@@ -446,12 +455,7 @@ public abstract class EditorPage : ComponentBase, IDisposable
     // No answer: the save waits on the device and goes by itself. Returns true when the page can go on as after a save.
     private async Task<bool> WaitsOnDeviceAsync(bool toPublish)
     {
-        // The dish photo waits on the device with the save. A box photo, or a removal, needs the server.
-        if (Device.IsKept)
-        {
-            await KeepDishPhotoAsync();
-        }
-
+        // The dish photo is kept already. A box photo, or a removal, needs the server.
         Message = !Device.IsKept ? Text["NotKept"].Value
             : Editor.Dish.HasPending || Editor.Box.HasPending ? Text["PhotoNeedsConnection"].Value
             : toPublish ? Text["PublishNeedsConnection"].Value
@@ -560,21 +564,15 @@ public abstract class EditorPage : ComponentBase, IDisposable
         var id = Editor.Id!.Value;
         if (slot.PickedHandle is { } handle)
         {
-            var sent = await Recipes.PutPhotoAsync(id, slot.Kind, handle);
+            var sent = await Outbox.AfterPhotoSendsAsync(() => Recipes.PutPhotoAsync(id, slot.Kind, handle));
             if (sent.IsOk)
             {
                 slot.Done(sent.Value);
             }
-            else if (slot == Editor.Dish && sent.Outcome is ApiOutcome.Failed or ApiOutcome.Unavailable or ApiOutcome.TooMany && await KeepDishPhotoAsync())
-            {
-                // Kept on the device: it goes by itself, so there is nothing to ask the member.
-                Outbox.RetryLater();
-                return null;
-            }
             return sent.IsOk ? null : await PhotoMessageForAsync(sent.Outcome, slot);
         }
 
-        var deleted = await Recipes.DeletePhotoAsync(id, slot.Kind);
+        var deleted = await Outbox.AfterPhotoSendsAsync(() => Recipes.DeletePhotoAsync(id, slot.Kind));
         if (deleted.IsOk)
         {
             slot.Done(null);

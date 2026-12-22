@@ -42,6 +42,8 @@ internal static class DeviceView
     /// <summary>
     /// The server's recipe with the save that waits on the device laid over it, so the member reads and cooks what they typed.
     /// Photos, the pin and what other members added stay the server's. Never kept: it is made again at each read.
+    /// A contributed variation points at lines and steps by position, so it is left out while the edit changes those: the
+    /// server fits it again when the save lands.
     /// </summary>
     public static RecipeDetails Over(RecipeDetails recipe, DeviceRecipe kept)
     {
@@ -68,10 +70,17 @@ internal static class DeviceView
                 : line)],
             Steps = edit.Steps,
             Variations = edit.Variations,
+            ContributedVariations = SamePositions(recipe, edit) ? recipe.ContributedVariations : [],
             Translated = null,
             ContentStamp = Waiting,
         };
     }
+
+    // What a contributed variation keeps a copy of: each line's ingredient, amount and unit, and each step's text.
+    private static bool SamePositions(RecipeDetails server, RecipeDetails edit) =>
+        server.Ingredients.Select(line => (line.Ingredient.Id, line.Amount, line.Unit))
+            .SequenceEqual(edit.Ingredients.Select(line => (line.Ingredient.Id, line.Amount, line.Unit)))
+        && server.Steps.Select(step => step.Text.Trim()).SequenceEqual(edit.Steps.Select(step => step.Text.Trim()));
 
     public static RecipeSummary Summary(DeviceRecipe kept)
     {

@@ -17,6 +17,10 @@
     {
         <p class="note">@Text["NeedsConnection"]</p>
     }
+    else if (_failed)
+    {
+        <p>@Text["SaveFailed"]</p>
+    }
 </div>
 <dialog id="@DialogId" class="share-dialog delete-dialog" role="alertdialog" aria-labelledby="keep-other-title" aria-describedby="keep-other-text" @onclick="Close">
     <div class="delete-body" @onclick:stopPropagation="true">
@@ -33,6 +37,7 @@
     private const string DialogId = "keep-other-dialog";
 
     private bool _busy;
+    private bool _failed;
 
     [Parameter, EditorRequired]
     public int Id { get; set; }
@@ -56,7 +61,10 @@
             return;
 
         _busy = true;
-        await Outbox.KeepMineAsync(Id);
+        _failed = false;
+        var result = await Outbox.KeepMineAsync(Id);
+        // A read or send that failed while online leaves the notice as it is, so it says so.
+        _failed = result.Outcome is ApiOutcome.Failed or ApiOutcome.Unavailable or ApiOutcome.TooMany;
         _busy = false;
         await OnPicked.InvokeAsync(true);
     }

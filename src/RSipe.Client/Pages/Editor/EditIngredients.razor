@@ -395,10 +395,15 @@ else
         _focus = $"#line-{group.Start}";
     }
 
-    private async Task ReloadAsync()
+    protected override void CloseOpenForms()
     {
         CloseForm();
         _variations?.Close();
+    }
+
+    private async Task ReloadAsync()
+    {
+        CloseOpenForms();
         await LoadNewestAsync();
     }
 

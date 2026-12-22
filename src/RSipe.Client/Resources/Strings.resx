@@ -112,7 +112,7 @@
     <value>This needs a connection.</value>
   </data>
   <data name="OfflineWorks" xml:space="preserve">
-    <value>You can read the recipes kept on this device, cook them, use the shopping list and make new recipes. What you make is sent when there is a connection. Changing a recipe you saved earlier needs a connection.</value>
+    <value>You can read the recipes kept on this device, cook them, use the shopping list, and make and change recipes. What you save is sent when there is a connection.</value>
   </data>
   <data name="OfflineWaitingNone" xml:space="preserve">
     <value>No changes are waiting to send.</value>
@@ -124,7 +124,7 @@
     <value>{0} changes are waiting to send.</value>
   </data>
   <data name="OfflineEditing" xml:space="preserve">
-    <value>You are not connected. Photos, the scanner and publishing need a connection. What you save stays on this device and is sent later.</value>
+    <value>You are not connected. The package photo, removing a saved photo, the scanner and publishing need a connection. What you save stays on this device and is sent later.</value>
   </data>
   <data name="SavedOnDevice" xml:space="preserve">
     <value>Saved on this device. It is sent when there is a connection.</value>

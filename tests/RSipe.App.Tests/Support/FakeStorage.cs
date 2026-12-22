@@ -15,5 +15,22 @@ internal sealed class FakeStorage : BrowserStorage
         return _items.GetValueOrDefault(key);
     }
 
-    public override void Set(string key, string value) => _items[key] = value;
+    /// <summary>The characters it holds: a write that would pass it is refused, as a full storage does.</summary>
+    public int? Capacity { get; set; }
+
+    public int Size => _items.Sum(item => item.Value.Length);
+
+    /// <summary>A key whose writes are refused.</summary>
+    public string? Refused { get; set; }
+
+    public override void Set(string key, string value)
+    {
+        if (key == Refused)
+            return;
+
+        if (Capacity is { } capacity && Size - _items.GetValueOrDefault(key, "").Length + value.Length > capacity)
+            return;
+
+        _items[key] = value;
+    }
 }

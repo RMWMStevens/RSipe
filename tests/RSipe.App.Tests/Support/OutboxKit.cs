@@ -29,7 +29,7 @@ internal sealed class OutboxKit
         Timers = new StepTimerService(Storage, NullLogger<StepTimerService>.Instance);
         Kept = new KeptIngredients(Storage, Clock);
         var recipes = new RecipeApi(http, NullLogger<RecipeApi>.Instance, memory, RecipeKit.Eating(http), RecipeKit.Status(), Kept);
-        var copies = new RecipeCopies(recipes, copyStore, list, Status, memory, Account, Store);
+        var copies = Copies = new RecipeCopies(recipes, copyStore, list, Status, memory, Account, Store);
         Outbox = new Outbox(
             Store,
             recipes,
@@ -76,6 +76,8 @@ internal sealed class OutboxKit
     public KeptIngredients Kept { get; }
 
     public Outbox Outbox { get; }
+
+    public RecipeCopies Copies { get; }
 
     /// <summary>Types a recipe with the name <paramref name="name"/> in the editor and saves it to the device, as the editor does.</summary>
     public int Keep(string name, int? id = null, int version = 0)

@@ -406,6 +406,49 @@ public sealed class SessionEndTests
         Assert.Equal("off", _storage.Get("rsipe.account"));
     }
 
+    [Fact]
+    public async Task LoginOffAsync_KeepsUnsentWork_ForTheMembersNextSignIn()
+    {
+        _account.SignedIn(new Me(7, "Ann", "ann@example.com", UserRole.Member));
+        var device = RecipeKit.Device(_storage);
+        device.Put(new DeviceRecipe { Id = -1, Form = StoredForm.Of(new RecipeDraft { Name = "Soup" }) });
+        await _photos.KeepAsync(-1, 7, "1", 800, 600);
+
+        await _account.LoginOffAsync();
+
+        Assert.Empty(device.All);
+        _account.SignedIn(new Me(7, "Ann", "ann@example.com", UserRole.Member));
+        Assert.Single(device.All);
+        Assert.Single(_photos.All);
+    }
+
+    [Fact]
+    public void SetAside_WithRoomForOneCopyOnly_KeepsTheRecipes()
+    {
+        var device = RecipeKit.Device(_storage);
+        device.Put(new DeviceRecipe { Id = -1, Form = StoredForm.Of(new RecipeDraft { Name = new string('a', 2000) }) });
+        _storage.Capacity = _storage.Size + 500;
+
+        device.SetAside(7);
+        device.TakeBack(7);
+
+        Assert.Single(device.All);
+    }
+
+    [Fact]
+    public void TakeBack_WhenTheWriteIsRefused_KeepsThemAside()
+    {
+        var device = RecipeKit.Device(_storage);
+        device.Put(new DeviceRecipe { Id = -1, Form = StoredForm.Of(new RecipeDraft { Name = new string('a', 2000) }) });
+        device.SetAside(7);
+        var aside = _storage.Get("rsipe.drafts.aside");
+        _storage.Refused = "rsipe.drafts";
+
+        device.TakeBack(7);
+
+        Assert.Equal(aside, _storage.Get("rsipe.drafts.aside"));
+    }
+
     [Theory]
     [InlineData(null)]
     [InlineData("off")]

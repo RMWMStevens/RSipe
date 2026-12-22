@@ -215,13 +215,14 @@ public sealed class AccountStore(
 
     /// <summary>
     /// For a 404 on <c>/api/v1/me</c>: the login is off on the server. A member who was signed in on this device is forgotten
-    /// as <see cref="SignedOutAsync"/> does; from any other state nothing is left to forget.
+    /// as <see cref="SignedOutAsync"/> does, but their unsent work stays, as the member did not choose to lose it; from any
+    /// other state nothing is left to forget.
     /// </summary>
     public async Task LoginOffAsync()
     {
         if (IsSignedIn)
         {
-            await ForgetAsync(keepUnsent: false);
+            await ForgetAsync(keepUnsent: true);
             Role = UserRole.Member;
         }
 

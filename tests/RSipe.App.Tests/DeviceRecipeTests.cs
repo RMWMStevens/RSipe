@@ -56,7 +56,7 @@ public sealed class DeviceRecipeTests
     }
 
     [Fact]
-    public async Task GetAsync_ForARecipeWithAWaitingEdit_ShowsTheEdit()
+    public void Remembered_ForARecipeWithAWaitingEdit_ShowsTheEdit()
     {
         var store = RecipeKit.Device(out var storage);
         var save = new RecipeSave("Soup", null, RecipeTypes.Dinner, 4, YieldUnit.People, null, StepLayout.OneList, SourceKind.Own, null, null, null, 3, [], []);
@@ -71,6 +71,36 @@ public sealed class DeviceRecipeTests
         // The stamp that says the device laid its edit over the server's recipe (DeviceView.Waiting).
         Assert.Equal(-1, shown?.ContentStamp);
         Assert.Equal(3, shown?.Version);
+    }
+
+    [Theory]
+    [InlineData(false, 1)]
+    [InlineData(true, 0)]
+    public void Remembered_ForARecipeWithAWaitingEdit_KeepsTheShopDataAndWhatOthersAddedWhileItFits(bool lineAdded, int contributed)
+    {
+        var draft = new RecipeDraft { Name = "Soup", YieldText = "4", Language = "en" };
+        if (lineAdded)
+        {
+            draft.Lines.Add(new LineDraft { AmountText = "1", Unit = Unit.Gram, Ingredient = new IngredientName(2, null, null, "Salt", null) });
+        }
+        var lentils = new IngredientName(1, null, null, "Lentils", null);
+        draft.Lines.Add(new LineDraft { AmountText = "200", Unit = Unit.Gram, Ingredient = lentils });
+        var store = RecipeKit.Device(out var storage);
+        var save = new RecipeSave("Soup", null, RecipeTypes.Dinner, 4, YieldUnit.People, null, StepLayout.OneList, SourceKind.Own, null, null, null, 3, [], []);
+        store.Put(new DeviceRecipe { Id = 7, Form = StoredForm.Of(draft), Queued = save, Version = 3 });
+        var server = RecipeKit.Details(7, version: 3) with
+        {
+            Ingredients = [new RecipeIngredientLine(200, Unit.Gram, lentils, null, null, false, IsStaple: true)],
+            ContributedVariations = [new ContributedVariation(1, "Ben", false, false, false, new RecipeVariation("Hot", [], []), [])],
+        };
+        var memory = new RecipeMemory();
+        memory.Put(server, memory.Generation);
+        var copies = new RecipeCopies(null!, null!, new RecipeListStore(storage), null!, memory, RecipeKit.Account(storage), store);
+
+        var shown = copies.Remembered(7)!;
+
+        Assert.True(shown.Ingredients[^1].IsStaple);
+        Assert.Equal(contributed, shown.ContributedVariations.Count);
     }
 
     [Fact]

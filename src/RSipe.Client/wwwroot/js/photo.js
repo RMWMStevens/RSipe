@@ -3,8 +3,8 @@
 // .NET holds a handle, and asks for the preview and the upload by it. The photo import (Photo tab of the
 // import page) keeps the picked files here by handle, one per page, and sends them as one to three JPEGs
 // of one recipe when .NET asks; .NET owns the list and the order. An ES module that .NET imports
-// with JSHost.ImportAsync when page 1 of the editor opens or the member picks the first photo of an import
-// (Services/PhotoScript.cs), so a start on another page loads nothing of it. tests/js/photo.test.mjs tests it, with fakes for the browser.
+// with JSHost.ImportAsync when page 1 of the editor opens, the member picks the first photo of an import, or a
+// kept photo is shown, sent or deleted (Services/PhotoScript.cs), so a start with none loads nothing of it. tests/js/photo.test.mjs tests it, with fakes for the browser.
 //
 // The limits repeat RSipe.Lib's PhotoLimits; the server checks them again (JpegCheck).
 
@@ -19,9 +19,11 @@ export const BUNDLE_TYPE = 'application/vnd.rsipe.photo';
 export const IMPORT_TYPE = 'application/vnd.rsipe.import-photos';
 export const IMPORT_BYTES = { 1: 800 * 1024, 2: 480 * 1024, 3: 320 * 1024 };
 
-// Tried from the best quality down; when even the last is too big, the picture shrinks and the steps run again.
+// The photos that wait to be sent (Services/PendingPhotoStore.cs).
 const PENDING_DB = 'rsipe-pending-photos';
 const PENDING_STORE = 'photos';
+
+// Tried from the best quality down; when even the last is too big, the picture shrinks and the steps run again.
 const QUALITIES = [0.85, 0.75, 0.65, 0.55, 0.45, 0.35];
 const SHRINK = 0.85;
 const MAX_SHRINKS = 6;
@@ -288,22 +290,18 @@ export function create(env) {
         },
 
         // Reads a kept photo back as a prepared one. Returns the handle and the preview address, separated by a tab, or ""
-        // when the device has none under the key.
+        // when the device has none under the key. Rejects when the read fails: the app then keeps the photo.
         async restore(key) {
-            try {
-                const body = await pending('readonly', store => store.get(key));
-                if (!body) {
-                    return '';
-                }
-
-                const length = new DataView(body.buffer, body.byteOffset).getUint32(0, false);
-                const previewUrl = env.URL.createObjectURL(new Blob([body.subarray(4, 4 + length)], { type: 'image/jpeg' }));
-                const handle = String(++lastHandle);
-                items.set(handle, { body, previewUrl });
-                return handle + '\t' + previewUrl;
-            } catch {
+            const body = await pending('readonly', store => store.get(key));
+            if (!body) {
                 return '';
             }
+
+            const length = new DataView(body.buffer, body.byteOffset).getUint32(0, false);
+            const previewUrl = env.URL.createObjectURL(new Blob([body.subarray(4, 4 + length)], { type: 'image/jpeg' }));
+            const handle = String(++lastHandle);
+            items.set(handle, { body, previewUrl });
+            return handle + '\t' + previewUrl;
         },
 
         // Deletes the kept photo under the key, or every kept photo for an empty key.

@@ -101,23 +101,32 @@ public sealed class DeviceRecipeStore(BrowserStorage storage, ILogger<DeviceReci
         aside.Owner = owner;
         aside.Items.RemoveAll(recipe => data.Items.Any(other => other.Id == recipe.Id));
         aside.Items.AddRange(data.Items);
-        storage.Set(AsideKey, Json(aside));
-        // The counter stays, so no negative id is used twice.
+        var json = Json(aside);
+        // Cleared first, so a full storage has room for the set-aside copy. The counter stays, so no negative id is used twice.
         Update(current => current.Items.Clear());
+        storage.Set(AsideKey, json);
+        if (storage.Get(AsideKey) != json)
+        {
+            ClientErrorLogger.ReportHandled("Setting the unsent recipes aside failed: the browser refused the write.", null);
+        }
     }
 
     /// <summary>The member signed in: their set-aside recipes come back, another member's are dropped.</summary>
     public void TakeBack(int member)
     {
-        if (Aside() is { } aside && aside.Owner == member)
-        {
-            Update(data => data.Items.AddRange(aside.Items.Where(recipe => data.Items.All(other => other.Id != recipe.Id))));
-            // A write the browser refused: they stay aside for the next try.
-            if (!IsKept)
-                return;
-        }
-
+        var raw = storage.Get(AsideKey);
+        var aside = Aside();
+        // Cleared first, so a full storage has room for them.
         storage.Set(AsideKey, "");
+        if (aside is null || aside.Owner != member)
+            return;
+
+        Update(data => data.Items.AddRange(aside.Items.Where(recipe => data.Items.All(other => other.Id != recipe.Id))));
+        // A write the browser refused: they stay aside for the next try.
+        if (!IsKept)
+        {
+            storage.Set(AsideKey, raw!);
+        }
     }
 
     private DeviceRecipes? Aside()

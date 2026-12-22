@@ -29,12 +29,17 @@ public sealed class Outbox(
 {
     public static readonly TimeSpan RetryDelay = TimeSpan.FromSeconds(30);
 
+    /// <summary>How long kept photos wait after the server's photo limit, so the same bytes are not uploaded again and again.</summary>
+    public static readonly TimeSpan PhotoPause = TimeSpan.FromMinutes(15);
+
     private readonly TimeProvider _time = time ?? TimeProvider.System;
     private readonly SemaphoreSlim _gate = new(1, 1);
     private readonly CancellationTokenSource _disposed = new();
     // Its own gate: a photo upload has no time limit, and saves must not wait for it.
     private readonly SemaphoreSlim _photoGate = new(1, 1);
     private bool _photosAgain;
+    // Set after a 429, whose answer to an upload holds no wait time, and after a photo that could not be read.
+    private DateTimeOffset _photosPausedUntil;
     private bool _started;
     private bool _wasUnreachable;
     private bool _isConfirmed;
@@ -175,16 +180,37 @@ public sealed class Outbox(
         }
     }
 
-    /// <summary>Sends what waits again after <see cref="RetryDelay"/>, for a photo that was just kept after a failed upload.</summary>
-    public void RetryLater()
+    /// <summary>
+    /// Runs a photo call once no kept photo is being sent, so an older photo can't land after it.
+    /// </summary>
+    public async Task<T> AfterPhotoSendsAsync<T>(Func<Task<T>> call)
     {
-        _failedAt = _time.GetUtcNow();
-        _ = RetryAsync();
+        await _photoGate.WaitAsync();
+        try
+        {
+            return await call();
+        }
+        finally
+        {
+            _photoGate.Release();
+            if (_photosAgain)
+            {
+                _ = SendPhotosAsync();
+            }
+        }
     }
+
+    /// <summary>Drops the photo that waits for the recipe. One that is being sent lands first.</summary>
+    public Task RemoveWaitingPhotoAsync(int recipeId) => AfterPhotoSendsAsync(async () =>
+    {
+        await photos.RemoveAsync(recipeId);
+        return true;
+    });
 
     /// <summary>
     /// Sends the signed-in member's kept photos, each once its recipe is on the server and no save of it waits. A photo that
-    /// gets no answer is tried again with the next retry.
+    /// gets no answer is tried again with the next retry; after a 429, or a photo the browser can't read, all wait
+    /// <see cref="PhotoPause"/>.
     /// </summary>
     public async Task SendPhotosAsync()
     {
@@ -225,35 +251,58 @@ public sealed class Outbox(
     private async Task<bool> SendPhotosHeldAsync()
     {
         var sent = false;
+        if (_time.GetUtcNow() < _photosPausedUntil)
+            return sent;
+
         foreach (var photo in photos.All.ToList())
         {
             if (status.IsUnreachable || (account.Me is null && !account.IsOff))
                 break;
 
+            // The new recipe landed while its photo was being kept: the photo still has the id from before.
+            if (photo.RecipeId < 0 && store.SentAs(photo.RecipeId) is { } sentAs)
+            {
+                photos.Move(photo.RecipeId, sentAs);
+            }
+
             // The recipe goes first. A negative id is not on the server yet.
             if (photo.Refused || photo.Member != (account.MemberId ?? 0) || photo.RecipeId < 0 || store.Find(photo.RecipeId) is { IsUnsent: true })
                 continue;
 
-            if (await photos.OpenAsync(photo) is not { } file)
+            (string Handle, string PreviewUrl)? file;
+            try
+            {
+                file = await photos.OpenAsync(photo);
+            }
+            catch (Exception exception)
+            {
+                // A read that fails says nothing about the photo: it stays for a later try.
+                ClientErrorLogger.ReportHandled($"Reading a kept photo failed: {exception.Message}", exception.ToString());
+                PausePhotos();
+                return sent;
+            }
+
+            if (file is not { } open)
             {
                 await photos.RemoveKeyAsync(photo.Key);
                 continue;
             }
 
-            var result = await recipes.PutPhotoAsync(photo.RecipeId, PhotoKind.Dish, file.Handle, photoFiles.UploadAsync);
+            var result = await recipes.PutPhotoAsync(photo.RecipeId, PhotoKind.Dish, open.Handle, photoFiles.UploadAsync);
             switch (result.Outcome)
             {
                 case ApiOutcome.Ok:
-                    await photos.RemoveKeyAsync(photo.Key);
+                    // Before the removal, which makes the pages draw again.
                     if (editor.Holds(photo.RecipeId))
                     {
                         editor.Dish.SetCurrent(result.Value);
                     }
 
+                    await photos.RemoveKeyAsync(photo.Key);
                     _ = copies.RefreshAsync(photo.RecipeId);
                     sent = true;
                     break;
-                case ApiOutcome.Invalid:
+                case ApiOutcome.Invalid or ApiOutcome.TooLarge:
                     photos.Refuse(photo.Key);
                     break;
                 case ApiOutcome.NotFound or ApiOutcome.Forbidden:
@@ -261,6 +310,9 @@ public sealed class Outbox(
                     break;
                 case ApiOutcome.SignedOut:
                     await account.SessionEndedAsync();
+                    return sent;
+                case ApiOutcome.TooMany:
+                    PausePhotos();
                     return sent;
                 default:
                     _failedAt = _time.GetUtcNow();
@@ -270,6 +322,12 @@ public sealed class Outbox(
         }
 
         return sent;
+    }
+
+    private void PausePhotos()
+    {
+        _photosPausedUntil = _time.GetUtcNow() + PhotoPause;
+        _ = RetryAsync();
     }
 
     /// <summary>
@@ -342,6 +400,8 @@ public sealed class Outbox(
                 recipe.IsPublished = !server.Value.IsDraft;
                 recipe.Problem = DeviceProblem.None;
                 recipe.Errors = [];
+                // An open editor saves on the server's version too, or its next save is refused as changed elsewhere.
+                editor.Landed(id, server.Value, server.Value.Version);
                 break;
             case ApiOutcome.NotFound or ApiOutcome.Forbidden:
                 recipe.Problem = DeviceProblem.Gone;
@@ -534,7 +594,8 @@ public sealed class Outbox(
 
             if (!justFailed)
             {
-                await SendPhotosAsync();
+                // Not awaited: an upload has no time limit. It reports its own errors.
+                _ = SendPhotosAsync();
             }
 
             // Fetched before anything needs them, so the editor and the text import have them without a connection.
@@ -582,7 +643,8 @@ public sealed class Outbox(
                     await ReloadAsync();
                 }
 
-                await SendPhotosAsync();
+                // Not awaited: saves that fail during a slow upload still get their retry.
+                _ = SendPhotosAsync();
             }
         }
         catch (OperationCanceledException)

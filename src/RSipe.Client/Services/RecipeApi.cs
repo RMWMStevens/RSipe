@@ -106,7 +106,8 @@ public sealed class RecipeApi(HttpClient http, ILogger<RecipeApi> logger, Recipe
                     logger.LogWarning(exception, "The photo call's answer can't be read");
                     return ApiCall.Failed<PhotoInfo>();
                 }
-            case 400:
+            // 415: the server does not take these bytes, so sending them again can't help.
+            case 400 or 415:
                 return new(ApiOutcome.Invalid, default, []);
             default:
                 // The browser's answer holds the status and the body only, so a 429 has no Retry-After here.

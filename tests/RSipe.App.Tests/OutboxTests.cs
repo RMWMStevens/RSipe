@@ -88,6 +88,8 @@ public sealed class OutboxTests
     [InlineData("400\t", 1, true)]
     [InlineData("404\t", 0, false)]
     [InlineData("500\t", 1, false)]
+    [InlineData("413\t", 1, true)]
+    [InlineData("415\t", 1, true)]
     public async Task SendPhotosAsync_WhenTheUploadFails_KeepsWhatCanStillLand(string answer, int left, bool refused)
     {
         await _kit.Photos.KeepAsync(7, 7, "1", 800, 600);
@@ -97,6 +99,137 @@ public sealed class OutboxTests
 
         Assert.Equal(left, _kit.Photos.All.Count);
         Assert.Equal(refused, _kit.Photos.All.Any(photo => photo.Refused));
+    }
+
+    [Theory]
+    [InlineData(true)]
+    [InlineData(false)]
+    public async Task SendPhotosAsync_AfterALimitOrAFailedRead_KeepsThePhotoAndWaits(bool readFails)
+    {
+        await _kit.Photos.KeepAsync(7, 7, "1", 800, 600);
+        _kit.Files.ReadFails = readFails;
+        _kit.Files.Answer = "429\t";
+        await _kit.Outbox.SendPhotosAsync();
+        var uploads = _kit.Files.Uploaded.Count;
+        _kit.Files.ReadFails = false;
+        _kit.Files.Answer = "500\t";
+
+        await _kit.Outbox.SendPhotosAsync();
+
+        Assert.False(Assert.Single(_kit.Photos.All).Refused);
+        Assert.Equal(uploads, _kit.Files.Uploaded.Count);
+        _kit.Clock.Advance(Outbox.PhotoPause);
+        await OutboxKit.WaitFor(() => _kit.Files.Uploaded.Count > uploads);
+    }
+
+    [Fact]
+    public async Task SendPhotosAsync_ForAPhotoKeptWhileItsRecipeLanded_SendsItToTheServersId()
+    {
+        var id = _kit.Keep("Soup");
+        await _kit.Outbox.SendAsync(id);
+        await _kit.Photos.KeepAsync(id, 7, "1", 800, 600);
+
+        await _kit.Outbox.SendPhotosAsync();
+
+        Assert.Equal(PhotoPaths.Upload(OutboxKit.FakeServer.NewId, PhotoKind.Dish), Assert.Single(_kit.Files.Uploaded));
+        Assert.Empty(_kit.Photos.All);
+    }
+
+    [Fact]
+    public async Task RemoveWaitingPhotoAsync_WhileThePhotoIsSent_WaitsForTheUpload()
+    {
+        await _kit.Photos.KeepAsync(7, 7, "1", 800, 600);
+        _kit.Files.Slow = new TaskCompletionSource<string>();
+        var send = _kit.Outbox.SendPhotosAsync();
+        await OutboxKit.WaitFor(() => _kit.Files.Uploaded.Count == 1);
+
+        var removal = _kit.Outbox.RemoveWaitingPhotoAsync(7);
+        Assert.False(removal.IsCompleted);
+        _kit.Files.Slow.SetResult(_kit.Files.Answer);
+        await removal;
+        await send;
+
+        Assert.Empty(_kit.Photos.All);
+    }
+
+    [Fact]
+    public async Task KeepAsync_WhenTheBrowserRefuses_KeepsNothing()
+    {
+        _kit.Files.Refuses = true;
+
+        var kept = await _kit.Photos.KeepAsync(7, 7, "1", 800, 600);
+
+        Assert.False(kept);
+        Assert.Empty(_kit.Photos.All);
+    }
+
+    [Fact]
+    public async Task KeepMineAsync_WhenTheSendIsRefused_TheOpenEditorSavesOnTheServersVersion()
+    {
+        var id = _kit.Keep("Tomato soup", 7, version: 2);
+        _kit.Editor.KeptAs(id);
+        _kit.Server.Answers.Enqueue(HttpStatusCode.Conflict);
+        await _kit.Outbox.SendAsync(id);
+        _kit.Server.Recipe = RecipeKit.Details(7, version: 5);
+        _kit.Server.Answers.Enqueue(HttpStatusCode.BadRequest);
+
+        await _kit.Outbox.KeepMineAsync(id);
+
+        Assert.Equal(DeviceProblem.Refused, _kit.Store.Find(id)!.Problem);
+        Assert.Equal(5, _kit.Editor.Version);
+    }
+
+    [Theory]
+    [InlineData(null, DeviceProblem.Gone)]
+    [InlineData(5, DeviceProblem.Changed)]
+    public async Task KeepMineAsync_WhenTheRecipeIsGoneOrChangedAgain_KeepsTheSave(int? serverVersion, DeviceProblem problem)
+    {
+        var id = _kit.Keep("Tomato soup", 7, version: 2);
+        _kit.Server.Answers.Enqueue(HttpStatusCode.Conflict);
+        await _kit.Outbox.SendAsync(id);
+        // Without a recipe the read answers 404.
+        if (serverVersion is { } version)
+        {
+            _kit.Server.Recipe = RecipeKit.Details(7, version: version);
+            _kit.Server.Answers.Enqueue(HttpStatusCode.Conflict);
+        }
+
+        await _kit.Outbox.KeepMineAsync(id);
+
+        Assert.Equal(problem, _kit.Store.Find(id)!.Problem);
+        Assert.True(_kit.Store.Find(id)!.IsUnsent);
+    }
+
+    [Fact]
+    public async Task SendAsync_Refused_AfterAnotherTabPutTheSaveOnANewerVersion_SendsItAgain()
+    {
+        var id = _kit.Keep("Tomato soup", 7, version: 2);
+        _kit.Server.Answers.Enqueue(HttpStatusCode.Conflict);
+        _kit.Server.DuringCall = () =>
+        {
+            _kit.Server.DuringCall = null;
+            var recipe = _kit.Store.Find(id)!;
+            recipe.Version = 3;
+            _kit.Store.Put(recipe);
+        };
+
+        var result = await _kit.Outbox.SendAsync(id);
+
+        Assert.True(result.IsOk);
+        Assert.Equal(3, _kit.Server.Sent[^1].Save.Version);
+    }
+
+    [Fact]
+    public async Task GetAsync_ForARefusedSaveOfARecipeGoneFromTheServer_ShowsWhatTheDeviceKeeps()
+    {
+        var id = _kit.Keep("Tomato soup", 7, version: 2);
+        _kit.Server.Answers.Enqueue(HttpStatusCode.BadRequest);
+        await _kit.Outbox.SendAsync(id);
+
+        var result = await _kit.Copies.GetAsync(id);
+
+        Assert.Equal("Tomato soup", result.Value?.Name);
+        Assert.Equal(DeviceProblem.Gone, _kit.Store.Find(id)!.Problem);
     }
 
     [Fact]

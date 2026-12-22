@@ -307,14 +307,14 @@ test('keep stores a prepared photo, restore gives it back with a preview, and di
     assert.equal(env.indexedDB.data.size, 0);
 });
 
-test('keep and restore answer with no photo when the browser refuses the database', async () => {
+test('a browser that refuses the database keeps nothing, and a read rejects instead of answering with no photo', async () => {
     const { env } = fakeBrowser();
     env.indexedDB = { open: () => { throw new Error('refused'); } };
     const script = create(env);
     await script.prepare('photo-input');
 
     assert.equal(await script.keep('1', 'a'), false);
-    assert.equal(await script.restore('a'), '');
+    await assert.rejects(script.restore('a'), /refused/);
     await script.discard('a');
 });
 

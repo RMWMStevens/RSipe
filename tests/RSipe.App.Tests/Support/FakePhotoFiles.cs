@@ -26,8 +26,16 @@ internal sealed class FakePhotoFiles : IPhotoFiles
         return Task.FromResult(!Refuses);
     }
 
+    /// <summary>True when the browser can't read what it keeps.</summary>
+    public bool ReadFails { get; set; }
+
+    /// <summary>An upload that stays on its way until the test sets its answer.</summary>
+    public TaskCompletionSource<string>? Slow { get; set; }
+
     public Task<(string Handle, string PreviewUrl)?> RestoreAsync(string key) =>
-        Task.FromResult<(string, string)?>(Kept.Contains(key) ? (key, $"blob:{key}") : null);
+        ReadFails
+            ? Task.FromException<(string, string)?>(new InvalidOperationException("The read failed."))
+            : Task.FromResult<(string, string)?>(Kept.Contains(key) ? (key, $"blob:{key}") : null);
 
     public Task DiscardAsync(string key)
     {
@@ -46,7 +54,7 @@ internal sealed class FakePhotoFiles : IPhotoFiles
     public Task<string> UploadAsync(string handle, string url)
     {
         Uploaded.Add(url);
-        return Task.FromResult(Answer);
+        return Slow?.Task ?? Task.FromResult(Answer);
     }
 
     public void Release(string handle)

@@ -25,7 +25,7 @@ public sealed class PhotoSlot(PhotoKind kind)
     public int PickedHeight { get; private set; }
 
     /// <summary>A photo that is kept on the device until it can be sent (<see cref="PendingPhotoStore"/>), as its preview.</summary>
-    public (string Url, int Width, int Height)? Waiting { get; set; }
+    public (string Url, int Width, int Height, bool Refused)? Waiting { get; set; }
 
     /// <summary>True when the photo the server holds goes at the next save.</summary>
     public bool DeletePending { get; private set; }
