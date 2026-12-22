@@ -57,7 +57,7 @@
     [Parameter]
     public EventCallback OnChanged { get; set; }
 
-    /// <summary>"Show {n} recipes" was pressed: the popover is closed, and the page puts the focus on the count.</summary>
+    /// <summary>"Show {n} recipes" was pressed: the popover is closed, and the page puts the focus on its title, which holds the count.</summary>
     [Parameter]
     public EventCallback OnShow { get; set; }
 
@@ -75,7 +75,7 @@
     // screen reader reads the dialog's name first. Tab goes to the first control.
     protected override ValueTask FocusOnOpenAsync() => _dialog.FocusAsync();
 
-    // The popover closes without a focus move to the button: the page moves it to the count.
+    // The popover closes without a focus move to the button: the page moves it to its title.
     private async Task ShowAsync()
     {
         Dismiss();

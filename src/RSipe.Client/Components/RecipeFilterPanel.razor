@@ -6,7 +6,7 @@
 @inject IStringLocalizer<FoodStrings> Food
 
 @* The filters in the popover of the Filters button (RecipeFiltersMenu): the cook (the Find page only: its Cook list holds
-   the members outside the member's groups), type, ready-in time, the ingredients a recipe must have or leave out, and the switch "Fits my
+   the members outside the member's groups), type, ready-in time, the status (the start screen only), the ingredients a recipe must have or leave out, and the switch "Fits my
    food rules". It exists only while the popover is open, and loads the cooks (Find only), the catalogue and the food rules
    then, so a start that never opens it runs none of that (docs/fast-start.md). A change applies at once: the page searches
    after a short pause. *@
@@ -40,6 +40,19 @@
     @if (SliderSteps() is { } steps)
     {
         <ReadySlider Steps="steps" Min="State.ReadyMin" Max="State.ReadyMax" Changed="PickReadyAsync" />
+    }
+
+    @* The start screen only (the Find page lists published recipes), and only with a draft to tell apart, or while the filter is on. *@
+    @if (State.Scope == RecipeScope.Home && (State.Status != RecipeStatus.Any || (SliderRecipes?.Any(recipe => recipe.IsDraft) ?? false)))
+    {
+        <fieldset class="field">
+            <legend class="field-label">@Text["StatusGroup"]</legend>
+            <div class="chips">
+                @StatusChip(RecipeStatus.Any, Text["StatusAll"])
+                @StatusChip(RecipeStatus.Published, Text["StatusPublished"])
+                @StatusChip(RecipeStatus.Draft, Text["Draft"])
+            </div>
+        </fieldset>
     }
 
     @* Only for a member who has an avoid rule or a diet, their own or of someone eating: the filter has nothing to do without one. *@
@@ -111,7 +124,7 @@
     [Parameter]
     public EventCallback OnChanged { get; set; }
 
-    /// <summary>"Show {n} recipes": the popover closes and the count gets the focus.</summary>
+    /// <summary>"Show {n} recipes": the popover closes and the title, which holds the count, gets the focus.</summary>
     [Parameter]
     public EventCallback OnShow { get; set; }
 
@@ -174,6 +187,13 @@
         State.Cook = int.TryParse(change.Value?.ToString(), out var id) ? CookChoices.FirstOrDefault(cook => cook.Id == id) : null;
         await OnChanged.InvokeAsync();
     }
+
+    private RenderFragment StatusChip(RecipeStatus status, string label) =>
+        ChoiceChips.Chip(this, "status", State.Status == status, label, () =>
+        {
+            State.Status = status;
+            return OnChanged.InvokeAsync();
+        });
 
     private async Task PickTypesAsync(RecipeTypes types)
     {

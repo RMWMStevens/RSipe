@@ -361,6 +361,29 @@ public sealed class RecipeQueryTests
         Assert.DoesNotContain("xxx", error, StringComparison.Ordinal);
     }
 
+    [Theory]
+    [InlineData(RecipeStatus.Draft, "?status=draft")]
+    [InlineData(RecipeStatus.Published, "?status=published")]
+    public void Status_IsOneFilter_AndGoesThroughTheQueryString(RecipeStatus status, string expected)
+    {
+        var query = RecipeQuery.Empty with { Status = status };
+
+        Assert.Equal(1, query.FilterCount);
+        Assert.Equal(expected, query.ToQueryString());
+        Assert.True(RecipeQuery.TryParse(null, null, null, null, null, null, null, null, out var parsed, out var error, expected["?status=".Length..]), error);
+        Assert.Equal(status, parsed.Status);
+    }
+
+    [Theory]
+    [InlineData("Draft")]
+    [InlineData("any")]
+    [InlineData("1")]
+    public void TryParse_AnotherStatus_Fails_AndNamesIt(string status)
+    {
+        Assert.False(RecipeQuery.TryParse(null, null, null, null, null, null, null, null, out _, out var error, status));
+        Assert.Contains("status", error, StringComparison.Ordinal);
+    }
+
     [Fact]
     public void TryParse_RepeatedIds_AreKeptOnce()
     {

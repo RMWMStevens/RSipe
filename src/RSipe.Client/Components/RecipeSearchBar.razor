@@ -2,9 +2,9 @@
 @inject IStringLocalizer<FoodStrings> Food
 
 @* The search part of the start screen and the Find page under the title line: the search field while it is open, the
-   filters that are on as chips, and the status line. The buttons that open the field and the filters
-   popover (RecipeFiltersMenu) are on the title line (the page). The page searches after each change
-   (a pause after the last key). *@
+   filters that are on as chips, the page's line of buttons (its child content) and the status text. The buttons that open
+   the field and the filters popover (RecipeFiltersMenu) are on the title line (the page), and so is the count. The page
+   searches after each change (a pause after the last key). *@
 
 @{
     var filters = Query.FilterCount;
@@ -50,6 +50,10 @@
             {
                 <li>@Chip(Food["FitsFilter"], () => { State.Fits = false; })</li>
             }
+            @if (State.Status != RecipeStatus.Any)
+            {
+                <li>@Chip(Text[State.Status == RecipeStatus.Draft ? "Draft" : "StatusPublished"], () => { State.Status = RecipeStatus.Any; })</li>
+            }
             @foreach (var ingredient in State.With)
             {
                 var picked = ingredient;
@@ -64,11 +68,11 @@
         </ul>
     }
 
-    @* Always in the page, so a screen reader announces a change of its text (WCAG 4.1.3). *@
-    <div class="search-status-row">
-        <p id="search-status" class="note search-status" role="status" tabindex="-1" @ref="_status">@StatusText(Query)</p>
-        @ChildContent
-    </div>
+    @ChildContent
+
+    @* One element that only changes its class, always in the page, so a screen reader announces a change of its text
+       (WCAG 4.1.3). "No recipes match" and the failures show; "Searching…" and the counts are for a screen reader only. *@
+    <p id="search-status" class="search-status @(StatusShows ? "note" : "visually-hidden")" role="status">@StatusText(Query)</p>
 
     @if (Query.IsActive && ResultCount == 0 && !State.Failed)
     {
@@ -78,14 +82,12 @@
 
 @code {
     private ElementReference _input;
-    private ElementReference _status;
-    private bool _focusStatus;
 
     /// <summary>The search text and filters of the page this bar belongs to: the start screen's or the Find page's.</summary>
     [Parameter, EditorRequired]
     public RecipeSearchState State { get; set; } = default!;
 
-    /// <summary>The Filters button on the title line: the focus goes there when nothing is left to read in the status line.</summary>
+    /// <summary>The Filters button on the title line: the focus goes there after "Clear all".</summary>
     [Parameter]
     public RecipeFiltersMenu? FiltersMenu { get; set; }
 
@@ -108,9 +110,21 @@
     [Parameter]
     public bool DeviceShown { get; set; }
 
-    /// <summary>What sits at the end of the status line, on the same line: the page's sort button, while a search has results.</summary>
+    /// <summary>The page's line of buttons, between the filter chips and the status text.</summary>
     [Parameter]
     public RenderFragment? ChildContent { get; set; }
+
+    /// <summary>How many recipe cards the page shows with no search and no filter on.</summary>
+    [Parameter]
+    public int ListCount { get; set; }
+
+    /// <summary>The name of the start screen's pick when it is not All, such as "Mine": it goes in front of a count.</summary>
+    [Parameter]
+    public string? Whose { get; set; }
+
+    /// <summary>A filter chip was removed: the page moves the focus to its title.</summary>
+    [Parameter]
+    public EventCallback OnChipRemoved { get; set; }
 
     [Parameter]
     public EventCallback OnChanged { get; set; }
@@ -118,28 +132,7 @@
     [Parameter]
     public EventCallback OnClearAll { get; set; }
 
-    protected override async Task OnAfterRenderAsync(bool firstRender)
-    {
-        if (!_focusStatus)
-            return;
-
-        _focusStatus = false;
-        // With nothing on, the status line is empty and hidden: the focus goes to the Filters button.
-        if (Query.IsActive)
-        {
-            await _status.FocusAsync();
-        }
-        else if (FiltersMenu is not null)
-        {
-            await FiltersMenu.FocusButtonAsync();
-        }
-    }
-
-    /// <summary>
-    /// "Show {n} recipes" closed the filters popover: the count gets the focus once the bar has drawn again (the page
-    /// draws it after the call).
-    /// </summary>
-    public void FocusStatusAfterRender() => _focusStatus = true;
+    private bool StatusShows => Query.IsActive && (State.Failed || ResultCount == 0);
 
     /// <summary>Puts the focus in the search field, when it is open.</summary>
     public async Task FocusFieldAsync()
@@ -161,7 +154,7 @@
     private string StatusText(RecipeQuery query)
     {
         if (!query.IsActive)
-            return "";
+            return CountText(ListCount);
         if (State.Failed)
         {
             if (!DeviceShown)
@@ -174,9 +167,15 @@
         {
             null => Text["Searching"],
             0 => Text["NoRecipesMatch"],
-            1 => Text["RecipeCountOne"],
-            var count => Text["RecipeCount", count],
+            var count => CountText(count.Value),
         };
+    }
+
+    // "2 recipes", with the pick in front when the start screen shows Mine or Others, so a tap on that button is announced.
+    private string CountText(int count)
+    {
+        var text = count == 1 ? Text["RecipeCountOne"] : Text["RecipeCount", count];
+        return Whose is null ? text : $"{Whose}: {text}";
     }
 
     private async Task OnInput(ChangeEventArgs change)
@@ -200,11 +199,14 @@
         await _input.FocusAsync();
     }
 
-    // The chip row goes away with the last filter, so the focus moves on before it does.
+    // The chip row goes away with the filters, so the focus moves to the Filters button.
     private async Task ClearAllAsync()
     {
-        _focusStatus = true;
         await OnClearAll.InvokeAsync();
+        if (FiltersMenu is not null)
+        {
+            await FiltersMenu.FocusButtonAsync();
+        }
     }
 
     // The no-match button goes away once the list is back: the focus goes to the search field, or to the
@@ -225,8 +227,8 @@
     private async Task RemoveAsync(Action remove)
     {
         remove();
-        // The chip that had the focus is gone, so the focus moves to the count.
-        _focusStatus = true;
+        // The chip that had the focus is gone, so the focus moves to the title.
+        await OnChipRemoved.InvokeAsync();
         await OnChanged.InvokeAsync();
     }
 }

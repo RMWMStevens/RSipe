@@ -47,22 +47,40 @@ public sealed class RecipeOwnerFilterTests
         Assert.Empty(RecipeOwnerFilter.Apply([], RecipeOwner.Mine));
     }
 
-    [Fact]
-    public void HasOthers_AListWithARecipeOfSomeoneElse_IsTrue()
+    [Theory]
+    [InlineData(RecipeStatus.Any)]
+    [InlineData(RecipeStatus.Published)]
+    public void Offers_AListWithARecipeOfSomeoneElse_IsTrue(RecipeStatus status)
     {
-        Assert.True(RecipeOwnerFilter.HasOthers(List));
+        Assert.True(RecipeOwnerFilter.Offers(List, status));
     }
 
     [Fact]
-    public void HasOthers_OnlyOwnRecipes_DraftsToo_IsFalse()
+    public void Offers_OnlyOwnRecipes_DraftsToo_IsFalse()
     {
-        Assert.False(RecipeOwnerFilter.HasOthers([List[0], List[2]]));
+        Assert.False(RecipeOwnerFilter.Offers([List[0], List[2]], RecipeStatus.Any));
     }
 
     [Fact]
-    public void HasOthers_AnEmptyList_IsFalse()
+    public void Offers_AnEmptyList_IsFalse()
     {
-        Assert.False(RecipeOwnerFilter.HasOthers([]));
+        Assert.False(RecipeOwnerFilter.Offers([], RecipeStatus.Any));
+    }
+
+    [Fact]
+    public void Offers_WithTheDraftFilterOn_IsFalse_AndAKeptPickCountsAsAll()
+    {
+        Assert.False(RecipeOwnerFilter.Offers(List, RecipeStatus.Draft));
+        Assert.Equal(RecipeOwner.All, RecipeOwnerFilter.Effective(List, RecipeOwner.Others, RecipeStatus.Draft));
+    }
+
+    [Theory]
+    [InlineData(RecipeOwner.All, RecipeOwner.Mine)]
+    [InlineData(RecipeOwner.Mine, RecipeOwner.Others)]
+    [InlineData(RecipeOwner.Others, RecipeOwner.All)]
+    public void Next_GoesAllMineOthersAndBack(RecipeOwner owner, RecipeOwner expected)
+    {
+        Assert.Equal(expected, RecipeOwnerFilter.Next(owner));
     }
 
     [Theory]

@@ -236,11 +236,29 @@ public sealed class SearchFilterApiTests : SearchApiBase
     [InlineData("?without=1,,2")]
     [InlineData("?with=1,2,3,4,5,6,7,8,9,10,11")]
     [InlineData("?without=1,2,3,4,5,6,7,8,9,10,11")]
+    [InlineData("?status=all")]
+    [InlineData("?status=Draft")]
     public async Task BadParameter_Returns400(string query)
     {
         var response = await _mia.GetAsync(new Uri(RecipePaths.Recipes + query, UriKind.Relative), Token);
 
         Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
         Assert.Equal("application/problem+json", response.Content.Headers.ContentType?.MediaType);
+    }
+
+    [Theory]
+    [InlineData("?status=draft", new[] { "Mia concept" })]
+    [InlineData("?by=home&status=draft", new[] { "Mia concept" })]
+    [InlineData("?status=published", new[] { "Bas publiceerde", "Mia publiceerde" })]
+    [InlineData("?by=home&status=published", new[] { "Bas publiceerde", "Mia publiceerde" })]
+    [InlineData($"?by=others&status=draft", new string[0])]
+    public async Task Status_GivesDraftsOrPublished_AndNeverAnothersDraft(string query, string[] expected)
+    {
+        await AddRecipeAsync(_miaId, "Mia publiceerde");
+        await AddRecipeAsync(_miaId, "Mia concept", published: false);
+        await PinAsync(_miaId, await AddRecipeAsync(_basId, "Bas publiceerde"));
+        await PinAsync(_miaId, await AddRecipeAsync(_basId, "Bas concept", published: false));
+
+        Assert.Equal(expected, (await NamesAsync(query)).Order().ToArray());
     }
 }

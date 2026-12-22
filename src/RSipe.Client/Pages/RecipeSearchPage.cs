@@ -19,6 +19,7 @@ public abstract class RecipeSearchPage : ComponentBase, IDisposable
     private static readonly TimeSpan SearchPause = TimeSpan.FromMilliseconds(300);
 
     private bool _focusSearch;
+    private bool _focusTitle;
     private CancellationTokenSource? _pause;
     // Ends the retry loops when the page goes.
     private readonly CancellationTokenSource _stop = new();
@@ -61,6 +62,9 @@ public abstract class RecipeSearchPage : ComponentBase, IDisposable
     protected RecipeSearchBar? Bar { get; set; }
 
     protected ElementReference SearchButton { get; set; }
+
+    /// <summary>The page's h1, which holds the count of its recipes.</summary>
+    protected ElementReference Title { get; set; }
 
     protected RecipeFiltersMenu? FiltersMenu { get; set; }
 
@@ -141,6 +145,12 @@ public abstract class RecipeSearchPage : ComponentBase, IDisposable
             await Bar.FocusFieldAsync();
         }
 
+        if (_focusTitle)
+        {
+            _focusTitle = false;
+            await Title.FocusAsync();
+        }
+
         if (!firstRender)
             return;
 
@@ -186,8 +196,19 @@ public abstract class RecipeSearchPage : ComponentBase, IDisposable
         OnQueryChanged();
     }
 
-    // "Show {n} recipes" closed the filters popover: the count gets the focus.
-    protected void OnFiltersShown() => Bar?.FocusStatusAfterRender();
+    // "Show {n} recipes" closed the filters popover, or a filter chip went away: the title, which holds the count, gets
+    // the focus once the page has drawn again.
+    protected void FocusTitleAfterRender() => _focusTitle = true;
+
+    /// <summary>
+    /// The number behind the title while a search or a filter is on: "…" until the server answers the query, and after a
+    /// failed search the number of cards from the device, or none when there are none.
+    /// </summary>
+    /// <param name="cards">How many recipe cards the page shows.</param>
+    protected string? SearchCount(int cards) =>
+        Search.Failed ? (cards > 0 ? $"{cards}" : null)
+        : Search.Waiting || Search.Results is null ? "…"
+        : $"{cards}";
 
     // A search text or a filter changed: the search call goes out after a pause with no further change.
     protected void OnQueryChanged()
@@ -196,6 +217,7 @@ public abstract class RecipeSearchPage : ComponentBase, IDisposable
         // Drops an answer that is still on its way for the older query.
         Search.NextRequest();
         Search.Failed = false;
+        Search.Waiting = Searching;
         if (!Searching)
         {
             Search.Results = null;
@@ -257,6 +279,7 @@ public abstract class RecipeSearchPage : ComponentBase, IDisposable
                 break;
         }
 
+        Search.Waiting = false;
         if (!Disposed)
         {
             StateHasChanged();
