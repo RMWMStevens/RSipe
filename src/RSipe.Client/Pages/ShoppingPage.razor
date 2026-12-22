@@ -54,7 +54,7 @@ else
     @if (Shopping.Picks.Count == 0)
     {
         <EmptyState Icon="@EmptyState.ShoppingIcon" Message="@Text["ShoppingEmpty"]">
-            <a class="button button-primary" href="" @onclick="() => Navigation.BackOrTo(string.Empty)" @onclick:preventDefault>@Text["ShoppingEmptyAction"]</a>
+            <a class="button button-primary" href="" @onclick="() => Navigation.BackOrTo(string.Empty)" @onclick:preventDefault>@Text["GoToRecipes"]</a>
         </EmptyState>
     }
     else

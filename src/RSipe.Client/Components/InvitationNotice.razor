@@ -3,8 +3,9 @@
 @inject IStringLocalizer<Strings> Text
 
 @* The start screen's line while group invitations wait: "Group invitation · Home" for one, "2 group invitations" for
-   more. A tap opens the Groups page, where Accept and Decline are. The count comes with the account's answer; the
-   list is asked after the first render, and only while the count is above 0 (docs/fast-start.md, rule 5).
+   more. A tap opens the Groups page, where Accept and Decline are. The count is the one kept on the device until the
+   account's answer; the list is asked after the first render, and only while the count is above 0
+   (docs/fast-start.md, rule 5).
    Docs: docs/features/group-invitation-notices.md. *@
 
 @if (Invitations.Count > 0)

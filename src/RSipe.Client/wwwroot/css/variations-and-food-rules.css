@@ -313,7 +313,7 @@
     padding: 0.25rem 1rem 1rem 2.5rem;
 }
 
-/* A line that is only a button has no bullet. */
+/* A line with a button has no bullet. */
 .food-block-lines li:has(.button) {
     list-style: none;
 }

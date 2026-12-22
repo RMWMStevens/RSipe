@@ -285,7 +285,7 @@
     // menu (on a link, "Open in new tab"), which CSS cannot stop. app.css marks the controls with
     // --press-control, which inherits, so this also covers the text and icons inside one. A link or a
     // picture is found from the element pressed, so the text inside a link is covered too. Other text
-    // keeps the menu, and the text of a link stays selectable: only its menu goes.
+    // keeps the menu, and with a mouse the text of a link stays selectable: only its menu goes.
     document.addEventListener('contextmenu', event => {
         const target = event.target;
         if (target instanceof Element

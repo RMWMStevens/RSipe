@@ -7,10 +7,11 @@
            value="@Value" @oninput="args => SetAsync(args.Value as string)" aria-invalid="@Invalid" aria-describedby="@Described" />
     <button type="button" class="button button-outline" @onclick="PasteAsync">@Text["Paste"]</button>
 </div>
-<p class="note paste-note" role="status">@(_refused ? Text["PasteRefused"].Value : null)</p>
+<p class="note paste-note" role="status">@_problem</p>
 
 @code {
-    private bool _refused;
+    // Why the last Paste filled nothing.
+    private string? _problem;
 
     [Parameter, EditorRequired]
     public string Id { get; set; } = "";
@@ -31,14 +32,14 @@
 
     private Task SetAsync(string? value)
     {
-        _refused = false;
+        _problem = null;
         return ValueChanged.InvokeAsync(value ?? string.Empty);
     }
 
     private async Task PasteAsync()
     {
         var text = await BrowserShare.PasteAsync();
-        _refused = text is null;
+        _problem = text is null ? Text["PasteRefused"].Value : string.IsNullOrWhiteSpace(text) ? Text["PasteEmpty"].Value : null;
         if (!string.IsNullOrWhiteSpace(text))
         {
             await ValueChanged.InvokeAsync(text.Trim());

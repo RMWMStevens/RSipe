@@ -120,7 +120,7 @@ public class ApiStatus(HttpClient http, BrowserStorage storage, IJSRuntime js, I
     }
 
     /// <summary>
-    /// Called by js/app.js when the browser is back online: asks the health now. Only a 200 marks the app
+    /// Called by js/app.js when the browser is back online, and by an offline page's "Try again": asks the health now. Only a 200 marks the app
     /// online again, so a captive portal's answer does not.
     /// </summary>
     [JSInvokable]

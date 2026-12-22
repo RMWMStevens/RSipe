@@ -1252,7 +1252,10 @@
     <value>Plakken</value>
   </data>
   <data name="PasteRefused" xml:space="preserve">
-    <value>De browser liet het plakken niet toe. Houd het veld ingedrukt en kies Plakken.</value>
+    <value>De browser liet het plakken niet toe. Plak de link zelf in het veld.</value>
+  </data>
+  <data name="PasteEmpty" xml:space="preserve">
+    <value>Er is geen tekst om te plakken.</value>
   </data>
   <data name="YieldField" xml:space="preserve">
     <value>Voor</value>
@@ -1839,7 +1842,7 @@
   <data name="ShoppingEmpty" xml:space="preserve">
     <value>Je boodschappenlijst is leeg. Open een recept en kies "Zet op boodschappenlijst".</value>
   </data>
-  <data name="ShoppingEmptyAction" xml:space="preserve">
+  <data name="GoToRecipes" xml:space="preserve">
     <value>Naar de recepten</value>
   </data>
   <data name="ShoppingRecipes" xml:space="preserve">

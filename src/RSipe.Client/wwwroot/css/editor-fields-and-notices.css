@@ -982,7 +982,7 @@ main > .offline-gate > .button-outline {
     display: none;
     position: fixed;
     bottom: 0;
-    /* Above every bar and the sort menu, so its Reload link stays in reach. */
+    /* Above every bar and the sort menu, so its Reload button stays in reach. */
     z-index: 4;
     left: 0;
     width: 100%;

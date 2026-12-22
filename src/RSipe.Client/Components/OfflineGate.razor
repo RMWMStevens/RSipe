@@ -89,6 +89,11 @@
         else
         {
             await Js.InvokeVoidAsync("rsipe.gate.shown");
+            if (!Inline)
+            {
+                // "Try again" had the focus and is gone: a page opened offline has nothing to go back to.
+                await Js.InvokeVoidAsync("rsipe.focusIfLost", "h1[tabindex]");
+            }
         }
     }
 }

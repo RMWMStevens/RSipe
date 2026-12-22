@@ -2,7 +2,7 @@
 
 <div class="empty-state" tabindex="-1" @ref="Element">
     <svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="@Icon" /></svg>
-    @if (Title)
+    @if (MessageIsTitle)
     {
         <h1>@Message</h1>
     }
@@ -29,7 +29,7 @@
 
     /// <summary>The sentence is the page's title.</summary>
     [Parameter]
-    public bool Title { get; set; }
+    public bool MessageIsTitle { get; set; }
 
     [Parameter]
     public RenderFragment? ChildContent { get; set; }

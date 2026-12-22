@@ -104,9 +104,11 @@ test('the rule marks the controls of the app and names every class it covers', (
     assert.ok(!selectors.includes('summary'), 'a bare summary would also cover the shopping list lines, which hold ingredient text');
     const css = appCss.replace(/\/\*[\s\S]*?\*\//g, '');
     const block = css.match(/\{([^{}]*--press-control: 1;[^{}]*)\}/)[1];
-    for (const declaration of ['-webkit-user-select: none', 'user-select: none', '-webkit-tap-highlight-color: transparent', '-webkit-touch-callout: none']) {
+    for (const declaration of ['-webkit-user-select: none', 'user-select: none', '-webkit-touch-callout: none']) {
         assert.ok(block.includes(declaration), `the rule should set ${declaration}`);
     }
+    // The tap box is off for the whole page, so a control inherits it.
+    assert.match(css, /\bhtml \{\s*-webkit-tap-highlight-color: transparent;/);
 });
 
 test('on a touch screen only fields and the text of a recipe can be selected', () => {
@@ -115,9 +117,10 @@ test('on a touch screen only fields and the text of a recipe can be selected', (
     assert.ok(touch[1].includes('user-select: none'));
     assert.ok(touch[3].includes('user-select: text'));
     assert.deepEqual(touch[2].split(',').map(selector => selector.trim()),
-        ['input', 'textarea', '.recipe-text', '.recipe-description', '.ingredient-section', '.ingredient-lines', '.cook-lines']);
-    for (const file of ['Components/RecipeTitle.razor', 'Components/CookingTopBar.razor', 'Components/StepText.razor']) {
-        assert.ok(fs.readFileSync(new URL(file, clientRoot), 'utf8').includes('class="recipe-text"'), file);
+        ['input', 'textarea', '.recipe-text', '.recipe-description', '.ingredient-lines', '.cook-lines']);
+    for (const file of ['Components/RecipeTitle.razor', 'Components/CookingTopBar.razor', 'Components/StepText.razor',
+        'Components/RecipeIngredientList.razor', 'Components/CookingIngredients.razor']) {
+        assert.match(fs.readFileSync(new URL(file, clientRoot), 'utf8'), /class="(ingredient-section )?recipe-text"/, file);
     }
 });
 

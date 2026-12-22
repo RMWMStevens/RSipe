@@ -1252,7 +1252,10 @@
     <value>Paste</value>
   </data>
   <data name="PasteRefused" xml:space="preserve">
-    <value>The browser did not allow the paste. Hold the field and choose Paste.</value>
+    <value>The browser did not allow the paste. Paste the link in the field yourself.</value>
+  </data>
+  <data name="PasteEmpty" xml:space="preserve">
+    <value>There is no text to paste.</value>
   </data>
   <data name="YieldField" xml:space="preserve">
     <value>Makes</value>
@@ -1839,7 +1842,7 @@
   <data name="ShoppingEmpty" xml:space="preserve">
     <value>Your shopping list is empty. Open a recipe and choose "Add to shopping list".</value>
   </data>
-  <data name="ShoppingEmptyAction" xml:space="preserve">
+  <data name="GoToRecipes" xml:space="preserve">
     <value>Go to the recipes</value>
   </data>
   <data name="ShoppingRecipes" xml:space="preserve">

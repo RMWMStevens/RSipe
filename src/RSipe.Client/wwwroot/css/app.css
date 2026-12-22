@@ -288,7 +288,6 @@ html {
     textarea,
     .recipe-text,
     .recipe-description,
-    .ingredient-section,
     .ingredient-lines,
     .cook-lines {
         -webkit-user-select: text;
@@ -471,7 +470,6 @@ button,
     --press-control: 1;
     -webkit-user-select: none;
     user-select: none;
-    -webkit-tap-highlight-color: transparent;
     -webkit-touch-callout: none;
 }
 
