@@ -63,6 +63,8 @@ The form of a contributed variation (`ContributedVariationPage`) is one entry on
 
 After an import the new recipe page replaces the Import page, so Back from it goes to the page before Import (`BackOrReplace("recipes/new")`: back when the entry before is the New recipe page, else replace). Import opened by its address has no such entry, and is replaced.
 
+A photo import goes to Home; its card opens `/recipes/import/{id}` (`ImportJobPage`), which the new recipe page replaces the same way, so Back goes to Home.
+
 ## Checked
 
 Firefox and Chrome with Playwright on a local run, 19 Dec 2026, phone width: the three cases of the table, Back through page 3, 2 and 1, a recipe opened by address (`history.length` the same after Publish), a saved contributed variation, and an import from New recipe and by address. In the new-recipe case the start screen shows for about 20 to 30 ms (one or two frames) between the move back and the push of the recipe (a MutationObserver on the page's root, Firefox 26 ms, Chrome 21 ms). ⚠️ UNCERTAIN: the flash is not measured on a phone (requires human review).
@@ -71,5 +73,5 @@ Firefox and Chrome with Playwright on a local run, 19 Dec 2026, phone width: the
 
 - `src/RSipe.Client/Services/NavigationHistory.cs` (`BackOrTo`, `LeaveEditorAsync`, `ReplaceRecipeAsync`, `BackOrReplace`), `src/RSipe.Client/Services/BrowserHistory.cs`, `src/RSipe.Client/wwwroot/js/app.js` (the history trail and the drop of a leftover popup menu entry at start)
 - `src/RSipe.Client/Components/PopupHistory.cs`, `src/RSipe.Client/Components/PopupMenuBase.cs`
-- `src/RSipe.Client/Pages/Editor/EditSteps.razor`, `src/RSipe.Client/Pages/ContributedVariationPage.razor`, `src/RSipe.Client/Pages/ImportPage.razor`
+- `src/RSipe.Client/Pages/Editor/EditSteps.razor`, `src/RSipe.Client/Pages/ContributedVariationPage.razor`, `src/RSipe.Client/Pages/ImportPage.razor`, `src/RSipe.Client/Pages/ImportJobPage.razor`
 - `tests/js/app-history.test.mjs` (the trail, the editor's count, `goAndWait`)

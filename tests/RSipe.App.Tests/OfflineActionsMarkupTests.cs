@@ -73,6 +73,9 @@ public sealed class OfflineActionsMarkupTests
     [InlineData("Components/RecipeMoreMenu.razor", "PinAsync")]
     [InlineData("Components/RecipeAddMenu.razor", "WeekAsync")]
     [InlineData("Components/RecipeAddMenu.razor", "AddedAsync")]
+    [InlineData("Components/ImportJobCards.razor", "RemoveAsync")]
+    [InlineData("Components/VariationPicker.razor", "RemoveAsync")]
+    [InlineData("Components/WeekMealForm.razor", "SaveAsync")]
     public void ServerAction_IsOffWithTheReason(string file, string handler)
     {
         var page = Read(file);

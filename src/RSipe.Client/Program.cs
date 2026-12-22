@@ -12,7 +12,7 @@ builder.Logging.AddClientErrorReporting();
 
 // The timeout is 30 s, not the .NET default of 100 s: Apache cuts a request at 30 s, so no call needs to
 // wait longer, and a save that hangs gives up instead of holding the editor. Calls with their own limit
-// (the health check, the recipe lists, the Me call) keep it.
+// (the health check, the recipe lists, the Me call) keep it. Photo sends go through js/photo.js and have no limit.
 builder.Services.AddScoped(_ => new HttpClient { BaseAddress = new Uri(builder.HostEnvironment.BaseAddress), Timeout = TimeSpan.FromSeconds(30) });
 builder.Services.AddLocalization();
 builder.Services.AddSingleton<BrowserStorage>();
