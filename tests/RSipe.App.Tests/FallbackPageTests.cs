@@ -100,7 +100,7 @@ public sealed partial class FallbackPageTests
     [GeneratedRegex(@"<script|<link|<img|<iframe|\ssrc=|url\(|@import|\sstyle=", RegexOptions.IgnoreCase)]
     private static partial Regex Outside();
 
-    // What draws the logo's R: its stem (not the background rect), the leg's points, the bowl's path and line width.
-    [GeneratedRegex(@"<rect x=[^>]*/>|\s(points|d|stroke-width)=""[^""]*""")]
+    // What draws the logo's R: its stem (not the background rect), the leg's points, the bowl's path, line width, ends and joins.
+    [GeneratedRegex(@"<rect x=[^>]*/>|\s(points|d|stroke-[a-z]+)=""[^""]*""")]
     private static partial Regex Shape();
 }
