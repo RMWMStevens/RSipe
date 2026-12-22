@@ -114,6 +114,7 @@ public sealed class MistralTranslator(HttpClient http, IOptions<MistralOptions> 
         var body = new JsonObject
         {
             ["model"] = settings.Model,
+            ["max_tokens"] = MistralChat.MaxTokens,
             ["response_format"] = new JsonObject { ["type"] = "json_object" },
             ["messages"] = new JsonArray
             {
@@ -137,7 +138,11 @@ public sealed class MistralTranslator(HttpClient http, IOptions<MistralOptions> 
         {
             using var document = JsonDocument.Parse(body);
             var root = document.RootElement;
-            var content = MistralChat.ContentText(root.GetProperty("choices")[0].GetProperty("message").GetProperty("content"))
+            var choice = root.GetProperty("choices")[0];
+            if (MistralChat.IsCutOff(choice))
+                throw new TranslationException(TranslationFailure.BadAnswer, MistralChat.CutOffMessage);
+
+            var content = MistralChat.ContentText(choice.GetProperty("message").GetProperty("content"))
                 ?? throw new TranslationException(TranslationFailure.BadAnswer, "The answer has no content");
             var usage = root.GetProperty("usage");
             var tokens = new TranslationUsage(usage.GetProperty("prompt_tokens").GetInt32(), usage.GetProperty("completion_tokens").GetInt32());

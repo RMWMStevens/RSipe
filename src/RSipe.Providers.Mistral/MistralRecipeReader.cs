@@ -117,6 +117,7 @@ public sealed class MistralRecipeReader(HttpClient http, IOptions<MistralOptions
         var body = new JsonObject
         {
             ["model"] = settings.Model,
+            ["max_tokens"] = MistralChat.MaxTokens,
             ["response_format"] = new JsonObject
             {
                 ["type"] = "json_schema",
@@ -144,7 +145,11 @@ public sealed class MistralRecipeReader(HttpClient http, IOptions<MistralOptions
         {
             using var document = JsonDocument.Parse(body);
             var root = document.RootElement;
-            var content = MistralChat.ContentText(root.GetProperty("choices")[0].GetProperty("message").GetProperty("content"))
+            var choice = root.GetProperty("choices")[0];
+            if (MistralChat.IsCutOff(choice))
+                throw new RecipeReadException(RecipeReadFailure.BadAnswer, MistralChat.CutOffMessage);
+
+            var content = MistralChat.ContentText(choice.GetProperty("message").GetProperty("content"))
                 ?? throw new RecipeReadException(RecipeReadFailure.BadAnswer, "The answer has no content");
             var usage = root.GetProperty("usage");
 

@@ -54,7 +54,8 @@ public sealed class MistralTranslatorTests
         using var document = JsonDocument.Parse(body!);
         var root = document.RootElement;
         Assert.Equal("mistral-5-flash", root.GetProperty("model").GetString());
-        Assert.Equal("json_object", root.GetProperty("response_format").GetProperty("type").GetString());
+        Assert.Equal(32_000, root.GetProperty("max_tokens").GetInt32());
+        Assert.Equal("json_object",root.GetProperty("response_format").GetProperty("type").GetString());
         // Flash answers HTTP 400 to a temperature of 0, and no effort is set by default.
         Assert.False(root.TryGetProperty("temperature", out _));
         Assert.False(root.TryGetProperty("reasoning_effort", out _));
@@ -67,6 +68,23 @@ public sealed class MistralTranslatorTests
         Assert.Equal("en", input.RootElement.GetProperty("names").GetProperty("ing:9").GetProperty("from").GetString());
         // The key is a header only.
         Assert.DoesNotContain("test-key", body, StringComparison.Ordinal);
+    }
+
+    [Theory]
+    [InlineData("length")]
+    [InlineData("model_length")]
+    public async Task Translate_AnAnswerCutOffAtMaxTokens_IsABadAnswerThatSaysSo(string finishReason)
+    {
+        var body = JsonSerializer.Serialize(new
+        {
+            choices = new[] { new { finish_reason = finishReason, message = new { content = """{"texts":{"name":"Kips""" } } },
+            usage = new { prompt_tokens = 1, completion_tokens = 1 },
+        });
+
+        var exception = await Assert.ThrowsAsync<TranslationException>(() => Translator(_ => Json(body)).TranslateAsync(Request(), Token));
+
+        Assert.Equal(TranslationFailure.BadAnswer, exception.Failure);
+        Assert.Contains("cut off at max_tokens", exception.Message, StringComparison.Ordinal);
     }
 
     [Fact]
