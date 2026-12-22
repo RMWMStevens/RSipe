@@ -1,6 +1,6 @@
 # Code standards and tests
 
-Source: project notes, the maintenance pass of 2026-12-14, "Bug list 2026-12-15 B", "Tests: in-memory SQLite database" and "Seen nearby 2026-12-21". Dates: 2026-12-07 to 2026-12-21. Only Roel's decisions are here.
+Source: project notes, the maintenance pass of 2026-12-14, "Bug list 2026-12-15 B", "Tests: in-memory SQLite database", "Seen nearby 2026-12-21" and "Speed review: faster tests and format check". Dates: 2026-12-07 to 2026-12-22. Only Roel's decisions are here.
 
 ## 1. Braces after an if: change the rule or the code?
 
@@ -101,3 +101,26 @@ Source: project notes, the maintenance pass of 2026-12-14, "Bug list 2026-12-15 
 - Share a SQL helper and a separator setting: less repeated code, but it changes code that migrations already ran.
 
 **Why:** no flaw, and migrations already ran this code. **Undo:** easy, a small server PR.
+
+## 10. What does the format check before a merge look at?
+
+**Decision:** whitespace only before each merge, and the full `dotnet format` once in each maintenance pass (Roel, 2026-12-22, from the autopilot question).
+
+**Alternatives**
+- **Whitespace, full in maintenance (chosen):** 7 to 8 s instead of 51 s, no extra code, but a wrong `using` order, an extra `this.` or `Int32` can sit on `main` until that pass.
+- Whitespace plus those three rules: 32 s, nothing slips through, most of the gain is gone.
+- Whitespace plus a text-scan test like `BracesTests`: 7 to 8 s, nothing slips through, about 40 lines (estimate) to maintain.
+- Whitespace only: 7 to 8 s, nobody checks the three rules.
+
+**Why:** the build reports every other style rule that was tried, and these three change nothing in how the app works. **Undo:** easy, one command in the docs.
+
+## 11. Which points of the speed review are done?
+
+**Decision:** every point marked "do it", none marked unsure or skip (Roel, 2026-12-22, from a note line).
+
+**Alternatives**
+- **The "do it" points (chosen):** among them the request delegate generator, one migrated test database per run and a short telemetry export time-out.
+- The unsure points, such as more paid build minutes or a runner at home: not done.
+- The skip points, such as one shared app per test class or other garbage collection settings: more risk or no measured gain.
+
+**Why:** Roel's pick. **Undo:** easy, each point is its own change.
