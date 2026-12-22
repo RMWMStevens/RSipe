@@ -1,5 +1,6 @@
 @page "/recipes/{Id:int}/edit/steps"
 @inherits EditorPage
+@inject IJSRuntime JS
 
 <div class="page-top no-pull-refresh">
     <BackLink Href="@($"recipes/{Id}/edit/ingredients")" />
@@ -72,15 +73,15 @@ else
         var prepCount = Draft.Steps.Count(step => step.IsPrep);
         <h2>@Text["Prep"]</h2>
         @Steps(0, prepCount)
-        <button type="button" class="button button-outline" @onclick="() => AddStep(prep: true)">+ @Text["PrepStep"]</button>
+        <button type="button" id="add-prep-step" class="button button-outline" @onclick="() => AddStep(prep: true)">+ @Text["PrepStep"]</button>
         <h2>@Text["Cook"]</h2>
         @Steps(prepCount, Draft.Steps.Count)
-        <button type="button" class="button button-outline" @onclick="() => AddStep(prep: false)">+ @Text["CookStep"]</button>
+        <button type="button" id="add-step" class="button button-outline" @onclick="() => AddStep(prep: false)">+ @Text["CookStep"]</button>
     }
     else
     {
         @Steps(0, Draft.Steps.Count)
-        <button type="button" class="button button-outline" @onclick="() => AddStep(prep: false)">+ @Text["Step"]</button>
+        <button type="button" id="add-step" class="button button-outline" @onclick="() => AddStep(prep: false)">+ @Text["Step"]</button>
     }
 
     <div class="field">
@@ -129,6 +130,8 @@ else
     private readonly Dictionary<int, StepCard> _cards = [];
     private (int Key, bool Up)? _focusMove;
     private int? _focusText;
+    // The add button that takes the focus after the last step was removed, as a selector.
+    private string? _focus;
 
     // 0 is the original recipe, 1 and up are the variations in the author's order.
     private int _tab;
@@ -237,6 +240,12 @@ else
             _focusText = null;
             await added.FocusTextAsync();
         }
+
+        if (_focus is { } selector)
+        {
+            _focus = null;
+            await JS.InvokeVoidAsync("rsipe.focus", selector);
+        }
     }
 
     private RenderFragment Steps(int start, int end) => __builder =>
@@ -302,8 +311,19 @@ else
     private void Remove(int index)
     {
         _alert = 0;
-        _cards.Remove(Draft.Steps[index].Key);
-        Draft.RemoveStep(Draft.Steps[index]);
+        var step = Draft.Steps[index];
+        _cards.Remove(step.Key);
+        Draft.RemoveStep(step);
+        // The bin goes with its step: the text of the step that took its place, or of the one before, takes the focus.
+        var next = ListFocus.After(index, Draft.Steps.Count);
+        if (next >= 0)
+        {
+            _focusText = Draft.Steps[next].Key;
+        }
+        else
+        {
+            _focus = PrepFirst && step.IsPrep ? "#add-prep-step" : "#add-step";
+        }
     }
 
     private void AddStep(bool prep)

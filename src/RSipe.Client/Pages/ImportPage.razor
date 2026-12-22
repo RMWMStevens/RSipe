@@ -453,7 +453,7 @@ else
         if (started.JobId is not null)
         {
             ClearPhotos();
-            Navigation.BackOrTo("");
+            await Navigation.LeavePhotoImportAsync();
             return;
         }
 

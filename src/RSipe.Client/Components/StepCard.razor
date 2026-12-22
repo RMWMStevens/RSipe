@@ -76,7 +76,7 @@
     /// Puts the focus back on a move button after the step moved: the one just used, or the other one
     /// when the step reached the end.
     /// </summary>
-    public ValueTask FocusMoveAsync(bool up) => (up && CanMoveUp) || (!up && !CanMoveDown) ? _up.FocusAsync() : _down.FocusAsync();
+    public ValueTask FocusMoveAsync(bool up) => ListFocus.UpArrow(up, CanMoveUp, CanMoveDown) ? _up.FocusAsync() : _down.FocusAsync();
 
     public ValueTask FocusTextAsync() => _text.FocusAsync();
 }

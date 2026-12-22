@@ -269,7 +269,7 @@ public sealed class UiTextTests
     [Theory]
     [InlineData("Components/DeleteRecipeDialog.razor", "autofocus @onclick=\"Close\"")]
     [InlineData("Components/VariationPicker.razor", "@onclick=\"KeepIt\"")]
-    [InlineData("Components/VariationsEditor.razor", "@onclick=\"() => _removing = null\"")]
+    [InlineData("Components/VariationsEditor.razor", "@onclick=\"() => KeepVariation(variation)\"")]
     [InlineData("Pages/Editor/EditIngredients.razor", "@onclick=\"KeepLine\"")]
     [InlineData("Pages/SwapsPage.razor", "@onclick=\"() => KeepSwap(swap)\"")]
     [InlineData("Components/IngredientAdminRow.razor", "@ref=\"_closeRemove\"")]
