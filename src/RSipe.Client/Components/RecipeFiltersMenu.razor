@@ -50,7 +50,7 @@
     [Parameter, EditorRequired]
     public RecipeQuery Query { get; set; } = RecipeQuery.Empty;
 
-    /// <summary>The number of recipes the search found, or <see langword="null"/> before the first answer.</summary>
+    /// <summary>The number of recipes the search found, or <see langword="null"/> while the query has no answer.</summary>
     [Parameter]
     public int? ResultCount { get; set; }
 

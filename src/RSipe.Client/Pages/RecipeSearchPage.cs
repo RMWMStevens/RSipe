@@ -68,8 +68,8 @@ public abstract class RecipeSearchPage : ComponentBase, IDisposable
 
     protected RecipeFiltersMenu? FiltersMenu { get; set; }
 
-    // How many recipes the search shows, or null while no search is on or before the first answer.
-    protected int? ResultCount => Searching && Search.Results is { } results ? Shown(results, answered: true).Count : null;
+    // How many recipes the search shows, or null while no search is on or a query waits for its answer.
+    protected int? ResultCount => Searching && !Search.Waiting && Search.Results is { } results ? Shown(results, answered: true).Count : null;
 
     /// <summary>True when the member's order is "Suggested".</summary>
     protected bool Suggested => SortChoice.Value == RecipeSortBy.Suggested;

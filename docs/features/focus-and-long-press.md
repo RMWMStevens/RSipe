@@ -4,7 +4,7 @@ The keyboard focus ring and what a long press does on a button, a link and a pic
 
 ## The focus ring
 
-The ring is 3 px in `--focus`: 3 px outside a link or a button, 2 px outside a field or a radio button, and 1 px outside the shopping list button and the account button, which sit 4 px under the top of the window. On the update banner it sits 6 px inside, in `--on-accent`: the banner spans the full width, so a ring outside it would run off the window. The import banner's close button has a 3 px ring, 5 px inside, in `--on-accent`. The colours and their contrast are in [Theme](theme.md#the-palettes).
+The ring is 3 px in `--focus`: 3 px outside a link or a button, 2 px outside a field or a radio button, and 1 px outside the shopping list button and the account button, which sit 4 px under the top of the window. On the update banner it sits 6 px inside, in `--on-accent`: the banner spans the full width, so a ring outside it would run off the window. The import banner's close button has a 3 px ring, 5 px inside, in `--on-accent`. The colours and their contrast are in [Theme](theme.md#the-palettes). A page's heading shows no ring, except the list title of the start screen and of Find after "Show n recipes" or a removed chip puts the focus on it (`.title-ring`).
 
 ## A control that is off during its call
 
@@ -25,5 +25,5 @@ A long press on a control selects nothing, paints no tap box and opens no browse
 
 - `src/RSipe.Client/wwwroot/css/app.css` (the focus rules and the press rule), `src/RSipe.Client/wwwroot/js/app.js` (`contextmenu`, the click and change guards for `aria-disabled`, `rsipe.focusIfLost`)
 - `src/RSipe.Client/Components/PhotoField.razor`
-- `src/RSipe.Client/wwwroot/css/page-top-and-buttons.css`, `account-shopping-and-groups.css`, `motion.css`, `menus-and-settings.css`, `editor-fields-and-notices.css`, `share-dialog-and-recipe-list.css` (the look of `[aria-disabled="true"]`)
+- `src/RSipe.Client/wwwroot/css/page-top-and-buttons.css`, `account-shopping-and-groups.css`, `motion.css`, `menus-and-settings.css`, `editor-fields-and-notices.css`, `share-dialog-and-recipe-list.css` (the look of `[aria-disabled="true"]`; the title's ring)
 - `tests/js/press-controls.test.mjs`, `tests/js/app-history.test.mjs` (the click and change guards), `tests/js/app-connection.test.mjs` (`rsipe.focusIfLost`), `tests/RSipe.App.Tests/UiTextTests.cs`

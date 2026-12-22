@@ -120,7 +120,7 @@
     [Parameter, EditorRequired]
     public RecipeQuery Query { get; set; } = RecipeQuery.Empty;
 
-    /// <summary>How many recipes match now, or <see langword="null"/> before the first answer.</summary>
+    /// <summary>How many recipes match now, or <see langword="null"/> while the query has no answer.</summary>
     [Parameter]
     public int? ResultCount { get; set; }
 

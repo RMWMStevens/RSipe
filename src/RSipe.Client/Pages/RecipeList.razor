@@ -192,7 +192,8 @@ else
 
     protected override IReadOnlyList<RecipeSummary>? DeviceRecipes => Store.Recipes;
 
-    // The search and filter buttons go with the search bar: both show once there is a list to search.
+    // True once there is a list to search, or a search is on: the cards, the title's number and the search and filter
+    // buttons show then.
     private bool HasSearch => !Store.SignedOut && (Searching || Store.Recipes is { Count: > 0 });
 
     // The Find button shows once the list is known, also when it is empty or failed, and during a search.
