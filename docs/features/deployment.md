@@ -71,6 +71,7 @@ sequenceDiagram
     participant Site as rsipe.com
 
     GH->>Script: ssh "deploy {release id}", with the tarball
+    Script->>Script: Lock ~/app/deploy.lock (another deploy runs: stop, nothing changes)
     Script->>Script: Unpack into ~/app/staging and check it
     Script->>Script: Copy rsipe.db to ~/app/backups/ (failed: stop, the live release stays)
     Script->>Migrate: systemctl start, runs efbundle
@@ -88,15 +89,18 @@ sequenceDiagram
         Script->>Script: Point current back at the previous release
         Script->>App: systemctl restart
         Script->>App: GET /api/v1/health on 127.0.0.1:5082
+        Script->>Script: Remove the failed release
         Script-->>GH: Failed: rolled back, healthy or not
     end
 ```
 
-1. The script receives the tarball (at most 300 MB) and unpacks it into `~/app/staging`. It refuses a release that holds a symlink or lacks `RSipe.App` or `efbundle`.
+1. Only one deploy runs at a time: the script locks `~/app/deploy.lock`, and a second one stops with "another deploy is running" and changes nothing. It receives the tarball (at most 300 MB) and unpacks it into `~/app/staging`. It refuses a release that holds a symlink or lacks `RSipe.App` or `efbundle`.
 2. When `~/app/data/rsipe.db` exists, it copies it to `~/app/backups/`, and stops when the copy fails. Then it runs the migration bundle through `rsipe-com-migrate.service`, in the same sandbox as the app. When the migration fails, the deploy stops and the live release stays as it is. It keeps the copy only when a migration ran or failed; see [Migrations](../migrations.md#a-copy-before-each-migration).
 3. It moves the release to `~/app/releases/`, points the `current` symlink at it and restarts `rsipe-com.service`.
-4. It checks the [health](health.md) on the server. When that fails, it points `current` back at the previous release, restarts again and checks the health again. The deploy fails either way, and its message says whether the previous release is healthy. A first deploy has no previous release: it just fails.
+4. It checks the [health](health.md) on the server. When that fails, it points `current` back at the previous release, restarts, checks the health again and removes the failed release; its logs stay in the journal. The deploy fails either way, and its message says whether the previous release is healthy. A first deploy has no previous release: it just fails, and the release stays.
 5. It keeps the newest 3 releases.
+
+When the GitHub job stops (cancelled or timed out) after the upload, the script carries on: the release goes live when healthy, else it rolls back. GitHub can then show "cancelled" while the release is live. The script ignores the signal of a closed connection (`SIGPIPE`), and a message that can't be written doesn't end it.
 
 The database file, `~/app/data/rsipe.db`, sits outside the releases. A rollback moves the code back, not the database schema, so every migration must also work with the release before it. The rules for migrations, and how to put a copy back, are in [Migrations](../migrations.md).
 

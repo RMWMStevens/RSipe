@@ -1,11 +1,12 @@
 #!/usr/bin/env bash
 #
 # Deploy tests: the releases. Runs deploy/rsipe-com-deploy.sh against fake releases on a fake server:
-# a good release goes live, a sick one rolls back, a migration that fails or hangs changes nothing,
-# bad uploads are refused, and only the newest releases stay. Also checks that the unit files and the
+# a good release goes live, a sick one rolls back and is removed, also when the GitHub job stopped, a
+# second deploy at the same time is refused, a migration that fails or hangs changes nothing, bad
+# uploads are refused, and only the newest releases stay. Also checks that the unit files and the
 # sudoers rule fit the script. The copy of the database before a migration is in
 # test-deploy-copy.sh, and the fake server in lib-deploy.sh. Needs Linux, because the script switches
-# a symlink, and sqlite3:
+# a symlink, sqlite3 and flock:
 #
 #   bash deploy/tests/test-deploy-release.sh
 
@@ -14,10 +15,11 @@ set -euo pipefail
 # shellcheck source-path=SCRIPTDIR source=lib-deploy.sh
 source "$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)/lib-deploy.sh"
 
-# What the deploy leaves next to releases/, current, data/ and backups/: nothing, after any deploy.
+# What the deploy leaves next to releases/, current, data/, backups/ and its lock file: nothing,
+# after any deploy.
 leftovers() {
     find "${home}/app" -mindepth 1 -maxdepth 1 ! -name releases ! -name data ! -name current ! -name backups \
-        -printf '%f\n' | sort | paste -sd ' ' -
+        ! -name deploy.lock -printf '%f\n' | sort | paste -sd ' ' -
 }
 
 test_good_release_goes_live() {
@@ -48,6 +50,39 @@ test_unhealthy_release_rolls_back() {
     expect "the release before is live again" equals "$(live)" "$RELEASE_1"
     expect "restart and health check on the new release, then on the one before" contains "$(calls)" \
         "restart ${RELEASE_2}|health ${RELEASE_2}|restart ${RELEASE_1}|health ${RELEASE_1}"
+    expect "the failed release is removed" equals "$(releases)" "$RELEASE_1"
+}
+
+test_rolls_back_when_nobody_reads_the_output() {
+    make_release good healthy
+    make_release sick
+    deploy "deploy ${RELEASE_1}" "${work}/good.tar.gz"
+    deploy_unread "deploy ${RELEASE_2}" "${work}/sick.tar.gz"
+
+    expect "exit code 1" equals "$code" 1
+    expect "the release before is live again" equals "$(live)" "$RELEASE_1"
+    expect "the release before was restarted and checked" contains "$(calls)" \
+        "health ${RELEASE_2}|restart ${RELEASE_1}|health ${RELEASE_1}"
+    expect "the failed release is removed" equals "$(releases)" "$RELEASE_1"
+}
+
+test_refuses_a_second_deploy_at_the_same_time() {
+    make_release good healthy
+    mkdir "${home}/app/staging"
+    touch "${home}/app/staging/of-the-first" "${home}/app/upload.tar.gz"
+
+    # Holds the lock as a running deploy does.
+    exec 8> "${home}/app/deploy.lock"
+    flock -n 8
+    deploy "deploy ${RELEASE_1}" "${work}/good.tar.gz"
+    exec 8>&-
+
+    expect "exit code 1" equals "$code" 1
+    expect "'another deploy' in the output" contains "$out" "deploy: another deploy is running"
+    expect "nothing ran" equals "$(calls)" ""
+    expect "nothing unpacked" equals "$(releases)" ""
+    expect "the first deploy's files stay" equals "$(leftovers)" "staging upload.tar.gz"
+    expect "the staging folder is not emptied" test -f "${home}/app/staging/of-the-first"
 }
 
 test_rollback_to_an_unhealthy_release_says_so() {
@@ -61,6 +96,7 @@ test_rollback_to_an_unhealthy_release_says_so() {
     expect "'not healthy either' in the output" contains "$out" \
         "deploy: rolled back to ${RELEASE_1}, but it is not healthy either"
     expect "the release before is live again" equals "$(live)" "$RELEASE_1"
+    expect "the failed release is removed" equals "$(releases)" "$RELEASE_1"
 }
 
 test_unhealthy_first_release_has_nothing_to_roll_back_to() {
@@ -72,6 +108,7 @@ test_unhealthy_first_release_has_nothing_to_roll_back_to() {
     expect "no rollback" not_contains "$out" "rolled back"
     expect "current points at the release, not at itself" equals "$(readlink "${home}/app/current")" \
         "${home}/app/releases/${RELEASE_1}"
+    expect "the release stays" equals "$(releases)" "$RELEASE_1"
 }
 
 test_failed_migration_changes_nothing() {
@@ -268,6 +305,8 @@ run_test test_setup_files_fit_the_script
 run_test test_good_release_goes_live
 run_test test_unhealthy_release_rolls_back
 run_test test_rollback_to_an_unhealthy_release_says_so
+run_test test_rolls_back_when_nobody_reads_the_output
+run_test test_refuses_a_second_deploy_at_the_same_time
 run_test test_unhealthy_first_release_has_nothing_to_roll_back_to
 run_test test_failed_migration_changes_nothing
 run_test test_hanging_migration_changes_nothing

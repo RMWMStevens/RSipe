@@ -1,6 +1,6 @@
 # Delivery and CI
 
-Source: project notes, the features "Bug list 2026-12-13" and "CI minutes: faster tests and fewer runs", "Seen nearby: CI, tools and tests", "Dependabot: dotnet-sdk 10.0.405", "CI: skip the .NET tests and the format check on main", "Speed review: faster tests and format check" and "Speed review: smaller download and precompiled server". Dates: 2026-12-06 to 2026-12-22. Only Roel's decisions are here. Later CI decisions are in [CI runs and runners](20261222-ci-runs.md).
+Source: project notes, the features "Bug list 2026-12-13" and "CI minutes: faster tests and fewer runs", "Seen nearby: CI, tools and tests", "Dependabot: dotnet-sdk 10.0.405", "CI: skip the .NET tests and the format check on main", "Speed review: faster tests and format check", "Speed review: smaller download and precompiled server" and "Seen nearby: deploy script and CI". Dates: 2026-12-06 to 2026-12-22. Only Roel's decisions are here. Later CI decisions are in [CI runs and runners](20261222-ci-runs.md).
 
 ## 1. How does a release reach the server?
 
@@ -244,3 +244,44 @@ Source: project notes, the features "Bug list 2026-12-13" and "CI minutes: faste
 - Leave it: smaller releases, the same speed once warm.
 
 **Why:** the first visitors after a deploy wait less. **Undo:** one setting.
+
+## 22. Which gaps in the deploy script get fixed?
+
+**Decision:** all three: a stopped GitHub job, two deploys at once, a failed release (Roel, 2026-12-22, from the autopilot question).
+
+**Alternatives**
+- **All three (chosen):** as in {other-site}. A failed release's files are removed; its logs stay.
+- Only the first two: a failed release stays, and counts as one of the 3 kept.
+- None: no install step.
+
+**Why:** a sick release must not stay live, or push out good ones. **Undo:** install the old script.
+
+## 23. What does the server do when the GitHub job stops after the upload?
+
+**Decision:** it finishes the deploy (Roel, 2026-12-22, from the autopilot question).
+
+**Alternatives**
+- **Finish (chosen):** live when healthy, else rolled back. GitHub can show "cancelled" for a live release.
+- Stop before the switch: cancelling works longer, but a migration may have run and half-done files stay.
+
+**Why:** the server always ends in a known state. **Undo:** a few lines and an install.
+
+## 24. What does a second deploy do while one is running?
+
+**Decision:** it stops at once and changes nothing (Roel, 2026-12-22, from the autopilot question).
+
+**Alternatives**
+- **Stop at once (chosen):** as in {other-site}. That run is red; running its deploy job again fixes it.
+- Wait up to 2 minutes, then fail: fewer red runs.
+
+**Why:** it is rare, because runs on `main` wait for each other. **Undo:** one line and an install.
+
+## 25. Where is the new deploy script tested on Linux?
+
+**Decision:** on the server, in the install step; the PR may merge before that (Roel, 2026-12-22, from the autopilot question).
+
+**Alternatives**
+- **On the server (chosen):** fake releases in a temporary folder; installed only when all tests pass.
+- Wait for GitHub: the PR stays a draft until jobs start again.
+
+**Why:** GitHub starts no jobs now, and the merge changes nothing on the server. **Undo:** not needed, this PR only.
