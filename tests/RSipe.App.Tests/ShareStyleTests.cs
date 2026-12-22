@@ -1,4 +1,3 @@
-using System.Text.RegularExpressions;
 using RSipe.App.Sharing;
 using RSipe.App.Tests.Support;
 using RSipe.Lib.Ingredients;
@@ -11,15 +10,15 @@ namespace RSipe.App.Tests;
 /// that <see cref="ThemeTests"/> calculates for the app holds on the shared page. Its words are the
 /// app's words where the app has them, in both languages.
 /// </summary>
-public sealed partial class ShareStyleTests(AppFactory factory) : IClassFixture<AppFactory>
+public sealed class ShareStyleTests(AppFactory factory) : IClassFixture<AppFactory>
 {
     private static CancellationToken Token => TestContext.Current.CancellationToken;
 
     [Fact]
     public async Task LightPalette_RepeatsTheAppsLightValues()
     {
-        var share = Variables(await GetAsync("/css/share.css"), RootBlock());
-        var app = Variables(await GetAsync("/app/css/app.css"), AppLight());
+        var share = CssPalette.Variables(await GetAsync("/css/share.css"), CssPalette.Root());
+        var app = CssPalette.Variables(await GetAsync("/app/css/app.css"), CssPalette.AppLight());
 
         Assert.NotEmpty(share);
         Assert.All(share, pair => Assert.Equal(app[pair.Key], pair.Value));
@@ -28,8 +27,8 @@ public sealed partial class ShareStyleTests(AppFactory factory) : IClassFixture<
     [Fact]
     public async Task DarkPalette_RepeatsTheAppsDarkValues()
     {
-        var share = Variables(await GetAsync("/css/share.css"), ShareDark());
-        var app = Variables(await GetAsync("/app/css/app.css"), RootBlock());
+        var share = CssPalette.Variables(await GetAsync("/css/share.css"), CssPalette.MediaDark());
+        var app = CssPalette.Variables(await GetAsync("/app/css/app.css"), CssPalette.Root());
 
         Assert.NotEmpty(share);
         Assert.All(share, pair => Assert.Equal(app[pair.Key], pair.Value));
@@ -41,8 +40,8 @@ public sealed partial class ShareStyleTests(AppFactory factory) : IClassFixture<
         var css = await GetAsync("/css/share.css");
 
         Assert.Equal(
-            Variables(css, RootBlock()).Keys.Order(StringComparer.Ordinal),
-            Variables(css, ShareDark()).Keys.Order(StringComparer.Ordinal));
+            CssPalette.Variables(css, CssPalette.Root()).Keys.Order(StringComparer.Ordinal),
+            CssPalette.Variables(css, CssPalette.MediaDark()).Keys.Order(StringComparer.Ordinal));
     }
 
     [Fact]
@@ -116,28 +115,4 @@ public sealed partial class ShareStyleTests(AppFactory factory) : IClassFixture<
 
     private async Task<string> GetAsync(string path) =>
         await factory.CreateClient().GetStringAsync(new Uri(path, UriKind.Relative), Token);
-
-    private static Dictionary<string, string> Variables(string css, Regex blockPattern)
-    {
-        var block = blockPattern.Match(Comment().Replace(css, ""));
-        Assert.True(block.Success, "The stylesheet has no such palette block");
-        return Variable().Matches(block.Groups["body"].Value)
-            .ToDictionary(match => match.Groups["name"].Value, match => match.Groups["value"].Value.Trim());
-    }
-
-    [GeneratedRegex(@"/\*.*?\*/", RegexOptions.Singleline)]
-    private static partial Regex Comment();
-
-    [GeneratedRegex(@"--(?<name>[\w-]+):\s*(?<value>[^;]+);")]
-    private static partial Regex Variable();
-
-    // The first :root block: the light palette in share.css, the dark palette in app.css (its light one is in :root[data-theme="light"]).
-    [GeneratedRegex(@"(?m)^:root\s*\{(?<body>[^}]*)\}")]
-    private static partial Regex RootBlock();
-
-    [GeneratedRegex(@"prefers-color-scheme: dark\)\s*\{\s*:root\s*\{(?<body>[^}]*)\}")]
-    private static partial Regex ShareDark();
-
-    [GeneratedRegex(@"(?m)^:root\[data-theme=""light""\]\s*\{(?<body>[^}]*)\}")]
-    private static partial Regex AppLight();
 }

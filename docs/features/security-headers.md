@@ -53,7 +53,7 @@ So the app needs no antiforgery token. The limits on asking for codes and on sig
 
 ## The fallback page
 
-When the app is down, Apache serves `deploy/rsipe-fallback.html` and sets its headers itself, in `deploy/rsipe-com-ssl.conf`. It sends the same set, with a stricter policy (`default-src 'none'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'`), HSTS on every answer, `noindex`, and `Cache-Control: no-store`.
+When the app is down, Apache serves `deploy/rsipe-fallback.html` and sets its headers itself, in `deploy/rsipe-com-ssl.conf`. It sends the same set, with a stricter policy (`default-src 'none'; style-src 'sha256-…'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'`), HSTS on every answer, `noindex`, and `Cache-Control: no-store`. So nothing loads and no script runs: the one thing allowed is the page's own `<style>` block, by the hash of its text ([Connection](connection.md#on-the-server)).
 
 ## Files
 
