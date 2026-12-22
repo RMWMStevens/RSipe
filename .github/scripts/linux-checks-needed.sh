@@ -2,12 +2,13 @@
 #
 # Says whether ci.yml runs shellcheck and the tests of deploy/. They test only deploy/ and .github/,
 # so a push skips them when both are the same as in the last green run of ci.yml on main. Not the
-# push before: a run that failed or never started tested nothing. A run by hand always runs them, and
-# so does a push when that run cannot be found or compared.
+# push before: a run that failed or never started tested nothing. A full run (FULL_RUN=true), a run
+# by hand and a pull request always run them, and so does a push when that run cannot be found or
+# compared.
 #
 # Prints the reason and writes needed=true or needed=false to GITHUB_OUTPUT. Run it in a checkout with
 # the full history, with GITHUB_EVENT_NAME, GITHUB_REPOSITORY and GITHUB_OUTPUT as Actions sets
-# them, and GH_TOKEN with the permission "actions: read".
+# them, FULL_RUN as ci.yml does, and GH_TOKEN with the permission "actions: read".
 
 set -euo pipefail
 
@@ -16,6 +17,8 @@ answer() {
   echo "needed=$1" >> "${GITHUB_OUTPUT:?set GITHUB_OUTPUT, as Actions does}"
   exit 0
 }
+
+[[ "${FULL_RUN:-false}" != true ]] || answer true "Linux checks run: this is a full run."
 
 [[ "${GITHUB_EVENT_NAME:?set GITHUB_EVENT_NAME, as Actions does}" == push ]] ||
   answer true "Linux checks run: this run was not started by a push."

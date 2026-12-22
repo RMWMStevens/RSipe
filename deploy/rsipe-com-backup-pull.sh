@@ -1,13 +1,16 @@
 #!/usr/bin/env bash
 #
-# Fetches a checked copy of rsipe.com's database and its photos every night, on the home server
-# ({home-server}). Install it as a root-owned file:
+# Fetches a checked copy of rsipe.com's database and its photos every night, on the home server.
+# Install it as a root-owned file:
 #
 #   install -o root -g root -m 0755 rsipe-com-backup-pull.sh /usr/local/bin/rsipe-com-backup-pull
 #
 # and run it every hour as the user rsipe-backup, with this line in /etc/cron.d/rsipe-backup:
 #
 #   17 * * * * rsipe-backup /usr/local/bin/rsipe-com-backup-pull 2>&1 | logger -t rsipe-backup
+#
+# The server it fetches from is in ~/server-login, one line such as user@host, so the repository
+# does not name it. Create that file before the first run.
 #
 # From 03:00, when today's copy is missing, it fetches a copy over SSH with the user's key (the VPS
 # runs rsipe-com-backup-send for it), checks it, and saves it as ~/copies/rsipe-{yyyy-MM-dd}.db.
@@ -23,12 +26,12 @@
 # Each run that finds the copies on time (today's copy and today's photos, or yesterday's before
 # 03:00) calls Uptime Kuma's push URL, which ~/kuma-push-url holds ("off" until Kuma has the monitor).
 # Kuma alerts when the calls stop for 3 hours. Every hour, not once a day, because Kuma checks a push
-# monitor first one interval after it starts, and {home-server} restarts every night.
+# monitor first one interval after it starts, and the home server restarts every night.
 
 set -euo pipefail
 umask 077
 
-readonly VPS="rsipe@{server}"
+readonly LOGIN_FILE="${HOME}/server-login"
 readonly COPIES_DIR="${HOME}/copies"
 readonly PHOTOS_DIR="${COPIES_DIR}/photos"
 readonly PUSH_URL_FILE="${HOME}/kuma-push-url"
@@ -37,7 +40,7 @@ readonly KEEP_DAYS=30
 # Every kept database copy must find its photos, so the photos are kept as long as the copies.
 readonly KEEP_PHOTO_DAYS=$KEEP_DAYS
 # The largest copy it takes, in KiB: 1 GiB. The server could send without end, and the disk is
-# shared with everything else on {home-server}.
+# shared with everything else on the home server.
 readonly MAX_COPY_KIB=1048576
 # The largest photo archive it takes, in KiB: 2 GiB.
 readonly MAX_PHOTOS_KIB=2097152
@@ -61,7 +64,7 @@ fetch() {
 
     # The size limit is for this ssh only. Past it, ssh can't write on, and the fetch fails.
     if ! error="$( (ulimit -S -f "$MAX_COPY_KIB"; exec ssh -C -o BatchMode=yes -o StrictHostKeyChecking=yes -o ConnectTimeout=30 \
-        -o ServerAliveInterval=15 -o ServerAliveCountMax=4 "$VPS" send 2>&1 > "$incoming") )"; then
+        -o ServerAliveInterval=15 -o ServerAliveCountMax=4 "$server_login" send 2>&1 > "$incoming") )"; then
         if (( $(stat -c %s -- "$incoming") >= MAX_COPY_KIB * 1024 )); then
             fail "the fetched copy reached the limit of ${MAX_COPY_KIB} KiB, so it was not kept. When the" \
                 "database really is that large, raise MAX_COPY_KIB in /usr/local/bin/rsipe-com-backup-pull"
@@ -111,7 +114,7 @@ fetch_photos() {
 
     # The size limit is for this ssh only. Past it, ssh can't write on, and the fetch fails.
     if ! error="$( (ulimit -S -f "$MAX_PHOTOS_KIB"; exec ssh -o BatchMode=yes -o StrictHostKeyChecking=yes \
-        -o ConnectTimeout=30 -o ServerAliveInterval=15 -o ServerAliveCountMax=4 "$VPS" photos 2>&1 > "$incoming") )"; then
+        -o ConnectTimeout=30 -o ServerAliveInterval=15 -o ServerAliveCountMax=4 "$server_login" photos 2>&1 > "$incoming") )"; then
         if (( $(stat -c %s -- "$incoming") >= MAX_PHOTOS_KIB * 1024 )); then
             fail "the fetched photos reached the limit of ${MAX_PHOTOS_KIB} KiB, so none were kept. When the" \
                 "photos really are that large, raise MAX_PHOTOS_KIB in /usr/local/bin/rsipe-com-backup-pull"
@@ -169,10 +172,17 @@ fetch_photos() {
     say "photos: ${seen} on the server, ${added} new, ${deleted} deleted (not seen for more than ${KEEP_PHOTO_DAYS} days)"
 }
 
-# 1. Check the tools and the push URL on every run, so a broken setup shows in the log at once.
+# 1. Check the tools, the server's login and the push URL on every run, so a broken setup shows in
+#    the log at once.
 for tool in ssh:openssh-client sqlite3:sqlite3 curl:curl flock:util-linux tar:tar; do
     command -v "${tool%%:*}" > /dev/null || fail "${tool%%:*} is missing; install it with: sudo apt install ${tool#*:}"
 done
+[[ -f "$LOGIN_FILE" ]] || fail "${LOGIN_FILE} is missing; put the server's SSH login in it, such as user@host"
+server_login="$(head -n 1 -- "$LOGIN_FILE")"
+# The first character is a letter or digit, so ssh can't read the line as an option.
+[[ "$server_login" =~ ^[A-Za-z0-9_][A-Za-z0-9._-]*@[A-Za-z0-9][A-Za-z0-9.-]*$ ]] \
+    || fail "${LOGIN_FILE} must hold the server's SSH login, such as user@host"
+readonly server_login
 [[ -f "$PUSH_URL_FILE" ]] || fail "${PUSH_URL_FILE} is missing; put Kuma's push URL in it, or 'off'"
 push_url="$(head -n 1 -- "$PUSH_URL_FILE")"
 [[ "$push_url" == "off" || "$push_url" =~ ^https?://[^[:space:]\"\\]+$ ]] \
@@ -212,5 +222,5 @@ on_time() {
 on_time rsipe- .db && on_time .photos- "" || exit 0
 printf 'url = "%s"\n' "$push_url" \
     | curl -fsS -o /dev/null --max-time 10 -K - \
-    || fail "telling Kuma failed; the next run tries again. Check that Kuma runs (pm2 list, as" \
-        "{home-server}) and the URL in ${PUSH_URL_FILE}"
+    || fail "telling Kuma failed; the next run tries again. Check that Kuma runs and the URL in" \
+        "${PUSH_URL_FILE}"

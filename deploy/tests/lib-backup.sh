@@ -15,8 +15,9 @@ source "${script_dir}/lib-assert.sh"
 readonly DEPLOY_DIR="${script_dir}/.."
 readonly PULL_SCRIPT="${DEPLOY_DIR}/rsipe-com-backup-pull.sh"
 readonly PUSH_URL="http://127.0.0.1:3001/api/push/test-token?status=up&msg=OK&ping="
-readonly SSH_CALL="ssh -C -o BatchMode=yes -o StrictHostKeyChecking=yes -o ConnectTimeout=30 -o ServerAliveInterval=15 -o ServerAliveCountMax=4 rsipe@{server} send"
-readonly PHOTOS_CALL="ssh -o BatchMode=yes -o StrictHostKeyChecking=yes -o ConnectTimeout=30 -o ServerAliveInterval=15 -o ServerAliveCountMax=4 rsipe@{server} photos"
+readonly SERVER_LOGIN="rsipe@server.example"
+readonly SSH_CALL="ssh -C -o BatchMode=yes -o StrictHostKeyChecking=yes -o ConnectTimeout=30 -o ServerAliveInterval=15 -o ServerAliveCountMax=4 ${SERVER_LOGIN} send"
+readonly PHOTOS_CALL="ssh -o BatchMode=yes -o StrictHostKeyChecking=yes -o ConnectTimeout=30 -o ServerAliveInterval=15 -o ServerAliveCountMax=4 ${SERVER_LOGIN} photos"
 
 # The fake machines of the running test.
 server=""
@@ -43,6 +44,7 @@ new_server() {
     : > "$log"
     make_database "$live"
     echo "$PUSH_URL" > "${lserver_home}/kuma-push-url"
+    echo "$SERVER_LOGIN" > "${lserver_home}/server-login"
 
     # As on the VPS: the send script and the copy step in one folder, under their installed names.
     install -m 0755 "${DEPLOY_DIR}/rsipe-com-backup-send.sh" "$send_script"
@@ -58,12 +60,12 @@ set -o pipefail
 echo "ssh \$*" >> "\$FAKE_LOG"
 fake="\${FAKE_LOG%/*}"
 if [[ -f "\${fake}/ssh-refused" ]]; then
-    echo "rsipe@{server}: Permission denied (publickey)." >&2
+    echo "${SERVER_LOGIN}: Permission denied (publickey)." >&2
     exit 255
 fi
 if [[ "\${*: -1}" == photos ]]; then
     if [[ -f "\${fake}/photos-refused" ]]; then
-        echo "rsipe@{server}: Permission denied (publickey)." >&2
+        echo "${SERVER_LOGIN}: Permission denied (publickey)." >&2
         exit 255
     fi
     if [[ -f "\${fake}/photos-sends" ]]; then

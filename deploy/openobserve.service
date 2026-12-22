@@ -21,7 +21,7 @@ TimeoutStopSec=60
 SyslogIdentifier=openobserve
 
 # Only this server reaches it: open the UI through an SSH tunnel. Its default ports are 5080 and
-# 5081; in the server's port plan 5080 is {other-site}'s, so it does not use the defaults.
+# 5081; on the server 5080 is taken, so it does not use the defaults.
 Environment=ZO_HTTP_ADDR=127.0.0.1
 Environment=ZO_HTTP_PORT=5090
 Environment=ZO_GRPC_ADDR=127.0.0.1

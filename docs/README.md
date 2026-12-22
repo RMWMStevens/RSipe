@@ -1,7 +1,6 @@
 # RSipe docs
 
-RSipe is a recipe app for family and friends at [rsipe.com](https://rsipe.com): a Blazor WebAssembly PWA with an ASP.NET Core API on .NET 10. Goal, stack and data model: [the product plan]({plan-link}).
-
+RSipe is a recipe app for family and friends at [rsipe.com](https://rsipe.com): a Blazor WebAssembly PWA with an ASP.NET Core API on .NET 10.
 ## What RSipe does today
 
 RSipe has a landing page at `/`, the recipe API and the app at `/app`. The app lists the member's own, pinned, added and group recipes; Find has the rest. A recipe scales, has step timers and cooks one step per screen, and can have variations, a photo, a share link at `/r/{code}` and a print page. A three-page editor and an import (link, text, photo) add recipes. A member can set food rules, search, filter, pin and sort recipes, keep a shopping list and a week plan with reminders, and scan a box's barcode for its cooking time. Dark and light themes, Dutch and English.

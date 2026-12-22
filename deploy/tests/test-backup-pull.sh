@@ -199,6 +199,20 @@ test_pull_refuses_a_bad_push_url() {
     expect "no fetch" equals "$(calls)" ""
 }
 
+test_pull_refuses_a_bad_server_login() {
+    local value
+    for value in "" "server.example" "-oProxyCommand=x@server.example" "rsipe@server.example extra"; do
+        printf '%s\n' "$value" > "${lserver_home}/server-login"
+        pull "2026-12-08 03:17"
+        expect "'${value}': exit code 1" equals "$code" 1
+        expect "'${value}': says what it needs" contains "$out" "server-login must hold the server's SSH login, such as user@host"
+    done
+    rm "${lserver_home}/server-login"
+    pull "2026-12-08 03:17"
+    expect "missing: says what to do" contains "$out" "server-login is missing; put the server's SSH login in it"
+    expect "no fetch" equals "$(calls)" ""
+}
+
 test_pull_names_a_missing_tool() {
     pull "2026-12-08 03:17" "${server}/bin"
 
@@ -232,6 +246,7 @@ run_test test_only_today_stays_after_a_long_gap
 run_test test_failed_push_keeps_the_copy_and_tries_again
 run_test test_push_off
 run_test test_pull_refuses_a_bad_push_url
+run_test test_pull_refuses_a_bad_server_login
 run_test test_pull_names_a_missing_tool
 run_test test_pull_runs_one_at_a_time
 
