@@ -75,6 +75,9 @@ public abstract class EditorPage : ComponentBase, IDisposable
     /// <summary>The id the recipe has now: a new recipe made on this device gets its server id when it is sent.</summary>
     protected int? RecipeId => (Id ?? _newId) is { } id ? Device.SentAs(id) ?? id : null;
 
+    // A sent new recipe goes by the server's id: the editor may hold it under either id.
+    private bool StillHolds(int kept) => Editor.Holds(kept) || (Device.SentAs(kept) is { } sent && Editor.Holds(sent));
+
     protected bool Ready
     {
         get
@@ -470,9 +473,6 @@ public abstract class EditorPage : ComponentBase, IDisposable
             Busy = false;
         }
     }
-
-    // A sent new recipe goes by the server's id: the editor may hold it under either id.
-    private bool StillHolds(int kept) => Editor.Holds(kept) || (Device.SentAs(kept) is { } sent && Editor.Holds(sent));
 
     // No answer: the save waits on the device and goes by itself. Returns true when the page can go on as after a save.
     private async Task<bool> WaitsOnDeviceAsync(bool toPublish)
