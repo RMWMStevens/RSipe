@@ -1,6 +1,6 @@
 # App updates
 
-Source: the features "Apply app update automatically", 2026-12-14, and "App update: show that the app is updating", 2026-12-19. Only Roel's decisions are here.
+Source: the features "Apply app update automatically", 2026-12-14, "App update: show that the app is updating", 2026-12-19, and "Speed review: fewer round trips and faster queries", 2026-12-22. Only Roel's decisions are here.
 
 ## 1. Does a new version apply by itself?
 
@@ -69,3 +69,13 @@ Source: the features "Apply app update automatically", 2026-12-14, and "App upda
 - Half a second.
 
 **Why:** the user rarely starts something in between; if they do, the update waits as before. **Undo:** easy: one constant, `updatingNoticeMs`.
+
+## 7. Does an update copy unchanged files from the old cache?
+
+**Decision:** yes (Roel, 2026-12-22, from a note line).
+
+**Alternatives**
+- **Copy them (chosen):** fewer requests at each update; a copy is checked against its hash first.
+- Download every file again: a simpler service worker.
+
+**Why:** most files do not change between two versions. **Undo:** easy, one function in the service worker.

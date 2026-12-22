@@ -55,6 +55,14 @@ When the create lands, the recipe goes on under the server's id: the shopping li
 
 The editor's ingredient field and the import's cups need the catalogue. The device keeps the ingredient names and the grams per cup (`KeptIngredients`), fetched at most once a day in the background. Without a connection, or with no answer, the kept list is used.
 
+With a connection, the screens that need the ingredient names (the editor, the imports, the search filters, the food rules and the admin pages that pick an ingredient) share one list in memory, so it is asked once ([record 3 of Loading](../decisions/20261215-loading.md#3-does-the-app-keep-the-ingredient-list-in-memory)). It is asked again:
+
+- after a call that can change it, also a failed one: create, save, publish or delete a recipe; add, save or remove a contributed variation; the admin's add, change and remove of an ingredient;
+- after an hour, for what another member or a deploy added, and at the next app start;
+- after a sign-out, an ended session or a sign-in as another member, because the list holds the member's own ingredients.
+
+An answer that was on its way during such a change is shown but not kept. A new ingredient's name in the other language comes from the [translation](translations.md) after the save, so it can take up to an hour to show here.
+
 ## Where it is kept
 
 `localStorage`, keys `rsipe.drafts` (recipes with unsent work), `rsipe.ingredients`, `rsipe.ingredients-at` and `rsipe.grams-per-cup`. A write is done when it returns, so typing survives a closed app. It is apart from the offline copies, so a failure of their database does not touch unsent work. When the browser refuses a write (storage full), the editor says to keep the app open until the recipe is sent. A stored value that can't be read is logged and set aside under `rsipe.drafts.unreadable`.
@@ -71,11 +79,11 @@ Opening the editor offline for a recipe on the server, "Keep mine" or "Keep the 
 
 ## Tests
 
-`OutboxTests` (what is sent and kept, resends, retries, refusals, order), `DeviceRecipeTests` (the stored form, the recipe the pages show, the kept list, the session end), `RecipeResendApiTests` (the server's side), `OfflineActionsMarkupTests`.
+`OutboxTests` (what is sent and kept, resends, retries, refusals, order), `DeviceRecipeTests` (the stored form, the recipe the pages show, the kept list, the session end), `IngredientListMemoryTests` (the list in memory), `RecipeResendApiTests` (the server's side), `OfflineActionsMarkupTests`.
 
 ## Files
 
 - `src/RSipe.Client/Services/Outbox.cs`, `DeviceRecipeStore.cs`, `DeviceRecipes.cs`, `DeviceRecipe.cs`, `DeviceProblem.cs`, `StoredForm.cs`, `DeviceView.cs`, `DeviceJsonContext.cs`, `SharedJson.cs`, `KeptIngredients.cs`
-- `src/RSipe.Client/Services/RecipeEditor.cs`, `RecipeCopies.cs`, `RecipeApi.cs`, `ImportApi.cs`, `AccountStore.cs`, `ShoppingStore.cs`, `CookingStore.cs`, `StepTimerService.cs`, `src/RSipe.Lib/Cooking/CookingPlaces.cs`, `src/RSipe.Lib/Timers/TimerSet.cs`
+- `src/RSipe.Client/Services/RecipeEditor.cs`, `RecipeCopies.cs`, `RecipeApi.cs`, `IngredientAdminApi.cs`, `ImportApi.cs`, `AccountStore.cs`, `ShoppingStore.cs`, `CookingStore.cs`, `StepTimerService.cs`, `src/RSipe.Lib/Cooking/CookingPlaces.cs`, `src/RSipe.Lib/Timers/TimerSet.cs`
 - `src/RSipe.Client/Pages/Editor/EditorPage.cs`, `EditBasics.razor`, `src/RSipe.Client/Components/EditorNotices.razor`, `RecipeTopRow.razor`, `RecipeText.cs`
 - `src/RSipe.Client/Pages/RecipeList.razor`, `RecipePage.razor`, `RecipePage.State.cs`, `CookingPage.razor`, `ShoppingPage.razor`, `AccountPage.razor`, `src/RSipe.Client/Layout/ConnectionIcon.razor`, `MainLayout.razor`

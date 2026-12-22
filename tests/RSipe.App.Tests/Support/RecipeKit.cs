@@ -47,14 +47,18 @@ internal static class RecipeKit
     public static AccountStore Account(FakeStorage storage) =>
         Account(storage, new RecipeCopyStore(new FakeRecipeCopies(), NullLogger<RecipeCopyStore>.Instance), new RecipeListStore(storage), new RecipeMemory());
 
-    private static AccountStore Account(FakeStorage storage, RecipeCopyStore copies, RecipeListStore list, RecipeMemory memory)
+    /// <summary>Returns an account store that clears <paramref name="kept"/> when a session ends.</summary>
+    public static AccountStore Account(FakeStorage storage, KeptIngredients kept) =>
+        Account(storage, new RecipeCopyStore(new FakeRecipeCopies(), NullLogger<RecipeCopyStore>.Instance), new RecipeListStore(storage), new RecipeMemory(), kept);
+
+    private static AccountStore Account(FakeStorage storage, RecipeCopyStore copies, RecipeListStore list, RecipeMemory memory, KeptIngredients? kept = null)
     {
         var food = new FoodRulesStore();
         var search = new RecipeSearchState();
         var find = new FindSearchState();
         return new AccountStore(storage, list, new RecipeEditor(), new StepTimerService(storage, NullLogger<StepTimerService>.Instance),
             new CookingStore(storage), search, find, food, new ShoppingStore(storage), copies, memory,
-            new EatingChoice(storage, food, list, search, find), Device(storage), new KeptIngredients(storage));
+            new EatingChoice(storage, food, list, search, find), Device(storage), kept ?? new KeptIngredients(storage));
     }
 
     /// <summary>Returns the kept ingredient lists of an empty device.</summary>

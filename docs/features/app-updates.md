@@ -19,7 +19,7 @@ sequenceDiagram
     Browser->>Server: GET service-worker.js and service-worker-assets.js
     Server-->>Browser: A new asset list
     Browser->>New: Install the new worker
-    New->>Server: Download the new app files
+    New->>Server: Download the changed app files
     New->>New: Cache them in offline-cache-{new version}
     Note over New: Installed, waits
     Browser-->>JS: statechange: installed, while the old worker controls the page
@@ -45,7 +45,7 @@ sequenceDiagram
 ```
 
 1. **The browser looks for a new worker** when the app loads. `js/update.js` also calls `registration.update()` each time the app comes back to the foreground, because an app left open on a phone would otherwise only check on a navigation. The worker is registered with `updateViaCache: 'none'`, and the server sends the worker files with `Cache-Control: no-cache`, so each check reaches the server.
-2. **The new worker installs** next to the old one. It downloads the new files into its own cache, `offline-cache-{version}`. Then it waits: it does not take over by itself. A plain reload does not change that, because the old page still counts as a client.
+2. **The new worker installs** next to the old one. It fills its own cache, `offline-cache-{version}`: it [copies the unchanged files](service-worker.md#the-service-worker-cache) and downloads the rest. Then it waits: it does not take over by itself. A plain reload does not change that, because the old page still counts as a client.
 3. **`js/update.js` sees the waiting worker:** one that already waits when the page loads, or one that reaches `installed` while the old worker controls the page.
 4. **It applies by itself, or shows the banner.** Both wait until .NET has rendered and `UpdateBanner` subscribed (`rsipe.update.subscribe`), so the banner does not flash before an automatic reload. See the two parts below.
 5. **A tap** calls `rsipe.update.apply`, which sends `{ type: 'SKIP_WAITING' }`. The worker calls `skipWaiting()`, becomes active and deletes the caches of older versions. The page reloads on `controllerchange`, whatever it is doing: the user chose it. The new worker serves the new files, and "About this version" shows the new app version.

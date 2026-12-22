@@ -69,9 +69,10 @@
     [Parameter]
     public bool Disabled { get; set; }
 
-    // The script loads when the first field shows; the input stays off until it has.
-    protected override async Task OnInitializedAsync()
+    // The script loads after the first field has shown; the input stays off until it has.
+    private async Task LoadScriptAsync()
     {
+        await Task.Yield();
         try
         {
             await PhotoScript.LoadAsync();
@@ -83,6 +84,8 @@
             _error = Text["PhotoUnavailable"];
             Logger.LogWarning(exception, "The photo script did not load, so the photo field stays off");
         }
+
+        StateHasChanged();
     }
 
     private async Task PickedAsync()
@@ -118,6 +121,9 @@
     // Not an `async` method: that makes the first download larger.
     protected override Task OnAfterRenderAsync(bool firstRender)
     {
+        if (firstRender)
+            return LoadScriptAsync();
+
         if (!_focusInput)
             return Task.CompletedTask;
 
