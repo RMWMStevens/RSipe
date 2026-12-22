@@ -1,6 +1,6 @@
 # Search and filters
 
-Source: the features "Search box and basic filters", "Home page filters", "Bug list 2026-12-13", "Bug list 2026-12-14", "Seen nearby: client and app code tidy", "Home page: own and others' recipes, two type rows" and "Recipe list photo lookups", 2026-12-08 to 2026-12-18. Only Roel's decisions are here.
+Source: the features "Search box and basic filters", "Home page filters", "Bug list 2026-12-13", "Bug list 2026-12-14", "Seen nearby: client and app code tidy", "Home page: own and others' recipes, two type rows", "Recipe list photo lookups" and "Recipe list header and Draft filter", 2026-12-08 to 2026-12-22. Only Roel's decisions are here.
 
 ## 1. What does the filter do about "My groups"?
 
@@ -141,6 +141,8 @@ Source: the features "Search box and basic filters", "Home page filters", "Bug l
 
 **Why:** the button jumped down while typing. **Undo:** cheap: layout only.
 
+**Replaced by** [record 19](#19-where-is-the-recipe-count-during-a-search) (2026-12-22), in part: the status beside the sort button.
+
 ## 13. How should a recipe list call that gets no answer end?
 
 **Decision:** a recipe list call (a search, and the start screen's and the Find page's lists) that gets no answer within 10 seconds ends as a failure, and the usual failure shows: the device's matches and "Try again" (Roel, 2026-12-14, from the autopilot question).
@@ -212,3 +214,35 @@ Source: the features "Search box and basic filters", "Home page filters", "Bug l
 - Leave it: the whole list's slowest call stays over the 100 ms budget.
 
 **Why:** it was the bigger cost, and the whole list's slowest call was over the 100 ms budget. **Undo:** cheap: a code change only.
+
+## 19. Where is the recipe count during a search?
+
+**Decision:** always in the title, with "(…)" while searching; only "No recipes match" and the offline messages show as a line under the buttons (Roel, 2026-12-22, from the autopilot question).
+
+**Alternatives**
+- **Always in the title (chosen, recommended).**
+- Keep the status line, on a line of its own: one more line during a search.
+
+**Why:** the buttons don't move while the member types, which was the reason of [record 12](#12-where-is-the-sort-button-while-a-search-runs). **Undo:** easy.
+
+**Replaces** [record 12](#12-where-is-the-sort-button-while-a-search-runs), in part: the status beside the sort button.
+
+## 20. Where does the Draft filter go?
+
+**Decision:** in the Filters panel, as a Draft / Published group, with a removable chip (Roel, 2026-12-22, from the autopilot question).
+
+**Alternatives**
+- **A group in the Filters panel, next to cook time and types (chosen).**
+- The other options: not recorded, to fill in with Roel.
+
+**Why:** not recorded. **Undo:** easy.
+
+## 21. When does the Status group show?
+
+**Decision:** only when the member has a draft (Roel, 2026-12-22, from the autopilot question).
+
+**Alternatives**
+- **Only with a draft (chosen, recommended).**
+- Always: the same panel for everyone, but Draft then finds nothing.
+
+**Why:** without a draft it does nothing, as with the food rules switch. **Undo:** easy.

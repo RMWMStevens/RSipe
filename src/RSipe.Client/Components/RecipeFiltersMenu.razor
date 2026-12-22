@@ -39,7 +39,7 @@
     [Parameter, EditorRequired]
     public RecipeSearchState State { get; set; } = default!;
 
-    /// <summary>The recipes whose ready-in times set the ends of the panel's slider.</summary>
+    /// <summary>The page's whole list, not the search results: the panel's ready-in slider and its Status group are built from it.</summary>
     [Parameter]
     public IReadOnlyList<RecipeSummary>? SliderRecipes { get; set; }
 
@@ -50,14 +50,14 @@
     [Parameter, EditorRequired]
     public RecipeQuery Query { get; set; } = RecipeQuery.Empty;
 
-    /// <summary>The number of recipes the search found, or <see langword="null"/> before the first answer.</summary>
+    /// <summary>The number of recipes the search found, or <see langword="null"/> while the query has no answer.</summary>
     [Parameter]
     public int? ResultCount { get; set; }
 
     [Parameter]
     public EventCallback OnChanged { get; set; }
 
-    /// <summary>"Show {n} recipes" was pressed: the popover is closed, and the page puts the focus on the count.</summary>
+    /// <summary>"Show {n} recipes" was pressed: the popover is closed, and the page puts the focus on its title, which holds the count.</summary>
     [Parameter]
     public EventCallback OnShow { get; set; }
 
@@ -75,7 +75,7 @@
     // screen reader reads the dialog's name first. Tab goes to the first control.
     protected override ValueTask FocusOnOpenAsync() => _dialog.FocusAsync();
 
-    // The popover closes without a focus move to the button: the page moves it to the count.
+    // The popover closes without a focus move to the button: the page moves it to its title.
     private async Task ShowAsync()
     {
         Dismiss();

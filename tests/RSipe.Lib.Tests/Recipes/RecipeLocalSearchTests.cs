@@ -98,6 +98,19 @@ public sealed class RecipeLocalSearchTests
         Assert.Equal(plain, Ids(RecipeLocalSearch.Offline(Recipes, Query("kip", fits: true))));
     }
 
+    [Theory]
+    [InlineData(RecipeStatus.Draft, new[] { 2 })]
+    [InlineData(RecipeStatus.Published, new[] { 1 })]
+    public void Offline_Status_KeepsDraftsOrPublishedOnes(RecipeStatus status, int[] expected)
+    {
+        RecipeSummary[] recipes = [Recipe(1, "Kippensoep"), Recipe(2, "Kip concept", mine: true) with { IsDraft = true }];
+        var query = Query("kip") with { Status = status };
+
+        Assert.Equal(expected, Ids(RecipeLocalSearch.Offline(recipes, query)));
+        Assert.False(RecipeLocalSearch.HasUncheckedFilters(query));
+        Assert.Empty(RecipeLocalSearch.NameMatches(recipes, query));
+    }
+
     [Fact]
     public void HasUncheckedFilters_NamesOneCook_MustHave_LeaveOut_AndFits()
     {
