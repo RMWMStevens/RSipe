@@ -2,7 +2,7 @@ using RSipe.Client.Services;
 
 namespace RSipe.App.Tests;
 
-/// <summary>Where the focus goes when a row leaves a list: the next row, else the one before.</summary>
+/// <summary>Where the focus goes when a row leaves a list or moves in it.</summary>
 public sealed class ListFocusTests
 {
     private static readonly string[] Rows = ["a", "b", "c"];

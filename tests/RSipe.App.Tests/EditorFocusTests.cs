@@ -1,13 +1,12 @@
 using System.Text.RegularExpressions;
 using RSipe.App.Tests.Support;
-using RSipe.Client.Services;
 
 namespace RSipe.App.Tests;
 
 /// <summary>
 /// Where the keyboard focus goes on pages 2 and 3 of the editor (docs/features/recipe-editor.md). The client has no component
-/// tests, so the rules are tested on their own and the markup is read as text. How it behaves in a browser is checked on a
-/// running app.
+/// tests, so the markup is read as text here; the rules are tested in <c>ListFocusTests</c>. How it behaves in a browser
+/// is checked on a running app.
 /// </summary>
 public sealed partial class EditorFocusTests
 {
