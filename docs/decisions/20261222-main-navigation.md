@@ -16,7 +16,7 @@ Source: the feature "App style: navigation", 2026-12-22. Only Roel's decisions a
 
 **Replaces** [record 1 of Navigation](20261210-navigation.md#1-what-does-the-top-bar-do-when-tapped), in part.
 
-**Replaces** [record 17 of Navigation](20261210-navigation.md#17-in-which-order-are-the-start-screens-buttons), in part.
+**Replaces** [record 16 of Navigation](20261210-navigation.md#16-in-which-order-are-the-start-screens-buttons), in part.
 
 **Replaces** [record 2 of App logo](20261214-app-logo.md#2-where-does-the-logo-sit-in-the-top-bar), in part.
 
@@ -35,6 +35,6 @@ Source: the feature "App style: navigation", 2026-12-22. Only Roel's decisions a
 
 **Replaces** [record 7 of Navigation](20261210-navigation.md#7-where-does-the-page-title-sit-in-the-top-row), in part.
 
-**Replaces** [record 18 of Navigation](20261210-navigation.md#18-what-do-the-back-buttons-say), in part.
+**Replaces** [record 17 of Navigation](20261210-navigation.md#17-what-do-the-back-buttons-say), in part.
 
 **Replaces** [record 2 of Offline use](20261221-offline-use.md#2-how-does-not-connected-show), in part.

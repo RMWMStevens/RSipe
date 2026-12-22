@@ -1,6 +1,6 @@
 # Code standards and tests
 
-Source: project notes, the maintenance pass of 2026-12-14, "Bug list 2026-12-15 B", "Tests: in-memory SQLite database", "Seen nearby 2026-12-21" and "Speed review: faster tests and format check". Dates: 2026-12-07 to 2026-12-22. Only Roel's decisions are here.
+Source: project notes, the maintenance pass of 2026-12-14, "Bug list 2026-12-15 B", "Tests: in-memory SQLite database", "Seen nearby 2026-12-21", "Speed review: faster tests and format check" and the maintenance pass of 2026-12-22 (record 12). Dates: 2026-12-07 to 2026-12-22. Only Roel's decisions are here.
 
 ## 1. Braces after an if: change the rule or the code?
 
@@ -124,3 +124,13 @@ Source: project notes, the maintenance pass of 2026-12-14, "Bug list 2026-12-15 
 - The skip points, such as one shared app per test class or other garbage collection settings: more risk or no measured gain.
 
 **Why:** Roel's pick. **Undo:** easy, each point is its own change.
+
+## 12. Do the removed code comments go back into the source?
+
+**Decision:** yes, restore them in the seven JS and CSS files they were taken from on 2026-12-21 to fit the download budget (Roel, 2026-12-22, from the autopilot question).
+
+**Alternatives**
+- **Yes, restore them (chosen):** the source explains itself again; comments that no longer match the code are fixed.
+- No, keep them out: the pick of 2026-12-21 stands, and the files stay without them.
+
+**Why:** the publish now strips comments by itself ([record 15 of Start speed and the start animation](20261207-start-speed.md#15-how-do-the-clients-css-and-js-ship-without-their-comments)), so the shipped size no longer depends on them. **Undo:** easy, remove the comments again.

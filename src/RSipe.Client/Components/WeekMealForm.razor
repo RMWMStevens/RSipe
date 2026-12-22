@@ -12,7 +12,7 @@
    while the app is offline, with the reason. Docs: docs/features/week-plan.md. *@
 
 @* no-pull-refresh: what is typed here lives only in memory, so a pull and an automatic app update wait while the form is open
-   (docs/features/navigation.md, "Pull-to-refresh"). *@
+   (docs/features/app-updates.md, "Pull-to-refresh"). *@
 <form class="week-form no-pull-refresh" @onsubmit="SaveAsync" novalidate>
     @if (Meal is null && Plans.Count > 1)
     {

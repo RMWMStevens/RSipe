@@ -55,12 +55,12 @@ Source: the features "Recipe import", "Photo gaps as three dots, pasted text rea
 
 **Alternatives**
 - **The three-part switch at the top (chosen):** one look with the editor; the hint moves behind the tab's (i).
-- The radio list with its hint, as [record 19 of Recipes](20261207-recipes.md#19-which-pages-get-the-language-switch) had: more text in plain sight, and three copies of the choice.
+- The radio list with its hint, as [record 14 of Language](20261207-language.md#14-which-pages-get-the-language-switch) had: more text in plain sight, and three copies of the choice.
 - The switch below the panels, above Import (the first mockup): not the editor's place.
 
 **Why:** Roel asked for the editor's pill-like button and less text in plain sight. **Undo:** easy, one component.
 
-**Replaces** [record 19 of Recipes](20261207-recipes.md#19-which-pages-get-the-language-switch).
+**Replaces** [record 14 of Language](20261207-language.md#14-which-pages-get-the-language-switch).
 
 ## 6. What does the Import page look like?
 

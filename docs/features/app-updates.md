@@ -81,13 +81,13 @@ Measured on an ASUS Zenfone 9 (Android 14, Chrome 158.0.8127.107, 15 Dec 2026, o
 
 ## Pull-to-refresh
 
-The document scrolls, so a pull down from the top of a page makes Chrome on Android reload it. No page needs that to get fresh data (an update applies by itself, the lists load fresh, and a failed one loads again when the connection returns), and a reload loses what is only in memory. So some pages block it ([record 12 of Navigation](../decisions/20261210-navigation.md#12-which-pages-block-pull-to-refresh)):
+The document scrolls, so a pull down from the top of a page makes Chrome on Android reload it. No page needs that to get fresh data (an update applies by itself, the lists load fresh, and a failed one loads again when the connection returns), and a reload loses what is only in memory. So some pages block it ([record 8 of App updates](../decisions/20261214-app-updates.md#8-which-pages-block-pull-to-refresh)):
 
 | Page | Pull-to-refresh | Why |
 |---|---|---|
 | Start screen, Find, recipe page, shopping list, week page | kept | read pages: a pull shows the newest data |
 | Account, Settings, About, Delete account, Start times, Not found | kept | nothing unsaved; picks save at once |
-| Scan a product, a scanned box | blocked | a typed barcode; a typed cooking time ([record 25 of Navigation](../decisions/20261210-navigation.md#25-does-the-page-of-a-scanned-box-block-the-pull-and-the-automatic-update)) |
+| Scan a product, a scanned box | blocked | a typed barcode; a typed cooking time ([record 10 of App updates](../decisions/20261214-app-updates.md#10-does-the-page-of-a-scanned-box-block-the-pull-and-the-automatic-update)) |
 | People | blocked | the invite form is lost |
 | Groups, one group | blocked | the new-group name, the rename and the add-people forms are in memory |
 | Cooking mode | blocked | it covers the whole page (no top bar) and is swipe-driven; a pull while scrolling up a long step restarts the app |

@@ -35,7 +35,7 @@ Source: the features "Shopping list summed across recipes", "Small whole-app fix
 
 **Replaced by** [record 4](#4-which-icon-does-the-shopping-list-button-show) (2026-12-11): a list icon replaces the cart.
 
-**Replaced by** [record 16 of Navigation and the recipe page top row](20261210-navigation.md#16-where-do-add-to-shopping-list-and-add-to-week-plan-go-on-the-recipe-page) (2026-12-17), in part: the button is a row of the "+" menu.
+**Replaced by** [record 15 of Navigation and the recipe page top row](20261210-navigation.md#15-where-do-add-to-shopping-list-and-add-to-week-plan-go-on-the-recipe-page) (2026-12-17), in part: the button is a row of the "+" menu.
 
 ## 4. Which icon does the shopping list button show?
 

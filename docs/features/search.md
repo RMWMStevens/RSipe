@@ -1,6 +1,6 @@
 # Search and filters
 
-The start screen and the [Find page](find.md) each have a Filters button and a search button on the title line. The Filters button opens the filters in a popover, and the search button opens the search box. Typing two or more letters or digits narrows the [recipe list](recipes.md) to the recipes that hold the words, in the name or in an ingredient. Filters narrow it by type, season, ready-in time and ingredients that must be in or out, by the cook (the Find page only), by draft or published (the start screen only), and, for a member with a diet or an avoid rule, by whether a recipe fits their [food rules](food-rules.md). The server does the matching: `GET /api/v1/recipes` takes the search and the filters as query parameters. While the server has not answered, and when it can't, the start screen shows the recipes of the [list kept on the device](search-on-device.md) that match by name. The search itself is not stored: a new start begins with no search.
+The start screen and the [Find page](find.md) each have a Filters button and a search button on the title line. The Filters button opens the filters in a popover, and the search button opens the search box. Typing two or more letters or digits narrows the [recipe list](recipes.md) to the recipes that hold the words, in the name or in an ingredient. Filters narrow it by type, season, ready-in time and ingredients that must be in or out, by the cook (the Find page only), by draft or published (the start screen only), and, for a member with a diet or an avoid rule, by whether a recipe fits their [food rules](food-rules.md). The server does the matching: `GET /api/v1/recipes` takes the search and the filters as query parameters ([matching and API](search-api.md)). While the server has not answered, and when it can't, the start screen shows the recipes of the [list kept on the device](search-on-device.md) that match by name. The search itself is not stored: a new start begins with no search.
 
 ## What the user sees
 
@@ -45,58 +45,11 @@ block-beta
 - **Chips:** each filter that is on is a chip under the title line (and the search box, when it is open). A chip removes its filter, and "Clear all" removes everything; the ready-in range is one chip ("Up to 30 min") that removes both handles' limits. After a chip is removed the focus goes to the title, which then shows the focus ring to a keyboard user; after "Clear all" it goes to the Filters button. After "Clear search and filters" (the no-match button) it goes to the search box when it is open, else to the Filters button.
 - **The count** is in the title: "Recipes (2)" ([Pins and views](pins-and-views.md#what-the-user-sees)). It shows "(…)" until the server answers the query. After a failed search it is the number of the device's matches, or absent when there are none ([record 19](../decisions/20261208-search-and-filters.md#19-where-is-the-recipe-count-during-a-search)).
 - **The status text** is one live region (`role="status"`) under the [line of buttons](pins-and-views.md#what-the-user-sees), always in the page. "Searching…", "{n} recipes" and "1 recipe" are for a screen reader only. "No recipes match", "Searching names only" ("Alleen op naam zoeken"), "Searching names only. Some filters are off." ("Alleen op naam zoeken. Sommige filters staan uit.") and "Can't search right now. Try again in a moment." show on screen. The "names only" texts go with [the device's recipes](search-on-device.md). With no search it holds the list's count. A count names the pick in front when it is not All ("Mine: 4 recipes"), so a tap on that button is announced. With no recipe left, a button "Clear search and filters" shows the normal list again. While a changed query waits for its answer, the text is "Searching…" and the button is gone.
-- **Back** from a recipe shows the same search and results, with the search box open when it was. `RecipeSearchState` holds them (and whether the box is open) for the app session. They are forgotten when the session ends (sign-out, leaving RSipe, any 401 while a member was signed in) through `AccountStore.SignedOutAsync` (see [Accounts](accounts.md#the-app)), and on a new start.
-
-## How a search is matched
-
-- The text is normalized as in [Recipe data](recipe-data.md#data) (`TextNormalizer`: lower case, no accents, spaces collapsed; an accent typed as a letter plus a combining mark, a zero-width space and a soft hyphen are dropped) and split into words. A word is a run of letters and digits of any script; any other character, an emoji too, ends it. So "kip, curry", "kip,curry", "(Kip) curry!" and "kip-curry" all search for the words `kip` and `curry`, and "100%" for `100`. A text that has no words, such as "%%", is no search and lists every recipe. Each word must be in the recipe's name, or in the Dutch or English name or plural of one of its ingredients, as part of a word: "kip" finds "Kippensoep" and a recipe with "kipfilet". Words may come in any order. Only the first 10 different words count, which keeps the query small: without that limit, a text of 41 one- and two-letter words took 87 ms at most (same method as in [Speed](#speed), 9 Dec 2026).
-- A recipe holds a word through the name text `Recipes.NameNormalized`, through the normalized machine translation of its name (`TextTranslations.TextNormalized`, see [Translations](translations.md)) or through an ingredient. The plurals have no normalized column, so the server reads the catalogue once per call and matches the words against the names and plurals in memory.
-- The filters and the words all have to match. "Must have" needs every listed ingredient, "Leave out" none of them.
-- A search lists the recipes that hold every word in their name first, then the others. Inside each group, the order the member picked with the sort button (newest first by default), see [Pins and views](pins-and-views.md#sorting). The server answers newest first, and the device sorts. The server also moves the name matches to the front in memory, with the same word check (`RecipeSorter.NameHolds`) as the device; it checks the name, and the machine translation of it, after normalizing. The Pinned row is hidden while a search or filter is on.
-- A search starts from the page's recipes (`by=home` or `by=others`), both inside the recipes the member may see: published recipes and the member's own drafts. A draft of someone else never matches, whatever the search.
+- **Back** from a recipe shows the same search and results, with the search box open when it was. `RecipeSearchState` holds them (and whether the box is open) for the app session. They are forgotten when the session ends (sign-out, leaving RSipe, a 401 that ends the session) through `AccountStore.SignedOutAsync` (see [Accounts](accounts.md#the-app)), and on a new start.
 
 ## On the device
 
 While the server has not answered, and when it fails, the page shows the matches of the list kept on the device: names only, narrowed by type, season, ready-in time and status after a failure. [Search on the device](search-on-device.md) has the rules, the diagram and the status texts.
-
-## API
-
-`GET /api/v1/recipes` answers the whole list without parameters (see [Recipe API](recipe-api.md)). All parameters are optional and are combined with AND. The answer is the same list of summaries.
-
-| Parameter | Value | Meaning |
-|---|---|---|
-| `q` | text, at most 100 characters | The search text. Ignored under two letters or digits; only the first 10 different words count |
-| `by` | `home`, `others`, `mine`, or a member id | `home`: own recipes (drafts too), pinned or added ones and the published ones of [group](groups.md#the-lists) members. `others`: published recipes of the rest. `mine`: own recipes. A member id: that member's published recipes. No `by`: every recipe the member may see (old cached apps use it). Any other word gives 400 |
-| `types` | the type flags as one number | Any of these types. 0 or an unknown flag gives 400 |
-| `seasons` | the [season bits](seasons.md#the-values) as one number | Any of these seasons. 0 or an unknown bit gives 400 |
-| `ready` | minutes, 1 to 10080 | Ready in at most this many minutes |
-| `readymin` | minutes, 1 to 10080, not more than `ready` when both are given | Ready in at least this many minutes. Without it, nothing changes: older apps send `ready` only. A value over `ready` gives 400 |
-| `with` | up to 10 ingredient ids, comma separated | The recipe has every one |
-| `without` | up to 10 ingredient ids, comma separated | The recipe has none |
-| `status` | `draft` or `published` | Only drafts (so only the caller's own), or only published recipes. Any other value gives 400 |
-| `eating` | `me`, `g{id}` or `u{id},{id}` | Whose [food rules](whos-eating.md#how-the-pick-reaches-the-checks) mark, filter and count dislikes. Without it, the default group. 400 for another shape, 404 for a group or person that is not the caller's |
-| `fits` | `1` (or `0`, which is the same as leaving it out) | The recipe does not break the caller's [food rules](food-rules.md): the list leaves out the recipes with `breaksRules`, except those with `fitsWithSwaps` ([Swaps](swaps.md#the-recipe-list)). Without rules it changes nothing. Any other value gives 400 |
-
-`GET /api/v1/recipes/cooks` lists the members of the cook filter: `[{"id":3,"name":"Bas"}]`, by name.
-
-A value that is out of range, too long, too many or malformed answers 400 with ProblemDetails that names the parameter, such as "The search is not valid: ready is not a number of minutes from 1 to 10080." A repeated id in a list counts once. The server does not check that an ingredient is not in both `with` and `without`: such a query matches nothing. The server logs only the reason, as a warning like the other 400s (`Recipe list: search rejected, by is not mine, home, others or a member id`). The search text is in no app log and not in OpenObserve: the span shows the query string as `Redacted` ([Logging](logging.md#what-is-never-sent)), and `SearchApiTests` checks that no app log line holds it. Apache's own access log for rsipe.com does hold the query string of each request, so the search text of every search, on the start screen and on the Find page: both `CustomLog` lines of its vhost use the `combined` format, which logs the whole request line. Roel keeps it that way ([record 8 of Logging and monitoring](../decisions/20261207-logging-and-monitoring.md#8-may-apaches-access-log-for-rsipecom-keep-the-query-string)).
-
-```mermaid
-sequenceDiagram
-    actor Member
-    participant Page as Recipe list (Blazor)
-    participant API as GET /api/v1/recipes
-    participant DB as SQLite
-    Member->>Page: types "kip"
-    Page->>Page: waits 300 ms for the next key
-    Page->>API: ?q=kip
-    API->>API: RecipeQuery.TryParse
-    API->>DB: the catalogue names and plurals
-    API->>DB: recipes where name or ingredient holds the word
-    API-->>Page: the summaries, name matches first
-    Page->>Page: drops the answer when a newer search started
-    Page-->>Member: "Recipes (3)" and the cards
-```
 
 ## Speed
 
@@ -113,8 +66,7 @@ A failed search keeps the typed text and the filters, and shows the device's mat
 ## Files
 
 - `src/RSipe.Lib/Recipes/RecipeQuery.cs`, `RecipeScope.cs`, `RecipeLocalSearch.cs`, `ReadySteps.cs`, `Cook.cs`, `IngredientMatch.cs`, `RecipeStatus.cs`, `RecipePaths.cs` and `src/RSipe.Lib/RSipeJsonContext.cs`
-- `src/RSipe.App/Recipes/RecipeEndpoints.cs`, `RecipeOrchestrator.cs`, `RecipeOrchestrator.List.cs`
 - `src/RSipe.Client/Pages/RecipeList.razor`, `RecipeSearchPage.cs` (shared with the [Find page](find.md)), `src/RSipe.Client/Services/RetryLoop.cs` (the retry schedule of the lists and searches), `src/RSipe.Client/Components/RecipeSearchBar.razor`, `RecipeFiltersMenu.razor`, `PopupMenuBase.cs`, `RecipeFilterPanel.razor`, `ReadySlider.razor`, `IngredientFilterPicker.razor`, `TypePicker.razor`, `IngredientForm.razor`, `ChoiceChips.razor`, `RecipeText.cs`
 - `src/RSipe.Client/Services/RecipeSearchState.cs`, `RecipeApi.cs`, `TypeRowScript.cs`, `AccountStore.cs` (it calls `RecipeSearchState.Forget` and `FindSearchState.Forget`)
 - `src/RSipe.Client/wwwroot/css/search-and-recipe-page.css`, `src/RSipe.Client/wwwroot/css/menus-and-settings.css` (the filters popover), `src/RSipe.Client/wwwroot/js/type-row.js`, `src/RSipe.Client/Resources/Strings.resx`, `Strings.nl.resx`
-- `tests/RSipe.Lib.Tests/Recipes/RecipeQueryTests.cs`, `RecipeLocalSearchTests.cs`, `ReadyStepsTests.cs`, `IngredientMatchTests.cs`, `tests/js/type-row.test.mjs`, `tests/RSipe.App.Tests/SearchApiTests.cs`, `SearchFilterApiTests.cs`, `Support/SearchApiBase.cs`, `RecipeApiListTimeoutTests.cs`, `SessionEndTests.cs`, `ListHeaderMarkupTests.cs`, `RecipeSearchStateTests.cs`
+- `tests/RSipe.Lib.Tests/Recipes/RecipeQueryTests.cs`, `RecipeLocalSearchTests.cs`, `ReadyStepsTests.cs`, `IngredientMatchTests.cs`, `tests/js/type-row.test.mjs`, `tests/RSipe.App.Tests/RecipeApiListTimeoutTests.cs`, `SessionEndTests.cs`, `ListHeaderMarkupTests.cs`, `RecipeSearchStateTests.cs`

@@ -90,8 +90,9 @@ textarea,
     display: none !important;
 }
 
-/* The food rules are the member's own: the block and its words are hidden (no-print), and the strikes go,
-   so a recipe printed after a sign-in reads as written. Docs: docs/features/food-rules.md. */
+/* The food rules are the member's own, so their marks are not printed: the block and its words are hidden
+   (no-print), and the strikes go. Swaps differ: the Print row prints without them, Ctrl+P keeps them
+   (docs/features/printing.md). Docs: docs/features/food-rules.md. */
 .food-avoid,
 .food-avoid .amount,
 .food-strike {

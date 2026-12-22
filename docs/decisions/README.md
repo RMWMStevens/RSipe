@@ -18,7 +18,7 @@ A record says where its decision comes from: "from the autopilot question" or "f
 
 ## Pages and links
 
-Files are named `yyyyMMdd-{topic}.md`, after the day of the topic's first decision, so they sort by date. There is one file per topic: never a second file for the same topic. A later decision on the same topic goes into the same page, with its own date in the record. Start a new page only for a new topic, and add it to the table below. This page stays at or under 10,000 bytes.
+Files are named `yyyyMMdd-{topic}.md`, after the day of the topic's first decision, so they sort by date. There is one file per topic: never a second file for the same topic. A later decision on the same topic goes into the same page, with its own date in the record. Start a new page only for a new topic, and add it to the table below. This page stays at or under 15,000 bytes.
 
 Link to another record with its number and page title, and the anchor of its heading, as in [record 6 of Navigation and the recipe page top row](20261210-navigation.md#6-which-words-go-on-the-back-buttons). On the same page the link is just the anchor. Never write a bare "record 6".
 
@@ -40,11 +40,11 @@ The old record keeps its text. A record that only builds on another has no mark.
 | [20261206-delivery-and-ci.md](20261206-delivery-and-ci.md) | How a release reaches the server, CI, build minutes, the .NET SDK |
 | [20261206-hosting.md](20261206-hosting.md) | Where the app runs, Cloudflare, Apache, the domain, the landing and down page |
 | [20261207-install-page.md](20261207-install-page.md) | The install page: what it shows, colours, iPad steps, device test, the app's install banner |
-| [20261207-code-standards-and-tests.md](20261207-code-standards-and-tests.md) | Code standards, the tests' database and files |
-| [20261207-language.md](20261207-language.md) | Dutch and English, the Settings page |
+| [20261207-code-standards-and-tests.md](20261207-code-standards-and-tests.md) | Code standards, code comments, the tests' database and files |
+| [20261207-language.md](20261207-language.md) | Dutch and English, the Settings page, the language of a recipe |
 | [20261207-logging-and-monitoring.md](20261207-logging-and-monitoring.md) | Logs, traces, alerts |
 | [20261207-recipes.md](20261207-recipes.md) | Recipes and ingredients, the editor, the start screen |
-| [20261207-start-speed.md](20261207-start-speed.md) | The download budget, partial AOT and its start list, the start animation, the wide-screen layout, keeping Blazor, the start-time check, a check of the ingredient list |
+| [20261207-start-speed.md](20261207-start-speed.md) | The download budget, partial AOT and its start list, the start animation, keeping Blazor, the start-time check |
 | [20261208-cooking-mode.md](20261208-cooking-mode.md) | Cooking mode, full screen and swipe |
 | [20261208-database-backups.md](20261208-database-backups.md) | Copy before each migration, nightly copies off the server, the database before go-live |
 | [20261208-import-and-units.md](20261208-import-and-units.md) | Recipe import, units, British units |
@@ -56,7 +56,7 @@ The old record keeps its text. A record that only builds on another has no mark.
 | [20261208-step-timers.md](20261208-step-timers.md) | Step timers |
 | [20261209-variations.md](20261209-variations.md) | Variations, also those that members contribute |
 | [20261210-food-rules.md](20261210-food-rules.md) | Diet and allergen rules, warnings, icons |
-| [20261210-navigation.md](20261210-navigation.md) | Back button, page title, top row, More menu, pull-to-refresh, Back after a save or import |
+| [20261210-navigation.md](20261210-navigation.md) | Back button, page title, top row, More menu, Back after a save or import |
 | [20261210-photos.md](20261210-photos.md) | Dish photo and box photo |
 | [20261210-shopping-list.md](20261210-shopping-list.md) | The shopping list |
 | [20261211-batches.md](20261211-batches.md) | The Start button and batches |
@@ -64,7 +64,7 @@ The old record keeps its text. A record that only builds on another has no mark.
 | [20261213-motion.md](20261213-motion.md) | Page transitions, closing, the stutter test |
 | [20261213-pins-and-sorting.md](20261213-pins-and-sorting.md) | Pins, added recipes, Mine / Others, the title count, sorting, recently used views |
 | [20261214-app-logo.md](20261214-app-logo.md) | The logo and app icon |
-| [20261214-app-updates.md](20261214-app-updates.md) | A new app version applies by itself: when, how long after a start, what blocks it, what shows while it updates |
+| [20261214-app-updates.md](20261214-app-updates.md) | A new app version applies by itself: when, how long after a start, what blocks it, what shows while it updates, pull-to-refresh |
 | [20261214-diet-and-allergen-icons.md](20261214-diet-and-allergen-icons.md) | The diet and allergen row: where it shows, which diets, the chips |
 | [20261214-big-file-splits.md](20261214-big-file-splits.md) | Splitting big files: the order of the work, `app.css`, `RecipeOrchestrator`, the client files |
 | [20261214-docs-and-decision-records.md](20261214-docs-and-decision-records.md) | Size limits for docs pages and decision records, the sweep of the project notes |
@@ -79,7 +79,7 @@ The old record keeps its text. A record that only builds on another has no mark.
 | [20261215-week-plan.md](20261215-week-plan.md) | The week plan: who owns a plan, how a day is laid out, the freezer reminder and what it holds, shopping days, the freshness warning |
 | [20261218-admin-ingredients.md](20261218-admin-ingredients.md) | The admin's ingredient page: what can change, remove with a replacement, the author's note, former members, food rules, steps |
 | [20261218-nutrition.md](20261218-nutrition.md) | Nutrition per recipe: the NEVO table, values, portion, uncounted lines, where it shows, admin's link, weights per piece, folded look, NEVO checks, added foods |
-| [20261218-wide-layout.md](20261218-wide-layout.md) | Wide layout: which screens and window sizes, foldables, the top bar and its width, the tablet check, admin pages, banners |
+| [20261218-wide-layout.md](20261218-wide-layout.md) | Wide layout: which screens and window sizes, foldables, the top bar and its width, the tablet check, admin pages, banners, the column of the app pages |
 | [20261220-photo-import-jobs.md](20261220-photo-import-jobs.md) | Photo import in the background: the wait, up to 3 photos, the Home cards, the job table, no stop, how long a job stays, the push |
 | [20261221-offline-use.md](20261221-offline-use.md) | Offline use: adding and editing, the notice and icon, drafts, conflicts, device-first saves, kept photos, the 30 s call timeout |
 | [20261222-app-style.md](20261222-app-style.md) | Looks, accent, text size, buttons, pull, audit points |

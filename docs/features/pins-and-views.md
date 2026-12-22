@@ -37,7 +37,7 @@ block-beta
 | Time, shortest first and longest first | By the ready-in time. A recipe without one comes last in both. |
 
 - A tie falls back to newest first (the later `Id` first). Oldest uses the earlier `Id` first.
-- With search words, the recipes that hold every word in their name come first, then the sort applies inside each group, see [Search and filters](search.md#how-a-search-is-matched).
+- With search words, the recipes that hold every word in their name come first, then the sort applies inside each group, see [Search and filters](search-api.md#how-a-search-is-matched).
 - The server answers newest first, with the data the sort needs. `RecipeSorter` (in the Lib) orders on the device, so a pick needs no call ("Suggested" also loads the food rules, to say when they fail). The pick is in `localStorage` under `rsipe.sort`, as the option's name, and an unknown or missing value means Newest. The Find page keeps its own pick under `rsipe.find-sort` (`FindSortChoice`), and an unknown or missing value there means Popular. Signing out keeps both: they hold no personal data.
 - The list copy on the device (`RecipeListText`, version `v7`: the start screen's recipes, the member's own, the pinned and added ones and those of their groupmates) holds each recipe's listed time, views, last opening and pin time, so the first render sorts without HTTP or JSON, see [Fast start](../fast-start.md).
 
@@ -64,7 +64,7 @@ flowchart LR
 ```
 
 - **The cutoff** is today (UTC) 12 months back (`ViewRetention.Cutoff`): a row of that day still counts, an older one does not. The sweep and "Popular" use the same value, so "Popular" counts only the window also between two sweeps.
-- **The sweep** (`RecipeViewSweepService`) runs 5 minutes after the app starts, then every day, built like the [photo sweep](photos.md) (a `DailySweepService`, a `PeriodicService`, so the start does no database work). One run takes one cutoff and does two statements in one transaction: it adds each recipe's old rows to its `OlderViews`, then deletes the rows older than the cutoff. A crash between them rolls both back, so no view is lost or counted twice. A second run on the same day finds no old row and changes nothing. A failed run is logged ("View sweep failed", with no personal data) and the next day's run tries again.
+- **The sweep** (`RecipeViewSweepService`) runs 5 minutes after the app starts, then every day, built like the [photo sweep](photos-server.md#storage-and-the-sweep) (a `DailySweepService`, a `PeriodicService`, so the start does no database work). One run takes one cutoff and does two statements in one transaction: it adds each recipe's old rows to its `OlderViews`, then deletes the rows older than the cutoff. A crash between them rolls both back, so no view is lost or counted twice. A second run on the same day finds no old row and changes nothing. A failed run is logged ("View sweep failed", with no personal data) and the next day's run tries again.
 - **The total** (`Recipes.OlderViews`) is one number per recipe. It is not shown anywhere and does not change the recipe's `Version` or `ContentStamp`. A recipe's delete removes it with the recipe; a member's leaving deletes that member's rows and leaves the total, which holds no member.
 - "Recent" reads the member's rows, so it forgets an opening once the sweep deletes its row.
 - The [nightly database copies](backups.md) keep a row that the sweep deleted for up to 30 days.
@@ -101,7 +101,7 @@ All calls need a signed-in member (401 without one).
 | `DELETE /api/v1/recipes/{id}/pin` | Unpins it: 204. |
 | `PUT /api/v1/recipes/{id}/add` | Adds someone else's recipe to the caller's own recipes: 204, 404 when it is not visible, 403 for the caller's own recipe. |
 | `DELETE /api/v1/recipes/{id}/add` | Removes the add: 204, also when there was none. |
-| `GET /api/v1/recipes` | Each summary also has `listedAt`, `views`, `lastOpenedAt` (the caller's), `pinnedAt` (the caller's) and `version` and `contentStamp` (the recipe's, for the [offline copies](offline-recipes.md#the-sync)). `by=home` lists the caller's own recipes, the ones they pinned or added and those of their group members, see [Search and filters](search.md#api). |
+| `GET /api/v1/recipes` | Each summary also has `listedAt`, `views`, `lastOpenedAt` (the caller's), `pinnedAt` (the caller's) and `version` and `contentStamp` (the recipe's, for the [offline copies](offline-recipes.md#the-sync)). `by=home` lists the caller's own recipes, the ones they pinned or added and those of their group members, see [Search and filters](search-api.md#api). |
 | `GET /api/v1/recipes/{id}` | The recipe also has `isPinned`, and `isAdded` ([Added recipes](added-recipes.md#on-the-server)). |
 
 ## Failure

@@ -95,7 +95,7 @@ Source: project notes, the features "Bug list 2026-12-13" and "CI minutes: faste
 
 **Why:** the build on main already stops a broken deploy. The cost: a problem shows after the merge, not before. The start-time check had run 24 times at about 7.2 minutes each. **Undo:** easy.
 
-**Replaces** [record 6 of Start speed and the start animation](20261207-start-speed.md#6-should-every-pr-have-a-start-time-check).
+**Replaces** [record 5 of Start speed and the start animation](20261207-start-speed.md#5-should-every-pr-have-a-start-time-check).
 
 ## 9. How should a known package warning be fixed?
 

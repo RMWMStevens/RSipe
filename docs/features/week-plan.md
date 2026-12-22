@@ -93,7 +93,7 @@ Limits (`WeekRules`): 1 to 7 days, 1 to 50 people, servings from 0.5 to 1,000, a
 | `PlannedMealFrozen` | `MealId`, `IngredientId`: the ingredients ticked "from the freezer", unique per meal |
 | `Groups.ShoppingDays`, `Users.ShoppingDays` | The weekdays as bits (`ShoppingDays`: Monday 1 to Sunday 64), 0 for none |
 
-The migration `AddWeekMeals` only adds the two tables, and `AddShoppingDays` only the two columns with a default of 0, so the release before each still runs ([migrations](../migrations.md)). The daily `WeekMealSweepService` (a `DailySweepService`, like the [photo sweep](photos.md); first run 5 minutes after the start) deletes the meals whose last day is more than 12 months back.
+The migration `AddWeekMeals` only adds the two tables, and `AddShoppingDays` only the two columns with a default of 0, so the release before each still runs ([migrations](../migrations.md)). The daily `WeekMealSweepService` (a `DailySweepService`, like the [photo sweep](photos-server.md#storage-and-the-sweep); first run 5 minutes after the start) deletes the meals whose last day is more than 12 months back.
 
 ## Words and access
 
