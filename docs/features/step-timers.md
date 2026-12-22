@@ -116,7 +116,7 @@ Timers follow [Fast start](../fast-start.md):
 
 ## Words and access
 
-All text is in both resource files. Buttons are at least 44 px, with labels that name the step and end with the words the button shows ("Start timer for step 3, 12 min"), so the accessible name holds the visible text. Done is shown by an icon and text, not by colour. The colours are palette variables that already have their contrast in [Theme](theme.md), in both palettes.
+All text is in both resource files. Buttons are at least 44 px, with labels that name the step and end with the words the button shows ("Start timer for step 3, 12 min"), so the accessible name holds the visible text. Done is shown by an icon and text, not by colour. The colours are palette variables whose contrast `ThemeTests` holds in every [palette](palettes.md).
 
 ## Not here yet
 

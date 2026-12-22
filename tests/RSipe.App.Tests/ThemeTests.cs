@@ -29,7 +29,7 @@ public sealed partial class ThemeTests(AppFactory factory) : IClassFixture<AppFa
         [Ink] = ["yellow", "blue", "green", "plum"],
     };
 
-    // Set in Calm's dark block only: every palette keeps the same spiral (docs/features/theme.md).
+    // Set in Calm's dark block only: every palette keeps the same spiral (docs/features/palettes.md).
     private static readonly string[] DarkOnly = ["spiral"];
 
     // Foreground, background, minimum. 4.5 for text; 3 for focus rings, edges and the fill of a control.

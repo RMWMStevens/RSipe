@@ -214,8 +214,10 @@ html:has(.cook, .sign-in-form, .no-pull-refresh) {
     color: var(--accent);
 }
 
-html[data-look="ink"] .cook-kicker {
-    color: var(--muted);
+@media screen {
+    html[data-look="ink"] .cook-kicker {
+        color: var(--muted);
+    }
 }
 
 /* One segment per step, filled up to the current one. The words under the bar give the step too. */

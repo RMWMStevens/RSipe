@@ -1,6 +1,6 @@
 /*
  * Recipe variations. The picker on the recipe page and the tabs on page 3 of the editor are chips
- * (a picked one has a thicker edge and bold text). A name a variation swapped into a step takes
+ * (a picked one has an accent edge and bold text). A name a variation swapped into a step takes
  * --swap with a dotted underline, and a hidden text says what it replaces. Docs: docs/features/variations.md.
  */
 .variation-picker {

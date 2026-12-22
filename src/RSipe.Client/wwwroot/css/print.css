@@ -145,6 +145,7 @@ h2 {
 
 /* Paper's gaps: the screen's are wider. */
 .field,
+.label-row,
 .label-chips,
 .label-chip,
 .info-body,
@@ -170,6 +171,23 @@ legend.field-label {
 
 .back-link svg {
     stroke-width: 2.5;
+}
+
+/* Cooking mode has paper sizes of its own too. */
+.cook h2,
+.cook-servings,
+.cook-step-title {
+    font-size: 1.125rem;
+}
+
+.cook-step-text {
+    font-size: 1.625rem;
+}
+
+.cook-kicker {
+    font-size: 0.875rem;
+    font-weight: 400;
+    color: var(--muted);
 }
 
 /* Cooking mode's side padding keeps the text in a column on screen; on paper it uses the full width. */

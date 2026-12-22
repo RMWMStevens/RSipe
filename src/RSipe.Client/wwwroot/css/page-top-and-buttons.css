@@ -213,8 +213,9 @@ svg[viewBox="0 0 24 24"] {
     box-shadow: var(--lift);
 }
 
-/* Ink's cards are rows with a line under each, as its recipe list. */
+/* Ink's cards are rows with a line under each and a 72px photo at the right, as its recipe list. */
 html[data-look="ink"] .loading-card {
+    grid-template-columns: 1fr 72px;
     padding: 0.75rem 0;
     border-width: 0 0 1px;
     border-radius: 0;
@@ -226,11 +227,6 @@ html[data-look="ink"] .loading-card {
     width: 80px;
     height: 80px;
     border-radius: var(--radius-m);
-}
-
-/* Ink's photo is 72px, at the right. */
-html[data-look="ink"] .loading-card {
-    grid-template-columns: 1fr 72px;
 }
 
 html[data-look="ink"] .loading-thumb {
