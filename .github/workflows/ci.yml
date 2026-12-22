@@ -37,8 +37,10 @@ permissions:
 
 concurrency:
   group: ci-${{ github.ref }}
-  # A newer run on a branch cancels the older one. A run on main is never cancelled: it would skip
-  # its deploy.
+  # A newer run on a branch cancels the older one. On main it never stops a run that has started, but
+  # a run there can still end without its deploy, and the newer run then deploys both merges: GitHub
+  # drops a waiting run when a newer one is queued, and the autopilot (a tool outside this repo that
+  # can merge two pull requests right after each other) cancels the first run while it only builds.
   cancel-in-progress: ${{ github.ref != 'refs/heads/main' }}
 
 env:
