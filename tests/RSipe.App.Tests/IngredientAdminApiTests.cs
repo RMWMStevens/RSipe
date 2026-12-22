@@ -273,7 +273,7 @@ public sealed class IngredientAdminApiTests : IAsyncLifetime
             return 0;
         });
 
-        await _admin.ChangeAsync(goutweed,IngredientAdminKit.Save(nameNl: "zevenblad", nameEn: "lovage", diet: null, allergens: null));
+        await _admin.ChangeAsync(goutweed, IngredientAdminKit.Save(nameNl: "zevenblad", nameEn: "lovage", diet: null, allergens: null));
 
         var step = await _app.WithDatabaseAsync(database => database.Set<Step>().Where(s => s.RecipeId == recipe).Select(s => s.Text).SingleAsync(Token));
         Assert.Equal("Fry the red goutweed and the lovage.", step);

@@ -460,7 +460,7 @@ public abstract class EditorPage : ComponentBase, IDisposable
                     Message = Text["NotYours"];
                     break;
                 default:
-                    return WaitsOnDevice(toPublish);
+                    return await WaitsOnDeviceAsync(toPublish);
             }
 
             return false;
@@ -472,7 +472,7 @@ public abstract class EditorPage : ComponentBase, IDisposable
     }
 
     // No answer: the save waits on the device and goes by itself. Returns true when the page can go on as after a save.
-    private bool WaitsOnDevice(bool toPublish)
+    private async Task<bool> WaitsOnDeviceAsync(bool toPublish)
     {
         // The dish photo is kept already. A box photo, or a removal, needs the server.
         Message = !Device.IsKept ? Text["NotKept"].Value
