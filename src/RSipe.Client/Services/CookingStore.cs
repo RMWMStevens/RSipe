@@ -66,10 +66,10 @@ public sealed class CookingStore(BrowserStorage storage)
     }
 
     /// <summary>A recipe made on this device got its id on the server: its kept place goes on under that id.</summary>
-    public void Rename(int recipeId, int newId)
+    public void Rename(int recipeId, int newId, int newVersion)
     {
         var places = Load();
-        if (places.Rename(recipeId, newId))
+        if (places.Rename(recipeId, newId, newVersion))
         {
             Persist(places);
         }

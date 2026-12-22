@@ -30,20 +30,21 @@ sequenceDiagram
     end
 ```
 
-- **The editor waits** for the send. With an answer it goes on as before. With none, a draft's "Next" and "Save as draft" go on too, with the line "Saved on this device". Publish and a published recipe's Save stay on the page and say that publishing needs a connection. So does a save with a photo to send: photos are not kept on the device.
-- **Sent again:** a call with no answer may have landed. It is sent again as it was, before any newer save of the same recipe. The server makes no second recipe and reads no conflict from it ([Recipe API](recipe-api.md#a-create-or-save-that-is-sent-again)). When a create sent again is followed by a newer save, that save goes on version 1, so a change made elsewhere in the meantime is not written over.
-- **Refused:** the recipe keeps what was typed, and the recipe page and the editor show why. A new save from the editor is sent again. For a recipe changed on another device (409) the editor offers "Load the newest version", which drops the device's version.
+- **The editor waits** for the send. With an answer it goes on as before. With none, "Next" and "Save" go on too, with the line "Saved on this device", also for a published recipe: that save goes live when it is sent. Publish stays on the page and says that publishing needs a connection. So does a save with a photo to send: photos are not kept on the device.
+- **Sent again:** a call with no answer may have landed. It is sent again as it was, before any newer save of the same recipe. The server makes no second recipe and reads no conflict from it ([Recipe API](recipe-api.md#a-create-or-save-that-is-sent-again)). After a create sent again, the next save goes on version 1, so a change made elsewhere in the meantime is not written over.
+- **Refused:** the recipe keeps what was typed, and the recipe page and the editor show why. A new save from the editor is sent again. For a recipe changed on another device (409) the editor offers "Load the newest version", which drops the device's version. A recipe that is gone from the server (404 or 403) shows on the start screen from the device, and its delete button drops it there.
 - **Order:** one call at a time, the oldest save first. A 401 ends the session.
+- **Retries:** after a failed call, a reconnect within 30 s sends nothing: the retry does, so a call that fails while the health check answers does not repeat without a pause.
 
 ## Typing
 
-While the editor is open, it keeps the form on the device every 500 ms when it changed, and once more when a page of the editor closes. The form is kept as typed (`StoredForm`): a half-typed number stays as it is. An ingredient line that is still in its input form, before "Add", is not part of it. "Back" on page 1 drops typing that no save took.
+While the editor is open, it keeps the form on the device every 500 ms when it changed, and once more when a page of the editor closes. The form is kept as typed (`StoredForm`): a half-typed number stays as it is. An ingredient line that is still in its input form, before "Add", is not part of it, and "Ready in" counts once its field is left. "Back" on page 1 drops typing that no save took; a save that waits stays.
 
 ## A new recipe on the device
 
 A recipe the server never got has a negative id, which is used only once. `RecipeCopies.GetAsync` builds the recipe from the kept form (`DeviceView`), so the recipe page, cooking mode and the shopping list show it as the member's own draft. Its page has no share, pin, publish or week plan. The delete button works offline, unless a create was sent and got no answer.
 
-When the create lands, the recipe goes on under the server's id: the shopping list and cooking mode's kept place are renamed, an open page moves to the new address, and an old address still leads there.
+When the create lands, the recipe goes on under the server's id: the shopping list, cooking mode's kept place and running step timers are renamed, an open page moves to the new address (an open shopping list keeps the recipe), and an old address still leads there.
 
 ## When things are sent
 
@@ -66,11 +67,11 @@ The connection icon's panel says how many saves wait.
 
 ## Tests
 
-`OutboxTests` (what is sent and kept, resends, refusals, order), `DeviceRecipeTests` (the stored form, the recipe the pages show, the kept list, the session end), `RecipeResendApiTests` (the server's side), `OfflineActionsMarkupTests`.
+`OutboxTests` (what is sent and kept, resends, retries, refusals, order), `DeviceRecipeTests` (the stored form, the recipe the pages show, the kept list, the session end), `RecipeResendApiTests` (the server's side), `OfflineActionsMarkupTests`.
 
 ## Files
 
 - `src/RSipe.Client/Services/Outbox.cs`, `DeviceRecipeStore.cs`, `DeviceRecipes.cs`, `DeviceRecipe.cs`, `DeviceProblem.cs`, `StoredForm.cs`, `DeviceView.cs`, `DeviceJsonContext.cs`, `SharedJson.cs`, `KeptIngredients.cs`
-- `src/RSipe.Client/Services/RecipeEditor.cs`, `RecipeCopies.cs`, `RecipeApi.cs`, `ImportApi.cs`, `AccountStore.cs`
+- `src/RSipe.Client/Services/RecipeEditor.cs`, `RecipeCopies.cs`, `RecipeApi.cs`, `ImportApi.cs`, `AccountStore.cs`, `CookingStore.cs`, `StepTimerService.cs`, `src/RSipe.Lib/Cooking/CookingPlaces.cs`, `src/RSipe.Lib/Timers/TimerSet.cs`
 - `src/RSipe.Client/Pages/Editor/EditorPage.cs`, `EditBasics.razor`, `src/RSipe.Client/Components/EditorNotices.razor`, `RecipeText.cs`
 - `src/RSipe.Client/Pages/RecipeList.razor`, `RecipePage.razor`, `RecipePage.State.cs`, `CookingPage.razor`, `ShoppingPage.razor`, `AccountPage.razor`, `src/RSipe.Client/Layout/ConnectionIcon.razor`, `MainLayout.razor`

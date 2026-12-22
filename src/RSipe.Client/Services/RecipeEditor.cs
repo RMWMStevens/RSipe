@@ -33,13 +33,11 @@ public sealed class RecipeEditor
     /// <summary>True when the editor holds the recipe <paramref name="id"/>, or a new one for <see langword="null"/>.</summary>
     public bool Holds(int? id) => Draft is not null && Id == id;
 
-    /// <summary>The photo import job the draft was made from, until the first save; null for any other draft.</summary>
-    private int? _importJobId;
-
     // The form as the last Mark saw it, so typing since then shows.
     private string? _marked;
 
-    public int? ImportJobId => _importJobId;
+    /// <summary>The photo import job the draft was made from, until the first save; null for any other draft.</summary>
+    public int? ImportJobId { get; private set; }
 
     /// <summary>Returns true when the form differs from the last call, a load or a start. The call keeps the form as it is now.</summary>
     public bool Mark()
@@ -67,11 +65,11 @@ public sealed class RecipeEditor
             Load(server);
         }
 
-        Draft = kept.Form.ToDraft();
+        Draft = (kept.Typed ?? kept.Form).ToDraft();
         Id = kept.Id == DeviceRecipe.Typing ? null : kept.Id;
         Version = kept.Version;
         IsPublished = kept.IsPublished;
-        _importJobId = kept.ImportJobId;
+        ImportJobId = kept.ImportJobId;
         Mark();
     }
 
@@ -95,7 +93,7 @@ public sealed class RecipeEditor
     public void StartNew()
     {
         Draft = new RecipeDraft { Language = RecipeText.Language };
-        _importJobId = null;
+        ImportJobId = null;
         Id = null;
         Version = 0;
         IsPublished = false;
@@ -112,7 +110,7 @@ public sealed class RecipeEditor
     {
         StartNew();
         ImportDraftMapper.Fill(Draft!, imported);
-        _importJobId = importJobId;
+        ImportJobId = importJobId;
     }
 
     /// <summary>
@@ -121,15 +119,15 @@ public sealed class RecipeEditor
     /// </summary>
     public int? TakeImportJob()
     {
-        var jobId = _importJobId;
-        _importJobId = null;
+        var jobId = ImportJobId;
+        ImportJobId = null;
         return jobId;
     }
 
     /// <summary>Starts editing <paramref name="recipe"/>, dropping anything typed before.</summary>
     public void Load(RecipeDetails recipe)
     {
-        _importJobId = null;
+        ImportJobId = null;
         var draft = new RecipeDraft
         {
             Name = recipe.Name,
@@ -245,7 +243,7 @@ public sealed class RecipeEditor
     public void Close()
     {
         Draft = null;
-        _importJobId = null;
+        ImportJobId = null;
         Id = null;
         Dish.Reset(null);
         Box.Reset(null);

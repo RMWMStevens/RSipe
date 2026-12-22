@@ -47,6 +47,29 @@ public sealed class KeptIngredients(BrowserStorage storage, TimeProvider? time =
         storage.Set(FetchedKey, "");
     }
 
+    /// <summary>
+    /// The list <paramref name="call"/> gets from the API, which <paramref name="keep"/> then keeps. Without a connection, or
+    /// with no answer, it is the kept one that <paramref name="read"/> gives (<see cref="ApiResult{T}.FromCopy"/>).
+    /// </summary>
+    public static async Task<ApiResult<T>> ThroughAsync<T>(ApiStatus status, Func<Task<ApiResult<T>>> call, Func<T?> read, Action<T> keep)
+        where T : class
+    {
+        if (status.IsUnreachable && read() is { } atOnce)
+            return new(ApiOutcome.Ok, atOnce, [], FromCopy: true);
+
+        var result = await call();
+        if (result.IsOk)
+        {
+            keep(result.Value!);
+        }
+        else if (result.Outcome is ApiOutcome.Failed or ApiOutcome.Unavailable && read() is { } held)
+        {
+            return new(ApiOutcome.Ok, held, [], FromCopy: true);
+        }
+
+        return result;
+    }
+
     private T? Read<T>(string key, JsonTypeInfo<T> type) where T : class
     {
         var raw = storage.Get(key);

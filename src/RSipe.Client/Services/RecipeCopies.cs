@@ -30,13 +30,12 @@ public sealed class RecipeCopies(
     /// </summary>
     public async Task<ApiResult<RecipeDetails>> GetAsync(int id)
     {
-        // A negative id is a new recipe that only this device has.
+        // A negative id is a new recipe that only this device has. So is a save for a recipe that is gone from the server.
+        var kept = device.Find(id);
+        if (kept is not null && (id < 0 || kept.Problem == DeviceProblem.Gone))
+            return new(ApiOutcome.Ok, DeviceView.Of(kept, account.Name), []);
         if (id < 0)
-        {
-            return device.Find(id) is { } unsent
-                ? new(ApiOutcome.Ok, DeviceView.Of(unsent, account.Name), [])
-                : new(ApiOutcome.NotFound, null, []);
-        }
+            return new(ApiOutcome.NotFound, null, []);
 
         // A network that hangs instead of failing would make the page wait for the call: the copy shows at once.
         if (status.IsUnreachable && await store.GetAsync(id) is { } known)

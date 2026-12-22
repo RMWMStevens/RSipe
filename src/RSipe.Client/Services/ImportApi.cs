@@ -12,7 +12,7 @@ namespace RSipe.Client.Services;
 /// <summary>
 /// Calls the import API. Scoped like the HttpClient it uses. Photos and pasted text go to the AI.
 /// </summary>
-public sealed class ImportApi(HttpClient http, ILogger<ImportApi> logger, ApiStatus status, KeptIngredients? kept = null)
+public sealed class ImportApi(HttpClient http, ILogger<ImportApi> logger, ApiStatus status, KeptIngredients kept)
 {
     /// <summary>
     /// Asks the server to read the recipe of the page at <paramref name="url"/>. The outcome is Ok with
@@ -29,28 +29,15 @@ public sealed class ImportApi(HttpClient http, ILogger<ImportApi> logger, ApiSta
     /// The grams in a cup of each ingredient that has a value, for turning a cup into grams. Without a connection, or with
     /// no answer, they are the ones kept on this device.
     /// </summary>
-    public async Task<ApiResult<GramsPerCup[]>> GramsPerCupAsync()
-    {
-        var held = kept?.Grams;
-        if (status.IsUnreachable && held is not null)
-            return new(ApiOutcome.Ok, held, [], FromCopy: true);
-
-        var result = await ApiCall.SendAsync(
+    public Task<ApiResult<GramsPerCup[]>> GramsPerCupAsync() => KeptIngredients.ThroughAsync(
+        status,
+        () => ApiCall.SendAsync(
             () => http.GetAsync(ImportPaths.GramsPerCup),
             RSipeJsonContext.Default.GramsPerCupArray,
             _ => Task.FromResult(ApiCall.Failed<GramsPerCup[]>()),
-            logger, status);
-        if (result.IsOk)
-        {
-            kept?.Keep(result.Value!);
-        }
-        else if (held is not null && result.Outcome is ApiOutcome.Failed or ApiOutcome.Unavailable)
-        {
-            return new(ApiOutcome.Ok, held, [], FromCopy: true);
-        }
-
-        return result;
-    }
+            logger, status),
+        () => kept.Grams,
+        kept.Keep);
 
     /// <summary>
     /// Asks the server to read pasted text with the AI. The outcome is Ok with the recipe, Invalid with the

@@ -78,14 +78,14 @@ else
         }
     }
 
-    @* The new recipes that only this device has show first, also while the list is not there. Read after the first
-       screen only (docs/fast-start.md). *@
+    @* The recipes that only this device has (new ones, and saves for a recipe the server no longer has) show first, also
+       while the list is not there. Read after the first screen only (docs/fast-start.md). *@
     @{
         List<DeviceRecipe> unsent = Started && !Store.SignedOut ? [.. Device.All.Where(recipe => recipe.IsUnsent)] : [];
         var unsentIds = unsent.Select(recipe => recipe.Id).ToHashSet();
         List<RecipeSummary> newOnes = Searching || Picked == RecipeOwner.Others
             ? []
-            : [.. unsent.Where(recipe => recipe.Id < 0).OrderByDescending(recipe => recipe.QueuedAt).Select(DeviceView.Summary)];
+            : [.. unsent.Where(recipe => recipe.Id < 0 || recipe.Problem == DeviceProblem.Gone).OrderByDescending(recipe => recipe.QueuedAt).Select(DeviceView.Summary)];
     }
     @if (newOnes.Count > 0)
     {

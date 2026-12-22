@@ -28,7 +28,7 @@ public sealed class DeviceRecipeTests
     public void StoredForm_AfterAReload_KeepsTheTextsAsTypedAndTheLinks()
     {
         var store = RecipeKit.Device(out var storage);
-        store.Put(new DeviceRecipe { Id = -1, Form = StoredForm.Of(Draft()), HasTyping = true });
+        store.Put(new DeviceRecipe { Id = -1, Form = StoredForm.Of(Draft()) });
 
         var draft = RecipeKit.Device(storage).Find(-1)!.Form.ToDraft();
 
@@ -53,6 +53,31 @@ public sealed class DeviceRecipeTests
         Assert.Equal(2, recipe.Steps.Count);
         Assert.Equal(1, Assert.Single(recipe.Variations).Steps[0].ReplacesStep);
         Assert.Equal(ApiOutcome.NotFound, (await copies.GetAsync(-2)).Outcome);
+    }
+
+    [Fact]
+    public async Task GetAsync_ForARecipeGoneFromTheServer_ShowsWhatTheDeviceKeeps()
+    {
+        var store = RecipeKit.Device(out var storage);
+        store.Put(new DeviceRecipe { Id = 7, Form = StoredForm.Of(Draft()), Problem = DeviceProblem.Gone });
+        var copies = new RecipeCopies(null!, null!, new RecipeListStore(storage), null!, new RecipeMemory(), RecipeKit.Account(storage), store);
+
+        var result = await copies.GetAsync(7);
+
+        Assert.Equal("Soup", result.Value?.Name);
+    }
+
+    [Fact]
+    public void Clear_DropsTheTextSetAsideAsUnreadableToo()
+    {
+        var store = RecipeKit.Device(out var storage);
+        storage.Set(DeviceRecipeStore.Key, "{not json");
+        Assert.Empty(store.All);
+        Assert.Equal("{not json", storage.Get(DeviceRecipeStore.UnreadableKey));
+
+        store.Clear();
+
+        Assert.Equal("", storage.Get(DeviceRecipeStore.UnreadableKey));
     }
 
     [Fact]

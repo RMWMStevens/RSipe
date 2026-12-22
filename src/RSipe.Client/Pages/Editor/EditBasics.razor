@@ -194,9 +194,9 @@ else
         GoTo("/edit/ingredients");
     }
 
-    // True for a new recipe that the server never got, so a delete only drops it here. A create with no answer may have
-    // landed: that one is sent again first.
-    private bool IsDeviceOnly => Editor.Id is < 0 && Kept?.Unanswered is null;
+    // True when the server has no recipe to delete, so a delete only drops it here: a new recipe it never got, or one it no
+    // longer has. A create with no answer may have landed: that one is sent again first.
+    private bool IsDeviceOnly => (Editor.Id is < 0 && Kept?.Unanswered is null) || Kept?.Problem == DeviceProblem.Gone;
 
     private void AskDelete()
     {

@@ -10,6 +10,21 @@ public sealed class TimerSetTests
     private static readonly TimerKey Skewers = new(7, 4, 0);
 
     [Fact]
+    public void Rename_MovesTheRecipesTimersToTheNewId()
+    {
+        var timers = new TimerSet();
+        timers.Start(Rice, "Chicken satay", 12, Noon);
+        timers.Start(new TimerKey(8, 0, 0), "Soup", 5, Noon);
+
+        var moved = timers.Rename(7, 41);
+
+        Assert.Equal([Rice], moved);
+        Assert.Null(timers.Find(Rice));
+        Assert.NotNull(timers.Find(Rice with { RecipeId = 41 }));
+        Assert.Equal(2, timers.Timers.Count);
+    }
+
+    [Fact]
     public void Start_CountsDownFromTheDuration()
     {
         var timers = new TimerSet();

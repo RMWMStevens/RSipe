@@ -58,6 +58,9 @@ internal static class RecipeKit
             new EatingChoice(storage, food, list, search, find), Device(storage), new KeptIngredients(storage));
     }
 
+    /// <summary>Returns the kept ingredient lists of an empty device.</summary>
+    public static KeptIngredients Kept() => new(new FakeStorage());
+
     /// <summary>Returns the unsent recipes of a device, over <paramref name="storage"/> or an empty one.</summary>
     public static DeviceRecipeStore Device(FakeStorage? storage = null) =>
         new(storage ?? new FakeStorage(), NullLogger<DeviceRecipeStore>.Instance);

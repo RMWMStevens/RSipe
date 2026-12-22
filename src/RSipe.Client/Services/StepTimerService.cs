@@ -137,6 +137,26 @@ public sealed class StepTimerService(BrowserStorage storage, ILogger<StepTimerSe
         return RefreshAsync(changed: true);
     }
 
+    /// <summary>A recipe made on this device got its id on the server: its timers go on under that id.</summary>
+    public Task RenameAsync(int recipeId, int newId)
+    {
+        Load();
+        var moved = _set!.Rename(recipeId, newId);
+        if (moved.Count == 0)
+            return Task.CompletedTask;
+
+        if (_scriptReady)
+        {
+            // The script knows a timer by its key, so a ringing one stops under the old key.
+            foreach (var key in moved)
+            {
+                Call(() => StepTimerScript.Silence(KeyText(key)));
+            }
+        }
+
+        return RefreshAsync(changed: true);
+    }
+
     /// <summary>
     /// Removes every timer and silences them, for every end of a session: the timers keep a recipe's name,
     /// and the next person on the device must not see it. The stored text is replaced also when no

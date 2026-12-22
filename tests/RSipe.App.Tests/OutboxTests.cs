@@ -1,6 +1,10 @@
 using System.Net;
+using Microsoft.Extensions.Logging.Abstractions;
 using RSipe.App.Tests.Support;
 using RSipe.Client.Services;
+using RSipe.Lib.Accounts;
+using RSipe.Lib.Import;
+using RSipe.Lib.Recipes;
 using RSipe.Lib.Shopping;
 
 namespace RSipe.App.Tests;
@@ -109,14 +113,180 @@ public sealed class OutboxTests
     }
 
     [Fact]
-    public async Task SendAllAsync_SendsTheOldestFirst()
+    public async Task SendAllAsync_SendsTheOldestSaveFirst()
     {
-        _kit.Keep("First", id: 7, version: 1);
-        _kit.Keep("Second", id: 8, version: 1);
+        _kit.Keep("Soup", id: 7, version: 1);
+        _kit.Clock.Advance(TimeSpan.FromMinutes(1));
+        _kit.Keep("Bread", id: 8, version: 1);
+        _kit.Clock.Advance(TimeSpan.FromMinutes(1));
+        _kit.Keep("Tomato soup", id: 7, version: 1);
 
         await _kit.Outbox.SendAllAsync();
 
-        Assert.Equal(["First", "Second"], _kit.Server.Sent.Select(sent => sent.Save.Name));
+        Assert.Equal(["Bread", "Tomato soup"], _kit.Server.Sent.Select(sent => sent.Save.Name));
+    }
+
+    [Fact]
+    public async Task SendAsync_ResentCreate_GoesOnFromTheFirstVersion()
+    {
+        var id = _kit.Keep("Soup");
+        _kit.Editor.KeptAs(id);
+        _kit.Server.Answers.Enqueue(null);
+        await _kit.Outbox.SendAsync(id);
+        _kit.Server.AnswerVersion = 4;
+
+        await _kit.Outbox.SendAsync(id);
+
+        Assert.Equal(1, _kit.Editor.Version);
+    }
+
+    [Fact]
+    public async Task SendAsync_SentByAnotherTabDuringTheCall_StillTellsThePage()
+    {
+        var id = _kit.Keep("Soup");
+        _kit.Server.DuringCall = () =>
+        {
+            _kit.Store.MarkSent(id, OutboxKit.FakeServer.NewId);
+            _kit.Store.Remove(OutboxKit.FakeServer.NewId);
+        };
+        var created = false;
+        _kit.Outbox.Created += (_, _) => created = true;
+
+        await _kit.Outbox.SendAsync(id);
+
+        Assert.True(created);
+    }
+
+    [Fact]
+    public async Task Start_WhenTheConnectionIsBack_SendsAndReadsTheList()
+    {
+        _kit.Status.Unreachable = true;
+        _kit.Keep("Soup");
+        _kit.Outbox.Start();
+
+        _kit.Status.Set(unreachable: false);
+
+        await OutboxKit.WaitFor(() => _kit.Server.HasRead(RecipePaths.Recipes));
+        Assert.Single(_kit.Server.Sent);
+        Assert.Empty(_kit.Store.All);
+    }
+
+    [Fact]
+    public async Task SendAsync_AFailedSend_IsSentAgainAfterTheDelay()
+    {
+        var id = _kit.Keep("Soup");
+        _kit.Server.Answers.Enqueue(null);
+        await _kit.Outbox.SendAsync(id);
+
+        _kit.Clock.Advance(Outbox.RetryDelay);
+
+        await OutboxKit.WaitFor(() => _kit.Store.All.Count == 0);
+        Assert.Equal(2, _kit.Server.Sent.Count);
+    }
+
+    [Fact]
+    public async Task Start_ConnectionBackRightAfterAFailedSend_LeavesItToTheRetry()
+    {
+        _kit.Outbox.Start();
+        await OutboxKit.WaitFor(() => _kit.Server.HasRead(RecipePaths.Ingredients));
+        var id = _kit.Keep("Soup");
+        _kit.Server.Answers.Enqueue(null);
+        await _kit.Outbox.SendAsync(id);
+
+        _kit.Status.Set(unreachable: true);
+        _kit.Status.Set(unreachable: false);
+
+        await OutboxKit.WaitFor(() => _kit.Server.HasRead(RecipePaths.Recipes));
+        Assert.Single(_kit.Server.Sent);
+    }
+
+    [Fact]
+    public async Task Start_BeforeTheServerNamedTheMember_SendsNothingUntilItDid()
+    {
+        var kit = new OutboxKit(signedIn: false);
+        kit.Keep("Soup");
+        kit.Outbox.Start();
+        kit.Status.Set(unreachable: true);
+        kit.Status.Set(unreachable: false);
+
+        Assert.False(await kit.Outbox.SendAllAsync());
+        Assert.Empty(kit.Server.Sent);
+        kit.Account.SignedIn(new Me(7, "Ann", "ann@example.com", UserRole.Member));
+
+        // The list follows the reconnect, which came before the member was known.
+        await OutboxKit.WaitFor(() => kit.Server.HasRead(RecipePaths.Recipes));
+        Assert.Single(kit.Server.Sent);
+    }
+
+    [Fact]
+    public void KeptIngredients_AreOldAfterADay()
+    {
+        Assert.True(_kit.Kept.IsOld);
+
+        _kit.Kept.Keep([new IngredientName(1, "linzen", null, null, null)]);
+        Assert.False(_kit.Kept.IsOld);
+
+        _kit.Clock.Advance(KeptIngredients.MaxAge + TimeSpan.FromMinutes(1));
+        Assert.True(_kit.Kept.IsOld);
+    }
+
+    [Fact]
+    public async Task GramsPerCupAsync_WhenTheCallFails_GivesTheKeptOnes()
+    {
+        var kept = RecipeKit.Kept();
+        kept.Keep([new GramsPerCup(1, 200)]);
+        var server = new OutboxKit.FakeServer { ReadStatus = HttpStatusCode.InternalServerError };
+        var http = new HttpClient(server) { BaseAddress = new Uri("http://localhost") };
+        var api = new ImportApi(http, NullLogger<ImportApi>.Instance, new OutboxKit.FakeStatus(), kept);
+
+        var result = await api.GramsPerCupAsync();
+
+        Assert.True(server.HasRead(ImportPaths.GramsPerCup));
+        Assert.True(result is { Outcome: ApiOutcome.Ok, FromCopy: true });
+        Assert.Equal(200, Assert.Single(result.Value!).Grams);
+    }
+
+    [Fact]
+    public void KeepTyping_AnotherNewRecipe_DropsTheLastOnesImportJob()
+    {
+        _kit.Store.Put(new DeviceRecipe { Id = DeviceRecipe.Typing, Form = StoredForm.Of(new RecipeDraft()), ImportJobId = 5 });
+        _kit.Editor.StartNew();
+        _kit.Editor.Draft!.Name = "Soup";
+
+        _kit.Outbox.KeepTyping();
+
+        Assert.Null(_kit.Store.Find(DeviceRecipe.Typing)!.ImportJobId);
+    }
+
+    [Fact]
+    public void Discard_WithASaveWaiting_DropsOnlyTheTyping()
+    {
+        var id = _kit.Keep("Soup", id: 7, version: 3);
+        _kit.Editor.KeptAs(id);
+        _kit.Editor.Draft!.Name = "Soup, half typed";
+        _kit.Outbox.KeepTyping();
+        Assert.Equal("Soup", _kit.Store.Find(id)!.Form.Name);
+        Assert.Equal("Soup, half typed", _kit.Store.Find(id)!.Typed?.Name);
+
+        _kit.Outbox.Discard(id);
+
+        var kept = Assert.Single(_kit.Store.All);
+        Assert.Null(kept.Typed);
+        Assert.Equal("Soup", kept.Queued?.Name);
+    }
+
+    [Fact]
+    public void KeepTyping_AfterAnotherTabSentTheNewRecipe_KeepsItUnderTheServersId()
+    {
+        var id = _kit.Keep("Soup");
+        _kit.Editor.KeptAs(id);
+        _kit.Store.MarkSent(id, OutboxKit.FakeServer.NewId);
+        _kit.Editor.Draft!.Name = "Tomato soup";
+
+        _kit.Outbox.KeepTyping();
+
+        Assert.Null(_kit.Store.Find(id));
+        Assert.Equal("Tomato soup", _kit.Store.Find(OutboxKit.FakeServer.NewId)?.Typed?.Name);
     }
 
     [Fact]

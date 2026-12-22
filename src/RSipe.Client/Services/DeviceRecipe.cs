@@ -23,10 +23,11 @@ public sealed class DeviceRecipe
 
     public bool IsPublished { get; set; }
 
+    /// <summary>The form of the last save. For a recipe that was never saved, the form as first typed.</summary>
     public required StoredForm Form { get; set; }
 
-    /// <summary>True when the form holds typing that no save took yet.</summary>
-    public bool HasTyping { get; set; }
+    /// <summary>The form with typing that no save took yet, or <see langword="null"/>.</summary>
+    public StoredForm? Typed { get; set; }
 
     /// <summary>The save that waits to be sent.</summary>
     [JsonConverter(typeof(SharedJson.Save))]
@@ -55,5 +56,5 @@ public sealed class DeviceRecipe
 
     /// <summary>True when nothing is left that the server does not have.</summary>
     [JsonIgnore]
-    public bool IsEmpty => Queued is null && Unanswered is null && !HasTyping;
+    public bool IsEmpty => Queued is null && Unanswered is null && Typed is null;
 }

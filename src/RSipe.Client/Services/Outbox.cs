@@ -21,6 +21,7 @@ public sealed class Outbox(
     RecipeCopies copies,
     ShoppingStore shopping,
     CookingStore cooking,
+    StepTimerService timers,
     TimeProvider? time = null) : IDisposable
 {
     public static readonly TimeSpan RetryDelay = TimeSpan.FromSeconds(30);
@@ -32,6 +33,8 @@ public sealed class Outbox(
     private bool _wasUnreachable;
     private bool _isConfirmed;
     private bool _retrying;
+    private bool _reloadDue;
+    private DateTimeOffset? _failedAt;
 
     /// <summary>Raised after a new recipe landed, with the negative id it had and its id on the server.</summary>
     public event Action<int, int>? Created;
@@ -50,7 +53,7 @@ public sealed class Outbox(
         status.Changed += OnStatusChanged;
         account.Changed += OnAccountChanged;
         _isConfirmed = account.Me is not null;
-        _ = ResumeAsync(reload: false);
+        _ = ResumeAsync();
     }
 
     public void Dispose()
@@ -67,7 +70,7 @@ public sealed class Outbox(
         _isConfirmed = account.Me is not null;
         if (_isConfirmed && !was)
         {
-            _ = ResumeAsync(reload: false);
+            _ = ResumeAsync();
         }
     }
 
@@ -77,23 +80,27 @@ public sealed class Outbox(
         if (editor.Draft is not { } draft || !editor.Mark())
             return;
 
-        var id = editor.Id ?? DeviceRecipe.Typing;
+        var id = IdNow(editor.Id);
         var form = StoredForm.Of(draft);
         var recipe = store.Find(id)
             ?? new DeviceRecipe { Id = id, Form = form, Version = editor.Version, IsPublished = editor.IsPublished };
-        recipe.Form = form;
-        recipe.HasTyping = true;
-        recipe.ImportJobId ??= editor.ImportJobId;
+        recipe.Typed = form;
+        // The new recipe being typed may be another one than last time, so its import job is the editor's, also when that is none.
+        if (id == DeviceRecipe.Typing)
+        {
+            recipe.ImportJobId = editor.ImportJobId;
+        }
+
         store.Put(recipe);
     }
 
     /// <summary>The member left the editor: typing that no save took goes. A save that waits stays.</summary>
     public void Discard(int? id)
     {
-        if (store.Find(id ?? DeviceRecipe.Typing) is not { } recipe)
+        if (store.Find(IdNow(id)) is not { } recipe)
             return;
 
-        recipe.HasTyping = false;
+        recipe.Typed = null;
         if (recipe.IsEmpty)
         {
             store.Remove(recipe.Id);
@@ -111,17 +118,16 @@ public sealed class Outbox(
     public int Keep(int? id, RecipeSave save, StoredForm form, int version, bool isPublished, int? importJobId)
     {
         var typed = id is null ? store.Find(DeviceRecipe.Typing) : null;
-        var kept = id ?? store.NextId();
-        var recipe = store.Find(kept) ?? new DeviceRecipe { Id = kept, Form = form };
+        var keptAs = id is null ? store.NextId() : IdNow(id);
+        var recipe = store.Find(keptAs) ?? new DeviceRecipe { Id = keptAs, Form = form };
         if (typed is not null)
         {
             recipe.CreateKey = typed.CreateKey;
-            recipe.ImportJobId ??= typed.ImportJobId;
             store.Remove(DeviceRecipe.Typing);
         }
 
         recipe.Form = form;
-        recipe.HasTyping = false;
+        recipe.Typed = null;
         recipe.Queued = save with { Version = 0, CreateKey = null };
         recipe.Version = version;
         recipe.IsPublished = isPublished;
@@ -130,8 +136,11 @@ public sealed class Outbox(
         recipe.QueuedAt = _time.GetUtcNow().UtcDateTime;
         recipe.ImportJobId ??= importJobId;
         store.Put(recipe);
-        return kept;
+        return keptAs;
     }
+
+    // The id a recipe goes by now: another tab may have sent a new one, which then has the server's id.
+    private int IdNow(int? id) => id is { } given ? store.SentAs(given) ?? given : DeviceRecipe.Typing;
 
     /// <summary>
     /// Sends what waits for one recipe. <see cref="ApiOutcome.Ok"/> means nothing is left to send.
@@ -156,9 +165,15 @@ public sealed class Outbox(
         }
     }
 
-    /// <summary>Sends everything that waits, oldest first. Returns true when something landed.</summary>
+    /// <summary>
+    /// Sends everything that waits, oldest first, once the server said who is signed in (or login is off): the session may be
+    /// another member's than the one on the device. Returns true when something landed.
+    /// </summary>
     public async Task<bool> SendAllAsync()
     {
+        if (account.Me is null && !account.IsOff)
+            return false;
+
         var landed = false;
         foreach (var id in store.All.Where(recipe => recipe.IsWaiting).OrderBy(recipe => recipe.QueuedAt).Select(recipe => recipe.Id).ToList())
         {
@@ -173,7 +188,7 @@ public sealed class Outbox(
 
     private async Task<ApiResult<RecipeDetails>> SendHeldAsync(int id)
     {
-        id = store.SentAs(id) ?? id;
+        id = IdNow(id);
         var last = Answer(ApiOutcome.Ok);
         while (store.Find(id) is { IsWaiting: true } recipe)
         {
@@ -191,6 +206,11 @@ public sealed class Outbox(
                 id = Landed(id, body, resent, result.Value!);
                 last = result;
                 continue;
+            }
+
+            if (result.Outcome is ApiOutcome.Failed or ApiOutcome.Unavailable or ApiOutcome.TooMany)
+            {
+                _failedAt = _time.GetUtcNow();
             }
 
             // Gone from the device while the call ran: deleted, or the session ended.
@@ -235,30 +255,39 @@ public sealed class Outbox(
     // Returns the id the recipe has from now on.
     private int Landed(int id, RecipeSave body, bool resent, RecipeDetails landed)
     {
-        if (store.Find(id) is not { } recipe)
-            return landed.Id;
-
-        var newer = recipe.Queued is not null && !IsSameSave(recipe.Queued, body);
-        recipe.Unanswered = null;
-        if (!newer)
+        // A create sent again answers with the recipe as it is now, which may have been changed elsewhere since. What is
+        // saved next then goes on the first version, so that change is not written over: the server refuses the save.
+        var version = resent && id < 0 ? 1 : landed.Version;
+        int? importJobId = null;
+        if (store.Find(id) is { } recipe)
         {
-            recipe.Queued = null;
+            recipe.Unanswered = null;
+            if (recipe.Queued is not null && IsSameSave(recipe.Queued, body))
+            {
+                recipe.Queued = null;
+            }
+
+            recipe.Version = version;
+            recipe.IsPublished = !landed.IsDraft;
+            recipe.Problem = DeviceProblem.None;
+            recipe.Errors = [];
+            importJobId = recipe.ImportJobId;
+            recipe.ImportJobId = null;
+            store.Put(recipe);
+        }
+        else if (id < 0 && store.SentAs(id) is null)
+        {
+            // Dropped from the device during the call: nothing follows it. When another tab sent it first, an open page does.
+            return landed.Id;
         }
 
-        // A create sent again answers with the recipe as it is now, which may have been changed elsewhere since. The newer
-        // save then goes on the first version, so that change is not written over: the server refuses the save.
-        recipe.Version = newer && resent && id < 0 ? 1 : landed.Version;
-        recipe.IsPublished = !landed.IsDraft;
-        recipe.Problem = DeviceProblem.None;
-        recipe.Errors = [];
-        var importJobId = recipe.ImportJobId;
-        recipe.ImportJobId = null;
-        store.Put(recipe);
         if (id < 0)
         {
             store.MarkSent(id, landed.Id);
             shopping.Rename(id, landed.Id);
-            cooking.Rename(id, landed.Id);
+            // The place goes with the version the cooking page reads, which is the server's.
+            cooking.Rename(id, landed.Id, landed.Version);
+            _ = timers.RenameAsync(id, landed.Id);
         }
 
         if (store.Find(landed.Id) is { IsEmpty: true })
@@ -266,7 +295,7 @@ public sealed class Outbox(
             store.Remove(landed.Id);
         }
 
-        editor.Landed(id, landed, recipe.Version);
+        editor.Landed(id, landed, version);
         // The first save of a recipe from a photo import ends its job, so its card leaves Home. A failed call leaves the card, which has Remove.
         if (importJobId is { } jobId)
         {
@@ -288,29 +317,41 @@ public sealed class Outbox(
         _wasUnreachable = status.IsUnreachable;
         if (was && !status.IsUnreachable)
         {
-            _ = ResumeAsync(reload: true);
+            _reloadDue = true;
+            _ = ResumeAsync();
         }
     }
 
     // After the start and after a reconnect: send, then the list and the copies follow what the server has now.
-    private async Task ResumeAsync(bool reload)
+    private async Task ResumeAsync()
     {
-        // The start's own work goes first.
-        await Task.Yield();
-        // Nothing goes before the server said who is signed in: the session may be another member's than the one on the device.
-        if (account.Me is null && !account.IsOff)
-            return;
-
-        if (await SendAllAsync() || reload)
+        try
         {
-            await ReloadAsync();
+            // The start's own work goes first.
+            await Task.Yield();
+            if (account.Me is null && !account.IsOff)
+                return;
+
+            // A send that just failed waits for the retry: a call that fails while the health check answers would else repeat without a pause.
+            var justFailed = _failedAt is { } failed && _time.GetUtcNow() - failed < RetryDelay;
+            var landed = !justFailed && await SendAllAsync();
+            if (landed || _reloadDue)
+            {
+                _reloadDue = false;
+                await ReloadAsync();
+            }
+
+            // Fetched before anything needs them, so the editor and the text import have them without a connection.
+            if (kept.IsOld && !status.IsUnreachable)
+            {
+                await imports.GramsPerCupAsync();
+                await recipes.IngredientsAsync();
+            }
         }
-
-        // Fetched before anything needs them, so the editor and the text import have them without a connection.
-        if (kept.IsOld && !status.IsUnreachable)
+        catch (Exception exception)
         {
-            await imports.GramsPerCupAsync();
-            await recipes.IngredientsAsync();
+            // Runs in the background, so nobody awaits it: an unexpected error is reported instead of lost.
+            ClientErrorLogger.ReportHandled($"Sending the kept work failed unexpectedly: {exception.Message}", exception.ToString());
         }
     }
 
@@ -346,6 +387,10 @@ public sealed class Outbox(
         catch (OperationCanceledException)
         {
             // The app closes.
+        }
+        catch (Exception exception)
+        {
+            ClientErrorLogger.ReportHandled($"Sending the kept work again failed unexpectedly: {exception.Message}", exception.ToString());
         }
         finally
         {

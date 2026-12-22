@@ -12,6 +12,9 @@ public sealed class DeviceRecipeStore(BrowserStorage storage, ILogger<DeviceReci
 {
     public const string Key = "rsipe.drafts";
 
+    /// <summary>Where a text that can't be read is set aside.</summary>
+    public const string UnreadableKey = "rsipe.drafts.unreadable";
+
     private string? _raw;
     private DeviceRecipes _data = new();
 
@@ -72,6 +75,7 @@ public sealed class DeviceRecipeStore(BrowserStorage storage, ILogger<DeviceReci
     {
         _data = new DeviceRecipes();
         storage.Set(Key, "");
+        storage.Set(UnreadableKey, "");
         _raw = storage.Get(Key);
         Changed?.Invoke();
     }
@@ -100,7 +104,7 @@ public sealed class DeviceRecipeStore(BrowserStorage storage, ILogger<DeviceReci
         {
             // Kept aside: the next write would drop it.
             logger.LogError(exception, "The recipes kept on this device can't be read.");
-            storage.Set($"{Key}.unreadable", raw);
+            storage.Set(UnreadableKey, raw);
             return new DeviceRecipes();
         }
     }
