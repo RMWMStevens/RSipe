@@ -211,7 +211,9 @@ public static class SharePageRenderer
         var address = Barcode.TryNormalize(recipe.SourceBarcode, out var barcode) ? OpenFoodFactsLinks.Product(barcode) : OpenFoodFactsLinks.Home;
         html.Append("<p class=\"note photo-credit\"><a href=\"").Append(Encode(address))
             .Append("\" target=\"_blank\" rel=\"noopener noreferrer\">").Append(Encode(text["SharePhotoCreditOpenFoodFacts"]))
-            .Append(" <span class=\"visually-hidden\">").Append(Encode(text["OpensInNewTab"])).Append("</span></a></p>\n");
+            .Append(" <span class=\"visually-hidden\">").Append(Encode(text["OpensInNewTab"])).Append("</span></a>, ")
+            .Append("<a href=\"").Append(Encode(text["SharePhotoLicenseLink"])).Append("\" target=\"_blank\" rel=\"noopener noreferrer\">CC BY-SA <span class=\"visually-hidden\">")
+            .Append(Encode(text["OpensInNewTab"])).Append("</span></a></p>\n");
     }
 
     // A globe for a website, a box for a product, as the app's source badge draws them.

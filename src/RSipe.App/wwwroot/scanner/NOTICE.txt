@@ -5,6 +5,8 @@ barcode reader, and only from rsipe.com.
   LICENSE-zxing-wasm.txt), copied from the npm package's dist/es/reader, dist/es and dist/reader folders without a change.
 - zxing_reader.wasm is zxing-cpp compiled to WebAssembly (Apache License 2.0, https://github.com/zxing-cpp/zxing-cpp,
   commit 16f1d281f280700abb73ea14b16f6af197a98a09).
+- The full licence texts of zxing-cpp and of the parts compiled into it (libzueci, a UTF-8 decoder, Emscripten, musl) are
+  in THIRD-PARTY-NOTICES.md, which RSipe serves at /third-party-notices.
 
 The package's own default loads the wasm file from a CDN. RSipe never uses that: js/barcode.js in the app sets
 locateFile to this folder (tests/js/barcode.test.mjs checks it).

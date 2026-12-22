@@ -39,6 +39,8 @@
   <ItemGroup>
     <!-- The translation check's word lists: server only, loaded on first check, never in the client download. -->
     <EmbeddedResource Include="Translations\WordLists\*.txt" LogicalName="RSipe.Translations.WordLists.%(Filename)%(Extension)" />
+    <!-- The licence notices and source credits, served at /third-party-notices. -->
+    <EmbeddedResource Include="..\..\THIRD-PARTY-NOTICES.md" LogicalName="RSipe.ThirdPartyNotices.md" />
   </ItemGroup>
 
   <ItemGroup>

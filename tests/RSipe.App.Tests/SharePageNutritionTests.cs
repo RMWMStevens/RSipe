@@ -50,6 +50,17 @@ public sealed class SharePageNutritionTests : SharePageBase
         Assert.Contains("Voedingswaarde per persoon · ongeveer ", dutch, StringComparison.Ordinal);
     }
 
+    // CC BY 4.0: the weights from Portie-online carry RIVM's own reference, the same words in both languages.
+    [Theory]
+    [InlineData(null)]
+    [InlineData("nl")]
+    public async Task Page_CreditsPortieOnlineForItsWeights(string? language)
+    {
+        var html = await PageAsync(language);
+
+        Assert.Contains("Portie-online versie 2026/2.1, Rijksinstituut voor Volksgezondheid en Milieu (CC BY 4.0)", html, StringComparison.Ordinal);
+    }
+
     [Fact]
     public async Task Page_HidesTheNoteAndTheSourceBehindAnInfoDisclosure_InBothLanguages()
     {

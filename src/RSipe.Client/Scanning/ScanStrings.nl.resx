@@ -88,7 +88,10 @@
     <value>Gegevens: © Open Food Facts contributors</value>
   </data>
   <data name="PhotoCredit" xml:space="preserve">
-    <value>Foto: Open Food Facts contributors, CC BY-SA</value>
+    <value>Foto: Open Food Facts contributors</value>
+  </data>
+  <data name="PhotoLicenseLink" xml:space="preserve">
+    <value>https://creativecommons.org/licenses/by-sa/3.0/deed.nl</value>
   </data>
   <data name="TimeTitle" xml:space="preserve">
     <value>Bereidingstijd</value>

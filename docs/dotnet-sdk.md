@@ -13,7 +13,8 @@
     2. Install its workload set in the repo: `dotnet workload install wasm-tools --version "$(dotnet --version)"` (the SDK version from `global.json`, as CI does). Without it a restore stops at `RSipe.Client` with `NETSDK1147`, so a PC with only the new SDK cannot write the lock files. It needs an admin prompt for a machine-wide SDK, and none for a private one.
     3. Run `dotnet restore RSipe.slnx --force-evaluate`.
     4. Check that `git diff` shows only the three SDK-added packages in `src/RSipe.Client/packages.lock.json` and `ILLink.Tasks` in `src/RSipe.Lib/packages.lock.json`, all at the new runtime version. `Microsoft.NET.Sdk.WebAssembly.Pack` must match CI, which installs the same workload set (SDK 10.0.405 with its workload set gave 10.0.16).
-    5. Commit the changed `packages.lock.json` files (`RSipe.Lib` and `RSipe.Client`) to the PR, run CI on its branch again, run the format check and tests on the PC ([Checks before a merge](features/deployment.md#checks-before-a-merge)), and merge.
+    5. Compare the three notice texts in part 1 of `THIRD-PARTY-NOTICES.md` with the new ones, and copy them when they differ ([Licence notices](features/licence-notices.md)). No test checks them. The runtime's notices are in the runtime pack `Microsoft.NETCore.App.Runtime.Mono.browser-wasm` (the `packs` folder of the SDK install). The two others are in the packages `Microsoft.AspNetCore.Components.Web` and `Microsoft.AspNetCore.App.Internal.Assets`, under `~/.nuget/packages/{id}/{version}/`.
+    6. Commit the changed `packages.lock.json` files (`RSipe.Lib` and `RSipe.Client`), and the notices file when it changed, to the PR, run CI on its branch again, run the format check and tests on the PC ([Checks before a merge](features/deployment.md#checks-before-a-merge)), and merge.
 - **A restore for another runtime** adds sections to the lock files too: a `win-x64` publish for the start-time measurement adds `net10.0/win-x64`. CI's locked restore fails on such lock files with the same message; the measurement runs from a throwaway worktree, and its lock files are never committed.
 
 ## Files
@@ -21,3 +22,4 @@
 - `global.json`, `.github/dependabot.yml`
 - `src/RSipe.Client/packages.lock.json`, `src/RSipe.Lib/packages.lock.json`
 - `.github/scripts/publish-app.sh`
+- `THIRD-PARTY-NOTICES.md`

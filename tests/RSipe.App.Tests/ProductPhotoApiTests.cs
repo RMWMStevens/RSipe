@@ -76,8 +76,9 @@ public sealed class ProductPhotoApiTests : ProductApiBase
         var credited = await SharePageAsync(fromProduct.Id);
         var plain = await SharePageAsync(own.Id);
 
-        Assert.Contains("Photo: Open Food Facts contributors, CC BY-SA", credited, StringComparison.Ordinal);
+        Assert.Contains("Photo: Open Food Facts contributors", credited, StringComparison.Ordinal);
         Assert.Contains($"href=\"https://world.openfoodfacts.org/product/{FakeProductSource.Rice}\"", credited, StringComparison.Ordinal);
+        Assert.Contains("href=\"https://creativecommons.org/licenses/by-sa/3.0/deed.en\"", credited, StringComparison.Ordinal);
         Assert.DoesNotContain("Open Food Facts", plain, StringComparison.Ordinal);
     }
 
@@ -94,7 +95,7 @@ public sealed class ProductPhotoApiTests : ProductApiBase
 
         var page = await SharePageAsync(recipe.Id);
 
-        Assert.Contains("Photo: Open Food Facts contributors, CC BY-SA", page, StringComparison.Ordinal);
+        Assert.Contains("Photo: Open Food Facts contributors", page, StringComparison.Ordinal);
         Assert.Contains("href=\"https://world.openfoodfacts.org\"", page, StringComparison.Ordinal);
     }
 

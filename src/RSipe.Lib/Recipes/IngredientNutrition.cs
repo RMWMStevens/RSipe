@@ -2,7 +2,7 @@ namespace RSipe.Lib.Recipes;
 
 /// <summary>
 /// What a recipe needs to work out the nutrition of an ingredient: its NEVO values per 100 g, as NEVO states them, and
-/// RSipe's own data that turns an amount into grams. Docs: docs/features/nutrition.md.
+/// the weights that turn an amount into grams. Docs: docs/features/nutrition.md.
 /// </summary>
 /// <param name="Kcal">Energy in kcal per 100 g.</param>
 /// <param name="Protein">Protein in g per 100 g.</param>
