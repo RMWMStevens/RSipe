@@ -92,7 +92,7 @@ public static class CookingText
         if (hasVariation && !RecipeVariations.TryParseNumber(fields[6], out variation))
             return false;
 
-        place = new CookingPlace(recipeId,(int)version, DateTimeOffset.FromUnixTimeMilliseconds(milliseconds), servings, screen, ticked, (int)variation);
+        place = new CookingPlace(recipeId, (int)version, DateTimeOffset.FromUnixTimeMilliseconds(milliseconds), servings, screen, ticked, (int)variation);
         return true;
     }
 
