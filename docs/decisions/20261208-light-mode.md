@@ -38,6 +38,8 @@ Source: the features "Light mode" and "Import page: short title, photo picker, i
 
 **Why:** less work for a page people see once. **Undo:** possible, at the cost of that extra work.
 
+**Replaced by** [record 8 of Install page](20261207-install-page.md#8-what-does-the-landing-page-show-besides-how-to-install-rsipe) (2026-12-22), in part: the install page has a light palette too.
+
 ## 4. Which light colours does the app use?
 
 **Decision:** the colours as drawn in the mockup (Roel, 2026-12-08): "I can't see it right now but you can continue and I'll do some steering later. So, approve as drawn." Roel may still change them after he has looked.

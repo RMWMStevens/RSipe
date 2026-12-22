@@ -244,7 +244,7 @@ public sealed partial class ThemeTests(AppFactory factory) : IClassFixture<AppFa
     private static Regex ThemeColorInScript(string theme) =>
         new($@"themeColors = \{{[^}}]*\b{theme}: '(?<colour>#[0-9a-f]{{6}})'", RegexOptions.CultureInvariant);
 
-    private static double[] Rgb(string hex)
+    internal static double[] Rgb(string hex)
     {
         Assert.Matches("^#[0-9a-f]{6}$", hex);
         return [.. Enumerable.Range(0, 3).Select(i => (double)Convert.ToInt32(hex.Substring(1 + 2 * i, 2), 16))];
@@ -255,7 +255,7 @@ public sealed partial class ThemeTests(AppFactory factory) : IClassFixture<AppFa
         [.. colour.Zip(background, (front, back) => Math.Round(front * opacity + back * (1 - opacity)))];
 
     // WCAG 2.x relative luminance and contrast ratio.
-    private static double Contrast(double[] first, double[] second)
+    internal static double Contrast(double[] first, double[] second)
     {
         var (a, b) = (Luminance(first), Luminance(second));
         return (Math.Max(a, b) + 0.05) / (Math.Min(a, b) + 0.05);

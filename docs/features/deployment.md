@@ -49,7 +49,7 @@ A client PR whose local size comes out above 3093 KiB also gets a full CI run on
 A Dependabot PR is never a draft and no chat made it. By what it changes:
 
 - NuGet, .NET SDK or GitHub Actions (workflow files): a full run on its branch, started by hand, before the merge.
-- npm, only in `tools/`: no CI run, because nothing in the build reads `tools/`. The chat that merges it runs `npm ci` and `node --test` in each changed tool folder instead (`render-icons` needs Chrome; `record-aot-profile` has no tests).
+- npm, only in `tools/`: no CI run, because nothing in the build reads `tools/`. The chat that merges it runs `npm ci` and `node --test` in each changed tool folder instead (`render-icons` needs Chrome; `record-aot-profile` and `landing-pictures` have no tests).
 
 A NuGet Dependabot PR gets its lock files from Dependabot itself: its restore is not locked, because locked mode is set only in the commands of `ci.yml` and `publish-app.sh`. When its SDK differs from `global.json`, its lock files may need the regeneration of [The .NET SDK](../architecture.md#the-net-sdk).
 

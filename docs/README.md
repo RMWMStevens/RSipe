@@ -4,7 +4,7 @@ RSipe is a recipe app for family and friends at [rsipe.com](https://rsipe.com): 
 
 ## What RSipe does today
 
-RSipe has an install page at `/`, the recipe API and the app at `/app`. The app lists the member's own, pinned, added and group recipes, with a Find page for the rest. A recipe scales, has step timers and cooks one step per screen, and can have variations, a photo, a share link at `/r/{code}` and a print page. A three-page editor and an import (link, text, photo) add recipes. A member can set food rules, search, filter, pin and sort recipes, keep a shopping list and a week plan with reminders, and scan a box's barcode for its cooking time. It has a dark and a light theme, in Dutch and English.
+RSipe has a landing page at `/`, the recipe API and the app at `/app`. The app lists the member's own, pinned, added and group recipes, with a Find page for the rest. A recipe scales, has step timers and cooks one step per screen, and can have variations, a photo, a share link at `/r/{code}` and a print page. A three-page editor and an import (link, text, photo) add recipes. A member can set food rules, search, filter, pin and sort recipes, keep a shopping list and a week plan with reminders, and scan a box's barcode for its cooking time. It has a dark and a light theme, in Dutch and English.
 
 ## Pages
 
@@ -13,7 +13,7 @@ RSipe has an install page at `/`, the recipe API and the app at `/app`. The app 
 | [Architecture](architecture.md), [.NET SDK](dotnet-sdk.md) | The projects, calls, paths, pipeline; the pinned SDK | R1 |
 | [Fast start](fast-start.md) | Rules for a fast cached start, partial AOT, measuring a start | R6, R7 |
 | [Migrations](migrations.md) | The rules, the copy before each migration, how to put it back, each migration so far | Backups R1 to R7 |
-| [Landing page](features/landing-page.md) | `/`: the install page per platform, Dutch or English, the app's pre-download | R2, the install page's R1 to R9, Browser toolbars R6 |
+| [Landing page](features/landing-page.md) | `/`: install steps, reasons, pictures, Dutch or English, pre-download | R2, the install page's R1 to R9, Browser toolbars R6 |
 | [Health](features/health.md) | `GET /api/v1/health`, its answers and who uses it | R5 |
 | [Security headers](features/security-headers.md) | The headers on every response, the three content security policies | R11 |
 | [App start](features/app-start.md), [service worker](features/service-worker.md) | The static shell, service worker cache, start time, "About this version", start-times page | R3, R6 |
