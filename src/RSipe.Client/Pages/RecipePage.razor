@@ -177,7 +177,7 @@ else
             <RecipeLabelRow Lines="_applied!.PlainLines" Offer="new MakeItOffer(_source ?? recipe, FromFind)" />
             <NutritionBlock Lines="_applied!.PlainLines" YieldAmount="recipe.YieldAmount" YieldUnit="recipe.YieldUnit" />
             <FoodRulesNotice />
-            <FoodRuleBlock Report="_report" Swapped="_applied!.SwapsMade" SwapsAvailable="_swapsAvailable" OnShowOriginal="() => PickVariation(RecipeVariations.Original)" OnShowSwaps="ShowSwaps" />
+            <FoodRuleBlock Report="_report" Swapped="_applied!.SwapsMade" SwapsAvailable="_swapsAvailable" OnShowWithoutSwaps="ShowWithoutSwaps" OnShowSwaps="ShowSwaps" />
 
             <section class="recipe-section print-ingredients" aria-labelledby="ingredients-title">
                 <h2 id="ingredients-title">@Text["IngredientsTitle"]</h2>

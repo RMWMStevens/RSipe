@@ -79,7 +79,7 @@
     <value>Plural (Dutch)</value>
   </data>
   <data name="MachineMade" xml:space="preserve">
-    <value>Machine-made</value>
+    <value>Machine translated</value>
   </data>
   <data name="SpellingHintOne" xml:space="preserve">
     <value>A spelling change also changes the word in the steps of the recipe that uses it.</value>
@@ -115,7 +115,7 @@
     <value>It is used in:</value>
   </data>
   <data name="RemoveNeedsReplacement" xml:space="preserve">
-    <value>No recipe uses it, but a frozen meal tick or an earlier removal still points at it.</value>
+    <value>No recipe uses it, but a week plan or an earlier removal still points to it. Pick a replacement.</value>
   </data>
   <data name="RemoveUnused" xml:space="preserve">
     <value>Nothing uses it.</value>
@@ -172,7 +172,7 @@
     <value>That did not work. Try again.</value>
   </data>
   <data name="ErrorGone" xml:space="preserve">
-    <value>This ingredient is not there any more. The list is loaded again.</value>
+    <value>This ingredient no longer exists. The list is loaded again.</value>
   </data>
   <data name="ReplacedInRecipe" xml:space="preserve">
     <value>The admin replaced {0} with {1} in this recipe.</value>

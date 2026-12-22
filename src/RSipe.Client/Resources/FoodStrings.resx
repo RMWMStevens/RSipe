@@ -19,7 +19,7 @@
     <value>Say what you avoid or don't like. RSipe warns you on a recipe, in cooking mode and in the recipe list.</value>
   </data>
   <data name="FoodRulesPrivate" xml:space="preserve">
-    <value>Only you can change your food rules. Nobody sees them before you accept a group. In a group you accepted, the others see your rules and what you don't like, with your name, as long as the switch above is on.</value>
+    <value>Only you can change your food rules. Nobody sees them before you join a group. In a group you joined, the others see your rules and what you don't like, with your name, as long as the switch above is on.</value>
   </data>
   <data name="FoodRulesAid" xml:space="preserve">
     <value>The warnings are an aid, not a guarantee: they are only as good as the labels of the ingredients. Read the package when it matters for your health.</value>
@@ -67,7 +67,7 @@
     <value>Don't like</value>
   </data>
   <data name="DislikeHelp" xml:space="preserve">
-    <value>A quiet note on the recipe. Nothing is struck through.</value>
+    <value>Only a note on the recipe. Nothing is struck through.</value>
   </data>
   <data name="DislikeIngredients" xml:space="preserve">
     <value>Ingredients you don't like</value>
@@ -190,7 +190,7 @@
     <value>Not checked: {0}</value>
   </data>
   <data name="BlockInvited" xml:space="preserve">
-    <value>{0} has not accepted the invite yet</value>
+    <value>{0} has not accepted the invitation yet</value>
   </data>
   <data name="BlockNotSharing" xml:space="preserve">
     <value>{0} does not share their food rules</value>
@@ -199,7 +199,7 @@
     <value>Share my food rules with my groups</value>
   </data>
   <data name="ShareWithGroupsHelp" xml:space="preserve">
-    <value>On: the people in the groups you accepted see your rules and what you don't like, with your name, for example "milk: Anna". Off: your rules and dislikes count in nobody else's checks, and they see that you do not share.</value>
+    <value>On: the people in your groups see your rules and what you don't like, with your name, for example "milk: Anna". Off: your rules and dislikes count in nobody else's checks, and they see that you do not share.</value>
   </data>
   <data name="PersonRulesNone" xml:space="preserve">
     <value>no food rules</value>
@@ -232,7 +232,7 @@
     <value>Not known yet: {0}</value>
   </data>
   <data name="SwapStar" xml:space="preserve">
-    <value>replaced from the original recipe</value>
+    <value>changed from the original recipe</value>
   </data>
   <data name="SwapWas" xml:space="preserve">
     <value>Original:</value>
@@ -244,13 +244,13 @@
     <value>Swapped: {0} → {1} ({2})</value>
   </data>
   <data name="SwapShowOriginal" xml:space="preserve">
-    <value>Show original</value>
+    <value>Show without swaps</value>
   </data>
   <data name="SwapShowSwaps" xml:space="preserve">
     <value>Show swaps</value>
   </data>
   <data name="SwapsOff" xml:space="preserve">
-    <value>This is the recipe as written.</value>
+    <value>The swaps are off.</value>
   </data>
   <data name="FitsWithSwaps" xml:space="preserve">
     <value>Fits with swaps</value>
@@ -268,10 +268,10 @@
     <value>Make it gluten free</value>
   </data>
   <data name="MakeItNotice" xml:space="preserve">
-    <value>The swaps of the catalogue filled in this variation. Nothing is saved until you save.</value>
+    <value>RSipe filled in this variation with known swaps. Check it and save it: nothing is saved yet.</value>
   </data>
   <data name="MakeItNoSwap" xml:space="preserve">
-    <value>No swap in the catalogue for: {0}. Pick another ingredient or leave it out.</value>
+    <value>No known swap for: {0}. Pick another ingredient or leave it out.</value>
   </data>
   <data name="MakeItSwapsFailed" xml:space="preserve">
     <value>The swaps could not be loaded, so the variation starts empty. Try again later.</value>
@@ -295,7 +295,7 @@
     <value>A swap says what can take the place of an ingredient for members whose food rules avoid it. For each ingredient, the first swap that fits a member's rules is used.</value>
   </data>
   <data name="SwapsLoadFailed" xml:space="preserve">
-    <value>The swaps or the catalogue could not be loaded. Reload the page to try again.</value>
+    <value>The swaps or the ingredient list could not be loaded. Reload the page to try again.</value>
   </data>
   <data name="SwapsAdd" xml:space="preserve">
     <value>Add a swap</value>
@@ -340,7 +340,7 @@
     <value>Remove</value>
   </data>
   <data name="SwapsError_Factor" xml:space="preserve">
-    <value>The factor is not a number from 0.01 to 100.</value>
+    <value>Type a factor from 0.01 to 100.</value>
   </data>
   <data name="SwapsError_Invalid" xml:space="preserve">
     <value>The swap is not valid. Pick two different ingredients that have no swap yet, a factor from 0.01 to 100, and tips of at most 200 characters.</value>

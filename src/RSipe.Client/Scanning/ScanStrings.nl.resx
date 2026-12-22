@@ -13,7 +13,7 @@
     <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
   </resheader>
   <data name="ScanTitle" xml:space="preserve">
-    <value>Doos scannen</value>
+    <value>Product scannen</value>
   </data>
   <data name="ScanVideoLabel" xml:space="preserve">
     <value>Camerabeeld</value>
@@ -64,19 +64,19 @@
     <value>Merk: {0}</value>
   </data>
   <data name="ProductLoading" xml:space="preserve">
-    <value>De doos wordt geladen…</value>
+    <value>Het product wordt geladen…</value>
   </data>
   <data name="ProductNotFound" xml:space="preserve">
-    <value>Open Food Facts kent deze doos niet. Je kunt wel de bereidingstijd instellen.</value>
+    <value>Open Food Facts kent dit product niet. Je kunt wel de bereidingstijd instellen.</value>
   </data>
   <data name="ProductUnavailable" xml:space="preserve">
-    <value>De gegevens van deze doos zijn nu niet beschikbaar. Je kunt de bereidingstijd wel gebruiken.</value>
+    <value>De gegevens van dit product zijn nu niet beschikbaar. Je kunt de bereidingstijd wel gebruiken.</value>
   </data>
   <data name="ProductLoadFailed" xml:space="preserve">
-    <value>Kan deze doos nu niet laden.</value>
+    <value>Kan dit product nu niet laden. Probeer het later opnieuw.</value>
   </data>
   <data name="ProductTooMany" xml:space="preserve">
-    <value>Te veel opzoekingen. Probeer het over een minuut opnieuw.</value>
+    <value>Je hebt te vaak gezocht. Probeer het over een minuut opnieuw.</value>
   </data>
   <data name="ProductBadBarcode" xml:space="preserve">
     <value>Dit is geen streepjescodenummer.</value>
@@ -94,16 +94,16 @@
     <value>Bereidingstijd</value>
   </data>
   <data name="TimeShared" xml:space="preserve">
-    <value>Elk lid ziet deze tijd, en iedereen kan hem aanpassen.</value>
+    <value>Elk lid ziet deze tijd, en iedereen kan hem wijzigen.</value>
   </data>
   <data name="TimeNone" xml:space="preserve">
-    <value>Niemand heeft nog een bereidingstijd voor deze doos ingesteld.</value>
+    <value>Niemand heeft nog een bereidingstijd voor dit product ingesteld.</value>
   </data>
   <data name="TimeMinutes" xml:space="preserve">
     <value>Minuten (1 tot 600)</value>
   </data>
   <data name="TimeName" xml:space="preserve">
-    <value>Naam van deze doos</value>
+    <value>Naam van dit product</value>
   </data>
   <data name="TimeSave" xml:space="preserve">
     <value>Tijd opslaan</value>
@@ -112,7 +112,7 @@
     <value>Opgeslagen.</value>
   </data>
   <data name="TimeInvalid" xml:space="preserve">
-    <value>Typ een geheel getal van 1 tot 600.</value>
+    <value>Typ een heel getal van 1 tot 600.</value>
   </data>
   <data name="TimeFailed" xml:space="preserve">
     <value>De tijd is niet opgeslagen. Probeer het opnieuw.</value>
@@ -121,7 +121,7 @@
     <value>Te veel wijzigingen. Probeer het later opnieuw.</value>
   </data>
   <data name="TimerStart" xml:space="preserve">
-    <value>Start timer voor {0}, {1}</value>
+    <value>Start de timer voor {0}, {1}</value>
   </data>
   <data name="TimerPause" xml:space="preserve">
     <value>Zet de timer van {0} op pauze</value>
@@ -136,19 +136,19 @@
     <value>{0} · {1}</value>
   </data>
   <data name="TimerDoneProduct" xml:space="preserve">
-    <value>Timer van {0} is klaar.</value>
+    <value>De timer van {0} is klaar.</value>
   </data>
   <data name="ProductRecipes" xml:space="preserve">
-    <value>Recepten met deze doos</value>
+    <value>Recepten met dit product</value>
   </data>
   <data name="ProductNoRecipes" xml:space="preserve">
-    <value>Nog geen recept gebruikt deze doos.</value>
+    <value>Nog geen recept gebruikt dit product.</value>
   </data>
   <data name="ProductDraft" xml:space="preserve">
     <value>concept</value>
   </data>
   <data name="ScanBox" xml:space="preserve">
-    <value>Doos scannen</value>
+    <value>Product scannen</value>
   </data>
   <data name="ScanBoxClose" xml:space="preserve">
     <value>Scanner sluiten</value>
@@ -157,10 +157,10 @@
     <value>Merk en naam komen van Open Food Facts. Controleer ze.</value>
   </data>
   <data name="ScanBoxUnknown" xml:space="preserve">
-    <value>Open Food Facts kent deze doos niet. Typ het merk en de naam zelf.</value>
+    <value>Open Food Facts kent dit product niet. Typ het merk en de naam zelf.</value>
   </data>
   <data name="ScanBoxUnavailable" xml:space="preserve">
-    <value>De gegevens van deze doos zijn nu niet beschikbaar. Typ het merk en de naam zelf.</value>
+    <value>De gegevens van dit product zijn nu niet beschikbaar. Typ het merk en de naam zelf.</value>
   </data>
   <data name="ScanBoxBarcode" xml:space="preserve">
     <value>Streepjescode {0}</value>

@@ -57,14 +57,14 @@ public sealed class FoodRulesStore
     /// </summary>
     public bool PickedOriginal(int recipeId) => _originalPicked.Contains(recipeId);
 
-    /// <summary>Keeps the member's pick of the original of a recipe: "Original" in the picker, or "Show original" on the recipe page.</summary>
+    /// <summary>Keeps the member's pick of the original of a recipe: "Original" in the picker.</summary>
     public void PickOriginal(int recipeId) => _originalPicked.Add(recipeId);
 
     /// <summary>Drops the pick of the original of a recipe: the member picked a variation, or "Show swaps".</summary>
     public void UnpickOriginal(int recipeId) => _originalPicked.Remove(recipeId);
 
     /// <summary>
-    /// Returns whether the member turned the swaps off for a recipe in cooking mode ("Show original" there keeps the variation).
+    /// Returns whether the member turned the swaps off for a recipe ("Show without swaps", which keeps the variation).
     /// The page still opens the variation that fits the rules; the original pick (<see cref="PickedOriginal"/>) drops that too.
     /// </summary>
     public bool SwapsTurnedOff(int recipeId) => _swapsOff.Contains(recipeId);

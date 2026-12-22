@@ -139,7 +139,7 @@
     <value>Not sent: this recipe was changed on another device. Open the editor to see your version and the newest one.</value>
   </data>
   <data name="NotSentGone" xml:space="preserve">
-    <value>Not sent: this recipe is no longer there, or is not yours. Copy what you need.</value>
+    <value>Not sent: this recipe no longer exists, or is not yours. Copy what you need.</value>
   </data>
   <data name="NotKept" xml:space="preserve">
     <value>Not sent, and this browser has no room to keep it. Keep the app open until it is sent.</value>
@@ -193,7 +193,7 @@
     <value>Scan</value>
   </data>
   <data name="ScanButtonLabel" xml:space="preserve">
-    <value>Scan a box</value>
+    <value>Scan a product</value>
   </data>
   <data name="ImportRecipe" xml:space="preserve">
     <value>Import</value>
@@ -205,7 +205,7 @@
     <value>Sign in</value>
   </data>
   <data name="SignInIntro" xml:space="preserve">
-    <value>RSipe is for invited family and friends. Enter the email address your invite went to, and RSipe mails you a {0}-digit code. No password needed.</value>
+    <value>RSipe is for invited family and friends. Enter the email address your invite went to, and RSipe emails you a {0}-digit code. No password needed.</value>
   </data>
   <data name="EmailField" xml:space="preserve">
     <value>Email address</value>
@@ -222,11 +222,8 @@
   <data name="CheckEmailTitle" xml:space="preserve">
     <value>Check your email</value>
   </data>
-  <data name="CodeSentBefore" xml:space="preserve">
-    <value>RSipe sent a {0}-digit code to</value>
-  </data>
-  <data name="CodeSentAfter" xml:space="preserve">
-    <value>. The code works for {0} minutes.</value>
+  <data name="CodeSent" xml:space="preserve">
+    <value>RSipe sent a {0}-digit code to {1}. The code works for {2} minutes.</value>
   </data>
   <data name="CodeField" xml:space="preserve">
     <value>Code</value>
@@ -241,10 +238,10 @@
     <value>This code doesn't work any more. Send a new code.</value>
   </data>
   <data name="CodeFormat" xml:space="preserve">
-    <value>Enter the {0} digits from the mail.</value>
+    <value>Enter the {0} digits from the email.</value>
   </data>
   <data name="NoMailHint" xml:space="preserve">
-    <value>No mail? Look in your spam folder. A new code replaces the old one.</value>
+    <value>No email? Look in your spam folder. A new code replaces the old one.</value>
   </data>
   <data name="SendNewCode" xml:space="preserve">
     <value>Send a new code</value>
@@ -256,7 +253,7 @@
     <value>A new code is on its way.</value>
   </data>
   <data name="CodeMailFailed" xml:space="preserve">
-    <value>The mail with your code could not be sent. Choose "Send a new code" to try again.</value>
+    <value>The email with your code could not be sent. Choose "Send a new code" to try again.</value>
   </data>
   <data name="UseAnotherAddress" xml:space="preserve">
     <value>Use another address</value>
@@ -319,7 +316,7 @@
     <value>Delete your account</value>
   </data>
   <data name="DeleteAccountText" xml:space="preserve">
-    <value>This removes your name and email address from RSipe and signs you out everywhere. Your published recipes and the variations you added stay, shown as by "former member". Your drafts, food rules, pins, the record of recipes you opened and your group memberships are deleted.</value>
+    <value>This removes your name and email address from RSipe and signs you out everywhere. Your published recipes and the variations you added stay, with "former member" as the author. Your drafts, food rules, pins, week plan, the record of recipes you opened and your group memberships are deleted.</value>
   </data>
   <data name="DeleteAccountLink" xml:space="preserve">
     <value>Delete my account</value>
@@ -331,7 +328,7 @@
     <value>Your name and email address are removed from RSipe.</value>
   </data>
   <data name="DeleteFactRecipes" xml:space="preserve">
-    <value>Your published recipes and the variations you added stay, shown as by "former member".</value>
+    <value>Your published recipes and the variations you added stay, with "former member" as the author.</value>
   </data>
   <data name="DeleteFactDrafts" xml:space="preserve">
     <value>Your drafts are deleted.</value>
@@ -340,7 +337,7 @@
     <value>Your food rules and diet are deleted.</value>
   </data>
   <data name="DeleteFactPins" xml:space="preserve">
-    <value>Your pins, the recipes you added to your own recipes, and the record of which recipes you opened are deleted.</value>
+    <value>Your pins, the recipes you added to your own recipes, and the record of which recipes you opened are deleted. The recipes themselves stay.</value>
   </data>
   <data name="DeleteFactGroups" xml:space="preserve">
     <value>You leave all your groups. A group with no one else in it is deleted.</value>
@@ -364,7 +361,7 @@
     <value>Invite someone</value>
   </data>
   <data name="MailLanguageField" xml:space="preserve">
-    <value>Language of the mail</value>
+    <value>Language of the email</value>
   </data>
   <data name="LanguageDutch" xml:space="preserve">
     <value>Nederlands</value>
@@ -376,7 +373,7 @@
     <value>Send invite</value>
   </data>
   <data name="InviteHelp" xml:space="preserve">
-    <value>The person gets a mail with a link to RSipe, and signs in with this address. Codes and invites share a limit of 10 mails a day.</value>
+    <value>The person gets an email with a link to RSipe, and signs in with this address. Codes and invites share a limit of 10 emails a day.</value>
   </data>
   <data name="InviteNameInvalid" xml:space="preserve">
     <value>Enter a name of 1 to 80 characters.</value>
@@ -388,10 +385,10 @@
     <value>This address is a member or has an open invite already.</value>
   </data>
   <data name="MailFailed" xml:space="preserve">
-    <value>The mail could not be sent. The invite is in the list: send it again later.</value>
+    <value>The email could not be sent. The invite is in the list: send it again later.</value>
   </data>
   <data name="MailLimit" xml:space="preserve">
-    <value>Codes and invites reached today's limit of 10 mails.</value>
+    <value>Codes and invites reached today's limit of 10 emails.</value>
   </data>
   <data name="OpenInvitesTitle" xml:space="preserve">
     <value>Invited, not signed in yet</value>
@@ -439,13 +436,13 @@
     <value>Remove {0}</value>
   </data>
   <data name="RemoveConfirm" xml:space="preserve">
-    <value>Remove {0}? Their published recipes and the variations they added stay, as by "former member".</value>
+    <value>Remove {0}? Their published recipes and the variations they added stay, with "former member" as the author.</value>
   </data>
   <data name="Remove" xml:space="preserve">
     <value>Remove</value>
   </data>
   <data name="RemoveNote" xml:space="preserve">
-    <value>Removing someone works like deleting their own account: their published recipes and the variations they added stay, as by "former member".</value>
+    <value>Removing someone works like deleting their own account: their published recipes and the variations they added stay, with "former member" as the author.</value>
   </data>
   <data name="AdminOnly" xml:space="preserve">
     <value>Only an admin sees this page.</value>
@@ -460,7 +457,7 @@
     <value>Loading the recipes…</value>
   </data>
   <data name="ListFailed" xml:space="preserve">
-    <value>Can't load the recipes right now.</value>
+    <value>Can't load the recipes right now. Try again in a moment.</value>
   </data>
   <data name="NoRecipesYet" xml:space="preserve">
     <value>No recipes of your own yet. Add one with the + button (New recipe), or find recipes from other people.</value>
@@ -898,22 +895,22 @@
     <value>Remove "{0}": only the source link may hold a link.</value>
   </data>
   <data name="RuleNoLinkHere" xml:space="preserve">
-    <value>Remove the link: a link may not go here.</value>
+    <value>Remove the link: a link can't go here.</value>
   </data>
   <data name="RuleNoLinkHereBit" xml:space="preserve">
-    <value>Remove "{0}": a link may not go here.</value>
+    <value>Remove "{0}": a link can't go here.</value>
   </data>
   <data name="RuleEmailInText" xml:space="preserve">
     <value>Remove the email address.</value>
   </data>
   <data name="RuleEmailInTextBit" xml:space="preserve">
-    <value>Remove "{0}": an email address may not go here.</value>
+    <value>Remove "{0}": an email address can't go here.</value>
   </data>
   <data name="RulePhoneInText" xml:space="preserve">
     <value>Remove the phone number.</value>
   </data>
   <data name="RulePhoneInTextBit" xml:space="preserve">
-    <value>Remove "{0}": a phone number may not go here.</value>
+    <value>Remove "{0}": a phone number can't go here.</value>
   </data>
   <data name="RuleAmountNotANumber" xml:space="preserve">
     <value>Type an amount, such as 1.5 or ½.</value>
@@ -1066,7 +1063,7 @@
     <value>Prep ahead</value>
   </data>
   <data name="PrepAheadByWords" xml:space="preserve">
-    <value>Picked by words in the steps.</value>
+    <value>RSipe picked these by the words in the steps.</value>
   </data>
   <data name="RecipeNotFound" xml:space="preserve">
     <value>This recipe does not exist, or it is someone else's draft.</value>
@@ -1435,7 +1432,7 @@
     <value>A recipe has at most {0} variations.</value>
   </data>
   <data name="RuleTooManyContributed" xml:space="preserve">
-    <value>This recipe already has {0} added variations, the most it can have.</value>
+    <value>This recipe already has {0} added variations. More is not possible.</value>
   </data>
   <data name="RuleTooManyChanges" xml:space="preserve">
     <value>A variation has at most {0} changes.</value>
@@ -1561,7 +1558,7 @@
     <value>The ingredient list says these do not fit {0}: {1}.</value>
   </data>
   <data name="CodeCheckUnknown" xml:space="preserve">
-    <value>The ingredient list has no label for {0} on: {1}.</value>
+    <value>RSipe does not know yet if these fit {0}: {1}.</value>
   </data>
   <data name="CodeCheckHelp" xml:space="preserve">
     <value>You can still save. Check the ingredients or pick another label.</value>
@@ -1579,7 +1576,7 @@
     <value>Share this recipe</value>
   </data>
   <data name="ShareIntroNew" xml:space="preserve">
-    <value>Anyone with the link can read this recipe, without an account. Search engines skip it. You can stop the link at any time.</value>
+    <value>Anyone with the link can read this recipe, without an account. Search engines skip it. You can stop sharing at any time.</value>
   </data>
   <data name="ShareIntroLink" xml:space="preserve">
     <value>Anyone with this link can read the recipe, without an account. Search engines skip it.</value>
@@ -1603,7 +1600,7 @@
     <value>Couldn't copy. Select the link and copy it by hand.</value>
   </data>
   <data name="ShareSendFailed" xml:space="preserve">
-    <value>Couldn't open the share sheet. Use Copy instead.</value>
+    <value>Sharing didn't work. Use Copy instead.</value>
   </data>
   <data name="ShareAuthorSwitch" xml:space="preserve">
     <value>Show the author's name</value>
@@ -1636,7 +1633,7 @@
     <value>Dish photo</value>
   </data>
   <data name="BoxPhoto" xml:space="preserve">
-    <value>Box photo</value>
+    <value>Package photo</value>
   </data>
   <data name="AddPhoto" xml:space="preserve">
     <value>Add photo</value>
@@ -1654,7 +1651,7 @@
     <value>The photo is removed when you save.</value>
   </data>
   <data name="BoxPhotoGoes" xml:space="preserve">
-    <value>The box photo is removed when you save.</value>
+    <value>The package photo is removed when you save.</value>
   </data>
   <data name="PhotoCantRead" xml:space="preserve">
     <value>This photo can't be read. Pick a JPEG, PNG or WebP photo.</value>
@@ -1663,7 +1660,10 @@
     <value>Photos don't work right now. Reload the page and try again.</value>
   </data>
   <data name="PhotoNotSent" xml:space="preserve">
-    <value>The recipe is saved, but its photo was not sent.</value>
+    <value>The recipe is saved, but the change to its photo was not sent. Save again to send it.</value>
+  </data>
+  <data name="ProductPhotoNotLoaded" xml:space="preserve">
+    <value>The recipe is saved, but the photo from Open Food Facts could not be loaded. You can add a photo yourself.</value>
   </data>
   <data name="PhotoRefused" xml:space="preserve">
     <value>The recipe is saved, but the server refused its photo. Pick another photo and save again.</value>
@@ -1696,7 +1696,7 @@
     <value>with swaps</value>
   </data>
   <data name="ShoppingVariationGone" xml:space="preserve">
-    <value>The variation you added of {0} is gone, so the list uses the recipe as written.</value>
+    <value>The variation you added of {0} is gone, so the list uses the original recipe.</value>
   </data>
   <data name="ShoppingOpen" xml:space="preserve">
     <value>Open the list</value>
@@ -1744,7 +1744,7 @@
     <value>Couldn't copy. Select the text below and copy it by hand.</value>
   </data>
   <data name="ShoppingSendFailed" xml:space="preserve">
-    <value>Couldn't open the share sheet. Use Copy list instead.</value>
+    <value>Sharing didn't work. Use Copy list instead.</value>
   </data>
   <data name="ShoppingTextLabel" xml:space="preserve">
     <value>The list as text</value>
@@ -1849,7 +1849,7 @@
     <value>Groups</value>
   </data>
   <data name="GroupsIntro" xml:space="preserve">
-    <value>A group is a set of people you cook with. Their recipes show on your start screen. Find lists everyone else. Someone you add joins after they accept.</value>
+    <value>A group is a set of people you cook with. Their recipes show on your start screen. You find everyone else's recipes with "Find recipes". Someone you add joins after they accept.</value>
   </data>
   <data name="GroupsEmpty" xml:space="preserve">
     <value>You are in no group yet.</value>
@@ -1873,7 +1873,7 @@
     <value>{0} people</value>
   </data>
   <data name="GroupNotFound" xml:space="preserve">
-    <value>This group is not there any more.</value>
+    <value>This group no longer exists.</value>
   </data>
   <data name="GroupPeopleTitle" xml:space="preserve">
     <value>People in this group</value>
@@ -1933,7 +1933,7 @@
     <value>Check recipes against</value>
   </data>
   <data name="GroupsDefaultHelp" xml:space="preserve">
-    <value>Warnings, marks and the "Fits" filter use your own food rules, the group's extra rules and the rules of each person who accepted the group and shares them. Warnings name whose rule it is.</value>
+    <value>Warnings, marks and the "Fits" filter use your own food rules, the group's extra rules and the rules of each person who joined the group and shares them. Warnings name whose rule it is.</value>
   </data>
   <data name="GroupsDefaultOnlyMine" xml:space="preserve">
     <value>Only my rules</value>
@@ -1981,13 +1981,13 @@
     <value>Remove the invitation of {0}</value>
   </data>
   <data name="GroupInviteBackStatus" xml:space="preserve">
-    <value>The invitation of {0} is taken back.</value>
+    <value>The invitation of {0} is withdrawn.</value>
   </data>
   <data name="GroupPeopleRulesTitle" xml:space="preserve">
     <value>Food rules of the others here</value>
   </data>
   <data name="GroupPeopleRulesHelp" xml:space="preserve">
-    <value>What your checks use of the people who accepted this group and share their food rules. Each of them sees your rules the same way while you share them.</value>
+    <value>These rules count in your checks. They are from people who joined this group and share their food rules. They see your rules the same way while you share them.</value>
   </data>
   <data name="GroupPeopleRulesNone" xml:space="preserve">
     <value>Nobody here shares food rules.</value>

@@ -50,7 +50,7 @@ public partial class RecipePage
         }
 
         _variation = RecipeVariations.Pick(number, recipe);
-        // The member's rules swap the lines they avoid, on top of the variation, unless the member chose the recipe as written.
+        // The member's rules swap the lines they avoid, on top of the variation, unless the member turned the swaps off.
         _applied = _printAsWritten
             ? RecipeVariations.Apply(recipe, _variation, RecipeText.Language)
             : SwapView.Apply(recipe, _variation, FoodStore, Swaps, RecipeText.Language);
@@ -74,7 +74,7 @@ public partial class RecipePage
             }
             else
             {
-                // A pick of a variation shows it with the swaps again, also after cooking mode turned them off.
+                // A pick of a variation shows it with the swaps again, also after "Show without swaps".
                 FoodStore.UnpickOriginal(picked.Id);
                 FoodStore.TurnSwapsOn(picked.Id);
             }
@@ -92,6 +92,16 @@ public partial class RecipePage
         var fragment = uri.IndexOf('#');
         var address = Navigation.GetUriWithQueryParameters(fragment < 0 ? uri : uri[..fragment], new Dictionary<string, object?> { ["variation"] = number == RecipeVariations.Original ? null : number });
         Navigation.NavigateTo(address, new NavigationOptions { ReplaceHistoryEntry = true });
+    }
+
+    // "Show without swaps": the variation shown stays, as in cooking mode. "Original" in the picker shows the recipe as written.
+    private void ShowWithoutSwaps()
+    {
+        if (_recipe is { } shown)
+        {
+            FoodStore.TurnSwapsOff(shown.Id);
+            ApplyVariation();
+        }
     }
 
     // "Show swaps": the member's rules swap the lines again, for the variation the address names or the one that fits.

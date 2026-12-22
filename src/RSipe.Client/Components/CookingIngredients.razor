@@ -18,7 +18,7 @@
 {
     <FoodRulesNotice />
 }
-<FoodRuleBlock Report="Report" Swapped="Applied.SwapsMade" SwapsAvailable="SwapsAvailable" OnShowOriginal="OnShowOriginal" OnShowSwaps="OnShowSwaps" />
+<FoodRuleBlock Report="Report" Swapped="Applied.SwapsMade" SwapsAvailable="SwapsAvailable" OnShowWithoutSwaps="OnShowWithoutSwaps" OnShowSwaps="OnShowSwaps" />
 
 @foreach (var group in IngredientGroup.Of(Applied.PlainLines))
 {
@@ -55,12 +55,12 @@
     [Parameter]
     public bool InSideColumn { get; set; }
 
-    /// <summary>True when the member showed the recipe as written and their rules would swap lines: the block offers "Show swaps".</summary>
+    /// <summary>True when the swaps are off and the member's rules would swap lines: the block offers "Show swaps".</summary>
     [Parameter]
     public bool SwapsAvailable { get; set; }
 
     [Parameter]
-    public EventCallback OnShowOriginal { get; set; }
+    public EventCallback OnShowWithoutSwaps { get; set; }
 
     [Parameter]
     public EventCallback OnShowSwaps { get; set; }

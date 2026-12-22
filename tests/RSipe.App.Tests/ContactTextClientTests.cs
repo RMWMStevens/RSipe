@@ -47,7 +47,7 @@ public sealed class ContactTextClientTests
     {
         var link = GroupText.NameError(English, new RuleError("name", RecipeRule.LinkInText, "bit.ly/abc"));
 
-        Assert.Equal("Remove \"bit.ly/abc\": a link may not go here.", link);
+        Assert.Equal("Remove \"bit.ly/abc\": a link can't go here.", link);
         Assert.Equal(English["GroupNameInvalid", 60].Value, GroupText.NameError(English, null));
     }
 }

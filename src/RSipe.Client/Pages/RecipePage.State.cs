@@ -33,7 +33,7 @@ public partial class RecipePage
     // True while the print dialog is open and a swap would show: the page is drawn without swaps then, so paper has the recipe as written.
     private bool _printAsWritten;
 
-    // True when the member showed the recipe as written and their rules would swap lines: "Show swaps" is offered.
+    // True when the swaps are off and the member's rules would swap lines: "Show swaps" is offered.
     private bool _swapsAvailable;
 
     // True when the page opened a variation on its own for the food rules.

@@ -4,11 +4,11 @@ A recipe can have one photo of the dish, and a recipe from a product can also ha
 
 ## What the user sees
 
-- **In the editor** (page 1): a "Dish photo" field that, while it holds no photo, is the same tile as the import's photo picker (`PhotoTile`): a camera icon and "Add photo", the label of a hidden file input, 128 px high with a dashed edge. With a photo it shows the preview (the small 320 px version of a saved photo) with "Change photo" and "Remove photo". With the source set to Product, a "Box photo" field of the same kind shows under the product fields. A photo can be added to a recipe that was not saved yet. The import's own picker, with its pages, is in [Photo import](photo-import.md#what-the-user-sees).
+- **In the editor** (page 1): a "Dish photo" field that, while it holds no photo, is the same tile as the import's photo picker (`PhotoTile`): a camera icon and "Add photo", the label of a hidden file input, 128 px high with a dashed edge. With a photo it shows the preview (the small 320 px version of a saved photo) with "Change photo" and "Remove photo". With the source set to Product, a "Package photo" field of the same kind shows under the product fields. A photo can be added to a recipe that was not saved yet. The import's own picker, with its pages, is in [Photo import](photo-import.md#what-the-user-sees).
 - **On the recipe page:** the dish photo under the title at the full width of the column, at its own aspect ratio and at most 60% of the screen height. The box photo shows at most 64 px wide next to the source badge. A recipe without photos shows no image. Neither prints: `css/print.css` hides both.
 - **On the list:** a card shows a 72 px square: the box photo for a product recipe that has one, else the dish photo. A card without a photo has no image.
 - **On the shared page** (`/r/{code}`): the dish photo under the title (else the box photo), and the box photo next to the source badge when the dish photo is on top. The link preview uses the dish photo, else the box photo, else the app icon. See [Share links](share-links.md).
-- **Decorative:** the photos on the recipe page, the cards and the shared page have `alt=""`, because the name stands next to them. The editor's preview has the alt text "Dish photo" or "Box photo".
+- **Decorative:** the photos on the recipe page, the cards and the shared page have `alt=""`, because the name stands next to them. The editor's preview has the alt text "Dish photo" or "Package photo".
 
 ### When a photo is saved
 
@@ -23,7 +23,7 @@ A picked or removed photo is a pending change in the editor. It is sent after th
 
 When the photo call fails, the recipe stays saved, the page stays, and a notice says so with "Try again". "Try again" sends the photo again (a second tap while it sends does nothing); then the author presses Next, Save or Publish again. A photo the server refuses ("The recipe is saved, but the server refused its photo. Pick another photo and save again.") is dropped, and "Try again" shows only when another photo still waits. A 429 says the author sent many photos in the last hour.
 
-When the author changes the source from Product to another kind, the box photo field hides, with the note "The box photo is removed when you save". The save then removes the box photo.
+When the author changes the source from Product to another kind, the "Package photo" field hides, with the note "The package photo is removed when you save". The save then removes the box photo.
 
 While the field is off (a save or delete runs, or for the box photo the server is unreachable) it keeps the keyboard focus ([Focus rings](focus-and-long-press.md#a-control-that-is-off-during-its-call)). After the first pick or a removal, when nothing else has the focus, it moves to the control that takes its place ([Focus when a control is replaced](focus-and-long-press.md#focus-when-a-control-is-replaced)).
 
