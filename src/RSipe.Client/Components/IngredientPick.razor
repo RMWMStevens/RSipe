@@ -63,6 +63,20 @@
 
     private bool Open => _open && _options.Count > 0;
 
+    // The names to search, built once per catalogue: IngredientMatch keeps the normalized names of each one.
+    private List<IngredientName> _names = [];
+    private (IReadOnlyList<AdminIngredient>? Catalogue, int Except) _namedFrom;
+
+    protected override void OnParametersSet()
+    {
+        if (_namedFrom == (Catalogue, Except))
+            return;
+
+        _namedFrom = (Catalogue, Except);
+        _names = [.. Catalogue.Where(ingredient => ingredient.Id != Except)
+            .Select(ingredient => new IngredientName(ingredient.Id, ingredient.NameNl, ingredient.PluralNl, ingredient.NameEn, ingredient.PluralEn))];
+    }
+
     // "English / Dutch", or the one name there is.
     private static string Names(IngredientName ingredient) =>
         ingredient.NameEn is { } english && ingredient.NameNl is { } dutch && TextNormalizer.Normalize(english) != TextNormalizer.Normalize(dutch)
@@ -72,10 +86,7 @@
     private async Task OnInput(ChangeEventArgs change)
     {
         _text = change.Value?.ToString() ?? "";
-        var names = Catalogue.Where(ingredient => ingredient.Id != Except)
-            .Select(ingredient => new IngredientName(ingredient.Id, ingredient.NameNl, ingredient.PluralNl, ingredient.NameEn, ingredient.PluralEn))
-            .ToList();
-        _options = [.. IngredientMatch.Find(names, _text, Names, out _)];
+        _options = [.. IngredientMatch.Find(_names, _text, Names, out _)];
         _active = 0;
         _open = true;
         // Typing again drops the pick until a suggestion is chosen.
