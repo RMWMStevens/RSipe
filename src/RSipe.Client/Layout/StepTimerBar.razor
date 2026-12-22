@@ -29,16 +29,20 @@
                     {
                         @* While cooking mode is open for this recipe and variation, the row shows that step's screen there: no navigation, so no history entry. *@
                         <a class="timer-row-link" href="@RecipeAddress(key)" @onclick="() => ShowStep(key)" @onclick:preventDefault="@Cooking.IsOpen(key.RecipeId, key.Variation)">@Text["TimerBarRow", timer.RecipeName, key.Step, RecipeText.TimerRowState(Text, timer, now)]</a>
-                        @if (timer.State == TimerState.Done)
-                        {
-                            <button type="button" class="button button-outline timer-stop-text" aria-label="@Text["TimerBarStop", key.Step, timer.RecipeName]" @onclick="() => Timers.StopAsync(key)">@Text["TimerStop"]</button>
-                        }
-                        else
-                        {
-                            <button type="button" class="round-button" aria-label="@Text["TimerBarStop", key.Step, timer.RecipeName]" @onclick="() => Timers.StopAsync(key)">
+                        @* One button for both looks, so it keeps the focus when the timer ends. After Stop the focus goes to
+                           the Stop in its place, else the last one, else the page's title, else Back. *@
+                        var done = timer.State == TimerState.Done;
+                        <button type="button" class="@(done ? "button button-outline timer-stop-text timer-stop" : "round-button timer-stop")" data-focus-next=".timer-bar .timer-stop, h1, .back-link"
+                                aria-label="@Text["TimerBarStop", key.Step, timer.RecipeName]" @onclick="() => Timers.StopAsync(key)">
+                            @if (done)
+                            {
+                                @Text["TimerStop"]
+                            }
+                            else
+                            {
                                 <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M6 6h12v12H6z" /></svg>
-                            </button>
-                        }
+                            }
+                        </button>
                     }
                 </li>
             }

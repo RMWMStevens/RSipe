@@ -252,6 +252,9 @@
   <data name="SwapsOff" xml:space="preserve">
     <value>De vervangers staan uit.</value>
   </data>
+  <data name="SwapsOn" xml:space="preserve">
+    <value>De vervangers staan aan.</value>
+  </data>
   <data name="FitsWithSwaps" xml:space="preserve">
     <value>Past met vervangers</value>
   </data>

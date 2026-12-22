@@ -108,6 +108,7 @@ else
     private bool _gone;
     private bool _stale;
     private bool _busy;
+    private bool _focusInvalid;
 
     // The title in the top row; none while the recipe loads or when the load failed (the load state says why).
     private string? TopTitle => _draft is not null
@@ -141,8 +142,10 @@ else
     // The page renders again after the callback, as Blazor does for an EventCallback made from a method of the component.
     private void VariationChanged() => _alert = 0;
 
+    // Every refused save comes here: the focus goes to the first wrong field, once.
     private void CountRefusal()
     {
+        _focusInvalid = true;
         if (_errors.Any(error => error.Rule == RecipeRule.NeedsIngredientsInSteps && error.Field == "variations[0].steps.ingredients"))
         {
             _alert++;
@@ -151,6 +154,12 @@ else
 
     protected override async Task OnAfterRenderAsync(bool firstRender)
     {
+        if (_focusInvalid)
+        {
+            _focusInvalid = false;
+            PageFocus.FirstInvalid();
+        }
+
         if (!firstRender)
             return;
 

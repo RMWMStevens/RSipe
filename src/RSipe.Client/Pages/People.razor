@@ -121,10 +121,10 @@ else
                                 @if (_removing == member.Id)
                                 {
                                     <span class="person-confirm" role="group" aria-label="@Text["RemoveMemberLabel", member.Name]">
-                                        <span>@Text["RemoveConfirm", member.Name]</span>
+                                        <span id="remove-question-@member.Id">@Text["RemoveConfirm", member.Name]</span>
                                         <span class="person-actions">
                                             <button type="button" class="button button-danger" aria-disabled="@(_busy ? "true" : null)" @onclick="() => RemoveAsync(member)">@Text["Remove"]</button>
-                                            <button @ref="_keepButton" type="button" class="button button-outline" @onclick="KeepIt">@Text["KeepIt"]</button>
+                                            <button @ref="_keepButton" type="button" class="button button-outline" aria-describedby="remove-question-@member.Id" @onclick="KeepIt">@Text["KeepIt"]</button>
                                         </span>
                                     </span>
                                 }
@@ -168,6 +168,8 @@ else
     private int _focusSend;
     private bool _focusKeep;
     private bool _focusTitle;
+    // Set after a refused invite: the focus goes to the wrong field.
+    private bool _focusInvalid;
 
     protected override void OnInitialized() => Account.Changed += OnChanged;
 
@@ -182,6 +184,12 @@ else
         if (!Api.IsUnreachable && Account.IsAdmin && !_notAdmin)
         {
             await MoveFocusAsync();
+        }
+
+        if (_focusInvalid)
+        {
+            _focusInvalid = false;
+            PageFocus.FirstInvalid();
         }
 
         if (!firstRender)
@@ -267,7 +275,10 @@ else
         _nameError = SignInRules.IsValidName(name) ? null : Text["InviteNameInvalid"].Value;
         _emailError = EmailAddress.IsValid(email) ? null : Text["EmailInvalid"].Value;
         if (_nameError is not null || _emailError is not null)
+        {
+            _focusInvalid = true;
             return;
+        }
 
         _busy = true;
         var result = await Accounts.InviteAsync(new InviteRequest(name, email, _dutch ? MailLanguage.Nl : MailLanguage.En));

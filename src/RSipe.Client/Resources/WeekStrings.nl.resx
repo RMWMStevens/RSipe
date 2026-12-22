@@ -216,4 +216,7 @@
   <data name="ReminderOffFailed" xml:space="preserve">
     <value>De herinnering kon niet worden uitgezet. Probeer het opnieuw.</value>
   </data>
+  <data name="MealMoved" xml:space="preserve">
+    <value>{0} staat nu op {1}.</value>
+  </data>
 </root>

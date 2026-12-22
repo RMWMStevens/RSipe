@@ -7,7 +7,7 @@
 
 <div class="field">
     <label class="field-label" for="@Id-factor">@Food["SwapsFactor"]</label>
-    <input id="@Id-factor" class="input input-minutes" inputmode="decimal" autocomplete="off" aria-describedby="@Id-factor-help"
+    <input id="@Id-factor" class="input input-minutes" inputmode="decimal" autocomplete="off" aria-invalid="@Invalid("factor")" aria-describedby="@Described("factor", $"{Id}-factor-help")"
            value="@Factor" @onchange="change => FactorChanged.InvokeAsync(change.Value?.ToString() ?? string.Empty)" />
     <p id="@Id-factor-help" class="note">@Food["SwapsFactorHelp", SwapRules.FactorMin.ToString("0.##", System.Globalization.CultureInfo.CurrentCulture), SwapRules.FactorMax.ToString("0.##", System.Globalization.CultureInfo.CurrentCulture)]</p>
 </div>
@@ -24,11 +24,11 @@
 </div>
 <div class="field">
     <label class="field-label" for="@Id-tip-nl">@Food["SwapsTipNl"]</label>
-    <input id="@Id-tip-nl" class="input" maxlength="@SwapRules.TipMax" autocomplete="off" value="@TipNl" @onchange="change => TipNlChanged.InvokeAsync(change.Value?.ToString() ?? string.Empty)" />
+    <input id="@Id-tip-nl" class="input" aria-invalid="@Invalid("tipNl")" aria-describedby="@Described("tipNl")" maxlength="@SwapRules.TipMax" autocomplete="off" value="@TipNl" @onchange="change => TipNlChanged.InvokeAsync(change.Value?.ToString() ?? string.Empty)" />
 </div>
 <div class="field">
     <label class="field-label" for="@Id-tip-en">@Food["SwapsTipEn"]</label>
-    <input id="@Id-tip-en" class="input" maxlength="@SwapRules.TipMax" autocomplete="off" value="@TipEn" @onchange="change => TipEnChanged.InvokeAsync(change.Value?.ToString() ?? string.Empty)" />
+    <input id="@Id-tip-en" class="input" aria-invalid="@Invalid("tipEn")" aria-describedby="@Described("tipEn")" maxlength="@SwapRules.TipMax" autocomplete="off" value="@TipEn" @onchange="change => TipEnChanged.InvokeAsync(change.Value?.ToString() ?? string.Empty)" />
 </div>
 
 @code {
@@ -64,4 +64,18 @@
 
     [Parameter]
     public EventCallback<string> TipEnChanged { get; set; }
+
+    /// <summary>The field a refused save is about ("factor", "tipNl" or "tipEn"), else <see langword="null"/>.</summary>
+    [Parameter]
+    public string? Wrong { get; set; }
+
+    /// <summary>The id of the message that says what is wrong with that field.</summary>
+    [Parameter]
+    public string? ErrorId { get; set; }
+
+    private string? Invalid(string field) => Wrong == field ? "true" : null;
+
+    // The wrong field reads the message, before its own help.
+    private string? Described(string field, string? help = null) =>
+        Wrong != field ? help : help is null ? ErrorId : $"{ErrorId} {help}";
 }

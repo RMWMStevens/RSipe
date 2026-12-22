@@ -14,7 +14,7 @@
     <div class="field-row">
         <div class="field field-amount">
             <label class="field-label" for="amount">@Text["AmountField"]</label>
-            <input id="amount" class="input" inputmode="decimal" autocomplete="off" @bind="Line.AmountText" @bind:after="Resuggest"
+            <input id="amount" class="input" inputmode="decimal" autocomplete="off" @bind="Line.AmountText" @bind:after="Resuggest" @ref="_amountInput"
                    aria-invalid="@(_amountError is null ? null : "true")" aria-describedby="@AmountDescribedBy" />
         </div>
         <div class="field field-grow">
@@ -100,6 +100,8 @@
     private sealed record Option(IngredientName? Ingredient, string Label);
 
     private ElementReference _ingredientInput;
+    private ElementReference _amountInput;
+    private bool _focusInvalid;
     private string _query = "";
     private bool _open;
     private int _active;
@@ -181,6 +183,13 @@
         if (firstRender && IsNew)
         {
             await _ingredientInput.FocusAsync();
+        }
+
+        // Once after a refused save: the focus goes to the first wrong field of this form.
+        if (_focusInvalid)
+        {
+            _focusInvalid = false;
+            await (_amountError is null ? _ingredientInput : _amountInput).FocusAsync();
         }
     }
 
@@ -320,6 +329,10 @@
         if (_amountError is null && _ingredientError is null)
         {
             await OnSave.InvokeAsync(Line);
+        }
+        else
+        {
+            _focusInvalid = true;
         }
     }
 }

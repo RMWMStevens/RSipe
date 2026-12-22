@@ -36,12 +36,12 @@ else
         <div class="field">
             <label class="field-label" for="sign-in-code">@Text["CodeField"]</label>
             <input id="sign-in-code" class="input input-code" inputmode="numeric" autocomplete="one-time-code" maxlength="@SignInRules.CodeLength"
-                   @ref="_codeInput" @bind="_code" @bind:event="oninput"
+                   @ref="_codeInput" @bind="_code" @bind:event="oninput" data-focus-next="h1"
                    aria-invalid="@(_codeError is null ? null : "true")" aria-describedby="@CodeDescribedBy" />
             <FieldError Id="sign-in-code-error" Message="@_codeError" Announce />
             <FieldError Id="sign-in-mail-error" Message="@_mailError" Announce />
         </div>
-        <button type="submit" class="button button-primary button-wide" aria-disabled="@(_busy ? "true" : null)">@Text["SignInTitle"]</button>
+        <button type="submit" class="button button-primary button-wide" data-focus-next="h1" aria-disabled="@(_busy ? "true" : null)">@Text["SignInTitle"]</button>
     </form>
     <p class="note sign-in-text">@Text["NoMailHint"]</p>
     <div class="sign-in-links">
@@ -79,6 +79,7 @@ else
     private bool _busy;
     private bool _newCodeSent;
     private bool _focusCode;
+    private bool _focusInvalid;
     private int _wait;
 
     // The messages under the code field, for the field's aria-describedby.
@@ -108,6 +109,12 @@ else
 
     protected override async Task OnAfterRenderAsync(bool firstRender)
     {
+        // The form can take the place of a page's content, when the session ends on it.
+        if (firstRender)
+        {
+            PageFocus.OpenIfLost();
+        }
+
         if (_focusCode)
         {
             _focusCode = false;
@@ -119,6 +126,13 @@ else
             _focusEmail = false;
             await _emailInput.FocusAsync();
         }
+
+        // After a refused send or code: the wrong field reads its error, on every press.
+        if (_focusInvalid)
+        {
+            _focusInvalid = false;
+            PageFocus.FirstInvalid();
+        }
     }
 
     private static MailLanguage Language => MailLanguages.From(CultureInfo.CurrentUICulture.Name);
@@ -129,6 +143,7 @@ else
         if (!EmailAddress.IsValid(email))
         {
             _emailError = Text["EmailInvalid"];
+            _focusInvalid = true;
             return;
         }
 
@@ -156,6 +171,9 @@ else
                 _emailError = Text["AccountFailed"];
                 break;
         }
+
+        // A refused send puts the focus on the field, under which the reason shows.
+        _focusInvalid = _emailError is not null;
     }
 
     private async Task SendNewCodeAsync()
@@ -193,6 +211,7 @@ else
         if (!SignInRules.IsValidCode(code))
         {
             _codeError = Text["CodeFormat", SignInRules.CodeLength];
+            _focusInvalid = true;
             return;
         }
 
@@ -221,6 +240,8 @@ else
                 _codeError = Text["AccountFailed"];
                 break;
         }
+
+        _focusInvalid = _codeError is not null;
     }
 
     private void UseAnotherAddress()

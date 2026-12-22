@@ -303,24 +303,66 @@ public sealed class UiTextTests
     // The safe button of a question that deletes or removes says "Keep it" ("Bewaren"): it names what happens to the data. A form and
     // any other question keep "Close". The Share dialog's "Stop sharing" question ends a link, so it keeps "Close" (record 6 of the
     // buttons and focus decisions). Each row is a file and a part of the line of that safe button.
+    public static TheoryData<string, string> SafeButtons => new()
+    {
+        { "Components/DeleteRecipeDialog.razor", "autofocus @onclick=\"Close\"" },
+        { "Components/VariationPicker.razor", "@onclick=\"KeepIt\"" },
+        { "Components/VariationsEditor.razor", "@onclick=\"() => KeepVariation(variation)\"" },
+        { "Pages/Editor/EditIngredients.razor", "@onclick=\"KeepLine\"" },
+        { "Pages/SwapsPage.razor", "@onclick=\"() => KeepSwap(swap)\"" },
+        { "Components/IngredientAdminRow.razor", "@ref=\"_closeRemove\"" },
+        { "Components/WeekMealForm.razor", "@onclick=\"CloseRemove\"" },
+        { "Components/RecipeNoteSection.razor", "@onclick=\"KeepIt\"" },
+        { "Pages/GroupPage.razor", "@onclick=\"CloseDelete\"" },
+        { "Pages/GroupPage.razor", "@onclick=\"CloseLeave\"" },
+        { "Pages/People.razor", "@onclick=\"KeepIt\"" },
+        { "Pages/ShoppingPage.razor", "@onclick=\"CloseClear\"" },
+    };
+
     [Theory]
-    [InlineData("Components/DeleteRecipeDialog.razor", "autofocus @onclick=\"Close\"")]
-    [InlineData("Components/VariationPicker.razor", "@onclick=\"KeepIt\"")]
-    [InlineData("Components/VariationsEditor.razor", "@onclick=\"() => KeepVariation(variation)\"")]
-    [InlineData("Pages/Editor/EditIngredients.razor", "@onclick=\"KeepLine\"")]
-    [InlineData("Pages/SwapsPage.razor", "@onclick=\"() => KeepSwap(swap)\"")]
-    [InlineData("Components/IngredientAdminRow.razor", "@ref=\"_closeRemove\"")]
-    [InlineData("Components/WeekMealForm.razor", "@onclick=\"CloseRemove\"")]
-    [InlineData("Components/RecipeNoteSection.razor", "@onclick=\"KeepIt\"")]
-    [InlineData("Pages/GroupPage.razor", "@onclick=\"CloseDelete\"")]
-    [InlineData("Pages/People.razor", "@onclick=\"KeepIt\"")]
-    [InlineData("Pages/ShoppingPage.razor", "@onclick=\"CloseClear\"")]
+    [MemberData(nameof(SafeButtons))]
     public void QuestionsThatDeleteOrRemove_NameTheSafeButtonKeepIt(string file, string safeButton)
     {
         var lines = File.ReadAllLines(Path.Combine(Repository.Root(), "src", "RSipe.Client", file));
 
         var button = Assert.Single(lines, line => line.Contains(safeButton, StringComparison.Ordinal));
         Assert.Contains("Text[\"KeepIt\"]", button, StringComparison.Ordinal);
+    }
+
+    // A screen reader hears the question when the focus is on its safe button: the button points to the question's text, or
+    // the question above it is an alert.
+    [Theory]
+    [MemberData(nameof(SafeButtons))]
+    public void QuestionsThatDeleteOrRemove_AreReadWithTheirSafeButton(string file, string safeButton)
+    {
+        var lines = File.ReadAllLines(Path.Combine(Repository.Root(), "src", "RSipe.Client", file));
+        var at = Array.FindIndex(lines, line => line.Contains(safeButton, StringComparison.Ordinal));
+
+        var describedBy = System.Text.RegularExpressions.Regex.Match(lines[at], "aria-describedby=\"([^\"]+)\"");
+        if (describedBy.Success)
+        {
+            var markup = string.Join('\n', lines);
+            Assert.All(describedBy.Groups[1].Value.Split(' '), id => Assert.Contains($"id=\"{id}\"", markup, StringComparison.Ordinal));
+        }
+        else
+        {
+            Assert.Contains(lines[Math.Max(0, at - 12)..at], line => line.Contains("role=\"alert", StringComparison.Ordinal));
+        }
+    }
+
+    // FocusAfterStart names the browser tab from a list of pages. The recipe page names it after its recipe itself.
+    [Fact]
+    public void EveryPageWithARoute_HasABrowserTitle()
+    {
+        var client = Path.Combine(Repository.Root(), "src", "RSipe.Client");
+        var titles = File.ReadAllText(Path.Combine(client, "Layout", "FocusAfterStart.razor"));
+        var pages = Directory.EnumerateFiles(client, "*.razor", SearchOption.AllDirectories)
+            .Where(file => File.ReadLines(file).Any(line => line.StartsWith("@page ", StringComparison.Ordinal)))
+            .Select(Path.GetFileNameWithoutExtension)
+            .ToList();
+
+        Assert.NotEmpty(pages);
+        Assert.All(pages, page => Assert.Matches($@"nameof\((Pages\.)?{page}\)|typeof\((Pages\.)?{page}\)", titles));
     }
 
     // A control that is off while its call runs stays focusable: it has aria-disabled="true" (and js/app.js stops its clicks and
