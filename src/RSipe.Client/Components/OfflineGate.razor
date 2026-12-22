@@ -92,7 +92,9 @@
             if (!Inline)
             {
                 // "Try again" had the focus and is gone: a page opened offline has nothing to go back to.
+                // The title takes it, or the Back link on a page whose title takes no focus.
                 await Js.InvokeVoidAsync("rsipe.focusIfLost", "h1[tabindex]");
+                await Js.InvokeVoidAsync("rsipe.focusIfLost", ".back-link");
             }
         }
     }

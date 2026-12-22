@@ -13,7 +13,7 @@ Source: the features "Buttons: no text selection on long press", 2026-12-14, and
 
 **Why:** the selection and the box feel strange on a control. On the phones, Chrome and Firefox select the word under the finger, and Chrome first paints its tap box over the whole button (measured on an ASUS Zenfone 9). **Undo:** easy: remove one CSS rule in `app.css`.
 
-**Replaced by** [record 6](#6-what-can-a-long-press-select) (2026-12-22): in part.
+**Replaced by** [record 6](#6-what-can-a-long-press-select) (2026-12-22), in part: on touch, only recipe text selects.
 
 ## 2. What does a long press on a link styled as a button do?
 

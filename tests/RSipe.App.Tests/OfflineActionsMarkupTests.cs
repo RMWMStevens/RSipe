@@ -69,8 +69,9 @@ public sealed class OfflineActionsMarkupTests
         Assert.Contains("hidden=\"@Api.IsUnreachable\"", gate, StringComparison.Ordinal);
         Assert.Contains("NeedsConnection", gate, StringComparison.Ordinal);
         Assert.Contains(".offline-gate:not([hidden])", Read("wwwroot/css/app.css"), StringComparison.Ordinal);
-        // "Try again" leaves with the focus on it: the page title takes it when nothing else has.
+        // "Try again" leaves with the focus on it: the page title takes it when nothing else has, else the Back link.
         Assert.Contains("\"rsipe.focusIfLost\", \"h1[tabindex]\"", gate, StringComparison.Ordinal);
+        Assert.Contains("\"rsipe.focusIfLost\", \".back-link\"", gate, StringComparison.Ordinal);
     }
 
     [Fact]

@@ -67,7 +67,7 @@ Find, the week plan, groups, swaps, food rules, the admin pages, the product pag
 - **When the connection returns** a page loads again what had failed (`OnBack`), also when it was opened offline. A form that had loaded is not read again, so it keeps its changes. Find loads through `RecipeSearchPage`, as above.
 - **Removed, not hidden:** the scan page and the reminder and invite settings take their content out (`Remove`). The scanner holds the camera, and the settings read their state when they come back.
 - **Focus:** a focus that was in the hidden content moves to the reason, and back when the content shows again, else to the page title (`rsipe.gate` in `js/app.js`). A dialog in the hidden content closes.
-- **Back online:** when a whole page's gate opens and nothing has the focus ("Try again" is gone), the page title takes it.
+- **Back online:** when a whole page's gate opens and nothing has the focus ("Try again" is gone), the page title takes it, or the Back link where the title takes no focus.
 - **Calls:** the sign-in form does not ask whether its mail failed while offline.
 - **Layout:** the wrapper takes no box (`.offline-gate` in `app.css`), so a CSS rule for a direct child of `main` names it too.
 

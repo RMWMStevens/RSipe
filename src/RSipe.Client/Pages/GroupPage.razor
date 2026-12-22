@@ -19,7 +19,7 @@
 
 <div class="page-top no-pull-refresh">
     <BackLink Href="account/groups" Target="@Text["GroupsTitle"]" />
-    @if (Account.IsSignedIn && _group is not null)
+    @if (Account.IsSignedIn && _group is not null && !_notFound)
     {
         <h1>@_group.Name</h1>
     }
