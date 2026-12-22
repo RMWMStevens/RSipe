@@ -269,6 +269,11 @@ public partial class RecipePage
         {
             _pinned = pinnedNow;
         }
+        else if (!result.FromCopy && result.Value is { } server)
+        {
+            // A kept copy takes the list's pin, so the list takes the server's: the next opening shows it.
+            ListStore.SetPinned(id, server.IsPinned);
+        }
         StateHasChanged();
 
         // One count per opening, after the page shows: a reload of the same recipe (a removed variation) is not
