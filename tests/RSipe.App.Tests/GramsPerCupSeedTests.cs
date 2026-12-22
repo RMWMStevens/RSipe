@@ -73,14 +73,16 @@ public sealed class GramsPerCupSeedTests
             await migrator.MigrateAsync(migrations[migrations.IndexOf(target) - 1], token);
 
             // What a database can hold before: a weight the source lacks, and days fresh from another source than RSipe's own,
-            // for an ingredient FoodKeeper has (onion) and one it gives no number for (tomato).
-            await database.Database.ExecuteSqlRawAsync("UPDATE Ingredients SET GramsPerCup = 227 WHERE NameEnNormalized = 'mascarpone'", token);
+            // for an ingredient FoodKeeper has (onion) and one it gives no number for (tomato). The admin can rename an
+            // ingredient (mascarpone) or empty its English name (fennel).
+            await database.Database.ExecuteSqlRawAsync("UPDATE Ingredients SET GramsPerCup = 227, NameEnNormalized = 'italian cream cheese' WHERE NameEnNormalized = 'mascarpone'", token);
             await database.Database.ExecuteSqlRawAsync("UPDATE Ingredients SET DaysFresh = 6 WHERE NameEnNormalized IN ('onion', 'tomato')", token);
+            await database.Database.ExecuteSqlRawAsync("UPDATE Ingredients SET DaysFresh = 6, NameEn = NULL, NameEnNormalized = NULL WHERE NameEnNormalized = 'fennel'", token);
 
             // Recipes that show a weight that changes (sugar), one that goes (mascarpone), days fresh that change (onion) or
             // go (tomato), and two that stay (couscous, and chicken thigh with its own days).
             await database.Database.ExecuteSqlRawAsync("INSERT INTO Users (Id, DisplayName, Role, MailLanguage) VALUES (7, 'Mia', 0, 0)", token);
-            foreach (var (recipe, ingredient) in new[] { (1, "sugar"), (2, "mascarpone"), (3, "onion"), (4, "tomato"), (5, "couscous"), (6, "chicken thigh") })
+            foreach (var (recipe, ingredient) in new[] { (1, "sugar"), (2, "italian cream cheese"), (3, "onion"), (4, "tomato"), (5, "couscous"), (6, "chicken thigh") })
             {
                 await database.Database.ExecuteSqlAsync(
                     $"INSERT INTO Recipes (Id, AuthorId, Name, NameNormalized, Types, YieldAmount, YieldUnit, StepLayout, SourceKind, CreatedAt, UpdatedAt, Version) VALUES ({recipe}, 7, 'Soup', 'soup', 1, 4, 0, 0, 0, '2026-12-01', '2026-12-01', 1)", token);
@@ -93,7 +95,8 @@ public sealed class GramsPerCupSeedTests
 
             Assert.Equal([before[0] + 1, before[1] + 1, before[2] + 1, before[3] + 1, before[4], before[5]], await StampsAsync());
             var stored = await database.Ingredients.AsNoTracking().Where(row => row.NameEnNormalized != null).ToDictionaryAsync(row => row.NameEnNormalized!, token);
-            Assert.Null(stored["mascarpone"].GramsPerCup);
+            Assert.Null(stored["italian cream cheese"].GramsPerCup);
+            Assert.False(await database.Ingredients.AnyAsync(row => row.NameEnNormalized == null && row.DaysFresh != null, token));
             Assert.Equal(59, stored["onion"].DaysFresh);
             Assert.Null(stored["tomato"].DaysFresh);
             Assert.Equal(1, stored["chicken thigh"].DaysFresh);

@@ -8,32 +8,32 @@ namespace RSipe.DAL.Migrations
     /// <inheritdoc />
     public partial class UseUsdaValues : Migration
     {
-        // Ingredients whose cup weight USDA FoodData Central lacks: their old weight goes, and none is guessed.
-        private static readonly string[] NoUsdaCupWeight =
-            ["desiccated coconut", "marzipan", "white spelt flour", "potato starch", "mascarpone"];
-
         /// <inheritdoc />
         protected override void Up(MigrationBuilder migrationBuilder)
         {
-            // Data only. The stamps come first, for the offline copies of the recipes that show these values.
-            var changed = Names(GramsPerCupSeed.Read(GramsPerCupSeed.Usda).Select(row => row.NameEnNormalized)
-                .Concat(NoUsdaCupWeight)
+            // Data only. A cup weight or days-fresh value stays only when it is RSipe's own or the Dutch file's: every
+            // other one goes, whatever English name the ingredient has, and USDA's come. What USDA lacks stays empty.
+            var oldCups = OldValues("GramsPerCup", GramsPerCupSeed.Read(GramsPerCupSeed.Dutch).Select(row => row.NameEnNormalized));
+            var oldDays = OldValues("DaysFresh", DaysFreshSeed.Read(DaysFreshSeed.First).Select(row => row.NameEnNormalized));
+            var gained = Names(GramsPerCupSeed.Read(GramsPerCupSeed.Usda).Select(row => row.NameEnNormalized)
                 .Concat(DaysFreshSeed.Read(DaysFreshSeed.Usda).Select(row => row.NameEnNormalized)));
-            // The first days-fresh file holds RSipe's own values only: every other stored value goes, and FoodKeeper's come.
-            var ownDays = Names(DaysFreshSeed.Read(DaysFreshSeed.First).Select(row => row.NameEnNormalized));
-            var notOwnDays = $"(\"DaysFresh\" IS NOT NULL AND \"NameEnNormalized\" NOT IN ({ownDays}))";
-            RecipeStamps.Raise(migrationBuilder, $"\"NameEnNormalized\" IN ({changed}) OR {notOwnDays}");
 
-            migrationBuilder.Sql($"UPDATE \"Ingredients\" SET \"DaysFresh\" = NULL WHERE {notOwnDays};");
-            DaysFreshSeed.Apply(migrationBuilder, DaysFreshSeed.Usda);
-            migrationBuilder.Sql($"UPDATE \"Ingredients\" SET \"GramsPerCup\" = NULL WHERE \"NameEnNormalized\" IN ({Names(NoUsdaCupWeight)});");
+            // The stamps come first, for the offline copies of the recipes that show these values.
+            RecipeStamps.Raise(migrationBuilder, $"\"NameEnNormalized\" IN ({gained}) OR {oldCups} OR {oldDays}");
+
+            migrationBuilder.Sql($"UPDATE \"Ingredients\" SET \"GramsPerCup\" = NULL WHERE {oldCups};");
+            migrationBuilder.Sql($"UPDATE \"Ingredients\" SET \"DaysFresh\" = NULL WHERE {oldDays};");
             GramsPerCupSeed.Apply(migrationBuilder, GramsPerCupSeed.Usda);
+            DaysFreshSeed.Apply(migrationBuilder, DaysFreshSeed.Usda);
         }
 
         /// <inheritdoc />
         protected override void Down(MigrationBuilder migrationBuilder)
         {
         }
+
+        private static string OldValues(string column, IEnumerable<string> keep) =>
+            $"(\"{column}\" IS NOT NULL AND COALESCE(\"NameEnNormalized\", '') NOT IN ({Names(keep)}))";
 
         private static string Names(IEnumerable<string> names) =>
             string.Join(", ", names.Select(name => $"'{name.Replace("'", "''", StringComparison.Ordinal)}'"));

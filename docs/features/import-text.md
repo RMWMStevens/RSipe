@@ -44,7 +44,7 @@ The import page sends pasted text to the AI reader first ([Photo import](photo-i
 
 `Ingredient.GramsPerCup` is a nullable `int` on the catalogue (column added by `AddGramsPerCup`). The values come from `src/RSipe.DAL/Seed/20261222-usda-grams-per-cup.csv` (`name_en,grams_per_cup,source`, read by `GramsPerCupSeed`), which the migration `UseUsdaValues` writes. Its source is [USDA FoodData Central](https://fdc.nal.usda.gov/) (CC0): SR Legacy, and FNDDS for Greek yoghurt. Each row names the food and the measure it took, such as "1 cup packed"; a quarter cup is scaled to a cup. Only the same food in the form a recipe means counts, so desiccated coconut, marzipan, white spelt flour, potato starch and mascarpone have no value. Couscous keeps its weight from RIVM's Portie-online. `GramsPerCupSeedTests` pins the file's SHA-256 and checks what the migrated database holds.
 
-The migrations `AddGramsPerCup` and `AddDutchIngredients` run their own seed files first, and `UseUsdaValues` writes over them. A seed file never changes once a migration uses it: a later change is a new file and migration.
+The migrations `AddGramsPerCup` and `AddDutchIngredients` run their own seed files first. `UseUsdaValues` then empties every weight but the Dutch file's and writes USDA's. A seed file never changes once a migration uses it: a later change is a new file and migration.
 
 `GET /api/v1/ingredients/grams-per-cup` returns `[{"ingredientId": 7, "grams": 120}]` for the catalogue ingredients that have a value (`RecipeOrchestrator.ListGramsPerCupAsync`). It is a call of its own, so the import does not change `GET /api/v1/ingredients` or its `IngredientName` shape.
 

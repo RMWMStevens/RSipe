@@ -5,14 +5,15 @@
 #
 #   install -o root -g root -m 0755 rsipe-com-backup-pull.sh /usr/local/bin/rsipe-com-backup-pull
 #
-# and run it every hour as the user rsipe-backup, with this line in /etc/cron.d/rsipe-backup:
+# and run it every hour as the user rsipe-backup, with this line in /etc/cron.d/rsipe-backup
+# ({minute} is the minute of each hour that it runs):
 #
-#   17 * * * * rsipe-backup /usr/local/bin/rsipe-com-backup-pull 2>&1 | logger -t rsipe-backup
+#   {minute} * * * * rsipe-backup /usr/local/bin/rsipe-com-backup-pull 2>&1 | logger -t rsipe-backup
 #
 # The server it fetches from is in ~/server-login, one line such as user@host, so the repository
 # does not name it. Create that file before the first run.
 #
-# From 03:00, when today's copy is missing, it fetches a copy over SSH with the user's key (the VPS
+# From FIRST_HOUR, when today's copy is missing, it fetches a copy over SSH with the user's key (the VPS
 # runs rsipe-com-backup-send for it), checks it, and saves it as ~/copies/rsipe-{yyyy-MM-dd}.db.
 # After a good copy it deletes the copies from 30 days ago or before. A failed fetch or check keeps
 # no file and deletes nothing; the next hourly run tries again.
@@ -24,7 +25,7 @@
 # ~/copies/.photos-{yyyy-MM-dd}; a failed one writes nothing, so the next run tries it again.
 #
 # Each run that finds the copies on time (today's copy and today's photos, or yesterday's before
-# 03:00) calls Uptime Kuma's push URL, which ~/kuma-push-url holds ("off" until Kuma has the monitor).
+# FIRST_HOUR) calls Uptime Kuma's push URL, which ~/kuma-push-url holds ("off" until Kuma has the monitor).
 # Kuma alerts when the calls stop for 3 hours. Every hour, not once a day, because Kuma checks a push
 # monitor first one interval after it starts, and the home server restarts every night.
 
@@ -194,7 +195,7 @@ exec 9> "${COPIES_DIR}/.lock"
 flock -n 9 || { say "another run is busy, so this one stops"; exit 0; }
 trap 'rm -rf -- "${COPIES_DIR}/.incoming.db" "${COPIES_DIR}/.incoming-photos.tar" "${COPIES_DIR}/.incoming-photos"' EXIT
 
-# 3. Today's copy and photos: fetched from 03:00 when they are missing. One call to date, so the
+# 3. Today's copy and photos: fetched from FIRST_HOUR when they are missing. One call to date, so the
 #    date and the hour agree at midnight.
 read -r today hour < <(date '+%F %H')
 copy="${COPIES_DIR}/rsipe-${today}.db"
@@ -209,11 +210,11 @@ if (( 10#$hour >= FIRST_HOUR )); then
 fi
 
 # 4. Tell Kuma while the copies are on time: today's copy and today's photos are there, or it is
-#    before 03:00 and yesterday's are. The URL goes in through stdin, so other users can't read it in
+#    before FIRST_HOUR and yesterday's are. The URL goes in through stdin, so other users can't read it in
 #    the process list.
 [[ "$push_url" != "off" ]] || exit 0
 yesterday="$(date -d "${today} -1 day" +%F)"
-# on_time <name before the date> <name after the date>: today's file is there, or it is before 03:00
+# on_time <name before the date> <name after the date>: today's file is there, or it is before FIRST_HOUR
 # and yesterday's is.
 on_time() {
     [[ -e "${COPIES_DIR}/${1}${today}${2}" ]] && return 0

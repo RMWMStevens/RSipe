@@ -46,6 +46,8 @@ Source: project notes, the feature "Copyright notice and public readiness". Date
 
 **Why:** a public repo is read by strangers. **Undo:** easy, but not for what was once public.
 
+**Stays in:** the user name, which is the site's name, in the server commands, and the start hour in the backup script.
+
 ## 5. Do the decision records stay in the public repo?
 
 **Decision:** yes (Roel, 2026-12-22, from a note line).
