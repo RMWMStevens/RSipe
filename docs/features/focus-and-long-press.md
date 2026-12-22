@@ -24,6 +24,6 @@ A long press on a control selects nothing, paints no tap box and opens no browse
 ## Files
 
 - `src/RSipe.Client/wwwroot/css/app.css` (the focus rules and the press rule), `src/RSipe.Client/wwwroot/js/app.js` (`contextmenu`, the click and change guards for `aria-disabled`, `rsipe.focusIfLost`)
-- `src/RSipe.Client/Components/PhotoField.razor`
+- `src/RSipe.Client/Components/PhotoField.razor`, `src/RSipe.Client/Pages/RecipeSearchPage.cs` (`FocusTitleAfterRender`, the title's ring)
 - `src/RSipe.Client/wwwroot/css/page-top-and-buttons.css`, `account-shopping-and-groups.css`, `motion.css`, `menus-and-settings.css`, `editor-fields-and-notices.css`, `share-dialog-and-recipe-list.css` (the look of `[aria-disabled="true"]`; the title's ring)
 - `tests/js/press-controls.test.mjs`, `tests/js/app-history.test.mjs` (the click and change guards), `tests/js/app-connection.test.mjs` (`rsipe.focusIfLost`), `tests/RSipe.App.Tests/UiTextTests.cs`
