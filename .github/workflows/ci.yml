@@ -59,13 +59,11 @@ env:
   DOTNET_NOLOGO: "true"
   DOTNET_CLI_TELEMETRY_OPTOUT: "true"
   RUNTIME_ID: linux-x64
-  # fast or full, see the header. An unknown visibility counts as public, so the tests run. The job
-  # "build" repeats this expression in its "if", where env is not available.
-  PROFILE: ${{ vars.CI_PROFILE || (github.event.repository.private && 'fast' || 'full') }}
 
 jobs:
   # Builds and checks the commit, measures the download size of /app, and runs the
-  # migration bundle once. The .NET tests and the format check run only in a full run. Also runs
+  # migration bundle once. The .NET tests and the format check run only in a full run: the full
+  # profile (see the header; an unknown visibility counts as public), or checks=full. Also runs
   # shellcheck on every shell script, and tests the server files in deploy/: the deploy script
   # against fake releases, the backup scripts, the Apache directives in a local Apache, the check of
   # Cloudflare's IP ranges, and the systemd units. A push of the fast profile skips those when

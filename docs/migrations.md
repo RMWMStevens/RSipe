@@ -58,7 +58,7 @@ Merge nothing while you put a copy back: a deploy would restart the app and run 
 
 The recipe photos are files in `~/app/data/photos`, not in the database, so a copy puts back only the rows that name them. A copy from the last 30 days finds its photos there, because the server deletes a replaced or removed photo only 30 days after it stopped being used ([Photos](features/photos-server.md#storage-and-the-sweep)). When the photo folder is gone, [put the photos back](features/backups.md#put-the-photos-back-on-the-server) too. The migration `AddRecipePhotos` only adds the table `RecipePhotos`.
 
-Each block runs as root on the server, in the {admin-panel} terminal, and checks the host name first. They run `sqlite3` as `rsipe`, so every file keeps its owner.
+Each block runs as root on the server and checks the host name first: `{server}` stands for that name, which the repository does not hold. They run `sqlite3` as `rsipe`, so every file keeps its owner.
 
 ### 1. See the copies (read only)
 
@@ -66,7 +66,7 @@ Each block runs as root on the server, in the {admin-panel} terminal, and checks
 if [ "$(hostname)" = "{server}" ]; then
   h=$(getent passwd rsipe | cut -d: -f6); echo "live release: $(basename "$(readlink -e "$h/app/current")")"
   for f in "$h/app/data/rsipe.db" "$h"/app/backups/*.db; do [ -f "$f" ] && echo "$(basename "$f"), $(stat -c %s "$f") bytes: $(sudo -u rsipe sqlite3 -safe -batch "$f" "SELECT group_concat(MigrationId, ' ') FROM (SELECT MigrationId FROM __EFMigrationsHistory ORDER BY MigrationId);")"; done
-else echo "STOP: not {server}"; fi; echo "--- end"
+else echo "STOP: not the server"; fi; echo "--- end"
 ```
 
 **Expected:** the live release, then a line per file with its migrations. The copy to put back is the newest one without the migration that failed or did damage.
@@ -86,7 +86,7 @@ if [ "$(hostname)" = "{server}" ]; then
       sleep 5; curl -fsS http://127.0.0.1:5082/api/v1/health; echo; echo "replaced files: $r"; ls -l "$r" "$d"
     else echo "FAILED: see the error above; the app may be stopped. Files already moved are in $r"; ls -l "$r" "$d"; fi
   else echo "STOP: no copy $b/$c, or it fails its check"; fi
-else echo "STOP: not {server}"; fi; echo "--- end"
+else echo "STOP: not the server"; fi; echo "--- end"
 ```
 
 **Expected:** `{"status":"ok",…}`, the folder with the replaced files, and `rsipe.db` in `~/app/data` owned by `rsipe`. A 503 or no answer: run the undo block, then find out why. A 503 can mean that the live release has a migration the copy lacks. Once the site works on the copy, remove the `replaced-` folder with `rm -r`.
@@ -105,7 +105,7 @@ if [ "$(hostname)" = "{server}" ]; then
       sleep 5; curl -fsS http://127.0.0.1:5082/api/v1/health; echo; ls -l "$d"
     else echo "FAILED: see the error above; the app may be stopped"; ls -l "$r" "$r/restored" "$d"; fi
   else echo "STOP: $r is not a replaced- folder with a rsipe.db"; fi
-else echo "STOP: not {server}"; fi; echo "--- end"
+else echo "STOP: not the server"; fi; echo "--- end"
 ```
 
 **Expected:** `{"status":"ok",…}` and the replaced files back in `~/app/data`, owned by `rsipe`.
@@ -118,7 +118,7 @@ Before a risky step by hand, or for a drill. It uses the deploy's copy step and 
 if [ "$(hostname)" = "{server}" ]; then
   h=$(getent passwd rsipe | cut -d: -f6); c="$(date -u +%Y%m%d%H%M%S)-$(basename "$(readlink -e "$h/app/current")").db"
   sudo -u rsipe mkdir -p -m 700 "$h/app/backups" && sudo -u rsipe /usr/local/bin/rsipe-com-db-copy "$h/app/data/rsipe.db" "$h/app/backups/$c" && echo "copy: $c"
-else echo "STOP: not {server}"; fi; echo "--- end"
+else echo "STOP: not the server"; fi; echo "--- end"
 ```
 
 **Expected:** `copy: {name}`.

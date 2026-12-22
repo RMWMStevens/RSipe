@@ -24,7 +24,7 @@ server=""
 vps_home=""
 vps_tmp=""
 send_script=""
-lserver_home=""
+home_server=""
 # The pull script the test runs; a test can give it a smaller size limit.
 pull_script=""
 log=""
@@ -36,15 +36,15 @@ new_server() {
     vps_home="${server}/vps-home"
     vps_tmp="${server}/vps-tmp"
     send_script="${server}/usr/local/bin/rsipe-com-backup-send"
-    lserver_home="${server}/{home-server}-home"
+    home_server="${server}/home-server"
     pull_script="$PULL_SCRIPT"
     log="${server}/calls.log"
     live="${vps_home}/app/data/rsipe.db"
-    mkdir -p "${vps_home}/app/data" "$vps_tmp" "${server}/usr/local/bin" "$lserver_home" "${server}/bin"
+    mkdir -p "${vps_home}/app/data" "$vps_tmp" "${server}/usr/local/bin" "$home_server" "${server}/bin"
     : > "$log"
     make_database "$live"
-    echo "$PUSH_URL" > "${lserver_home}/kuma-push-url"
-    echo "$SERVER_LOGIN" > "${lserver_home}/server-login"
+    echo "$PUSH_URL" > "${home_server}/kuma-push-url"
+    echo "$SERVER_LOGIN" > "${home_server}/server-login"
 
     # As on the VPS: the send script and the copy step in one folder, under their installed names.
     install -m 0755 "${DEPLOY_DIR}/rsipe-com-backup-send.sh" "$send_script"
@@ -143,14 +143,14 @@ pull() {
         fi
     done
     set +e
-    out="$(HOME="$lserver_home" PATH="$path" FAKE_LOG="$log" FAKE_NOW="$1" "$BASH" "$pull_script" 2>&1)"
+    out="$(HOME="$home_server" PATH="$path" FAKE_LOG="$log" FAKE_NOW="$1" "$BASH" "$pull_script" 2>&1)"
     code=$?
     set -e
 }
 
 # The files in the copies folder that belong to the database copies: not the lock, the photos or their stamps.
 copies() {
-    find "${lserver_home}/copies" -mindepth 1 -maxdepth 1 ! -name .lock ! -name photos ! -name '.photos-*' -printf '%f\n' 2> /dev/null \
+    find "${home_server}/copies" -mindepth 1 -maxdepth 1 ! -name .lock ! -name photos ! -name '.photos-*' -printf '%f\n' 2> /dev/null \
         | sort | paste -sd ' ' -
 }
 

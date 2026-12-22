@@ -14,10 +14,10 @@ Source: the features "Backup before each migration" and "Nightly backups off the
 
 ## 2. Where do the nightly copies of the database go, off the server?
 
-**Decision:** the home server {home-server} (Roel, 2026-12-08), as the product plan already said.
+**Decision:** the home server (Roel, 2026-12-08), as the product plan already said.
 
 **Alternatives** (prices read 2026-12-08)
-- **Home server {home-server} (chosen):** €0. {home-server} fetches a checked copy over SSH each night; the server holds no key to it. A power or internet cut at home stops the copies, with no alert while {home-server} is down.
+- **Home server (chosen):** €0. It fetches a checked copy over SSH each night; the server holds no key to it. A power or internet cut at home stops the copies, with no alert while it is down.
 - Backblaze B2: $0 up to 10 GB (under 1.5 GB needed), no card, Amsterdam region. Encrypted nightly upload with a key that cannot delete; Object Lock keeps each copy 30 days. Alert only when an upload fails.
 - Cloudflare R2: $0 up to 10 GB, EU jurisdiction, bucket lock keeps each copy 30 days. Likely needs a card or PayPal even for the free tier (community reports); no hard spending cap.
 

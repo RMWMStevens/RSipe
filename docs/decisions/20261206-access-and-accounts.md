@@ -134,7 +134,7 @@ Source: the features "Email-code login, invite-only, long sessions", "Every memb
 - **Migadu (chosen):** the mail service already in use.
 - No other options were weighed: Roel's wish.
 
-**Why:** low traffic is expected. The 20 mails a day are shared with {other-site}. **Undo:** a new mail account, its DNS records and the mail settings; the code sends plain SMTP.
+**Why:** low traffic is expected. The plan allows 20 mails a day. **Undo:** a new mail account, its DNS records and the mail settings; the code sends plain SMTP.
 
 ## 14. Does the ingredient picker show another member's draft-only ingredients?
 

@@ -86,7 +86,7 @@ The kinds, the limits and what the endpoint answers are in [Client error reports
 | No data | OpenObserve's alert `rsipe-no-data` | Every 5 minutes it counts the traces of `rsipe` in the last 15 minutes. At 0 it sends, then stays quiet for 60 minutes. Uptime Kuma's health call makes a trace every minute, so 0 means a broken token or export, a stopped app, or a stopped Uptime Kuma | "RSipe: no data in OpenObserve for 15 minutes." |
 | Down, up again | Uptime Kuma on the home server | It calls `https://rsipe.com/api/v1/health` every 60 s. Only a 200 with `status` `ok` counts. After 3 failed checks in a row it is down | Kuma's own "down" and "up" messages |
 
-All go to the same topic on ntfy.sh, which Roel's phone follows in the ntfy app. Topics on ntfy.sh are public, so the topic has a long random name and the messages hold no data from the logs. No alert goes by mail: the mail account allows 20 outgoing mails a day for all of Roel's sites together.
+All go to the same topic on ntfy.sh, which Roel's phone follows in the ntfy app. Topics on ntfy.sh are public, so the topic has a long random name and the messages hold no data from the logs. No alert goes by mail: the mail account allows 20 outgoing mails a day in total.
 
 A deploy restarts the app in a few seconds, so it gives no "down". Uptime Kuma runs at home because nothing on the server can report that the server itself is down.
 
@@ -94,7 +94,7 @@ A deploy restarts the app in a few seconds, so it gives no "down". Uptime Kuma r
 
 OpenObserve runs as its own service, `deploy/openobserve.service`, next to the app:
 
-- It listens on `127.0.0.1` only: HTTP on 5090 and gRPC on 5091. Its default ports are 5080 and 5081. In the server's port plan 5080 is {other-site}'s, so it does not use the defaults.
+- It listens on `127.0.0.1` only: HTTP on 5090 and gRPC on 5091. Its default ports are 5080 and 5081. On the server 5080 is taken, so it does not use the defaults.
 - `MemoryMax=768M`. OpenObserve sizes its memory budgets from that limit, so the two biggest are fixed at their size under a 512M limit: 128 MiB for data waiting to be written (`ZO_MEM_TABLE_MAX_SIZE`) and 192 MiB for searches (`ZO_MEMORY_CACHE_DATAFUSION_MAX_SIZE`). The rest is headroom for its own memory, which grew about 6 MiB a day at 512M (2026-12-11 to 2026-12-18).
 - It keeps 30 days of data.
 - It sends nothing out: no heartbeat to its makers (`ZO_TELEMETRY=false`), no GeoIP download and no AI model prices from GitHub. Its Synthetics and Profiling modules are off.

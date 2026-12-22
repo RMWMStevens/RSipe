@@ -74,11 +74,11 @@ Source: project notes, the features "Bug list 2026-12-13" and "CI minutes: faste
 **Decision:** private for now (Roel, 2026-12-08). He reopened "public", then picked less CI ([record 8](#8-how-much-ci-should-run)).
 
 **Alternatives**
-- **Private on Free, less CI (chosen):** Free's $12 of compute is a hard limit; at the pace of 7 and 8 Dec (arithmetic) it runs out around 11 or 12 Dec.
+- **Private on Free, less CI (chosen):** Free's $12 of compute is a hard limit; at the pace of 7 and 8 Dec it runs out around 11 or 12 Dec.
 - Public: free, unlimited runners; the server's map and the 206 unchecked ingredients go public for good.
 - Private, paid usage: about $66 a 30-day month, $54 above Free.
 - Private, GitHub Pro: about $4 a month, $6 more compute.
-- Runner on {home-server}: no Actions charge; a bad package runs beside the backups.
+- Runner on the home server: no Actions charge; a bad package runs beside the backups.
 
 **Why:** 739 billed minutes used by 2026-12-08, about 37% of Free's $12. ⚠️ UNCERTAIN: a reset of blocked usage on the 1st is undocumented (requires human review). **Undo:** going public can't be fully undone.
 
@@ -86,16 +86,18 @@ Source: project notes, the features "Bug list 2026-12-13" and "CI minutes: faste
 
 ## 8. How much CI should run?
 
-**Decision:** as little CI as possible while still working (Roel, 2026-12-08; alternatives from the note). CI runs only on a push to main and by hand, never on a PR. The start-time check runs only when a PR gets the label "start-time". Before a PR leaves draft, the chat runs the build checks on the PC.
+**Decision:** as little CI as possible while still working (Roel, 2026-12-08; alternatives from the note): only on a push to main and by hand, never on a PR. The start-time check runs only on the label "start-time". Before a PR leaves draft, the chat runs the build checks on the PC.
 
 **Alternatives**
 - **Only on main and by hand (chosen):** the fewest minutes.
-- **CI on every PR:** the state before. 429 of the 739 minutes came from CI on PRs and 184 from the start-time check on PRs (the chat's own split, 2026-12-08).
-- **CI once a PR leaves draft:** still about 5 minutes per PR on top of the build on main.
+- **CI on every PR:** the state before. 429 of the 739 minutes came from CI on PRs, 184 from the start-time check.
+- **CI once a PR leaves draft:** still about 5 minutes per PR.
 
-**Why:** the build on main already stops a broken deploy. The cost: a problem shows after the merge, not before. The start-time check had run 24 times at about 7.2 minutes each. **Undo:** easy.
+**Why:** the build on main already stops a broken deploy; a problem shows only after the merge. **Undo:** easy.
 
 **Replaces** [record 5 of Start speed and the start animation](20261207-start-speed.md#5-should-every-pr-have-a-start-time-check).
+
+**Replaced by** [record 6 of CI runs and runners](20261222-ci-runs.md#6-does-ci-run-everything-once-the-repo-is-public) (2026-12-22), in part: a public repo runs CI on pull requests too.
 
 ## 9. How should a known package warning be fixed?
 
@@ -157,12 +159,14 @@ Source: project notes, the features "Bug list 2026-12-13" and "CI minutes: faste
 **Decision:** no, RSipe stays private, also when build minutes run short (Roel, 2026-12-14, from a chat message).
 
 **Alternatives**
-- **Stay private (chosen):** CI has to fit in Free's $12 a month, with the savings of [record 8](#8-how-much-ci-should-run), [record 10](#10-which-ci-savings-come-first), [record 11](#11-should-a-change-only-in-tools-start-a-ci-run) and [record 12](#12-can-a-branch-run-be-cheaper-than-the-full-build).
+- **Stay private (chosen):** CI has to fit in Free's $12 a month, with the savings of records 8 and 10 to 12 on this page.
 - Go public when minutes run short: free runners, but the server's map and the unchecked ingredient list become public for good, as [record 7](#7-should-the-repo-be-public-to-get-free-build-minutes) says.
 
 **Why:** Roel, 2026-12-14: "I won't make RSipe public, drop that suggestion." **Undo:** going public later is possible but can't be fully undone.
 
 **Replaces** [record 7](#7-should-the-repo-be-public-to-get-free-build-minutes).
+
+**Replaced by** [record 1 of Public repository](20261222-public-repository.md#1-should-the-repo-be-public-for-free-build-minutes) (2026-12-22): the repo goes public.
 
 ## 15. How does CI lock the restore without stopping Dependabot?
 
@@ -250,7 +254,7 @@ Source: project notes, the features "Bug list 2026-12-13" and "CI minutes: faste
 **Decision:** all three: a stopped GitHub job, two deploys at once, a failed release (Roel, 2026-12-22, from the autopilot question).
 
 **Alternatives**
-- **All three (chosen):** as in {other-site}. A failed release's files are removed; its logs stay.
+- **All three (chosen):** as in another project. A failed release's files are removed; its logs stay.
 - Only the first two: a failed release stays, and counts as one of the 3 kept.
 - None: no install step.
 
@@ -271,7 +275,7 @@ Source: project notes, the features "Bug list 2026-12-13" and "CI minutes: faste
 **Decision:** it stops at once and changes nothing (Roel, 2026-12-22, from the autopilot question).
 
 **Alternatives**
-- **Stop at once (chosen):** as in {other-site}. That run is red; running its deploy job again fixes it.
+- **Stop at once (chosen):** as in another project. That run is red; running its deploy job again fixes it.
 - Wait up to 2 minutes, then fail: fewer red runs.
 
 **Why:** it is rare, because runs on `main` wait for each other. **Undo:** one line and an install.
