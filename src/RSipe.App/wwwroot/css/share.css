@@ -1,20 +1,20 @@
 /*
  * The shared recipe page at /r/ (Sharing/SharePageRenderer.cs): no script, no app, and the colours of
- * the device's light or dark setting. The palettes repeat the ones in the client's css/app.css, and
+ * the device's light or dark setting. The palettes repeat Calm's in the client's css/app.css, and
  * tests/RSipe.App.Tests/ShareStyleTests.cs checks that, so the contrast calculated for the app holds
- * here (docs/features/theme.md).
+ * here (docs/features/palettes.md).
  */
 :root {
-    --bg: #efefef;
-    --panel: #f8f8f8;
-    --border: #d6d6d6;
-    --text: #161616;
-    --muted: #5c5c5c;
+    --bg: #f2f4f7;
+    --panel: #fcfdfe;
+    --border: #e0e4ea;
+    --text: #15181d;
+    --muted: #545b66;
     --accent: #1b5cc8;
     --accent-hover: #154a9e;
-    --focus: #161616;
-    --edge: #767676;
-    --selected: #dbe7fb;
+    --focus: #15181d;
+    --edge: #78808c;
+    --selected: #dde8fb;
 
     color-scheme: light dark;
     font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
@@ -24,16 +24,16 @@
 
 @media (prefers-color-scheme: dark) {
     :root {
-        --bg: #161616;
-        --panel: #232323;
-        --border: #333333;
-        --text: #ececec;
-        --muted: #a3a3a3;
-        --accent: #5b9dff;
-        --accent-hover: #8ab8ff;
-        --focus: #ececec;
-        --edge: #8a8a8a;
-        --selected: #1d2a40;
+        --bg: #101216;
+        --panel: #1b1e24;
+        --border: #2b3038;
+        --text: #eceef2;
+        --muted: #a4abb7;
+        --accent: #8ab6ff;
+        --accent-hover: #b0ceff;
+        --focus: #eceef2;
+        --edge: #7f8794;
+        --selected: #1f3153;
     }
 }
 

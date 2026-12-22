@@ -105,6 +105,54 @@
   <data name="ThemeNowDark" xml:space="preserve">
     <value>Now dark</value>
   </data>
+  <data name="AppearanceTitle" xml:space="preserve">
+    <value>Look</value>
+  </data>
+  <data name="LookTitle" xml:space="preserve">
+    <value>Look</value>
+  </data>
+  <data name="LookCalm" xml:space="preserve">
+    <value>Calm</value>
+  </data>
+  <data name="LookInk" xml:space="preserve">
+    <value>Ink and yellow</value>
+  </data>
+  <data name="AccentTitle" xml:space="preserve">
+    <value>Accent colour</value>
+  </data>
+  <data name="AccentBlue" xml:space="preserve">
+    <value>Blue</value>
+  </data>
+  <data name="AccentGreen" xml:space="preserve">
+    <value>Green</value>
+  </data>
+  <data name="AccentPlum" xml:space="preserve">
+    <value>Plum</value>
+  </data>
+  <data name="AccentGraphite" xml:space="preserve">
+    <value>Graphite</value>
+  </data>
+  <data name="AccentYellow" xml:space="preserve">
+    <value>Yellow</value>
+  </data>
+  <data name="TextSizeTitle" xml:space="preserve">
+    <value>Text size</value>
+  </data>
+  <data name="TextSizeNormal" xml:space="preserve">
+    <value>Normal</value>
+  </data>
+  <data name="TextSizeLarge" xml:space="preserve">
+    <value>Large</value>
+  </data>
+  <data name="TextSizeLarger" xml:space="preserve">
+    <value>Larger</value>
+  </data>
+  <data name="AppLanguageTitle" xml:space="preserve">
+    <value>Language of the app</value>
+  </data>
+  <data name="NotificationsTitle" xml:space="preserve">
+    <value>Notifications on this device</value>
+  </data>
   <data name="NotConnected" xml:space="preserve">
     <value>Not connected</value>
   </data>
@@ -2075,9 +2123,6 @@
   </data>
   <data name="InviteNoticeHelp" xml:space="preserve">
     <value>A notification on this device when someone invites you to a group, with Accept and Decline.</value>
-  </data>
-  <data name="InviteNoticeOn" xml:space="preserve">
-    <value>Notify me on this device</value>
   </data>
   <data name="InviteNoticeIsOn" xml:space="preserve">
     <value>Invitation notifications are on for this device.</value>

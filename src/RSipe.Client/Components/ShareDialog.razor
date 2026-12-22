@@ -55,7 +55,7 @@
             @if (_confirm == Confirm.None)
             {
                 <div class="share-actions">
-                    <button @ref="_newButton" type="button" class="button button-outline-edge" aria-disabled="@(_busy ? "true" : null)" @onclick="() => Ask(Confirm.NewLink)">@Text["ShareNewLink"]</button>
+                    <button @ref="_newButton" type="button" class="button button-outline" aria-disabled="@(_busy ? "true" : null)" @onclick="() => Ask(Confirm.NewLink)">@Text["ShareNewLink"]</button>
                     <button @ref="_stopButton" type="button" class="button button-danger-outline" aria-disabled="@(_busy ? "true" : null)" @onclick="() => Ask(Confirm.Stop)">@Text["ShareStop"]</button>
                 </div>
             }
@@ -66,7 +66,7 @@
                     <div class="share-actions">
                         @if (_confirm == Confirm.NewLink)
                         {
-                            <button type="button" class="button button-primary" aria-disabled="@(_busy ? "true" : null)" @onclick="RenewAsync">@Text["ShareNewLink"]</button>
+                            <button type="button" class="button button-outline" aria-disabled="@(_busy ? "true" : null)" @onclick="RenewAsync">@Text["ShareNewLink"]</button>
                         }
                         else
                         {

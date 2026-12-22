@@ -34,7 +34,7 @@ Each page keeps a status region (`role="status"`) in the page from the start, be
 
 ## Colours
 
-`--success` and `--on-success` are in both palettes of `css/app.css` and in the print palette. They are not `--code-green`: that colour means "vegan" on variation icons. Contrast, dark / light: `--on-success` on `--success` 10.05 / 6.38, `--success` on `--bg` 10.05 / 5.89, on `--panel` 8.73 / 6.38 (computed 18 Dec 2026). `ThemeTests` guards at least 4.5 for the text and 3 for the fill on `--bg` and `--panel`. See [Theme](theme.md#the-palettes).
+`--success` and `--on-success` are in the dark and the light block of `css/app.css` and in the print palette. They are not `--code-green`: that colour means "vegan" on variation icons. `ThemeTests` guards at least 4.5 for the text and 3 for the fill on `--bg` and `--panel`. See [Looks and palettes](palettes.md).
 
 ## Files
 

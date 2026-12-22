@@ -28,6 +28,8 @@ public sealed class PhotoFieldMarkupTests
         Assert.Contains("class=\"photo-preview\"", field, StringComparison.Ordinal);
         Assert.Contains("@Text[\"ChangePhoto\"]", field, StringComparison.Ordinal);
         Assert.Contains("@Text[\"RemovePhoto\"]", field, StringComparison.Ordinal);
+        // Without height: auto the img's height attribute beats the aspect ratio.
+        Assert.Matches(@"\.photo-preview \{[^}]*\bheight: auto;[^}]*\baspect-ratio: 16 / 9;", Text("wwwroot", "css", "share-dialog-and-recipe-list.css"));
     }
 
     [Fact]

@@ -11,8 +11,8 @@
  */
 
 /*
- * The print palette: the same variables as css/app.css, all ink on white. It beats both palettes there:
- * the same specificity as :root[data-theme="light"], and this file comes after the screen stylesheets. Browsers
+ * The print palette: the same variables as css/app.css, all ink on white. It beats every palette there:
+ * none is more specific than :root[data-theme], and this file comes after the screen stylesheets. Browsers
  * drop backgrounds when printing, so nothing here needs one to be read.
  */
 :root,
@@ -24,19 +24,26 @@
     --muted: #5c5c5c;
     --accent: #161616;
     --accent-hover: #161616;
+    --fill: #161616;
     --on-accent: #ffffff;
+    --soft: #ffffff;
+    --on-soft: #161616;
     --focus: #161616;
     --warning: #161616;
     --warning-bg: #ffffff;
     --pan: #ffffff;
     --pan-inside: #ffffff;
     --shadow: transparent;
+    --lift: none;
+    --card-line: transparent;
+    --over: #ffffff;
     --backdrop: transparent;
     --edge: #8a8a8a;
     --field: #ffffff;
     --selected: #ffffff;
     --draft: #5c5c5c;
     --danger: #161616;
+    --danger-soft: #ffffff;
     --swap: #161616;
     --code-green: #161616;
     --code-orange: #161616;
@@ -52,8 +59,9 @@
     color-scheme: light;
 }
 
-/* 10 pt: every font size in the screen stylesheets is in rem, so the text scales with it. */
-html {
+/* 10 pt: every font size in the screen stylesheets is in rem, so the text scales with it. Whatever text size is picked. */
+html,
+html[data-text] {
     font-size: 10pt;
 }
 
@@ -114,6 +122,72 @@ textarea,
     max-width: none;
     margin: 0;
     padding: 0;
+    line-height: normal;
+}
+
+/* Paper has its own heading and label sizes, and the font's line height: the screen's differ. */
+h1,
+.page-top > .back-link + h1 {
+    font-size: 1.5rem;
+    line-height: inherit;
+    letter-spacing: normal;
+}
+
+h2 {
+    font-size: 1.25rem;
+    line-height: inherit;
+    letter-spacing: normal;
+}
+
+.field-label {
+    font-size: 1rem;
+}
+
+/* Paper's gaps: the screen's are wider. */
+.field,
+.label-row,
+.label-chips,
+.label-chip,
+.info-body,
+.nutrition-body,
+.nutrition-info-body {
+    gap: 0.375rem;
+}
+
+legend.field-label {
+    margin-bottom: 0.375rem;
+}
+
+/* The Back link keeps an outline: its screen look is a fill, which paper drops. */
+.back-link,
+.back-link:hover {
+    border: 1px solid var(--edge);
+    border-radius: 22px;
+    font-size: 1rem;
+    font-weight: 400;
+    color: var(--text);
+    background: none;
+}
+
+.back-link svg {
+    stroke-width: 2.5;
+}
+
+/* Cooking mode has paper sizes of its own too. */
+.cook h2,
+.cook-servings,
+.cook-step-title {
+    font-size: 1.125rem;
+}
+
+.cook-step-text {
+    font-size: 1.625rem;
+}
+
+.cook-kicker {
+    font-size: 0.875rem;
+    font-weight: inherit;
+    color: var(--muted);
 }
 
 /* Cooking mode's side padding keeps the text in a column on screen; on paper it uses the full width. */
@@ -330,6 +404,7 @@ a.source-badge:hover {
     gap: 0 0.5rem;
     margin-bottom: 0.375rem;
     padding: 0;
+    border: 0;
     border-radius: 0;
     font-size: 1rem;
     line-height: 1.35;
@@ -348,4 +423,5 @@ a.source-badge:hover {
     height: 20px;
     border-width: 1.5px;
     font-size: 0.8125rem;
+    font-weight: 600;
 }

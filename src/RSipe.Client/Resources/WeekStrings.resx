@@ -195,9 +195,6 @@
   <data name="ReminderHelp" xml:space="preserve">
     <value>A notification on this device with what to move from the freezer to the fridge for the next day.</value>
   </data>
-  <data name="ReminderOn" xml:space="preserve">
-    <value>Remind me on this device</value>
-  </data>
   <data name="ReminderTime" xml:space="preserve">
     <value>Time (in the Netherlands)</value>
   </data>

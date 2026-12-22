@@ -23,13 +23,13 @@ public sealed class NutritionBlockMarkupTests
     }
 
     [Fact]
-    public void TheFold_IsAtLeast44PixelsHigh_WithTheEdgeOfTheOtherPills()
+    public void TheFold_IsAtLeast44PixelsHigh_WithTheEdgeOfACard()
     {
         var css = Text("wwwroot", "css", "search-and-recipe-page.css");
         var fields = Text("wwwroot", "css", "editor-fields-and-notices.css");
 
-        Assert.Matches(@"\.nutrition-toggle \{[^}]*min-height: 2\.75rem;", css);
-        Assert.Matches(@"\.nutrition-toggle \{[^}]*border: 1px solid var\(--edge\);", css);
+        Assert.Matches(@"\.nutrition-toggle \{[^}]*min-height: 3\.25rem;", css);
+        Assert.Matches(@"\.nutrition-toggle \{[^}]*border: 1px solid var\(--card-line\);", css);
         Assert.Matches(@"\.info-button \{[^}]*width: 44px;", fields);
         Assert.Matches(@"\.info-button \{[^}]*height: 44px;", fields);
     }

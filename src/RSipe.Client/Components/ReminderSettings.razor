@@ -9,18 +9,20 @@
 
 @if (_loaded)
 {
-    <fieldset class="settings-group">
-        <legend>@Words["ReminderTitle"]</legend>
+    <div class="set-row">
         @if (_unsupported)
         {
+            <span class="set-title">@Words["ReminderTitle"]</span>
             <p class="note">@Words["ReminderUnsupported"]</p>
         }
         else
         {
-            <p class="note">@Words["ReminderHelp"]</p>
-            <label class="choice-option @(_on ? "choice-option-checked" : null)">
-                <input type="checkbox" checked="@_on" aria-disabled="@(_busy ? "true" : null)" @onchange="ToggleAsync" />
-                <span>@Words["ReminderOn"]</span>
+            <label class="set-switch">
+                <span>
+                    <span id="reminder-title" class="set-title">@Words["ReminderTitle"]</span>
+                    <span id="reminder-help" class="note">@Words["ReminderHelp"]</span>
+                </span>
+                <input type="checkbox" role="switch" aria-labelledby="reminder-title" aria-describedby="reminder-help" checked="@_on" aria-disabled="@(_busy ? "true" : null)" @onchange="ToggleAsync" />
             </label>
             @if (_on)
             {
@@ -40,7 +42,7 @@
         {
             <p class="notice notice-warning" role="alert">@_problem</p>
         }
-    </fieldset>
+    </div>
 }
 
 @code {
@@ -93,7 +95,7 @@
         };
     }
 
-    // The box shows the choice at once, and goes back when the choice does not work out.
+    // The switch shows the choice at once, and goes back when the choice does not work out.
     private async Task ToggleAsync(ChangeEventArgs change)
     {
         var wanted = change.Value is true;

@@ -3,7 +3,7 @@
 .field {
     display: flex;
     flex-direction: column;
-    gap: 0.375rem;
+    gap: 0.5rem;
     min-width: 0;
     margin: 0 0 1.125rem;
     padding: 0;
@@ -12,11 +12,12 @@
 
 .field-label {
     padding: 0;
+    font-size: var(--text-s);
     font-weight: 600;
 }
 
 legend.field-label {
-    margin-bottom: 0.375rem;
+    margin-bottom: 0.5rem;
 }
 
 .field-hint {
@@ -50,6 +51,14 @@ legend.field-label {
     min-width: 0;
 }
 
+/* The two buttons that end a form, Close and its action, share the row equally. */
+.field-row > .button.field-grow,
+.field-row > .button:has(+ .field-grow),
+.field-row > .button.form-save,
+.field-row > .button:has(+ .form-save) {
+    flex: 1 1 0;
+}
+
 .field-amount {
     flex: 0 0 6rem;
 }
@@ -64,11 +73,15 @@ legend.field-label {
     min-height: 48px;
     padding: 0 0.875rem;
     border: 1px solid var(--edge);
-    border-radius: 10px;
+    border-radius: var(--radius-m);
     font: inherit;
-    font-size: 1.0625rem;
+    font-size: var(--text-m);
     color: var(--text);
-    background: var(--panel);
+    background: var(--field);
+}
+
+.input:focus-visible {
+    outline-offset: 0;
 }
 
 /* The browsers' own placeholder grey is under 4.5:1 on light --panel (Chromium #757575, WebKit #a9a9a9). */
@@ -77,10 +90,29 @@ legend.field-label {
     opacity: 1;
 }
 
+/* A textarea grows with its text. A browser without field-sizing keeps a box that can be resized. */
 textarea.input {
+    min-height: 5rem;
     padding: 0.75rem 0.875rem;
     line-height: 1.4;
     resize: vertical;
+    field-sizing: content;
+}
+
+@supports (field-sizing: content) {
+    textarea.input {
+        resize: none;
+    }
+}
+
+/* A read-only box (the shopping list as text) keeps its rows and scrolls inside. */
+textarea.input[readonly] {
+    field-sizing: fixed;
+}
+
+/* The box for a whole pasted recipe starts large. */
+#import-text {
+    min-height: 16rem;
 }
 
 .input-number {
@@ -105,7 +137,7 @@ textarea.input {
 .field-error {
     display: flex;
     align-items: flex-start;
-    gap: 0.375rem;
+    gap: 0.5rem;
     margin: 0;
     color: var(--danger);
     line-height: 1.4;
@@ -120,67 +152,155 @@ textarea.input {
 .check {
     display: flex;
     align-items: center;
-    gap: 0.625rem;
+    gap: 0.75rem;
     min-height: 44px;
 }
 
-.radio input,
-.check input {
-    flex: none;
-    width: 20px;
-    height: 20px;
-    margin: 0;
-    accent-color: var(--accent);
+/*
+ * The app's own radio buttons, tick boxes and switches, for the whole app: the input stays a real one, so keyboard,
+ * labels and screen readers work as before. The :where selectors have no weight, so a rule with a class (a chip's
+ * hidden input) still wins. With forced colours the browser draws its own controls, which show their state.
+ */
+@media (forced-colors: none) {
+    :where(input[type="radio"], input[type="checkbox"]) {
+        flex: none;
+        box-sizing: border-box;
+        display: grid;
+        place-content: center;
+        width: 22px;
+        height: 22px;
+        margin: 0;
+        border: 2px solid var(--edge);
+        background: var(--field);
+        appearance: none;
+        cursor: pointer;
+    }
+
+    :where(input[type="radio"]) {
+        border-radius: 50%;
+    }
+
+    :where(input[type="checkbox"]) {
+        border-radius: var(--radius-s);
+    }
+
+    :where(input[type="radio"]):checked {
+        border: 7px solid var(--accent);
+        background: var(--panel);
+    }
+
+    /* The accent, not the fill: a ticked box also sits on --selected, where dark Calm's fill is under 3:1. */
+    :where(input[type="checkbox"]):checked {
+        border-color: var(--accent);
+        background: var(--accent);
+    }
+
+    :where(input[type="checkbox"]):checked::after {
+        content: "";
+        width: 5px;
+        height: 11px;
+        border: solid var(--panel);
+        border-width: 0 2px 2px 0;
+        transform: translateY(-1px) rotate(45deg);
+    }
+
+    :where(input[role="switch"]) {
+        position: relative;
+        display: block;
+        width: 52px;
+        height: 32px;
+        border-radius: var(--radius-pill);
+    }
+
+    :where(input[role="switch"])::after {
+        content: "";
+        position: absolute;
+        top: 5px;
+        left: 5px;
+        width: 18px;
+        height: 18px;
+        border-radius: 50%;
+        background: var(--edge);
+    }
+
+    :where(input[role="switch"]):checked {
+        border-color: var(--accent);
+        background: var(--accent);
+    }
+
+    :where(input[role="switch"]):checked::after {
+        top: 2px;
+        left: 22px;
+        width: 24px;
+        height: 24px;
+        border: 0;
+        background: var(--panel);
+        transform: none;
+    }
+
+    /* The arrow of a select, drawn with two gradients: the content security policy allows no data: image. */
+    select.input {
+        padding-right: 2.75rem;
+        background-image:
+            linear-gradient(45deg, transparent 38%, currentColor 38% 62%, transparent 62%),
+            linear-gradient(-45deg, transparent 38%, currentColor 38% 62%, transparent 62%);
+        background-position: right calc(1rem + 6px) center, right 1rem center;
+        background-size: 7px 7px;
+        background-repeat: no-repeat;
+        appearance: none;
+    }
 }
 
 /*
  * The language switch (Components/LanguageChoice.razor, Pages/SettingsPage.razor): two or three real radio buttons in
- * one rounded outline, the picked one filled with the accent and bold, so the pick is not shown by colour alone. The
- * buttons are hidden, and a part is at least 44px high. The ring of the keyboard focus is round the focused part,
- * outside the outline: --focus has less than 3:1 on the accent fill. The parts take 0.75rem side padding, so every
- * pill fits on one line at 390 px in both languages (measured on the import-page mockup).
+ * one pill, the picked one filled and bold, so the pick is not shown by colour alone. The pill has the field colour:
+ * on --soft, dark Calm's fill is under 3:1. The buttons are hidden,
+ * and a part is at least 44px high. The ring of the keyboard focus is round the focused part. The parts take 0.75rem
+ * side padding, so every pill fits on one line at 390 px in both languages (measured on the import-page mockup).
  */
 .lang-switch {
     display: flex;
     flex-wrap: wrap;
     align-self: flex-start;
     max-width: 100%;
-    border: 1px solid var(--edge);
-    border-radius: 22px;
+    padding: calc(0.25rem - 1px);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-pill);
+    background: var(--field);
 }
 
 .lang-option {
     position: relative;
     display: flex;
+    flex: 1;
     align-items: center;
+    justify-content: center;
     gap: 0.5rem;
     min-height: 44px;
     padding: 0 0.75rem;
+    border-radius: var(--radius-pill);
+    color: var(--text);
+    white-space: nowrap;
     cursor: pointer;
-}
-
-.lang-option:first-child {
-    border-radius: 21px 0 0 21px;
-}
-
-.lang-option:last-child {
-    border-radius: 0 21px 21px 0;
-}
-
-.lang-option + .lang-option {
-    border-left: 1px solid var(--edge);
 }
 
 /* The hidden input and the focus ring come from the .choice rules in search-and-recipe-page.css. */
 .lang-option:has(input:checked) {
-    background: var(--accent);
+    background: var(--fill);
     color: var(--on-accent);
     font-weight: 600;
 }
 
+@media (forced-colors: active) {
+    .lang-option:has(input:checked) {
+        forced-color-adjust: none;
+        color: HighlightText;
+        background: Highlight;
+    }
+}
+
 .lang-option svg {
     flex: none;
-    border-radius: 3px;
     box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.25);
 }
 
@@ -194,14 +314,16 @@ textarea.input {
     width: 44px;
     height: 44px;
     padding: 0;
-    border: 1px solid var(--edge);
+    border: 2px solid transparent;
     border-radius: 50%;
-    color: var(--text);
-    background: transparent;
+    color: var(--on-soft);
+    background: var(--soft);
     cursor: pointer;
 }
 
 .info-button[aria-expanded="true"] {
+    border-color: var(--accent);
+    color: var(--text);
     background: var(--selected);
 }
 
@@ -219,7 +341,7 @@ textarea.input {
 .info-body {
     display: flex;
     flex-direction: column;
-    gap: 0.375rem;
+    gap: 0.5rem;
 }
 
 .info-body[hidden] {
@@ -257,32 +379,36 @@ textarea.input {
 .chip {
     display: inline-flex;
     align-items: center;
-    gap: 0.375rem;
+    gap: 0.5rem;
     box-sizing: border-box;
     min-height: 44px;
     min-width: 44px;
-    padding: 0 0.875rem;
-    border: 1px solid var(--edge);
-    border-radius: 22px;
+    padding: 0 calc(0.875rem - 1px);
+    border: 2px solid transparent;
+    border-radius: var(--radius-pill);
     font: inherit;
-    color: var(--text);
-    background: transparent;
+    color: var(--on-soft);
+    background: var(--soft);
     cursor: pointer;
 }
 
-/* Picked: a check mark, bold text and a thicker edge, so it does not rely on colour alone. A picked tab has no check mark: its thicker edge and bold text show it. */
+/* Picked: a check mark, bold text and an accent edge, so it does not rely on colour alone. A picked tab has no check mark: its edge and bold text show it. */
 .chip[aria-pressed="true"],
 .chip[role="tab"][aria-selected="true"],
 .choice-on {
-    border: 2px solid var(--accent);
+    border-color: var(--accent);
     font-weight: 600;
+    color: var(--text);
     background: var(--selected);
 }
 
-/* The thicker edge of a picked tab or radio chip does not make it wider. */
-.chip[role="tab"][aria-selected="true"],
-.choice-on {
-    padding: 0 calc(0.875rem - 1px);
+/* Forced colours give every chip the same edge, so a picked one takes the system's highlight. */
+@media (forced-colors: active) {
+    .chip[aria-pressed="true"],
+    .chip[role="tab"][aria-selected="true"],
+    .choice-on {
+        border-color: Highlight;
+    }
 }
 
 /*
@@ -293,7 +419,7 @@ textarea.input {
  */
 .chip-type {
     gap: 0.25rem;
-    padding: 0 calc(0.875rem + 9px);
+    padding: 0 calc(0.875rem + 8px);
 }
 
 .chip-type[aria-pressed="true"] {
@@ -349,7 +475,7 @@ textarea.input {
     left: 22px;
     height: 4px;
     overflow: hidden;
-    border-radius: 2px;
+    border-radius: var(--radius-pill);
     background: var(--edge);
 }
 
@@ -455,16 +581,14 @@ textarea.input {
     display: flex;
     justify-content: space-between;
     padding: 0 10px;
-    font-size: 0.875rem;
+    font-size: var(--text-s);
     color: var(--muted);
 }
 
 /* A filter that is on: pressing it removes it. */
 .filter-chip {
-    gap: 0.5rem;
-    padding: 0 0.625rem 0 0.875rem;
-    font-size: 0.9375rem;
-    background: var(--panel);
+    padding: 0 calc(0.625rem - 1px) 0 calc(0.875rem - 1px);
+    font-size: var(--text-s);
 }
 
 .chip-more {
@@ -473,7 +597,7 @@ textarea.input {
 }
 
 .chip-more[aria-expanded="true"] {
-    background: var(--panel);
+    background: var(--selected);
 }
 
 /*
@@ -504,7 +628,7 @@ textarea.input {
 
 .missing-line {
     margin: 0;
-    font-size: 0.9375rem;
+    font-size: var(--text-s);
 }
 
 .missing-ingredients + .actions {
@@ -520,21 +644,16 @@ textarea.input {
     text-align: start;
 }
 
-/* The picked tab's 2 px edge (rule above) takes 1 px of the block padding, so a wrapped name keeps the same space above and below. */
-.variation-tabs .chip[role="tab"][aria-selected="true"] {
-    padding-block: calc(0.25rem - 1px);
-}
-
 .actions {
     display: flex;
     flex-direction: column;
-    gap: 0.625rem;
+    gap: 0.75rem;
     margin: 1.5rem 0 0;
 }
 
 .actions-note {
     margin: 0;
-    font-size: 0.875rem;
+    font-size: var(--text-s);
     text-align: center;
     line-height: 1.5;
 }
@@ -556,7 +675,7 @@ textarea.input {
 .notice {
     margin: 0 0 1rem;
     padding: 0.75rem 1rem;
-    border-radius: 12px;
+    border-radius: var(--radius-m);
     line-height: 1.5;
     overflow-wrap: anywhere;
 }
@@ -588,9 +707,11 @@ textarea.input {
     margin-right: 0.5rem;
 }
 
+/* The warning's own colour and an edge: the soft fill has no checked contrast on --warning-bg. */
 .notice-warning .button-outline {
     color: var(--warning);
     border-color: var(--warning);
+    background: transparent;
 }
 
 .notice-danger {
@@ -605,7 +726,7 @@ textarea.input {
     align-items: flex-start;
     gap: 0.5rem;
     color: var(--on-accent);
-    background: var(--accent);
+    background: var(--fill);
 }
 
 .notice-accent p {
@@ -618,6 +739,7 @@ textarea.input {
     margin: -0.625rem -0.75rem -0.625rem 0;
     border: 0;
     color: inherit;
+    background: transparent;
 }
 
 .notice-close:focus-visible {
@@ -635,7 +757,7 @@ textarea.input {
 .steps-panel {
     display: flex;
     flex-direction: column;
-    gap: 0.625rem;
+    gap: 0.75rem;
 }
 
 .steps-panel[hidden] {
@@ -657,16 +779,16 @@ textarea.input {
 .line-check {
     display: flex;
     align-items: center;
-    gap: 0.375rem;
+    gap: 0.5rem;
     margin: 0.25rem 0 0;
-    font-size: 0.9375rem;
+    font-size: var(--text-s);
     color: var(--draft);
 }
 
 /* The sentence under that mark; its left edge lines up with the mark's words (16 px icon and the gap). */
 .line-check-hint {
-    margin: 0.125rem 0 0 1.375rem;
-    font-size: 0.9375rem;
+    margin: 0.125rem 0 0 1.5rem;
+    font-size: var(--text-s);
     color: var(--draft);
 }
 
@@ -682,13 +804,13 @@ textarea.input {
     margin: 0.375rem 0 1rem;
     padding: 0.875rem;
     border: 2px solid var(--accent);
-    border-radius: 14px;
+    border-radius: var(--radius-l);
     background: var(--field);
 }
 
 .line-form h3 {
     margin: 0;
-    font-size: 1.0625rem;
+    font-size: var(--text-m);
 }
 
 .line-form .field {
@@ -696,14 +818,14 @@ textarea.input {
 }
 
 .line-form .input {
-    background: var(--panel);
+    background-color: var(--panel);
 }
 
 .options {
     margin: 0;
     padding: 0.25rem 0;
     list-style: none;
-    border-radius: 10px;
+    border-radius: var(--radius-m);
     background: var(--border);
 }
 
@@ -726,7 +848,7 @@ textarea.input {
 }
 
 .editor-lines {
-    gap: 0.375rem;
+    gap: 0.5rem;
     margin-bottom: 0.75rem;
 }
 
@@ -734,13 +856,14 @@ textarea.input {
     width: 100%;
     min-height: 48px;
     padding: 0.625rem 0.875rem;
-    border: 0;
-    border-radius: 12px;
+    border: 1px solid var(--card-line);
+    border-radius: var(--radius-m);
     font: inherit;
-    font-size: 1.0625rem;
+    font-size: var(--text-m);
     text-align: left;
     color: var(--text);
     background: var(--panel);
+    box-shadow: var(--lift);
     cursor: pointer;
 }
 
@@ -763,8 +886,10 @@ textarea.input {
     display: flex;
     gap: 0.75rem;
     padding: 0.75rem;
-    border-radius: 14px;
+    border: 1px solid var(--card-line);
+    border-radius: var(--radius-l);
     background: var(--panel);
+    box-shadow: var(--lift);
 }
 
 /* The move control: up above the step's number, down below it. */
@@ -788,12 +913,8 @@ textarea.input {
     min-width: 0;
 }
 
-.step-fields .input {
-    background: var(--field);
-}
-
 .minutes-label {
-    font-size: 0.9375rem;
+    font-size: var(--text-s);
 }
 
 .recipe-section h2,

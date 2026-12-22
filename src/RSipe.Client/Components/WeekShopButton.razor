@@ -3,7 +3,7 @@
 
 @* "Add these days to the shopping list". With shopping days set, the button opens a choice under it: one trip, or all days
    shown. The week page adds. Docs: docs/features/week-plan.md. *@
-<button type="button" class="button button-primary week-shopping" aria-expanded="@Expanded" @onclick="PressAsync" @ref="_button">
+<button type="button" class="button @(_open ? "button-outline" : "button-primary") week-shopping" aria-expanded="@Expanded" @onclick="PressAsync" @ref="_button">
     <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 6h.01M4 12h.01M4 18h.01M9 6h12M9 12h12M9 18h12" /></svg>
     @Words["ShopAdd"]
 </button>

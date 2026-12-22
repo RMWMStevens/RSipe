@@ -50,7 +50,12 @@ else
            them slides. The same elements are patched, because they are not under the keyed wrapper. *@
         @if (_screen.Kind == CookingScreenKind.Step)
         {
-            <progress class="cook-progress" max="@steps.Count" value="@step" aria-label="@Text["CookingProgress"]"></progress>
+            <div class="cook-progress" role="progressbar" aria-label="@Text["CookingProgress"]" aria-valuemin="0" aria-valuemax="@steps.Count" aria-valuenow="@step">
+                @for (var number = 1; number <= steps.Count; number++)
+                {
+                    <i class="@(number <= step ? "done" : null)"></i>
+                }
+            </div>
         }
 
         <div class="cook-body">
