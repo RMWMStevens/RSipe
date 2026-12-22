@@ -43,7 +43,7 @@
 
         // The focus moves for another page, or another record on the same page. A new query or step in the history
         // renders this again too, and there a menu or a field has the focus. A new record that gets its Id stays.
-        var id = RouteData.RouteValues.GetValueOrDefault("Id");
+        var id = RouteData.RouteValues.GetValueOrDefault("Id") ?? RouteData.RouteValues.GetValueOrDefault("Code");
         if (RouteData.PageType != _focusedPage || (_focusedId is not null && !Equals(id, _focusedId)))
         {
             PageFocus.Open();
