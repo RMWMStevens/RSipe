@@ -1,4 +1,4 @@
-# systemd unit for RSipe at rsipe.com. Replace __USER__ with the {admin-panel} domain user, then
+# systemd unit for RSipe at rsipe.com. Replace __USER__ with the site's domain user, then
 # install it as /etc/systemd/system/rsipe-com.service.
 
 [Unit]

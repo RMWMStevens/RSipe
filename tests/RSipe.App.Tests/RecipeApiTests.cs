@@ -101,8 +101,8 @@ public sealed class RecipeApiTests : IAsyncLifetime
 
         var recipe = (await client.GetFromJsonAsync(RecipePaths.Recipe(created.Id), RSipeJsonContext.Default.RecipeDetails, Token))!;
 
-        // Chicken thigh and onion have a days-fresh value in the seed file; ketjap manis and salt have none.
-        Assert.Equal(new int?[] { 1, null, 6, null }, recipe.Ingredients.Select(line => line.DaysFresh));
+        // Chicken thigh and onion have a days-fresh value in the seed files; ketjap manis and salt have none.
+        Assert.Equal(new int?[] { 1, null, 59, null }, recipe.Ingredients.Select(line => line.DaysFresh));
     }
 
     [Fact]

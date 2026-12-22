@@ -31,7 +31,7 @@ cleanup() {
 }
 trap cleanup EXIT
 
-# The website as {admin-panel} makes it: a document root with the fallback page and an ACME file.
+# The website as the hosting panel makes it: a document root with the fallback page and an ACME file.
 sudo mkdir -p "${SITE_ROOT}/.well-known/acme-challenge"
 sudo install -m 0644 "${deploy_dir}/rsipe-fallback.html" "${SITE_ROOT}/rsipe-fallback.html"
 echo rsipe-acme-test | sudo tee "${SITE_ROOT}/.well-known/acme-challenge/rsipe-test" > /dev/null
