@@ -12,7 +12,7 @@ public sealed class RecipeApiListTimeoutTests
     private static RecipeApi Api(HttpMessageHandler handler, TimeSpan timeout)
     {
         var http = new HttpClient(handler) { BaseAddress = new Uri("http://localhost") };
-        return new RecipeApi(http, NullLogger<RecipeApi>.Instance, new RecipeMemory(), RecipeKit.Eating(http), RecipeKit.Status()) { ListTimeout = timeout };
+        return new RecipeApi(http, NullLogger<RecipeApi>.Instance, new RecipeMemory(), RecipeKit.Eating(http), RecipeKit.Status(), RecipeKit.Kept()) { ListTimeout = timeout };
     }
 
     [Fact]
@@ -41,7 +41,7 @@ public sealed class RecipeApiListTimeoutTests
     public void ListTimeout_Default_IsTheHealthChecksTenSeconds()
     {
         var http = new HttpClient(new SilentHandler());
-        var api = new RecipeApi(http, NullLogger<RecipeApi>.Instance, new RecipeMemory(), RecipeKit.Eating(http), RecipeKit.Status());
+        var api = new RecipeApi(http, NullLogger<RecipeApi>.Instance, new RecipeMemory(), RecipeKit.Eating(http), RecipeKit.Status(), RecipeKit.Kept());
 
         Assert.Equal(ApiStatus.RequestTimeout, api.ListTimeout);
         Assert.Equal(TimeSpan.FromSeconds(10), api.ListTimeout);

@@ -19,6 +19,10 @@
                     {
                         <span class="badge-draft">@Text["Draft"]</span>
                     }
+                    @if (Unsent?.Contains(recipe.Id) == true)
+                    {
+                        <span class="badge-draft">@Text["NotSentYet"]</span>
+                    }
                 </span>
                 @if (Meta(recipe) is { Length: > 0 } meta)
                 {
@@ -46,6 +50,10 @@
     /// <summary>The cards, in the order to show them.</summary>
     [Parameter, EditorRequired]
     public IReadOnlyList<RecipeSummary> Recipes { get; set; } = [];
+
+    /// <summary>The ids of the recipes with work on this device that the server does not have yet: their cards say so.</summary>
+    [Parameter]
+    public IReadOnlySet<int>? Unsent { get; set; }
 
     /// <summary>True once the page has rendered the first time: before it, only <see cref="FirstRender"/> cards are drawn, so a long list doesn't slow the start (docs/fast-start.md, rule 1).</summary>
     [Parameter]

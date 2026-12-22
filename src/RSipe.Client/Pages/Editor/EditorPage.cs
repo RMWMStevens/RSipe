@@ -27,9 +27,6 @@ public abstract class EditorPage : ComponentBase, IDisposable
     protected ProductApi Products { get; set; } = default!;
 
     [Inject]
-    protected ImportJobApi ImportJobs { get; set; } = default!;
-
-    [Inject]
     protected StartTimeStore StartTimes { get; set; } = default!;
 
     [Inject]
@@ -44,6 +41,23 @@ public abstract class EditorPage : ComponentBase, IDisposable
     [Inject]
     protected ApiStatus Api { get; set; } = default!;
 
+    [Inject]
+    protected DeviceRecipeStore Device { get; set; } = default!;
+
+    [Inject]
+    protected Outbox Outbox { get; set; } = default!;
+
+    /// <summary>How often typing is kept on the device.</summary>
+    public static readonly TimeSpan KeepEvery = TimeSpan.FromMilliseconds(500);
+
+    private readonly CancellationTokenSource _closed = new();
+
+    // The id of a new recipe that this page kept on the device, while the address has none yet.
+    private int? _newId;
+
+    // Whether the recipe waits to be sent, and why it was not taken, as the page shows it.
+    private (bool Waiting, DeviceProblem Problem) _keptStatus;
+
     /// <summary>The recipe's id; empty on page 1 of a new recipe.</summary>
     [Parameter]
     public int? Id { get; set; }
@@ -55,7 +69,20 @@ public abstract class EditorPage : ComponentBase, IDisposable
     /// </summary>
     protected ApiOutcome? LoadOutcome { get; private set; }
 
-    protected bool Ready => Editor.Holds(Id);
+    /// <summary>The id the recipe has now: a new recipe made on this device gets its server id when it is sent.</summary>
+    protected int? RecipeId => (Id ?? _newId) is { } id ? Device.SentAs(id) ?? id : null;
+
+    protected bool Ready
+    {
+        get
+        {
+            Editor.FollowSent(Device.SentAs);
+            return Editor.Holds(RecipeId);
+        }
+    }
+
+    /// <summary>What the device keeps of the recipe, or <see langword="null"/>.</summary>
+    protected DeviceRecipe? Kept => Editor.Id is { } id ? Device.Find(id) : null;
 
     protected IReadOnlyList<RuleError> Errors { get; set; } = [];
 
@@ -82,12 +109,45 @@ public abstract class EditorPage : ComponentBase, IDisposable
     {
         Account.Changed += OnAccountChanged;
         Api.Changed += OnConnectionChanged;
+        Device.Changed += OnKeptChanged;
     }
 
     public virtual void Dispose()
     {
         Account.Changed -= OnAccountChanged;
         Api.Changed -= OnConnectionChanged;
+        Device.Changed -= OnKeptChanged;
+        // What was typed since the last tick: the next page of the editor, or a later visit, starts with it.
+        Outbox.KeepTyping();
+        _closed.Cancel();
+    }
+
+    // Autosave writes on each tick, so the page only renders when what it shows changes.
+    private void OnKeptChanged()
+    {
+        var kept = Kept;
+        var status = (kept?.IsWaiting == true, kept?.Problem ?? DeviceProblem.None);
+        if (status == _keptStatus)
+            return;
+
+        _keptStatus = status;
+        _ = InvokeAsync(StateHasChanged);
+    }
+
+    private async Task KeepTypingAsync()
+    {
+        using var timer = new PeriodicTimer(KeepEvery);
+        try
+        {
+            while (await timer.WaitForNextTickAsync(_closed.Token))
+            {
+                Outbox.KeepTyping();
+            }
+        }
+        catch (OperationCanceledException)
+        {
+            // The page closed.
+        }
     }
 
     private void OnConnectionChanged() => _ = InvokeAsync(StateHasChanged);
@@ -105,9 +165,21 @@ public abstract class EditorPage : ComponentBase, IDisposable
 
     protected override void OnParametersSet()
     {
-        if (Id is null && !Editor.Holds(null))
+        if (Id is not null)
         {
-            Editor.StartNew();
+            _newId = null;
+        }
+        else if (!Editor.Holds(RecipeId))
+        {
+            // A new recipe that was being typed when the app closed goes on where it was.
+            if (Device.Find(DeviceRecipe.Typing) is { } typed)
+            {
+                Editor.Restore(typed);
+            }
+            else
+            {
+                Editor.StartNew();
+            }
         }
     }
 
@@ -118,6 +190,7 @@ public abstract class EditorPage : ComponentBase, IDisposable
 
         // The app can start on this page: then this is Blazor's first render.
         StartTimes.RecordOnce();
+        _ = KeepTypingAsync();
         if (!Ready && Id is not null)
         {
             await Task.Yield();
@@ -125,8 +198,13 @@ public abstract class EditorPage : ComponentBase, IDisposable
         }
     }
 
-    /// <summary>Loads the recipe from the API, dropping anything typed before.</summary>
-    protected async Task LoadAsync()
+    /// <summary>Loads the recipe. What the device keeps of it wins over what the server has.</summary>
+    protected Task LoadAsync() => LoadAsync(newest: false);
+
+    /// <summary>Loads the recipe as the server has it, dropping what the device keeps of it.</summary>
+    protected Task LoadNewestAsync() => LoadAsync(newest: true);
+
+    private async Task LoadAsync(bool newest)
     {
         LoadOutcome = null;
         IsStale = false;
@@ -134,11 +212,39 @@ public abstract class EditorPage : ComponentBase, IDisposable
         Message = null;
         StateHasChanged();
 
-        var result = await Recipes.GetAsync(Id!.Value);
+        var id = RecipeId!.Value;
+        // A negative id is a recipe that is only on this device.
+        if (id < 0)
+        {
+            if (Device.Find(id) is { } own)
+            {
+                Editor.Restore(own);
+                LoadOutcome = ApiOutcome.Ok;
+            }
+            else
+            {
+                LoadOutcome = ApiOutcome.NotFound;
+            }
+            StateHasChanged();
+            return;
+        }
+
+        var result = await Recipes.GetAsync(id);
         LoadOutcome = result.Outcome;
+        // Only an answer of the server drops the device's version: a load that fails keeps it.
+        if (newest && result is { IsOk: true, FromCopy: false })
+        {
+            Device.Remove(id);
+        }
+
         if (result.Value is { IsMine: false })
         {
             LoadOutcome = ApiOutcome.Forbidden;
+        }
+        else if (Device.Find(id) is { } kept)
+        {
+            Editor.Restore(kept, result.Value);
+            LoadOutcome = ApiOutcome.Ok;
         }
         else if (result.Value is { } recipe)
         {
@@ -173,8 +279,9 @@ public abstract class EditorPage : ComponentBase, IDisposable
 
     /// <summary>
     /// Checks the recipe and saves it: a new recipe becomes a draft, a draft or a published recipe
-    /// is saved over. Returns true when it saved. <paramref name="toPublish"/> also checks the
-    /// publish rules, as every save of a published recipe does.
+    /// is saved over. The save is kept on the device first, then sent. Returns true when it saved, on the server or, with no
+    /// answer, on the device. <paramref name="toPublish"/> (the Publish button) also checks the publish rules, as every save of
+    /// a published recipe does, and only that one needs the server: with no answer it returns false.
     /// </summary>
     protected async Task<bool> SaveAsync(bool toPublish)
     {
@@ -182,6 +289,8 @@ public abstract class EditorPage : ComponentBase, IDisposable
         PhotoMessage = null;
         IsStale = false;
 
+        // Another tab may have sent this new recipe since the page last drew.
+        Editor.FollowSent(Device.SentAs);
         var (save, unreadable) = Editor.ToSave();
         var publishing = toPublish || Editor.IsPublished;
         var rules = publishing ? RecipeRules.CheckPublish(save) : RecipeRules.CheckSave(save);
@@ -202,17 +311,17 @@ public abstract class EditorPage : ComponentBase, IDisposable
         Busy = true;
         try
         {
-            var result = Editor.Id is { } id ? await Recipes.SaveAsync(id, save) : await Recipes.CreateAsync(save);
+            var kept = Outbox.Keep(Editor.Id, save, StoredForm.Of(Draft), Editor.Version, Editor.IsPublished, Editor.TakeImportJob());
+            Editor.KeptAs(kept);
+            if (Id is null)
+            {
+                _newId = kept;
+            }
+
+            var result = await Outbox.SendAsync(kept);
             switch (result.Outcome)
             {
                 case ApiOutcome.Ok:
-                    Editor.Saved(result.Value!);
-                    // The first save of a recipe from a photo import ends its job, so its card leaves Home. A failed call leaves the card, which has Remove.
-                    if (Editor.TakeImportJob() is { } jobId)
-                    {
-                        _ = ImportJobs.RemoveAsync(jobId);
-                    }
-
                     // The recipe is saved either way; a photo that failed keeps the page, with "Try again".
                     var photosDone = await ApplyPhotosAsync();
                     // The copy on the device follows the save and the photo change that came with it. A photo call that
@@ -240,8 +349,7 @@ public abstract class EditorPage : ComponentBase, IDisposable
                     Message = Text["NotYours"];
                     break;
                 default:
-                    Message = Text["SaveFailed"];
-                    break;
+                    return WaitsOnDevice(toPublish);
             }
 
             return false;
@@ -250,6 +358,16 @@ public abstract class EditorPage : ComponentBase, IDisposable
         {
             Busy = false;
         }
+    }
+
+    // No answer: the save waits on the device and goes by itself. Returns true when the page can go on as after a save.
+    private bool WaitsOnDevice(bool toPublish)
+    {
+        Message = !Device.IsKept ? Text["NotKept"].Value
+            : Editor.Dish.HasPending || Editor.Box.HasPending ? Text["PhotoNeedsConnection"].Value
+            : toPublish ? Text["PublishNeedsConnection"].Value
+            : null;
+        return Message is null;
     }
 
     // The size rule is about the whole recipe, not a field: it leaves Errors and shows as the message at the top of the
@@ -321,6 +439,8 @@ public abstract class EditorPage : ComponentBase, IDisposable
             return true;
 
         draft.BoxPhotoFromProduct = false;
+        // The page's own change, not typing: nothing of it is kept on the device.
+        Editor.Mark();
         if (draft.Source != SourceKind.Product || draft.SourceBarcode.Length == 0 || Editor.Box.HasPhoto || Editor.Id is not { } id)
             return true;
 
@@ -436,8 +556,16 @@ public abstract class EditorPage : ComponentBase, IDisposable
     /// <summary>Goes to another page of the editor, or to the recipe once it is done.</summary>
     protected void GoTo(string path) => Navigation.NavigateTo($"recipes/{Editor.Id}{path}");
 
-    /// <summary>Drops what was typed: the editor closes.</summary>
-    protected void Cancel() => Editor.Close();
+    /// <summary>Drops what was typed: the editor closes. A save that waits to be sent stays.</summary>
+    protected void Cancel()
+    {
+        if (Ready)
+        {
+            Outbox.Discard(Editor.Id);
+        }
+
+        Editor.Close();
+    }
 
     protected string CancelHref => Id is null ? "" : $"recipes/{Id}";
 }
