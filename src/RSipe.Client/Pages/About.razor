@@ -42,6 +42,9 @@
 
 <p><GoButton Href="start-times">@Text["StartTimesLink"]</GoButton></p>
 
+@* The server's page, outside the app: it opens in a new tab, as a link to another site does. *@
+<p><a class="button button-outline" href="/third-party-notices" target="_blank" rel="noopener">@Text["NoticesLink"]<span class="visually-hidden"> @Text["OpensInNewTab"]</span></a></p>
+
 @code {
     private static readonly string ClientVersion = AppVersion.Of(typeof(About).Assembly);
 

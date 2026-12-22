@@ -439,7 +439,7 @@
     <value>https://creativecommons.org/licenses/by/4.0/deed.nl</value>
   </data>
   <data name="NutritionAdapted" xml:space="preserve">
-    <value>Bewerkt: een selectie van de waarden, aangevuld met eigen gegevens van RSipe over gewichten.</value>
+    <value>Bewerkt: een selectie van de waarden. Een deel van de gewichten komt uit: Voedingseenheden en matenbestand, Portie-online versie 2026/2.1, Rijksinstituut voor Volksgezondheid en Milieu (CC BY 4.0). De andere gewichten heeft RSipe zelf verzameld.</value>
   </data>
   <data name="NutritionInfoLabel" xml:space="preserve">
     <value>Over deze waarden</value>

@@ -10,7 +10,7 @@ A cook scans the barcode of a box (a rice packet, a Knorr mix) and gets the box'
 - **OFF down.** The page says the details are not available. The shared time and the recipes still show, and the cook may type a name.
 - **The timer.** Start puts a row in the timers bar with the box's name. It pauses, stops and rings like a step timer, and a tap on the row opens the box's page ([Step timers](step-timers.md#box-timers)).
 - **In the editor.** For a recipe whose source is a product, "Scan product" opens the scanner. A code fills the brand and the name (what the cook typed stays where OFF has nothing), keeps the barcode on the recipe, and, when the recipe is saved with no box photo of its own, takes OFF's front photo as the box photo. The ingredients stay as the cook made them: a scan never adds the box's own list ([record 1](../decisions/20261215-barcode-scan.md#1-what-should-a-scan-do-in-the-first-version), [record 2](../decisions/20261215-barcode-scan.md#2-where-do-the-ingredients-the-cook-adds-to-a-box-come-from)). "Remove" takes the barcode off and puts the focus on "Scan product".
-- **A box photo from OFF** shows "Photo: Open Food Facts contributors, CC BY-SA" under the source line on the recipe page and on the share page, linked to the box's page at OFF.
+- **A box photo from OFF** shows "Photo: Open Food Facts contributors, CC BY-SA" under the source line on the recipe page and on the share page. The credit links to the box's page at OFF, and "CC BY-SA" to that licence.
 - **Offline.** The scan page and the box's page say "This needs a connection."
 
 ## The scan in the browser

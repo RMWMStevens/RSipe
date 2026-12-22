@@ -33,6 +33,9 @@
   <data name="StartTimesLink" xml:space="preserve">
     <value>Start times</value>
   </data>
+  <data name="NoticesLink" xml:space="preserve">
+    <value>Licenses and sources</value>
+  </data>
   <data name="StartTimesTitle" xml:space="preserve">
     <value>Last {0} start times</value>
   </data>

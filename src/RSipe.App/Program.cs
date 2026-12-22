@@ -89,6 +89,7 @@ app.UseAuthentication();
 app.MapStaticAssets();
 app.MapClientErrorEndpoint();
 app.MapHealthEndpoint();
+app.MapThirdPartyNotices();
 app.MapRecipeEndpoints();
 app.MapFoodRulesEndpoints();
 app.MapSwapEndpoints();

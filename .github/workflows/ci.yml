@@ -17,13 +17,16 @@ name: CI
 # A push that changes only files in docs/, Markdown files or tools/ starts no run: none of them is
 # a build input, so it builds and deploys nothing new. (The tests in tools/ run on the PC before a
 # merge; start-time.yml also runs those of measure-start and chrome-profile when a PR gets the start-time label.) One that also changes other files still runs.
+# The exception is THIRD-PARTY-NOTICES.md: the server holds it (RSipe.App.csproj), so a change to it runs and deploys.
 on:
   push:
     branches: [main]
-    paths-ignore:
-      - "docs/**"
-      - "**.md"
-      - "tools/**"
+    paths:
+      - "**"
+      - "!docs/**"
+      - "!**.md"
+      - "!tools/**"
+      - "THIRD-PARTY-NOTICES.md"
   workflow_dispatch:
     inputs:
       checks:
