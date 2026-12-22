@@ -105,7 +105,14 @@
     {
         get
         {
-            string label = Label is { } shown ? Text["EatingButton", shown] : Text["EatingTitle"];
+            var shown = Label;
+            // A group's name holds no number, so the number on the badge goes in too. Picked people are named by their number.
+            if (shown is not null && Count > 1 && Eating.Pick is not { People.Count: > 0 })
+            {
+                shown = $"{shown}, {Text["EatingCount", Count]}";
+            }
+
+            string label = shown is null ? Text["EatingTitle"] : Text["EatingButton", shown];
             return Api.IsUnreachable ? $"{label}. {Text["NeedsConnection"]}" : label;
         }
     }

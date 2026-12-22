@@ -7,6 +7,7 @@
 @inject ImportJobApi Jobs
 @inject StartTimeStore StartTimes
 @inject NavigationManager Navigation
+@inject AccountStore Account
 @inject IStringLocalizer<Strings> Text
 @inject IStringLocalizer<ImportStrings> Words
 
@@ -73,6 +74,7 @@ else
         if (read.Outcome == ApiOutcome.SignedOut || catalogue.Outcome == ApiOutcome.SignedOut || grams.Outcome == ApiOutcome.SignedOut)
         {
             // Home shows the sign-in form.
+            await Account.SessionEndedAsync();
             Navigation.BackOrTo("");
             return;
         }

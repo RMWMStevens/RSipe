@@ -362,6 +362,24 @@ public sealed class OutboxTests
         Assert.Empty(_kit.Store.All);
     }
 
+    // The connection drops right after the save: the fetch that follows fails, and the copy must hold the saved version still,
+    // so the next offline edit starts from it.
+    [Fact]
+    public async Task SendAsync_Landed_TheCopyHasTheSavedVersion_AlsoWhenTheFetchFails()
+    {
+        _kit.Server.Recipe = RecipeKit.Details(7, version: 3);
+        await _kit.Copies.RefreshAsync(7);
+        _kit.Server.Recipe = null;
+        _kit.Server.ReadStatus = HttpStatusCode.ServiceUnavailable;
+        var id = _kit.Keep("Tomato soup", id: 7, version: 3);
+
+        await _kit.Outbox.SendAsync(id);
+        _kit.Status.Unreachable = true;
+
+        var copy = await _kit.Copies.GetAsync(7);
+        Assert.Equal((true, "Tomato soup", 4), (copy.FromCopy, copy.Value!.Name, copy.Value.Version));
+    }
+
     [Fact]
     public async Task SendAsync_Unreachable_CallsNothing()
     {

@@ -67,7 +67,7 @@ export function scaleOf(row) {
 
 /**
  * Makes the functions on top of an environment, so a test can pass a fake browser.
- * @param {{ document: any, getComputedStyle: (element: any) => any, ResizeObserver: any }} env
+ * @param {{ document: any, getComputedStyle: (element: any) => any, ResizeObserver: any, requestAnimationFrame: (callback: () => void) => any }} env
  */
 export function create(env) {
     let row = null;
@@ -120,7 +120,9 @@ export function create(env) {
                 return;
             }
 
-            observer = new env.ResizeObserver(measure);
+            // In the next frame: a new count inside the observer's own call changes the row again, and the browser then
+            // reports "ResizeObserver loop completed with undelivered notifications".
+            observer = new env.ResizeObserver(() => env.requestAnimationFrame(measure));
             observer.observe(row);
             measure();
             // A web font that arrives later changes the widths of the chips.
@@ -136,6 +138,7 @@ const script = create({
     get document() { return globalThis.document; },
     getComputedStyle: element => globalThis.getComputedStyle(element),
     get ResizeObserver() { return globalThis.ResizeObserver; },
+    requestAnimationFrame: callback => globalThis.requestAnimationFrame(callback),
 });
 
 export const { observe, stop } = script;

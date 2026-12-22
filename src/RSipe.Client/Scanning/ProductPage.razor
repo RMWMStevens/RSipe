@@ -122,7 +122,7 @@ else
                         <a href="recipes/@recipe.Id">@recipe.Name</a>
                         @if (recipe.IsDraft)
                         {
-                            <span class="note">(@Text["ProductDraft"])</span>
+                            @(" ")<span class="note">(@Text["ProductDraft"])</span>
                         }
                     </li>
                 }
@@ -182,6 +182,8 @@ else
         _timeError = null;
         _nameError = null;
         _timeSaved = false;
+        // A save for the box before this one does not hold this box's button.
+        _saving = false;
         if (!Barcode.TryNormalize(Code, out _code))
         {
             _outcome = ApiOutcome.Invalid;
@@ -195,7 +197,12 @@ else
     private async Task LoadAsync()
     {
         _outcome = null;
-        var result = await Products.GetAsync(_code);
+        var code = _code;
+        var result = await Products.GetAsync(code);
+        // The address holds another barcode by now.
+        if (code != _code)
+            return;
+
         _outcome = result.Outcome;
         _details = result.IsOk ? result.Value : null;
         if (_details is { } details)
@@ -230,9 +237,14 @@ else
         }
 
         _saving = true;
+        var code = _code;
         try
         {
-            var result = await Products.SetTimeAsync(_code, minutes, name);
+            var result = await Products.SetTimeAsync(code, minutes, name);
+            // The page shows another box by now.
+            if (code != _code)
+                return;
+
             switch (result.Outcome)
             {
                 case ApiOutcome.Ok:
@@ -256,7 +268,10 @@ else
         }
         finally
         {
-            _saving = false;
+            if (code == _code)
+            {
+                _saving = false;
+            }
         }
     }
 }

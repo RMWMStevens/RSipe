@@ -606,12 +606,13 @@ public abstract class EditorPage : ComponentBase, IDisposable
         Busy = true;
         try
         {
+            var epoch = Copies.Epoch;
             var result = await Recipes.PublishAsync(Editor.Id!.Value);
             switch (result.Outcome)
             {
                 case ApiOutcome.Ok:
                     Editor.Saved(result.Value!);
-                    _ = Copies.RefreshAsync(result.Value!.Id);
+                    _ = Copies.RefreshAsync(result.Value!, epoch);
                     return true;
                 case ApiOutcome.Invalid:
                     Errors = result.Errors;

@@ -72,7 +72,7 @@
                                     <IngredientLineText Amount="change.To!.Amount" Unit="change.To.Unit" Ingredient="change.To.Name" Note="@change.To.Note" />
                                     @if (change.Kind == VariationChangeKind.Replace)
                                     {
-                                        <span class="note">(@Text["VariationInsteadOf", FromName(change)])</span>
+                                        @(" ")<span class="note">(@Text["VariationInsteadOf", FromName(change)])</span>
                                     }
                                 </button>
                             }

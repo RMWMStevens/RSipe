@@ -84,7 +84,7 @@ public sealed class FreezerReminderTests : IAsyncLifetime
 
         var push = Assert.Single(_app.Push.Sent);
         Assert.Equal(Endpoint, push.Target.Endpoint);
-        Assert.Equal("For tomorrow: freezer to fridge", push.Title);
+        Assert.Equal("For tomorrow, move from the freezer to the fridge", push.Title);
         Assert.Equal($"{Name}: 4 portions\n{Name}: chicken thigh", push.Body);
         Assert.Equal(TimeSpan.FromHours(4), push.TimeToLive);
 
@@ -140,7 +140,7 @@ public sealed class FreezerReminderTests : IAsyncLifetime
         await RunAsync();
 
         var push = Assert.Single(_app.Push.Sent);
-        Assert.Equal("Voor morgen: van vriezer naar koelkast", push.Title);
+        Assert.Equal("Voor morgen, van de vriezer naar de koelkast", push.Title);
         // The ingredient has its Dutch name from the ingredient list.
         Assert.Equal($"Family:\n{Name}: 4 porties\nAlleen ik:\n{Name}: ui", push.Body);
     }
