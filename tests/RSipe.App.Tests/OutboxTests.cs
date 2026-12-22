@@ -6,6 +6,7 @@ using RSipe.Lib.Accounts;
 using RSipe.Lib.Import;
 using RSipe.Lib.Recipes;
 using RSipe.Lib.Shopping;
+using RSipe.Lib.Timers;
 
 namespace RSipe.App.Tests;
 
@@ -33,6 +34,21 @@ public sealed class OutboxTests
         Assert.Equal(OutboxKit.FakeServer.NewId, _kit.Store.SentAs(id));
         Assert.Equal((id, OutboxKit.FakeServer.NewId), created);
         Assert.Equal(OutboxKit.FakeServer.NewId, Assert.Single(_kit.Shopping.Picks).RecipeId);
+    }
+
+    [Fact]
+    public async Task SendAsync_NewRecipe_MovesTheCookingPlaceAndTheTimers()
+    {
+        var id = _kit.Keep("Soup");
+        _kit.Cooking.Begin(id, version: 0, servings: 4, variation: 0);
+        await _kit.Timers.StartAsync(new TimerKey(id, 0, 0), "Soup", 5);
+        _kit.Server.AnswerVersion = 2;
+
+        await _kit.Outbox.SendAsync(id);
+
+        Assert.NotNull(_kit.Cooking.Find(OutboxKit.FakeServer.NewId, version: 2, variation: 0));
+        Assert.NotNull(_kit.Timers.Find(new TimerKey(OutboxKit.FakeServer.NewId, 0, 0)));
+        Assert.Null(_kit.Timers.Find(new TimerKey(id, 0, 0)));
     }
 
     [Fact]

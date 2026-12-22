@@ -135,4 +135,22 @@ public sealed class DeviceRecipeTests
 
         Assert.Equal(41, Assert.Single(new ShoppingStore(storage).Picks).RecipeId);
     }
+
+    [Fact]
+    public void FollowSent_RecipeSentByAnotherTab_MovesThePickAndTheEditor()
+    {
+        var storage = new FakeStorage();
+        var list = new ShoppingStore(storage);
+        list.Set(-1, 4);
+        var editor = new RecipeEditor();
+        editor.StartNew();
+        editor.KeptAs(-1);
+
+        list.FollowSent(id => id == -1 ? 41 : null);
+        editor.FollowSent(id => id == -1 ? 41 : null);
+
+        Assert.Equal(41, Assert.Single(list.Picks).RecipeId);
+        Assert.True(editor.Holds(41));
+        Assert.Equal(1, editor.Version);
+    }
 }

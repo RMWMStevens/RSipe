@@ -347,6 +347,7 @@ else
         _outcome = null;
         _fromCopy = false;
         StateHasChanged();
+        Shopping.FollowSent(Device.SentAs);
         var picks = Shopping.Picks.ToArray();
         if (picks.Length > 0 && Account.IsSignedIn)
         {
@@ -376,10 +377,11 @@ else
         var loaded = new Dictionary<int, RecipeDetails>();
         _sources = [];
         _gone = 0;
+        // A new recipe may have been sent while this loaded: its pick has the server's id then.
+        Shopping.FollowSent(Device.SentAs);
         for (var index = 0; index < picks.Length; index++)
         {
             // A draft stays while it is the member's own, such as a recipe that waits on this device to be sent.
-            // A new recipe may have been sent while this loaded: its pick has the server's id then.
             var id = Device.SentAs(picks[index].RecipeId) ?? picks[index].RecipeId;
             if (results[index] is { Outcome: ApiOutcome.Ok, Value: { } recipe } && (!recipe.IsDraft || recipe.IsMine))
             {

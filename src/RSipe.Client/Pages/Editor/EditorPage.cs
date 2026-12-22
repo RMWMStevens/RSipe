@@ -72,7 +72,14 @@ public abstract class EditorPage : ComponentBase, IDisposable
     /// <summary>The id the recipe has now: a new recipe made on this device gets its server id when it is sent.</summary>
     protected int? RecipeId => (Id ?? _newId) is { } id ? Device.SentAs(id) ?? id : null;
 
-    protected bool Ready => Editor.Holds(RecipeId);
+    protected bool Ready
+    {
+        get
+        {
+            Editor.FollowSent(Device.SentAs);
+            return Editor.Holds(RecipeId);
+        }
+    }
 
     /// <summary>What the device keeps of the recipe, or <see langword="null"/>.</summary>
     protected DeviceRecipe? Kept => Editor.Id is { } id ? Device.Find(id) : null;

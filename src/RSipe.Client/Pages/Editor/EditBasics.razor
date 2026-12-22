@@ -215,6 +215,9 @@ else
             var own = Editor.Id!.Value;
             ShoppingPicks.Remove(own);
             Cooking.Remove(own);
+            // A recipe the server had may still be in the kept list and have a copy.
+            ListStore.Remove(own);
+            _ = Copies.RemoveAsync(own);
             Gone(own);
             return;
         }

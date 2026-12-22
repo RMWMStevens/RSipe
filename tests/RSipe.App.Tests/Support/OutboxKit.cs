@@ -25,6 +25,7 @@ internal sealed class OutboxKit
         Store = RecipeKit.Device(Storage);
         Shopping = new ShoppingStore(Storage);
         Cooking = new CookingStore(Storage);
+        Timers = new StepTimerService(Storage, NullLogger<StepTimerService>.Instance);
         Kept = new KeptIngredients(Storage, Clock);
         var recipes = new RecipeApi(http, NullLogger<RecipeApi>.Instance, memory, RecipeKit.Eating(http), RecipeKit.Status(), Kept);
         var copies = new RecipeCopies(recipes, copyStore, list, Status, memory, Account, Store);
@@ -41,7 +42,7 @@ internal sealed class OutboxKit
             copies,
             Shopping,
             Cooking,
-            new StepTimerService(Storage, NullLogger<StepTimerService>.Instance),
+            Timers,
             Clock);
     }
 
@@ -62,6 +63,8 @@ internal sealed class OutboxKit
     public ShoppingStore Shopping { get; }
 
     public CookingStore Cooking { get; }
+
+    public StepTimerService Timers { get; }
 
     public KeptIngredients Kept { get; }
 

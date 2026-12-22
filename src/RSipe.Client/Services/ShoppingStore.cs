@@ -56,6 +56,21 @@ public sealed class ShoppingStore(BrowserStorage storage)
         }
     }
 
+    /// <summary>
+    /// Gives each pick the id its recipe has on the server, by <paramref name="sentAs"/>: another tab may have sent a new
+    /// recipe that is on this list under its negative id.
+    /// </summary>
+    public void FollowSent(Func<int, int?> sentAs)
+    {
+        foreach (var pick in Picks.ToArray())
+        {
+            if (sentAs(pick.RecipeId) is { } sent)
+            {
+                Rename(pick.RecipeId, sent);
+            }
+        }
+    }
+
     /// <summary>Moves a staple onto the list.</summary>
     public void MoveStaple(int ingredientId)
     {

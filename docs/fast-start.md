@@ -19,7 +19,7 @@ In the browser, .NET runs code in an interpreter, except the methods that [parti
 
 Three exceptions on `main`:
 
-- A start on `/recipes/new` reads the recipe that was being typed ([offline drafts](features/offline-drafts.md#typing)) as JSON before its first render, so the typed text is there at once.
+- A start on a page of the editor (`/recipes/new`, `/recipes/{id}/edit` and its pages) reads the unsent recipes ([offline drafts](features/offline-drafts.md#typing)) as JSON before its first render, so a typed text is there at once.
 - On every start, `StartTimeStore.RecordOnce` reads and writes the start times as JSON in the first `OnAfterRender`, without `Task.Yield()`. It runs after `performance.now()`, so the start time doesn't include it. Plain text instead of JSON measured no faster (7 Dec 2026).
 - The start-times page reads its list of start times as JSON in `OnInitialized`. So a start on `/app/start-times` parses JSON before its first render.
 

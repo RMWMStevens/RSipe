@@ -33,6 +33,19 @@ public sealed class RecipeEditor
     /// <summary>True when the editor holds the recipe <paramref name="id"/>, or a new one for <see langword="null"/>.</summary>
     public bool Holds(int? id) => Draft is not null && Id == id;
 
+    /// <summary>
+    /// Another tab sent the new recipe the editor holds, by <paramref name="sentAs"/>: it goes on under the server's id. The
+    /// next save goes on the first version, so a change made elsewhere since is not written over.
+    /// </summary>
+    public void FollowSent(Func<int, int?> sentAs)
+    {
+        if (Id is { } id && sentAs(id) is { } sent)
+        {
+            Id = sent;
+            Version = 1;
+        }
+    }
+
     // The form as the last Mark saw it, so typing since then shows.
     private string? _marked;
 

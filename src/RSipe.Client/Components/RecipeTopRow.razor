@@ -1,4 +1,5 @@
 @inject IStringLocalizer<Strings> Text
+@inject DeviceRecipeStore Device
 
 @* recipe-top marks the recipe page for css/wide-layout.css (.app-main:has(> .recipe-top)). *@
 <div class="page-top page-top-tight no-print recipe-top">
@@ -17,7 +18,7 @@
             {
                 @EditButton
             }
-            <RecipeMoreMenu ShowShare="@(!Recipe.IsDraft)" ShowPin="@(Recipe.Id > 0)" Pinned="Pinned" OnShare="OnShare" OnPrint="OnPrint" OnPin="OnPin" />
+            <RecipeMoreMenu ShowShare="@(!Recipe.IsDraft)" ShowPin="@(Recipe.Id > 0 && Device.Find(Recipe.Id)?.Problem != DeviceProblem.Gone)" Pinned="Pinned" OnShare="OnShare" OnPrint="OnPrint" OnPin="OnPin" />
         </div>
     }
     else if (Known is not null)

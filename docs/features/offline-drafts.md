@@ -44,7 +44,7 @@ While the editor is open, it keeps the form on the device every 500 ms when it c
 
 A recipe the server never got has a negative id, which is used only once. `RecipeCopies.GetAsync` builds the recipe from the kept form (`DeviceView`), so the recipe page, cooking mode and the shopping list show it as the member's own draft. Its page has no share, pin, publish or week plan. The delete button works offline, unless a create was sent and got no answer.
 
-When the create lands, the recipe goes on under the server's id: the shopping list, cooking mode's kept place and running step timers are renamed, an open page moves to the new address (an open shopping list keeps the recipe), and an old address still leads there.
+When the create lands, the recipe goes on under the server's id: the shopping list, cooking mode's kept place and running step timers are renamed, an open page moves to the new address (an open shopping list keeps the recipe), and an old address still leads there. When another tab sent it, the shopping list takes the new id when it next loads, and an open editor when it next draws.
 
 ## When things are sent
 
@@ -72,6 +72,6 @@ The connection icon's panel says how many saves wait.
 ## Files
 
 - `src/RSipe.Client/Services/Outbox.cs`, `DeviceRecipeStore.cs`, `DeviceRecipes.cs`, `DeviceRecipe.cs`, `DeviceProblem.cs`, `StoredForm.cs`, `DeviceView.cs`, `DeviceJsonContext.cs`, `SharedJson.cs`, `KeptIngredients.cs`
-- `src/RSipe.Client/Services/RecipeEditor.cs`, `RecipeCopies.cs`, `RecipeApi.cs`, `ImportApi.cs`, `AccountStore.cs`, `CookingStore.cs`, `StepTimerService.cs`, `src/RSipe.Lib/Cooking/CookingPlaces.cs`, `src/RSipe.Lib/Timers/TimerSet.cs`
+- `src/RSipe.Client/Services/RecipeEditor.cs`, `RecipeCopies.cs`, `RecipeApi.cs`, `ImportApi.cs`, `AccountStore.cs`, `ShoppingStore.cs`, `CookingStore.cs`, `StepTimerService.cs`, `src/RSipe.Lib/Cooking/CookingPlaces.cs`, `src/RSipe.Lib/Timers/TimerSet.cs`
 - `src/RSipe.Client/Pages/Editor/EditorPage.cs`, `EditBasics.razor`, `src/RSipe.Client/Components/EditorNotices.razor`, `RecipeText.cs`
 - `src/RSipe.Client/Pages/RecipeList.razor`, `RecipePage.razor`, `RecipePage.State.cs`, `CookingPage.razor`, `ShoppingPage.razor`, `AccountPage.razor`, `src/RSipe.Client/Layout/ConnectionIcon.razor`, `MainLayout.razor`
