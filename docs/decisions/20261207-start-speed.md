@@ -35,7 +35,7 @@ Source: project notes and the features "Small whole-app fixes", "Seen nearby: CI
 - **No time zone data, 2696 KiB:** local time shows UTC.
 - **No language data, 1685 KiB:** under 2 MB; the app sets Dutch formats itself, "é" sorts after "z".
 - **Report only:** never fails.
-- Not possible: the strongest trimming (2666 KiB) does not start.
+- Not possible: the strongest trim (2666 KiB) won't start.
 
 **Why:** catches growth, such as a heavy library. **Undo:** one number.
 
