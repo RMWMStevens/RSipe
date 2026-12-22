@@ -26,7 +26,7 @@ A recipe shows roughly how much energy, protein, carbohydrate and fat one portio
 | pinch | 0.5 g, for every ingredient |
 | piece, no unit | the amount times the ingredient's grams per piece; null without one |
 
-The spoon sizes and the pinch are RSipe's own data, as are most grams per piece. Most grams per cup come from King Arthur Baking's weight chart ([Licence notices](licence-notices.md)). A few NEVO foods (53, all infant formula and rehydration salts) are stated per 100 ml; RSipe reads them as per 100 g, which counts 1 ml as 1 g.
+The spoon sizes and the pinch are RSipe's own data. Grams per piece come from RIVM's Portie-online or are RSipe's own estimates. Most grams per cup come from King Arthur Baking's weight chart ([Licence notices](licence-notices.md)). A few NEVO foods (53, all infant formula and rehydration salts) are stated per 100 ml; RSipe reads them as per 100 g, which counts 1 ml as 1 g.
 
 ```mermaid
 flowchart LR
