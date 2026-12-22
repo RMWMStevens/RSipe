@@ -284,4 +284,4 @@ Source: project notes, the features "Bug list 2026-12-13" and "CI minutes: faste
 - **On the server (chosen):** fake releases in a temporary folder; installed only when all tests pass.
 - Wait for GitHub: the PR stays a draft until jobs start again.
 
-**Why:** GitHub starts no jobs now, and the merge changes nothing on the server. **Undo:** not needed, this PR only.
+**Why:** GitHub starts no jobs now, and the merge doesn't change the deploy script on the server. **Undo:** not needed, this PR only.

@@ -2,8 +2,8 @@
 #
 # Deploy tests: the releases. Runs deploy/rsipe-com-deploy.sh against fake releases on a fake server:
 # a good release goes live, a sick one rolls back and is removed, also when the GitHub job stopped, a
-# second deploy at the same time is refused, a migration that fails or hangs changes nothing, bad
-# uploads are refused, and only the newest releases stay. Also checks that the unit files and the
+# second deploy at the same time is refused, a migration that fails or hangs changes nothing, bad or
+# stalled uploads are refused, and only the newest releases stay. Also checks that the unit files and the
 # sudoers rule fit the script. The copy of the database before a migration is in
 # test-deploy-copy.sh, and the fake server in lib-deploy.sh. Needs Linux, because the script switches
 # a symlink, sqlite3 and flock:
@@ -238,6 +238,22 @@ test_refuses_an_oversized_upload() {
     expect "no upload left" equals "$(find "${home}/app" -maxdepth 1 \( -name upload.tar.gz -o -name staging \) -print)" ""
 }
 
+test_gives_up_on_an_upload_that_never_ends() {
+    # The same script with a 1 s limit, installed in place of the real one.
+    sed 's/^readonly UPLOAD_TIMEOUT=.*/readonly UPLOAD_TIMEOUT=1s/' "$DEPLOY_SCRIPT" > "${work}/short-timeout-deploy"
+    install -m 0755 "${work}/short-timeout-deploy" "${server}/usr/local/bin/rsipe-com-deploy"
+    # A pipe that stays open for writing, as a half open connection.
+    mkfifo "${server}/stalled-upload"
+    exec 7<> "${server}/stalled-upload"
+    deploy "deploy ${RELEASE_1}" "${server}/stalled-upload"
+    exec 7>&-
+
+    expect "exit code 1" equals "$code" 1
+    expect "the limit is named" contains "$out" "took longer than 1s"
+    expect "nothing unpacked" equals "$(releases)" ""
+    expect "no staging folder or upload left" equals "$(leftovers)" ""
+}
+
 test_refuses_without_data_folder() {
     make_release good healthy
     rmdir "${home}/app/data"
@@ -318,6 +334,7 @@ run_test test_refuses_a_release_without_app_or_bundle
 run_test test_refuses_an_existing_release
 run_test test_refuses_an_empty_upload
 run_test test_refuses_an_oversized_upload
+run_test test_gives_up_on_an_upload_that_never_ends
 run_test test_refuses_without_data_folder
 run_test test_keeps_the_newest_three_releases
 run_test test_never_deletes_the_live_release

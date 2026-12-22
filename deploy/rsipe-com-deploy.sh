@@ -47,6 +47,8 @@ readonly MIGRATION_BUNDLE="efbundle"
 readonly MIGRATION_LOCK_DOCS="https://learn.microsoft.com/ef/core/providers/sqlite/limitations#concurrent-migrations-protection"
 readonly KEEP_RELEASES=3
 readonly MAX_UPLOAD_BYTES=$((300 * 1024 * 1024))
+# The deploy job stops after 15 minutes, so no upload takes longer.
+readonly UPLOAD_TIMEOUT=15m
 
 # Every message goes through here: a write that fails must not end the script.
 say() {
@@ -110,8 +112,10 @@ flock -n 9 || fail "another deploy is running; nothing was changed"
 rm -rf -- "$STAGING_DIR" "$UPLOAD"
 trap 'rm -rf -- "$STAGING_DIR" "$UPLOAD"' EXIT
 
-# Read one byte more than the limit, so an oversized upload is rejected instead of cut off.
-head -c $((MAX_UPLOAD_BYTES + 1)) > "$UPLOAD"
+# Read one byte more than the limit, so an oversized upload is rejected instead of cut off. A
+# connection that stays half open must not hold the lock for hours.
+timeout "$UPLOAD_TIMEOUT" head -c $((MAX_UPLOAD_BYTES + 1)) > "$UPLOAD" \
+    || fail "the upload failed or took longer than ${UPLOAD_TIMEOUT}; the live release was not changed"
 size="$(stat -c %s "$UPLOAD")"
 (( size > 0 )) || fail "the upload is empty"
 (( size <= MAX_UPLOAD_BYTES )) || fail "the upload is larger than ${MAX_UPLOAD_BYTES} bytes"

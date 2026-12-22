@@ -94,7 +94,7 @@ sequenceDiagram
     end
 ```
 
-1. Only one deploy runs at a time: the script locks `~/app/deploy.lock`, and a second one stops with "another deploy is running" and changes nothing. It receives the tarball (at most 300 MB) and unpacks it into `~/app/staging`. It refuses a release that holds a symlink or lacks `RSipe.App` or `efbundle`.
+1. Only one deploy runs at a time: the script locks `~/app/deploy.lock`, and a second one stops with "another deploy is running" and changes nothing. The script receives the tarball (at most 300 MB, within 15 minutes) and unpacks it into `~/app/staging`. It refuses a release that holds a symlink or lacks `RSipe.App` or `efbundle`.
 2. When `~/app/data/rsipe.db` exists, it copies it to `~/app/backups/`, and stops when the copy fails. Then it runs the migration bundle through `rsipe-com-migrate.service`, in the same sandbox as the app. When the migration fails, the deploy stops and the live release stays as it is. It keeps the copy only when a migration ran or failed; see [Migrations](../migrations.md#a-copy-before-each-migration).
 3. It moves the release to `~/app/releases/`, points the `current` symlink at it and restarts `rsipe-com.service`.
 4. It checks the [health](health.md) on the server. When that fails, it points `current` back at the previous release, restarts, checks the health again and removes the failed release; its logs stay in the journal. The deploy fails either way, and its message says whether the previous release is healthy. A first deploy has no previous release: it just fails, and the release stays.
