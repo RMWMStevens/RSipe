@@ -178,7 +178,8 @@ public sealed class IngredientLineParser
             if (TryReadUnitWord(name, ref wordEnd, out var pack) && pack.InNote && name[SkipOf(name, SkipSpaces(name, wordEnd))..] is var rest
                 && IsKnownName(rest))
             {
-                (countWord, name, check) = (name[..wordEnd], rest, check || pack.Check);
+                // With a weight, a word such as "slice" needs no mark: the weight is the amount.
+                (countWord, name, check) = (name[..wordEnd], rest, check || (unit == Unit.None && pack.Check));
             }
         }
 
