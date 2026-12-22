@@ -3,7 +3,10 @@ using RSipe.Lib.Recipes;
 
 namespace RSipe.Client.Services;
 
-/// <summary>A recipe that only this device has, as the pages show a recipe: the form as typed, always a draft of the member.</summary>
+/// <summary>
+/// What the device keeps of a recipe, as the pages show a recipe: <c>Of</c> for one that only this device has (always the
+/// member's draft), <c>Over</c> for a waiting edit laid over the server's recipe.
+/// </summary>
 internal static class DeviceView
 {
     public static RecipeDetails Of(DeviceRecipe kept, string? authorName)

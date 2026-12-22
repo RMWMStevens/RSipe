@@ -37,7 +37,7 @@ sequenceDiagram
 
 ## A change that waits
 
-While a save of a recipe on the server waits, or is refused, the recipe page, cooking mode and the shopping list show the typed version (`DeviceView.Over`, laid over the server's answer or the copy at each read). Photos, the pin and what other members added stay the server's; their [variations](contributed-variations.md) point at lines and steps by position, so they are left out while the edit changes those (a shopping list that holds one says it is gone and uses the original until the save lands, and after that too when the edit leaves the variation [needing an update](contributed-variations.md)). What the server and the copy keep does not change ([record 16](../decisions/20261221-offline-use.md)).
+While a save of a recipe on the server waits, or is refused, the recipe page, cooking mode and the shopping list show the typed version (`DeviceView.Over`, laid over the server's answer or the copy at each read). Photos, the pin and what other members added stay the server's; their [variations](contributed-variations.md) point at lines and steps by position, so they are left out while the edit changes those (a shopping list that holds one says it is gone and uses the original until the save lands, and after that too when the edit leaves the variation [needing an update](contributed-variations.md)). What the server and the copy keep does not change ([record 16](../decisions/20261221-offline-use.md#16-which-version-do-pages-show-while-an-offline-edit-waits)). A save drops cooking mode's [kept place](cooking-mode-details.md#the-place-is-kept) of the recipe: its positions of lines and steps may no longer fit.
 
 ## A recipe that changed elsewhere
 
@@ -95,7 +95,7 @@ An answer that was on its way during such a change is shown but not kept. A new 
 
 A sign-out on a device with unsent work asks first, with the number of recipes, and "Sign out and delete". "Delete my account" deletes it too.
 
-A session that ends by itself (a sign-out on all devices, 180 days without use, a login that was turned off) keeps it ([record 15](../decisions/20261221-offline-use.md)): it is set aside, shown to nobody, and comes back when the same member signs in again. A sign-in as another member deletes it.
+A session that ends by itself (a sign-out on all devices, 180 days without use, a login that was turned off) keeps it ([record 15](../decisions/20261221-offline-use.md#15-what-happens-to-unsent-work-when-a-session-ends-by-itself)): it is set aside, shown to nobody, and comes back when the same member signs in again. A sign-in as another member deletes it.
 
 The connection icon's panel says how many recipes wait.
 
@@ -109,4 +109,6 @@ The connection icon's panel says how many recipes wait.
 - `src/RSipe.Client/Services/RecipeEditor.cs`, `RecipeCopies.cs`, `RecipeApi.cs`, `IngredientAdminApi.cs`, `AccountApi.cs`, `GroupApi.cs`, `SwapApi.cs`, `ImportApi.cs`, `AccountStore.cs`, `ShoppingStore.cs`, `CookingStore.cs`, `StepTimerService.cs`, `src/RSipe.Lib/Cooking/CookingPlaces.cs`, `src/RSipe.Lib/Timers/TimerSet.cs`
 - `src/RSipe.Client/Services/PendingPhotoStore.cs`, `PendingPhoto.cs`, `IPhotoFiles.cs`, `PhotoSlot.cs`, `PhotoScript.cs`, `AccountRefresh.cs`, `src/RSipe.Client/wwwroot/js/photo.js`
 - `src/RSipe.Client/Pages/Editor/EditorPage.cs`, `EditBasics.razor`, `src/RSipe.Client/Components/EditorNotices.razor`, `ConflictChoice.razor`, `PhotoField.razor`, `RecipeTopRow.razor`, `RecipeText.cs`
-- `src/RSipe.Client/Pages/RecipeList.razor`, `RecipePage.razor`, `RecipePage.State.cs`, `CookingPage.razor`, `ShoppingPage.razor`, `AccountPage.razor`, `src/RSipe.Client/Layout/ConnectionIcon.razor`, `MainLayout.razor`
+- `src/RSipe.Client/Pages/RecipeList.razor`, `RecipePage.razor`, `RecipePage.State.cs`, `CookingPage.razor`, `CookingPage.Loading.cs`, `ShoppingPage.razor`, `ImportPage.razor`, `AccountPage.razor`, `src/RSipe.Client/Layout/ConnectionIcon.razor`, `MainLayout.razor`
+- `src/RSipe.Client/Components/RecipeCardList.razor`, `RecipeAddMenu.razor`, `RecipeMoreMenu.razor`
+- `src/RSipe.App/Recipes/RecipeOrchestrator.Save.cs` (the create key and the resent save)

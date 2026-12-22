@@ -47,6 +47,9 @@ public abstract class EditorPage : ComponentBase, IDisposable
     [Inject]
     protected Outbox Outbox { get; set; } = default!;
 
+    [Inject]
+    protected PendingPhotoStore Photos { get; set; } = default!;
+
     /// <summary>How often typing is kept on the device.</summary>
     public static readonly TimeSpan KeepEvery = TimeSpan.FromMilliseconds(500);
 
@@ -81,9 +84,6 @@ public abstract class EditorPage : ComponentBase, IDisposable
         }
     }
 
-    [Inject]
-    protected PendingPhotoStore Photos { get; set; } = default!;
-
     /// <summary>What the device keeps of the recipe, or <see langword="null"/>.</summary>
     protected DeviceRecipe? Kept => Editor.Id is { } id ? Device.Find(id) : null;
 
@@ -96,6 +96,12 @@ public abstract class EditorPage : ComponentBase, IDisposable
     protected bool IsStale { get; set; }
 
     protected bool Busy { get; private set; }
+
+    /// <summary>True after the member left the page.</summary>
+    protected bool Closed => _closed.IsCancellationRequested;
+
+    /// <summary>The page's back button, set by each page's markup.</summary>
+    protected BackLink? BackButton { get; set; }
 
     /// <summary>The text of a message about a photo that was not sent after the recipe saved.</summary>
     protected string? PhotoMessage { get; private set; }
@@ -145,14 +151,14 @@ public abstract class EditorPage : ComponentBase, IDisposable
     private async Task ShowWaitingPhotoAsync()
     {
         var shown = Editor.Dish.Waiting;
-        if (Editor.Id is { } id && Photos.Find(id, Account.MemberId) is { } photo && await Photos.PreviewAsync(photo) is { } open)
-        {
-            Editor.Dish.Waiting = (open.PreviewUrl, photo.Width, photo.Height, photo.Refused);
-        }
-        else
-        {
-            Editor.Dish.Waiting = null;
-        }
+        var id = Editor.Id;
+        var photo = id is { } recipeId ? Photos.Find(recipeId, Account.MemberId) : null;
+        var open = photo is null ? null : await Photos.PreviewAsync(photo);
+        // Another recipe opened during the read: this photo is not its photo.
+        if (Editor.Id != id)
+            return;
+
+        Editor.Dish.Waiting = open is { } preview ? (preview.PreviewUrl, photo!.Width, photo.Height, photo.Refused) : null;
 
         if (shown != Editor.Dish.Waiting)
         {
@@ -323,18 +329,25 @@ public abstract class EditorPage : ComponentBase, IDisposable
         {
             CloseOpenForms();
             await LoadAsync();
-            return;
         }
-
-        IsStale = false;
-        Errors = Kept?.Errors ?? [];
-        // A photo picked before the refused save still waits in the editor.
-        if (Kept is null && (Editor.Dish.HasPending || Editor.Box.HasPending))
+        else
         {
-            await RetryPhotosAsync();
+            IsStale = false;
+            Errors = Kept?.Errors ?? [];
+            // A photo picked before the refused save still waits in the editor.
+            if (Kept is null && (Editor.Dish.HasPending || Editor.Box.HasPending))
+            {
+                await RetryPhotosAsync();
+            }
+
+            StateHasChanged();
         }
 
-        StateHasChanged();
+        // The choice's buttons go with it, and the focus with them: it goes to the back button.
+        if (!Closed && Kept?.Problem != DeviceProblem.Changed && BackButton is { } back)
+        {
+            await back.FocusAsync();
+        }
     }
 
     /// <summary>True for a field of the variations that page 3 shows: <c>variations[0].steps[1].text</c>, <c>variations[0].steps.ingredients</c>.</summary>
@@ -412,6 +425,10 @@ public abstract class EditorPage : ComponentBase, IDisposable
             }
 
             var result = await Outbox.SendAsync(kept);
+            // The member left the page during the send: the save stands, and this page goes nowhere.
+            if (Closed)
+                return false;
+
             switch (result.Outcome)
             {
                 case ApiOutcome.Ok:
@@ -424,7 +441,7 @@ public abstract class EditorPage : ComponentBase, IDisposable
                         _ = Copies.RefreshAsync(savedId);
                     }
 
-                    return photosDone;
+                    return photosDone && !Closed;
                 case ApiOutcome.Invalid:
                     Errors = result.Errors;
                     TakeTooBig();
@@ -442,7 +459,7 @@ public abstract class EditorPage : ComponentBase, IDisposable
                     Message = Text["NotYours"];
                     break;
                 default:
-                    return await WaitsOnDeviceAsync(toPublish);
+                    return WaitsOnDevice(toPublish);
             }
 
             return false;
@@ -454,7 +471,7 @@ public abstract class EditorPage : ComponentBase, IDisposable
     }
 
     // No answer: the save waits on the device and goes by itself. Returns true when the page can go on as after a save.
-    private async Task<bool> WaitsOnDeviceAsync(bool toPublish)
+    private bool WaitsOnDevice(bool toPublish)
     {
         // The dish photo is kept already. A box photo, or a removal, needs the server.
         Message = !Device.IsKept ? Text["NotKept"].Value
@@ -528,7 +545,10 @@ public abstract class EditorPage : ComponentBase, IDisposable
     // after another failure, which shows the photo message, as a failed upload does.
     private async Task<bool> TakeBoxPhotoFromProductAsync()
     {
-        var draft = Draft;
+        // Back on page 1 during a photo upload closed the editor.
+        if (Editor.Draft is not { } draft)
+            return false;
+
         if (!draft.BoxPhotoFromProduct)
             return true;
 

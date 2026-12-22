@@ -136,6 +136,9 @@ else
         Account.Changed += OnChanged;
         Invitations.Changed += OnChanged;
         Api.Changed += OnChanged;
+        // The sign-out warning counts what is not sent yet.
+        Device.Changed += OnChanged;
+        Photos.Changed += OnChanged;
     }
 
     public void Dispose()
@@ -143,6 +146,8 @@ else
         Account.Changed -= OnChanged;
         Invitations.Changed -= OnChanged;
         Api.Changed -= OnChanged;
+        Device.Changed -= OnChanged;
+        Photos.Changed -= OnChanged;
     }
 
     // The app can start on this page: then this is Blazor's first render.

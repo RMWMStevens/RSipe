@@ -7,11 +7,11 @@
 
 @if (Ready)
 {
-    <ImportSummary Draft="Draft" OnClosed="() => _backLink!.FocusAsync().AsTask()" />
+    <ImportSummary Draft="Draft" OnClosed="() => BackButton!.FocusAsync().AsTask()" />
 }
 
 <div class="page-top no-pull-refresh">
-    <BackLink Href="@CancelHref" OnClick="Cancel" @ref="_backLink" />
+    <BackLink Href="@CancelHref" OnClick="Cancel" @ref="BackButton" />
     @if (Ready)
     {
         <h1>@Text[Id is null ? "NewRecipeTitle" : "EditRecipeTitle"]</h1>
@@ -158,8 +158,6 @@ else
     // True from the dialog's Delete until the answer.
     private bool _deleting;
 
-    private BackLink? _backLink;
-
     private DeleteRecipeDialog? _deleteDialog;
 
     private SeasonPicker? _seasons;
@@ -183,7 +181,7 @@ else
         if (!Editor.IsPublished && !await SaveAsync(toPublish: false))
         {
             // A photo can fail after the recipe saved: the page stays, at the saved recipe's address.
-            if (isNew && Editor.Id is not null)
+            if (isNew && !Closed && Editor.Id is not null)
             {
                 Navigation.NavigateTo($"recipes/{Editor.Id}/edit", replace: true);
             }

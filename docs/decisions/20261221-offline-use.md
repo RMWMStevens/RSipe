@@ -68,8 +68,6 @@ Source: the feature "Offline use: design and build", on 2026-12-20 and 2026-12-2
 
 **Why:** Roel's pick of 2026-12-21 12:46; edits are author only, so a conflict needs the same member's second device. **Undo:** easy.
 
-**Review:** opus, 2026-12-21: the offline sync and conflict logic can lose recipes if it is wrong.
-
 ## 7. Is the editor device-first for every save, or only offline?
 
 **Decision:** always on the device first, every save through the outbox; online, Save waits for the send, so it feels as today (Roel, 2026-12-21, from the design question).

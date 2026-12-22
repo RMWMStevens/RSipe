@@ -147,6 +147,8 @@ public sealed class Outbox(
         recipe.QueuedAt = _time.GetUtcNow().UtcDateTime;
         recipe.ImportJobId ??= importJobId;
         store.Put(recipe);
+        // The place holds positions of lines and steps, and the version does not change until the save lands.
+        cooking.Remove(keptAs);
         return keptAs;
     }
 

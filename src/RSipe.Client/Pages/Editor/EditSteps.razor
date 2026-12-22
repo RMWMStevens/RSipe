@@ -3,7 +3,7 @@
 @inject IJSRuntime JS
 
 <div class="page-top no-pull-refresh">
-    <BackLink Href="@($"recipes/{Id}/edit/ingredients")" />
+    <BackLink Href="@($"recipes/{Id}/edit/ingredients")" @ref="BackButton" />
     @if (Ready)
     {
         <h1>@Text["StepsTitle"]</h1>
@@ -372,7 +372,11 @@ else
 
         if (await SaveAsync(toPublish: true) && await PublishAsync())
         {
-            await CloseAsync();
+            // Publishing is a second call: the member may have left the page during it.
+            if (!Closed)
+            {
+                await CloseAsync();
+            }
             return;
         }
 
