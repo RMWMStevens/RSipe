@@ -1,6 +1,6 @@
 # Logging and monitoring
 
-Source: project notes and chats, 2026-12-07 to 2026-12-18. Only Roel's decisions are here.
+Source: project notes and chats, 2026-12-07 to 2026-12-22. Only Roel's decisions are here.
 
 ## 1. Where do the app's logs and traces go?
 
@@ -44,6 +44,8 @@ Source: project notes and chats, 2026-12-07 to 2026-12-18. Only Roel's decisions
 - Signed-in users once login ships: open until then. Errors before sign-in and on the login screen are lost after that.
 
 **Why:** errors on the login screen count too. One limit for all reports, not one per address, because the app sees Cloudflare's address instead of the visitor's. The same-site check is a filter, not a lock: the size cap and the rate limit are the protection. Microsoft warns that hostile users can post errors on purpose. **Undo:** easy.
+
+**Replaced by** [record 10](#10-how-many-error-reports-may-one-client-address-send) (2026-12-22), in part: one client address has a limit of its own.
 
 ## 5. Where does the uptime check run?
 
@@ -97,3 +99,15 @@ Source: project notes and chats, 2026-12-07 to 2026-12-18. Only Roel's decisions
 **Why:** its own memory grew from 352 to 395 MiB in a week with no restarts, so it would reach 512 MiB around 6 January (an estimate). Its budgets grow with the limit, so they are fixed to keep the extra room free. **Undo:** easy: the old unit file and a restart.
 
 **Replaces** [record 1](#1-where-do-the-apps-logs-and-traces-go), in part.
+
+## 10. How many error reports may one client address send?
+
+**Decision:** 5 a minute, checked before the shared 20 (Roel, 2026-12-22, from a note line: fix every point the security review advises; alternatives from the note).
+
+**Alternatives**
+- **A limit per address too (chosen):** one sender can't use up the shared 20 alone. Homes and mobile networks share an address, so reports from one can be dropped.
+- Only the shared limit: nothing to change, and one script can silence every other member's reports.
+
+**Why:** the app reads the visitor's address, and the shared limit still caps a flood from many addresses. **Undo:** easy, one number.
+
+**Replaces** [record 4](#4-who-may-send-an-error-report-to-the-server), in part.

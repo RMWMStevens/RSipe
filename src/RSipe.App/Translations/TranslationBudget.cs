@@ -2,15 +2,31 @@ using Microsoft.Extensions.Options;
 
 namespace RSipe.App.Translations;
 
-/// <summary>Counts the provider calls of the current UTC day against <see cref="TranslationOptions.DailyCap"/>. In memory.</summary>
+/// <summary>Whether a provider call may be made now.</summary>
+public enum TranslationAllowance
+{
+    Taken,
+
+    /// <summary>The cap of all authors together is reached: no call today.</summary>
+    DayUsedUp,
+
+    /// <summary>This author's cap is reached: the others' recipes still go.</summary>
+    AuthorUsedUp,
+}
+
+/// <summary>
+/// Counts the provider calls of the current UTC day against <see cref="TranslationOptions.DailyCap"/>, and those for one author's
+/// recipes and variations against <see cref="TranslationOptions.AuthorDailyCap"/>. In memory.
+/// </summary>
 public sealed class TranslationBudget(TimeProvider clock, IOptions<TranslationOptions> options)
 {
     private readonly object _lock = new();
+    private readonly Dictionary<int, int> _byAuthor = [];
     private DateOnly _day;
     private int _used;
 
-    /// <summary>Takes one call from today's budget; returns false when the cap is reached.</summary>
-    public bool TryTake()
+    /// <summary>Takes one call from today's budget, for a recipe or variation of <paramref name="author"/>.</summary>
+    public TranslationAllowance TryTake(int author)
     {
         lock (_lock)
         {
@@ -19,13 +35,19 @@ public sealed class TranslationBudget(TimeProvider clock, IOptions<TranslationOp
             {
                 _day = today;
                 _used = 0;
+                _byAuthor.Clear();
             }
 
             if (_used >= options.Value.DailyCap)
-                return false;
+                return TranslationAllowance.DayUsedUp;
+
+            var byAuthor = _byAuthor.GetValueOrDefault(author);
+            if (byAuthor >= options.Value.AuthorDailyCap)
+                return TranslationAllowance.AuthorUsedUp;
 
             _used++;
-            return true;
+            _byAuthor[author] = byAuthor + 1;
+            return TranslationAllowance.Taken;
         }
     }
 }

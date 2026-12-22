@@ -636,6 +636,10 @@ else
                 return result;
             case ApiOutcome.Invalid:
                 return result;
+            // Only an invitation has a limit.
+            case ApiOutcome.TooMany:
+                _error = $"{Text["TooManyInvitations"]} {AccountText.TryAgain(Text, result.RetryAfter)}";
+                return result;
             default:
                 _error = Text["AccountFailed"];
                 return result;

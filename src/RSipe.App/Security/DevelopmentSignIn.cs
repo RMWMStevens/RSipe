@@ -1,3 +1,4 @@
+#if DEVELOPMENT_TOOLS
 using Microsoft.AspNetCore.Authentication;
 using RSipe.Lib.Accounts;
 
@@ -61,3 +62,4 @@ public static class DevelopmentSignIn
         IsEssential = true,
     };
 }
+#endif

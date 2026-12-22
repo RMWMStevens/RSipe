@@ -97,6 +97,22 @@ public sealed class LoginPartsTests
     }
 
     [Fact]
+    public void RequestLimits_CleanUpAfterHours_KeepsAKeyOfADailyLimit()
+    {
+        var clock = new TestClock();
+        var limits = new RequestLimits(clock);
+        Assert.Null(limits.TryCount("code:a", 1, TimeSpan.FromDays(1)));
+        clock.Advance(TimeSpan.FromHours(23));
+        // More than 10,000 keys build up, so one of these calls cleans up.
+        for (var key = 0; key <= 10_001; key++)
+        {
+            Assert.Null(limits.TryCount($"product:{key}", 1, TimeSpan.FromMinutes(1)));
+        }
+
+        Assert.Equal(TimeSpan.FromHours(1), limits.WaitFor("code:a", 1, TimeSpan.FromDays(1)));
+    }
+
+    [Fact]
     public void MailSettings_NameWhatIsMissing()
     {
         var settings = new SmtpMailOptions { Host = "smtp.example.com", From = "rsipe@example.com" };

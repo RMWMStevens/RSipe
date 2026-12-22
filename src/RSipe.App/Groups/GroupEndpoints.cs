@@ -49,7 +49,7 @@ public static class GroupEndpoints
         TypedResults.Json(await groups.InvitationsAsync(Members.Id(context.User), cancellationToken), RSipeJsonContext.Default.GroupInvitationArray);
 
     private static async Task<IResult> AcceptAsync(int id, HttpContext context, GroupOrchestrator groups, ILoggerFactory loggers, CancellationToken cancellationToken) =>
-        Respond(await groups.AcceptAsync(id, Members.Id(context.User), cancellationToken), id, "accept", loggers);
+        Respond(context, await groups.AcceptAsync(id, Members.Id(context.User), cancellationToken), id, "accept", loggers);
 
     private static async Task<IResult> GetPeopleFoodRulesAsync(int id, HttpContext context, FoodRulesOrchestrator food, ILoggerFactory loggers, CancellationToken cancellationToken) =>
         await food.GetGroupPartAsync(Members.Id(context.User), id, cancellationToken) is { } part
@@ -60,14 +60,14 @@ public static class GroupEndpoints
         TypedResults.Json(await groups.MemberNamesAsync(cancellationToken), RSipeJsonContext.Default.GroupMemberNameArray);
 
     private static async Task<IResult> GetAsync(int id, HttpContext context, GroupOrchestrator groups, ILoggerFactory loggers, CancellationToken cancellationToken) =>
-        Respond(await groups.GetAsync(id, Members.Id(context.User), cancellationToken), id, "read", loggers);
+        Respond(context, await groups.GetAsync(id, Members.Id(context.User), cancellationToken), id, "read", loggers);
 
     private static async Task<IResult> CreateAsync(HttpContext context, GroupOrchestrator groups, ILoggerFactory loggers, CancellationToken cancellationToken)
     {
         var request = await JsonBody.ReadAsync(context.Request, RSipeJsonContext.Default.GroupRequest, cancellationToken);
         return request is null
             ? BodyRejected(loggers, null, "a group")
-            : Respond(await groups.CreateAsync(Members.Id(context.User), request, cancellationToken), null, "create", loggers);
+            : Respond(context, await groups.CreateAsync(Members.Id(context.User), request, cancellationToken), null, "create", loggers);
     }
 
     private static async Task<IResult> RenameAsync(int id, HttpContext context, GroupOrchestrator groups, ILoggerFactory loggers, CancellationToken cancellationToken)
@@ -75,7 +75,7 @@ public static class GroupEndpoints
         var request = await JsonBody.ReadAsync(context.Request, RSipeJsonContext.Default.GroupRequest, cancellationToken);
         return request is null
             ? BodyRejected(loggers, id, "a group")
-            : Respond(await groups.RenameAsync(id, Members.Id(context.User), request, cancellationToken), id, "rename", loggers);
+            : Respond(context, await groups.RenameAsync(id, Members.Id(context.User), request, cancellationToken), id, "rename", loggers);
     }
 
     private static async Task<IResult> AddMemberAsync(int id, HttpContext context, GroupOrchestrator groups, ILoggerFactory loggers, CancellationToken cancellationToken)
@@ -83,7 +83,7 @@ public static class GroupEndpoints
         var request = await JsonBody.ReadAsync(context.Request, RSipeJsonContext.Default.AddMemberRequest, cancellationToken);
         return request is null
             ? BodyRejected(loggers, id, "a member to add")
-            : Respond(await groups.AddMemberAsync(id, Members.Id(context.User), request.UserId, cancellationToken), id, "add member", loggers);
+            : Respond(context, await groups.AddMemberAsync(id, Members.Id(context.User), request.UserId, cancellationToken), id, "add member", loggers);
     }
 
     private static async Task<IResult> RemoveMemberAsync(int id, int userId, HttpContext context, GroupOrchestrator groups, ILoggerFactory loggers, CancellationToken cancellationToken) =>
@@ -139,10 +139,14 @@ public static class GroupEndpoints
         }
     }
 
-    private static IResult Respond(GroupResult result, int? id, string action, ILoggerFactory loggers)
+    private static IResult Respond(HttpContext context, GroupResult result, int? id, string action, ILoggerFactory loggers)
     {
         switch (result.Outcome)
         {
+            case GroupOutcome.TooMany:
+                loggers.CreateLogger(LogCategory).LogWarning("Group {GroupId}: {Action} refused, the member is over the daily limit", id, action);
+                RequestInfo.SetRetryAfter(context, result.Wait);
+                return TypedResults.Problem(statusCode: StatusCodes.Status429TooManyRequests);
             case GroupOutcome.Ok:
                 return TypedResults.Json(result.Group, RSipeJsonContext.Default.GroupSummary);
             case GroupOutcome.Created:

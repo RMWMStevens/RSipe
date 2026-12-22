@@ -1,5 +1,7 @@
+using Microsoft.Extensions.DependencyInjection;
 using RSipe.App.Login;
 using RSipe.App.Tests.Support;
+using RSipe.DAL.Entities;
 
 namespace RSipe.App.Tests;
 
@@ -39,32 +41,33 @@ public sealed class SignInLimitsTests : SignInBase
     }
 
     [Fact]
-    public async Task AskCode_ElevenFromOneClientAddressInAnHour_Returns429()
+    public async Task AskCode_SeventhFromOneClientAddressInADay_Returns429()
     {
         var client = _app.NewClient("198.51.100.7");
-        for (var i = 0; i < SignInOrchestrator.CodeRequestsPerHour; i++)
+        for (var i = 0; i < SignInOrchestrator.CodeRequestsPerDay; i++)
         {
             Assert.Equal(HttpStatusCode.Accepted, (await client.AskCodeAsync($"person{i}@example.com")).StatusCode);
         }
 
-        var eleventh = await client.AskCodeAsync("person-eleven@example.com");
-        Assert.Equal(HttpStatusCode.TooManyRequests, eleventh.StatusCode);
+        var seventh = await client.AskCodeAsync("person-seven@example.com");
+        Assert.Equal(HttpStatusCode.TooManyRequests, seventh.StatusCode);
+        Assert.Equal(TimeSpan.FromDays(1), seventh.Headers.RetryAfter?.Delta);
 
-        _app.Clock.Advance(TimeSpan.FromHours(1));
-        Assert.Equal(HttpStatusCode.Accepted, (await client.AskCodeAsync("person-eleven@example.com")).StatusCode);
+        _app.Clock.Advance(TimeSpan.FromDays(1));
+        Assert.Equal(HttpStatusCode.Accepted, (await client.AskCodeAsync("person-seven@example.com")).StatusCode);
     }
 
     // One connection usually gets a whole IPv6 /64, so its addresses share the limit.
     [Fact]
     public async Task AskCode_IPv6AddressesOfOneNetwork_ShareTheLimit()
     {
-        for (var i = 1; i <= SignInOrchestrator.CodeRequestsPerHour; i++)
+        for (var i = 1; i <= SignInOrchestrator.CodeRequestsPerDay; i++)
         {
             Assert.Equal(HttpStatusCode.Accepted, (await _app.NewClient($"2001:db8:5:6::{i:x}").AskCodeAsync($"person{i}@example.com")).StatusCode);
         }
 
-        var sameNetwork = await _app.NewClient("2001:db8:5:6:ffff::1").AskCodeAsync("person-eleven@example.com");
-        var otherNetwork = await _app.NewClient("2001:db8:5:7::1").AskCodeAsync("person-twelve@example.com");
+        var sameNetwork = await _app.NewClient("2001:db8:5:6:ffff::1").AskCodeAsync("person-seven@example.com");
+        var otherNetwork = await _app.NewClient("2001:db8:5:7::1").AskCodeAsync("person-eight@example.com");
 
         Assert.Equal(HttpStatusCode.TooManyRequests, sameNetwork.StatusCode);
         Assert.Equal(HttpStatusCode.Accepted, otherNetwork.StatusCode);
@@ -96,9 +99,94 @@ public sealed class SignInLimitsTests : SignInBase
 
         Assert.Equal(HttpStatusCode.TooManyRequests, member.StatusCode);
         Assert.Equal(HttpStatusCode.TooManyRequests, stranger.StatusCode);
-        Assert.Equal(TimeSpan.FromHours(1), member.Headers.RetryAfter?.Delta);
+        // Codes stop at 8 mails, so the third of the 10 must be a day old.
+        var wait = TimeSpan.FromHours(1) + TimeSpan.FromMinutes(2);
+        Assert.Equal(wait, member.Headers.RetryAfter?.Delta);
 
-        _app.Clock.Advance(TimeSpan.FromHours(1));
+        _app.Clock.Advance(wait);
         Assert.Equal(HttpStatusCode.Accepted, (await _app.NewClient().AskCodeAsync(Mia)).StatusCode);
     }
+
+    [Fact]
+    public async Task AskCode_TwoKnownAddressesFromManyClients_LeaveAThirdMemberAbleToSignIn()
+    {
+        await _app.AddMemberAsync("Bas", "bas@example.com");
+        await _app.AddMemberAsync("Noor", "noor@example.com");
+        // Mia gets her 5 codes of the day. Bas gets 2, then 7 mails are out and his third would be above 6.
+        foreach (var (email, codes) in new[] { (Mia, SignInOrchestrator.CodesPerDay), ("bas@example.com", 2) })
+        {
+            for (var i = 1; i <= codes; i++)
+            {
+                Assert.Equal(HttpStatusCode.Accepted, (await _app.NewClient().AskCodeAsync(email)).StatusCode);
+                await _app.Mail.WaitForAsync(email, i);
+                _app.Clock.Advance(TimeSpan.FromMinutes(2));
+            }
+        }
+
+        Assert.Equal(HttpStatusCode.TooManyRequests, (await _app.NewClient().AskCodeAsync("bas@example.com")).StatusCode);
+
+        Assert.Equal(HttpStatusCode.Accepted, (await _app.NewClient().AskCodeAsync("noor@example.com")).StatusCode);
+        await _app.Mail.WaitForAsync("noor@example.com");
+    }
+
+    [Theory]
+    [InlineData(Mia)]
+    [InlineData(Stranger)]
+    public async Task AskCode_ARepeatedAddress_Returns429FromSixMails_MemberOrNot(string email)
+    {
+        for (var i = 0; i < MailBudget.RepeatAfter; i++)
+        {
+            Assert.Equal(HttpStatusCode.Accepted, (await _app.NewClient().AskCodeAsync(email)).StatusCode);
+            _app.Clock.Advance(TimeSpan.FromMinutes(2));
+        }
+        await RunQueuedWorkAsync();
+        // A member's own codes are mails too.
+        await AddMailsAsync(MailBudget.RepeatCodeMailLimit - _app.Mail.Sent.Count);
+
+        Assert.Equal(HttpStatusCode.TooManyRequests, (await _app.NewClient().AskCodeAsync(email)).StatusCode);
+        Assert.Equal(HttpStatusCode.Accepted, (await _app.NewClient().AskCodeAsync("new@example.com")).StatusCode);
+    }
+
+    // The mail goes out after the answer, so the send checks the address's limit again.
+    [Fact]
+    public async Task AskCode_MailsSentBetweenTheAnswerAndTheSend_StopTheMailAtTheSameLimit()
+    {
+        for (var i = 1; i <= MailBudget.RepeatAfter; i++)
+        {
+            await _app.NewClient().AskCodeAsync(Mia);
+            await _app.Mail.WaitForAsync(Mia, i);
+            _app.Clock.Advance(TimeSpan.FromMinutes(2));
+        }
+
+        var gate = new TaskCompletionSource();
+        _app.Services.GetRequiredService<BackgroundWork>().Enqueue((_, _) => gate.Task);
+        Assert.Equal(HttpStatusCode.Accepted, (await _app.NewClient().AskCodeAsync(Mia)).StatusCode);
+        await AddMailsAsync(MailBudget.RepeatCodeMailLimit - MailBudget.RepeatAfter);
+        gate.SetResult();
+        await RunQueuedWorkAsync();
+
+        Assert.Equal(MailBudget.RepeatAfter, _app.Mail.Sent.Count);
+    }
+
+    // Returns once the background runner has done everything queued before this call.
+    private Task RunQueuedWorkAsync()
+    {
+        var done = new TaskCompletionSource();
+        _app.Services.GetRequiredService<BackgroundWork>().Enqueue((_, _) =>
+        {
+            done.SetResult();
+            return Task.CompletedTask;
+        });
+        return done.Task.WaitAsync(TimeSpan.FromSeconds(10), Token);
+    }
+
+    private Task<int> AddMailsAsync(int count) =>
+        _app.WithDatabaseAsync(async database =>
+        {
+            for (var i = 0; i < count; i++)
+            {
+                database.SentMails.Add(new SentMail { Kind = SentMailKind.Invite, SentAt = _app.Clock.GetUtcNow().UtcDateTime });
+            }
+            return await database.SaveChangesAsync(Token);
+        });
 }
