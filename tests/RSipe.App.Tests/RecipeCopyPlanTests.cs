@@ -59,4 +59,19 @@ public sealed class RecipeCopyPlanTests
 
         Assert.Equal(fetched, plan.Fetch.Contains(1));
     }
+
+    [Theory]
+    [InlineData(20, 0, true)]
+    [InlineData(0, 20, true)]
+    [InlineData(20, 10, true)]
+    [InlineData(10, 20, true)]
+    [InlineData(20, 20, false)]
+    public void Of_NotesStampOfTheListIsNotTheCopys_FetchesTheCopyAgain(long listed, long copyStamp, bool fetched)
+    {
+        // A note that was added, saved, hidden or deleted: the stamp goes up or down.
+        var summary = Summary(1) with { NotesStamp = listed };
+        var plan = RecipeCopyPlan.Of([summary], new Dictionary<int, RecipeCopyInfo> { [1] = new(1, false, NotesStamp: copyStamp) });
+
+        Assert.Equal(fetched, plan.Fetch.Contains(1));
+    }
 }

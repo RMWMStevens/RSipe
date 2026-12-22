@@ -29,6 +29,10 @@ namespace RSipe.Lib.Recipes;
 /// "Suggested" order sorts on it. Not in the copy of the list kept on the device, like <paramref name="BreaksRules"/>.
 /// </param>
 /// <param name="Seasons">The seasons and special days the recipe fits; the cards do not show them.</param>
+/// <param name="NotesStamp">
+/// <see cref="PersonalNoteRules.Stamp(IEnumerable{PersonalNote})"/> of the notes the caller reads on the recipe. Not in the copy of the list
+/// kept on the device, like <paramref name="Version"/>.
+/// </param>
 public sealed record RecipeSummary(
     int Id,
     string Name,
@@ -52,7 +56,8 @@ public sealed record RecipeSummary(
     int DishPhotoHeight = 0,
     bool FitsWithSwaps = false,
     int Dislikes = 0,
-    RecipeSeasons Seasons = RecipeSeasons.None)
+    RecipeSeasons Seasons = RecipeSeasons.None,
+    [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)] long NotesStamp = 0)
 {
     /// <summary>
     /// Returns the name a reader in <paramref name="language"/> (<c>nl</c> or <c>en</c>) sees: the machine translation of the name

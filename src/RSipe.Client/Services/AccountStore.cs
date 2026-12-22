@@ -119,11 +119,15 @@ public sealed class AccountStore(
 
     public void SignedIn(Me me)
     {
-        // Another member without a sign-out in between, such as after a sign-in link: the unsent work was not theirs.
+        // Another member without a sign-out in between, such as after a sign-in link: the unsent work was not theirs, and the
+        // recipes kept in memory and on the device hold their personal notes.
         if (MemberId is { } last && last != me.Id)
         {
             device.Clear();
             ingredients.Clear();
+            memory.Clear();
+            // Not awaited: the copies refuse a write from before this call at once (RecipeCopyStore.Epoch).
+            _ = copies.ClearAsync();
         }
 
         device.TakeBack(me.Id);

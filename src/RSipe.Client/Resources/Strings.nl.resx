@@ -418,7 +418,7 @@
     <value>Je account verwijderen</value>
   </data>
   <data name="DeleteAccountText" xml:space="preserve">
-    <value>Dit haalt je naam en e-mailadres uit RSipe en logt je overal uit. Je gepubliceerde recepten en de varianten die je toevoegde blijven, met "oud-lid" als maker. Je concepten, voedselregels, wat je vastmaakte, je weekplanning, de lijst van recepten die je opende en je groepslidmaatschappen worden verwijderd.</value>
+    <value>Dit haalt je naam en e-mailadres uit RSipe en logt je overal uit. Je gepubliceerde recepten en de varianten die je toevoegde blijven, met "oud-lid" als maker. Je concepten, voedselregels, wat je vastmaakte, je notities, je weekplanning, de lijst van recepten die je opende en je groepslidmaatschappen worden verwijderd.</value>
   </data>
   <data name="DeleteAccountLink" xml:space="preserve">
     <value>Mijn account verwijderen</value>
@@ -440,6 +440,9 @@
   </data>
   <data name="DeleteFactPins" xml:space="preserve">
     <value>Je vastgemaakte recepten, de recepten die je aan je eigen recepten toevoegde en de lijst van recepten die je opende, worden verwijderd. De recepten zelf blijven.</value>
+  </data>
+  <data name="DeleteFactNotes" xml:space="preserve">
+    <value>Je notities bij recepten worden verwijderd.</value>
   </data>
   <data name="DeleteFactGroups" xml:space="preserve">
     <value>Je verlaat al je groepen. Een groep waar niemand anders in zit, wordt verwijderd.</value>

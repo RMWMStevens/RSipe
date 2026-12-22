@@ -1,0 +1,57 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype">
+    <value>text/microsoft-resx</value>
+  </resheader>
+  <resheader name="version">
+    <value>2.0</value>
+  </resheader>
+  <resheader name="reader">
+    <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <resheader name="writer">
+    <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <data name="Add" xml:space="preserve">
+    <value>Add a note</value>
+  </data>
+  <data name="Yours" xml:space="preserve">
+    <value>Your note</value>
+  </data>
+  <data name="OnPaper" xml:space="preserve">
+    <value>Note</value>
+  </data>
+  <data name="From" xml:space="preserve">
+    <value>Note from {0}</value>
+  </data>
+  <data name="Edit" xml:space="preserve">
+    <value>Edit your note</value>
+  </data>
+  <data name="Who" xml:space="preserve">
+    <value>Who sees this?</value>
+  </data>
+  <data name="OnlyMe" xml:space="preserve">
+    <value>Only me</value>
+  </data>
+  <data name="MyGroups" xml:space="preserve">
+    <value>My groups</value>
+  </data>
+  <data name="OnlyYouSee" xml:space="preserve">
+    <value>Only you see this.</value>
+  </data>
+  <data name="GroupsSee" xml:space="preserve">
+    <value>The people in your groups see this, with your name.</value>
+  </data>
+  <data name="DeleteAsk" xml:space="preserve">
+    <value>Delete your note?</value>
+  </data>
+  <data name="Gone" xml:space="preserve">
+    <value>This recipe no longer exists.</value>
+  </data>
+  <data name="SaveFailed" xml:space="preserve">
+    <value>The note could not be saved. Try again.</value>
+  </data>
+  <data name="DeleteFailed" xml:space="preserve">
+    <value>The note could not be deleted. Try again.</value>
+  </data>
+</root>

@@ -62,9 +62,27 @@ public sealed class RecipeCopyStoreTests
     }
 
     [Fact]
+    public async Task PutAsync_RecipeWithNotes_KeepsThemAndListsTheirStamp()
+    {
+        // Times this late make the sum of three wrap, so the stamp comes out negative.
+        var late = new DateTime(9999, 1, 1);
+        var notes = new[]
+        {
+            new PersonalNote(null, "Less salt", false, late), new PersonalNote("Bas", "More", true, late), new PersonalNote("Dirk", "Stir", true, late),
+        };
+
+        await _store.PutAsync(RecipeKit.Details(5) with { Notes = notes }, _store.Epoch);
+
+        Assert.Equal(notes, (await _store.GetAsync(5))!.Notes);
+        var stamp = (await _store.ListAsync())[5].NotesStamp;
+        Assert.Equal(PersonalNoteRules.Stamp(notes), stamp);
+        Assert.True(stamp < 0);
+    }
+
+    [Fact]
     public async Task ListAsync_CopyOfAnotherFormat_CountsAsOlderThanAnyVersion()
     {
-        await _backend.PutAsync(5, 9, true, RecipeCopyStore.Format + 1, "", "", 2, "{}");
+        await _backend.PutAsync(5, 9, true, RecipeCopyStore.Format + 1, "", "", 2, 0, "{}");
 
         var listed = await _store.ListAsync();
 
@@ -75,7 +93,7 @@ public sealed class RecipeCopyStoreTests
     public async Task GetAsync_CopyOfAnotherFormat_IsNull()
     {
         var json = System.Text.Json.JsonSerializer.Serialize(RecipeKit.Details(5), RSipe.Lib.RSipeJsonContext.Default.RecipeDetails);
-        await _backend.PutAsync(5, 9, false, RecipeCopyStore.Format + 1, "", "", 0, json);
+        await _backend.PutAsync(5, 9, false, RecipeCopyStore.Format + 1, "", "", 0, 0, json);
 
         Assert.Null(await _store.GetAsync(5));
 
@@ -94,7 +112,7 @@ public sealed class RecipeCopyStoreTests
     [Fact]
     public async Task GetAsync_DamagedCopy_IsNullAndGoesSoTheNextSyncFetchesItAgain()
     {
-        await _backend.PutAsync(5, 1, false, RecipeCopyStore.Format, "", "", 0, "{not json");
+        await _backend.PutAsync(5, 1, false, RecipeCopyStore.Format, "", "", 0, 0, "{not json");
 
         Assert.Null(await _store.GetAsync(5));
 

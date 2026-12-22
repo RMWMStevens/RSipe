@@ -51,6 +51,12 @@ public partial class CookingPage
             // What is on screen is the server's recipe too, or the server can't be reached: it stays, at the cook's place.
             _outcome = ApiOutcome.Ok;
             _fromCopy = result.FromCopy || result.Value is null;
+            // The server's notes all the same: a groupmate's note may be newer than the kept recipe.
+            if (!result.FromCopy && result.Value is { } answer)
+            {
+                _notes = answer.Notes;
+            }
+
             StateHasChanged();
         }
         else
@@ -75,6 +81,7 @@ public partial class CookingPage
     private bool Open(RecipeDetails source, int? variationNumber)
     {
         _source = source;
+        _notes = source.Notes;
         var recipe = Translations.View(source);
 
         var variation = RecipeVariations.Pick(variationNumber, recipe);

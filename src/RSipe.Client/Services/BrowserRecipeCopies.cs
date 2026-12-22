@@ -1,3 +1,4 @@
+using System.Globalization;
 using System.Runtime.InteropServices.JavaScript;
 
 namespace RSipe.Client.Services;
@@ -26,10 +27,11 @@ public sealed partial class BrowserRecipeCopies : IRecipeCopyBackend
         return await Get(id, format);
     }
 
-    public async Task PutAsync(int id, int version, bool translated, int format, string dishPhoto, string boxPhoto, int contentStamp, string json)
+    public async Task PutAsync(int id, int version, bool translated, int format, string dishPhoto, string boxPhoto, int contentStamp, long notesStamp, string json)
     {
         await LoadAsync();
-        await Put(id, version, translated, format, dishPhoto, boxPhoto, contentStamp, json);
+        // As text: a JavaScript number drops the last digits of a long.
+        await Put(id, version, translated, format, dishPhoto, boxPhoto, contentStamp, notesStamp.ToString(CultureInfo.InvariantCulture), json);
     }
 
     public async Task RemoveAsync(int id)
@@ -83,7 +85,7 @@ public sealed partial class BrowserRecipeCopies : IRecipeCopyBackend
     private static partial Task<string?> Get(int id, int format);
 
     [JSImport("put", Module)]
-    private static partial Task Put(int id, int version, bool translated, int format, string dish, string box, int contentStamp, string json);
+    private static partial Task Put(int id, int version, bool translated, int format, string dish, string box, int contentStamp, string notesStamp, string json);
 
     [JSImport("remove", Module)]
     private static partial Task Remove(int id);

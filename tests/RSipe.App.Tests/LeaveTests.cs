@@ -96,6 +96,7 @@ public sealed class LeaveTests : IAsyncLifetime
                 new RecipeView { RecipeId = recipe, UserId = _miaId, Day = new DateOnly(2026, 12, 3), LastOpenedAt = now },
                 new RecipePin { RecipeId = recipe, UserId = _miaId, PinnedAt = now },
                 new RecipeAdd { RecipeId = recipe, UserId = _miaId, AddedAt = now },
+                new RecipeNote { RecipeId = recipe, UserId = _miaId, Text = "Less salt.", UpdatedAt = now },
                 new ImportJob { UserId = _miaId, PhotoCount = 1, CreatedAt = now },
                 new GroupMember { GroupId = group.Id, UserId = _miaId, AddedAt = now, AcceptedAt = now },
                 new PlannedMeal { OwnerId = _miaId, RecipeId = recipe, Day = new DateOnly(2026, 12, 3), Days = 1, People = 1, Servings = 1, CreatedAt = now },

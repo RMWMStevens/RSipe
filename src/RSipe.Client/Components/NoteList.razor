@@ -1,0 +1,11 @@
+@* Notes on a recipe, read only: all of them in cooking mode, those of others on the recipe page. *@
+
+@for (var index = 0; index < Notes.Count; index++)
+{
+    <NoteCard @key="index" Note="Notes[index]" HeadingId="@($"note-{index}")" />
+}
+
+@code {
+    [Parameter, EditorRequired]
+    public IReadOnlyList<PersonalNote> Notes { get; set; } = default!;
+}

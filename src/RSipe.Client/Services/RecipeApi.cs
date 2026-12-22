@@ -17,7 +17,7 @@ namespace RSipe.Client.Services;
 /// so a page can show the right text for each outcome. Scoped like the HttpClient it uses.
 /// </summary>
 /// <remarks>
-/// A call that changes a recipe (a save, a publish, a delete, a pin, an unpin, an add, a removal of an add, a photo, a contributed variation) drops the recipe from
+/// A call that changes a recipe (a save, a publish, a delete, a pin, an unpin, an add, a removal of an add, a photo, a contributed variation, a personal note) drops the recipe from
 /// <paramref name="memory"/> once it is done, also when it failed: the server may have applied it. A call that can change which
 /// ingredients the member sees (a recipe create, save, publish or delete, a contributed variation) drops the ingredient list
 /// in memory the same way (<see cref="KeptIngredients.DropAfterAsync"/>).
@@ -73,6 +73,15 @@ public sealed class RecipeApi(HttpClient http, ILogger<RecipeApi> logger, Recipe
     public Task<ApiResult<bool>> CloseReplacedAsync(int id) => ChangeAsync(id, SendAsync<bool>(() => http.DeleteAsync(RecipePaths.Replaced(id)), typeInfo: null));
 
     public Task<ApiResult<bool>> RemoveAddAsync(int id) => ChangeAsync(id, SendAsync<bool>(() => http.DeleteAsync(RecipePaths.Add(id)), typeInfo: null));
+
+    /// <summary>Saves the member's note on the recipe. Ok carries the notes the member reads on it.</summary>
+    public Task<ApiResult<PersonalNote[]>> SaveNoteAsync(int id, PersonalNoteSave note) => ChangeAsync(id, SendAsync(
+        () => http.PutAsync(RecipePaths.Note(id), JsonContent.Create(note, RSipeJsonContext.Default.PersonalNoteSave)),
+        RSipeJsonContext.Default.PersonalNoteArray));
+
+    /// <summary>Deletes the member's note on the recipe. Ok carries the notes the member reads on it.</summary>
+    public Task<ApiResult<PersonalNote[]>> DeleteNoteAsync(int id) =>
+        ChangeAsync(id, SendAsync(() => http.DeleteAsync(RecipePaths.Note(id)), RSipeJsonContext.Default.PersonalNoteArray));
 
     /// <summary>
     /// Sends the photo the browser holds under <paramref name="handle"/> (<see cref="PhotoScript"/>) as the

@@ -33,6 +33,8 @@ public static class RecipeEndpoints
         recipes.MapDelete("{id:int}/replaced", CloseReplacedAsync);
         recipes.MapPut("{id:int}/add", AddAsync);
         recipes.MapDelete("{id:int}/add", RemoveAddAsync);
+        recipes.MapPut("{id:int}/note", SaveNoteAsync);
+        recipes.MapDelete("{id:int}/note", DeleteNoteAsync);
         recipes.MapGet("variations", MyVariationsAsync);
         recipes.MapPost("{id:int}/variations", AddVariationAsync);
         recipes.MapPut("{id:int}/variations/{variationId:int}", SaveVariationAsync);
@@ -146,6 +148,27 @@ public static class RecipeEndpoints
         await activity.RemoveAddAsync(id, Members.Id(context.User), cancellationToken);
         return TypedResults.NoContent();
     }
+
+    // Both answer the notes the caller reads on the recipe now. The log never gets the text, only the rules it breaks.
+    private static async Task<IResult> SaveNoteAsync(
+        int id, HttpContext context, PersonalNoteOrchestrator notes, ILoggerFactory loggers, CancellationToken cancellationToken)
+    {
+        var save = await JsonBody.ReadAsync(context.Request, RSipeJsonContext.Default.PersonalNoteSave, cancellationToken);
+        if (save is null)
+        {
+            loggers.CreateLogger(LogCategory).LogWarning("Recipe {RecipeId}: body rejected, it is not a note in JSON", id);
+            return TypedResults.Problem(statusCode: StatusCodes.Status400BadRequest, title: "The body is not a note in JSON.");
+        }
+
+        var (outcome, errors, read) = await notes.SaveAsync(id, save, Members.Id(context.User), cancellationToken);
+        return outcome == RecipeOutcome.Ok
+            ? TypedResults.Json(read, RSipeJsonContext.Default.PersonalNoteArray)
+            : Refuse(outcome, errors, id, "save note", loggers);
+    }
+
+    private static async Task<JsonHttpResult<PersonalNote[]>> DeleteNoteAsync(
+        int id, HttpContext context, PersonalNoteOrchestrator notes, CancellationToken cancellationToken) =>
+        TypedResults.Json(await notes.DeleteAsync(id, Members.Id(context.User), cancellationToken), RSipeJsonContext.Default.PersonalNoteArray);
 
     private static async Task<JsonHttpResult<IngredientName[]>> ListIngredientsAsync(
         HttpContext context, RecipeOrchestrator recipes, CancellationToken cancellationToken) =>

@@ -15,7 +15,7 @@ flowchart TD
     Share -->|no| Find["Find page"]
 ```
 
-The server decides: `RecipeOrchestrator.Filter` builds "the members who share a group with the caller" (`Groupmates`) from the accepted rows of `GroupMembers` (both sides must have accepted), and `by=home` and `by=others` use it ([API](search-api.md#api)). A member in two shared groups counts once. A search or filter on either page works inside its set. The cook filter of Find (`GET /api/v1/recipes/cooks`) leaves out the same members, so it offers only people whose recipes are on Find. The start screen keeps its list on the device as before ([Recipes](recipes.md#the-start-screen-and-fast-start)): the next fresh list replaces it, so a change in a group shows when the start screen opens. The device also keeps a full copy of each of these recipes ([Offline recipes](offline-recipes.md)).
+The server decides: `RecipeOrchestrator.Filter` builds "the members who share a group with the caller" (`Groupmates`) from the accepted rows of `GroupMembers` (both sides must have accepted), and `by=home` and `by=others` use it ([API](search-api.md#api)). A member in two shared groups counts once. [Personal notes](personal-notes.md) for "My groups" use the same rule (`GroupmateIds`). A search or filter on either page works inside its set. The cook filter of Find (`GET /api/v1/recipes/cooks`) leaves out the same members, so it offers only people whose recipes are on Find. The start screen keeps its list on the device as before ([Recipes](recipes.md#the-start-screen-and-fast-start)): the next fresh list replaces it, so a change in a group shows when the start screen opens. The device also keeps a full copy of each of these recipes ([Offline recipes](offline-recipes.md)).
 
 ## The pages
 
