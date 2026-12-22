@@ -14,7 +14,7 @@ Every answer from the app carries headers that limit what a browser lets a page 
 | `Cross-Origin-Opener-Policy` | `same-origin` | Always |
 | `Cross-Origin-Resource-Policy` | `same-origin` | Always |
 | `Strict-Transport-Security` | `max-age=31536000` | Only on https |
-| `Cache-Control` | `no-store` | Under `/api`, unless the answer sets its own: API answers read or set the session and hold one member's data. A member's photo sets its own, see [Photos](photos.md#on-the-server) |
+| `Cache-Control` | `no-store` | Under `/api`, unless the answer sets its own: API answers read or set the session and hold one member's data. A member's photo sets its own, see [Photos](photos-server.md#on-the-server) |
 | `X-Robots-Tag` | `noindex` | Every path except `/` |
 
 The camera is allowed only for the app's own pages, to scan a barcode ([Barcode scan](barcode-scan.md)): the landing page, the share pages and the API keep `camera=()`, and no other feature is allowed. The scan makes no request to another site: the server asks Open Food Facts, and the reader's files come from `/scanner/` on the same site, so `connect-src` and `script-src` stay `'self'`.
@@ -46,7 +46,7 @@ The client's `index.html` holds no inline script and no import map (`OverrideHtm
 A page on another site can make the browser send a form post to RSipe, with RSipe's cookies. Three things stop such a call from acting as a member:
 
 - The session cookie `__Host-rsipe-session` is `SameSite=Strict`: the browser sends it only with calls that RSipe's own pages start. The Development sign-in's cookie is `Strict` too.
-- `JsonOnlyFilter` answers 415 to a call that changes data with a body that is not JSON. A form can only post form or text bodies; a JSON body from another site needs the browser to ask RSipe first (a CORS preflight). Two calls take photos instead and check the type themselves, with 415 for any other: the photo upload (`application/vnd.rsipe.photo`, [Photos](photos.md#on-the-server)) and the photo import (`application/vnd.rsipe.import-photos`, [Photo import](photo-import.md)). A form can't send these types either.
+- `JsonOnlyFilter` answers 415 to a call that changes data with a body that is not JSON. A form can only post form or text bodies; a JSON body from another site needs the browser to ask RSipe first (a CORS preflight). Two calls take photos instead and check the type themselves, with 415 for any other: the photo upload (`application/vnd.rsipe.photo`, [Photos](photos-server.md#on-the-server)) and the photo import (`application/vnd.rsipe.import-photos`, [Photo import](photo-import.md)). A form can't send these types either.
 - The app allows no CORS: it sends no `Access-Control-Allow-Origin`, so the browser never lets another site read an answer or send JSON.
 
 So the app needs no antiforgery token. The limits on asking for codes and on sign-in tries are in [Login](login.md#limits).

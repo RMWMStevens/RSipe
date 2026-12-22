@@ -59,7 +59,8 @@ public partial class RecipePage
         _steps = CookingSteps.Of(recipe.StepLayout, _applied.Steps);
         _tips = SwapTips.Of(_applied, [.. _steps.Steps.Select(step => step.Text)]);
         _prepAhead = PrepAhead.Of(_steps);
-        // Matched once per pick: a change of servings only scales the amounts again.
+        // Matched each time this runs (a load, a pick, swaps, food rules or translation changed, a print of a swapped
+        // recipe). A change of servings does not run it: that only scales the amounts again.
         _amounts = StepAmounts.Of([.. _steps.Steps.Select(step => step.Text)], _applied.PlainLines);
     }
 

@@ -1,6 +1,6 @@
 # Navigation and the recipe page top row
 
-Source: the features "Navigation: back button everywhere", "Editor top row: Import beside the title", "Bug list 2026-12-13", "Bug list 2026-12-14", "Seen nearby: UI and accessibility", "Seen nearby: client and app code tidy", "Bug list 2026-12-17", "Recipe page: Make it button and plus menu" (record 16), "Bug list 2026-12-17 (c)" (record 17), "Find buttons side by side and Back on every back button" (record 18), "Bug list 2026-12-19" (records 22 and 23), "Maintenance 2026-12-22" (record 24) and "Bug list docs review 2026-12-22" (record 25), 2026-12-10 to 2026-12-22. Only Roel's decisions are here.
+Source: the features "Navigation: back button everywhere", "Editor top row: Import beside the title", "Bug list 2026-12-13", "Bug list 2026-12-14", "Seen nearby: UI and accessibility", "Seen nearby: client and app code tidy", "Bug list 2026-12-17", "Recipe page: Make it button and plus menu" (record 15), "Bug list 2026-12-17 (c)" (record 16), "Find buttons side by side and Back on every back button" (record 17), "Bug list 2026-12-19" (records 20 and 21) and "Maintenance 2026-12-22" (record 22), 2026-12-10 to 2026-12-22. Only Roel's decisions are here.
 
 ## 1. What does the top bar do when tapped?
 
@@ -77,7 +77,7 @@ Source: the features "Navigation: back button everywhere", "Editor top row: Impo
 
 **Replaced by** [record 9](#9-how-does-the-recipe-pages-top-row-fit-the-pin-button) (2026-12-13): the Edit button says "Edit" ("Bewerken") instead of "Wijzig".
 
-**Replaced by** [record 18](#18-what-do-the-back-buttons-say) (2026-12-17): every back button says "Back".
+**Replaced by** [record 17](#17-what-do-the-back-buttons-say) (2026-12-17): every back button says "Back".
 
 ## 7. Where does the page title sit in the top row?
 
@@ -148,24 +148,11 @@ Source: the features "Navigation: back button everywhere", "Editor top row: Impo
 
 **Why:** the actions belong together. **Undo:** cheap: a wrapper element and its style.
 
-**Replaced by** [record 16](#16-where-do-add-to-shopping-list-and-add-to-week-plan-go-on-the-recipe-page) (2026-12-17), in part: "+" joins Edit and More.
+**Replaced by** [record 15](#15-where-do-add-to-shopping-list-and-add-to-week-plan-go-on-the-recipe-page) (2026-12-17), in part: "+" joins Edit and More.
 
 **Replaces** [record 10](#10-how-does-the-recipe-pages-top-row-fit-share-print-and-pin), in part.
 
-## 12. Which pages block pull-to-refresh?
-
-**Decision:** the pages where a reload loses work or makes no sense block pull-to-refresh: cooking mode, the editor, a contributed variation, the import, the food rules, People (the invite form), and any page while the sign-in form shows. Roel left the choice per page to Claude (2026-12-14, from a line of the plan's Bugs and changes table).
-
-**Alternatives**
-- **Block per page (chosen):** a pull on a read page still shows the newest data; the CSS value `contain` keeps the overscroll glow.
-- Block everywhere: no accidental reload, but no pull to refresh a list either.
-- Keep everywhere: a pull loses the editor's text, the import's photo or the cook's place.
-
-**Why:** an accidental pull must not lose work or restart cooking mode. **Undo:** cheap: one CSS rule and a class on seven pages.
-
-**Note (2026-12-19):** the class is on more pages now, see [App updates](../features/app-updates.md#pull-to-refresh).
-
-## 13. What does the phone's Back button do while a popup menu is open?
+## 12. What does the phone's Back button do while a popup menu is open?
 
 **Decision:** Back closes the More menu and the sort menu and stays on the page. Roel picked "try first, then fix" (2026-12-14, from the autopilot question).
 
@@ -176,9 +163,9 @@ Source: the features "Navigation: back button everywhere", "Editor top row: Impo
 
 **Why:** Back should close an open popup, and the history entry adds no script call at start. **Undo:** cheap: code only.
 
-## 14. Where is the shared code of the More and sort menus built?
+## 13. Where is the shared code of the More and sort menus built?
 
-**Decision:** in the "Seen nearby: client and app code tidy" PR, as one base class, `PopupMenuBase`. It holds the open, close, focus and Back code of the menus of [record 10](#10-how-does-the-recipe-pages-top-row-fit-share-print-and-pin) and [record 13](#13-what-does-the-phones-back-button-do-while-a-popup-menu-is-open) (Roel, 2026-12-14, from the autopilot question).
+**Decision:** in the "Seen nearby: client and app code tidy" PR, as one base class, `PopupMenuBase`. It holds the open, close, focus and Back code of the menus of [record 10](#10-how-does-the-recipe-pages-top-row-fit-share-print-and-pin) and [record 12](#12-what-does-the-phones-back-button-do-while-a-popup-menu-is-open) (Roel, 2026-12-14, from the autopilot question).
 
 **Alternatives**
 - **In this PR (chosen):** Back is kept once for both menus.
@@ -187,7 +174,7 @@ Source: the features "Navigation: back button everywhere", "Editor top row: Impo
 
 **Why:** one place for Back. **Undo:** easy.
 
-## 15. How is the phone's Back on the start screen fixed?
+## 14. How is the phone's Back on the start screen fixed?
 
 **Decision:** stop stacking history entries, and look for the black page on a phone with the app installed (Roel, 2026-12-17, from the autopilot question).
 
@@ -198,7 +185,7 @@ Source: the features "Navigation: back button everywhere", "Editor top row: Impo
 
 **Why:** the black page also shows right after the app opens, so stacking alone does not explain it. **Undo:** easy, code only (`BackLink`, `NavigationHistory`).
 
-## 16. Where do "Add to shopping list" and "Add to week plan" go on the recipe page?
+## 15. Where do "Add to shopping list" and "Add to week plan" go on the recipe page?
 
 **Decision:** into a "+" button in the top row, left of Edit and More, that opens a popup with both (Roel, 2026-12-17, from a note line; alternatives from Roel, 2026-12-18).
 
@@ -212,7 +199,7 @@ Source: the features "Navigation: back button everywhere", "Editor top row: Impo
 
 **Replaces** [record 3 of Shopping list](20261210-shopping-list.md#3-how-do-recipes-get-onto-the-shopping-list), in part.
 
-## 17. In which order are the start screen's buttons?
+## 16. In which order are the start screen's buttons?
 
 **Decision:** from the left: the person button, Filters, Search, New (Roel, 2026-12-17, from a note line; alternatives from Roel, 2026-12-18).
 
@@ -227,7 +214,7 @@ Source: the features "Navigation: back button everywhere", "Editor top row: Impo
 
 **Replaced by** [record 1 of Main navigation](20261222-main-navigation.md#1-where-do-the-main-places-go-on-a-phone) (2026-12-22), in part: the bottom bar.
 
-## 18. What do the back buttons say?
+## 17. What do the back buttons say?
 
 **Decision:** every back button says "Back" ("Terug") with its chevron, and its accessible name names the target, "Back to Recipes" (Roel, 2026-12-17, from a note line: "Back everywhere, unless you can think of a better text or icon").
 
@@ -242,19 +229,9 @@ Source: the features "Navigation: back button everywhere", "Editor top row: Impo
 
 **Replaced by** [record 2 of Main navigation](20261222-main-navigation.md#2-what-is-at-the-top-with-the-bottom-bar) (2026-12-22), in part: the bottom bar.
 
-## 19. Does an open meal form block pull-to-refresh and the automatic update?
+## 18. In which order are the Find page's buttons?
 
-**Decision:** yes: the open meal form of the week plan carries `no-pull-refresh` (Roel, 2026-12-18, from the autopilot question).
-
-**Alternatives**
-- **Block them while the form is open (chosen):** the typed days, people and servings are not lost. The pages keep the pull when no form is open.
-- Design it first: a row in Bugs and changes, the form stays as it is for now.
-
-**Why:** the form lives only in memory, and [record 12](#12-which-pages-block-pull-to-refresh) says such pages block the pull. **Undo:** easy: one class on `WeekMealForm`.
-
-## 20. In which order are the Find page's buttons?
-
-**Decision:** Filters, then search, the start screen's order (Roel, 2026-12-18, from the autopilot question). Builds on [record 17](#17-in-which-order-are-the-start-screens-buttons).
+**Decision:** Filters, then search, the start screen's order (Roel, 2026-12-18, from the autopilot question). Builds on [record 16](#16-in-which-order-are-the-start-screens-buttons).
 
 **Alternatives**
 - **Filters, then search (chosen):** the same two buttons keep their place on both pages.
@@ -263,7 +240,7 @@ Source: the features "Navigation: back button everywhere", "Editor top row: Impo
 
 **Why:** one habit for both pages. **Undo:** easy: move one element in `FindPage.razor`.
 
-## 21. How does the Find title fit at 320 px in Dutch?
+## 19. How does the Find title fit at 320 px in Dutch?
 
 **Decision:** the Dutch title of the Find page says "Zoeken", not "Recepten zoeken"; the button that opens the page keeps its name (Roel, 2026-12-19, in his own words, to a maintenance finding).
 
@@ -274,7 +251,7 @@ Source: the features "Navigation: back button everywhere", "Editor top row: Impo
 
 **Why:** a short title needs no new layout. English stays "Find recipes". **Undo:** easy: one resource value (`FindTitle`).
 
-## 22. What does Back do after the editor saves?
+## 20. What does Back do after the editor saves?
 
 **Decision:** Publish, Save and Save as draft leave the editor's pages out of the history: Back from the recipe goes to the page before the editor (Roel, 2026-12-19, from the autopilot question). Back while editing still steps through page 3, 2 and 1.
 
@@ -285,17 +262,17 @@ Source: the features "Navigation: back button everywhere", "Editor top row: Impo
 
 **Why:** Back after a save must leave the recipe, not reopen a form. **Undo:** easy: client only.
 
-## 23. What does Back do after an import fills the form?
+## 21. What does Back do after an import fills the form?
 
 **Decision:** the Import page is skipped: Back from the new recipe goes to the page before Import (Roel, 2026-12-19, from the autopilot question). Opened by its address, Import is replaced.
 
 **Alternatives**
-- **Skip Import (chosen):** it is a back button whose target is the entry before ([record 15](#15-how-is-the-phones-back-on-the-start-screen-fixed)).
+- **Skip Import (chosen):** it is a back button whose target is the entry before ([record 14](#14-how-is-the-phones-back-on-the-start-screen-fixed)).
 - Keep Import for a second try.
 
 **Why:** an imported draft is one step on. **Undo:** easy: one call.
 
-## 24. Does Back still show the empty New recipe page after a photo import?
+## 22. Does Back still show the empty New recipe page after a photo import?
 
 **Decision:** no (Roel, 2026-12-22, from the autopilot question): after Home, New recipe, Import and sending photos, it goes back one entry and puts the start screen there ([History](../features/history-after-a-save.md#import)). The start screen is then in the history twice.
 
@@ -304,13 +281,3 @@ Source: the features "Navigation: back button everywhere", "Editor top row: Impo
 - Design it first, to also avoid the double start screen.
 
 **Why:** an empty form after the photos were sent is a dead end. **Undo:** easy: one call on the Import page.
-
-## 25. Does the page of a scanned box block the pull and the automatic update?
-
-**Decision:** yes (Roel, 2026-12-22, picked from the docs-against-code review's bugs).
-
-**Alternatives**
-- **Block both (chosen):** typed minutes are not lost. A failed box loads again with "Try again".
-- Leave it: a pull or an update can lose the typed minutes.
-
-**Why:** [record 12](#12-which-pages-block-pull-to-refresh) says a page whose form is only in memory blocks them. **Undo:** easy: one class.

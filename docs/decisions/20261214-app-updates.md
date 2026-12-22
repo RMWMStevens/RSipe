@@ -1,6 +1,6 @@
 # App updates
 
-Source: the features "Apply app update automatically", 2026-12-14, "App update: show that the app is updating", 2026-12-19, and "Speed review: fewer round trips and faster queries", 2026-12-22. Only Roel's decisions are here.
+Source: the features "Apply app update automatically", 2026-12-14, "App update: show that the app is updating", 2026-12-19, and "Speed review: fewer round trips and faster queries", 2026-12-22. Records 8 to 10, on pull-to-refresh, come from "Bug list 2026-12-14", the maintenance pass of 2026-12-18 and "Bug list docs review 2026-12-22". Only Roel's decisions are here.
 
 ## 1. Does a new version apply by itself?
 
@@ -79,3 +79,36 @@ Source: the features "Apply app update automatically", 2026-12-14, "App update: 
 - Download every file again: a simpler service worker.
 
 **Why:** most files do not change between two versions. **Undo:** easy, one function in the service worker.
+
+## 8. Which pages block pull-to-refresh?
+
+**Decision:** the pages where a reload loses work or makes no sense block pull-to-refresh: cooking mode, the editor, a contributed variation, the import, the food rules, People (the invite form), and any page while the sign-in form shows. Roel left the choice per page to Claude (2026-12-14, from a line of the plan's Bugs and changes table).
+
+**Alternatives**
+- **Block per page (chosen):** a pull on a read page still shows the newest data; the CSS value `contain` keeps the overscroll glow.
+- Block everywhere: no accidental reload, but no pull to refresh a list either.
+- Keep everywhere: a pull loses the editor's text, the import's photo or the cook's place.
+
+**Why:** an accidental pull must not lose work or restart cooking mode. **Undo:** cheap: one CSS rule and a class on seven pages.
+
+**Note (2026-12-19):** the class is on more pages now, see [App updates](../features/app-updates.md#pull-to-refresh).
+
+## 9. Does an open meal form block pull-to-refresh and the automatic update?
+
+**Decision:** yes: the open meal form of the week plan carries `no-pull-refresh` (Roel, 2026-12-18, from the autopilot question).
+
+**Alternatives**
+- **Block them while the form is open (chosen):** the typed days, people and servings are not lost. The pages keep the pull when no form is open.
+- Design it first: a row in Bugs and changes, the form stays as it is for now.
+
+**Why:** the form lives only in memory, and [record 8](#8-which-pages-block-pull-to-refresh) says such pages block the pull. **Undo:** easy: one class on `WeekMealForm`.
+
+## 10. Does the page of a scanned box block the pull and the automatic update?
+
+**Decision:** yes (Roel, 2026-12-22, picked from the docs-against-code review's bugs).
+
+**Alternatives**
+- **Block both (chosen):** typed minutes are not lost. A failed box loads again with "Try again".
+- Leave it: a pull or an update can lose the typed minutes.
+
+**Why:** [record 8](#8-which-pages-block-pull-to-refresh) says a page whose form is only in memory blocks them. **Undo:** easy: one class.

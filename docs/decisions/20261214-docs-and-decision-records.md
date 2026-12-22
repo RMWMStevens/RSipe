@@ -1,6 +1,6 @@
 # Docs and decision records
 
-Source: the features "Size scan and decisions into docs/decisions" (2026-12-14) and "Seen nearby: docs size trims and splits" (records 5 and 6, 2026-12-21). Only Roel's decisions are here.
+Source: the features "Size scan and decisions into docs/decisions" (2026-12-14) and "Seen nearby: docs size trims and splits" (records 5 and 6, 2026-12-21) and "Seen nearby: docs and comments" (records 7 and 8, 2026-12-22). Only Roel's decisions are here.
 
 ## 1. Which size limit do the docs pages get?
 
@@ -70,3 +70,26 @@ Source: the features "Size scan and decisions into docs/decisions" (2026-12-14) 
 - Only the four listed: a smaller PR.
 
 **Why:** otherwise a feature PR has to split them. **Undo:** easy, git history holds the old pages.
+
+## 7. How do the full docs indexes get room for new pages?
+
+**Decision:** the limit of `docs/README.md` and `docs/decisions/README.md` goes from 10,000 to 15,000 bytes (Roel, 2026-12-22, from the autopilot question).
+
+**Alternatives**
+- **Raise to 15,000 (chosen, recommended):** one line in `CLAUDE.md` and one in the decisions README, no text goes. A chat that reads an index reads up to 5,000 bytes more.
+- Trim, keep 10,000: drop the Requirements column of the docs index and cut each topic text to about 60 characters. Full again after roughly 10 rows.
+- Both: the most room, but a shorter text makes a topic harder to find.
+
+**Why:** the indexes had 9,997 and 9,990 bytes. Eight commits since 2026-12-14 only trimmed the docs index, and the decisions index grew from 31 to 50 rows in those 8 days. **Undo:** easy, two lines plus a trim.
+
+## 8. Which pages close to the 20,000-byte limit get smaller?
+
+**Decision:** all five: Search, Photos, and the decision pages Navigation, Start speed and Recipes (Roel, 2026-12-22, from the autopilot question).
+
+**Alternatives**
+- **All five (chosen, recommended):** Search and Photos each get a second page. 11 records move to the topic page where they fit better, and get new numbers.
+- Only the four in the review's list: Recipes stays, with 688 bytes left.
+- Only Search and Photos: every record keeps its number, and the three decision pages stay almost full.
+- None now: the feature PR that crosses the limit does the split.
+
+**Why:** all five are less than 1,000 bytes under the limit, as the two extra pages of [record 6](#6-which-docs-pages-does-the-size-trim-split) were. **Undo:** possible, but the record numbers change again.

@@ -50,7 +50,7 @@ On pages 2 and 3 a button often goes away with the thing it changed, which would
 | Variation Remove, then "Keep it" | "Keep it", then that variation's Remove |
 | Remove a variation | The Remove of the variation in its place, else of the one before, else "+ Variation" |
 | Remove a step | The text of the step in its place, else of the one before, else the add button |
-| "Use original"; remove a variation's own step | "Replace step" of the step it replaced or followed, else "Add a step" |
+| "Use the original"; remove a variation's own step | "Replace step {n} for {name}" of the step it replaced or followed, else "+ Step for {name} only" |
 | "Comes after" of a variation's own step | The same select, in the step's new place |
 | "Use it" of the [season suggestion](seasons.md#in-the-editor) | Page 1: the picked chip. Page 3: the text "Season: …" in its place |
 

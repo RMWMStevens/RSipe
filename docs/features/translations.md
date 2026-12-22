@@ -19,7 +19,7 @@ flowchart LR
 - **Recipe page:** the name, description, section headings, line notes, steps, the author's variations and the contributed variations come in the reader's language. The note sits under the description, with a button "Show original" that switches the page to the original and back ("Show translation"). The choice is kept per recipe for the app session (`TranslationChoice`) and ends with it. Print uses what the page shows; the button is not printed ([Printing](printing.md)).
 - **Cooking mode, shopping list and week plan:** all follow the choice made for the recipe. Cooking mode has the same note and button on the ingredients screen, under the ingredients. The shopping and week pages use the recipe's name in the same language.
 - **The `lang` attribute (WCAG 3.1.2, [record 5](../decisions/20261214-translations.md#5-where-is-recipe-text-marked-with-its-language)):** recipe text in another language than the page's carries `lang`, once per recipe or name: the name, description, section headings, line notes and steps of the recipe page (and print), cooking mode and the share page; the names on cards and in the variation picker. A translated copy, a text that matches the page's language and a recipe with no language have none (`RecipeText.LangFor`, `LangOf`, `NameLang`, `VariationLang`, `ContributedNameLang`; `SharePageRenderer.LangAttribute`). The own steps of a picked contributed variation, their label and its name in the cooking header have that variation's language. Ingredient names and the app's own words follow the page; the amounts and a swapped word inside a step sit within the step's `lang`. A translated copy can still hold an original text with no translation yet (below): the page's language applies to it until the next translation try.
-- **Recipe list:** a card shows the recipe's name in the reader's language when a translation exists. The search also matches that name (see [Search and filters](search.md)).
+- **Recipe list:** a card shows the recipe's name in the reader's language when a translation exists. The search also matches that name (see [how a search is matched](search-api.md#how-a-search-is-matched)).
 - **A text that changed after the translation:** until the sweep has translated the new text, the reader sees the original text, and the other texts stay translated.
 - **Contributed variations:** a variation keeps its own language. A Dutch variation of an English recipe reads Dutch to a Dutch reader and is translated for an English reader. The editor of a contributed variation shows the original texts, because the fit check works on them (see [Contributed variations](contributed-variations.md)).
 - **Share page:** `/r/{code}` shows the translation when the browser's language (the `Accept-Language` header) is the other language. A line under the description says "Machine translated" with a link "Show original" (`?original=1`). The original view says "Original text" with a link "Show translation". The page has no script. See [Share links](share-links.md).
@@ -89,7 +89,7 @@ sequenceDiagram
 
 ## Decisions
 
-The choices behind the translations are in [Recipe translations](../decisions/20261214-translations.md). The recipe's language is record 13 of [Recipes and ingredients](../decisions/20261207-recipes.md#13-who-sets-the-language-of-a-recipe).
+The choices behind the translations are in [Recipe translations](../decisions/20261214-translations.md). The recipe's language is [record 11 of Language](../decisions/20261207-language.md#11-who-sets-the-language-of-a-recipe).
 
 ## Files
 

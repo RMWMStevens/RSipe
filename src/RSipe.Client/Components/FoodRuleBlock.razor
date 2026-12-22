@@ -2,8 +2,9 @@
 @inject IStringLocalizer<FoodStrings> Food
 
 @* The warning block above the ingredients: what to leave out and why, what to check, and what the member
-   doesn't like. Collapsible, and open while a line is avoided. It is text and an icon, never colour alone, and
-   it is left out of print: the rules can hold health data, and a printed page is often handed on.
+   doesn't like. Collapsible, and it starts open while a line is avoided or swapped, the swaps are turned off, or a
+   person eating is not checked. It is text and an icon, never colour alone, and it is left out of print: the rules
+   can hold health data, and a printed page is often handed on.
    Docs: docs/features/food-rules.md. *@
 
 @if (!Report.IsEmpty || Report.HasGaps || Swapped.Count > 0 || SwapsAvailable)

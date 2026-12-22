@@ -16,7 +16,7 @@ stateDiagram-v2
     FromDevice --> Off: 404
     FromDevice --> FromDevice: server error or no answer, asked again
     SignedOut --> SignedIn: code verified
-    SignedIn --> SignedOut: sign out, delete, or any 401
+    SignedIn --> SignedOut: sign out, delete, or a 401 that ends the session
 ```
 
 - `AccountStore` keeps the state in `localStorage` as plain text (`rsipe.account`): `off`, `out` (signed out, the offline copies cleared cleanly), `out-uncleared` (signed out, a clear failed), or `in`, the role, the member id and the name on four lines (an older entry has no id line: it reads as signed in, with the id unknown until `/api/v1/me` answers). `MainLayout` reads it before the first render, so the header's account button and the start screen are right at once, and starts `AccountRefresh`, which asks `GET /api/v1/me` after it ([Fast start](../fast-start.md), rules 3 to 6). The email address stays in memory. `AccountStore.MemberId` is the id from `/api/v1/me`, else the one on the device, else null: a page that offers an action on a person asks it, and offers none while it is null (the [group page](groups.md) has no Remove on any row then, as the People page has none).

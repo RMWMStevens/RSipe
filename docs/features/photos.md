@@ -54,46 +54,13 @@ sequenceDiagram
     API-->>Script: 200 and the photo's name and sizes
 ```
 
+What the server does with the upload, the box photo from Open Food Facts, the files and the sweep: [Photos on the server](photos-server.md).
+
 ### In the browser
 
 `wwwroot/js/photo.js` does the work that .NET can't: it decodes the file through an `<img>`, which draws a photo upright by its orientation tag in every browser the app supports, and scales it on a canvas. The large version has its longer edge at most 1600 px and at most 800 KiB; the small one 320 px and 120 KiB. The JPEG quality steps down from 0.85 to 0.35, and when even that is too large, the picture shrinks by 15% and the steps run again. A transparent PNG gets a white background. The script then keeps only the segments the server accepts (the tables, the restart interval, the frame and scan headers, and a JFIF header) and drops the rest, so Exif, GPS, a colour profile and a comment never leave the phone. A file the browser can't decode gives "This photo can't be read".
 
 The bytes stay in JavaScript: `RecipeEditor` holds a handle per slot (`PhotoSlot`), and the preview is a `blob:` address. The module loads when page 1 opens (`PhotoScript.LoadAsync`), or when a kept dish photo is shown, sent or deleted, so a start on another page with none kept loads nothing of it ([Fast start](../fast-start.md), rule 7). The file input sits inside the label that looks like the button or the tile, so the keyboard and a screen reader reach it.
-
-### On the server
-
-The upload body is a bundle with the content type `application/vnd.rsipe.photo`: four bytes (big-endian) with the large JPEG's length, the large JPEG, then the small one. A cross-site form can't send that type without a CORS preflight, which the app does not answer, so the route needs no extra anti-forgery step. `PUT` answers 415 for any other content type.
-
-Before the orchestrator, the endpoint answers 404 for a kind that is not `dish` or `box`, 415 for another content type, and 400 (`Bytes`) for a body over the size limit. Then `PhotoOrchestrator.PutAsync` checks, in this order:
-
-1. The recipe: 404 for an unknown recipe or someone else's draft, 403 for a recipe that is not the caller's.
-2. The limit: 30 uploads per member per hour (`RequestLimits` in `Hosting/`), 429 with `Retry-After`.
-3. The bundle and both JPEGs (`JpegCheck` in `RSipe.Lib`, no image library): the bytes are a whole JPEG that starts with SOI and ends with EOI, with one baseline, extended sequential or progressive frame, and no segment but the quantization and Huffman tables, a restart interval, the scan header and a JFIF header (so no APP1 to APP15, no comment and no unknown marker). The frame's longer edge is at most 1600 px (320 px for the small one) and its size at most 800 KiB (120 KiB). A break gives 400 with the validation problem body of the recipe API, `{"errors": {"photo": ["{rule}"]}}`; the rules are `Body`, `NotJpeg`, `Metadata`, `Dimensions` and `Bytes`.
-4. A box photo needs a Product source: `NeedsProduct`.
-
-The files are written first, the row after, so a row never names a missing file. A replaced or removed photo keeps its files; the sweep deletes them later. `DELETE` on the same route removes the row (204, also when there is none). A photo call leaves the recipe's `version` alone and raises its `contentStamp` by one, in the same transaction as the row (a remove that finds no photo raises nothing). SQLite starts the transaction with `BEGIN IMMEDIATE`, so two first uploads of one kind at once do not both add the row: the second waits, finds it and replaces it.
-
-`GET /api/v1/recipes/{id}/photos/{name}` and `.../{name}/small` return the file for a member who may read the recipe, with `Cache-Control: private, max-age=31536000, immutable`: a new photo has a new name, so a cached image is never stale. A name that is not the recipe's current photo gives 404.
-
-### Box photo from Open Food Facts
-
-A product recipe that has a barcode ([Barcode scan](barcode-scan.md)) can take its box photo from Open Food Facts (OFF): the editor calls `POST /api/v1/recipes/{id}/photos/box/product` after the save, and `PhotoOrchestrator.PutFromProductAsync` does the work. The answer is 404 for an unknown recipe or someone else's draft, 403 for another author, and 400 (`NeedsProduct`, `NoBarcode`) for a recipe that is not a product recipe with a barcode. A recipe that has a box photo gets that photo back and nothing is downloaded. Otherwise the call counts as an upload for the member's hourly limit, the server asks OFF for the box (through the lookup cache and the limit on all calls to OFF), downloads the large and the small picture from OFF's image host only, copies each with only the segments `JpegCheck` accepts (`JpegStrip`, since OFF's files may hold Exif), and runs the same checks and the same storing as an upload. No picture, or OFF down, answers 404 (`NoProductPhoto`). The row has `FromOpenFoodFacts` set, `PhotoInfo.FromOpenFoodFacts` carries it, and the recipe page and the share page show "Photo: Open Food Facts contributors, CC BY-SA" while it is set. A photo the author uploads later sets it to false.
-
-### Storage and the sweep
-
-```mermaid
-flowchart LR
-    Upload["Upload"] --> Files["~/app/data/photos<br/>{name}.jpg, {name}-small.jpg"]
-    Upload --> Row["RecipePhotos row<br/>names the files"]
-    Row -. "row replaced or deleted<br/>(also with the recipe)" .-> Orphan["Files nothing names"]
-    Orphan --> Marker["Sweep puts {name}.orphan"]
-    Marker -- "30 days later" --> Gone["Files and marker deleted"]
-```
-
-- **Where:** the `Photos:Folder` setting, else a `photos` folder next to the SQLite file (`PhotoSetup`). On the server that is `~/app/data/photos`, inside the folder the unit may write to (`ReadWritePaths`), so the unit needs no change.
-- **Names:** 22 random base64url characters (128 bits) per photo, so a name can't be guessed. The files are `{name}.jpg` and `{name}-small.jpg`, written to a `.tmp` file and moved into place, so a `.jpg` is never half written.
-- **The table:** `RecipePhotos` has one row per recipe and kind (a unique index on `(RecipeId, Kind)`), cascades when the recipe is deleted, and has a unique index on `FileName`. The migration `AddRecipePhotos` only adds the table.
-- **The sweep:** `PhotoSweepService` runs 5 minutes after the app starts and then every day (`DailySweepService`, a `PeriodicService`, is the base of the view, week meal and import job sweeps too: each class only says what one sweep does and logs its own failure). A `.jpg` that no row names gets an empty `{name}.orphan` marker at first sight; 30 days after the marker the files and the marker are deleted. Temporary files older than a day are deleted too. The sweep does nothing, and logs a warning, when no row names a photo while the folder holds some: a lost or emptied table must not take the files along, so after every photo was removed on purpose the files stay until a new photo arrives. The 30 days match the nightly copies of the database: a copy from 30 days ago finds its photos, on the server or in [the backup](backups.md#the-photos).
 
 ## The list on the device
 
@@ -107,7 +74,7 @@ The device keeps the small and the large file of the photos of the recipes on th
 
 - **Rights:** a draft's photo is the author's, a published recipe's photo is every member's, and only the author changes one. A shared page serves a photo only for a published recipe with a running link, under `/r/{code}/photo/{name}[/small]`.
 - **The shared photos have no cache:** `Cache-Control: no-store`, so a stopped link stops serving at once. They count against the same per-client hourly limit as the page (120 page views an hour, and 20 unknown codes an hour): a page with 2 photos uses 3 of the 120.
-- **How long a removed photo stays:** its files stay on the server about 30 days (the sweep marks them within a day, then deletes them 30 days later; longer when no row names any photo, see the sweep above), and then up to about 30 more days in {home-server}'s `copies/photos`, or longer when the server has no photo left at all ([Backups](backups.md#the-photos)). The same holds for the photos of a draft that a deleted account took with it.
+- **How long a removed photo stays:** its files stay on the server about 30 days (the sweep marks them within a day, then deletes them 30 days later; longer when no row names any photo, see [the sweep](photos-server.md#storage-and-the-sweep)), and then up to about 30 more days in {home-server}'s `copies/photos`, or longer when the server has no photo left at all ([Backups](backups.md#the-photos)). The same holds for the photos of a draft that a deleted account took with it.
 - **Metadata:** the browser strips it before sending, and the server refuses a JPEG that still has any. A photo's Exif and GPS never reach the disk. A photo from OFF is stripped on the server first.
 - **A member's photos stay in the browser's own cache after sign-out:** their answer has `Cache-Control: private, max-age=31536000, immutable` (every other API answer is `no-store`), so the list's cards load from the device. [Signing out](accounts.md#the-app) forgets the member's data kept by the app, among it the [kept photos](#kept-for-offline-use), but not the browser's own HTTP cache. A draft's photo is there too, under its random 22-character name, so another person on the same browser profile can't find it without the name.
 - **The content security policy** of `/app` allows `img-src 'self' blob:`, for the editor's preview. No other policy allows `blob:`. See [Security headers](security-headers.md).
@@ -123,11 +90,9 @@ The device keeps the small and the large file of the photos of the recipes on th
 
 ## Files
 
-- `src/RSipe.Lib/Text/RandomName.cs` (a photo's name, and the share code)
+- The files of the upload, the storage and the sweep are in [Photos on the server](photos-server.md#files)
 - `src/RSipe.Lib/Photos/` (`JpegCheck.cs`, `JpegStrip.cs`, `PhotoBundle.cs`, `PhotoLimits.cs`, `PhotoPaths.cs`, `PhotoInfo.cs`, `PhotoKind.cs`, `PhotoRule.cs`)
 - `src/RSipe.Lib/Recipes/RecipeDetails.cs`, `RecipeSummary.cs`, `RecipeListText.cs`
-- `src/RSipe.DAL/Entities/RecipePhoto.cs`, `src/RSipe.DAL/RSipeDbContext.cs`, `src/RSipe.DAL/Migrations/20261211184100_AddRecipePhotos.cs`
-- `src/RSipe.App/Photos/` (`PhotoEndpoints.cs`, `PhotoOrchestrator.cs`, `PhotoFiles.cs`, `PhotoSweepService.cs`, `PhotoSetup.cs`, `PhotoOutcome.cs`, `PhotoResult.cs`), `src/RSipe.App/Hosting/DailySweepService.cs` (the base of the daily sweeps) on `PeriodicService.cs` (the delay and the repeat), `src/RSipe.App/Hosting/RequestBody.cs` (reads an upload up to its limit), `src/RSipe.App/Recipes/ContentStampExtensions.cs` (raises the stamp), `src/RSipe.App/Telemetry/SecretPaths.cs` (the photo routes in traces)
 - `src/RSipe.App/Recipes/RecipeOrchestrator.cs` (with `RecipeOrchestrator.List.cs`, `.Lines.cs` and `.Save.cs`), `src/RSipe.App/Sharing/ShareOrchestrator.cs`, `SharePageRenderer.cs`, `ShareOpenResult.cs`, `src/RSipe.App/wwwroot/css/share.css`
 - `src/RSipe.App/Security/SecurityHeadersMiddleware.cs`
 - `src/RSipe.Client/wwwroot/js/photo.js`, `src/RSipe.Client/Services/PhotoScript.cs`, `PhotoSlot.cs`, `RecipeEditor.cs`, `RecipeApi.cs`

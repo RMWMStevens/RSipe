@@ -50,7 +50,7 @@ sequenceDiagram
 
 ## The photos
 
-The recipe photos are plain files in `~/app/data/photos` on the server ([Photos](photos.md#storage-and-the-sweep)). The same hourly run fetches them once a day, after the database copy, with the same key:
+The recipe photos are plain files in `~/app/data/photos` on the server ([Photos](photos-server.md#storage-and-the-sweep)). The same hourly run fetches them once a day, after the database copy, with the same key:
 
 1. **The send script's `photos` command** writes a tar archive of the `*.jpg` files in the photo folder to its output, and nothing else: not the `.orphan` markers, not temporary files. A photo file is moved into the folder whole, so a `.jpg` is never half written. With no photos it writes an empty archive (GNU tar refuses to make one, so the script writes its 10,240 bytes itself). It only reads.
 2. **The pull script** (`fetch_photos`) fetches the archive into `copies/.incoming-photos.tar` with the same ssh options as the database fetch, without compression (JPEGs don't compress). The fetch stops at 2 GiB (`MAX_PHOTOS_KIB`). It keeps nothing of an archive that is not a tar archive, holds an entry that is not a plain file (a link could make tar write outside the folder), holds a file whose name is not `{name}.jpg` or `{name}-small.jpg`, or holds a folder. Then it merges the files into `~/copies/photos`.

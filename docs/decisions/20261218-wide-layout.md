@@ -1,6 +1,6 @@
 # Wide layout
 
-Source: the features "Browser and tablet view" (records 1 to 5) and "Wide layout for the admin pages" (records 6 to 9), on 2026-12-18, and "Recipe page: info icon, wide-screen steps, Add a variation, Make it popup width" (records 10 and 11), on 2026-12-20, and "Top bar: logo and icons limited to the page width on big screens" (records 12 and 13), on 2026-12-21. Only Roel's decisions are here. The page that describes the result is [Wide layout](../features/wide-layout.md).
+Source: the features "Browser and tablet view" (records 1 to 5) and "Wide layout for the admin pages" (records 6 to 9), on 2026-12-18, and "Recipe page: info icon, wide-screen steps, Add a variation, Make it popup width" (records 10 and 11), on 2026-12-20, and "Top bar: logo and icons limited to the page width on big screens" (records 12 and 13), on 2026-12-21, and the project notes of 2026-12-07 (record 14). Only Roel's decisions are here. The page that describes the result is [Wide layout](../features/wide-layout.md).
 
 ## 1. Which screens get a wide layout?
 
@@ -12,7 +12,7 @@ Source: the features "Browser and tablet view" (records 1 to 5) and "Wide layout
 
 **Why:** these screens waste most of a wide screen, and cooking mode makes the cook swipe between ingredients and steps. **Undo:** easy: CSS and a few markup hooks.
 
-**Replaces** [record 2 of Start speed and the start animation](20261207-start-speed.md#2-how-are-the-app-pages-laid-out-on-a-wide-screen) for these pages.
+**Replaces** [record 14](#14-how-are-the-app-pages-laid-out-on-a-wide-screen) for these pages.
 
 **Replaced in part by** [records 6 to 8](#6-how-does-the-admin-ingredients-page-use-a-wide-screen) (2026-12-18): the admin pages too.
 
@@ -155,3 +155,16 @@ Source: the features "Browser and tablet view" (records 1 to 5) and "Wide layout
 - No, only the top bar.
 
 **Why:** the banners sit directly under the top bar. **Undo:** easy, CSS only.
+
+## 14. How are the app pages laid out on a wide screen?
+
+**Decision:** a centred column of at most 640 px for every app page; text stays left-aligned (Roel, 2026-12-07).
+
+**Alternatives**
+- **Centred column, all pages (chosen):** a phone looks the same as now; later pages such as recipes get the same readable width.
+- Centre only the About block: Start times and Not found stay on the left.
+- Centre the text too: the label and value columns lose their straight left edge.
+
+**Why:** one readable width for all pages. **Undo:** easy.
+
+**Replaced by** [record 1](#1-which-screens-get-a-wide-layout) (2026-12-18) and [records 6](#6-how-does-the-admin-ingredients-page-use-a-wide-screen) to [8](#8-how-does-the-admin-people-page-use-a-wide-screen): the recipe page, cooking mode, Home, Find and the admin pages are up to 72rem wide from 840 x 480 px; others keep the 640 px column.
