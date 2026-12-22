@@ -61,7 +61,7 @@ sequenceDiagram
 
 ## Server-only pages
 
-Find, the week plan, groups, swaps, food rules, the admin pages, the product page, contributed variations, import, a photo read's draft, People and sign-in wrap their content in `OfflineGate` ([record 13](../decisions/20261221-offline-use.md#13-what-happens-to-a-server-only-pages-content-when-the-connection-drops)).
+Find, the week plan, groups, swaps, food rules, the admin pages, the product page, contributed variations, a photo read's draft, People, sign-in and the Link and Photo panels of [Import](import.md) wrap their content in `OfflineGate` ([record 13](../decisions/20261221-offline-use.md#13-what-happens-to-a-server-only-pages-content-when-the-connection-drops)).
 
 - **While offline** it shows the reason and hides the content (`hidden`: no focus, no screen reader, no click). The content stays in the page, so what was typed is there when the connection returns.
 - **When the connection returns** a page loads again what had failed (`OnBack`), also when it was opened offline. A form that had loaded is not read again, so it keeps its changes. Find loads through `RecipeSearchPage`, as above.

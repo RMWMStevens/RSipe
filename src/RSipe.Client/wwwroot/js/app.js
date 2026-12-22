@@ -397,6 +397,10 @@
             hid(reason) {
                 // A modal dialog in a hidden part would still block the rest of the page.
                 document.querySelectorAll('.offline-gate[hidden] dialog[open]').forEach(dialog => dialog.close());
+                // In a part that is closed itself, such as another tab's panel, nothing the user saw was hidden.
+                if (reason.closest('[hidden]'))
+                    return;
+
                 const active = document.activeElement;
                 if (active === document.body || active?.closest('[hidden]')) {
                     this.kept = active;
