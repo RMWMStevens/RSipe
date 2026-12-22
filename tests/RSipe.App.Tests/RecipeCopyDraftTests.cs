@@ -34,6 +34,7 @@ public sealed class RecipeCopyDraftTests
 
         Assert.Empty(RecipeRules.CheckSave(save));
         Assert.EndsWith("…", Assert.Single(save.Steps).Text, StringComparison.Ordinal);
+        Assert.Contains(RecipeRules.CheckPublish(save), error => error.Rule == RecipeRule.HasGap);
     }
 
     private static RecipeIngredientLine Line(IngredientName name, string? section = null) => new(100m, Unit.Gram, name, section, "diced", false);
@@ -220,6 +221,9 @@ public sealed class RecipeCopyDraftTests
     {
         var editor = Copy(Source());
         Assert.True(editor.IsUntouchedCopy);
+        Assert.True(editor.IsDroppedOnLeaveTo(Original));
+        Assert.False(editor.IsDroppedOnLeaveTo("recipes/import"));
+        Assert.False(editor.IsDroppedOnLeaveTo("recipes/6"));
 
         editor.Draft!.Name = "My own soup";
         Assert.False(editor.IsUntouchedCopy);

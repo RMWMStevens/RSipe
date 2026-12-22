@@ -54,7 +54,11 @@ public sealed partial class RecipeEditor
         _copiedFrom = from ?? PageOf(draft.BasedOn);
     }
 
+    /// <summary>True when leaving the editor for <paramref name="address"/> drops the copy: back to the original, with nothing changed.</summary>
+    public bool IsDroppedOnLeaveTo(string address) => IsUntouchedCopy && address == NewBackHref;
+
     // A translation has no length limit, and a new recipe with a text over a limit on page 2 or 3 can't be saved to get there.
+    // The "…" at a cut is a gap, so publishing asks to fill in that spot.
     private static void FitToTheRules(RecipeDraft draft)
     {
         draft.Name = TextCut.Shorten(draft.Name, RecipeRules.NameMax);
