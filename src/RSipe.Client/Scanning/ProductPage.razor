@@ -2,6 +2,7 @@
 @using RSipe.Lib.Products
 @using RSipe.Lib.Text
 @inject ProductApi Products
+@inject StartTimeStore StartTimes
 @inject IStringLocalizer<ScanStrings> Text
 @inject IStringLocalizer<Strings> Common
 
@@ -9,7 +10,7 @@
    member shares with its timer, and the recipes made with it. The server looks the box up; this browser never calls Open Food Facts.
    The allergens are shown as Open Food Facts gives them, never as a label or a warning of RSipe. *@
 
-<div class="page-top">
+<div class="page-top no-pull-refresh">
     <BackLink Href="scan" Target="@Text["ScanTitle"]" />
     <h1>@Title</h1>
 </div>
@@ -153,6 +154,15 @@ else
 
     // The connection is back: a box that failed to load is looked up again.
     private Task OnBackAsync() => _details is null && _outcome is ApiOutcome.Failed or ApiOutcome.Unavailable ? LoadAsync() : Task.CompletedTask;
+
+    protected override void OnAfterRender(bool firstRender)
+    {
+        // The app can start on this page: then this is Blazor's first render.
+        if (firstRender)
+        {
+            StartTimes.RecordOnce();
+        }
+    }
 
     protected override async Task OnParametersSetAsync()
     {

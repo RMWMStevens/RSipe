@@ -65,7 +65,7 @@ The bars are plain text in the banner's `role="status"` region, so a screen read
 Both of these must hold ([records 2 to 4](../decisions/20261214-app-updates.md)):
 
 - **The early window is open, or the page is in the background.** The early window runs from the page load until the first `pointerdown`, `keydown` or `wheel`, or until 10 s after the load, whichever comes first. So a version that arrives while the app has just started and nothing was touched applies right away, before anything can be lost. A version that arrives later waits until the page has been hidden for 1 s (the user switches away or locks the phone), then reloads unseen; a version that reaches `installed` while the page is hidden already applies at once. The reload keeps the same URL. Scroll position and search text are lost. Coming back to the app does not start a new window: a version that still waits stays behind the banner until the next time the page goes to the background, or the next start.
-- **It is safe to reload** (`isSafeToReload` in `js/update.js`). Not safe: a page with input that lives only in memory (`.cook`, `.sign-in-form` or `.no-pull-refresh` on the page: cooking mode, the sign-in form, the editor, a contributed variation, the import, the food rules, People, the groups pages, Swaps, the admin Ingredients page, and an open meal form of the week plan; the same marks as pull-to-refresh, see [Pull-to-refresh](#pull-to-refresh)); a step timer on the device (`rsipe.timers` holds one: running, paused or done); a call that changes data that has not answered yet (`js/update.js` wraps `window.fetch` to count them: saves, photo uploads, the import). The editor's draft and a pending photo live on the editor's pages, which carry the mark.
+- **It is safe to reload** (`isSafeToReload` in `js/update.js`). Not safe: a page with input that lives only in memory (`.cook`, `.sign-in-form` or `.no-pull-refresh` on the page: cooking mode, the sign-in form, the editor, a contributed variation, the import, the food rules, People, the groups pages, Swaps, the admin Ingredients page, the scan page and a scanned box's page, and an open meal form of the week plan; the same marks as pull-to-refresh, see [Pull-to-refresh](#pull-to-refresh)); a step timer on the device (`rsipe.timers` holds one: running, paused or done); a call that changes data that has not answered yet (`js/update.js` wraps `window.fetch` to count them: saves, photo uploads, the import). The editor's draft and a pending photo live on the editor's pages, which carry the mark.
 
 Three more rules:
 
@@ -87,7 +87,7 @@ The document scrolls, so a pull down from the top of a page makes Chrome on Andr
 |---|---|---|
 | Start screen, Find, recipe page, shopping list, week page | kept | read pages: a pull shows the newest data |
 | Account, Settings, About, Delete account, Start times, Not found | kept | nothing unsaved; picks save at once |
-| Scan a box, a scanned box | kept | a typed barcode or cooking time is lost |
+| Scan a box, a scanned box | blocked | a typed barcode; a typed cooking time ([record 25 of Navigation](../decisions/20261210-navigation.md#25-does-the-page-of-a-scanned-box-block-the-pull-and-the-automatic-update)) |
 | People | blocked | the invite form is lost |
 | Groups, one group | blocked | the new-group name, the rename and the add-people forms are in memory |
 | Cooking mode | blocked | it covers the whole page (no top bar) and is swipe-driven; a pull while scrolling up a long step restarts the app |
@@ -108,6 +108,6 @@ One rule in `css/step-timers-and-cooking-mode.css`, `html:has(.cook, .sign-in-fo
 - `src/RSipe.Client/wwwroot/index.html` (loads `update.js` after `app.js`; the "Preparing…" and "Updating…" captions), `src/RSipe.Client/wwwroot/css/app.css` (`.banner-notice`, `.update-region`, which caption shows)
 - `src/RSipe.Client/Layout/UpdateBanner.razor`, `tests/RSipe.App.Tests/BrowserBarsTests.cs`
 - `src/RSipe.Client/wwwroot/service-worker.published.js` (`SKIP_WAITING`, `APPLY_IF_ALONE`), `tests/js/service-worker.test.mjs`
-- `src/RSipe.Client/Pages/GroupsPage.razor`, `src/RSipe.Client/Pages/GroupPage.razor`, `src/RSipe.Client/Pages/SwapsPage.razor` and every other page with `no-pull-refresh` (the table above), `src/RSipe.Client/wwwroot/css/step-timers-and-cooking-mode.css` (the pull-to-refresh rule)
+- `src/RSipe.Client/Pages/GroupsPage.razor`, `src/RSipe.Client/Pages/GroupPage.razor`, `src/RSipe.Client/Pages/SwapsPage.razor` and every other page with `no-pull-refresh` (the table above), `src/RSipe.Client/wwwroot/css/step-timers-and-cooking-mode.css` (the pull-to-refresh rule), `tests/RSipe.App.Tests/PageMarkupRulesTests.cs` (the two scanning pages)
 - `src/RSipe.Client/Resources/Strings.resx`, `src/RSipe.Client/Resources/Strings.nl.resx` (`UpdateBanner`, `UpdateBarUpdating`, `UpdateBarUpdated`)
 - `src/RSipe.App/Hosting/ClientHostingExtensions.cs`, `tests/RSipe.App.Tests/ClientHostingTests.cs` (`Cache-Control` of the worker files)
