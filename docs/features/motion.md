@@ -11,7 +11,7 @@ Short, calm motion shows that something changed or where it came from: a new pag
 | A cooking screen (Next, Back, swipe, All steps, a row of the overview) | slides in 24 px from the side it is on, with a fade; the progress bar and the Back and Next row stay still | 200 ms |
 | The search field | drops in 8 px, with a fade, when it opens (also when one left open comes back with its list page after Back: it drops in as the page fades in) | 150 ms |
 | The Share dialog and its backdrop; the sort menu, the More menu and the filters popover; the Make it popup | the dialog and the menus grow from 96%, with a fade (the sort menu from its button's corner, the More menu and the filters popover from their top right corner, the Make it popup from its top left corner); the backdrop fades | 200 ms |
-| The update and retry banners | fade in | 200 ms |
+| The update, install and "Not connected" banners | fade in | 200 ms |
 | The timers bar | grows up from its bottom edge (from half its height, with a fade), when a tap on Start brings the first timer | 200 ms |
 | The loading shapes | a light band sweeps over each shape, again and again, until the content arrives | 1600 ms a sweep |
 | The pills of the recipe page that lead to "Make it …" options | a ring grows 15% from the pill's edge and fades, twice, when the pill is inserted (each load of the page), then stops | 750 ms a pulse |

@@ -38,6 +38,9 @@ public sealed class TranslationCheck : ITranslationCheck
         @"(\d+)\s*([½¼¾⅓⅔⅛⅜⅝⅞])|(\d+)\s+(\d+)/(\d+)|(\d+(?:[.,]\d+)?)(?:/(\d+))?|([½¼¾⅓⅔⅛⅜⅝⅞])",
         RegexOptions.Compiled);
 
+    // A separator before exactly three digits splits thousands (1,000 or 1.000), not decimals.
+    private static readonly Regex Thousands = new(@"^[1-9]\d{0,2}(?:[.,]\d{3})+$", RegexOptions.Compiled);
+
     private static readonly Dictionary<string, double> Fractions = new()
     {
         ["½"] = 0.5,
@@ -324,7 +327,9 @@ public sealed class TranslationCheck : ITranslationCheck
 
         if (match.Groups[6].Success)
         {
-            if (!double.TryParse(match.Groups[6].Value.Replace(',', '.'), NumberStyles.Number, CultureInfo.InvariantCulture, out var number))
+            var digits = match.Groups[6].Value;
+            var plain = Thousands.IsMatch(digits) ? digits.Replace(",", "").Replace(".", "") : digits.Replace(',', '.');
+            if (!double.TryParse(plain, NumberStyles.Number, CultureInfo.InvariantCulture, out var number))
             {
                 return false;
             }

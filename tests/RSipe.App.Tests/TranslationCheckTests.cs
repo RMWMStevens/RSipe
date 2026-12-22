@@ -64,6 +64,8 @@ public sealed class TranslationCheckTests
     [InlineData("Use ⅜ cup", "Gebruik 3/8 kopje")]
     [InlineData("Use ⅝ cup", "Gebruik 0,625 kopje")]
     [InlineData("Use 1⅞ cups", "Gebruik 1 7/8 kopjes")]
+    [InlineData("Use 1,000 g", "Gebruik 1000 g")]
+    [InlineData("Use 1000 g", "Gebruik 1.000 g")]
     public void Flags_TheSameNumbersInAnotherShape_FlagNoNumber(string source, string translation)
     {
         var flags = Dutch(source, translation, List("kook", "minuten", "gebruik", "kopjes", "kopje"));

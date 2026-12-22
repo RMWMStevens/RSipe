@@ -28,6 +28,7 @@ Both records get one line at their end, so a reader finds the change from either
 
 - The old record: `**Replaced by** {link to the record} ({date}): {what changed}.` For example, the end of the record linked above.
 - The new record: `**Replaces** {link to the record}.` For example, the end of [record 9 of the same page](20261210-navigation.md#9-how-does-the-recipe-pages-top-row-fit-the-pin-button).
+- When only part changes, add `, in part` after the date and after the new record's link.
 
 The old record keeps its text. A record that only builds on another has no mark.
 
@@ -46,7 +47,8 @@ The old record keeps its text. A record that only builds on another has no mark.
 | [20261207-start-speed.md](20261207-start-speed.md) | The download budget, partial AOT and its start list, the start animation, the wide-screen layout, keeping Blazor, the start-time check, a check of the ingredient list |
 | [20261208-cooking-mode.md](20261208-cooking-mode.md) | Cooking mode, full screen and swipe |
 | [20261208-database-backups.md](20261208-database-backups.md) | Copy before each migration, nightly copies off the server, the database before go-live |
-| [20261208-import-and-units.md](20261208-import-and-units.md) | Recipe import, photo import, units, British units |
+| [20261208-import-and-units.md](20261208-import-and-units.md) | Recipe import, units, British units |
+| [20261215-photo-import.md](20261215-photo-import.md) | Photo import, Import page |
 | [20261208-ingredients-in-steps.md](20261208-ingredients-in-steps.md) | Ingredient names and amounts in steps, the missing-ingredients list |
 | [20261208-light-mode.md](20261208-light-mode.md) | Light and dark theme |
 | [20261208-printing.md](20261208-printing.md) | The printed recipe |

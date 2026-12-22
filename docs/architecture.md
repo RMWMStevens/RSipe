@@ -70,16 +70,16 @@ flowchart LR
     App -->|"barcode"| OFF[Open Food Facts]
 ```
 
-The only call from the server to a site a member names is the [recipe import](features/import.md#the-safe-fetch), which refuses non-public addresses. The service worker serves the app's files from the device. Calls to `/api` always go to the server. See [App start](features/app-start.md). The app sends its telemetry to OpenObserve when the server sets its endpoint; see [Logging](features/logging.md).
+The only call from the server to a site a member names is the [recipe import](features/import.md#the-safe-fetch), which refuses non-public addresses. The service worker serves the app's files from the device. Calls to `/api` always go to the server. See [App start](features/app-start.md) and [Service worker cache](features/service-worker.md). The app sends its telemetry to OpenObserve when the server sets its endpoint; see [Logging](features/logging.md).
 
 ## Paths
 
 | Path | Answer | Page |
 |---|---|---|
 | `/` | The landing page: how to install the app on this device, in Dutch or English | [Landing page](features/landing-page.md) |
-| `/app` | A 301 redirect to `/app/` | [App start](features/app-start.md) |
-| `/app/...`, a file | The client's file | [App start](features/app-start.md) |
-| `/app/...`, not a file | The client's `index.html`, so a deep link such as `/app/start-times` reloads | [App start](features/app-start.md) |
+| `/app` | A 301 redirect to `/app/` | [Service worker cache](features/service-worker.md#on-the-server) |
+| `/app/...`, a file | The client's file | [Service worker cache](features/service-worker.md#on-the-server) |
+| `/app/...`, not a file | The client's `index.html`, so a deep link such as `/app/start-times` reloads | [Service worker cache](features/service-worker.md#on-the-server) |
 | `/api/v1/client-errors` | POST only: takes an error report from the app | [Client error reports](features/client-errors.md) |
 | `/api/v1/health` | The health check | [Health](features/health.md) |
 | `/api/v1/recipes`, `/api/v1/ingredients` and below | The recipe API; 401 without a signed-in member | [Recipe API](features/recipe-api.md) |

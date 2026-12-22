@@ -355,10 +355,12 @@ public sealed class TranslationOrchestrator(
         }
 
         row.SourceHash = hash;
+        // The service's answer gets the same cleaning as typed text: no control or invisible characters.
+        var clean = InvisibleText.Remove(text)!;
         // Only a description and a step may hold a line break, as in the editor.
-        row.Text = key == "description" || key.Contains("step:", StringComparison.Ordinal) ? text : TextNormalizer.ReplaceControls(text).Trim();
+        row.Text = key == "description" || key.Contains("step:", StringComparison.Ordinal) ? clean : TextNormalizer.ReplaceControls(clean).Trim();
         // Only the recipe's name is searched.
-        row.TextNormalized = unit.ContributionId is null && key == "name" ? TextNormalizer.Normalize(text) : null;
+        row.TextNormalized = unit.ContributionId is null && key == "name" ? TextNormalizer.Normalize(clean) : null;
     }
 
     // Removes the stored translations of texts that are gone, or whose original does not have the fingerprint they were made from.
@@ -401,7 +403,7 @@ public sealed class TranslationOrchestrator(
             if (ingredient.LabelsVerified || (ingredient.NameNl is null) == (ingredient.NameEn is null) || !named.TryGetValue(NameKey(ingredient.Id), out var name))
                 continue;
 
-            name = TextNormalizer.ReplaceControls(name).Trim();
+            name = TextNormalizer.ReplaceControls(InvisibleText.Remove(name)!).Trim();
             var normalized = TextNormalizer.Normalize(name);
             if (name.Length > RecipeRules.IngredientNameMax || normalized.Length == 0 || !taken.Add(normalized))
                 continue;

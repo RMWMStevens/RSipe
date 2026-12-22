@@ -16,7 +16,7 @@ RSipe has an install page at `/`, the recipe API and the app at `/app`. The app 
 | [Landing page](features/landing-page.md) | `/`: the install page per platform, Dutch or English, the app's pre-download | R2, the install page's R1 to R9, Browser toolbars R6 |
 | [Health](features/health.md) | `GET /api/v1/health`, its answers and who uses it | R5 |
 | [Security headers](features/security-headers.md) | The headers on every response, the three content security policies | R11 |
-| [App start](features/app-start.md) | The static shell, service worker cache, start time, "About this version", start-times page | R3, R6 |
+| [App start](features/app-start.md), [service worker](features/service-worker.md) | The static shell, service worker cache, start time, "About this version", start-times page | R3, R6 |
 | [Navigation](features/navigation.md), [history](features/history-after-a-save.md) | Back button, title, "RSipe" link; history entries | Navigation R1 to R7 |
 | [Recipes](features/recipes.md), [recipe page](features/recipe-page.md) | The start screen and fast start; a recipe's page with plus and More menus | Recipes R1 to R19 |
 | [Recipe editor](features/recipe-editor.md), [coverage](features/ingredient-coverage.md) | The three-page editor, missing ingredients | Coverage check R1 to R10, missing ingredients R1 to R11 |
@@ -75,10 +75,8 @@ Bare R numbers are the first deploy's; all requirements are in the project notes
 
 ## Conventions
 
-- A PR that changes RSipe updates these pages in the same PR.
 - A page starts with what the feature does for the user, in one or two sentences. Then how it works, then the files involved as paths.
 - Diagrams are in Mermaid: `sequenceDiagram` for flows, `stateDiagram-v2` for states, `flowchart` for structure, `block-beta` for wireframes.
 - Plain English, short sentences. Describe the code as it is now, without its history.
-- Facts come from the code: open the file.
 - A new page goes in the table above.
 - Size limits: `CLAUDE.md`.
