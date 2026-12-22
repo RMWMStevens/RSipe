@@ -1,6 +1,6 @@
 # Delivery and CI
 
-Source: project notes, the features "Bug list 2026-12-13" and "CI minutes: faster tests and fewer runs", "Seen nearby: CI, tools and tests", "Dependabot: dotnet-sdk 10.0.405", "CI: skip the .NET tests and the format check on main" and "Speed review: faster tests and format check". Dates: 2026-12-06 to 2026-12-22. Only Roel's decisions are here.
+Source: project notes, the features "Bug list 2026-12-13" and "CI minutes: faster tests and fewer runs", "Seen nearby: CI, tools and tests", "Dependabot: dotnet-sdk 10.0.405", "CI: skip the .NET tests and the format check on main" and "Speed review: faster tests and format check". Dates: 2026-12-06 to 2026-12-22. Only Roel's decisions are here. Later CI decisions are in [CI runs and runners](20261222-ci-runs.md).
 
 ## 1. How does a release reach the server?
 

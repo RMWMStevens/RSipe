@@ -218,8 +218,8 @@ jobs:
 
       # Framework-dependent, as the app. The bundle runs the app's startup, which stops without a
       # connection string.
-      # rsipe-com-migrate.service sets the real one on the server. --no-build: the Build and Publish
-      # steps compiled the projects already.
+      # rsipe-com-migrate.service sets the real one on the server. --no-build: the build and publish
+      # steps above compiled the projects already.
       - name: Build the migration bundle
         if: env.LIGHT_RUN != 'true'
         env:
