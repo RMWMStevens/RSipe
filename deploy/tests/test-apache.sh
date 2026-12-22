@@ -19,7 +19,7 @@ script_dir="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 deploy_dir="$(cd "${script_dir}/.." && pwd)"
 readonly SITE_ROOT=/var/www/rsipe-test
 readonly BASE=http://127.0.0.1:8099
-readonly FALLBACK_CSP="default-src 'none'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'"
+readonly FALLBACK_CSP="default-src 'none'; style-src 'sha256-/tMvYlFCqQUche8UsJIYEF6XBb6oS4yASN03kgpnhKs='; base-uri 'none'; form-action 'none'; frame-ancestors 'none'"
 
 work="$(mktemp -d)"
 app_pid=""
