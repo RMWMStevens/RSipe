@@ -33,6 +33,7 @@ While the field is off (a save or delete runs, or for the box photo the server i
 sequenceDiagram
     actor Cook
     participant Editor as Editor (Blazor)
+    participant Outbox
     participant Script as js/photo.js
     participant API as PUT /api/v1/recipes/{id}/photos/{kind}
     participant Disk as ~/app/data/photos
@@ -44,7 +45,8 @@ sequenceDiagram
     Cook->>Editor: Next / Save
     Editor->>Script: keep(handle, key), for a dish photo
     Editor->>Editor: Saves the recipe first
-    Editor->>Script: upload(handle, url), a dish photo from the outbox
+    Outbox->>Script: restore(key), then upload(handle, url): dish photo
+    Editor->>Script: upload(handle, url): package photo
     Script->>API: Bundle: length of the large JPEG, large JPEG, small JPEG
     API->>API: Rights, limit, JpegCheck on both
     API->>Disk: {name}.jpg and {name}-small.jpg, through .tmp

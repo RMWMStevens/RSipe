@@ -191,6 +191,9 @@ internal sealed class OutboxKit
         /// <summary>Runs while a create or save is on its way.</summary>
         public Action? DuringCall { get; set; }
 
+        /// <summary>Reads stay on their way until the test completes it.</summary>
+        public TaskCompletionSource? HeldReads { get; set; }
+
         /// <summary>What a call without a body answers.</summary>
         public HttpStatusCode ReadStatus { get; set; } = HttpStatusCode.NotFound;
 
@@ -211,6 +214,10 @@ internal sealed class OutboxKit
             {
                 lock (_reads)
                     _reads.Add(request.RequestUri!.AbsolutePath);
+                if (HeldReads is { } held)
+                {
+                    await held.Task;
+                }
                 if (Recipe is { } recipe && request.RequestUri!.AbsolutePath.EndsWith($"/recipes/{recipe.Id}", StringComparison.Ordinal))
                     return new HttpResponseMessage(HttpStatusCode.OK) { Content = JsonContent.Create(recipe, RSipeJsonContext.Default.RecipeDetails) };
                 return new HttpResponseMessage(ReadStatus);

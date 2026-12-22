@@ -149,6 +149,20 @@ public sealed class OutboxTests
     }
 
     [Fact]
+    public async Task SendPhotosAsync_WhileTheListReloads_HoldsUpNoPhotoCall()
+    {
+        await _kit.Photos.KeepAsync(7, 7, "1", 800, 600);
+        _kit.Server.HeldReads = new TaskCompletionSource();
+        var send = _kit.Outbox.SendPhotosAsync();
+        await OutboxKit.WaitFor(() => _kit.Server.HasRead(RecipePaths.Recipes));
+
+        Assert.True(_kit.Outbox.AfterPhotoSendsAsync(() => Task.FromResult(true)).IsCompletedSuccessfully);
+
+        _kit.Server.HeldReads.SetResult();
+        await send;
+    }
+
+    [Fact]
     public async Task RemoveWaitingPhotoAsync_WithNoneForTheRecipe_DoesNotWaitForAnotherUpload()
     {
         await _kit.Photos.KeepAsync(7, 7, "1", 800, 600);
