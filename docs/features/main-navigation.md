@@ -71,7 +71,7 @@ The static shell in `index.html` has the header with "RSipe". On a device kept a
 
 ## Checks
 
-`tests/js/app-navigation.test.mjs` runs the script part: `data-nav`, `data-member`, the side a [new page comes from](motion.md) and the recipe's name in the bar. `MainNavigationTests` covers the tab of each path and the pages without a bar. The look is checked on a running app.
+`tests/js/app-navigation.test.mjs` runs the script part: `data-nav`, `data-member`, the side a [new page comes from](motion.md) and the recipe's name in the bar. `MainNavigationTests` covers the tab of each path, the mark of the current tab and the pages without a bar. The look is checked on a running app.
 
 ## Files
 

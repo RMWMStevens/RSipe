@@ -47,8 +47,8 @@ public static class MainNavigation
     /// on a page under it (a recipe under Recipes), and null on another tab's. <paramref name="address"/> is the tab's
     /// page, relative to the base address.
     /// </summary>
-    public static string? CurrentMark(string path, MainTab tab, string address) =>
-        Page(path) == address ? "page" : TabOf(path) == tab ? "true" : null;
+    public static string? CurrentMark(string path, string address) =>
+        Page(path) == address ? "page" : TabOf(path) == TabOf(address) ? "true" : null;
 
     private static string Page(string path) => path.Split('?', '#')[0];
 

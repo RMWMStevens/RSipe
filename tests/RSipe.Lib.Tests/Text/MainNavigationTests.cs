@@ -48,11 +48,11 @@ public class MainNavigationTests
         Assert.False(MainNavigation.HidesBar(path));
 
     [Theory]
-    [InlineData("", MainTab.Recipes, "", "page")]
-    [InlineData("recipes/12", MainTab.Recipes, "", "true")]
-    [InlineData("week?x=1", MainTab.Week, "week", "page")]
-    [InlineData("recipes/import", MainTab.New, "recipes/new", "true")]
-    [InlineData("week", MainTab.Recipes, "", null)]
-    public void CurrentMark_PageAndTab_MarksTheTabOfThePage(string path, MainTab tab, string address, string? mark) =>
-        Assert.Equal(mark, MainNavigation.CurrentMark(path, tab, address));
+    [InlineData("", "", "page")]
+    [InlineData("recipes/12", "", "true")]
+    [InlineData("week?x=1", "week", "page")]
+    [InlineData("recipes/import", "recipes/new", "true")]
+    [InlineData("week", "", null)]
+    public void CurrentMark_PageAndTab_MarksTheTabOfThePage(string path, string address, string? mark) =>
+        Assert.Equal(mark, MainNavigation.CurrentMark(path, address));
 }
