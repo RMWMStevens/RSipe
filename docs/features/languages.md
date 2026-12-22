@@ -6,9 +6,9 @@ RSipe shows its text in Dutch or English. The landing page picks it with one rul
 
 1. `js/app.js` picks the language, in the head before the first paint. A choice kept on this device (`rsipe.language` in `localStorage`: `nl` or `en`, from the [Settings page](settings.md#language)) wins; any other stored value counts as nothing stored. With nothing stored (the Device choice), it goes through `navigator.languages` in order, and the first entry that is Dutch or English decides: `nl`, `en`, or one of them with a region (`nl-BE`, `en-US`), in any case. A list with neither gives `en`. When the browser has no list, it uses `navigator.language`. It sets `<html lang>` to `nl` or `en`. A new choice applies at the next start, so the Settings page reloads the app after a pick.
 2. `Program.cs` calls `AppCulture.Apply()` before anything else. It reads that language through `[JSImport]` (`rsipe.language()`), and sets the .NET culture, for the UI text and the formats, to the culture `AppCultures.For` returns.
-3. UI text comes from resource files in `src/RSipe.Client/Resources/`: `Strings.resx` (English, also the fallback) and `Strings.nl.resx` (Dutch). Components read it with `IStringLocalizer<Strings>`, which `AddLocalization()` in `Program.cs` registers. A feature may have a pair of its own, read with `IStringLocalizer<{Name}>`: the [import](import.md) has `ImportStrings.resx` and `ImportStrings.nl.resx`, and the [food rules](food-rules.md) have `FoodStrings.resx` and `FoodStrings.nl.resx`. The same rules hold for every pair.
+3. UI text comes from resource files in `src/RSipe.Client/Resources/`: `Strings.resx` (English, also the fallback) and `Strings.nl.resx` (Dutch). Components read it with `IStringLocalizer<Strings>`, which `AddLocalization()` in `Program.cs` registers. A feature may have a pair of its own, read with `IStringLocalizer<{Name}>`: `ImportStrings`, `FoodStrings`, `IngredientStrings` and `WeekStrings`, and `ScanStrings` in `src/RSipe.Client/Scanning/`. The same rules hold for every pair.
 
-Two food rules texts sit in the main pair: the delete page's line and the remove label of an ingredient chip.
+Some food rules texts sit in the main pair: the delete page's line, the remove label of an ingredient chip and the group page's.
 
 To add text, add the key to both `.resx` files. `ResourceFileTests` fails when a key is in one file but not the other, or when a `.resx` file under `src/` has no Dutch or English partner. Without that test, a key missing from `Strings.nl.resx` would quietly show the English text.
 
@@ -70,7 +70,7 @@ Some text shows outside the Blazor app: before it runs, when it has failed, or w
 
 ## Files
 
-- `src/RSipe.Client/Resources/Strings.cs`, `src/RSipe.Client/Resources/Strings.resx`, `src/RSipe.Client/Resources/Strings.nl.resx`, `src/RSipe.Client/Resources/ImportStrings.cs`, `src/RSipe.Client/Resources/ImportStrings.resx`, `src/RSipe.Client/Resources/ImportStrings.nl.resx`, `src/RSipe.Client/Resources/FoodStrings.cs`, `src/RSipe.Client/Resources/FoodStrings.resx`, `src/RSipe.Client/Resources/FoodStrings.nl.resx`
+- `src/RSipe.Client/Resources/`, `src/RSipe.Client/Scanning/ScanStrings.cs`, `ScanStrings.resx`, `ScanStrings.nl.resx`
 - `src/RSipe.Client/Program.cs`, `src/RSipe.Client/AppCulture.cs`, `src/RSipe.Client/RSipe.Client.csproj`
 - `src/RSipe.Client/Pages/SettingsPage.razor`, `src/RSipe.Client/Services/BrowserLanguage.cs`
 - `src/RSipe.Lib/Globalization/AppCultures.cs`, `tests/RSipe.Lib.Tests/Globalization/AppCulturesTests.cs`

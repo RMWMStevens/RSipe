@@ -56,6 +56,8 @@ Source: project notes, the features "Bug list 2026-12-13" and "CI minutes: faste
 
 **Why:** with the pin, a new patch reaches CI and the app only through a PR. A workflow that regenerates lock files and pushes them was not an option: it needs a write token on PR code and adds CI minutes. **Undo:** easy.
 
+**Replaced by** [record 18](#18-how-is-dependabots-net-sdk-pr-applied) (2026-12-14), in part: the lock files go on an own branch. The PR gets no CI run by itself ([record 8](#8-how-much-ci-should-run)).
+
 ## 6. What about lock files changed by a Windows publish?
 
 **Decision:** caught by CI (Roel, 2026-12-08). The earlier drift came from a win-x64 publish on Roel's PC for the start-time measurement: a restore rewrites the lock files without a word, and a chat committed them with other work.
@@ -203,6 +205,8 @@ Source: project notes, the features "Bug list 2026-12-13" and "CI minutes: faste
 - Push the lock files to Dependabot's branch: works too, and stays the documented route in [The .NET SDK](../dotnet-sdk.md) when no other PR is in the way.
 
 **Why:** one regeneration instead of one per merged PR. **Undo:** easy, the next SDK PR can use the other route.
+
+**Replaces** [record 5](#5-how-do-new-net-patches-reach-the-build), in part: where the lock files go.
 
 ## 19. Does a push to main still run the .NET tests and the format check?
 

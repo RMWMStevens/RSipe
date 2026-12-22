@@ -43,7 +43,7 @@ The import page sends pasted text to the AI reader first ([Photo import](photo-i
 
 `GET /api/v1/ingredients/grams-per-cup` returns `[{"ingredientId": 7, "grams": 120}]` for the catalogue ingredients that have a value (`RecipeOrchestrator.ListGramsPerCupAsync`). It is a call of its own, so the import does not change `GET /api/v1/ingredients` or its `IngredientName` shape.
 
-The editor shows no grams-per-cup field. The value is a catalogue fact that only the import uses.
+The editor shows no grams-per-cup field. The [nutrition](nutrition.md) numbers use the value too, so a changed value changes them.
 
 ## Files
 

@@ -6,13 +6,13 @@ The start screen and the [Find page](find.md) each have a Filters button and a s
 
 ```mermaid
 block-beta
-    columns 4
-    title["Recipes (2)"] filters["(filters icon, badge 3)"] search["(search icon)"] new["+ New"]
-    box["Search recipes: Name or ingredient (x clears)"]:4
-    chips["(Dinner x) (Up to 30 min x) (With chicken thigh x) Clear all"]:4
-    owner["All (3 dots)"]:2 sort["(sort icon) Newest"]:2
-    card1["Kippensoep · (clock) 30 min · Dinner"]:4
-    card2["Honey soy chicken · (clock) 30 min · Dinner · Cleo"]:4
+    columns 5
+    title["Recipes (2)"] people["(who's eating icon)"] filters["(filters icon, badge 3)"] search["(search icon)"] new["+ New"]
+    box["Search recipes: Name or ingredient (x clears)"]:5
+    chips["(Dinner x) (Up to 30 min x) (With chicken thigh x) Clear all"]:5
+    owner["All (3 dots)"]:3 sort["(sort icon) Newest"]:2
+    card1["Kippensoep · (clock) 30 min · Dinner"]:5
+    card2["Honey soy chicken · (clock) 30 min · Dinner · Cleo"]:5
 ```
 
 - **Title line** (the start screen's top row, see [Navigation](navigation.md)): the title with the number of recipes, the round [Who's eating](whos-eating.md) button, a round Filters button, a round search button and the "New" button, in that order from the left, on one line at 360 px in English and in Dutch with a number of up to two digits. Up to 24 rem the title and the number are smaller. Below 26 rem "New" shows its plus alone. At 320 px the buttons may wrap under the title. The Filters and search buttons have an icon and no text. From 26 rem "New" is the visible text of the button that makes a recipe, and its accessible name is always "New recipe". The Filters and search buttons show once the list has a recipe, or while a search is on.
@@ -101,7 +101,7 @@ A search must answer in under 100 ms on 2000 recipes: [Search speed](search-spee
 
 ## Fast start
 
-The start screen follows [Fast start](../fast-start.md). The title line with its buttons is plain markup in the first render, and the search box is closed (not rendered) at a start. Nothing is read or sent before the first render: no HTTP, no JSON, no `IJSRuntime`. The type row's width measure (`type-row.js`, loaded with `JSHost.ImportAsync`) and the ready-in slider exist only once the popover is open. The cooks (on the Find page only), the catalogue and the food rules load when it opens, not before. A search runs after the first render, only when the member typed one; the [match on the device](search-on-device.md) reads the list already in memory.
+The start screen follows [Fast start](../fast-start.md). The title line with its buttons is plain markup in the first render, and the search box is closed (not rendered) at a start. Nothing is read or sent before the first render: no HTTP, no JSON, no `IJSRuntime`. The type row's width measure (`type-row.js`, loaded with `JSHost.ImportAsync`) and the ready-in slider exist only once the popover is open. The cooks (on the Find page only) and the catalogue load when it opens, not before. The food rules load then too, unless the page has them: the start screen loads them after its first render when the Who's eating button or the "Suggested" order needs them, and the Find page when its order is "Suggested". A search runs after the first render, only when the member typed one; the [match on the device](search-on-device.md) reads the list already in memory.
 
 ## Failure
 

@@ -21,7 +21,7 @@ block-beta
 
 - **A step with a timer:** the start button takes the place of " · 12 min" and shows the duration. A step with no duration, or with 0 minutes, has no button. On paper the button is hidden and the step ends with " · 12 min" as text (see [Printing](printing.md)).
 - **A running timer:** the time left (`m:ss`, `h:mm:ss` from an hour), a Pause button that becomes Resume, and Stop. Start, Pause and Resume are one `<button>` that changes its look, label and action by state, so the keyboard focus stays on it from Start to Pause. After Stop the Stop button is gone, so the focus goes to the start button.
-- **A done timer:** a bell icon and "Done", with Stop. After a restart, or when the app was hidden, "Done, 5 min ago".
+- **A done timer:** a bell icon and "Done", with Stop. From a minute after the end it says how long ago: "Done, 5 min ago".
 - **The timers bar:** at the bottom of the window on every app page while a timer runs, is paused or is done. One row per timer: the recipe's name, the step number and the time left or "Done". A tap on a row opens that recipe at that step: for the open recipe Blazor's link handling scrolls the step to the top of the window, for another recipe the page loads it and scrolls the step to the middle. While that recipe's [cooking mode](cooking-mode.md) is open, the row shows that step's screen there instead. Stop is on each row, so a ringing timer can be stopped from any page. Above three rows the bar scrolls inside itself. A focused button or link scrolls clear of the bar (`scroll-padding-bottom` on `html`). The bar grows up from its bottom edge (200 ms) when a tap on Start brings the first timer; a bar read from the device at the start of the app, and a new row in a bar that is there already, do not move ([Motion](motion.md)).
 - **One timer per step.** A step with a timer shows Pause and Stop, not Start.
 
@@ -111,7 +111,7 @@ Timers follow [Fast start](../fast-start.md):
 
 1. `StepTimerBar` is in `MainLayout` and draws nothing in the first render.
 2. After the first render, behind `Task.Yield()`, `StepTimerService.StartupAsync` reads the stored text (plain text, no JSON). With no timers it stops there: nothing loads.
-3. The script `js/step-timers.js` loads with `JSHost.ImportAsync`, once, when a timer exists, when a recipe page shows a step (so the tap on a timer's Start, or on the recipe page's Start, needs no wait), when a recipe is opened at a `#step-` address, or when [cooking mode](cooking-mode.md) opens (also on a restored tab).
+3. The script `js/step-timers.js` loads with `JSHost.ImportAsync`, once, when a timer exists, when a recipe page shows a step (so the tap on a timer's Start, or on the recipe page's Start, needs no wait), when a recipe is opened at a `#step-` address, when a scanned box's page shows its timer, or when [cooking mode](cooking-mode.md) opens (also on a restored tab).
 4. If the script cannot load (offline before its first load, blocked), the timers still count; there is no sound and no screen lock, and the console says why.
 
 ## Words and access
