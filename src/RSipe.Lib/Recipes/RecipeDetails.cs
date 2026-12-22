@@ -14,6 +14,7 @@ namespace RSipe.Lib.Recipes;
 /// <see cref="ContentStamp"/> grows with each photo change and each contributed variation change, which leave <see cref="Version"/> alone.
 /// <see cref="SourceBarcode"/> is the stored barcode of a product recipe's box, or <see langword="null"/>.
 /// <see cref="BasedOn"/> is set for a copy of another member's recipe.
+/// <see cref="Notes"/> holds the personal notes the caller reads on a published recipe, their own first, and only the read call fills it.
 /// </summary>
 public sealed record RecipeDetails(
     int Id,
@@ -46,7 +47,8 @@ public sealed record RecipeDetails(
     bool IsAdded = false,
     IReadOnlyList<IngredientReplaced>? ReplacedIngredients = null,
     RecipeSeasons Seasons = RecipeSeasons.None,
-    RecipeBasedOn? BasedOn = null)
+    RecipeBasedOn? BasedOn = null,
+    IReadOnlyList<PersonalNote>? Notes = null)
 {
     /// <summary>
     /// Returns the recipe as a reader in <paramref name="language"/> (<c>nl</c> or <c>en</c>) reads it: the translated copy, or the

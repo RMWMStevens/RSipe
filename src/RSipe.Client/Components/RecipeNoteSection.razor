@@ -1,0 +1,312 @@
+@implements IDisposable
+@inject ApiStatus Api
+@inject RecipeApi Recipes
+@inject GroupApi Groups
+@inject RecipeCopies Copies
+@inject AccountStore Account
+@inject IStringLocalizer<Strings> Text
+@inject IStringLocalizer<NoteStrings> Words
+
+@* The personal notes under the recipe's description: the reader's own first, with a pencil, then those of the people in
+   their groups. The "+" menu's row calls OpenAsync for the first note. Adding, changing and deleting need the server: off
+   while the app is offline, with the reason. Docs: docs/features/personal-notes.md. *@
+
+@if (_open)
+{
+    @* Printing while the form is open prints the note as it is stored. *@
+    @if (Own is { } stored)
+    {
+        <NoteCard Note="stored" HeadingId="own-note-paper" Class="print-only" />
+    }
+
+    @* no-pull-refresh: what is typed here lives only in memory, so a pull and an automatic app update wait while the form is
+       open (docs/features/app-updates.md, "Pull-to-refresh"). *@
+    <form class="own-note no-pull-refresh no-print" @onsubmit="SaveAsync" novalidate>
+        <div class="own-note-head">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 3h14v12l-6 6H5zM13 21v-6h6M9 8h6M9 12h3" /></svg>
+            <h2><label for="own-note-field">@Words["Yours"]</label></h2>
+            <button type="button" class="round-button" aria-label="@Text["Close"]" title="@Text["Close"]" @onclick="CloseAsync">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" /></svg>
+            </button>
+        </div>
+        <textarea id="own-note-field" class="input" rows="3" maxlength="@PersonalNoteRules.TextMax" @ref="_field" @bind="_text" @bind:event="oninput"
+                  aria-describedby="@(_error is null ? "own-note-who" : "own-note-error own-note-who")" aria-invalid="@(_error is null ? null : "true")"></textarea>
+        <FieldError Id="own-note-error" Message="@_error" Announce />
+        @if (_hasGroups)
+        {
+            <fieldset class="own-note-who">
+                <legend class="field-label">@Words["Who"]</legend>
+                <div class="chips">
+                    @ChoiceChips.Chip(this, "own-note-who", !_forGroups, Words["OnlyMe"], () => Pick(false))
+                    @ChoiceChips.Chip(this, "own-note-who", _forGroups, Words["MyGroups"], () => Pick(true))
+                </div>
+            </fieldset>
+        }
+        <p class="note" id="own-note-who">@Words[_forGroups ? "GroupsSee" : "OnlyYouSee"]</p>
+
+        @if (_confirmDelete)
+        {
+            <p role="alert">@Words["DeleteAsk"]</p>
+            <div class="person-actions">
+                <button type="button" class="button button-danger" aria-disabled="@(Off ? "true" : null)" @onclick="DeleteAsync">@Text["Delete"]</button>
+                <button type="button" class="button button-outline" @ref="_keepButton" @onclick="KeepIt">@Text["KeepIt"]</button>
+            </div>
+        }
+        else
+        {
+            @if (Api.IsUnreachable)
+            {
+                <p class="note">@Text["NeedsConnection"]</p>
+            }
+            <div class="person-actions">
+                <button type="submit" class="button button-primary" aria-disabled="@(Off ? "true" : null)">@Text["Save"]</button>
+                @if (Own is not null)
+                {
+                    <button type="button" class="button button-danger-outline" aria-disabled="@(Off ? "true" : null)" @ref="_deleteButton" @onclick="AskDelete">@Text["Delete"]</button>
+                }
+            </div>
+        }
+    </form>
+}
+else if (Own is { } own)
+{
+    <NoteCard Note="own" HeadingId="own-note">
+        <Action>
+            <button type="button" class="round-button no-print" @ref="_pencil" aria-label="@Words["Edit"]" title="@Words["Edit"]"
+                    aria-disabled="@(Api.IsUnreachable ? "true" : null)" @onclick="EditAsync">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16v4z" /></svg>
+            </button>
+        </Action>
+        <ChildContent>
+            @if (Api.IsUnreachable)
+            {
+                <p class="note no-print">@Text["NeedsConnection"]</p>
+            }
+        </ChildContent>
+    </NoteCard>
+}
+
+<NoteList Notes="Others" />
+
+@code {
+    private ElementReference _field;
+    private ElementReference _pencil;
+    // The question and the Delete button replace each other. The question takes the focus on its safe choice, Keep it: a
+    // held Enter key must not repeat into Delete.
+    private ElementReference _keepButton;
+    private ElementReference _deleteButton;
+    private bool _focusField;
+    private bool _focusPencil;
+    private bool _focusKeep;
+    private bool _focusDelete;
+    private bool _open;
+    private bool _confirmDelete;
+    private bool _busy;
+    private bool _hasGroups;
+    private bool _forGroups;
+    private bool _disposed;
+    private string _text = "";
+    private string? _error;
+
+    [Parameter, EditorRequired]
+    public int RecipeId { get; set; }
+
+    /// <summary>The notes the reader gets on the recipe: the own one has no name.</summary>
+    [Parameter]
+    public IReadOnlyList<PersonalNote>? Notes { get; set; }
+
+    /// <summary>The notes after the server took a save or a delete.</summary>
+    [Parameter]
+    public EventCallback<IReadOnlyList<PersonalNote>> OnChanged { get; set; }
+
+    /// <summary>Runs when the form goes and no note is left to focus, so the page puts the focus on the "+" button.</summary>
+    [Parameter]
+    public EventCallback OnClosed { get; set; }
+
+    private PersonalNote? Own => Notes?.FirstOrDefault(note => note.By is null);
+
+    private IReadOnlyList<PersonalNote> Others => Notes?.Where(note => note.By is not null).ToList() ?? [];
+
+    private bool Off => _busy || Api.IsUnreachable;
+
+    /// <summary>Opens the form with the focus in the field. A form that is open stays as it is, and gets the focus.</summary>
+    public async Task OpenAsync()
+    {
+        if (_open)
+        {
+            await _field.FocusAsync();
+            return;
+        }
+
+        var own = Own;
+        _text = own?.Text ?? "";
+        // A new note starts at "Only me": nothing is shared by accident.
+        _forGroups = own?.ForGroups ?? false;
+        _error = null;
+        _confirmDelete = false;
+        _hasGroups = false;
+        _open = true;
+        _focusField = true;
+        StateHasChanged();
+
+        // The choice needs the member's groups. When they can't be read, there is no choice and the stored one stays.
+        var groups = await Groups.ListAsync();
+        if (_disposed)
+            return;
+
+        if (groups.Outcome == ApiOutcome.SignedOut)
+        {
+            await Account.SessionEndedAsync();
+        }
+        else if (groups.Value is { } accepted)
+        {
+            _hasGroups = accepted.Length > 0;
+            _forGroups = _hasGroups && _forGroups;
+            StateHasChanged();
+        }
+    }
+
+    public void Dispose()
+    {
+        _disposed = true;
+        Api.Changed -= OnApiChanged;
+    }
+
+    private void OnApiChanged() => _ = InvokeAsync(StateHasChanged);
+
+    protected override void OnInitialized() => Api.Changed += OnApiChanged;
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (_focusField)
+        {
+            _focusField = false;
+            await _field.FocusAsync();
+        }
+        else if (_focusKeep)
+        {
+            _focusKeep = false;
+            await _keepButton.FocusAsync();
+        }
+        else if (_focusDelete)
+        {
+            _focusDelete = false;
+            await _deleteButton.FocusAsync();
+        }
+        else if (_focusPencil && !_open && Own is not null)
+        {
+            _focusPencil = false;
+            await _pencil.FocusAsync();
+        }
+    }
+
+    private Task EditAsync() => Api.IsUnreachable ? Task.CompletedTask : OpenAsync();
+
+    private Task Pick(bool forGroups)
+    {
+        _forGroups = forGroups;
+        return Task.CompletedTask;
+    }
+
+    private async Task CloseAsync()
+    {
+        _open = false;
+        if (Own is not null)
+        {
+            _focusPencil = true;
+        }
+        else
+        {
+            await OnClosed.InvokeAsync();
+        }
+    }
+
+    private void AskDelete()
+    {
+        if (Off)
+            return;
+
+        _confirmDelete = true;
+        _focusKeep = true;
+    }
+
+    private void KeepIt()
+    {
+        _confirmDelete = false;
+        _focusDelete = true;
+    }
+
+    private async Task SaveAsync()
+    {
+        if (Off)
+            return;
+
+        // The same rules as the server's, so a note that breaks one is not sent.
+        var note = PersonalNoteRules.Clean(new PersonalNoteSave(_text, _forGroups));
+        if (PersonalNoteRules.Check(note) is [var broken, ..])
+        {
+            _error = RecipeText.RuleOutsideRecipe(Text, broken);
+            _focusField = true;
+            return;
+        }
+
+        _busy = true;
+        _error = null;
+        var result = await Recipes.SaveNoteAsync(RecipeId, note);
+        await TakeAsync(result, Words["SaveFailed"]);
+    }
+
+    private async Task DeleteAsync()
+    {
+        if (Off)
+            return;
+
+        _busy = true;
+        _error = null;
+        var result = await Recipes.DeleteNoteAsync(RecipeId);
+        _confirmDelete = false;
+        await TakeAsync(result, Words["DeleteFailed"]);
+    }
+
+    private async Task TakeAsync(ApiResult<PersonalNote[]> result, string failed)
+    {
+        _busy = false;
+        switch (result.Outcome)
+        {
+            case ApiOutcome.Ok:
+                var notes = result.Value!;
+                // Also when the page moved on: the copy on the device takes the new notes.
+                await Copies.KeepNotesAsync(RecipeId, notes);
+                await OnChanged.InvokeAsync(notes);
+                if (_disposed)
+                    return;
+
+                _open = false;
+                if (notes.Any(note => note.By is null))
+                {
+                    _focusPencil = true;
+                }
+                else
+                {
+                    await OnClosed.InvokeAsync();
+                }
+
+                break;
+            case ApiOutcome.SignedOut:
+                await Account.SessionEndedAsync();
+                return;
+            case ApiOutcome.Invalid when result.Errors is [var error, ..]:
+                _error = RecipeText.RuleOutsideRecipe(Text, error);
+                _focusField = true;
+                break;
+            case ApiOutcome.NotFound:
+                _error = Words["Gone"];
+                break;
+            default:
+                _error = failed;
+                break;
+        }
+
+        StateHasChanged();
+    }
+}

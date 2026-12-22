@@ -418,7 +418,7 @@
     <value>Delete your account</value>
   </data>
   <data name="DeleteAccountText" xml:space="preserve">
-    <value>This removes your name and email address from RSipe and signs you out everywhere. Your published recipes and the variations you added stay, with "former member" as the author. Your drafts, food rules, pins, week plan, the record of recipes you opened and your group memberships are deleted.</value>
+    <value>This removes your name and email address from RSipe and signs you out everywhere. Your published recipes and the variations you added stay, with "former member" as the author. Your drafts, food rules, pins, notes, week plan, the record of recipes you opened and your group memberships are deleted.</value>
   </data>
   <data name="DeleteAccountLink" xml:space="preserve">
     <value>Delete my account</value>
@@ -440,6 +440,9 @@
   </data>
   <data name="DeleteFactPins" xml:space="preserve">
     <value>Your pins, the recipes you added to your own recipes, and the record of which recipes you opened are deleted. The recipes themselves stay.</value>
+  </data>
+  <data name="DeleteFactNotes" xml:space="preserve">
+    <value>Your notes on recipes are deleted.</value>
   </data>
   <data name="DeleteFactGroups" xml:space="preserve">
     <value>You leave all your groups. A group with no one else in it is deleted.</value>

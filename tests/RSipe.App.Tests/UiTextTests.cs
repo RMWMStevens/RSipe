@@ -311,6 +311,7 @@ public sealed class UiTextTests
     [InlineData("Pages/SwapsPage.razor", "@onclick=\"() => KeepSwap(swap)\"")]
     [InlineData("Components/IngredientAdminRow.razor", "@ref=\"_closeRemove\"")]
     [InlineData("Components/WeekMealForm.razor", "@onclick=\"CloseRemove\"")]
+    [InlineData("Components/RecipeNoteSection.razor", "@onclick=\"KeepIt\"")]
     [InlineData("Pages/GroupPage.razor", "@onclick=\"CloseDelete\"")]
     [InlineData("Pages/People.razor", "@onclick=\"KeepIt\"")]
     [InlineData("Pages/ShoppingPage.razor", "@onclick=\"CloseClear\"")]

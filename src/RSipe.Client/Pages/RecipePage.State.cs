@@ -82,6 +82,10 @@ public partial class RecipePage
     private RecipeTopRow? _topRow;
     private RecipeTitle? _title;
     private RecipeWeekAdd? _weekAdd;
+    private RecipeNoteSection? _noteSection;
+
+    // The last notes the server took from this page: a load that ran meanwhile does not undo them.
+    private (int Id, IReadOnlyList<PersonalNote> Notes)? _savedNotes;
 
     [Parameter]
     public int Id { get; set; }
@@ -295,6 +299,7 @@ public partial class RecipePage
 
         var addTaps = _addTaps;
         var pinTaps = _pinTaps;
+        var savedNotes = _savedNotes;
         // The page does not wait for the rules: the marks come when they arrive (OnFoodRulesChanged).
         LoadFoodRules();
 
@@ -332,12 +337,19 @@ public partial class RecipePage
             {
                 _added = answer.IsAdded;
                 _pinned = answer.IsPinned;
+                // The same for the notes: a groupmate's note may be newer than the kept recipe.
+                _source = shown with { Notes = answer.Notes };
             }
         }
         else
         {
             _outcome = result.Outcome;
             Show(result.Value, result.FromCopy);
+        }
+
+        if (_savedNotes != savedNotes && _savedNotes is (var notedId, var notes) && notedId == id)
+        {
+            NotesChanged(notedId, notes);
         }
 
         // A tap on the add row or the pin started or ended since this load began, or one is still running: the server may have read the

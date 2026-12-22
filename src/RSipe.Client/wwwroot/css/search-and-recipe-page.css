@@ -580,3 +580,54 @@ a.more-row:hover {
 .step-duration {
     white-space: nowrap;
 }
+
+/* A personal note as a card, on the recipe page and in cooking mode (Components/NoteCard.razor and RecipeNoteSection.razor). */
+.own-note {
+    padding: 0.75rem 1rem;
+    border: 1px solid var(--card-line);
+    border-radius: var(--radius-l);
+    background: var(--panel);
+    box-shadow: var(--lift);
+}
+
+.own-note-head {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    min-height: 44px;
+}
+
+.own-note-head h2 {
+    flex: 1;
+    margin: 0;
+    font-size: var(--text-m);
+}
+
+.own-note-head svg {
+    flex: none;
+}
+
+.own-note-text {
+    margin: 0;
+    line-height: 1.5;
+    white-space: pre-line;
+    overflow-wrap: anywhere;
+}
+
+.own-note .note {
+    margin: 0.25rem 0 0;
+}
+
+.own-note .person-actions {
+    margin-top: 0.75rem;
+}
+
+.own-note-who {
+    margin: 0.75rem 0 0;
+    padding: 0;
+    border: 0;
+}
+
+.cook .own-note + .own-note {
+    margin-top: 0.5rem;
+}

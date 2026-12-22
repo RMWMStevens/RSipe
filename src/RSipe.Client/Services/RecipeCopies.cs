@@ -77,7 +77,7 @@ public sealed class RecipeCopies(
     public RecipeDetails? Remembered(int id) => memory.Get(id) is { } kept ? WithWaiting(WithListPin(kept)) : null;
 
     /// <summary>
-    /// The offline copy of the recipe when the fresh list says it is current (same version and content stamp), or
+    /// The offline copy of the recipe when the fresh list says it is current (same version, content stamp and notes stamp), or
     /// <see langword="null"/>: a page shows it at once while the API answers, as it does for a remembered recipe.
     /// </summary>
     public async Task<RecipeDetails?> CurrentCopyAsync(int id)
@@ -86,6 +86,7 @@ public sealed class RecipeCopies(
             return null;
 
         return await store.GetAsync(id) is { } copy && copy.Version == summary.Version && copy.ContentStamp == summary.ContentStamp
+            && PersonalNoteRules.Stamp(copy.Notes) == summary.NotesStamp
             ? WithWaiting(WithListPin(copy))
             : null;
     }
@@ -150,14 +151,14 @@ public sealed class RecipeCopies(
         if (store.IsBroken || epoch != store.Epoch)
             return;
 
-        // The answer to a save lacks the pin, the added mark, the replaced-ingredient notes and the translation. The first three
-        // come from the list and the old copy; the translation belongs to the old text. A copy of this version or a newer one
-        // holds more than the answer, so it stays.
+        // The answer to a save lacks the pin, the added mark, the replaced-ingredient notes, the personal notes and the translation.
+        // All but the last come from the list and the old copy; the translation belongs to the old text. A copy of this version or
+        // a newer one holds more than the answer, so it stays.
         var copy = await store.GetAsync(saved.Id);
         if (copy is null || copy.Version < saved.Version)
         {
             await store.PutAsync(
-                WithListPin(saved with { IsPinned = copy?.IsPinned ?? false, IsAdded = copy?.IsAdded ?? false, ReplacedIngredients = copy?.ReplacedIngredients }),
+                WithListPin(saved with { IsPinned = copy?.IsPinned ?? false, IsAdded = copy?.IsAdded ?? false, ReplacedIngredients = copy?.ReplacedIngredients, Notes = copy?.Notes }),
                 epoch);
         }
 
@@ -212,6 +213,22 @@ public sealed class RecipeCopies(
         if (await store.GetAsync(id) is { ReplacedIngredients: { Count: > 0 } } copy)
         {
             await store.PutAsync(copy with { ReplacedIngredients = null }, epoch);
+        }
+    }
+
+    /// <summary>
+    /// Sets the notes in the recipe's kept copy, once the API took the member's save or removal: the answer holds them all.
+    /// Does nothing when there is no copy.
+    /// </summary>
+    public async Task KeepNotesAsync(int id, IReadOnlyList<PersonalNote> notes)
+    {
+        if (store.IsBroken)
+            return;
+
+        var epoch = store.Epoch;
+        if (await store.GetAsync(id) is { } copy)
+        {
+            await store.PutAsync(copy with { Notes = notes }, epoch);
         }
     }
 

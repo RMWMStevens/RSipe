@@ -175,7 +175,7 @@ function fakeIndexedDb() {
 test('get gives the text only for the format the copy was kept in', async () => {
     globalThis.indexedDB = fakeIndexedDb();
 
-    await copies.put(5, 1, false, 7, '', '', 0, '{"id":5}');
+    await copies.put(5, 1, false, 7, '', '', 0, '0', '{"id":5}');
 
     assert.equal(await copies.get(5, 7), '{"id":5}');
     assert.equal(await copies.get(5, 8), null);

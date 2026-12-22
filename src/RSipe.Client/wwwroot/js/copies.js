@@ -69,13 +69,13 @@ function finished(transaction) {
 
 /**
  * The copies that are kept, as one line per recipe: the id, the version, 1 when the copy holds a translation, the format of its
- * text, the names of the dish and box photo (empty when there is none), and the content stamp, separated by tabs.
+ * text, the names of the dish and box photo (empty when there is none), the content stamp and the notes stamp, separated by tabs.
  * @returns {Promise<string>}
  */
 export async function list() {
     const db = await open();
     const rows = await result(db.transaction(META, 'readonly').objectStore(META).getAll());
-    return rows.map(row => `${row.id}\t${row.version}\t${row.translated ? 1 : 0}\t${row.format}\t${row.dish ?? ''}\t${row.box ?? ''}\t${row.stamp ?? 0}`).join('\n');
+    return rows.map(row => `${row.id}\t${row.version}\t${row.translated ? 1 : 0}\t${row.format}\t${row.dish ?? ''}\t${row.box ?? ''}\t${row.stamp ?? 0}\t${row.notes ?? '0'}`).join('\n');
 }
 
 /**
@@ -104,13 +104,14 @@ export async function get(id, format) {
  * @param {string} dish The name of the dish photo, or ''.
  * @param {string} box The name of the box photo, or ''.
  * @param {number} stamp The recipe's content stamp.
+ * @param {string} notes The stamp of the notes in the copy.
  * @param {string} json
  * @returns {Promise<void>}
  */
-export async function put(id, version, translated, format, dish, box, stamp, json) {
+export async function put(id, version, translated, format, dish, box, stamp, notes, json) {
     const db = await open();
     const transaction = db.transaction([META, DETAILS], 'readwrite');
-    transaction.objectStore(META).put({ id, version, translated, format, dish, box, stamp });
+    transaction.objectStore(META).put({ id, version, translated, format, dish, box, stamp, notes });
     transaction.objectStore(DETAILS).put(json, id);
     await finished(transaction);
 }

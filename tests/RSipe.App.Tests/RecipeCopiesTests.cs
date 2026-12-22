@@ -53,7 +53,7 @@ public sealed class RecipeCopiesTests : RecipeCopiesBase
     public async Task SyncAsync_ListNotFreshYet_DoesNothing()
     {
         // The list kept on the device is not the server's answer: no call, no delete.
-        await _backend.PutAsync(9, 1, false, RecipeCopyStore.Format, "", "", 0, "{}");
+        await _backend.PutAsync(9, 1, false, RecipeCopyStore.Format, "", "", 0, 0, "{}");
         var cached = new FakeStorage();
         cached.Set("rsipe.recipes", RecipeListText.Encode([Summary(1)]));
         var list = new RecipeListStore(cached);
@@ -250,7 +250,7 @@ public sealed class RecipeCopiesTests : RecipeCopiesBase
     public async Task RefreshAsync_SavedAnswer_IsKeptWhenTheFetchFails_WithThePinAndTheNotes()
     {
         ServerHolds((1, 1));
-        _api.Recipes[1] = RecipeKit.Details(1) with { ReplacedIngredients = [new("Butter", "Margarine", null)] };
+        _api.Recipes[1] = RecipeKit.Details(1) with { ReplacedIngredients = [new("Butter", "Margarine", null)], Notes = [Note("Less salt")] };
         await _copies.SyncAsync();
         _list.Change(1, listed => listed with { PinnedAt = DateTime.UtcNow });
         _api.Mode = ApiMode.Offline;
@@ -260,6 +260,53 @@ public sealed class RecipeCopiesTests : RecipeCopiesBase
         var copy = (await _copies.GetAsync(1)).Value!;
         Assert.Equal(("Saved", 2, true), (copy.Name, copy.Version, copy.IsPinned));
         Assert.Equal("Butter", Assert.Single(copy.ReplacedIngredients!).Was);
+        Assert.Equal("Less salt", Assert.Single(copy.Notes!).Text);
+    }
+
+    private static PersonalNote Note(string text) => new(null, text, false, new DateTime(2026, 12, 22, 12, 0, 0));
+
+    [Fact]
+    public async Task CurrentCopyAsync_TheListHasOtherNotes_GivesNothing_UntilTheNextSyncFetchesThem()
+    {
+        ServerHolds((1, 3));
+        await _copies.SyncAsync();
+        var note = Note("Less salt");
+        _api.Recipes[1] = _api.Recipes[1] with { Notes = [note] };
+        _list.Update([Summary(1, 3) with { NotesStamp = PersonalNoteRules.Stamp([note]) }]);
+
+        Assert.Null(await _copies.CurrentCopyAsync(1));
+        await _copies.SyncAsync();
+
+        Assert.Equal([note], (await _copies.CurrentCopyAsync(1))!.Notes);
+    }
+
+    [Fact]
+    public async Task KeepNotesAsync_SetsTheNotesOfTheKeptCopy_AndDoesNothingWithoutOne()
+    {
+        ServerHolds((1, 3));
+        await _copies.SyncAsync();
+
+        await _copies.KeepNotesAsync(1, [Note("Less salt")]);
+        await _copies.KeepNotesAsync(2, [Note("No copy")]);
+
+        Assert.Equal("Less salt", Assert.Single((await _store.GetAsync(1))!.Notes!).Text);
+        Assert.Null(await _store.GetAsync(2));
+    }
+
+    [Fact]
+    public async Task SignedIn_AnotherMemberWithoutASignOut_ClearsTheCopiesAndTheRecipesInMemory()
+    {
+        ServerHolds((1, 3));
+        _account.SignedIn(new Me(7, "Ann", "ann@example.com", UserRole.Member));
+        await _copies.SyncAsync();
+        await _copies.GetAsync(1);
+
+        _account.SignedIn(new Me(7, "Ann", "ann@example.com", UserRole.Member));
+        Assert.NotNull(await _store.GetAsync(1));
+        _account.SignedIn(new Me(8, "Bas", "bas@example.com", UserRole.Member));
+
+        Assert.Null(await _store.GetAsync(1));
+        Assert.Null(_copies.Remembered(1));
     }
 
     // An answer to a save has no translation and no notes, so it never replaces a copy of the same version.

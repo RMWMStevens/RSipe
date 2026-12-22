@@ -74,6 +74,15 @@ public sealed class RecipeApi(HttpClient http, ILogger<RecipeApi> logger, Recipe
 
     public Task<ApiResult<bool>> RemoveAddAsync(int id) => ChangeAsync(id, SendAsync<bool>(() => http.DeleteAsync(RecipePaths.Add(id)), typeInfo: null));
 
+    /// <summary>Saves the member's note on the recipe. Ok carries the notes the member reads on it.</summary>
+    public Task<ApiResult<PersonalNote[]>> SaveNoteAsync(int id, PersonalNoteSave note) => ChangeAsync(id, SendAsync(
+        () => http.PutAsync(RecipePaths.Note(id), JsonContent.Create(note, RSipeJsonContext.Default.PersonalNoteSave)),
+        RSipeJsonContext.Default.PersonalNoteArray));
+
+    /// <summary>Deletes the member's note on the recipe. Ok carries the notes the member reads on it.</summary>
+    public Task<ApiResult<PersonalNote[]>> DeleteNoteAsync(int id) =>
+        ChangeAsync(id, SendAsync(() => http.DeleteAsync(RecipePaths.Note(id)), RSipeJsonContext.Default.PersonalNoteArray));
+
     /// <summary>
     /// Sends the photo the browser holds under <paramref name="handle"/> (<see cref="PhotoScript"/>) as the
     /// recipe's photo of this kind. The browser sends it, so the bytes never pass through .NET.

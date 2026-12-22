@@ -31,4 +31,7 @@ public static class RecipePaths
 
     /// <summary>The caller's add of someone else's recipe to their own recipes: add (PUT) or remove (DELETE).</summary>
     public static string Add(int id) => $"{Recipes}/{id}/add";
+
+    /// <summary>The caller's note on the recipe: save it (PUT) or delete it (DELETE). Both answer the notes the caller reads.</summary>
+    public static string Note(int id) => $"{Recipes}/{id}/note";
 }

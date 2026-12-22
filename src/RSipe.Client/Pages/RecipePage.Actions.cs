@@ -195,6 +195,25 @@ public partial class RecipePage
         }
     }
 
+    // "Add a note" of the "+" menu: the form opens under the description, with the focus in its field.
+    private async Task OpenNoteAsync()
+    {
+        if (_noteSection is not null)
+        {
+            await _noteSection.OpenAsync();
+        }
+    }
+
+    // The server took a save or a delete of the member's note.
+    private void NotesChanged(int id, IReadOnlyList<PersonalNote> notes)
+    {
+        _savedNotes = (id, notes);
+        if (_source is { } source && source.Id == id)
+        {
+            _source = source with { Notes = notes };
+        }
+    }
+
     // "Make my own version" of the "+" menu. With variations of the author to choose from, the sheet asks first. Without, the
     // menu is still open: the editor replaces the menu's history entry, so its Back comes here.
     private void Copy()
@@ -227,7 +246,7 @@ public partial class RecipePage
         }
     }
 
-    // The week form closed: the focus goes back to the "+" button that opened it.
+    // The week form or the note form closed: the focus goes back to the "+" button that opened it.
     private async Task FocusAddAsync()
     {
         if (_topRow is not null)

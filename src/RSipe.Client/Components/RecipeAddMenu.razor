@@ -2,9 +2,11 @@
 @inject ApiStatus Api
 @inject IStringLocalizer<Strings> Text
 @inject IStringLocalizer<WeekStrings> Words
+@inject IStringLocalizer<NoteStrings> Notes
 @inject NavigationManager Navigation
 
-@* The "+" button of the recipe page's top row, and the menu it opens: "Add to shopping list", "Add to week plan" and, for
+@* The "+" button of the recipe page's top row, and the menu it opens: "Add to shopping list", "Add to week plan", "Add a
+   note" while the member has none and, for
    a recipe of another member, "Add to my recipes" or "Remove from my recipes", "Add a variation" and "Make my own version". A published recipe,
    or with the shopping list row only a recipe that only this device has. A disclosure, not an ARIA menu: a button with aria-expanded and a list of buttons, so Tab moves
    through the rows. The menu is the More menu's popover (.popup-menu, .menu-backdrop, .more-row); the open, close, focus
@@ -38,6 +40,13 @@
                     <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2" /><path d="M3 10h18M8 3v4M16 3v4" /></svg>
                     @Words["Add"]
                 </button>
+                @if (ShowNote)
+                {
+                    <button type="button" class="more-row" aria-disabled="@(Api.IsUnreachable ? "true" : null)" @onclick="NoteAsync">
+                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 3h14v12l-6 6H5zM13 21v-6h6M9 8h6M9 12h3" /></svg>
+                        @Notes["Add"]
+                    </button>
+                }
             }
             @if (CanAdd)
             {
@@ -95,6 +104,13 @@
     [Parameter]
     public EventCallback OnWeek { get; set; }
 
+    /// <summary>True while the member has no note on the recipe: the row "Add a note" shows.</summary>
+    [Parameter]
+    public bool ShowNote { get; set; }
+
+    [Parameter]
+    public EventCallback OnNote { get; set; }
+
     [Parameter]
     public EventCallback OnCopy { get; set; }
 
@@ -118,8 +134,10 @@
 
     private void OnConnectionChanged() => _ = InvokeAsync(StateHasChanged);
 
-    // The week plan and "Add to my recipes" need the server: off while the app is offline, with the reason above the rows.
+    // The week plan, a note and "Add to my recipes" need the server: off while the app is offline, with the reason above the rows.
     private Task WeekAsync() => Api.IsUnreachable ? Task.CompletedTask : PickAsync(OnWeek);
+
+    private Task NoteAsync() => Api.IsUnreachable ? Task.CompletedTask : PickAsync(OnNote);
 
     private Task AddedAsync() => Api.IsUnreachable ? Task.CompletedTask : PickAsync(OnAdded);
 
