@@ -57,7 +57,7 @@ public sealed record RecipeSummary(
     bool FitsWithSwaps = false,
     int Dislikes = 0,
     RecipeSeasons Seasons = RecipeSeasons.None,
-    long NotesStamp = 0)
+    [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)] long NotesStamp = 0)
 {
     /// <summary>
     /// Returns the name a reader in <paramref name="language"/> (<c>nl</c> or <c>en</c>) sees: the machine translation of the name

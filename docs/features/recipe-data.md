@@ -20,7 +20,7 @@ On a shared device the app also keeps nothing of the last member when the next o
 
 ## Data
 
-The migration `AddRecipes` adds the tables, and later migrations add to them (`AddGramsPerCup`, `AddIngredientShortNames`, `AddRecipePhotos`, `AddRecipeViewsAndPins`, `AddRecipeLanguage`, `AddRecipeTranslations`, `AddRecipeContentStamp`, `AddRecipeOlderViews`, `AddProductBarcodes`, `AddPackSizes`, `AddPlantPackSizes`, `AddIngredientAdmin` (`Ingredients.EditedByAdminAt`, [Admin ingredients](admin-ingredients.md)), `AddNutrition` ([Nutrition](nutrition.md#data)), `AddRecipeOrigins` (the original of a [copy](copy-a-recipe.md#data)); the rules every migration follows are in [Migrations](../migrations.md)). Each only adds, so the release before it keeps working on the new schema.
+The migration `AddRecipes` adds the tables, and later migrations add to them (`AddGramsPerCup`, `AddIngredientShortNames`, `AddRecipePhotos`, `AddRecipeViewsAndPins`, `AddRecipeLanguage`, `AddRecipeTranslations`, `AddRecipeContentStamp`, `AddRecipeOlderViews`, `AddProductBarcodes`, `AddPackSizes`, `AddPlantPackSizes`, `AddIngredientAdmin` (`Ingredients.EditedByAdminAt`, [Admin ingredients](admin-ingredients.md)), `AddNutrition` ([Nutrition](nutrition.md#data)), `AddRecipeOrigins` (the original of a [copy](copy-a-recipe.md#data)), `AddRecipeNotes` ([Personal notes](personal-notes.md#data-and-calls)); the rules every migration follows are in [Migrations](../migrations.md)). Each only adds, so the release before it keeps working on the new schema.
 
 ```mermaid
 erDiagram
