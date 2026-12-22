@@ -52,7 +52,7 @@ else
           Items="@(new[] { ("link", Words["TabLink"].Value), ("text", Words["TabText"].Value), ("photo", Words["TabPhoto"].Value) })"
           Selected="@TabKey" SelectedChanged="Select" />
 
-    <form @onsubmit="ImportAsync" novalidate>
+    <form @onsubmit="ImportAsync" @onfocusin="() => _inUse = true" novalidate>
         <div role="tabpanel" id="panel-link" aria-labelledby="tab-link" hidden="@(_tab != Way.Link)">
             <OfflineGate>
                 <div class="field">
@@ -168,7 +168,8 @@ else
     };
 
     private Way _tab = Way.Link;
-    private bool _tabPicked;
+    // True once the member picked a tab or used the form: the page then keeps the tab.
+    private bool _inUse;
     private Way? _info;
     private string _link = "";
     private string _text = "";
@@ -235,7 +236,7 @@ else
     private void OnApiChanged()
     {
         // The app can start on this page without a connection, which the first check says only after the first render.
-        if (Api.IsUnreachable && !Api.HealthIsFresh && !_tabPicked)
+        if (Api.IsUnreachable && !Api.HealthIsFresh && !_inUse)
         {
             _tab = Way.Text;
         }
@@ -274,7 +275,7 @@ else
 
     private void Select(string key)
     {
-        _tabPicked = true;
+        _inUse = true;
         _tab = key switch
         {
             "text" => Way.Text,
@@ -347,6 +348,8 @@ else
 
     private async Task ImportAsync()
     {
+        // Not every browser focuses a button on a click.
+        _inUse = true;
         if (_busy || TabIsOff)
             return;
 
