@@ -11,7 +11,7 @@
 @if (strikes.Count > 0)
 {
     @* Above the text: "Leave out cumin", so the cook sees it before reading the step. *@
-    <p class="food-cook-leave-out" role="note">@Food["CookLeaveOut", string.Join(", ", strikes.Select(strike => RecipeText.IngredientName(strike.Ingredient, null, Unit.None)).Distinct())]</p>
+    <p class="food-cook-leave-out no-print" role="note">@Food["CookLeaveOut", string.Join(", ", strikes.Select(strike => RecipeText.IngredientName(strike.Ingredient, null, Unit.None)).Distinct())]</p>
 }
 <p class="cook-step-text"><StepText Lang="@(Steps.Applied[Step - 1].OwnStep ? VariationLang : TextLang)" Pieces="Amounts[Step]" Swaps="Steps.Applied[Step - 1].Swaps" Strikes="strikes" RecipeYield="Recipe.YieldAmount" YieldUnit="Recipe.YieldUnit" Servings="Servings" />
     @if (Steps.Applied[Step - 1].OwnStep && Applied?.VariationName is { } ownerName)

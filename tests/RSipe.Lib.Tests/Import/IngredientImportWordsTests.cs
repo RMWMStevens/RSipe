@@ -19,6 +19,8 @@ public sealed class IngredientImportWordsTests
     private const int Rosemary = 8;
     private const int Margarine = 9;
     private const int Lettuce = 10;
+    private const int ChoppedTomatoes = 11;
+    private const int CoconutMilk = 12;
 
     // Synthetic catalogue with the names and short words the seed list has for these words.
     private static readonly IngredientName[] Catalogue =
@@ -33,6 +35,8 @@ public sealed class IngredientImportWordsTests
         new(Rosemary, "rozemarijn", null, "rosemary", null, ShortNames: "takje rozemarijn"),
         new(Margarine, "margarine", null, "margarine", null, ShortNames: "pakje margarine"),
         new(Lettuce, "kropsla", null, "lettuce", null, ShortNames: "sla;krop sla"),
+        new(ChoppedTomatoes, "tomatenblokjes", null, "chopped tomatoes", null),
+        new(CoconutMilk, "kokosmelk", null, "coconut milk", null),
     ];
 
     private static ParsedLine Parse(string line, string language = "nl") =>
@@ -187,6 +191,32 @@ public sealed class IngredientImportWordsTests
         var parsed = Parse(line);
 
         Assert.Equal((id, Unit.None, ""), (parsed.Ingredient!.Id, parsed.Unit, parsed.Note));
+    }
+
+    [Theory]
+    [InlineData("400g can chopped tomatoes", 400, Unit.Gram, ChoppedTomatoes, "can", false)]
+    [InlineData("400 g tin of chopped tomatoes", 400, Unit.Gram, ChoppedTomatoes, "tin", false)]
+    [InlineData("14 oz can coconut milk", 395, Unit.Gram, CoconutMilk, "can", false)]
+    [InlineData("1 (400 g) tin tomatoes", 1, Unit.None, Tomato, "tin, 400 g", false)]
+    [InlineData("1 (14 oz) can coconut milk", 1, Unit.None, CoconutMilk, "can, 14 oz", false)]
+    [InlineData("1 can (400 g) chopped tomatoes", 1, Unit.None, ChoppedTomatoes, "can, 400 g", false)]
+    [InlineData("200 g pak choi", 200, Unit.Gram, PakChoi, "", false)]
+    [InlineData("200 g slices tomatoes", 200, Unit.Gram, Tomato, "slices", true)]
+    public void Parse_ACountWordAfterAWeightOrABracket_GoesIntoTheNote(string line, int amount, Unit unit, int id, string note, bool check)
+    {
+        var parsed = Parse(line, "en");
+
+        Assert.Equal((amount, unit, id, note, check), ((int?)parsed.Amount, parsed.Unit, parsed.Ingredient?.Id, parsed.Note, parsed.ToCheck));
+    }
+
+    [Theory]
+    [InlineData("250 g pak xyzzy", "pak xyzzy")]
+    [InlineData("400 g can of xyzzy", "can of xyzzy")]
+    public void Parse_ACountWordBeforeAnUnknownName_StaysInTheName(string line, string name)
+    {
+        var parsed = Parse(line, "en");
+
+        Assert.Equal((null, name, ""), (parsed.Ingredient?.Id, parsed.NewName, parsed.Note));
     }
 
     [Theory]

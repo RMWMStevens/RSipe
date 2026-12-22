@@ -188,6 +188,9 @@ else
 
     protected override async Task OnAfterRenderAsync(bool firstRender)
     {
+        // A start on this page asks for the list next to the recipe (base), so it waits once. The answer is used after base:
+        // a 401 on the list then can't end the session while the recipe is still loading.
+        var catalogue = firstRender ? CatalogueAfterPaintAsync() : null;
         await base.OnAfterRenderAsync(firstRender);
         await MakeItAsync();
         if (_focus is { } selector)
@@ -196,12 +199,10 @@ else
             await JS.InvokeVoidAsync("rsipe.focus", selector);
         }
 
-        if (!firstRender)
+        if (catalogue is null)
             return;
 
-        // The first screen shows before the call.
-        await Task.Yield();
-        var result = await Recipes.IngredientsAsync();
+        var result = await catalogue;
         _catalogue = result.Value ?? [];
         _catalogueFailed = !result.IsOk && result.Outcome != ApiOutcome.SignedOut;
         if (result.Outcome == ApiOutcome.SignedOut)
@@ -209,6 +210,13 @@ else
             await Account.SessionEndedAsync();
         }
         StateHasChanged();
+    }
+
+    private async Task<ApiResult<IngredientName[]>> CatalogueAfterPaintAsync()
+    {
+        // The first screen shows before the call.
+        await Task.Yield();
+        return await Recipes.IngredientsAsync();
     }
 
     private string YieldNote =>

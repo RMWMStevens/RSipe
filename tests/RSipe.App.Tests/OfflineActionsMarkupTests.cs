@@ -117,6 +117,7 @@ public sealed class OfflineActionsMarkupTests
     [InlineData("Components/ImportJobCards.razor", "RemoveAsync")]
     [InlineData("Components/VariationPicker.razor", "RemoveAsync")]
     [InlineData("Components/WeekMealForm.razor", "SaveAsync")]
+    [InlineData("Components/ReplacedNotice.razor", "CloseAsync")]
     public void ServerAction_IsOffWithTheReason(string file, string handler)
     {
         var page = Read(file);

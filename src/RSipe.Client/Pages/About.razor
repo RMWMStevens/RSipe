@@ -31,7 +31,7 @@
             @(Api.Health?.Version ?? Text["Unknown"])
             @if (Api.Health is not null && !Api.HealthIsFresh)
             {
-                <span class="note">(@Text["FromCache"])</span>
+                @(" ")<span class="note">(@Text["FromCache"])</span>
             }
         </dd>
     </div>

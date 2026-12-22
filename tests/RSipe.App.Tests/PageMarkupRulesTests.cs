@@ -36,6 +36,19 @@ public sealed partial class PageMarkupRulesTests
             name => !SourceOf(name!).Contains("RecordOnce()", StringComparison.Ordinal));
     }
 
+    // Blazor drops the white space before an @if, so a bracket note there runs into the word before it without @(" ").
+    [Fact]
+    public void BracketNote_HasASpaceBeforeIt()
+    {
+        var notes = Directory.GetFiles(Client, "*.razor", SearchOption.AllDirectories)
+            .SelectMany(file => File.ReadLines(file).Select(line => (Name: Path.GetFileName(file), Line: line.Trim())))
+            .Where(found => found.Line.Contains("<span class=\"note\">(", StringComparison.Ordinal))
+            .ToArray();
+
+        Assert.NotEmpty(notes);
+        Assert.DoesNotContain(notes, found => !found.Line.Contains("@(\" \")<span class=\"note\">(", StringComparison.Ordinal));
+    }
+
     // Typed text lives in memory only: the class blocks the pull-to-refresh and the automatic app update.
     [Theory]
     [InlineData("ScanPage.razor")]

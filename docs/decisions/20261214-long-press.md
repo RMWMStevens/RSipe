@@ -30,16 +30,17 @@ Source: the features "Buttons: no text selection on long press", 2026-12-14, and
 
 ## 3. Which links lose the browser's link menu?
 
-**Decision:** every link in the app, for a finger and for a right-click (Roel, 2026-12-15, from the autopilot question). It began with his words about the installed app: "Opening in new tabs shouldn't be possible from a PWA imo".
+**Decision:** every link in the app, for a finger and for a right-click (Roel, 2026-12-15, from the autopilot question). His words: "Opening in new tabs shouldn't be possible from a PWA imo".
 
 **Alternatives**
 - **Every link, finger and right-click (chosen):** one rule, as for [controls](#2-what-does-a-long-press-on-a-link-styled-as-a-button-do). "Open in new tab" and "Copy link" are gone on every link; the text of a link stays selectable, and Ctrl, Shift and middle click on a PC still work.
 - The installed app only: a browser tab keeps the menu.
 - Touch only: right-click on a PC keeps the menu.
 
-**Why:** nothing in the app should open a new tab by a press. **Undo:** easy: the `a[href]` part of the `contextmenu` listener in `app.js`.
+**Why:** no press should open a new tab. **Undo:** easy: the `a[href]` part of the `contextmenu` listener in `app.js`.
 
 **Replaces** [record 2](#2-what-does-a-long-press-on-a-link-styled-as-a-button-do), for text links.
+**Replaced by** [record 7](#7-what-do-ctrl-and-shift-click-do) (2026-12-22, in part): some links.
 
 ## 4. What does a long press on a picture do?
 
@@ -72,3 +73,15 @@ Source: the features "Buttons: no text selection on long press", 2026-12-14, and
 **Why:** a press on a label opens Copy and a search bar. **Undo:** easy, CSS.
 
 **Replaces** [record 1](#1-what-does-a-long-press-on-a-button-do), in part.
+
+## 7. What do Ctrl and Shift click do?
+
+**Decision:** on links the app handles itself they open in the same tab, and that is accepted (Roel, 2026-12-22, from the autopilot question). The links are listed in [Focus and long press](../features/focus-and-long-press.md#a-long-press-on-a-control), such as Back and the RSipe title.
+
+**Alternatives**
+- **Accept it (chosen, recommended):** no code, and it fits his words that a PWA should not open new tabs.
+- Make them work: a small script gives the click to the browser, so it opens a new tab or window.
+
+**Why:** few people use these clicks here. **Undo:** easy: a small script.
+
+**Replaces** [record 3](#3-which-links-lose-the-browsers-link-menu), in part.
