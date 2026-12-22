@@ -3904,7 +3904,8 @@ obstacle to adoption, that text has been removed.
 - **Nutrition values:** Dutch Food Composition Database, NEVO-online version 2025/9.0, National Institute for Public Health and the Environment (RIVM). License: [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Adapted: a selection of the values.
 - **Weights of pieces and cups:** Voedingseenheden en matenbestand, Portie-online versie 2026/2.1, Rijksinstituut voor Volksgezondheid en Milieu. License: [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Adapted: a selection of the values.
 - **Products, labels and box photos:** © [Open Food Facts](https://world.openfoodfacts.org) contributors. The database is under the [Open Database License](https://opendatacommons.org/licenses/odbl/1-0/) (ODbL), the product photos under [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0/).
-- **How long food stays fresh, and allergens:** [Voedingscentrum](https://www.voedingscentrum.nl).
+- **How long food stays fresh:** U.S. Department of Agriculture, Food Safety and Inspection Service, [FoodKeeper data](https://catalog.data.gov/dataset/fsis-foodkeeper-data). Public domain, [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/).
+- **Allergens:** [Voedingscentrum](https://www.voedingscentrum.nl).
 - **Weights of cups:** U.S. Department of Agriculture, Agricultural Research Service, [FoodData Central](https://fdc.nal.usda.gov/) (SR Legacy and FNDDS). Public domain, [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/).
 - **Pack sizes:** shop products, mostly through [checkjebon](https://github.com/supermarkt/checkjebon):
 

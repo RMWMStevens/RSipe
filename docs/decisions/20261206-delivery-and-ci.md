@@ -86,7 +86,7 @@ Source: project notes, the features "Bug list 2026-12-13" and "CI minutes: faste
 
 ## 8. How much CI should run?
 
-**Decision:** as little CI as possible while still working (Roel, 2026-12-08; alternatives from the note): only on a push to main and by hand, never on a PR. The start-time check runs only on the label "start-time". Before a PR leaves draft, the chat runs the build checks on the PC.
+**Decision:** as little CI as possible while still working (Roel, 2026-12-08; alternatives from the note): only on a push to main and by hand, never on a PR. The start-time check runs only on the label "start-time". Before a PR leaves draft, the chat runs the build checks.
 
 **Alternatives**
 - **Only on main and by hand (chosen):** the fewest minutes.

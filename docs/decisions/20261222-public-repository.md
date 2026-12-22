@@ -88,3 +88,25 @@ Source: project notes, the feature "Copyright notice and public readiness". Date
 - Roel adds them on GitHub: the pull request waits for that step.
 
 **Why:** without them the deploy after the merge fails. **Undo:** delete the two secrets.
+
+## 9. How does the FoodKeeper file get here?
+
+**Decision:** Roel downloads it in the browser (Roel, 2026-12-22).
+
+**Alternatives**
+- **Roel downloads it (chosen):** the file the publisher serves; one step for Roel.
+- Claude fetches the Internet Archive copy: no step for Roel, but a copy that may be old; auto mode had blocked it.
+- Keep days fresh out of this change: the Voedingscentrum values would stay.
+
+**Why:** the publisher's site refused the automated download. **Undo:** not needed; the values are in a seed file.
+
+## 10. FoodKeeper gives a range. Which end does the app use?
+
+**Decision:** the shortest (Roel, 2026-12-22).
+
+**Alternatives**
+- **Shortest (chosen):** a warning may come early, not late. It follows the earlier values.
+- Middle: fewer early warnings.
+- Longest: fewest warnings, and food can be bad before one shows.
+
+**Why:** the safe side. **Undo:** a new seed file and migration.

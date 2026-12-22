@@ -24,6 +24,30 @@ public sealed class DaysFreshSeedTests
     }
 
     [Fact]
+    public void Usda_IsTheFileTheMigrationUses()
+    {
+        var hash = Convert.ToHexStringLower(SHA256.HashData(Encoding.UTF8.GetBytes(IngredientSeed.ReadText(DaysFreshSeed.Usda))));
+
+        Assert.True(hash == "a6251b66d75e23e8b6875eedb96add1fcaeefee35aa9a53b07f257102635b0ca",
+            $"{DaysFreshSeed.Usda} changed. Put the change in a new seed file with a new migration, and leave this file as it was.");
+    }
+
+    [Fact]
+    public void Usda_RowsNameSeededIngredients_AndTheirSource()
+    {
+        var rows = DaysFreshSeed.Read(DaysFreshSeed.Usda);
+        var catalogue = new[] { IngredientSeed.First, SwapSeed.PlantIngredients, IngredientSeed.NevoAdditions, IngredientSeed.Dutch }
+            .SelectMany(IngredientSeed.Read)
+            .Select(row => row.NameEnNormalized)
+            .ToHashSet(StringComparer.Ordinal);
+
+        Assert.All(rows, row => Assert.StartsWith("USDA FoodKeeper", row.Source, StringComparison.Ordinal));
+        Assert.All(rows, row => Assert.Contains(row.NameEnNormalized, catalogue));
+        Assert.Equal(rows.Count, rows.Select(row => row.NameEnNormalized).Distinct(StringComparer.Ordinal).Count());
+        Assert.Empty(rows.Select(row => row.NameEnNormalized).Intersect(Rows.Select(row => row.NameEnNormalized)));
+    }
+
+    [Fact]
     public void Read_HoldsRSipesOwnValuesOnly()
     {
         Assert.Equal(48, Rows.Count);
@@ -59,7 +83,8 @@ public sealed class DaysFreshSeedTests
         var stored = await factory.WithDatabaseAsync(database =>
             database.Ingredients.Where(ingredient => ingredient.DaysFresh != null).ToDictionaryAsync(ingredient => ingredient.NameEnNormalized!, ingredient => ingredient.DaysFresh!.Value, TestContext.Current.CancellationToken));
 
-        Assert.Equal(Rows.ToDictionary(row => row.NameEnNormalized, row => row.Days), stored);
+        var expected = Rows.Concat(DaysFreshSeed.Read(DaysFreshSeed.Usda));
+        Assert.Equal(expected.ToDictionary(row => row.NameEnNormalized, row => row.Days), stored);
     }
 
     [Theory]
