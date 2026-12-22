@@ -1,0 +1,251 @@
+/*
+ * The two places of the main places (docs/features/navigation.md): the top bar (css/app.css, .app-header) and the
+ * bottom bar (Layout/TabBar.razor). js/app.js sets data-nav="bottom" on <html> for the bottom bar: the Settings page's
+ * choice, the default, in a window under 840 x 480. The bottom bar is for a member only, so its rules also ask for the
+ * bar itself. With it, the page's own title row is the one bar at the top. Loaded after the pages' own sheets, so its
+ * rows win over theirs.
+ */
+
+/* Away until the rules below show it: in the top bar setting, and hidden on the editor forms and in cooking mode. */
+.tab-bar,
+.home-mark,
+.back-shaft,
+.bar-title {
+    display: none;
+}
+
+/* The header's buttons hold their icon as before; only a tab draws the span around it. */
+.account-button > .tab-icon,
+.shopping-button > .tab-icon {
+    display: contents;
+}
+
+@media screen {
+    /* The timers bar and the tab bar under it, together at the bottom of the window. */
+    .bottom-bars {
+        position: sticky;
+        bottom: 0;
+        z-index: 1;
+    }
+
+    /* Cooking mode has no top bar, also while its recipe loads. */
+    #app:has(.cook, .cook-loading) .app-header {
+        display: none;
+    }
+
+    /* The page's title row with Back stays in view while the page scrolls, with the page's colour behind it. The
+       negative margins widen that colour to the sides without moving what is in the row. */
+    .page-top:has(> .back-link) {
+        position: sticky;
+        top: 0;
+        z-index: 2;
+        margin: -0.5rem -1rem 0.5rem;
+        padding: 0.5rem 1rem;
+        background: var(--bg);
+    }
+
+    /* A focused element scrolls clear of that row (WCAG 2.4.11, technique C43). */
+    html:has(.page-top > .back-link) {
+        scroll-padding-top: 4rem;
+    }
+
+    /* The bottom bar. */
+    html[data-nav="bottom"] .tab-bar:not([hidden]) {
+        display: flex;
+        column-gap: 0.25rem;
+        padding: 0.25rem max(0.25rem, calc((100% - 40rem) / 2));
+        background: var(--panel);
+        border-top: 1px solid var(--border);
+    }
+
+    .tab,
+    .tab:hover {
+        display: flex;
+        flex: 1 1 auto;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        gap: 0.125rem;
+        min-width: 44px;
+        min-height: 52px;
+        font-size: var(--text-xs);
+        line-height: 1.3;
+        color: var(--muted);
+        text-decoration: none;
+    }
+
+    .tab:focus-visible {
+        outline-offset: -3px;
+    }
+
+    .tab-bar .tab-icon {
+        position: relative;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        width: 100%;
+        max-width: 3.5rem;
+        height: 30px;
+        border-radius: var(--radius-pill);
+    }
+
+    /* The current place: bold, in the accent colour and on a pill, so not by colour alone. */
+    .tab[aria-current] {
+        font-weight: 700;
+        color: var(--accent);
+    }
+
+    .tab[aria-current] .tab-icon {
+        background: var(--selected);
+    }
+
+    .tab-new .tab-icon {
+        color: var(--on-accent);
+        background: var(--fill);
+    }
+
+    .tab-new[aria-current] .tab-icon {
+        background: var(--fill);
+    }
+
+    .tab .icon-badge {
+        top: -2px;
+        right: max(0px, calc(50% - 1.5rem));
+    }
+
+    /* A device kept as signed in: the static shell of index.html has no top bar, as the app has none. */
+    html[data-nav="bottom"][data-member] .shell-header {
+        display: none;
+    }
+
+    html[data-nav="bottom"] #app:has(.tab-bar:not([hidden])) {
+        display: flex;
+        flex-direction: column;
+        min-height: 100vh;
+        min-height: 100dvh;
+    }
+
+    html[data-nav="bottom"] #app:has(.tab-bar:not([hidden])) .app-main {
+        flex: 1 0 auto;
+        box-sizing: border-box;
+        width: 100%;
+    }
+
+    html[data-nav="bottom"]:has(.tab-bar:not([hidden])) {
+        scroll-padding-bottom: 4rem;
+    }
+
+    html[data-nav="bottom"]:has(.tab-bar:not([hidden])):has(.timer-bar) {
+        scroll-padding-bottom: calc(var(--timer-bar-max) + 4rem);
+    }
+
+    /* The top bar is away. While the app is offline it shows as a slim row that holds only the offline icon. */
+    html[data-nav="bottom"] #app:has(.tab-bar) .app-header:not(:has(.connection-icon)),
+    html[data-nav="bottom"] #app:has(.tab-bar) .app-header :is(.app-title, .header-end) {
+        display: none;
+    }
+
+    html[data-nav="bottom"] #app:has(.tab-bar) .app-title-wrap {
+        grid-column: 2;
+    }
+
+    /* One bar per page: the back arrow, the title at the left, the actions. The start screen's has the logo. */
+    html[data-nav="bottom"] #app:has(.tab-bar) :is(.page-top:has(> .back-link), .recipes > .page-top) {
+        position: sticky;
+        top: 0;
+        z-index: 2;
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        justify-content: flex-start;
+        gap: 0.25rem;
+        margin-inline: -1rem;
+        margin-top: 0;
+        padding: 0.5rem 1rem;
+        background: var(--bg);
+    }
+
+    /* At the top of the page the bar takes the page's own top padding. */
+    html[data-nav="bottom"] #app:has(.tab-bar) :is(.app-main > .page-top:first-child, .app-main > .recipes:first-child > .page-top:first-child) {
+        margin-top: -1rem;
+    }
+
+    html[data-nav="bottom"]:has(.tab-bar) {
+        scroll-padding-top: 4rem;
+    }
+
+    html[data-nav="bottom"] #app:has(.tab-bar) .page-top > .back-link + h1 {
+        text-align: left;
+    }
+
+    html[data-nav="bottom"] #app:has(.tab-bar) .page-top > .page-actions {
+        margin-left: auto;
+    }
+
+    /* The arrow only; the word stays for a screen reader. */
+    html[data-nav="bottom"] #app:has(.tab-bar) .page-top > .back-link {
+        justify-content: center;
+        min-width: 44px;
+        margin-left: -0.5rem;
+        padding: 0;
+        color: var(--text);
+        background: transparent;
+    }
+
+    html[data-nav="bottom"] #app:has(.tab-bar) .back-link svg {
+        width: 24px;
+        height: 24px;
+    }
+
+    html[data-nav="bottom"] #app:has(.tab-bar) .back-shaft {
+        display: inline;
+    }
+
+    html[data-nav="bottom"] #app:has(.tab-bar) .back-word {
+        position: absolute;
+        width: 1px;
+        height: 1px;
+        overflow: hidden;
+        clip-path: inset(50%);
+        white-space: nowrap;
+    }
+
+    html[data-nav="bottom"] #app:has(.tab-bar) .home-mark {
+        display: block;
+        width: 2rem;
+        height: 2rem;
+    }
+
+    html[data-nav="bottom"] #app:has(.tab-bar) .recipes .new-recipe {
+        display: none;
+    }
+
+    /* The recipe's name, once the large title is under the bar (js/app.js sets bar-title-on). */
+    html[data-nav="bottom"] #app:has(.tab-bar) .bar-title {
+        display: block;
+        flex: 1 1 0;
+        min-width: 0;
+        overflow: hidden;
+        font-weight: 700;
+        white-space: nowrap;
+        text-overflow: ellipsis;
+        opacity: 0;
+        transition: opacity var(--motion-quick) var(--motion-ease);
+    }
+
+    html[data-nav="bottom"] #app:has(.tab-bar) .bar-title.bar-title-on {
+        opacity: 1;
+    }
+}
+
+/* The side column of a wide window stays below the title row (css/wide-layout.css). */
+@media screen and (min-width: 840px) and (min-height: 480px) {
+    .app-main:has(.page-top > .back-link) :is(.recipe-side > .print-ingredients, .admin-sticky) {
+        top: 4rem;
+        max-height: calc(100dvh - 5rem);
+    }
+
+    #app:has(.timer-bar) .app-main:has(.page-top > .back-link) :is(.recipe-side > .print-ingredients, .admin-sticky) {
+        max-height: calc(100dvh - 5rem - var(--timer-bar-max));
+    }
+}

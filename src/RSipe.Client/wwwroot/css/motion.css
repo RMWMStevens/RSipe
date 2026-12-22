@@ -37,13 +37,6 @@
     }
 }
 
-@keyframes motion-page-enter {
-    from {
-        opacity: 0;
-        transform: translateY(var(--motion-rise));
-    }
-}
-
 @keyframes motion-drop-in {
     from {
         opacity: 0;
@@ -114,18 +107,36 @@
 /*
  * A page change: Layout/MainLayout.razor sets page-motion on main at each change of path and takes it off
  * 450 ms after the render that brought it. Each child of main that is there, or arrives in the first
- * 250 ms, fades in and rises (also a child that a page keeps for a new path, as the recipe page does
- * between two recipes). A section a page adds later on a tap does not move. Not a dialog (it has its own
+ * 250 ms, comes from a side with a fade: a new page from the right, the page before from the left, and a
+ * place of the bottom bar with a fade alone (js/app.js sets data-way). That also holds for a child that a
+ * page keeps for a new path, as the recipe page does between two recipes. A section a page adds later on a tap does not move. Not a dialog (it has its own
  * animation) and not the loading shapes (they show at once and stand where the content then comes, so they
  * do not move). Not the recipe page's head and facts after the page showed the known parts: they stand where
  * the known parts were (.no-enter). The children of the recipe page's .recipe-body move one by one, not the
  * wrapper. Cooking mode only fades: its swipe arrows are fixed, and a transform on their parent would move their
  * anchor until the animation ends.
  */
+.app-main {
+    --page-enter: motion-slide-from-end;
+}
+
+html[data-way="back"] .app-main {
+    --page-enter: motion-slide-from-start;
+}
+
+html[data-way="switch"] .app-main {
+    --page-enter: motion-fade-in;
+}
+
+/* What slides in from the side does not scroll the page sideways meanwhile. clip, not hidden: the sticky rows keep working. */
+.app-main.page-motion {
+    overflow-x: clip;
+}
+
 .app-main.page-motion > .recipe-body > :not(.loading, .no-enter),
 .app-main.page-motion > .offline-gate > :not(dialog, .loading, .no-enter),
 .app-main.page-motion > :not(.cook, dialog, .loading, .no-enter, .recipe-body) {
-    animation: motion-page-enter var(--motion-base) var(--motion-ease);
+    animation: var(--page-enter) var(--motion-base) var(--motion-ease);
 }
 
 .app-main.page-motion > .cook {

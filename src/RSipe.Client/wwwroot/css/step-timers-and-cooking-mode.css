@@ -75,9 +75,8 @@ html:has(.timer-bar) {
     scroll-padding-bottom: var(--timer-bar-max);
 }
 
+/* It sits at the bottom of the window with the tab bar (.bottom-bars, css/navigation.css). */
 .timer-bar {
-    position: sticky;
-    bottom: 0;
     /* More rows than fit scroll inside the bar. */
     max-height: var(--timer-bar-max);
     overflow-y: auto;

@@ -22,8 +22,8 @@ public sealed class SettingsPageMarkupTests
     {
         var page = Page;
 
-        // Theme, look, text size and language.
-        Assert.Equal(4, Count(page, "class=\"lang-switch\""));
+        // Theme, look, text size, navigation and language.
+        Assert.Equal(5, Count(page, "class=\"lang-switch\""));
         Assert.Contains("<label class=\"lang-option\">", page, StringComparison.Ordinal);
         Assert.Contains("<input type=\"radio\"", page, StringComparison.Ordinal);
 

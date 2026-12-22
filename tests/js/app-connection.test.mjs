@@ -57,15 +57,22 @@ test('the app back in the foreground still asks .NET', () => {
 
 // The connection icon uses rsipe.focus to move the focus to the title link when the connection returns
 // while its panel is open (Layout/ConnectionIcon.razor): the panel leaves the page with the icon.
-test('rsipe.focus puts the focus on the element the selector finds, and ignores a miss', () => {
+test('rsipe.focus puts the focus on the first match that shows, and ignores a miss', () => {
     const focused = [];
-    const title = { focus: () => focused.push('title') };
-    const { page } = runApp({ document: { querySelector: selector => (selector === '.app-title' ? title : null) } });
+    const element = (name, shows) => ({ focus: () => focused.push(name), getClientRects: () => (shows ? [{}] : []) });
+    const matches = {
+        '.app-title': [element('title', true)],
+        '.app-title, .tab': [element('hidden title', false), element('tab', true)],
+        '.hidden': [element('only', false)],
+    };
+    const { page } = runApp({ document: { querySelectorAll: selector => matches[selector] ?? [] } });
 
     page.rsipe.focus('.app-title');
+    page.rsipe.focus('.app-title, .tab');
+    page.rsipe.focus('.hidden');
     page.rsipe.focus('.missing');
 
-    assert.deepEqual(focused, ['title']);
+    assert.deepEqual(focused, ['title', 'tab', 'only']);
 });
 
 // The editor's photo field uses rsipe.focusIfLost after its empty tile and preview replace each other

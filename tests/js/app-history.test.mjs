@@ -281,6 +281,8 @@ test('goAndWait makes the move and settles at the next popstate', async () => {
     });
     push('/app/recipes/7');
     push('/app/recipes/7/edit');
+    // The script has a popstate listener of its own for the page motion.
+    const own = listeners.size;
     let settled = null;
     const waiting = page.rsipe.history.goAndWait(-2).then(moved => { settled = moved; });
     assert.equal(browser.location.href, start);
@@ -289,7 +291,7 @@ test('goAndWait makes the move and settles at the next popstate', async () => {
     [...listeners].forEach(listener => listener());
     await waiting;
     assert.equal(settled, true);
-    assert.equal(listeners.size, 0);
+    assert.equal(listeners.size, own);
 });
 
 test('goAndWait resolves false, with a warning, after a second when no popstate comes', async () => {

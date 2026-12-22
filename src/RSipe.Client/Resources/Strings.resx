@@ -147,6 +147,30 @@
   <data name="TextSizeLarger" xml:space="preserve">
     <value>Larger</value>
   </data>
+  <data name="NavigationTitle" xml:space="preserve">
+    <value>Navigation</value>
+  </data>
+  <data name="NavigationBottom" xml:space="preserve">
+    <value>Bottom bar</value>
+  </data>
+  <data name="NavigationTop" xml:space="preserve">
+    <value>Top bar</value>
+  </data>
+  <data name="NavigationWide" xml:space="preserve">
+    <value>A wide window always has the top bar.</value>
+  </data>
+  <data name="MainNavigation" xml:space="preserve">
+    <value>Main</value>
+  </data>
+  <data name="TabWeek" xml:space="preserve">
+    <value>Week</value>
+  </data>
+  <data name="TabShopping" xml:space="preserve">
+    <value>Shopping</value>
+  </data>
+  <data name="TabYou" xml:space="preserve">
+    <value>You</value>
+  </data>
   <data name="AppLanguageTitle" xml:space="preserve">
     <value>Language of the app</value>
   </data>

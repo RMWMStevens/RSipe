@@ -139,6 +139,68 @@
         }
     });
 
+    // Where the main places are (css/navigation.css, docs/features/navigation.md): data-nav="bottom" on <html> for the
+    // bottom bar, the default. The Settings page can pick the top bar, and a wide window always has it.
+    // tests/js/app-navigation.test.mjs tests this and the two parts below.
+    const navigationKey = 'rsipe.navigation';
+    // The query of css/wide-layout.css.
+    const wideWindow = typeof window.matchMedia === 'function'
+        ? window.matchMedia('screen and (min-width: 840px) and (min-height: 480px)')
+        : null;
+    let navigationChoice = validNavigation(readStorage(navigationKey));
+
+    function validNavigation(value) {
+        return value === 'top' ? 'top' : 'bottom';
+    }
+
+    function applyNavigation() {
+        const data = document.documentElement.dataset;
+        if (navigationChoice === 'bottom' && !wideWindow?.matches) {
+            data.nav = 'bottom';
+        } else {
+            delete data.nav;
+        }
+    }
+
+    applyNavigation();
+    wideWindow?.addEventListener('change', applyNavigation);
+    // A device kept as signed in (Services/AccountStore.cs): the static shell of index.html then leaves out its top
+    // bar with the bottom bar, as the app does a moment later.
+    if (readStorage('rsipe.account')?.startsWith('in\n')) {
+        document.documentElement.dataset.member = '';
+    }
+
+    // The side a new page comes from (css/motion.css): data-way on <html> is 'forward', 'back', or 'switch' after a tap
+    // in the bottom bar. It is set at each change of path, before Blazor draws the new page. A Back of the phone is
+    // told by Blazor's own count of the entry in its history state (_index).
+    let shownPath = window.location.pathname;
+    let shownIndex = window.history.state?._index ?? 0;
+    let tapped = null;
+
+    function turnPage(way) {
+        const path = window.location.pathname;
+        const index = window.history.state?._index ?? 0;
+        if (path !== shownPath) {
+            document.documentElement.dataset.way = tapped ?? way(index);
+            shownPath = path;
+        }
+        tapped = null;
+        shownIndex = index;
+    }
+
+    // Before Blazor's own popstate handler: this script runs first.
+    window.addEventListener('popstate', () => turnPage(index => (index < shownIndex ? 'back' : 'forward')));
+
+    // The recipe page's bar shows the recipe's name once the large title is under it (Components/RecipeTopRow.razor).
+    window.addEventListener('scroll', () => {
+        const barTitle = document.querySelector('.bar-title');
+        const heading = barTitle && document.querySelector('.app-main h1');
+        if (heading) {
+            barTitle.classList.toggle('bar-title-on',
+                heading.getBoundingClientRect().bottom <= barTitle.parentElement.getBoundingClientRect().bottom);
+        }
+    }, { passive: true });
+
     // Calls a [JSInvokable] method of .NET. A failure shows in the console with the method's name,
     // instead of as an unhandled rejection.
     function callDotNet(listener, method, ...args) {
@@ -282,10 +344,12 @@
     const replaceState = window.history.replaceState;
     window.history.pushState = function (state, unused, url) {
         pushState.call(window.history, withEditor(withPrevious(state, currentAddress()), url, true), unused, url);
+        turnPage(() => 'forward');
     };
     // The entry before does not change, so a replace keeps what this entry knows of it.
     window.history.replaceState = function (state, unused, url) {
         replaceState.call(window.history, withEditor(withPrevious(state, window.history.state?.rsipePrevious ?? null), url, false), unused, url);
+        turnPage(() => 'forward');
     };
 
     // A control that is off while its call runs has aria-disabled="true", not `disabled`: a disabled control drops the
@@ -297,6 +361,17 @@
         if (event.target instanceof Element && event.target.closest('button[aria-disabled="true"], input[aria-disabled="true"]')) {
             event.preventDefault();
             event.stopPropagation();
+        }
+    }, true);
+
+    // What a tap says about the way of the next page (turnPage), ahead of the history: the Back button and the title
+    // can push an address instead of going back, and the bottom bar's places are side by side.
+    window.addEventListener('click', event => {
+        const link = event.target?.closest?.('a[href]');
+        if (link?.matches('.tab')) {
+            tapped = 'switch';
+        } else {
+            tapped = link?.matches('.back-link, .app-title') ? 'back' : null;
         }
     }, true);
 
@@ -418,8 +493,10 @@
             document.documentElement.dataset.startTime = String(Math.round(milliseconds));
         },
 
+        // The first match that shows: a selector can list the same place of both navigations (css/navigation.css).
         focus(selector) {
-            document.querySelector(selector)?.focus();
+            const matches = [...document.querySelectorAll(selector)];
+            (matches.find(match => match.getClientRects().length > 0) ?? matches[0])?.focus();
         },
 
         // For a control that takes the place of the one that had the focus: moves it only when nothing has it, so a user
@@ -564,6 +641,15 @@
                 applyTheme();
                 writeStorage(accentKey, accent);
             },
+            // 'bottom' or 'top': the pick, also in a wide window, which always has the top bar.
+            navigation() {
+                return navigationChoice;
+            },
+            chooseNavigation(navigation) {
+                navigationChoice = validNavigation(navigation);
+                applyNavigation();
+                writeStorage(navigationKey, navigationChoice);
+            },
             // 'normal', 'large' or 'larger'.
             textSize() {
                 return textSizeChoice;
@@ -675,12 +761,11 @@
         wide: {
             // Called by .NET once. Returns whether the window is wide now; .NET gets OnChanged(wide) each time that changes.
             subscribe(listener) {
-                const query = window.matchMedia?.('screen and (min-width: 840px) and (min-height: 480px)');
-                if (!query) {
+                if (!wideWindow) {
                     return false;
                 }
-                query.addEventListener('change', () => callDotNet(listener, 'OnChanged', query.matches));
-                return query.matches;
+                wideWindow.addEventListener('change', () => callDotNet(listener, 'OnChanged', wideWindow.matches));
+                return wideWindow.matches;
             },
         },
 

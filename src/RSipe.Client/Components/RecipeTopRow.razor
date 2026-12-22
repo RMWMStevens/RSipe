@@ -7,6 +7,8 @@
     <BackLink Href="@(FromFind ? "find" : "")" Target="@Text[FromFind ? "FindRecipes" : "Recipes"]" />
     @if (Recipe is not null)
     {
+        @* With the bottom bar, the name again, shown once the large title is under this row (js/app.js). *@
+        <span class="bar-title" aria-hidden="true">@Recipe.Name</span>
         @* Add, Edit and More sit together at the right end; Back is alone at the left. Add is for a published recipe, and for
            a recipe that only this device has (a negative id), which the shopping list takes. *@
         <div class="page-actions">

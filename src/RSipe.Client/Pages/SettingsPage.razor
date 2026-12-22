@@ -5,8 +5,8 @@
 @inject NavigationManager Navigation
 @inject IStringLocalizer<Strings> Text
 
-@* The device's settings, per device and not per member, in three groups. Look: the theme, the look, the accent colour
-   and the text size. Language. Notifications: the freezer reminder (ReminderSettings.razor) and the group invitation
+@* The device's settings, per device and not per member, in three groups. Look: the theme, the look, the accent colour,
+   the text size and the navigation. Language. Notifications: the freezer reminder (ReminderSettings.razor) and the group invitation
    notices (InviteSettings.razor), which the server knows too; the rest is kept on the device (localStorage) only. The
    theme and the language are three-part pills with the automatic choice in the middle, as on the Import page.
    Docs: docs/features/settings.md. *@
@@ -73,6 +73,14 @@ else if (_started)
                 @Pill("text-size", _textSizeRows, 2, BrowserTheme.LargerText, _textSize, Text["TextSizeLarger"], null, PickTextSize)
             </div>
         </fieldset>
+        <fieldset class="set-row">
+            <legend class="set-title">@Text["NavigationTitle"]</legend>
+            <div class="lang-switch">
+                @Pill("navigation", _navigationRows, 0, BrowserTheme.BottomBar, _navigation, Text["NavigationBottom"], null, PickNavigation)
+                @Pill("navigation", _navigationRows, 1, BrowserTheme.TopBar, _navigation, Text["NavigationTop"], null, PickNavigation)
+            </div>
+            <p class="note">@Text["NavigationWide"]</p>
+        </fieldset>
     </div>
 
     <h2 class="set-head">@Text["LanguageTitle"]</h2>
@@ -121,6 +129,11 @@ else if (_started)
     // Normal, Large and Larger.
     private const int TextSizeCount = 3;
 
+    // Bottom bar and Top bar.
+    private const int NavigationCount = 2;
+
+    private readonly ElementReference[] _navigationRows = new ElementReference[NavigationCount];
+    private string _navigation = BrowserTheme.BottomBar;
     private readonly ElementReference[] _languageRows = new ElementReference[LanguageChoices.Length];
     private readonly ElementReference[] _themeRows = new ElementReference[ThemeChoiceCount];
     private readonly ElementReference[] _lookRows = new ElementReference[LookChoiceCount];
@@ -168,6 +181,7 @@ else if (_started)
         _look = BrowserTheme.Look();
         _accent = BrowserTheme.Accent();
         _textSize = BrowserTheme.TextSize();
+        _navigation = BrowserTheme.Navigation();
         _started = true;
         StateHasChanged();
     }
@@ -227,6 +241,12 @@ else if (_started)
     {
         _textSize = size;
         BrowserTheme.ChooseTextSize(size);
+    }
+
+    private void PickNavigation(string navigation)
+    {
+        _navigation = navigation;
+        BrowserTheme.ChooseNavigation(navigation);
     }
 
     private string AccentName(string accent) => Text[accent switch
