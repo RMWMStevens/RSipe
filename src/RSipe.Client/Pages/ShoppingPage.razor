@@ -85,7 +85,7 @@ else
                                     disabled="@(!ServingRules.CanStep(recipe.YieldUnit, recipe.YieldAmount, servings, 1))" @onclick="() => SetServings(id, ServingRules.Step(recipe.YieldUnit, recipe.YieldAmount, servings, 1))">+</button>
                         </span>
                         <button type="button" class="round-button" aria-label="@Text["ShoppingRemove", recipe.Name]" @onclick="() => RemoveRecipe(id)">
-                            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" /></svg>
+                            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" /></svg>
                         </button>
                     </li>
                 }
@@ -98,12 +98,12 @@ else
                 @if (_canShare)
                 {
                     <button type="button" class="button button-primary" @onclick="SendAsync">
-                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="18" cy="5" r="3" /><circle cx="6" cy="12" r="3" /><circle cx="18" cy="19" r="3" /><path d="M8.6 13.5l6.8 4M15.4 6.5l-6.8 4" /></svg>
+                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="18" cy="5" r="3" /><circle cx="6" cy="12" r="3" /><circle cx="18" cy="19" r="3" /><path d="M8.6 13.5l6.8 4M15.4 6.5l-6.8 4" /></svg>
                         @Text["ShoppingShare"]
                     </button>
                 }
                 <button type="button" class="button @(_canShare ? "button-outline" : "button-primary")" @onclick="CopyAsync">
-                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2" /><path d="M5 15V5a2 2 0 0 1 2-2h8" /></svg>
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2" /><path d="M5 15V5a2 2 0 0 1 2-2h8" /></svg>
                     @Text["ShoppingCopy"]
                 </button>
             </div>
@@ -131,7 +131,7 @@ else
                                 <details>
                                     <summary>
                                         <span>@LineText(line.Ingredient, line.Amounts, line.Packs)</span>
-                                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6" /></svg>
+                                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6" /></svg>
                                     </summary>
                                     <ul class="shopping-parts">
                                         @foreach (var part in line.Parts)

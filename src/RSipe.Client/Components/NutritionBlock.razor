@@ -23,7 +23,7 @@
         <div class="nutrition" role="group" aria-label="@Food["NutritionLabel"]">
             <button type="button" class="nutrition-toggle" aria-expanded="@(_open ? "true" : "false")" aria-controls="@_bodyId" @onclick="() => _open = !_open">
                 <span>@title</span>
-                <svg class="fold-chevron"width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6" /></svg>
+                <svg class="fold-chevron" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6" /></svg>
             </button>
             <p class="print-only nutrition-print-title">@title</p>
             <div id="@_bodyId" class="nutrition-body" hidden="@(!_open)">

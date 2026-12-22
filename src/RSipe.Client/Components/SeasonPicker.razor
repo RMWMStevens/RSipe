@@ -6,7 +6,7 @@
 <div class="field season-field">
     <button type="button" class="season-toggle" aria-expanded="@(_open ? "true" : "false")" aria-controls="season-chips" @onclick="() => _open = !_open">
         <span><span class="field-label">@Text["SeasonLabel"]</span> <span class="field-hint">@Text[HintKey]</span></span>
-        <svg class="fold-chevron" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6" /></svg>
+        <svg class="fold-chevron" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6" /></svg>
     </button>
     <div class="chips" id="season-chips" role="group" aria-label="@Text["SeasonLabel"]" hidden="@(!_open)">
         @foreach (var season in RecipeSeasonOrder.All)
@@ -15,7 +15,7 @@
             <button type="button" class="chip chip-type" aria-pressed="@(on ? "true" : "false")" @ref="_chips[season]" @onclick="() => ValueChanged.InvokeAsync(Value ^ season)">
                 @if (on)
                 {
-                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l5 5 9-10" /></svg>
+                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l5 5 9-10" /></svg>
                 }
                 <span class="chip-type-text" data-text="@RecipeText.Season(Text, season)">@RecipeText.Season(Text, season)</span>
             </button>
