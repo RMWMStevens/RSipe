@@ -92,12 +92,13 @@ public sealed class RecipeCopies(
 
     /// <summary>
     /// True when a page that shows <paramref name="shown"/> can keep it as it is for the server's <paramref name="answer"/>: same version,
-    /// same content stamp, both with or both without translated copies, and the same number of replaced-ingredient notes (closing a
-    /// note, also on another device, does not change the stamp).
+    /// same content stamp, both with or both without translated copies, the same number of replaced-ingredient notes (closing a
+    /// note, also on another device, does not change the stamp) and the same "Based on" line (a change to the original changes
+    /// neither on the copy).
     /// </summary>
     public static bool IsSame(RecipeDetails shown, RecipeDetails answer) =>
         shown.Version == answer.Version && shown.ContentStamp == answer.ContentStamp && (shown.Translated is null) == (answer.Translated is null)
-        && (shown.ReplacedIngredients?.Count ?? 0) == (answer.ReplacedIngredients?.Count ?? 0);
+        && (shown.ReplacedIngredients?.Count ?? 0) == (answer.ReplacedIngredients?.Count ?? 0) && shown.BasedOn == answer.BasedOn;
 
     /// <summary>
     /// True when a page keeps the recipe it shows for this answer of <see cref="GetAsync"/>: the answer is a copy, the call failed

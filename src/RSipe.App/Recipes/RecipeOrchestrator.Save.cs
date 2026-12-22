@@ -42,6 +42,7 @@ public sealed partial class RecipeOrchestrator
         Apply(recipe, save, lines, targets);
         await MoveMisfiledNamesAsync(0, recipe.Language, lines, targets, cancellationToken);
         database.Recipes.Add(recipe);
+        await RecipeOrigins.AddAsync(database, recipe, save.BasedOn, cancellationToken);
         await database.SaveChangesAsync(cancellationToken);
         await transaction.CommitAsync(cancellationToken);
 
@@ -171,6 +172,7 @@ public sealed partial class RecipeOrchestrator
         if (Refuse(recipe, me) is { } refused)
             return refused.Outcome;
 
+        await RecipeOrigins.KeepNameAsync(database, recipe!, cancellationToken);
         database.Recipes.Remove(recipe!);
         await database.SaveChangesAsync(cancellationToken);
         return RecipeOutcome.Ok;

@@ -41,6 +41,11 @@ public sealed class RecipeDraft
     /// <summary>The language the recipe is written in: <c>nl</c> or <c>en</c>. A new ingredient's name is saved in it.</summary>
     public string Language { get; set; } = RecipeLanguages.English;
 
+    /// <summary>
+    /// For a copy, the recipe it was made from. A save sends its id, which the server reads only when it creates the recipe.
+    /// </summary>
+    public RecipeBasedOn? BasedOn { get; set; }
+
     /// <summary>What an import put in the draft, or <see langword="null"/> for a recipe typed by hand.</summary>
     public ImportReport? Import { get; set; }
 

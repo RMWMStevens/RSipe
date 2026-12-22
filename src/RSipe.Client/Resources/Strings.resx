@@ -1689,6 +1689,15 @@
   <data name="VariationAdd" xml:space="preserve">
     <value>Add a variation</value>
   </data>
+  <data name="MakeOwnVersion" xml:space="preserve">
+    <value>Make my own version</value>
+  </data>
+  <data name="BasedOn" xml:space="preserve">
+    <value>Based on {0} by {1}</value>
+  </data>
+  <data name="CopyVariationsTitle" xml:space="preserve">
+    <value>Take {0}'s variations too?</value>
+  </data>
   <data name="CodeCheckNo" xml:space="preserve">
     <value>The ingredient list says these do not fit {0}: {1}.</value>
   </data>

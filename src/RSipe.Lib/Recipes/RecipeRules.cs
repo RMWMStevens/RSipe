@@ -239,7 +239,7 @@ public static partial class RecipeRules
 
                 return;
             default:
-                // Copied is set by the copy feature only, so a save can't choose it.
+                // Copied is not used (SourceKind), so a save can't choose it.
                 errors.Add(new("sourceKind", RecipeRule.UnknownValue));
                 return;
         }

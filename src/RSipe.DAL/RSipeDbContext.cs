@@ -21,6 +21,8 @@ public sealed class RSipeDbContext(DbContextOptions<RSipeDbContext> options) : D
 
     public DbSet<Contribution> Contributions => Set<Contribution>();
 
+    public DbSet<RecipeOrigin> RecipeOrigins => Set<RecipeOrigin>();
+
     public DbSet<ShareLink> ShareLinks => Set<ShareLink>();
 
     public DbSet<RecipePhoto> RecipePhotos => Set<RecipePhoto>();
@@ -225,6 +227,18 @@ public sealed class RSipeDbContext(DbContextOptions<RSipeDbContext> options) : D
             recipe.HasOne(r => r.Author).WithMany().HasForeignKey(r => r.AuthorId).OnDelete(DeleteBehavior.Restrict);
             recipe.HasMany(r => r.Ingredients).WithOne().HasForeignKey(line => line.RecipeId).OnDelete(DeleteBehavior.Cascade);
             recipe.HasMany(r => r.Steps).WithOne().HasForeignKey(step => step.RecipeId).OnDelete(DeleteBehavior.Cascade);
+            recipe.Ignore(r => r.BasedOn);
+        });
+
+        modelBuilder.Entity<RecipeOrigin>(origin =>
+        {
+            origin.HasKey(o => o.RecipeId);
+            // A delete of an original stores its name in its copies' rows.
+            origin.HasIndex(o => o.OriginalId);
+            origin.Property(o => o.Name).HasMaxLength(RecipeRules.NameMax);
+            origin.Property(o => o.Language).HasMaxLength(RecipeLanguages.CodeMax);
+            // No key to the original or to its author (RecipeOrigin): the line stays when either goes.
+            origin.HasOne(o => o.Recipe).WithOne().HasForeignKey<RecipeOrigin>(o => o.RecipeId).OnDelete(DeleteBehavior.Cascade);
         });
 
         modelBuilder.Entity<ShareLink>(link =>

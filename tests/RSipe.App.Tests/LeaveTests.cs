@@ -5,6 +5,7 @@ using RSipe.Lib;
 using RSipe.Lib.Accounts;
 using RSipe.Lib.Food;
 using RSipe.Lib.Ingredients;
+using RSipe.Lib.Recipes;
 
 namespace RSipe.App.Tests;
 
@@ -63,6 +64,20 @@ public sealed class LeaveTests : IAsyncLifetime
 
     private Task<int[]> NoteOwnersAsync() =>
         _app.WithDatabaseAsync(database => database.IngredientReplacements.Select(note => note.UserId).Order().ToArrayAsync(Token));
+
+    [Fact]
+    public async Task Leave_OfTheOriginalsAuthor_KeepsTheBasedOnLineWithoutTheName()
+    {
+        var original = await ShareKit.CreatePublishedAsync(_mia);
+        var bas = _app.ClientWithSession(await _app.SignInAsync(Bas));
+        var copy = await RecipeApiKit.CreateAsync(bas, ShareKit.Satay("My satay") with { BasedOn = original.Id });
+        Assert.Equal("Mia", copy.BasedOn!.AuthorName);
+
+        await LeaveAsync(byAdmin: false);
+
+        var after = await bas.GetFromJsonAsync(RecipePaths.Recipe(copy.Id), RSipeJsonContext.Default.RecipeDetails, Token);
+        Assert.Equal((original.Id, original.Name, (string?)null), (after!.BasedOn!.RecipeId!.Value, after.BasedOn.Name, after.BasedOn.AuthorName));
+    }
 
     // A new table with a cascading key to the user fails here until this test seeds it and RemoveAsync deletes its rows.
     [Fact]

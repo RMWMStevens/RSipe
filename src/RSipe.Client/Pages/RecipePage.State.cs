@@ -77,6 +77,7 @@ public partial class RecipePage
     private bool _fromCopy;
     private bool _disposed;
     private ShareDialog? _share;
+    private CopyVariationsDialog? _copySheet;
     private string? _shoppingStatus;
     private RecipeTopRow? _topRow;
     private RecipeTitle? _title;

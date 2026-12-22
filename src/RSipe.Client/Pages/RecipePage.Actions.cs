@@ -195,6 +195,29 @@ public partial class RecipePage
         }
     }
 
+    // "Make my own version" of the "+" menu. With variations of the author to choose from, the sheet asks first. Without, the
+    // menu is still open: the editor replaces the menu's history entry, so its Back comes here.
+    private void Copy()
+    {
+        if (_recipe!.Variations.Count > 0)
+        {
+            _copySheet?.Open();
+        }
+        else
+        {
+            StartCopy([], replace: true);
+        }
+    }
+
+    private void StartCopyFromSheet(IReadOnlyCollection<int> variations) => StartCopy(variations, replace: false);
+
+    // The copy is made from the text on screen and only fills the editor: the first "Next" there saves it.
+    private void StartCopy(IReadOnlyCollection<int> variations, bool replace)
+    {
+        Editor.StartCopy(_source!, _recipe!, variations, Navigation.ToBaseRelativePath(Navigation.Uri));
+        Navigation.NavigateTo("recipes/new", new NavigationOptions { ReplaceHistoryEntry = replace });
+    }
+
     // OK on the replaced notice closed it: the OK button is gone, so the focus goes to the recipe's title.
     private async Task FocusTitleAsync()
     {

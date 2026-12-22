@@ -20,7 +20,7 @@ On a shared device the app also keeps nothing of the last member when the next o
 
 ## Data
 
-The migration `AddRecipes` adds the tables, and later migrations add to them (`AddGramsPerCup`, `AddIngredientShortNames`, `AddRecipePhotos`, `AddRecipeViewsAndPins`, `AddRecipeLanguage`, `AddRecipeTranslations`, `AddRecipeContentStamp`, `AddRecipeOlderViews`, `AddProductBarcodes`, `AddPackSizes`, `AddPlantPackSizes`, `AddIngredientAdmin` (`Ingredients.EditedByAdminAt`, [Admin ingredients](admin-ingredients.md)), `AddNutrition` ([Nutrition](nutrition.md#data)); the rules every migration follows are in [Migrations](../migrations.md)). Each only adds, so the release before it keeps working on the new schema.
+The migration `AddRecipes` adds the tables, and later migrations add to them (`AddGramsPerCup`, `AddIngredientShortNames`, `AddRecipePhotos`, `AddRecipeViewsAndPins`, `AddRecipeLanguage`, `AddRecipeTranslations`, `AddRecipeContentStamp`, `AddRecipeOlderViews`, `AddProductBarcodes`, `AddPackSizes`, `AddPlantPackSizes`, `AddIngredientAdmin` (`Ingredients.EditedByAdminAt`, [Admin ingredients](admin-ingredients.md)), `AddNutrition` ([Nutrition](nutrition.md#data)), `AddRecipeOrigins` (the original of a [copy](copy-a-recipe.md#data)); the rules every migration follows are in [Migrations](../migrations.md)). Each only adds, so the release before it keeps working on the new schema.
 
 ```mermaid
 erDiagram
@@ -28,6 +28,7 @@ erDiagram
     Recipes ||--o{ RecipeIngredients : has
     Recipes ||--o{ Steps : has
     Recipes ||--o{ RecipePhotos : "has at most two"
+    Recipes ||--o| RecipeOrigins : "is a copy"
     Ingredients ||--o{ RecipeIngredients : "is used in"
     Users {
         int Id
