@@ -3,9 +3,9 @@
 # The fake server of the deploy tests (test-deploy-*.sh): a temporary home folder, a fake sudo that plays
 # the migration unit and records each service restart, a fake systemctl that reports the migration's
 # result, and a fake curl that answers the health check. new_server makes it, make_release writes a
-# fake release, and deploy runs deploy/rsipe-com-deploy.sh against them. The deploy script and its copy
-# step are installed side by side, as on the server, and the copy step runs the real sqlite3 on a real
-# database. This file is not run on its own.
+# fake release, and deploy and deploy_unread run deploy/rsipe-com-deploy.sh against them. The deploy
+# script and its copy step are installed side by side, as on the server, and the copy step runs the
+# real sqlite3 on a real database. This file is not run on its own.
 
 # shellcheck source-path=SCRIPTDIR
 # shellcheck disable=SC2034,SC2154 # the variables are shared with lib-assert.sh and the files that source this one
@@ -152,14 +152,35 @@ EOF
     tar -czf "${work}/${name}.tar.gz" -C "$dir" .
 }
 
-# deploy <ssh command> <tarball>: runs the script as the forced command of the deploy key would.
+# run_script <ssh command> <tarball>: runs the script as the forced command of the deploy key would.
+run_script() {
+    HOME="$home" PATH="${server}/bin:${system_path}" FAKE_LOG="$log" \
+        FAKE_MIGRATE_UNIT="${DEPLOY_DIR}/rsipe-com-migrate.service" SSH_ORIGINAL_COMMAND="$1" \
+        "${server}/usr/local/bin/rsipe-com-deploy" < "$2" 2>&1
+}
+
+# deploy <ssh command> <tarball>: runs the script and keeps its output and exit code.
 deploy() {
     set +e
-    out="$(HOME="$home" PATH="${server}/bin:${system_path}" FAKE_LOG="$log" \
-        FAKE_MIGRATE_UNIT="${DEPLOY_DIR}/rsipe-com-migrate.service" SSH_ORIGINAL_COMMAND="$1" \
-        "${server}/usr/local/bin/rsipe-com-deploy" < "$2" 2>&1)"
+    out="$(run_script "$@")"
     code=$?
     set -e
+}
+
+# As deploy, but as when the GitHub job stops: SSH is gone, so every write of the script fails.
+# Its output goes into a pipe whose only reader is closed before the script starts.
+deploy_unread() {
+    local pipe="${server}/closed-pipe" reader writer
+    mkfifo "$pipe"
+    exec {reader}<> "$pipe"
+    exec {writer}> "$pipe"
+    exec {reader}<&-
+    set +e
+    run_script "$@" >&"$writer"
+    code=$?
+    set -e
+    exec {writer}>&-
+    rm -- "$pipe"
 }
 
 # The id of the live release, or nothing.

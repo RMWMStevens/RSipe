@@ -64,6 +64,19 @@ test_copies_the_database_before_a_migration() {
     expect "only the owner can open the backups folder" equals "$(stat -c %a "$backups")" 700
 }
 
+test_goes_live_when_nobody_reads_the_output() {
+    seed_database
+    make_release good healthy
+    make_release migrating healthy adds-migration
+    deploy "deploy ${RELEASE_1}" "${work}/good.tar.gz"
+    deploy_unread "deploy ${RELEASE_2}" "${work}/migrating.tar.gz"
+
+    expect "exit code 0" equals "$code" 0
+    expect "the release is live" equals "$(live)" "$RELEASE_2"
+    expect "the live database has the new migration" contains "$(history_of "$database")" "20261209000000_AddTags"
+    expect "one copy, from before the migration" matches "$(copies)" "^[0-9]{14}-${RELEASE_1}\.db$"
+}
+
 test_removes_the_copy_when_no_migration_ran() {
     seed_database
     make_release good healthy
@@ -257,6 +270,7 @@ test_removes_copies_older_than_30_days() {
 }
 
 run_test test_copies_the_database_before_a_migration
+run_test test_goes_live_when_nobody_reads_the_output
 run_test test_removes_the_copy_when_no_migration_ran
 run_test test_keeps_the_copy_when_the_migration_fails
 run_test test_makes_no_copy_without_a_database
