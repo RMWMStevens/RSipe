@@ -342,6 +342,12 @@
             .catch(error => console.warn('RSipe could not renew the push settings.', error)), reminderRenewDelayMs);
     }
 
+    // A Date as yyyy-MM-dd on the device's clock.
+    function dayText(date) {
+        const pad = number => String(number).padStart(2, '0');
+        return `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())}`;
+    }
+
     window.rsipe = {
         // The language picked above, for the .NET culture (AppCulture.cs).
         language() {
@@ -468,11 +474,15 @@
             return (window.visualViewport?.scale ?? 1) > 1.01;
         },
 
-        // The device's day as yyyy-MM-dd, for the week plan (Services/BrowserToday.cs).
+        // The device's day as yyyy-MM-dd (Services/BrowserToday.cs).
         today() {
-            const now = new Date();
-            const pad = number => String(number).padStart(2, '0');
-            return `${now.getFullYear()}-${pad(now.getMonth() + 1)}-${pad(now.getDate())}`;
+            return dayText(new Date());
+        },
+
+        // The device's day at a moment, given in milliseconds since 1970. It takes that moment's
+        // own offset, so summer and winter time are right (Services/BrowserToday.cs).
+        localDay(milliseconds) {
+            return dayText(new Date(milliseconds));
         },
 
         // For the Settings page (Pages/SettingsPage.razor, through Services/BrowserTheme.cs).

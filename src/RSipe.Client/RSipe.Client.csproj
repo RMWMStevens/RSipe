@@ -19,6 +19,11 @@
     -->
     <InvariantGlobalization>true</InvariantGlobalization>
     <PredefinedCulturesOnly>false</PredefinedCulturesOnly>
+    <!--
+      No time zone data from .NET, so the first download is smaller. .NET's local time is then UTC:
+      ask the browser for the device's day (Services/BrowserToday.cs).
+    -->
+    <InvariantTimezone>true</InvariantTimezone>
     <!-- [JSImport] needs it: the code it generates uses pointers. -->
     <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
   </PropertyGroup>

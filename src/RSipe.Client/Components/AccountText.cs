@@ -1,6 +1,7 @@
 using System.Globalization;
 using Microsoft.Extensions.Localization;
 using RSipe.Client.Resources;
+using RSipe.Client.Services;
 
 namespace RSipe.Client.Components;
 
@@ -19,14 +20,20 @@ public static class AccountText
     }
 
     /// <summary>"active today", "active 5 Dec" or "not active yet", in the device's time zone.</summary>
-    public static string Active(IStringLocalizer<Strings> text, DateTime? utc)
+    public static string Active(IStringLocalizer<Strings> text, DateTime? utc) =>
+        utc is { } time ? Active(text, BrowserToday.Of(time), BrowserToday.Get()) : Active(text, null, default);
+
+    /// <summary>The same from two days on the device's clock. It needs no JavaScript, so a test can call it.</summary>
+    public static string Active(IStringLocalizer<Strings> text, DateOnly? day, DateOnly today)
     {
-        if (utc is not { } time)
+        if (day is not { } last)
             return text["NotActiveYet"];
 
-        return time.ToLocalTime().Date == DateTime.Now.Date ? text["ActiveToday"] : text["ActiveOn", ShortDate(time)];
+        return last == today ? text["ActiveToday"] : text["ActiveOn", ShortDate(last)];
     }
 
     /// <summary>A short date such as "5 Dec", in the device's time zone.</summary>
-    public static string ShortDate(DateTime utc) => utc.ToLocalTime().ToString("d MMM", CultureInfo.CurrentCulture);
+    public static string ShortDate(DateTime utc) => ShortDate(BrowserToday.Of(utc));
+
+    private static string ShortDate(DateOnly day) => day.ToString("d MMM", CultureInfo.CurrentCulture);
 }
