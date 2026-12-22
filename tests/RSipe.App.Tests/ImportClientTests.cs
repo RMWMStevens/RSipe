@@ -102,6 +102,8 @@ public sealed class ImportClientTests
 
     [Theory]
     [InlineData(AiImportReason.NotSetUp, "ErrAiNotSetUp")]
+    [InlineData(AiImportReason.Paused, "ErrAiPaused")]
+    [InlineData(AiImportReason.Busy, "ErrAiBusy")]
     [InlineData(AiImportReason.NoRecipe, "ErrAiNoRecipe")]
     [InlineData(AiImportReason.TimedOut, "ErrAiTimedOut")]
     [InlineData(AiImportReason.Stopped, "ErrAiStopped")]
@@ -219,35 +221,27 @@ public sealed class ImportClientTests
     private static string AiBody(AiImportAnswer answer) => JsonSerializer.Serialize(answer, RSipeJsonContext.Default.AiImportAnswer);
 
     [Fact]
-    public void PhotoReply_Empty_IsNoFile()
-    {
-        var reading = ImportApi.ReadPhotoReply("");
-
-        Assert.True(reading.NoFile);
-        Assert.Null(reading.Refused);
-        Assert.Null(reading.JobId);
-    }
-
-    [Fact]
-    public void PhotoReply_Plus_IsMoreThanThreePhotos()
-    {
-        var reading = ImportApi.ReadPhotoReply("+");
-
-        Assert.True(reading.TooMany);
-        Assert.False(reading.NoFile);
-        Assert.Null(reading.JobId);
-        Assert.Null(reading.Refused);
-    }
-
-    [Fact]
     public void PhotoReply_Bang_IsAPhotoTheBrowserCouldNotRead()
     {
         var reading = ImportApi.ReadPhotoReply("!");
 
-        Assert.False(reading.NoFile);
-        Assert.False(reading.TooMany);
         Assert.Null(reading.JobId);
         Assert.Null(reading.Refused);
+    }
+
+    [Theory]
+    [InlineData("0\t\t", true)]
+    [InlineData("0\t", true)]
+    [InlineData("503\t\t", true)]
+    [InlineData("503\t", true)]
+    [InlineData("200\t{}", false)]
+    [InlineData("504\t\t", false)]
+    [InlineData("!", false)]
+    [InlineData("", false)]
+    public void APhotoSend_WithNoAnswerOrA503_CountsAsOffline(string reply, bool offline)
+    {
+        // The browser sends the photos itself, so ApiCall does not see these calls (PUT of a recipe photo, POST of an import).
+        Assert.Equal(offline, ApiStatus.MeansOffline(reply));
     }
 
     [Fact]
@@ -290,7 +284,6 @@ public sealed class ImportClientTests
     {
         var reading = ImportApi.ReadPhotoReply(reply);
 
-        Assert.False(reading.NoFile);
         Assert.Null(reading.JobId);
         Assert.Equal(ApiOutcome.Failed, reading.Refused!.Outcome);
     }

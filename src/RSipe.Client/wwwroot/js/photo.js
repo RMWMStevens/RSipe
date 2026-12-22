@@ -6,7 +6,6 @@ export const SMALL_BYTES = 120 * 1024;
 export const BUNDLE_TYPE = 'application/vnd.rsipe.photo';
 
 export const IMPORT_TYPE = 'application/vnd.rsipe.import-photos';
-export const IMPORT_MAX_PHOTOS = 3;
 export const IMPORT_BYTES = { 1: 800 * 1024, 2: 480 * 1024, 3: 320 * 1024 };
 
 const QUALITIES = [0.85, 0.75, 0.65, 0.55, 0.45, 0.35];
@@ -189,7 +188,8 @@ export function create(env) {
         async upload(handle, url) {
             const item = items.get(handle);
             if (!item) {
-                return '0\t';
+                // Not '0\t': that says the server did not answer, and the app then counts as offline.
+                return '';
             }
 
             try {
@@ -206,7 +206,7 @@ export function create(env) {
             }
         },
 
-        async addImportPhotos(inputId, room) {
+        addImportPhotos(inputId, room) {
             const input = env.document.getElementById(inputId);
             const files = [...(input?.files ?? [])];
             if (input) {
@@ -232,14 +232,7 @@ export function create(env) {
         },
 
         async sendImportPhotos(url, language, handlesCsv) {
-            const handles = handlesCsv.split(',').filter(handle => handle.length > 0);
-            if (handles.length === 0) {
-                return '';
-            }
-            if (handles.length > IMPORT_MAX_PHOTOS) {
-                return '+';
-            }
-
+            const handles = handlesCsv.split(',');
             const photos = [];
             try {
                 for (const handle of handles) {

@@ -29,9 +29,9 @@ else if (_started)
         <legend>@Text["LanguageTitle"]</legend>
         <p id="language-help" class="note">@Text["LanguageHelp"]</p>
         <div class="lang-switch">
-            @Pill("language", _languageRows, 0, BrowserLanguage.Dutch, _language, LanguageName(BrowserLanguage.Dutch), BrowserLanguage.Dutch, true, PickLanguage)
-            @Pill("language", _languageRows, 1, BrowserLanguage.SameAsDevice, _language, Text["DeviceOption"], null, false, PickLanguage)
-            @Pill("language", _languageRows, 2, BrowserLanguage.English, _language, LanguageName(BrowserLanguage.English), BrowserLanguage.English, true, PickLanguage)
+            @Pill("language", _languageRows, 0, BrowserLanguage.Dutch, _language, LanguageName(BrowserLanguage.Dutch), BrowserLanguage.Dutch, PickLanguage)
+            @Pill("language", _languageRows, 1, BrowserLanguage.SameAsDevice, _language, Text["DeviceOption"], null, PickLanguage)
+            @Pill("language", _languageRows, 2, BrowserLanguage.English, _language, LanguageName(BrowserLanguage.English), BrowserLanguage.English, PickLanguage)
         </div>
         @if (_language == BrowserLanguage.SameAsDevice)
         {
@@ -46,9 +46,9 @@ else if (_started)
     <fieldset class="settings-group settings-pill">
         <legend>@Text["ThemeTitle"]</legend>
         <div class="lang-switch">
-            @Pill("theme", _themeRows, 0, BrowserTheme.Light, _theme, Text["ThemeLight"], null, false, PickTheme)
-            @Pill("theme", _themeRows, 1, BrowserTheme.SameAsDevice, _theme, Text["DeviceOption"], null, false, PickTheme)
-            @Pill("theme", _themeRows, 2, BrowserTheme.Dark, _theme, Text["ThemeDark"], null, false, PickTheme)
+            @Pill("theme", _themeRows, 0, BrowserTheme.Light, _theme, Text["ThemeLight"], null, PickTheme)
+            @Pill("theme", _themeRows, 1, BrowserTheme.SameAsDevice, _theme, Text["DeviceOption"], null, PickTheme)
+            @Pill("theme", _themeRows, 2, BrowserTheme.Dark, _theme, Text["ThemeDark"], null, PickTheme)
         </div>
         @if (_theme == BrowserTheme.SameAsDevice)
         {
@@ -131,17 +131,17 @@ else if (_started)
     // One part of a pill: a real radio button in a label, so the arrow keys and a screen reader work, with the flag
     // when the part has one and the name in its own language when it differs from the app's. rows[index] keeps its
     // input for the focus after a refused pick.
-    private RenderFragment Pill(string group, ElementReference[] rows, int index, string value, string current, string label, string? lang, bool flag, Action<string> pick) => __builder =>
+    private RenderFragment Pill(string group, ElementReference[] rows, int index, string value, string current, string label, string? lang, Action<string> pick) => __builder =>
     {
         var isChecked = value == current;
         <label class="lang-option">
             <input type="radio" name="@group" value="@value" checked="@isChecked" @ref="rows[index]" @onchange="() => pick(value)" />
-            @if (flag)
+            @if (lang is not null)
             {
-                <LanguageFlag Code="@value" />
+                <LanguageFlag Code="@lang" />
             }
             <span lang="@lang">@label</span>
-        </label>;
+        </label>
     };
 
     private void PickTheme(string choice)

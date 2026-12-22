@@ -54,13 +54,13 @@ public sealed class ImportPageMarkupTests
     {
         var page = Page;
 
-        Assert.Equal(3, Count(page, "class=\"info-button\""));
+        Assert.Equal(3, Count(page, "<InfoButton "));
         foreach (var (key, way) in new[] { ("link", "Link"), ("text", "Text"), ("photo", "Photo") })
         {
-            Assert.Contains($"aria-controls=\"info-{key}\" aria-label=\"@Words[\"InfoHowItWorks\"]\"", page, StringComparison.Ordinal);
+            Assert.Contains($"<InfoButton Open=\"_info == Way.{way}\" Controls=\"info-{key}\" Label=\"@Words[\"InfoHowItWorks\"]\"", page, StringComparison.Ordinal);
             Assert.Contains($"id=\"info-{key}\" class=\"info-body\" hidden=\"@(_info != Way.{way})\"", page, StringComparison.Ordinal);
             // The detail sits under its label row and above the field.
-            var row = page.IndexOf($"aria-controls=\"info-{key}\"", StringComparison.Ordinal);
+            var row = page.IndexOf($"Controls=\"info-{key}\"", StringComparison.Ordinal);
             var body = page.IndexOf($"id=\"info-{key}\"", StringComparison.Ordinal);
             Assert.True(row > 0 && body > row);
         }
@@ -91,8 +91,8 @@ public sealed class ImportPageMarkupTests
             }
 
             // The AI service is named only in the (i) texts, never in a text in plain sight.
-            var plainSight = texts.Where(pair => pair.Value.Contains(ai, StringComparison.Ordinal)).Select(pair => pair.Key).Order().ToArray();
-            Assert.Equal(["PhotoInfoAi", "TextInfoAi"], plainSight);
+            var namesTheService = texts.Where(pair => pair.Value.Contains("Mistral", StringComparison.Ordinal)).Select(pair => pair.Key).Order().ToArray();
+            Assert.Equal(["PhotoInfoAi", "TextInfoAi"], namesTheService);
         }
     }
 
@@ -181,45 +181,9 @@ public sealed class ImportPageMarkupTests
     }
 
     [Fact]
-    public void PhotoField_ShowsTheSameTileWhileEmpty_AndKeepsThePreviewWithChangeAndRemove()
+    public void PhotoPick_MovesTheFocusToTheAddTile_OnlyWhenItWasLost()
     {
-        var field = Text("Components", "PhotoField.razor");
-
-        Assert.Contains("<PhotoTile Title=\"@Text[\"AddPhoto\"]\">", field, StringComparison.Ordinal);
-        var tile = field.IndexOf("<PhotoTile", StringComparison.Ordinal);
-        var input = field.IndexOf("type=\"file\"", tile, StringComparison.Ordinal);
-        var line = field[input..field.IndexOf('\n', input)];
-        Assert.Contains("accept=\"image/*\"", line, StringComparison.Ordinal);
-        Assert.DoesNotContain("multiple", line, StringComparison.Ordinal);
-        Assert.Contains("class=\"photo-preview\"", field, StringComparison.Ordinal);
-        Assert.Contains("@Text[\"ChangePhoto\"]", field, StringComparison.Ordinal);
-        Assert.Contains("@Text[\"RemovePhoto\"]", field, StringComparison.Ordinal);
-    }
-
-    [Fact]
-    public void PhotoFieldInputs_MarkTheirErrorAndStayFocusableWhileOff()
-    {
-        var field = Text("Components", "PhotoField.razor");
-
-        Assert.Equal(2, Count(field, "disabled=\"@(!_ready)\" aria-disabled=\"@(Disabled ? \"true\" : null)\""));
-        Assert.Equal(2, Count(field, "aria-invalid=\"@(_error is null ? null : \"true\")\""));
-        var css = Text("wwwroot", "css", "share-dialog-and-recipe-list.css");
-        foreach (var look in new[] { "photo-pick", "photo-tile" })
-        {
-            Assert.Matches($@"\.{look}:has\(input:disabled\),\s*\.{look}:has\(input\[aria-disabled=""true""\]\) \{{", css);
-        }
-    }
-
-    [Fact]
-    public void PhotoField_AfterTheFirstPickAndARemove_FocusesTheInputThatReplacesTheOldControl()
-    {
-        // The tile and the preview replace each other, so the control that had the focus leaves the page.
-        var field = Text("Components", "PhotoField.razor");
-
-        Assert.Contains("_focusInput = !hadPreview;", field, StringComparison.Ordinal);
-        var remove = field.IndexOf("private void RemoveClicked", StringComparison.Ordinal);
-        Assert.Contains("_focusInput = true;", field[remove..], StringComparison.Ordinal);
-        // Only when nothing has the focus: a pick takes a moment, and the user may be typing elsewhere by then.
-        Assert.Contains("\"rsipe.focusIfLost\", $\"#{InputId}\"", field, StringComparison.Ordinal);
+        // A pick takes a moment (the photos are read), and the member may be elsewhere on the page by then.
+        Assert.Contains("\"rsipe.focusIfLost\", _photos.Count == 0 ? \"#import-photo\" : \"#import-photo-more\"", Page, StringComparison.Ordinal);
     }
 }

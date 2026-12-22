@@ -1,5 +1,6 @@
 @using RSipe.Lib.Import
 @implements IDisposable
+@inject ApiStatus Api
 @inject ImportJobApi Jobs
 @inject IJSRuntime Js
 @inject IStringLocalizer<Strings> Text
@@ -7,16 +8,17 @@
 
 @* The member's photo imports, as the first cards of the recipe list on Home (docs/features/photo-import.md). A job that reads is a
    card that is not a link; a done job is a link to its draft; a failed one gives the reason, Try again and Remove. While a job
-   reads, the cards ask for the list every few seconds (ImportJobPoller), and only while the page is visible. The text of each card's
-   state is in a status region outside the link-or-card branch, so it stays in the page when the state changes and a screen reader
-   announces the change. *@
+   reads, the cards ask for the list every few seconds (ImportJobPoller), and only while the page is visible. A first call that
+   failed is made again on the RetryLoop schedule, and when the API answers again. Remove needs the server: off while the app
+   is offline, with the reason. The text of each card's state is in a status region outside the link-or-card branch, so it stays
+   in the page when the state changes and a screen reader announces the change. *@
 
 @if (_jobs is { Length: > 0 })
 {
     <ul class="recipe-list import-jobs">
         @foreach (var job in _jobs)
         {
-            <li @key="job.Id" class="import-job" data-state="@job.Status">
+            <li @key="job.Id" class="import-job">
                 <span class="visually-hidden" role="status">@StateText(job)</span>
                 @if (job.Status == ImportJobStatus.Done)
                 {
@@ -37,23 +39,28 @@
                         <span class="recipe-card-meta" aria-hidden="true">@StateText(job)</span>
                         @if (job.Status == ImportJobStatus.Reading)
                         {
-                            <span class="recipe-card-meta import-job-time" aria-hidden="true">@Elapsed(job.Seconds)</span>
+                            <span class="recipe-card-meta" aria-hidden="true">@Elapsed(job.Seconds)</span>
                         }
                     </div>
                 }
-                @if (job.Status != ImportJobStatus.Reading)
+                @if (Finished(job))
                 {
                     <div class="import-job-actions">
                         @if (job.Status == ImportJobStatus.Failed)
                         {
                             <a class="button button-outline" href="recipes/import">@Words["JobTryAgain"]</a>
                         }
-                        <button type="button" class="button button-outline" @onclick="() => RemoveAsync(job.Id)">@Words["JobRemove"]</button>
+                        <button type="button" class="button button-outline" id="job-remove-@job.Id" aria-label="@Words["JobRemoveLabel", NameOf(job)]"
+                                aria-disabled="@(Api.IsUnreachable ? "true" : null)" @onclick="() => RemoveAsync(job.Id)">@Words["JobRemove"]</button>
                     </div>
                 }
             </li>
         }
     </ul>
+    @if (Api.IsUnreachable && _jobs.Any(Finished))
+    {
+        <p class="note">@Text["NeedsConnection"]</p>
+    }
 }
 <p class="note import-jobs-error" role="alert">@(_removeFailed ? Words["JobRemoveFailed"].Value : "")</p>
 
@@ -61,18 +68,36 @@
     private readonly CancellationTokenSource _stop = new();
     private ImportJobSummary[]? _jobs;
     private bool _removeFailed;
+    // True while the list was never read and the last call for it failed: it is asked again.
+    private bool _failed;
+    private Task _retry = Task.CompletedTask;
+    private Task _poll = Task.CompletedTask;
+    // What takes the focus after the next render, once a card is removed.
+    private string? _focus;
+
+    protected override void OnInitialized() => Api.Changed += OnApiChanged;
 
     protected override async Task OnAfterRenderAsync(bool firstRender)
     {
-        // After the first render, so the list of recipes shows before this call is made.
         if (firstRender)
         {
-            await LoadAsync();
+            // After the first screen, so the list of recipes shows before this call is made (docs/fast-start.md, rule 5).
+            await Task.Yield();
+            if (!_stop.IsCancellationRequested)
+            {
+                await LoadAsync();
+            }
+        }
+        else if (_focus is { } selector)
+        {
+            _focus = null;
+            await Js.InvokeVoidAsync("rsipe.focusIfLost", selector);
         }
     }
 
     public void Dispose()
     {
+        Api.Changed -= OnApiChanged;
         _stop.Cancel();
         _stop.Dispose();
     }
@@ -88,21 +113,32 @@
 
     private static string Elapsed(int seconds) => $"{seconds / 60}:{seconds % 60:00}";
 
-    // Asks for the list once, then starts the loop when a job reads.
+    // A card of a read that ended has a Remove button.
+    private static bool Finished(ImportJobSummary job) => job.Status != ImportJobStatus.Reading;
+
+    // Asks for the list, then starts the loop when a job reads, or the loop that asks again after a failed first call.
     private async Task LoadAsync()
     {
         await RefreshAsync();
-        if (_jobs is not null && Reading(_jobs))
+        if (_stop.IsCancellationRequested)
+            return;
+
+        if (_jobs is not null && Reading(_jobs) && _poll.IsCompleted)
         {
-            _ = PollAsync();
+            _poll = WatchAsync(ImportJobPoller.RunAsync(RefreshAsync, PageIsVisible, _stop.Token));
+        }
+        else if (_failed && _retry.IsCompleted)
+        {
+            _retry = WatchAsync(RetryLoop.WhileFailedAsync(() => _failed, () => InvokeAsync(LoadAsync), () => Api.IsUnreachable, _stop.Token));
         }
     }
 
-    private async Task PollAsync()
+    // The loops run in the background, so nobody awaits them: an unexpected error is reported (without the error bar) instead of lost.
+    private static async Task WatchAsync(Task loop)
     {
         try
         {
-            await ImportJobPoller.RunAsync(RefreshAsync, PageIsVisible, _stop.Token);
+            await loop;
         }
         catch (Exception exception)
         {
@@ -117,6 +153,7 @@
         if (_stop.IsCancellationRequested)
             return false;
 
+        _failed = !result.IsOk && result.Outcome != ApiOutcome.SignedOut && _jobs is null;
         if (result.IsOk)
         {
             _jobs = result.Value;
@@ -129,15 +166,32 @@
 
     private static bool Reading(ImportJobSummary[] jobs) => jobs.Any(job => job.Status == ImportJobStatus.Reading);
 
+    // Redraws, so Remove follows the connection, and reads a list that failed once the API answers again.
+    private void OnApiChanged() => _ = InvokeAsync(async () =>
+    {
+        StateHasChanged();
+        if (_failed && !Api.IsUnreachable)
+        {
+            await LoadAsync();
+        }
+    });
+
     private bool PageIsVisible() => !((IJSInProcessRuntime)Js).Invoke<bool>("rsipe.visibility.hidden");
 
     private async Task RemoveAsync(int id)
     {
+        if (Api.IsUnreachable)
+            return;
+
         var result = await Jobs.RemoveAsync(id);
         _removeFailed = result.Outcome is not (ApiOutcome.Ok or ApiOutcome.NotFound);
-        if (!_removeFailed)
-        {
-            _jobs = _jobs?.Where(job => job.Id != id).ToArray();
-        }
+        if (_removeFailed || _jobs is null)
+            return;
+
+        var at = Array.FindIndex(_jobs, job => job.Id == id);
+        _jobs = _jobs.Where(job => job.Id != id).ToArray();
+        // The button that had the focus is gone: the next card's Remove takes it, else the last one, else the page title.
+        var next = _jobs.Skip(at).FirstOrDefault(Finished) ?? _jobs.LastOrDefault(Finished);
+        _focus = next is null ? "#recipes-title" : $"#job-remove-{next.Id}";
     }
 }

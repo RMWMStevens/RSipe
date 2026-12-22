@@ -1,6 +1,7 @@
 @page "/recipes/import"
 @using RSipe.Lib.Import
 @using RSipe.Lib.Photos
+@using Microsoft.Extensions.Logging
 @using JSException = System.Runtime.InteropServices.JavaScript.JSException
 @implements IDisposable
 @inject AccountStore Account
@@ -10,6 +11,8 @@
 @inject ImportApi Import
 @inject StartTimeStore StartTimes
 @inject NavigationManager Navigation
+@inject IJSRuntime JS
+@inject ILogger<ImportPage> Logger
 @inject IStringLocalizer<Strings> Text
 @inject IStringLocalizer<ImportStrings> Words
 
@@ -56,9 +59,7 @@ else
             <div class="field">
                 <div class="field-label-row">
                     <label class="field-label" for="import-link">@Words["LinkLabel"]</label>
-                    <button type="button" class="info-button" aria-expanded="@(_info == Way.Link ? "true" : "false")" aria-controls="info-link" aria-label="@Words["InfoHowItWorks"]" title="@Words["InfoHowItWorks"]" @onclick="() => ToggleInfo(Way.Link)">
-                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9" /><path d="M12 16v-4M12 8h.01" /></svg>
-                    </button>
+                    <InfoButton Open="_info == Way.Link" Controls="info-link" Label="@Words["InfoHowItWorks"]" OnClick="() => ToggleInfo(Way.Link)" />
                 </div>
                 <div id="info-link" class="info-body" hidden="@(_info != Way.Link)">
                     <p class="note">@Words["LinkInfoWorks"]</p>
@@ -73,9 +74,7 @@ else
             <div class="field">
                 <div class="field-label-row">
                     <label class="field-label" for="import-text">@Words["TextLabel"]</label>
-                    <button type="button" class="info-button" aria-expanded="@(_info == Way.Text ? "true" : "false")" aria-controls="info-text" aria-label="@Words["InfoHowItWorks"]" title="@Words["InfoHowItWorks"]" @onclick="() => ToggleInfo(Way.Text)">
-                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9" /><path d="M12 16v-4M12 8h.01" /></svg>
-                    </button>
+                    <InfoButton Open="_info == Way.Text" Controls="info-text" Label="@Words["InfoHowItWorks"]" OnClick="() => ToggleInfo(Way.Text)" />
                 </div>
                 <div id="info-text" class="info-body" hidden="@(_info != Way.Text)">
                     <p class="note">@Words["TextInfoAi"]</p>
@@ -89,9 +88,7 @@ else
             <div class="field" role="group" aria-labelledby="photo-label">
                 <div class="field-label-row">
                     <span id="photo-label" class="field-label">@Words["PhotoLabel"]</span>
-                    <button type="button" class="info-button" aria-expanded="@(_info == Way.Photo ? "true" : "false")" aria-controls="info-photo" aria-label="@Words["InfoHowItWorks"]" title="@Words["InfoHowItWorks"]" @onclick="() => ToggleInfo(Way.Photo)">
-                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9" /><path d="M12 16v-4M12 8h.01" /></svg>
-                    </button>
+                    <InfoButton Open="_info == Way.Photo" Controls="info-photo" Label="@Words["InfoHowItWorks"]" OnClick="() => ToggleInfo(Way.Photo)" />
                 </div>
                 <div id="info-photo" class="info-body" hidden="@(_info != Way.Photo)">
                     <p class="note">@Words["PhotoInfoOneRecipe"]</p>
@@ -101,7 +98,7 @@ else
                 @if (_photos.Count == 0)
                 {
                     <PhotoTile Title="@Words["PhotoAdd"]" Sub="@Words["PhotoAddSub"]">
-                        <input id="import-photo" @ref="_addInput" class="visually-hidden" type="file" accept="image/*" multiple aria-describedby="@Described" aria-invalid="@Invalid" @onchange='() => AddPhotosAsync("import-photo")' />
+                        <input id="import-photo" class="visually-hidden" type="file" accept="image/*" multiple aria-describedby="@Described" aria-invalid="@Invalid" @onchange='() => AddPhotosAsync("import-photo")' />
                     </PhotoTile>
                 }
                 else
@@ -122,7 +119,7 @@ else
                         {
                             <li>
                                 <PhotoTile Plus="true" Sub="@Words["PhotoAddPage"]">
-                                    <input id="import-photo-more" @ref="_addInput" class="visually-hidden" type="file" accept="image/*" multiple aria-describedby="@Described" aria-invalid="@Invalid" @onchange='() => AddPhotosAsync("import-photo-more")' />
+                                    <input id="import-photo-more" class="visually-hidden" type="file" accept="image/*" multiple aria-describedby="@Described" aria-invalid="@Invalid" @onchange='() => AddPhotosAsync("import-photo-more")' />
                                 </PhotoTile>
                             </li>
                         }
@@ -174,7 +171,6 @@ else
     private string _text = "";
     private readonly List<PickedPhoto> _photos = [];
     private ElementReference[] _removeButtons = [];
-    private ElementReference _addInput;
     private int? _focusRemove;
     private bool _focusAdd;
 
@@ -184,6 +180,7 @@ else
     private bool _aiNotAvailable;
     private bool _busy;
     private bool _signedOut;
+    private bool _disposed;
 
     // Also true when the account is known to be signed out, before any call answers 401.
     private bool SignedOut => _signedOut || Account.State == AccountState.SignedOut;
@@ -202,6 +199,7 @@ else
 
     public void Dispose()
     {
+        _disposed = true;
         Account.Changed -= OnAccountChanged;
         Api.Changed -= OnAccountChanged;
         try
@@ -233,7 +231,8 @@ else
         if (_focusAdd)
         {
             _focusAdd = false;
-            await _addInput.FocusAsync();
+            // Only when the focus is lost: a member who moved on while the photos were read keeps their place.
+            await JS.InvokeVoidAsync("rsipe.focusIfLost", _photos.Count == 0 ? "#import-photo" : "#import-photo-more");
         }
         else if (_focusRemove is { } index && index < _removeButtons.Length)
         {
@@ -262,7 +261,10 @@ else
         try
         {
             await PhotoScript.LoadAsync();
-            var reply = await PhotoScript.AddImportPhotosAsync(inputId, ImportPhotos.MaxCount - _photos.Count);
+            if (_disposed)
+                return;
+
+            var reply = PhotoScript.AddImportPhotos(inputId, ImportPhotos.MaxCount - _photos.Count);
             var (over, added) = ImportApi.ReadAddedPhotos(reply);
             _photos.AddRange(added.Select(photo => new PickedPhoto(photo.Handle, photo.PreviewUrl)));
             Array.Resize(ref _removeButtons, _photos.Count);
@@ -284,7 +286,8 @@ else
         }
         catch (Exception exception) when (exception is JSException or PlatformNotSupportedException)
         {
-            _error = Words["ErrPhotoUnreadable"];
+            Logger.LogWarning(exception, "The photo script could not run");
+            _error = Text["PhotoUnavailable"];
         }
     }
 
@@ -350,12 +353,14 @@ else
             var catalogueCall = Recipes.IngredientsAsync();
             var gramsCall = Import.GramsPerCupAsync();
             var linkCall = _tab == Way.Link ? Import.LinkAsync(link) : null;
-            // Pasted text always goes to the AI; the parser reads it inside ReadAiText when the AI is not available.
             var textCall = _tab == Way.Text ? Import.TextAsync(text) : null;
             var catalogue = await catalogueCall;
             var grams = await gramsCall;
             var linked = linkCall is null ? null : await linkCall;
             var aiText = textCall is null ? null : await textCall;
+            // The member left the page while it was reading: opening the draft now would take them away from where they are.
+            if (_disposed)
+                return;
 
             if (catalogue.Outcome == ApiOutcome.SignedOut || grams.Outcome == ApiOutcome.SignedOut || linked?.Outcome == ApiOutcome.SignedOut
                 || aiText?.Outcome == ApiOutcome.SignedOut)
@@ -370,7 +375,7 @@ else
                 return;
             }
 
-            // The text tab always has its AI call; the parser reads the text inside ReadAiText when the AI is not available.
+            // Not a link, so the text tab: its AI call always ran.
             var recipe = linked is not null ? ReadLink(linked) : ReadAiText(text, aiText!);
             if (recipe is null)
                 return;
@@ -435,6 +440,10 @@ else
         }
 
         var started = await Import.PhotoAsync(_language, string.Join(",", _photos.Select(photo => photo.Handle)));
+        // The member left the page while the photos were sent: the job shows on Home.
+        if (_disposed)
+            return;
+
         if (started.Refused?.Outcome == ApiOutcome.SignedOut)
         {
             _signedOut = true;
@@ -454,7 +463,7 @@ else
             return;
         }
 
-        _error = started.NoFile ? Words["ErrNoPhoto"] : started.TooMany ? Words["ErrTooManyPhotos"] : Words["ErrPhotoUnreadable"];
+        _error = Words["ErrPhotoUnreadable"];
     }
 
     // Sets the error for a photo import the server refused.
@@ -464,7 +473,7 @@ else
         {
             ApiOutcome.Invalid => AiReasonText.Of(Words, refused.Value?.Reason),
             ApiOutcome.TooMany => $"{Words["ErrAiTooMany"]} {AccountText.TryAgain(Text, refused.RetryAfter)}",
-            _ => Words["ErrAiFailed"],
+            _ => Words["ErrFailed"],
         };
     }
 

@@ -34,12 +34,7 @@ public static class AiImportEndpoints
             return TypedResults.Problem(statusCode: StatusCodes.Status400BadRequest, title: "The body is not text in JSON.");
         }
 
-        return await ReadAsync(context, budget, log, reader => reader.ReadTextAsync(text, cancellationToken));
-    }
-
-    // One text import: the reader must be set up, the member and the day must have room left, and then the reader is called once.
-    private static async Task<IResult> ReadAsync(HttpContext context, AiImportBudget budget, ILogger log, Func<IRecipeReader, Task<RecipeReadResult>> read)
-    {
+        // The reader must be set up, the member and the day must have room left, and then the reader is called once.
         if (context.RequestServices.GetService<IRecipeReader>() is not { } reader)
         {
             log.LogInformation("Import text: not set up, there is no Mistral__ApiKey");
@@ -55,7 +50,7 @@ public static class AiImportEndpoints
 
         try
         {
-            var result = await read(reader);
+            var result = await reader.ReadTextAsync(text, cancellationToken);
             if (result.Recipe.Ingredients.Count == 0 && result.Recipe.Steps.Count == 0)
             {
                 log.LogInformation("Import text: no recipe found, {InputTokens} tokens in, {OutputTokens} out", result.InputTokens, result.OutputTokens);

@@ -240,7 +240,7 @@ test('upload answers with the status of the server, and 0 without an answer or w
     assert.equal(await script.upload('1', '/x'), '429\t');
     env.fetchFails = true;
     assert.equal(await script.upload('1', '/x'), '0\t');
-    assert.equal(await script.upload('99', '/x'), '0\t');
+    assert.equal(await script.upload('99', '/x'), '', 'an unknown photo is not a missing answer from the server');
 });
 
 test('release frees the preview and the photo', async () => {
@@ -253,7 +253,7 @@ test('release frees the preview and the photo', async () => {
     script.release('unknown');
 
     assert.deepEqual(calls.revoked, ['blob:fake/1']);
-    assert.equal(await script.upload('1', '/x'), '0\t');
+    assert.equal(await script.upload('1', '/x'), '');
 });
 
 // Splits the body of an import: each photo is its length as four bytes (big-endian), then its bytes.
@@ -368,20 +368,15 @@ test('sendImportPhotos sends no language header for the automatic choice', async
     assert.equal('X-RSipe-Language' in calls.fetches[0].options.headers, false);
 });
 
-test('sendImportPhotos answers "" for no page, "+" for more than three handles and "!" for an unreadable file or an unknown handle', async () => {
-    const none = fakeBrowser({ files: [] });
-    assert.equal(await create(none.env).sendImportPhotos('/x', null, ''), '');
-
-    const script = create(fakeBrowser({ files: ['a', 'b', 'c', 'd'] }).env);
-    await script.addImportPhotos('photo-input', 4);
-    assert.equal(await script.sendImportPhotos('/x', null, '1,2,3,4'), '+');
-    assert.equal(await script.sendImportPhotos('/x', null, '99'), '!');
+test('sendImportPhotos answers "!" for an unreadable file or an unknown handle, and sends nothing', async () => {
+    const unknown = fakeBrowser({ files: ['a'] });
+    assert.equal(await create(unknown.env).sendImportPhotos('/x', null, '99'), '!');
 
     const broken = fakeBrowser({ files: ['a'], decodeFails: true });
     const brokenScript = create(broken.env);
     await brokenScript.addImportPhotos('photo-input', 3);
     assert.equal(await brokenScript.sendImportPhotos('/x', null, '1'), '!');
-    assert.equal(none.calls.fetches.length + broken.calls.fetches.length, 0);
+    assert.equal(unknown.calls.fetches.length + broken.calls.fetches.length, 0);
 });
 
 test('sendImportPhotos answers the status and the Retry-After text, and reads the body for 202 and 400 only', async () => {

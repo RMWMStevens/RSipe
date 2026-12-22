@@ -34,10 +34,10 @@ public sealed class SettingsPageMarkupTests
         var dark = page.IndexOf("BrowserTheme.Dark", themeDevice, StringComparison.Ordinal);
         Assert.True(light > 0 && themeDevice > light && dark > themeDevice, "The theme pill is Light, Device, Dark.");
 
-        Assert.True(Count(page, "<LanguageFlag Code=\"@value\" />") == 1, "One flag in the shared part; the calls say which parts have one.");
-        Assert.Contains("BrowserLanguage.Dutch, true, PickLanguage)", page, StringComparison.Ordinal);
-        Assert.Contains("BrowserLanguage.English, true, PickLanguage)", page, StringComparison.Ordinal);
-        Assert.Contains("Text[\"ThemeLight\"], null, false, PickTheme)", page, StringComparison.Ordinal);
+        Assert.True(Count(page, "<LanguageFlag Code=\"@lang\" />") == 1, "One flag in the shared part, for the parts that name a language.");
+        Assert.Contains("BrowserLanguage.Dutch, PickLanguage)", page, StringComparison.Ordinal);
+        Assert.Contains("BrowserLanguage.English, PickLanguage)", page, StringComparison.Ordinal);
+        Assert.Contains("Text[\"ThemeLight\"], null, PickTheme)", page, StringComparison.Ordinal);
     }
 
     [Fact]

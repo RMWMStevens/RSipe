@@ -1,6 +1,7 @@
 @page "/recipes/import/{Id:int}"
 @using RSipe.Lib.Import
-@inject AccountStore Account
+@implements IDisposable
+@inject ApiStatus Api
 @inject RecipeEditor Editor
 @inject RecipeApi Recipes
 @inject ImportApi Import
@@ -33,6 +34,9 @@ else
     public int Id { get; set; }
 
     private string? _error;
+    private bool _disposed;
+
+    public void Dispose() => _disposed = true;
 
     protected override void OnAfterRender(bool firstRender)
     {
@@ -52,6 +56,9 @@ else
         var read = await readCall;
         var catalogue = await catalogueCall;
         var grams = await gramsCall;
+        // The member left the page while it was reading: opening the draft now would take them away from where they are.
+        if (_disposed)
+            return;
 
         if (read.Outcome == ApiOutcome.SignedOut || catalogue.Outcome == ApiOutcome.SignedOut || grams.Outcome == ApiOutcome.SignedOut)
         {
@@ -68,7 +75,9 @@ else
 
         if (read.Outcome != ApiOutcome.Ok || read.Value?.Recipe is not { } recipe)
         {
-            _error = read.Outcome == ApiOutcome.Invalid ? AiReasonText.Of(Words, read.Value?.Reason) : Words["ErrAiFailed"];
+            _error = read.Outcome == ApiOutcome.Invalid ? AiReasonText.Of(Words, read.Value?.Reason)
+                : Api.IsUnreachable ? Text["NeedsConnection"]
+                : Words["ErrFailed"];
             return;
         }
 

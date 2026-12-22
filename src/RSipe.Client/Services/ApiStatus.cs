@@ -85,6 +85,13 @@ public class ApiStatus(HttpClient http, BrowserStorage storage, IJSRuntime js, I
     public void ReportFailedCall() => MarkUnreachableAndCheck();
 
     /// <summary>
+    /// True when a reply of js/photo.js says that there was no answer (status 0) or a 503: the browser sends photos itself,
+    /// so <see cref="ApiCall"/> does not see such a call and the caller reports it.
+    /// </summary>
+    public static bool MeansOffline(string photoReply) =>
+        photoReply.StartsWith("0\t", StringComparison.Ordinal) || photoReply.StartsWith("503\t", StringComparison.Ordinal);
+
+    /// <summary>
     /// Called by js/app.js when the browser goes offline: the app counts as offline at once, without waiting
     /// for a call to fail.
     /// </summary>

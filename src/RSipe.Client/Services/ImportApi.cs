@@ -35,7 +35,7 @@ public sealed class ImportApi(HttpClient http, ILogger<ImportApi> logger, ApiSta
 
     /// <summary>
     /// Asks the server to read pasted text with the AI. The outcome is Ok with the recipe, Invalid with the
-    /// reason there is none (<see cref="AiImportReason.NotSetUp"/> when no AI is set up), SignedOut, TooMany or Failed.
+    /// reason there is none (<see cref="AiImportReason.NotSetUp"/> when no AI is set up or Mistral refuses the key), SignedOut, TooMany or Failed.
     /// </summary>
     public Task<ApiResult<AiImportAnswer>> TextAsync(string text) =>
         ApiCall.SendAsync(
@@ -60,7 +60,12 @@ public sealed class ImportApi(HttpClient http, ILogger<ImportApi> logger, ApiSta
         catch (Exception exception) when (exception is JSException or PlatformNotSupportedException)
         {
             logger.LogWarning(exception, "The photo script could not run");
-            return new PhotoReading(false, false, null, null);
+            return new PhotoReading(null, null);
+        }
+
+        if (ApiStatus.MeansOffline(reply))
+        {
+            status.ReportFailedCall();
         }
 
         return ReadPhotoReply(reply);
@@ -82,27 +87,23 @@ public sealed class ImportApi(HttpClient http, ILogger<ImportApi> logger, ApiSta
     }
 
     /// <summary>
-    /// Reads the reply of <c>sendImportPhotos</c> in <c>photo.js</c>: empty when no page is kept, "+" when more than three are picked,
-    /// "!" when the browser could not read a photo, else the status, the Retry-After seconds and the body, separated by tabs.
+    /// Reads the reply of <c>sendImportPhotos</c> in <c>photo.js</c>: "!" when the browser could not read a photo, else the status,
+    /// the Retry-After seconds and the body, separated by tabs.
     /// </summary>
     public static PhotoReading ReadPhotoReply(string reply)
     {
-        if (reply.Length == 0)
-            return new PhotoReading(true, false, null, null);
-        if (reply == "+")
-            return new PhotoReading(false, true, null, null);
         if (reply == "!")
-            return new PhotoReading(false, false, null, null);
+            return new PhotoReading(null, null);
 
         var parts = reply.Split('\t', 3);
         if (parts.Length < 3 || !int.TryParse(parts[0], NumberStyles.None, CultureInfo.InvariantCulture, out var code))
-            return new PhotoReading(false, false, null, ApiCall.Failed<AiImportAnswer>());
+            return new PhotoReading(null, ApiCall.Failed<AiImportAnswer>());
 
         if (code == 202)
         {
             return ReadStarted(parts[2]) is { } started
-                ? new PhotoReading(false, false, started.Id, null)
-                : new PhotoReading(false, false, null, ApiCall.Failed<AiImportAnswer>());
+                ? new PhotoReading(started.Id, null)
+                : new PhotoReading(null, ApiCall.Failed<AiImportAnswer>());
         }
 
         TimeSpan? retryAfter = int.TryParse(parts[1], NumberStyles.None, CultureInfo.InvariantCulture, out var seconds)
@@ -114,26 +115,18 @@ public sealed class ImportApi(HttpClient http, ILogger<ImportApi> logger, ApiSta
             400 when answer?.Reason is not null => new(ApiOutcome.Invalid, answer, []),
             _ => ApiCall.OfStatus<AiImportAnswer>((System.Net.HttpStatusCode)code, retryAfter) ?? ApiCall.Failed<AiImportAnswer>(),
         };
-        return new PhotoReading(false, false, null, result);
+        return new PhotoReading(null, result);
     }
 
-    private static ImportJobStarted? ReadStarted(string json)
+    private static ImportJobStarted? ReadStarted(string json) => ReadJson(json, RSipeJsonContext.Default.ImportJobStarted);
+
+    private static AiImportAnswer? ReadAiAnswer(string json) => ReadJson(json, RSipeJsonContext.Default.AiImportAnswer);
+
+    private static T? ReadJson<T>(string json, JsonTypeInfo<T> type) where T : class
     {
         try
         {
-            return JsonSerializer.Deserialize(json, RSipeJsonContext.Default.ImportJobStarted);
-        }
-        catch (JsonException)
-        {
-            return null;
-        }
-    }
-
-    private static AiImportAnswer? ReadAiAnswer(string json)
-    {
-        try
-        {
-            return JsonSerializer.Deserialize(json, RSipeJsonContext.Default.AiImportAnswer);
+            return JsonSerializer.Deserialize(json, type);
         }
         catch (JsonException)
         {
