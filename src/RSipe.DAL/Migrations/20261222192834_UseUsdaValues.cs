@@ -15,10 +15,14 @@ namespace RSipe.DAL.Migrations
         /// <inheritdoc />
         protected override void Up(MigrationBuilder migrationBuilder)
         {
-            // Data only. The stamps come first, for the offline copies of the recipes that show these weights.
-            var changed = GramsPerCupSeed.Read(GramsPerCupSeed.Usda).Select(row => row.NameEnNormalized).Concat(NoUsdaCupWeight);
-            RecipeStamps.Raise(migrationBuilder, $"\"NameEnNormalized\" IN ({Names(changed)})");
+            // Data only. The stamps come first, for the offline copies of the recipes that show these values.
+            var cups = Names(GramsPerCupSeed.Read(GramsPerCupSeed.Usda).Select(row => row.NameEnNormalized).Concat(NoUsdaCupWeight));
+            // The days-fresh file holds RSipe's own values only: every other stored value goes.
+            var ownDays = Names(DaysFreshSeed.Read(DaysFreshSeed.First).Select(row => row.NameEnNormalized));
+            var notOwnDays = $"(\"DaysFresh\" IS NOT NULL AND \"NameEnNormalized\" NOT IN ({ownDays}))";
+            RecipeStamps.Raise(migrationBuilder, $"\"NameEnNormalized\" IN ({cups}) OR {notOwnDays}");
 
+            migrationBuilder.Sql($"UPDATE \"Ingredients\" SET \"DaysFresh\" = NULL WHERE {notOwnDays};");
             migrationBuilder.Sql($"UPDATE \"Ingredients\" SET \"GramsPerCup\" = NULL WHERE \"NameEnNormalized\" IN ({Names(NoUsdaCupWeight)});");
             GramsPerCupSeed.Apply(migrationBuilder, GramsPerCupSeed.Usda);
         }
@@ -29,6 +33,6 @@ namespace RSipe.DAL.Migrations
         }
 
         private static string Names(IEnumerable<string> names) =>
-            string.Join(", ", names.Select(name => $"'{name}'"));
+            string.Join(", ", names.Select(name => $"'{name.Replace("'", "''", StringComparison.Ordinal)}'"));
     }
 }

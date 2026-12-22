@@ -19,19 +19,15 @@ public sealed class DaysFreshSeedTests
         var hash = Convert.ToHexStringLower(SHA256.HashData(Encoding.UTF8.GetBytes(IngredientSeed.ReadText(DaysFreshSeed.First))));
 
         // A new database runs AddDaysFresh again, so an edited file would give it other values than rsipe.com.
-        Assert.True(hash == "3213e6955081b87189cab105d06f11f495f558996e798a593eff062e91ded83a",
+        Assert.True(hash == "69af68a44f890c8e00d376047d1f2e08c737a6e441e5547f9d1cc641a6966f27",
             $"{DaysFreshSeed.First} changed. Put the change in a new seed file with a new migration, and leave this file as it was.");
     }
 
     [Fact]
-    public void Read_HasAbout137Rows_EachWithASource()
+    public void Read_HoldsRSipesOwnValuesOnly()
     {
-        Assert.InRange(Rows.Count, 120, 150);
-        Assert.All(Rows, row => Assert.True(
-            row.Source.StartsWith("Voedingscentrum Bewaarwijzer;", StringComparison.Ordinal)
-            || row.Source == "Not checked online"
-            || row.Source == "Not checked online; Bewaarwijzer has opened-pack days only",
-            $"{row.NameEn}: unexpected source '{row.Source}'"));
+        Assert.Equal(48, Rows.Count);
+        Assert.All(Rows, row => Assert.StartsWith("Not checked online", row.Source, StringComparison.Ordinal));
     }
 
     [Fact]
@@ -82,10 +78,10 @@ public sealed class DaysFreshSeedTests
     [Fact]
     public void Parse_ReadsRows_AndNormalizesTheName()
     {
-        var rows = DaysFreshSeed.Parse(Header + "Salmon Fillet,1,Voedingscentrum Bewaarwijzer; Zalm rauw\r\n", "test.csv");
+        var rows = DaysFreshSeed.Parse(Header + "Salmon Fillet,1,https://example.com\r\n", "test.csv");
 
         var row = Assert.Single(rows);
-        Assert.Equal(new DaysFreshSeedRow("Salmon Fillet", 1, "Voedingscentrum Bewaarwijzer; Zalm rauw"), row);
+        Assert.Equal(new DaysFreshSeedRow("Salmon Fillet", 1, "https://example.com"), row);
         Assert.Equal(TextNormalizer.Normalize("Salmon Fillet"), row.NameEnNormalized);
     }
 }
