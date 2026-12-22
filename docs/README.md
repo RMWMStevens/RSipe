@@ -13,7 +13,7 @@ RSipe has a landing page at `/`, the recipe API and the app at `/app`. The app l
 | [Architecture](architecture.md), [.NET SDK](dotnet-sdk.md) | The projects, calls, paths, pipeline; the pinned SDK | R1 |
 | [Fast start](fast-start.md) | Rules for a fast cached start, partial AOT, measuring a start | R6, R7 |
 | [Migrations](migrations.md) | The rules, the copy before each migration, how to put it back, each migration so far | Backups R1 to R7 |
-| [Landing page](features/landing-page.md) | `/`: install steps, reasons, pictures, Dutch or English, pre-download | R2, install page R1 to R9, landing page R1 to R11, toolbars R6 |
+| [Landing page](features/landing-page.md) | `/`: install steps, reasons, pictures, Dutch or English, pre-download | R2, install page R1 to R9, landing page R1 to R11, Browser toolbars R6 |
 | [Health](features/health.md) | `GET /api/v1/health`, its answers and who uses it | R5 |
 | [Security headers](features/security-headers.md) | The headers on every response, the three content security policies | R11 |
 | [App start](features/app-start.md), [service worker](features/service-worker.md) | The static shell, service worker cache, start time, "About this version", start-times page | R3, R6 |

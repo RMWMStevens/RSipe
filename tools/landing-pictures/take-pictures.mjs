@@ -98,7 +98,8 @@ async function open(user, language) {
         });
     }, [language, css]);
     const page = await context.newPage();
-    page.on('pageerror', error => pageErrors.push(error.message));
+    // Printed at once too: a run that stops on a missing element never gets to the end.
+    page.on('pageerror', error => { console.log(`PAGE ERROR ${error.message}`); pageErrors.push(error.message); });
     return page;
 }
 
@@ -117,8 +118,8 @@ async function take(language) {
     for (const recipe of [...recipes].reverse()) {
         const [name, description, steps] = recipe[language];
         const found = recipe.lines.map(([, , english]) => catalogue.find(item => item.nameEn === english) ?? (() => { throw new Error(`Not in the catalogue: ${english}`); })());
-        // The app puts an amount in a step where it finds the ingredient's name, so a step uses the plural for
-        // several pieces. After "each" or "elke" the word is singular.
+        // A step reads with the plural for several pieces. A recipe with "each" or "elke" in a step uses the
+        // singular throughout.
         const singular = /\b(each|elke?) \{/.test(steps.join(' '));
         const label = index => {
             const item = found[index], [amount, unit] = recipe.lines[index];
