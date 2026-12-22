@@ -3,8 +3,8 @@ using System.Globalization;
 namespace RSipe.Lib.Recipes;
 
 /// <summary>
-/// The recipe words the app and the shared recipe page both write: the types, the yield and the amount of a
-/// line. Each takes the lookup of the words in the language of the reader (the app's resource files, or the
+/// The recipe words the app and the shared recipe page both write: the types, the seasons, the yield and
+/// the amount of a line. Each takes the lookup of the words in the language of the reader (the app's resource files, or the
 /// share page's own list) and the culture of its numbers, so the two cannot drift apart.
 /// </summary>
 public static class RecipeWords

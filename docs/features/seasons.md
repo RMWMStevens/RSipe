@@ -35,7 +35,7 @@ flowchart TD
     Picked -->|no| Line["The line with Use it"]
 ```
 
-The list is `SeasonSuggestion`, by the English catalogue name. The seasons come from the [Voedingscentrum calendar](https://www.voedingscentrum.nl/nl/service/vraag-en-antwoord/gezonde-voeding-en-voedingsstoffen/wat-zijn-seizoensgroenten-en-seizoensfruit.aspx) (2026-12-22), except butternut squash (as pumpkin) and sauerkraut, which are our own pick:
+The list is `SeasonSuggestion`, by the English catalogue name. The months come from the [Voedingscentrum calendar](https://www.voedingscentrum.nl/nl/service/vraag-en-antwoord/gezonde-voeding-en-voedingsstoffen/wat-zijn-seizoensgroenten-en-seizoensfruit.aspx) (2026-12-22); which season each ingredient gets is our own pick, and butternut squash (as pumpkin) and sauerkraut are not from the calendar:
 
 | Season | Ingredients |
 |---|---|
@@ -54,7 +54,7 @@ A tile "Season" ("Seasons" with more than one), after "Ready in", on the [recipe
 
 ## The filter
 
-[Search and filters](search.md), on the start screen and on [Find](find.md), has "Season (any of these)" under Type, closed until opened. A recipe matches with any of the picked seasons, and has to match the other filters too. Each picked season counts as one filter and has its own chip. The group shows only while a recipe on the page's list has a season, or a season is picked.
+[Search and filters](search.md), on the start screen and on [Find](find.md), has "Season (any of these)" under Type, closed until opened, and open when a season is picked. A recipe matches with any of the picked seasons, and has to match the other filters too. Each picked season counts as one filter and has its own chip. The group shows only while a recipe on the page's list has a season, or a season is picked.
 
 ## Data and API
 
@@ -71,4 +71,4 @@ A tile "Season" ("Seasons" with more than one), after "Ready in", on the [recipe
 - `src/RSipe.DAL/Migrations/20261222125000_AddRecipeSeasons.cs`
 - `src/RSipe.Client/Components/SeasonPicker.razor`, `SeasonHint.razor`, `RecipeTiles.razor`, `RecipeFilterPanel.razor`, `RecipeSearchBar.razor`
 - `src/RSipe.Client/Pages/Editor/EditBasics.razor`, `EditSteps.razor`
-- `tests/RSipe.Lib.Tests/Recipes/RecipeSeasonsTests.cs`, `SeasonSuggestionTests.cs`, `tests/RSipe.App.Tests/RecipeSeasonsApiTests.cs`, `RecipeSeasonsMigrationTests.cs`, `SeasonSuggestionSeedTests.cs`
+- `tests/RSipe.Lib.Tests/Recipes/RecipeSeasonsTests.cs`, `SeasonSuggestionTests.cs`, `tests/RSipe.App.Tests/RecipeSeasonsApiTests.cs`, `RecipeSeasonsMigrationTests.cs`, `SeasonSuggestionSeedTests.cs`, `SeasonMarkupTests.cs`
