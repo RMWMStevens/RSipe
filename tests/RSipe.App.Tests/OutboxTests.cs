@@ -136,6 +136,33 @@ public sealed class OutboxTests
     }
 
     [Fact]
+    public async Task SendPhotosAsync_WhenOnePhotoCantBeRead_StillSendsTheOthers()
+    {
+        await _kit.Photos.KeepAsync(7, 7, "1", 800, 600);
+        await _kit.Photos.KeepAsync(8, 7, "2", 800, 600);
+        _kit.Files.Unreadable = _kit.Photos.All[0].Key;
+
+        await _kit.Outbox.SendPhotosAsync();
+
+        Assert.Equal(7, Assert.Single(_kit.Photos.All).RecipeId);
+        Assert.Equal(PhotoPaths.Upload(8, PhotoKind.Dish), Assert.Single(_kit.Files.Uploaded));
+    }
+
+    [Fact]
+    public async Task RemoveWaitingPhotoAsync_WithNoneForTheRecipe_DoesNotWaitForAnotherUpload()
+    {
+        await _kit.Photos.KeepAsync(7, 7, "1", 800, 600);
+        _kit.Files.Slow = new TaskCompletionSource<string>();
+        var send = _kit.Outbox.SendPhotosAsync();
+        await OutboxKit.WaitFor(() => _kit.Files.Uploaded.Count == 1);
+
+        Assert.True(_kit.Outbox.RemoveWaitingPhotoAsync(8).IsCompletedSuccessfully);
+
+        _kit.Files.Slow.SetResult(_kit.Files.Answer);
+        await send;
+    }
+
+    [Fact]
     public async Task RemoveWaitingPhotoAsync_WhileThePhotoIsSent_WaitsForTheUpload()
     {
         await _kit.Photos.KeepAsync(7, 7, "1", 800, 600);

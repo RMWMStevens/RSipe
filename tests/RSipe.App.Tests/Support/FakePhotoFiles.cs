@@ -29,11 +29,14 @@ internal sealed class FakePhotoFiles : IPhotoFiles
     /// <summary>True when the browser can't read what it keeps.</summary>
     public bool ReadFails { get; set; }
 
+    /// <summary>One key the browser can't read.</summary>
+    public string? Unreadable { get; set; }
+
     /// <summary>An upload that stays on its way until the test sets its answer.</summary>
     public TaskCompletionSource<string>? Slow { get; set; }
 
     public Task<(string Handle, string PreviewUrl)?> RestoreAsync(string key) =>
-        ReadFails
+        ReadFails || key == Unreadable
             ? Task.FromException<(string, string)?>(new InvalidOperationException("The read failed."))
             : Task.FromResult<(string, string)?>(Kept.Contains(key) ? (key, $"blob:{key}") : null);
 

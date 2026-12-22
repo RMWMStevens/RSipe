@@ -201,16 +201,20 @@ public sealed class Outbox(
     }
 
     /// <summary>Drops the photo that waits for the recipe. One that is being sent lands first.</summary>
-    public Task RemoveWaitingPhotoAsync(int recipeId) => AfterPhotoSendsAsync(async () =>
-    {
-        await photos.RemoveAsync(recipeId);
-        return true;
-    });
+    public Task RemoveWaitingPhotoAsync(int recipeId) =>
+        // With none kept there is nothing to wait for: a save must not wait for another recipe's upload.
+        photos.All.All(photo => photo.RecipeId != recipeId)
+            ? Task.CompletedTask
+            : AfterPhotoSendsAsync(async () =>
+            {
+                await photos.RemoveAsync(recipeId);
+                return true;
+            });
 
     /// <summary>
     /// Sends the signed-in member's kept photos, each once its recipe is on the server and no save of it waits. A photo that
-    /// gets no answer is tried again with the next retry; after a 429, or a photo the browser can't read, all wait
-    /// <see cref="PhotoPause"/>.
+    /// gets no answer is tried again with the next retry; after a 429, or a photo the browser can't read, the next run is
+    /// <see cref="PhotoPause"/> later.
     /// </summary>
     public async Task SendPhotosAsync()
     {
@@ -224,13 +228,21 @@ public sealed class Outbox(
         try
         {
             var sent = false;
-            do
+            try
             {
-                _photosAgain = false;
-                sent |= await SendPhotosHeldAsync();
+                do
+                {
+                    _photosAgain = false;
+                    sent |= await SendPhotosHeldAsync();
+                }
+                while (_photosAgain);
             }
-            while (_photosAgain);
+            finally
+            {
+                _photoGate.Release();
+            }
 
+            // Outside the gate: the editor's photo calls and newly kept photos don't wait for the list and the copies.
             if (sent)
             {
                 await ReloadAsync();
@@ -240,10 +252,6 @@ public sealed class Outbox(
         {
             // Mostly runs in the background, so nobody awaits it: an unexpected error is reported instead of lost.
             ClientErrorLogger.ReportHandled($"Sending a kept photo failed unexpectedly: {exception.Message}", exception.ToString());
-        }
-        finally
-        {
-            _photoGate.Release();
         }
     }
 
@@ -278,8 +286,9 @@ public sealed class Outbox(
             {
                 // A read that fails says nothing about the photo: it stays for a later try.
                 ClientErrorLogger.ReportHandled($"Reading a kept photo failed: {exception.Message}", exception.ToString());
+                // The others still go in this run; this one is tried again after the pause.
                 PausePhotos();
-                return sent;
+                continue;
             }
 
             if (file is not { } open)

@@ -21,7 +21,7 @@ A picked or removed photo is a pending change in the editor. It is sent after th
 
 "Back", the back button on page 1, drops the pending change. A photo call does not change the recipe's `version`, so the next save of the editor gets no 409 from it. It raises the recipe's `contentStamp` instead (see [Offline recipes](offline-recipes.md#the-sync)).
 
-A dish photo is kept on the device at the save and sent from there, so a lost connection, an ended session or a closed app does not lose it ([Offline drafts](offline-drafts.md#a-dish-photo)); the page does not wait for it. When a package photo call or a removal fails, or a dish photo the browser can't keep, the recipe stays saved, the page stays, and a notice says so with "Try again". "Try again" sends the photo again (a second tap while it sends does nothing); then the author presses Next, Save or Publish again. A photo the server refuses ("The recipe is saved, but the server refused its photo. Pick another photo and save again.") is dropped, and "Try again" shows only when another photo still waits. A 429 says the author sent many photos in the last hour.
+A dish photo is kept on the device at the save and sent from there, so a lost connection, an ended session or a closed app does not lose it ([Offline drafts](offline-drafts.md#a-dish-photo)); the page does not wait for it. When a package photo call or a removal fails, or a dish photo the browser can't keep, the recipe stays saved, the page stays, and a notice says so with "Try again". "Try again" sends the photo again (a second tap while it sends does nothing); then the author presses Next, Save or Publish again. A photo the server refuses on such a call ("The recipe is saved, but the server refused its photo. Pick another photo and save again.") is dropped, and "Try again" shows only when another photo still waits. A 429 there says the author sent many photos in the last hour. A kept dish photo that is refused or limited behaves as [Offline drafts](offline-drafts.md#a-dish-photo) says.
 
 When the author changes the source from Product to another kind, the "Package photo" field hides, with the note "The package photo is removed when you save". The save then removes the box photo.
 
@@ -42,8 +42,9 @@ sequenceDiagram
     Script->>Script: Decodes it upright, scales to 1600 px and 320 px, JPEG quality steps, strips metadata
     Script-->>Editor: Handle, blob preview, size
     Cook->>Editor: Next / Save
+    Editor->>Script: keep(handle, key), for a dish photo
     Editor->>Editor: Saves the recipe first
-    Editor->>Script: upload(handle, url)
+    Editor->>Script: upload(handle, url), a dish photo from the outbox
     Script->>API: Bundle: length of the large JPEG, large JPEG, small JPEG
     API->>API: Rights, limit, JpegCheck on both
     API->>Disk: {name}.jpg and {name}-small.jpg, through .tmp

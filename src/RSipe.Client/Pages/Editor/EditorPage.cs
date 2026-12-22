@@ -174,7 +174,8 @@ public abstract class EditorPage : ComponentBase, IDisposable
     private async Task<bool> KeepDishPhotoAsync()
     {
         var slot = Editor.Dish;
-        if (Editor.Id is not { } id || slot.PickedHandle is not { } handle
+        // A recipe the device could not keep takes no photo: its negative id would be used again.
+        if (!Device.IsKept || Editor.Id is not { } id || slot.PickedHandle is not { } handle
             || !await Photos.KeepAsync(id, Account.MemberId, handle, slot.PickedWidth, slot.PickedHeight))
         {
             return false;
