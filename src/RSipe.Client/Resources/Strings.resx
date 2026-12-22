@@ -1980,6 +1980,21 @@
   <data name="ShowTranslation" xml:space="preserve">
     <value>Show translation</value>
   </data>
+  <data name="PageTitleCooking" xml:space="preserve">
+    <value>Cooking mode</value>
+  </data>
+  <data name="PageTitleGroup" xml:space="preserve">
+    <value>Group</value>
+  </data>
+  <data name="PageTitleProduct" xml:space="preserve">
+    <value>Product</value>
+  </data>
+  <data name="PageTitleRecipe" xml:space="preserve">
+    <value>Recipe</value>
+  </data>
+  <data name="LeaveGroupConfirm" xml:space="preserve">
+    <value>Leave and delete the group "{0}", with its food rules and week plan?</value>
+  </data>
   <data name="GroupsTitle" xml:space="preserve">
     <value>Groups</value>
   </data>
@@ -2047,13 +2062,13 @@
     <value>Leave group</value>
   </data>
   <data name="LeaveGroupLast" xml:space="preserve">
-    <value>You are the last person in this group. Leaving deletes it.</value>
+    <value>You are the last person in this group. Leaving deletes it, with its food rules and week plan.</value>
   </data>
   <data name="DeleteGroup" xml:space="preserve">
     <value>Delete group</value>
   </data>
   <data name="DeleteGroupConfirm" xml:space="preserve">
-    <value>Delete the group "{0}" for everyone in it?</value>
+    <value>Delete the group "{0}" for everyone in it? Its food rules and week plan go too.</value>
   </data>
   <data name="GroupFoodRulesTitle" xml:space="preserve">
     <value>Extra food rules</value>

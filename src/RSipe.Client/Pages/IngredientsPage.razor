@@ -160,6 +160,8 @@ else
     private string _search = "";
     private bool _busy;
     private bool _addFailed;
+    // Set after a refused add: the focus goes to the wrong field.
+    private bool _focusInvalid;
     private bool _focusAdd;
     private bool _focusAddForm;
     private IngredientDraft _draft = new();
@@ -218,6 +220,12 @@ else
         if (!Api.IsUnreachable)
         {
             await MoveFocusAsync();
+        }
+
+        if (_focusInvalid)
+        {
+            _focusInvalid = false;
+            PageFocus.FirstInvalid();
         }
 
         if (!firstRender)
@@ -371,6 +379,7 @@ else
             {
                 _errors = result.Errors;
                 _addFailed = result.Errors.Count == 0;
+                _focusInvalid = true;
                 return;
             }
 

@@ -41,7 +41,7 @@ else if (_group is null)
     @if (_loadFailed)
     {
         <p class="note" role="alert">@Text["AccountFailed"]</p>
-        <button type="button" class="button button-outline" @onclick="LoadAsync">@Text["TryAgain"]</button>
+        <button type="button" class="button button-outline retry" data-focus-next="h1, .retry" @onclick="LoadAsync">@Text["TryAgain"]</button>
     }
     else
     {
@@ -94,7 +94,7 @@ else
         </div>
         @if (_peopleFailed)
         {
-            <button type="button" class="button button-outline" @onclick="RetryPeopleAsync">@Text["TryAgain"]</button>
+            <button type="button" class="button button-outline retry" data-focus-next="#group-people-rules-title, .retry" @onclick="RetryPeopleAsync">@Text["TryAgain"]</button>
         }
         else if (_people is not null)
         {
@@ -114,7 +114,7 @@ else
         </div>
         @if (_extraFailed)
         {
-            <button type="button" class="button button-outline" @onclick="LoadAsync">@Text["TryAgain"]</button>
+            <button type="button" class="button button-outline retry" data-focus-next="#group-rules-title, .retry" @onclick="LoadAsync">@Text["TryAgain"]</button>
         }
         else
         {
@@ -172,18 +172,31 @@ else
     </section>
 
     <section class="account-section">
-        @if (_group.Members.Count(member => member.Accepted) == 1)
+        @if (_confirmLeave)
         {
-            <p class="note">@Text["LeaveGroupLast"]</p>
+            <div class="person-confirm" role="group" aria-label="@Text["LeaveGroup"]">
+                <span id="leave-group-question">@Text["LeaveGroupConfirm", _group.Name]</span>
+                <span class="person-actions">
+                    <button type="button" class="button button-danger" aria-disabled="@(_busy ? "true" : null)" @onclick="LeaveAsync">@Text["LeaveGroup"]</button>
+                    <button type="button" class="button button-outline" aria-describedby="leave-group-question" @ref="_closeLeaveButton" @onclick="CloseLeave">@Text["KeepIt"]</button>
+                </span>
+            </div>
         }
-        <button type="button" class="button button-outline button-wide" aria-disabled="@(_busy ? "true" : null)" @ref="_leaveButton" @onclick="LeaveAsync">@Text["LeaveGroup"]</button>
+        else
+        {
+            @if (LastMember)
+            {
+                <p class="note">@Text["LeaveGroupLast"]</p>
+            }
+            <button type="button" class="button button-outline button-wide" aria-disabled="@(_busy ? "true" : null)" @ref="_leaveButton" @onclick="AskOrLeaveAsync">@Text["LeaveGroup"]</button>
+        }
         @if (_confirmDelete)
         {
             <div class="person-confirm" role="group" aria-label="@Text["DeleteGroup"]">
-                <span>@Text["DeleteGroupConfirm", _group.Name]</span>
+                <span id="delete-group-question">@Text["DeleteGroupConfirm", _group.Name]</span>
                 <span class="person-actions">
                     <button type="button" class="button button-danger" aria-disabled="@(_busy ? "true" : null)" @onclick="DeleteAsync">@Text["Delete"]</button>
-                    <button type="button" class="button button-outline" @ref="_closeDeleteButton" @onclick="CloseDelete">@Text["KeepIt"]</button>
+                    <button type="button" class="button button-outline" aria-describedby="delete-group-question" @ref="_closeDeleteButton" @onclick="CloseDelete">@Text["KeepIt"]</button>
                 </span>
             </div>
         }
@@ -225,6 +238,12 @@ else
     // After a failed Leave the focus goes to "Leave group" (the button keeps it while the call runs, as it is aria-disabled, not disabled).
     private ElementReference _leaveButton;
     private bool _focusLeave;
+    // The last member is asked first, as Delete group asks, with Keep it as the safe choice. One question is open at a time.
+    private bool _confirmLeave;
+    private ElementReference _closeLeaveButton;
+    private bool _focusCloseLeave;
+    // Set after a refused save: the focus goes to the wrong field.
+    private bool _focusInvalid;
     private string _name = "";
     private string _search = "";
     private string? _nameError;
@@ -309,17 +328,51 @@ else
             await _deleteButton.FocusAsync();
         }
 
-        if (_focusLeave)
+        if (_focusCloseLeave)
+        {
+            _focusCloseLeave = false;
+            await _closeLeaveButton.FocusAsync();
+        }
+        else if (_focusLeave)
         {
             _focusLeave = false;
             await _leaveButton.FocusAsync();
+        }
+
+        if (_focusInvalid)
+        {
+            _focusInvalid = false;
+            PageFocus.FirstInvalid();
         }
     }
 
     private void AskDelete()
     {
         _confirmDelete = true;
+        _confirmLeave = false;
         _focusCloseDelete = true;
+    }
+
+    // Leaving as the only member deletes the group, with its food rules and week plan.
+    private bool LastMember => _group!.Members.Count(member => member.Accepted) == 1;
+
+    private async Task AskOrLeaveAsync()
+    {
+        if (!LastMember)
+        {
+            await LeaveAsync();
+            return;
+        }
+
+        _confirmLeave = true;
+        _confirmDelete = false;
+        _focusCloseLeave = true;
+    }
+
+    private void CloseLeave()
+    {
+        _confirmLeave = false;
+        _focusLeave = true;
     }
 
     private void CloseDelete()
@@ -428,7 +481,10 @@ else
         var name = _name = GroupRules.Clean(_name);
         _nameError = GroupRules.CheckName(name) is { } broken ? GroupText.NameError(Text, broken) : null;
         if (_nameError is not null)
+        {
+            _focusInvalid = true;
             return;
+        }
 
         var result = await RunAsync(() => Groups.RenameAsync(Id, name));
         if (result?.Value is { } group)
@@ -440,6 +496,7 @@ else
         else if (result?.Outcome == ApiOutcome.Invalid)
         {
             _nameError = GroupText.NameError(Text, result.Errors.FirstOrDefault());
+            _focusInvalid = true;
         }
     }
 
@@ -535,8 +592,10 @@ else
         }
         else if (result is not null && !_confirmDelete)
         {
-            // Not while the delete question is open: the focus is on its Keep it button then.
-            _focusLeave = true;
+            // Not while the delete question is open: the focus is on its Keep it button then. The leave question stays
+            // open after a failure, with the focus on its safe choice.
+            _focusCloseLeave = _confirmLeave;
+            _focusLeave = !_confirmLeave;
         }
     }
 

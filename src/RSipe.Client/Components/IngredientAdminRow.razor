@@ -76,10 +76,10 @@
 
     // Only the question's text is an alert: the pick of the replacement inside the box must not make a screen reader read it all again.
     private RenderFragment RemoveQuestion => @<div class="notice notice-warning remove-ask">
-        <p role="alert"><strong>@Words["RemoveAsk", Primary]</strong> @(_usage is null ? "" : InUse ? Words["RemoveUsedIn"] : NeedsReplacement ? Words["RemoveNeedsReplacement"] : Words["RemoveUnused"])</p>
+        <p id="remove-ask-@Item.Id" role="alert"><strong>@Words["RemoveAsk", Primary]</strong> @(_usage is null ? "" : InUse ? Words["RemoveUsedIn"] : NeedsReplacement ? Words["RemoveNeedsReplacement"] : Words["RemoveUnused"])</p>
         @if (_usage is { } usage && InUse)
         {
-            <ul class="uses">
+            <ul id="remove-uses-@Item.Id" class="uses">
                 <li>@RecipesText(usage)</li>
                 @if (usage.Variations > 0)
                 {
@@ -107,7 +107,7 @@
         }
         <div class="field-row field-wrap">
             <button type="button" class="button button-danger-outline" disabled="@(_usage is null)" aria-disabled="@(_busy ? "true" : null)" aria-label="@(NeedsReplacement ? Words["ReplaceAndRemoveNamed", Primary] : Words["RemoveNamed", Primary])" @onclick="RemoveAsync">@(NeedsReplacement ? Words["ReplaceAndRemove"] : Words["RemoveOnly"])</button>
-            <button type="button" class="button button-outline" @ref="_closeRemove" @onclick="CloseAsync">@Text["KeepIt"]</button>
+            <button type="button" class="button button-outline" aria-describedby="remove-ask-@Item.Id remove-uses-@Item.Id" @ref="_closeRemove" @onclick="CloseAsync">@Text["KeepIt"]</button>
         </div>
         <div role="status">
             @if (_message is not null)
@@ -135,6 +135,8 @@
     private bool _focusEdit;
     private bool _focusHeading;
     private bool _focusCloseRemove;
+    // Set after a refused save or removal: the focus goes to the wrong field.
+    private bool _focusInvalid;
     private bool _focusEditGroup;
     private ElementReference _editButton;
     private ElementReference _editGroup;
@@ -251,6 +253,12 @@
             _focusCloseRemove = false;
             await _closeRemove.FocusAsync();
         }
+
+        if (_focusInvalid)
+        {
+            _focusInvalid = false;
+            PageFocus.FirstInvalid();
+        }
     }
 
     private string RecipesText(IngredientUsage usage)
@@ -300,6 +308,7 @@
             {
                 _errors = result.Errors;
                 _message = result.Errors.Count == 0 ? Words["ErrorFailed"].Value : null;
+                _focusInvalid = true;
                 return;
             }
 
@@ -348,6 +357,7 @@
         if (NeedsReplacement && _replaceWith == 0)
         {
             _replaceMissing = true;
+            _focusInvalid = true;
             return;
         }
 

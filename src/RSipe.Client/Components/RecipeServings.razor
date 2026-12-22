@@ -25,7 +25,7 @@
     {
         <p class="note">
             @Text["ScaledFrom", writtenFor]
-            <button type="button" class="link-button" @onclick="() => Set(Recipe.YieldAmount)">@Text["BackTo", inBatches ? writtenFor : Recipe.YieldAmount.ToString(System.Globalization.CultureInfo.CurrentCulture)]</button>
+            <button type="button" class="link-button" data-focus-next="#servings" @onclick="() => Set(Recipe.YieldAmount)">@Text["BackTo", inBatches ? writtenFor : Recipe.YieldAmount.ToString(System.Globalization.CultureInfo.CurrentCulture)]</button>
         </p>
     }
 </div>

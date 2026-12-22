@@ -35,6 +35,28 @@ public sealed partial class EditorFocusTests
         }
     }
 
+    // After a refused save the focus goes to the first wrong field (js/app.js, pageFocus.firstInvalid), or the form puts it
+    // there itself. Each row is a form and the line that does it.
+    [Theory]
+    [InlineData("Pages/Editor/EditorPage.cs", "PageFocus.FirstInvalid();")]
+    [InlineData("Pages/ContributedVariationPage.razor", "PageFocus.FirstInvalid();")]
+    [InlineData("Pages/Editor/EditIngredients.razor", "_focus = \"#new-section-name\";")]
+    [InlineData("Components/IngredientForm.razor", "await (_amountError is null ? _ingredientInput : _amountInput).FocusAsync();")]
+    [InlineData("Components/SignInForm.razor", "_focusEmail = true;")]
+    [InlineData("Pages/GroupsPage.razor", "_focusName = true;")]
+    [InlineData("Pages/GroupPage.razor", "PageFocus.FirstInvalid();")]
+    [InlineData("Pages/People.razor", "PageFocus.FirstInvalid();")]
+    [InlineData("Pages/ImportPage.razor", "PageFocus.FirstInvalid();")]
+    [InlineData("Scanning/BarcodeScanner.razor", "PageFocus.FirstInvalid();")]
+    [InlineData("Scanning/ProductPage.razor", "PageFocus.FirstInvalid();")]
+    [InlineData("Components/IngredientAdminRow.razor", "PageFocus.FirstInvalid();")]
+    [InlineData("Pages/IngredientsPage.razor", "PageFocus.FirstInvalid();")]
+    [InlineData("Pages/SwapsPage.razor", "PageFocus.FirstInvalid();")]
+    public void ARefusedSave_FocusesTheWrongField(string file, string call)
+    {
+        Assert.Contains(call, File.ReadAllText(Path.Combine(Client, file)), StringComparison.Ordinal);
+    }
+
     // In a string of C#: "#name", "#name-{value}" and the two of "#first-{value}, #second".
     [GeneratedRegex("""(?<=[" ])#([A-Za-z][\w-]*(\{[^}]*\})?)""")]
     private static partial Regex Selector();

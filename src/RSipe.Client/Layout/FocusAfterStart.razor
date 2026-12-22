@@ -1,12 +1,13 @@
-@* Blazor's FocusOnNavigate, added after the first render. FocusOnNavigate calls JS through
-   IJSRuntime, and a call with argument types IJSRuntime has not seen builds their JSON metadata
-   first, which takes tens of milliseconds on a phone. Added later, it still moves the focus to
-   the heading at start and after each navigation. *@
+@using RSipe.Client.Pages.Editor
+@using RSipe.Client.Scanning
+@inject IStringLocalizer<Strings> Text
+@inject IStringLocalizer<FoodStrings> Food
+@inject IStringLocalizer<ImportStrings> Import
+@inject IStringLocalizer<IngredientStrings> Ingredients
+@inject IStringLocalizer<ScanStrings> Scan
 
-@if (_started)
-{
-    <FocusOnNavigate RouteData="RouteData" Selector="@Selector" />
-}
+@* Names the browser's tab after the page and gives the page's title the keyboard focus, at the start and on each page
+   change. The focus part runs in js/app.js, which waits for a title that is drawn later. *@
 
 @code {
     private bool _started;
@@ -14,17 +15,55 @@
     [Parameter, EditorRequired]
     public RouteData RouteData { get; set; } = default!;
 
-    [Parameter, EditorRequired]
-    public string Selector { get; set; } = default!;
-
     protected override async Task OnAfterRenderAsync(bool firstRender)
     {
-        if (!firstRender)
+        if (firstRender)
+        {
+            // Moves this out of the first render's task, so the browser can show the first render first.
+            await Task.Yield();
+            _started = true;
+        }
+        else if (!_started)
+        {
             return;
+        }
 
-        // Moves this out of the first render's task, so the browser can show the first render first.
-        await Task.Yield();
-        _started = true;
-        StateHasChanged();
+        // The recipe page names the tab after its recipe itself.
+        if (RouteData.PageType != typeof(Pages.RecipePage))
+        {
+            BrowserPrint.SetTitle(Name(RouteData.PageType.Name) is { } name ? $"{name} - RSipe" : null);
+        }
+        PageFocus.Open();
     }
+
+    // A test holds this list to every page with a route.
+    private string? Name(string page) => page switch
+    {
+        nameof(Pages.About) => Text["AboutTitle"],
+        nameof(Pages.AccountPage) => Text["YourAccount"],
+        nameof(Pages.ContributedVariationPage) => Text[RouteData.RouteValues.ContainsKey("VariationId") ? "ContributedChangeTitle" : "ContributedAddTitle"],
+        nameof(Pages.CookingPage) => Text["PageTitleCooking"],
+        nameof(Pages.DeleteAccount) => Text["DeleteAccountQuestion"],
+        nameof(EditBasics) => Text[RouteData.RouteValues.ContainsKey("Id") ? "EditRecipeTitle" : "NewRecipeTitle"],
+        nameof(EditIngredients) => Text["IngredientsTitle"],
+        nameof(EditSteps) => Text["StepsTitle"],
+        nameof(Pages.FindPage) => Text["FindTitle"],
+        nameof(Pages.FoodRulesPage) => Food["FoodRulesTitle"],
+        nameof(Pages.GroupPage) => Text["PageTitleGroup"],
+        nameof(Pages.GroupsPage) => Text["GroupsTitle"],
+        nameof(Pages.ImportJobPage) => Import["ImportTitle"],
+        nameof(Pages.ImportPage) => Import["ImportTitle"],
+        nameof(Pages.IngredientsPage) => Ingredients["Title"],
+        nameof(Pages.NotFound) => Text["NotFoundTitle"],
+        nameof(Pages.People) => Text["PeopleTitle"],
+        nameof(ProductPage) => Text["PageTitleProduct"],
+        nameof(Pages.RecipeList) => Text["RecipesTitle"],
+        nameof(ScanPage) => Scan["ScanTitle"],
+        nameof(Pages.SettingsPage) => Text["Settings"],
+        nameof(Pages.ShoppingPage) => Text["ShoppingTitle"],
+        nameof(Pages.StartTimes) => Text["StartTimesTitle", StartTimeStore.Kept],
+        nameof(Pages.SwapsPage) => Food["SwapsTitle"],
+        nameof(Pages.WeekPage) => Text["WeekTitle"],
+        _ => default(string),
+    };
 }

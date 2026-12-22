@@ -272,7 +272,8 @@ public partial class RecipePage
         _added = source?.IsAdded ?? false;
         _addFailed = false;
         ApplyVariation();
-        BrowserPrint.SetTitle(_recipe?.Name);
+        // A recipe page without a recipe, as after a failed load, has a general name.
+        BrowserPrint.SetTitle(_recipe?.Name ?? $"{Text["PageTitleRecipe"]} - RSipe");
         _servings = _recipe?.YieldAmount ?? 1;
         _scrollToStep = StepIdInAddress();
     }

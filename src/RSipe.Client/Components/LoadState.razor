@@ -16,11 +16,14 @@
         </EmptyState>
         break;
     case ApiOutcome.Forbidden:
-        <p>@Text["NotYours"]</p>
+        <EmptyState MessageIsTitle="true" Icon="@EmptyState.SearchIcon" Message="@Text["NotYours"]">
+            <a class="button button-primary" href="">@Text["GoToRecipes"]</a>
+        </EmptyState>
         break;
     default:
         <p role="alert">@(FailedText ?? Text["LoadFailed"])</p>
-        <button type="button" class="button button-outline" @onclick="OnRetry">@Text["TryAgain"]</button>
+        @* The button goes while the page loads: the title takes the focus, or this button again after a new failure. *@
+        <button type="button" class="button button-outline retry" data-focus-next="h1, .retry" @onclick="OnRetry">@Text["TryAgain"]</button>
         break;
 }
 

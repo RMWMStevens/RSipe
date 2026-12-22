@@ -1980,6 +1980,21 @@
   <data name="ShowTranslation" xml:space="preserve">
     <value>Vertaling tonen</value>
   </data>
+  <data name="PageTitleCooking" xml:space="preserve">
+    <value>Kookmodus</value>
+  </data>
+  <data name="PageTitleGroup" xml:space="preserve">
+    <value>Groep</value>
+  </data>
+  <data name="PageTitleProduct" xml:space="preserve">
+    <value>Product</value>
+  </data>
+  <data name="PageTitleRecipe" xml:space="preserve">
+    <value>Recept</value>
+  </data>
+  <data name="LeaveGroupConfirm" xml:space="preserve">
+    <value>De groep "{0}" verlaten en verwijderen, met de voedselregels en de weekplanning?</value>
+  </data>
   <data name="GroupsTitle" xml:space="preserve">
     <value>Groepen</value>
   </data>
@@ -2047,13 +2062,13 @@
     <value>Groep verlaten</value>
   </data>
   <data name="LeaveGroupLast" xml:space="preserve">
-    <value>Je bent de laatste in deze groep. Als je weggaat, wordt de groep verwijderd.</value>
+    <value>Je bent de laatste in deze groep. Als je weggaat, wordt de groep verwijderd, met de voedselregels en de weekplanning.</value>
   </data>
   <data name="DeleteGroup" xml:space="preserve">
     <value>Groep verwijderen</value>
   </data>
   <data name="DeleteGroupConfirm" xml:space="preserve">
-    <value>De groep "{0}" voor iedereen verwijderen?</value>
+    <value>De groep "{0}" voor iedereen verwijderen? De voedselregels en de weekplanning verdwijnen ook.</value>
   </data>
   <data name="GroupFoodRulesTitle" xml:space="preserve">
     <value>Extra voedselregels</value>
