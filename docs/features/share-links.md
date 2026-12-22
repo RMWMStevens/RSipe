@@ -27,6 +27,7 @@ block-beta
 - **Share** shows only where the browser has the Web Share API (`navigator.share`). It opens the system share sheet. Cancelling the sheet is not an error. The [shopping list](shopping-list.md) opens the same sheet with text instead of a link (`BrowserShare.SendTextAsync`, `rsipe.share.sendText`). **Copy** uses the clipboard; where the browser refuses, the panel selects the link so the user can copy it, and says it couldn't copy.
 - **The switch** names the recipe's author on the shared page. It is on for a new link and saved at once on a link that exists; a failed save puts it back. It is hidden when the author has left, because the page then names nobody.
 - **New link** and **Stop sharing** ask first, in the panel. The focus moves to the question, and Close puts it back on the button.
+- A call that answers 401 closes the panel, and the page shows the sign-in form ([Accounts](accounts.md)).
 - A line under the buttons has `role="status"`, so a screen reader announces "Link copied.", "New link made. The old link no longer works." and the like.
 
 Any member can make, change, renew or stop the link of any published recipe, as any member can read it. One recipe has one link: making it again returns the same link.
