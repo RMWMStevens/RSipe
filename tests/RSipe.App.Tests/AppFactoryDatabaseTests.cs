@@ -5,7 +5,10 @@ using RSipe.DAL.Entities;
 
 namespace RSipe.App.Tests;
 
-/// <summary>Checks that the tests keep their database in memory, so a test run does not write database files to the disk.</summary>
+/// <summary>
+/// Checks the tests' database: it stays in memory, so a test run writes no database files to the disk, and
+/// <c>MigrateDatabaseAsync</c> gives it every migration and the seed data, and throws when it has tables already.
+/// </summary>
 public sealed class AppFactoryDatabaseTests
 {
     private static CancellationToken Token => TestContext.Current.CancellationToken;
@@ -49,6 +52,36 @@ public sealed class AppFactoryDatabaseTests
         // The row is read on a later connection, so it also shows that the database outlives each connection.
         Assert.Equal(1, await first.WithDatabaseAsync(database => database.Users.CountAsync(Token)));
         Assert.Equal(0, await second.WithDatabaseAsync(database => database.Users.CountAsync(Token)));
+    }
+
+    [Fact]
+    public async Task MigrateDatabase_EmptyDatabase_HasEveryMigrationAndTheSeedData()
+    {
+        await using var factory = new AppFactory();
+        await factory.MigrateDatabaseAsync(Token);
+
+        await factory.WithDatabaseAsync(async database =>
+        {
+            Assert.Empty(await database.Database.GetPendingMigrationsAsync(Token));
+            Assert.NotEqual(0, await database.Ingredients.CountAsync(Token));
+            return 0;
+        });
+    }
+
+    [Fact]
+    public async Task MigrateDatabase_DatabaseWithTables_ThrowsAndKeepsTheRows()
+    {
+        await using var factory = new AppFactory();
+        await factory.MigrateDatabaseAsync(Token);
+        await factory.WithDatabaseAsync(async database =>
+        {
+            database.Users.Add(new User { DisplayName = "Jane Example" });
+            return await database.SaveChangesAsync(Token);
+        });
+
+        await Assert.ThrowsAsync<InvalidOperationException>(() => factory.MigrateDatabaseAsync(Token));
+
+        Assert.Equal(1, await factory.WithDatabaseAsync(database => database.Users.CountAsync(Token)));
     }
 
     private static string[] FilesNamed(string name) =>

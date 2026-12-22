@@ -73,12 +73,13 @@ The old record keeps its text. A record that only builds on another has no mark.
 | [20261214-offline-recipes.md](20261214-offline-recipes.md) | Offline recipes: what the device keeps, and the photos |
 | [20261214-translations.md](20261214-translations.md) | Recipe translations: the service and model, when a reader sees it, corrections, what is translated, Flash as a preview model, the PR split, unit words, the check of a translation and its fix call |
 | [20261215-barcode-scan.md](20261215-barcode-scan.md) | Barcode scan: what a scan does, the ingredients, the reader on devices without one, the shared cooking time, the allergens of Open Food Facts |
-| [20261215-loading.md](20261215-loading.md) | Loading: what a waiting page shows, the import wait |
+| [20261215-loading.md](20261215-loading.md) | Loading: waiting pages, import wait, ingredient list |
 | [20261215-spam-and-abuse.md](20261215-spam-and-abuse.md) | The check on save for links, contact details and invisible characters; insults and food safety |
 | [20261215-swaps.md](20261215-swaps.md) | Swaps: who fills them, how they meet variations, Make it and the list mark, no mockup |
 | [20261215-week-plan.md](20261215-week-plan.md) | The week plan: who owns a plan, how a day is laid out, the freezer reminder and what it holds, shopping days, the freshness warning |
 | [20261218-admin-ingredients.md](20261218-admin-ingredients.md) | The admin's ingredient page: what can change, remove with a replacement, the author's note, former members, food rules, steps |
-| [20261218-nutrition.md](20261218-nutrition.md) | Nutrition per recipe: the NEVO table, the values shown, the portion, lines it cannot count, where it shows, the admin's link, weights per piece, the folded look, who checks the NEVO links and weights, which parts of the NEVO review of the seed are built, how many foods are added |
+| [20261218-nutrition.md](20261218-nutrition.md) | Nutrition per recipe: the NEVO table, the values, the portion, uncounted lines, where it shows, the admin's link, weights per piece, the folded look, the NEVO checks and added foods |
 | [20261218-wide-layout.md](20261218-wide-layout.md) | Wide layout: which screens, from what window size, foldables, the top bar, the tablet check, the admin pages, the top bar's width and the banners on a big screen |
 | [20261220-photo-import-jobs.md](20261220-photo-import-jobs.md) | Photo import in the background: the wait, up to 3 photos, the Home cards, the job table, no stop, how long a job stays, the push |
 | [20261221-offline-use.md](20261221-offline-use.md) | Offline use: adding recipes offline, the notice and top-bar icon, edits offline, drafts only, conflicts, device-first saves, kept photos, the 30 s call timeout |
+| [20261222-ci-runs.md](20261222-ci-runs.md) | What a CI run checks, the deploy runner |

@@ -1,6 +1,6 @@
 # Delivery and CI
 
-Source: project notes, the features "Bug list 2026-12-13" and "CI minutes: faster tests and fewer runs", "Seen nearby: CI, tools and tests", "Dependabot: dotnet-sdk 10.0.405" and "CI: skip the .NET tests and the format check on main". Dates: 2026-12-06 to 2026-12-21. Only Roel's decisions are here.
+Source: project notes, the features "Bug list 2026-12-13" and "CI minutes: faster tests and fewer runs", "Seen nearby: CI, tools and tests", "Dependabot: dotnet-sdk 10.0.405", "CI: skip the .NET tests and the format check on main" and "Speed review: faster tests and format check". Dates: 2026-12-06 to 2026-12-22. Only Roel's decisions are here. Later CI decisions are in [CI runs and runners](20261222-ci-runs.md).
 
 ## 1. How does a release reach the server?
 
@@ -130,16 +130,16 @@ Source: project notes, the features "Bug list 2026-12-13" and "CI minutes: faste
 
 ## 12. Can a branch run be cheaper than the full build?
 
-**Decision:** yes: a run by hand takes a choice `checks`: `full` (the default) or `linux`, which runs only shellcheck and the tests of `deploy/` (about 1 billed minute, not 6 to 11). On main every run is full (Roel, 2026-12-14, in his design note).
+**Decision:** yes: a run by hand takes a choice `checks`: `full` (the default) or `linux`, only shellcheck and the tests of `deploy/` (about 1 billed minute, not 6 to 11). On main every run is full (Roel, 2026-12-14, in his design note).
 
 **Alternatives**
 - **A choice on `ci.yml` (chosen):** one workflow, one job, so no extra rounded minute.
 - Full run only (before): every branch run costs 6 to 11 minutes.
-- A separate workflow for the Linux checks: a second file to keep in step with `ci.yml`.
+- A separate workflow: a second file to keep in step with `ci.yml`.
 
-**Why:** most `deploy/` changes need only the Linux checks. A change to `src/RSipe.DAL`, `.github/` or a Dependabot NuGet, SDK or Actions PR still gets the full run. **Undo:** revert the PR.
+**Why:** most `deploy/` changes need only the Linux checks. Changes to `src/RSipe.DAL`, `.github/` or a Dependabot NuGet, SDK or Actions PR still get the full run. **Undo:** revert the PR.
 
-**Replaced by** [record 19](#19-does-a-push-to-main-still-run-the-net-tests-and-the-format-check) (2026-12-21), in part: a push to main no longer runs every step.
+**Replaced by** [record 19](#19-does-a-push-to-main-still-run-the-net-tests-and-the-format-check) (2026-12-21) and [record 1 of CI runs and runners](20261222-ci-runs.md#1-do-runs-by-hand-run-the-tests-and-format-check) (2026-12-22), in part: what a run does.
 
 ## 13. Which branch runs may the CI-minutes PR start?
 
@@ -196,6 +196,8 @@ Source: project notes, the features "Bug list 2026-12-13" and "CI minutes: faste
 
 **Why:** tests and dev builds would then behave differently from the published app. **Undo:** easy, it can be built later.
 
+**Replaced by** [record 4 of CI runs and runners](20261222-ci-runs.md#4-where-does-the-build-skip-the-webassembly-link-step) (2026-12-22), in part: CI's build of the app skips it.
+
 ## 18. How is Dependabot's .NET SDK PR applied?
 
 **Decision:** on an own branch with the bump and the regenerated lock files, once the other PRs that change NuGet versions have merged; Dependabot then closes its PR by itself (Roel, 2026-12-14, from a note line).
@@ -210,13 +212,25 @@ Source: project notes, the features "Bug list 2026-12-13" and "CI minutes: faste
 
 ## 19. Does a push to main still run the .NET tests and the format check?
 
-**Decision:** no. The `Test` and `Check formatting` steps of `ci.yml` run only by hand, never on a push to main; the PC checks before a merge are the test and format run (Roel, 2026-12-21, in the feature note).
+**Decision:** no: the `Test` and `Check formatting` steps run only by hand; the PC checks before a merge are the test and format run (Roel, 2026-12-21, in the feature note).
 
 **Alternatives**
-- **Skip both on main (chosen):** a push to main takes about 5 min 15 s instead of 14 min 55 s (estimate, run 50805419806; the first run measures it).
+- **Skip both on main (chosen):** a push to main takes about 5 min 15 s instead of 14 min 55 s (estimate, run 50805419806).
 - A deploy-only main run plus a size-only branch run: not chosen.
 - Leave as is: a push to main costs about 15 min.
 
-**Why:** Actions minutes are too few; the pipeline is mainly there to deploy, not to test. The risk: two PRs that pass alone can break each other, and nothing tests the merge result before it deploys; a compile error still fails the build. **Undo:** drop the two `if` conditions.
+**Why:** too few Actions minutes. Risk: two PRs that pass alone can break each other, untested; a compile error still fails. **Undo:** drop the two `if`s.
 
 **Replaces** [record 1](#1-how-does-a-release-reach-the-server) and [record 12](#12-can-a-branch-run-be-cheaper-than-the-full-build), in part.
+
+**Replaced by** [record 1 of CI runs and runners](20261222-ci-runs.md#1-do-runs-by-hand-run-the-tests-and-format-check) (2026-12-22), in part: by hand only when asked.
+
+## 20. Does the first speed change also move `ci.yml` to the whitespace check?
+
+**Decision:** no, the later CI change (speed review points 5 to 8) changes the format step (Roel, 2026-12-22, from the autopilot question).
+
+**Alternatives**
+- **Leave it to the CI change (chosen):** no CI run now, a run by hand keeps the full format check until then, and the faster tests are not tried on Linux before this merge.
+- Change it here too: the PC and CI do the same at once and Linux runs the tests before the merge, for about 15 billed minutes extra.
+
+**Why:** the CI change needs its own full run anyway. **Undo:** easy, one line in `ci.yml`.

@@ -41,16 +41,18 @@ else
 
     public void Dispose() => _disposed = true;
 
-    protected override void OnAfterRender(bool firstRender)
+    protected override async Task OnAfterRenderAsync(bool firstRender)
     {
-        // The app can start on this page: then this is Blazor's first render.
-        if (firstRender)
-        {
-            StartTimes.RecordOnce();
-        }
-    }
+        if (!firstRender)
+            return;
 
-    protected override Task OnInitializedAsync() => LoadAsync();
+        // The app can start on this page: then this is Blazor's first render.
+        StartTimes.RecordOnce();
+        // The first screen shows before the calls.
+        await Task.Yield();
+        await LoadAsync();
+        StateHasChanged();
+    }
 
     private Task OnBackAsync() => _failed ? LoadAsync() : Task.CompletedTask;
 

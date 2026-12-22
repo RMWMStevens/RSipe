@@ -18,7 +18,9 @@ namespace RSipe.Client.Services;
 /// </summary>
 /// <remarks>
 /// A call that changes a recipe (a save, a publish, a delete, a pin, an unpin, an add, a removal of an add, a photo, a contributed variation) drops the recipe from
-/// <paramref name="memory"/> once it is done, also when it failed: the server may have applied it.
+/// <paramref name="memory"/> once it is done, also when it failed: the server may have applied it. A call that can change which
+/// ingredients the member sees (a recipe create, save, publish or delete, a contributed variation) drops the ingredient list
+/// in memory the same way (<see cref="KeptIngredients.DropAfterAsync"/>).
 /// </remarks>
 public sealed class RecipeApi(HttpClient http, ILogger<RecipeApi> logger, RecipeMemory memory, EatingCalls eating, ApiStatus status, KeptIngredients kept)
 {
@@ -45,16 +47,17 @@ public sealed class RecipeApi(HttpClient http, ILogger<RecipeApi> logger, Recipe
     public Task<ApiResult<RecipeDetails>> GetAsync(int id) =>
         SendAsync(() => http.GetAsync(RecipePaths.Recipe(id)), RSipeJsonContext.Default.RecipeDetails);
 
-    public Task<ApiResult<RecipeDetails>> CreateAsync(RecipeSave recipe) =>
-        SendAsync(() => http.PostAsync(RecipePaths.Recipes, JsonContent.Create(recipe, RSipeJsonContext.Default.RecipeSave)), RSipeJsonContext.Default.RecipeDetails);
+    public Task<ApiResult<RecipeDetails>> CreateAsync(RecipeSave recipe) => kept.DropAfterAsync(
+        SendAsync(() => http.PostAsync(RecipePaths.Recipes, JsonContent.Create(recipe, RSipeJsonContext.Default.RecipeSave)), RSipeJsonContext.Default.RecipeDetails));
 
-    public Task<ApiResult<RecipeDetails>> SaveAsync(int id, RecipeSave recipe) =>
-        ChangeAsync(id, SendAsync(() => http.PutAsync(RecipePaths.Recipe(id), JsonContent.Create(recipe, RSipeJsonContext.Default.RecipeSave)), RSipeJsonContext.Default.RecipeDetails));
+    public Task<ApiResult<RecipeDetails>> SaveAsync(int id, RecipeSave recipe) => kept.DropAfterAsync(
+        ChangeAsync(id, SendAsync(() => http.PutAsync(RecipePaths.Recipe(id), JsonContent.Create(recipe, RSipeJsonContext.Default.RecipeSave)), RSipeJsonContext.Default.RecipeDetails)));
 
-    public Task<ApiResult<RecipeDetails>> PublishAsync(int id) =>
-        ChangeAsync(id, SendAsync(() => http.PostAsync(RecipePaths.Publish(id), content: null), RSipeJsonContext.Default.RecipeDetails));
+    public Task<ApiResult<RecipeDetails>> PublishAsync(int id) => kept.DropAfterAsync(
+        ChangeAsync(id, SendAsync(() => http.PostAsync(RecipePaths.Publish(id), content: null), RSipeJsonContext.Default.RecipeDetails)));
 
-    public Task<ApiResult<bool>> DeleteAsync(int id) => ChangeAsync(id, SendAsync<bool>(() => http.DeleteAsync(RecipePaths.Recipe(id)), typeInfo: null));
+    public Task<ApiResult<bool>> DeleteAsync(int id) => kept.DropAfterAsync(
+        ChangeAsync(id, SendAsync<bool>(() => http.DeleteAsync(RecipePaths.Recipe(id)), typeInfo: null)));
 
     /// <summary>Counts the member's opening of the recipe page. The server keeps one view per member and day.</summary>
     public Task<ApiResult<bool>> CountViewAsync(int id) => SendAsync<bool>(() => http.PostAsync(RecipePaths.Views(id), content: null), typeInfo: null);
@@ -120,14 +123,14 @@ public sealed class RecipeApi(HttpClient http, ILogger<RecipeApi> logger, Recipe
     public Task<ApiResult<MyVariation[]>> MyVariationsAsync() =>
         SendAsync(() => http.GetAsync(RecipePaths.MyVariations), RSipeJsonContext.Default.MyVariationArray);
 
-    public Task<ApiResult<ContributedVariation>> AddVariationAsync(int recipeId, ContributedVariationSave variation) =>
-        ChangeAsync(recipeId, SendAsync(() => http.PostAsync(RecipePaths.Variations(recipeId), JsonContent.Create(variation, RSipeJsonContext.Default.ContributedVariationSave)), RSipeJsonContext.Default.ContributedVariation));
+    public Task<ApiResult<ContributedVariation>> AddVariationAsync(int recipeId, ContributedVariationSave variation) => kept.DropAfterAsync(
+        ChangeAsync(recipeId, SendAsync(() => http.PostAsync(RecipePaths.Variations(recipeId), JsonContent.Create(variation, RSipeJsonContext.Default.ContributedVariationSave)), RSipeJsonContext.Default.ContributedVariation)));
 
-    public Task<ApiResult<ContributedVariation>> SaveVariationAsync(int recipeId, int variationId, ContributedVariationSave variation) =>
-        ChangeAsync(recipeId, SendAsync(() => http.PutAsync(RecipePaths.Variation(recipeId, variationId), JsonContent.Create(variation, RSipeJsonContext.Default.ContributedVariationSave)), RSipeJsonContext.Default.ContributedVariation));
+    public Task<ApiResult<ContributedVariation>> SaveVariationAsync(int recipeId, int variationId, ContributedVariationSave variation) => kept.DropAfterAsync(
+        ChangeAsync(recipeId, SendAsync(() => http.PutAsync(RecipePaths.Variation(recipeId, variationId), JsonContent.Create(variation, RSipeJsonContext.Default.ContributedVariationSave)), RSipeJsonContext.Default.ContributedVariation)));
 
-    public Task<ApiResult<bool>> RemoveVariationAsync(int recipeId, int variationId) =>
-        ChangeAsync(recipeId, SendAsync<bool>(() => http.DeleteAsync(RecipePaths.Variation(recipeId, variationId)), typeInfo: null));
+    public Task<ApiResult<bool>> RemoveVariationAsync(int recipeId, int variationId) => kept.DropAfterAsync(
+        ChangeAsync(recipeId, SendAsync<bool>(() => http.DeleteAsync(RecipePaths.Variation(recipeId, variationId)), typeInfo: null)));
 
     /// <summary>The recipe's share link; the outcome is NotFound when it has none.</summary>
     public Task<ApiResult<ShareLinkInfo>> GetShareAsync(int id) =>
@@ -147,14 +150,30 @@ public sealed class RecipeApi(HttpClient http, ILogger<RecipeApi> logger, Recipe
     public Task<ApiResult<bool>> StopShareAsync(int id) => SendAsync<bool>(() => http.DeleteAsync(SharePaths.Share(id)), typeInfo: null);
 
     /// <summary>
-    /// The catalogue for the ingredient picker, with what other members added. Without a connection, or with no answer, it
-    /// is the list kept on this device (<see cref="ApiResult{T}.FromCopy"/>).
+    /// The catalogue for the ingredient picker, with what other members added. It is asked at most once an hour, and again after
+    /// a change (<see cref="KeptIngredients.InMemory"/>). Without a connection, or with no answer, it is the list kept on this
+    /// device (<see cref="ApiResult{T}.FromCopy"/>).
     /// </summary>
-    public Task<ApiResult<IngredientName[]>> IngredientsAsync() => KeptIngredients.ThroughAsync(
-        status,
-        () => SendAsync(() => http.GetAsync(RecipePaths.Ingredients), RSipeJsonContext.Default.IngredientNameArray),
-        () => kept.Ingredients,
-        kept.Keep);
+    public Task<ApiResult<IngredientName[]>> IngredientsAsync()
+    {
+        // Without a connection it is the device's copy, which says so.
+        if (!status.IsUnreachable && kept.InMemory is { } list)
+            return Task.FromResult(new ApiResult<IngredientName[]>(ApiOutcome.Ok, list, []));
+
+        // A change or a sign-out while the list is on its way makes the answer out of date: it is not kept.
+        var generation = kept.Generation;
+        return KeptIngredients.ThroughAsync(
+            status,
+            () => SendAsync(() => http.GetAsync(RecipePaths.Ingredients), RSipeJsonContext.Default.IngredientNameArray),
+            () => kept.Ingredients,
+            answer =>
+            {
+                if (generation == kept.Generation)
+                {
+                    kept.Keep(answer);
+                }
+            });
+    }
 
     // A call that changes recipe <paramref name="id"/>: its entry in memory goes when the call is done.
     private async Task<ApiResult<T>> ChangeAsync<T>(int id, Task<ApiResult<T>> call)

@@ -1,6 +1,6 @@
 # Start speed and the start animation
 
-Source: project notes and the features "Small whole-app fixes", "Seen nearby: CI, tools and tests", "Week plan, freezer reminders, add to shopping list", "Admin page for ingredients", "Nutrition per portion on recipes", "Bug list 2026-12-19", "Fix the download size check on main after the photo import merge", "Strip comments from the wwwroot CSS and JS at publish" and "Seen nearby 2026-12-21", and the maintenance pass of 2026-12-22. Dates: 2026-12-07 to 2026-12-22. Only Roel's decisions are here.
+Source: project notes and the features "Small whole-app fixes", "Seen nearby: CI, tools and tests", "Week plan, freezer reminders, add to shopping list", "Admin page for ingredients", "Nutrition per portion on recipes", "Bug list 2026-12-19", "Fix the download size check on main after the photo import merge", "Strip comments from the wwwroot CSS and JS at publish", "Seen nearby 2026-12-21" and "Speed review: fewer round trips and faster queries", and the maintenance pass of 2026-12-22. Dates: 2026-12-07 to 2026-12-22. Only Roel's decisions are here.
 
 ## 1. What should the start animation do when the system asks for less motion?
 
@@ -251,3 +251,13 @@ Source: project notes and the features "Small whole-app fixes", "Seen nearby: CI
 **Why:** the growth is a new feature Roel asked for. The budget still fails the build on growth. **Undo:** one number, its test and the docs.
 
 **Replaces** [record 14](#14-may-the-download-budget-go-up-for-the-nutrition-block).
+
+## 21. Are the two slow queries and the late first calls fixed?
+
+**Decision:** yes, points 11, 18 and 19 of the speed review (Roel, 2026-12-22, from a note line).
+
+**Alternatives**
+- **Fix them (chosen):** no or low risk, small changes: the ingredient list query, the text search over translations, and pages that call the server before their first screen.
+- Leave them: the queries grow slower with more recipes and typed ingredients.
+
+**Why:** with 2000 recipes the ingredient list took over 100 ms ([Search speed](../features/search-speed.md#ingredient-list-and-translated-names-22-dec-2026)). **Undo:** easy, no migration.

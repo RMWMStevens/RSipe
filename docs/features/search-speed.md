@@ -50,8 +50,21 @@ Measured with `20261218-time-list-photos.mjs` (the `projects/rsipe/20261218-reci
 
 The whole list's slowest call is not reliably under the 100 ms budget: 90, 100.1 and 89 ms in the three branch runs. The one-word text and the 100-character text are no slower on the branch, so the search words use `EF.Parameter` too. A call of 1.1 to 1.2 s showed up once on each build, on a different shape: most likely noise from other work on the PC (not proven).
 
+### Ingredient list and translated names (22 Dec 2026)
+
+- **The ingredient list** (`GET /api/v1/ingredients`) keeps a checked ingredient, or one that a recipe the caller sees uses (`VisibleIngredients`). The query for an unchecked one starts at the lines and changes that use it, so it does not go through every recipe for every ingredient.
+- **The translated name:** the text match looks at the `name` translations only. They are the only ones that store a normalized text, so the answer is the same, without the step texts.
+
+Measured with `20261222-time-ingredients-and-search.mjs` (the `projects/rsipe/20261222-speed-review-round-trips/` folder of the owner's RS.AI notes, not in this repo) on Release publishes of `main` and of the branch on the development PC: 2000 recipes, 10 members, 10 translated steps per recipe, 60 ingredients with unchecked labels, 20 calls per shape, A B B A, every answer the same. Medians in ms of the two runs:
+
+| Call | `main` | Branch |
+|---|---|---|
+| ingredient list (313 rows) | 122 to 128 | 6 |
+| text, one word | 37 to 39 | 32 to 34 |
+| text, a word of the translated name | 37 to 39 | 32 |
+
 When a library of tens of thousands of recipes makes the scan slow, the next step is a full-text index (FTS5).
 
 ## Files
 
-- `src/RSipe.App/Recipes/RecipeOrchestrator.List.cs` (the list query), `src/RSipe.DAL/` (the indexes)
+- `src/RSipe.App/Recipes/RecipeOrchestrator.List.cs` (the list query), `src/RSipe.App/Recipes/RecipeOrchestrator.cs` (`VisibleIngredients`), `src/RSipe.DAL/` (the indexes)

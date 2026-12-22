@@ -145,6 +145,8 @@ else
         if (firstRender)
         {
             StartTimes.RecordOnce();
+            // The first screen shows before the call.
+            await Task.Yield();
         }
 
         await LoadVariationsAsync();

@@ -142,6 +142,8 @@ else
     private string? _nameError;
     private bool _timeSaved;
     private bool _saving;
+    // True once the first screen has shown.
+    private bool _shown;
 
     /// <summary>The barcode in the address.</summary>
     [Parameter]
@@ -155,16 +157,25 @@ else
     // The connection is back: a box that failed to load is looked up again.
     private Task OnBackAsync() => _details is null && _outcome is ApiOutcome.Failed or ApiOutcome.Unavailable ? LoadAsync() : Task.CompletedTask;
 
-    protected override void OnAfterRender(bool firstRender)
+    protected override async Task OnAfterRenderAsync(bool firstRender)
     {
+        if (!firstRender)
+            return;
+
         // The app can start on this page: then this is Blazor's first render.
-        if (firstRender)
+        StartTimes.RecordOnce();
+        // The first screen shows before the box is looked up.
+        await Task.Yield();
+        _shown = true;
+        // A bad barcode has its message already.
+        if (_outcome is null)
         {
-            StartTimes.RecordOnce();
+            await LoadAsync();
+            StateHasChanged();
         }
     }
 
-    protected override async Task OnParametersSetAsync()
+    protected override Task OnParametersSetAsync()
     {
         _details = null;
         _outcome = null;
@@ -174,10 +185,11 @@ else
         if (!Barcode.TryNormalize(Code, out _code))
         {
             _outcome = ApiOutcome.Invalid;
-            return;
+            return Task.CompletedTask;
         }
 
-        await LoadAsync();
+        // The first box is looked up after the first screen shows; a move to another barcode at once.
+        return _shown ? LoadAsync() : Task.CompletedTask;
     }
 
     private async Task LoadAsync()

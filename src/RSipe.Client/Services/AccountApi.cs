@@ -13,7 +13,7 @@ namespace RSipe.Client.Services;
 /// Calls the login, account and People API. Every call answers with an <see cref="ApiResult{T}"/>
 /// instead of throwing. Scoped like the HttpClient it uses.
 /// </summary>
-public sealed class AccountApi(HttpClient http, ILogger<AccountApi> logger, EatingCalls eating, ApiStatus status)
+public sealed class AccountApi(HttpClient http, ILogger<AccountApi> logger, EatingCalls eating, ApiStatus status, KeptIngredients kept)
 {
     /// <summary>How long <see cref="MeAsync"/> waits for an answer: the limit of the health check, under the HttpClient's 30 seconds.</summary>
     public TimeSpan MeTimeout { get; init; } = ApiStatus.RequestTimeout;
@@ -61,7 +61,8 @@ public sealed class AccountApi(HttpClient http, ILogger<AccountApi> logger, Eati
 
     /// <summary>Replaces the caller's food rules. A 400 is <see cref="ApiOutcome.Invalid"/>.</summary>
     public Task<ApiResult<FoodRules>> SaveFoodRulesAsync(FoodRulesSave save) =>
-        SendAsync(() => http.PutAsync(FoodRulePaths.FoodRules, JsonContent.Create(save, RSipeJsonContext.Default.FoodRulesSave)), RSipeJsonContext.Default.FoodRules);
+        // A refused save can name a removed ingredient, so the list is asked again.
+        kept.DropAfterAsync(SendAsync(() => http.PutAsync(FoodRulePaths.FoodRules, JsonContent.Create(save, RSipeJsonContext.Default.FoodRulesSave)), RSipeJsonContext.Default.FoodRules));
 
     // typeInfo null: the answer has no body that matters, and Ok carries true.
     private Task<ApiResult<T>> SendAsync<T>(Func<Task<HttpResponseMessage>> send, JsonTypeInfo<T>? typeInfo) =>
