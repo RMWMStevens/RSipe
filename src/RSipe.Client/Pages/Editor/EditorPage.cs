@@ -363,9 +363,10 @@ public abstract class EditorPage : ComponentBase, IDisposable
 
     /// <summary>
     /// Checks the recipe and saves it: a new recipe becomes a draft, a draft or a published recipe
-    /// is saved over. The save is kept on the device first, then sent. Returns true when it saved, on the server or, with no
-    /// answer or too many new recipes today, on the device. <paramref name="toPublish"/> (the Publish button) also checks the
-    /// publish rules, as every save of a published recipe does, and only that one needs the server: else it returns false.
+    /// is saved over. The save is kept on the device first, then sent. Returns true when the page can go on: the server took it,
+    /// or, with no answer or too many new recipes today, the device kept it and nothing else needs the server. A box photo, a
+    /// photo removal and publishing do. <paramref name="toPublish"/> (the Publish button) also checks the publish rules, as
+    /// every save of a published recipe does.
     /// </summary>
     protected async Task<bool> SaveAsync(bool toPublish)
     {
