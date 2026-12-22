@@ -263,9 +263,9 @@ public sealed class IngredientAdminApiTests : IAsyncLifetime
     [Fact]
     public async Task Change_ARename_KeepsTheWordsOfAnotherIngredientOfTheRecipe()
     {
-        var onion = await _app.AddIngredientAsync("kervel", "chervil");
-        var red = await _app.AddIngredientAsync("rode kervel", "red chervil", verified: true);
-        var recipe = await _app.AddRecipeUsingAsync(_boId, "Fry", onion, ["Fry the red chervil and the chervil."]);
+        var onion = await _app.AddIngredientAsync("zevenblad", "goutweed");
+        var red = await _app.AddIngredientAsync("rode zevenblad", "red goutweed", verified: true);
+        var recipe = await _app.AddRecipeUsingAsync(_boId, "Fry", onion, ["Fry the red goutweed and the goutweed."]);
         await _app.WithDatabaseAsync(async database =>
         {
             (await database.Recipes.Include(r => r.Ingredients).SingleAsync(r => r.Id == recipe, Token)).Ingredients.Add(new RecipeIngredient { IngredientId = red, Position = 1 });
@@ -273,26 +273,26 @@ public sealed class IngredientAdminApiTests : IAsyncLifetime
             return 0;
         });
 
-        await _admin.ChangeAsync(onion, IngredientAdminKit.Save(nameNl: "kervel", nameEn: "lovage", diet: null, allergens: null));
+        await _admin.ChangeAsync(onion, IngredientAdminKit.Save(nameNl: "zevenblad", nameEn: "lovage", diet: null, allergens: null));
 
         var step = await _app.WithDatabaseAsync(database => database.Set<Step>().Where(s => s.RecipeId == recipe).Select(s => s.Text).SingleAsync(Token));
-        Assert.Equal("Fry the red chervil and the lovage.", step);
+        Assert.Equal("Fry the red goutweed and the lovage.", step);
     }
 
     [Fact]
     public async Task Usage_NeedsReplacement_IsFalseForAnUnusedIngredient_AndTrueForOneAnEarlierRemovalPointsTo()
     {
         var lone = await _app.AddIngredientAsync(null, "kardoen");
-        var chard = await _app.AddIngredientAsync("snijbiet", "chard", verified: true);
+        var yarrow = await _app.AddIngredientAsync("duizendblad", "yarrow", verified: true);
         await _app.WithDatabaseAsync(async database =>
         {
-            database.RemovedIngredients.Add(new RemovedIngredient { OldId = 999999, NameEnNormalized = "swiss chard", ReplacedById = chard, RemovedAt = DateTime.UtcNow });
+            database.RemovedIngredients.Add(new RemovedIngredient { OldId = 999999, NameEnNormalized = "swiss yarrow", ReplacedById = yarrow, RemovedAt = DateTime.UtcNow });
             await database.SaveChangesAsync(Token);
             return 0;
         });
 
         Assert.False((await _admin.UsageAsync(lone)).NeedsReplacement);
-        Assert.True((await _admin.UsageAsync(chard)).NeedsReplacement);
+        Assert.True((await _admin.UsageAsync(yarrow)).NeedsReplacement);
     }
 
     [Fact]

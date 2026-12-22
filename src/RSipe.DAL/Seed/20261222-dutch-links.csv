@@ -1,0 +1,266 @@
+name_en,nevo_code,confidence,note
+lemongrass,,,left out: no matching NEVO food found in the seed gap research
+green chilli,2524,medium,NEVO 2025/9.0: 2524 Peper Spaanse rauw; plain food: none of the 14 allergens; diet from what it is
+apricot,149,high,NEVO 2025/9.0: 149 Abrikozen m schil; RIVM Portie-online v2026/2.1: Abrikozen; stuks (zonder pit; met schil) = 24 gram; plain food: none of the 14 allergens; diet from what it is
+peach,169,high,NEVO 2025/9.0: 169 Perzik z schil; RIVM Portie-online v2026/2.1: Perzik zonder schil; stuks middel 6-7 cm (zonder schil en pit) = 111 gram; plain food: none of the 14 allergens; diet from what it is
+baby potatoes,1,high,NEVO 2025/9.0: 1 Aardappelen rauw; RIVM Portie-online v2026/2.1: Aardappelen krieltjes vers rauw met schil; stuks rauw m schil = 25 gram; checkjebon 3de37e1 (2026-12-12): ah: AH Krieltjes 500 g; plain food: none of the 14 allergens; diet from what it is
+fries,1456,high,NEVO 2025/9.0: 1456 Frites voorgebakken diepvries onbereid; checkjebon 3de37e1 (2026-12-12): ah: AH Krokante friet 1 kg; plain food: none of the 14 allergens; diet from what it is
+cured ham,328,medium,NEVO 2025/9.0: 328 Ham rauwe; checkjebon 3de37e1 (2026-12-12): ah: AH Rauwe ham 200 g; plain food: none of the 14 allergens; diet from what it is
+herring,350,high,NEVO 2025/9.0: 350 Haring gezouten; checkjebon 3de37e1 (2026-12-12): ah: AH Zoute haringen 350 g; Voedingscentrum: fish; crustaceans and molluscs by name (https://www.voedingscentrum.nl/encyclopedie/vis.aspx)
+skyr,5295,high,NEVO 2025/9.0: 5295 Skyr naturel magere; checkjebon 3de37e1 (2026-12-12): ah: AH Skyr IJslandse stijl 500 g; Voedingscentrum: the 14 allergens (https://www.voedingscentrum.nl/encyclopedie/allergenen.aspx)
+herb cream cheese,728,high,NEVO 2025/9.0: 728 Kaas room- zachte Boursin; Voedingscentrum: the 14 allergens (https://www.voedingscentrum.nl/encyclopedie/allergenen.aspx)
+dutch gingerbread,240,medium,NEVO 2025/9.0: 240 Koek ontbijt-; checkjebon 3de37e1 (2026-12-12): ah: AH Ontbijtkoek naturel gesneden 485 g; Voedingscentrum: grains and foods with gluten (https://www.voedingscentrum.nl/encyclopedie/gluten-en-het-glutenvrij-dieet.aspx)
+granola,2675,medium,NEVO 2025/9.0: 2675 Muesli krokante m noten; checkjebon 3de37e1 (2026-12-12): ah: AH Granola noten 500 g; Voedingscentrum: grains and foods with gluten (https://www.voedingscentrum.nl/encyclopedie/gluten-en-het-glutenvrij-dieet.aspx)
+pasta,4,high,NEVO 2025/9.0: 4 Pasta witte rauw; Voedingscentrum: pasta is wheat; sometimes egg (https://www.voedingscentrum.nl/encyclopedie/granen-en-graanproducten.aspx)
+vermicelli,4,medium,NEVO 2025/9.0: 4 Pasta witte rauw; Voedingscentrum: pasta is wheat; sometimes egg (https://www.voedingscentrum.nl/encyclopedie/granen-en-graanproducten.aspx)
+rice vermicelli,,,left out: no matching NEVO food found in the seed gap research
+prawn crackers,269,high,NEVO 2025/9.0: 269 Kroepoek naturel; checkjebon 3de37e1 (2026-12-12): ah: AH Kroepoek naturel 100 g; Voedingscentrum: fish; crustaceans and molluscs by name (https://www.voedingscentrum.nl/encyclopedie/vis.aspx)
+frying oil,5041,medium,NEVO 2025/9.0: 5041 Olie plantaardig gem; checkjebon 3de37e1 (2026-12-12): ah: AH Frituurolie 2 l; plain food: none of the 14 allergens; diet from what it is
+crispy fried onions,,,left out: no matching NEVO food found in the seed gap research
+dill,,,left out: no matching NEVO food found in the seed gap research
+rosemary,1231,medium,NEVO 2025/9.0: 1231 Rozemarijn gedroogd; checkjebon 3de37e1 (2026-12-12): ah: AH Rozemarijn 15 g; plain food: none of the 14 allergens; diet from what it is
+stir-fry vegetables for fried rice,,,left out: no matching NEVO food found in the seed gap research
+stir-fry vegetables,3226,medium,NEVO 2025/9.0: 3226 Groente roerbakmix oosterse gekookt; checkjebon 3de37e1 (2026-12-12): ah: AH Roerbakgroente Hollands 400 g; labels: usual recipe; NOT proven by a source: check the packet
+carrot and onion mix,5448,high,NEVO 2025/9.0: 5448 Groente hutspot- rauw; checkjebon 3de37e1 (2026-12-12): ah: AH Hutspot 500 g; labels: from the NEVO recipe
+pomegranate,1007,high,NEVO 2025/9.0: 1007 Granaatappel; RIVM Portie-online v2026/2.1: Granaatappel; stuks (zonder schil en pitten) = 156 gram; plain food: none of the 14 allergens; diet from what it is
+cranberries,159,high,NEVO 2025/9.0: 159 Cranberry vers; checkjebon 3de37e1 (2026-12-12): ah: AH Cranberries 250 g; plain food: none of the 14 allergens; diet from what it is
+anchovies,1588,high,NEVO 2025/9.0: 1588 Ansjovis in olie blik; checkjebon 3de37e1 (2026-12-12): ah: AH Ansjovis 90 g; Voedingscentrum: fish; crustaceans and molluscs by name (https://www.voedingscentrum.nl/encyclopedie/vis.aspx)
+buttermilk,289,high,NEVO 2025/9.0: 289 Melk karne-; checkjebon 3de37e1 (2026-12-12): ah: AH Karnemelk 1 l; Voedingscentrum: the 14 allergens (https://www.voedingscentrum.nl/encyclopedie/allergenen.aspx)
+vanilla custard,282,medium,NEVO 2025/9.0: 282 Vla vanille- volle; checkjebon 3de37e1 (2026-12-12): ah: AH Vanillevla 1 l; Voedingscentrum: the 14 allergens (https://www.voedingscentrum.nl/encyclopedie/allergenen.aspx)
+liquid margarine,2077,medium,NEVO 2025/9.0: 2077 Margarine vloeibaar 80% vet <17 g verz vetz gezouten; checkjebon 3de37e1 (2026-12-12): ah: AH Bak en braad 0;75 l; Voedingscentrum: margarine is not made from milk (https://www.voedingscentrum.nl/encyclopedie/roomboter.aspx)
+almond drink,5119,high,NEVO 2025/9.0: 5119 Drink amandel- z suiker verrijkt m calcium en vitamines; checkjebon 3de37e1 (2026-12-12): ah: AH Terra Amandeldrink ongezoet 1 l; Voedingscentrum: the 14 allergens (https://www.voedingscentrum.nl/encyclopedie/allergenen.aspx)
+panko breadcrumbs,,,left out: no matching NEVO food found in the seed gap research
+chocolate hazelnut spread,436,medium,NEVO 2025/9.0: 436 Pasta chocolade- hazelnoot; checkjebon 3de37e1 (2026-12-12): ah: AH Chocoladepasta melk 400 g; labels: usual recipe; NOT proven by a source: check the packet
+farfalle,4,high,NEVO 2025/9.0: 4 Pasta witte rauw; checkjebon 3de37e1 (2026-12-12): ah: AH Farfalle 500 g; Voedingscentrum: pasta is wheat; sometimes egg (https://www.voedingscentrum.nl/encyclopedie/granen-en-graanproducten.aspx)
+bulgur,1015,high,NEVO 2025/9.0: 1015 Tarwe gebroken bulgur rauw; checkjebon 3de37e1 (2026-12-12): ah: AH Biologisch Volkoren bulgur 400 g; Voedingscentrum: grains and foods with gluten (https://www.voedingscentrum.nl/encyclopedie/gluten-en-het-glutenvrij-dieet.aspx)
+satay sauce,616,medium,NEVO 2025/9.0: 616 Saus sate- kant-en-klaar bereid; checkjebon 3de37e1 (2026-12-12): ah: AH Satésaus 500 g; labels: from the NEVO recipe
+groundnut oil,308,high,NEVO 2025/9.0: 308 Olie arachide-; checkjebon 3de37e1 (2026-12-12): ah: AH Arachide olie 1 l; Voedingscentrum: nuts; peanuts and seeds (https://www.voedingscentrum.nl/encyclopedie/noten.aspx)
+pineapple in juice,2843,high,NEVO 2025/9.0: 2843 Ananas op eigen sap blik/glas; checkjebon 3de37e1 (2026-12-12): ah: AH Ananasstukjes op sap 227 g; plain food: none of the 14 allergens; diet from what it is
+white chocolate,2266,medium,NEVO 2025/9.0: 2266 Chocolade witte; checkjebon 3de37e1 (2026-12-12): ah: AH Reep witte chocolade 100 g; Voedingscentrum: the 14 allergens (https://www.voedingscentrum.nl/encyclopedie/allergenen.aspx)
+rice flour,80,high,NEVO 2025/9.0: 80 Bloem rijste-; checkjebon 3de37e1 (2026-12-12): ah: Smaakt Rijstmeel biologisch 400 g; plain food: none of the 14 allergens; diet from what it is
+pistachios,5112,high,NEVO 2025/9.0: 5112 Noten pistache ongezouten; checkjebon 3de37e1 (2026-12-12): ah: AH Ongezouten pistaches 200 g; Voedingscentrum: nuts; peanuts and seeds (https://www.voedingscentrum.nl/encyclopedie/noten.aspx)
+port wine,407,high,NEVO 2025/9.0: 407 Port; Voedingscentrum: sulphites occur in dried fruit; wine and lemon juice (https://voedingscentrum.nl/professionals/gezond-op-school/gezond-eten-op-de-basisschool/gezonde-schoollunch/voedselveiligheid-op-school.aspx)
+rum,408,high,NEVO 2025/9.0: 408 Rum; plain food: none of the 14 allergens; diet from what it is
+water,1885,high,NEVO 2025/9.0: 1885 Water gem; plain food: none of the 14 allergens; diet from what it is
+flat beans,49,high,NEVO 2025/9.0: 49 Bonen snij- rauw; checkjebon 3de37e1 (2026-12-12): ah: AH Snijbonen 400 g; plain food: none of the 14 allergens; diet from what it is
+broad beans,62,high,NEVO 2025/9.0: 62 Bonen tuin- rauw; checkjebon 3de37e1 (2026-12-12): ah: AH Terra Tuinbonen 340 g; plain food: none of the 14 allergens; diet from what it is
+sage,,,left out: no matching NEVO food found in the seed gap research
+edamame beans,,,left out: no matching NEVO food found in the seed gap research
+marrowfat peas,196,high,NEVO 2025/9.0: 196 Kapucijners blik/glas; checkjebon 3de37e1 (2026-12-12): ah: Hak Kapucijners 365 g; plain food: none of the 14 allergens; diet from what it is
+black beans,5176,high,NEVO 2025/9.0: 5176 Bonen zwarte blik/glas; checkjebon 3de37e1 (2026-12-12): ah: AH Terra Zwarte bonen 400 g; plain food: none of the 14 allergens; diet from what it is
+sun-dried tomatoes,2378,medium,NEVO 2025/9.0: 2378 Tomaat zongedroogd; checkjebon 3de37e1 (2026-12-12): ah: AH Semi zongedroogde tomaten 285 g; labels: usual recipe; NOT proven by a source: check the packet
+mandarin,165,high,NEVO 2025/9.0: 165 Mandarijn; RIVM Portie-online v2026/2.1: Mandarijn; stuks middel (zonder schil) = 60 gram; checkjebon 3de37e1 (2026-12-12): ah: AH Mandarijnen 1 kg; plain food: none of the 14 allergens; diet from what it is
+redcurrants,153,high,NEVO 2025/9.0: 153 Bessen rode; checkjebon 3de37e1 (2026-12-12): ah: AH Rode bessen 150 g; plain food: none of the 14 allergens; diet from what it is
+lemon juice,1127,medium,NEVO 2025/9.0: 1127 Sap citroen- vers; checkjebon 3de37e1 (2026-12-12): ah: AH Citroensap 200 ml; Voedingscentrum: sulphites occur in dried fruit; wine and lemon juice (https://voedingscentrum.nl/professionals/gezond-op-school/gezond-eten-op-de-basisschool/gezonde-schoollunch/voedselveiligheid-op-school.aspx)
+chicken leg,,,left out: no matching NEVO food found in the seed gap research
+pork belly slice,1432,high,NEVO 2025/9.0: 1432 Speklap rauw; plain food: none of the 14 allergens; diet from what it is
+chuck steak,1414,high,NEVO 2025/9.0: 1414 Rundersukadelappen rauw; plain food: none of the 14 allergens; diet from what it is
+smoked salmon,1096,high,NEVO 2025/9.0: 1096 Zalm gerookt; checkjebon 3de37e1 (2026-12-12): ah: AH Gerookte zalm 100 g; Voedingscentrum: fish; crustaceans and molluscs by name (https://www.voedingscentrum.nl/encyclopedie/vis.aspx)
+sardines,355,high,NEVO 2025/9.0: 355 Sardines in olie blik; Voedingscentrum: fish; crustaceans and molluscs by name (https://www.voedingscentrum.nl/encyclopedie/vis.aspx)
+pangasius fillet,3322,high,NEVO 2025/9.0: 3322 Pangasius rauw; checkjebon 3de37e1 (2026-12-12): ah: AH Pangasiusfilet 675 g; plain food: none of the 14 allergens; diet from what it is
+veggie burger,,,left out: no matching NEVO food found in the seed gap research
+hummus,3207,high,NEVO 2025/9.0: 3207 Hummus naturel; labels: from the NEVO recipe
+cottage cheese,654,high,NEVO 2025/9.0: 654 Kaas huttenkase; checkjebon 3de37e1 (2026-12-12): ah: AH Cottage cheese naturel 200 g; Voedingscentrum: the 14 allergens (https://www.voedingscentrum.nl/encyclopedie/allergenen.aspx)
+sweetened condensed milk,281,high,NEVO 2025/9.0: 281 Melk gecondenseerde m suiker; Voedingscentrum: the 14 allergens (https://www.voedingscentrum.nl/encyclopedie/allergenen.aspx)
+margarine,2063,medium,NEVO 2025/9.0: 2063 Margarine 80% vet >24 g verz vetz gezouten; Voedingscentrum: margarine is not made from milk (https://www.voedingscentrum.nl/encyclopedie/roomboter.aspx)
+blue cheese,5234,high,NEVO 2025/9.0: 5234 Kaas Danish Blue; Voedingscentrum: the 14 allergens (https://www.voedingscentrum.nl/encyclopedie/allergenen.aspx)
+wholemeal bread,246,medium,NEVO 2025/9.0: 246 Tarwebrood volkoren gem v fijn en grof; Voedingscentrum: bread: gluten; improvers often hold milk; egg or soy (https://www.voedingscentrum.nl/encyclopedie/brood.aspx)
+white bread,2351,medium,NEVO 2025/9.0: 2351 Tarwebrood wit gem v melk- en waterwit; Voedingscentrum: bread: gluten; improvers often hold milk; egg or soy (https://www.voedingscentrum.nl/encyclopedie/brood.aspx)
+rye bread,242,high,NEVO 2025/9.0: 242 Roggebrood volkoren; checkjebon 3de37e1 (2026-12-12): ah: Bolletje Fries roggebrood 500 g; Voedingscentrum: grains and foods with gluten (https://www.voedingscentrum.nl/encyclopedie/gluten-en-het-glutenvrij-dieet.aspx)
+sponge fingers,260,medium,NEVO 2025/9.0: 260 Lange vingers; checkjebon 3de37e1 (2026-12-12): ah: AH Lange vingers 200 g; Voedingscentrum: grains and foods with gluten (https://www.voedingscentrum.nl/encyclopedie/gluten-en-het-glutenvrij-dieet.aspx)
+tortilla chips,1937,medium,NEVO 2025/9.0: 1937 Chips tortilla naturel; checkjebon 3de37e1 (2026-12-12): ah: AH Tortilla chips naturel 200 g; plain food: none of the 14 allergens; diet from what it is
+dutch treacle,3242,medium,NEVO 2025/9.0: 3242 Stroop schenk-; labels: usual recipe; NOT proven by a source: check the packet
+maple syrup,3063,high,NEVO 2025/9.0: 3063 Siroop ahorn-; checkjebon 3de37e1 (2026-12-12): ah: AH Biologisch Ahornsiroop 190 ml; plain food: none of the 14 allergens; diet from what it is
+agave syrup,,,left out: no matching NEVO food found in the seed gap research
+fusilli,4,high,NEVO 2025/9.0: 4 Pasta witte rauw; checkjebon 3de37e1 (2026-12-12): ah: AH Fusilli 500 g; Voedingscentrum: pasta is wheat; sometimes egg (https://www.voedingscentrum.nl/encyclopedie/granen-en-graanproducten.aspx)
+orzo,4,high,NEVO 2025/9.0: 4 Pasta witte rauw; checkjebon 3de37e1 (2026-12-12): ah: AH Biologisch Orzo 500 g; Voedingscentrum: pasta is wheat; sometimes egg (https://www.voedingscentrum.nl/encyclopedie/granen-en-graanproducten.aspx)
+tortellini,,,left out: no matching NEVO food found in the seed gap research
+egg noodles,,,left out: no matching NEVO food found in the seed gap research
+shrimp paste,704,high,NEVO 2025/9.0: 704 Garnalenpasta trassie; RIVM Portie-online v2026/2.1: Garnalenpasta trassie; blok = 25 gram; Voedingscentrum: the 14 allergens (https://www.voedingscentrum.nl/encyclopedie/allergenen.aspx)
+onion powder,,,left out: no matching NEVO food found in the seed gap research
+cayenne pepper,1225,high,NEVO 2025/9.0: 1225 Peper cayenne- rood; checkjebon 3de37e1 (2026-12-12): ah: AH Cayenne peper gemalen 48 g; plain food: none of the 14 allergens; diet from what it is
+vanilla pod,,,left out: no matching NEVO food found in the seed gap research
+coconut oil,3243,high,NEVO 2025/9.0: 3243 Olie kokos-; checkjebon 3de37e1 (2026-12-12): ah: AH Biologisch Kokosolie 1 l; plain food: none of the 14 allergens; diet from what it is
+cider vinegar,2615,medium,NEVO 2025/9.0: 2615 Azijn; plain food: none of the 14 allergens; diet from what it is
+piccalilli,454,medium,NEVO 2025/9.0: 454 Piccalilly; checkjebon 3de37e1 (2026-12-12): ah: AH Piccalilly 335 g; labels: usual recipe; NOT proven by a source: check the packet
+tomato sauce,1524,medium,NEVO 2025/9.0: 1524 Saus tomaten- kant-en-klaar glas; checkjebon 3de37e1 (2026-12-12): ah: AH Pastasaus klassiek 500 g; labels: from the NEVO recipe
+red pesto,3222,medium,NEVO 2025/9.0: 3222 Pesto rode; labels: usual recipe; NOT proven by a source: check the packet
+cane sugar,,,left out: no matching NEVO food found in the seed gap research
+milk chocolate,431,medium,NEVO 2025/9.0: 431 Chocolade melk-; checkjebon 3de37e1 (2026-12-12): ah: AH Reep melk 200 g; Voedingscentrum: the 14 allergens (https://www.voedingscentrum.nl/encyclopedie/allergenen.aspx)
+chocolate chips,432,medium,NEVO 2025/9.0: 432 Chocolade puur; checkjebon 3de37e1 (2026-12-12): ah: AH Puur chocolade druppels 125 g; labels: usual recipe; NOT proven by a source: check the packet
+custard powder,210,medium,NEVO 2025/9.0: 210 Custardpoeder; checkjebon 3de37e1 (2026-12-12): ah: Koopmans Custard vanillesmaak 300 g; labels: usual recipe; NOT proven by a source: check the packet
+semolina,5580,high,NEVO 2025/9.0: 5580 Meel tarwegries-; checkjebon 3de37e1 (2026-12-12): ah: AH Griesmeel 500 g; Voedingscentrum: grains and foods with gluten (https://www.voedingscentrum.nl/encyclopedie/gluten-en-het-glutenvrij-dieet.aspx)
+stem ginger in syrup,440,high,NEVO 2025/9.0: 440 Gember op siroop blik/glas; checkjebon 3de37e1 (2026-12-12): ah: AH Stemgember 450 g; plain food: none of the 14 allergens; diet from what it is
+unsalted peanuts,204,high,NEVO 2025/9.0: 204 Pinda's ongezouten; checkjebon 3de37e1 (2026-12-12): ah: AH Pinda's ongezouten 250 g; Voedingscentrum: nuts; peanuts and seeds (https://www.voedingscentrum.nl/encyclopedie/noten.aspx)
+all-butter puff pastry,,,left out: no matching NEVO food found in the seed gap research
+vanilla ice cream,5345,medium,NEVO 2025/9.0: 5345 IJs room- vanille; checkjebon 3de37e1 (2026-12-12): ah: AH Roomijs vanille 1 l; Voedingscentrum: the 14 allergens (https://www.voedingscentrum.nl/encyclopedie/allergenen.aspx)
+coffee,644,high,NEVO 2025/9.0: 644 Koffie bereid; plain food: none of the 14 allergens; diet from what it is
+apple juice,383,high,NEVO 2025/9.0: 383 Sap appel-; checkjebon 3de37e1 (2026-12-12): ah: AH Appelsap 1 l; plain food: none of the 14 allergens; diet from what it is
+rhubarb,40,high,NEVO 2025/9.0: 40 Rabarber rauw; plain food: none of the 14 allergens; diet from what it is
+chestnut mushrooms,19,high,NEVO 2025/9.0: 19 Champignon rauw; RIVM Portie-online v2026/2.1: Champignons rauw; stuks doorsnede hoed 3-4 cm zonder afval = 14 gram; checkjebon 3de37e1 (2026-12-12): ah: AH Kastanjechampignons 250 g; plain food: none of the 14 allergens; diet from what it is
+tarragon,,,left out: no matching NEVO food found in the seed gap research
+fig,1010,high,NEVO 2025/9.0: 1010 Vijgen vers; RIVM Portie-online v2026/2.1: Vijgen vers; stuks (met schil) = 50 gram; plain food: none of the 14 allergens; diet from what it is
+smoked chicken,,,left out: no matching NEVO food found in the seed gap research
+cured smoked bacon,3002,medium,NEVO 2025/9.0: 3002 Spek katen-; checkjebon 3de37e1 (2026-12-12): ah: AH Katenspek 150 g; plain food: none of the 14 allergens; diet from what it is
+pancetta,,,left out: no matching NEVO food found in the seed gap research
+pollock fillet,3318,high,NEVO 2025/9.0: 3318 Koolvis (Alaska) rauw; checkjebon 3de37e1 (2026-12-12): ah: AH Koolvisfilet 4 x 100 g; Voedingscentrum: fish; crustaceans and molluscs by name (https://www.voedingscentrum.nl/encyclopedie/vis.aspx)
+vegetarian chicken pieces,,,left out: no matching NEVO food found in the seed gap research
+halloumi cheese,,,left out: no matching NEVO food found in the seed gap research
+wholemeal pasta,811,high,NEVO 2025/9.0: 811 Pasta volkoren rauw; checkjebon 3de37e1 (2026-12-12): ah: AH Biologisch Volkoren penne 500 g; Voedingscentrum: pasta is wheat; sometimes egg (https://www.voedingscentrum.nl/encyclopedie/granen-en-graanproducten.aspx)
+pearl couscous,,,left out: no matching NEVO food found in the seed gap research
+creamed coconut,809,medium,NEVO 2025/9.0: 809 Santen kokoscreme vast; checkjebon 3de37e1 (2026-12-12): ah: Go-Tan Cocos creme santen 3 x 50 g; plain food: none of the 14 allergens; diet from what it is
+garlic powder,,,left out: no matching NEVO food found in the seed gap research
+cumin seeds,827,high,NEVO 2025/9.0: 827 Komijnzaad gedroogd; checkjebon 3de37e1 (2026-12-12): ah: Verstegen Komijnzaad 40 g; plain food: none of the 14 allergens; diet from what it is
+cardamom,,,left out: no matching NEVO food found in the seed gap research
+baked beans,197,medium,NEVO 2025/9.0: 197 Bonen witte in tomatensaus blik/glas; checkjebon 3de37e1 (2026-12-12): ah: AH Terra Witte bonen in tomatensaus 400 g; labels: usual recipe; NOT proven by a source: check the packet
+jam sugar,,,left out: no matching NEVO food found in the seed gap research
+almond paste,790,medium,NEVO 2025/9.0: 790 Amandelspijs m ei; checkjebon 3de37e1 (2026-12-12): ah: AH Amandelspijs 300 g; labels: from the NEVO recipe
+flaked almonds,198,high,NEVO 2025/9.0: 198 Noten amandelen z vliesje ongezouten; Voedingscentrum: nuts; peanuts and seeds (https://www.voedingscentrum.nl/encyclopedie/noten.aspx)
+corn on the cob,,,left out: no matching NEVO food found in the seed gap research
+butternut squash,682,high,NEVO 2025/9.0: 682 Pompoen rauw; plain food: none of the 14 allergens; diet from what it is
+prunes,,,left out: no matching NEVO food found in the seed gap research
+lime juice,,,left out: no matching NEVO food found in the seed gap research
+chicken mince,3139,high,NEVO 2025/9.0: 3139 Gehakt kippen- rauw; checkjebon 3de37e1 (2026-12-12): ah: AH Scharrel kipgehakt 500 g; plain food: none of the 14 allergens; diet from what it is
+whole chicken,108,high,NEVO 2025/9.0: 108 Kip m vel rauw; plain food: none of the 14 allergens; diet from what it is
+sushi rice,5,high,NEVO 2025/9.0: 5 Rijst witte rauw; checkjebon 3de37e1 (2026-12-12): ah: AH Sushi rijst 500 g; plain food: none of the 14 allergens; diet from what it is
+miso paste,,,left out: no matching NEVO food found in the seed gap research
+rice vinegar,2615,medium,NEVO 2025/9.0: 2615 Azijn; checkjebon 3de37e1 (2026-12-12): ah: AH Rijstazijn 150 ml; plain food: none of the 14 allergens; diet from what it is
+herbes de provence,,,left out: no matching NEVO food found in the seed gap research
+wholemeal spelt flour,5577,high,NEVO 2025/9.0: 5577 Meel spelt- volkoren; checkjebon 3de37e1 (2026-12-12): ah: Smaakt Volkoren speltmeel 400 g; Voedingscentrum: grains and foods with gluten (https://www.voedingscentrum.nl/encyclopedie/gluten-en-het-glutenvrij-dieet.aspx)
+chia seeds,3447,high,NEVO 2025/9.0: 3447 Chiazaad gedroogd; checkjebon 3de37e1 (2026-12-12): ah: AH Biologisch Chiazaad 275 g; plain food: none of the 14 allergens; diet from what it is
+swede,559,high,NEVO 2025/9.0: 559 Koolraap rauw; RIVM Portie-online v2026/2.1: Koolraap rauw; stuks middel doorsnede 20-22 cm met afval = 650 gram; plain food: none of the 14 allergens; diet from what it is
+white asparagus,9,high,NEVO 2025/9.0: 9 Asperge witte rauw; checkjebon 3de37e1 (2026-12-12): ah: AH Witte asperges 280 g; plain food: none of the 14 allergens; diet from what it is
+celery leaf,,,left out: no matching NEVO food found in the seed gap research
+pork loin,1418,high,NEVO 2025/9.0: 1418 Varkensfiletlappen rauw; plain food: none of the 14 allergens; diet from what it is
+braising steak,1412,high,NEVO 2025/9.0: 1412 Runderriblappen rauw; plain food: none of the 14 allergens; diet from what it is
+smoked mackerel,1586,high,NEVO 2025/9.0: 1586 Makreelfilet gerookt; Voedingscentrum: fish; crustaceans and molluscs by name (https://www.voedingscentrum.nl/encyclopedie/vis.aspx)
+teriyaki sauce,5471,medium,NEVO 2025/9.0: 5471 Saus wok- teriyaki; labels: usual recipe; NOT proven by a source: check the packet
+chilli powder,,,left out: no matching NEVO food found in the seed gap research
+white pepper,823,high,NEVO 2025/9.0: 823 Peper zwarte/witte; checkjebon 3de37e1 (2026-12-12): ah: Verstegen Witte peper gemalen 44 g; plain food: none of the 14 allergens; diet from what it is
+cinnamon stick,,,left out: no matching NEVO food found in the seed gap research
+kohlrabi,560,high,NEVO 2025/9.0: 560 Koolrabi rauw; RIVM Portie-online v2026/2.1: Koolrabi rauw; stuks middel met afval = 225 gram; plain food: none of the 14 allergens; diet from what it is
+romaine lettuce,3332,high,NEVO 2025/9.0: 3332 Sla romaine rauw; checkjebon 3de37e1 (2026-12-12): ah: AH Romaine sla 200 g; plain food: none of the 14 allergens; diet from what it is
+chicken drumstick,2090,high,NEVO 2025/9.0: 2090 Kip drumstick m vel rauw; plain food: none of the 14 allergens; diet from what it is
+red wine vinegar,2615,high,NEVO 2025/9.0: 2615 Azijn; checkjebon 3de37e1 (2026-12-12): ah: AH Biologisch Rode wijnazijn 250 ml; Voedingscentrum: sulphites occur in dried fruit; wine and lemon juice (https://voedingscentrum.nl/professionals/gezond-op-school/gezond-eten-op-de-basisschool/gezonde-schoollunch/voedselveiligheid-op-school.aspx)
+fresh yeast,950,high,NEVO 2025/9.0: 950 Gist vers; RIVM Portie-online v2026/2.1: Gist vers; blokje = 42 gram; plain food: none of the 14 allergens; diet from what it is
+filo pastry,3258,high,NEVO 2025/9.0: 3258 Filodeeg onbereid; RIVM Portie-online v2026/2.1: Filodeeg onbereid; vel = 22 gram; Voedingscentrum: grains and foods with gluten (https://www.voedingscentrum.nl/encyclopedie/gluten-en-het-glutenvrij-dieet.aspx)
+polenta,,,left out: no matching NEVO food found in the seed gap research
+white soft sugar,375,high,NEVO 2025/9.0: 375 Suiker basterd- witte; checkjebon 3de37e1 (2026-12-12): ah: Van Gilse Witte basterdsuiker 600 g; plain food: none of the 14 allergens; diet from what it is
+savoy cabbage,24,high,NEVO 2025/9.0: 24 Kool groene rauw; plain food: none of the 14 allergens; diet from what it is
+instant mashed potato,1455,low,NEVO 2025/9.0: 1455 Aardappelpureepoeder gem; labels: usual recipe; NOT proven by a source: check the packet
+salami,1152,low,NEVO 2025/9.0: 1152 Worst salami; checkjebon 3de37e1 (2026-12-12): ah: AH Salami 75 g; labels: usual recipe; NOT proven by a source: check the packet
+indonesian spice paste,2473,low,NEVO 2025/9.0: 2473 Pasta kruiden-/boemboe; checkjebon 3de37e1 (2026-12-12): ah: AH Boemboe rendang 95 g; labels: from the NEVO recipe
+sriracha sauce,,,left out: no matching NEVO food found in the seed gap research
+dutch chip sauce,465,low,NEVO 2025/9.0: 465 Saus frites- 25% olie; checkjebon 3de37e1 (2026-12-12): ah: Remia Fritessaus classic 300 ml; labels: usual recipe; NOT proven by a source: check the packet
+garlic sauce,2573,low,NEVO 2025/9.0: 2573 Saus knoflook- 20-<30% olie; checkjebon 3de37e1 (2026-12-12): ah: AH Knoflooksaus 300 ml; labels: usual recipe; NOT proven by a source: check the packet
+barbecue sauce,428,low,NEVO 2025/9.0: 428 Saus barbecue-; checkjebon 3de37e1 (2026-12-12): ah: AH Spicy BBQ saus 300 ml; labels: usual recipe; NOT proven by a source: check the packet
+gravy powder,,,left out: no matching NEVO food found in the seed gap research
+silverskin onions,144,low,NEVO 2025/9.0: 144 Ui zilver- zoetzuur glas; checkjebon 3de37e1 (2026-12-12): ah: AH Zilveruitjes zoetzuur 320 g; labels: usual recipe; NOT proven by a source: check the packet
+jalapeño pepper,2524,medium,NEVO 2025/9.0: 2524 Peper Spaanse rauw; plain food: none of the 14 allergens; diet from what it is
+passion fruit,1074,high,NEVO 2025/9.0: 1074 Passievrucht; RIVM Portie-online v2026/2.1: Passievrucht; stuks (zonder schil) = 8 gram; checkjebon 3de37e1 (2026-12-12): ah: AH Passievruchten zak 6 stuks; plain food: none of the 14 allergens; diet from what it is
+shawarma meat,3027,low,NEVO 2025/9.0: 3027 Shoarmavlees varkens- rauw; checkjebon 3de37e1 (2026-12-12): ah: AH Shoarma 500 g; labels: usual recipe; NOT proven by a source: check the packet
+burger patty,1435,low,NEVO 2025/9.0: 1435 Hamburger rauw; checkjebon 3de37e1 (2026-12-12): ah: AH Hamburgers 4 x 70 g; labels: usual recipe; NOT proven by a source: check the packet
+schnitzel,,,left out: no matching NEVO food found in the seed gap research
+spare ribs,3031,medium,NEVO 2025/9.0: 3031 Spareribs varkens- rauw; labels: usual recipe; NOT proven by a source: check the packet
+veal,3019,high,NEVO 2025/9.0: 3019 Kalfslappen mager rauw; plain food: none of the 14 allergens; diet from what it is
+filet americain,810,low,NEVO 2025/9.0: 810 Filet americain; checkjebon 3de37e1 (2026-12-12): ah: AH Filet americain 150 g; labels: usual recipe; NOT proven by a source: check the packet
+frankfurter,566,low,NEVO 2025/9.0: 566 Worst knak- blik/glas; checkjebon 3de37e1 (2026-12-12): ah: AH Knakworst 200 g; labels: usual recipe; NOT proven by a source: check the packet
+camembert cheese,556,high,NEVO 2025/9.0: 556 Kaas Camembert 45+; checkjebon 3de37e1 (2026-12-12): ah: AH Camembert 125 g; Voedingscentrum: the 14 allergens (https://www.voedingscentrum.nl/encyclopedie/allergenen.aspx)
+cheese spread,515,high,NEVO 2025/9.0: 515 Kaas smeer- volvet 48+; checkjebon 3de37e1 (2026-12-12): ah: AH Smeerkaas naturel 15+ 200 g; Voedingscentrum: the 14 allergens (https://www.voedingscentrum.nl/encyclopedie/allergenen.aspx)
+dutch crispbake,227,low,NEVO 2025/9.0: 227 Beschuit naturel; checkjebon 3de37e1 (2026-12-12): ah: AH Beschuit naturel 125 g; Voedingscentrum: grains and foods with gluten (https://www.voedingscentrum.nl/encyclopedie/gluten-en-het-glutenvrij-dieet.aspx)
+ciabatta,2789,medium,NEVO 2025/9.0: 2789 Tarwe ciabatta wit ongevuld; checkjebon 3de37e1 (2026-12-12): ah: AH Ciabatta 250 g; Voedingscentrum: bread: gluten; improvers often hold milk; egg or soy (https://www.voedingscentrum.nl/encyclopedie/brood.aspx)
+naan bread,,,left out: no matching NEVO food found in the seed gap research
+croissant,2801,medium,NEVO 2025/9.0: 2801 Croissant roomboter-; checkjebon 3de37e1 (2026-12-12): ah: AH Croissants 4 stuks; Voedingscentrum: grains and foods with gluten (https://www.voedingscentrum.nl/encyclopedie/gluten-en-het-glutenvrij-dieet.aspx)
+digestive-style biscuits,252,low,NEVO 2025/9.0: 252 Biscuit; checkjebon 3de37e1 (2026-12-12): ah: Verkade Maria 200 g; labels: usual recipe; NOT proven by a source: check the packet
+speculaas biscuits,,,left out: no matching NEVO food found in the seed gap research
+cornflakes,2081,medium,NEVO 2025/9.0: 2081 Ontbijtproduct Cornflakes; checkjebon 3de37e1 (2026-12-12): ah: AH Cornflakes 500 g; labels: usual recipe; NOT proven by a source: check the packet
+nori,,,left out: no matching NEVO food found in the seed gap research
+stir-fry oil,5041,low,NEVO 2025/9.0: 5041 Olie plantaardig gem; checkjebon 3de37e1 (2026-12-12): ah: Conimex Wokolie 0;5 l; labels: usual recipe; NOT proven by a source: check the packet
+curry ketchup,584,low,NEVO 2025/9.0: 584 Ketchup curry-; checkjebon 3de37e1 (2026-12-12): ah: Remia Curry saus 0;5 l; labels: usual recipe; NOT proven by a source: check the packet
+gherkin,131,low,NEVO 2025/9.0: 131 Augurk zuur; RIVM Portie-online v2026/2.1: Augurken tafelzuur glas; stuks middel lengte 10-11 cm zonder afval = 20 gram; checkjebon 3de37e1 (2026-12-12): ah: AH Augurken zuur 670 g; labels: usual recipe; NOT proven by a source: check the packet
+marshmallows,750,medium,NEVO 2025/9.0: 750 Marshmallows; checkjebon 3de37e1 (2026-12-12): ah: AH Bakfeest marshmallows mini 100 g; labels: usual recipe; NOT proven by a source: check the packet
+frozen raspberries,161,high,NEVO 2025/9.0: 161 Frambozen; checkjebon 3de37e1 (2026-12-12): ah: AH Zakje met frambozen 750 g; plain food: none of the 14 allergens; diet from what it is
+ice cubes,1885,high,NEVO 2025/9.0: 1885 Water gem; checkjebon 3de37e1 (2026-12-12): ah: AH IJsblokjes 1 kg; plain food: none of the 14 allergens; diet from what it is
+grapefruit,162,high,NEVO 2025/9.0: 162 Grapefruit; plain food: none of the 14 allergens; diet from what it is
+slavink,1431,low,NEVO 2025/9.0: 1431 Vink sla- rauw; checkjebon 3de37e1 (2026-12-12): ah: AH Slavink 200 g; labels: usual recipe; NOT proven by a source: check the packet
+diced ham,784,medium,NEVO 2025/9.0: 784 Ham achter-; checkjebon 3de37e1 (2026-12-12): ah: AH Hamblokjes 250 g; plain food: none of the 14 allergens; diet from what it is
+liver sausage,640,low,NEVO 2025/9.0: 640 Worst lever-; checkjebon 3de37e1 (2026-12-12): ah: AH Leverworst 150 g; labels: usual recipe; NOT proven by a source: check the packet
+trout fillet,,,left out: no matching NEVO food found in the seed gap research
+crab sticks,3252,low,NEVO 2025/9.0: 3252 Surimi; checkjebon 3de37e1 (2026-12-12): ah: AH Surimi sticks 250 g; labels: usual recipe; NOT proven by a source: check the packet
+falafel,5547,low,NEVO 2025/9.0: 5547 Falafel onbereid; checkjebon 3de37e1 (2026-12-12): ah: AH Terra Biologische falafel 200 g; labels: usual recipe; NOT proven by a source: check the packet
+evaporated milk,280,high,NEVO 2025/9.0: 280 Melk koffie- volle; checkjebon 3de37e1 (2026-12-12): ah: AH Halfvolle koffiemelk 465 ml; Voedingscentrum: the 14 allergens (https://www.voedingscentrum.nl/encyclopedie/allergenen.aspx)
+low-fat spread,2059,medium,NEVO 2025/9.0: 2059 Halvarine 40% vet <17 g verz vetz gezouten; checkjebon 3de37e1 (2026-12-12): ah: AH Halvarine 100% plantaardig 500 g; Voedingscentrum: margarine is not made from milk (https://www.voedingscentrum.nl/encyclopedie/roomboter.aspx)
+grana padano,,,left out: no matching NEVO food found in the seed gap research
+croutons,2528,medium,NEVO 2025/9.0: 2528 Croutons; checkjebon 3de37e1 (2026-12-12): ah: AH Naturel croutons 40 g; labels: from the NEVO recipe
+taco shells,,,left out: no matching NEVO food found in the seed gap research
+gnocchi,5418,low,NEVO 2025/9.0: 5418 Gnocchi onbereid; checkjebon 3de37e1 (2026-12-12): ah: AH Gnocchi 500 g; Voedingscentrum: grains and foods with gluten (https://www.voedingscentrum.nl/encyclopedie/gluten-en-het-glutenvrij-dieet.aspx)
+ravioli,,,left out: no matching NEVO food found in the seed gap research
+udon noodles,,,left out: no matching NEVO food found in the seed gap research
+spiced coconut and peanut,5498,high,NEVO 2025/9.0: 5498 Seroendeng; labels: from the NEVO recipe
+desiccated coconut,5497,low,NEVO 2025/9.0: 5497 Kokos geraspt gedroogd; Voedingscentrum: sulphites occur in dried fruit; wine and lemon juice (https://voedingscentrum.nl/professionals/gezond-op-school/gezond-eten-op-de-basisschool/gezonde-schoollunch/voedselveiligheid-op-school.aspx)
+salsa,,,left out: no matching NEVO food found in the seed gap research
+guacamole,5121,medium,NEVO 2025/9.0: 5121 Guacamole; checkjebon 3de37e1 (2026-12-12): ah: AH Guacamole 200 g; labels: from the NEVO recipe
+ras el hanout,,,left out: no matching NEVO food found in the seed gap research
+pancake mix,530,medium,NEVO 2025/9.0: 530 Bakmix voor pannenkoeken; checkjebon 3de37e1 (2026-12-12): ah: Koopmans Pannenkoekmeel kabouter 500 g; Voedingscentrum: grains and foods with gluten (https://www.voedingscentrum.nl/encyclopedie/gluten-en-het-glutenvrij-dieet.aspx)
+macadamia nuts,2844,high,NEVO 2025/9.0: 2844 Noten macadamia- ongezouten; Voedingscentrum: nuts; peanuts and seeds (https://www.voedingscentrum.nl/encyclopedie/noten.aspx)
+sherry,409,high,NEVO 2025/9.0: 409 Sherry; Voedingscentrum: sulphites occur in dried fruit; wine and lemon juice (https://voedingscentrum.nl/professionals/gezond-op-school/gezond-eten-op-de-basisschool/gezonde-schoollunch/voedselveiligheid-op-school.aspx)
+oyster mushrooms,,,left out: no matching NEVO food found in the seed gap research
+fresh pork sausage,1417,low,NEVO 2025/9.0: 1417 Varkensbraadworst rauw; checkjebon 3de37e1 (2026-12-12): ah: AH Braadworst 4 stuks 4 stuks; labels: usual recipe; NOT proven by a source: check the packet
+beef tartare,1415,high,NEVO 2025/9.0: 1415 Rundertartaar rauw; plain food: none of the 14 allergens; diet from what it is
+burrata,,,left out: no matching NEVO food found in the seed gap research
+pecorino,,,left out: no matching NEVO food found in the seed gap research
+hoisin sauce,,,left out: no matching NEVO food found in the seed gap research
+saffron,,,left out: no matching NEVO food found in the seed gap research
+mince seasoning,,,left out: no matching NEVO food found in the seed gap research
+chicken seasoning,,,left out: no matching NEVO food found in the seed gap research
+cornmeal,,,left out: no matching NEVO food found in the seed gap research
+marzipan,1256,medium,NEVO 2025/9.0: 1256 Marsepein; labels: from the NEVO recipe
+pizza base,1914,medium,NEVO 2025/9.0: 1914 Brooddeeg (bodem voor pizza/hartige taart) onbereid; checkjebon 3de37e1 (2026-12-12): ah: AH Pizzabodem houtoven 500 g; labels: from the NEVO recipe
+cognac,394,high,NEVO 2025/9.0: 394 Cognac; plain food: none of the 14 allergens; diet from what it is
+amaretto,1466,low,NEVO 2025/9.0: 1466 Likeur >25 vol% alc; Voedingscentrum: nuts; peanuts and seeds (https://www.voedingscentrum.nl/encyclopedie/noten.aspx)
+artichoke,1021,high,NEVO 2025/9.0: 1021 Artisjok rauw; plain food: none of the 14 allergens; diet from what it is
+artichoke hearts,3331,medium,NEVO 2025/9.0: 3331 Artisjokharten blik/glas; checkjebon 3de37e1 (2026-12-12): ah: AH Artisjokharten 390 g; plain food: none of the 14 allergens; diet from what it is
+garden cress,126,high,NEVO 2025/9.0: 126 Sterkers rauw; plain food: none of the 14 allergens; diet from what it is
+chicken wings,,,left out: no matching NEVO food found in the seed gap research
+pork neck,,,left out: no matching NEVO food found in the seed gap research
+diced beef for soup,1408,high,NEVO 2025/9.0: 1408 Runderpoulet rauw; plain food: none of the 14 allergens; diet from what it is
+gruyère cheese,722,high,NEVO 2025/9.0: 722 Kaas Gruyere; checkjebon 3de37e1 (2026-12-12): ah: AH Franse gruyere geraspt 130 g; Voedingscentrum: the 14 allergens (https://www.voedingscentrum.nl/encyclopedie/allergenen.aspx)
+galangal,,,left out: no matching NEVO food found in the seed gap research
+garam masala,,,left out: no matching NEVO food found in the seed gap research
+poppy seeds,2805,high,NEVO 2025/9.0: 2805 Maanzaad; checkjebon 3de37e1 (2026-12-12): ah: Verstegen Maanzaad 54 g; Voedingscentrum: nuts; peanuts and seeds (https://www.voedingscentrum.nl/encyclopedie/noten.aspx)
+horseradish,1891,medium,NEVO 2025/9.0: 1891 Mierikswortel rauw; checkjebon 3de37e1 (2026-12-12): ah: Kühne Mierikswortel 140 g; labels: usual recipe; NOT proven by a source: check the packet
+bamboo shoots,1187,high,NEVO 2025/9.0: 1187 Bamboespruiten blik/glas; checkjebon 3de37e1 (2026-12-12): ah: Valle del sole Bamboescheuten 227 g; plain food: none of the 14 allergens; diet from what it is
+roasted peppers,,,left out: no matching NEVO food found in the seed gap research
+brazil nuts,203,high,NEVO 2025/9.0: 203 Noten para- ongezouten; checkjebon 3de37e1 (2026-12-12): ah: AH Terra Ongebrande paranoten 200 g; Voedingscentrum: nuts; peanuts and seeds (https://www.voedingscentrum.nl/encyclopedie/noten.aspx)
+hemp seeds,3446,high,NEVO 2025/9.0: 3446 Hennepzaad; checkjebon 3de37e1 (2026-12-12): ah: AH Biologisch Hennepzaad 250 g; plain food: none of the 14 allergens; diet from what it is
+savoury shortcrust pastry,,,left out: no matching NEVO food found in the seed gap research
+shiitake mushrooms,,,left out: no matching NEVO food found in the seed gap research
+portobello mushroom,,,left out: no matching NEVO food found in the seed gap research
+tilapia fillet,2299,high,NEVO 2025/9.0: 2299 Tilapia rauw; plain food: none of the 14 allergens; diet from what it is
+squid,1098,high,NEVO 2025/9.0: 1098 Inktvis rauw; Voedingscentrum: fish; crustaceans and molluscs by name (https://www.voedingscentrum.nl/encyclopedie/vis.aspx)
+green curry paste,,,left out: no matching NEVO food found in the seed gap research
+fennel seeds,,,left out: no matching NEVO food found in the seed gap research
+star anise,,,left out: no matching NEVO food found in the seed gap research
+juniper berries,,,left out: no matching NEVO food found in the seed gap research
+hot pepper sauce,,,left out: no matching NEVO food found in the seed gap research
+white spelt flour,5576,high,NEVO 2025/9.0: 5576 Bloem spelt-; checkjebon 3de37e1 (2026-12-12): ah: AH Biologisch Speltbloem 1 kg; Voedingscentrum: grains and foods with gluten (https://www.voedingscentrum.nl/encyclopedie/gluten-en-het-glutenvrij-dieet.aspx)
+chervil,831,high,NEVO 2025/9.0: 831 Kervel vers; plain food: none of the 14 allergens; diet from what it is
+nectarine,1812,high,NEVO 2025/9.0: 1812 Nectarine; RIVM Portie-online v2026/2.1: Nectarine; stuks middel 5;5-6;5 cm (met schil; zonder pit) = 115 gram; plain food: none of the 14 allergens; diet from what it is
+brown shrimps,348,high,NEVO 2025/9.0: 348 Garnalen Hollandse gekookt; checkjebon 3de37e1 (2026-12-12): ah: AH Hollandse garnalen 100 g; Voedingscentrum: fish; crustaceans and molluscs by name (https://www.voedingscentrum.nl/encyclopedie/vis.aspx)
+seitan,1458,medium,NEVO 2025/9.0: 1458 Seitan gekruid; checkjebon 3de37e1 (2026-12-12): ah: Smaakt Seitan naturel 350 g; Voedingscentrum: grains and foods with gluten (https://www.voedingscentrum.nl/encyclopedie/gluten-en-het-glutenvrij-dieet.aspx)
+yellow curry paste,,,left out: no matching NEVO food found in the seed gap research
+five-spice powder,,,left out: no matching NEVO food found in the seed gap research
+vanilla flavouring,,,left out: no matching NEVO food found in the seed gap research
+smoked beef,340,medium,NEVO 2025/9.0: 340 Runderrookvlees; checkjebon 3de37e1 (2026-12-12): ah: AH Runder rookvlees 100 g; plain food: none of the 14 allergens; diet from what it is
+emmental,724,high,NEVO 2025/9.0: 724 Kaas Emmentaler; Voedingscentrum: the 14 allergens (https://www.voedingscentrum.nl/encyclopedie/allergenen.aspx)
+agar agar,1898,high,NEVO 2025/9.0: 1898 Zeewier agar agar gedroogd; plain food: none of the 14 allergens; diet from what it is
+dried cranberries,2890,medium,NEVO 2025/9.0: 2890 Cranberry gedroogd gezoet; labels: usual recipe; NOT proven by a source: check the packet
+dried figs,193,medium,NEVO 2025/9.0: 193 Vijgen gedroogd; Voedingscentrum: sulphites occur in dried fruit; wine and lemon juice (https://voedingscentrum.nl/professionals/gezond-op-school/gezond-eten-op-de-basisschool/gezonde-schoollunch/voedselveiligheid-op-school.aspx)
+purslane,561,high,NEVO 2025/9.0: 561 Postelein rauw; plain food: none of the 14 allergens; diet from what it is
+black salsify,45,high,NEVO 2025/9.0: 45 Schorseneren rauw; plain food: none of the 14 allergens; diet from what it is
+daikon,,,left out: no matching NEVO food found in the seed gap research
+dried rosemary,1231,high,NEVO 2025/9.0: 1231 Rozemarijn gedroogd; plain food: none of the 14 allergens; diet from what it is
+dried parsley,,,left out: no matching NEVO food found in the seed gap research
+fish stock cube,429,medium,NEVO 2025/9.0: 429 Bouillonblokje; labels: usual recipe; NOT proven by a source: check the packet
+turnip greens,,,left out: no matching NEVO food found in the seed gap research
+chard,563,high,NEVO 2025/9.0: 563 Snijbiet rauw; plain food: none of the 14 allergens; diet from what it is

@@ -16,8 +16,11 @@ public static class ImportDraftBuilder
     /// <param name="recipe">What the page or the text gave.</param>
     /// <param name="catalogue">The catalogue the ingredient names match.</param>
     /// <param name="gramsPerCup">Grams in a cup per ingredient id; may be empty.</param>
+    /// <param name="appLanguage">The language the app shows, which the editor takes when the recipe's text does not decide.</param>
+    /// <param name="pickedLanguage">The language the member picked for the recipe, or null to read it from the recipe.</param>
     public static ImportDraft Build(
-        ImportedRecipe recipe, IReadOnlyList<IngredientName> catalogue, IReadOnlyDictionary<int, int> gramsPerCup)
+        ImportedRecipe recipe, IReadOnlyList<IngredientName> catalogue, IReadOnlyDictionary<int, int> gramsPerCup,
+        string appLanguage, string? pickedLanguage = null)
     {
         var cut = 0;
         string Fit(string? text, int max, bool oneLine)
@@ -31,7 +34,8 @@ public static class ImportDraftBuilder
             return value[..end].TrimEnd();
         }
 
-        var parser = new IngredientLineParser(catalogue, gramsPerCup);
+        var draftLanguage = pickedLanguage ?? DraftLanguage(recipe);
+        var parser = new IngredientLineParser(catalogue, gramsPerCup, draftLanguage ?? appLanguage);
         var lines = new List<ImportDraftLine>();
         var converted = 0;
         foreach (var imported in recipe.Ingredients.Where(line => LineScan.StripBullets(line.Text).Length > 0))
@@ -94,7 +98,7 @@ public static class ImportDraftBuilder
             lines,
             steps,
             new ImportReport(lines.Count, steps.Count, converted, cut),
-            DraftLanguage(recipe));
+            draftLanguage);
     }
 
     // The page's own word first, then a guess from the text. Null when neither decides: the editor takes the app's language.

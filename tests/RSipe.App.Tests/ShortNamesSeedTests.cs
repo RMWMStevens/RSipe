@@ -101,7 +101,13 @@ public sealed class ShortNamesSeedTests
         var stored = await factory.WithDatabaseAsync(database =>
             database.Ingredients.Where(ingredient => ingredient.ShortNames != null).ToDictionaryAsync(ingredient => ingredient.NameEnNormalized!, ingredient => ingredient.ShortNames!, TestContext.Current.CancellationToken));
 
-        Assert.Equal(Rows.ToDictionary(row => row.NameEnNormalized, row => row.Stored), stored);
+        // The first file, with the whole lists AddDutchIngredients writes on top.
+        var expected = Rows.ToDictionary(row => row.NameEnNormalized, row => row.Stored);
+        foreach (var row in ShortNamesSeed.Read(ShortNamesSeed.Dutch))
+        {
+            expected[row.NameEnNormalized] = row.Stored;
+        }
+        Assert.Equal(expected, stored);
     }
 
     [Theory]

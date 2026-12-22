@@ -17,6 +17,9 @@ public static class GramsPerCupSeed
     /// <summary>The seed file the migration <c>AddGramsPerCup</c> uses.</summary>
     public const string First = "20261210-grams-per-cup.csv";
 
+    /// <summary>The seed file the migration <c>AddDutchIngredients</c> uses: cup weights of new and older rows.</summary>
+    public const string Dutch = "20261222-dutch-grams-per-cup.csv";
+
     private const string Header = "name_en,grams_per_cup,source";
 
     /// <summary>Sets the grams per cup of each ingredient named in the embedded file <paramref name="fileName"/>.</summary>

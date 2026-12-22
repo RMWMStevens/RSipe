@@ -48,7 +48,8 @@ public sealed class GramsPerCupSeedTests
         var stored = await factory.WithDatabaseAsync(database =>
             database.Ingredients.Where(ingredient => ingredient.GramsPerCup != null).ToDictionaryAsync(ingredient => ingredient.NameEnNormalized!, ingredient => ingredient.GramsPerCup!.Value, TestContext.Current.CancellationToken));
 
-        Assert.Equal(Rows.ToDictionary(row => row.NameEnNormalized, row => row.Grams), stored);
+        // The first file, with what AddDutchIngredients writes on top.
+        Assert.Equal(Rows.Concat(GramsPerCupSeed.Read(GramsPerCupSeed.Dutch)).ToDictionary(row => row.NameEnNormalized, row => row.Grams), stored);
     }
 
     [Theory]

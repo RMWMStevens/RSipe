@@ -13,7 +13,7 @@ public sealed class SharePageLabelsAndLanguageTests : SharePageBase
 
         // The satay holds chicken thigh (meat), and kecap manis (gluten, soybeans).
         Assert.Contains("<div class=\"label-row\" role=\"group\" aria-label=\"Diet and allergens\">", html, StringComparison.Ordinal);
-        Assert.Matches("<li class=\"label-chip label-diet\"><svg [^>]*aria-hidden=\"true\"><path d=\"[^\"]+\"/></svg> Meat</li>", html);
+        Assert.Matches("<li class=\"label-chip label-diet\"><svg [^>]*aria-hidden=\"true\"><path d=\"[^\"]+\"/></svg> Not vegetarian</li>", html);
         Assert.Matches("<li class=\"label-chip\"><svg [^>]*aria-hidden=\"true\"><path d=\"[^\"]+\"/></svg> Gluten</li>", html);
         Assert.Matches("<li class=\"label-chip\"><svg [^>]*aria-hidden=\"true\"><path d=\"[^\"]+\"/></svg> Soybeans</li>", html);
         Assert.DoesNotContain("Not known yet", html, StringComparison.Ordinal);
@@ -26,7 +26,7 @@ public sealed class SharePageLabelsAndLanguageTests : SharePageBase
         var html = await PageAsync("nl");
 
         Assert.Contains("aria-label=\"Dieet en allergenen\"", html, StringComparison.Ordinal);
-        Assert.Contains(" Vlees</li>", html, StringComparison.Ordinal);
+        Assert.Contains(" Niet vegetarisch</li>", html, StringComparison.Ordinal);
         Assert.Contains(" Soja</li>", html, StringComparison.Ordinal);
         Assert.Contains(" Gluten</li>", html, StringComparison.Ordinal);
     }

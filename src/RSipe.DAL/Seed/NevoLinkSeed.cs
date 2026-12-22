@@ -32,6 +32,9 @@ public static class NevoLinkSeed
     /// </summary>
     public const string Additions = "20261219-nevo-additions-links.csv";
 
+    /// <summary>The seed file the migration <c>AddDutchIngredients</c> uses for the links of the ingredients it adds (<see cref="IngredientSeed.Dutch"/>).</summary>
+    public const string Dutch = "20261222-dutch-links.csv";
+
     /// <summary>The start of the note of a row that has no NEVO food.</summary>
     public const string LeftOut = "left out:";
 

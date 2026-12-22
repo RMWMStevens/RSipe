@@ -210,5 +210,6 @@ public sealed class ImportApiTests : IAsyncLifetime
         Assert.DoesNotContain(Enum.GetNames<Unit>(), name => name is "Cup" or "Ounce" or "Pound" or "FluidOunce");
     }
 
-    private static int GramsPerCupSeedCount => RSipe.DAL.Seed.GramsPerCupSeed.Read(RSipe.DAL.Seed.GramsPerCupSeed.First).Count;
+    private static int GramsPerCupSeedCount =>
+        RSipe.DAL.Seed.GramsPerCupSeed.Read(RSipe.DAL.Seed.GramsPerCupSeed.First).Count + RSipe.DAL.Seed.GramsPerCupSeed.Read(RSipe.DAL.Seed.GramsPerCupSeed.Dutch).Count;
 }

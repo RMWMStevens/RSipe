@@ -68,7 +68,7 @@ else
                 <li @key="line">
                     @if (_editing == number && _form is not null)
                     {
-                        <IngredientForm Line="_form" Catalogue="_catalogue" Title="@Text["ChangeLine"]"
+                        <IngredientForm Line="_form" Catalogue="_catalogue" Language="@Draft.Language" Title="@Text["ChangeLine"]"
                                         CanMoveUp="number > 0" CanMoveDown="number < Draft.Lines.Count - 1"
                                         OnSave="SaveLine" OnCancel="LeaveForm" OnMoveUp="() => Move(number, -1)" OnMoveDown="() => Move(number, 1)"
                                         OnRemove="() => Remove(number)" />
@@ -101,7 +101,7 @@ else
 
     @if (_adding && _form is not null)
     {
-        <IngredientForm Line="_form" Catalogue="_catalogue" IsNew="true"
+        <IngredientForm Line="_form" Catalogue="_catalogue" Language="@Draft.Language" IsNew="true"
                         Title="@(_form.Section is { } section ? Text["AddLineTo", section] : Text["AddLine"])"
                         OnSave="SaveLine" OnCancel="LeaveForm" />
     }

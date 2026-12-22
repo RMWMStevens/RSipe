@@ -9,7 +9,8 @@ namespace RSipe.Lib.Import;
 /// Reads one ingredient line such as "1 1/2 cups plain flour, sifted": amount, unit, ingredient and
 /// note. It matches the name exactly (ignoring case, accents, and singular or plural, in either
 /// language) with the catalogue, or with a short name that only one ingredient has, turns US units into metric ones and keeps what it can't read as a
-/// name for the author to check. One parser serves every way of importing.
+/// name for the author to check. A word such as "can" or "pak" is a count and goes into the note. "paprika" follows
+/// <see cref="PaprikaWord"/>. One parser serves every way of importing.
 /// </summary>
 public sealed class IngredientLineParser
 {
@@ -21,16 +22,21 @@ public sealed class IngredientLineParser
         ("all-purpose flour", "plain flour"),
         ("all purpose flour", "plain flour"),
         ("confectioners' sugar", "icing sugar"),
+        // "yogurt" is a short word of yoghurt and of Greek yoghurt, so the short words alone find neither.
+        ("yogurt", "yoghurt"),
     ];
 
     private readonly Dictionary<string, IngredientName> _byName = new(StringComparer.Ordinal);
     private readonly IReadOnlyDictionary<int, int> _gramsPerCup;
+    private readonly string? _language;
 
     /// <param name="catalogue">The ingredients a name can match.</param>
     /// <param name="gramsPerCup">The grams in a cup of an ingredient, by ingredient id; may be empty.</param>
-    public IngredientLineParser(IReadOnlyList<IngredientName> catalogue, IReadOnlyDictionary<int, int> gramsPerCup)
+    /// <param name="language">The language of the recipe.</param>
+    public IngredientLineParser(IReadOnlyList<IngredientName> catalogue, IReadOnlyDictionary<int, int> gramsPerCup, string? language)
     {
         _gramsPerCup = gramsPerCup;
+        _language = language;
         foreach (var ingredient in catalogue)
         {
             foreach (var name in new[] { ingredient.NameNl, ingredient.PluralNl, ingredient.NameEn, ingredient.PluralEn })
@@ -117,8 +123,13 @@ public sealed class IngredientLineParser
         // amount goes: without an amount nothing converts, so the word goes into the note and the line keeps
         // no unit.
         var gapUnitWord = "";
+        // A word such as "can": the line is a count, and the word goes into the note.
+        var countWord = "";
+        var check = false;
         // A stick of anything but butter ("1 stick cinnamon") is a count: the word stays in the name.
-        if (TryReadUnit(text, index, amount is null && !gapInAmount, out var unitEnd, out var word)
+        // A line whose whole name is a catalogue name keeps its first word: "1 pak choi" is pak choi.
+        if (!StartsWithKnownName(text, index)
+            && TryReadUnit(text, index, amount is null && !gapInAmount, out var unitEnd, out var word)
             && (word.Us != UsUnit.StickOfButter || MentionsButter(text[unitEnd..])))
         {
             if (gapInAmount && (word.Us != UsUnit.None || word.Factor != 1m))
@@ -129,6 +140,12 @@ public sealed class IngredientLineParser
             else
             {
                 (unit, factor, us) = (word.Unit, word.Factor, word.Us);
+                if (word.InNote)
+                {
+                    countWord = text[index..unitEnd].Trim().Split(' ')[^1];
+                    check = word.Check;
+                }
+
                 if (!gapInAmount)
                 {
                     amount ??= 1m;
@@ -149,7 +166,17 @@ public sealed class IngredientLineParser
         if (name.Length == 0 || LooksLikeLeftoverAmount(name))
             return Unread(text);
 
-        _byName.TryGetValue(TextNormalizer.Normalize(name), out var ingredient);
+        var normalized = TextNormalizer.Normalize(name);
+        var wanted = PaprikaWord.Lookup(normalized, unit, amount is not null && countWord.Length == 0, _language);
+        if (!_byName.TryGetValue(wanted, out var ingredient))
+        {
+            _byName.TryGetValue(normalized, out ingredient);
+        }
+
+        if (countWord.Length > 0)
+        {
+            note = note.Length == 0 ? countWord : countWord + ", " + note;
+        }
 
         var converted = us != UsUnit.None;
         UkValue? uk = null;
@@ -171,7 +198,7 @@ public sealed class IngredientLineParser
             return Unread(text);
 
         return new ParsedLine(amount, unit, ingredient, ingredient is null ? name : "",
-            gapInAmount ? GapNote(note, gapUnitWord) : note, ToCheck: Gaps.HasGap(text) || uk is not null, converted, uk);
+            gapInAmount ? GapNote(note, gapUnitWord) : note, ToCheck: Gaps.HasGap(text) || uk is not null || check, converted, uk);
     }
 
     // The gap that stood where the amount stands, kept visible in the note, with the unit word when that
@@ -274,6 +301,10 @@ public sealed class IngredientLineParser
         var (name, _) = SplitNote(text);
         return _byName.ContainsKey(TextNormalizer.Normalize(name));
     }
+
+    // Whether the text from start, with or without "a" or "een" before it, is exactly the name of a catalogue ingredient.
+    private bool StartsWithKnownName(string text, int start) =>
+        IsKnownName(text[start..]) || TryReadArticle(text, start, out var after) && IsKnownName(text[after..]);
 
     // UK lines give a second amount in another unit: "250g/9oz plain flour", "300ml/½ pint double cream".
     // Returns where the line goes on after "/9oz", or end when there is no such part.

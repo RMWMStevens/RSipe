@@ -223,7 +223,7 @@
     <value>Pescotarisch</value>
   </data>
   <data name="LabelDietMeat" xml:space="preserve">
-    <value>Vlees</value>
+    <value>Niet vegetarisch</value>
   </data>
   <data name="LabelsNoAllergens" xml:space="preserve">
     <value>Geen allergenen vermeld</value>

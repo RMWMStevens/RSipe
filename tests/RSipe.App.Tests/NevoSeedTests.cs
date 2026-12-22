@@ -120,15 +120,15 @@ public sealed class NevoSeedTests
         Assert.Equal(Foods.Select(food => (food.Code, food.NameNl, food.NameEn, food.Kcal, food.Protein, food.Carbohydrate, food.Fat)),
             stored.Item1.Select(food => (food.Code, food.NameNl, food.NameEn, food.Kcal, food.Protein, food.Carbohydrate, food.Fat)));
 
-        // The first files, then the fixes of FixNevoLinks on top, then what AddNevoAdditions writes.
+        // The first files, then the fixes of FixNevoLinks on top, then what AddNevoAdditions and AddDutchIngredients write.
         var links = Links.ToDictionary(row => row.NameEnNormalized, row => row.Code);
-        foreach (var link in LinkFixes.Concat(NevoLinkSeed.Read(NevoLinkSeed.MinceFix)).Concat(NevoLinkSeed.Read(NevoLinkSeed.Additions)))
+        foreach (var link in LinkFixes.Concat(NevoLinkSeed.Read(NevoLinkSeed.MinceFix)).Concat(NevoLinkSeed.Read(NevoLinkSeed.Additions)).Concat(NevoLinkSeed.Read(NevoLinkSeed.Dutch)))
         {
             links[link.NameEnNormalized] = link.Code;
         }
 
         var pieces = Pieces.ToDictionary(row => row.NameEnNormalized, row => row.Grams);
-        foreach (var piece in PieceFixes.Concat(GramsPerPieceSeed.Read(GramsPerPieceSeed.Additions)))
+        foreach (var piece in PieceFixes.Concat(GramsPerPieceSeed.Read(GramsPerPieceSeed.Additions)).Concat(GramsPerPieceSeed.Read(GramsPerPieceSeed.Dutch)))
         {
             pieces[piece.NameEnNormalized] = piece.Grams;
         }

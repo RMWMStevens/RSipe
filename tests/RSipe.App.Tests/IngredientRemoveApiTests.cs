@@ -340,9 +340,9 @@ public sealed class IngredientRemoveApiTests : IAsyncLifetime
     {
         await _app.AddRecipeUsingAsync(_boId, "Soup", _typo, ["Chop the lovaje."]);
         await _admin.RemoveAsync(_typo, _lovage);
-        var chervil = await _app.AddIngredientAsync("kervel", "chervil", verified: true);
+        var goutweed = await _app.AddIngredientAsync("zevenblad", "goutweed", verified: true);
 
-        var response = await _admin.ChangeAsync(chervil, IngredientAdminKit.Save(nameNl: "kervel", nameEn: "Lovaje"));
+        var response = await _admin.ChangeAsync(goutweed, IngredientAdminKit.Save(nameNl: "zevenblad", nameEn: "Lovaje"));
 
         Assert.Equal(HttpStatusCode.OK, response.StatusCode);
         var record = await InDatabaseAsync(database => database.RemovedIngredients.SingleAsync(row => row.OldId == _typo, Token));
@@ -353,21 +353,21 @@ public sealed class IngredientRemoveApiTests : IAsyncLifetime
     public async Task Remove_InUse_ANameBothSlotsHave_GivesEachRecipeTheWordOfItsOwnLanguage()
     {
         var old = await _app.AddIngredientAsync("kardoen", "kardoen");
-        var chard = await _app.AddIngredientAsync("snijbiet", "chard", verified: true);
+        var yarrow = await _app.AddIngredientAsync("duizendblad", "yarrow", verified: true);
         var english = await _app.AddRecipeUsingAsync(_boId, "Steam", old, ["Steam the kardoen."], language: "en");
         var dutch = await _app.AddRecipeUsingAsync(_boId, "Stoom", old, ["Stoom de kardoen."], language: "nl");
 
-        Assert.Equal(HttpStatusCode.NoContent, (await _admin.RemoveAsync(old, chard)).StatusCode);
+        Assert.Equal(HttpStatusCode.NoContent, (await _admin.RemoveAsync(old, yarrow)).StatusCode);
 
         var steps = await InDatabaseAsync(database => database.Set<Step>().ToDictionaryAsync(step => step.RecipeId, step => step.Text, Token));
-        Assert.Equal(("Steam the chard.", "Stoom de snijbiet."), (steps[english], steps[dutch]));
+        Assert.Equal(("Steam the yarrow.", "Stoom de duizendblad."), (steps[english], steps[dutch]));
     }
 
     [Fact]
     public async Task Remove_InUse_ANameBothSlotsHave_ASwapInAContributionTakesTheContributionsLanguage()
     {
         var old = await _app.AddIngredientAsync("kardoen", "kardoen");
-        var chard = await _app.AddIngredientAsync("snijbiet", "chard", verified: true);
+        var yarrow = await _app.AddIngredientAsync("duizendblad", "yarrow", verified: true);
         var recipe = await _app.AddRecipeUsingAsync(_boId, "Steam", old, ["Steam the kardoen."], language: "en");
         var contribution = await _app.AddContributionAsync(recipe, _cyId, _rice, old, "Steam the kardoen.", "Stoom de kardoen.");
         await InDatabaseAsync(async database =>
@@ -377,10 +377,10 @@ public sealed class IngredientRemoveApiTests : IAsyncLifetime
             return 0;
         });
 
-        Assert.Equal(HttpStatusCode.NoContent, (await _admin.RemoveAsync(old, chard)).StatusCode);
+        Assert.Equal(HttpStatusCode.NoContent, (await _admin.RemoveAsync(old, yarrow)).StatusCode);
 
         var step = await InDatabaseAsync(database => database.Set<ContributionStep>().SingleAsync(Token));
-        Assert.Equal(("Stoom de snijbiet.", "Steam the chard."), (step.Text, step.WasText));
+        Assert.Equal(("Stoom de duizendblad.", "Steam the yarrow."), (step.Text, step.WasText));
     }
 
     [Fact]

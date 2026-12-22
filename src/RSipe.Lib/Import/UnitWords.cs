@@ -48,6 +48,29 @@ internal static class UnitWords
         Add("pt pint pints", Unit.Millilitre, 1m, UsUnit.Pint);
         Add("qt quart quarts", Unit.Millilitre, 1m, UsUnit.Quart);
         Add("gal gallon gallons", Unit.Millilitre, 1m, UsUnit.Gallon);
+        Add("mespunt mespunten mespuntje mespuntjes", Unit.Pinch);
+        Add("kopje kopjes", Unit.Millilitre, 125m);
+        Add("glas glazen glass glasses", Unit.Millilitre, 200m);
+        Add("mok mokken mug mugs", Unit.Millilitre, 250m);
+        Add("scheutje scheutjes", Unit.Millilitre, 10m);
+
+        void Count(string names, bool check = false)
+        {
+            foreach (var name in names.Split(' '))
+            {
+                words[name] = new UnitWord(Unit.None, 1m, UsUnit.None, InNote: true, check);
+            }
+        }
+
+        Count("blik blikken blikje blikjes tin tins can cans");
+        Count("zakje zakjes sachet sachets");
+        Count("krop kroppen stronk stronken");
+        Count("takje takjes sprig sprigs");
+        Count("bosje bosjes bunch bunches");
+        Count("handje handjes handful handfuls");
+        // "head" is the English of "struik" too, so it is checked like it.
+        Count("pak pakken pakje pakjes pack packs packet packets struik struiken head heads", check: true);
+        Count("plak plakken plakje plakjes slice slices blad bladen bladeren blaadje blaadjes leaf leaves", check: true);
         return words;
     }
 }

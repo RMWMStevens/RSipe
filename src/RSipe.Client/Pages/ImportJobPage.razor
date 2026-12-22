@@ -95,7 +95,8 @@ else
             return;
         }
 
-        var draft = ImportDraftBuilder.Build(recipe, catalogue.Value!, grams.Value!.ToDictionary(value => value.IngredientId, value => value.Grams));
+        var draft = ImportDraftBuilder.Build(
+            recipe, catalogue.Value!, grams.Value!.ToDictionary(value => value.IngredientId, value => value.Grams), RecipeText.Language);
         Editor.StartImported(draft, Id);
         // The card on Home is the entry before this one: the draft takes this entry's place, so Back from it leaves for Home.
         Navigation.BackOrReplace("recipes/new");

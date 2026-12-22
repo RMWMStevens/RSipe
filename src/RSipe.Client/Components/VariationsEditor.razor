@@ -53,7 +53,7 @@
                             @if (_editing == change && _form is not null)
                             {
                                 @SectionPick()
-                                <IngredientForm Line="_form" Catalogue="Catalogue" Movable="false" Title="@FormTitle(change.Kind, change.From)"
+                                <IngredientForm Line="_form" Catalogue="Catalogue" Language="@Draft.Language" Movable="false" Title="@FormTitle(change.Kind, change.From)"
                                                 OnSave="SaveLine" OnCancel="LeaveForm" OnRemove="() => RemoveChange(variation, change)" />
                             }
                             else if (change.Kind == VariationChangeKind.LeaveOut)
@@ -116,7 +116,7 @@
             else if (_active == variation && _form is not null && _editing is null)
             {
                 @SectionPick()
-                <IngredientForm Line="_form" Catalogue="Catalogue" IsNew="true" Movable="false" Title="@FormTitle(_kind, _pending)" OnSave="SaveLine" OnCancel="LeaveForm" />
+                <IngredientForm Line="_form" Catalogue="Catalogue" Language="@Draft.Language" IsNew="true" Movable="false" Title="@FormTitle(_kind, _pending)" OnSave="SaveLine" OnCancel="LeaveForm" />
             }
             else if (!IsOpen)
             {

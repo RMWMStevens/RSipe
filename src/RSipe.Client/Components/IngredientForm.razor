@@ -21,7 +21,7 @@
             <label class="field-label" for="unit">@Text["UnitField"]</label>
             @* No @bind on an enum: its converter pulls System.ComponentModel.TypeConverter into the download. *@
             <select id="unit" class="input" value="@Line.Unit.ToString()"
-                    @onchange="change => Line.Unit = Enum.TryParse<Unit>(change.Value?.ToString(), out var unit) ? unit : Line.Unit">
+                    @onchange="OnUnit">
                 @foreach (var unit in Units)
                 {
                     <option value="@unit">@RecipeText.UnitChoice(Text, unit)</option>
@@ -117,6 +117,10 @@
     [Parameter, EditorRequired]
     public string Title { get; set; } = default!;
 
+    /// <summary>The language of the recipe: it decides what a typed "paprika" is.</summary>
+    [Parameter, EditorRequired]
+    public string? Language { get; set; }
+
     [Parameter]
     public bool IsNew { get; set; }
 
@@ -193,6 +197,17 @@
         _open = _query.Trim().Length > 0;
     }
 
+    private void OnUnit(ChangeEventArgs change)
+    {
+        Line.Unit = Enum.TryParse<Unit>(change.Value?.ToString(), out var unit) ? unit : Line.Unit;
+        // The unit can change what a typed "paprika" is, so the list follows it.
+        if (_open)
+        {
+            _options = Suggest(_query);
+            _active = 0;
+        }
+    }
+
     private void OnKey(KeyboardEventArgs key)
     {
         if (!Open)
@@ -232,22 +247,41 @@
         _open = false;
     }
 
-    // Catalogue names in either language that match: the same name first, then names that start
-    // with the text, then names that hold it. A new ingredient is offered unless one is the same.
+    // The catalogue ingredients that match (IngredientMatch), with the one a typed "paprika" stands for on top. A new
+    // ingredient is offered unless one has the same name.
     private List<Option> Suggest(string query)
     {
         if (TextNormalizer.Normalize(query).Length == 0)
             return [];
 
-        var options = IngredientMatch.Find(Catalogue, query, Label, out var same)
-            .Select(ingredient => new Option(ingredient, Label(ingredient)))
-            .ToList();
+        var found = IngredientMatch.Find(Catalogue, query, Label, out var same).ToList();
+        var wanted = TextNormalizer.Normalize(query);
+        if (Paprika(wanted) is { } meant)
+        {
+            found.Remove(meant);
+            found.Insert(0, meant);
+        }
+
+        var options = found.Select(ingredient => new Option(ingredient, Label(ingredient))).ToList();
         if (!same)
         {
             options.Add(new Option(null, ""));
         }
         return options;
     }
+
+    // The vegetable or the spice a typed "paprika" stands for (PaprikaWord), or null for another word.
+    private IngredientName? Paprika(string typed)
+    {
+        var hasAmount = AmountText.TryParse(Line.AmountText, out _);
+        var wanted = PaprikaWord.Lookup(typed, Line.Unit, hasAmount, Language);
+        return wanted == typed ? null : Named(wanted);
+    }
+
+    // The catalogue ingredient with this normalized name, in either language.
+    private IngredientName? Named(string wanted) => Catalogue.FirstOrDefault(ingredient =>
+        (ingredient.NameNl is { } dutch && TextNormalizer.Normalize(dutch) == wanted) ||
+        (ingredient.NameEn is { } english && TextNormalizer.Normalize(english) == wanted));
 
     private async Task SaveAsync()
     {
@@ -270,9 +304,7 @@
         {
             // A typed name that is the same as a catalogue name takes that ingredient.
             var wanted = TextNormalizer.Normalize(_query);
-            Line.Ingredient = Catalogue.FirstOrDefault(ingredient =>
-                (ingredient.NameNl is { } dutch && TextNormalizer.Normalize(dutch) == wanted) ||
-                (ingredient.NameEn is { } english && TextNormalizer.Normalize(english) == wanted));
+            Line.Ingredient = Paprika(wanted) ?? Named(wanted);
             Line.NewName = _query.Trim();
             if (Line.Ingredient is null && wanted.Length == 0)
             {

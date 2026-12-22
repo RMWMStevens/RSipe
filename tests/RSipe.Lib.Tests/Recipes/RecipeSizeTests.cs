@@ -119,7 +119,7 @@ public sealed class RecipeSizeTests
         var imported = new ImportedRecipe(
             new string('é', 200), new string('é', 3000), 4, 60, new string('é', 200), "https://example.com/" + new string('é', 600), lines, steps);
 
-        var draft = ImportDraftBuilder.Build(imported, [], new Dictionary<int, int>());
+        var draft = ImportDraftBuilder.Build(imported, [], new Dictionary<int, int>(), "en");
         var save = SaveOf(draft);
 
         // The test is a real worst case: every field is at its limit.

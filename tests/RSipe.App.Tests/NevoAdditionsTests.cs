@@ -105,14 +105,19 @@ public sealed class NevoAdditionsTests
 
         var stored = await factory.WithDatabaseAsync(async database =>
             await database.Ingredients.AsNoTracking().ToDictionaryAsync(row => row.NameEnNormalized!, Token));
+        // AddDutchIngredients changes some labels and weights of these rows afterwards.
+        var relabelled = LabelChangeSeed.Read(LabelChangeSeed.Dutch).ToDictionary(row => row.NameEnNormalized, StringComparer.Ordinal);
+        var reweighed = GramsPerPieceSeed.Read(GramsPerPieceSeed.Dutch).ToDictionary(row => row.NameEnNormalized, row => row.Grams, StringComparer.Ordinal);
 
         Assert.All(Added, seed =>
         {
             var row = stored[seed.NameEnNormalized];
             Assert.Equal((seed.NameNl, seed.PluralNl, seed.NameEn, seed.PluralEn), (row.NameNl, row.PluralNl, row.NameEn, row.PluralEn));
-            Assert.Equal((seed.Diet, seed.Allergens, seed.Section, seed.IsStaple, true), (row.Diet, row.Allergens, row.Section, row.IsStaple, row.LabelsVerified));
+            var (diet, allergens) = relabelled.TryGetValue(seed.NameEnNormalized, out var label) ? (label.Diet, label.Allergens) : (seed.Diet, seed.Allergens);
+            Assert.Equal((diet, allergens, seed.Section, seed.IsStaple, true), (row.Diet, row.Allergens, row.Section, row.IsStaple, row.LabelsVerified));
             Assert.Equal(Links.Single(link => link.NameEnNormalized == seed.NameEnNormalized).Code, row.NevoCode);
-            Assert.Equal(Pieces.SingleOrDefault(piece => piece.NameEnNormalized == seed.NameEnNormalized)?.Grams, row.GramsPerPiece);
+            var grams = reweighed.TryGetValue(seed.NameEnNormalized, out var changed) ? changed : Pieces.SingleOrDefault(piece => piece.NameEnNormalized == seed.NameEnNormalized)?.Grams;
+            Assert.Equal(grams, row.GramsPerPiece);
         });
         Assert.Equal(MinceFix.Single().Code, stored["vegetarian mince"].NevoCode);
     }

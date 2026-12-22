@@ -1,6 +1,6 @@
 # Recipe import and units
 
-Source: the features "Recipe import", "Import changes", "Navigation: back button everywhere" and "Import and British units", 2026-12-08 to 2026-12-19. Only Roel's decisions are here.
+Source: the features "Recipe import", "Import changes", "Navigation: back button everywhere", "Import and British units" and "Dutch ingredients from the seed gap research, and the paprika import", 2026-12-08 to 2026-12-22. Only Roel's decisions are here, and the answers the autopilot took for Roel.
 
 ## 1. What happens to the plan row "Metric only, US units converted on import"?
 
@@ -210,3 +210,25 @@ Source: the features "Recipe import", "Import changes", "Navigation: back button
 - Leave it: the hint goes while the form is open.
 
 **Why:** the other value is what helps while the amount is fixed. Builds on [record 16](#16-where-does-the-hint-with-the-other-value-go). **Undo:** cheap: the app only.
+
+## 19. How does RSipe choose between the vegetable and the spice for "paprika"?
+
+**Decision:** by the recipe's language and the unit (taken for Roel by the autopilot under auto mode, 2026-12-22, from the autopilot question).
+
+**Alternatives**
+- **Language and unit (chosen, recommended):** Dutch: red pepper, but the spice with a spoon or a pinch. English: the spice, but red pepper as a bare count. Right in both languages with one small rule.
+- Rename the English spice to "paprika powder": "1 tsp paprika" then becomes a red pepper.
+- Ask each time with "Check this line": safe, but work on every such line.
+
+**Why:** the word means the vegetable in Dutch and the spice in English. **Undo:** code only, no stored data.
+
+## 20. What does the import make of "pak", "blik" and the like?
+
+**Decision:** a count, with the word in the note, and "Check this line" where the weight can be wrong (taken for Roel by the autopilot under auto mode, 2026-12-22, from the autopilot question).
+
+**Alternatives**
+- **A count and a note (chosen, recommended):** nothing is invented, and the author sees the doubtful ones.
+- The pack size for "pak": another brand's pack can differ, and "1 pakje vanillesuiker" would be 80 g instead of 8 g.
+- A count without a mark: a wrong weight goes unseen.
+
+**Why:** a weight per piece may be for something else than the packet or bunch. **Undo:** code only.

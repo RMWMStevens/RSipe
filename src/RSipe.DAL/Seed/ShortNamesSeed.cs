@@ -17,6 +17,9 @@ public static class ShortNamesSeed
     /// <summary>The seed file the migration <c>AddIngredientShortNames</c> uses.</summary>
     public const string First = "20261213-short-names.csv";
 
+    /// <summary>The seed file the migration <c>AddDutchIngredients</c> uses: the whole word list of each row it names, new and older.</summary>
+    public const string Dutch = "20261222-dutch-short-names.csv";
+
     private const string Header = "name_en,name_nl,short_names";
 
     /// <summary>Sets the short words of each ingredient named in the embedded file <paramref name="fileName"/>.</summary>

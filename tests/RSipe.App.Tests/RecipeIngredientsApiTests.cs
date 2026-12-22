@@ -23,9 +23,27 @@ public sealed class RecipeIngredientsApiTests : IAsyncLifetime
         var ingredients = await _factory.CreateClientFor(Cook)
             .GetFromJsonAsync(RecipePaths.Ingredients, RSipeJsonContext.Default.IngredientNameArray, Token);
 
-        Assert.InRange(ingredients!.Length, 230, 300);
+        Assert.InRange(ingredients!.Length, 500, 600);
         Assert.Contains(ingredients, i => i is { NameEn: "onion", NameNl: "ui", PluralEn: "onions", PluralNl: "uien" });
         Assert.All(ingredients, i => Assert.False(string.IsNullOrEmpty(i.NameNl) || string.IsNullOrEmpty(i.NameEn)));
+    }
+
+    [Theory]
+    [InlineData("nl", null, Unit.None, "rode paprika")]
+    [InlineData("nl", 1, Unit.Teaspoon, "paprikapoeder")]
+    [InlineData("en", 2, Unit.None, "rode paprika")]
+    [InlineData("en", null, Unit.Gram, "paprikapoeder")]
+    public async Task Create_ATypedPaprika_IsTheVegetableOrTheSpiceByLanguageAndUnit(string language, int? amount, Unit unit, string expected)
+    {
+        var recipe = Satay() with
+        {
+            Ingredients = [new RecipeIngredientSave(amount, unit, null, "Paprika", language, null, null, false)],
+            Steps = [new RecipeStep("Cook.", null, false)],
+        };
+
+        var created = await CreateAsync(_factory.CreateClientFor(Cook), recipe);
+
+        Assert.Equal(expected, created.Ingredients.Single().Ingredient.NameNl);
     }
 
     [Fact]
@@ -64,7 +82,7 @@ public sealed class RecipeIngredientsApiTests : IAsyncLifetime
 
         var catalogue = (await cook.GetFromJsonAsync(RecipePaths.Ingredients, RSipeJsonContext.Default.IngredientNameArray, Token))!;
 
-        Assert.Equal("boter", catalogue.Single(ingredient => ingredient.NameNl == "roomboter").ShortNames);
+        Assert.Contains("boter", catalogue.Single(ingredient => ingredient.NameNl == "roomboter").ShortWords);
     }
 
     [Fact]
