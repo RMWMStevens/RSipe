@@ -37,11 +37,9 @@
         }
     }
 
-    @if (Api.IsUnreachable)
-    {
-        <p class="note">@Text["FindNeedsConnection"]</p>
-    }
-    else if (FindSearch.All is null && !Searching)
+    @* RecipeSearchPage loads the list again when the connection is back, so the gate runs nothing. *@
+    <OfflineGate Reason="@Text["FindNeedsConnection"]">
+    @if (FindSearch.All is null && !Searching)
     {
         @if (ListFailed)
         {
@@ -87,6 +85,7 @@
             <RecipeCardList Recipes="shown" Started="Started" FirstRender="FirstRenderCards" FromFind="true" />
         }
     }
+    </OfflineGate>
 </div>
 
 @code {

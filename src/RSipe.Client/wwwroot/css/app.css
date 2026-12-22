@@ -134,6 +134,12 @@ body {
     padding: 1rem;
 }
 
+/* The wrapper of a part that needs the server (Components/OfflineGate.razor) takes no box, so the content lays out
+   as without it. A selector for a direct child of main names it too. */
+.offline-gate:not([hidden]) {
+    display: contents;
+}
+
 h1 {
     margin: 0 0 1rem;
     font-size: 1.5rem;

@@ -738,11 +738,13 @@ h2 + .step-edit-list {
     margin-top: 0.25rem;
 }
 
-main > h2 {
+main > h2,
+main > .offline-gate > h2 {
     margin: 1.25rem 0 0.625rem;
 }
 
-main > .button-outline {
+main > .button-outline,
+main > .offline-gate > .button-outline {
     margin-bottom: 1.25rem;
 }
 

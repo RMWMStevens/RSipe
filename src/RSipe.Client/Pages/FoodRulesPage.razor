@@ -4,7 +4,6 @@
 @implements IDisposable
 @inject AccountStore Account
 @inject AccountApi Accounts
-@inject ApiStatus Api
 @inject RecipeApi Recipes
 @inject FoodRulesStore FoodStore
 @inject StartTimeStore StartTimes
@@ -22,11 +21,8 @@
     }
 </div>
 
-@if (Api.IsUnreachable)
-{
-    <p class="note">@Text["NeedsConnection"]</p>
-}
-else if (!Account.IsSignedIn)
+<OfflineGate OnBack="OnBackAsync">
+@if (!Account.IsSignedIn)
 {
     <SignedOutNotice />
 }
@@ -82,6 +78,7 @@ else
         </div>
     }
 }
+</OfflineGate>
 
 @code {
     private IReadOnlyList<IngredientName>? _catalogue;
@@ -98,18 +95,16 @@ else
     private string? _saved;
     private bool _disposed;
 
-    protected override void OnInitialized()
-    {
-        Account.Changed += OnAccountChanged;
-        Api.Changed += OnAccountChanged;
-    }
+    protected override void OnInitialized() => Account.Changed += OnAccountChanged;
 
     public void Dispose()
     {
         _disposed = true;
         Account.Changed -= OnAccountChanged;
-        Api.Changed -= OnAccountChanged;
     }
+
+    // The connection is back: rules that failed to load are read again. A loaded form keeps what was chosen.
+    private Task OnBackAsync() => _failed ? LoadAsync() : Task.CompletedTask;
 
     protected override async Task OnAfterRenderAsync(bool firstRender)
     {

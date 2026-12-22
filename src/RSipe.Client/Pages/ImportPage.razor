@@ -5,7 +5,6 @@
 @using JSException = System.Runtime.InteropServices.JavaScript.JSException
 @implements IDisposable
 @inject AccountStore Account
-@inject ApiStatus Api
 @inject RecipeEditor Editor
 @inject RecipeApi Recipes
 @inject ImportApi Import
@@ -38,11 +37,8 @@
     }
 </div>
 
-@if (Api.IsUnreachable)
-{
-    <p class="note">@Text["NeedsConnection"]</p>
-}
-else if (SignedOut)
+<OfflineGate>
+@if (SignedOut)
 {
     <SignedOutNotice />
 }
@@ -145,6 +141,7 @@ else
         <FieldError Id="import-error" Message="@_error" Announce="true" />
     </div>
 }
+</OfflineGate>
 
 @code {
     private enum Way
@@ -191,17 +188,12 @@ else
 
     private string? Invalid => _error is null ? null : "true";
 
-    protected override void OnInitialized()
-    {
-        Account.Changed += OnAccountChanged;
-        Api.Changed += OnAccountChanged;
-    }
+    protected override void OnInitialized() => Account.Changed += OnAccountChanged;
 
     public void Dispose()
     {
         _disposed = true;
         Account.Changed -= OnAccountChanged;
-        Api.Changed -= OnAccountChanged;
         try
         {
             foreach (var photo in _photos)

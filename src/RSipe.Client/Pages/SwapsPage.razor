@@ -22,11 +22,8 @@
     }
 </div>
 
-@if (Api.IsUnreachable)
-{
-    <p class="note">@Text["NeedsConnection"]</p>
-}
-else if (!Account.IsSignedIn)
+<OfflineGate OnBack="OnBackAsync">
+@if (!Account.IsSignedIn)
 {
     <SignedOutNotice />
 }
@@ -155,6 +152,7 @@ else
         </div>
     </div>
 }
+</OfflineGate>
 
 @code {
     private IReadOnlyList<IngredientName> _catalogue = [];
@@ -198,23 +196,18 @@ else
     private bool _focusTitle;
     private (int Id, bool Up)? _focusArrow;
 
-    protected override void OnInitialized()
-    {
-        Swaps.Changed += OnChanged;
-        Api.Changed += OnChanged;
-    }
+    protected override void OnInitialized() => Swaps.Changed += OnChanged;
 
-    public void Dispose()
-    {
-        Swaps.Changed -= OnChanged;
-        Api.Changed -= OnChanged;
-    }
+    public void Dispose() => Swaps.Changed -= OnChanged;
 
     private void OnChanged() => _ = InvokeAsync(StateHasChanged);
 
+    // The connection is back: a list that failed to load is read again. What was typed in the form stays.
+    private Task OnBackAsync() => Account.IsAdmin && (_loadFailed || _listFailed) ? LoadAsync() : Task.CompletedTask;
+
     protected override async Task OnAfterRenderAsync(bool firstRender)
     {
-        // Offline the page shows only the reason, so the focus waits until the content is back.
+        // Offline the content is hidden, so the focus waits until it shows again.
         if (!Api.IsUnreachable)
         {
             await MoveFocusAsync();
@@ -226,9 +219,14 @@ else
         // The app can start on this page: then this is Blazor's first render.
         StartTimes.RecordOnce();
         await Task.Yield();
-        if (!Account.IsAdmin)
-            return;
+        if (Account.IsAdmin)
+        {
+            await LoadAsync();
+        }
+    }
 
+    private async Task LoadAsync()
+    {
         var catalogue = Recipes.IngredientsAsync();
         var swaps = SwapCalls.ListAsync();
         var named = await catalogue;
@@ -238,6 +236,7 @@ else
         _loadFailed = !named.IsOk || !list.IsOk;
         if (list.IsOk)
         {
+            _listFailed = false;
             Swaps.Set(list.Value!);
         }
         if (named.Outcome == ApiOutcome.SignedOut || list.Outcome == ApiOutcome.SignedOut)

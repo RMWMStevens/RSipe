@@ -305,6 +305,33 @@
             }
         },
 
+        // For Components/OfflineGate.razor, which hides its content while offline: the focus is never lost unseen.
+        gate: {
+            kept: null,
+            hid(reason) {
+                // A modal dialog in a hidden part would still block the rest of the page.
+                document.querySelectorAll('.offline-gate[hidden] dialog[open]').forEach(dialog => dialog.close());
+                const active = document.activeElement;
+                if (active === document.body || active?.closest('[hidden]')) {
+                    this.kept = active;
+                    reason.focus({ preventScroll: true });
+                }
+            },
+            // The reason is gone, and with it the focus: it goes back to where it was, else to the page's title.
+            shown() {
+                const kept = this.kept;
+                // In a part inside another one the element can still be hidden: that part's gate calls again.
+                if (!kept || kept.closest('[hidden]'))
+                    return;
+
+                this.kept = null;
+                if (document.activeElement === document.body) {
+                    const target = kept.isConnected && kept !== document.body ? kept : document.querySelector('h1[tabindex]');
+                    target?.focus({ preventScroll: target !== kept });
+                }
+            },
+        },
+
         storage: {
             get: readStorage,
             set: writeStorage,
