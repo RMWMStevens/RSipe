@@ -195,9 +195,6 @@
   <data name="ReminderHelp" xml:space="preserve">
     <value>Een melding op dit apparaat met wat er voor de volgende dag van de vriezer naar de koelkast moet.</value>
   </data>
-  <data name="ReminderOn" xml:space="preserve">
-    <value>Herinner me op dit apparaat</value>
-  </data>
   <data name="ReminderTime" xml:space="preserve">
     <value>Tijd (Nederlandse tijd)</value>
   </data>
