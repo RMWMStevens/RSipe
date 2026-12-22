@@ -101,7 +101,7 @@ A search must answer in under 100 ms on 2000 recipes: [Search speed](search-spee
 
 ## Fast start
 
-The start screen follows [Fast start](../fast-start.md). The title line with its buttons is plain markup in the first render, and the search box is closed (not rendered) at a start. Nothing is read or sent before the first render: no HTTP, no JSON, no `IJSRuntime`. The type row's width measure (`type-row.js`, loaded with `JSHost.ImportAsync`) and the ready-in slider exist only once the popover is open. The cooks (on the Find page only) and the catalogue load when it opens, not before. The food rules load then too, unless the page has them: the start screen loads them after its first render when the Who's eating button needs them. A search runs after the first render, only when the member typed one; the [match on the device](search-on-device.md) reads the list already in memory.
+The start screen follows [Fast start](../fast-start.md). The title line with its buttons is plain markup in the first render, and the search box is closed (not rendered) at a start. Nothing is read or sent before the first render: no HTTP, no JSON, no `IJSRuntime`. The type row's width measure (`type-row.js`, loaded with `JSHost.ImportAsync`) and the ready-in slider exist only once the popover is open. The cooks (on the Find page only) and the catalogue load when it opens, not before. The food rules load then too, unless the page has them: the start screen loads them after its first render when the Who's eating button or the "Suggested" order needs them, and the Find page when its order is "Suggested". A search runs after the first render, only when the member typed one; the [match on the device](search-on-device.md) reads the list already in memory.
 
 ## Failure
 
