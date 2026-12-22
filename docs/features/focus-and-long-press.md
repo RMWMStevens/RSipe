@@ -4,7 +4,7 @@ The keyboard focus ring and what a long press does on a button, a link and a pic
 
 ## The focus ring
 
-The ring is 3 px in `--focus`: 3 px outside a link or a button, 2 px outside a field or a radio button, and 1 px outside the shopping list button and the account button, which sit 4 px under the top of the window. On the update banner it sits 6 px inside, in `--on-accent`: the banner spans the full width, so a ring outside it would run off the window. The import banner's close button has a 3 px ring, 5 px inside, in `--on-accent`. The colours and their contrast are in [Theme](theme.md#the-palettes).
+The ring is 3 px in `--focus`: 3 px outside a link, a button, a chip, a part of a pill, a photo tile or a slider's handle, 2 px outside a field, a tick box or a radio button, 1 px outside "RSipe" and the top bar's buttons, which sit 4 px under the top of the window, and 3 px inside a pinned card. On the update banner it sits 6 px inside, in `--on-accent`: the banner spans the full width, so a ring outside it would run off the window. A banner's close button has the ring 5 px inside, in `--on-accent`, or in `--warning` on the "Not connected" notice. The Install button has it 2 px outside, in `--on-accent`. The colours and their contrast are in [Theme](theme.md#the-palettes).
 
 ## A control that is off during its call
 

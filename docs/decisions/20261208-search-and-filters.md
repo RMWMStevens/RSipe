@@ -13,6 +13,8 @@ Source: the features "Search box and basic filters", "Home page filters", "Bug l
 
 **Why:** at that time groups did not exist: the plan row "Groups" was Not started and the database had no group table. **Undo:** Groups adds the option later.
 
+**Replaced by** [record 12 of Pins, sorting and views](20261213-pins-and-sorting.md#12-where-does-the-all--mine--others-filter-go) (2026-12-17), in part: "Mine" is a control above the list, not a filter.
+
 ## 2. Where do the filters show on the start screen?
 
 **Decision:** a panel that opens under the search row, as drawn in the mockup (4 phone screens: search with results, panel open, chips for active filters, "No recipes match"). Not a separate page and not a pop-up window. Roel approved the mockup, 2026-12-08.

@@ -139,6 +139,8 @@ Source: the features "Home page sorting and pins", "Bug list 2026-12-13", "My re
 
 **Why:** one tap, and the pick stays. **Undo:** cheap: markup and one device setting.
 
+**Replaces** [record 1 of Search and filters](20261208-search-and-filters.md#1-what-does-the-filter-do-about-my-groups), in part: "Mine".
+
 ## 13. Does the "Add to my recipes" row wait for the "+" menu?
 
 **Decision:** no: the server side, the start list, the chips and the type rows are built first, and the row follows in its own small change once the "+" menu has merged (Roel, 2026-12-17, from the autopilot question).

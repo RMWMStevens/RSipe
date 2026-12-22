@@ -1,6 +1,6 @@
 # Connection state and "Not connected"
 
-When the app has no connection to the API, it keeps running from its cache and says so: a "Not connected" notice each time the connection drops (it closes by itself after 8 s or with its Close button), then an icon next to the RSipe name in the top bar while the app is offline. A tap on the icon says what works offline and how many changes wait. Every server-only action is off while offline, with the reason ("This needs a connection."). Requirement: R10, the app's part. The notice fades in (200 ms; a slide would push the page down bit by bit): see [Motion](motion.md).
+When the app has no connection to the API, it keeps running from its cache and says so: a "Not connected" notice each time the connection drops (it closes after 8 s, with its Close button, or when the connection is back), then an icon next to the RSipe name in the top bar while the app is offline. A tap on the icon says what works offline and how many changes wait. Actions that need the server are off while offline, with the reason ("This needs a connection."). Requirement: R10, the app's part. The notice fades in (200 ms; a slide would push the page down bit by bit): see [Motion](motion.md).
 
 ## How it works
 
@@ -28,9 +28,9 @@ stateDiagram-v2
 - **An unexpected error** in a check is logged to the browser console and counts as a failed try, so the loop keeps going.
 - **On an answer,** it stores only the version, as plain text, in `localStorage` under `rsipe.apiVersion`. It stores nothing for a failed check, so a cached version stands for an answer that was ok. The next start reads it before its first render (`ReadCache()`), without JSON, and shows it until the API answers, marked "(from cache)".
 
-`ConnectionNotice` (in `MainLayout`) shows "Not connected" on each drop of the connection, inside a `role="status"` region that is always on the page, so a screen reader announces the text when it arrives; it closes by itself after 8 s or with its Close button. It does not close by itself while Close has the focus: when the 8 s have passed by then, it closes as the focus leaves Close. When Close leaves the page while it has the focus (a press, or the connection back), the focus goes to the notice's region. `ConnectionIcon` (next to the title link, placed by `AppTitle`) shows while `IsUnreachable` is true: a 44 px button with a text alternative, opening what works offline and how many changes wait, in a panel at most 28rem wide. When the connection returns while the icon has the focus or its panel is open, the panel closes with the icon and the focus moves to the title link, so a keyboard user does not lose their place. The start screen and the Find page draw again each time `ApiStatus` raises `Changed` and load their list again when its last try failed (see [Search and filters](search.md#failure) and [Find recipes](find.md)).
+`ConnectionNotice` (in `MainLayout`) shows "Not connected" on each drop of the connection, inside a `role="status"` region that is always on the page, so a screen reader announces the text when it arrives; it closes by itself after 8 s or when the connection is back, or with its Close button. The 8 s do not close it while Close has the focus: when the 8 s have passed by then, it closes as the focus leaves Close. When Close leaves the page while it has the focus (a press, or the connection back), the focus goes to the notice's region. `ConnectionIcon` (next to the title link, placed by `AppTitle`) shows while `IsUnreachable` is true: a 44 px button with a text alternative, opening what works offline and how many changes wait, in a panel at most 28rem wide. When the connection returns while the icon has the focus or its panel is open, the panel closes with the icon and the focus moves to the title link, so a keyboard user does not lose their place. The start screen and the Find page draw again each time `ApiStatus` raises `Changed` and load their list again when its last try failed (see [Search and filters](search.md#failure) and [Find recipes](find.md)).
 
-While offline, every server-only action is off with the reason. Buttons on mixed pages (sign-out, delete account, share, pin, "Add to my recipes", add to week, delete, publish, the photo fields, removing a variation or a photo import card, saving a week meal) are `aria-disabled` with a guard in their handler, and the reason note next to them. The "Who's eating" button is `aria-disabled` too, and its name carries the reason. Typing and saving a recipe in the editor stay on, and so does deleting a new recipe the server never got: see [Offline drafts](offline-drafts.md). The browser also stops clicks on `button[aria-disabled="true"]` and `input[aria-disabled="true"]` in `js/app.js`.
+While offline, actions that need the server are off with the reason. Buttons on mixed pages (sign-out, delete account, share, pin, "Add to my recipes", add to week, delete, publish, the photo fields, removing a variation or a photo import card, saving a week meal) are `aria-disabled` with a guard in their handler, and the reason note next to them. The "Who's eating" button is `aria-disabled` too, and its name carries the reason. Typing and saving a recipe in the editor stay on, and so does deleting a new recipe the server never got: see [Offline drafts](offline-drafts.md). The browser also stops clicks on `button[aria-disabled="true"]` and `input[aria-disabled="true"]` in `js/app.js`.
 
 ```mermaid
 sequenceDiagram
@@ -44,7 +44,7 @@ sequenceDiagram
     API-->>Status: 503 from Apache, an error, or no answer
     Status->>Notice: Changed: unreachable
     Status->>Icon: Changed: unreachable
-    Note over Notice: "Not connected", closes after 8 s or with Close
+    Note over Notice: "Not connected", closes after 8 s, with Close, or when the connection is back
     Note over Icon: The icon shows
     loop Wait 5 s, then ask again
         Status->>API: GET
@@ -80,7 +80,8 @@ When the app is stopped or restarting, Apache answers with `deploy/rsipe-fallbac
 - `src/RSipe.Client/Layout/ConnectionNotice.razor`, `src/RSipe.Client/Layout/ConnectionIcon.razor`, `src/RSipe.Client/Layout/AppTitle.razor`, `src/RSipe.Client/Layout/MainLayout.razor`
 - `src/RSipe.Client/Components/OfflineGate.razor`, `src/RSipe.Client/Components/EatingButton.razor`, `src/RSipe.Client/Components/PopupMenuBase.cs`
 - `src/RSipe.Client/wwwroot/css/app.css` (`.connection-region`, `.offline-gate`), `src/RSipe.Client/wwwroot/css/menus-and-settings.css` (`.connection-menu`), `src/RSipe.Client/wwwroot/css/motion.css`
-- `src/RSipe.Client/wwwroot/js/app.js` (`rsipe.visibility`, the browser's online and offline events, `rsipe.gate`, `rsipe.storage`, `rsipe.focus`), `tests/js/app-offline-gate.test.mjs`
+- `src/RSipe.Client/wwwroot/js/app.js` (`rsipe.visibility`, the browser's online and offline events, `rsipe.gate`, `rsipe.storage`, `rsipe.focus`), `tests/js/app-offline-gate.test.mjs`, `tests/js/app-connection.test.mjs`
 - `src/RSipe.Client/Services/BrowserStorage.cs`
-- `src/RSipe.Client/Resources/Strings.resx`, `src/RSipe.Client/Resources/Strings.nl.resx` (`NotConnected`, `NeedsConnection`, `OfflineWorks`, `OfflineWaitingNone`)
+- `src/RSipe.Client/Resources/Strings.resx`, `src/RSipe.Client/Resources/Strings.nl.resx` (`NotConnected`, `NeedsConnection`, `OfflineWorks`, `OfflineWaiting*`)
+- `tests/RSipe.App.Tests/ApiStatusConnectionTests.cs`, `tests/RSipe.App.Tests/OfflineActionsMarkupTests.cs`
 - `deploy/rsipe-fallback.html`, `deploy/rsipe-com-ssl.conf`

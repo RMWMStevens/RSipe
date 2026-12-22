@@ -34,7 +34,7 @@ flowchart LR
 - They are ordered by the number of people eating, the member included, who don't like an ingredient of the recipe: fewest first, then newest (`RecipeSorter`). The count looks at the lines of the recipe as written, not at swaps or variations.
 - When nothing fits, it says "No recipe fits everyone who is eating."
 - The Pinned row is not filtered.
-- When the food rules can't be loaded, or the list is only the copy on the device, nothing is hidden and the newest come first. A failed load shows the food rules notice with "Try again".
+- When the food rules can't be loaded, or the list is only the copy on the device, nothing is hidden and the newest come first. When the rules fail to load, the food rules notice shows with "Try again"; when the list or the search fails, a warning says that suggestions could not be worked out.
 
 ## Privacy
 

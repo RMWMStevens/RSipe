@@ -65,6 +65,10 @@ Unsent work goes with the session. A sign-out on a device that has some asks fir
 
 The connection icon's panel says how many saves wait.
 
+## Not here yet
+
+Opening the editor offline for a recipe on the server, "Keep mine" or "Keep the other" after a 409, and keeping a photo picked offline ([records 3, 6 and 8 of Offline use](../decisions/20261221-offline-use.md)).
+
 ## Tests
 
 `OutboxTests` (what is sent and kept, resends, retries, refusals, order), `DeviceRecipeTests` (the stored form, the recipe the pages show, the kept list, the session end), `RecipeResendApiTests` (the server's side), `OfflineActionsMarkupTests`.

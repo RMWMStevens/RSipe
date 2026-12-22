@@ -29,4 +29,5 @@ flowchart TD
 
 - `src/RSipe.Providers.Email/`
 - `src/RSipe.Lib/Mail/`
+- `src/RSipe.App/Login/LoginMails.cs`, `tests/RSipe.App.Tests/LoginPartsTests.cs` (the mail texts)
 - `tests/RSipe.App.Tests/SmtpMailSenderTests.cs` (the retry, no retry after a refusal or from the send on, the messages, and the real MailKit client against a local server that never answers)

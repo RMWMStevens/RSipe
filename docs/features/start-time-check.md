@@ -12,4 +12,4 @@ A red check does not block the merge. Rerun it once to rule out noise. A PR that
 
 ## Files
 
-- [`.github/workflows/start-time.yml`](../../.github/workflows/start-time.yml), [`tools/measure-start/compare-start.mjs`](../../tools/measure-start/compare-start.mjs), [`tools/chrome-profile.mjs`](../../tools/chrome-profile.mjs)
+- [`.github/workflows/start-time.yml`](../../.github/workflows/start-time.yml), [`tools/measure-start/compare-start.mjs`](../../tools/measure-start/compare-start.mjs), [`tools/measure-start/verdict.mjs`](../../tools/measure-start/verdict.mjs), [`.github/scripts/publish-app.sh`](../../.github/scripts/publish-app.sh), [`tools/chrome-profile.mjs`](../../tools/chrome-profile.mjs)

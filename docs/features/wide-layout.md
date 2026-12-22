@@ -71,7 +71,7 @@ Each admin page has a side column and a main column inside `.admin-columns` (a g
 |---|---|---|
 | Ingredients (`/app/ingredients`) | Search, "Add ingredient", the list of rows | The form of the picked row, its remove question, or the add form; a hint when nothing is open. Sticky |
 | Swaps (`/app/swaps`) | "Add a swap". Sticky | The groups. A swap's text and buttons are on one line; a swap with its edit fields or remove question open (`swap-open`) stacks as on a phone |
-| People (`/app/people`) | "Invite someone" with its help text. Sticky | "Invited, not signed in yet" and "Members", the cards two or more across (`minmax(18rem, 1fr)`) |
+| People (`/app/people`) | "Invite someone" with its help text. Sticky | "Invited, not signed in yet" and "Members", the cards one or two across (`minmax(18rem, 1fr)`) |
 
 ### The Ingredients page
 

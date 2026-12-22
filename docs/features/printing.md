@@ -22,7 +22,8 @@ block-beta
 - **The amounts in steps** print too: `StepList` is the same component, so the bold amount in brackets after a step's first mention of an ingredient is on paper at the servings on screen ([Amounts in steps](scaling.md#amounts-in-steps)). A step with no amount prints as written.
 - **The "Prep ahead" tabs are not printed, and the full steps always are.** The tabs have `no-print`. With "Prep ahead" open, the full steps stay in the page and only the screen hides them (`.steps-panel-off` in an `@media screen` block), and the prep-only list has `no-print`: the paper shows every step whichever tab is open ([Prep ahead](prep-ahead.md)).
 - **A variation prints as picked.** With a variation picked ([Variations](variations.md)), the icon of its code (black, dark grey for Other) and the name show under the title ("Variation: Vegan", the name in a span with its own language when that is not the app's, `NameInSentence`), and the ingredients and steps are the variation's, with the swapped names underlined and "(instead of …)" after a replacement. The picker is not printed.
-- **Food rules are not printed.** The warning block, the words "avoid", "check" and "don't like", and the "Shown as" line are hidden, and the strike-throughs are cancelled (`.food-avoid`, `.food-strike`), so a recipe prints as written: the rules can hold health data, and a printed page is often handed on. A variation the page opened for the rules prints as a manual pick does ([Food rules](food-rules.md)). A [swap](swaps.md) is not printed: while the print dialog is open the page is drawn without swaps.
+- **Food rules are not printed,** except a cooking step's "Leave out" line on Ctrl+P (below). The warning block, the words "avoid", "check" and "don't like", and the "Shown as" line are hidden, and the strike-throughs are cancelled (`.food-avoid`, `.food-strike`), in the Print row's print and in the browser's own (Ctrl+P): the rules can hold health data, and a printed page is often handed on. A variation the page opened for the rules prints as a manual pick does ([Food rules](food-rules.md)).
+- **[Swaps](swaps.md):** the Print row prints the recipe as written: the page is drawn without swaps until the print call returns (`PrintAsync`). The browser's own print (Ctrl+P) keeps the swaps on screen, without the star, so it can show what the member avoids; after "Show original" it prints as written. In cooking mode it prints the open screen, with a step's "Leave out" line.
 - **A step with a duration** ends with "· 30 min" on paper, with or without a timer: the timer control is hidden.
 - **The page title** is the recipe's name while the recipe page is open, and "RSipe" on every other page. Chrome and Edge suggest it as the file name in "Save as PDF". A browser may keep the title in its history, which the app cannot clear when a session ends (not tested).
 - **The browser's own header and footer** (date, title, address, page number) stay. The print dialog has a switch for them. The paper size is the dialog's.
@@ -62,7 +63,7 @@ A step and an ingredient line never break over two pages (`break-inside: avoid`)
 
 ## The Print row
 
-`BrowserPrint.StartAsync()` calls `rsipe.print.start()` in `js/app.js`, which is loaded already, so printing adds no script to the start. Nothing print-related runs before the first render: the call runs on a tap, and the title is set after the recipe loads.
+`BrowserPrint.StartAsync()` calls `rsipe.print.start()` in `js/app.js`, which is loaded already, so printing adds no script to the start. Nothing print-related runs before the first render: the call runs on a tap, and the title is set when a recipe shows.
 
 ```mermaid
 sequenceDiagram
@@ -86,7 +87,7 @@ sequenceDiagram
 - **iPhone and iPad:** since iOS 27, `window.print()` does nothing in a Home Screen app and fires no `beforeprint` (WebKit bug 327504). Only when `navigator.standalone === true`, which only an iOS or iPadOS Home Screen app has, a tap that brings no `beforeprint` within 1 second shows "Printing doesn't work in the iPhone and iPad app yet. Open rsipe.com in Safari to print this recipe." It shows nothing when print starts and never in another browser or app, so it stops by itself once Apple fixes it. Print works from Safari. Server-side PDF is a later step.
 - **Android:** a tap opens Android's print dialog, also in the installed app. "Save as PDF" is one of its destinations.
 - **A translated recipe** prints as the page shows it: the translation, or the original after "Show original". The title is the shown name. The "Show original" button and its dot have the `no-print` class, so only the line "Machine translated" is printed ([Translations](translations.md)).
-- **The title:** `BrowserPrint.SetTitle` sets `document.title` after `LoadAsync`, and `RecipePage.Dispose` (in `RecipePage.State.cs`) puts the title of `index.html` ("RSipe") back, with `SetTitle(null)`.
+- **The title:** `BrowserPrint.SetTitle` sets `document.title` each time the page shows a recipe (a remembered one before the server answers) or switches its translation, and `RecipePage.Dispose` (in `RecipePage.State.cs`) puts the title of `index.html` ("RSipe") back, with `SetTitle(null)`.
 
 ## Checks
 

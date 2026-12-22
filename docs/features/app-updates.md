@@ -85,20 +85,22 @@ The document scrolls, so a pull down from the top of a page makes Chrome on Andr
 
 | Page | Pull-to-refresh | Why |
 |---|---|---|
-| Start screen, Find, recipe page, shopping list | kept | read pages: a pull shows the newest data |
+| Start screen, Find, recipe page, shopping list, week page | kept | read pages: a pull shows the newest data |
 | Account, Settings, About, Delete account, Start times, Not found | kept | nothing unsaved; picks save at once |
+| Scan a box, a scanned box | kept | a typed barcode or cooking time is lost |
 | People | blocked | the invite form is lost |
 | Groups, one group | blocked | the new-group name, the rename and the add-people forms are in memory |
 | Cooking mode | blocked | it covers the whole page (no top bar) and is swipe-driven; a pull while scrolling up a long step restarts the app |
 | Editor (new, edit, ingredients, steps) | blocked | the unsaved typing is lost (`RecipeEditor` is memory only) |
 | Contributed variation (new, edit) | blocked | the form is in memory |
 | Import | blocked | the pasted text or photo is lost, and an AI call may run |
+| A finished photo import that opens | blocked | it builds the draft in memory |
 | Food rules | blocked | a half-filled form |
 | Swaps (admin), Ingredients (admin) | blocked | the add form and a swap or an ingredient being edited are in memory |
 | Recipe page and week page, while a meal form is open | blocked | the typed days, people and servings are in memory |
-| Any page while the sign-in form shows | blocked | the code step is lost, and a new code costs one of the 20 mails a day |
+| Any page while the sign-in form shows | blocked | the code step is lost, and a new code costs one of the app's 10 mails a day |
 
-One rule in `css/step-timers-and-cooking-mode.css`, `html:has(.cook, .sign-in-form, .no-pull-refresh) { overscroll-behavior-y: contain; }`, with the class `no-pull-refresh` on the `.page-top` of the eleven blocked pages (the editor has three of them) and on the meal form (`WeekMealForm`) while it is open. `contain` stops the refresh and keeps the overscroll glow. A new page keeps the browser's pull until it gets the class. The same classes keep an automatic app update from reloading the page: a page with a form in memory needs the class for both. Chrome on Android takes the value from `html` (checked on a Zenfone 9 with a real pull, 2026-12-14).
+One rule in `css/step-timers-and-cooking-mode.css`, `html:has(.cook, .sign-in-form, .no-pull-refresh) { overscroll-behavior-y: contain; }`, with the class `no-pull-refresh` on the `.page-top` of every other blocked page and on the meal form (`WeekMealForm`) while it is open. `contain` stops the refresh and keeps the overscroll glow. A new page keeps the browser's pull until it gets the class. The same classes keep an automatic app update from reloading the page: a page with a form in memory needs the class for both. Chrome on Android takes the value from `html` (checked on a Zenfone 9 with a real pull, 2026-12-14).
 
 ## Files
 

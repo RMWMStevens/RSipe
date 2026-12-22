@@ -10,7 +10,7 @@ A recipe shows roughly how much energy, protein, carbohydrate and fat one portio
 - **The word in the title** follows the recipe's yield: "per person" for people, "per piece" for pieces, "per tin" for tins ("per persoon", "per stuk", "per vorm" in Dutch).
 - **Numbers:** energy in whole kcal; grams to 1 g from 10 g and to 0.1 g below ([`NutritionText`](../../src/RSipe.Lib/Recipes/NutritionText.cs)). Every value says "about".
 - **Not counted:** a line with no amount, an ingredient with no NEVO food, or a line in pieces (or with no unit) for an ingredient with no grams per piece adds nothing. The block names those ingredients once: "Not counted: salt, dragon fruit powder". The sum of the other lines still shows. With no countable line only the "Not counted" line shows.
-- **Variations and swaps:** the block follows the lines shown, as the label row does. Picking a variation or a swap changes the numbers on the recipe page and in cooking mode. Paper follows the recipe page. The shared page shows the recipe as written.
+- **Variations and swaps:** the block follows the lines shown, as the label row does. Picking a variation or a swap changes the numbers on the recipe page and in cooking mode. Paper follows the recipe page, except that the Print row prints a swapped recipe's numbers as written ([Printing](printing.md#what-the-member-sees)). The shared page shows the recipe as written.
 - **The servings** the reader picks do not change the values: a portion is a portion.
 
 ## How a portion is worked out

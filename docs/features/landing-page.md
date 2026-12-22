@@ -73,7 +73,7 @@ flowchart TD
     nojs["No JavaScript"] --> pc
 ```
 
-- **Installed app:** when `/` opens with `display-mode: standalone`, the script moves on to `/app/` with `location.replace`, so the page is not in the history. This covers a Home Screen icon that saved `/` instead of `/app/`. It sets `data-platform="installed"` first, which no view matches, so only the header shows while `/app/` loads.
+- **Installed app:** when `/` opens with `display-mode: standalone`, the script moves on to `/app/` with `location.replace`, so the page is not in the history. This covers a Home Screen icon that saved `/` instead of `/app/`. It sets `data-platform="installed"` first, which no view matches, so only the header and footer show while `/app/` loads.
 - **iPad:** Safari on an iPad asks for the desktop site and then says it is a Mac. A Mac has no touch screen, so `Macintosh` with `navigator.maxTouchPoints > 1` counts as an iPad.
 - **Install button (Android only):** the script keeps Chrome's `beforeinstallprompt` event and shows the button. A tap calls `prompt()`. When the user accepts, or on `appinstalled`, `data-install="done"` shows "Open RSipe", and after a tap the focus moves to it. When the user dismisses the dialog, or it fails, the menu steps show again and the focus moves to their heading. On a PC the script leaves the event alone, so Chrome keeps its own install icon in the address bar.
 

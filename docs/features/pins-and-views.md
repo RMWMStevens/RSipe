@@ -6,14 +6,14 @@ A member sorts the start screen's recipe list in nine ways (the [Find page](find
 
 ```mermaid
 block-beta
-    columns 4
-    title["Recipes"] filters["(filters icon)"] search["(search icon)"] new["+ New"]
-    owner["(check) All · Mine · Others"]:4
-    pinnedtitle["Pinned"]:4
-    pin1["Thaise curry (clock) 35 min"]:2 pin2["Overnight oats (clock) 10 min"]:2
-    count["12 recipes"]:3 sort["(sort icon) Newest"]
-    card1["Chicken satay with rice · (clock) 40 min · Dinner"]:4
-    menu["Sort by: Suggested · Recent · Newest · Oldest · Popular · A to Z · Z to A · Time (up) · Time (down)"]:4
+    columns 5
+    title["Recipes"] people["(who's eating icon)"] filters["(filters icon)"] search["(search icon)"] new["+ New"]
+    owner["(check) All · Mine · Others"]:5
+    pinnedtitle["Pinned"]:5
+    pin1["Thaise curry (clock) 35 min"]:3 pin2["Overnight oats (clock) 10 min"]:2
+    count["12 recipes"]:3 sort["(sort icon) Newest"]:2
+    card1["Chicken satay with rice · (clock) 40 min · Dinner"]:5
+    menu["Sort by: Suggested · Recent · Newest · Oldest · Popular · A to Z · Z to A · Time (up) · Time (down)"]:5
 ```
 
 - **Sort button:** a pill under the title line, at the right edge of the list's count line. It shows an icon, the current order and, for the two time orders, an arrow. Its accessible name is "Sort: Newest". A tap opens a menu of nine radio options (the `.popup-menu` and `.choice-option` rules of `css/menus-and-settings.css`; the reminder and invitation rows of the [Settings page](settings.md) share the `.choice-option` rules). Arrow keys move through the options, Enter, Escape or a tap closes it, and the focus goes back to the button. While the menu is open it has its own history entry at the same address (`PopupHistory`, the way [cooking mode's All steps](cooking-mode.md) works), so the phone's Back button closes the menu and stays on the page. Any other close takes the entry off again with `history.back()`, so a closed menu leaves no extra entry. Opening runs no script call. The open, close, focus and Back code is shared with the [More menu](recipe-page.md#the-more-menu) and the filters popover in `Components/PopupMenuBase.cs`; `RecipeSortMenu.razor` keeps the arrow-key and Enter rules.
