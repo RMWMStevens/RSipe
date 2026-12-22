@@ -40,7 +40,8 @@ internal static class RecipeMapping
                 variation.Code))
             .ToArray(),
         recipe.Language,
-        recipe.SourceBarcode);
+        recipe.SourceBarcode,
+        Seasons: recipe.Seasons);
 
     private static RecipeVariationStep[] StepsOf(Variation variation) =>
         [.. variation.Steps.OrderBy(step => step.Position)
@@ -85,7 +86,8 @@ internal static class RecipeMapping
         recipe.SourceKind == SourceKind.Product ? PhotoOf(recipe, PhotoKind.Box) : null,
         Language: recipe.Language,
         ContentStamp: recipe.ContentStamp,
-        SourceBarcode: recipe.SourceBarcode);
+        SourceBarcode: recipe.SourceBarcode,
+        Seasons: recipe.Seasons);
 
     private static PhotoInfo? PhotoOf(Recipe recipe, PhotoKind kind) =>
         recipe.Photos.Find(p => p.Kind == kind) is { } photo

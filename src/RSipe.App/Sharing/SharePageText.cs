@@ -51,6 +51,16 @@ public sealed class SharePageText
         ["TypeSnack"] = "Snack",
         ["TypeBasics"] = "Basics",
         ["TypeDrink"] = "Drink",
+        ["SeasonLabel"] = "Season",
+        ["SeasonsLabel"] = "Seasons",
+        ["SeasonSpring"] = "Spring",
+        ["SeasonSummer"] = "Summer",
+        ["SeasonAutumn"] = "Autumn",
+        ["SeasonWinter"] = "Winter",
+        ["SeasonEaster"] = "Easter",
+        ["SeasonSinterklaas"] = "Sinterklaas",
+        ["SeasonChristmas"] = "Christmas",
+        ["SeasonNewYearsEve"] = "New Year's Eve",
         ["YieldPeople"] = "people",
         ["YieldPeopleOne"] = "person",
         ["YieldPieces"] = "pieces",
@@ -137,6 +147,16 @@ public sealed class SharePageText
         ["TypeSnack"] = "Snack",
         ["TypeBasics"] = "Basis",
         ["TypeDrink"] = "Drankje",
+        ["SeasonLabel"] = "Seizoen",
+        ["SeasonsLabel"] = "Seizoenen",
+        ["SeasonSpring"] = "Lente",
+        ["SeasonSummer"] = "Zomer",
+        ["SeasonAutumn"] = "Herfst",
+        ["SeasonWinter"] = "Winter",
+        ["SeasonEaster"] = "Pasen",
+        ["SeasonSinterklaas"] = "Sinterklaas",
+        ["SeasonChristmas"] = "Kerst",
+        ["SeasonNewYearsEve"] = "Oud en nieuw",
         ["YieldPeople"] = "personen",
         ["YieldPeopleOne"] = "persoon",
         ["YieldPieces"] = "stuks",
@@ -208,6 +228,9 @@ public sealed class SharePageText
 
     /// <summary>"Dinner, Lunch", most common type first.</summary>
     public string Types(RecipeTypes types) => RecipeWords.Types(Word, types);
+
+    /// <summary>"Summer, Christmas", the seasons first.</summary>
+    public string Seasons(RecipeSeasons seasons) => RecipeWords.Seasons(Word, seasons);
 
     private string Word(string key) => this[key];
 

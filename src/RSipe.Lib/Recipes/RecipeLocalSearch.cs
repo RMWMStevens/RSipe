@@ -35,6 +35,7 @@ public static class RecipeLocalSearch
             .. recipes.Where(recipe =>
                 (words.Count == 0 || RecipeSorter.NameHolds(recipe, words))
                 && (query.Types == RecipeTypes.None || (recipe.Types & query.Types) != RecipeTypes.None)
+                && (query.Seasons == RecipeSeasons.None || (recipe.Seasons & query.Seasons) != RecipeSeasons.None)
                 && (query.ReadyMax is not { } longest || recipe.ReadyInMinutes <= longest)
                 && (query.ReadyMin is not { } shortest || recipe.ReadyInMinutes >= shortest)
                 && (query.Status == RecipeStatus.Any || recipe.IsDraft == (query.Status == RecipeStatus.Draft))),

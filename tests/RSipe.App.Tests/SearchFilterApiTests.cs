@@ -110,6 +110,20 @@ public sealed class SearchFilterApiTests : SearchApiBase
     }
 
     [Fact]
+    public async Task Seasons_TwoSeasons_GiveTheUnion_AndCombineWithTheTypes()
+    {
+        await AddSeasonRecipeAsync(_basId, "Zomer", RecipeSeasons.Summer);
+        await AddSeasonRecipeAsync(_basId, "Winter en kerst", RecipeSeasons.Winter | RecipeSeasons.Christmas);
+        await AddSeasonRecipeAsync(_basId, "Kersttoetje", RecipeSeasons.Christmas, RecipeTypes.Dessert);
+        await AddSeasonRecipeAsync(_basId, "Herfst", RecipeSeasons.Autumn);
+        await AddRecipeAsync(_basId, "Zonder seizoen");
+        var picked = (int)(RecipeSeasons.Summer | RecipeSeasons.Christmas);
+
+        Assert.Equal(["Kersttoetje", "Winter en kerst", "Zomer"], await NamesAsync($"?seasons={picked}"));
+        Assert.Equal(["Winter en kerst", "Zomer"], await NamesAsync($"?seasons={picked}&types={(int)RecipeTypes.Dinner}"));
+    }
+
+    [Fact]
     public async Task Ready_30Minutes_Keeps30_AndDrops31AndEmpty()
     {
         await AddRecipeAsync(_basId, "Dertig", readyIn: 30);
@@ -224,6 +238,9 @@ public sealed class SearchFilterApiTests : SearchApiBase
     [InlineData("?types=0")]
     [InlineData("?types=512")]
     [InlineData("?types=abc")]
+    [InlineData("?seasons=0")]
+    [InlineData("?seasons=256")]
+    [InlineData("?seasons=summer")]
     [InlineData("?ready=0")]
     [InlineData("?ready=10081")]
     [InlineData("?ready=soon")]

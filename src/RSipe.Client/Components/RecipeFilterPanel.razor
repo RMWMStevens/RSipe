@@ -37,6 +37,12 @@
 
     <TypePicker Value="State.Types" ValueChanged="PickTypesAsync" HintKey="AnyOfThese" />
 
+    @* Only with a recipe that has a season on the page's list, or while the filter is on. *@
+    @if (State.Seasons != RecipeSeasons.None || (SliderRecipes?.Any(recipe => recipe.Seasons != RecipeSeasons.None) ?? false))
+    {
+        <SeasonPicker Value="State.Seasons" ValueChanged="PickSeasonsAsync" HintKey="AnyOfThese" />
+    }
+
     @if (SliderSteps() is { } steps)
     {
         <ReadySlider Steps="steps" Min="State.ReadyMin" Max="State.ReadyMax" Changed="PickReadyAsync" />
@@ -201,6 +207,12 @@
     private async Task PickTypesAsync(RecipeTypes types)
     {
         State.Types = types;
+        await OnChanged.InvokeAsync();
+    }
+
+    private async Task PickSeasonsAsync(RecipeSeasons seasons)
+    {
+        State.Seasons = seasons;
         await OnChanged.InvokeAsync();
     }
 

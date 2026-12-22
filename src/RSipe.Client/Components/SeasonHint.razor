@@ -1,0 +1,60 @@
+@using System.Globalization
+@inject IStringLocalizer<Strings> Text
+
+@* The season the recipe's own ingredients suggest, while no season is picked: "Season from the ingredients: summer
+   (strawberries)." with "Use it". It sets nothing by itself. With KeepsPlace (page 3, which has no season field) the
+   line gives way to "Season: Summer." after the pick, and that takes the focus the button had. *@
+
+@if (_used != RecipeSeasons.None && _used == Value)
+{
+    <div class="season-hint">
+        <p tabindex="-1" @ref="_picked">@Text["SeasonPicked", RecipeText.Season(Text, _used)]</p>
+    </div>
+}
+else if (Value == RecipeSeasons.None && SeasonSuggestion.Of(Lines.Select(line => line.Ingredient)) is { Season: not RecipeSeasons.None } suggestion)
+{
+    var season = RecipeText.Season(Text, suggestion.Season).ToLower(CultureInfo.CurrentCulture);
+    var from = string.Join(", ", suggestion.From.Select(ingredient => RecipeText.IngredientName(ingredient, null, Unit.None)));
+    <div class="season-hint">
+        <p>@Text["SeasonSuggestion", season, from]</p>
+        <button type="button" class="button button-outline" @onclick="() => UseAsync(suggestion.Season)">@Text["UseIt"]</button>
+    </div>
+}
+
+@code {
+    private RecipeSeasons _used;
+    private bool _focus;
+    private ElementReference _picked;
+
+    [Parameter, EditorRequired]
+    public IEnumerable<LineDraft> Lines { get; set; } = [];
+
+    [Parameter, EditorRequired]
+    public RecipeSeasons Value { get; set; }
+
+    [Parameter, EditorRequired]
+    public EventCallback<RecipeSeasons> OnUse { get; set; }
+
+    [Parameter]
+    public bool KeepsPlace { get; set; }
+
+    private async Task UseAsync(RecipeSeasons season)
+    {
+        if (KeepsPlace)
+        {
+            _used = season;
+            _focus = true;
+        }
+
+        await OnUse.InvokeAsync(season);
+    }
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (_focus && Value == _used)
+        {
+            _focus = false;
+            await _picked.FocusAsync();
+        }
+    }
+}

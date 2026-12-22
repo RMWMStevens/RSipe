@@ -1,0 +1,72 @@
+@inject IStringLocalizer<Strings> Text
+
+@* The seasons and special days as toggle chips, in one row that wraps, folded until the member opens it. It opens at once
+   when a season is picked already, so a pick is never hidden. The content under it is the editor's suggestion, which shows
+   folded or not. *@
+
+<div class="field season-field">
+    <button type="button" class="season-toggle" aria-expanded="@(_open ? "true" : "false")" aria-controls="@_chipsId" @onclick="() => _open = !_open">
+        <span><span class="field-label">@Text["SeasonLabel"]</span> <span class="field-hint">@Text[HintKey]</span></span>
+        <svg class="nutrition-chevron" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6" /></svg>
+    </button>
+    <div class="chips" id="@_chipsId" role="group" aria-label="@Text["SeasonLabel"]" hidden="@(!_open)">
+        @foreach (var season in RecipeSeasonOrder.All)
+        {
+            var on = Value.HasFlag(season);
+            <button type="button" class="chip chip-type" aria-pressed="@(on ? "true" : "false")" @ref="_chips[season]" @onclick="() => ValueChanged.InvokeAsync(Value ^ season)">
+                @if (on)
+                {
+                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l5 5 9-10" /></svg>
+                }
+                <span class="chip-type-text" data-text="@RecipeText.Season(Text, season)">@RecipeText.Season(Text, season)</span>
+            </button>
+        }
+    </div>
+    <FieldError Id="seasons-error" Message="@Error" />
+    @ChildContent
+</div>
+
+@code {
+    private static int _nextId;
+
+    private readonly string _chipsId = $"seasons-{Interlocked.Increment(ref _nextId)}";
+    private readonly Dictionary<RecipeSeasons, ElementReference> _chips = [];
+    private bool _open;
+    private RecipeSeasons? _focus;
+
+    [Parameter, EditorRequired]
+    public RecipeSeasons Value { get; set; }
+
+    [Parameter]
+    public EventCallback<RecipeSeasons> ValueChanged { get; set; }
+
+    [Parameter]
+    public string? Error { get; set; }
+
+    /// <summary>The resource key of the hint next to the label; the filters panel sets its own.</summary>
+    [Parameter]
+    public string HintKey { get; set; } = "Optional";
+
+    [Parameter]
+    public RenderFragment? ChildContent { get; set; }
+
+    protected override void OnInitialized() => _open = Value != RecipeSeasons.None;
+
+    /// <summary>Picks <paramref name="season"/> for the suggestion's button: the chips open and its chip takes the focus.</summary>
+    public async Task PickAsync(RecipeSeasons season)
+    {
+        _open = true;
+        _focus = season;
+        await ValueChanged.InvokeAsync(Value | season);
+        StateHasChanged();
+    }
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (_focus is { } season && _chips.TryGetValue(season, out var chip))
+        {
+            _focus = null;
+            await chip.FocusAsync();
+        }
+    }
+}

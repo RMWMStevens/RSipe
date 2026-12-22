@@ -28,6 +28,7 @@ namespace RSipe.Lib.Recipes;
 /// How many of the people eating (the caller included) don't like an ingredient of the recipe as written. The
 /// "Suggested" order sorts on it. Not in the copy of the list kept on the device, like <paramref name="BreaksRules"/>.
 /// </param>
+/// <param name="Seasons">The seasons and special days the recipe fits; the cards do not show them.</param>
 public sealed record RecipeSummary(
     int Id,
     string Name,
@@ -50,7 +51,8 @@ public sealed record RecipeSummary(
     int DishPhotoWidth = 0,
     int DishPhotoHeight = 0,
     bool FitsWithSwaps = false,
-    int Dislikes = 0)
+    int Dislikes = 0,
+    RecipeSeasons Seasons = RecipeSeasons.None)
 {
     /// <summary>
     /// Returns the name a reader in <paramref name="language"/> (<c>nl</c> or <c>en</c>) sees: the machine translation of the name

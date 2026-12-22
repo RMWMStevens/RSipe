@@ -49,10 +49,10 @@ public static class RecipeEndpoints
     private static async Task<IResult> ListAsync(
         HttpContext context, RecipeOrchestrator recipes, ILoggerFactory loggers, CancellationToken cancellationToken,
         string? q = null, string? by = null, string? types = null, string? ready = null, string? with = null, string? without = null, string? fits = null,
-        string? readymin = null, string? eating = null, string? status = null)
+        string? readymin = null, string? eating = null, string? status = null, string? seasons = null)
     {
         EatingPick? pick = null;
-        if (!RecipeQuery.TryParse(q, by, types, ready, with, without, fits, readymin, status, out var query, out var error)
+        if (!RecipeQuery.TryParse(q, by, types, ready, with, without, fits, readymin, status, seasons, out var query, out var error)
             || !EatingPick.TryParse(eating, out pick))
         {
             error ??= "eating is not me, a group or people";

@@ -272,6 +272,7 @@ a.more-row:hover {
     margin: 0 0 1.25rem;
 }
 
+.season-toggle,
 .nutrition-toggle {
     display: flex;
     align-items: center;
@@ -293,7 +294,8 @@ a.more-row:hover {
     flex: none;
 }
 
-.nutrition-toggle[aria-expanded="true"] .nutrition-chevron {
+.nutrition-toggle[aria-expanded="true"] .nutrition-chevron,
+.season-toggle[aria-expanded="true"] .nutrition-chevron {
     transform: rotate(180deg);
 }
 

@@ -747,6 +747,45 @@
   <data name="TypeDrink" xml:space="preserve">
     <value>Drink</value>
   </data>
+  <data name="SeasonSpring" xml:space="preserve">
+    <value>Spring</value>
+  </data>
+  <data name="SeasonSummer" xml:space="preserve">
+    <value>Summer</value>
+  </data>
+  <data name="SeasonAutumn" xml:space="preserve">
+    <value>Autumn</value>
+  </data>
+  <data name="SeasonWinter" xml:space="preserve">
+    <value>Winter</value>
+  </data>
+  <data name="SeasonEaster" xml:space="preserve">
+    <value>Easter</value>
+  </data>
+  <data name="SeasonSinterklaas" xml:space="preserve">
+    <value>Sinterklaas</value>
+  </data>
+  <data name="SeasonChristmas" xml:space="preserve">
+    <value>Christmas</value>
+  </data>
+  <data name="SeasonNewYearsEve" xml:space="preserve">
+    <value>New Year's Eve</value>
+  </data>
+  <data name="SeasonLabel" xml:space="preserve">
+    <value>Season</value>
+  </data>
+  <data name="SeasonsLabel" xml:space="preserve">
+    <value>Seasons</value>
+  </data>
+  <data name="SeasonSuggestion" xml:space="preserve">
+    <value>Season from the ingredients: {0} ({1}).</value>
+  </data>
+  <data name="SeasonPicked" xml:space="preserve">
+    <value>Season: {0}.</value>
+  </data>
+  <data name="UseIt" xml:space="preserve">
+    <value>Use it</value>
+  </data>
   <data name="FormerMember" xml:space="preserve">
     <value>former member</value>
   </data>

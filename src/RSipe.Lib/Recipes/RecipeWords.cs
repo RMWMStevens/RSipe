@@ -13,6 +13,10 @@ public static class RecipeWords
     public static string Types(Func<string, string> word, RecipeTypes types) =>
         string.Join(", ", RecipeTypeOrder.Split(types).Select(type => word($"Type{type}")));
 
+    /// <summary>"Summer, Christmas", in the order of <see cref="RecipeSeasonOrder.All"/>.</summary>
+    public static string Seasons(Func<string, string> word, RecipeSeasons seasons) =>
+        string.Join(", ", RecipeSeasonOrder.Split(seasons).Select(season => word($"Season{season}")));
+
     /// <summary>The name of a yield unit: "people" or "person", "tins" or "tin".</summary>
     public static string YieldUnitName(Func<string, string> word, YieldUnit unit, int amount) =>
         word($"Yield{unit}{(amount == 1 ? "One" : "")}");

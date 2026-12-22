@@ -19,6 +19,8 @@ public sealed class Recipe
 
     public RecipeTypes Types { get; set; }
 
+    public RecipeSeasons Seasons { get; set; }
+
     public int YieldAmount { get; set; }
 
     public YieldUnit YieldUnit { get; set; }

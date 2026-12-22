@@ -47,6 +47,10 @@ public static partial class RecipeRules
         {
             errors.Add(new("types", RecipeRule.UnknownValue));
         }
+        if (recipe.Seasons is { } seasons && (seasons & ~RecipeSeasonOrder.Defined) != 0)
+        {
+            errors.Add(new("seasons", RecipeRule.UnknownValue));
+        }
         if (recipe.YieldAmount is < YieldMin or > YieldMax)
         {
             errors.Add(new("yieldAmount", RecipeRule.OutOfRange));

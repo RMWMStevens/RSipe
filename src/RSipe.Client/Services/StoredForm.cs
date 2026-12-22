@@ -28,7 +28,8 @@ public sealed record StoredForm(
     bool ImportBannerClosed,
     IReadOnlyList<StoredForm.Line> Lines,
     IReadOnlyList<StoredForm.Step> Steps,
-    IReadOnlyList<StoredForm.Variation> Variations)
+    IReadOnlyList<StoredForm.Variation> Variations,
+    RecipeSeasons? Seasons = null)
 {
     // A change or a variation step that points at nothing.
     private const int None = -1;
@@ -74,7 +75,8 @@ public sealed record StoredForm(
             [.. variation.Steps.Select(step => new VariationStep(
                 StepOf(step.Step),
                 step.Replaces is null ? None : draft.Steps.IndexOf(step.Replaces),
-                step.After is null ? None : draft.Steps.IndexOf(step.After)))]))]);
+                step.After is null ? None : draft.Steps.IndexOf(step.After)))]))],
+        draft.Seasons);
 
     public RecipeDraft ToDraft()
     {
@@ -83,6 +85,7 @@ public sealed record StoredForm(
             Name = Name,
             Description = Description,
             Types = Types,
+            Seasons = Seasons,
             YieldText = YieldText,
             YieldUnit = YieldUnit,
             ReadyInText = ReadyInText,

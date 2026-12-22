@@ -97,7 +97,10 @@ public sealed partial class RecipeOrchestrator
                 dish.FileName,
                 dish == null ? 0 : dish.Width,
                 dish == null ? 0 : dish.Height,
-                marked && r.Ingredients.AsQueryable().Any(breaks) && !r.Ingredients.AsQueryable().Any(stuck)),
+                marked && r.Ingredients.AsQueryable().Any(breaks) && !r.Ingredients.AsQueryable().Any(stuck),
+                // The dislikes are counted below; an expression tree takes no named arguments.
+                0,
+                r.Seasons),
             }).ToArrayAsync(cancellationToken);
         RecipeSummary[] list =
         [
@@ -171,6 +174,12 @@ public sealed partial class RecipeOrchestrator
         {
             var types = query.Types;
             found = found.Where(r => (r.Types & types) != RecipeTypes.None);
+        }
+
+        if (query.Seasons != RecipeSeasons.None)
+        {
+            var seasons = query.Seasons;
+            found = found.Where(r => (r.Seasons & seasons) != RecipeSeasons.None);
         }
 
         if (query.ReadyMax is { } minutes)

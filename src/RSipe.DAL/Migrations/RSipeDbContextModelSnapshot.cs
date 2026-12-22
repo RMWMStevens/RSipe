@@ -784,6 +784,9 @@ namespace RSipe.DAL.Migrations
                     b.Property<int?>("ReadyInMinutes")
                         .HasColumnType("INTEGER");
 
+                    b.Property<int>("Seasons")
+                        .HasColumnType("INTEGER");
+
                     b.Property<string>("SourceBarcode")
                         .HasMaxLength(13)
                         .HasColumnType("TEXT");
