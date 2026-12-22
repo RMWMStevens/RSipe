@@ -44,13 +44,17 @@ sequenceDiagram
     Orch->>DB: Recipes with a language and TranslatedVersion != Version
     loop each recipe, longest untried first
         Orch->>Orch: Hash each text, keep the translations that still match
-        Orch->>Mistral: One call: the language, the changed texts, the glossary, the ingredient names
-        Mistral-->>Orch: Translated texts, names, token counts
+        Orch->>Mistral: One call: the language, the changed texts, the glossary
+        Mistral-->>Orch: Translated texts, token counts
         Orch->>Orch: Check each text against its source
         alt one or more texts flagged
             Orch->>Mistral: One fix call: the flagged texts, the first answer, the flagged words
             Mistral-->>Orch: The flagged texts re-translated
             Orch->>Orch: Store per text the version with fewer flags
+        end
+        opt ingredients to name
+            Orch->>Mistral: One call: the ingredient names only
+            Mistral-->>Orch: Names in the other language
         end
         Orch->>DB: Store the rows, set TranslatedVersion
     end
@@ -61,9 +65,10 @@ sequenceDiagram
 
 - **One sweep does all the work.** `TranslationSweepService` runs the first sweep a minute after the start and then every 10 minutes. A publish, a save and a saved contributed variation wake it, and it waits 30 seconds first. The sweep also translates recipes that were published before the feature and have a language, and tries again after a failure.
 - **What is waiting:** a published recipe with a language whose `TranslatedVersion` is not its `Version`, and a contributed variation whose `TranslatedFor` is not its `UpdatedAt` (its language is its own, else its recipe's). A draft is never translated. One that failed waits an hour for its next try (`TranslationTriedAt`), and a save clears the wait, so a recipe that always fails cannot use the daily cap.
-- **One call per recipe or variation, plus one fix call when the check flags texts (below).** The call holds only the texts without a stored translation of their original. Every text has a key (`name`, `description`, `step:2`, `line:1:note`, `line:1:section`, and `v:0:step:1` and so on for the author's variations) and a fingerprint (the first 8 bytes of the SHA-256 of the original text, 16 hex characters). A stored row (`TextTranslations`) keeps the key, the fingerprint and the translation. After an edit only the texts with another fingerprint go to the provider, and a text that moved to another position keeps its translation. A text that was removed loses its row.
+- **One call per recipe or variation, plus one fix call when the check flags texts (below) and one for ingredient names.** The text call holds only the texts without a stored translation of their original, at most 30,000 characters (`CharactersPerCall`); the rest goes in a later sweep. Every text has a key (`name`, `description`, `step:2`, `line:1:note`, `line:1:section`, and `v:0:step:1` and so on for the author's variations) and a fingerprint (the first 8 bytes of the SHA-256 of the original text, 16 hex characters). A stored row (`TextTranslations`) keeps the key, the fingerprint and the translation. After an edit only the texts with another fingerprint go to the provider, and a text that moved to another position keeps its translation. A text that was removed loses its row.
 - **A change of the recipe's language** deletes the recipe's stored translations at once (a contributed variation's too, when its own language changes, or when it has none and takes the recipe's), because they were made the other way round. The next sweep translates every text again.
-- **What the call carries:** the language of the texts, the glossary of the recipe's catalogue ingredient names in both languages (up to 100), so "kippendij" stays "chicken thigh", and the names of ingredients that have one name only, that nobody has verified and that the sweep has not named before. The sweep fills only an empty language slot, sets `MachineNameLanguage` to the language of the slot it filled, and leaves out a name that another ingredient already has.
+- **What the calls carry:** the text call has the language of the texts and the glossary of the recipe's catalogue ingredient names in both languages (up to 100), so "kippendij" stays "chicken thigh". The names of ingredients that have one name only, that nobody has verified and that the sweep has not named before go in a call of their own, with no recipe text that could steer them. The sweep fills only an empty language slot, sets `MachineNameLanguage` to the language of the slot it filled, and leaves out a name that another ingredient already has.
+- **Contact details:** a translated text or name with a link, email address or phone number is not stored: the original is.
 - **Line breaks:** only a description and a step keep a line break from the answer, as in the editor. In every other text and in an ingredient name, a line break becomes a space.
 - **The reader's copy:** `RecipeDetails.Translated` holds a full copy of the recipe in Dutch and in English. A copy exists for a language only when something in it is translated: the recipe itself, when it is in the other language, or a contributed variation that is. In a copy, each text with a stored translation whose fingerprint matches the current original is swapped. The client picks `recipe.In(language)`. The API sends both languages whatever the reader's language is, so a language switch or an offline copy needs no new fetch.
 - **The list:** `RecipeSummary` carries the language and the translated name (when its fingerprint matches). The list text kept on the device (`RecipeListText`) has these two fields. A device with an older version rebuilds its list at the next load.
@@ -77,9 +82,9 @@ sequenceDiagram
 
 ### Failures and cost
 
-- **A failure leaves the original showing.** The sweep logs the cause (`Unauthorized`, `CreditUsedUp`, `RateLimited`, `BadAnswer`, `Unavailable`) as a warning, with no recipe text. A bad answer (not the JSON asked for) skips that recipe and goes on. A text the answer leaves out counts as a failed try: the others are stored, and the next try asks for the missing text only. When the author saves another language while the provider works, the answer is dropped, because it went the wrong way round. The other failures stop the sweep, and the next one tries again.
-- **Daily cap:** `Translation:DailyCap` calls per UTC day (200 by default). The count is kept in memory, so a restart starts it again. The Pro plan's API allowance is the other limit: when it is used up, Mistral answers 402 (`CreditUsedUp`; pay as you go is off) and the sweep waits for its next try.
-- **Logs:** each call logs its input and output token counts; the first call logs the number of texts and names as well. A recipe's text is never logged.
+- **A failure leaves the original showing.** The sweep logs the cause (`Unauthorized`, `CreditUsedUp`, `RateLimited`, `BadAnswer`, `Unavailable`) as a warning, with no recipe text. A bad answer (not the JSON asked for, or cut off) skips that recipe and goes on. A text the answer leaves out counts as a failed try: the others are stored, and the next try asks for the missing text only. When the author saves another language while the provider works, the answer is dropped, because it went the wrong way round. The other failures stop the sweep, and the next one tries again.
+- **Daily cap:** `Translation:DailyCap` calls per UTC day (200 by default), of which at most `Translation:AuthorDailyCap` (60) for one author's recipes and variations. At an author's cap, their texts wait and the others' still go. The count is kept in memory, so a restart starts it again. The Pro plan's API allowance is the other limit: when it is used up, Mistral answers 402 (`CreditUsedUp`; pay as you go is off) and the sweep waits for its next try.
+- **Logs:** each call logs its input and output token counts; the text call also logs the number of texts, and the names call the number of names. A recipe's text is never logged.
 - **No key, no translation:** without `Mistral__ApiKey` the app runs, the sweep logs one warning at the start and ends, and readers see the originals.
 - **Price:** what a call costs is in [Translations details](translations-details.md#the-provider).
 

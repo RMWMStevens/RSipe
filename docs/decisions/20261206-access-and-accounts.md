@@ -1,6 +1,6 @@
 # Access and accounts
 
-Source: the features "Email-code login, invite-only, long sessions", "Every member sees every recipe", "Read-only share links", "Login mail retry", "Bug list 2026-12-13" and "Signed-in name missing for the whole session", 2026-12-07 to 2026-12-18. Only Roel's decisions are here.
+Source: the features "Email-code login, invite-only, long sessions", "Every member sees every recipe", "Read-only share links", "Login mail retry", "Bug list 2026-12-13", "Signed-in name missing for the whole session" and "Security review fixes", 2026-12-07 to 2026-12-22. Only Roel's decisions are here.
 
 ## 1. Is the login switched on while it is built?
 
@@ -178,3 +178,23 @@ Source: the features "Email-code login, invite-only, long sessions", "Every memb
 - Treat it as a row of its own in the bugs table.
 
 **Why:** a visible desktop tab kept the "couldn't load" note. **Undo:** easy, a code change.
+
+## 18. Does the admin role follow the `Login:AdminEmail` setting?
+
+**Decision:** yes, at each start with the login on: that member gets it, everyone else loses it (Roel, 2026-12-22, from a note line: fix every point the security review advises; alternatives from the note).
+
+**Alternatives**
+- **Follow the setting (chosen):** one place says who is admin. A wrong address takes the role from the admin until the setting is fixed and the app restarts.
+- A "Make member" button on the People page: a person takes the role away by hand, so after the setting changes the old admin keeps it until someone does.
+
+**Why:** an old address stayed admin after the setting changed. **Undo:** easy, a code change.
+
+## 19. How long does an invite work?
+
+**Decision:** 30 days after its last mail, or after it was made when no mail went; "Send again" renews it (Roel, 2026-12-22, from a note line: fix every point the security review advises; alternatives from the note).
+
+**Alternatives**
+- **30 days (chosen):** whoever holds that mailbox much later can't join. A late guest needs a new mail from the admin.
+- No end: the invite works for whoever holds the mailbox years later.
+
+**Why:** an open invite is a way into the app. **Undo:** easy, one number.

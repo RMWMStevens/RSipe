@@ -39,7 +39,7 @@ sequenceDiagram
 
 ## What the endpoint answers
 
-The checks run in this order. Only valid reports count toward the limit, so junk can't use it up.
+The checks run in this order. Only valid reports count toward the limits, so junk can't use them up.
 
 | Answer | When |
 |---|---|
@@ -47,13 +47,13 @@ The checks run in this order. Only valid reports count toward the limit, so junk
 | 415 | The body is not `application/json`. A form on another site can't send JSON without a CORS check, which fails |
 | 413 | The body is over 16 KB, also one sent in chunks with no length (`RequestBody.ReadWithinAsync` reads at most the limit plus one byte; the photo upload uses it too) |
 | 400 | The JSON is not a report: `kind` must be `dotnet`, `error` or `rejection`, and `message` must not be empty |
-| 429 | More than 20 reports in the current minute, for all senders together |
+| 429 | More than 5 reports in a minute from one client address (`RequestLimits`), or more than 20 in the current minute for all senders together |
 | 204 | Logged. Fields longer than these are cut: message 1,000, stack 8,000, version 100 and path 300 characters |
 
-The endpoint needs no login: errors before sign-in count too. Every refusal is a JSON ProblemDetails, as everywhere under `/api`. The limit is one for all senders, although the app sees the visitor's address: one shared limit caps the total that a flood can add. A flood of junk therefore adds at most 28,800 reports a day, of at most 9,400 characters each after the cuts. OpenObserve holds each report's text twice, in the message and in its attributes, and the journal once more.
+The endpoint needs no login: errors before sign-in count too. Every refusal is a JSON ProblemDetails, as everywhere under `/api`. The limit per address keeps one address from using up the shared one, which caps the total that a flood can add. A flood of junk therefore adds at most 28,800 reports a day, of at most 9,400 characters each after the cuts. OpenObserve holds each report's text twice, in the message and in its attributes, and the journal once more.
 
 ## Files
 
-- `src/RSipe.App/ClientErrors/ClientErrorEndpoints.cs`, `src/RSipe.App/Hosting/RequestBody.cs`, `src/RSipe.App/ClientErrors/ClientErrorReport.cs`, `src/RSipe.App/ClientErrors/ClientErrorJsonContext.cs`, `src/RSipe.App/Telemetry/SecretPaths.cs` (hides a secret in the page)
+- `src/RSipe.App/ClientErrors/ClientErrorEndpoints.cs`, `src/RSipe.App/Hosting/RequestBody.cs`, `src/RSipe.App/Hosting/RequestLimits.cs`, `src/RSipe.App/ClientErrors/ClientErrorReport.cs`, `src/RSipe.App/ClientErrors/ClientErrorJsonContext.cs`, `src/RSipe.App/Telemetry/SecretPaths.cs` (hides a secret in the page)
 - `src/RSipe.Client/Services/ClientErrorLogger.cs`, `src/RSipe.Client/Program.cs`, `src/RSipe.Client/wwwroot/js/app.js`
 - `tests/RSipe.App.Tests/ClientErrorTests.cs`, `tests/js/app-errors.test.mjs`

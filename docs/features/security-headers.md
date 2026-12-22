@@ -35,11 +35,11 @@ The client's `index.html` holds no inline script and no import map (`OverrideHtm
 
 ## Other protections in the app
 
-- Under `/api`, an error becomes JSON ProblemDetails without exception details. Other paths answer with the bare status code and an empty body, except `/r/{code}`, whose 404 and 429 answers are short HTML pages.
+- Under `/api`, an error becomes JSON ProblemDetails without exception details. Other paths answer with the bare status code and an empty body (a crash too, so its 500 keeps the headers), except `/r/{code}`, whose 404 and 429 answers are short HTML pages.
 - In Production, a request whose `Host` is not in `AllowedHosts` gets 400. The hosts are in [Architecture](../architecture.md#settings).
 - Kestrel sends no `Server` header and refuses request bodies over 1 MiB (1,048,576 bytes), with 413 problem details under `/api` ([the size budget](recipe-api.md#the-size-budget)). Apache has the same limit and answers its own HTML 413.
 - `GET` or `HEAD /r/{code}`, the [shared recipe page](share-links.md#limits), needs no login either: it has limits per client of 120 pages and 20 unknown codes an hour, and every answer is `no-store`.
-- `POST /api/v1/client-errors` needs no login, so it has limits of its own: same-origin requests only, JSON only, 16 KB, and 20 reports a minute. See [Client error reports](client-errors.md#what-the-endpoint-answers).
+- `POST /api/v1/client-errors` needs no login, so it has limits of its own: same-origin requests only, JSON only, 16 KB, and 5 reports a minute per client address, 20 in all. See [Client error reports](client-errors.md#what-the-endpoint-answers).
 
 ## Calls from other sites
 

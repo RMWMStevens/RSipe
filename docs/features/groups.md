@@ -62,11 +62,11 @@ All calls need a signed-in member (401 otherwise) and a JSON body where one is s
 | Call | Does |
 |---|---|
 | `GET /api/v1/groups` | The caller's groups by name, each with its members' ids, names and `accepted` (false while invited) |
-| `POST /api/v1/groups` | `{"name"}`: makes a group with the caller in it. 201 with the group, 400 for a bad name |
+| `POST /api/v1/groups` | `{"name"}`: makes a group with the caller in it. 201 with the group, 400 for a bad name, 429 over the [daily limit](recipes.md#daily-limits) |
 | `GET /api/v1/groups/{id}` | One group, or 404 |
 | `PUT /api/v1/groups/{id}` | `{"name"}`: renames it. 400 for a bad name, 404 |
 | `DELETE /api/v1/groups/{id}` | Deletes the group with its members: 204, or 404 |
-| `POST /api/v1/groups/{id}/members` | `{"userId"}`: invites a member and gives the group, and queues a push. 400 for a member who does not exist or left, 404 |
+| `POST /api/v1/groups/{id}/members` | `{"userId"}`: invites a member and gives the group, and queues a push. 400 for a member who does not exist or left, 404, 429 over the [daily limit](recipes.md#daily-limits) |
 | `DELETE /api/v1/groups/{id}/members/{userId}` | Takes a member or an invite out: 204, also for one who is not in it, 404 for a caller who has not accepted (an invited caller may remove only their own row) |
 | `DELETE /api/v1/groups/{id}/members/me` | The caller leaves or declines: 204, or 404 |
 | `GET /api/v1/groups/invitations` | The caller's invitations `[{groupId, name, acceptedNames}]` |
