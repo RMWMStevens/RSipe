@@ -47,6 +47,30 @@ public sealed class ShoppingStore(BrowserStorage storage)
         Persist();
     }
 
+    /// <summary>A recipe made on this device got its id on the server: its pick goes on under that id.</summary>
+    public void Rename(int recipeId, int newId)
+    {
+        if (Load().Rename(recipeId, newId))
+        {
+            Persist();
+        }
+    }
+
+    /// <summary>
+    /// Gives each pick the id its recipe has on the server, by <paramref name="sentAs"/>: another tab may have sent a new
+    /// recipe that is on this list under its negative id.
+    /// </summary>
+    public void FollowSent(Func<int, int?> sentAs)
+    {
+        foreach (var pick in Picks.ToArray())
+        {
+            if (sentAs(pick.RecipeId) is { } sent)
+            {
+                Rename(pick.RecipeId, sent);
+            }
+        }
+    }
+
     /// <summary>Moves a staple onto the list.</summary>
     public void MoveStaple(int ingredientId)
     {

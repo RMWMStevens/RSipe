@@ -2,6 +2,7 @@
 @inject ApiStatus Api
 @inject AccountStore Account
 @inject AccountRefresh Refresh
+@inject Outbox Outbox
 @inject NavigationManager Navigation
 
 @* Same structure as the static shell in index.html, so the page does not jump when .NET takes over. *@
@@ -91,6 +92,9 @@
 
         // Both start now. The account asks who is signed in and keeps asking after a failure (AccountRefresh; a 404 means the
         // login is off on the server); the health checks retry while the API is unreachable.
-        await Task.WhenAll(Api.StartChecksAsync(), Refresh.StartAsync());
+        var checks = Task.WhenAll(Api.StartChecksAsync(), Refresh.StartAsync());
+        // Recipes that wait on this device go once the server has said who is signed in.
+        Outbox.Start();
+        await checks;
     }
 }

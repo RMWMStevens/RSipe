@@ -7,6 +7,8 @@
 @inject RecipeApi Recipes
 @inject ApiStatus Api
 @inject RecipeCopies Copies
+@inject DeviceRecipeStore Device
+@inject Outbox Outbox
 @inject AddedRecipes Adds
 @inject AccountStore Account
 @inject AccountApi Accounts
@@ -31,7 +33,7 @@
 
 @* What the "+" menu did, under the top row: the status lines of the shopping list, of "Add to my recipes" and of the week plan, and the week plan's form. Always
    in the page, so a screen reader announces the text when it appears. *@
-@if (_recipe is { IsDraft: false } published)
+@if (_recipe is { } listed && (!listed.IsDraft || listed.Id < 0))
 {
     <div class="shopping-add no-print">
         <div class="status-row" role="status">
@@ -48,7 +50,10 @@
             }
         </div>
     </div>
-    <RecipeWeekAdd @ref="_weekAdd" Recipe="published" Servings="_servings" OnClosed="FocusAddAsync" />
+    @if (!listed.IsDraft)
+    {
+        <RecipeWeekAdd @ref="_weekAdd" Recipe="listed" Servings="_servings" OnClosed="FocusAddAsync" />
+    }
 }
 
 @* Always in the page, so a screen reader announces the text when it appears. *@
@@ -94,6 +99,14 @@ else
         @if (recipe.IsDraft)
         {
             <p class="note no-print">@Text["DraftPrivate"]</p>
+        }
+        @if (Device.Find(recipe.Id) is { IsUnsent: true } unsent)
+        {
+            <p class="no-print"><span class="badge-draft">@Text["NotSentYet"]</span></p>
+            @if (RecipeText.NotSent(Text, unsent) is { } reason)
+            {
+                <p class="notice notice-warning no-print">@reason</p>
+            }
         }
         @if (recipe.DishPhoto is { } dish)
         {

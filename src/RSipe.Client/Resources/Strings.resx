@@ -112,10 +112,52 @@
     <value>This needs a connection.</value>
   </data>
   <data name="OfflineWorks" xml:space="preserve">
-    <value>You can read the recipes kept on this device, cook them and use the shopping list. Making and changing recipes needs a connection.</value>
+    <value>You can read the recipes kept on this device, cook them, use the shopping list and make new recipes. What you make is sent when there is a connection. Changing a recipe you saved earlier needs a connection.</value>
   </data>
   <data name="OfflineWaitingNone" xml:space="preserve">
     <value>No changes are waiting to send.</value>
+  </data>
+  <data name="OfflineWaitingOne" xml:space="preserve">
+    <value>1 change is waiting to send.</value>
+  </data>
+  <data name="OfflineWaiting" xml:space="preserve">
+    <value>{0} changes are waiting to send.</value>
+  </data>
+  <data name="OfflineEditing" xml:space="preserve">
+    <value>You are not connected. Photos, the scanner and publishing need a connection. What you save stays on this device and is sent later.</value>
+  </data>
+  <data name="SavedOnDevice" xml:space="preserve">
+    <value>Saved on this device. It is sent when there is a connection.</value>
+  </data>
+  <data name="NotSentYet" xml:space="preserve">
+    <value>Not sent yet</value>
+  </data>
+  <data name="NotSentRefused" xml:space="preserve">
+    <value>The server did not take this save. Fix this and save again: {0}</value>
+  </data>
+  <data name="NotSentChanged" xml:space="preserve">
+    <value>Not sent: this recipe was changed on another device. Open the editor to see your version and the newest one.</value>
+  </data>
+  <data name="NotSentGone" xml:space="preserve">
+    <value>Not sent: this recipe is no longer there, or is not yours. Copy what you need.</value>
+  </data>
+  <data name="NotKept" xml:space="preserve">
+    <value>Not sent, and this browser has no room to keep it. Keep the app open until it is sent.</value>
+  </data>
+  <data name="PhotoNeedsConnection" xml:space="preserve">
+    <value>Saved on this device, without the photo. Keep this page open and save again when you are connected.</value>
+  </data>
+  <data name="PublishNeedsConnection" xml:space="preserve">
+    <value>Saved on this device, not published: publishing needs a connection.</value>
+  </data>
+  <data name="SignOutUnsentOne" xml:space="preserve">
+    <value>1 change on this device was not sent. Signing out deletes it.</value>
+  </data>
+  <data name="SignOutUnsent" xml:space="preserve">
+    <value>{0} changes on this device were not sent. Signing out deletes them.</value>
+  </data>
+  <data name="SignOutAnyway" xml:space="preserve">
+    <value>Sign out and delete</value>
   </data>
   <data name="OfflineCopy" xml:space="preserve">
     <value>No connection: this is the copy kept on this device.</value>

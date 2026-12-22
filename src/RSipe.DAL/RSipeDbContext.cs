@@ -217,6 +217,9 @@ public sealed class RSipeDbContext(DbContextOptions<RSipeDbContext> options) : D
             recipe.Property(r => r.SourceLink).HasMaxLength(RecipeRules.SourceLinkMax);
             recipe.Property(r => r.SourceBarcode).HasMaxLength(ProductTime.BarcodeMax);
             recipe.HasIndex(r => r.SourceBarcode).HasFilter("\"SourceBarcode\" IS NOT NULL");
+            // Named here, or the key's index below would take its place: EF keeps no index of its own for a column that starts another one.
+            recipe.HasIndex(r => r.AuthorId);
+            recipe.HasIndex(r => new { r.AuthorId, r.CreateKey }).IsUnique().HasFilter("\"CreateKey\" IS NOT NULL");
             recipe.Property(r => r.Version).IsConcurrencyToken();
             recipe.Property(r => r.Language).HasMaxLength(RecipeLanguages.CodeMax);
             recipe.HasOne(r => r.Author).WithMany().HasForeignKey(r => r.AuthorId).OnDelete(DeleteBehavior.Restrict);

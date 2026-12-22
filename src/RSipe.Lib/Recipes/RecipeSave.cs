@@ -8,6 +8,8 @@ namespace RSipe.Lib.Recipes;
 /// the recipe is written in, <c>nl</c> or <c>en</c>. A save without it keeps the stored one. A new ingredient then
 /// takes the stored language, or the language its own line names when the recipe has none. <see cref="SourceBarcode"/> is the barcode
 /// of a product recipe's box, in any form <c>Barcode.TryNormalize</c> reads; the server keeps its stored form, and no barcode for another source. A save without it keeps the stored barcode (a client from before the scan), and an empty one removes it.
+/// <see cref="CreateKey"/> is made by the device for a new recipe: a create that is sent again with the same key makes no
+/// second recipe. A save ignores it.
 /// </summary>
 public sealed record RecipeSave(
     string Name,
@@ -26,4 +28,5 @@ public sealed record RecipeSave(
     IReadOnlyList<RecipeStep> Steps,
     IReadOnlyList<RecipeVariationSave>? Variations = null,
     string? Language = null,
-    string? SourceBarcode = null);
+    string? SourceBarcode = null,
+    Guid? CreateKey = null);

@@ -10,6 +10,17 @@ public sealed class CookingPlacesTests
         new(recipeId, version, savedAt ?? Noon, 4, screen ?? CookingScreen.Ingredients, [], 0);
 
     [Fact]
+    public void Rename_ThePlaceGoesOnUnderTheNewIdAndVersion()
+    {
+        var places = new CookingPlaces([Place(-1, version: 0)]);
+
+        Assert.True(places.Rename(-1, 41, 1));
+
+        Assert.Equal(41, places.Find(41, 1, Noon, 0)?.RecipeId);
+        Assert.False(places.Rename(-1, 42, 1));
+    }
+
+    [Fact]
     public void Find_SameRecipeAndVersion_GivesThePlace()
     {
         var places = new CookingPlaces([Place(7, version: 3)]);

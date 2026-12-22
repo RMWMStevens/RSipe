@@ -1,4 +1,5 @@
 @inject IStringLocalizer<Strings> Text
+@inject DeviceRecipeStore Device
 
 @* recipe-top marks the recipe page for css/wide-layout.css (.app-main:has(> .recipe-top)). *@
 <div class="page-top page-top-tight no-print recipe-top">
@@ -6,17 +7,18 @@
     <BackLink Href="@(FromFind ? "find" : "")" Target="@Text[FromFind ? "FindRecipes" : "Recipes"]" />
     @if (Recipe is not null)
     {
-        @* Add, Edit and More sit together at the right end; Back is alone at the left. Add is for a published recipe. *@
+        @* Add, Edit and More sit together at the right end; Back is alone at the left. Add is for a published recipe, and for
+           a recipe that only this device has (a negative id), which the shopping list takes. *@
         <div class="page-actions">
-            @if (!Recipe.IsDraft)
+            @if (!Recipe.IsDraft || Recipe.Id < 0)
             {
-                <RecipeAddMenu @ref="_add" Id="Id" FromFind="FromFind" OnShopping="OnShopping" OnWeek="OnWeek" CanAdd="@(!Recipe.IsMine)" Added="Added" OnAdded="OnAdded" />
+                <RecipeAddMenu @ref="_add" Id="Id" FromFind="FromFind" OnShopping="OnShopping" OnWeek="OnWeek" CanAdd="@(!Recipe.IsMine)" Added="Added" OnAdded="OnAdded" ShoppingOnly="@(Recipe.Id < 0)" />
             }
             @if (Recipe.IsMine)
             {
                 @EditButton
             }
-            <RecipeMoreMenu ShowShare="@(!Recipe.IsDraft)" Pinned="Pinned" OnShare="OnShare" OnPrint="OnPrint" OnPin="OnPin" />
+            <RecipeMoreMenu ShowShare="@(!Recipe.IsDraft)" ShowPin="@(Recipe.Id > 0 && Device.Find(Recipe.Id)?.Problem != DeviceProblem.Gone)" Pinned="Pinned" OnShare="OnShare" OnPrint="OnPrint" OnPin="OnPin" />
         </div>
     }
     else if (Known is not null)

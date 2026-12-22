@@ -78,7 +78,7 @@ public static class CookingText
         place = null!;
         var fields = record.Split(FieldSeparator);
         if (fields.Length < (hasVariation ? 7 : 6)
-            || !TryNumber(fields[0], out var recipeId) || recipeId is < 1 or > int.MaxValue
+            || !TryRecipeId(fields[0], out var recipeId)
             || !TryNumber(fields[1], out var version) || version > int.MaxValue
             || !TryNumber(fields[2], out var milliseconds) || milliseconds > DateTimeOffset.MaxValue.ToUnixTimeMilliseconds()
             || !ServingRules.TryParseStored(fields[3], out var servings)
@@ -92,7 +92,7 @@ public static class CookingText
         if (hasVariation && !RecipeVariations.TryParseNumber(fields[6], out variation))
             return false;
 
-        place = new CookingPlace((int)recipeId, (int)version, DateTimeOffset.FromUnixTimeMilliseconds(milliseconds), servings, screen, ticked, (int)variation);
+        place = new CookingPlace(recipeId, (int)version, DateTimeOffset.FromUnixTimeMilliseconds(milliseconds), servings, screen, ticked, (int)variation);
         return true;
     }
 

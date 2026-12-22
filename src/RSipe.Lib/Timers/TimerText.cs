@@ -94,12 +94,13 @@ public static class TimerText
         timer = null!;
         var fields = record.Split(FieldSeparator);
         var variation = 0L;
+        var recipeId = 0;
         if (fields.Length != fieldCount
-            || !TryNumber(fields[0], out var recipeId) || recipeId is < 0 or > int.MaxValue
+            || (fields[0] != "0" && !TryRecipeId(fields[0], out recipeId))
             || !TryNumber(fields[1], out var step) || step < 1 || step > RecipeRules.StepsMax
             || fields[5] is not ("0" or "1")
             || (fieldCount >= 8 && !RecipeVariations.TryParseNumber(fields[7], out variation))
-            || !TryKey((int)recipeId, (int)step, (int)variation, fieldCount == 9 ? fields[8] : "", out var key))
+            || !TryKey(recipeId, (int)step, (int)variation, fieldCount == 9 ? fields[8] : "", out var key))
         {
             return false;
         }
@@ -125,14 +126,15 @@ public static class TimerText
         }
     }
 
-    // A step timer names a recipe (id 1 or more) and has no barcode. A product timer has a stored barcode, recipe 0, step 1 and variation 0.
+    // A step timer names a recipe (negative for one that is only on this device) and has no barcode. A product timer has a
+    // stored barcode, recipe 0, step 1 and variation 0.
     private static bool TryKey(int recipeId, int step, int variation, string barcode, out TimerKey key)
     {
         key = default;
         if (barcode.Length == 0)
         {
             key = new TimerKey(recipeId, step, variation);
-            return recipeId >= 1;
+            return recipeId != 0;
         }
 
         if (recipeId != 0 || step != 1 || variation != 0 || !Barcode.TryNormalize(barcode, out var stored) || stored != barcode)

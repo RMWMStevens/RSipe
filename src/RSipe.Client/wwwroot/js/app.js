@@ -160,7 +160,7 @@
         return state !== null && typeof state === 'object' && previous !== null ? { ...state, rsipePrevious: previous } : state;
     }
 
-    const editorAddress = /\/recipes\/(new|\d+\/edit)(\/|$)/;
+    const editorAddress = /\/recipes\/(new|-?\d+\/edit)(\/|$)/;
 
     function isEditorAddress(url) {
         try {

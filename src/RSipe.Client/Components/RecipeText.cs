@@ -1,6 +1,7 @@
 using System.Globalization;
 using Microsoft.Extensions.Localization;
 using RSipe.Client.Resources;
+using RSipe.Client.Services;
 using RSipe.Lib.Recipes;
 using RSipe.Lib.Text;
 using RSipe.Lib.Timers;
@@ -234,6 +235,19 @@ public static class RecipeText
 
     public static string IngredientName(IngredientName ingredient, decimal? amount, Unit unit) =>
         IngredientText.Name(ingredient, amount, unit, Language);
+
+    /// <summary>
+    /// Why the server did not take the save that <paramref name="kept"/> holds, or <see langword="null"/> when nothing was
+    /// refused. In the editor a recipe changed on another device has its own notice, with a button.
+    /// </summary>
+    public static string? NotSent(IStringLocalizer<Strings> text, DeviceRecipe? kept) => kept?.Problem switch
+    {
+        DeviceProblem.Refused => text["NotSentRefused", string.Join(" ", kept.Errors.Select(error => Rule(text, error)).Distinct())],
+        DeviceProblem.TooLarge => TooBig(text),
+        DeviceProblem.Changed => text["NotSentChanged"],
+        DeviceProblem.Gone => text["NotSentGone"],
+        _ => null,
+    };
 
     /// <summary>The message at the top of the editor for a recipe over the size budget, also for a 413 answer.</summary>
     public static string TooBig(IStringLocalizer<Strings> text) => text["RuleTooBig"];

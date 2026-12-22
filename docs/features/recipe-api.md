@@ -9,7 +9,7 @@ Every call needs a signed-in member: without one it answers 401. Errors are JSON
 | `GET /api/v1/recipes` | The list, newest first, with only what the list shows, also when it was listed, its views, when the caller last opened it and when the caller pinned it ([Pins and views](pins-and-views.md)). Without `by` it holds every published recipe and the caller's drafts; `by=home` holds the caller's own recipes, the ones they pinned or added and the published ones of members who share a [group](groups.md#the-lists) with them (the start screen), and `by=others` the published recipes of members who share no group with them (the [Find page](find.md)). Optional parameters `q`, `by`, `types`, `ready`, `readymin`, `with`, `without`, `fits` and `status` search and filter it, see [Search and filters](search.md#api); a bad one gives 400. A summary has `breaksRules`, `fitsWithSwaps` and `dislikes`, see [Food rules](food-rules-details.md#api) and [Who's eating](whos-eating.md) (`eating` takes its pick), and `version` and `contentStamp`, which the device compares with its [offline copies](offline-recipes.md#the-sync) (the stamp goes up with each photo and contributed variation change, the version with each save) |
 | `GET /api/v1/recipes/cooks` | The members the Cook filter of the [Find page](find.md) offers: id and name, without the members of the caller's [groups](groups.md#the-lists) |
 | `GET /api/v1/recipes/{id}` | The whole recipe, or 404 for someone else's draft. Each line's ingredient carries `nutrition` (its NEVO values per 100 g, grams per piece and grams per cup; `null` without a linked food), see [Nutrition](nutrition.md#how-the-values-travel) |
-| `POST /api/v1/recipes` | Creates a draft for the caller: 201 with the recipe |
+| `POST /api/v1/recipes` | Creates a draft for the caller: 201 with the recipe; 200 with the recipe made before when the caller sent this `createKey` already ([sent again](#a-create-or-save-that-is-sent-again)) |
 | `PUT /api/v1/recipes/{id}` | Saves the whole recipe: 200 with it, its `version` one higher |
 | `POST /api/v1/recipes/{id}/publish` | Publishes: 200 with the recipe; again on a published recipe changes nothing |
 | `DELETE /api/v1/recipes/{id}` | Deletes: 204 |
@@ -48,6 +48,13 @@ sequenceDiagram
     Editor->>API: POST /publish
     API-->>Editor: 200, published, version 3
 ```
+
+## A create or save that is sent again
+
+The answer to a call can get lost, and the device then sends it again (see [Offline drafts](offline-drafts.md)).
+
+- **A create** may carry `createKey`, a UUID the device makes for a new recipe. The column `Recipes.CreateKey` is unique per author. A create with a key that author used already makes nothing: it answers 200 with the recipe that key made, as it is now, before any rule is checked. A create without a key makes a recipe every time.
+- **A save** from an older version whose content is already what the server holds answers 200 with the stored recipe and changes nothing: the version stays. The server resolves the body as a save does and compares the result with the stored recipe, so a trimmed space or an amount of 2 for 2.0 is no difference. Any real difference answers 409.
 
 ## The size budget
 
@@ -101,4 +108,4 @@ The check reads character by character, with no regular expression engine, becau
 - `src/RSipe.Lib/Recipes/RecipeSave.cs`, `RecipeDetails.cs`, `RecipeRules.cs`, `RecipeRules.Variations.cs` (the rules for variations), `RecipeRules.Size.cs` (the size budget)
 - The 413: `src/RSipe.App/Hosting/BodyTooLargeMiddleware.cs`, `ErrorHandlingExtensions.cs`, `src/RSipe.Client/Services/ApiCall.cs`, `ApiOutcome.cs`; the tests: `tests/RSipe.Lib.Tests/Recipes/RecipeSizeTests.cs`, `SizedRecipes.cs`, `tests/RSipe.App.Tests/RecipeSizeApiTests.cs`, `BodyTooLargeMiddlewareTests.cs`, `RecipeSizeClientTests.cs`
 - `src/RSipe.App/Recipes/` (`RecipeOrchestrator.cs`, `RecipeOrchestrator.List.cs`, `.Lines.cs`, `.Save.cs`, `RecipeVisibility.cs`, `RecipeMapping.cs`), `src/RSipe.App/Security/RequireMemberFilter.cs`, `src/RSipe.App/Program.cs`
-- `tests/RSipe.App.Tests/RecipeApiTests.cs` (the sign-in, the list and the rights), `RecipeCreateApiTests.cs`, `RecipeIngredientsApiTests.cs`, `RecipeSaveApiTests.cs`, `RecipePublishApiTests.cs`, `Support/RecipeApiKit.cs`, `tests/RSipe.App.Tests/RecipeLanguageApiTests.cs`
+- `tests/RSipe.App.Tests/RecipeApiTests.cs` (the sign-in, the list and the rights), `RecipeCreateApiTests.cs`, `RecipeIngredientsApiTests.cs`, `RecipeSaveApiTests.cs`, `RecipeResendApiTests.cs`, `RecipePublishApiTests.cs`, `Support/RecipeApiKit.cs`, `tests/RSipe.App.Tests/RecipeLanguageApiTests.cs`

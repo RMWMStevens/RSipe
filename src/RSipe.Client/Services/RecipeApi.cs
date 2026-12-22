@@ -5,6 +5,7 @@ using System.Text.Json.Serialization.Metadata;
 using Microsoft.Extensions.Logging;
 using RSipe.Lib;
 using RSipe.Lib.Groups;
+using RSipe.Lib.Ingredients;
 using RSipe.Lib.Photos;
 using RSipe.Lib.Recipes;
 using RSipe.Lib.Sharing;
@@ -19,7 +20,7 @@ namespace RSipe.Client.Services;
 /// A call that changes a recipe (a save, a publish, a delete, a pin, an unpin, an add, a removal of an add, a photo, a contributed variation) drops the recipe from
 /// <paramref name="memory"/> once it is done, also when it failed: the server may have applied it.
 /// </remarks>
-public sealed class RecipeApi(HttpClient http, ILogger<RecipeApi> logger, RecipeMemory memory, EatingCalls eating, ApiStatus status)
+public sealed class RecipeApi(HttpClient http, ILogger<RecipeApi> logger, RecipeMemory memory, EatingCalls eating, ApiStatus status, KeptIngredients kept)
 {
     /// <summary>How long a recipe list call waits for an answer: the limit of the health check, under the HttpClient's 30 seconds.</summary>
     public TimeSpan ListTimeout { get; init; } = ApiStatus.RequestTimeout;
@@ -140,9 +141,15 @@ public sealed class RecipeApi(HttpClient http, ILogger<RecipeApi> logger, Recipe
 
     public Task<ApiResult<bool>> StopShareAsync(int id) => SendAsync<bool>(() => http.DeleteAsync(SharePaths.Share(id)), typeInfo: null);
 
-    /// <summary>The catalogue for the ingredient picker, with what other members added.</summary>
-    public Task<ApiResult<IngredientName[]>> IngredientsAsync() =>
-        SendAsync(() => http.GetAsync(RecipePaths.Ingredients), RSipeJsonContext.Default.IngredientNameArray);
+    /// <summary>
+    /// The catalogue for the ingredient picker, with what other members added. Without a connection, or with no answer, it
+    /// is the list kept on this device (<see cref="ApiResult{T}.FromCopy"/>).
+    /// </summary>
+    public Task<ApiResult<IngredientName[]>> IngredientsAsync() => KeptIngredients.ThroughAsync(
+        status,
+        () => SendAsync(() => http.GetAsync(RecipePaths.Ingredients), RSipeJsonContext.Default.IngredientNameArray),
+        () => kept.Ingredients,
+        kept.Keep);
 
     // A call that changes recipe <paramref name="id"/>: its entry in memory goes when the call is done.
     private async Task<ApiResult<T>> ChangeAsync<T>(int id, Task<ApiResult<T>> call)

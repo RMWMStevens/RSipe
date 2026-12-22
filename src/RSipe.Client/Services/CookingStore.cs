@@ -65,6 +65,16 @@ public sealed class CookingStore(BrowserStorage storage)
         Persist(places);
     }
 
+    /// <summary>A recipe made on this device got its id on the server: its kept place goes on under that id.</summary>
+    public void Rename(int recipeId, int newId, int newVersion)
+    {
+        var places = Load();
+        if (places.Rename(recipeId, newId, newVersion))
+        {
+            Persist(places);
+        }
+    }
+
     /// <summary>Drops the kept place of one recipe, for "Finish".</summary>
     public void Remove(int recipeId)
     {

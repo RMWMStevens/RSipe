@@ -3,6 +3,8 @@
 @using RSipe.Lib.Food
 @implements IDisposable
 @inject RecipeCopies Copies
+@inject DeviceRecipeStore Device
+@inject Outbox Outbox
 @inject AccountStore Account
 @inject AccountApi Accounts
 @inject FoodRulesStore FoodStore
@@ -168,6 +170,7 @@ else
         Swaps.Changed += OnFoodRulesChanged;
         Account.Changed += LoadFoodRules;
         Navigation.LocationChanged += OnLocationChanged;
+        Outbox.Created += OnCreated;
 
         // A recipe opened earlier in this session (the recipe page's Start) is cooked from the first render; the server is asked after it.
         // The memory is empty when the app starts on this page, so this adds nothing to a start (docs/fast-start.md).
@@ -195,9 +198,22 @@ else
         Swaps.Changed -= OnFoodRulesChanged;
         Account.Changed -= LoadFoodRules;
         Navigation.LocationChanged -= OnLocationChanged;
+        Outbox.Created -= OnCreated;
         Cooking.Close();
         _ = Timers.CookingOpenAsync(false);
     }
+
+    // The new recipe being cooked reached the server: cooking goes on under the server's id, at the same place.
+    private void OnCreated(int oldId, int newId)
+    {
+        if (oldId == Id)
+        {
+            _ = InvokeAsync(() => CookAs(newId));
+        }
+    }
+
+    private void CookAs(int id) =>
+        Navigation.NavigateTo($"recipes/{id}/cook{new Uri(Navigation.Uri).Query}", new NavigationOptions { ReplaceHistoryEntry = true });
 
     // A guard for when the router keeps this page and only the recipe or its variation changes: load that
     // recipe at that variation, also when the first load is still running or failed.

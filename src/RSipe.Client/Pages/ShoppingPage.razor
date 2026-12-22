@@ -11,6 +11,8 @@
 @inject ShoppingStore Shopping
 @inject TranslationChoice Translations
 @inject StartTimeStore StartTimes
+@inject DeviceRecipeStore Device
+@inject Outbox Outbox
 @inject IStringLocalizer<Strings> Text
 
 @* The shopping list: the recipes the cook picked with their servings and the variation added, the summed ingredients (as the
@@ -215,6 +217,7 @@ else
         Account.Changed += OnAccountChanged;
         FoodStore.Changed += OnRulesChanged;
         Swaps.Changed += OnRulesChanged;
+        Outbox.Created += OnCreated;
     }
 
     public void Dispose()
@@ -222,9 +225,25 @@ else
         Account.Changed -= OnAccountChanged;
         FoodStore.Changed -= OnRulesChanged;
         Swaps.Changed -= OnRulesChanged;
+        Outbox.Created -= OnCreated;
     }
 
     private void OnAccountChanged() => InvokeAsync(StateHasChanged);
+
+    // A new recipe on the list reached the server: its pick has the server's id now, so what is loaded moves with it.
+    private void OnCreated(int oldId, int newId) => _ = InvokeAsync(() =>
+    {
+        if (_recipes is null || !_recipes.Remove(oldId, out var shown))
+            return;
+
+        _recipes[newId] = shown with { Id = newId };
+        if (_sources.Remove(oldId, out var source))
+        {
+            _sources[newId] = source with { Id = newId };
+        }
+
+        Recompute();
+    });
 
     // The rules or the swaps arrived, failed, changed or were forgotten (a "who's eating" change, a late load): sum again.
     private void OnRulesChanged() => _ = InvokeAsync(() =>
@@ -328,6 +347,7 @@ else
         _outcome = null;
         _fromCopy = false;
         StateHasChanged();
+        Shopping.FollowSent(Device.SentAs);
         var picks = Shopping.Picks.ToArray();
         if (picks.Length > 0 && Account.IsSignedIn)
         {
@@ -357,16 +377,20 @@ else
         var loaded = new Dictionary<int, RecipeDetails>();
         _sources = [];
         _gone = 0;
+        // A new recipe may have been sent while this loaded: its pick has the server's id then.
+        Shopping.FollowSent(Device.SentAs);
         for (var index = 0; index < picks.Length; index++)
         {
-            if (results[index] is { Outcome: ApiOutcome.Ok, Value: { IsDraft: false } recipe })
+            // A draft stays while it is the member's own, such as a recipe that waits on this device to be sent.
+            var id = Device.SentAs(picks[index].RecipeId) ?? picks[index].RecipeId;
+            if (results[index] is { Outcome: ApiOutcome.Ok, Value: { } recipe } && (!recipe.IsDraft || recipe.IsMine))
             {
-                _sources[picks[index].RecipeId] = recipe;
-                loaded[picks[index].RecipeId] = Translations.View(recipe);
+                _sources[id] = recipe with { Id = id };
+                loaded[id] = Translations.View(recipe with { Id = id });
             }
             else
             {
-                Shopping.Remove(picks[index].RecipeId);
+                Shopping.Remove(id);
                 _gone++;
             }
         }

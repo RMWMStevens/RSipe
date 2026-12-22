@@ -17,6 +17,13 @@ public partial class CookingPage
         var variationNumber = VariationNumber;
         _loadedId = id;
         _loadedFor = variationNumber;
+        // An old link to a recipe that was made on this device and has reached the server since.
+        if (id < 0 && Device.SentAs(id) is { } sent)
+        {
+            CookAs(sent);
+            return;
+        }
+
         // The page does not wait for the rules: the marks come when they arrive (OnFoodRulesChanged).
         LoadFoodRules();
 

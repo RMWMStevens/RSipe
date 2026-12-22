@@ -6,6 +6,16 @@ namespace RSipe.Lib.Tests.Shopping;
 public sealed class ShoppingListTests
 {
     [Fact]
+    public void Rename_ToAnIdOnTheList_KeepsThatPickAlone()
+    {
+        var list = new ShoppingList([new ShoppingPick(-1, 4), new ShoppingPick(41, 2)], []);
+
+        Assert.True(list.Rename(-1, 41));
+
+        Assert.Equal([new ShoppingPick(41, 2)], list.Picks);
+    }
+
+    [Fact]
     public void Set_NewRecipe_IsAddedAtTheEnd()
     {
         var list = new ShoppingList();
