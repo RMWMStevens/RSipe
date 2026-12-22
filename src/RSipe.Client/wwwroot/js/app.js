@@ -211,7 +211,7 @@
     // known. After a save, .NET goes back `depth` entries to leave the editor's pages out of the history
     // (Services/NavigationHistory.cs). An entry made by a push from a page that is not an editor address starts at
     // 1. The first entry of a window has no state, so it counts as 1 for the push after it.
-    const editorAddress = /\/recipes\/(new|\d+\/edit)(\/|$)/;
+    const editorAddress = /\/recipes\/(new|-?\d+\/edit)(\/|$)/;
 
     function isEditorAddress(url) {
         try {

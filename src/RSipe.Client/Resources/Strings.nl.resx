@@ -112,10 +112,52 @@
     <value>Hiervoor is een verbinding nodig.</value>
   </data>
   <data name="OfflineWorks" xml:space="preserve">
-    <value>Je kunt de recepten lezen die op dit apparaat zijn bewaard, ze koken en de boodschappenlijst gebruiken. Recepten maken en wijzigen vraagt een verbinding.</value>
+    <value>Je kunt de recepten lezen die op dit apparaat zijn bewaard, ze koken, de boodschappenlijst gebruiken en nieuwe recepten maken. Wat je maakt wordt verstuurd zodra er verbinding is. Een eerder opgeslagen recept wijzigen vraagt een verbinding.</value>
   </data>
   <data name="OfflineWaitingNone" xml:space="preserve">
     <value>Er staan geen wijzigingen klaar om te versturen.</value>
+  </data>
+  <data name="OfflineWaitingOne" xml:space="preserve">
+    <value>Er staat 1 wijziging klaar om te versturen.</value>
+  </data>
+  <data name="OfflineWaiting" xml:space="preserve">
+    <value>Er staan {0} wijzigingen klaar om te versturen.</value>
+  </data>
+  <data name="OfflineEditing" xml:space="preserve">
+    <value>Je hebt geen verbinding. Voor foto's, de scanner en publiceren is verbinding nodig. Wat je opslaat blijft op dit apparaat en wordt later verstuurd.</value>
+  </data>
+  <data name="SavedOnDevice" xml:space="preserve">
+    <value>Op dit apparaat opgeslagen. Het wordt verstuurd zodra er verbinding is.</value>
+  </data>
+  <data name="NotSentYet" xml:space="preserve">
+    <value>Nog niet verstuurd</value>
+  </data>
+  <data name="NotSentRefused" xml:space="preserve">
+    <value>De server nam deze wijziging niet aan. Los dit op en sla opnieuw op: {0}</value>
+  </data>
+  <data name="NotSentChanged" xml:space="preserve">
+    <value>Niet verstuurd: dit recept is op een ander apparaat gewijzigd. Open de editor om jouw versie en de nieuwste te zien.</value>
+  </data>
+  <data name="NotSentGone" xml:space="preserve">
+    <value>Niet verstuurd: dit recept is er niet meer, of is niet van jou. Kopieer wat je nodig hebt.</value>
+  </data>
+  <data name="NotKept" xml:space="preserve">
+    <value>Niet verstuurd, en deze browser heeft geen ruimte om het te bewaren. Houd de app open tot het verstuurd is.</value>
+  </data>
+  <data name="PhotoNeedsConnection" xml:space="preserve">
+    <value>Op dit apparaat opgeslagen, zonder de foto. Houd deze pagina open en sla opnieuw op zodra je verbinding hebt.</value>
+  </data>
+  <data name="PublishNeedsConnection" xml:space="preserve">
+    <value>Op dit apparaat opgeslagen, niet gepubliceerd: voor publiceren is verbinding nodig.</value>
+  </data>
+  <data name="SignOutUnsentOne" xml:space="preserve">
+    <value>1 wijziging op dit apparaat is niet verstuurd. Uitloggen verwijdert die.</value>
+  </data>
+  <data name="SignOutUnsent" xml:space="preserve">
+    <value>{0} wijzigingen op dit apparaat zijn niet verstuurd. Uitloggen verwijdert ze.</value>
+  </data>
+  <data name="SignOutAnyway" xml:space="preserve">
+    <value>Uitloggen en verwijderen</value>
   </data>
   <data name="OfflineCopy" xml:space="preserve">
     <value>Geen verbinding: dit is de kopie op dit apparaat.</value>

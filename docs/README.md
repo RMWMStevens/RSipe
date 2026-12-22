@@ -39,7 +39,7 @@ RSipe has an install page at `/`, the recipe API and the app at `/app`. The app 
 | [Prep ahead](features/prep-ahead.md) | The "All steps" and "Prep ahead" tabs, and how steps are picked | Prep-ahead view R1 to R11 |
 | [Cooking mode](features/cooking-mode.md), [gestures](features/cooking-mode-gestures.md) | "Start": ingredients to tick off, a step per screen, swipe, Back | Cooking mode R1 to R15, full-screen change R1 to R5, Browser toolbars R4 |
 | [Cooking mode details](features/cooking-mode-details.md) | Timers, screen on, variations, food rules, place kept, fast start | Cooking mode R1 to R15 |
-| [Wide layout](features/wide-layout.md) | Tablet or browser window: ingredients beside the steps, card grid, admin pages, big-screen top bar and banners | Browser and tablet view R1 to R12 |
+| [Wide layout](features/wide-layout.md) | Tablet or browser window: ingredients beside steps, card grid, admin pages, top bar, banners | Browser and tablet view R1 to R12 |
 | [Printing](features/printing.md) | Print row, steps-beside layout, palette, PDF name | The print layout's R1 to R11, and print steps-beside R1 to R5 (its R1 and R2 replace R12) |
 | [Share links](features/share-links.md) | The Share panel, read-only page at `/r/{code}`, chat preview, limits, logs | Share links R1 to R14 |
 | [Shopping list](features/shopping-list.md), [amounts](features/shopping-list-amounts.md) | Lines by section, whole packs, staples, Share, Copy | Shopping list R1 to R13, pack sizes R1 to R10 |
@@ -53,7 +53,7 @@ RSipe has an install page at `/`, the recipe API and the app at `/app`. The app 
 | [Search and filters](features/search.md), [on the device](features/search-on-device.md) | Filters, matching, API parameters, device matches | Search R1 to R15 |
 | [Search speed](features/search-speed.md) | Timings and query plans | Search feature |
 | [Find recipes](features/find.md) | The Find page: recipes outside the groups, Cook filter and sort | My recipes and Find recipes R1 to R9 |
-| [Offline recipes](features/offline-recipes.md) | Copies of recipes and photos on the device, sync, reading offline | The offline recipes' R10 to R18 |
+| [Offline recipes](features/offline-recipes.md), [drafts](features/offline-drafts.md) | Copies on the device, reading and writing offline | Offline recipes R10 to R18, offline use R4 to R12 |
 | [Pins and views](features/pins-and-views.md), [added](features/added-recipes.md) | Sort orders, pins, views; Add to my recipes | Sorting and pins R1 to R12 |
 | [Languages](features/languages.md) | Dutch and English text and formats, how each part picks one | R2, R3, R7, and the settings page's R4 to R7 |
 | [Translations](features/translations.md), [details](features/translations-details.md) | Machine translation, Dutch and English | Translations R1 to R13 |
@@ -65,13 +65,13 @@ RSipe has an install page at `/`, the recipe API and the app at `/app`. The app 
 | [Start-time check](features/start-time-check.md) | The on-demand compare of a PR's cached start with its base's | R6 |
 | [Logging](features/logging.md), [client errors](features/client-errors.md) | Traces, logs, metrics in OpenObserve, uptime check, alerts; app error reports | Logging R1 to R15 |
 
-Bare R numbers are the first deploy's; all requirements are in the project notes outside this repo.
+Bare R numbers are the first deploy's; requirements are in notes outside this repo.
 
 ## How the pages are organised
 
 - `architecture.md`, `dotnet-sdk.md`, `fast-start.md` and `migrations.md` describe the whole.
 - `features/` has one page per feature.
-- `decisions/` has one page per topic with Roel's decision records. Its index is `decisions/README.md`.
+- `decisions/`: one page per topic with Roel's decision records, indexed in `decisions/README.md`.
 
 ## Conventions
 

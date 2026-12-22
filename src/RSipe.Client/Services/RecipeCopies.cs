@@ -13,7 +13,8 @@ namespace RSipe.Client.Services;
 /// read only when the health check says the API is unreachable or a call failed, or by a page that shows a copy that
 /// matches the fresh list while the API answers (<see cref="CurrentCopyAsync"/>). The photos are shown from the cache by the service worker, not by this class.
 /// </remarks>
-public sealed class RecipeCopies(RecipeApi recipes, RecipeCopyStore store, RecipeListStore list, ApiStatus status, RecipeMemory memory, AccountStore account)
+public sealed class RecipeCopies(
+    RecipeApi recipes, RecipeCopyStore store, RecipeListStore list, ApiStatus status, RecipeMemory memory, AccountStore account, DeviceRecipeStore device)
 {
     // How many recipes the sync fetches at once: quick enough for a first start, gentle on a small server.
     private const int FetchesAtOnce = 3;
@@ -29,6 +30,13 @@ public sealed class RecipeCopies(RecipeApi recipes, RecipeCopyStore store, Recip
     /// </summary>
     public async Task<ApiResult<RecipeDetails>> GetAsync(int id)
     {
+        // A negative id is a new recipe that only this device has. So is a save for a recipe that is gone from the server.
+        var kept = device.Find(id);
+        if (kept is not null && (id < 0 || kept.Problem == DeviceProblem.Gone))
+            return new(ApiOutcome.Ok, DeviceView.Of(kept, account.Name), []);
+        if (id < 0)
+            return new(ApiOutcome.NotFound, null, []);
+
         // A network that hangs instead of failing would make the page wait for the call: the copy shows at once.
         if (status.IsUnreachable && await store.GetAsync(id) is { } known)
             return OfCopy(known);

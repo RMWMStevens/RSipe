@@ -751,6 +751,9 @@ namespace RSipe.DAL.Migrations
                     b.Property<int>("ContentStamp")
                         .HasColumnType("INTEGER");
 
+                    b.Property<Guid?>("CreateKey")
+                        .HasColumnType("TEXT");
+
                     b.Property<DateTime>("CreatedAt")
                         .HasColumnType("TEXT");
 
@@ -831,6 +834,10 @@ namespace RSipe.DAL.Migrations
 
                     b.HasIndex("SourceBarcode")
                         .HasFilter("\"SourceBarcode\" IS NOT NULL");
+
+                    b.HasIndex("AuthorId", "CreateKey")
+                        .IsUnique()
+                        .HasFilter("\"CreateKey\" IS NOT NULL");
 
                     b.ToTable("Recipes");
                 });

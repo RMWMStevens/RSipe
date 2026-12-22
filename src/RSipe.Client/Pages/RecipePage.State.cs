@@ -109,6 +109,8 @@ public partial class RecipePage
         FoodStore.Changed += OnFoodRulesChanged;
         Swaps.Changed += OnFoodRulesChanged;
         Account.Changed += LoadFoodRules;
+        Device.Changed += OnDeviceChanged;
+        Outbox.Created += OnCreated;
         if (Copies.Remembered(Id) is { } remembered)
         {
             Show(remembered, fromCopy: false);
@@ -133,7 +135,27 @@ public partial class RecipePage
         FoodStore.Changed -= OnFoodRulesChanged;
         Swaps.Changed -= OnFoodRulesChanged;
         Account.Changed -= LoadFoodRules;
+        Device.Changed -= OnDeviceChanged;
+        Outbox.Created -= OnCreated;
         BrowserPrint.SetTitle(null);
+    }
+
+    private void OnDeviceChanged() => _ = InvokeAsync(StateHasChanged);
+
+    // The new recipe on screen reached the server: the page goes on under the server's id.
+    private void OnCreated(int oldId, int newId)
+    {
+        if (oldId == Id)
+        {
+            _ = InvokeAsync(() => ShowAs(newId));
+        }
+    }
+
+    // The same page at another id, with the variation and the hash of the address.
+    private void ShowAs(int id)
+    {
+        var address = new Uri(Navigation.Uri);
+        Navigation.NavigateTo($"recipes/{id}{address.Query}{address.Fragment}", new NavigationOptions { ReplaceHistoryEntry = true });
     }
 
     // The router keeps this page when only the recipe changes, for example after a tap on the timers
@@ -212,6 +234,13 @@ public partial class RecipePage
         _outcome = null;
         var id = Id;
         _loadedId = id;
+        // An old link to a recipe that was made on this device and has reached the server since.
+        if (id < 0 && Device.SentAs(id) is { } sent)
+        {
+            ShowAs(sent);
+            return;
+        }
+
         var addTaps = _addTaps;
         var pinTaps = _pinTaps;
         // The page does not wait for the rules: the marks come when they arrive (OnFoodRulesChanged).
@@ -284,7 +313,7 @@ public partial class RecipePage
         if (_recipe is not null && _countedId != id)
         {
             ListStore.Change(id, listed => listed with { LastOpenedAt = DateTime.UtcNow });
-            if (!result.FromCopy && result.Value is not null)
+            if (!result.FromCopy && result.Value is not null && id > 0)
             {
                 _countedId = id;
                 _ = Recipes.CountViewAsync(id);

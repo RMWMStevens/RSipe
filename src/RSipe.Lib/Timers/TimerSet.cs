@@ -50,6 +50,26 @@ public sealed class TimerSet
     public bool Stop(TimerKey key) => _timers.RemoveAll(timer => timer.Key == key) > 0;
 
     /// <summary>
+    /// Moves the step timers of the recipe <paramref name="recipeId"/> to <paramref name="newId"/>. Returns the keys they
+    /// had; empty when the recipe has no timer.
+    /// </summary>
+    public IReadOnlyList<TimerKey> Rename(int recipeId, int newId)
+    {
+        var moved = new List<TimerKey>();
+        for (var index = 0; index < _timers.Count; index++)
+        {
+            var timer = _timers[index];
+            if (timer.Key.Barcode is null && timer.Key.RecipeId == recipeId)
+            {
+                moved.Add(timer.Key);
+                _timers[index] = timer with { Key = timer.Key with { RecipeId = newId } };
+            }
+        }
+
+        return moved;
+    }
+
+    /// <summary>
     /// Turns the running timers that reached their end into done ones, and returns the done timers that
     /// were not alerted yet, marking them as alerted. A timer that ended while the app was closed or
     /// hidden comes back here once, the first time the app looks.

@@ -43,6 +43,9 @@ public sealed class Recipe
 
     public User Author { get; set; } = null!;
 
+    /// <summary>The key the device made for the create of this recipe, so a resent create is found. Empty without one.</summary>
+    public Guid? CreateKey { get; set; }
+
     public DateTime CreatedAt { get; set; }
 
     public DateTime UpdatedAt { get; set; }

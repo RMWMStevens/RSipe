@@ -3,6 +3,8 @@
 @inherits RecipeSearchPage
 @inject RecipeListStore Store
 @inject RecipeCopies Copies
+@inject DeviceRecipeStore Device
+@inject Outbox Outbox
 @inject AccountStore Account
 @inject RecipeSearchState HomeSearch
 @inject FindSearchState Find
@@ -75,6 +77,20 @@ else
         }
     }
 
+    @* The recipes that only this device has (new ones, and saves for a recipe the server no longer has) show first, also
+       while the list is not there. Read after the first screen only (docs/fast-start.md). *@
+    @{
+        List<DeviceRecipe> unsent = Started && !Store.SignedOut ? [.. Device.All.Where(recipe => recipe.IsUnsent)] : [];
+        var unsentIds = unsent.Select(recipe => recipe.Id).ToHashSet();
+        List<RecipeSummary> newOnes = Searching || Picked == RecipeOwner.Others
+            ? []
+            : [.. unsent.Where(recipe => recipe.Id < 0 || recipe.Problem == DeviceProblem.Gone).OrderByDescending(recipe => recipe.QueuedAt).Select(DeviceView.Summary)];
+    }
+    @if (newOnes.Count > 0)
+    {
+        <RecipeCardList Recipes="newOnes" Unsent="unsentIds" Started="Started" FirstRender="FirstRenderCards" />
+    }
+
     @if (Store.SignedOut)
     {
         @if (Account.IsOff)
@@ -103,7 +119,10 @@ else
         {
             <ImportJobCards />
         }
-        <p>@Text["NoRecipesYet"]</p>
+        if (newOnes.Count == 0)
+        {
+            <p>@Text["NoRecipesYet"]</p>
+        }
     }
     else
     {
@@ -129,7 +148,7 @@ else
             var rest = Ordered(Store.Recipes!, null, Store.HasMarks).Where(recipe => narrowed || !recipe.IsPinned).ToList();
             @if (pinned.Count > 0)
             {
-                @PinnedRow(pinned)
+                @PinnedRow(pinned, unsentIds)
             }
             @* The member's photo imports are the first cards of the list, in All and Mine, whatever the sort. *@
             @if (Picked != RecipeOwner.Others)
@@ -145,7 +164,7 @@ else
                     <p>@Food["SuggestedNone"]</p>
                 }
                 @* The pinned cards count toward the cards of the first render. *@
-                <RecipeCardList Recipes="rest" Started="Started" FirstRender="FirstRenderCards - Math.Min(pinned.Count, FirstRenderCards)" />
+                <RecipeCardList Recipes="rest" Unsent="unsentIds" Started="Started" FirstRender="FirstRenderCards - Math.Min(pinned.Count, FirstRenderCards)" />
             }
             else if (ofOwner.Count == 0)
             {
@@ -159,7 +178,7 @@ else
             {
                 <p>@(RecipeOwnerFilter.Apply(found, Picked).Count == 0 ? Text["OwnerNone"] : Food["SuggestedNone"])</p>
             }
-            <RecipeCardList Recipes="shown" Started="Started" FirstRender="FirstRenderCards" />
+            <RecipeCardList Recipes="shown" Unsent="unsentIds" Started="Started" FirstRender="FirstRenderCards" />
         }
     }
 
@@ -193,13 +212,20 @@ else
         Store.ReadCache();
         base.OnInitialized();
         Account.Changed += OnAccountChanged;
+        Device.Changed += OnDeviceChanged;
+        Outbox.Reloaded += OnDeviceChanged;
     }
 
     public override void Dispose()
     {
         base.Dispose();
         Account.Changed -= OnAccountChanged;
+        Device.Changed -= OnDeviceChanged;
+        Outbox.Reloaded -= OnDeviceChanged;
     }
+
+    // Unsent work changed, or the list was fetched again after a reconnect.
+    private void OnDeviceChanged() => _ = InvokeAsync(StateHasChanged);
 
     // The "Who's eating" button names the default group and counts a group's people, which the rules say.
     protected override bool NeedsRules => Suggested || Eating.Pick is null or { GroupId: not null };
@@ -297,7 +323,7 @@ else
         [.. recipes.Where(recipe => recipe.IsPinned).OrderByDescending(recipe => recipe.PinnedAt).ThenByDescending(recipe => recipe.Id)];
 
     // The "Pinned" row: small cards that scroll sideways. It shows with no search and no filter on.
-    private RenderFragment PinnedRow(List<RecipeSummary> pinned) => __builder =>
+    private RenderFragment PinnedRow(List<RecipeSummary> pinned, HashSet<int> unsentIds) => __builder =>
     {
         <section class="pinned" aria-labelledby="pinned-title">
             <h2 id="pinned-title" class="pinned-title">@Text["Pinned"]</h2>
@@ -320,6 +346,10 @@ else
                             @if (recipe.IsDraft)
                             {
                                 <span class="badge-draft">@Text["Draft"]</span>
+                            }
+                            @if (unsentIds.Contains(recipe.Id))
+                            {
+                                <span class="badge-draft">@Text["NotSentYet"]</span>
                             }
                             @if (recipe.ReadyInMinutes is { } minutes)
                             {

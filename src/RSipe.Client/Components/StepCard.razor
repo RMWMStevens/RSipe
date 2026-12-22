@@ -21,7 +21,7 @@
         <FieldError Id="@($"step-{Step.Key}-text-error")" Message="@TextError" />
         <div class="field-row">
             <label class="minutes-label" for="minutes-@Step.Key">@Text["MinutesField"]</label>
-            <input id="minutes-@Step.Key" class="input input-minutes" inputmode="numeric" autocomplete="off" @bind="Step.MinutesText" @bind:after="() => OnMinutesChanged.InvokeAsync()"
+            <input id="minutes-@Step.Key" class="input input-minutes" inputmode="numeric" autocomplete="off" @bind="Step.MinutesText" @bind:event="oninput" @bind:after="() => OnMinutesChanged.InvokeAsync()"
                    aria-invalid="@(MinutesError is null ? null : "true")" aria-describedby="@(MinutesError is null ? null : $"step-{Step.Key}-minutes-error")" />
             <span class="field-grow"></span>
             <button type="button" class="round-button" aria-label="@Text["RemoveStep", Number]" @onclick="OnRemove">

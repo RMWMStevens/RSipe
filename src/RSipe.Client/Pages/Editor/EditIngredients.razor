@@ -23,7 +23,7 @@
 else
 {
     <EditorNotices IsStale="IsStale" Message="@Message" OtherErrors="OtherErrors().ToList()" OnReload="ReloadAsync"
-                   PhotoMessage="@PhotoMessage" CanRetryPhoto="PhotoCanRetry" OnRetryPhoto="RetryPhotosAsync" />
+                   Kept="Kept" Busy="Busy" PhotoMessage="@PhotoMessage" CanRetryPhoto="PhotoCanRetry" OnRetryPhoto="RetryPhotosAsync" />
     <p class="note">@YieldNote</p>
     @* Always in the page, so a screen reader announces the text when it appears. *@
     <div role="status">
@@ -397,7 +397,7 @@ else
     {
         CloseForm();
         _variations?.Close();
-        await LoadAsync();
+        await LoadNewestAsync();
     }
 
     private async Task NextAsync()

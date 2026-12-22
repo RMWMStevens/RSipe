@@ -1,5 +1,7 @@
+using System.Text.Json;
 using Microsoft.EntityFrameworkCore;
 using RSipe.DAL.Entities;
+using RSipe.Lib;
 using RSipe.Lib.Photos;
 using RSipe.Lib.Products;
 using RSipe.Lib.Recipes;
@@ -10,9 +12,21 @@ namespace RSipe.App.Recipes;
 // Changing a recipe: create a draft, save it, publish it, delete it, and the checks and the copy onto the entity they share.
 public sealed partial class RecipeOrchestrator
 {
-    /// <summary>Creates a draft for the caller.</summary>
+    /// <summary>
+    /// Creates a draft for the caller. A create with a <see cref="RecipeSave.CreateKey"/> the caller used before makes
+    /// nothing: it answers <see cref="RecipeOutcome.Ok"/> with the recipe that key made, as it is now.
+    /// </summary>
     public async Task<RecipeResult> CreateAsync(RecipeSave save, int me, CancellationToken cancellationToken)
     {
+        // BEGIN IMMEDIATE, so two sends of one create can't both find the key unused.
+        await using var transaction = await database.Database.BeginTransactionAsync(cancellationToken);
+        if (save.CreateKey is { } key
+            && await database.Recipes.Where(r => r.AuthorId == me && r.CreateKey == key).Select(r => (int?)r.Id).FirstOrDefaultAsync(cancellationToken) is { } madeId)
+        {
+            var made = await LoadAsync(madeId, cancellationToken, tracking: false);
+            return new RecipeResult(RecipeOutcome.Ok, RecipeMapping.ToDetails(made!, me), []);
+        }
+
         save = RecipeCleaning.Clean(save);
         var errors = RecipeRules.CheckSave(save);
         if (errors.Count > 0)
@@ -24,11 +38,12 @@ public sealed partial class RecipeOrchestrator
 
         save = RemovedWords.Rewrite(save, swaps, lines.Select(line => line.Ingredient));
         var now = clock.GetUtcNow().UtcDateTime;
-        var recipe = new Recipe { AuthorId = me, CreatedAt = now, UpdatedAt = now, Version = 1 };
+        var recipe = new Recipe { AuthorId = me, CreatedAt = now, UpdatedAt = now, Version = 1, CreateKey = save.CreateKey };
         Apply(recipe, save, lines, targets);
         await MoveMisfiledNamesAsync(0, recipe.Language, lines, targets, cancellationToken);
         database.Recipes.Add(recipe);
         await database.SaveChangesAsync(cancellationToken);
+        await transaction.CommitAsync(cancellationToken);
 
         var created = await LoadAsync(recipe.Id, cancellationToken, tracking: false);
         return new RecipeResult(RecipeOutcome.Created, RecipeMapping.ToDetails(created!, me), []);
@@ -48,7 +63,12 @@ public sealed partial class RecipeOrchestrator
         if (Refuse(recipe, me) is { } refused)
             return refused;
         if (save.Version != recipe!.Version)
-            return RecipeResult.Of(RecipeOutcome.Stale);
+        {
+            // The answer to a save can get lost, and the device then sends it again: what already landed is no conflict.
+            return save.Version < recipe.Version && await HoldsAsync(recipe, save, me, cancellationToken)
+                ? new RecipeResult(RecipeOutcome.Ok, RecipeMapping.ToDetails(recipe, me, admin), [])
+                : RecipeResult.Of(RecipeOutcome.Stale);
+        }
 
         // A save from before variations existed has no list: it would drop the variations the recipe has.
         if (save.Variations is null && recipe.Variations.Count > 0)
@@ -154,6 +174,37 @@ public sealed partial class RecipeOrchestrator
         database.Recipes.Remove(recipe!);
         await database.SaveChangesAsync(cancellationToken);
         return RecipeOutcome.Ok;
+    }
+
+    // Whether saving this body would leave the stored recipe as it is. It writes nothing: the body is copied onto a
+    // throwaway recipe that the database never sees.
+    private async Task<bool> HoldsAsync(Recipe stored, RecipeSave save, int me, CancellationToken cancellationToken)
+    {
+        var (lines, targets, lineErrors, swaps) = await ResolveAsync(save, save.Language ?? stored.Language, me, cancellationToken);
+        if (lineErrors.Count > 0)
+            return false;
+
+        var used = lines.Concat(targets.SelectMany(row => row).OfType<RecipeIngredient>()).ToList();
+        // A name the catalogue doesn't know yet was never saved.
+        if (used.Exists(line => line.Ingredient.Id == 0))
+            return false;
+
+        save = RemovedWords.Rewrite(save, swaps, used.Select(line => line.Ingredient));
+        var copy = new Recipe { Language = stored.Language, SourceBarcode = stored.SourceBarcode, Version = stored.Version };
+        Apply(copy, save, lines, targets);
+        foreach (var line in copy.Ingredients)
+        {
+            line.IngredientId = line.Ingredient.Id;
+        }
+        foreach (var change in copy.Variations.SelectMany(variation => variation.Changes))
+        {
+            change.IngredientId = change.Ingredient?.Id;
+        }
+
+        // Compared as JSON, so an amount of 2 is the same as a stored 2.0.
+        return JsonElement.DeepEquals(
+            JsonSerializer.SerializeToElement(RecipeMapping.ToSave(copy), RSipeJsonContext.Default.RecipeSave),
+            JsonSerializer.SerializeToElement(RecipeMapping.ToSave(stored), RSipeJsonContext.Default.RecipeSave));
     }
 
     // The coverage errors of a recipe to publish: the recipe's own, then one per variation that has an

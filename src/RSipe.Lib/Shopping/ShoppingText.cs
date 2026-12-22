@@ -71,7 +71,7 @@ public static class ShoppingText
     {
         pick = null;
         var fields = record.Split(FieldSeparator);
-        if (fields.Length is not (2 or 5) || !TryNumber(fields[0], out var recipeId) || !ServingRules.TryParseStored(fields[1], out var servings))
+        if (fields.Length is not (2 or 5) || !TryRecipeId(fields[0], out var recipeId) || !ServingRules.TryParseStored(fields[1], out var servings))
             return false;
 
         if (fields.Length == 2)

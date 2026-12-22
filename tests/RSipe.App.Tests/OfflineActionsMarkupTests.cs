@@ -114,7 +114,9 @@ public sealed class OfflineActionsMarkupTests
         var basics = Read("Pages/Editor/EditBasics.razor");
         var steps = Read("Pages/Editor/EditSteps.razor");
 
-        Assert.Contains("Busy || Api.IsUnreachable", basics, StringComparison.Ordinal);
+        // The bin stays on for a recipe that only this device has.
+        Assert.Contains("Api.IsUnreachable && !IsDeviceOnly", basics, StringComparison.Ordinal);
+        Assert.Contains("_deleting || Api.IsUnreachable", basics, StringComparison.Ordinal);
         Assert.Contains("Editor.Box", basics, StringComparison.Ordinal);
         Assert.Contains("Api.IsUnreachable", steps, StringComparison.Ordinal);
         Assert.Contains("PublishAndCloseAsync", steps, StringComparison.Ordinal);

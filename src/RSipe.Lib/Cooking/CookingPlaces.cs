@@ -48,6 +48,20 @@ public sealed class CookingPlaces
         return place;
     }
 
+    /// <summary>
+    /// Gives the place of <paramref name="recipeId"/> the id <paramref name="newId"/> and the recipe version
+    /// <paramref name="newVersion"/>, as <see cref="Find"/> asks for. False when there is none.
+    /// </summary>
+    public bool Rename(int recipeId, int newId, int newVersion)
+    {
+        var index = _places.FindIndex(place => place.RecipeId == recipeId);
+        if (index < 0)
+            return false;
+
+        _places[index] = _places[index] with { RecipeId = newId, Version = newVersion };
+        return true;
+    }
+
     public void Remove(int recipeId) => _places.RemoveAll(place => place.RecipeId == recipeId);
 
     /// <summary>True when the place is not older than <see cref="KeepFor"/>.</summary>

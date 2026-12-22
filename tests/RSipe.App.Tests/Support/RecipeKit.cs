@@ -54,8 +54,18 @@ internal static class RecipeKit
         var find = new FindSearchState();
         return new AccountStore(storage, list, new RecipeEditor(), new StepTimerService(storage, NullLogger<StepTimerService>.Instance),
             new CookingStore(storage), search, find, food, new ShoppingStore(storage), copies, memory,
-            new EatingChoice(storage, food, list, search, find));
+            new EatingChoice(storage, food, list, search, find), Device(storage), new KeptIngredients(storage));
     }
+
+    /// <summary>Returns the kept ingredient lists of an empty device.</summary>
+    public static KeptIngredients Kept() => new(new FakeStorage());
+
+    /// <summary>Returns the unsent recipes of a device, over <paramref name="storage"/> or an empty one.</summary>
+    public static DeviceRecipeStore Device(FakeStorage? storage = null) =>
+        new(storage ?? new FakeStorage(), NullLogger<DeviceRecipeStore>.Instance);
+
+    /// <summary>Returns the unsent recipes of an empty device, and its storage.</summary>
+    public static DeviceRecipeStore Device(out FakeStorage storage) => Device(storage = new FakeStorage());
 
     /// <summary>Returns a published recipe of the author "Cook", with no lines, steps or labels.</summary>
     public static RecipeDetails Details(int id, int version = 1, string name = "Soup", RecipeTranslated? translated = null) =>

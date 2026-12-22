@@ -123,7 +123,7 @@
                 <FieldError Id="@($"vstep-{step.Key}-text-error")" Message="@textError" />
                 <div class="field-row">
                     <label class="minutes-label" for="vminutes-@step.Key">@Text["MinutesField"]</label>
-                    <input id="vminutes-@step.Key" class="input input-minutes" inputmode="numeric" autocomplete="off" @bind="step.MinutesText"
+                    <input id="vminutes-@step.Key" class="input input-minutes" inputmode="numeric" autocomplete="off" @bind="step.MinutesText" @bind:event="oninput"
                            aria-invalid="@(minutesError is null ? null : "true")" aria-describedby="@(minutesError is null ? null : $"vminutes-{step.Key}-error")" />
                     <span class="field-grow"></span>
                     @if (replaced)

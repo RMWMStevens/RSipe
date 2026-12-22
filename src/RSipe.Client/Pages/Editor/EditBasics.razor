@@ -2,6 +2,8 @@
 @page "/recipes/{Id:int}/edit"
 @inherits EditorPage
 @inject RecipeListStore ListStore
+@inject ShoppingStore ShoppingPicks
+@inject CookingStore Cooking
 
 @if (Ready)
 {
@@ -21,7 +23,7 @@
         else
         {
             <button type="button" class="round-button round-button-danger page-top-action" aria-label="@Text["DeleteRecipe"]" title="@Text["DeleteRecipe"]"
-                    aria-haspopup="dialog" aria-disabled="@(_deleting || Busy || Api.IsUnreachable ? "true" : null)" @onclick="AskDelete">
+                    aria-haspopup="dialog" aria-disabled="@(_deleting || Busy || (Api.IsUnreachable && !IsDeviceOnly) ? "true" : null)" @onclick="AskDelete">
                 <BinIcon Size="20" />
             </button>
         }
@@ -41,36 +43,36 @@ else
 {
     @if (Api.IsUnreachable)
     {
-        <p class="note">@Text["NeedsConnection"]</p>
+        <p class="note">@Text["OfflineEditing"]</p>
     }
 
-    <EditorNotices IsStale="IsStale" Message="@Message" OtherErrors="OtherErrors().ToList()" OnReload="LoadAsync"
-                   PhotoMessage="@PhotoMessage" CanRetryPhoto="PhotoCanRetry" OnRetryPhoto="RetryPhotosAsync" />
+    <EditorNotices IsStale="IsStale" Message="@Message" OtherErrors="OtherErrors().ToList()" OnReload="LoadNewestAsync"
+                   Kept="Kept" Busy="Busy" PhotoMessage="@PhotoMessage" CanRetryPhoto="PhotoCanRetry" OnRetryPhoto="RetryPhotosAsync" />
 
     <LanguageChoice Name="recipe-language" Value="@Draft.Language" ValueChanged="code => Draft.Language = code ?? Draft.Language" />
 
     <div class="field">
         <label class="field-label" for="name">@Text["NameField"]</label>
-        <input id="name" class="input" maxlength="@RecipeRules.NameMax" autocomplete="off" @bind="Draft.Name"
+        <input id="name" class="input" maxlength="@RecipeRules.NameMax" autocomplete="off" @bind="Draft.Name" @bind:event="oninput"
                aria-invalid="@Invalid("name")" aria-describedby="@Described("name")" />
         <FieldError Id="name-error" Message="@ErrorFor("name")" />
     </div>
 
     <div class="field">
         <label class="field-label" for="description">@Text["DescriptionField"] <span class="field-hint">@Text["Optional"]</span></label>
-        <textarea id="description" class="input" rows="3" maxlength="@RecipeRules.DescriptionMax" @bind="Draft.Description"
+        <textarea id="description" class="input" rows="3" maxlength="@RecipeRules.DescriptionMax" @bind="Draft.Description" @bind:event="oninput"
                   aria-invalid="@Invalid("description")" aria-describedby="@Described("description")"></textarea>
         <FieldError Id="description-error" Message="@ErrorFor("description")" />
     </div>
 
-    <PhotoField Slot="Editor.Dish" RecipeId="Editor.Id" Title="@Text["DishPhoto"]" InputId="dish-photo" Disabled="@(Busy || _deleting)" />
+    <PhotoField Slot="Editor.Dish" RecipeId="Editor.Id" Title="@Text["DishPhoto"]" InputId="dish-photo" Disabled="@(Busy || _deleting || Api.IsUnreachable)" />
 
     <TypePicker @bind-Value="Draft.Types" Error="@ErrorFor("types")" />
 
     <div class="field" role="group" aria-labelledby="yield-label">
         <span id="yield-label" class="field-label">@Text["YieldField"]</span>
         <div class="field-row">
-            <input id="yield" class="input input-number" inputmode="numeric" aria-label="@Text["YieldAmount"]" @bind="Draft.YieldText"
+            <input id="yield" class="input input-number" inputmode="numeric" aria-label="@Text["YieldAmount"]" @bind="Draft.YieldText" @bind:event="oninput"
                    aria-invalid="@Invalid("yieldAmount")" aria-describedby="@Described("yieldAmount")" />
             @* No @bind on an enum: its converter pulls System.ComponentModel.TypeConverter into the download. *@
             <select class="input" aria-label="@Text["YieldUnitField"]" value="@Draft.YieldUnit.ToString()"
@@ -99,13 +101,13 @@ else
     {
         <div class="field">
             <label class="field-label" for="source-name">@Text["WebsiteName"]</label>
-            <input id="source-name" class="input" maxlength="@RecipeRules.SourceNameMax" @bind="Draft.SourceName"
+            <input id="source-name" class="input" maxlength="@RecipeRules.SourceNameMax" @bind="Draft.SourceName" @bind:event="oninput"
                    aria-invalid="@Invalid("sourceName")" aria-describedby="@Described("sourceName")" />
             <FieldError Id="sourceName-error" Message="@ErrorFor("sourceName")" />
         </div>
         <div class="field">
             <label class="field-label" for="source-link">@Text["WebsiteLink"]</label>
-            <input id="source-link" class="input" type="url" inputmode="url" maxlength="@RecipeRules.SourceLinkMax" placeholder="https://" @bind="Draft.SourceLink"
+            <input id="source-link" class="input" type="url" inputmode="url" maxlength="@RecipeRules.SourceLinkMax" placeholder="https://" @bind="Draft.SourceLink" @bind:event="oninput"
                    aria-invalid="@Invalid("sourceLink")" aria-describedby="@Described("sourceLink")" />
             <FieldError Id="sourceLink-error" Message="@ErrorFor("sourceLink")" />
         </div>
@@ -115,19 +117,19 @@ else
         <ScanBoxField Draft="Draft" Disabled="@(Busy || _deleting || Api.IsUnreachable)" OnFilled="ScanFilled" />
         <div class="field">
             <label class="field-label" for="source-brand">@Text["ProductBrand"]</label>
-            <input id="source-brand" class="input" maxlength="@RecipeRules.SourceNameMax" @bind="Draft.SourceBrand"
+            <input id="source-brand" class="input" maxlength="@RecipeRules.SourceNameMax" @bind="Draft.SourceBrand" @bind:event="oninput"
                    aria-invalid="@Invalid("sourceBrand")" aria-describedby="@Described("sourceBrand")" />
             <FieldError Id="sourceBrand-error" Message="@ErrorFor("sourceBrand")" />
         </div>
         <div class="field">
             <label class="field-label" for="source-name">@Text["ProductName"] <span class="field-hint">@Text["Optional"]</span></label>
-            <input id="source-name" class="input" maxlength="@RecipeRules.SourceNameMax" @bind="Draft.SourceName"
+            <input id="source-name" class="input" maxlength="@RecipeRules.SourceNameMax" @bind="Draft.SourceName" @bind:event="oninput"
                    aria-invalid="@Invalid("sourceName")" aria-describedby="@Described("sourceName")" />
             <FieldError Id="sourceName-error" Message="@ErrorFor("sourceName")" />
         </div>
         <div class="field">
             <label class="field-label" for="source-link">@Text["ProductLink"] <span class="field-hint">@Text["Optional"]</span></label>
-            <input id="source-link" class="input" type="url" inputmode="url" maxlength="@RecipeRules.SourceLinkMax" placeholder="https://" @bind="Draft.SourceLink"
+            <input id="source-link" class="input" type="url" inputmode="url" maxlength="@RecipeRules.SourceLinkMax" placeholder="https://" @bind="Draft.SourceLink" @bind:event="oninput"
                    aria-invalid="@Invalid("sourceLink")" aria-describedby="@Described("sourceLink")" />
             <FieldError Id="sourceLink-error" Message="@ErrorFor("sourceLink")" />
         </div>
@@ -191,10 +193,14 @@ else
         GoTo("/edit/ingredients");
     }
 
+    // True when the server has no recipe to delete, so a delete only drops it here: a new recipe it never got, or one it no
+    // longer has. A create with no answer may have landed: that one is sent again first.
+    private bool IsDeviceOnly => (Editor.Id is < 0 && Kept?.Unanswered is null) || Kept?.Problem == DeviceProblem.Gone;
+
     private void AskDelete()
     {
         // The bin is aria-disabled while a save or a photo upload runs (the click guard in app.js stops its click), so a delete never starts while one runs.
-        if (!_deleting && !Api.IsUnreachable)
+        if (!_deleting && (!Api.IsUnreachable || IsDeviceOnly))
         {
             _deleteDialog?.Open();
         }
@@ -203,30 +209,61 @@ else
     // The dialog closed already: on a failure the page shows the message at the top, as the editor's other messages.
     private async Task DeleteAsync()
     {
+        if (IsDeviceOnly)
+        {
+            var own = Editor.Id!.Value;
+            ShoppingPicks.Remove(own);
+            Cooking.Remove(own);
+            // A recipe the server had may still be in the kept list and have a copy.
+            ListStore.Remove(own);
+            _ = Copies.RemoveAsync(own);
+            Gone(own);
+            return;
+        }
+
         if (Api.IsUnreachable)
         {
             return;
         }
 
         _deleting = true;
-        var id = Editor.Id!.Value;
-        var result = await Recipes.DeleteAsync(id);
-        if (result.IsOk || result.Outcome == ApiOutcome.NotFound)
+        // A create with no answer goes again first, which gives the id to delete.
+        var outcome = ApiOutcome.Ok;
+        if (Editor.Id is < 0)
         {
-            ListStore.Remove(id);
-            _ = Copies.RemoveAsync(id);
-            Editor.Close();
-            Navigation.BackOrTo("");
-            return;
+            outcome = (await Outbox.SendAsync(Editor.Id.Value)).Outcome;
+        }
+
+        if (outcome == ApiOutcome.Ok)
+        {
+            var id = Editor.Id!.Value;
+            var result = await Recipes.DeleteAsync(id);
+            if (result.IsOk || result.Outcome == ApiOutcome.NotFound)
+            {
+                ListStore.Remove(id);
+                _ = Copies.RemoveAsync(id);
+                Gone(id);
+                return;
+            }
+
+            outcome = result.Outcome;
         }
 
         _deleting = false;
-        if (result.Outcome == ApiOutcome.SignedOut)
+        if (outcome == ApiOutcome.SignedOut)
         {
             await EndSessionAsync();
             return;
         }
 
         Message = Text["DeleteFailed"];
+    }
+
+    // The recipe is deleted: the device drops what it keeps of it, and the editor closes.
+    private void Gone(int id)
+    {
+        Device.Remove(id);
+        Editor.Close();
+        Navigation.BackOrTo("");
     }
 }

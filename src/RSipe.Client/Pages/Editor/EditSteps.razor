@@ -17,7 +17,7 @@
 else
 {
     <EditorNotices IsStale="IsStale" Message="@Message" OtherErrors="OtherErrors().ToList()" OnReload="ReloadAsync"
-                   PhotoMessage="@PhotoMessage" CanRetryPhoto="PhotoCanRetry" OnRetryPhoto="RetryPhotosAsync" />
+                   Kept="Kept" Busy="Busy" PhotoMessage="@PhotoMessage" CanRetryPhoto="PhotoCanRetry" OnRetryPhoto="RetryPhotosAsync" />
 
     @* The names each tab's steps leave out, made once per render: the tabs' "!" and the list above the buttons read them. *@
     var missing = Draft.MissingByTab(RecipeText.Language);
@@ -141,7 +141,7 @@ else
     private async Task ReloadAsync()
     {
         _tab = 0;
-        await LoadAsync();
+        await LoadNewestAsync();
     }
 
     // The arrow keys, Home and End pick another tab and move the focus to it.

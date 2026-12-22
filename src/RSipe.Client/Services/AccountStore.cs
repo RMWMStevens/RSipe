@@ -19,14 +19,14 @@ namespace RSipe.Client.Services;
 /// editor's working copy, the step timers (they hold recipe names), the places kept by cooking mode
 /// (they hold recipe ids), the search text and filters, the food rules (they can hold health data), who's eating (a
 /// group's name or member ids) and the shopping list (it holds recipe ids), the recipes kept in memory for this session,
-/// the offline copies of recipes (they hold drafts), and the freezer reminder's time and the invitation notices' switch (the
+/// the offline copies of recipes (they hold drafts), the unsent recipes and the kept ingredient list, and the freezer reminder's time and the invitation notices' switch (the
 /// server drops the subscription with the session; see docs/features/freezer-reminders.md).
 /// </para>
 /// </remarks>
 public sealed class AccountStore(
     BrowserStorage storage, RecipeListStore recipeList, RecipeEditor editor, StepTimerService timers,
     CookingStore cooking, RecipeSearchState search, FindSearchState find, FoodRulesStore foodRules, ShoppingStore shopping,
-    RecipeCopyStore copies, RecipeMemory memory, EatingChoice eating)
+    RecipeCopyStore copies, RecipeMemory memory, EatingChoice eating, DeviceRecipeStore device, KeptIngredients ingredients)
 {
     private const string StorageKey = "rsipe.account";
     private const string OffText = "off";
@@ -118,6 +118,13 @@ public sealed class AccountStore(
 
     public void SignedIn(Me me)
     {
+        // Another member without a sign-out in between, such as after a sign-in link: the unsent work was not theirs.
+        if (MemberId is { } last && last != me.Id)
+        {
+            device.Clear();
+            ingredients.Clear();
+        }
+
         _copiesCleared = false;
         Me = me;
         Name = me.Name;
@@ -153,6 +160,8 @@ public sealed class AccountStore(
         cooking.Clear();
         shopping.Clear();
         memory.Clear();
+        device.Clear();
+        ingredients.Clear();
         // So the next member on this device does not renew the last one's reminder and notices as their own.
         storage.Set(ReminderEntry, "");
         storage.Set(InvitesEntry, "");

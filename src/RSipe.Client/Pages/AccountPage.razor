@@ -3,6 +3,7 @@
 @inject AccountStore Account
 @inject AccountApi Accounts
 @inject ApiStatus Api
+@inject DeviceRecipeStore Device
 @inject RecipeApi Recipes
 @inject InvitationStore Invitations
 @inject StartTimeStore StartTimes
@@ -95,6 +96,12 @@ else
         <button type="button" class="button button-outline button-wide" aria-disabled="@(_busy || Api.IsUnreachable ? "true" : null)" @onclick="SignOutAsync">@Text["SignOut"]</button>
         <button type="button" class="button button-outline button-wide" aria-disabled="@(_busy || Api.IsUnreachable ? "true" : null)" aria-describedby="sign-out-all-help" @onclick="SignOutEverywhereAsync">@Text["SignOutEverywhere"]</button>
         <p id="sign-out-all-help" class="note">@Text["SignOutEverywhereHelp"]</p>
+        @* What was not sent goes with the session, so a sign-out asks first. *@
+        @if (_confirm is not null && Unsent > 0)
+        {
+            <p class="notice notice-warning" role="alert">@(Unsent == 1 ? Text["SignOutUnsentOne"] : Text["SignOutUnsent", Unsent])</p>
+            <button type="button" class="button button-danger-outline button-wide" aria-disabled="@(_busy || Api.IsUnreachable ? "true" : null)" @onclick="ConfirmSignOutAsync">@Text["SignOutAnyway"]</button>
+        }
         <FieldError Id="sign-out-error" Message="@_error" Announce />
     </section>
 
@@ -112,6 +119,11 @@ else
     private string? _error;
     private MyVariation[]? _variations;
     private bool _variationsAsked;
+
+    // The sign-out that waits for a yes, because this device has unsent work.
+    private Func<Task<ApiResult<bool>>>? _confirm;
+
+    private int Unsent => Device.All.Count(recipe => !recipe.IsEmpty);
 
     protected override void OnInitialized()
     {
@@ -160,9 +172,22 @@ else
         StateHasChanged();
     }
 
-    private Task SignOutAsync() => EndAsync(Accounts.SignOutAsync);
+    private Task SignOutAsync() => AskOrEndAsync(Accounts.SignOutAsync);
 
-    private Task SignOutEverywhereAsync() => EndAsync(Accounts.SignOutEverywhereAsync);
+    private Task SignOutEverywhereAsync() => AskOrEndAsync(Accounts.SignOutEverywhereAsync);
+
+    private Task ConfirmSignOutAsync() => _confirm is { } signOut ? EndAsync(signOut) : Task.CompletedTask;
+
+    private Task AskOrEndAsync(Func<Task<ApiResult<bool>>> signOut)
+    {
+        if (Api.IsUnreachable || Unsent == 0)
+        {
+            return EndAsync(signOut);
+        }
+
+        _confirm = signOut;
+        return Task.CompletedTask;
+    }
 
     // A 401 means the session ended already: signed out all the same.
     private async Task EndAsync(Func<Task<ApiResult<bool>>> signOut)
