@@ -336,7 +336,7 @@ else
         await ReadMealsAsync();
         if (before is { } day && day != saved.Day)
         {
-            _moved = Words["MealMoved", _recipes.GetValueOrDefault(saved.RecipeId)?.Name ?? Words["NotAvailable"], saved.Day.ToString("dddd", System.Globalization.CultureInfo.CurrentCulture)];
+            _moved = Words["MealMoved", _recipes.GetValueOrDefault(saved.RecipeId)?.Name ?? Words["NotAvailable"], WeekText.ShortDay(saved.Day)];
         }
     }
 

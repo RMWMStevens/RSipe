@@ -121,6 +121,12 @@ public partial class RecipePage
             Show(remembered, fromCopy: false);
         }
         SetKnown();
+
+        // While it loads, the tab has the recipe's name or the app's, not the page before.
+        if (_recipe is null)
+        {
+            BrowserPrint.SetTitle(_known?.Name);
+        }
     }
 
     // What the app knows of the recipe before it loads: its card on the start screen or on the Find page.

@@ -484,7 +484,7 @@
         }
     }, true);
 
-    // For data-focus-next (follow, above). After the handlers that stop a control that is off.
+    // For data-focus-next (follow, above).
     window.addEventListener('focusin', event => follow(event.target));
     // Not every browser focuses a button on a tap.
     window.addEventListener('click', event => follow(event.target), true);
@@ -624,8 +624,10 @@
             },
 
             // After a refused save: the first field that is marked wrong, or else the first error message, takes the focus.
-            firstInvalid() {
-                const wrong = [...document.querySelectorAll('[aria-invalid="true"]:not([type="file"]), .field-error')].find(shows);
+            // With `within`, only the fields of that form: a page can have more than one open.
+            firstInvalid(within) {
+                const form = within ? document.querySelector(within) : document;
+                const wrong = [...form?.querySelectorAll('[aria-invalid="true"]:not([type="file"]), .field-error') ?? []].find(shows);
                 if (!wrong)
                     return;
 

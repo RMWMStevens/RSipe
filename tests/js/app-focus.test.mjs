@@ -189,6 +189,23 @@ test('a refused save focuses the first wrong field that shows, again on every pr
     assert.equal(wrong.blurred, 1);
 });
 
+test('with a form named, only that form is looked at', () => {
+    const app = open();
+    app.element(['[aria-invalid="true"]:not([type="file"])']);
+    const wrong = {
+        getClientRects: () => [1],
+        matches: () => false,
+        focus: () => (app.page.document.activeElement = wrong),
+    };
+    app.page.document.querySelector = selector => (selector === '.row' ? { querySelectorAll: () => [wrong] } : null);
+
+    app.focus.firstInvalid('.row');
+    assert.equal(app.focused(), wrong);
+
+    app.focus.firstInvalid('.gone');
+    assert.equal(app.focused(), wrong);
+});
+
 test('with no marked field the first error message takes the focus', () => {
     const app = open();
     const message = app.element(['.field-error']);

@@ -59,7 +59,7 @@
     // The edit fields and the remove question: in the row on a phone, in the page's right column on a wide window.
     // Named by the panel's heading when there is one (a wide window), else by its own label: a screen reader says the name once.
     // On a phone the group takes the focus when Edit opens it (the Edit button is gone then).
-    private RenderFragment EditForm => @<div class="ingredient-edit" role="group" aria-label="@(Wide ? null : Words["EditGroup", Primary].Value)" aria-labelledby="@(Wide ? HeadingId : null)"
+    private RenderFragment EditForm => @<div class="ingredient-edit" data-form="ingredient-@Item.Id" role="group" aria-label="@(Wide ? null : Words["EditGroup", Primary].Value)" aria-labelledby="@(Wide ? HeadingId : null)"
                                               tabindex="@(Wide ? null : "-1")" @ref="_editGroup">
         <IngredientAdminFields Id="@($"ingredient-{Item.Id}")" Draft="_draft" Errors="_errors" MachineLanguage="@Item.MachineNameLanguage"
                                Hint="@(Item.Recipes == 0 ? null : Item.Recipes == 1 ? Words["SpellingHintOne"].Value : Words["SpellingHintMany", Item.Recipes].Value)" />
@@ -75,7 +75,7 @@
     </div>;
 
     // Only the question's text is an alert: the pick of the replacement inside the box must not make a screen reader read it all again.
-    private RenderFragment RemoveQuestion => @<div class="notice notice-warning remove-ask">
+    private RenderFragment RemoveQuestion => @<div class="notice notice-warning remove-ask" data-form="ingredient-@Item.Id">
         <p id="remove-ask-@Item.Id" role="alert"><strong>@Words["RemoveAsk", Primary]</strong> @(_usage is null ? "" : InUse ? Words["RemoveUsedIn"] : NeedsReplacement ? Words["RemoveNeedsReplacement"] : Words["RemoveUnused"])</p>
         @if (_usage is { } usage && InUse)
         {
@@ -257,7 +257,7 @@
         if (_focusInvalid)
         {
             _focusInvalid = false;
-            PageFocus.FirstInvalid();
+            PageFocus.FirstInvalid($"[data-form=\"ingredient-{Item.Id}\"]");
         }
     }
 

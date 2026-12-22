@@ -40,7 +40,7 @@ public sealed partial class EditorFocusTests
     [Theory]
     [InlineData("Pages/Editor/EditorPage.cs", "PageFocus.FirstInvalid();")]
     [InlineData("Pages/ContributedVariationPage.razor", "PageFocus.FirstInvalid();")]
-    [InlineData("Pages/Editor/EditIngredients.razor", "_focus = \"#new-section-name\";")]
+    [InlineData("Pages/Editor/EditIngredients.razor", "_noSectionName = name.Length == 0")]
     [InlineData("Components/IngredientForm.razor", "await (_amountError is null ? _ingredientInput : _amountInput).FocusAsync();")]
     [InlineData("Components/SignInForm.razor", "PageFocus.FirstInvalid();")]
     [InlineData("Pages/GroupsPage.razor", "PageFocus.FirstInvalid();")]
@@ -49,8 +49,8 @@ public sealed partial class EditorFocusTests
     [InlineData("Pages/ImportPage.razor", "PageFocus.FirstInvalid();")]
     [InlineData("Scanning/BarcodeScanner.razor", "PageFocus.FirstInvalid();")]
     [InlineData("Scanning/ProductPage.razor", "PageFocus.FirstInvalid();")]
-    [InlineData("Components/IngredientAdminRow.razor", "PageFocus.FirstInvalid();")]
-    [InlineData("Pages/IngredientsPage.razor", "PageFocus.FirstInvalid();")]
+    [InlineData("Components/IngredientAdminRow.razor", "PageFocus.FirstInvalid($\"[data-form=")]
+    [InlineData("Pages/IngredientsPage.razor", "PageFocus.FirstInvalid(\".ingredient-add\");")]
     [InlineData("Pages/SwapsPage.razor", "PageFocus.FirstInvalid();")]
     public void ARefusedSave_FocusesTheWrongField(string file, string call)
     {

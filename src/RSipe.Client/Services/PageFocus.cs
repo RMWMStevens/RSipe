@@ -17,6 +17,7 @@ internal static partial class PageFocus
     public static partial void OpenIfLost();
 
     /// <summary>Puts the focus on the first field that is marked wrong, or else on the first error message.</summary>
+    /// <param name="within">A selector for the form that was refused, where a page can have more than one open.</param>
     [JSImport("globalThis.rsipe.pageFocus.firstInvalid")]
-    public static partial void FirstInvalid();
+    public static partial void FirstInvalid(string? within = null);
 }

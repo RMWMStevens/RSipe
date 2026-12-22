@@ -15,7 +15,7 @@ A control that is off only because its call runs (a Save, Add, Remove, Move, Sen
 `Layout/FocusAfterStart.razor` runs after the first render and after each page change:
 
 - **The tab's name** is "{page} - RSipe" in the app's language. A page named after a record gets a general word (a group is "Group", a product "Product"), because the record is not loaded yet. The recipe page names the tab after its recipe alone ([Printing](printing.md)). `UiTextTests.EveryPageWithARoute_HasABrowserTitle` fails on a new page without a name.
-- **The focus** goes to the page's `h1` (`rsipe.pageFocus.open` in `app.js`), without a scroll, also after a sign-in. It waits for a title that comes with its data, and follows a loading title to the page's own. It never moves the focus once the user pressed a key or tapped, nor away from a control that took it itself.
+- **The focus** goes to the page's `h1` (`rsipe.pageFocus.open` in `app.js`), without a scroll, also after a sign-in. It does so for another page, or another record on the same page: not for a new query or a step in the history (a menu, the variation picker, a step's place), where a menu or a field has the focus. It waits for a title that comes with its data, and follows a loading title to the page's own. It never moves the focus once the user pressed a key or tapped, nor away from a control that took it itself.
 
 ## Focus after a control goes away
 
@@ -32,7 +32,7 @@ A control that takes itself off the page, or is drawn anew, would drop the focus
 
 ## Focus after a refused save
 
-A form that refuses a save or a send puts the focus on the first wrong field, on every press (`PageFocus.FirstInvalid`): the first shown `[aria-invalid="true"]`, else the first error message (`.field-error`). The field's `aria-describedby` has the screen reader read the reason. A field that had the focus already is left first, so it is read again.
+A form that refuses a save or a send puts the focus on the first wrong field, on every press (`PageFocus.FirstInvalid`): the first shown `[aria-invalid="true"]`, else the first error message (`.field-error`). Where a page can have several forms open (the admin's Ingredients page), it looks only in the refused one. The field's `aria-describedby` has the screen reader read the reason. A field that had the focus already is left first, so it is read again.
 
 ## A question before a removal
 

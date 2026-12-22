@@ -7,6 +7,8 @@
 
 @code {
     private bool _started;
+    private Type? _focusedPage;
+    private object? _focusedId;
 
     // Looked up when a name is asked for, after the first render: an injected localizer is built during it.
     private IStringLocalizer<Strings> Text => Localizer<Strings>();
@@ -38,13 +40,22 @@
         {
             BrowserPrint.SetTitle(Name(RouteData.PageType.Name) is { } name ? $"{name} - RSipe" : null);
         }
-        PageFocus.Open();
+
+        // The focus moves for another page, or another record on the same page. A new query or step in the history
+        // renders this again too, and there a menu or a field has the focus. A new record that gets its Id stays.
+        var id = RouteData.RouteValues.GetValueOrDefault("Id");
+        if (RouteData.PageType != _focusedPage || (_focusedId is not null && !Equals(id, _focusedId)))
+        {
+            PageFocus.Open();
+        }
+        _focusedPage = RouteData.PageType;
+        _focusedId = id;
     }
 
-    // A test holds this list to every page with a route.
     // A page with more than one route gets null for a value the matched route does not have.
     private bool Has(string value) => RouteData.RouteValues.GetValueOrDefault(value) is not null;
 
+    // A test holds this list to every page with a route.
     private string? Name(string page) => page switch
     {
         nameof(Pages.About) => Text["AboutTitle"],
