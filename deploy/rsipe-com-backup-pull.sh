@@ -13,9 +13,9 @@
 # The server it fetches from is in ~/server-login, one line such as user@host, so the repository
 # does not name it. Create that file before the first run.
 #
-# From FIRST_HOUR, when today's copy is missing, it fetches a copy over SSH with the user's key (the VPS
-# runs rsipe-com-backup-send for it), checks it, and saves it as ~/copies/rsipe-{yyyy-MM-dd}.db.
-# After a good copy it deletes the copies from 30 days ago or before. A failed fetch or check keeps
+# From FIRST_HOUR, when today's copy is missing, it fetches a copy over SSH with the user's key
+# (the VPS runs rsipe-com-backup-send for it), checks it, and saves it as
+# ~/copies/rsipe-{yyyy-MM-dd}.db. After a good copy it deletes the copies from 30 days ago or before. A failed fetch or check keeps
 # no file and deletes nothing; the next hourly run tries again.
 #
 # The photos follow, once a day, with the same key (the send script's `photos` command: a tar archive
@@ -25,8 +25,8 @@
 # ~/copies/.photos-{yyyy-MM-dd}; a failed one writes nothing, so the next run tries it again.
 #
 # Each run that finds the copies on time (today's copy and today's photos, or yesterday's before
-# FIRST_HOUR) calls Uptime Kuma's push URL, which ~/kuma-push-url holds ("off" until Kuma has the monitor).
-# Kuma alerts when the calls stop for 3 hours. Every hour, not once a day, because Kuma checks a push
+# FIRST_HOUR) calls Uptime Kuma's push URL, which ~/kuma-push-url holds ("off" until Kuma has the
+# monitor). Kuma alerts when the calls stop for 3 hours. Every hour, not once a day, because Kuma checks a push
 # monitor first one interval after it starts, and the home server restarts every night.
 
 set -euo pipefail
@@ -210,12 +210,12 @@ if (( 10#$hour >= FIRST_HOUR )); then
 fi
 
 # 4. Tell Kuma while the copies are on time: today's copy and today's photos are there, or it is
-#    before FIRST_HOUR and yesterday's are. The URL goes in through stdin, so other users can't read it in
-#    the process list.
+#    before FIRST_HOUR and yesterday's are. The URL goes in through stdin, so other users can't read
+#    it in the process list.
 [[ "$push_url" != "off" ]] || exit 0
 yesterday="$(date -d "${today} -1 day" +%F)"
-# on_time <name before the date> <name after the date>: today's file is there, or it is before FIRST_HOUR
-# and yesterday's is.
+# on_time <name before the date> <name after the date>: today's file is there, or it is before
+# FIRST_HOUR and yesterday's is.
 on_time() {
     [[ -e "${COPIES_DIR}/${1}${today}${2}" ]] && return 0
     (( 10#$hour < FIRST_HOUR )) && [[ -e "${COPIES_DIR}/${1}${yesterday}${2}" ]]
