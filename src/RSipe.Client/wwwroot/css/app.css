@@ -5,7 +5,7 @@
  * tests/RSipe.App.Tests/ThemeTests.cs checks that both palettes set the same variables and that each
  * pair has enough contrast. The contrast of each pair is in docs/features/theme.md.
  * The theme-color in index.html and js/app.js repeats --panel, and manifest.webmanifest repeats the dark
- * --panel and --bg. The page at / uses the dark palette in its own css/landing.css.
+ * --panel and --bg. The page at / has its own light and dark palettes in css/landing.css.
  */
 :root {
     --bg: #161616;

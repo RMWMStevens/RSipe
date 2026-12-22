@@ -1,0 +1,8 @@
+{
+  "name": "rsipe-landing-pictures",
+  "private": true,
+  "description": "Takes the pictures of the page at / from a local run of RSipe.",
+  "dependencies": {
+    "playwright": "1.66.1"
+  }
+}

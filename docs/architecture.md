@@ -1,6 +1,6 @@
 # Architecture
 
-RSipe is one ASP.NET Core app that serves three things: a static landing page at `/` that shows how to install the app, the API under `/api`, and the Blazor WebAssembly app under `/app`. On the server it runs behind Apache and Cloudflare, and keeps its data in one SQLite file, and the recipe photos as files in a folder next to it ([Photos](features/photos.md)). Requirement: R1.
+RSipe is one ASP.NET Core app that serves three things: a static landing page at `/` that presents the app and shows how to install it, the API under `/api`, and the Blazor WebAssembly app under `/app`. On the server it runs behind Apache and Cloudflare, and keeps its data in one SQLite file, and the recipe photos as files in a folder next to it ([Photos](features/photos.md)). Requirement: R1.
 
 ## Projects
 
@@ -38,7 +38,7 @@ flowchart LR
     LibTests[RSipe.Lib.Tests] --> Lib
 ```
 
-`tools/` holds three scripts that open Chrome: `record-aot-profile/` records the client's list of start methods for [partial AOT](fast-start.md#partial-aot), `measure-start/` compares the start time of two builds for the [start-time check](features/start-time-check.md), and `render-icons/` draws the app icons from the logo SVG (run by hand, never in CI; [Theme](features/theme.md#colours-outside-the-variables)). All three start Chrome through `tools/chrome-profile.mjs`, which gives each new profile the answer to Chrome's Windows password check, so a run does not log a failed sign-in (event 4625). Its test: `node --test chrome-profile.test.mjs` in `tools/`.
+`tools/` holds four scripts that open Chrome: `record-aot-profile/` records the client's list of start methods for [partial AOT](fast-start.md#partial-aot), `measure-start/` compares the start time of two builds for the [start-time check](features/start-time-check.md), `render-icons/` draws the app icons from the logo SVG (run by hand, never in CI; [Theme](features/theme.md#colours-outside-the-variables)), and `landing-pictures/` takes the pictures of the page at `/` (run by hand, never in CI; [Landing page](features/landing-page.md#the-pictures)). All four start Chrome through `tools/chrome-profile.mjs`, which gives each new profile the answer to Chrome's Windows password check, so a run does not log a failed sign-in (event 4625). Its test: `node --test chrome-profile.test.mjs` in `tools/`.
 
 `tests/js/` holds Node tests of the client's scripts, outside any project: CI runs them with Node's test runner and installs nothing. The tests of `app.js` share one fake browser, `tests/js/fake-app.mjs`. See [Languages](features/languages.md#tests).
 
@@ -76,7 +76,7 @@ The only call from the server to a site a member names is the [recipe import](fe
 
 | Path | Answer | Page |
 |---|---|---|
-| `/` | The landing page: how to install the app on this device, in Dutch or English | [Landing page](features/landing-page.md) |
+| `/` | The landing page: what RSipe is and how to install it, in Dutch or English | [Landing page](features/landing-page.md) |
 | `/app` | A 301 redirect to `/app/` | [Service worker cache](features/service-worker.md#on-the-server) |
 | `/app/...`, a file | The client's file | [Service worker cache](features/service-worker.md#on-the-server) |
 | `/app/...`, not a file | The client's `index.html`, so a deep link such as `/app/start-times` reloads | [Service worker cache](features/service-worker.md#on-the-server) |

@@ -4,7 +4,7 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>RSipe</title>
-    <meta name="description" content="RSipe: recepten voor familie en vrienden. Zet de app op je telefoon.">
+    <meta name="description" content="RSipe: recepten voor familie en vrienden. Bewaar recepten bij elkaar, plan de week, maak één boodschappenlijst en kook stap voor stap.">
     <link rel="stylesheet" href="/css/landing.css">
     <!-- In the head, so it picks the view for this device before the first paint. -->
     <script src="/js/landing.js"></script>
@@ -13,65 +13,154 @@
     <link rel="apple-touch-icon" href="/app/icons/rsipe-logo-192.png">
 </head>
 <body>
-    <header>
-        <img class="logo" src="/app/icons/rsipe-logo-512.png" alt="" width="96" height="96">
-        <h1>RSipe</h1>
-        <p class="tagline">Recepten voor familie en vrienden.</p>
-    </header>
-
     <main>
-        <!-- Android, once Chrome offers its install dialog. -->
-        <section data-view="android-install">
-            <div class="action">
-                <button type="button" id="install" class="button">
-                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11"/><path d="M7 10l5 5 5-5"/><path d="M5 20h14"/></svg>
-                    Installeer RSipe
-                </button>
-                <a id="open-installed" class="button" href="/app/">Open RSipe</a>
-                <p class="note before-install">RSipe komt op je startscherm. Geen app store nodig.</p>
+        <div class="hero">
+            <div class="hero-text">
+                <header>
+                    <img class="logo" src="/app/icons/rsipe-logo-512.png" alt="" width="80" height="80">
+                    <h1>RSipe</h1>
+                    <p class="tagline">Recepten voor familie en vrienden.</p>
+                    <p>Bewaar je recepten bij elkaar, plan de week, maak één boodschappenlijst en kook stap voor stap.</p>
+                </header>
+
+                <!-- Android, once Chrome offers its install dialog. -->
+                <section data-view="android-install">
+                    <div class="action">
+                        <button type="button" id="install" class="button">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11"/><path d="M7 10l5 5 5-5"/><path d="M5 20h14"/></svg>
+                            Installeer RSipe
+                        </button>
+                        <a id="open-installed" class="button" href="/app/">Open RSipe</a>
+                        <p class="note before-install">RSipe komt op je startscherm. Geen app store nodig.</p>
+                    </div>
+                    <p class="already before-install">Al geïnstalleerd? <a href="/app/">Open RSipe</a></p>
+                </section>
+
+                <!-- Android in other browsers, or when Chrome offers no install dialog. -->
+                <section data-view="android-menu">
+                    <h2 id="menu-steps" tabindex="-1">Zet RSipe op je startscherm</h2>
+                    <!-- role="list": Safari drops the list from screen readers when it has no bullets. -->
+                    <ol class="steps" role="list">
+                        <li><span class="step-number" aria-hidden="true">1</span><span>Tik op de menuknop <svg class="icon" viewBox="0 0 24 24" fill="currentColor" role="img" aria-label="(drie puntjes)"><circle cx="12" cy="5" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="12" cy="19" r="2"/></svg> van je browser.</span></li>
+                        <li><span class="step-number" aria-hidden="true">2</span><span>Tik op <strong>App aan startscherm toevoegen</strong>, <strong>App installeren</strong> of <strong>Installeren en snelkoppeling maken</strong>. Niet <strong>Snelkoppeling maken</strong>. In Firefox staat het onder <strong>Meer</strong>.</span></li>
+                    </ol>
+                    <p class="note">Een icoon met een klein browserlogo is alleen een snelkoppeling: die opent een browsertabblad met de adresbalk. In Chrome zie je hier in plaats daarvan een installatieknop.</p>
+                    <p class="already">Al geïnstalleerd? <a href="/app/">Open RSipe</a></p>
+                </section>
+
+                <!-- iPhone and iPad, in Safari. The words are those of Apple's own guides for iOS and iPadOS 26 and 27. -->
+                <section data-view="ios">
+                    <h2>Zet RSipe op je beginscherm</h2>
+                    <ol class="steps" role="list">
+                        <li><span class="step-number" aria-hidden="true">1</span><span>Tik op de deelknop <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" role="img" aria-label="(een vierkant met een pijl omhoog)"><path d="M8.5 9.5H6.5v11h11v-11h-2"/><path d="M12 14V3.5"/><path d="M8.5 7l3.5-3.5L15.5 7"/></svg>.<span class="iphone"> Zie je die niet? Tik eerst op de menuknop naast het adres, dan op <strong>Deel</strong>.</span></span></li>
+                        <li><span class="step-number" aria-hidden="true">2</span><span><span class="iphone">Scroll omlaag en tik op</span><span class="ipad">Tik op <strong>Toon meer</strong> of op de knop Meer <svg class="icon" viewBox="0 0 24 24" fill="currentColor" role="img" aria-label="(drie puntjes)"><circle cx="5" cy="12" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="19" cy="12" r="2"/></svg>, dan op</span> <strong>Zet op beginscherm</strong> <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" role="img" aria-label="(een vierkant met een plus)"><rect x="4" y="4" width="16" height="16" rx="3.5"/><path d="M12 8.5v7M8.5 12h7"/></svg>.</span></li>
+                        <li><span class="step-number" aria-hidden="true">3</span><span>Controleer dat <strong>Open als webapp</strong> aan staat en tik op <strong>Voeg toe</strong>.</span></li>
+                    </ol>
+                    <p class="note">Deze link geopend in een andere app? Open rsipe.com eerst in Safari.</p>
+                    <p class="already">Staat RSipe al op je beginscherm? Open het daar.</p>
+                </section>
+
+                <!-- A PC, and every page without JavaScript. -->
+                <section data-view="pc">
+                    <div class="action">
+                        <a class="button" href="/app/">Open RSipe</a>
+                        <p class="note">Op een computer werkt RSipe in je browser.</p>
+                    </div>
+                    <div class="phone-hint">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="6" y="2.5" width="12" height="19" rx="2.5"/><path d="M10.5 18.5h3"/></svg>
+                        <p>Wil je RSipe op je telefoon? Open dan <strong>rsipe.com</strong> op je telefoon.</p>
+                    </div>
+                </section>
+
+                <div class="more">
+                    <p class="note">Je hebt een uitnodiging nodig om in te loggen. Nog geen uitnodiging? Vraag degene die RSipe voor je familie beheert.</p>
+                    <p><a href="#why">Waarom RSipe?</a></p>
+                </div>
             </div>
-            <p class="already before-install">Al geïnstalleerd? <a href="/app/">Open RSipe</a></p>
-        </section>
 
-        <!-- Android in other browsers, or when Chrome offers no install dialog. -->
-        <section data-view="android-menu">
-            <h2 id="menu-steps" tabindex="-1">Zet RSipe op je startscherm</h2>
-            <!-- role="list": Safari drops the list from screen readers when it has no bullets. -->
-            <ol class="steps" role="list">
-                <li><span class="step-number" aria-hidden="true">1</span><span>Tik op de menuknop <svg class="icon" viewBox="0 0 24 24" fill="currentColor" role="img" aria-label="(drie puntjes)"><circle cx="12" cy="5" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="12" cy="19" r="2"/></svg> van je browser.</span></li>
-                <li><span class="step-number" aria-hidden="true">2</span><span>Tik op <strong>App aan startscherm toevoegen</strong>, <strong>App installeren</strong> of <strong>Installeren en snelkoppeling maken</strong>. Niet <strong>Snelkoppeling maken</strong>. In Firefox staat het onder <strong>Meer</strong>.</span></li>
-            </ol>
-            <p class="note">Een icoon met een klein browserlogo is alleen een snelkoppeling: die opent een browsertabblad met de adresbalk. In Chrome zie je hier in plaats daarvan een installatieknop.</p>
-            <p class="already">Al geïnstalleerd? <a href="/app/">Open RSipe</a></p>
-        </section>
-
-        <!-- iPhone and iPad, in Safari. The words are those of Apple's own guides for iOS and iPadOS 26 and 27. -->
-        <section data-view="ios">
-            <h2>Zet RSipe op je beginscherm</h2>
-            <ol class="steps" role="list">
-                <li><span class="step-number" aria-hidden="true">1</span><span>Tik op de deelknop <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" role="img" aria-label="(een vierkant met een pijl omhoog)"><path d="M8.5 9.5H6.5v11h11v-11h-2"/><path d="M12 14V3.5"/><path d="M8.5 7l3.5-3.5L15.5 7"/></svg>.<span class="iphone"> Zie je die niet? Tik eerst op de menuknop naast het adres, dan op <strong>Deel</strong>.</span></span></li>
-                <li><span class="step-number" aria-hidden="true">2</span><span><span class="iphone">Scroll omlaag en tik op</span><span class="ipad">Tik op <strong>Toon meer</strong> of op de knop Meer <svg class="icon" viewBox="0 0 24 24" fill="currentColor" role="img" aria-label="(drie puntjes)"><circle cx="5" cy="12" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="19" cy="12" r="2"/></svg>, dan op</span> <strong>Zet op beginscherm</strong> <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" role="img" aria-label="(een vierkant met een plus)"><rect x="4" y="4" width="16" height="16" rx="3.5"/><path d="M12 8.5v7M8.5 12h7"/></svg>.</span></li>
-                <li><span class="step-number" aria-hidden="true">3</span><span>Controleer dat <strong>Open als webapp</strong> aan staat en tik op <strong>Voeg toe</strong>.</span></li>
-            </ol>
-            <p class="note">Deze link geopend in een andere app? Open rsipe.com eerst in Safari.</p>
-            <p class="already">Staat RSipe al op je beginscherm? Open het daar.</p>
-        </section>
-
-        <!-- A PC, and every page without JavaScript. -->
-        <section data-view="pc">
-            <div class="action">
-                <a class="button" href="/app/">Open RSipe</a>
-                <p class="note">Op een computer werkt RSipe in je browser.</p>
+            <div class="hero-pictures">
+                <img class="phone" src="/img/landing/home.nl.webp" alt="Het startscherm: een lijst recepten met foto's, van jou en de mensen in je groep." width="640" height="1280" loading="lazy" decoding="async">
+                <img class="phone" src="/img/landing/recipe.nl.webp" alt="Een receptpagina: een foto van een currynoedelsoep, klaar in 30 minuten, met een knop Start." width="640" height="1280" loading="lazy" decoding="async">
             </div>
-            <div class="phone-hint">
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="6" y="2.5" width="12" height="19" rx="2.5"/><path d="M10.5 18.5h3"/></svg>
-                <p>Wil je RSipe op je telefoon? Open dan <strong>rsipe.com</strong> op je telefoon.</p>
+        </div>
+
+        <section class="reasons" aria-labelledby="why">
+            <h2 id="why" tabindex="-1">Waarom RSipe?</h2>
+            <ul class="grid" role="list">
+                <li>
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 4h11a3 3 0 0 1 3 3v13H8a3 3 0 0 1-3-3zM5 17a3 3 0 0 1 3-3h11"/></svg>
+                    <h3>Je recepten staan overal</h3>
+                    <p>In chats, schermafbeeldingen, kookboeken en op websites. RSipe bewaart ze op één plek, en je kunt erin zoeken.</p>
+                </li>
+                <li>
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c0-3.6 2.9-6 6.5-6s6.5 2.4 6.5 6M16 4.8a3.5 3.5 0 0 1 0 6.4M18 14.4c2.1.8 3.5 2.8 3.5 5.6"/></svg>
+                    <h3>Je kookt samen met anderen</h3>
+                    <p>Maak een groep met je familie of vrienden. De recepten die zij publiceren staan op jouw startscherm, en die van jou op dat van hen.</p>
+                </li>
+                <li>
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20C3 10 10 3 20 4c1 10-6 17-16 16zM9 15h.01M12 12h.01M15 9h.01"/></svg>
+                    <h3>Iemand eet anders</h3>
+                    <p>Kies wie er mee-eet, en RSipe vergelijkt elk recept met hun dieet en met wat ze vermijden.</p>
+                </li>
+                <li>
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.500a10 10 0 0 1 14 0M8.500 16a5 5 0 0 1 7 0M12 19.500h.01M4 4l16 16"/></svg>
+                    <h3>In de keuken is het bereik slecht</h3>
+                    <p>De recepten op je startscherm openen ook zonder internet, en een boodschappenlijst van die recepten ook.</p>
+                </li>
+                <li>
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3 3 3 15 0 18M12 3c-3 3-3 15 0 18"/></svg>
+                    <h3>Jij leest Nederlands, zij Engels</h3>
+                    <p>De app is er in beide talen, en gepubliceerde recepten worden automatisch vertaald.</p>
+                </li>
+                <li>
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l8 3v6c0 5-3.500 8-8 9-4.500-1-8-4-8-9V6zM8.500 12l2.500 2.500 4.500-5"/></svg>
+                    <h3>Je wilt gewoon het recept</h3>
+                    <p>Geen reclame en geen trackers. Ook geen wachtwoord: je logt in met een code per mail.</p>
+                </li>
+            </ul>
+        </section>
+
+        <section class="features" aria-labelledby="look">
+            <h2 id="look">Zo ziet het eruit</h2>
+            <ul class="grid" role="list">
+                <li>
+                    <div class="shot"><img src="/img/landing/cook.nl.webp" alt="Stap 2 van 4 in grote letters, met een lopende timer van 12 minuten en de knoppen Terug en Volgende." width="640" height="919" loading="lazy" decoding="async"></div>
+                    <div class="feature-text"><h3>Kook stap voor stap</h3><p>Grote letters, de hoeveelheden in de stap, en een timer die je met één tik start. Het scherm blijft aan.</p></div>
+                </li>
+                <li>
+                    <div class="shot"><img src="/img/landing/amounts.nl.webp" alt="De ingrediënten van een recept voor 4 personen, omgerekend naar 6 personen: 450 g rijstnoedels in plaats van 300 g." width="640" height="919" loading="lazy" decoding="async"></div>
+                    <div class="feature-text"><h3>Kook voor elk aantal</h3><p>Verander het aantal personen, en de hoeveelheden veranderen mee.</p></div>
+                </li>
+                <li>
+                    <div class="shot"><img src="/img/landing/rules.nl.webp" alt="Een melding boven de ingrediënten: vissaus is vervangen door sojasaus, vanwege je dieet." width="640" height="919" loading="lazy" decoding="async"></div>
+                    <div class="feature-text"><h3>Zie of het past</h3><p>RSipe laat zien wat niet bij je voedselregels past, en vervangt het als het een vervanger kent. Het helpt je controleren, maar lees altijd het etiket.</p></div>
+                </li>
+                <li>
+                    <div class="shot"><img src="/img/landing/week.nl.webp" alt="De weekplanning: maaltijden voor 4 personen op verschillende dagen, de eerste vandaag." width="640" height="919" loading="lazy" decoding="async"></div>
+                    <div class="feature-text"><h3>Plan de week</h3><p>Zet recepten op dagen, voor jezelf of samen met je groep.</p></div>
+                </li>
+                <li>
+                    <div class="shot"><img src="/img/landing/shopping.nl.webp" alt="Een boodschappenlijst per afdeling: groente en fruit; vlees, vis en vegetarisch; pasta, rijst en wereldkeuken." width="640" height="919" loading="lazy" decoding="async"></div>
+                    <div class="feature-text"><h3>Eén boodschappenlijst</h3><p>RSipe telt de ingrediënten van de recepten die je kiest op en sorteert ze per afdeling van de winkel.</p></div>
+                </li>
+                <li>
+                    <div class="shot"><img src="/img/landing/import.nl.webp" alt="De importpagina, met de keuzes Link, Tekst en Foto, en een veld voor maximaal 3 foto's." width="640" height="919" loading="lazy" decoding="async"></div>
+                    <div class="feature-text"><h3>Voeg een recept toe zonder overtypen</h3><p>Gebruik een link, een stuk tekst of foto's van een kookboekpagina. Je controleert het resultaat voordat je het publiceert.</p></div>
+                </li>
+            </ul>
+            <div class="themes">
+                <h3>Donker of licht</h3>
+                <p>RSipe volgt je apparaat. In Instellingen kun je ook donker of licht kiezen.</p>
+                <div class="theme-pictures">
+                    <figure><img src="/img/landing/home.nl.webp" alt="Het startscherm in het donkere thema." width="640" height="1280" loading="lazy" decoding="async"><figcaption>Donker</figcaption></figure>
+                    <figure><img src="/img/landing/home-light.nl.webp" alt="Hetzelfde startscherm in het lichte thema." width="640" height="1280" loading="lazy" decoding="async"><figcaption>Licht</figcaption></figure>
+                </div>
             </div>
         </section>
     </main>
 
     <footer>
-        <p class="note">RSipe wordt nog gebouwd, en is alleen op uitnodiging.</p>
+        <p class="note">RSipe wordt nog gebouwd, en is alleen op uitnodiging. De recepten en namen in de afbeeldingen zijn verzonnen.</p>
     </footer>
 </body>
 </html>
