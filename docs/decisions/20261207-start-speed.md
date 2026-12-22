@@ -1,6 +1,6 @@
 # Start speed and the start animation
 
-Source: project notes and the features "Small whole-app fixes", "Seen nearby: CI, tools and tests", "Week plan, freezer reminders, add to shopping list", "Admin page for ingredients", "Nutrition per portion on recipes", "Bug list 2026-12-19", "Fix the download size check on main after the photo import merge", "Strip comments from the wwwroot CSS and JS at publish", "Seen nearby 2026-12-21" and "Speed review: fewer round trips and faster queries", and the maintenance pass of 2026-12-22. Dates: 2026-12-07 to 2026-12-22. Only Roel's decisions are here.
+Source: project notes and the features "Small whole-app fixes", "Seen nearby: CI, tools and tests", "Week plan, freezer reminders, add to shopping list", "Admin page for ingredients", "Nutrition per portion on recipes", "Bug list 2026-12-19", "Fix the download size check on main after the photo import merge", "Strip comments from the wwwroot CSS and JS at publish", "Seen nearby 2026-12-21", "Speed review: fewer round trips and faster queries" and "Speed review: smaller download and precompiled server", and the maintenance pass of 2026-12-22. Dates: 2026-12-07 to 2026-12-22. Only Roel's decisions are here.
 
 ## 1. What should the start animation do when the system asks for less motion?
 
@@ -42,6 +42,8 @@ Source: project notes and the features "Small whole-app fixes", "Seen nearby: CI
 **Replaced by** [record 4](#4-how-does-the-app-reach-a-fast-cached-start) (2026-12-07): partial AOT and no .NET language data; 2369 KiB in CI, so 2900 KiB stayed.
 
 **Replaced by** [record 12](#12-may-the-download-budget-go-up-for-the-week-plan) (2026-12-15): 3000 KiB.
+
+**Replaced by** [record 23](#23-is-nets-time-zone-data-dropped-from-the-client) (2026-12-22), in part: the browser names the local day.
 
 ## 4. How does the app reach a fast cached start?
 
@@ -275,3 +277,15 @@ Source: project notes and the features "Small whole-app fixes", "Seen nearby: CI
 **Why:** the growth is a feature Roel asked for. The budget still fails the build on growth. **Undo:** one number, its test and the docs.
 
 **Replaces** [record 20](#20-may-the-download-budget-go-up-for-new-recipes-offline).
+
+## 23. Is .NET's time zone data dropped from the client?
+
+**Decision:** yes, and the browser names the local day (Roel, 2026-12-22, from the autopilot question).
+
+**Alternatives**
+- **Drop it (chosen):** 71.5 KiB less for every first visit (local publishes, 2026-12-22).
+- Keep it: local time works in .NET itself, for two lines on the People page.
+
+**Why:** [record 3](#3-how-big-may-the-first-download-be) turned this down because local time would show UTC; asking the browser solves that. **Undo:** one setting.
+
+**Replaces** [record 3](#3-how-big-may-the-first-download-be), in part.

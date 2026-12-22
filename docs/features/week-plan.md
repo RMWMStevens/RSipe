@@ -64,7 +64,7 @@ sequenceDiagram
     Page->>Page: WeekDays, WeekThaw, WeekShopping
 ```
 
-The page reads after its first render (`docs/fast-start.md`, rules 4 and 5). "Today" comes from the device through `rsipe.today()` in `js/app.js`: the client has no time-zone data.
+The page reads after its first render (`docs/fast-start.md`, rules 4 and 5). "Today" comes from the device through `rsipe.today()` in `js/app.js`: the client has [no time zone data](languages.md#days-without-time-zone-data).
 
 | Call | Does |
 |---|---|
