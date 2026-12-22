@@ -51,6 +51,8 @@ Source: the features "Light mode" and "Import page: short title, photo picker, i
 
 **Why:** Roel asked for the same blue accent and no bright white (2026-12-07). The normal blue is only 2.4:1 on a light background, so text and buttons use a darker shade of it. **Undo:** cheap; the colours are one block and a test checks every pair.
 
+**Replaced by** [record 1 of App style](20261222-app-style.md#1-which-look-does-the-app-get) (2026-12-22): the look "Calm" and its colours.
+
 ## 5. What word and look gets the theme choice?
 
 **Decision:** the same three-part pill as the language choice, Light | Device | Dark, the automatic choice in the middle and named "Device", and the "Now light/dark" note under the pill only while Device is picked (Roel, 2026-12-20, from the autopilot question).

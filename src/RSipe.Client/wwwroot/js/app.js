@@ -1,5 +1,5 @@
 // Browser features .NET can't reach by itself: localStorage, error reports to the API, the start time,
-// when the app comes back to the foreground, the language, the theme, whether the page is zoomed in,
+// when the app comes back to the foreground, the language, the theme and style, whether the page is zoomed in,
 // printing, dialogs, the share sheet, the clipboard, full screen, whether the window is wide, the install offer, the history trail
 // and the context menu of links, pictures and controls. Loaded in the head, before Blazor, so the theme is set before the
 // first paint. The service worker and the app updates are in update.js.
@@ -68,11 +68,17 @@
     document.documentElement.lang = languageChoice ?? deviceLanguage();
 
     // The theme: Light or Dark as picked on this device, or, with nothing stored, the same as the
-    // device. Set here, before the first paint, so the static shell shows in the right colours.
-    // css/app.css holds both palettes; data-theme on <html> picks one.
+    // device. The style: the look, the accent colour and the text size. All set here, before the first
+    // paint, so the static shell shows in the right colours. css/app.css holds the palettes; data-theme,
+    // data-look, data-accent and data-text on <html> pick one. tests/js/app-theme.test.mjs tests it.
     const themeKey = 'rsipe.theme';
-    // The --panel of each palette in css/app.css, for the phone's status bar.
-    const themeColors = { dark: '#232323', light: '#f8f8f8' };
+    const lookKey = 'rsipe.look';
+    const accentKey = 'rsipe.accent';
+    const textSizeKey = 'rsipe.textSize';
+    // The accents each look offers, its own first.
+    const lookAccents = { calm: ['blue', 'green', 'plum', 'graphite'], ink: ['yellow', 'blue', 'green', 'plum'] };
+    // The --bg of each palette in css/app.css, for the phone's status bar.
+    const themeColors = { calm: { dark: '#101216', light: '#f2f4f7' }, ink: { dark: '#131313', light: '#f9f9f7' } };
     const darkDevice = typeof window.matchMedia === 'function' ? window.matchMedia('(prefers-color-scheme: dark)') : null;
     let themeChoice = validTheme(readStorage(themeKey));
 
@@ -86,10 +92,43 @@
         return darkDevice && !darkDevice.matches ? 'light' : 'dark';
     }
 
+    // An unknown stored value reads as the default.
+    function validLook(value) {
+        return value === 'ink' ? 'ink' : 'calm';
+    }
+
+    function validTextSize(value) {
+        return value === 'large' || value === 'larger' ? value : 'normal';
+    }
+
+    let lookChoice = validLook(readStorage(lookKey));
+    // Kept as stored: an accent the look does not offer comes back with a look that does.
+    let accentChoice = readStorage(accentKey);
+    let textSizeChoice = validTextSize(readStorage(textSizeKey));
+
+    // The accent the look shows: the kept one when the look offers it, else the look's own.
+    function shownAccent() {
+        const offered = lookAccents[lookChoice];
+        return offered.includes(accentChoice) ? accentChoice : offered[0];
+    }
+
     function applyTheme() {
         const theme = themeChoice ?? deviceTheme();
-        document.documentElement.dataset.theme = theme;
-        document.querySelector('meta[name="theme-color"]')?.setAttribute('content', themeColors[theme]);
+        const data = document.documentElement.dataset;
+        data.theme = theme;
+        data.look = lookChoice;
+        const accent = shownAccent();
+        if (accent === lookAccents[lookChoice][0]) {
+            delete data.accent;
+        } else {
+            data.accent = accent;
+        }
+        if (textSizeChoice === 'normal') {
+            delete data.text;
+        } else {
+            data.text = textSizeChoice;
+        }
+        document.querySelector('meta[name="theme-color"]')?.setAttribute('content', themeColors[lookChoice][theme]);
     }
 
     applyTheme();
@@ -503,6 +542,32 @@
                 } else {
                     removeStorage(themeKey);
                 }
+            },
+            // The style picks work the same way: applied at once, kept on this device.
+            // 'calm' or 'ink'.
+            look() {
+                return lookChoice;
+            },
+            chooseLook(look) {
+                lookChoice = validLook(look);
+                applyTheme();
+                writeStorage(lookKey, lookChoice);
+            },
+            // The accent the look shows now.
+            accent: shownAccent,
+            chooseAccent(accent) {
+                accentChoice = accent;
+                applyTheme();
+                writeStorage(accentKey, accent);
+            },
+            // 'normal', 'large' or 'larger'.
+            textSize() {
+                return textSizeChoice;
+            },
+            chooseTextSize(size) {
+                textSizeChoice = validTextSize(size);
+                applyTheme();
+                writeStorage(textSizeKey, textSizeChoice);
             },
         },
 

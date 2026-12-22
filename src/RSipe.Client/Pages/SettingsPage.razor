@@ -5,10 +5,11 @@
 @inject NavigationManager Navigation
 @inject IStringLocalizer<Strings> Text
 
-@* The device's settings, per device and not per member: the language and the theme as one three-part pill each
-   (the automatic choice in the middle, as on the Import page), both kept on the device (localStorage), and the
-   freezer reminder (ReminderSettings.razor) and the group invitation notices (InviteSettings.razor), which the
-   server knows too. Docs: docs/features/settings.md. *@
+@* The device's settings, per device and not per member, in three groups. Look: the theme, the look, the accent colour
+   and the text size. Language. Notifications: the freezer reminder (ReminderSettings.razor) and the group invitation
+   notices (InviteSettings.razor), which the server knows too; the rest is kept on the device (localStorage) only. The
+   theme and the language are three-part pills with the automatic choice in the middle, as on the Import page.
+   Docs: docs/features/settings.md. *@
 
 <div class="page-top">
     <BackLink Href="account" Target="@Text["Account"]" />
@@ -24,43 +25,86 @@
 }
 else if (_started)
 {
-    @* @key: after a pick that could not be kept, a new fieldset puts the checked button back on the stored choice. *@
-    <fieldset class="settings-group settings-pill" aria-describedby="language-help" @key="_languageVersion">
-        <legend>@Text["LanguageTitle"]</legend>
-        <p id="language-help" class="note">@Text["LanguageHelp"]</p>
-        <div class="lang-switch">
-            @Pill("language", _languageRows, 0, BrowserLanguage.Dutch, _language, LanguageName(BrowserLanguage.Dutch), BrowserLanguage.Dutch, PickLanguage)
-            @Pill("language", _languageRows, 1, BrowserLanguage.SameAsDevice, _language, Text["DeviceOption"], null, PickLanguage)
-            @Pill("language", _languageRows, 2, BrowserLanguage.English, _language, LanguageName(BrowserLanguage.English), BrowserLanguage.English, PickLanguage)
-        </div>
-        @if (_language == BrowserLanguage.SameAsDevice)
-        {
-            <p class="note">@NowLanguage()</p>
-        }
-        @if (_languageError is not null)
-        {
-            <p class="notice notice-warning" role="alert">@_languageError</p>
-        }
-    </fieldset>
+    <h2 class="set-head">@Text["AppearanceTitle"]</h2>
+    <div class="set-card">
+        <fieldset class="set-row">
+            <legend class="set-title">@Text["ThemeTitle"]</legend>
+            <div class="lang-switch">
+                @Pill("theme", _themeRows, 0, BrowserTheme.Light, _theme, Text["ThemeLight"], null, PickTheme)
+                @Pill("theme", _themeRows, 1, BrowserTheme.SameAsDevice, _theme, Text["DeviceOption"], null, PickTheme)
+                @Pill("theme", _themeRows, 2, BrowserTheme.Dark, _theme, Text["ThemeDark"], null, PickTheme)
+            </div>
+            @if (_theme == BrowserTheme.SameAsDevice)
+            {
+                <p class="note">@NowTheme()</p>
+            }
+        </fieldset>
+        <fieldset class="set-row">
+            <legend class="set-title">@Text["LookTitle"]</legend>
+            <div class="lang-switch">
+                @Pill("look", _lookRows, 0, BrowserTheme.Calm, _look, Text["LookCalm"], null, PickLook)
+                @Pill("look", _lookRows, 1, BrowserTheme.Ink, _look, Text["LookInk"], null, PickLook)
+            </div>
+        </fieldset>
+        <fieldset class="set-row">
+            <legend class="set-title">@Text["AccentTitle"]</legend>
+            @* @key: each look has its own accents, so another look draws new buttons. *@
+            <div class="swatches" @key="_look">
+                @foreach (var accent in BrowserTheme.Accents(_look))
+                {
+                    <label class="swatch swatch-@(accent)">
+                        <input type="radio" name="accent" value="@accent" checked="@(accent == _accent)" @onchange="() => PickAccent(accent)" />
+                        <span class="swatch-dot" aria-hidden="true">
+                            @if (accent == _accent)
+                            {
+                                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12l5 5 9-10" /></svg>
+                            }
+                        </span>
+                        @AccentName(accent)
+                    </label>
+                }
+            </div>
+        </fieldset>
+        <fieldset class="set-row">
+            <legend class="set-title">@Text["TextSizeTitle"]</legend>
+            <div class="lang-switch">
+                @Pill("text-size", _textSizeRows, 0, BrowserTheme.NormalText, _textSize, Text["TextSizeNormal"], null, PickTextSize)
+                @Pill("text-size", _textSizeRows, 1, BrowserTheme.LargeText, _textSize, Text["TextSizeLarge"], null, PickTextSize)
+                @Pill("text-size", _textSizeRows, 2, BrowserTheme.LargerText, _textSize, Text["TextSizeLarger"], null, PickTextSize)
+            </div>
+        </fieldset>
+    </div>
 
-    <fieldset class="settings-group settings-pill">
-        <legend>@Text["ThemeTitle"]</legend>
-        <div class="lang-switch">
-            @Pill("theme", _themeRows, 0, BrowserTheme.Light, _theme, Text["ThemeLight"], null, PickTheme)
-            @Pill("theme", _themeRows, 1, BrowserTheme.SameAsDevice, _theme, Text["DeviceOption"], null, PickTheme)
-            @Pill("theme", _themeRows, 2, BrowserTheme.Dark, _theme, Text["ThemeDark"], null, PickTheme)
-        </div>
-        @if (_theme == BrowserTheme.SameAsDevice)
-        {
-            <p class="note">@NowTheme()</p>
-        }
-    </fieldset>
+    <h2 class="set-head">@Text["LanguageTitle"]</h2>
+    <div class="set-card">
+        @* @key: after a pick that could not be kept, a new fieldset puts the checked button back on the stored choice. *@
+        <fieldset class="set-row" aria-describedby="language-help" @key="_languageVersion">
+            <legend class="set-title">@Text["AppLanguageTitle"]</legend>
+            <div class="lang-switch">
+                @Pill("language", _languageRows, 0, BrowserLanguage.Dutch, _language, LanguageName(BrowserLanguage.Dutch), BrowserLanguage.Dutch, PickLanguage)
+                @Pill("language", _languageRows, 1, BrowserLanguage.SameAsDevice, _language, Text["DeviceOption"], null, PickLanguage)
+                @Pill("language", _languageRows, 2, BrowserLanguage.English, _language, LanguageName(BrowserLanguage.English), BrowserLanguage.English, PickLanguage)
+            </div>
+            @if (_language == BrowserLanguage.SameAsDevice)
+            {
+                <p class="note">@NowLanguage()</p>
+            }
+            <p id="language-help" class="note">@Text["LanguageHelp"]</p>
+            @if (_languageError is not null)
+            {
+                <p class="notice notice-warning" role="alert">@_languageError</p>
+            }
+        </fieldset>
+    </div>
 
-    @* Removed while offline, not hidden: the parts read their state again when they come back. *@
-    <OfflineGate Remove="true">
-        <ReminderSettings />
-        <InviteSettings />
-    </OfflineGate>
+    <h2 class="set-head">@Text["NotificationsTitle"]</h2>
+    <div class="set-card">
+        @* Removed while offline, not hidden: the parts read their state again when they come back. *@
+        <OfflineGate Remove="true">
+            <ReminderSettings />
+            <InviteSettings />
+        </OfflineGate>
+    </div>
 }
 
 @code {
@@ -71,8 +115,19 @@ else if (_started)
     // Light, Device and Dark.
     private const int ThemeChoiceCount = 3;
 
+    // Calm and Ink.
+    private const int LookChoiceCount = 2;
+
+    // Normal, Large and Larger.
+    private const int TextSizeCount = 3;
+
     private readonly ElementReference[] _languageRows = new ElementReference[LanguageChoices.Length];
     private readonly ElementReference[] _themeRows = new ElementReference[ThemeChoiceCount];
+    private readonly ElementReference[] _lookRows = new ElementReference[LookChoiceCount];
+    private readonly ElementReference[] _textSizeRows = new ElementReference[TextSizeCount];
+    private string _look = BrowserTheme.Calm;
+    private string _accent = BrowserTheme.Accents(BrowserTheme.Calm)[0];
+    private string _textSize = BrowserTheme.NormalText;
     private bool _started;
     private bool _focusLanguage;
     private string _language = BrowserLanguage.SameAsDevice;
@@ -110,6 +165,9 @@ else if (_started)
         _deviceLanguage = BrowserLanguage.Device();
         _theme = BrowserTheme.Choice();
         _deviceTheme = BrowserTheme.Device();
+        _look = BrowserTheme.Look();
+        _accent = BrowserTheme.Accent();
+        _textSize = BrowserTheme.TextSize();
         _started = true;
         StateHasChanged();
     }
@@ -150,6 +208,35 @@ else if (_started)
         _theme = choice;
         BrowserTheme.Choose(choice);
     }
+
+    // Another look may not offer the picked accent: then it shows its own, and the pick stays kept.
+    private void PickLook(string look)
+    {
+        _look = look;
+        BrowserTheme.ChooseLook(look);
+        _accent = BrowserTheme.Accent();
+    }
+
+    private void PickAccent(string accent)
+    {
+        _accent = accent;
+        BrowserTheme.ChooseAccent(accent);
+    }
+
+    private void PickTextSize(string size)
+    {
+        _textSize = size;
+        BrowserTheme.ChooseTextSize(size);
+    }
+
+    private string AccentName(string accent) => Text[accent switch
+    {
+        "blue" => "AccentBlue",
+        "green" => "AccentGreen",
+        "plum" => "AccentPlum",
+        "graphite" => "AccentGraphite",
+        _ => "AccentYellow",
+    }];
 
     // The app reads its culture once, at the start, so a pick that gives another language than the one
     // shown restarts the app. Without localStorage the restart would read nothing and undo the pick, so

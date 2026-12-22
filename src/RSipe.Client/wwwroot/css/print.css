@@ -11,8 +11,8 @@
  */
 
 /*
- * The print palette: the same variables as css/app.css, all ink on white. It beats both palettes there:
- * the same specificity as :root[data-theme="light"], and this file comes after the screen stylesheets. Browsers
+ * The print palette: the same variables as css/app.css, all ink on white. It beats every palette there:
+ * none is more specific than :root[data-theme], and this file comes after the screen stylesheets. Browsers
  * drop backgrounds when printing, so nothing here needs one to be read.
  */
 :root,
@@ -24,19 +24,26 @@
     --muted: #5c5c5c;
     --accent: #161616;
     --accent-hover: #161616;
+    --fill: #161616;
     --on-accent: #ffffff;
+    --soft: #ffffff;
+    --on-soft: #161616;
     --focus: #161616;
     --warning: #161616;
     --warning-bg: #ffffff;
     --pan: #ffffff;
     --pan-inside: #ffffff;
     --shadow: transparent;
+    --lift: none;
+    --card-line: transparent;
+    --over: #ffffff;
     --backdrop: transparent;
     --edge: #8a8a8a;
     --field: #ffffff;
     --selected: #ffffff;
     --draft: #5c5c5c;
     --danger: #161616;
+    --danger-soft: #ffffff;
     --swap: #161616;
     --code-green: #161616;
     --code-orange: #161616;
@@ -52,8 +59,9 @@
     color-scheme: light;
 }
 
-/* 10 pt: every font size in the screen stylesheets is in rem, so the text scales with it. */
-html {
+/* 10 pt: every font size in the screen stylesheets is in rem, so the text scales with it. Whatever text size is picked. */
+html,
+html[data-text] {
     font-size: 10pt;
 }
 

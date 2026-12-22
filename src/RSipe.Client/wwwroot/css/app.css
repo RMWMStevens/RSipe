@@ -1,33 +1,50 @@
 /*
  * Every palette colour of the app, in one place: the rules below use these variables, not their own values.
- * Two palettes: dark in :root, and light in the block after it, which sets the same variables.
- * js/app.js picks one before the first paint, with data-theme on <html>.
- * tests/RSipe.App.Tests/ThemeTests.cs checks that both palettes set the same variables and that each
- * pair has enough contrast. The contrast of each pair is in docs/features/theme.md.
- * The theme-color in index.html and js/app.js repeats --panel, and manifest.webmanifest repeats the dark
- * --panel and --bg. The page at / has its own light and dark palettes in css/landing.css.
+ * Two looks, Calm and Ink, each with a dark and a light palette and a choice of accent colours. js/app.js
+ * sets data-look, data-theme and data-accent on <html> before the first paint; data-accent is absent for
+ * the look's own accent (blue in Calm, yellow in Ink).
+ *
+ * The cascade: Calm dark in :root, then its accents, Ink dark and its accents. Then the light blocks in the
+ * same order. A light block beats every dark one, so Calm light sets every variable Calm dark does, except
+ * --spiral. No palette selector is more specific than :root[data-theme], so css/print.css wins over all of them.
+ *
+ * --accent is for text, icons and edges. --fill is the background of a filled control, with --on-accent as
+ * its text. --soft and --on-soft are a soft button or chip. --lift is a card's shadow, --card-line its edge
+ * (only Ink draws one), --over a button on a photo.
+ *
+ * tests/RSipe.App.Tests/ThemeTests.cs checks the contrast of each pair in all 16 palettes. The contrast of
+ * each pair is in docs/features/theme.md.
+ * The theme-color in index.html and js/app.js repeats --bg, and manifest.webmanifest repeats Calm's dark
+ * --bg. The page at / has its own light and dark palettes in css/landing.css.
  */
 :root {
-    --bg: #161616;
-    --panel: #232323;
-    --border: #333333;
-    --text: #ececec;
-    --muted: #a3a3a3;
-    --accent: #5b9dff;
-    --accent-hover: #8ab8ff;
-    --on-accent: #161616;
-    --focus: #ececec;
-    --warning: #ffe8a3;
-    --warning-bg: #4a3b10;
+    --bg: #101216;
+    --panel: #1b1e24;
+    --border: #2b3038;
+    --text: #eceef2;
+    --muted: #a4abb7;
+    --accent: #8ab6ff;
+    --accent-hover: #b0ceff;
+    --fill: #2f6bde;
+    --on-accent: #ffffff;
+    --soft: #2a2f38;
+    --on-soft: #eceef2;
+    --focus: #eceef2;
+    --warning: #ffe3a0;
+    --warning-bg: #3a2f12;
     --pan: #3d3d3d;
     --pan-inside: #292929;
     --shadow: rgba(0, 0, 0, 0.5);
+    --lift: none;
+    --card-line: transparent;
+    --over: rgba(27, 30, 36, 0.92);
     --backdrop: rgba(0, 0, 0, 0.6);
-    --edge: #8a8a8a;
-    --field: #1c1c1c;
-    --selected: #1d2a40;
+    --edge: #7f8794;
+    --field: #15181d;
+    --selected: #1f3153;
     --draft: #e8c37a;
-    --danger: #ff8f80;
+    --danger: #ff9a8c;
+    --danger-soft: #3d211f;
     /* A word a variation swapped into a step: not the accent, so it is not read as a link. */
     --swap: #5fd4b4;
     /* The icon of a variation's code, next to its name: green for vegan and vegetarian, orange for spicy, yellow for gluten free, purple for dairy free. */
@@ -35,12 +52,12 @@
     --code-orange: #ffa45c;
     --code-yellow: #f2cc4a;
     --code-purple: #c9a8ff;
-    --on-danger: #161616;
+    --on-danger: #101216;
     /* A Save button for a moment after a save (Components/SaveButton.razor). Not --code-green: that one means "vegan". */
     --success: #6fd68a;
-    --on-success: #161616;
+    --on-success: #101216;
     --hand-line: #b9b2a8;
-    /* Only here: the spiral is golden yellow on the sauce in both palettes, not the accent (3.5:1 on the sauce at opacity 0.9). */
+    /* Only here: the spiral is golden yellow on the sauce in every palette, not the accent (3.5:1 on the sauce at opacity 0.9). */
     --spiral: #f2c14e;
     /* The opacity the start caption pulses down to under "reduce motion". */
     --pulse-faintest: 0.55;
@@ -51,39 +68,197 @@
     background: var(--bg);
 }
 
+:root:where([data-look="calm"][data-accent="green"]) {
+    --accent: #7fd79a;
+    --accent-hover: #a6e6b9;
+    --fill: #217a3e;
+    --selected: #1c3a27;
+}
+
+:root:where([data-look="calm"][data-accent="plum"]) {
+    --accent: #c3a8ff;
+    --accent-hover: #d8c7ff;
+    --fill: #7a50c7;
+    --selected: #33264f;
+}
+
+:root:where([data-look="calm"][data-accent="graphite"]) {
+    --accent: #cfd5df;
+    --accent-hover: #ffffff;
+    --fill: #626d7e;
+    --selected: #343b47;
+}
+
+:root:where([data-look="ink"]) {
+    --bg: #131313;
+    --panel: #131313;
+    --border: #333331;
+    --text: #f0f0ec;
+    --muted: #a9a9a3;
+    --accent: #f5c518;
+    --accent-hover: #ffdc5e;
+    --fill: #f5c518;
+    --on-accent: #161616;
+    --soft: #272725;
+    --on-soft: #f0f0ec;
+    --focus: #f0f0ec;
+    --card-line: #333331;
+    --over: rgba(27, 27, 27, 0.94);
+    --edge: #85857f;
+    --field: #1b1b1b;
+    --selected: #453a10;
+}
+
+/* In Ink an accent takes the yellow's place. */
+:root:where([data-look="ink"][data-accent="blue"]) {
+    --accent: #8ab6ff;
+    --accent-hover: #b0ceff;
+    --fill: #8ab6ff;
+    --selected: #1f3153;
+}
+
+:root:where([data-look="ink"][data-accent="green"]) {
+    --accent: #7fd79a;
+    --accent-hover: #a6e6b9;
+    --fill: #7fd79a;
+    --selected: #1c3a27;
+}
+
+:root:where([data-look="ink"][data-accent="plum"]) {
+    --accent: #c3a8ff;
+    --accent-hover: #d8c7ff;
+    --fill: #c3a8ff;
+    --selected: #33264f;
+}
+
 :root[data-theme="light"] {
-    --bg: #efefef;
-    --panel: #f8f8f8;
-    --border: #d6d6d6;
-    --text: #161616;
-    --muted: #5c5c5c;
+    --bg: #f2f4f7;
+    --panel: #fcfdfe;
+    --border: #e0e4ea;
+    --text: #15181d;
+    --muted: #545b66;
     --accent: #1b5cc8;
     --accent-hover: #154a9e;
-    --on-accent: #f8f8f8;
-    --focus: #161616;
-    --warning: #4a3b10;
-    --warning-bg: #ffe8a3;
+    --fill: #1b5cc8;
+    --on-accent: #ffffff;
+    --soft: #e3e8ef;
+    --on-soft: #15181d;
+    --focus: #15181d;
+    --warning: #4a3500;
+    --warning-bg: #fdf0cc;
     --pan: #bdbdbd;
     --pan-inside: #cfcfcf;
-    --shadow: rgba(0, 0, 0, 0.15);
+    --shadow: rgba(20, 30, 50, 0.16);
+    --lift: 0 1px 2px rgba(20, 30, 50, 0.06), 0 2px 8px rgba(20, 30, 50, 0.05);
+    --card-line: transparent;
+    --over: rgba(252, 253, 254, 0.94);
     --backdrop: rgba(0, 0, 0, 0.6);
-    --edge: #767676;
-    --field: #f3f3f3;
-    --selected: #dbe7fb;
+    --edge: #78808c;
+    --field: #fcfdfe;
+    --selected: #dde8fb;
     --draft: #7a5400;
     --danger: #b42318;
+    --danger-soft: #fbe6e3;
     --swap: #0b6655;
     --code-green: #17692f;
     --code-orange: #a04200;
     --code-yellow: #755000;
     --code-purple: #6a3fb5;
-    --on-danger: #f8f8f8;
+    --on-danger: #ffffff;
     --success: #17692f;
-    --on-success: #f8f8f8;
+    --on-success: #ffffff;
     --hand-line: #8c8478;
     --pulse-faintest: 0.65;
 
     color-scheme: light;
+}
+
+:root[data-theme="light"]:where([data-look="calm"][data-accent="green"]) {
+    --accent: #17692f;
+    --accent-hover: #0f5123;
+    --fill: #1a7436;
+    --selected: #d9efdf;
+}
+
+:root[data-theme="light"]:where([data-look="calm"][data-accent="plum"]) {
+    --accent: #6a3fb5;
+    --accent-hover: #533091;
+    --fill: #6a3fb5;
+    --selected: #eae2f8;
+}
+
+:root[data-theme="light"]:where([data-look="calm"][data-accent="graphite"]) {
+    --accent: #333a45;
+    --accent-hover: #15181d;
+    --fill: #333a45;
+    --selected: #dbe0e7;
+}
+
+:root[data-theme="light"]:where([data-look="ink"]) {
+    --bg: #f9f9f7;
+    --panel: #f9f9f7;
+    --border: #d9d9d4;
+    --text: #161616;
+    --muted: #595955;
+    --accent: #161616;
+    --accent-hover: #444444;
+    --fill: #161616;
+    --on-accent: #fdfdfc;
+    --soft: #ebebe7;
+    --on-soft: #161616;
+    --focus: #161616;
+    --lift: none;
+    --card-line: #d9d9d4;
+    --over: rgba(253, 253, 252, 0.95);
+    --edge: #7b7b76;
+    --field: #fdfdfc;
+    --selected: #fbe08a;
+    /* Darker than Calm's, for 4.5:1 on the blue and plum of a picked chip. */
+    --code-orange: #963d00;
+}
+
+/* In light Ink the text and the buttons stay ink: an accent colours what is picked. */
+:root[data-theme="light"]:where([data-look="ink"][data-accent="blue"]) {
+    --selected: #c4d9ff;
+}
+
+:root[data-theme="light"]:where([data-look="ink"][data-accent="green"]) {
+    --selected: #b9e6c4;
+}
+
+:root[data-theme="light"]:where([data-look="ink"][data-accent="plum"]) {
+    --selected: #dccdfb;
+}
+
+/* The sizes every stylesheet uses for corners, text and icon lines: not colours, so the same in every theme. */
+:root {
+    --radius-s: 8px;
+    --radius-m: 12px;
+    --radius-l: 16px;
+    --radius-pill: 999px;
+    --text-xs: 0.8125rem;
+    --text-s: 0.9375rem;
+    --text-m: 1.0625rem;
+    --text-l: 1.25rem;
+    --text-xl: 1.625rem;
+    --text-2xl: 1.75rem;
+    --icon-line: 2;
+}
+
+:root:where([data-look="ink"]) {
+    --radius-s: 4px;
+    --radius-m: 6px;
+    --radius-l: 8px;
+    --radius-pill: 8px;
+}
+
+/* The text size picked on the Settings page: every size is in rem, so it follows. css/print.css keeps its own. */
+html[data-text="large"] {
+    font-size: 112.5%;
+}
+
+html[data-text="larger"] {
+    font-size: 125%;
 }
 
 body {
@@ -103,11 +278,11 @@ body {
     grid-auto-rows: minmax(44px, auto);
     align-items: center;
     padding: 0.25rem max(0.5rem, calc((100% - 72rem) / 2 - 0.5rem));
-    font-size: 1.5rem;
-    font-weight: 600;
+    font-size: var(--text-l);
+    font-weight: 700;
     color: var(--accent);
-    background: var(--panel);
-    border-bottom: 1px solid var(--border);
+    background: var(--bg);
+    border-bottom: 1px solid var(--card-line);
 }
 
 /*
@@ -126,7 +301,8 @@ body {
     box-sizing: border-box;
     min-height: 44px;
     padding: 0 0.75rem 0 0.5rem;
-    color: var(--accent);
+    color: var(--text);
+    letter-spacing: -0.01em;
     text-decoration: none;
 }
 
@@ -161,6 +337,7 @@ body {
     max-width: 40rem;
     margin: 0 auto;
     padding: 1rem;
+    line-height: 1.45;
 }
 
 /* The wrapper of a part that needs the server (Components/OfflineGate.razor) takes no box, so the content lays out
@@ -171,7 +348,20 @@ body {
 
 h1 {
     margin: 0 0 1rem;
-    font-size: 1.5rem;
+    font-size: var(--text-xl);
+    line-height: 1.2;
+    letter-spacing: -0.015em;
+}
+
+/* Ink's headings are heavier. :where keeps the weight of an h1 rule, so a rule with a class still wins. */
+:where(html[data-look="ink"]) h1 {
+    font-size: var(--text-2xl);
+    font-weight: 800;
+    letter-spacing: -0.03em;
+}
+
+:where(html[data-look="ink"]) .app-header {
+    font-weight: 800;
 }
 
 h1:focus {
@@ -233,7 +423,9 @@ button,
 .check,
 .food-check,
 .food-switch,
-.share-switch {
+.share-switch,
+.swatch,
+.set-switch {
     --press-control: 1;
     -webkit-user-select: none;
     user-select: none;
@@ -277,7 +469,7 @@ button,
 
 .banner-update {
     color: var(--on-accent);
-    background: var(--accent);
+    background: var(--fill);
     cursor: pointer;
 }
 
@@ -305,7 +497,7 @@ button,
     flex: 1;
 }
 
-/* The close button's ring in the warning's own colour: --on-accent is for the accent backgrounds. */
+/* The close button's ring in the warning's own colour: --on-accent is for the --fill backgrounds. */
 .banner-retry .notice-close:focus-visible {
     outline-color: var(--warning);
 }
@@ -323,7 +515,7 @@ button,
     align-items: center;
     gap: 0.75rem;
     color: var(--on-accent);
-    background: var(--accent);
+    background: var(--fill);
 }
 
 .banner-install p {
@@ -337,7 +529,7 @@ button,
     min-height: 44px;
     padding: 0 1rem;
     border: 2px solid var(--on-accent);
-    border-radius: 22px;
+    border-radius: var(--radius-pill);
     font: inherit;
     font-weight: 600;
     color: var(--on-accent);
@@ -498,7 +690,7 @@ html:lang(en)[data-updating] .start-updating:lang(en) {
      * The spoon stands still: the caption ("Preparing…" or "Updating…") fades out and in instead, once every 1.6 s, to show the
      * app is working. Opacity runs apart from the main thread, as transform does. In the text
      * colour, the caption keeps at least 5.3:1 contrast at its faintest (--pulse-faintest), in
-     * both palettes; in the grey of .note it would not.
+     * every palette; in the grey of .note it would not.
      */
     .start-caption {
         color: var(--text);

@@ -3,8 +3,7 @@
  * (Components/RecipeAddMenu.razor), the Make it popup of a pill (Components/MakeItPill.razor) and the filters popover
  * (Components/RecipeFiltersMenu.razor) use .menu-backdrop and .popup-menu (it opens under its button, at the right; the
  * filters popover, the "+" menu and the pill popup are placed under their row, see .filters-menu, .page-top:has(.add-wrap) in css/page-top-and-buttons.css, and .make-menu). The sort menu also uses .choice-option with its -checked variant and input rule.
- * The Settings page (Pages/SettingsPage.razor, .settings-group) draws its language and theme as .lang-switch pills; its
- * reminder and invitation rows (Components/ReminderSettings.razor, InviteSettings.razor) use .choice-option too.
+ * The Settings page's groups, rows and accent swatches are at the end of this file.
  */
 
 /* Under the menu, over the rest of the page, while the menu is open. */
@@ -35,7 +34,7 @@
     color: var(--text);
     background: var(--panel);
     border: 1px solid var(--edge);
-    border-radius: 14px;
+    border-radius: var(--radius-l);
     box-shadow: 0 4px 16px var(--shadow);
 }
 
@@ -135,7 +134,7 @@
 .sort-menu legend,
 .eating-menu legend {
     padding: 0.5rem 0.5rem 0.25rem;
-    font-size: 0.9375rem;
+    font-size: var(--text-s);
     font-weight: 600;
     color: var(--muted);
 }
@@ -147,8 +146,8 @@
     min-height: 48px;
     padding: 0.25rem 0.5rem;
     box-sizing: border-box;
-    border-radius: 10px;
-    font-size: 1.0625rem;
+    border-radius: var(--radius-s);
+    font-size: var(--text-m);
     cursor: pointer;
 }
 
@@ -159,49 +158,194 @@
 
 .choice-option input {
     flex: none;
-    width: 20px;
-    height: 20px;
     margin: 0;
-    accent-color: var(--accent);
 }
 
-/* A tick box that is off while its call runs keeps the focus (aria-disabled, not disabled): the same dimmed look. */
-.choice-option input[aria-disabled="true"] {
+/*
+ * The Settings page (Pages/SettingsPage.razor): three groups, each a heading and a card with one row per setting. A row
+ * is a fieldset with the setting's name as its legend, or a switch with its name and help (Components/ReminderSettings.razor,
+ * InviteSettings.razor). In Ink a group has lines above and below it instead of a card.
+ */
+.set-head {
+    margin: 1.5rem 0 0.5rem 0.25rem;
+    font-size: var(--text-s);
+    font-weight: 600;
+    letter-spacing: 0;
+    color: var(--muted);
+}
+
+.set-head:first-of-type {
+    margin-top: 0;
+}
+
+.set-card {
+    border: 1px solid var(--card-line);
+    border-radius: var(--radius-l);
+    background: var(--panel);
+    box-shadow: var(--lift);
+}
+
+/* The notifications card has no row until the device's state is read. */
+.set-card:not(:has(.set-row, .note)) {
+    display: none;
+}
+
+/* "This needs a connection.", in place of the rows of a group while offline. */
+.set-card > .note {
+    margin: 0;
+    padding: 1rem;
+}
+
+.set-row {
+    display: flex;
+    flex-direction: column;
+    gap: 0.75rem;
+    min-width: 0;
+    margin: 0;
+    padding: 1rem;
+    border: 0;
+}
+
+.set-row + .set-row {
+    border-top: 1px solid var(--border);
+}
+
+/* A floated legend is laid out as any other child of the row, inside its padding. */
+.set-row > legend {
+    float: left;
+    width: 100%;
+    padding: 0;
+}
+
+.set-title {
+    display: block;
+    font-weight: 600;
+}
+
+.set-row .note,
+.set-row .notice {
+    margin: 0;
+}
+
+.set-row .note {
+    display: block;
+    font-size: var(--text-s);
+}
+
+/* An empty status line stays in the page for screen readers, without taking a gap. */
+.set-row > .note:empty {
+    position: absolute;
+}
+
+.set-row .lang-switch {
+    align-self: stretch;
+}
+
+.set-switch {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    min-height: 44px;
+    cursor: pointer;
+}
+
+.set-switch input {
+    flex: none;
+    margin: 0;
+}
+
+/* A switch that is off while its call runs keeps the focus (aria-disabled, not disabled) and looks dimmed. */
+.set-switch input[aria-disabled="true"] {
     cursor: default;
     opacity: 0.6;
 }
 
-/* A group on the Settings page (Pages/SettingsPage.razor): a title, then its control. */
-.settings-group {
-    display: flex;
-    flex-direction: column;
-    min-width: 0;
-    margin: 0 0 1.5rem;
-    padding: 0;
-    border: 0;
+:root[data-look="ink"] .set-head {
+    margin-left: 0;
+    font-size: var(--text-m);
+    font-weight: 800;
+    color: var(--text);
 }
 
-.settings-group legend {
-    padding: 0;
-    margin-bottom: 0.25rem;
-    font-size: 1.25rem;
+:root[data-look="ink"] .set-card {
+    border-inline: 0;
+    border-radius: 0;
+}
+
+:root[data-look="ink"] :is(.set-row, .set-card > .note) {
+    padding-inline: 0;
+}
+
+/* The accent colours: radio buttons drawn as round samples with their names. The chosen one has a ring, a tick and a bold name. */
+.swatches {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 0.25rem;
+}
+
+.swatch {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 0.25rem;
+    padding: 0.5rem 0;
+    border-radius: var(--radius-s);
+    font-size: var(--text-s);
+    cursor: pointer;
+}
+
+.swatch input[type="radio"] {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    margin: 0;
+    opacity: 0;
+}
+
+.swatch:has(input:focus-visible) {
+    outline: 3px solid var(--focus);
+    outline-offset: 2px;
+}
+
+.swatch:has(input:checked) {
     font-weight: 600;
 }
 
-.settings-group .note {
-    margin: 0 0 0.5rem;
+.swatch-dot {
+    box-sizing: border-box;
+    display: grid;
+    place-items: center;
+    width: 44px;
+    height: 44px;
+    border-radius: 50%;
+    color: #ffffff;
+    background: var(--dot);
 }
 
-.settings-group .notice {
-    margin: 0.5rem 0 0;
+.swatch:has(input:checked) .swatch-dot {
+    box-shadow: 0 0 0 3px var(--panel), 0 0 0 5px var(--text);
 }
 
-/* The Settings page's language and theme pills: the same switch as the editor's, with the note under it that says
-   what the device gives while Device is picked (Pages/SettingsPage.razor). */
-.settings-pill .lang-switch {
-    margin-top: 0.5rem;
+/* Each sample is the --fill of its accent in this look and theme (css/app.css). */
+.swatch-blue { --dot: #1b5cc8; }
+.swatch-green { --dot: #1a7436; }
+.swatch-plum { --dot: #6a3fb5; }
+.swatch-graphite { --dot: #333a45; }
+
+:root[data-theme="dark"] .swatch-blue { --dot: #2f6bde; }
+:root[data-theme="dark"] .swatch-green { --dot: #217a3e; }
+:root[data-theme="dark"] .swatch-plum { --dot: #7a50c7; }
+:root[data-theme="dark"] .swatch-graphite { --dot: #626d7e; }
+
+/* Ink's samples are light colours, so they have an ink edge and an ink tick. */
+:root[data-look="ink"] .swatch-dot {
+    border: 1px solid #161616;
+    color: #161616;
 }
 
-.settings-pill > .note {
-    margin: 0.5rem 0 0;
-}
+:root[data-look="ink"] .swatch-yellow { --dot: #f5c518; }
+:root[data-look="ink"] .swatch-blue { --dot: #8ab6ff; }
+:root[data-look="ink"] .swatch-green { --dot: #7fd79a; }
+:root[data-look="ink"] .swatch-plum { --dot: #c3a8ff; }

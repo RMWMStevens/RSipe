@@ -105,6 +105,54 @@
   <data name="ThemeNowDark" xml:space="preserve">
     <value>Nu donker</value>
   </data>
+  <data name="AppearanceTitle" xml:space="preserve">
+    <value>Uiterlijk</value>
+  </data>
+  <data name="LookTitle" xml:space="preserve">
+    <value>Stijl</value>
+  </data>
+  <data name="LookCalm" xml:space="preserve">
+    <value>Rustig</value>
+  </data>
+  <data name="LookInk" xml:space="preserve">
+    <value>Inkt en geel</value>
+  </data>
+  <data name="AccentTitle" xml:space="preserve">
+    <value>Accentkleur</value>
+  </data>
+  <data name="AccentBlue" xml:space="preserve">
+    <value>Blauw</value>
+  </data>
+  <data name="AccentGreen" xml:space="preserve">
+    <value>Groen</value>
+  </data>
+  <data name="AccentPlum" xml:space="preserve">
+    <value>Pruim</value>
+  </data>
+  <data name="AccentGraphite" xml:space="preserve">
+    <value>Grafiet</value>
+  </data>
+  <data name="AccentYellow" xml:space="preserve">
+    <value>Geel</value>
+  </data>
+  <data name="TextSizeTitle" xml:space="preserve">
+    <value>Tekstgrootte</value>
+  </data>
+  <data name="TextSizeNormal" xml:space="preserve">
+    <value>Normaal</value>
+  </data>
+  <data name="TextSizeLarge" xml:space="preserve">
+    <value>Groot</value>
+  </data>
+  <data name="TextSizeLarger" xml:space="preserve">
+    <value>Groter</value>
+  </data>
+  <data name="AppLanguageTitle" xml:space="preserve">
+    <value>Taal van de app</value>
+  </data>
+  <data name="NotificationsTitle" xml:space="preserve">
+    <value>Meldingen op dit apparaat</value>
+  </data>
   <data name="NotConnected" xml:space="preserve">
     <value>Niet verbonden</value>
   </data>
@@ -2036,9 +2084,6 @@
   </data>
   <data name="InviteNoticeHelp" xml:space="preserve">
     <value>Een melding op dit apparaat als iemand je voor een groep uitnodigt, met Accepteren en Weigeren.</value>
-  </data>
-  <data name="InviteNoticeOn" xml:space="preserve">
-    <value>Geef me een melding op dit apparaat</value>
   </data>
   <data name="InviteNoticeIsOn" xml:space="preserve">
     <value>Uitnodigingsmeldingen staan aan op dit apparaat.</value>

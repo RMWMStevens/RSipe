@@ -1,11 +1,13 @@
+using System.Text.RegularExpressions;
 using RSipe.App.Tests.Support;
 
 namespace RSipe.App.Tests;
 
 /// <summary>
 /// Checks on the Settings page's markup and texts (docs/features/settings.md): the language and the theme as the same
-/// three-part pill with Device in the middle, the note under it while Device is picked, and the focus after a refused
-/// pick. The client has no component tests, so the markup is read as text.
+/// three-part pill with Device in the middle, the note under it while Device is picked, the focus after a refused
+/// pick, and the look, accent, text size and notification rows. The client has no component tests, so the markup is
+/// read as text.
 /// </summary>
 public sealed class SettingsPageMarkupTests
 {
@@ -20,7 +22,8 @@ public sealed class SettingsPageMarkupTests
     {
         var page = Page;
 
-        Assert.Equal(2, Count(page, "class=\"lang-switch\""));
+        // Theme, look, text size and language.
+        Assert.Equal(4, Count(page, "class=\"lang-switch\""));
         Assert.Contains("<label class=\"lang-option\">", page, StringComparison.Ordinal);
         Assert.Contains("<input type=\"radio\"", page, StringComparison.Ordinal);
 
@@ -71,5 +74,32 @@ public sealed class SettingsPageMarkupTests
         Assert.Contains("[BrowserLanguage.Dutch, BrowserLanguage.SameAsDevice, BrowserLanguage.English]", page, StringComparison.Ordinal);
         Assert.Contains("_languageError = Text[\"LanguageNotSaved\"]", page, StringComparison.Ordinal);
         Assert.Contains("Navigation.NavigateTo(Navigation.Uri, forceLoad: true)", page, StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public void Accents_AreTheSameListsAsInTheScript()
+    {
+        var script = File.ReadAllText(Path.Combine(Client, "wwwroot", "js", "app.js"));
+        var service = File.ReadAllText(Path.Combine(Client, "Services", "BrowserTheme.cs"));
+
+        foreach (var (look, field) in new[] { ("calm", "CalmAccents"), ("ink", "InkAccents") })
+        {
+            var inScript = Regex.Match(script, $@"\b{look}: \[(?<list>'[^\]]*')\]").Groups["list"].Value;
+            var inService = Regex.Match(service, $@"{field} = \[(?<list>[^\]]*)\]").Groups["list"].Value;
+
+            Assert.NotEmpty(inScript);
+            Assert.Equal(inScript, inService.Replace('"', '\''));
+        }
+    }
+
+    [Theory]
+    [InlineData("ReminderSettings.razor")]
+    [InlineData("InviteSettings.razor")]
+    public void Notifications_AreNamedSwitches(string file)
+    {
+        var component = File.ReadAllText(Path.Combine(Client, "Components", file));
+
+        Assert.Contains("<input type=\"checkbox\" role=\"switch\" aria-labelledby=", component, StringComparison.Ordinal);
+        Assert.Contains("aria-describedby=", component, StringComparison.Ordinal);
     }
 }

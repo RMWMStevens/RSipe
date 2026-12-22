@@ -108,7 +108,7 @@
                         <button type="button" class="button button-outline" @onclick="LeaveForm">@Text["Close"]</button>
                         @if (free.Count > 0)
                         {
-                            <button type="button" class="button button-primary field-grow" @onclick="() => ConfirmPick(variation)">@Text[_kind == VariationChangeKind.Replace ? "Next" : "VariationLeaveOutConfirm"]</button>
+                            <button type="button" class="button button-outline field-grow" @onclick="() => ConfirmPick(variation)">@Text[_kind == VariationChangeKind.Replace ? "Next" : "VariationLeaveOutConfirm"]</button>
                         }
                     </div>
                 </div>

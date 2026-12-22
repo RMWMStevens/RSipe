@@ -48,7 +48,7 @@ else
                     </div>
                     <div class="field-row">
                         <button type="button" class="button button-outline" @onclick="LeaveForm">@Text["Close"]</button>
-                        <button type="button" class="button button-primary field-grow" @onclick="() => RenameSection(group)">@Text["SaveLine"]</button>
+                        <button type="button" class="button button-outline field-grow" @onclick="() => RenameSection(group)">@Text["SaveLine"]</button>
                     </div>
                     <button type="button" class="button button-danger-outline" @onclick="() => RemoveSection(group)">@Text["RemoveSection"]</button>
                 </div>
@@ -115,7 +115,7 @@ else
             </div>
             <div class="field-row">
                 <button type="button" class="button button-outline" @onclick="LeaveForm">@Text["Close"]</button>
-                <button type="button" class="button button-primary field-grow" @onclick="StartSection">@Text["Next"]</button>
+                <button type="button" class="button button-outline field-grow" @onclick="StartSection">@Text["Next"]</button>
             </div>
         </div>
     }

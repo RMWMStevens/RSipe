@@ -10,7 +10,7 @@
 .scanner-view {
     overflow: hidden;
     border: 1px solid var(--edge);
-    border-radius: 14px;
+    border-radius: var(--radius-l);
     background: var(--panel);
 }
 
@@ -100,7 +100,7 @@
 /* The credit Open Food Facts asks for: a line of small text, with a link that is 44 px high. */
 .photo-credit {
     margin: 0;
-    font-size: 0.875rem;
+    font-size: var(--text-s);
 }
 
 .photo-credit a {
