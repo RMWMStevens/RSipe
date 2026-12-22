@@ -372,13 +372,14 @@ else
             if (recipe is null)
                 return;
 
-            var draft = ImportDraftBuilder.Build(recipe, catalogue.Value!, grams.Value!.ToDictionary(value => value.IngredientId, value => value.Grams));
+            var draft = ImportDraftBuilder.Build(
+                recipe, catalogue.Value!, grams.Value!.ToDictionary(value => value.IngredientId, value => value.Grams), RecipeText.Language, _language);
             if (_aiNotAvailable)
             {
                 draft = draft with { Report = draft.Report with { AiNotAvailable = true } };
             }
 
-            Editor.StartImported(_language is { } picked ? draft with { Language = picked } : draft);
+            Editor.StartImported(draft);
             // Back to the New recipe page this one came from, so Back from the imported draft leaves it for the page before: the import is no entry to return to.
             Navigation.BackOrReplace("recipes/new");
         }

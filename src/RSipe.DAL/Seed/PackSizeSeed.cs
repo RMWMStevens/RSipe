@@ -21,6 +21,9 @@ public static class PackSizeSeed
     /// <summary>The seed file the migration <c>AddPlantPackSizes</c> uses: pack sizes of the plant ingredients that <see cref="SwapSeed.PlantIngredients"/> added.</summary>
     public const string PlantIngredients = "20261217-plant-pack-sizes.csv";
 
+    /// <summary>The seed file the migration <c>AddDutchIngredients</c> uses: pack sizes of the ingredients it adds.</summary>
+    public const string Dutch = "20261222-dutch-pack-sizes.csv";
+
     private const string Header = "name_en,pack,unit,source";
 
     /// <summary>

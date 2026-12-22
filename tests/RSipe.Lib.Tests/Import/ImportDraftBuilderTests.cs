@@ -16,7 +16,7 @@ public sealed class ImportDraftBuilderTests
         new("Cake", "Nice.", 6, 45, sourceName, link, ingredients ?? [new ImportedLine("200 g bloem", null)], steps ?? ["Bake."]);
 
     private static ImportDraft Build(ImportedRecipe recipe) =>
-        ImportDraftBuilder.Build(recipe, Catalogue, new Dictionary<int, int> { [1] = 120 });
+        ImportDraftBuilder.Build(recipe, Catalogue, new Dictionary<int, int> { [1] = 120 }, "en");
 
     [Fact]
     public void Build_RecipeWithinTheLimits_FillsTheDraftAndTheReport()

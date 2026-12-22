@@ -27,6 +27,13 @@ public static class IngredientSeed
     /// </summary>
     public const string NevoAdditions = "20261219-nevo-additions.csv";
 
+    /// <summary>
+    /// The seed file the migration <c>AddDutchIngredients</c> inserts, with <see cref="SwapSeed.InsertIngredients"/>: everyday
+    /// Dutch foods the catalogue lacked. The other files of that migration have the same date and start with <c>dutch</c>, apart
+    /// from <see cref="LabelChangeSeed.Dutch"/>.
+    /// </summary>
+    public const string Dutch = "20261222-dutch-ingredients.csv";
+
     private static readonly string[] Header = ["name_nl", "plural_nl", "name_en", "plural_en", "diet", "allergens", "section", "staple"];
 
     private static readonly Dictionary<string, DietLevel> Diets = new(StringComparer.Ordinal)
@@ -105,6 +112,10 @@ public static class IngredientSeed
             columnTypes: ["TEXT", "TEXT", "TEXT", "TEXT", "TEXT", "TEXT", "INTEGER", "INTEGER", "INTEGER", "INTEGER", "INTEGER"],
             values: values);
     }
+
+    /// <summary>The diet and allergens of the codes a seed file uses.</summary>
+    internal static (DietLevel Diet, Allergens Allergens) ReadLabels(string diet, string allergens, string source, int line) =>
+        (Lookup(Diets, diet, source, line, "diet"), ReadAllergens(allergens, source, line));
 
     /// <summary>Reads the embedded seed file <paramref name="fileName"/>.</summary>
     /// <exception cref="InvalidDataException">The file breaks the format; the message names the line.</exception>

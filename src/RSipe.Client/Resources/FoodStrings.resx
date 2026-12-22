@@ -223,7 +223,7 @@
     <value>Pescatarian</value>
   </data>
   <data name="LabelDietMeat" xml:space="preserve">
-    <value>Meat</value>
+    <value>Not vegetarian</value>
   </data>
   <data name="LabelsNoAllergens" xml:space="preserve">
     <value>No allergens listed</value>

@@ -50,8 +50,11 @@ public sealed partial class RecipeOrchestrator
         var ids = saves.Where(s => s.IngredientId is not null).Select(s => s.IngredientId!.Value).Distinct().ToArray();
         var byId = await VisibleIngredients(me).Where(i => ids.Contains(i.Id)).ToDictionaryAsync(i => i.Id, cancellationToken);
 
+        // The name "paprika" means the vegetable or the spice, so the save looks both up (PaprikaWord).
+        string Wanted(RecipeIngredientSave save) => PaprikaWord.Lookup(
+            TextNormalizer.Normalize(save.NewIngredientName!), save.Unit, save.Amount is not null, language ?? save.NewIngredientLanguage);
         var newNames = saves.Where(s => s.IngredientId is null)
-            .Select(s => TextNormalizer.Normalize(s.NewIngredientName!))
+            .SelectMany(s => new[] { TextNormalizer.Normalize(s.NewIngredientName!), Wanted(s) })
             .Distinct(StringComparer.Ordinal)
             .ToArray();
         var known = await database.Ingredients
@@ -91,7 +94,7 @@ public sealed partial class RecipeOrchestrator
             {
                 var name = save.NewIngredientName!.Trim();
                 var normalized = TextNormalizer.Normalize(name);
-                if (!byName.TryGetValue(normalized, out ingredient!))
+                if (!byName.TryGetValue(Wanted(save), out ingredient!) && !byName.TryGetValue(normalized, out ingredient!))
                 {
                     ingredient = (language ?? save.NewIngredientLanguage) == RecipeLanguages.Dutch
                         ? new Ingredient { NameNl = name, NameNlNormalized = normalized }

@@ -28,7 +28,7 @@ public sealed class IngredientLineParserTests
 
     private static readonly Dictionary<int, int> GramsPerCup = new() { [Flour] = 120, [Butter] = 227 };
 
-    private static ParsedLine Parse(string line) => new IngredientLineParser(Catalogue, GramsPerCup).Parse(line);
+    private static ParsedLine Parse(string line) => new IngredientLineParser(Catalogue, GramsPerCup, "nl").Parse(line);
 
     [Theory]
     [InlineData("200 g bloem", 200, Unit.Gram, Flour)]
@@ -233,7 +233,7 @@ public sealed class IngredientLineParserTests
 
     [Theory]
     [InlineData("250 ml cream", "cream")]
-    [InlineData("3 bosjes peterselie", "bosjes peterselie")]
+    [InlineData("3 plukjes peterselie", "plukjes peterselie")]
     [InlineData("2 Jalapeños, in ringen", "Jalapeños")]
     public void Parse_UnknownIngredient_KeepsItsNameAsANewName(string line, string name)
     {
@@ -346,7 +346,7 @@ public sealed class IngredientLineParserTests
     public void Parse_UsNameWhoseCatalogueIngredientIsMissing_StaysAName()
     {
         // This catalogue has no flour.
-        var parsed = new IngredientLineParser([new(Egg, "ei", "eieren", "egg", "eggs")], GramsPerCup).Parse("1 cup all-purpose flour");
+        var parsed = new IngredientLineParser([new(Egg, "ei", "eieren", "egg", "eggs")], GramsPerCup, "en").Parse("1 cup all-purpose flour");
 
         Assert.Null(parsed.Ingredient);
         Assert.Equal("all-purpose flour", parsed.NewName);
@@ -355,7 +355,7 @@ public sealed class IngredientLineParserTests
     [Fact]
     public void Parse_UsNameWithAnApostrophe_FindsTheCatalogueIngredient()
     {
-        var parsed = new IngredientLineParser([new(20, "poedersuiker", null, "icing sugar", null)], GramsPerCup).Parse("2 tbsp confectioners' sugar");
+        var parsed = new IngredientLineParser([new(20, "poedersuiker", null, "icing sugar", null)], GramsPerCup, "en").Parse("2 tbsp confectioners' sugar");
 
         Assert.Equal(20, parsed.Ingredient?.Id);
     }
@@ -373,7 +373,7 @@ public sealed class IngredientLineParserTests
     ];
 
     private static ParsedLine ParseWithShortNames(string line) =>
-        new IngredientLineParser(ShortNameCatalogue, new Dictionary<int, int> { [Flour] = 120 }).Parse(line);
+        new IngredientLineParser(ShortNameCatalogue, new Dictionary<int, int> { [Flour] = 120 }, "nl").Parse(line);
 
     [Theory]
     [InlineData("2 cups flour")]

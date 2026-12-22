@@ -1,0 +1,266 @@
+name_nl,plural_nl,name_en,plural_en,diet,allergens,section,staple
+citroengras,,lemongrass,,vegan,,vegetables-fruit,no
+groene peper,groene pepers,green chilli,green chillies,vegan,,vegetables-fruit,no
+abrikoos,abrikozen,apricot,apricots,vegan,,vegetables-fruit,no
+perzik,perziken,peach,peaches,vegan,,vegetables-fruit,no
+krieltjes,,baby potatoes,,vegan,,vegetables-fruit,no
+friet,,fries,,vegan,,frozen,no
+rauwe ham,,cured ham,,meat,,cheese-cold-cuts,no
+haring,haringen,herring,herrings,fish,fish,meat-fish-vegetarian,no
+skyr,,skyr,,vegetarian,milk,dairy-eggs,no
+kruidenkaas,,herb cream cheese,,vegetarian,milk;eggs;sulphites,cheese-cold-cuts,no
+ontbijtkoek,,dutch gingerbread,,vegetarian,gluten,bread-bakery,no
+granola,,granola,,vegetarian,gluten;nuts;soybeans;milk,breakfast-spreads,no
+pasta,,pasta,,vegan,gluten,pasta-rice-world,no
+vermicelli,,vermicelli,,vegetarian,gluten;eggs,pasta-rice-world,no
+mihoen,,rice vermicelli,,vegan,,pasta-rice-world,no
+kroepoek,,prawn crackers,,fish,crustaceans;gluten;soybeans;milk,pasta-rice-world,no
+frituurolie,,frying oil,,vegan,,soups-sauces-herbs-oil,yes
+gebakken uitjes,,crispy fried onions,,vegan,gluten,tins-jars,no
+dille,,dill,,vegan,,vegetables-fruit,no
+rozemarijn,,rosemary,,vegan,,vegetables-fruit,no
+nasigroente,,stir-fry vegetables for fried rice,,vegan,celery,vegetables-fruit,no
+roerbakgroente,,stir-fry vegetables,,vegan,,vegetables-fruit,no
+hutspotgroente,,carrot and onion mix,,vegan,,vegetables-fruit,no
+granaatappel,granaatappels,pomegranate,pomegranates,vegan,,vegetables-fruit,no
+cranberry's,,cranberries,,vegan,,vegetables-fruit,no
+ansjovis,,anchovies,,fish,fish,tins-jars,no
+karnemelk,,buttermilk,,vegetarian,milk,dairy-eggs,no
+vanillevla,,vanilla custard,,vegetarian,milk,dairy-eggs,no
+vloeibare margarine,,liquid margarine,,vegetarian,milk;soybeans;gluten,dairy-eggs,no
+amandeldrink,,almond drink,,vegan,nuts,dairy-eggs,no
+panko,,panko breadcrumbs,,vegan,gluten,pasta-rice-world,no
+chocoladepasta,,chocolate hazelnut spread,,vegetarian,nuts;milk;soybeans,breakfast-spreads,no
+farfalle,,farfalle,,vegan,gluten,pasta-rice-world,no
+bulgur,,bulgur,,vegan,gluten,pasta-rice-world,no
+satésaus,,satay sauce,,vegetarian,peanuts;soybeans;gluten;milk;celery,pasta-rice-world,no
+arachideolie,,groundnut oil,,vegan,peanuts,soups-sauces-herbs-oil,yes
+ananas op sap,,pineapple in juice,,vegan,,tins-jars,no
+witte chocolade,,white chocolate,,vegetarian,milk;soybeans,baking,no
+rijstebloem,,rice flour,,vegan,,baking,no
+pistachenoten,,pistachios,,vegan,nuts,snacks,no
+port,,port wine,,vegetarian,sulphites,drinks,no
+rum,,rum,,vegan,,drinks,no
+water,,water,,vegan,,other,yes
+snijbonen,,flat beans,,vegan,,vegetables-fruit,no
+tuinbonen,,broad beans,,vegan,,vegetables-fruit,no
+salie,,sage,,vegan,,vegetables-fruit,no
+edamame,,edamame beans,,vegan,soybeans,vegetables-fruit,no
+kapucijners,,marrowfat peas,,vegan,,tins-jars,no
+zwarte bonen,,black beans,,vegan,,tins-jars,no
+zongedroogde tomaten,,sun-dried tomatoes,,vegan,sulphites,tins-jars,no
+mandarijn,mandarijnen,mandarin,mandarins,vegan,,vegetables-fruit,no
+rode bessen,,redcurrants,,vegan,,vegetables-fruit,no
+citroensap,,lemon juice,,vegan,sulphites,vegetables-fruit,no
+kippenpoot,kippenpoten,chicken leg,chicken legs,meat,,meat-fish-vegetarian,no
+speklap,speklappen,pork belly slice,pork belly slices,meat,,meat-fish-vegetarian,no
+sukadelap,sukadelappen,chuck steak,chuck steaks,meat,,meat-fish-vegetarian,no
+gerookte zalm,,smoked salmon,,fish,fish,meat-fish-vegetarian,no
+sardines,,sardines,,fish,fish,tins-jars,no
+pangasiusfilet,pangasiusfilets,pangasius fillet,pangasius fillets,fish,fish,meat-fish-vegetarian,no
+vegaburger,vegaburgers,veggie burger,veggie burgers,vegetarian,gluten;soybeans;eggs;milk,meat-fish-vegetarian,no
+hummus,,hummus,,vegan,sesame,cheese-cold-cuts,no
+hüttenkäse,,cottage cheese,,vegetarian,milk,dairy-eggs,no
+gecondenseerde melk,,sweetened condensed milk,,vegetarian,milk,baking,no
+margarine,,margarine,,vegetarian,milk;soybeans,dairy-eggs,no
+blauwe kaas,,blue cheese,,meat,milk,cheese-cold-cuts,no
+volkorenbrood,,wholemeal bread,,vegan,gluten;soybeans,bread-bakery,no
+witbrood,,white bread,,vegetarian,gluten;soybeans;milk,bread-bakery,no
+roggebrood,,rye bread,,vegan,gluten,bread-bakery,no
+lange vingers,,sponge fingers,,vegetarian,gluten;eggs;milk;lupin,bread-bakery,no
+tortillachips,,tortilla chips,,vegan,,snacks,no
+schenkstroop,,dutch treacle,,vegan,,breakfast-spreads,no
+ahornsiroop,,maple syrup,,vegan,,breakfast-spreads,no
+agavesiroop,,agave syrup,,vegan,,breakfast-spreads,no
+fusilli,,fusilli,,vegan,gluten,pasta-rice-world,no
+orzo,,orzo,,vegan,gluten,pasta-rice-world,no
+tortellini,,tortellini,,meat,gluten;eggs;milk;soybeans,pasta-rice-world,no
+eiermie,,egg noodles,,vegetarian,gluten;eggs,pasta-rice-world,no
+trassi,,shrimp paste,,fish,crustaceans,pasta-rice-world,no
+uienpoeder,,onion powder,,vegan,,soups-sauces-herbs-oil,yes
+cayennepeper,,cayenne pepper,,vegan,,soups-sauces-herbs-oil,yes
+vanillestokje,vanillestokjes,vanilla pod,vanilla pods,vegan,,baking,no
+kokosolie,,coconut oil,,vegan,,soups-sauces-herbs-oil,yes
+appelazijn,,cider vinegar,,vegan,sulphites,soups-sauces-herbs-oil,yes
+piccalilly,,piccalilli,,vegan,mustard;gluten;soybeans;sulphites,tins-jars,no
+tomatensaus,,tomato sauce,,vegetarian,milk;celery,pasta-rice-world,no
+rode pesto,,red pesto,,meat,milk;nuts;eggs;soybeans,pasta-rice-world,no
+rietsuiker,,cane sugar,,vegan,,baking,no
+melkchocolade,,milk chocolate,,vegetarian,milk;soybeans,baking,no
+chocoladedruppels,,chocolate chips,,vegetarian,milk;soybeans,baking,no
+custardpoeder,,custard powder,,vegan,,baking,no
+griesmeel,,semolina,,vegan,gluten,baking,no
+stemgember,,stem ginger in syrup,,vegan,,tins-jars,no
+ongezouten pinda's,,unsalted peanuts,,vegan,peanuts,snacks,no
+roomboterbladerdeeg,,all-butter puff pastry,,vegetarian,gluten;milk,frozen,no
+vanille-ijs,,vanilla ice cream,,vegetarian,milk;eggs,frozen,no
+koffie,,coffee,,vegan,,drinks,yes
+appelsap,,apple juice,,vegan,,drinks,no
+rabarber,,rhubarb,,vegan,,vegetables-fruit,no
+kastanjechampignons,,chestnut mushrooms,,vegan,,vegetables-fruit,no
+dragon,,tarragon,,vegan,,vegetables-fruit,no
+vijg,vijgen,fig,figs,vegan,,vegetables-fruit,no
+gerookte kipfilet,,smoked chicken,,meat,,cheese-cold-cuts,no
+katenspek,,cured smoked bacon,,meat,,cheese-cold-cuts,no
+pancetta,,pancetta,,meat,,cheese-cold-cuts,no
+koolvisfilet,koolvisfilets,pollock fillet,pollock fillets,fish,fish,meat-fish-vegetarian,no
+vegetarische kipstukjes,,vegetarian chicken pieces,,vegetarian,soybeans;gluten;eggs;milk,meat-fish-vegetarian,no
+halloumi,,halloumi cheese,,vegetarian,milk,cheese-cold-cuts,no
+volkoren pasta,,wholemeal pasta,,vegan,gluten,pasta-rice-world,no
+parelcouscous,,pearl couscous,,vegan,gluten,pasta-rice-world,no
+santen,,creamed coconut,,vegan,,pasta-rice-world,no
+knoflookpoeder,,garlic powder,,vegan,,soups-sauces-herbs-oil,yes
+komijnzaad,,cumin seeds,,vegan,,soups-sauces-herbs-oil,yes
+kardemom,,cardamom,,vegan,,soups-sauces-herbs-oil,yes
+witte bonen in tomatensaus,,baked beans,,vegan,,tins-jars,no
+geleisuiker,,jam sugar,,vegan,,baking,no
+amandelspijs,,almond paste,,vegetarian,nuts;eggs,baking,no
+amandelschaafsel,,flaked almonds,,vegan,nuts,baking,no
+maïskolf,maïskolven,corn on the cob,corn cobs,vegan,,vegetables-fruit,no
+flespompoen,flespompoenen,butternut squash,butternut squashes,vegan,,vegetables-fruit,no
+gedroogde pruimen,,prunes,,vegan,sulphites,baking,no
+limoensap,,lime juice,,vegan,sulphites,vegetables-fruit,no
+kipgehakt,,chicken mince,,meat,celery,meat-fish-vegetarian,no
+hele kip,hele kippen,whole chicken,whole chickens,meat,,meat-fish-vegetarian,no
+sushirijst,,sushi rice,,vegan,,pasta-rice-world,no
+misopasta,,miso paste,,vegan,soybeans;gluten,pasta-rice-world,no
+rijstazijn,,rice vinegar,,vegan,,pasta-rice-world,no
+provençaalse kruiden,,herbes de provence,,vegan,,soups-sauces-herbs-oil,yes
+speltmeel,,wholemeal spelt flour,,vegan,gluten,baking,no
+chiazaad,,chia seeds,,vegan,,snacks,no
+koolraap,koolrapen,swede,swedes,vegan,,vegetables-fruit,no
+witte asperges,,white asparagus,,vegan,,vegetables-fruit,no
+selderij,,celery leaf,,vegan,celery,vegetables-fruit,no
+varkensfilet,,pork loin,,meat,,meat-fish-vegetarian,no
+riblap,riblappen,braising steak,braising steaks,meat,,meat-fish-vegetarian,no
+gerookte makreel,,smoked mackerel,,fish,fish,meat-fish-vegetarian,no
+teriyakisaus,,teriyaki sauce,,vegetarian,soybeans;gluten;sesame,pasta-rice-world,no
+chilipoeder,,chilli powder,,vegan,,soups-sauces-herbs-oil,yes
+witte peper,,white pepper,,vegan,,soups-sauces-herbs-oil,yes
+kaneelstokje,kaneelstokjes,cinnamon stick,cinnamon sticks,vegan,,soups-sauces-herbs-oil,yes
+koolrabi,,kohlrabi,,vegan,,vegetables-fruit,no
+romaine sla,,romaine lettuce,,vegan,,vegetables-fruit,no
+kipdrumstick,kipdrumsticks,chicken drumstick,chicken drumsticks,meat,,meat-fish-vegetarian,no
+rode wijnazijn,,red wine vinegar,,vegan,sulphites,soups-sauces-herbs-oil,yes
+verse gist,,fresh yeast,,vegan,,baking,no
+filodeeg,,filo pastry,,vegan,gluten,frozen,no
+polenta,,polenta,,vegan,,pasta-rice-world,no
+witte basterdsuiker,,white soft sugar,,vegan,,baking,no
+savooiekool,,savoy cabbage,,vegan,,vegetables-fruit,no
+aardappelpureepoeder,,instant mashed potato,,vegetarian,milk;sulphites,pasta-rice-world,no
+salami,,salami,,meat,milk,cheese-cold-cuts,no
+boemboe,,indonesian spice paste,,fish,crustaceans;soybeans;gluten;milk,pasta-rice-world,no
+sriracha,,sriracha sauce,,vegan,mustard,pasta-rice-world,no
+fritessaus,,dutch chip sauce,,vegetarian,eggs;mustard;soybeans;gluten,soups-sauces-herbs-oil,no
+knoflooksaus,,garlic sauce,,vegetarian,eggs;mustard;milk;celery,soups-sauces-herbs-oil,no
+barbecuesaus,,barbecue sauce,,fish,gluten;fish;mustard,soups-sauces-herbs-oil,no
+groentejus,,gravy powder,,meat,gluten;milk;celery;soybeans;sulphites;mustard;eggs,soups-sauces-herbs-oil,no
+zilveruitjes,,silverskin onions,,vegan,sulphites;mustard,tins-jars,no
+jalapeño,jalapeños,jalapeño pepper,jalapeño peppers,vegan,,vegetables-fruit,no
+passievrucht,passievruchten,passion fruit,passion fruits,vegan,,vegetables-fruit,no
+shoarmavlees,,shawarma meat,,meat,celery;gluten,meat-fish-vegetarian,no
+hamburger,hamburgers,burger patty,burger patties,meat,gluten;soybeans,meat-fish-vegetarian,no
+schnitzel,schnitzels,schnitzel,schnitzels,meat,gluten;soybeans;eggs;milk;mustard,meat-fish-vegetarian,no
+spareribs,,spare ribs,,meat,soybeans;gluten,meat-fish-vegetarian,no
+kalfsvlees,,veal,,meat,,meat-fish-vegetarian,no
+filet americain,,filet americain,,meat,eggs;mustard;celery;milk;soybeans;gluten,cheese-cold-cuts,no
+knakworst,knakworsten,frankfurter,frankfurters,meat,,tins-jars,no
+camembert,,camembert cheese,,vegetarian,milk,cheese-cold-cuts,no
+smeerkaas,,cheese spread,,meat,milk,cheese-cold-cuts,no
+beschuit,beschuiten,dutch crispbake,dutch crispbakes,vegetarian,gluten;eggs;sesame;soybeans;milk,bread-bakery,no
+ciabatta,ciabatta's,ciabatta,ciabattas,vegetarian,gluten;milk,bread-bakery,no
+naanbrood,naanbroden,naan bread,naan breads,vegetarian,gluten;milk,bread-bakery,no
+croissant,croissants,croissant,croissants,vegetarian,gluten;milk;eggs,bread-bakery,no
+biscuits,,digestive-style biscuits,,vegetarian,gluten;milk;eggs;soybeans,bread-bakery,no
+speculaas,,speculaas biscuits,,vegetarian,gluten;milk;soybeans;eggs;nuts,bread-bakery,no
+cornflakes,,cornflakes,,vegan,gluten,breakfast-spreads,no
+nori,,nori,,vegan,,pasta-rice-world,no
+wokolie,,stir-fry oil,,vegan,peanuts;celery;sesame,soups-sauces-herbs-oil,yes
+currysaus,,curry ketchup,,vegan,celery;mustard;gluten;soybeans,soups-sauces-herbs-oil,no
+augurk,augurken,gherkin,gherkins,vegan,mustard,tins-jars,no
+marshmallows,,marshmallows,,meat,,snacks,no
+diepvriesframbozen,,frozen raspberries,,vegan,,frozen,no
+ijsblokjes,,ice cubes,,vegan,,frozen,no
+grapefruit,grapefruits,grapefruit,grapefruits,vegan,,vegetables-fruit,no
+slavink,slavinken,slavink,slavinken,meat,gluten;milk,meat-fish-vegetarian,no
+hamblokjes,,diced ham,,meat,,cheese-cold-cuts,no
+leverworst,,liver sausage,,meat,gluten;eggs;soybeans;mustard,cheese-cold-cuts,no
+forelfilet,forelfilets,trout fillet,trout fillets,fish,fish,meat-fish-vegetarian,no
+surimi,,crab sticks,,fish,crustaceans;eggs;fish;gluten;soybeans,meat-fish-vegetarian,no
+falafel,,falafel,,vegetarian,gluten;eggs;soybeans;celery;mustard;sesame,meat-fish-vegetarian,no
+koffiemelk,,evaporated milk,,vegetarian,milk,dairy-eggs,no
+halvarine,,low-fat spread,,vegan,,dairy-eggs,no
+grana padano,,grana padano,,meat,milk;eggs,cheese-cold-cuts,no
+croutons,,croutons,,vegetarian,gluten;milk,bread-bakery,no
+taco shells,,taco shells,,vegan,,pasta-rice-world,no
+gnocchi,,gnocchi,,vegetarian,gluten,pasta-rice-world,no
+ravioli,,ravioli,,meat,gluten;eggs;milk,pasta-rice-world,no
+udonnoedels,,udon noodles,,vegan,gluten,pasta-rice-world,no
+seroendeng,,spiced coconut and peanut,,vegetarian,peanuts;gluten;soybeans;milk,pasta-rice-world,no
+kokosrasp,,desiccated coconut,,vegan,sulphites,baking,no
+tacosaus,,salsa,,vegan,soybeans;celery;mustard,pasta-rice-world,no
+guacamole,,guacamole,,vegetarian,milk,cheese-cold-cuts,no
+ras el hanout,,ras el hanout,,vegan,,soups-sauces-herbs-oil,yes
+pannenkoekenmix,,pancake mix,,vegetarian,gluten;eggs;milk,baking,no
+macadamianoten,,macadamia nuts,,vegan,nuts,snacks,no
+sherry,,sherry,,vegetarian,sulphites,drinks,no
+oesterzwammen,,oyster mushrooms,,vegan,,vegetables-fruit,no
+braadworst,braadworsten,fresh pork sausage,fresh pork sausages,meat,,meat-fish-vegetarian,no
+tartaar,,beef tartare,,meat,,meat-fish-vegetarian,no
+burrata,,burrata,,vegetarian,milk,cheese-cold-cuts,no
+pecorino,,pecorino,,meat,milk,cheese-cold-cuts,no
+hoisinsaus,,hoisin sauce,,vegan,soybeans;gluten;sesame,pasta-rice-world,no
+saffraan,,saffron,,vegan,,soups-sauces-herbs-oil,yes
+gehaktkruiden,,mince seasoning,,vegan,gluten;mustard,soups-sauces-herbs-oil,yes
+kipkruiden,,chicken seasoning,,vegan,celery;mustard,soups-sauces-herbs-oil,yes
+maïsmeel,,cornmeal,,vegan,,baking,no
+marsepein,,marzipan,,vegetarian,nuts;eggs;milk,baking,no
+pizzabodem,pizzabodems,pizza base,pizza bases,vegetarian,gluten,bread-bakery,no
+cognac,,cognac,,vegan,,drinks,no
+amaretto,,amaretto,,vegan,nuts,drinks,no
+artisjok,artisjokken,artichoke,artichokes,vegan,,vegetables-fruit,no
+artisjokharten,,artichoke hearts,,vegan,mustard;sulphites,tins-jars,no
+tuinkers,,garden cress,,vegan,,vegetables-fruit,no
+kippenvleugels,,chicken wings,,meat,,meat-fish-vegetarian,no
+procureur,,pork neck,,meat,,meat-fish-vegetarian,no
+runderpoulet,,diced beef for soup,,meat,,meat-fish-vegetarian,no
+gruyère,,gruyère cheese,,meat,milk,cheese-cold-cuts,no
+laos,,galangal,,vegan,,soups-sauces-herbs-oil,yes
+garam masala,,garam masala,,vegan,,soups-sauces-herbs-oil,yes
+maanzaad,,poppy seeds,,vegan,,soups-sauces-herbs-oil,no
+mierikswortel,,horseradish,,vegetarian,mustard;sulphites;milk,soups-sauces-herbs-oil,no
+bamboescheuten,,bamboo shoots,,vegan,,tins-jars,no
+gegrilde paprika,,roasted peppers,,vegan,,tins-jars,no
+paranoten,,brazil nuts,,vegan,nuts,snacks,no
+hennepzaad,,hemp seeds,,vegan,,snacks,no
+hartige taartdeeg,,savoury shortcrust pastry,,vegetarian,gluten;milk,frozen,no
+shiitake,,shiitake mushrooms,,vegan,,vegetables-fruit,no
+portobello,portobello's,portobello mushroom,portobello mushrooms,vegan,,vegetables-fruit,no
+tilapiafilet,tilapiafilets,tilapia fillet,tilapia fillets,fish,fish,meat-fish-vegetarian,no
+inktvis,,squid,,fish,molluscs,meat-fish-vegetarian,no
+groene currypasta,,green curry paste,,fish,crustaceans;fish,pasta-rice-world,no
+venkelzaad,,fennel seeds,,vegan,,soups-sauces-herbs-oil,yes
+steranijs,,star anise,,vegan,,soups-sauces-herbs-oil,yes
+jeneverbessen,,juniper berries,,vegan,,soups-sauces-herbs-oil,yes
+tabasco,,hot pepper sauce,,vegan,,soups-sauces-herbs-oil,no
+speltbloem,,white spelt flour,,vegan,gluten,baking,no
+kervel,,chervil,,vegan,,vegetables-fruit,no
+nectarine,nectarines,nectarine,nectarines,vegan,,vegetables-fruit,no
+hollandse garnalen,,brown shrimps,,fish,crustaceans,meat-fish-vegetarian,no
+seitan,,seitan,,vegan,gluten;soybeans;celery;mustard,meat-fish-vegetarian,no
+gele currypasta,,yellow curry paste,,fish,crustaceans;fish,pasta-rice-world,no
+vijfkruidenpoeder,,five-spice powder,,vegan,celery;mustard,soups-sauces-herbs-oil,yes
+vanillearoma,,vanilla flavouring,,vegan,,baking,no
+rookvlees,,smoked beef,,meat,celery,cheese-cold-cuts,no
+emmentaler,,emmental,,vegetarian,milk,cheese-cold-cuts,no
+agaragar,,agar agar,,vegan,,baking,no
+gedroogde cranberry's,,dried cranberries,,vegan,sulphites,baking,no
+gedroogde vijgen,,dried figs,,vegan,sulphites,baking,no
+postelein,,purslane,,vegan,,vegetables-fruit,no
+schorseneren,,black salsify,,vegan,,vegetables-fruit,no
+rettich,,daikon,,vegan,,vegetables-fruit,no
+gedroogde rozemarijn,,dried rosemary,,vegan,,soups-sauces-herbs-oil,yes
+gedroogde peterselie,,dried parsley,,vegan,,soups-sauces-herbs-oil,yes
+visbouillonblokje,visbouillonblokjes,fish stock cube,fish stock cubes,fish,fish;celery;gluten;milk,soups-sauces-herbs-oil,yes
+raapstelen,,turnip greens,,vegan,,vegetables-fruit,no
+snijbiet,,chard,,vegan,,vegetables-fruit,no

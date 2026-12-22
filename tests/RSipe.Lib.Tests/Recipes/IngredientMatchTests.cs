@@ -39,6 +39,25 @@ public sealed class IngredientMatchTests
     }
 
     [Fact]
+    public void Find_ASearchWord_FindsItsIngredient_AfterEveryNameMatch()
+    {
+        IngredientName[] catalogue =
+        [
+            new(1, "roomboter", null, "butter", null, ShortNames: "boter;pinda"),
+            new(2, "pindakaas", null, "peanut butter", null),
+            new(3, "aardnoten", null, "peanuts", null, ShortNames: "pinda's;pinda"),
+            new(4, "satésaus", null, "satay sauce", null, ShortNames: "saus van pinda"),
+        ];
+
+        var found = IngredientMatch.Find(catalogue, "pinda", Label, out var same);
+
+        // The name that starts with the word first, then the same search words (the shorter label first), then the one that holds it.
+        Assert.Equal([2, 3, 1, 4], found.Select(ingredient => ingredient.Id));
+        // A search word is no name: the member can still add "pinda" as a new ingredient.
+        Assert.False(same);
+    }
+
+    [Fact]
     public void Find_TheSameNameComesFirst_AndIsReported()
     {
         var found = IngredientMatch.Find(Catalogue, "tomato", Label, out var same);

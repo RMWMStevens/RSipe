@@ -1,6 +1,6 @@
 # Diet and allergen icons
 
-A recipe shows its diet and its allergens at a glance: one diet icon with its word (Vegan, Vegetarian, Pescatarian or Meat) and one chip per allergen, an icon with its name. They come from the labels of the ingredients, so they follow the picked variation. The same row is on the recipe page, on cooking mode's ingredients screen, on paper and on the shared page. It is the same for every reader.
+A recipe shows its diet and its allergens at a glance: one diet icon with its word (Vegan, Vegetarian, Pescatarian or Not vegetarian) and one chip per allergen, an icon with its name. They come from the labels of the ingredients, so they follow the picked variation. The same row is on the recipe page, on cooking mode's ingredients screen, on paper and on the shared page. It is the same for every reader.
 
 ## What the reader sees
 
@@ -11,12 +11,12 @@ block-beta
     tiles["Type: Dinner   Ready in: 40 min"]:4
     picker["Variation: (o) Original  ( ) Vegan"]:4
     start["Start cooking"]:4
-    row["(steak) Meat   (wheat) Gluten   (bean) Soybeans"]:4
+    row["(steak) Not vegetarian   (wheat) Gluten   (bean) Soybeans"]:4
     unknown["Not known yet: dragon fruit powder"]:4
 ```
 
 - **The row** sits under Start (after the tiles and the Variation picker) on the recipe page, above the food rules block on cooking mode's ingredients screen, under the rule below the facts on paper, and under the tiles on the shared page. The overview of cooking mode doesn't have it; a step screen has it only in the [wide layout's](wide-layout.md) side column.
-- **The diet chip** is first and bold: a leaf for Vegan and Vegetarian (the leaf of the variation icons), a fish for Pescatarian, a steak for Meat.
+- **The diet chip** is first and bold: a leaf for Vegan and Vegetarian (the leaf of the variation icons), a fish for Pescatarian, a steak for Not vegetarian. That word, and not "Meat", because it also covers a food such as parmesan, which is made with calf rennet.
 - **An allergen chip** has the allergen's own icon and its name, in the order of the EU list (Gluten, Crustaceans, Eggs, Fish, Peanuts, Soybeans, Milk, Nuts, Celery, Mustard, Sesame, Sulphites, Lupin, Molluscs).
 - **No allergens:** a recipe whose ingredients are all labelled and hold no allergen shows a chip "No allergens listed".
 - **Unknown labels:** a line under the chips, "Not known yet: {ingredient names}", names each ingredient that has no known diet or no known allergens, once each. A member-added ingredient has no labels until the admin sets them on the [ingredients page](admin-ingredients.md). The line is shown on paper and on the shared page too. With an unknown ingredient, the row never says "No allergens listed".
@@ -31,8 +31,8 @@ block-beta
 
 | Part | Rule |
 |---|---|
-| Diet | The least strict known diet over the lines: Vegan, then Vegetarian, Fish (shown as Pescatarian), Meat. A recipe without lines has none. |
-| Unknown diet | An ingredient with no known diet leaves the diet open, so no diet chip, unless another line is Meat: nothing is less strict, so the recipe is Meat. |
+| Diet | The least strict known diet over the lines: Vegan, then Vegetarian, Fish (shown as Pescatarian), Meat (shown as Not vegetarian). A recipe without lines has none. |
+| Unknown diet | An ingredient with no known diet leaves the diet open, so no diet chip, unless another line is Meat: nothing is less strict, so the recipe is Not vegetarian. |
 | Allergens | The union of the allergens of the ingredients that have them known. |
 | Unknown | The ingredients whose diet or allergens are `null`, each once (by id), in order of first use. |
 
@@ -58,7 +58,7 @@ flowchart LR
 
 ## Words
 
-The words are in `FoodStrings.resx` and `FoodStrings.nl.resx`: `LabelsTitle`, `LabelDiet{Vegan,Vegetarian,Fish,Meat}`, `LabelsNoAllergens` and `LabelsUnknown`, besides the `Allergen{name}` words the food rules use. In Dutch the diets are "Vegan", "Vegetarisch", "Pescotarisch" and "Vlees", as the variation codes are.
+The words are in `FoodStrings.resx` and `FoodStrings.nl.resx`: `LabelsTitle`, `LabelDiet{Vegan,Vegetarian,Fish,Meat}`, `LabelsNoAllergens` and `LabelsUnknown`, besides the `Allergen{name}` words the food rules use. In Dutch the diets are "Vegan", "Vegetarisch", "Pescotarisch" and "Niet vegetarisch".
 
 ## Not here
 

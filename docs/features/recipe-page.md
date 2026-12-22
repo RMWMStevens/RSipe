@@ -14,7 +14,7 @@ block-beta
     type["Type: Dinner"]:2 ready["Ready in: 40 min"]:2
     variation["Variation: (•) Original   ( ) Vegan"]:4
     start["(play) Start"]:4
-    labels["(steak) Meat ⌄   (wheat) Gluten ⌄   (bean) Soybeans"]:4
+    labels["(steak) Not vegetarian ⌄   (wheat) Gluten ⌄   (bean) Soybeans"]:4
     nutrition["Nutrition per person · about 540 kcal ⌄"]:4
     serves["Serves"] minus["−"] amount["6"] plus2["+ people"]
     scaled["Scaled from 4 people. Back to 4"]:4
@@ -43,7 +43,7 @@ block-beta
 - **A draft** has a "Draft" badge after the name (0.5 rem from it, also after the pin mark) and the line "Only you see this draft. Publish shows it to everyone." under the title, with the same 0.5 rem gap as the other items of the head above and below it. It is not printed.
 - **A save that is not sent** shows as a "Not sent yet" badge, with the reason when the server refused it ([Offline drafts](offline-drafts.md#a-save)).
 - **Share** is the first row of the More menu, for every member, on a published recipe only. It opens the panel that makes a read-only link to the recipe, see [Share links](share-links.md). It is not printed.
-- **Diet and allergens:** a row under Start with one diet icon and word (Vegan, Vegetarian, Pescatarian, Meat), one chip per allergen, and a line naming the ingredients whose labels are not known. It follows the picked variation, is the same for every reader and is printed. See [Diet and allergen icons](diet-and-allergen-icons.md).
+- **Diet and allergens:** a row under Start with one diet icon and word (Vegan, Vegetarian, Pescatarian, Not vegetarian), one chip per allergen, and a line naming the ingredients whose labels are not known. It follows the picked variation, is the same for every reader and is printed. See [Diet and allergen icons](diet-and-allergen-icons.md).
 - **Food rules:** a member with food rules sees a collapsible warning block above the ingredients, a word and a strike-through on avoided lines and names in steps, and a quiet note on lines they don't like. The page opens a variation that fits the rules on its own. The block, the words and the strikes are not printed. See [Food rules](food-rules.md).
 - **Start:** a wide button under the tiles and the Variation picker (when the recipe has one), for a recipe with at least one step in the picked variation (on a wide screen it sits at the right end of the row with the tiles and the picker, about 12rem wide). It reads "Start" for every recipe, so it also fits a cake. It opens [Cooking mode](cooking-mode.md) at the servings picked on the page. It is not printed.
 - **Scaling:** the stepper starts at the recipe's yield each time the page opens. A recipe in pieces counts [batches](scaling.md#batches). More in [Scaling](scaling.md#scaling).
