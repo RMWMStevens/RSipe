@@ -171,7 +171,7 @@ public sealed class IngredientLineParser
             return Unread(text);
 
         return new ParsedLine(amount, unit, ingredient, ingredient is null ? name : "",
-            gapInAmount ? GapNote(note, gapUnitWord) : note, ToCheck: gapInAmount || uk is not null, converted, uk);
+            gapInAmount ? GapNote(note, gapUnitWord) : note, ToCheck: Gaps.HasGap(text) || uk is not null, converted, uk);
     }
 
     // The gap that stood where the amount stands, kept visible in the note, with the unit word when that
@@ -531,7 +531,14 @@ public sealed class IngredientLineParser
             bracketNotes.Add(bracket.ToString().Trim());
         }
         var notes = bracketNotes.Append(afterComma.ToString().Trim()).Where(note => note.Length > 0);
-        return (Collapse(name.ToString()).TrimEnd('.', ':', ';'), string.Join(", ", notes));
+        // A gap at the end of the name stays: the author sees that a word is missing.
+        var bare = Collapse(name.ToString()).TrimEnd(':', ';');
+        if (!bare.EndsWith(Gaps.Marker, StringComparison.Ordinal))
+        {
+            bare = bare.TrimEnd('.', ':', ';');
+        }
+
+        return (bare, string.Join(", ", notes));
     }
 
     private static string Collapse(string text) => string.Join(' ', text.Split(' ', StringSplitOptions.RemoveEmptyEntries));

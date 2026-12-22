@@ -264,18 +264,18 @@ public sealed class UiTextTests
     }
 
     // The safe button of a question that deletes or removes says "Keep it" ("Bewaren"): it names what happens to the data. A form and
-    // any other question keep "Close". The Share dialog's "Stop sharing" question ends a link, so it keeps "Close" (record 4 of the
+    // any other question keep "Close". The Share dialog's "Stop sharing" question ends a link, so it keeps "Close" (record 6 of the
     // buttons and focus decisions). Each row is a file and a part of the line of that safe button.
     [Theory]
     [InlineData("Components/DeleteRecipeDialog.razor", "autofocus @onclick=\"Close\"")]
     [InlineData("Components/VariationPicker.razor", "@onclick=\"KeepIt\"")]
-    [InlineData("Components/VariationsEditor.razor", "@onclick=\"() => _removing = null\"")]
+    [InlineData("Components/VariationsEditor.razor", "@onclick=\"() => KeepVariation(variation)\"")]
     [InlineData("Pages/Editor/EditIngredients.razor", "@onclick=\"KeepLine\"")]
     [InlineData("Pages/SwapsPage.razor", "@onclick=\"() => KeepSwap(swap)\"")]
     [InlineData("Components/IngredientAdminRow.razor", "@ref=\"_closeRemove\"")]
     [InlineData("Components/WeekMealForm.razor", "@onclick=\"CloseRemove\"")]
     [InlineData("Pages/GroupPage.razor", "@onclick=\"CloseDelete\"")]
-    [InlineData("Pages/People.razor", "@onclick=\"() => _removing = null\"")]
+    [InlineData("Pages/People.razor", "@onclick=\"KeepIt\"")]
     [InlineData("Pages/ShoppingPage.razor", "@onclick=\"CloseClear\"")]
     public void QuestionsThatDeleteOrRemove_NameTheSafeButtonKeepIt(string file, string safeButton)
     {
@@ -291,7 +291,7 @@ public sealed class UiTextTests
     [Fact]
     public void Controls_DoNotSetDisabledFromTheBusyFlagAlone()
     {
-        var busyFlags = new[] { "_busy", "Busy", "_saving", "_deleting", "_searching", "Disabled", "_meals is null" };
+        var busyFlags = new[] { "_busy", "Busy", "_saving", "_deleting", "_searching", "_preparing", "Disabled", "Api.IsUnreachable", "_meals is null" };
         var client = Path.Combine(Repository.Root(), "src", "RSipe.Client");
         var offenders = new List<string>();
         foreach (var file in Directory.EnumerateFiles(client, "*.razor", SearchOption.AllDirectories))

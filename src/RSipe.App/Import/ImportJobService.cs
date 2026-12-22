@@ -14,8 +14,6 @@ public sealed class ImportJobService(ImportJobQueue queue, IServiceScopeFactory 
     /// <summary>The most reads at the same time. Mistral's limits are not measured above this.</summary>
     public const int Workers = 3;
 
-    private const string LogCategory = "RSipe.App.Import";
-
     protected override async Task ExecuteAsync(CancellationToken stoppingToken)
     {
         try
@@ -51,7 +49,6 @@ public sealed class ImportJobService(ImportJobQueue queue, IServiceScopeFactory 
     {
         await using var scope = scopes.CreateAsyncScope();
         var jobs = scope.ServiceProvider.GetRequiredService<ImportJobOrchestrator>();
-        var log = scope.ServiceProvider.GetRequiredService<ILoggerFactory>().CreateLogger(LogCategory);
         string? name = null;
         AiImportReason? failure = null;
         try
@@ -63,23 +60,23 @@ public sealed class ImportJobService(ImportJobQueue queue, IServiceScopeFactory 
             var recipe = work.Language is { } language ? result.Recipe with { Language = language } : result.Recipe;
             if (recipe.Ingredients.Count == 0 && recipe.Steps.Count == 0)
             {
-                log.LogInformation("Import job {JobId}: no recipe found, {InputTokens} tokens in, {OutputTokens} out", work.JobId, result.InputTokens, result.OutputTokens);
+                logger.LogInformation("Import job {JobId}: no recipe found, {InputTokens} tokens in, {OutputTokens} out", work.JobId, result.InputTokens, result.OutputTokens);
                 failure = AiImportReason.NoRecipe;
             }
             else
             {
-                log.LogInformation("Import job {JobId}: read, {InputTokens} tokens in, {OutputTokens} out", work.JobId, result.InputTokens, result.OutputTokens);
+                logger.LogInformation("Import job {JobId}: read, {InputTokens} tokens in, {OutputTokens} out", work.JobId, result.InputTokens, result.OutputTokens);
                 await jobs.DoneAsync(work.JobId, recipe, cancellationToken);
                 name = recipe.Name;
             }
         }
         catch (RecipeReadException exception)
         {
-            failure = AiImportEndpoints.ReasonOf(log, "job " + work.JobId, exception);
+            failure = AiImportEndpoints.ReasonOf(logger, "job " + work.JobId, exception);
         }
         catch (Exception exception) when (exception is not OperationCanceledException)
         {
-            log.LogError(exception, "Import job {JobId}: the read failed", work.JobId);
+            logger.LogError(exception, "Import job {JobId}: the read failed", work.JobId);
             failure = AiImportReason.Failed;
         }
 

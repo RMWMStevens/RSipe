@@ -19,7 +19,7 @@ Under `Mistral` ([translations details](translations-details.md#the-provider) li
 |---|---|---|
 | `Mistral:ApiKey` | none | Turns translations and AI import on |
 | `Mistral:ImportReasoningEffort` | `low` | `reasoning_effort` of an import. In the Flash test `low`, `high` and the default made the same kind of word errors; `low` took 71 s against 140 s. Blank sends none |
-| `Mistral:ImportTimeoutSeconds` | 25 | One text import call. The request waits for it, so it stays under Apache's `ProxyTimeout` of 30 s (`deploy/rsipe-com-ssl.conf`). A text read that passes 25 s fails with "The AI could not read this" and still counts against the daily limit |
+| `Mistral:ImportTimeoutSeconds` | 25 | One text import call. The request waits for it, so it stays under Apache's `ProxyTimeout` of 30 s (`deploy/rsipe-com-ssl.conf`). A text read that passes 25 s answers `Failed`, so the parser on the device reads the text ([Photo import](photo-import.md#what-the-user-sees)); it still counts against the daily limit |
 | `Mistral:ImportPhotoTimeoutSeconds` | 120 | One photo read, in its background job. No request waits for it, so Apache's limit does not apply. Three photos may take longer; a read past 120 s fails the job with "The AI took too long" |
 
 ## The answer key

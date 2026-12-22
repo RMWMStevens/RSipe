@@ -285,6 +285,21 @@ public sealed class TranslationTests : IAsyncLifetime
     }
 
     [Fact]
+    public async Task Sweep_AMachineAnswerWithAnInvisibleCharacter_IsStoredWithoutIt()
+    {
+        var zeroWidthSpace = ((char)0x200B).ToString();
+        _fake.Known["Chicken satay with rice"] = $"Kippen{zeroWidthSpace}saté met rijst";
+        _fake.Known["Mix the chicken thigh with the ketjap manis."] = $"Meng de kip{zeroWidthSpace}\nmet de ketjap.";
+        var recipe = await PublishAsync(_author);
+
+        await SweepAsync();
+
+        var translated = (await GetAsync(_reader, recipe.Id)).Translated!.Dutch!;
+        Assert.Equal("Kippensaté met rijst", translated.Name);
+        Assert.Equal("Meng de kip\nmet de ketjap.", translated.Steps[0].Text);
+    }
+
+    [Fact]
     public async Task Sweep_AMachineAnswerWithALineBreak_KeepsItOnlyWhereTheEditorAllowsOne()
     {
         _fake.Known["Chicken satay with rice"] = "Kippensaté\nmet rijst";
@@ -524,6 +539,29 @@ public sealed class TranslationTests : IAsyncLifetime
 
         Assert.Equal(HttpStatusCode.OK, again.StatusCode);
         Assert.False(await _app.WithDatabaseAsync(database => database.TextTranslations.AnyAsync(t => t.ContributionId == variation.Id, Token)));
+    }
+
+    [Fact]
+    public async Task Save_WhenTheRecipeChangesLanguage_DeletesTheTranslationsOfAVariationWithoutItsOwn()
+    {
+        var recipe = await PublishAsync(_author);
+        var bo = _app.CreateClientFor(Contributor);
+        var save = new ContributedVariationSave(
+            recipe.Version,
+            "Extra pittig",
+            [new(VariationChangeKind.Add, null, new RecipeIngredientSave(1m, Unit.Piece, null, "chilipeper", "nl", null, null, false))],
+            [new RecipeVariationStep("Voeg de chilipeper toe.", null, false, null, 1)]);
+        var added = await bo.PostAsync(RecipePaths.Variations(recipe.Id), JsonContent.Create(save, RSipeJsonContext.Default.ContributedVariationSave), Token);
+        var variation = (await added.Content.ReadFromJsonAsync(RSipeJsonContext.Default.ContributedVariation, Token))!;
+        await _app.WithDatabaseAsync(database => database.Contributions.Where(c => c.Id == variation.Id)
+            .ExecuteUpdateAsync(set => set.SetProperty(c => c.Language, (string?)null), Token));
+        await SweepAsync();
+        Assert.True(await _app.WithDatabaseAsync(database => database.TextTranslations.AnyAsync(t => t.ContributionId == variation.Id, Token)));
+
+        await SaveAsync(_author, recipe.Id, Satay(language: "nl") with { Version = recipe.Version });
+
+        Assert.False(await _app.WithDatabaseAsync(database => database.TextTranslations.AnyAsync(t => t.ContributionId == variation.Id, Token)));
+        Assert.Null(await _app.WithDatabaseAsync(database => database.Contributions.Where(c => c.Id == variation.Id).Select(c => c.TranslatedFor).SingleAsync(Token)));
     }
 
     [Fact]

@@ -11,7 +11,7 @@ namespace RSipe.App.Import;
 /// <summary>
 /// The photo import jobs of the members: makes a job, lists and reads a member's jobs, removes one, and ends one when its
 /// read is done. A job that still reads <see cref="StopAfter"/> after it was made, and that the <see cref="ImportJobQueue"/>
-/// does not hold (the app restarted), is ended as <see cref="AiImportReason.Stopped"/> when it is listed, read or swept, and
+/// does not hold (the app restarted), is ended as <see cref="AiImportReason.Stopped"/> when it is listed, read, removed or swept, and
 /// the member gets the failed push then: the app does no database work at its start. See docs/features/photo-import.md.
 /// </summary>
 public sealed class ImportJobOrchestrator(
@@ -21,7 +21,7 @@ public sealed class ImportJobOrchestrator(
     TimeProvider clock,
     ILogger<ImportJobOrchestrator> logger)
 {
-    /// <summary>How long a job may read, with the wait for its turn, before a restart is the only reason it still does.</summary>
+    /// <summary>How long after it was made a job that the queue does not hold is ended as stopped.</summary>
     public static readonly TimeSpan StopAfter = TimeSpan.FromSeconds(180);
 
     /// <summary>How long a done or failed job stays before the sweep deletes it.</summary>

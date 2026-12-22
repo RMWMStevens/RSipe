@@ -2,13 +2,14 @@ using System.Text.Json;
 using System.Text.Json.Nodes;
 using Microsoft.Extensions.Options;
 using RSipe.Lib.Import;
+using RSipe.Lib.Recipes;
 
 namespace RSipe.Providers.Mistral;
 
 /// <summary>
-/// Reads a recipe from a photo or from messy text with one call to Mistral's chat completions. The answer is JSON in the
-/// shape of <see cref="ImportedRecipe"/>; the app's line parser and draft builder take it from there. The photo and the text
-/// are sent once and kept nowhere, and are never part of an exception message.
+/// Reads a recipe from one to three photos or from pasted text with one call to Mistral's chat completions. The answer is
+/// JSON in the shape of <see cref="ImportedRecipe"/>; the app's line parser and draft builder take it from there. The photos
+/// and the text are sent once and kept nowhere, and are never part of an exception message.
 /// </summary>
 public sealed class MistralRecipeReader(HttpClient http, IOptions<MistralOptions> options) : IRecipeReader
 {
@@ -181,7 +182,7 @@ public sealed class MistralRecipeReader(HttpClient http, IOptions<MistralOptions
             SourceLink: null,
             ingredients,
             steps,
-            language is "nl" or "en" ? language : null);
+            RecipeLanguages.IsValid(language) ? language : null);
     }
 
     // A string, cleaned; null for null, for blank text and for any other kind of value.

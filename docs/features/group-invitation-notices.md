@@ -6,7 +6,7 @@ A person who is invited to a [group](groups.md) sees it where the app opens: a l
 
 - **The start screen** shows one line at the top while invitations wait: "Group invitation · Home" for one, "2 group invitations" for more ("Groepsuitnodiging · Home", "2 groepsuitnodigingen"), with an arrow. The group's name is plain and muted beside the bold label. A tap opens the Groups page, where Accept and Decline are. With none waiting there is no line and no request.
 - **The account button** has a number badge like the shopping button's, on every page. Its name says it: "Your account, 1 invitation".
-- **The account page** shows the same number on its Groups card ("Groups · 1 invitation"). It reads the count of `InvitationStore`, which comes with `/api/v1/me`, so the card makes no request of its own; an invite made while the app is open shows there after the next `/me` answer (a reload or new start).
+- **The account page** shows the same number on its Groups card ("Groups · 1 invitation"). It reads the count of `InvitationStore`, which comes with `/api/v1/me`, so the card makes no request of its own; an invite made while the app is open shows there after the next `/me` answer (a reload or new start), or when the Groups page is opened.
 - **Settings, "Group invitations":** "Notify me on this device", off by default, per device, apart from the [freezer reminder](freezer-reminders.md). Ticking asks the browser's permission. A device with neither box on has no subscription.
 - **The notification:** "You are invited to Home" ("Je bent uitgenodigd voor Home"), "With Anna and Ben." ("Met Anna en Ben."), in the device's language, with the buttons Accept and Decline ("Accepteren", "Weigeren"). A tap on the notification opens `/app/account/groups`. A button answers from the service worker and shows the outcome as a notification with no buttons: "You are now in Home.", "Invitation declined.", or "Could not answer. Tap to open RSipe." (offline, signed out, invitation gone). A browser that shows no buttons has the tap.
 - **Not in scope:** mail, notices for other group events, naming who invited, closing a notification when the invitation is answered on another device.
@@ -29,7 +29,7 @@ sequenceDiagram
 ```
 
 - `Me.Invitations` is the number of `GroupMembers` rows of the member with an empty `AcceptedAt`, one `COUNT` on the indexed `UserId`. `/api/v1/me` and the sign-in answer both carry it, so a start asks nothing more for it.
-- `InvitationStore` (scoped) holds the count and the list. The list is asked only while the count is above 0, after the first render ([Fast start](../fast-start.md), rule 5). A failed ask is not repeated; the line then shows "1 group invitation" without the name. A fresh answer of `/api/v1/me` drops the list, a sign-out drops both, and the Groups page sets the list after Accept and Decline, so the badge and the line match at once without a reload.
+- `InvitationStore` (scoped) holds the count and the list. The list is asked only while the count is above 0, after the first render ([Fast start](../fast-start.md), rule 5). A failed ask is not repeated; the line then shows "1 group invitation" without the name. A fresh answer of `/api/v1/me` drops the list, a sign-out drops both, and the Groups page sets the list each time it reads it (when it opens, and after Accept and Decline), so the badge and the line match at once without a reload.
 - `InvitationNotice.razor` is the line (a `.nav-card`); `AccountButton.razor` has the badge (`.icon-badge`); the account page's Groups card reads the count (`AccountPage`, from `InvitationStore`).
 - After Accept the start screen reads the recipe list again when it opens, as it does at every open, so the group's recipes show.
 
@@ -56,7 +56,7 @@ sequenceDiagram
 - **When:** `GroupOrchestrator.AddMemberAsync` queues the invitation only when its insert made the row. A repeat add, a member in the group already and a person who left send nothing.
 - **To whom:** `InviteNoticeOrchestrator` sends to each `PushSubscriptions` row of the invited member with `Invites` on and a session that is not past its lifetime. A device with only the freezer reminder gets nothing. A push service that answers 404 or 410 loses its row.
 - **Off the request:** the "Add" answer does not wait. The queue is in memory: an invitation still queued when the app stops gets no notice, and is not sent again. The line and the badge still show it. A failed send is logged with the group id and the subscription id, never the address.
-- **The payload** is `PushMessage`: `title`, `body`, `tag` (`rsipe-invite-{groupId}`, apart from the reminder's tag, so neither replaces the other) and `invite` (the group id and the words of both buttons and of the three outcomes: the service worker has no `.resx` files, so `InviteNoticeText` holds the words, the same as the Groups page's). It holds the group name and up to 5 names of people who accepted, then "and 2 more"; the longest possible push is under the 3,993 bytes one push holds. A freezer reminder's payload has only `title` and `body`, as before.
+- **The payload** is `PushMessage`: `title`, `body`, `tag` (`rsipe-invite-{groupId}`, apart from the reminder's tag, so neither replaces the other) and `invite` (the group id and the words of both buttons and of the three outcomes: the service worker has no `.resx` files, so `InviteNoticeText` holds the words, the same as the Groups page's). It holds the group name and up to 5 names of people who accepted, then "and 2 more"; the longest possible push is under the 3,993 bytes one push holds. A freezer reminder's payload has only `title` and `body`.
 - **The push lives** one day at the push service while the device is away.
 - **The service worker** (`service-worker.published.js`) shows the notification with the buttons `accept` and `decline` and `data.opens`. A button calls `POST /api/v1/groups/{id}/members/me/accept` or `DELETE /api/v1/groups/{id}/members/me` with the device's session cookie (the API has no CSRF token; the same call as the Groups page), then shows the outcome under the same tag. An answer from a notification does not reach a window that is open already (no `FoodStore.Invalidate()` and no new count there): its badge, line and food rules are read again at its next start, because the food rules are kept in memory only.
 
@@ -77,7 +77,7 @@ One browser subscription serves both the reminder and the invitation notices, so
 
 ## Data
 
-`PushSubscriptions.Invites` is a new `bool` column, default false. The migration `AddInviteNotices` only adds it, so the release before it still runs and saves a subscription ([migrations](../migrations.md)). `Me` gets `Invitations`, with a default of 0.
+`PushSubscriptions.Invites` is a `bool` column, default false. The migration `AddInviteNotices` only adds it, so the release before it still runs and saves a subscription ([migrations](../migrations.md)). `Me` has `Invitations`, with a default of 0.
 
 ## Checks
 

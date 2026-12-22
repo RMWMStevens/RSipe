@@ -553,7 +553,7 @@ public abstract class EditorPage : ComponentBase, IDisposable
         }
     }
 
-    /// <summary>Goes to another page of the editor, or to the recipe once it is done.</summary>
+    /// <summary>Goes to another page of the editor.</summary>
     protected void GoTo(string path) => Navigation.NavigateTo($"recipes/{Editor.Id}{path}");
 
     /// <summary>Drops what was typed: the editor closes. A save that waits to be sent stays.</summary>

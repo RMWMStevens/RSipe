@@ -284,7 +284,7 @@ a.source-badge:hover {
 /* Layout B: each group of ingredient lines is a float on the left, stacked under the one before.
    Each group is a float of its own because Chrome moves a float that does not fit the rest of a page, but would fit
    a page of its own, to the next page whole: that is one group, not the whole column. The screen wrappers of the
-   recipe page (.recipe-body, .recipe-actions, .recipe-side) are flat on paper, so the page keeps its old flow. */
+   recipe page (.recipe-body, .recipe-actions, .recipe-side) are flat on paper, so everything prints one after the other. */
 .print-ingredients,
 .recipe-body,
 .recipe-actions,

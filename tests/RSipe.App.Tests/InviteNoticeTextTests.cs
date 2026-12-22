@@ -1,5 +1,6 @@
 using RSipe.App.Push;
 using RSipe.App.Tests.Support;
+using RSipe.Providers.WebPush;
 
 namespace RSipe.App.Tests;
 
@@ -48,14 +49,8 @@ public sealed class InviteNoticeTextTests
         var message = new PushMessage(
             InviteNoticeText.Title("nl", group), InviteNoticeText.Body("nl", names), InviteNoticeText.Tag(2_000_000_000), InviteNoticeText.Notice("nl", 2_000_000_000, group));
 
-        var options = new System.Text.Json.JsonSerializerOptions
-        {
-            PropertyNamingPolicy = System.Text.Json.JsonNamingPolicy.CamelCase,
-            DefaultIgnoreCondition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull,
-        };
-        var bytes = System.Text.Json.JsonSerializer.SerializeToUtf8Bytes(message, options);
+        var bytes = System.Text.Json.JsonSerializer.SerializeToUtf8Bytes(message, PushMessageJsonContext.Default.PushMessage);
 
-        // The message of one push is at most 3,993 bytes (MessageEncryption.PlaintextMax, in RSipe.Providers.WebPush).
-        Assert.True(bytes.Length < 3993, $"The push is {bytes.Length} bytes.");
+        Assert.True(bytes.Length <= MessageEncryption.PlaintextMax, $"The push is {bytes.Length} bytes.");
     }
 }

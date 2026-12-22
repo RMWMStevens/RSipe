@@ -305,7 +305,6 @@ public static class SharePageRenderer
             html.Append("<p class=\"note nutrition-not-counted\">").Append(Encode(notCounted)).Append("</p>\n");
         }
 
-        // The note and the source behind the (i): a details with the (i) as its summary, so no script is needed.
         html.Append("<details class=\"nutrition-info\">\n<summary>")
             .Append("<svg width=\"20\" height=\"20\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" aria-hidden=\"true\"><circle cx=\"12\" cy=\"12\" r=\"9\"/><path d=\"M12 16v-4M12 8h.01\"/></svg>")
             .Append("<span class=\"visually-hidden\">").Append(Encode(text["ShareNutritionInfoLabel"])).Append("</span></summary>\n")

@@ -61,11 +61,34 @@ public sealed class TranslationCheckTests
     [InlineData("Use 1 1/2 cups", "Gebruik 1,5 kopjes")]
     [InlineData("Use 1 ½ cups", "Gebruik 1,5 kopjes")]
     [InlineData("Use ½ cup", "Gebruik 1/2 kopje")]
+    [InlineData("Use ⅜ cup", "Gebruik 3/8 kopje")]
+    [InlineData("Use ⅝ cup", "Gebruik 0,625 kopje")]
+    [InlineData("Use 1⅞ cups", "Gebruik 1 7/8 kopjes")]
+    [InlineData("Use 1,000 g", "Gebruik 1000 g")]
+    [InlineData("Use 1000 g", "Gebruik 1.000 g")]
     public void Flags_TheSameNumbersInAnotherShape_FlagNoNumber(string source, string translation)
     {
         var flags = Dutch(source, translation, List("kook", "minuten", "gebruik", "kopjes", "kopje"));
 
         Assert.Empty(OfKind(flags, TranslationFlagKind.Number));
+    }
+
+    // A unit written out is the same measure as its short form.
+    [Theory]
+    [InlineData("Add 5 g", "5 grammen")]
+    [InlineData("Add 2 kg", "2 kilogrammen")]
+    [InlineData("Add 5 mm", "5 millimeter")]
+    [InlineData("Add 5 mm", "5 millimetres")]
+    [InlineData("Add 2 cl", "2 centiliter")]
+    [InlineData("Add 1 deciliter", "1 dl")]
+    [InlineData("Add 2 pints", "2 pinten")]
+    [InlineData("Heat to 350°F", "350 graden Fahrenheit")]
+    [InlineData("Heat to 350 degrees F", "350 graden F")]
+    public void Flags_AUnitWrittenOut_FlagsNoUnit(string source, string translation)
+    {
+        var flags = Dutch(source, translation, List());
+
+        Assert.Empty(OfKind(flags, TranslationFlagKind.Unit));
     }
 
     [Fact]
@@ -165,6 +188,100 @@ public sealed class TranslationCheckTests
         var flags = English("Neem 1 kopje", "Take 250 ml", List("take", "ml"));
 
         Assert.Single(OfKind(flags, TranslationFlagKind.Unit));
+    }
+
+    // Pound, pond, ons, oz and lb, with the real word lists.
+    private static IReadOnlyList<TranslationFlag> Real(string source, string translation, TextLanguage target)
+    {
+        var from = target == TextLanguage.Dutch ? TextLanguage.English : TextLanguage.Dutch;
+        return new TranslationCheck().Flags(source, translation, target, new TranslationRequest(from, new Dictionary<string, string>(), [], []));
+    }
+
+    [Theory]
+    [InlineData("1 pond gehakt", "500 g minced meat")]
+    [InlineData("2 ons ham", "200 g ham")]
+    [InlineData("1/2 pond boter", "250 g butter")]
+    [InlineData("½ pond boter", "250 g butter")]
+    [InlineData("een half pond boter", "250 g butter")]
+    [InlineData("Een kwart pond boter", "125 g butter")]
+    [InlineData("anderhalf pond uien", "750 g onions")]
+    [InlineData("1½ pond uien", "750 g onions")]
+    [InlineData("1 1/2 pond uien", "750 g onions")]
+    [InlineData("1,5 pond uien", "750 g onions")]
+    [InlineData("een ons kaas", "100 g cheese")]
+    [InlineData("twee ons kaas", "200 g cheese")]
+    [InlineData("2 ponden aardappelen", "1,000 g potatoes")]
+    [InlineData("3 onsen spek", "300 g bacon")]
+    [InlineData("2 à 3 ons ham", "200 to 300 g ham")]
+    [InlineData("1-2 pond vis", "500-1000 g fish")]
+    [InlineData("Braad 40 minuten per pond.", "Roast for 40 minutes per 500 g.")]
+    [InlineData("Bij ons is dit favoriet.", "With us this is a favourite.")]
+    [InlineData("Een van ons roert.", "One of us stirs.")]
+    public void Flags_English_APondOrOnsInGrams_FlagsNothing(string source, string translation)
+    {
+        Assert.Empty(Real(source, translation, TextLanguage.English));
+    }
+
+    [Theory]
+    [InlineData("1 pond gehakt", "1 pound minced meat")]
+    [InlineData("1 pond gehakt", "1 pond minced meat")]
+    [InlineData("1 pond gehakt", "454 g minced meat")]
+    [InlineData("2 ons ham", "2 ons ham")]
+    [InlineData("een pond gehakt", "a pound of minced meat")]
+    [InlineData("een half pond boter", "half a pound of butter")]
+    public void Flags_English_APondOrOnsNotInGrams_FlagsTheNumberAndTheUnit(string source, string translation)
+    {
+        var flags = Real(source, translation, TextLanguage.English);
+
+        Assert.Contains(flags, flag => flag.Kind == TranslationFlagKind.Number);
+        Assert.Contains(flags, flag => flag.Kind == TranslationFlagKind.Unit);
+    }
+
+    [Fact]
+    public void Flags_English_TheFirstNumberOfARangeNotInGrams_FlagsTheNumber()
+    {
+        var flags = Real("2 à 3 ons ham", "2 to 300 g ham", TextLanguage.English);
+
+        Assert.Equal("number -200 +2", Assert.Single(flags).Word);
+    }
+
+    [Fact]
+    public void Flags_English_OnsenEggs_AreNotAWeight()
+    {
+        var flags = English("Maak 2 onsen eieren", "Make 2 onsen eggs", List("make", "onsen", "eggs"));
+
+        Assert.Empty(flags);
+    }
+
+    [Theory]
+    [InlineData("1 pound beef", "1 lb rundvlees")]
+    [InlineData("2 pounds beef", "2 lb rundvlees")]
+    [InlineData("2 lbs beef", "2 lbs rundvlees")]
+    [InlineData("8 oz cheese", "8 oz kaas")]
+    [InlineData("8 ounces cheese", "8 oz kaas")]
+    [InlineData("8 fluid ounces milk", "8 fl oz melk")]
+    [InlineData("1 pound cake flour", "1 lb bloem")]
+    [InlineData("Serve with a pound cake.", "Serveer met een pound cake.")]
+    [InlineData("Slice the pound cake.", "Snijd de poundcake.")]
+    [InlineData("Pound the meat, we like it so.", "Sla het vlees plat, dat is bij ons lekker.")]
+    public void Flags_Dutch_LbOzAndAPoundCake_FlagNothing(string source, string translation)
+    {
+        Assert.Empty(Real(source, translation, TextLanguage.Dutch));
+    }
+
+    [Theory]
+    [InlineData("1 pound beef", "1 pound rundvlees", "pound")]
+    [InlineData("2 pounds beef", "2 pounds rundvlees", "pounds")]
+    [InlineData("1 ounce cheese", "1 ounce kaas", "ounce")]
+    [InlineData("8 ounces cheese", "8 ounces kaas", "ounces")]
+    [InlineData("1 pound beef", "1 pond rundvlees", "pond")]
+    [InlineData("half a pound of beef", "een half pond rundvlees", "pond")]
+    [InlineData("an ounce of cheese", "een ons kaas", "ons")]
+    public void Flags_Dutch_APoundOrOunceNotAsLbOrOz_FlagsTheUnit(string source, string translation, string word)
+    {
+        var flags = Real(source, translation, TextLanguage.Dutch);
+
+        Assert.Contains(flags, flag => flag.Kind == TranslationFlagKind.Unit && flag.Word == word);
     }
 
     // R4: the Dutch word rules.

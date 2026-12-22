@@ -114,6 +114,46 @@ public sealed class TranslationFixTests : IAsyncLifetime
         Assert.Equal(2, _fake.Calls.Count);
     }
 
+    // The first answer leaves two words in ("until" and "sauce"), the fix answer one of them.
+    [Fact]
+    public async Task Sweep_AFixCallThatHelpsInPart_StoresItAndCountsItStillFlagged()
+    {
+        AnswerCleanDutch();
+        _fake.Known["Cook the rice with the onion and the salt."] = "Kook de rijst met de ui en het zout until zacht en serveer de hot sauce.";
+        _fake.Override = (call, _) => call == 1 ? FixAnswer("Kook de rijst met de ui en het zout en serveer de hot sauce.") : null;
+        var recipe = await PublishAsync(_author);
+
+        Assert.True(await SweepAsync());
+
+        var dutch = (await GetAsync(_reader, recipe.Id)).Translated!.Dutch!;
+        Assert.Equal("Kook de rijst met de ui en het zout en serveer de hot sauce.", dutch.Steps[1].Text);
+        Assert.Contains(_app.Logs.Lines, line => line.Contains("fixed 0") && line.Contains("1 still flagged"));
+    }
+
+    [Fact]
+    public async Task Sweep_ALanguageChangeDuringTheFixCall_StoresNothing()
+    {
+        AnswerOneFlaggedText();
+        var recipe = await PublishAsync(_author);
+        _fake.Override = (call, _) => call == 1 ? FixAnswer("Kook de rijst met de ui en het zout.") : null;
+        _fake.DuringCall = async () =>
+        {
+            if (_fake.Calls.Count != 2)
+                return;
+
+            _fake.DuringCall = null;
+            var save = ShareKit.Satay(language: "nl") with { Version = recipe.Version };
+            var saved = await _author.PutAsync(RecipePaths.Recipe(recipe.Id), JsonContent.Create(save, RSipeJsonContext.Default.RecipeSave), Token);
+            Assert.Equal(HttpStatusCode.OK, saved.StatusCode);
+        };
+
+        await SweepAsync();
+
+        Assert.Equal(2, _fake.Calls.Count);
+        Assert.Null((await GetAsync(_reader, recipe.Id)).Translated);
+        Assert.Contains(_app.Logs.Lines, line => line.Contains("is dropped", StringComparison.Ordinal));
+    }
+
     [Fact]
     public async Task Sweep_AtTheDailyCap_KeepsTheFirstAnswerAndStopsTheSweep()
     {

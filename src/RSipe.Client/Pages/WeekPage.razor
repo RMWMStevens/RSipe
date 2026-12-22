@@ -3,7 +3,6 @@
 @using RSipe.Lib.Week
 @implements IDisposable
 @inject AccountStore Account
-@inject ApiStatus Api
 @inject GroupApi Groups
 @inject WeekApi Week
 @inject RecipeCopies Copies
@@ -21,11 +20,8 @@
     <h1 tabindex="-1" @ref="_title">@Text["WeekTitle"]</h1>
 </div>
 
-@if (Api.IsUnreachable)
-{
-    <p class="note" role="alert">@Text["NeedsConnection"]</p>
-}
-else if (!Account.IsSignedIn)
+<OfflineGate OnBack="OnBackAsync">
+@if (!Account.IsSignedIn)
 {
     <SignedOutNotice />
 }
@@ -120,6 +116,7 @@ else
         }
     </div>
 }
+</OfflineGate>
 
 @code {
     private ElementReference _title;
@@ -155,19 +152,16 @@ else
     private ShoppingDays Shopped => _shoppingDays is { } choice && choice.GroupId == _plan.GroupId ? choice.Days : ShoppingDays.None;
 
     // The page follows the account: a session that ends while it is open shows the sign-in notice.
-    protected override void OnInitialized()
-    {
-        Account.Changed += OnAccountChanged;
-        Api.Changed += OnAccountChanged;
-    }
+    protected override void OnInitialized() => Account.Changed += OnAccountChanged;
 
-    public void Dispose()
-    {
-        Account.Changed -= OnAccountChanged;
-        Api.Changed -= OnAccountChanged;
-    }
+    public void Dispose() => Account.Changed -= OnAccountChanged;
 
     private void OnAccountChanged() => InvokeAsync(StateHasChanged);
+
+    // The connection is back: what failed to load runs again.
+    private Task OnBackAsync() => _plans is null
+        ? _outcome is null ? Task.CompletedTask : LoadAsync()
+        : _mealsOutcome is null ? Task.CompletedTask : LoadMealsAsync();
 
     protected override async Task OnAfterRenderAsync(bool firstRender)
     {

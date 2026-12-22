@@ -22,11 +22,8 @@
     }
 </div>
 
-@if (Api.IsUnreachable)
-{
-    <p class="note" role="alert">@Text["NeedsConnection"]</p>
-}
-else if (!Account.IsSignedIn)
+<OfflineGate OnBack="OnBackAsync">
+@if (!Account.IsSignedIn)
 {
     <SignedOutNotice />
 }
@@ -126,7 +123,7 @@ else
         {
             @* The form of the picked row (it shows its own section here), or the add form; with nothing open, a hint. *@
             <div class="admin-main admin-sticky ingredient-panel">
-                @if (_forms.Adding && activeId == OpenForms.AddFormId)
+                @if (activeId == OpenForms.AddFormId)
                 {
                     @AddForm
                 }
@@ -136,6 +133,7 @@ else
         }
     </div>
 }
+</OfflineGate>
 
 @code {
     // The add form: in the left column on a phone, in the right column on a wide window.
@@ -191,16 +189,12 @@ else
     {
         Wide.Start();
         Wide.Changed += OnWideChanged;
-        Api.Changed += OnConnectionChanged;
     }
 
-    public void Dispose()
-    {
-        Wide.Changed -= OnWideChanged;
-        Api.Changed -= OnConnectionChanged;
-    }
+    public void Dispose() => Wide.Changed -= OnWideChanged;
 
-    private void OnConnectionChanged() => _ = InvokeAsync(StateHasChanged);
+    // The connection is back: a list that failed to load is read again. The open forms keep what was typed.
+    private Task OnBackAsync() => Account.IsAdmin && _loadFailed ? LoadAsync() : Task.CompletedTask;
 
     // Going wide keeps the form that is open and was opened last: the rows close themselves (Wide and the active id), and so does the add form.
     private void OnWideChanged()
@@ -219,6 +213,26 @@ else
     private void RowClosed(int id) => _forms.RowClosed(id);
 
     protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        // Offline the content is hidden, so the focus waits until it shows again.
+        if (!Api.IsUnreachable)
+        {
+            await MoveFocusAsync();
+        }
+
+        if (!firstRender)
+            return;
+
+        // The app can start on this page: then this is Blazor's first render.
+        StartTimes.RecordOnce();
+        await Task.Yield();
+        if (Account.IsAdmin)
+        {
+            await LoadAsync();
+        }
+    }
+
+    private async Task MoveFocusAsync()
     {
         if (_focusAdd)
         {
@@ -251,17 +265,6 @@ else
             _focusSearch = false;
             await _searchInput.FocusAsync();
         }
-
-        if (!firstRender)
-            return;
-
-        // The app can start on this page: then this is Blazor's first render.
-        StartTimes.RecordOnce();
-        await Task.Yield();
-        if (Account.IsAdmin)
-        {
-            await LoadAsync();
-        }
     }
 
     // A row's call found its ingredient gone: the list loads again, then the page says so (the row has left with the reload).
@@ -285,7 +288,9 @@ else
         {
             await Account.SessionEndedAsync();
         }
-        (_focusRow, _focusSearch, _wantRow, _wantSearch) = (_wantRow, _wantSearch, 0, false);
+        // A form opened while the list loaded keeps the focus.
+        (_focusRow, _focusSearch) = _forms.Count == 0 ? (_wantRow, _wantSearch) : (0, false);
+        (_wantRow, _wantSearch) = (0, false);
         StateHasChanged();
     }
 
@@ -311,7 +316,7 @@ else
         var shown = Shown();
         var order = shown.Where(ingredient => !ingredient.IsChecked).Concat(shown.Where(ingredient => ingredient.IsChecked)).ToList();
         var index = order.FindIndex(ingredient => ingredient.Id == id);
-        var neighbour = order.ElementAtOrDefault(index + 1) ?? (index > 0 ? order[index - 1] : null);
+        var neighbour = ListFocus.Neighbour(order, index);
         _wantRow = neighbour?.Id ?? 0;
         _wantSearch = neighbour is null;
     }
@@ -352,6 +357,7 @@ else
     {
         _busy = true;
         _addFailed = false;
+        _errors = [];
         try
         {
             var result = await Ingredients.AddAsync(_draft.ToSave());
@@ -375,7 +381,7 @@ else
             }
 
             // The focus stays where the admin is typing when they went on to a row's form meanwhile.
-            _focusAdd = !Wide.IsWide || _forms.ActiveId(RowIsListed) == OpenForms.AddFormId;
+            _focusAdd = _forms.ActiveId(RowIsListed) == OpenForms.AddFormId;
             _forms.CloseAdd();
             _search = "";
             await LoadAsync();

@@ -23,7 +23,7 @@
         else
         {
             <button type="button" class="round-button round-button-danger page-top-action" aria-label="@Text["DeleteRecipe"]" title="@Text["DeleteRecipe"]"
-                    aria-haspopup="dialog" aria-disabled="@(Busy || (Api.IsUnreachable && !IsDeviceOnly) ? "true" : null)" @onclick="AskDelete">
+                    aria-haspopup="dialog" aria-disabled="@(_deleting || Busy || (Api.IsUnreachable && !IsDeviceOnly) ? "true" : null)" @onclick="AskDelete">
                 <BinIcon Size="20" />
             </button>
         }
@@ -43,7 +43,7 @@ else
 {
     @if (Api.IsUnreachable)
     {
-        <p class="note" role="alert">@Text["OfflineEditing"]</p>
+        <p class="note">@Text["OfflineEditing"]</p>
     }
 
     <EditorNotices IsStale="IsStale" Message="@Message" OtherErrors="OtherErrors().ToList()" OnReload="LoadNewestAsync"
@@ -151,8 +151,7 @@ else
 @code {
     private static readonly SourceKind[] Kinds = [SourceKind.Own, SourceKind.Product, SourceKind.Website];
 
-    // True from the dialog's Delete until the answer: the bin can't ask again while the delete is on its way. It stays
-    // enabled, so the focus stays on it.
+    // True from the dialog's Delete until the answer.
     private bool _deleting;
 
     private BackLink? _backLink;

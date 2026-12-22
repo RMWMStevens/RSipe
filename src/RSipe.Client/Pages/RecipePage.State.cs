@@ -169,6 +169,7 @@ public partial class RecipePage
             _printFailed = false;
             _pinFailed = false;
             _addStatus = null;
+            _addFailed = false;
             _shoppingStatus = null;
             SetKnown();
             await LoadAsync();
@@ -297,6 +298,11 @@ public partial class RecipePage
         if ((pinTaps != _pinTaps || _pinBusy) && _pinTapId == id)
         {
             _pinned = pinnedNow;
+        }
+        else if (!result.FromCopy && result.Value is { } server)
+        {
+            // A kept copy takes the list's pin, so the list takes the server's: the next opening shows it.
+            ListStore.SetPinned(id, server.IsPinned);
         }
         StateHasChanged();
 

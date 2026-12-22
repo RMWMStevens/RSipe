@@ -23,7 +23,10 @@ public static class ImportEndpoints
 
     private const string LogCategory = "RSipe.App.Import";
 
-    /// <summary>Registers what the import needs: the fetcher and the address check. The limits are <c>AddRSipeLogin</c>'s.</summary>
+    /// <summary>
+    /// Registers what the import needs: the link fetcher with its address check, the AI budget, and the photo jobs (queue,
+    /// orchestrator, workers and daily sweep). The limits are <c>AddRSipeLogin</c>'s.
+    /// </summary>
     public static WebApplicationBuilder AddRSipeImport(this WebApplicationBuilder builder)
     {
         builder.Services.AddSingleton<AddressCheck>(PublicAddress.IsPublic);

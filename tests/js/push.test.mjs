@@ -1,4 +1,4 @@
-// Tests src/RSipe.Client/wwwroot/js/push.js, the browser side of the freezer reminder. It runs the real file with
+// Tests src/RSipe.Client/wwwroot/js/push.js, the browser side of the freezer reminder and the invitation notices. It runs the real file with
 // fakes for the browser; the permission question and a real push are checked in the browser
 // (docs/features/freezer-reminders.md). Needs only Node. From the repo root: node --test tests/js/*.test.mjs
 import assert from 'node:assert/strict';
@@ -252,6 +252,17 @@ test('turning off that removes nothing keeps the reminder on', async () => {
 
     assert.equal(await push.turnOff(), 'failed');
     assert.equal(values.get('rsipe.reminder'), '1200');
+});
+
+test('two boxes turned off at the same time change the subscription one after the other', async () => {
+    const { did, values } = browser({ stored: { 'rsipe.reminder': '1200', 'rsipe.invites': '1' }, subscribedKey: serverKey });
+
+    assert.deepEqual(await Promise.all([push.turnOff(), push.turnInvitesOff()]), ['off', 'off']);
+
+    // The second change sees what the first one stored, so the last thing sent removes the subscription.
+    assert.deepEqual(did.calls.map(call => call.method), ['GET', 'PUT', 'DELETE']);
+    assert.equal(did.unsubscribed, 1);
+    assert.deepEqual([values.get('rsipe.reminder'), values.get('rsipe.invites')], ['', '']);
 });
 
 test('the renewal after a start sends only for a signed-in member', async () => {

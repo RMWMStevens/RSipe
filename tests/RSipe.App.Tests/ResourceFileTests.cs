@@ -40,8 +40,7 @@ public sealed partial class ResourceFileTests
         }
     }
 
-    // The rename of "Add your variation" to "Add a variation" (docs/features/variations.md): the old words stay out of
-    // every resource file, so no page shows them again.
+    // The app says "Add a variation" (docs/features/variations.md): "Add your variation" stays out of every resource file.
     [Fact]
     public void NoResourceFile_HoldsTheOldVariationAddWords()
     {

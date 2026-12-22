@@ -39,7 +39,11 @@ public sealed class NutritionBlockMarkupTests
     {
         var markup = Text("Components", "NutritionBlock.razor");
 
-        Assert.Contains("class=\"info-button\" aria-expanded=\"@(_infoOpen ? \"true\" : \"false\")\" aria-controls=\"@_infoId\" aria-label=\"@Food[\"NutritionInfoLabel\"]\"", markup, StringComparison.Ordinal);
+        Assert.Contains("<InfoButton Open=\"_infoOpen\" Controls=\"@_infoId\" Label=\"@Food[\"NutritionInfoLabel\"]\"", markup, StringComparison.Ordinal);
+        Assert.Contains(
+            "class=\"info-button\" aria-expanded=\"@(Open ? \"true\" : \"false\")\" aria-controls=\"@Controls\" aria-label=\"@Label\"",
+            Text("Components", "InfoButton.razor"),
+            StringComparison.Ordinal);
         Assert.Contains("id=\"@_infoId\" class=\"nutrition-info-body\" hidden=\"@(!_infoOpen)\"", markup, StringComparison.Ordinal);
         // The note and the source sit inside the info body, after the values, not between them.
         var body = markup.IndexOf("class=\"nutrition-info-body\"", StringComparison.Ordinal);

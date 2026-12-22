@@ -198,6 +198,23 @@ public sealed class SessionEndTests
         Assert.DoesNotContain("secret", _storage.Get(TimersKey));
     }
 
+    // The client has no component tests, so the share panel is read as text: each of its calls handles a 401, and the page
+    // then shows what it shows for any 401.
+    [Fact]
+    public void ShareDialog_EachCall_EndsTheSessionOnA401()
+    {
+        var client = Path.Combine(Repository.Root(), "src", "RSipe.Client");
+        var dialog = File.ReadAllText(Path.Combine(client, "Components", "ShareDialog.razor"));
+        var page = File.ReadAllText(Path.Combine(client, "Pages", "RecipePage.razor"));
+
+        var calls = System.Text.RegularExpressions.Regex.Count(dialog, @"await Recipes\.");
+        Assert.Equal(5, calls);
+        Assert.Equal(calls, System.Text.RegularExpressions.Regex.Count(dialog, @"await SignedOutAsync\(result\.Outcome\)"));
+        Assert.Matches("<ShareDialog [^>]*OnSessionEnded=\"ShowSignedOut\"", page);
+        // The replaced-ingredient note's OK is the page's other call that a component makes.
+        Assert.Matches("<ReplacedNotice [^>]*OnSessionEnded=\"ShowSignedOut\"", page);
+    }
+
     [Fact]
     public async Task SessionEndedAsync_WhenAMemberWasSignedIn_ForgetsAndReturnsTrue()
     {

@@ -2,6 +2,7 @@
     margin: 0;
 }
 
+/* The open search field has its own line under the title line. */
 .search-field {
     position: relative;
 }
@@ -14,6 +15,7 @@
     pointer-events: none;
 }
 
+/* Two classes: `.input` (editor-fields-and-notices.css) loads later and would reset the padding. */
 .input.search-input {
     padding-left: 42px;
     padding-right: 48px;
@@ -36,6 +38,7 @@
     cursor: pointer;
 }
 
+/* The filters inside the popover of the Filters button (.filters-menu; Components/RecipeFilterPanel.razor). */
 .filter-panel {
     display: flex;
     flex-direction: column;
@@ -47,6 +50,7 @@
     margin: 0;
 }
 
+/* A radio button drawn as a chip (class chip): the real input stays in the label, out of sight but focusable. */
 .choice {
     position: relative;
 }
@@ -108,10 +112,12 @@
     overflow-wrap: anywhere;
 }
 
+/* Blazor drops the space between the name and the badge, so the badge has its own gap (as the pinned mark has). */
 .recipe-head .badge-draft {
     margin-left: 0.5rem;
 }
 
+/* The head's gap is the only space around the "Only you see this draft" line: a flex item's own margins would add to it. */
 .recipe-head > .note {
     margin: 0;
 }
@@ -171,6 +177,7 @@ a.source-badge:hover {
     font-weight: 600;
 }
 
+/* The diet and allergen row: an icon and its word in one neutral colour, so colour carries no meaning. */
 .label-row {
     display: flex;
     flex-direction: column;
@@ -204,6 +211,11 @@ a.source-badge:hover {
     font-weight: 600;
 }
 
+/*
+ * A pill that leads to "Make it …" options (Components/MakeItPill.razor): a button with the accent edge and a chevron, so it
+ * shows that it can be tapped without motion or colour alone, and at least 44px high. The row is the containing block of the
+ * popup, which sits at its left. The ring that pulses at the load is in css/motion.css.
+ */
 .label-slot,
 .pill-wrap {
     display: flex;
@@ -232,6 +244,8 @@ a.source-badge:hover {
     flex: none;
 }
 
+/* As wide as the (+) and More menus (.popup-menu's own width), at the left of the pill row, so a pill near the right edge
+   on a 320 px screen keeps the popup in the window. */
 .popup-menu.make-menu {
     left: 0;
     right: auto;
@@ -253,6 +267,7 @@ a.more-row:hover {
     margin: 0;
 }
 
+/* The nutrition block (Components/NutritionBlock.razor): a folded line that is a button of 44 px at least, then the open part. */
 .nutrition {
     margin: 0 0 1.25rem;
 }
@@ -308,6 +323,7 @@ a.more-row:hover {
     margin: 0;
 }
 
+/* The values with the (i) beside them: the (i) opens the note and the source (Components/NutritionBlock.razor). */
 .nutrition-facts-row {
     display: flex;
     align-items: flex-start;
@@ -434,6 +450,7 @@ a.more-row:hover {
     color: var(--accent);
 }
 
+/* The variation's name after a step that only the variation has. */
 .step-own {
     font-weight: 600;
 }

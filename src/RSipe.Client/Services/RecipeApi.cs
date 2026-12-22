@@ -80,9 +80,14 @@ public sealed class RecipeApi(HttpClient http, ILogger<RecipeApi> logger, Recipe
     private async Task<ApiResult<PhotoInfo>> UploadPhotoAsync(int id, PhotoKind kind, string handle)
     {
         var answer = await PhotoScript.UploadAsync(handle, PhotoPaths.Upload(id, kind));
+        if (ApiStatus.MeansOffline(answer))
+        {
+            status.ReportFailedCall();
+        }
+
         var split = answer.IndexOf('\t', StringComparison.Ordinal);
-        var status = split > 0 && int.TryParse(answer.AsSpan(0, split), out var code) ? code : 0;
-        switch (status)
+        var code = split > 0 && int.TryParse(answer.AsSpan(0, split), out var parsed) ? parsed : 0;
+        switch (code)
         {
             case 200:
                 try
@@ -100,9 +105,9 @@ public sealed class RecipeApi(HttpClient http, ILogger<RecipeApi> logger, Recipe
                 return new(ApiOutcome.Invalid, default, []);
             default:
                 // The browser's answer holds the status and the body only, so a 429 has no Retry-After here.
-                if (ApiCall.OfStatus<PhotoInfo>((HttpStatusCode)status, retryAfter: null) is { } known)
+                if (ApiCall.OfStatus<PhotoInfo>((HttpStatusCode)code, retryAfter: null) is { } known)
                     return known;
-                logger.LogWarning("The photo call got {StatusCode}", status);
+                logger.LogWarning("The photo call got {StatusCode}", code);
                 return ApiCall.Failed<PhotoInfo>();
         }
     }

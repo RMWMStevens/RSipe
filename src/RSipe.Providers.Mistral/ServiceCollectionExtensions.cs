@@ -19,8 +19,8 @@ public static class ServiceCollectionExtensions
             return false;
 
         services.Configure<MistralOptions>(section);
-        services.AddHttpClient<ITranslator, MistralTranslator>();
-        // A photo read can take longer than HttpClient's default 100 s: the reader times out by its own setting.
+        // Each call times out by its own setting, not by HttpClient's default 100 s.
+        services.AddHttpClient<ITranslator, MistralTranslator>(client => client.Timeout = Timeout.InfiniteTimeSpan);
         services.AddHttpClient<IRecipeReader, MistralRecipeReader>(client => client.Timeout = Timeout.InfiniteTimeSpan);
         return true;
     }

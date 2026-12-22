@@ -1,12 +1,15 @@
 @using System.Globalization
 @using RSipe.Lib.Week
+@implements IDisposable
+@inject ApiStatus Api
 @inject WeekApi Week
 @inject AccountStore Account
 @inject IStringLocalizer<Strings> Text
 @inject IStringLocalizer<WeekStrings> Words
 
 @* The form of a meal: it puts a recipe on a plan (Meal is null) or edits a meal of the week page. A recipe in people
-   takes its servings from the people and the days; another recipe has its own servings stepper. Docs: docs/features/week-plan.md. *@
+   takes its servings from the people and the days; another recipe has its own servings stepper. Save needs the server: off
+   while the app is offline, with the reason. Docs: docs/features/week-plan.md. *@
 
 @* no-pull-refresh: what is typed here lives only in memory, so a pull and an automatic app update wait while the form is open
    (docs/features/navigation.md, "Pull-to-refresh"). *@
@@ -95,13 +98,17 @@
     }
     else
     {
+        @if (Api.IsUnreachable)
+        {
+            <p class="note">@Text["NeedsConnection"]</p>
+        }
         <div class="person-actions">
             <button type="button" class="button button-outline" @onclick="() => OnCancel.InvokeAsync()">@Text["Close"]</button>
             @if (Meal is not null)
             {
                 <button type="button" class="button button-danger-outline" aria-disabled="@(_busy ? "true" : null)" @ref="_removeButton" @onclick="AskRemove">@Words["RemoveMeal"]</button>
             }
-            <button type="submit" class="button button-primary" aria-disabled="@(_busy ? "true" : null)">@Text["Save"]</button>
+            <button type="submit" class="button button-primary" aria-disabled="@(_busy || Api.IsUnreachable ? "true" : null)">@Text["Save"]</button>
         </div>
     }
 </form>
@@ -160,8 +167,13 @@
 
     private decimal PeopleServings => Math.Min(_people * _days, RecipeRules.YieldMax);
 
+    public void Dispose() => Api.Changed -= OnApiChanged;
+
+    private void OnApiChanged() => _ = InvokeAsync(StateHasChanged);
+
     protected override void OnInitialized()
     {
+        Api.Changed += OnApiChanged;
         if (Meal is { } meal)
         {
             (_day, _days, _people, _servings, _ticked) = (meal.Day, meal.Days, meal.People, meal.Servings, [.. meal.FrozenIngredientIds]);
@@ -245,6 +257,9 @@
 
     private async Task SaveAsync()
     {
+        if (_busy || Api.IsUnreachable)
+            return;
+
         _busy = true;
         _error = null;
         _planned = null;

@@ -41,7 +41,7 @@ All three need a signed-in member (401 without one). A call that changes somethi
 | Call | Does |
 |---|---|
 | `GET /api/v1/push/key` | The server's public key, `{ "publicKey": "..." }`. The first call makes the key pair. |
-| `PUT /api/v1/push/subscription` | Turns the reminder on for this session, or updates it: `endpoint`, `p256dh`, `auth`, `minutes` (minute of the day, a step of 15; `null` for no reminder), `invites` (the [invitation notices](group-invitation-notices.md), default false) and `language` (`nl` or `en`). 204. A broken field is 400, and so is the Development sign-in, which has no session, and a request with neither a time nor `invites`. |
+| `PUT /api/v1/push/subscription` | Saves this session's subscription and what it is for: `endpoint`, `p256dh`, `auth`, `minutes` (minute of the day, a step of 15; `null` for no reminder), `invites` (the [invitation notices](group-invitation-notices.md), default false) and `language` (`nl` or `en`). 204. A broken field is 400, and so is the Development sign-in, which has no session, and a request with neither a time nor `invites`. |
 | `DELETE /api/v1/push/subscription` | Removes this session's subscription: the reminder and the invitation notices. 204. |
 
 **The address is checked.** The server sends a POST to `endpoint`, so it takes only an `https` address on the default port, without a user name, on a push service of a browser: `fcm.googleapis.com`, `jmt17.google.com`, `updates.push.services.mozilla.com`, `*.notify.windows.com` and `*.push.apple.com` (`PushRules.IsPushService`). A browser with another push service can't turn the reminder on.

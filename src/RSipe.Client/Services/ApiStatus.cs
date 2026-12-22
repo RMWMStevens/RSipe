@@ -12,8 +12,9 @@ namespace RSipe.Client.Services;
 /// the app comes back to the foreground. A network error, no answer within
 /// <see cref="RequestTimeout"/>, or any answer other than a 200 with the health JSON marks the API
 /// unreachable; it then asks again every <see cref="RetryInterval"/> until it gets that answer.
-/// A failed API call (a network error, a time-out or a 503, reported by <see cref="ApiCall"/>) and the
-/// browser's own offline event mark it unreachable too, and start the same asking again.
+/// A failed API call (a network error, a time-out or a status of <see cref="IsDown"/>, reported by
+/// <see cref="ApiCall"/>) only starts a check: one slow or refused call does not mark a healthy server unreachable.
+/// The browser's own offline event marks it unreachable at once.
 /// </summary>
 /// <remarks>
 /// When the app is down, Apache answers with an HTML page and 503, or Cloudflare with its own 502
@@ -30,8 +31,16 @@ public class ApiStatus(HttpClient http, BrowserStorage storage, IJSRuntime js, I
 
     private DotNetObjectReference<ApiStatus>? _reference;
     private bool _checking;
+    // True when the next health answer raises Changed also when it changes nothing, so failed loads run again.
+    private bool _announce;
+    // Ends the wait between two checks early.
+    private CancellationTokenSource? _wait;
 
-    /// <summary>Raised when <see cref="Health"/> or <see cref="IsUnreachable"/> changes.</summary>
+    /// <summary>
+    /// Raised when <see cref="Health"/> or <see cref="IsUnreachable"/> changes, and by the answer to a check of the start,
+    /// the foreground or the browser's online event. The check after a failed call raises it only for a change:
+    /// else a load that fails on a healthy server would run again at once, past its retry schedule.
+    /// </summary>
     public event Action? Changed;
 
     /// <summary>
@@ -69,20 +78,33 @@ public class ApiStatus(HttpClient http, BrowserStorage storage, IJSRuntime js, I
         // starts on, which records the start time, before this work runs.
         await Task.Yield();
         ((IJSInProcessRuntime)js).InvokeVoid("rsipe.visibility.subscribe", _reference);
-        await CheckAsync();
+        await CheckAsync(announce: true);
     }
 
     /// <summary>
     /// Called by js/app.js when the app comes back to the foreground.
     /// </summary>
     [JSInvokable]
-    public Task OnVisibleAsync() => CheckAsync();
+    public Task OnVisibleAsync() => CheckAsync(announce: true);
 
     /// <summary>
-    /// A call failed with a network error, a time-out or a 503: the app counts as offline. Starts the health
-    /// checks when none runs, so a health 200 marks the app online again by itself.
+    /// A call failed: a network error, a time-out or a status of <see cref="IsDown"/>. Starts a health check when none
+    /// runs: the app counts as offline only when that check fails too.
     /// </summary>
-    public void ReportFailedCall() => MarkUnreachableAndCheck();
+    public void ReportFailedCall() => _ = CheckAsync(announce: false);
+
+    /// <summary>
+    /// The statuses of an app that did not answer: 502, 503 and 504 of Apache or Cloudflare, and Cloudflare's own
+    /// 520 to 527 and 530.
+    /// </summary>
+    public static bool IsDown(int status) => status is (>= 502 and <= 504) or (>= 520 and <= 527) or 530;
+
+    /// <summary>
+    /// True when a reply of js/photo.js says that there was no answer (status 0) or a status of <see cref="IsDown"/>: the
+    /// browser sends photos itself, so <see cref="ApiCall"/> does not see such a call and the caller reports it.
+    /// </summary>
+    public static bool MeansOffline(string photoReply) =>
+        int.TryParse(photoReply.AsSpan(0, Math.Max(photoReply.IndexOf('\t'), 0)), out var status) && (status == 0 || IsDown(status));
 
     /// <summary>
     /// Called by js/app.js when the browser goes offline: the app counts as offline at once, without waiting
@@ -91,7 +113,9 @@ public class ApiStatus(HttpClient http, BrowserStorage storage, IJSRuntime js, I
     [JSInvokable]
     public Task OnBrowserOfflineAsync()
     {
-        MarkUnreachableAndCheck();
+        MarkUnreachable();
+        // Starts the checks when none runs, so a health 200 ends it.
+        _ = CheckAsync(announce: false);
         return Task.CompletedTask;
     }
 
@@ -100,31 +124,34 @@ public class ApiStatus(HttpClient http, BrowserStorage storage, IJSRuntime js, I
     /// online again, so a captive portal's answer does not.
     /// </summary>
     [JSInvokable]
-    public Task OnBrowserOnlineAsync() => CheckAsync();
+    public async Task OnBrowserOnlineAsync()
+    {
+        if (_wait is { } wait)
+        {
+            await wait.CancelAsync();
+        }
+
+        await CheckAsync(announce: true);
+    }
 
     public void Dispose() => _reference?.Dispose();
 
     // Protected only so a test can raise the event of a replacement.
     protected void RaiseChanged() => Changed?.Invoke();
 
-    // Marks the app offline and starts the health checks when none runs, so a health 200 ends it.
-    private void MarkUnreachableAndCheck()
+    private void MarkUnreachable()
     {
         if (!IsUnreachable)
         {
             IsUnreachable = true;
             RaiseChanged();
         }
-
-        if (!_checking)
-        {
-            _ = CheckAsync();
-        }
     }
 
     // One check at a time: while the API is unreachable, the retry loop is the check.
-    private async Task CheckAsync()
+    private async Task CheckAsync(bool announce)
     {
+        _announce |= announce;
         if (_checking)
             return;
 
@@ -136,21 +163,25 @@ public class ApiStatus(HttpClient http, BrowserStorage storage, IJSRuntime js, I
                 var fresh = await TryFetchHealthAsync();
                 if (fresh is not null)
                 {
+                    var changed = IsUnreachable || !HealthIsFresh || fresh != Health;
                     Health = fresh;
                     HealthIsFresh = true;
                     IsUnreachable = false;
                     storage.Set(VersionStorageKey, fresh.Version);
-                    RaiseChanged();
+                    if (changed || _announce)
+                    {
+                        _announce = false;
+                        RaiseChanged();
+                    }
+
                     return;
                 }
 
-                if (!IsUnreachable)
-                {
-                    IsUnreachable = true;
-                    RaiseChanged();
-                }
-
-                await Task.Delay(RetryInterval);
+                MarkUnreachable();
+                using var wait = _wait = new CancellationTokenSource();
+                await Task.Delay(RetryInterval, wait.Token)
+                    .ConfigureAwait(ConfigureAwaitOptions.SuppressThrowing | ConfigureAwaitOptions.ContinueOnCapturedContext);
+                _wait = null;
             }
         }
         finally

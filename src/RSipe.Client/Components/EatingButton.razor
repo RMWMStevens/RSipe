@@ -5,16 +5,18 @@
 @inject FoodRulesStore FoodStore
 @inject AccountStore Account
 @inject GroupApi Groups
+@inject ApiStatus Api
 @inject IStringLocalizer<FoodStrings> Food
 @inject IStringLocalizer<Strings> Text
 
 @* "Who's eating" on the start screen: a button at the left end of the title line's buttons with one person or two and the number of people eating,
    and the panel it opens: only me, one of my groups, or people from my groups. A pick applies at once and every food rule check follows
-   it. The groups are asked for only when the panel opens (docs/fast-start.md). Docs: docs/features/whos-eating.md. *@
+   it. The groups are asked for only when the panel opens (docs/fast-start.md). While the app is offline the button is off
+   and its name gives the reason. Docs: docs/features/whos-eating.md. *@
 
 <div class="eating" tabindex="-1" @onfocusin="OnFocusIn" @onfocusout="OnFocusOutAsync" @onkeydown="OnKeyDown">
-    <button type="button" class="round-button toolbar-button @(Count > 1 ? "toolbar-on" : "")" @ref="Button" @onclick="Toggle"
-            aria-label="@ButtonLabel" title="@ButtonLabel" aria-haspopup="dialog"
+    <button type="button" class="round-button toolbar-button @(Count > 1 ? "toolbar-on" : "")" @ref="Button" @onclick="OnClick"
+            aria-label="@ButtonLabel" title="@ButtonLabel" aria-haspopup="dialog" aria-disabled="@(Api.IsUnreachable ? "true" : null)"
             aria-expanded="@(IsOpen ? "true" : "false")" aria-controls="@(IsOpen ? "eating" : null)">
         <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.25" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
             @if (Together)
@@ -99,7 +101,14 @@
 
     // These texts are in Strings, which the start screen loads anyway: reading FoodStrings here would load a second set
     // of resources at every start.
-    private string ButtonLabel => Label is { } shown ? Text["EatingButton", shown] : Text["EatingTitle"];
+    private string ButtonLabel
+    {
+        get
+        {
+            string label = Label is { } shown ? Text["EatingButton", shown] : Text["EatingTitle"];
+            return Api.IsUnreachable ? $"{label}. {Text["NeedsConnection"]}" : label;
+        }
+    }
 
     // "Only me", the group's name or "3 people" (me included). Null while the default group is not known yet.
     private string? Label
@@ -136,6 +145,7 @@
         Eating.Changed += OnChanged;
         // An open panel fills in when /api/v1/me answers and the id was not on the device.
         Account.Changed += OnChanged;
+        Api.Changed += OnApiChanged;
     }
 
     public override void Dispose()
@@ -144,6 +154,26 @@
         FoodStore.Changed -= OnChanged;
         Eating.Changed -= OnChanged;
         Account.Changed -= OnChanged;
+        Api.Changed -= OnApiChanged;
+    }
+
+    private void OnClick()
+    {
+        if (!Api.IsUnreachable)
+        {
+            Toggle();
+        }
+    }
+
+    // The panel's picks need the API, so an open panel closes when the connection drops.
+    private void OnApiChanged()
+    {
+        if (Api.IsUnreachable && IsOpen)
+        {
+            Close();
+        }
+
+        OnChanged();
     }
 
     protected override ValueTask FocusOnOpenAsync() => _dialog.FocusAsync();

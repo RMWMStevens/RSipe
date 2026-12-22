@@ -3,11 +3,11 @@ using Microsoft.AspNetCore.Components;
 namespace RSipe.Client.Services;
 
 /// <summary>
-/// Moves to a page of the app without stacking history entries (docs/features/navigation.md). A plain link or
+/// Moves to a page of the app without stacking history entries (docs/features/history-after-a-save.md). A plain link or
 /// <c>NavigateTo</c> pushes an entry, so the back button to Recipes from a recipe leaves start, recipe and start, and the phone's Back
 /// on the start screen goes to the recipe instead of leaving the app.
 /// </summary>
-internal static class NavigationHistory
+public static class NavigationHistory
 {
     /// <summary>
     /// Goes to <paramref name="address"/>, relative to the base address. When the entry before this one is that address,
@@ -20,11 +20,37 @@ internal static class NavigationHistory
 
     /// <summary>
     /// Goes to <paramref name="address"/>, relative to the base address. When the entry before this one is that address, it goes
-    /// back to it. Else this entry takes the place of the address. For a page that leads on to a page of its own history (the
+    /// back to it. Else the address takes the place of this entry. For a page that leads on to a page of its own history (the
     /// import, to the new recipe it filled): the entry it came from must not stay behind it.
     /// </summary>
     public static void BackOrReplace(this NavigationManager navigation, string address) =>
         BackOr(navigation, address, replace: true);
+
+    /// <summary>
+    /// Leaves the import page for the start screen after photos were sent. When the entry before is the empty New recipe page
+    /// (Home, New recipe, Import), it goes back to it and the start screen takes its place, so Back never shows that page: the
+    /// start screen is then in the history twice. Else the same as <see cref="BackOrTo"/> the start screen.
+    /// </summary>
+    public static Task LeavePhotoImportAsync(this NavigationManager navigation) =>
+        navigation.LeavePhotoImportAsync(BrowserHistory.Previous(), BrowserHistory.Back, BrowserHistory.GoAndWaitAsync);
+
+    /// <summary>The rule of <see cref="LeavePhotoImportAsync(NavigationManager)"/>, with the browser's history passed in.</summary>
+    public static async Task LeavePhotoImportAsync(this NavigationManager navigation, string? previous, Action back, Func<int, Task<bool>> goAndWait)
+    {
+        if (previous == navigation.BaseUri)
+        {
+            back();
+            return;
+        }
+
+        // When the move did not come (the script warned), the start screen replaces the import page.
+        if (previous == Absolute(navigation, "recipes/new"))
+        {
+            await goAndWait(-1);
+        }
+
+        navigation.NavigateTo("", replace: true);
+    }
 
     private static void BackOr(NavigationManager navigation, string address, bool replace)
     {
@@ -48,12 +74,6 @@ internal static class NavigationHistory
     {
         var depth = BrowserHistory.EditorDepth();
         var before = BrowserHistory.EditorBefore();
-        if (depth == 0)
-        {
-            navigation.NavigateTo(address, replace: true);
-            return;
-        }
-
         if (before is null)
         {
             if (depth > 1)

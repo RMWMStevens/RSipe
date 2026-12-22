@@ -17,7 +17,8 @@
    read as plain text (docs/fast-start.md, rules 1 to 6); the fresh list follows after the first render. Signed out,
    it is the sign-in form, or "sign-in is coming" while the login is off. With a search or a filter
    on, it shows what the API found for them instead of the list, and until the API answers (or when it can't)
-   the recipes of the list on the device that match. Under the list, "Find recipes" opens the recipes of members outside the groups (FindPage.razor). *@
+   the recipes of the list on the device that match. Under the list, "Find recipes" opens the recipes of members outside the groups (FindPage.razor).
+   The member's photo imports are the first cards (ImportJobCards). *@
 
 @if (Store.SignedOut && Account.State == AccountState.SignedOut)
 {
@@ -68,9 +69,7 @@ else
                    An empty circle of its size holds the place, so the other buttons do not move. *@
                 @if (Started)
                 {
-                    <OfflineGate>
-                        <EatingButton OnPicked="OnEatingPickedAsync" />
-                    </OfflineGate>
+                    <EatingButton OnPicked="OnEatingPickedAsync" />
                 }
                 else
                 {

@@ -21,7 +21,6 @@ public sealed class FreezerReminderOrchestrator(
     RSipeDbContext database,
     PushOrchestrator push,
     RecipeOrchestrator recipes,
-    IPushSender sender,
     TimeProvider clock,
     ILogger<FreezerReminderOrchestrator> logger)
 {
@@ -72,15 +71,9 @@ public sealed class FreezerReminderOrchestrator(
         {
             var message = new PushMessage(ReminderText.Title(row.Language), ReminderText.Body(row.Language, plans));
             var payload = JsonSerializer.SerializeToUtf8Bytes(message, PushMessageJsonContext.Default.PushMessage);
-            var outcome = await sender.SendAsync(new PushTarget(row.Endpoint, row.P256dh, row.Auth), keys, payload, TimeToLive, cancellationToken);
-            if (outcome == PushOutcome.Failed)
+            // Only a sent reminder marks the day. After a failure the next run tries again.
+            if (await push.SendToAsync(row, keys, payload, TimeToLive, cancellationToken) != PushOutcome.Sent)
             {
-                return;
-            }
-
-            if (outcome == PushOutcome.Gone)
-            {
-                await push.DropAsync(row.Id, cancellationToken);
                 return;
             }
 

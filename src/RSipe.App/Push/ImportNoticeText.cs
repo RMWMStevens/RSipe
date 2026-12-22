@@ -2,7 +2,7 @@ namespace RSipe.App.Push;
 
 /// <summary>
 /// The words of the push that a photo import sends when its read ends, in Dutch or English. The server has no .resx files, so
-/// the words of the Home cards (Resources/ImportStrings.resx) are repeated here.
+/// the words are here. The name of a recipe without one is the Home card's (`JobNoName` in Resources/ImportStrings.resx).
 /// </summary>
 public static class ImportNoticeText
 {

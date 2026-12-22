@@ -37,7 +37,7 @@ sequenceDiagram
 | Status | only drafts, or only published recipes |
 | Must have, Leave out, Fits my food rules | not applied: a summary has no ingredients, and the food rule flag is not kept on the device |
 
-  The status text says "Searching names only", and adds "Some filters are off." when one of the filters that are not applied is on. With no match, or no list on the device, it says "Can't search right now. Try again in a moment." and no cards show. When the [connection state](connection.md)'s health check reaches the API again (`OnApiChanged`; it runs at the start, when the app comes back to the foreground, and after a failed call), after 2, 5, 15 and 30 seconds, then every 60 while the API is reachable (`RetryLoop`, started by `RecipeSearchPage.RetrySearchLater`), or the query changes, the search runs again and the server's answer replaces the device's cards.
+  The status text says "Searching names only", and adds "Some filters are off." when one of the filters that are not applied is on. With no match, or no list on the device, it says "Can't search right now. Try again in a moment." and no cards show. When the [connection state](connection.md)'s health check reaches the API (`OnApiChanged`; at the start, when the app comes back to the foreground, and after the app was offline), after 2, 5, 15 and 30 seconds, then every 60 while the API is reachable (`RetryLoop`, started by `RecipeSearchPage.RetrySearchLater`), or the query changes, the search runs again and the server's answer replaces the device's cards.
 - **What the matches cover:** the device's list is the start screen's, so only the server finds the others.
 
 ## Files

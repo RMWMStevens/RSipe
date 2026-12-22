@@ -1,6 +1,3 @@
-using System.Text.Json;
-using RSipe.Lib.Push;
-
 namespace RSipe.App.Push;
 
 /// <summary>
@@ -8,7 +5,7 @@ namespace RSipe.App.Push;
 /// every device of the member that has a push subscription (a reminder, invitations or both), in the language of that device. A
 /// device of an ended session gets nothing. A tap opens Home. See docs/features/photo-import.md.
 /// </summary>
-public sealed class ImportNoticeOrchestrator(PushOrchestrator push, ILogger<ImportNoticeOrchestrator> logger)
+public sealed class ImportNoticeOrchestrator(PushOrchestrator push)
 {
     /// <summary>How long a push service keeps the push for a device that is away.</summary>
     public static readonly TimeSpan TimeToLive = TimeSpan.FromDays(1);
@@ -25,28 +22,15 @@ public sealed class ImportNoticeOrchestrator(PushOrchestrator push, ILogger<Impo
             return;
         }
 
-        var keys = await push.KeysAsync(cancellationToken);
-        foreach (var device in devices)
-        {
-            var message = new PushMessage(
-                ImportNoticeText.Title(device.Language, done),
-                ImportNoticeText.Body(device.Language, done, recipeName),
+        await push.SendToAllAsync(
+            devices,
+            language => new PushMessage(
+                ImportNoticeText.Title(language, done),
+                ImportNoticeText.Body(language, done, recipeName),
                 ImportNoticeText.Tag(jobId),
-                Opens: ImportNoticeText.Opens);
-            var payload = JsonSerializer.SerializeToUtf8Bytes(message, PushMessageJsonContext.Default.PushMessage);
-            try
-            {
-                var outcome = await push.SendToAsync(device, keys, payload, TimeToLive, cancellationToken);
-                if (outcome != PushOutcome.Gone)
-                {
-                    logger.LogInformation("Import notice for job {JobId} to subscription {SubscriptionId}: {Outcome}", jobId, device.Id, outcome);
-                }
-            }
-            catch (Exception exception) when (exception is not OperationCanceledException)
-            {
-                // One device's failure does not stop the others.
-                logger.LogError(exception, "Import notice for job {JobId} to subscription {SubscriptionId} failed", jobId, device.Id);
-            }
-        }
+                Opens: ImportNoticeText.Opens),
+            TimeToLive,
+            $"Import notice for job {jobId}",
+            cancellationToken);
     }
 }

@@ -35,6 +35,16 @@ public sealed class ImportJobApiTests
         return (app, app.ClientWithSession(await app.SignInAsync("mia@example.com")), userId);
     }
 
+    // A job row that no read holds: what a restart leaves behind.
+    private static Task<int> AddOrphanJobAsync(AppFactory app, int userId) =>
+        app.WithDatabaseAsync(async database =>
+        {
+            var job = new ImportJob { UserId = userId, Status = ImportJobStatus.Reading, PhotoCount = 2, CreatedAt = app.Clock.GetUtcNow().UtcDateTime };
+            database.ImportJobs.Add(job);
+            await database.SaveChangesAsync(Token);
+            return job.Id;
+        });
+
     private static async Task<AiImportAnswer> AnswerOf(HttpResponseMessage response) =>
         (await response.Content.ReadFromJsonAsync(RSipeJsonContext.Default.AiImportAnswer, Token))!;
 
@@ -274,14 +284,7 @@ public sealed class ImportJobApiTests
         await using var _ = app;
         using var __ = client;
         var held = await client.StartJobAsync();
-        // A job row that no read holds: what a restart leaves behind.
-        var orphan = await app.WithDatabaseAsync(async database =>
-        {
-            var job = new ImportJob { UserId = userId, Status = ImportJobStatus.Reading, PhotoCount = 2, CreatedAt = app.Clock.GetUtcNow().UtcDateTime };
-            database.ImportJobs.Add(job);
-            await database.SaveChangesAsync(Token);
-            return job.Id;
-        });
+        var orphan = await AddOrphanJobAsync(app, userId);
 
         app.Clock.Advance(TimeSpan.FromSeconds(179));
         var early = await client.JobsAsync();
@@ -302,14 +305,7 @@ public sealed class ImportJobApiTests
         await using var _ = app;
         using var __ = client;
         await client.SubscribeAsync(Subscription(Endpoint + "-phone"));
-        // A job row that no read holds: what a restart leaves behind.
-        var orphan = await app.WithDatabaseAsync(async database =>
-        {
-            var job = new ImportJob { UserId = userId, Status = ImportJobStatus.Reading, PhotoCount = 2, CreatedAt = app.Clock.GetUtcNow().UtcDateTime };
-            database.ImportJobs.Add(job);
-            await database.SaveChangesAsync(Token);
-            return job.Id;
-        });
+        var orphan = await AddOrphanJobAsync(app, userId);
 
         app.Clock.Advance(TimeSpan.FromSeconds(181));
         var job = Assert.Single(await client.JobsAsync());

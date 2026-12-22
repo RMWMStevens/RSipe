@@ -18,7 +18,8 @@
 }
 else
 {
-    <OfflineGate>
+    @* Removed while offline, not hidden: the scanner holds the camera. *@
+    <OfflineGate Remove="true">
         <BarcodeScanner Auto="true" OnCode="OpenProduct" />
     </OfflineGate>
 }

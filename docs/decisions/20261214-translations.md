@@ -1,6 +1,6 @@
 # Decisions: recipe translations
 
-Source: the features "Recipe translations" and "Seen nearby: UI and accessibility" (the design questions of 2026-12-14). How it works: [Translations](../features/translations.md).
+Source: the features "Recipe translations" and "Seen nearby: UI and accessibility" (the design questions of 2026-12-14), and "Maintenance 2026-12-22" (records 13 and 14). How it works: [Translations](../features/translations.md).
 
 ## 1. Which service translates recipes?
 
@@ -103,6 +103,8 @@ Source: the features "Recipe translations" and "Seen nearby: UI and accessibilit
 
 **Why:** one word per measure in both languages, so a program check can compare them exactly. **Undo:** cheap: a prompt line and a check rule.
 
+**Replaced by** [record 13](#13-how-do-pound-pond-ons-oz-and-lb-translate) (2026-12-22), in part: a Dutch pond and ons become grams.
+
 ## 10. Which direction gets the word-list check?
 
 **Decision:** both directions, English to Dutch and Dutch to English, with the English list decided from the kit test first (Roel, 2026-12-21, from the autopilot question).
@@ -134,3 +136,25 @@ Source: the features "Recipe translations" and "Seen nearby: UI and accessibilit
 - Store it and mark it for a later corrections screen: a new column.
 
 **Why:** no repeat cost and no new screen. **Undo:** cheap.
+
+## 13. How do pound, pond, ons, oz and lb translate?
+
+**Decision:** fix it in the maintenance PR: Dutch pond and ons become grams in English (500 g and 100 g); English pound, lb and oz stay lb and oz in Dutch, with no flag (Roel, 2026-12-22, from the autopilot question).
+
+**Alternatives**
+- **Fix it in this PR (chosen):** pond and ons are exact in grams, and a Dutch cook reads lb and oz.
+- Design it first: decide the unit words later; until then a correct "1 pound" stays flagged and "2 ons" passes as English.
+
+**Why:** the check had no correct outcome for these words and preferred the untranslated one. **Undo:** cheap: a prompt line and a check rule.
+
+**Replaces** [record 9](#9-what-does-a-translation-do-with-a-unit-word-in-a-step), in part.
+
+## 14. Does the check read "1,000" as one thousand?
+
+**Decision:** keep the fix: 1,000 and 1.000 are one thousand (Roel, 2026-12-22, from the autopilot question).
+
+**Alternatives**
+- **Keep the fix (chosen):** a correct "1000 g" is no longer flagged, and Dutch "1,250 l" is read as 1250. Thousands are common in recipes, three decimals are rare.
+- Take it out: 1,000 is read as 1.0 again, as the measuring kit the check was copied from does.
+
+**Why:** the check flagged correct translations. **Undo:** cheap: one rule.

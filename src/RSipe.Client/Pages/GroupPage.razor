@@ -25,11 +25,8 @@
     }
 </div>
 
-@if (Api.IsUnreachable)
-{
-    <p class="note" role="alert">@Text["NeedsConnection"]</p>
-}
-else if (!Account.IsSignedIn)
+<OfflineGate OnBack="OnBackAsync">
+@if (!Account.IsSignedIn)
 {
     <SignedOutNotice />
 }
@@ -194,6 +191,7 @@ else
         }
     </section>
 }
+</OfflineGate>
 
 @code {
     private GroupSummary? _group;
@@ -239,23 +237,17 @@ else
     // field; with no one left to add and no search text (no search field then) to the heading of that section.
     private readonly Dictionary<int, ElementReference> _addButtons = [];
     private int _focusAddId;
-    private bool _focusAddTitle;
     private ElementReference _addTitle;
 
     [Parameter]
     public int Id { get; set; }
 
-    protected override void OnInitialized()
-    {
-        Account.Changed += OnChanged;
-        Api.Changed += OnChanged;
-    }
+    protected override void OnInitialized() => Account.Changed += OnChanged;
 
-    public void Dispose()
-    {
-        Account.Changed -= OnChanged;
-        Api.Changed -= OnChanged;
-    }
+    public void Dispose() => Account.Changed -= OnChanged;
+
+    // The connection is back: what failed to load runs again.
+    private Task OnBackAsync() => _loadFailed ? LoadAsync() : Task.CompletedTask;
 
     protected override async Task OnAfterRenderAsync(bool firstRender)
     {
@@ -265,13 +257,23 @@ else
             StartTimes.RecordOnce();
         }
 
-        if (_focusSearch)
+        // Offline the content is hidden, so the focus waits until it shows again.
+        if (!Api.IsUnreachable)
         {
-            _focusSearch = false;
-            // The search field is in the page only while it holds text or someone can be added.
-            await (_search.Length > 0 || Candidates.Count > 0 ? _searchInput : _addTitle).FocusAsync();
+            await MoveFocusAsync();
         }
 
+        // Once, as soon as a member is signed in.
+        if (_loadStarted || !Account.IsSignedIn)
+            return;
+
+        _loadStarted = true;
+        await Task.Yield();
+        await LoadAsync();
+    }
+
+    private async Task MoveFocusAsync()
+    {
         if (_focusAddId != 0)
         {
             var id = _focusAddId;
@@ -283,14 +285,15 @@ else
             }
             else
             {
-                // Same target as the search branch above.
-                await (_search.Length > 0 || Candidates.Count > 0 ? _searchInput : _addTitle).FocusAsync();
+                _focusSearch = true;
             }
         }
-        else if (_focusAddTitle)
+
+        if (_focusSearch)
         {
-            _focusAddTitle = false;
-            await _addTitle.FocusAsync();
+            _focusSearch = false;
+            // The search field is in the page only while it holds text or someone can be added.
+            await (_search.Length > 0 || Candidates.Count > 0 ? _searchInput : _addTitle).FocusAsync();
         }
 
         if (_focusCloseDelete)
@@ -309,14 +312,6 @@ else
             _focusLeave = false;
             await _leaveButton.FocusAsync();
         }
-
-        // Once, as soon as a member is signed in.
-        if (_loadStarted || !Account.IsSignedIn)
-            return;
-
-        _loadStarted = true;
-        await Task.Yield();
-        await LoadAsync();
     }
 
     private void AskDelete()
@@ -452,15 +447,14 @@ else
         _error = null;
         var candidates = Candidates;
         var index = candidates.FindIndex(other => other.Id == person.Id);
-        var neighbour = candidates.ElementAtOrDefault(index + 1) ?? (index > 0 ? candidates[index - 1] : null);
+        var neighbour = ListFocus.Neighbour(candidates, index);
         var result = await RunAsync(() => Groups.AddMemberAsync(Id, person.Id));
         if (result?.Value is { } group)
         {
             Show(group);
             _status = Text["GroupAdded", person.Name];
             _focusAddId = neighbour?.Id ?? 0;
-            _focusSearch = neighbour is null && _search.Length > 0;
-            _focusAddTitle = neighbour is null && _search.Length == 0;
+            _focusSearch = neighbour is null;
             await RefreshPeopleAsync();
         }
         else if (result?.Outcome == ApiOutcome.Invalid)

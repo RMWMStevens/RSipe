@@ -28,6 +28,7 @@ Both records get one line at their end, so a reader finds the change from either
 
 - The old record: `**Replaced by** {link to the record} ({date}): {what changed}.` For example, the end of the record linked above.
 - The new record: `**Replaces** {link to the record}.` For example, the end of [record 9 of the same page](20261210-navigation.md#9-how-does-the-recipe-pages-top-row-fit-the-pin-button).
+- When only part changes, add `, in part` after the date and after the new record's link.
 
 The old record keeps its text. A record that only builds on another has no mark.
 
@@ -46,7 +47,8 @@ The old record keeps its text. A record that only builds on another has no mark.
 | [20261207-start-speed.md](20261207-start-speed.md) | The download budget, partial AOT and its start list, the start animation, the wide-screen layout, keeping Blazor, the start-time check, a check of the ingredient list |
 | [20261208-cooking-mode.md](20261208-cooking-mode.md) | Cooking mode, full screen and swipe |
 | [20261208-database-backups.md](20261208-database-backups.md) | Copy before each migration, nightly copies off the server, the database before go-live |
-| [20261208-import-and-units.md](20261208-import-and-units.md) | Recipe import, photo import, units, British units |
+| [20261208-import-and-units.md](20261208-import-and-units.md) | Recipe import, units, British units |
+| [20261215-photo-import.md](20261215-photo-import.md) | Photo import, Import page |
 | [20261208-ingredients-in-steps.md](20261208-ingredients-in-steps.md) | Ingredient names and amounts in steps, the missing-ingredients list |
 | [20261208-light-mode.md](20261208-light-mode.md) | Light and dark theme |
 | [20261208-printing.md](20261208-printing.md) | The printed recipe |
@@ -60,7 +62,7 @@ The old record keeps its text. A record that only builds on another has no mark.
 | [20261211-batches.md](20261211-batches.md) | The Start button and batches |
 | [20261213-buttons-and-focus.md](20261213-buttons-and-focus.md) | The Delete bin and its question, no text links, the Close and "Keep it" buttons, no dots, buttons off during a call, focus |
 | [20261213-motion.md](20261213-motion.md) | Page transitions, closing, the stutter test |
-| [20261213-pins-and-sorting.md](20261213-pins-and-sorting.md) | Pinned and added recipes, the Mine / Others button, the count in the title, sorting, the recently used views |
+| [20261213-pins-and-sorting.md](20261213-pins-and-sorting.md) | Pins, added recipes, Mine / Others, the title count, sorting, recently used views |
 | [20261214-app-logo.md](20261214-app-logo.md) | The logo and app icon |
 | [20261214-app-updates.md](20261214-app-updates.md) | A new app version applies by itself: when, how long after a start, what blocks it, what shows while it updates |
 | [20261214-diet-and-allergen-icons.md](20261214-diet-and-allergen-icons.md) | The diet and allergen row: where it shows, which diets, the chips |
@@ -69,7 +71,7 @@ The old record keeps its text. A record that only builds on another has no mark.
 | [20261214-groups.md](20261214-groups.md) | Groups: where their recipes show, who changes a group, adding people, invites, offline copies, a group's food rules, sharing, the default group, who's eating, how a Save button shows a save, where an invitation shows and how its notification works |
 | [20261214-long-press.md](20261214-long-press.md) | A long press on a control, link or picture: no text selection, no tap box, no browser menu; the source link |
 | [20261214-offline-recipes.md](20261214-offline-recipes.md) | Offline recipes: what the device keeps, and the photos |
-| [20261214-translations.md](20261214-translations.md) | Recipe translations: the service and model, when a reader sees it, corrections, what is translated, Flash as a preview model, the PR split |
+| [20261214-translations.md](20261214-translations.md) | Recipe translations: the service and model, when a reader sees it, corrections, what is translated, Flash as a preview model, the PR split, unit words, the check of a translation and its fix call |
 | [20261215-barcode-scan.md](20261215-barcode-scan.md) | Barcode scan: what a scan does, the ingredients, the reader on devices without one, the shared cooking time, the allergens of Open Food Facts |
 | [20261215-loading.md](20261215-loading.md) | Loading: what a waiting page shows, the import wait |
 | [20261215-spam-and-abuse.md](20261215-spam-and-abuse.md) | The check on save for links, contact details and invisible characters; insults and food safety |

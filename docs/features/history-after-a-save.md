@@ -63,13 +63,23 @@ The form of a contributed variation (`ContributedVariationPage`) is one entry on
 
 After an import the new recipe page replaces the Import page, so Back from it goes to the page before Import (`BackOrReplace("recipes/new")`: back when the entry before is the New recipe page, else replace). Import opened by its address has no such entry, and is replaced.
 
+A photo import goes to Home once the photos are sent (`LeavePhotoImportAsync`, [record 24](../decisions/20261210-navigation.md#24-does-back-still-show-the-empty-new-recipe-page-after-a-photo-import)):
+
+| The entry before Import | The move | Back on Home then goes to |
+|---|---|---|
+| The New recipe page (Home, New recipe, Import) | Back one entry, and Home replaces it | the page before New recipe: after that order, Home again |
+| Home (a failed job's "Try again") | `history.back()` | the page before Home, if any |
+| Another page, or not known | Home replaces Import | the page before Import, if any |
+
+So Back never shows the empty New recipe page. The job's card on Home opens `/recipes/import/{id}` (`ImportJobPage`), which the new recipe page replaces the same way as a direct import, so Back goes to Home.
+
 ## Checked
 
 Firefox and Chrome with Playwright on a local run, 19 Dec 2026, phone width: the three cases of the table, Back through page 3, 2 and 1, a recipe opened by address (`history.length` the same after Publish), a saved contributed variation, and an import from New recipe and by address. In the new-recipe case the start screen shows for about 20 to 30 ms (one or two frames) between the move back and the push of the recipe (a MutationObserver on the page's root, Firefox 26 ms, Chrome 21 ms). ⚠️ UNCERTAIN: the flash is not measured on a phone (requires human review).
 
 ## Files
 
-- `src/RSipe.Client/Services/NavigationHistory.cs` (`BackOrTo`, `LeaveEditorAsync`, `ReplaceRecipeAsync`, `BackOrReplace`), `src/RSipe.Client/Services/BrowserHistory.cs`, `src/RSipe.Client/wwwroot/js/app.js` (the history trail and the drop of a leftover popup menu entry at start)
+- `src/RSipe.Client/Services/NavigationHistory.cs` (`BackOrTo`, `LeaveEditorAsync`, `ReplaceRecipeAsync`, `BackOrReplace`, `LeavePhotoImportAsync`; `tests/RSipe.App.Tests/PhotoImportLeaveTests.cs`), `src/RSipe.Client/Services/BrowserHistory.cs`, `src/RSipe.Client/wwwroot/js/app.js` (the history trail and the drop of a leftover popup menu entry at start)
 - `src/RSipe.Client/Components/PopupHistory.cs`, `src/RSipe.Client/Components/PopupMenuBase.cs`
-- `src/RSipe.Client/Pages/Editor/EditSteps.razor`, `src/RSipe.Client/Pages/ContributedVariationPage.razor`, `src/RSipe.Client/Pages/ImportPage.razor`
+- `src/RSipe.Client/Pages/Editor/EditSteps.razor`, `src/RSipe.Client/Pages/ContributedVariationPage.razor`, `src/RSipe.Client/Pages/ImportPage.razor`, `src/RSipe.Client/Pages/ImportJobPage.razor`
 - `tests/js/app-history.test.mjs` (the trail, the editor's count, `goAndWait`)

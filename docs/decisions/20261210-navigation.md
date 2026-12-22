@@ -1,6 +1,6 @@
 # Navigation and the recipe page top row
 
-Source: the features "Navigation: back button everywhere", "Editor top row: Import beside the title", "Bug list 2026-12-13", "Bug list 2026-12-14", "Seen nearby: UI and accessibility", "Seen nearby: client and app code tidy", "Bug list 2026-12-17", "Recipe page: Make it button and plus menu" (record 16), "Bug list 2026-12-17 (c)" (record 17), "Find buttons side by side and Back on every back button" (record 18) and "Bug list 2026-12-19" (records 22 and 23), 2026-12-10 to 2026-12-19. Only Roel's decisions are here.
+Source: the features "Navigation: back button everywhere", "Editor top row: Import beside the title", "Bug list 2026-12-13", "Bug list 2026-12-14", "Seen nearby: UI and accessibility", "Seen nearby: client and app code tidy", "Bug list 2026-12-17", "Recipe page: Make it button and plus menu" (record 16), "Bug list 2026-12-17 (c)" (record 17), "Find buttons side by side and Back on every back button" (record 18), "Bug list 2026-12-19" (records 22 and 23) and "Maintenance 2026-12-22" (record 24), 2026-12-10 to 2026-12-22. Only Roel's decisions are here.
 
 ## 1. What does the top bar do when tapped?
 
@@ -284,3 +284,13 @@ Source: the features "Navigation: back button everywhere", "Editor top row: Impo
 - Keep Import for a second try.
 
 **Why:** an imported draft is one step on. **Undo:** easy: one call.
+
+## 24. Does Back still show the empty New recipe page after a photo import?
+
+**Decision:** no (Roel, 2026-12-22, from the autopilot question): after Home, New recipe, Import and sending photos, it goes back one entry and puts the start screen there ([History](../features/history-after-a-save.md#import)). The start screen is then in the history twice.
+
+**Alternatives**
+- **Go back one step and replace that entry with Home (chosen):** Back never shows the empty form.
+- Design it first, to also avoid the double start screen.
+
+**Why:** an empty form after the photos were sent is a dead end. **Undo:** easy: one call on the Import page.
