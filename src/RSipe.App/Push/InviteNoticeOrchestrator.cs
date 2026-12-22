@@ -1,6 +1,4 @@
-using System.Text.Json;
 using RSipe.App.Groups;
-using RSipe.Lib.Push;
 
 namespace RSipe.App.Push;
 
@@ -11,8 +9,7 @@ namespace RSipe.App.Push;
 /// </summary>
 public sealed class InviteNoticeOrchestrator(
     GroupOrchestrator groups,
-    PushOrchestrator push,
-    ILogger<InviteNoticeOrchestrator> logger)
+    PushOrchestrator push)
 {
     /// <summary>How long a push service keeps a notice for a device that is away. An invitation waits for an answer anyway.</summary>
     public static readonly TimeSpan TimeToLive = TimeSpan.FromDays(1);
@@ -35,28 +32,15 @@ public sealed class InviteNoticeOrchestrator(
             return;
         }
 
-        var keys = await push.KeysAsync(cancellationToken);
-        foreach (var device in devices)
-        {
-            var message = new PushMessage(
-                InviteNoticeText.Title(device.Language, invitation.Name),
-                InviteNoticeText.Body(device.Language, invitation.AcceptedNames),
+        await push.SendToAllAsync(
+            devices,
+            language => new PushMessage(
+                InviteNoticeText.Title(language, invitation.Name),
+                InviteNoticeText.Body(language, invitation.AcceptedNames),
                 InviteNoticeText.Tag(invitation.GroupId),
-                InviteNoticeText.Notice(device.Language, invitation.GroupId, invitation.Name));
-            var payload = JsonSerializer.SerializeToUtf8Bytes(message, PushMessageJsonContext.Default.PushMessage);
-            try
-            {
-                var outcome = await push.SendToAsync(device, keys, payload, TimeToLive, cancellationToken);
-                if (outcome != PushOutcome.Gone)
-                {
-                    logger.LogInformation("Invitation notice for group {GroupId} to subscription {SubscriptionId}: {Outcome}", invitation.GroupId, device.Id, outcome);
-                }
-            }
-            catch (Exception exception) when (exception is not OperationCanceledException)
-            {
-                // One device's failure does not stop the others.
-                logger.LogError(exception, "Invitation notice for group {GroupId} to subscription {SubscriptionId} failed", invitation.GroupId, device.Id);
-            }
-        }
+                InviteNoticeText.Notice(language, invitation.GroupId, invitation.Name)),
+            TimeToLive,
+            $"Invitation notice for group {invitation.GroupId}",
+            cancellationToken);
     }
 }

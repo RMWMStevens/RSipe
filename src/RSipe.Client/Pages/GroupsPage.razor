@@ -164,7 +164,7 @@ else
     private string? _error;
     private ElementReference _nameInput;
     private ElementReference _heading;
-    // After Accept or Decline the clicked button is gone: the focus goes to the page title.
+    // When the clicked button is gone after Accept or Decline, the focus goes to the page title.
     private bool _focusHeading;
 
     protected override void OnInitialized()
@@ -267,7 +267,7 @@ else
 
         // Also after a 404: the invite is gone, so the lists show it.
         await LoadAsync();
-        _focusHeading = true;
+        _focusHeading = _invitations?.Any(row => row.GroupId == invitation.GroupId) != true;
     }
 
     private async Task DeclineAsync(GroupInvitation invitation)
@@ -293,7 +293,7 @@ else
         }
 
         await LoadAsync();
-        _focusHeading = true;
+        _focusHeading = _invitations?.Any(row => row.GroupId == invitation.GroupId) != true;
     }
 
     private RenderFragment DefaultChoice(DefaultGroup current, int? id, string label) =>

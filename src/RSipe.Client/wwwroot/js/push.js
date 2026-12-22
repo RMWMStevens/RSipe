@@ -96,12 +96,21 @@ async function save(minutes, invites) {
     }
 }
 
+// Both boxes change the same subscription and each save sends both settings, so one change waits for the other.
+let queue = Promise.resolve();
+
+function inTurn(work) {
+    const turn = queue.then(work);
+    queue = turn.catch(() => {});
+    return turn;
+}
+
 // The renewal that is on its way: the Settings page asks for the state of both boxes at the same time, and one send
 // serves both.
 let renewal = null;
 
 function renewed() {
-    renewal ??= save(storedMinutes(), invitesOn()).finally(() => { renewal = null; });
+    renewal ??= inTurn(() => save(storedMinutes(), invitesOn())).finally(() => { renewal = null; });
     return renewal;
 }
 
@@ -161,38 +170,38 @@ export async function turnOn(minutes) {
     if (permission !== 'granted') {
         return permission === 'denied' ? 'denied' : 'off';
     }
-    if (!await save(minutes, invitesOn())) {
-        return 'failed';
-    }
-    store(minutes);
-    return 'on';
+    return setTime(minutes);
 }
 
 // A new time for a reminder that is on: 'on', or 'failed' with the old time kept.
-export async function setTime(minutes) {
-    if (!await save(minutes, invitesOn())) {
-        return 'failed';
-    }
-    store(minutes);
-    return 'on';
+export function setTime(minutes) {
+    return inTurn(async () => {
+        if (!await save(minutes, invitesOn())) {
+            return 'failed';
+        }
+        store(minutes);
+        return 'on';
+    });
 }
 
 // Turns the reminder off. The subscription stays while the invitation notices are on. Returns 'off', or 'failed'.
-export async function turnOff() {
-    const minutes = storedMinutes();
-    if (invitesOn()) {
-        if (!await save(null, true)) {
-            return 'failed';
+export function turnOff() {
+    return inTurn(async () => {
+        const minutes = storedMinutes();
+        if (invitesOn()) {
+            if (!await save(null, true)) {
+                return 'failed';
+            }
+            store(null);
+            return 'off';
         }
         store(null);
+        if (!await removeSubscription()) {
+            store(minutes);
+            return 'failed';
+        }
         return 'off';
-    }
-    store(null);
-    if (!await removeSubscription()) {
-        store(minutes);
-        return 'failed';
-    }
-    return 'off';
+    });
 }
 
 // Like turnOn, for the invitation notices.
@@ -201,37 +210,43 @@ export async function turnInvitesOn() {
     if (permission !== 'granted') {
         return permission === 'denied' ? 'denied' : 'off';
     }
-    if (!await save(storedMinutes(), true)) {
-        return 'failed';
-    }
-    storeInvites(true);
-    return 'on';
+    return inTurn(async () => {
+        if (!await save(storedMinutes(), true)) {
+            return 'failed';
+        }
+        storeInvites(true);
+        return 'on';
+    });
 }
 
 // Turns the invitation notices off. The subscription stays while the reminder is on. Returns 'off', or 'failed'.
-export async function turnInvitesOff() {
-    const minutes = storedMinutes();
-    if (minutes !== null) {
-        if (!await save(minutes, false)) {
-            return 'failed';
+export function turnInvitesOff() {
+    return inTurn(async () => {
+        const minutes = storedMinutes();
+        if (minutes !== null) {
+            if (!await save(minutes, false)) {
+                return 'failed';
+            }
+            storeInvites(false);
+            return 'off';
         }
         storeInvites(false);
+        if (!await removeSubscription()) {
+            storeInvites(true);
+            return 'failed';
+        }
         return 'off';
-    }
-    storeInvites(false);
-    if (!await removeSubscription()) {
-        storeInvites(true);
-        return 'failed';
-    }
-    return 'off';
+    });
 }
 
 // After a start, for a signed-in member with the reminder or the invitation notices on: sends them again, so a
 // subscription the server or the browser lost comes back, and a new session keeps it.
-export async function refresh() {
-    const minutes = storedMinutes();
-    const invites = invitesOn();
-    if ((minutes !== null || invites) && supported() && window.rsipe.storage.get(accountKey)?.startsWith('in\n')) {
-        await save(minutes, invites);
-    }
+export function refresh() {
+    return inTurn(async () => {
+        const minutes = storedMinutes();
+        const invites = invitesOn();
+        if ((minutes !== null || invites) && supported() && window.rsipe.storage.get(accountKey)?.startsWith('in\n')) {
+            await save(minutes, invites);
+        }
+    });
 }

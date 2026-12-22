@@ -78,7 +78,7 @@ public sealed class RSipeDbContext(DbContextOptions<RSipeDbContext> options) : D
             subscription.Property(s => s.P256dh).HasMaxLength(100);
             subscription.Property(s => s.Auth).HasMaxLength(32);
             subscription.Property(s => s.Language).HasMaxLength(2);
-            // One reminder per signed-in device, and a browser's address belongs to one of them.
+            // One subscription per signed-in device, and a browser's address belongs to one of them.
             subscription.HasIndex(s => s.SessionId).IsUnique();
             subscription.HasIndex(s => s.Endpoint).IsUnique();
             subscription.HasOne<Session>().WithMany().HasForeignKey(s => s.SessionId).OnDelete(DeleteBehavior.Cascade);

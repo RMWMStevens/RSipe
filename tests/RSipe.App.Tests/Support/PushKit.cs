@@ -5,7 +5,7 @@ using RSipe.Lib.Push;
 
 namespace RSipe.App.Tests.Support;
 
-/// <summary>The push calls and the sample subscriptions that the reminder tests share.</summary>
+/// <summary>The push calls and the sample subscriptions that the push tests share.</summary>
 internal static class PushKit
 {
     public const string Endpoint = "https://fcm.googleapis.com/fcm/send/synthetic-device-1";
@@ -28,7 +28,7 @@ internal static class PushKit
     public static Task<HttpResponseMessage> PutSubscriptionAsync(this HttpClient client, PushSubscriptionRequest request) =>
         client.PutAsJsonAsync(PushPaths.Subscription, request, RSipeJsonContext.Default.PushSubscriptionRequest, Token);
 
-    /// <summary>Turns the reminder on, and expects it to work.</summary>
+    /// <summary>Saves the subscription, and expects it to work.</summary>
     public static async Task SubscribeAsync(this HttpClient client, PushSubscriptionRequest? request = null) =>
         Assert.Equal(HttpStatusCode.NoContent, (await client.PutSubscriptionAsync(request ?? Subscription())).StatusCode);
 }

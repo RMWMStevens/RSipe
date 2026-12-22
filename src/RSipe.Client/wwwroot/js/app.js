@@ -266,7 +266,7 @@
     if (readStorage('rsipe.reminder') || readStorage('rsipe.invites')) {
         setTimeout(() => import('./push.js')
             .then(push => push.refresh())
-            .catch(error => console.warn('RSipe could not renew the reminder.', error)), reminderRenewDelayMs);
+            .catch(error => console.warn('RSipe could not renew the push settings.', error)), reminderRenewDelayMs);
     }
 
     window.rsipe = {
