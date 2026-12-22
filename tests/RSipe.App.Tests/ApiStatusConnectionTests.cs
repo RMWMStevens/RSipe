@@ -10,7 +10,8 @@ using RSipe.Lib.Week;
 namespace RSipe.App.Tests;
 
 /// <summary>
-/// The one connection state (docs/features/connection.md): a failed call (a network error, a time-out or a 503)
+/// The one connection state (docs/features/connection.md): a failed call (a network error, a time-out, or a 503 or
+/// another gateway error)
 /// starts a health check, and the app counts as offline only when that check fails too; a health 200 marks it
 /// online again. The browser's own offline event marks it offline at once. A 4xx, a 503 with a problem body and
 /// an unreadable answer start no check.
@@ -136,6 +137,26 @@ public sealed class ApiStatusConnectionTests
 
         Assert.Equal(ApiOutcome.Unavailable, result.Outcome);
         Assert.True(status.IsUnreachable);
+    }
+
+    // Apache's and Cloudflare's own errors count as a 503 does. Another 5xx is an error of an app that answers.
+    [Theory]
+    [InlineData(502, true)]
+    [InlineData(504, true)]
+    [InlineData(520, true)]
+    [InlineData(527, true)]
+    [InlineData(530, true)]
+    [InlineData(500, false)]
+    [InlineData(505, false)]
+    [InlineData(528, false)]
+    public async Task Call_GatewayError_MarksOffline(int code, bool offline)
+    {
+        var status = Status(new ThrowsHandler());
+
+        var result = await ListAsync(Api(new FixedHandler((HttpStatusCode)code), status));
+
+        Assert.Equal(ApiOutcome.Failed, result.Outcome);
+        Assert.Equal(offline, status.IsUnreachable);
     }
 
     // The app answers 503 with a problem body when a mail could not be sent: the server is there.

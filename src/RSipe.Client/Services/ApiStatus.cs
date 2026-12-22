@@ -12,7 +12,7 @@ namespace RSipe.Client.Services;
 /// the app comes back to the foreground. A network error, no answer within
 /// <see cref="RequestTimeout"/>, or any answer other than a 200 with the health JSON marks the API
 /// unreachable; it then asks again every <see cref="RetryInterval"/> until it gets that answer.
-/// A failed API call (a network error, a time-out or a 503 without a problem body, reported by
+/// A failed API call (a network error, a time-out or a status of <see cref="IsDown"/>, reported by
 /// <see cref="ApiCall"/>) only starts a check: one slow or refused call does not mark a healthy server unreachable.
 /// The browser's own offline event marks it unreachable at once.
 /// </summary>
@@ -88,17 +88,23 @@ public class ApiStatus(HttpClient http, BrowserStorage storage, IJSRuntime js, I
     public Task OnVisibleAsync() => CheckAsync(announce: true);
 
     /// <summary>
-    /// A call failed with a network error, a time-out or a 503. Starts a health check when none runs: the app counts
-    /// as offline only when that check fails too.
+    /// A call failed: a network error, a time-out or a status of <see cref="IsDown"/>. Starts a health check when none
+    /// runs: the app counts as offline only when that check fails too.
     /// </summary>
     public void ReportFailedCall() => _ = CheckAsync(announce: false);
 
     /// <summary>
-    /// True when a reply of js/photo.js says that there was no answer (status 0) or a 503: the browser sends photos itself,
-    /// so <see cref="ApiCall"/> does not see such a call and the caller reports it.
+    /// The statuses of an app that did not answer: 502, 503 and 504 of Apache or Cloudflare, and Cloudflare's own
+    /// 520 to 527 and 530.
+    /// </summary>
+    public static bool IsDown(int status) => status is (>= 502 and <= 504) or (>= 520 and <= 527) or 530;
+
+    /// <summary>
+    /// True when a reply of js/photo.js says that there was no answer (status 0) or a status of <see cref="IsDown"/>: the
+    /// browser sends photos itself, so <see cref="ApiCall"/> does not see such a call and the caller reports it.
     /// </summary>
     public static bool MeansOffline(string photoReply) =>
-        photoReply.StartsWith("0\t", StringComparison.Ordinal) || photoReply.StartsWith("503\t", StringComparison.Ordinal);
+        int.TryParse(photoReply.AsSpan(0, Math.Max(photoReply.IndexOf('\t'), 0)), out var status) && (status == 0 || IsDown(status));
 
     /// <summary>
     /// Called by js/app.js when the browser goes offline: the app counts as offline at once, without waiting

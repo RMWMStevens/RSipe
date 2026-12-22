@@ -234,11 +234,14 @@ public sealed class ImportClientTests
     [InlineData("0\t", true)]
     [InlineData("503\t\t", true)]
     [InlineData("503\t", true)]
+    [InlineData("502\t", true)]
+    [InlineData("504\t\t", true)]
+    [InlineData("524\t\t", true)]
+    [InlineData("500\t\t", false)]
     [InlineData("200\t{}", false)]
-    [InlineData("504\t\t", false)]
     [InlineData("!", false)]
     [InlineData("", false)]
-    public void APhotoSend_WithNoAnswerOrA503_CountsAsOffline(string reply, bool offline)
+    public void APhotoSend_WithNoAnswerOrAGatewayError_IsAFailedCall(string reply, bool offline)
     {
         // The browser sends the photos itself, so ApiCall does not see these calls (PUT of a recipe photo, POST of an import).
         Assert.Equal(offline, ApiStatus.MeansOffline(reply));
