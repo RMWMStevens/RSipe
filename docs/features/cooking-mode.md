@@ -55,7 +55,7 @@ block-beta
 
 ## Words and access
 
-All text is in both resource files. Real buttons, links and checkboxes. Targets are 44 to 56 px (44 for Close and All steps), with a visible keyboard focus. The labels hold the visible text: Back and Next are "Back" and "Step 3". The progress bar is a native `<progress>` with a label, with no inline style (the CSP allows none). Colours are palette variables, so contrast holds in both themes ([Theme](theme.md)). At 320 px wide and at 200% zoom nothing scrolls sideways.
+All text is in both resource files. Real buttons, links and checkboxes. Targets are 44 to 56 px (44 for Close and All steps), with a visible keyboard focus. The labels hold the visible text: Back and Next are "Back" and "Step 3". The progress bar is one segment per step, with the role `progressbar`, a label and the step number as its value, and no inline style (the CSP allows none). Colours are palette variables, so contrast holds in every palette ([Looks and palettes](palettes.md)). At 320 px wide and at 200% zoom nothing scrolls sideways.
 
 ## Translated recipes
 

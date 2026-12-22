@@ -82,6 +82,6 @@ The old record keeps its text. A record that only builds on another has no mark.
 | [20261218-wide-layout.md](20261218-wide-layout.md) | Wide layout: which screens and window sizes, foldables, the top bar and its width, the tablet check, admin pages, banners |
 | [20261220-photo-import-jobs.md](20261220-photo-import-jobs.md) | Photo import in the background: the wait, up to 3 photos, the Home cards, the job table, no stop, how long a job stays, the push |
 | [20261221-offline-use.md](20261221-offline-use.md) | Offline use: adding recipes offline, the notice and top-bar icon, edits offline, drafts only, conflicts, device-first saves, kept photos, the 30 s call timeout |
-| [20261222-app-style.md](20261222-app-style.md) | Looks, accent colour, text size, buttons without an edge |
+| [20261222-app-style.md](20261222-app-style.md) | Looks, accent, text size, buttons |
 | [20261222-ci-runs.md](20261222-ci-runs.md) | What a CI run checks, the deploy runner |
 | [20261222-seasons.md](20261222-seasons.md) | Seasons on recipes |

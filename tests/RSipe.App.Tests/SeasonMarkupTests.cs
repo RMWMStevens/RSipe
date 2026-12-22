@@ -27,7 +27,7 @@ public sealed class SeasonMarkupTests
     {
         var css = Text("wwwroot", "css", "search-and-recipe-page.css");
 
-        Assert.Matches(@"\.season-toggle,\s*\.nutrition-toggle \{[^}]*min-height: 2\.75rem;", css);
+        Assert.Matches(@"\.season-toggle,\s*\.nutrition-toggle \{[^}]*min-height: 3\.25rem;", css);
     }
 
     [Fact]
