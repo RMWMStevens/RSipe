@@ -35,7 +35,7 @@ flowchart TD
     Picked -->|no| Line["The line with Use it"]
 ```
 
-The list is `SeasonSuggestion`, by the English catalogue name. The months come from the [Voedingscentrum calendar](https://www.voedingscentrum.nl/nl/service/vraag-en-antwoord/gezonde-voeding-en-voedingsstoffen/wat-zijn-seizoensgroenten-en-seizoensfruit.aspx) (2026-12-22); which season each ingredient gets is our own pick, and butternut squash (as pumpkin) and sauerkraut are not from the calendar:
+The list is `SeasonSuggestion`, by the English catalogue name. We read in which months each one is in season in the [Voedingscentrum calendar](https://www.voedingscentrum.nl/nl/service/vraag-en-antwoord/gezonde-voeding-en-voedingsstoffen/wat-zijn-seizoensgroenten-en-seizoensfruit.aspx) (2026-12-22); which season each ingredient gets is our own pick, and butternut squash (as pumpkin) and sauerkraut are not from the calendar:
 
 | Season | Ingredients |
 |---|---|

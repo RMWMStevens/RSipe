@@ -25,7 +25,7 @@ block-beta
 block-beta
     columns 1
     type["Type, any of these: (Dinner) (Lunch) … as many as fit on two lines, then (…)"]
-    season["Season, any of these: folded unless one is picked, only with a recipe that has one"]
+    season["Season, any of these: folded unless one is picked, shown only with a pick or a recipe that has one"]
     ready["Ready in: two-handle slider from the shortest to the longest time of the recipes, shows 'Any time'"]
     status["Status: (All) (Published) (Draft), start screen only"]
     fits["[x] Fits my food rules (only with a diet or an avoid rule)"]
