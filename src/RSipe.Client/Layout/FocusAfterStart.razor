@@ -46,6 +46,11 @@
         {
             PageFocus.Open();
         }
+        else if (!Equals(id, _focusedId))
+        {
+            // The same record under its new Id: the page may be drawn anew, which drops the focus.
+            PageFocus.OpenIfLost();
+        }
         _focusedPage = RouteData.PageType;
         _focusedId = id;
     }

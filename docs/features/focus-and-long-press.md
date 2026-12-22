@@ -15,7 +15,7 @@ A control that is off only because its call runs (a Save, Add, Remove, Move, Sen
 `Layout/FocusAfterStart.razor` runs after the first render and after each page change:
 
 - **The tab's name** is "{page} - RSipe" in the app's language. A page named after a record gets a general word (a group is "Group", a product "Product"), because the record is not loaded yet. The recipe page names the tab after its recipe alone ([Printing](printing.md)). `UiTextTests.EveryPageWithARoute_HasABrowserTitle` fails on a new page without a name.
-- **The focus** goes to the page's `h1` (`rsipe.pageFocus.open` in `app.js`), without a scroll, also after a sign-in. It does so for another page, or another record on the same page: not for a new query or a step in the history (a menu, the variation picker, a step's place), where a menu or a field has the focus, and not when a new recipe gets its Id from the server (`FocusAfterStart.MovesFocus`). It waits for a title that comes with its data, and follows a loading title to the page's own. It never moves the focus once the user pressed a key or tapped, nor away from a control that took it itself.
+- **The focus** goes to the page's `h1` (`rsipe.pageFocus.open` in `app.js`), without a scroll, also after a sign-in. It does so for another page, or another record on the same page: not for a new query or a step in the history (a menu, the variation picker, a step's place), where a menu or a field has the focus, and, when a new recipe gets its Id from the server, only if nothing has the focus (`FocusAfterStart.MovesFocus`). It waits for a title that comes with its data, and follows a loading title to the page's own. It never moves the focus once the user pressed a key or tapped, nor away from a control that took it itself.
 
 ## Focus after a control goes away
 
@@ -56,7 +56,7 @@ No tap shows the browser's tap box: `html` sets `-webkit-tap-highlight-color: tr
 ## Files
 
 - `src/RSipe.Client/wwwroot/css/app.css` (the focus rules, the press rule and the selection rule), `src/RSipe.Client/Components/RecipeTitle.razor`, `CookingTopBar.razor`, `StepText.razor` (`.recipe-text`), `src/RSipe.Client/wwwroot/js/app.js` (`contextmenu`, the click and change guards for `aria-disabled`, `rsipe.focusIfLost`, `rsipe.pageFocus`, `data-focus-next`)
-- `src/RSipe.Client/Layout/FocusAfterStart.razor`, `src/RSipe.Client/Services/PageFocus.cs`, `tests/js/app-focus.test.mjs`, `tests/RSipe.App.Tests/EditorFocusTests.cs`
+- `src/RSipe.Client/Layout/FocusAfterStart.razor`, `src/RSipe.Client/Services/PageFocus.cs`, `tests/js/app-focus.test.mjs`, `tests/RSipe.App.Tests/EditorFocusTests.cs`, `tests/RSipe.App.Tests/FocusAfterStartTests.cs`
 - `src/RSipe.Client/Components/PhotoField.razor`, `src/RSipe.Client/Pages/RecipeSearchPage.cs` (`FocusTitleAfterRender`, the title's ring)
 - `src/RSipe.Client/wwwroot/css/page-top-and-buttons.css`, `account-shopping-and-groups.css`, `motion.css`, `menus-and-settings.css`, `editor-fields-and-notices.css`, `share-dialog-and-recipe-list.css` (the look of `[aria-disabled="true"]`; the title's ring)
 - `tests/js/press-controls.test.mjs`, `tests/js/app-history.test.mjs` (the click and change guards), `tests/js/app-connection.test.mjs` (`rsipe.focusIfLost`), `tests/RSipe.App.Tests/UiTextTests.cs`
