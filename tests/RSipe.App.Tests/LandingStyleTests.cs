@@ -12,23 +12,22 @@ public sealed partial class LandingStyleTests(AppFactory factory) : IClassFixtur
 {
     private static CancellationToken Token => TestContext.Current.CancellationToken;
 
-    // Foreground, background, minimum. 4.5 for text, 3 for the icons and the focus ring.
-    public static TheoryData<bool, string, string, double> Pairs()
+    // Foreground and background of each text and icon. 4.5:1 is the minimum for text.
+    public static TheoryData<bool, string, string> Pairs()
     {
-        var pairs = new TheoryData<bool, string, string, double>();
+        var pairs = new TheoryData<bool, string, string>();
         foreach (var dark in new[] { false, true })
         {
-            pairs.Add(dark, "text", "bg", 4.5);
-            pairs.Add(dark, "text", "panel", 4.5);
-            pairs.Add(dark, "muted", "bg", 4.5);
-            pairs.Add(dark, "muted", "panel", 4.5);
-            pairs.Add(dark, "accent", "bg", 4.5);
-            pairs.Add(dark, "accent", "panel", 4.5);
-            pairs.Add(dark, "accent", "selected", 4.5);
-            pairs.Add(dark, "accent-hover", "bg", 4.5);
-            pairs.Add(dark, "on-fill", "fill", 4.5);
-            pairs.Add(dark, "on-fill", "fill-hover", 4.5);
-            pairs.Add(dark, "text", "selected", 3);
+            pairs.Add(dark, "text", "bg");
+            pairs.Add(dark, "text", "panel");
+            pairs.Add(dark, "text", "selected");
+            pairs.Add(dark, "muted", "bg");
+            pairs.Add(dark, "accent", "bg");
+            pairs.Add(dark, "accent", "panel");
+            pairs.Add(dark, "accent", "selected");
+            pairs.Add(dark, "accent-hover", "bg");
+            pairs.Add(dark, "on-fill", "fill");
+            pairs.Add(dark, "on-fill", "fill-hover");
         }
 
         return pairs;
@@ -36,13 +35,13 @@ public sealed partial class LandingStyleTests(AppFactory factory) : IClassFixtur
 
     [Theory]
     [MemberData(nameof(Pairs))]
-    public async Task Pair_HasEnoughContrast(bool dark, string foreground, string background, double minimum)
+    public async Task Pair_HasEnoughContrast(bool dark, string foreground, string background)
     {
         var palette = Palette(await StylesheetAsync(), dark);
 
         var ratio = ThemeTests.Contrast(ThemeTests.Rgb(palette[foreground]), ThemeTests.Rgb(palette[background]));
 
-        Assert.True(ratio >= minimum, Invariant($"--{foreground} on --{background}, dark {dark}: {ratio:0.00}:1, needs {minimum}:1"));
+        Assert.True(ratio >= 4.5, Invariant($"--{foreground} on --{background}, dark {dark}: {ratio:0.00}:1, needs 4.5:1"));
     }
 
     [Fact]

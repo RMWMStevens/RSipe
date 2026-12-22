@@ -78,6 +78,8 @@ async function sendPhoto(page, id, file) {
 }
 
 const contexts = [];
+// An error on a page fails the run at the end: its picture may show a broken app.
+const pageErrors = [];
 
 async function open(user, language) {
     const context = await launchChrome(chromium, { viewport: size, deviceScaleFactor: 2, locale: language === 'nl' ? 'nl-NL' : 'en-GB', timezoneId: 'Europe/Amsterdam', reducedMotion: 'reduce', serviceWorkers: 'block', bypassCSP: true });
@@ -96,7 +98,7 @@ async function open(user, language) {
         });
     }, [language, css]);
     const page = await context.newPage();
-    page.on('pageerror', error => console.log(`PAGE ERROR ${error.message}`));
+    page.on('pageerror', error => pageErrors.push(error.message));
     return page;
 }
 
@@ -115,7 +117,14 @@ async function take(language) {
     for (const recipe of [...recipes].reverse()) {
         const [name, description, steps] = recipe[language];
         const found = recipe.lines.map(([, , english]) => catalogue.find(item => item.nameEn === english) ?? (() => { throw new Error(`Not in the catalogue: ${english}`); })());
-        const label = index => { const item = found[index], [amount, unit] = recipe.lines[index]; const plural = unit === 'Piece' && amount > 1 && !/\b(each|elke?) \{/.test(steps.join(' ')); return language === 'nl' ? (plural && item.pluralNl) || item.nameNl : (plural && item.pluralEn) || item.nameEn; };
+        // The app puts an amount in a step where it finds the ingredient's name, so a step uses the plural for
+        // several pieces. After "each" or "elke" the word is singular.
+        const singular = /\b(each|elke?) \{/.test(steps.join(' '));
+        const label = index => {
+            const item = found[index], [amount, unit] = recipe.lines[index];
+            const [one, many] = language === 'nl' ? [item.nameNl, item.pluralNl] : [item.nameEn, item.pluralEn];
+            return (unit === 'Piece' && amount > 1 && !singular && many) || one;
+        };
         const created = await api(nameOf[recipe.by], 'POST', '/api/v1/recipes', {
             name, description, types: recipe.types, yieldAmount: 4, yieldUnit: 'People', readyInMinutes: recipe.minutes, stepLayout: 'OneList', sourceKind: 'Own', sourceName: null, sourceBrand: null, sourceLink: null, version: 0, language,
             ingredients: recipe.lines.map(([amount, unit], index) => ({ amount, unit, ingredientId: found[index].id, newIngredientName: null, newIngredientLanguage: null, section: null, note: null, dontScale: false })),
@@ -181,12 +190,10 @@ async function take(language) {
     for (let press = 0; press < 2; press++) await page.locator('.stepper .round-button').last().click();
     await scrollTo('.stepper', 0, 118);
     await shot('amounts');
-    await visit('week', '.week-meal, .week-day, .app-main h2');
-    await page.waitForTimeout(300);
+    await visit('week', '.week-meal');
     await scrollTo('.app-main h2');
     await shot('week');
-    await visit('shopping', '.app-main h3, .shopping-line, .app-main details');
-    await page.waitForTimeout(300);
+    await visit('shopping', '.shopping-line');
     await scrollTo('.app-main h2', 1);
     await shot('shopping');
     await visit('recipes/import', '.app-main h1');
@@ -210,4 +217,5 @@ try {
 } finally {
     await Promise.all(contexts.map(context => context.close()));
 }
+if (pageErrors.length) throw new Error(`Errors on the app's pages, do not use these pictures: ${pageErrors.join('; ')}`);
 console.log('--- end');
