@@ -37,7 +37,9 @@ public sealed partial class LandingPictureTests(AppFactory factory) : IClassFixt
 
         var tags = Image().Matches(html).Select(match => match.Value).Where(tag => tag.Contains("/img/landing/", StringComparison.Ordinal)).ToList();
 
-        Assert.Equal(8, tags.Select(tag => Attribute(tag, "src")).Distinct().Count());
+        Assert.Equal(9, tags.Select(tag => Attribute(tag, "src")).Distinct().Count());
+        // A picture that shows twice is fetched once.
+        var counted = new HashSet<string>(StringComparer.Ordinal);
         var total = 0;
         foreach (var tag in tags)
         {
@@ -53,7 +55,7 @@ public sealed partial class LandingPictureTests(AppFactory factory) : IClassFixt
             Assert.Equal(SecurityHeadersMiddleware.NoIndex, Assert.Single(response.Headers.GetValues("X-Robots-Tag")));
             var picture = await response.Content.ReadAsByteArrayAsync(Token);
             Assert.True(picture.Length <= LargestPicture, $"{source} is {picture.Length} bytes");
-            total += picture.Length;
+            total += counted.Add(source) ? picture.Length : 0;
 
             var (width, height) = WebpSize(picture);
             Assert.Equal($"{width}x{height}", $"{Attribute(tag, "width")}x{Attribute(tag, "height")}");

@@ -13,6 +13,7 @@ block-beta
     phones["Two pictures: the start screen and a recipe page"]
     reasons["Why use RSipe? Six reasons"]
     features["What it looks like: six cards, each a picture and a few lines"]
+    themes["Dark or light: the start screen in both themes, side by side"]
     footer["Still being built, invite-only. The recipes and names in the pictures are made up."]
 ```
 
@@ -22,7 +23,7 @@ The reasons are: recipes in one place with search, groups, food rules, offline u
 
 ## The pictures
 
-16 WebP files in `src/RSipe.App/wwwroot/img/landing/`, 8 per language, taken from the real app with made-up recipes and members by [`tools/landing-pictures/`](../../tools/landing-pictures/README.md). They are light in both themes. Until the app has the look "Calm", they are taken with that look's stylesheet laid over the app, so the app looks different from them.
+18 WebP files in `src/RSipe.App/wwwroot/img/landing/`, 9 per language, taken from the real app with made-up recipes and members by [`tools/landing-pictures/`](../../tools/landing-pictures/README.md). They show the app's dark theme, on a light and on a dark device. One more shows the start screen in light (`home-light`), next to the dark one, under "Dark or light" ([record 9](../decisions/20261207-install-page.md#9-which-theme-do-the-landing-pages-pictures-show)). Until the app has the look "Calm", they are taken with that look's stylesheet laid over the app, so the app looks different from them.
 
 - **The app's download and start:** they are outside `RSipe.Client`, so the service worker's list and the [download size](deployment.md#download-size) do not include them. All are `loading="lazy"`, so none holds the `load` event that starts the [pre-download](#pre-download). The installed app that opens `/` fetches none.
 - **Size:** at most 70 KiB a picture and 300 KiB a language. `LandingPictureTests` checks that, and that each has an `alt` text, the file's own `width` and `height`, and the page's language.

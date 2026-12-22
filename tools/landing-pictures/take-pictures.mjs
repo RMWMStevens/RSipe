@@ -88,7 +88,7 @@ async function open(user, language) {
     const css = look ? fs.readFileSync(look, 'utf8') : null;
     await context.addInitScript(([language, css]) => {
         localStorage.setItem('rsipe.language', language);
-        localStorage.setItem('rsipe.theme', 'light');
+        localStorage.setItem('rsipe.theme', 'dark');
         if (!css) return;
         // The classes and attributes that the style mockup's stylesheet selects on.
         document.addEventListener('DOMContentLoaded', () => {
@@ -164,7 +164,7 @@ async function take(language) {
             const context = canvas.getContext('2d');
             context.imageSmoothingQuality = 'high';
             context.drawImage(image, 0, 0, canvas.width, canvas.height);
-            return canvas.toDataURL('image/webp', 0.8).split(',')[1];
+            return canvas.toDataURL('image/webp', 0.75).split(',')[1];
         }, png);
         const file = path.join(out, `${name}.${language}.webp`);
         fs.writeFileSync(file, Buffer.from(webp, 'base64'));
@@ -179,6 +179,11 @@ async function take(language) {
     await visit('', '.recipe-card');
     await page.locator('.recipe-card-photo').nth(recipes.filter(recipe => recipe.photo).length - 1).waitFor();
     await shot('home');
+    // The same screen once more in light, to show next to the dark one. app.js sets this attribute from the stored theme.
+    const theme = value => page.evaluate(value => { document.documentElement.dataset.theme = value; }, value);
+    await theme('light');
+    await shot('home-light');
+    await theme('dark');
     // Not the small blurred copy that shows first.
     await visit(`recipes/${ids.soup}`, '.recipe-photo:not(.recipe-photo-blur)');
     await shot('recipe');

@@ -1,6 +1,6 @@
 # landing-pictures
 
-Takes the 16 pictures of the page at `/` (8 per language) from the real app, in the installed Google Chrome. It fills an empty database with made-up recipes and members, and writes WebP files into `src/RSipe.App/wwwroot/img/landing/`. The pictures are committed; CI does not run this.
+Takes the 18 pictures of the page at `/` (9 per language) from the real app, in the installed Google Chrome: in the dark theme, and the start screen once more in light. It fills an empty database with made-up recipes and members, and writes WebP files into `src/RSipe.App/wwwroot/img/landing/`. The pictures are committed; CI does not run this.
 
 Take them again when the app looks different. Start the app on a **new** database (a second run on the same one fails), in Git Bash from the repo folder:
 
