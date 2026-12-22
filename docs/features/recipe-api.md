@@ -53,6 +53,7 @@ sequenceDiagram
 
 The answer to a call can get lost, and the device then sends it again (see [Offline drafts](offline-drafts.md)).
 
+- **`basedOn`**, the id of the recipe a [copy](copy-a-recipe.md) was made from, is read by a create only. A recipe's answer carries `basedOn` as `{recipeId, name, authorName, language}`.
 - **A create** may carry `createKey`, a UUID the device makes for a new recipe. The column `Recipes.CreateKey` is unique per author. A create with a key that author used already makes nothing: it answers 200 with the recipe that key made, as it is now, before any rule is checked. A create without a key makes a recipe every time.
 - **A save** from an older version whose content is already what the server holds answers 200 with the stored recipe and changes nothing: the version stays. The server resolves the body as a save does and compares the result with the stored recipe, so a trimmed space or an amount of 2 for 2.0 is no difference. Any real difference answers 409.
 

@@ -1,6 +1,6 @@
 # Variations
 
-An author adds named variations to a recipe, such as "Vegan": a set of changes to the ingredients, and steps of its own. A cook picks one at a time. The recipe page, cooking mode, print and the step timers follow the pick. A variation belongs to the author's recipe and has the recipe's rights: only the author changes it, and a draft's variations stay private. Other members can add variations of their own to a published recipe: see [Contributed variations](contributed-variations.md). The picker lists them after the author's.
+An author adds named variations to a recipe, such as "Vegan": a set of changes to the ingredients, and steps of its own. A cook picks one at a time. The recipe page, cooking mode, print and the step timers follow the pick. A variation belongs to the author's recipe and has the recipe's rights: only the author changes it, and a draft's variations stay private. Other members can add variations of their own to a published recipe: see [Contributed variations](contributed-variations.md). The picker lists them after the author's. A member who [copies the recipe](copy-a-recipe.md) picks which of the author's variations come along.
 
 ## What the cook and the author see
 

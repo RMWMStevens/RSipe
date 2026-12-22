@@ -47,7 +47,7 @@ public sealed class RecipeCopyStore(IRecipeCopyBackend backend, ILogger<RecipeCo
     /// The format of a copy's text and its record. Raise it whenever <see cref="RecipeDetails"/> or the record changes, as the list's text
     /// does with its version: a copy of another format counts as old, so the next sync fetches the recipe again.
     /// </summary>
-    public const int Format = 8;
+    public const int Format = 9;
 
     /// <summary>True after the browser refused a call: the copies are not used until the app restarts.</summary>
     public bool IsBroken { get; private set; }

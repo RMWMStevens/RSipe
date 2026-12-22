@@ -393,6 +393,16 @@ public sealed class RecipeCopiesTests : RecipeCopiesBase
     }
 
     [Fact]
+    public void IsSame_TheBasedOnLineDiffers_IsFalse()
+    {
+        var shown = RecipeKit.Details(1, 2) with { BasedOn = new RecipeBasedOn(5, "Satay", "Mia", "en") };
+
+        Assert.True(RecipeCopies.IsSame(shown, shown with { BasedOn = new RecipeBasedOn(5, "Satay", "Mia", "en") }));
+        Assert.False(RecipeCopies.IsSame(shown, shown with { BasedOn = new RecipeBasedOn(5, "Renamed", "Mia", "en") }));
+        Assert.False(RecipeCopies.IsSame(shown, shown with { BasedOn = new RecipeBasedOn(null, "Satay", "Mia", "en") }));
+    }
+
+    [Fact]
     public async Task KeepClosedAsync_ClearsTheNotesOfTheKeptCopy_AndLeavesTheRest()
     {
         _api.Recipes[1] = RecipeKit.Details(1, 1) with { ReplacedIngredients = [new IngredientReplaced("tomatoes", "tomato", null)] };

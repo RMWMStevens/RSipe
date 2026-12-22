@@ -3,7 +3,7 @@ using System.Runtime.InteropServices.JavaScript;
 namespace RSipe.Client.Services;
 
 /// <summary>
-/// What the share panel and the delete dialog need from the browser to open and close a modal dialog, through js/app.js
+/// What the app's dialogs need from the browser to open and close a modal dialog, through js/app.js
 /// (<c>rsipe.dialog</c>).
 /// </summary>
 /// <remarks>
