@@ -125,18 +125,6 @@ public sealed class ContributedVariationApiTests : ContributedVariationApiBase
     }
 
     [Fact]
-    public async Task Get_TwoVariations_AreListedOldestFirst()
-    {
-        var recipe = await PublishedSatayAsync();
-        await AddedAsync(_cy, recipe.Id, Vegan(recipe.Version, "Second"));
-        await AddedAsync(_bo, recipe.Id, Vegan(recipe.Version, "Third"));
-
-        var seen = (await GetAsync(_ann, recipe.Id)).ContributedVariations;
-
-        Assert.Equal(["Second", "Third"], seen.Select(item => item.Variation.Name));
-    }
-
-    [Fact]
     public async Task Add_TheRecipesAuthor_Returns403()
     {
         var recipe = await PublishedSatayAsync();

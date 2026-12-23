@@ -55,6 +55,18 @@ public sealed class ShoppingVariationTests
     }
 
     [Fact]
+    public void Resolve_NoVariation_OpensTheSameContributedVariationAsTheRecipePage()
+    {
+        // A recipe the week plan put on the list carries no variation, so the list follows the rules, as the page does.
+        var contributed = new ContributedVariation(5, "Bo", false, false, false,
+            FoodKit.Variation("Bo's vegan", VariationCode.Vegan, [Replace(2, Mushroom), LeaveOut(1)]), []);
+        var recipe = Recipe() with { ContributedVariations = [contributed] };
+
+        Assert.Equal((-5, false), ShoppingVariation.Resolve(new ShoppingPick(1, 4), recipe, Rules(diet: DietLevel.Vegan), "en"));
+        Assert.Equal((RecipeVariations.Original, false), ShoppingVariation.Resolve(new ShoppingPick(1, 4), recipe, FoodRules.None, "en"));
+    }
+
+    [Fact]
     public void Resolve_Original_StaysTheOriginal_WhateverTheRules()
     {
         var pick = new ShoppingPick(1, 4, RecipeVariations.Original);

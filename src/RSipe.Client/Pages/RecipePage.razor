@@ -210,7 +210,7 @@ else
             <div class="no-print" role="status">
                 @if (_shownForRules && _applied?.VariationName is { } shownName)
                 {
-                    <p class="note food-shown-as"><NameInSentence Sentence="@Food["ShownAs", NameInSentence.Mark]" Name="@shownName" Lang="@VariationLang" /></p>
+                    <p class="note food-shown-as"><NameInSentence Sentence="@ShownAsSentence" Name="@shownName" Lang="@VariationLang" /></p>
                 }
             </div>
             @if (_steps is { Count: > 0 })

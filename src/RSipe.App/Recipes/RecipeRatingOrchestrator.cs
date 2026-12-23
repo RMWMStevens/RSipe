@@ -43,6 +43,22 @@ public sealed class RecipeRatingOrchestrator(RSipeDbContext database, TimeProvid
     }
 
     /// <summary>
+    /// The ratings given with each contributed variation of the recipe, by the variation's id, as the average of
+    /// Would make again (one decimal, as elsewhere) and the count; <see langword="null"/> when there are none.
+    /// A rating on the original or an author's variation has no contributed variation and counts for none.
+    /// </summary>
+    internal static async Task<IReadOnlyDictionary<int, (double Average, int Count)>?> ReadByContributionAsync(RSipeDbContext database, int recipeId, CancellationToken cancellationToken)
+    {
+        var rows = await database.RecipeRatings.AsNoTracking()
+            .Where(rating => rating.RecipeId == recipeId && rating.ContributedVariationId != null)
+            .Select(rating => new { rating.ContributedVariationId, rating.WouldMakeAgain })
+            .ToListAsync(cancellationToken);
+        return rows.Count == 0 ? null : rows
+            .GroupBy(row => row.ContributedVariationId!.Value)
+            .ToDictionary(group => group.Key, group => (RecipeRatingRules.Average(group.Sum(row => row.WouldMakeAgain), group.Count())!.Value, group.Count()));
+    }
+
+    /// <summary>
     /// Counts the ratings of <paramref name="recipes"/> again into <see cref="Recipe.RatingCount"/> and
     /// <see cref="Recipe.RatingSum"/>, which the list reads. Call it in every transaction that writes or deletes ratings.
     /// </summary>
