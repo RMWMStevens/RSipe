@@ -168,7 +168,7 @@ public sealed class RecipeSorterTests
     }
 
     [Fact]
-    public void Suggested_The4WeeksBoundary_AnExacly28DaysOldMealStillCountsAsLately()
+    public void Suggested_The4WeeksBoundary_AnExactly28DaysOldMealStillCountsAsLately()
     {
         RecipeSummary[] recipes = [Eaten(1, 28), Eaten(2, 29)];
 
