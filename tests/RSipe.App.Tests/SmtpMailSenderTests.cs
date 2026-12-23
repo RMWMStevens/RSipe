@@ -67,19 +67,23 @@ public sealed class SmtpMailSenderTests
     [Fact]
     public async Task Send_NoAddressAnswers_TheAddressesShareTheTryBudget()
     {
-        // One address would get 10 s on its own; the try's budget of 300 ms caps it, so two tries
-        // plus the pause stay far under the 20 s that two uncapped addresses would take.
-        var script = new Script { Addresses = [V4A] };
-        script.ConnectOutcomes.Enqueue(new ConnectOutcome(Fault: null, Silent: true));
-        script.ConnectOutcomes.Enqueue(new ConnectOutcome(Fault: null, Silent: true));
-        var (sender, _) = NewSender(script, stepTimeout: TimeSpan.FromMilliseconds(300), addressTimeout: TimeSpan.FromSeconds(10), retryDelay: TimeSpan.FromMilliseconds(50));
+        // Four silent addresses at 200 ms each would take 800 ms per try on their own budgets. The
+        // try's 300 ms is shared, so each try ends after about 300 ms, having tried only some of them.
+        var script = new Script { Addresses = [V6A, V6B, V4A, V4B] };
+        for (var i = 0; i < 8; i++)
+        {
+            script.ConnectOutcomes.Enqueue(new ConnectOutcome(Fault: null, Silent: true));
+        }
+        var (sender, _) = NewSender(script, stepTimeout: TimeSpan.FromMilliseconds(300), addressTimeout: TimeSpan.FromMilliseconds(200), retryDelay: TimeSpan.FromMilliseconds(50));
         var watch = System.Diagnostics.Stopwatch.StartNew();
 
         var exception = await Assert.ThrowsAsync<MailSendException>(() => sender.SendAsync(Mail, Token));
 
         Assert.Equal("The mail could not be sent: the connection timed out (step connect, attempt 2 of 2).", exception.Message);
-        Assert.Equal(2, script.ConnectCalls.Count);
-        Assert.InRange(watch.Elapsed, TimeSpan.FromMilliseconds(400), TimeSpan.FromSeconds(5));
+        // Not every address was tried in each try (that would be 8 calls), and the two tries plus the
+        // pause stay near two times 300 ms, not 800 ms each.
+        Assert.InRange(script.ConnectCalls.Count, 2, 7);
+        Assert.InRange(watch.Elapsed, TimeSpan.FromMilliseconds(550), TimeSpan.FromMilliseconds(1500));
     }
 
     [Fact]
