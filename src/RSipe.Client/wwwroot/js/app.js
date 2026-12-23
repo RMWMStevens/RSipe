@@ -358,13 +358,33 @@
 
         style.setProperty('--keyboard', `${Math.max(0, Math.round(window.innerHeight - viewport.height - viewport.offsetTop))}px`);
         style.setProperty('--visible', `${Math.round(viewport.height)}px`);
-        const active = document.activeElement;
-        if (resized && active?.closest?.('.sheet')) {
-            active.scrollIntoView({ block: 'nearest' });
+        if (resized) {
+            reveal(document.activeElement);
         }
     }
     viewport?.addEventListener('resize', () => followKeyboard(true));
     viewport?.addEventListener('scroll', () => followKeyboard(false));
+
+    // A field with suggestions goes to the top of the sheet's body, its label first, so its list shows under it,
+    // above the keyboard. Only the body scrolls: scrollIntoView would also move the sheet's title off the screen.
+    function reveal(field) {
+        const body = field?.closest?.('.sheet-body');
+        if (!body) {
+            return;
+        }
+
+        if (field.matches('[role="combobox"]')) {
+            body.scrollTop += (field.labels[0] ?? field).getBoundingClientRect().top - body.getBoundingClientRect().top;
+        } else {
+            field.scrollIntoView({ block: 'nearest' });
+        }
+    }
+    // A frame later: the list is on the page only then.
+    document.addEventListener('input', event => {
+        if (event.target?.matches?.('[role="combobox"]')) {
+            window.requestAnimationFrame(() => reveal(event.target));
+        }
+    });
 
     // The history trail: each entry this page pushes keeps the address of the entry before it in its state
     // (rsipePrevious, next to Blazor's own fields), so a back button can tell when the entry before is its own
