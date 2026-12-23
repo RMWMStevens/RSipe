@@ -46,7 +46,7 @@ public static class NavigationHistory
     }
 
     /// <summary>
-    /// Leaves the import page for the start screen after photos were sent. When the entry before is the empty New recipe page
+    /// Leaves the import page for the start screen after photos or a text were sent. When the entry before is the empty New recipe page
     /// (Home, New recipe, Import), it goes back to it and the start screen takes its place, so Back never shows that page: the
     /// start screen is then in the history twice. Else the same as <see cref="BackOrTo"/> the start screen.
     /// </summary>

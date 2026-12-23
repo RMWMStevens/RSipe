@@ -2,8 +2,8 @@ namespace RSipe.Lib.Import;
 
 /// <summary>
 /// A recipe as a page or a text gave it, before any line is read: names and numbers as found, each
-/// ingredient as one line of text. The server returns it for a link; the browser builds it from pasted
-/// text. <see cref="ImportDraftBuilder"/> turns it into a draft.
+/// ingredient as one line of text. The server returns it for a link; the browser, the AI reader and the
+/// server's parser build it from pasted text. <see cref="ImportDraftBuilder"/> turns it into a draft.
 /// </summary>
 /// <param name="Name">The recipe's name; empty when none was found.</param>
 /// <param name="Description">The recipe's short text, or <see langword="null"/>.</param>

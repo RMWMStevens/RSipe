@@ -72,9 +72,9 @@ The [correction page](translation-corrections.md) is one entry on the recipe, op
 
 ## Import
 
-After an import from a link or text the new recipe page replaces the Import page, so Back from it goes to the page before Import (`BackOrReplace("recipes/new")`: back when the entry before is the New recipe page, else replace). Import opened by its address has no such entry, and is replaced.
+After an import from a link, or a pasted text the device read (no job was made), the new recipe page replaces the Import page, so Back from it goes to the page before Import (`BackOrReplace("recipes/new")`: back when the entry before is the New recipe page, else replace). Import opened by its address has no such entry, and is replaced.
 
-A photo import goes to Home once the photos are sent (`LeavePhotoImportAsync`, [record 22](../decisions/20261210-navigation.md#22-does-back-still-show-the-empty-new-recipe-page-after-a-photo-import)):
+A photo import and a text import that became a job go to Home once the photos or the text are sent (`LeavePhotoImportAsync`, [record 22](../decisions/20261210-navigation.md#22-does-back-still-show-the-empty-new-recipe-page-after-a-photo-import)):
 
 | The entry before Import | The move | Back on Home then goes to |
 |---|---|---|

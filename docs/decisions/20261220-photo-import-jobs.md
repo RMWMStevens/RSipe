@@ -116,7 +116,7 @@ Source: the feature "Photo import in the background with Home cards, up to 3 pho
 
 **Why:** the user waits either way. **Undo:** cheap.
 
-**Wording changed** (2026-12-21, [PR 165 (Retitle the failed photo import push)](https://github.com/RMWMStevens/RSipe/pull/165)): the push title is "Photo import failed" ("Foto-import mislukt"), because Chrome showed "Possible spam" in place of "Recipe could not be read". The decision to push also on a failed read stands.
+**Wording changed** (2026-12-21, [PR 165 (Retitle the failed photo import push)](https://github.com/RMWMStevens/RSipe/pull/165)): the push title is "Photo import failed" ("Foto-import mislukt"), because Chrome showed "Possible spam" in place of "Recipe could not be read". The decision to push also on a failed read stands. Since 2026-12-23 the title is "Import failed" ("Import mislukt"), for photo and text jobs alike ([record 14](#14-does-a-pasted-text-also-wait-on-home)).
 
 ## 12. What does the push say when "Pick the photos again" does not help?
 

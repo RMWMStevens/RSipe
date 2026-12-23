@@ -19,7 +19,7 @@ Under `Mistral` ([translations details](translations-details.md#the-provider) li
 |---|---|---|
 | `Mistral:ApiKey` | none | Turns translations and AI import on |
 | `Mistral:ImportReasoningEffort` | `low` | `reasoning_effort` of an import. In the Flash test `low`, `high` and the default made the same kind of word errors; `low` took 71 s against 140 s. Blank sends none |
-| `Mistral:ImportTimeoutSeconds` | 120 | One import read, of photos or of pasted text. Both run as background jobs that no request waits for, so Apache's `ProxyTimeout` of 30 s (`deploy/rsipe-com-ssl.conf`) does not apply. A stained page took 71 s in the Flash test (2026-12-20); three photos or a long text may take longer. A read past 120 s ends the job with "The AI took too long" |
+| `Mistral:ImportTimeoutSeconds` | 120 | One import read, of photos or of pasted text. Both run as background jobs that no request waits for, so Apache's `ProxyTimeout` of 30 s (`deploy/rsipe-com-ssl.conf`) does not apply. A stained page took 71 s in the Flash test (2026-12-20); three photos or a long text may take longer. A photo read past 120 s ends the job with "The AI took too long"; a text job ends as done with the parser's recipe ([Import jobs](import-jobs.md)) |
 
 ## The answer key
 
