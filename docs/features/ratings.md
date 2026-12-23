@@ -23,5 +23,5 @@ A member rates a published recipe with four rows of 1 to 5 stars: Would make aga
 
 ## Files
 
-- `src/RSipe.DAL/Entities/RecipeRating.cs`, `src/RSipe.App/Recipes/RecipeRatingOrchestrator.cs`, `src/RSipe.Lib/Recipes/RecipeRatingSave.cs`, `RecipeRatingStar.cs`, `RecipeRatingsView.cs`, `RecipeRatingRules.cs`, `src/RSipe.Client/Components/RecipeRatingSection.razor`, `StarIcon.razor`, `RatingNumber.razor`, `src/RSipe.Client/Resources/RatingStrings.resx` and `.nl.resx`
+- `src/RSipe.DAL/Entities/RecipeRating.cs`, `src/RSipe.App/Recipes/RecipeRatingOrchestrator.cs`, `src/RSipe.Lib/Recipes/RecipeRatingSave.cs`, `MemberRating.cs`, `RecipeRatingsView.cs`, `RecipeRatingRules.cs`, `src/RSipe.Client/Components/RecipeRatingSection.razor`, `StarIcon.razor`, `RatingNumber.razor`, `src/RSipe.Client/Resources/RatingStrings.resx` and `.nl.resx`
 - Tests: `tests/RSipe.App.Tests/RecipeRatingApiTests.cs`, `RecipeRatingMarkupTests.cs`, `RecipeRatingMigrationTests.cs`, `tests/RSipe.Lib.Tests/Recipes/RecipeRatingRulesTests.cs`, `RecipeSorterTests.cs`, `RecipeListTextTests.cs`, and `LeaveTests.cs`, `OfflineActionsMarkupTests.cs`

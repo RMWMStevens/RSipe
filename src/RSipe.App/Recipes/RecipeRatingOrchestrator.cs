@@ -38,7 +38,7 @@ public sealed class RecipeRatingOrchestrator(RSipeDbContext database, TimeProvid
             [
                 .. rows.Where(row => row.UserId == me)
                     .Concat(others)
-                    .Select(row => new RecipeRatingStar(row.UserId == me ? null : row.DisplayName, row.WouldMakeAgain, row.Taste, row.TimeRight, row.Ease)),
+                    .Select(row => new MemberRating(row.UserId == me ? null : row.DisplayName, row.WouldMakeAgain, row.Taste, row.TimeRight, row.Ease)),
             ]);
     }
 

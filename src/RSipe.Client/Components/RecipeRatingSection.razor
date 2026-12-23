@@ -124,7 +124,7 @@
     [Parameter]
     public EventCallback<RecipeRatingsView?> OnChanged { get; set; }
 
-    private RecipeRatingStar? Own => Ratings?.Stars.FirstOrDefault(star => star.By is null);
+    private MemberRating? Own => Ratings?.Stars.FirstOrDefault(star => star.By is null);
 
     private bool Off => _busy || Api.IsUnreachable;
 
@@ -144,7 +144,7 @@
     ];
 
     // The stars of the people in the member's groups that filled this row: "Anna 5, Ben 3".
-    private string? OthersText(Func<RecipeRatingStar, int?> row)
+    private string? OthersText(Func<MemberRating, int?> row)
     {
         var others = Ratings?.Stars.Where(star => star.By is not null && row(star) is not null).Select(star => $"{star.By} {row(star)}").ToList();
         return others is { Count: > 0 } ? string.Join(", ", others) : null;

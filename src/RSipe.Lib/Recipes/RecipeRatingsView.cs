@@ -14,4 +14,4 @@ public sealed record RecipeRatingsView(
     double? TasteAverage,
     double? TimeRightAverage,
     double? EaseAverage,
-    IReadOnlyList<RecipeRatingStar> Stars);
+    IReadOnlyList<MemberRating> Stars);
