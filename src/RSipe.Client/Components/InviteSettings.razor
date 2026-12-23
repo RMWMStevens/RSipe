@@ -3,25 +3,26 @@
 @inject IStringLocalizer<WeekStrings> Words
 @inject ILogger<InviteSettings> Logger
 
-@* The group invitation notices of this device, on the Settings page: off or on, apart from the freezer reminder
-   (ReminderSettings.razor). The work is in js/push.js. Docs: docs/features/group-invitation-notices.md. *@
+@* One kind of notices of this device, on the Settings page: the group invitations, or with JoinRequests the admin's
+   requests to join. Each is off or on, apart from the other and from the freezer reminder (ReminderSettings.razor). The
+   work is in js/push.js. Docs: docs/features/group-invitation-notices.md, docs/features/join-requests.md. *@
 
 @if (_loaded)
 {
     <div class="set-row">
         @if (_unsupported)
         {
-            <span class="set-title">@Text["InviteNoticeTitle"]</span>
+            <span class="set-title">@Text[TitleKey]</span>
             <p class="note">@Text["InviteNoticeUnsupported"]</p>
         }
         else
         {
             <label class="set-switch">
                 <span>
-                    <span id="invite-title" class="set-title">@Text["InviteNoticeTitle"]</span>
-                    <span id="invite-help" class="note">@Text["InviteNoticeHelp"]</span>
+                    <span id="@(Id)-title" class="set-title">@Text[TitleKey]</span>
+                    <span id="@(Id)-help" class="note">@Text[JoinRequests ? "JoinNoticeHelp" : "InviteNoticeHelp"]</span>
                 </span>
-                <input type="checkbox" role="switch" aria-labelledby="invite-title" aria-describedby="invite-help" checked="@_on" aria-disabled="@(_busy ? "true" : null)" @onchange="ToggleAsync" />
+                <input type="checkbox" role="switch" aria-labelledby="@(Id)-title" aria-describedby="@(Id)-help" checked="@_on" aria-disabled="@(_busy ? "true" : null)" @onchange="ToggleAsync" />
             </label>
         }
         <p class="note" role="status">@_status</p>
@@ -40,6 +41,14 @@
     private string? _status;
     private string? _problem;
 
+    /// <summary>The switch for requests to join, which only the admin gets; else the one for group invitations.</summary>
+    [Parameter]
+    public bool JoinRequests { get; set; }
+
+    private string Id => JoinRequests ? "request" : "invite";
+
+    private string TitleKey => JoinRequests ? "JoinNoticeTitle" : "InviteNoticeTitle";
+
     // The Settings page draws this after its first render, so no start waits for the script.
     protected override async Task OnAfterRenderAsync(bool firstRender)
     {
@@ -51,7 +60,7 @@
         try
         {
             await ReminderScript.LoadAsync();
-            Show(await ReminderScript.InvitesStateAsync());
+            Show(await (JoinRequests ? ReminderScript.RequestsStateAsync() : ReminderScript.InvitesStateAsync()));
         }
         catch (ScriptException exception)
         {
@@ -87,7 +96,14 @@
         try
         {
             // The call runs before the first await, so the tap still counts when the browser asks for the permission.
-            result = await (wanted ? ReminderScript.TurnInvitesOnAsync() : ReminderScript.TurnInvitesOffAsync());
+            var turn = (JoinRequests, wanted) switch
+            {
+                (true, true) => ReminderScript.TurnRequestsOnAsync(),
+                (true, false) => ReminderScript.TurnRequestsOffAsync(),
+                (false, true) => ReminderScript.TurnInvitesOnAsync(),
+                (false, false) => ReminderScript.TurnInvitesOffAsync(),
+            };
+            result = await turn;
         }
         catch (ScriptException exception)
         {
@@ -108,8 +124,8 @@
         };
         _status = result switch
         {
-            "on" => Text["InviteNoticeIsOn"].Value,
-            "off" when !wanted => Text["InviteNoticeIsOff"].Value,
+            "on" => Text[JoinRequests ? "JoinNoticeIsOn" : "InviteNoticeIsOn"].Value,
+            "off" when !wanted => Text[JoinRequests ? "JoinNoticeIsOff" : "InviteNoticeIsOff"].Value,
             _ => null,
         };
     }

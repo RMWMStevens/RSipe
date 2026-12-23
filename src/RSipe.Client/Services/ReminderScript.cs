@@ -47,4 +47,16 @@ internal static partial class ReminderScript
     /// <summary>Returns <c>off</c> or <c>failed</c>.</summary>
     [JSImport("turnInvitesOff", Module)]
     public static partial Task<string> TurnInvitesOffAsync();
+
+    /// <summary>The admin's notices about requests to join, with the answers of <see cref="InvitesStateAsync"/>.</summary>
+    [JSImport("requestsState", Module)]
+    public static partial Task<string> RequestsStateAsync();
+
+    /// <summary>Call it from a tap. Returns <c>on</c>, <c>off</c>, <c>denied</c> or <c>failed</c>.</summary>
+    [JSImport("turnRequestsOn", Module)]
+    public static partial Task<string> TurnRequestsOnAsync();
+
+    /// <summary>Returns <c>off</c> or <c>failed</c>.</summary>
+    [JSImport("turnRequestsOff", Module)]
+    public static partial Task<string> TurnRequestsOffAsync();
 }

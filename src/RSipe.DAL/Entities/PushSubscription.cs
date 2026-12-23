@@ -32,6 +32,9 @@ public sealed class PushSubscription
     /// <summary>Whether the device gets a notification when someone invites the member to a group.</summary>
     public bool Invites { get; set; }
 
+    /// <summary>Whether the device gets a notification about a new request to join. Only an admin's device gets one.</summary>
+    public bool JoinRequests { get; set; }
+
     /// <summary>"nl" or "en".</summary>
     public string Language { get; set; } = "";
 

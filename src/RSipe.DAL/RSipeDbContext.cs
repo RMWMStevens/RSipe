@@ -31,6 +31,8 @@ public sealed class RSipeDbContext(DbContextOptions<RSipeDbContext> options) : D
 
     public DbSet<Invite> Invites => Set<Invite>();
 
+    public DbSet<JoinRequest> JoinRequests => Set<JoinRequest>();
+
     public DbSet<SignInCode> SignInCodes => Set<SignInCode>();
 
     public DbSet<Session> Sessions => Set<Session>();
@@ -103,6 +105,15 @@ public sealed class RSipeDbContext(DbContextOptions<RSipeDbContext> options) : D
             invite.HasIndex(i => i.Email).IsUnique().HasFilter("\"UserId\" IS NULL");
             invite.HasOne<User>().WithMany().HasForeignKey(i => i.InvitedById).OnDelete(DeleteBehavior.Restrict);
             invite.HasOne<User>().WithMany().HasForeignKey(i => i.UserId).OnDelete(DeleteBehavior.Restrict);
+        });
+
+        modelBuilder.Entity<JoinRequest>(request =>
+        {
+            request.Property(r => r.Name).HasMaxLength(SignInRules.NameMax);
+            request.Property(r => r.Email).HasMaxLength(EmailAddress.MaxLength);
+            request.Property(r => r.Note).HasMaxLength(JoinRequestRules.NoteMax);
+            // One waiting request per address, also when two arrive at once.
+            request.HasIndex(r => r.Email).IsUnique();
         });
 
         modelBuilder.Entity<SignInCode>(code =>

@@ -31,4 +31,8 @@ public static class AccountText
     public static string ShortDate(DateTime utc) => ShortDate(BrowserToday.DayAt(utc));
 
     private static string ShortDate(DateOnly day) => day.ToString("d MMM", CultureInfo.CurrentCulture);
+
+    /// <summary>"1 request" or "3 requests", for the requests to join that wait.</summary>
+    public static string JoinRequests(IStringLocalizer<Strings> text, int count) =>
+        count == 1 ? text["JoinRequestOne"] : text["JoinRequestMany", count];
 }

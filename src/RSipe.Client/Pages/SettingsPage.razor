@@ -111,6 +111,10 @@ else if (_started)
         <OfflineGate Remove="true" Inline="true">
             <ReminderSettings />
             <InviteSettings />
+            @if (Account.IsAdmin)
+            {
+                <InviteSettings JoinRequests="true" />
+            }
         </OfflineGate>
     </div>
 }

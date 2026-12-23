@@ -21,4 +21,11 @@ public static class AccountPaths
     public static string SendInvite(int id) => $"{Invites}/{id}/send";
 
     public static string Member(int id) => $"{People}/members/{id}";
+
+    /// <summary>Open to anyone: a request to join.</summary>
+    public const string JoinRequests = "/api/v1/join-requests";
+
+    public static string JoinRequest(int id) => $"{People}/requests/{id}";
+
+    public static string ApproveJoinRequest(int id) => $"{People}/requests/{id}/approve";
 }

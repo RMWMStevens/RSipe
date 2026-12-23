@@ -16,6 +16,7 @@
     --on-fill: #ffffff;
     --selected: #dde8fb;
     --frame: #15181d;
+    --error: #b3261e;
     --lift: 0 1px 2px rgba(20, 30, 50, 0.06), 0 2px 8px rgba(20, 30, 50, 0.05);
     font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
     line-height: 1.5;
@@ -36,6 +37,7 @@
         --on-fill: #ffffff;
         --selected: #1f3153;
         --frame: #3a404b;
+        --error: #ffb4ab;
         --lift: none;
     }
 }
@@ -431,9 +433,125 @@ header {
     margin-bottom: 0.5rem;
 }
 
+/* ---- Asking for an invite. js/join.js sets data-join on <html>: without it, the form and its link stay hidden. ---- */
+
+.join,
+.join-on,
+[data-join] .join-off,
+.join [hidden] {
+    display: none;
+}
+
+[data-join] .join {
+    display: block;
+}
+
+[data-join] .join-on {
+    display: inline;
+}
+
+.join {
+    box-sizing: border-box;
+    max-width: 34rem;
+    margin: 4rem auto 0;
+    padding: 1.5rem;
+    border-radius: 1.25rem;
+    background: var(--panel);
+    box-shadow: var(--lift);
+}
+
+.join h2 {
+    font-size: 1.5rem;
+}
+
+.join h2 + p {
+    margin-top: 0.5rem;
+}
+
+.join form {
+    display: flex;
+    flex-direction: column;
+    gap: 1.125rem;
+    margin-top: 1.25rem;
+}
+
+.join label {
+    display: block;
+    margin-bottom: 0.375rem;
+    font-weight: 600;
+}
+
+.join label span {
+    font-weight: 400;
+    color: var(--muted);
+}
+
+.join input,
+.join textarea {
+    box-sizing: border-box;
+    width: 100%;
+    min-height: 3rem;
+    padding: 0.625rem 0.875rem;
+    border: 1px solid var(--muted);
+    border-radius: 0.75rem;
+    background: var(--bg);
+    color: var(--text);
+    font: inherit;
+}
+
+.join textarea {
+    min-height: 6rem;
+    resize: vertical;
+}
+
+.join :is(input, textarea):focus-visible {
+    outline: 3px solid var(--text);
+    outline-offset: 2px;
+}
+
+.join [aria-invalid="true"] {
+    border: 2px solid var(--error);
+}
+
+.join .hint {
+    margin-top: 0.375rem;
+    color: var(--muted);
+}
+
+/* An icon and words, so it shows without colour too. */
+.join .error {
+    display: flex;
+    align-items: flex-start;
+    gap: 0.5rem;
+    margin-top: 0.375rem;
+    color: var(--error);
+    font-weight: 600;
+}
+
+.join .error svg {
+    flex: none;
+    width: 1.25rem;
+    height: 1.25rem;
+    margin-top: 0.125rem;
+}
+
+.join .button {
+    max-width: none;
+}
+
+/* Out of sight, not "display: none": a script that fills every field must still find it. */
+.join-trap {
+    position: absolute;
+    left: -200vw;
+}
+
 @media (min-width: 56rem) {
     body {
         padding-top: 4rem;
+    }
+
+    .join {
+        margin-top: 6rem;
     }
 
     .hero {

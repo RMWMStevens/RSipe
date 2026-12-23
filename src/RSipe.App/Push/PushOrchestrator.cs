@@ -54,6 +54,7 @@ public sealed class PushOrchestrator(RSipeDbContext database, IPushSender sender
         kept.Auth = request.Auth;
         kept.Minutes = request.Minutes ?? PushRules.NoReminder;
         kept.Invites = request.Invites;
+        kept.JoinRequests = request.JoinRequests;
         kept.Language = request.Language;
         kept.CheckedOn = checkedOn;
         // The app renews the subscription at each start, so two calls of one device can cross: the first one stands.
@@ -103,9 +104,9 @@ public sealed class PushOrchestrator(RSipeDbContext database, IPushSender sender
 
     /// <summary>
     /// Sends each of the devices its own message, and logs the outcome with <paramref name="notice"/> naming the push.
-    /// A device whose push fails is logged and the others still get theirs.
+    /// A device whose push fails is logged and the others still get theirs. Returns how many pushes a push service took.
     /// </summary>
-    public async Task SendToAllAsync(
+    public async Task<int> SendToAllAsync(
         IReadOnlyList<PushSubscription> devices,
         Func<string, PushMessage> messageFor,
         TimeSpan timeToLive,
@@ -113,12 +114,18 @@ public sealed class PushOrchestrator(RSipeDbContext database, IPushSender sender
         CancellationToken cancellationToken)
     {
         var keys = await KeysAsync(cancellationToken);
+        var taken = 0;
         foreach (var device in devices)
         {
             var payload = JsonSerializer.SerializeToUtf8Bytes(messageFor(device.Language), PushMessageJsonContext.Default.PushMessage);
             try
             {
                 var outcome = await SendToAsync(device, keys, payload, timeToLive, cancellationToken);
+                if (outcome == PushOutcome.Sent)
+                {
+                    taken++;
+                }
+
                 if (outcome != PushOutcome.Gone)
                 {
                     logger.LogInformation("{Notice} to subscription {SubscriptionId}: {Outcome}", notice, device.Id, outcome);
@@ -129,6 +136,8 @@ public sealed class PushOrchestrator(RSipeDbContext database, IPushSender sender
                 logger.LogError(exception, "{Notice} to subscription {SubscriptionId} failed", notice, device.Id);
             }
         }
+
+        return taken;
     }
 
     private Task<VapidKeys?> ReadKeysAsync(CancellationToken cancellationToken) =>

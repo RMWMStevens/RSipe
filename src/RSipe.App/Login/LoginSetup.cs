@@ -1,4 +1,5 @@
 using Microsoft.AspNetCore.Authentication;
+using RSipe.App.JoinRequests;
 using RSipe.App.Security;
 using RSipe.Lib.Mail;
 using RSipe.Providers.Email;
@@ -59,6 +60,7 @@ public static class LoginSetup
         services.AddScoped<Sessions>();
         services.AddScoped<SignInOrchestrator>();
         services.AddScoped<AccountOrchestrator>();
+        services.AddJoinRequests();
 
         var authentication = services.AddAuthentication(local ? ChooseScheme : Sessions.Scheme)
             .AddScheme<AuthenticationSchemeOptions, SessionAuthenticationHandler>(Sessions.Scheme, configureOptions: null);

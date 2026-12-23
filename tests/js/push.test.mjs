@@ -86,7 +86,7 @@ test('turning on asks first, subscribes with the server key and sends the time a
     assert.equal(values.get('rsipe.reminder'), '1200');
     assert.deepEqual(did.calls.map(call => `${call.method} ${call.path}`), ['GET /api/v1/push/key', 'PUT /api/v1/push/subscription']);
     assert.deepEqual(did.calls[1].body, {
-        endpoint: 'https://fcm.googleapis.com/fcm/send/synthetic', p256dh: 'p', auth: 'a', minutes: 1200, invites: false, language: 'nl',
+        endpoint: 'https://fcm.googleapis.com/fcm/send/synthetic', p256dh: 'p', auth: 'a', minutes: 1200, invites: false, joinRequests: false, language: 'nl',
     });
 });
 
@@ -100,7 +100,7 @@ test('the invitation notices are saved with no reminder time, and the reminder s
     assert.equal(values.get('rsipe.reminder'), undefined);
     assert.equal(did.calls[1].method, 'PUT');
     assert.deepEqual(did.calls[1].body, {
-        endpoint: 'https://fcm.googleapis.com/fcm/send/synthetic', p256dh: 'p', auth: 'a', minutes: null, invites: true, language: 'nl',
+        endpoint: 'https://fcm.googleapis.com/fcm/send/synthetic', p256dh: 'p', auth: 'a', minutes: null, invites: true, joinRequests: false, language: 'nl',
     });
     assert.equal(await push.state(), 'off');
     assert.equal(await push.invitesState(), 'on');
@@ -142,6 +142,26 @@ test('the subscription is removed only when both are off', async () => {
     assert.equal(did.calls[0].method, 'DELETE');
     assert.equal(did.unsubscribed, 1);
     assert.equal(values.get('rsipe.invites'), '');
+});
+
+test('the join request notices are saved and keep the subscription on their own', async () => {
+    const { did, values } = browser({ stored: { 'rsipe.invites': '1' }, subscribedKey: serverKey });
+
+    assert.equal(await push.turnRequestsOn(), 'on');
+    assert.deepEqual([did.calls[1].body.invites, did.calls[1].body.joinRequests], [true, true]);
+    assert.equal(values.get('rsipe.requests'), '1');
+
+    did.calls.length = 0;
+    assert.equal(await push.turnInvitesOff(), 'off');
+    assert.deepEqual([did.calls[1].body.invites, did.calls[1].body.joinRequests], [false, true]);
+    assert.equal(did.unsubscribed, 0);
+    assert.equal(await push.requestsState(), 'on');
+
+    did.calls.length = 0;
+    assert.equal(await push.turnRequestsOff(), 'off');
+    assert.equal(did.calls[0].method, 'DELETE');
+    assert.equal(did.unsubscribed, 1);
+    assert.equal(values.get('rsipe.requests'), '');
 });
 
 test('turning the invitation notices off that removes nothing keeps them on', async () => {

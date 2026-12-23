@@ -8,10 +8,13 @@
     const root = document.documentElement;
 
     // Opened as an installed app, for example from a Home Screen icon that saved this page. No view
-    // matches "installed", so no install steps show while /app/ loads.
+    // matches "installed", so no install steps show while /app/ loads. The sign-in screen's link to the
+    // form that asks for an invite stays on this page.
     if (window.matchMedia('(display-mode: standalone)').matches) {
         root.dataset.platform = 'installed';
-        window.location.replace(appPath);
+        if (window.location.hash !== '#join') {
+            window.location.replace(appPath);
+        }
         return;
     }
 

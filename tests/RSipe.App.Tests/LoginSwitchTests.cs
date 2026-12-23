@@ -24,6 +24,8 @@ public sealed class LoginSwitchTests
     [InlineData("DELETE", AccountPaths.Me)]
     [InlineData("GET", AccountPaths.People)]
     [InlineData("POST", AccountPaths.Invites)]
+    [InlineData("POST", AccountPaths.JoinRequests)]
+    [InlineData("DELETE", AccountPaths.People + "/requests/1")]
     public async Task LoginOff_LoginEndpointsDoNotExist(string method, string path)
     {
         await using var app = new AppFactory();

@@ -128,6 +128,22 @@ public sealed class PushApiTests : IAsyncLifetime
     }
 
     [Fact]
+    public async Task Put_JoinRequests_IsSavedApartFromTheOtherTwo()
+    {
+        await _mia.SubscribeAsync(Subscription(minutes: null, joinRequests: true));
+        var only = Assert.Single(await RowsAsync());
+        Assert.Equal((PushRules.NoReminder, false, true), (only.Minutes, only.Invites, only.JoinRequests));
+
+        await _mia.SubscribeAsync(Subscription(invites: true, joinRequests: true));
+        var all = Assert.Single(await RowsAsync());
+        Assert.Equal((PushRules.DefaultMinutes, true, true), (all.Minutes, all.Invites, all.JoinRequests));
+
+        await _mia.SubscribeAsync(InviteSubscription());
+        var off = Assert.Single(await RowsAsync());
+        Assert.False(off.JoinRequests);
+    }
+
+    [Fact]
     public async Task Put_WithNeitherPurpose_Returns400_AndStoresNothing()
     {
         var response = await _mia.PutSubscriptionAsync(Subscription(minutes: null, invites: false));

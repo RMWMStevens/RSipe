@@ -12,8 +12,9 @@ public sealed class SecurityTests(AppFactory factory) : IClassFixture<AppFactory
     private static CancellationToken Token => TestContext.Current.CancellationToken;
 
     [Theory]
-    [InlineData("/", SecurityHeadersMiddleware.PageContentSecurityPolicy)]
-    [InlineData("/index.html", SecurityHeadersMiddleware.PageContentSecurityPolicy)]
+    [InlineData("/", SecurityHeadersMiddleware.LandingContentSecurityPolicy)]
+    [InlineData("/index.html", SecurityHeadersMiddleware.LandingContentSecurityPolicy)]
+    [InlineData("/index.nl.html", SecurityHeadersMiddleware.LandingContentSecurityPolicy)]
     [InlineData("/css/landing.css", SecurityHeadersMiddleware.PageContentSecurityPolicy)]
     [InlineData("/js/landing.js", SecurityHeadersMiddleware.PageContentSecurityPolicy)]
     [InlineData("/does-not-exist", SecurityHeadersMiddleware.PageContentSecurityPolicy)]
@@ -81,6 +82,8 @@ public sealed class SecurityTests(AppFactory factory) : IClassFixture<AppFactory
             "default-src 'none'; script-src 'self'; worker-src 'self'; manifest-src 'self'; style-src 'self'; " +
             "img-src 'self'; font-src 'self'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'",
             SecurityHeadersMiddleware.PageContentSecurityPolicy);
+        // The landing page alone also sends its form to the site.
+        Assert.Equal(SecurityHeadersMiddleware.PageContentSecurityPolicy + "; connect-src 'self'", SecurityHeadersMiddleware.LandingContentSecurityPolicy);
     }
 
     // The editor shows a picked photo from a blob: address before it is uploaded; nothing else in the policies allows blob:.

@@ -1,0 +1,37 @@
+using RSipe.App.Tests.Support;
+
+namespace RSipe.App.Tests;
+
+// The client's parts of the requests to join that have no logic of their own to test: where they show, and for whom.
+public sealed class JoinRequestMarkupTests
+{
+    private static readonly string Client = Path.Combine(Repository.Root(), "src", "RSipe.Client");
+
+    [Fact]
+    public void SignInForm_LinksToTheForm()
+    {
+        Assert.Contains("<a href=\"/#join\">@Text[\"AskToJoin\"]</a>", Read("Components/SignInForm.razor"), StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public void Settings_ShowsTheSwitchToTheAdminOnly()
+    {
+        var settings = Read("Pages/SettingsPage.razor").ReplaceLineEndings("\n");
+
+        var admin = settings.IndexOf("@if (Account.IsAdmin)", StringComparison.Ordinal);
+        var component = settings.IndexOf("<InviteSettings JoinRequests=\"true\" />", StringComparison.Ordinal);
+        Assert.True(admin >= 0 && component > admin && component - admin < 60, "The switch is inside the admin's if.");
+    }
+
+    [Fact]
+    public void BadgeAndRow_ShowTheWaitingRequests()
+    {
+        var button = Read("Layout/AccountButton.razor");
+
+        Assert.Contains("Invitations.Count + Account.JoinRequests", button, StringComparison.Ordinal);
+        Assert.Contains("AccountText.JoinRequests(Text,", button, StringComparison.Ordinal);
+        Assert.Contains("AccountText.JoinRequests(Text, Account.JoinRequests)", Read("Pages/AccountPage.razor"), StringComparison.Ordinal);
+    }
+
+    private static string Read(string file) => File.ReadAllText(Path.Combine(Client, file));
+}

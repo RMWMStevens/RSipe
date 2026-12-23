@@ -8,6 +8,7 @@ public sealed class LandingPageTests(AppFactory factory) : IClassFixture<AppFact
     private const string Dutch = "Recepten voor familie en vrienden";
     private const string English = "Recipes for family and friends";
     private const string LandingScript = "<script src=\"/js/landing.js\"></script>";
+    private const string JoinScript = "<script src=\"/js/join.js\" defer></script>";
 
     private static CancellationToken Token => TestContext.Current.CancellationToken;
 
@@ -33,9 +34,38 @@ public sealed class LandingPageTests(AppFactory factory) : IClassFixture<AppFact
         Assert.Contains($"<html lang=\"{language}\">", html, StringComparison.Ordinal);
         Assert.Contains(language == "nl" ? Dutch : English, html, StringComparison.Ordinal);
         Assert.DoesNotContain(language == "nl" ? English : Dutch, html, StringComparison.Ordinal);
-        // One script, from the site: the page's CSP allows no inline script.
-        Assert.Equal(1, CountOf("<script", html));
+        // Two scripts, both from the site: the page's CSP allows no inline script. The form's script does not hold up the page.
+        Assert.Equal(2, CountOf("<script", html));
         Assert.Contains(LandingScript, html, StringComparison.Ordinal);
+        Assert.Contains(JoinScript, html, StringComparison.Ordinal);
+    }
+
+    // The request to join: its own section after "What it looks like", with a link to it at the top. Without the script
+    // css/landing.css hides both and keeps the sentence about asking. No input has a name, so a plain submit sends nothing.
+    [Theory]
+    [InlineData("nl-NL", "Vraag of je mee mag doen", "Vraag degene die RSipe voor je familie beheert")]
+    [InlineData("en-US", "Ask to join", "Ask the person who runs RSipe for your family")]
+    public async Task Root_HasTheFormToAskToJoin_AfterThePictures(string acceptLanguage, string ask, string withoutScript)
+    {
+        var html = await (await GetRootAsync(acceptLanguage)).Content.ReadAsStringAsync(Token);
+
+        Assert.Contains($"<a href=\"#join\">{ask}</a>", html, StringComparison.Ordinal);
+        Assert.Contains(withoutScript, html, StringComparison.Ordinal);
+        var section = html.IndexOf("<section class=\"join\" id=\"join\"", StringComparison.Ordinal);
+        Assert.True(section > html.IndexOf("class=\"features", StringComparison.Ordinal), "The form comes after the pictures.");
+        var form = html[section..html.IndexOf("</form>", section, StringComparison.Ordinal)];
+        Assert.Contains("novalidate", form, StringComparison.Ordinal);
+        Assert.DoesNotContain(" name=", form, StringComparison.Ordinal);
+        Assert.Contains("maxlength=\"80\"", form, StringComparison.Ordinal);
+        Assert.Contains("maxlength=\"300\"", form, StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public async Task Stylesheet_HidesTheFormWithoutItsScript()
+    {
+        var css = await factory.CreateClient().GetStringAsync(new Uri("/css/landing.css", UriKind.Relative), Token);
+
+        Assert.Contains(".join,\n.join-on,\n[data-join] .join-off,", css.ReplaceLineEndings("\n"), StringComparison.Ordinal);
     }
 
     [Theory]
@@ -113,7 +143,7 @@ public sealed class LandingPageTests(AppFactory factory) : IClassFixture<AppFact
         Assert.False(response.Headers.Contains("X-Robots-Tag"));
         Assert.Contains("Accept-Language", response.Headers.Vary);
         Assert.Contains("Accept-Encoding", response.Headers.Vary);
-        Assert.Equal(SecurityHeadersMiddleware.PageContentSecurityPolicy, Assert.Single(response.Headers.GetValues("Content-Security-Policy")));
+        Assert.Equal(SecurityHeadersMiddleware.LandingContentSecurityPolicy, Assert.Single(response.Headers.GetValues("Content-Security-Policy")));
     }
 
     [Fact]

@@ -184,6 +184,7 @@ public sealed class SessionTests : IAsyncLifetime
             ("POST", AccountPaths.Code),
             ("GET", AccountPaths.CodeStatusRoute),
             ("POST", AccountPaths.Verify),
+            ("POST", AccountPaths.JoinRequests),
             ("POST", ClientErrorEndpoints.Path),
             ("GET", DevelopmentSignIn.SignInPath),
             ("GET", DevelopmentSignIn.SignOutPath),
@@ -212,6 +213,8 @@ public sealed class SessionTests : IAsyncLifetime
     [InlineData("POST", "/api/v1/people/invites/1/send")]
     [InlineData("DELETE", "/api/v1/people/invites/1")]
     [InlineData("DELETE", "/api/v1/people/members/1")]
+    [InlineData("POST", "/api/v1/people/requests/1/approve")]
+    [InlineData("DELETE", "/api/v1/people/requests/1")]
     public async Task AdminEndpoints_Member_Returns403(string method, string path)
     {
         var client = _app.ClientWithSession(await _app.SignInAsync(Mia));

@@ -1,5 +1,6 @@
 using System.Diagnostics;
 using RSipe.App.Hosting;
+using RSipe.App.JoinRequests;
 using RSipe.App.Security;
 using RSipe.Lib;
 using RSipe.Lib.Accounts;
@@ -8,9 +9,10 @@ namespace RSipe.App.Login;
 
 /// <summary>
 /// The login API: asking for a code, asking whether its mail failed, and signing in with it (open to anyone), the signed-in member's
-/// account, and the admin's People page. Mapped only while <c>Login:Enabled</c> is on. The endpoints
-/// read the body, call <see cref="SignInOrchestrator"/> or <see cref="AccountOrchestrator"/>, and
-/// turn the outcome into a status code and the session cookie.
+/// account, and the admin's People page. Mapped only while <c>Login:Enabled</c> is on, and with it the request to join
+/// (<see cref="JoinRequestEndpoints"/>). The endpoints read the body, call <see cref="SignInOrchestrator"/>,
+/// <see cref="AccountOrchestrator"/> or <see cref="JoinRequestOrchestrator"/>, and turn the outcome into a status code
+/// and the session cookie.
 /// </summary>
 public static class LoginEndpoints
 {
@@ -41,6 +43,9 @@ public static class LoginEndpoints
         admin.MapPost("invites/{id:int}/send", SendAgainAsync);
         admin.MapDelete("invites/{id:int}", WithdrawAsync);
         admin.MapDelete("members/{id:int}", RemoveMemberAsync);
+        admin.MapPost("requests/{id:int}/approve", ApproveJoinRequestAsync);
+        admin.MapDelete("requests/{id:int}", DeclineJoinRequestAsync);
+        open.MapJoinRequests();
 
         return app;
     }
@@ -149,6 +154,12 @@ public static class LoginEndpoints
         return TypedResults.NoContent();
     }
 
+    private static async Task<IResult> ApproveJoinRequestAsync(int id, HttpContext context, JoinRequestOrchestrator requests, CancellationToken cancellationToken) =>
+        Respond(context, await requests.ApproveAsync(id, Members.Id(context.User), RequestInfo.SiteUrl(context.Request), cancellationToken), StatusCodes.Status200OK);
+
+    private static async Task<IResult> DeclineJoinRequestAsync(int id, HttpContext context, JoinRequestOrchestrator requests, CancellationToken cancellationToken) =>
+        await requests.DeclineAsync(id, Members.Id(context.User), cancellationToken) ? TypedResults.NoContent() : TypedResults.NotFound();
+
     private static IResult Respond(HttpContext context, InviteResult result, int okStatus) => result.Outcome switch
     {
         InviteOutcome.Sent => TypedResults.Json(result.Invite!, RSipeJsonContext.Default.InviteSummary, statusCode: okStatus),
@@ -160,7 +171,7 @@ public static class LoginEndpoints
         _ => throw new UnreachableException($"No answer for the invite outcome {result.Outcome}."),
     };
 
-    private static IResult TooMany(HttpContext context, TimeSpan wait)
+    internal static IResult TooMany(HttpContext context, TimeSpan wait)
     {
         RequestInfo.SetRetryAfter(context, wait);
         return TypedResults.Problem(statusCode: StatusCodes.Status429TooManyRequests);

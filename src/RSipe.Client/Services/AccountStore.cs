@@ -34,11 +34,15 @@ public sealed class AccountStore(
     private const string SignedOutText = "out";
     private const string SignedOutUnclearedText = "out-uncleared";
     private const string SignedInText = "in";
-    // js/push.js keeps the freezer reminder's time here, and whether the invitation notices are on; empty is off.
+    // js/push.js keeps the freezer reminder's time here, and whether the invitation and join request notices are on; empty is off.
     private const string ReminderEntry = "rsipe.reminder"; // secret-ok: the name of a localStorage entry
     private const string InvitesEntry = "rsipe.invites"; // secret-ok: the name of a localStorage entry
+    private const string RequestsEntry = "rsipe.requests"; // secret-ok: the name of a localStorage entry
 
     private bool _read;
+
+    // How many requests to join wait, as the People page last saw them. Null until it did: then Me has the number.
+    private int? _joinRequests;
 
     // True when the offline copies are known to be clear: the device says "out" (stored only after a clean clear), or this
     // session's clear was clean. A new sign-in resets it.
@@ -78,6 +82,22 @@ public sealed class AccountStore(
 
     /// <summary>The fresh answer of <c>/api/v1/me</c> in this app session, with the email address.</summary>
     public Me? Me { get; private set; }
+
+    /// <summary>The requests to join that wait, for the admin; 0 for everyone else.</summary>
+    public int JoinRequests => IsAdmin ? _joinRequests ?? Me?.JoinRequests ?? 0 : 0;
+
+    /// <summary>
+    /// Takes over the number the People page loaded, so the badge follows an answer at once. <see cref="Me"/> stays the
+    /// same object: a new one would make <see cref="InvitationStore"/> read its list again.
+    /// </summary>
+    public void SetJoinRequests(int count)
+    {
+        if (count == JoinRequests)
+            return;
+
+        _joinRequests = count;
+        Changed?.Invoke();
+    }
 
     /// <summary>Reads the copy kept on the device, once per app session.</summary>
     public void ReadCache()
@@ -134,6 +154,7 @@ public sealed class AccountStore(
         // Not awaited: a kept photo names its member, so one that is not deleted yet is neither shown nor sent.
         _ = photos.KeepOnlyAsync(me.Id);
         _copiesCleared = false;
+        _joinRequests = null;
         Me = me;
         Name = me.Name;
         Role = me.Role;
@@ -195,6 +216,8 @@ public sealed class AccountStore(
         // So the next member on this device does not renew the last one's reminder and notices as their own.
         storage.Set(ReminderEntry, "");
         storage.Set(InvitesEntry, "");
+        storage.Set(RequestsEntry, "");
+        _joinRequests = null;
         storage.Set(InvitationStore.CountEntry, "");
         await timers.ClearAsync();
         if (!_copiesCleared)

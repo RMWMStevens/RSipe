@@ -16,7 +16,7 @@ const windows = 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 Ch
 
 // Runs landing.js once on a device with this user agent. Returns the <html> dataset, the paths the
 // page jumped to, and the events it listens for. A new browser call in landing.js needs its fake here.
-function runLanding(userAgent, { maxTouchPoints = 0, standalone = false } = {}) {
+function runLanding(userAgent, { maxTouchPoints = 0, standalone = false, hash = '' } = {}) {
     const dataset = {};
     const replaced = [];
     const windowEvents = [];
@@ -27,11 +27,18 @@ function runLanding(userAgent, { maxTouchPoints = 0, standalone = false } = {}) 
     });
     page.window = page;
     page.matchMedia = query => ({ matches: standalone && query === '(display-mode: standalone)' });
-    page.location = { replace: path => replaced.push(path) };
+    page.location = { hash, replace: path => replaced.push(path) };
     page.addEventListener = name => windowEvents.push(name);
     vm.runInContext(landingScript, page, { filename: 'landing.js' });
     return { dataset: { ...dataset }, replaced, windowEvents };
 }
+
+test('the installed app stays on the page for the link to the form that asks for an invite', () => {
+    const { dataset, replaced } = runLanding(android, { standalone: true, hash: '#join' });
+
+    assert.equal(dataset.platform, 'installed');
+    assert.deepEqual(replaced, []);
+});
 
 test('an iPhone gets the iOS view, with no device', () => {
     const { dataset } = runLanding(iPhone, { maxTouchPoints: 5 });
