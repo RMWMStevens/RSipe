@@ -41,9 +41,9 @@ PrivateDevices=true
 ProtectSystem=strict
 ProtectHome=read-only
 ReadWritePaths=/home/__USER__/app/data
-# The app sees no other user's processes, and neither the database copies from before a migration
-# nor the SSH files. The "-" lets it start when a folder is not there.
-ProtectProc=invisible
+# The app sees neither the database copies from before a migration nor the SSH files. The "-" lets
+# it start when a folder is not there. No ProtectProc=invisible here: with it, .NET 10 does not see
+# that systemd runs the app and never reports ready (dotnet/runtime issue 125368, fixed in .NET 11).
 InaccessiblePaths=-/home/__USER__/app/backups -/home/__USER__/.ssh
 ProtectKernelTunables=true
 ProtectKernelModules=true
