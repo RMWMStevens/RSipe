@@ -72,5 +72,13 @@ public sealed class EditorPhotoBusyMarkupTests
         Assert.Matches(@"\.photo-sending \{[^}]*\btext-align: center;", css);
     }
 
+    // A removal sends no photo, so the line stays away while the page deletes one.
+    [Fact]
+    public void ApplyPhotosAsync_WithOnlyARemoval_ShowsNoSendingLine()
+    {
+        var page = Text("Pages", "Editor", "EditorPage.cs");
+        Assert.Contains("SendingPhoto = Editor.Dish.PickedHandle is not null || Editor.Box.PickedHandle is not null;", page, StringComparison.Ordinal);
+    }
+
     private static int Count(string text, string value) => text.Split(value, StringSplitOptions.None).Length - 1;
 }

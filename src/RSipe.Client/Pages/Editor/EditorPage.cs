@@ -565,8 +565,9 @@ public abstract class EditorPage : ComponentBase, IDisposable
         PhotoMessage = null;
         Editor.DropBoxUnlessProduct();
 
-        // The sign while the page sends a photo itself. A dish photo the device keeps goes in the background and gets none.
-        SendingPhoto = Editor.Dish.HasPending || Editor.Box.HasPending;
+        // The sign while the page sends a picked photo itself. A removal sends no photo and gets no sign, and a
+        // dish photo the device keeps goes in the background and gets none either.
+        SendingPhoto = Editor.Dish.PickedHandle is not null || Editor.Box.PickedHandle is not null;
         if (SendingPhoto && !Closed)
         {
             StateHasChanged();
