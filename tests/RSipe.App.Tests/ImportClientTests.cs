@@ -462,6 +462,19 @@ public sealed class ImportClientTests
         Assert.Equal(TextImportRouting.Decision.NoRecipe, TextImportRouting.Decide(AiAnswer(ApiOutcome.Invalid, AiImportReason.NoRecipe)));
     }
 
+    [Theory]
+    [InlineData(AiImportReason.NotSetUp, false)]
+    [InlineData(AiImportReason.Paused, true)]
+    [InlineData(AiImportReason.Busy, true)]
+    [InlineData(AiImportReason.Failed, true)]
+    [InlineData(AiImportReason.NoRecipe, true)]
+    [InlineData(AiImportReason.TimedOut, true)]
+    [InlineData(AiImportReason.Stopped, true)]
+    public void SaysAiNotAvailable_NotSetUpIsTheOnlyReasonWithoutANotice(AiImportReason reason, bool expected)
+    {
+        Assert.Equal(expected, TextImportRouting.SaysAiNotAvailable(reason));
+    }
+
     [Fact]
     public void Summary_AiNotAvailable_AddsTheNotice()
     {

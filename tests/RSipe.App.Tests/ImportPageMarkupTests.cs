@@ -130,6 +130,18 @@ public sealed class ImportPageMarkupTests
     }
 
     [Fact]
+    public void TabQuery_OpensTheTextTabThroughAQueryParameter()
+    {
+        // Try again on a text job's card links to recipes/import?tab=text; the page reads the query as a parameter,
+        // as WeekPage and CookingPage do, and not by hand.
+        var page = Page;
+
+        Assert.Contains("[SupplyParameterFromQuery(Name = \"tab\")]", page, StringComparison.Ordinal);
+        Assert.Contains("if (Tab == \"text\")", page, StringComparison.Ordinal);
+        Assert.DoesNotContain("QueryTab", page, StringComparison.Ordinal);
+    }
+
+    [Fact]
     public void LanguageChoice_HasOneLook_WithAutoInTheMiddleAndRealRadios()
     {
         var choice = Text("Components", "LanguageChoice.razor");

@@ -103,7 +103,7 @@ else
         var draft = ImportDraftBuilder.Build(
             recipe, catalogue.Value!, grams.Value!.ToDictionary(value => value.IngredientId, value => value.Grams), RecipeText.Language);
         // A text job that the parser read says so in the banner, unless the key was refused: a refused key counts as not set up.
-        if (read.Value.Reason is { } reason && reason != AiImportReason.NotSetUp)
+        if (read.Value.Reason is { } reason && TextImportRouting.SaysAiNotAvailable(reason))
         {
             draft = draft with { Report = draft.Report with { AiNotAvailable = true } };
         }

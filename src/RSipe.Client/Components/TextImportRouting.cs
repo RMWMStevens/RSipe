@@ -36,6 +36,15 @@ public static class TextImportRouting
         if (reason == AiImportReason.NoRecipe)
             return Decision.NoRecipe;
 
-        return reason == AiImportReason.NotSetUp ? Decision.ReadOnDevice : Decision.ReadOnDeviceWithNotice;
+        // No reason (no answer, over the limit, a failed call) also says the AI was not available; NotSetUp is the only reason without a notice.
+        return reason is not { } value || SaysAiNotAvailable(value)
+            ? Decision.ReadOnDeviceWithNotice
+            : Decision.ReadOnDevice;
     }
+
+    /// <summary>
+    /// True when the reason says the AI was not available, so the draft's banner says so. False for
+    /// <see cref="AiImportReason.NotSetUp"/>: no AI is set up at all, or the key was refused, and that gives no line.
+    /// </summary>
+    public static bool SaysAiNotAvailable(AiImportReason reason) => reason != AiImportReason.NotSetUp;
 }
