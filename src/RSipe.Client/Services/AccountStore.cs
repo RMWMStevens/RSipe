@@ -18,7 +18,8 @@ namespace RSipe.Client.Services;
 /// so the next member on it sees nothing of the last one's: the recipe list (it holds drafts), the
 /// editor's working copy, the step timers (they hold recipe names), the places kept by cooking mode
 /// (they hold recipe ids), the search text and filters, the food rules (they can hold health data), who's eating (a
-/// group's name or member ids) and the shopping list (it holds recipe ids), the recipes kept in memory for this session,
+/// group's name or member ids) and the shopping list (it holds recipe ids), the short message (it can name a recipe or a
+/// person, and its Undo would put a recipe back), the recipes kept in memory for this session,
 /// the offline copies of recipes (they hold drafts), the unsent recipes and the kept ingredient list, and the freezer reminder's time and the switches of the notices (the
 /// server drops the subscription with the session; see docs/features/freezer-reminders.md). A session that ends by itself
 /// keeps the unsent recipes and photos, hidden, for that member (<see cref="DeviceRecipeStore.SetAside"/>).
@@ -33,7 +34,7 @@ public sealed class AccountStore(
     BrowserStorage storage, RecipeListStore recipeList, RecipeEditor editor, StepTimerService timers,
     CookingStore cooking, RecipeSearchState search, FindSearchState find, FoodRulesStore foodRules, ShoppingStore shopping,
     RecipeCopyStore copies, RecipeMemory memory, EatingChoice eating, DeviceRecipeStore device, KeptIngredients ingredients, PendingPhotoStore photos,
-    BrowserNotifications notifications)
+    BrowserNotifications notifications, ShortMessages messages)
 {
     private const string StorageKey = "rsipe.account";
     private const string OffText = "off";
@@ -152,6 +153,7 @@ public sealed class AccountStore(
         {
             storage.Set(StorageKey, copy);
             notifications.CloseAll();
+            messages.Clear();
             device.Clear();
             ingredients.Clear();
             memory.Clear();
@@ -207,6 +209,8 @@ public sealed class AccountStore(
         foodRules.Forget();
         eating.Forget();
         cooking.Clear();
+        // Before the list: a press on Undo after this would put a recipe back on the cleared list.
+        messages.Clear();
         shopping.Clear();
         memory.Clear();
         if (!keepUnsent)

@@ -1,6 +1,5 @@
 @implements IDisposable
 @inject ShortMessages Messages
-@inject AccountStore Account
 
 @* The short message above the timers bar and the bottom bar (css/navigation.css). The region is always in the page: a screen
    reader may not announce a region that arrives with its text. Docs: docs/features/short-messages.md. *@
@@ -28,31 +27,9 @@
 </div>
 
 @code {
-    private int? _member;
+    protected override void OnInitialized() => Messages.Changed += OnChanged;
 
-    protected override void OnInitialized()
-    {
-        _member = Account.MemberId;
-        Messages.Changed += OnChanged;
-        Account.Changed += OnAccountChanged;
-    }
-
-    public void Dispose()
-    {
-        Messages.Changed -= OnChanged;
-        Account.Changed -= OnAccountChanged;
-    }
+    public void Dispose() => Messages.Changed -= OnChanged;
 
     private void OnChanged() => _ = InvokeAsync(StateHasChanged);
-
-    // A message can name the recipes and people of the member who was signed in: it goes with them.
-    private void OnAccountChanged()
-    {
-        if (_member is not null && _member != Account.MemberId)
-        {
-            Messages.Clear();
-        }
-
-        _member = Account.MemberId;
-    }
 }

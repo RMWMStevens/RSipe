@@ -507,14 +507,12 @@ else
         // The recipe stays loaded, so an Undo shows it at once.
         if (Shopping.Remove(recipeId) is { } removed)
         {
-            // The list outlives this page: the Undo also works from another one.
-            var shopping = Shopping;
             Messages.Show(new ShortMessage(Text["SaidRemoved", NameInSentence.Mark])
             {
                 Name = name,
                 Lang = lang,
                 Button = Text["Undo"],
-                Pressed = () => shopping.Restore(removed),
+                Pressed = () => Shopping.Restore(removed),
                 FocusNext = "#shopping-recipes-title, main h1",
             });
         }

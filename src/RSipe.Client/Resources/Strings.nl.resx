@@ -1917,6 +1917,9 @@
   <data name="ShoppingVariationGone" xml:space="preserve">
     <value>De variant die je van {0} hebt toegevoegd bestaat niet meer, dus de lijst gebruikt het originele recept.</value>
   </data>
+  <data name="ShoppingOpen" xml:space="preserve">
+    <value>Lijst openen</value>
+  </data>
   <data name="Open" xml:space="preserve">
     <value>Openen</value>
   </data>

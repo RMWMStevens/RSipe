@@ -1917,6 +1917,9 @@
   <data name="ShoppingVariationGone" xml:space="preserve">
     <value>The variation you added of {0} is gone, so the list uses the original recipe.</value>
   </data>
+  <data name="ShoppingOpen" xml:space="preserve">
+    <value>Open the list</value>
+  </data>
   <data name="Open" xml:space="preserve">
     <value>Open</value>
   </data>

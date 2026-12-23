@@ -86,12 +86,10 @@
     private async Task SavedAsync(WeekMeal meal)
     {
         var plan = _plans!.First(plan => plan.GroupId == meal.GroupId);
-        // The message can stay after this page is gone.
-        var (navigation, query) = (Navigation, plan.Query);
         Messages.Show(new ShortMessage(Words["Added", plan.Name, WeekText.ShortDay(meal.Day)])
         {
             Button = Text["Open"],
-            Pressed = () => navigation.NavigateTo($"week?plan={query}"),
+            Pressed = () => Navigation.NavigateTo($"week?plan={plan.Query}"),
         });
         await CloseAsync();
     }

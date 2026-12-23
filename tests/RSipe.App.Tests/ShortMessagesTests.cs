@@ -17,7 +17,7 @@ public sealed class ShortMessagesTests
     }
 
     [Fact]
-    public async Task Plain_GoesAfterFourSeconds()
+    public async Task Show_Plain_GoesAfterFourSeconds()
     {
         _messages.Show("List copied.");
 
@@ -30,7 +30,7 @@ public sealed class ShortMessagesTests
     }
 
     [Fact]
-    public async Task WithAButton_GoesAfterEightSeconds()
+    public async Task Show_WithAButton_GoesAfterEightSeconds()
     {
         _messages.Show(new ShortMessage("Added.") { Button = "Open" });
 
@@ -44,7 +44,7 @@ public sealed class ShortMessagesTests
     [Theory]
     [InlineData(true)]
     [InlineData(false)]
-    public async Task WithFocusOrPointer_StaysUntilItLeaves(bool focus)
+    public async Task Show_WithFocusOrPointer_StaysUntilItLeaves(bool focus)
     {
         _messages.Show(new ShortMessage("Added.") { Button = "Open" });
         Action<bool> hold = focus ? _messages.Focus : _messages.Point;
@@ -58,7 +58,7 @@ public sealed class ShortMessagesTests
     }
 
     [Fact]
-    public async Task LeftBeforeItsTime_StaysForTheRestOfIt()
+    public async Task Show_PointerLeavesBeforeItsTime_StaysForTheRestOfIt()
     {
         _messages.Show("Added.");
         _messages.Point(true);
@@ -72,7 +72,7 @@ public sealed class ShortMessagesTests
     }
 
     [Fact]
-    public async Task New_TakesTheOldOnesPlace_WithItsOwnTime()
+    public async Task Show_WhileAnotherShows_ReplacesItWithItsOwnTime()
     {
         _messages.Show("First.");
         _messages.Focus(true);
@@ -101,8 +101,17 @@ public sealed class ShortMessagesTests
     // What says that something worked is a short message, which does not push the page.
     [Theory]
     [InlineData("Pages/RecipePage.Actions.cs", "AddedToMyRecipes")]
+    [InlineData("Pages/RecipePage.Actions.cs", "RemovedFromMyRecipes")]
+    [InlineData("Pages/RecipePage.Actions.cs", "ShoppingAdded")]
+    [InlineData("Pages/RecipePage.Actions.cs", "ShoppingChanged")]
+    [InlineData("Pages/RecipePage.Actions.cs", "ShoppingSame")]
     [InlineData("Components/RecipeWeekAdd.razor", "Added")]
     [InlineData("Pages/WeekPage.razor", "ShopDoneOne")]
+    [InlineData("Pages/WeekPage.razor", "ShopDoneMany")]
+    [InlineData("Pages/WeekPage.razor", "ShopRangeOne")]
+    [InlineData("Pages/WeekPage.razor", "ShopRangeMany")]
+    [InlineData("Pages/GroupPage.razor", "GroupInviteBackStatus")]
+    [InlineData("Pages/GroupsPage.razor", "GroupsDefaultSetGroup")]
     [InlineData("Pages/ShoppingPage.razor", "ShoppingCopied")]
     [InlineData("Pages/ShoppingPage.razor", "SaidRemoved")]
     [InlineData("Pages/GroupPage.razor", "GroupAdded")]

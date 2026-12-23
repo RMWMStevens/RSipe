@@ -294,20 +294,17 @@ public partial class RecipePage
             return;
         }
 
-        var key = set switch
+        Messages.Show(new ShortMessage(Text[set switch
         {
             ShoppingSet.Added => "ShoppingAdded",
             ShoppingSet.Changed => "ShoppingChanged",
             _ => "ShoppingSame",
-        };
-        // The message can stay after this page is gone.
-        var navigation = Navigation;
-        Messages.Show(new ShortMessage(Text[key, what])
+        }, what])
         {
             Name = variation?.Name,
             Lang = variation?.Lang,
             Button = Text["Open"],
-            Pressed = () => navigation.NavigateTo("shopping"),
+            Pressed = () => Navigation.NavigateTo("shopping"),
         });
     }
 }

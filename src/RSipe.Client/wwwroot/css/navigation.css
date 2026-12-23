@@ -76,14 +76,6 @@
         outline-color: var(--bg);
     }
 
-    /* With a message, a short page is a column as high as the window too, so the message stands at its bottom. */
-    #app:has(.message) {
-        display: flex;
-        flex-direction: column;
-        min-height: 100vh;
-        min-height: 100dvh;
-    }
-
     /* content-box, also with a timers bar: with border-box the padding would come out of the max width, and the content would
        narrow when the message or the bar comes. */
     #app:has(.message, .timer-bar) .app-main:not(:has(> .cook)) {

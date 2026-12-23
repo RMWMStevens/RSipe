@@ -133,7 +133,7 @@ else
                     @(index == 0 ? "" : ", ")<span lang="@LangOfName(name)">@name</span>
                 }@around[1]
             </p>
-            <GoButton Href="shopping">@Text["Open"]</GoButton>
+            <GoButton Href="shopping">@Text["ShoppingOpen"]</GoButton>
         }
     </div>
 }
@@ -466,14 +466,12 @@ else
             return;
         }
 
-        // The message can stay after this page is gone.
-        var navigation = Navigation;
         Messages.Show(new ShortMessage(count == 1
             ? nameDays ? Words["ShopRangeOne", span] : Words["ShopDoneOne"]
             : nameDays ? Words["ShopRangeMany", count, span] : Words["ShopDoneMany", count])
         {
             Button = Text["Open"],
-            Pressed = () => navigation.NavigateTo("shopping"),
+            Pressed = () => Navigation.NavigateTo("shopping"),
         });
     }
 
