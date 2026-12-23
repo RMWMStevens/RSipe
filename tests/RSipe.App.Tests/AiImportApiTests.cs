@@ -40,7 +40,7 @@ public sealed class AiImportApiTests
         var read = await client.JobAsync(id);
 
         Assert.Equal((ImportJobStatus.Done, "Tomato soup", (AiImportReason?)null, 0), (job.Status, job.RecipeName, job.Reason, job.PhotoCount));
-        Assert.Equal(System.Net.HttpStatusCode.OK, read.StatusCode);
+        Assert.Equal(HttpStatusCode.OK, read.StatusCode);
         Assert.Equal("Tomato soup", (await AnswerOf(read)).Recipe!.Name);
         Assert.Equal(["Soup\n2 eggs"], reader.Texts.Snapshot());
     }
@@ -54,7 +54,7 @@ public sealed class AiImportApiTests
 
         var response = await client.PostTextAsync("Soup\n2 eggs", "fr");
 
-        Assert.Equal(System.Net.HttpStatusCode.BadRequest, response.StatusCode);
+        Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
         Assert.Empty(reader.Texts.Snapshot());
         Assert.Empty(await client.JobsAsync());
     }
@@ -73,17 +73,17 @@ public sealed class AiImportApiTests
             using var ok = count % 2 == 0
                 ? await client.PostPhotosAsync(count % 3 + 1)
                 : await client.PostTextAsync("Soup\n2 eggs\nBoil them.");
-            Assert.Equal(System.Net.HttpStatusCode.Accepted, ok.StatusCode);
+            Assert.Equal(HttpStatusCode.Accepted, ok.StatusCode);
         }
 
         var limitedText = await client.PostTextAsync("Soup\n2 eggs");
         var limitedPhotos = await client.PostPhotosAsync(3);
         var free = await other.PostTextAsync("Soup\n2 eggs");
 
-        Assert.Equal(System.Net.HttpStatusCode.TooManyRequests, limitedText.StatusCode);
+        Assert.Equal(HttpStatusCode.TooManyRequests, limitedText.StatusCode);
         Assert.True(limitedText.Headers.RetryAfter?.Delta > TimeSpan.Zero);
-        Assert.Equal(System.Net.HttpStatusCode.TooManyRequests, limitedPhotos.StatusCode);
-        Assert.Equal(System.Net.HttpStatusCode.Accepted, free.StatusCode);
+        Assert.Equal(HttpStatusCode.TooManyRequests, limitedPhotos.StatusCode);
+        Assert.Equal(HttpStatusCode.Accepted, free.StatusCode);
         await ImportJobKit.WaitUntilAsync(() => reader.PhotoCalls.Count == AiImportBudget.PerMember / 2, "the photo reads");
         await ImportJobKit.WaitUntilAsync(() => reader.Texts.Count == AiImportBudget.PerMember / 2 + 1, "the text reads");
     }
@@ -115,9 +115,9 @@ public sealed class AiImportApiTests
         var blank = await client.PostAsync(ImportPaths.Text, Text("  "), Token);
         var tooLong = await client.PostAsync(ImportPaths.Text, Text(new string('x', RecipeTextParser.TextMax + 1)), Token);
 
-        Assert.Equal(System.Net.HttpStatusCode.UnsupportedMediaType, form.StatusCode);
-        Assert.Equal(System.Net.HttpStatusCode.BadRequest, blank.StatusCode);
-        Assert.Equal(System.Net.HttpStatusCode.BadRequest, tooLong.StatusCode);
+        Assert.Equal(HttpStatusCode.UnsupportedMediaType, form.StatusCode);
+        Assert.Equal(HttpStatusCode.BadRequest, blank.StatusCode);
+        Assert.Equal(HttpStatusCode.BadRequest, tooLong.StatusCode);
         Assert.Empty(reader.Texts.Snapshot());
         Assert.Empty(await client.JobsAsync());
     }
@@ -130,7 +130,7 @@ public sealed class AiImportApiTests
 
         var response = await client.PostAsync(ImportPaths.Text, Text("Soup"), Token);
 
-        Assert.Equal(System.Net.HttpStatusCode.Unauthorized, response.StatusCode);
+        Assert.Equal(HttpStatusCode.Unauthorized, response.StatusCode);
     }
 
     [Fact]
