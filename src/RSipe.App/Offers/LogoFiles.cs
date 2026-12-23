@@ -6,9 +6,10 @@ namespace RSipe.App.Offers;
 
 /// <summary>
 /// The store logos, kept as files in the data folder and served from the app's own address to signed-in members.
-/// The code holds a Wikimedia Commons file name and a SHA-256 per logo, never the logo itself: a file that does not
-/// match its hash is refused, and the chain's name shows in its place. A logo is fetched at most once a minute;
-/// the fetch service keeps that pace.
+/// The code holds a Wikimedia Commons file name and a SHA-256 per logo, never the logo itself: a download that does
+/// not match its hash is refused, and the chain's name shows in its place. A kept file that does not match its hash
+/// counts as missing, so the next run fetches the logo again. A logo is fetched at most once a minute; the fetch
+/// service keeps that pace.
 /// </summary>
 public sealed class LogoFiles
 {
@@ -71,8 +72,8 @@ public sealed class LogoFiles
                 continue;
             }
 
-            _logger.LogWarning("The logo file of {Chain} does not match its hash; it is refused", logo.ChainKey);
-            _states[logo.ChainKey] = State.Refused;
+            _logger.LogWarning("The logo file of {Chain} does not match its hash; it is fetched again", logo.ChainKey);
+            _states[logo.ChainKey] = State.Missing;
         }
     }
 
@@ -127,7 +128,7 @@ public sealed class LogoFiles
 
     /// <summary>
     /// Keeps downloaded bytes when they match the logo's hash, and refuses them when they do not. A refused
-    /// download writes no file; a refused file on disk stays refused until a restart checks it again.
+    /// download writes no file and stays refused until a matching download replaces it.
     /// </summary>
     public void Store(string chainKey, byte[] bytes)
     {

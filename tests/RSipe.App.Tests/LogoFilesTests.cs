@@ -8,7 +8,7 @@ using RSipe.Lib.Offers;
 
 namespace RSipe.App.Tests;
 
-// The logo files: the hash check, the refusal, the fetch loop with its wait, and a restart over kept files.
+// The logo files: the hash check, the refusal, a 429 that stops the fetch loop, and a restart over kept files.
 public sealed class LogoFilesTests : IDisposable
 {
     private static readonly byte[] Bytes = "<svg>test</svg>"u8.ToArray();
@@ -46,14 +46,14 @@ public sealed class LogoFilesTests : IDisposable
     }
 
     [Fact]
-    public void Read_AFileThatDoesNotMatchItsHash_IsRefused_AndTheNameShows()
+    public void Read_AFileThatDoesNotMatchItsHash_CountsAsMissing_AndIsFetchedAgain()
     {
         Directory.CreateDirectory(_folder);
         File.WriteAllBytes(LogoPath(), "<svg>changed</svg>"u8.ToArray());
         var files = Files();
 
         Assert.Null(files.Read("jumbo"));
-        Assert.False(files.NeedsFetch("jumbo"));
+        Assert.True(files.NeedsFetch("jumbo"));
     }
 
     [Fact]
