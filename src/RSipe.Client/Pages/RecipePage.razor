@@ -22,6 +22,7 @@
 @inject CookingStore Cooking
 @inject TranslationChoice Translations
 @inject ShoppingStore Shopping
+@inject ShortMessages Messages
 @inject RecipeListStore ListStore
 @inject FindSearchState FindSearch
 @inject NavigationManager Navigation
@@ -34,29 +35,16 @@
 
 <RecipeTopRow @ref="_topRow" Id="Id" FromFind="FromFind" Recipe="_recipe" Known="@(ShowsKnown ? _known : null)" Pinned="_pinned" Added="_added" OnAdded="ToggleAddedAsync" OnShare="OpenShareAsync" OnPrint="PrintAsync" OnPin="TogglePinAsync" CanDelete="CanDelete" OnDelete="AskDelete" OnShopping="AddToShopping" OnWeek="OpenWeekAsync" ShowNote="@(_notes?.Any(note => note.By is null) != true)" OnNote="OpenNoteAsync" OnCopy="Copy" />
 
-@* What the "+" menu did, under the top row: the status lines of the shopping list, of "Add to my recipes" and of the week plan, and the week plan's form. Always
-   in the page, so a screen reader announces the text when it appears. *@
+@* Under the top row: what stops the "+" menu (a full shopping list, plans that could not be loaded) and the week plan's form. What
+   went well is a short message at the bottom. The regions are always in the page, so a screen reader announces their text. *@
 @if (_recipe is { } listed && (!listed.IsDraft || listed.Id < 0))
 {
     <div class="shopping-add no-print">
         <div class="status-row" role="status">
-            @if (_shoppingStatus is not null)
+            @if (_shoppingFull)
             {
-                if (_shoppingVariation is { } named)
-                {
-                    <p class="note"><NameInSentence Sentence="@_shoppingStatus" Name="@named.Name" Lang="@named.Lang" /></p>
-                }
-                else
-                {
-                    <p class="note">@_shoppingStatus</p>
-                }
+                <p class="note">@Text["ShoppingFull", ShoppingList.Max]</p>
                 <GoButton Href="shopping">@Text["ShoppingOpen"]</GoButton>
-            }
-        </div>
-        <div class="status-row" role="status">
-            @if (_addStatus is not null)
-            {
-                <p class="note">@_addStatus</p>
             }
         </div>
     </div>

@@ -73,7 +73,7 @@
     line-height: 1.125rem;
 }
 
-/* The status lines of the recipe page's "+" menu ("Add to shopping list", "Add to my recipes", "Add to week plan"), under the top row. */
+/* Under the recipe page's top row: the full shopping list line, the "plans could not be loaded" line and the week plan's form. */
 .shopping-add {
     margin: 0.75rem 0;
 }

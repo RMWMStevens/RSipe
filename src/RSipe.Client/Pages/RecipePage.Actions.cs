@@ -81,7 +81,6 @@ public partial class RecipePage
         _addBusy = true;
         _addTaps++;
         _addFailed = false;
-        _addStatus = null;
         var source = SourceWithNotes!;
         _addTapId = source.Id;
         var add = !_added;
@@ -91,10 +90,10 @@ public partial class RecipePage
         _addTaps++;
         if (result.Outcome == ApiOutcome.Ok)
         {
-            // Another recipe may have opened meanwhile (a tap on the timers bar): the line is not for that one.
+            // Another recipe may have opened meanwhile (a tap on the timers bar): the message is not for that one.
             if (_loadedId == source.Id)
             {
-                _addStatus = Text[add ? "AddedToMyRecipes" : "RemovedFromMyRecipes"];
+                Messages.Show(Text[add ? "AddedToMyRecipes" : "RemovedFromMyRecipes"]);
             }
             return;
         }
@@ -265,7 +264,7 @@ public partial class RecipePage
     private void SetServings(decimal servings) => _servings = ServingRules.Fit(_recipe!.YieldUnit, _recipe.YieldAmount, servings);
 
     // Puts the recipe on the shopping list at the servings shown, with the variation shown and whether the swaps are on: the list
-    // sums the lines as this page shows them. The status line names the variation and "with swaps" when a swap was made.
+    // sums the lines as this page shows them. The message names the variation and "with swaps" when a swap was made.
     private void AddToShopping()
     {
         var recipe = _recipe!;
@@ -287,13 +286,25 @@ public partial class RecipePage
         }
 
         var set = Shopping.Set(pick);
-        _shoppingVariation = set == ShoppingSet.Full ? null : variation;
-        _shoppingStatus = set switch
+        _shoppingFull = set == ShoppingSet.Full;
+        if (_shoppingFull)
         {
-            ShoppingSet.Added => Text["ShoppingAdded", what].Value,
-            ShoppingSet.Changed => Text["ShoppingChanged", what].Value,
-            ShoppingSet.Same => Text["ShoppingSame", what].Value,
-            _ => Text["ShoppingFull", ShoppingList.Max].Value,
-        };
+            // An older message would say the opposite of the line in the page.
+            Messages.Clear();
+            return;
+        }
+
+        Messages.Show(new ShortMessage(Text[set switch
+        {
+            ShoppingSet.Added => "ShoppingAdded",
+            ShoppingSet.Changed => "ShoppingChanged",
+            _ => "ShoppingSame",
+        }, what])
+        {
+            Name = variation?.Name,
+            Lang = variation?.Lang,
+            Button = Text["Open"],
+            Pressed = () => Navigation.NavigateTo("shopping"),
+        });
     }
 }

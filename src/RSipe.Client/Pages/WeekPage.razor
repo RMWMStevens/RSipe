@@ -7,6 +7,8 @@
 @inject WeekApi Week
 @inject RecipeCopies Copies
 @inject ShoppingStore Shopping
+@inject ShortMessages Messages
+@inject NavigationManager Navigation
 @inject TranslationChoice Translations
 @inject StartTimeStore StartTimes
 @inject IStringLocalizer<Strings> Text
@@ -114,21 +116,22 @@ else
         }
     }
 
-    @* Always in the page, so a screen reader announces the text when it appears. *@
+    @* What the Add button could not do; what it added is a short message at the bottom. Always in the page, so a screen reader
+       announces the text when it appears. *@
     <div class="status-row" role="status">
-        @if (_shopStatus is not null)
+        @if (_nothingPlanned is not null)
         {
+            <p class="note">@_nothingPlanned</p>
+        }
+        @if (_notAdded.Count > 0)
+        {
+            var around = Words["ShopNotAdded", NameInSentence.Mark, ShoppingList.Max].Value.Split(NameInSentence.Mark, 2);
             <p class="note">
-                @_shopStatus
-                @if (_notAdded.Count > 0)
+                @around[0]@for (var index = 0; index < _notAdded.Count; index++)
                 {
-                    var around = Words["ShopNotAdded", NameInSentence.Mark, ShoppingList.Max].Value.Split(NameInSentence.Mark, 2);
-                    @(" " + around[0])@for (var index = 0; index < _notAdded.Count; index++)
-                    {
-                        var name = _notAdded[index];
-                        @(index == 0 ? "" : ", ")<span lang="@LangOfName(name)">@name</span>
-                    }@around[1]
-                }
+                    var name = _notAdded[index];
+                    @(index == 0 ? "" : ", ")<span lang="@LangOfName(name)">@name</span>
+                }@around[1]
             </p>
             <GoButton Href="shopping">@Text["ShoppingOpen"]</GoButton>
         }
@@ -166,7 +169,8 @@ else
     // The meals cooked from the first day shown, except those whose recipe is known to be unavailable. They run 6 days past the
     // days shown, because a shopping trip can go that far.
     private IReadOnlyList<WeekMeal> _cooked = [];
-    private string? _shopStatus;
+    // The Add button's lines in the page: the days with nothing planned, and the recipes the full list had no room for.
+    private string? _nothingPlanned;
     private IReadOnlyList<string> _notAdded = [];
     private ShoppingDaysChoice? _shoppingDays;
 
@@ -298,8 +302,14 @@ else
             _shoppingDays = new ShoppingDaysChoice(plan.GroupId, days.Value.Days, async set => (await Week.SetShoppingDaysAsync(set)).Outcome);
         }
 
-        _shopStatus = null;
+        ClearShopLines();
         StateHasChanged();
+    }
+
+    private void ClearShopLines()
+    {
+        _nothingPlanned = null;
+        _notAdded = [];
     }
 
     // Try again takes the place of the days, also on a reload after a meal changed: the old days would hide the failure.
@@ -406,7 +416,7 @@ else
 
     private async Task ToggleShoppingDayAsync(DayOfWeek day)
     {
-        _shopStatus = null;
+        ClearShopLines();
         if (DaysChoice is { } choice && await choice.ToggleAsync(day) == ApiOutcome.SignedOut)
         {
             await Account.SessionEndedAsync();
@@ -428,7 +438,7 @@ else
         if (!read)
         {
             // As a failed load: the Try again button takes the place of the days.
-            _shopStatus = null;
+            ClearShopLines();
             ReadFailed(_plan, From);
             return;
         }
@@ -440,22 +450,29 @@ else
     private void AddDaysShown() => AddToShopping(From, To, Shopped != ShoppingDays.None);
 
     // Puts the recipes cooked from one day to another on the shopping list, as the recipe page's Add does. With shopping
-    // days set the status names the days, because the member picked them.
+    // days set the message names the days, because the member picked them.
     private void AddToShopping(DateOnly from, DateOnly to, bool nameDays)
     {
         var result = WeekShopping.AddTo(Shopping.Set, _cooked, _weekRecipes, from, to);
         var count = result.Added + result.Changed + result.Same;
         // By date: "Today" has a capital and would stand in the middle of the sentence.
         var span = WeekText.Span(Words, from, to, null);
-        // The recipes the full list had no room for stand after the count, each name with its own language.
         _notAdded = result.NotAdded;
-        _shopStatus = count switch
+        _nothingPlanned = count == 0 && _notAdded.Count == 0 ? Words["ShopRangeEmpty", span].Value : null;
+        if (count == 0)
         {
-            0 when _notAdded.Count > 0 => "",
-            0 => Words["ShopRangeEmpty", span],
-            1 => nameDays ? Words["ShopRangeOne", span] : Words["ShopDoneOne"],
-            _ => nameDays ? Words["ShopRangeMany", count, span] : Words["ShopDoneMany", count],
-        };
+            // An older message would say the opposite of the line in the page.
+            Messages.Clear();
+            return;
+        }
+
+        Messages.Show(new ShortMessage(count == 1
+            ? nameDays ? Words["ShopRangeOne", span] : Words["ShopDoneOne"]
+            : nameDays ? Words["ShopRangeMany", count, span] : Words["ShopDoneMany", count])
+        {
+            Button = Text["Open"],
+            Pressed = () => Navigation.NavigateTo("shopping"),
+        });
     }
 
     // The `lang` of a recipe's name as the week page shows it.

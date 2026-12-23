@@ -64,13 +64,13 @@ An in-app move is a button or a card, never a link inside a sentence ([record 3 
 | Where | Button says | Goes to |
 |---|---|---|
 | The "Who's eating" panel, with no group | Your groups | the Groups page |
-| The status line of "Add to shopping list" (recipe page) and of the week page's shopping button | Open the list | the shopping list |
-| The status line of "Add to week plan", and the form's "Already planned" notice | Open the week plan | the week page, on the plan of the meal |
+| The full shopping list (recipe page) and the week page's "Not added" line | Open the list | the shopping list |
+| The week form's "Already planned" notice | Open the week plan | the week page, on the plan of the meal |
 | An editor error on another page | the page's name | that page of the editor |
 | About this version | Start times | the start times page |
 | The bottom of the account page | About this version | the About page |
 
-Left as they are: links to a page that look like a button or a card (`BackLink`, "RSipe", the rows of the account page, the cards of the Groups page, the recipe cards), the recipe names in the shopping list, the week plan and on the product page, the variation names under "Your variations" on the account page, the rows of the timer bar (the whole row is the target), the links to outside sites (the recipe's source, the Open Food Facts credit and the licence of the nutrition data, which open a new tab, [record 5 of Long press and links](../decisions/20261214-long-press.md#5-what-does-a-tap-on-the-recipes-source-link-do)), and "Licenses and sources" on About, a server page outside the app that opens in a new tab ([Licence notices](licence-notices.md)). A new in-app move in a sentence uses `GoButton`.
+Left as they are: links to a page that look like a button or a card (`BackLink`, "RSipe", the rows of the account page, the cards of the Groups page, the recipe cards), the recipe names in the shopping list, the week plan and on the product page, the variation names under "Your variations" on the account page, the rows of the timer bar (the whole row is the target), the links to outside sites (the recipe's source, the Open Food Facts credit and the licence of the nutrition data, which open a new tab, [record 5 of Long press and links](../decisions/20261214-long-press.md#5-what-does-a-tap-on-the-recipes-source-link-do)), and "Licenses and sources" on About, a server page outside the app that opens in a new tab ([Licence notices](licence-notices.md)). A new in-app move in a sentence uses `GoButton`. The "Open" of a [short message](short-messages.md) is its own button.
 
 The links that stand apart from a text (a meal's and the shopping list's recipe name, a timer row's name, a `.link-button`) show in the accent colour without a line. In light Ink the accent is the text colour, so there they are underlined ([record 7 of App style](../decisions/20261222-app-style.md#7-how-many-small-audit-points-go-in)).
 

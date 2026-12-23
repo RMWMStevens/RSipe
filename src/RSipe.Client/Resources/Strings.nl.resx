@@ -1920,6 +1920,12 @@
   <data name="ShoppingOpen" xml:space="preserve">
     <value>Lijst openen</value>
   </data>
+  <data name="Open" xml:space="preserve">
+    <value>Openen</value>
+  </data>
+  <data name="Undo" xml:space="preserve">
+    <value>Herstellen</value>
+  </data>
   <data name="ShoppingTitle" xml:space="preserve">
     <value>Boodschappenlijst</value>
   </data>
