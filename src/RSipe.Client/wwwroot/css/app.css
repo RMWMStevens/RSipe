@@ -473,6 +473,7 @@ button,
 .swatch,
 .set-switch,
 .day-choice,
+.sort-button,
 .tab {
     --press-control: 1;
     -webkit-user-select: none;
