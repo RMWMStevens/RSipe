@@ -11,9 +11,10 @@ namespace RSipe.App.Login;
 
 /// <summary>
 /// Sign-in with a mailed code. Every request for a code stores one, for any address, and only a
-/// member, an open invite or the admin setting gets the mail. So the answers, and their timing, are
-/// the same for every address: nobody learns from them who is a member, except that a failed mail to
-/// a member is reported (see <see cref="FailedCodeMails"/>).
+/// member, an open invite or the admin setting gets the mail. So the answers, and their timing, don't
+/// depend on who the address is, except in two cases: a failed mail to a member is reported (see
+/// <see cref="FailedCodeMails"/>), and only mailed codes count toward the day's mails, so a used-up
+/// mail limit can show that an address is a member.
 /// </summary>
 public sealed class SignInOrchestrator(
     RSipeDbContext database,
@@ -40,9 +41,10 @@ public sealed class SignInOrchestrator(
     /// <summary>
     /// Asks for a code. The checks run in this order: the client address's daily limit, the app's
     /// mails of the day, then the address's limits. The mail check follows only from the mail count and
-    /// the address's own requests (<see cref="MailBudget.CodeLimit"/>), which a stranger has too, so the
-    /// answer does not depend on who the address is. Then it stores a code and queues its mail, and the
-    /// address is only looked up in the background, after the answer.
+    /// the address's own requests (<see cref="MailBudget.CodeLimit"/>), which a stranger has too. The
+    /// mail count rises only for mailed codes, so a used-up limit can show that an address is a member.
+    /// Then it stores a code and queues its mail, and the address is only looked up in the background,
+    /// after the answer.
     /// </summary>
     public async Task<CodeRequestOutcome> RequestCodeAsync(
         string normalizedEmail, MailLanguage language, string clientKey, CancellationToken cancellationToken)

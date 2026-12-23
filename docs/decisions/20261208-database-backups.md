@@ -1,6 +1,6 @@
 # Database backups
 
-Source: the features "Backup before each migration" and "Nightly backups off the VPS", on 2026-12-08. Only Roel's decisions are here.
+Source: the features "Backup before each migration" and "Nightly backups off the VPS" (2026-12-08) and "Security review fixes" (2026-12-22). Only Roel's decisions are here.
 
 ## 1. How does a restore of the pre-migration copy reach Roel?
 
@@ -34,3 +34,13 @@ All three stop a broken-into server from deleting older copies.
 - **Keep the data at go-live:** no wipe, and today's recipes carry over, but no baseline migration, and the test rows stay.
 
 **Why:** the work is right after go-live and the habit is there. **Undo:** none: a habit; skip the wipe at go-live to keep the data.
+
+## 4. Are the nightly copies encrypted?
+
+**Decision:** no, they stay plain (Roel, 2026-12-22, from the autopilot question).
+
+**Alternatives**
+- **Leave them plain (chosen):** the home server is in Roel's house, and a restore stays simple. Whoever gets root there, or its disk, can read names, email addresses, food rules and the push key.
+- Encrypt the database copies: the web server encrypts each copy with a public key, and the private key stays off the home server. That server can no longer check that a copy opens, and losing the key makes every copy useless.
+
+**Why:** a restore that always works counts for more. **Undo:** a change to both backup scripts, a key, and a new restore drill.

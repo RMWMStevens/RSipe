@@ -41,6 +41,10 @@ PrivateDevices=true
 ProtectSystem=strict
 ProtectHome=read-only
 ReadWritePaths=/home/__USER__/app/data
+# The app sees no other user's processes, and neither the database copies from before a migration
+# nor the SSH files. The "-" lets it start when a folder is not there.
+ProtectProc=invisible
+InaccessiblePaths=-/home/__USER__/app/backups -/home/__USER__/.ssh
 ProtectKernelTunables=true
 ProtectKernelModules=true
 ProtectKernelLogs=true
