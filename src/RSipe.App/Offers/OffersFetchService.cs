@@ -156,9 +156,15 @@ public sealed class OffersFetchService(
     private async Task<List<OfferProductRow>?> FetchChainAsync(string key, CancellationToken cancellationToken)
     {
         var first = await GetPageAsync(key, 1, cancellationToken);
-        if (first.Status != OfferPageStatus.Ok || first.FilterIgnored)
+        if (first.Status != OfferPageStatus.Ok)
         {
-            logger.LogWarning("The offers of {Chain} were not fetched: page 1 failed or the filter was ignored", key);
+            logger.LogWarning("The offers of {Chain} were not fetched: page 1 failed", key);
+            return null;
+        }
+
+        if (first.FilterIgnored)
+        {
+            logger.LogWarning("The offers of {Chain} were not fetched: the source ignored the chain filter", key);
             return null;
         }
 
@@ -173,9 +179,15 @@ public sealed class OffersFetchService(
         for (var page = 2; page <= pages; page++)
         {
             var answer = await GetPageAsync(key, page, cancellationToken);
-            if (answer.Status != OfferPageStatus.Ok || answer.FilterIgnored)
+            if (answer.Status != OfferPageStatus.Ok)
             {
-                logger.LogWarning("The offers of {Chain} were not fetched: page {Page} failed or the filter was ignored", key, page);
+                logger.LogWarning("The offers of {Chain} were not fetched: page {Page} failed", key, page);
+                return null;
+            }
+
+            if (answer.FilterIgnored)
+            {
+                logger.LogWarning("The offers of {Chain} were not fetched: the source ignored the chain filter", key);
                 return null;
             }
 

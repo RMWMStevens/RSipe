@@ -39,7 +39,19 @@ public sealed class PrijsProfeetSource(HttpClient http, IOptions<PrijsProfeetOpt
             }
 
             var body = await ReadAsync(response, AnswerMaxBytes, timeout.Token);
-            return body is null ? OfferPageAnswer.Failed : Parse(body);
+            if (body is null)
+            {
+                logger.LogWarning("PrijsProfeet's answer for chain {Chain}, page {Page} is over {Max} bytes", chainKey, page, AnswerMaxBytes);
+                return OfferPageAnswer.Failed;
+            }
+
+            var answer = Parse(body);
+            if (answer.Status != OfferPageStatus.Ok)
+            {
+                logger.LogWarning("PrijsProfeet's answer for chain {Chain}, page {Page} could not be read", chainKey, page);
+            }
+
+            return answer;
         }
         catch (Exception exception) when (exception is HttpRequestException or IOException or InvalidDataException or TaskCanceledException or OperationCanceledException && !cancellationToken.IsCancellationRequested)
         {

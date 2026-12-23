@@ -48,7 +48,13 @@ public sealed class CommonsLogoSource(HttpClient http, IOptions<PrijsProfeetOpti
             }
 
             var bytes = await PrijsProfeetSource.ReadAsync(response, LogoMaxBytes, timeout.Token);
-            return bytes is null ? LogoAnswer.Failed : new LogoAnswer(LogoStatus.Ok, bytes, null);
+            if (bytes is null)
+            {
+                logger.LogWarning("Wikimedia Commons' answer for a logo is over {Max} bytes", LogoMaxBytes);
+                return LogoAnswer.Failed;
+            }
+
+            return new LogoAnswer(LogoStatus.Ok, bytes, null);
         }
         catch (Exception exception) when (exception is HttpRequestException or IOException or InvalidDataException or TaskCanceledException or OperationCanceledException && !cancellationToken.IsCancellationRequested)
         {
