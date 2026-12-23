@@ -20,7 +20,7 @@ public sealed class ImportJob
     /// <summary>Why a failed job failed, or why a done text job was read by the parser; null for the others.</summary>
     public AiImportReason? Reason { get; set; }
 
-    /// <summary>The recipe's name, for the card: the read's when the job is done, the parser's from the start of a text job.</summary>
+    /// <summary>The recipe's name, for the card and the push: set when the job ends done; null while it reads and for a failed job.</summary>
     public string? RecipeName { get; set; }
 
     /// <summary>The recipe as the JSON of an <c>ImportedRecipe</c>: the read when the job is done, the parser's from the start of a text job.</summary>

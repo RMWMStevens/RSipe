@@ -56,7 +56,6 @@ public sealed class ImportJobApiTests
                 UserId = userId,
                 Status = ImportJobStatus.Reading,
                 PhotoCount = 0,
-                RecipeName = parsed.Name,
                 ResultJson = JsonSerializer.Serialize(parsed, RSipeJsonContext.Default.ImportedRecipe),
                 CreatedAt = app.Clock.GetUtcNow().UtcDateTime,
             };
@@ -224,6 +223,7 @@ public sealed class ImportJobApiTests
         var read = await client.JobAsync(id);
 
         Assert.Equal((id, ImportJobStatus.Reading, 0), (reading.Id, reading.Status, reading.PhotoCount));
+        Assert.Null(reading.RecipeName);
         Assert.Equal((ImportJobStatus.Done, "Tomato soup", (AiImportReason?)null), (done.Status, done.RecipeName, done.Reason));
         Assert.Equal(HttpStatusCode.OK, read.StatusCode);
         Assert.Equal("Tomato soup", (await AnswerOf(read)).Recipe!.Name);
@@ -278,6 +278,7 @@ public sealed class ImportJobApiTests
         var read = await client.JobAsync(id);
 
         Assert.Equal((ImportJobStatus.Failed, AiImportReason.NoRecipe), (job.Status, job.Reason));
+        Assert.Null(job.RecipeName);
         Assert.Equal(HttpStatusCode.BadRequest, read.StatusCode);
         Assert.Equal(AiImportReason.NoRecipe, (await AnswerOf(read)).Reason);
     }
@@ -292,6 +293,7 @@ public sealed class ImportJobApiTests
         var job = await client.WaitForJobAsync(await client.StartTextJobAsync(ImportJobKit.ParsedText));
 
         Assert.Equal((ImportJobStatus.Failed, AiImportReason.NoRecipe), (job.Status, job.Reason));
+        Assert.Null(job.RecipeName);
     }
 
     [Fact]

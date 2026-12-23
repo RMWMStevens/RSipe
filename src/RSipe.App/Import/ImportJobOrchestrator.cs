@@ -53,7 +53,6 @@ public sealed class ImportJobOrchestrator(
             UserId = userId,
             Status = ImportJobStatus.Reading,
             PhotoCount = 0,
-            RecipeName = parsed.Name,
             ResultJson = JsonSerializer.Serialize(parsed, RSipeJsonContext.Default.ImportedRecipe),
             CreatedAt = Now,
         };
@@ -166,9 +165,10 @@ public sealed class ImportJobOrchestrator(
             .ExecuteUpdateAsync(
                 set => set.SetProperty(row => row.Status, ImportJobStatus.Done)
                     .SetProperty(row => row.Reason, (AiImportReason?)reason)
+                    .SetProperty(row => row.RecipeName, parsed.Name)
                     .SetProperty(row => row.FinishedAt, now),
                 cancellationToken) > 0;
-        return (ended, ended, job.RecipeName);
+        return (ended, ended, parsed.Name);
     }
 
     /// <summary>Ends the jobs, of one member or of all (<paramref name="userId"/> null), that read for too long and that no read holds, and pushes each member.</summary>
