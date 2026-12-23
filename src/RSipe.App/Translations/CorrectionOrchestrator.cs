@@ -59,6 +59,9 @@ public sealed class CorrectionOrchestrator(
     /// </summary>
     public async Task<CorrectionResult> SaveAsync(int id, TextLanguage target, TranslationCorrectionSave save, int me, CancellationToken cancellationToken)
     {
+        // Takes SQLite's write lock at once: another save waits, so what is checked here is still so when it is written. It also
+        // keeps the content stamp and the rows together: a reader never gets the new stamp with the old texts.
+        await using var transaction = await database.Database.BeginTransactionAsync(cancellationToken);
         var recipe = await recipes.LoadAsync(id, cancellationToken, tracking: false);
         if (recipe is null || recipe.PublishedAt is null || !RecipeVisibility.CanSee(recipe, me))
             return CorrectionResult.Of(RecipeOutcome.NotFound);
@@ -76,14 +79,17 @@ public sealed class CorrectionOrchestrator(
         foreach (var saved in save.Owners)
         {
             var owner = owners.FirstOrDefault(candidate => candidate.Key == saved.Key);
+            // The variation is gone since the page loaded.
             if (owner is null)
-            {
-                errors.Add(new RuleError(saved.Key, RecipeRule.UnknownValue));
-                continue;
-            }
+                return CorrectionResult.Of(RecipeOutcome.Stale);
             foreach (var field in saved.Fields)
             {
-                var group = owner.Rows.Where(row => row.SourceHash == field.Hash).OrderBy(row => row.Key, StringComparer.Ordinal).ToList();
+                // Only rows whose original is still the one the member saw: until the sweep runs, the rows of a changed
+                // original are still stored, and a correction of one would be lost.
+                var group = owner.Rows
+                    .Where(row => row.SourceHash == field.Hash && owner.Texts.TryGetValue(row.Key, out var original) && TextHash.Of(original) == field.Hash)
+                    .OrderBy(row => row.Key, StringComparer.Ordinal)
+                    .ToList();
                 if (group.Count == 0 || group[0].Text != field.Seen)
                     return CorrectionResult.Of(RecipeOutcome.Stale);
                 var first = group[0];
@@ -107,7 +113,8 @@ public sealed class CorrectionOrchestrator(
             if (stored == first.Text)
                 continue;
             var machine = first.MachineText ?? first.Text;
-            var removing = stored == machine;
+            // The machine's text can have a space at an end that the typed rules take off.
+            var removing = stored == CorrectionTexts.Stored(kind, machine);
             foreach (var row in group)
             {
                 row.Text = removing ? machine : stored;
@@ -126,6 +133,7 @@ public sealed class CorrectionOrchestrator(
         {
             await database.RaiseContentStampAsync(id, cancellationToken);
             await database.SaveChangesAsync(cancellationToken);
+            await transaction.CommitAsync(cancellationToken);
             logger.LogInformation("Recipe {RecipeId}: {Count} translated texts corrected", id, changed);
         }
 
@@ -175,11 +183,8 @@ public sealed class CorrectionOrchestrator(
     private async Task<TranslationCorrectionPage> PageAsync(TextLanguage target, List<Owner> owners, CancellationToken cancellationToken)
     {
         var ids = owners.SelectMany(owner => owner.Rows).Where(row => row.CorrectedById is not null).Select(row => row.CorrectedById!.Value).Distinct().ToList();
-        var names = ids.Count == 0
-            ? new Dictionary<int, string?>()
-            : await database.Users.AsNoTracking().Where(user => ids.Contains(user.Id))
-                .ToDictionaryAsync(user => user.Id, user => user.DisplayName.Length == 0 ? null : user.DisplayName, cancellationToken);
-        string? NameOf(TextTranslation row) => row.CorrectedById is { } id && names.TryGetValue(id, out var name) ? name : null;
+        var names = await StoredTranslations.NamesOfAsync(database, ids, cancellationToken);
+        string? NameOf(TextTranslation row) => row.CorrectedById is { } id ? names.GetValueOrDefault(id) : null;
         var wire = owners
             .Select(owner => new TranslationCorrectionOwner(owner.Key, owner.Title,
                 [.. CorrectionTexts.FieldsOf(owner.Key, owner.Texts,

@@ -230,6 +230,52 @@ public sealed class TranslationCorrectionTests : IAsyncLifetime
     }
 
     [Fact]
+    public async Task Save_Answers409ForATextTheAuthorChanged_BeforeTheSweepRan()
+    {
+        var recipe = await PublishAsync(_author);
+        await SweepAsync();
+        var name = FieldOf(await PageAsync(_reader, recipe.Id, "nl"), "name");
+        // The old name's row is still stored until the next sweep.
+        await SaveAsync(_author, recipe.Id, Satay("Peanut chicken") with { Version = recipe.Version });
+        var description = FieldOf(await PageAsync(_reader, recipe.Id, "nl"), "description");
+        await SaveAsync(_author, recipe.Id, Satay("Peanut chicken") with { Version = recipe.Version + 1, Description = "Another description" });
+
+        Assert.Equal(HttpStatusCode.Conflict, (await PutAsync(_reader, recipe.Id, "nl", SaveOf(description, "Te laat"))).StatusCode);
+        Assert.Equal(HttpStatusCode.Conflict, (await PutAsync(_reader, recipe.Id, "nl", SaveOf(name, "Te laat"))).StatusCode);
+    }
+
+    [Fact]
+    public async Task Save_Answers409ForAVariationThatIsGone_And400ForABodyWithoutItsLists()
+    {
+        var recipe = await PublishAsync(_author);
+        await SweepAsync();
+
+        var gone = new TranslationCorrectionSave([new TranslationCorrectionSaveOwner("v:9", [new TranslationCorrectionSaveField("A", "B", "C")])]);
+        Assert.Equal(HttpStatusCode.Conflict, (await PutAsync(_reader, recipe.Id, "nl", gone)).StatusCode);
+
+        foreach (var body in new[] { "{}", """{"owners":[null]}""", """{"owners":[{"key":"recipe"}]}""" })
+        {
+            using var content = new StringContent(body, System.Text.Encoding.UTF8, "application/json");
+            Assert.Equal(HttpStatusCode.BadRequest, (await _reader.PutAsync(RecipePaths.Translation(recipe.Id, "nl"), content, Token)).StatusCode);
+        }
+    }
+
+    [Fact]
+    public async Task Save_AMachineTextWithASpaceAtAnEnd_PutBackRemovesTheCorrection()
+    {
+        _fake.Known["Mix the chicken thigh with the ketjap manis."] = "Meng de kip met de ketjap manis. ";
+        var recipe = await PublishAsync(_author);
+        await SweepAsync();
+        var step = FieldOf(await PageAsync(_reader, recipe.Id, "nl"), "step:0");
+
+        Assert.Equal(HttpStatusCode.OK, (await PutAsync(_reader, recipe.Id, "nl", SaveOf(step, "Roeren."))).StatusCode);
+        var corrected = FieldOf(await PageAsync(_reader, recipe.Id, "nl"), "step:0");
+        Assert.Equal(HttpStatusCode.OK, (await PutAsync(_reader, recipe.Id, "nl", SaveOf(corrected, corrected.MachineText!))).StatusCode);
+
+        Assert.Null(FieldOf(await PageAsync(_reader, recipe.Id, "nl"), "step:0").MachineText);
+    }
+
+    [Fact]
     public async Task Sweep_MovesACorrectionWithItsTextAndCredit()
     {
         var recipe = await PublishAsync(_author);

@@ -97,8 +97,16 @@ else
         public CorrectionField Field { get; private set; } = field;
         public string Text { get; set; } = field.Translation;
 
-        // After a reload the field answers what shows now; what was typed stays.
-        public void Reload(CorrectionField field) => Field = field;
+        // After a reload the field answers what shows now. What was typed stays; an untouched field takes the new translation,
+        // or the next save would put the old one back over another member's correction.
+        public void Reload(CorrectionField field)
+        {
+            if (Text == Field.Translation)
+            {
+                Text = field.Translation;
+            }
+            Field = field;
+        }
     }
 
     private sealed record OwnerModel(string Key, string? Title, List<FieldModel> Fields);
@@ -146,10 +154,10 @@ else
     {
         _outcome = null;
         _message = null;
-        _conflict = false;
         _errors = [];
         if (!preserveTyping)
         {
+            _conflict = false;
             _page = null;
             _owners = [];
         }
@@ -164,7 +172,16 @@ else
         var result = await Recipes.GetTranslationAsync(Id, Language!);
         _outcome = result.Outcome;
         if (result.Value is not { } page)
+        {
+            // A failed load of the newest version leaves the page as it is, with its button.
+            if (_page is not null)
+            {
+                _message = Text["TranslationLoadFailed"];
+            }
+            StateHasChanged();
             return;
+        }
+        _conflict = false;
 
         var previous = preserveTyping ? _owners.SelectMany(owner => owner.Fields).ToList() : null;
         _owners =
@@ -261,7 +278,7 @@ else
 
     private string Described(string id) => $"{id}-original {id}-error";
 
-    private string? ErrorFor(string id) => _errors.FirstOrDefault(error => HtmlId(error.Field) == id) is { } error ? RecipeText.Rule(Text, error) : null;
+    private string? ErrorFor(string id) => _errors.FirstOrDefault(error => HtmlId(error.Field) == id) is { } error ? RecipeText.RuleOutsideRecipe(Text, error) : null;
 
     private string Label(CorrectionTextKind kind, string key) => kind switch
     {

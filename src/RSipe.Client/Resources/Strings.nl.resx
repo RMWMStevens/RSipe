@@ -448,7 +448,7 @@
     <value>Je notities bij recepten worden verwijderd.</value>
   </data>
   <data name="DeleteFactTranslations" xml:space="preserve">
-    <value>Vertalingen die je verbeterde, blijven staan, met je naam.</value>
+    <value>Vertalingen die je verbeterde, blijven staan, zonder je naam.</value>
   </data>
   <data name="DeleteFactGroups" xml:space="preserve">
     <value>Je verlaat al je groepen. Een groep waar niemand anders in zit, wordt verwijderd.</value>
@@ -2102,6 +2102,9 @@
   </data>
   <data name="TranslationChanged" xml:space="preserve">
     <value>De vertaling is veranderd sinds je deze pagina opende. Wat je typte voor een tekst die nog hetzelfde is, blijft staan.</value>
+  </data>
+  <data name="TranslationLoadFailed" xml:space="preserve">
+    <value>De nieuwste versie laden lukte niet. Wat je typte staat er nog.</value>
   </data>
   <data name="TooManyCorrections" xml:space="preserve">
     <value>Je hebt vandaag veel verbeteringen opgeslagen.</value>

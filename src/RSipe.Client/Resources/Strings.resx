@@ -448,7 +448,7 @@
     <value>Your notes on recipes are deleted.</value>
   </data>
   <data name="DeleteFactTranslations" xml:space="preserve">
-    <value>Translations you improved stay, with your name.</value>
+    <value>Translations you improved stay, without your name.</value>
   </data>
   <data name="DeleteFactGroups" xml:space="preserve">
     <value>You leave all your groups. A group with no one else in it is deleted.</value>
@@ -2102,6 +2102,9 @@
   </data>
   <data name="TranslationChanged" xml:space="preserve">
     <value>The translation changed since you opened this page. What you typed for a text that is still the same stays.</value>
+  </data>
+  <data name="TranslationLoadFailed" xml:space="preserve">
+    <value>Couldn't load the newest version. What you typed is still here.</value>
   </data>
   <data name="TooManyCorrections" xml:space="preserve">
     <value>You saved many corrections today.</value>

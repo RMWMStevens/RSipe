@@ -86,11 +86,14 @@ public static class CorrectionTexts
         return rules;
     }
 
-    /// <summary>Returns the text as it is stored: no invisible characters, and no line break outside a description and a step.</summary>
+    /// <summary>
+    /// Returns the text as it is stored, as typed text is: no invisible characters, nothing blank at an end, and no line break
+    /// outside a description and a step.
+    /// </summary>
     public static string Stored(CorrectionTextKind kind, string? text)
     {
         var clean = InvisibleText.Remove(text) ?? "";
-        return AllowsLineBreaks(kind) ? clean : TextNormalizer.ReplaceControls(clean).Trim();
+        return (AllowsLineBreaks(kind) ? clean : TextNormalizer.ReplaceControls(clean)).Trim();
     }
 
     /// <summary>

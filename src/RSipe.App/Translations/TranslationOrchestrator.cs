@@ -274,6 +274,8 @@ public sealed class TranslationOrchestrator(
             await NameIngredientsAsync(named.Names, cancellationToken);
         }
         // The rows as they are now: a member may have corrected a text while the provider worked, and that correction wins.
+        // The transaction holds SQLite's write lock, so none is saved between this read and the write.
+        await using var transaction = await database.Database.BeginTransactionAsync(cancellationToken);
         var fresh = await database.TextTranslations.AsNoTracking()
             .Where(t => t.RecipeId == unit.RecipeId && t.ContributionId == unit.ContributionId)
             .ToListAsync(cancellationToken);
@@ -310,6 +312,7 @@ public sealed class TranslationOrchestrator(
         var waits = batch.Count < pending.Count || (names.Count > 0 && named is null);
         var mark = missing > 0 || namesFailed ? markTried : waits ? _ => Task.FromResult(0) : markDone;
         await FinishAsync(unit, mark, markTried, cancellationToken);
+        await transaction.CommitAsync(cancellationToken);
         return !stopSweep;
     }
 

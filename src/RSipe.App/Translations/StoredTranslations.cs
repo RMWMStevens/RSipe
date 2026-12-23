@@ -53,19 +53,22 @@ internal static class StoredTranslations
             : contributionTexts.TryGetValue(row.ContributionId.Value, out var texts) && texts.TryGetValue(row.Key, out var text) && TextHash.Of(text) == row.SourceHash;
 
         var corrected = rows.Where(row => row.CorrectedById is not null && Shows(row)).ToList();
-        var ids = corrected.Select(row => row.CorrectedById!.Value).Distinct().ToList();
-        var names = ids.Count == 0
-            ? new Dictionary<int, string?>()
-            : await database.Users.AsNoTracking().Where(user => ids.Contains(user.Id))
-                .ToDictionaryAsync(user => user.Id, user => user.DisplayName.Length == 0 ? null : user.DisplayName, cancellationToken);
+        var names = await NamesOfAsync(database, corrected.Select(row => row.CorrectedById!.Value).Distinct().ToList(), cancellationToken);
 
         string?[] CreditFor(TextLanguage target) => corrected
             .Where(row => LanguageOf(row.ContributionId)?.Target() == target)
             .GroupBy(row => row.CorrectedById!.Value)
             .OrderByDescending(group => group.Max(row => row.CorrectedAt))
-            .Select(group => names.TryGetValue(group.Key, out var name) ? name : null)
+            .Select(group => names.GetValueOrDefault(group.Key))
             .ToArray();
 
         return translated with { DutchImprovedBy = CreditFor(TextLanguage.Dutch), EnglishImprovedBy = CreditFor(TextLanguage.English) };
     }
+
+    /// <summary>Returns the name of each member in <paramref name="ids"/>; null for a member who left.</summary>
+    public static async Task<Dictionary<int, string?>> NamesOfAsync(RSipeDbContext database, List<int> ids, CancellationToken cancellationToken) =>
+        ids.Count == 0
+            ? []
+            : await database.Users.AsNoTracking().Where(user => ids.Contains(user.Id))
+                .ToDictionaryAsync(user => user.Id, user => user.DisplayName.Length == 0 ? null : user.DisplayName, cancellationToken);
 }

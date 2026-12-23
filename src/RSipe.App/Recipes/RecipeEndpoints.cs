@@ -230,7 +230,7 @@ public static class RecipeEndpoints
         if (TextLanguages.Parse(language) is not { } target)
             return TypedResults.Problem(statusCode: StatusCodes.Status400BadRequest, title: "The language is not nl or en.");
         var save = await JsonBody.ReadAsync(context.Request, RSipeJsonContext.Default.TranslationCorrectionSave, cancellationToken);
-        if (save is null)
+        if (save is null || !save.IsComplete())
         {
             loggers.CreateLogger(LogCategory).LogWarning("Recipe {RecipeId}: body rejected, it is not a translation correction in JSON", id);
             return TypedResults.Problem(statusCode: StatusCodes.Status400BadRequest, title: "The body is not a translation correction in JSON.");

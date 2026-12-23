@@ -177,7 +177,7 @@ Source: the features "Recipe translations" and "Seen nearby: UI and accessibilit
 - **One page, one Save (chosen):** the recipe page stays clean and it works like the editor.
 - A pencil per text with a small panel: quicker for one word, but a button on every line and a save per text.
 
-**Why:** one rule for every text, and the page matches the editor. **Undo:** medium: the page is replaced; the data stays.
+**Why:** the recipe page stays clean, and the page works like the editor. **Undo:** medium: the page is replaced; the data stays.
 
 ## 17. Who can change a corrected text again?
 
@@ -187,7 +187,7 @@ Source: the features "Recipe translations" and "Seen nearby: UI and accessibilit
 - **Any member (chosen):** one rule for every text.
 - Only the corrector, the author and the admin: safer for the corrector's work, but some fields are then closed to some members.
 
-**Why:** the same trust as the rest of the invite-only app. **Undo:** cheap: one check on the server.
+**Why:** one rule for every text. **Undo:** cheap: one check on the server.
 
 ## 18. How does the author find a correction?
 
@@ -198,7 +198,7 @@ Source: the features "Recipe translations" and "Seen nearby: UI and accessibilit
 - Also a line on the recipe page while a correction is there: noticed, but one more line.
 - No way in: nobody finds it.
 
-**Why:** no new noise for something the author can look up. **Undo:** cheap.
+**Why:** an author who reads in the recipe's own language never sees the translation. **Undo:** cheap.
 
 ## 19. What does the shared page say about a correction?
 
@@ -209,7 +209,7 @@ Source: the features "Recipe translations" and "Seen nearby: UI and accessibilit
 - The name, as in the app: credit, but public on a link someone else shared.
 - Only "Machine translated": nothing says a person improved it.
 
-**Why:** the shared page is public; the app is not. **Undo:** cheap: one text.
+**Why:** no member's name goes outside the app without their choice. **Undo:** cheap: one text.
 
 ## 20. Can members correct a machine-made ingredient name there?
 
@@ -219,4 +219,4 @@ Source: the features "Recipe translations" and "Seen nearby: UI and accessibilit
 - **No (chosen):** a name is shared by all recipes; the admin's Ingredients page corrects it.
 - Yes: fixed at once, but it changes every recipe with that ingredient and needs rules for names that exist or are checked.
 
-**Why:** one name, one owner. **Undo:** cheap to add later.
+**Why:** a name is shared by all recipes. **Undo:** cheap to add later.

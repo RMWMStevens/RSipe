@@ -17,4 +17,8 @@ public sealed record TranslationCorrectionSaveField(string Hash, string Seen, st
 public sealed record TranslationCorrectionSaveOwner(string Key, TranslationCorrectionSaveField[] Fields);
 
 /// <summary>A member's save of corrections: only the changed texts, each with the fingerprint of its original.</summary>
-public sealed record TranslationCorrectionSave(TranslationCorrectionSaveOwner[] Owners);
+public sealed record TranslationCorrectionSave(TranslationCorrectionSaveOwner[] Owners)
+{
+    /// <summary>False when the body left out a list, or a list holds a null.</summary>
+    public bool IsComplete() => Owners?.All(owner => owner?.Fields?.All(field => field is not null) == true) == true;
+}
