@@ -52,15 +52,15 @@ Source: the features "Variations" and "Contributed variations", 2026-12-09 to 20
 **Decision:** contribute now, auto-apply later (Roel, 2026-12-10).
 
 **Alternatives**
-- **Contribute now, auto-apply later (chosen, recommended):** any member adds a variation to another member's published recipe: live at once, credited "by {name}", managed by its creator and the admin. Auto-apply, best-rated order and swaps move to the Food rules and Swaps rows. Readers pick by hand for now.
-- Also a small diet setting on the Account page (vegan, vegetarian, none): the Food rules row would build on a setting designed here.
-- Wait for Food rules: later, but the whole row lands at once.
+- **Contribute now, auto-apply later (chosen, recommended):** any member adds a variation to another member's published recipe, credited "by {name}", managed by its creator and the admin. Auto-apply and swaps move to later rows; readers pick by hand.
+- Also a diet setting on the Account page: Food rules would build on it.
+- Wait for Food rules: later, the whole row at once.
 
-**Why:** the plan says "auto-applied for matching rules", but there is no base yet: no diet setting or food rules, no meal ratings, no catalogue swaps. **Undo:** stored variations need a migration to remove.
+**Why:** no base exists yet (no food rules, ratings or swaps), so the plan's "auto-applied for matching rules" waits. **Undo:** a migration to remove.
 
-**Replaced by** [record 11](#11-may-an-author-remove-another-members-variation) (2026-12-22, in part): the recipe's author may also remove one.
+**Replaced by** [record 11](#11-may-an-author-remove-another-members-variation) (2026-12-22, in part): the author may also remove one.
 
-**Replaced by** [record 10 of Food rules](20261210-food-rules.md#10-how-much-must-another-members-variation-fix-before-it-opens-by-itself) (2026-12-23, in part): a contributed variation that fits opens on its own now.
+**Replaced by** [record 10 of Food rules](20261210-food-rules.md#10-how-much-must-another-members-variation-fix-before-it-opens-by-itself) (2026-12-23, in part): a fitting one opens on its own.
 
 ## 6. What happens when the author changes a recipe under a contributed variation?
 

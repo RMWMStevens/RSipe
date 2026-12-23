@@ -112,8 +112,8 @@ Source: the features "Food rules per user", "Bug list 2026-12-13" and "Who's eat
 **Decision:** the same as the author's: its code matches your rules and it leaves fewer avoided ingredients than the original (Roel, 2026-12-23, from the autopilot question).
 
 **Alternatives**
-- **Same as the author's (chosen):** one rule for all, but it can open one that fits only partly; what is left stays marked "avoid" or is swapped, and no labels gives "check".
-- Only a full fit, with no avoided ingredient left and labels on all: safer for allergies, but a partly fitting one stays closed, and someone who avoids both gluten and milk rarely gets one.
+- **Same as the author's (chosen):** one rule for all, but a partly fitting one can open; what is left stays marked or is swapped.
+- Only a full fit, nothing avoided left: safer for allergies, but a partly fitting one stays closed, and one who avoids gluten and milk rarely gets one.
 
 **Why:** one rule, and the marks stay on what is left. **Undo:** easy, client only.
 
