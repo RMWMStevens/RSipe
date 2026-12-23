@@ -28,12 +28,12 @@ public sealed class FakeRecipeReader : IRecipeReader
     public LockedList<int> PhotoCalls { get; } = [];
 
     /// <summary>Each text it was given.</summary>
-    public List<string> Texts { get; } = [];
+    public LockedList<string> Texts { get; } = [];
 
-    /// <summary>When set, every photo read waits until the test completes it, as a slow AI would.</summary>
+    /// <summary>When set, every read waits until the test completes it, as a slow AI would.</summary>
     public TaskCompletionSource? Hold { get; set; }
 
-    /// <summary>The most photo reads that ran at the same time.</summary>
+    /// <summary>The most reads that ran at the same time.</summary>
     public int MostAtOnce { get; private set; }
 
     public async Task<RecipeReadResult> ReadPhotosAsync(IReadOnlyList<ReadOnlyMemory<byte>> jpegs, CancellationToken cancellationToken)
@@ -67,10 +67,30 @@ public sealed class FakeRecipeReader : IRecipeReader
         }
     }
 
-    public Task<RecipeReadResult> ReadTextAsync(string text, CancellationToken cancellationToken)
+    public async Task<RecipeReadResult> ReadTextAsync(string text, CancellationToken cancellationToken)
     {
         Texts.Add(text);
-        return Answer();
+        lock (_lock)
+        {
+            MostAtOnce = Math.Max(MostAtOnce, ++_running);
+        }
+
+        try
+        {
+            if (Hold is { } hold)
+            {
+                await hold.Task.WaitAsync(cancellationToken);
+            }
+
+            return await Answer();
+        }
+        finally
+        {
+            lock (_lock)
+            {
+                _running--;
+            }
+        }
     }
 
     private Task<RecipeReadResult> Answer()

@@ -262,7 +262,7 @@ for (const [name, options] of [['offline', { offline: true }], ['signed out', { 
 
 const importPush = { title: 'Recipe ready to check', body: 'Tomato soup', tag: 'rsipe-import-5', opens: '/app/' };
 
-test('a photo import push shows its tag and no buttons, and a tap opens Home or brings an open Home forward', async () => {
+test('an import push shows its tag and no buttons, and a tap opens Home or brings an open Home forward', async () => {
     const worker = runPushWorker([`${scope}recipes`]);
     const did = await worker.push(importPush);
     const shown = did.shown[0];

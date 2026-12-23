@@ -201,7 +201,7 @@ async function newPage(chrome) {
     await page.route(url => url.pathname === '/api/v1/recipes', route => route.fulfill({ json: recipes }));
     await page.route(url => /^\/api\/v1\/recipes\/\d+$/.test(url.pathname), route =>
         route.fulfill({ json: recipeDetails(Number(new URL(route.request().url()).pathname.split('/').pop())) }));
-    // The start screen asks for the member's photo import jobs after its first render: no jobs.
+    // The start screen asks for the member's import jobs after its first render: no jobs.
     await page.route(url => url.pathname === '/api/v1/import/jobs', route => route.fulfill({ json: [] }));
     return { page, problems };
 }

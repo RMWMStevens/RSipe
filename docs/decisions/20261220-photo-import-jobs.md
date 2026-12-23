@@ -1,6 +1,6 @@
 # Photo import in the background
 
-Source: the feature "Photo import in the background with Home cards, up to 3 photos", 2026-12-20, "Maintenance 2026-12-22" (record 12) and "Bug list 2026-12-22" (record 13). Only Roel's decisions are here.
+Source: the feature "Photo import in the background with Home cards, up to 3 photos", 2026-12-20, "Maintenance 2026-12-22" (record 12), "Bug list 2026-12-22" (record 13) and "Bug list 2026-12-23" (record 14). Only Roel's decisions are here.
 
 ## 1. How does a photo import wait for the AI read?
 
@@ -32,6 +32,8 @@ Source: the feature "Photo import in the background with Home cards, up to 3 pho
 **Alternatives:** no other options were weighed: Roel's wish. It replaces the page poll of the same day for photo import.
 
 **Why:** the member sees the recipe being processed where their recipes are. **Undo:** medium, the Home cards.
+
+**Extended by** [record 14](#14-does-a-pasted-text-also-wait-on-home) (2026-12-23): a pasted text waits on Home too, always.
 
 ## 4. What does the Import page say about several photos?
 
@@ -114,7 +116,7 @@ Source: the feature "Photo import in the background with Home cards, up to 3 pho
 
 **Why:** the user waits either way. **Undo:** cheap.
 
-**Wording changed** (2026-12-21, [PR 165 (Retitle the failed photo import push)](https://github.com/RMWMStevens/RSipe/pull/165)): the push title is "Photo import failed" ("Foto-import mislukt"), because Chrome showed "Possible spam" in place of "Recipe could not be read". The decision to push also on a failed read stands.
+**Wording changed** (2026-12-21, [PR 165 (Retitle the failed photo import push)](https://github.com/RMWMStevens/RSipe/pull/165)): the push title is "Photo import failed" ("Foto-import mislukt"), because Chrome showed "Possible spam" in place of "Recipe could not be read". The decision to push also on a failed read stands. Since 2026-12-23 the title is "Import failed" ("Import mislukt"), for photo and text jobs alike ([record 14](#14-does-a-pasted-text-also-wait-on-home)).
 
 ## 12. What does the push say when "Pick the photos again" does not help?
 
@@ -140,3 +142,16 @@ Source: the feature "Photo import in the background with Home cards, up to 3 pho
 **Why:** the card on Home gives the exact reason, and Chrome shows its spam warning in place of most texts that name one. **Undo:** cheap, the app's words.
 
 **Replaces** [record 12](#12-what-does-the-push-say-when-pick-the-photos-again-does-not-help).
+
+## 14. Does a pasted text also wait on Home?
+
+**Decision:** yes, always Home: every pasted text becomes a card, exactly like photos (Roel, 2026-12-23, from the autopilot question).
+
+**Alternatives**
+- **Always to Home (chosen):** one way for both and less code, but a text that takes 3 seconds needs an extra tap and gives a push each time.
+- Wait up to 10 seconds on the page, then Home (recommended): a short text opens at once, as before; two ways to keep right.
+- Stay on the page, up to 2 minutes: no jump to Home, but a longer waiting screen, and the page keeps asking the server.
+
+**Why:** the page gave up after 25 s and the simpler parser read the text; his reason for this option was not given. **Undo:** medium, the Import page and the text call. It extends [record 3](#3-where-does-the-member-wait-for-the-read) to text.
+
+**Replaces** [record 4 of Photo import](20261215-photo-import.md#4-does-pasted-text-go-to-the-ai), in part.

@@ -6,7 +6,7 @@ public static class PushSetup
 {
     /// <summary>
     /// Registers the push: the sender, the keys and subscriptions, the job that sends the freezer reminders, the queue
-    /// and service that send the invitation notices, and the notices of a finished photo import.
+    /// and service that send the invitation notices, and the notices of a finished import.
     /// </summary>
     public static WebApplicationBuilder AddRSipePush(this WebApplicationBuilder builder)
     {

@@ -7,7 +7,7 @@ namespace RSipe.App.Push;
 
 /// <summary>
 /// The Web Push API under <c>/api/v1/push</c>, for the freezer reminders, the notices of group invitations and join
-/// requests, and the push of a photo import. Every call needs a signed-in member, and a subscription belongs to the session of the call, so one device
+/// requests, and the push of an import. Every call needs a signed-in member, and a subscription belongs to the session of the call, so one device
 /// can't change another's. No log line holds the push address or a key.
 /// </summary>
 public static class PushEndpoints

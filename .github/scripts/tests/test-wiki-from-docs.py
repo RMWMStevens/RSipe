@@ -239,6 +239,7 @@ class PageContentTests(unittest.TestCase):
             make_repo(repo, {"README.md": "# Example\n", "docs/README.md": "# Docs\n"})
             pages = wiki.generate(repo, SLUG)
             self.assertTrue(pages["Home.md"].startswith("> This wiki is generated from `README.md` and `docs/`"))
+            self.assertIn("on each push to `main` that changes them", pages["Home.md"])
             self.assertIn("change the pages there", pages["Home.md"].lower())
 
     def test_the_sidebar_groups_pages_by_folder(self):

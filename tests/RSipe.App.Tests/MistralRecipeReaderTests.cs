@@ -241,7 +241,7 @@ public sealed class MistralRecipeReaderTests
     public async Task Read_WhenTheCallTimesOut_IsTimedOut_ForTextAndForPhotos()
     {
         var reader = new MistralRecipeReader(
-            new HttpClient(new HangingHandler()), Options.Create(new MistralOptions { ApiKey = "k", ImportTimeoutSeconds = 1, ImportPhotoTimeoutSeconds = 1 }));
+            new HttpClient(new HangingHandler()), Options.Create(new MistralOptions { ApiKey = "k", ImportTimeoutSeconds = 1 }));
 
         var text = await Assert.ThrowsAsync<RecipeReadException>(() => reader.ReadTextAsync("x", Token));
         var photos = await Assert.ThrowsAsync<RecipeReadException>(() => reader.ReadPhotosAsync([Photo], Token));
@@ -261,13 +261,12 @@ public sealed class MistralRecipeReaderTests
     }
 
     [Fact]
-    public void ImportSettings_DefaultToLowEffort_TwentyFiveSecondsForTextAndAHundredTwentyForPhotos()
+    public void ImportSettings_DefaultToLowEffortAndOneHundredTwentySecondsForTextAndPhotos()
     {
         var options = new MistralOptions();
 
         Assert.Equal("low", options.ImportReasoningEffort);
-        Assert.Equal(25, options.ImportTimeoutSeconds);
-        Assert.Equal(120, options.ImportPhotoTimeoutSeconds);
+        Assert.Equal(120, options.ImportTimeoutSeconds);
     }
 
     [Fact]

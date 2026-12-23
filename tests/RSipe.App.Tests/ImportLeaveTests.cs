@@ -4,10 +4,10 @@ using RSipe.Client.Services;
 namespace RSipe.App.Tests;
 
 /// <summary>
-/// The history after photos were sent from the import page (docs/features/history-after-a-save.md). The browser's history is
+/// The history after photos or a text were sent from the import page (docs/features/history-after-a-save.md). The browser's history is
 /// faked: how it moves in a browser is checked on a running app.
 /// </summary>
-public sealed class PhotoImportLeaveTests
+public sealed class ImportLeaveTests
 {
     [Theory]
     // Home, New recipe, Import: the start screen takes the place of the empty New recipe page.
@@ -17,12 +17,12 @@ public sealed class PhotoImportLeaveTests
     // Another page, or not known (a link, a restart): the start screen takes the place of the import page.
     [InlineData("http://localhost/app/recipes/7", "replace ")]
     [InlineData(null, "replace ")]
-    public async Task LeavePhotoImport_GivenTheEntryBefore_LeavesNoEmptyNewRecipePageBehind(string? previous, params string[] expected)
+    public async Task LeaveImport_GivenTheEntryBefore_LeavesNoEmptyNewRecipePageBehind(string? previous, params string[] expected)
     {
         var moves = new List<string>();
         var navigation = new FakeNavigation(moves, "recipes/import");
 
-        await navigation.LeavePhotoImportAsync(previous, () => moves.Add("back"), delta =>
+        await navigation.LeaveImportAsync(previous, () => moves.Add("back"), delta =>
         {
             moves.Add($"go {delta}");
             return Task.FromResult(true);

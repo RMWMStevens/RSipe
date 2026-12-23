@@ -9,10 +9,11 @@ using RSipe.Lib.Import;
 namespace RSipe.App.Import;
 
 /// <summary>
-/// The photo import jobs of the members: makes a job, lists and reads a member's jobs, removes one, and ends one when its
-/// read is done. A job that still reads <see cref="StopAfter"/> after it was made, and that the <see cref="ImportJobQueue"/>
-/// does not hold (the app restarted), is ended as <see cref="AiImportReason.Stopped"/> when it is listed, read, removed or swept, and
-/// the member gets the failed push then: the app does no database work at its start. See docs/features/photo-import.md.
+/// The import jobs of the members, of photos and of pasted text: makes a job, lists and reads a member's jobs, removes one, and ends
+/// one when its read is done. A text job holds the parser's recipe from its start, so a read that fails ends as done with that recipe
+/// (the reason says why the AI was not available), or as failed when the parser found nothing. A job that still reads <see cref="StopAfter"/>
+/// after it was made, and that the <see cref="ImportJobQueue"/> does not hold (the app restarted), is ended when it is listed, read,
+/// removed or swept, and the member gets the push then: the app does no database work at its start. See docs/features/import-jobs.md.
 /// </summary>
 public sealed class ImportJobOrchestrator(
     RSipeDbContext database,
@@ -29,13 +30,35 @@ public sealed class ImportJobOrchestrator(
 
     private DateTime Now => clock.GetUtcNow().UtcDateTime;
 
-    /// <summary>Makes a job that reads, queues its photos with the picked language, and returns the job's id.</summary>
+    /// <summary>Makes a job that reads the photos, queues them with the picked language, and returns the job's id.</summary>
     public async Task<int> StartAsync(int userId, IReadOnlyList<ReadOnlyMemory<byte>> photos, string? language, CancellationToken cancellationToken)
     {
         var job = new ImportJob { UserId = userId, Status = ImportJobStatus.Reading, PhotoCount = photos.Count, CreatedAt = Now };
         database.ImportJobs.Add(job);
         await database.SaveChangesAsync(cancellationToken);
-        queue.Add(new ImportJobWork(job.Id, userId, photos, language));
+        queue.Add(new ImportJobWork(job.Id, userId, photos, null, language));
+        return job.Id;
+    }
+
+    /// <summary>
+    /// Makes a job that reads a pasted text, queues it with the picked language, and returns the job's id. The parser reads the text
+    /// now and its recipe, with the picked language, goes in the job row, so a restart loses nothing, a failed read keeps the pick,
+    /// and the pasted text itself is never stored; a read that fails ends as done with that recipe (<see cref="EndFailedReadAsync"/>).
+    /// </summary>
+    public async Task<int> StartTextAsync(int userId, string text, string? language, CancellationToken cancellationToken)
+    {
+        var parsed = RecipeTextParser.Parse(text) with { Language = language };
+        var job = new ImportJob
+        {
+            UserId = userId,
+            Status = ImportJobStatus.Reading,
+            PhotoCount = 0,
+            ResultJson = JsonSerializer.Serialize(parsed, RSipeJsonContext.Default.ImportedRecipe),
+            CreatedAt = Now,
+        };
+        database.ImportJobs.Add(job);
+        await database.SaveChangesAsync(cancellationToken);
+        queue.Add(new ImportJobWork(job.Id, userId, [], text, language));
         return job.Id;
     }
 
@@ -55,8 +78,8 @@ public sealed class ImportJobOrchestrator(
     }
 
     /// <summary>
-    /// What a job holds: the recipe of a done job, or the reason of a failed one. Found is false for no such job of the member
-    /// (404); Answer is null for a job that still reads (409).
+    /// What a job holds: the recipe of a done job, with the reason when the parser read it, or the reason of a failed one. Found is
+    /// false for no such job of the member (404); Answer is null for a job that still reads (409).
     /// </summary>
     public async Task<(bool Found, AiImportAnswer? Answer)> ReadAsync(int userId, int jobId, CancellationToken cancellationToken)
     {
@@ -67,7 +90,7 @@ public sealed class ImportJobOrchestrator(
 
         return job.Status switch
         {
-            ImportJobStatus.Done => (true, new AiImportAnswer(JsonSerializer.Deserialize(job.ResultJson!, RSipeJsonContext.Default.ImportedRecipe), null)),
+            ImportJobStatus.Done => (true, new AiImportAnswer(JsonSerializer.Deserialize(job.ResultJson!, RSipeJsonContext.Default.ImportedRecipe), job.Reason)),
             ImportJobStatus.Failed => (true, new AiImportAnswer(null, job.Reason ?? AiImportReason.Failed)),
             _ => (true, null),
         };
@@ -104,16 +127,52 @@ public sealed class ImportJobOrchestrator(
                 cancellationToken);
     }
 
-    /// <summary>Ends a job that reads as failed, with the reason. A job that is not reading any more is left alone.</summary>
-    public async Task<bool> FailedAsync(int jobId, AiImportReason reason, CancellationToken cancellationToken)
+    /// <summary>Ends a job that reads as failed, with the reason, and drops the recipe the row holds: a failed job keeps nothing. A job that is not reading any more is left alone.</summary>
+    private async Task<bool> FailedAsync(int jobId, AiImportReason reason, CancellationToken cancellationToken)
     {
         var now = Now;
         return await database.ImportJobs.Where(row => row.Id == jobId && row.Status == ImportJobStatus.Reading)
             .ExecuteUpdateAsync(
                 set => set.SetProperty(row => row.Status, ImportJobStatus.Failed)
                     .SetProperty(row => row.Reason, (AiImportReason?)reason)
+                    .SetProperty(row => row.ResultJson, (string?)null)
                     .SetProperty(row => row.FinishedAt, now),
                 cancellationToken) > 0;
+    }
+
+    /// <summary>
+    /// Ends a job whose read failed with <paramref name="reason"/>, for both kinds. A text job (<see cref="ImportJob.PhotoCount"/> 0)
+    /// whose reason is not <see cref="AiImportReason.NoRecipe"/> and whose parser recipe, in the row since the job was made, has an
+    /// ingredient or a step ends as done with that recipe and the reason (the draft's banner says the AI was not available), and the
+    /// recipe's name goes in the row for the card and the push. Every other case ends as failed: a photo job with the reason, a text
+    /// job whose parser found nothing as <see cref="AiImportReason.NoRecipe"/>, and an empty answer from the AI as NoRecipe too. A job
+    /// that is not reading any more is left alone. Returns whether the job was ended, whether it ended as done, and the recipe's name.
+    /// </summary>
+    public async Task<(bool Ended, bool Done, string? Name)> EndFailedReadAsync(int jobId, AiImportReason reason, CancellationToken cancellationToken)
+    {
+        var job = await database.ImportJobs.AsNoTracking()
+            .FirstOrDefaultAsync(row => row.Id == jobId && row.Status == ImportJobStatus.Reading, cancellationToken);
+        if (job is null)
+            return (false, false, null);
+
+        var parsed = job.PhotoCount == 0 && reason != AiImportReason.NoRecipe
+            ? JsonSerializer.Deserialize(job.ResultJson!, RSipeJsonContext.Default.ImportedRecipe)
+            : null;
+        if (parsed is null || (parsed.Ingredients.Count == 0 && parsed.Steps.Count == 0))
+        {
+            var failedAs = job.PhotoCount == 0 ? AiImportReason.NoRecipe : reason;
+            return (await FailedAsync(jobId, failedAs, cancellationToken), false, null);
+        }
+
+        var now = Now;
+        var ended = await database.ImportJobs.Where(row => row.Id == jobId && row.Status == ImportJobStatus.Reading)
+            .ExecuteUpdateAsync(
+                set => set.SetProperty(row => row.Status, ImportJobStatus.Done)
+                    .SetProperty(row => row.Reason, (AiImportReason?)reason)
+                    .SetProperty(row => row.RecipeName, parsed.Name)
+                    .SetProperty(row => row.FinishedAt, now),
+                cancellationToken) > 0;
+        return (ended, ended, parsed.Name);
     }
 
     /// <summary>Ends the jobs, of one member or of all (<paramref name="userId"/> null), that read for too long and that no read holds, and pushes each member.</summary>
@@ -126,9 +185,11 @@ public sealed class ImportJobOrchestrator(
             .ToListAsync(cancellationToken);
         foreach (var job in reading.Where(job => !queue.Holds(job.Id)))
         {
-            if (await FailedAsync(job.Id, AiImportReason.Stopped, cancellationToken))
+            // One ending for both kinds: a text job keeps the parser's recipe, a photo job ends failed.
+            var (ended, done, name) = await EndFailedReadAsync(job.Id, AiImportReason.Stopped, cancellationToken);
+            if (ended)
             {
-                await TellAsync(job.UserId, job.Id, false, null, cancellationToken);
+                await TellAsync(job.UserId, job.Id, done, name, cancellationToken);
             }
         }
     }

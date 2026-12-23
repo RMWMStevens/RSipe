@@ -84,6 +84,7 @@ public sealed class ImportPageMarkupTests
             Assert.Contains(ai, texts["PhotoInfoAi"], StringComparison.Ordinal);
             Assert.Contains(stored, texts["PhotoInfoAi"], StringComparison.Ordinal);
             Assert.Contains(home, texts["PhotoInfoAi"], StringComparison.Ordinal);
+            Assert.Contains(home, texts["TextInfoAi"], StringComparison.Ordinal);
             foreach (var key in new[] { "LinkInfoAuto", "TextInfoAuto", "PhotoInfoAuto" })
             {
                 Assert.Contains("Auto", texts[key], StringComparison.Ordinal);
@@ -126,6 +127,18 @@ public sealed class ImportPageMarkupTests
         Assert.Contains("private Way _tab = Way.Photo;", page, StringComparison.Ordinal);
         // Without a connection the page still opens on Text.
         Assert.Contains("_tab = Way.Text;", page, StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public void TabQuery_OpensTheTextTabThroughAQueryParameter()
+    {
+        // Try again on a text job's card links to recipes/import?tab=text; the page reads the query as a parameter,
+        // as WeekPage and CookingPage do, and not by hand.
+        var page = Page;
+
+        Assert.Contains("[SupplyParameterFromQuery(Name = \"tab\")]", page, StringComparison.Ordinal);
+        Assert.Contains("if (Tab == \"text\")", page, StringComparison.Ordinal);
+        Assert.DoesNotContain("QueryTab", page, StringComparison.Ordinal);
     }
 
     [Fact]

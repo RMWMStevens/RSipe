@@ -2284,7 +2284,7 @@
     <value>The freezer reminders and invitation notifications on your devices stop.</value>
   </data>
   <data name="DeleteFactImports" xml:space="preserve">
-    <value>Your photo imports are deleted.</value>
+    <value>Your imports are deleted.</value>
   </data>
   <data name="WeekTitle" xml:space="preserve">
     <value>Week plan</value>
