@@ -33,5 +33,14 @@ public sealed class JoinRequestMarkupTests
         Assert.Contains("AccountText.JoinRequests(Text, Account.JoinRequests)", Read("Pages/AccountPage.razor"), StringComparison.Ordinal);
     }
 
+    [Fact]
+    public void Form_HidesAMessageThatIsNotThere()
+    {
+        var css = File.ReadAllText(Path.Combine(Repository.Root(), "src", "RSipe.App", "wwwroot", "css", "landing.css")).ReplaceLineEndings("\n");
+
+        // The message's own "display: flex" beats the browser's rule for "hidden", so it needs a stronger one.
+        Assert.Contains(".join .error[hidden] {\n    display: none;\n}", css, StringComparison.Ordinal);
+    }
+
     private static string Read(string file) => File.ReadAllText(Path.Combine(Client, file));
 }
