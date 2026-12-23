@@ -43,6 +43,10 @@ public sealed class CookedMarkupTests
         Assert.Contains("<CookedButton", end, StringComparison.Ordinal);
         Assert.Contains("Primary", end, StringComparison.Ordinal);
 
+        // A recipe only on this device has no server row to mark: no Cooked, and Finish the blue one.
+        Assert.Contains("@if (RecipeId > 0)", end, StringComparison.Ordinal);
+        Assert.Contains("class=\"button button-primary\" @onclick=\"OnFinish\"", end, StringComparison.Ordinal);
+
         var page = Text("Pages", "CookingPage.razor");
         Assert.Contains("private void CookedSaved(CookedSaved saved) => Finish();", page, StringComparison.Ordinal);
     }
