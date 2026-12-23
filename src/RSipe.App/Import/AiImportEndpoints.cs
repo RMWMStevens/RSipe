@@ -2,16 +2,17 @@ using RSipe.App.Hosting;
 using RSipe.App.Security;
 using RSipe.Lib;
 using RSipe.Lib.Import;
+using RSipe.Lib.Recipes;
 
 namespace RSipe.App.Import;
 
 /// <summary>
 /// The text import that an AI reads: pasted text (<c>POST /api/v1/import/text</c>, JSON), with or without headings. It needs a
-/// signed-in member and counts once against <see cref="AiImportBudget"/>. The text is read during the call and answers an
-/// <see cref="AiImportAnswer"/>: 200 with the recipe or 400 with the reason. Over the limit the answer is 429 with
+/// signed-in member and counts once against <see cref="AiImportBudget"/>. The call makes a background job and answers 202 with its
+/// id at once, as the photo import does (<see cref="ImportJobEndpoints"/>); the read runs on the queue, and the parser's recipe is
+/// in the job row from the start, so a failed read still opens a draft. Over the limit the answer is 429 with
 /// <c>Retry-After</c>. With no <see cref="IRecipeReader"/> registered (no <c>Mistral__ApiKey</c>) the reason is
-/// <see cref="AiImportReason.NotSetUp"/>. The photo import is a background job: see <see cref="ImportJobEndpoints"/>.
-/// The text is kept in memory only and is never logged.
+/// <see cref="AiImportReason.NotSetUp"/> and no job is made. The text is kept in memory only and is never logged.
 /// </summary>
 public static class AiImportEndpoints
 {
@@ -23,7 +24,8 @@ public static class AiImportEndpoints
         return endpoints;
     }
 
-    private static async Task<IResult> TextAsync(HttpContext context, AiImportBudget budget, ILoggerFactory loggers, CancellationToken cancellationToken)
+    private static async Task<IResult> TextAsync(
+        HttpContext context, AiImportBudget budget, ImportJobOrchestrator jobs, ILoggerFactory loggers, CancellationToken cancellationToken)
     {
         var log = loggers.CreateLogger(LogCategory);
         var request = await JsonBody.ReadAsync(context.Request, RSipeJsonContext.Default.TextImportRequest, cancellationToken);
@@ -34,38 +36,32 @@ public static class AiImportEndpoints
             return TypedResults.Problem(statusCode: StatusCodes.Status400BadRequest, title: "The body is not text in JSON.");
         }
 
-        // The reader must be set up, the member and the day must have room left, and then the reader is called once.
-        if (context.RequestServices.GetService<IRecipeReader>() is not { } reader)
+        // The language the member picked on the Import page; absent means the automatic choice.
+        var language = request?.Language;
+        if (language is not null && !RecipeLanguages.IsValid(language))
+        {
+            log.LogInformation("Import text: rejected, the language is not nl or en");
+            return TypedResults.Problem(statusCode: StatusCodes.Status400BadRequest, title: "The language is not nl or en.");
+        }
+
+        // The reader must be set up, the member and the day must have room left, and then the job is made.
+        if (context.RequestServices.GetService<IRecipeReader>() is null)
         {
             log.LogInformation("Import text: not set up, there is no Mistral__ApiKey");
             return Reason(AiImportReason.NotSetUp);
         }
 
-        if (budget.TryTake(Members.Id(context.User)) is { } wait)
+        var userId = Members.Id(context.User);
+        if (budget.TryTake(userId) is { } wait)
         {
             log.LogInformation("Import text: over the daily limit");
             RequestInfo.SetRetryAfter(context, wait);
             return TypedResults.Problem(statusCode: StatusCodes.Status429TooManyRequests);
         }
 
-        try
-        {
-            var result = await reader.ReadTextAsync(text, cancellationToken);
-            if (result.Recipe.Ingredients.Count == 0 && result.Recipe.Steps.Count == 0)
-            {
-                log.LogInformation("Import text: no recipe found, {InputTokens} tokens in, {OutputTokens} out", result.InputTokens, result.OutputTokens);
-                return Reason(AiImportReason.NoRecipe);
-            }
-
-            log.LogInformation("Import text: read, {InputTokens} tokens in, {OutputTokens} out", result.InputTokens, result.OutputTokens);
-            return TypedResults.Json(new AiImportAnswer(result.Recipe, null), RSipeJsonContext.Default.AiImportAnswer);
-        }
-        catch (RecipeReadException exception)
-        {
-            // A text read keeps the answer it had before the photo jobs: a time-out is "the AI could not read this", not "took too long".
-            var reason = ReasonOf(log, "text", exception);
-            return Reason(reason == AiImportReason.TimedOut ? AiImportReason.Failed : reason);
-        }
+        var id = await jobs.StartTextAsync(userId, text, language, cancellationToken);
+        log.LogInformation("Import text: job {JobId} queued", id);
+        return TypedResults.Json(new ImportJobStarted(id), RSipeJsonContext.Default.ImportJobStarted, statusCode: StatusCodes.Status202Accepted);
     }
 
     /// <summary>Logs a failed read and returns the reason the member sees.</summary>

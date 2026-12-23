@@ -43,7 +43,7 @@ public sealed class DeviceRecipe
 
     public DateTime QueuedAt { get; set; }
 
-    /// <summary>The photo import job the recipe was made from, until a save lands.</summary>
+    /// <summary>The import job the recipe was made from, until a save lands.</summary>
     public int? ImportJobId { get; set; }
 
     /// <summary>True when the device sends it by itself.</summary>

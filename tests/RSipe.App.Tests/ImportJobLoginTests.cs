@@ -10,7 +10,7 @@ using static RSipe.App.Tests.Support.PushKit;
 
 namespace RSipe.App.Tests;
 
-// What a photo import job needs a signed-in member for: the push when the read ends, and the deletion of the member's jobs
+// What an import job needs a signed-in member for: the push when the read ends, and the deletion of the member's jobs
 // when they leave. The push is sent in the background, so a test waits for the pushes it expects.
 public sealed class ImportJobLoginTests : IAsyncLifetime
 {
@@ -80,7 +80,7 @@ public sealed class ImportJobLoginTests : IAsyncLifetime
     [InlineData(RecipeReadFailure.Unavailable)]
     [InlineData(RecipeReadFailure.CreditUsedUp)]
     [InlineData(RecipeReadFailure.Unauthorized)]
-    public async Task Failed_SendsTheSamePhotoImportFailedPush_WhateverTheReason(RecipeReadFailure failure)
+    public async Task Failed_SendsTheSameImportFailedPush_WhateverTheReason(RecipeReadFailure failure)
     {
         _reader.Failure = new RecipeReadException(failure, "failed");
         await _bas.SubscribeAsync(Subscription(Endpoint + "-phone"));
@@ -92,7 +92,7 @@ public sealed class ImportJobLoginTests : IAsyncLifetime
 
         var sent = _app.Push.Sent.Snapshot();
         Assert.Equal(
-            [("Foto-import mislukt", "Open RSipe om te zien waarom."), ("Photo import failed", "Open RSipe to see why.")],
+            [("Import failed", "Open RSipe to see why."), ("Import mislukt", "Open RSipe om te zien waarom.")],
             sent.Select(push => (push.Title, push.Body)).Order());
     }
 
@@ -107,7 +107,52 @@ public sealed class ImportJobLoginTests : IAsyncLifetime
 
         Assert.Equal((ImportJobStatus.Failed, AiImportReason.Failed), (job.Status, job.Reason));
         var push = Assert.Single(_app.Push.Sent.Snapshot());
-        Assert.Equal(("Photo import failed", "Open RSipe to see why."), (push.Title, push.Body));
+        Assert.Equal(("Import failed", "Open RSipe to see why."), (push.Title, push.Body));
+    }
+
+    [Fact]
+    public async Task Done_AReadWithoutAName_SaysImportedRecipe()
+    {
+        _reader.Result = new RecipeReadResult(FakeRecipeReader.Soup with { Name = "" }, 2100, 410);
+        await _bas.SubscribeAsync(Subscription(Endpoint + "-phone"));
+        var tablet = await SessionAsync(Bas);
+        await tablet.SubscribeAsync(Subscription(Endpoint + "-tablet", language: "nl"));
+
+        await _bas.StartJobAsync();
+        await WaitForPushesAsync(2);
+
+        var sent = _app.Push.Sent.Snapshot();
+        Assert.Equal(
+            [("Geïmporteerd recept", "Recept klaar om te controleren"), ("Imported recipe", "Recipe ready to check")],
+            sent.Select(push => (push.Body, push.Title)).Order());
+    }
+
+    [Fact]
+    public async Task Done_ATextJobWhoseReadFailed_SendsTheDonePushWithTheParserName()
+    {
+        _reader.Failure = new RecipeReadException(RecipeReadFailure.RateLimited, "busy");
+        await _bas.SubscribeAsync(Subscription(Endpoint + "-phone"));
+
+        var job = await _bas.WaitForJobAsync(await _bas.StartTextJobAsync(ImportJobKit.ParsedText));
+        await WaitForPushesAsync(1);
+
+        Assert.Equal((ImportJobStatus.Done, AiImportReason.Busy), (job.Status, job.Reason));
+        var push = Assert.Single(_app.Push.Sent.Snapshot());
+        Assert.Equal(("Recipe ready to check", "Parser soup"), (push.Title, push.Body));
+    }
+
+    [Fact]
+    public async Task Failed_ATextJobTheParserFoundNothingIn_SendsTheImportFailedPush()
+    {
+        _reader.Failure = new RecipeReadException(RecipeReadFailure.RateLimited, "busy");
+        await _bas.SubscribeAsync(Subscription(Endpoint + "-phone"));
+
+        var job = await _bas.WaitForJobAsync(await _bas.StartTextJobAsync(ImportJobKit.UnparsedText));
+        await WaitForPushesAsync(1);
+
+        Assert.Equal((ImportJobStatus.Failed, AiImportReason.NoRecipe), (job.Status, job.Reason));
+        var push = Assert.Single(_app.Push.Sent.Snapshot());
+        Assert.Equal(("Import failed", "Open RSipe to see why."), (push.Title, push.Body));
     }
 
     [Fact]

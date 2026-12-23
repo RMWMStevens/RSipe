@@ -81,7 +81,7 @@ public sealed class MistralRecipeReader(HttpClient http, IOptions<MistralOptions
             });
         }
 
-        return ReadAsync(PhotoInstructions, content, options.Value.ImportPhotoTimeoutSeconds, cancellationToken);
+        return ReadAsync(PhotoInstructions, content, options.Value.ImportTimeoutSeconds, cancellationToken);
     }
 
     public Task<RecipeReadResult> ReadTextAsync(string text, CancellationToken cancellationToken) =>

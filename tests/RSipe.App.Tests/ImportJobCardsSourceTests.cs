@@ -3,7 +3,7 @@ using RSipe.App.Tests.Support;
 namespace RSipe.App.Tests;
 
 /// <summary>
-/// The markup of the photo import cards and the Import page, read as text: the project has no component test host, so a rule
+/// The markup of the import cards and the Import page, read as text: the project has no component test host, so a rule
 /// that the markup must keep is checked here (docs/features/photo-import.md).
 /// </summary>
 public sealed class ImportJobCardsSourceTests
@@ -60,7 +60,17 @@ public sealed class ImportJobCardsSourceTests
     {
         var cards = Source("Components", "ImportJobCards.razor");
 
-        Assert.Contains("class=\"button button-outline\" href=\"recipes/import\"", cards, StringComparison.Ordinal);
+        Assert.Contains("class=\"button button-outline\" href=\"@(job.PhotoCount == 0 ? \"recipes/import?tab=text\" : \"recipes/import\")\"", cards, StringComparison.Ordinal);
         Assert.Contains("<button type=\"button\" class=\"button button-outline\"", cards, StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public void Cards_ATextJob_ReadsItsOwnWords_AndTryAgainOpensTheTextTab()
+    {
+        var cards = Source("Components", "ImportJobCards.razor");
+
+        Assert.Contains("job.PhotoCount == 0 ? Words[\"JobReadingText\"]", cards, StringComparison.Ordinal);
+        Assert.Contains("recipes/import?tab=text", cards, StringComparison.Ordinal);
+        Assert.Contains("job.Reason == AiImportReason.NoRecipe ? Words[\"ErrNoRecipeInText\"]", cards, StringComparison.Ordinal);
     }
 }

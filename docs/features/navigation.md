@@ -27,7 +27,7 @@ block-beta
 | Delete account | Account | Delete your account? |
 | Start times | Recipes (the start screen) | the page's title |
 | Not found | Recipes (the start screen) | none: the title is under the row, with an icon and a "Go to the recipes" button |
-| Your account, Shopping list, Week plan, a finished photo import that opens | Recipes (the start screen) | the page's title |
+| Your account, Shopping list, Week plan, a finished import that opens | Recipes (the start screen) | the page's title |
 | Food rules, Settings, People, Groups, Swaps (admin), Ingredients (admin) | Account | the page's title |
 | One group | Groups | the group's name |
 | About this version | Account, or Recipes when signed out | About this version |

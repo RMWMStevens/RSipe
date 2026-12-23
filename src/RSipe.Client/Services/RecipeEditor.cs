@@ -50,7 +50,7 @@ public sealed partial class RecipeEditor
     // The form as the last Mark saw it, so typing since then shows.
     private string? _marked;
 
-    /// <summary>The photo import job the draft was made from, until the first save; null for any other draft.</summary>
+    /// <summary>The import job the draft was made from, until the first save; null for any other draft.</summary>
     public int? ImportJobId { get; private set; }
 
     /// <summary>Returns true when the form differs from the last call, a load or a start. The call keeps the form as it is now.</summary>
@@ -130,7 +130,7 @@ public sealed partial class RecipeEditor
     }
 
     /// <summary>
-    /// Returns the photo import job of the draft, once: the first save takes it and ends the job. Null for a draft that came from
+    /// Returns the import job of the draft, once: the first save takes it and ends the job. Null for a draft that came from
     /// no job, and for a draft whose job was taken.
     /// </summary>
     public int? TakeImportJob()

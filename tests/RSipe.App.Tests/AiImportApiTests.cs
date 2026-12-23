@@ -7,16 +7,16 @@ using RSipe.Lib.Import;
 
 namespace RSipe.App.Tests;
 
-// The AI text import: the checks on the body, the answers, the daily limit (shared with the photo import) and the log, with a fake
-// reader. The photo import is a job: ImportJobApiTests.
+// The AI text import as a background job: the checks on the body and the language, the 202 answer, the daily limit (shared with
+// the photo import) and the log, with a fake reader. What the read itself does is in ImportJobApiTests.
 public sealed class AiImportApiTests
 {
     private const string Cook = "Test cook";
 
     private static CancellationToken Token => TestContext.Current.CancellationToken;
 
-    private static StringContent Text(string text) =>
-        new(JsonSerializer.Serialize(new TextImportRequest(text), RSipeJsonContext.Default.TextImportRequest), Encoding.UTF8, "application/json");
+    private static StringContent Text(string text, string? language = null) =>
+        new(JsonSerializer.Serialize(new TextImportRequest(text, language), RSipeJsonContext.Default.TextImportRequest), Encoding.UTF8, "application/json");
 
     private static async Task<AiImportAnswer> AnswerOf(HttpResponseMessage response) =>
         (await response.Content.ReadFromJsonAsync(RSipeJsonContext.Default.AiImportAnswer, Token))!;
@@ -28,48 +28,35 @@ public sealed class AiImportApiTests
         return factory;
     }
 
-    [Theory]
-    [InlineData(RecipeReadFailure.Unauthorized, AiImportReason.NotSetUp)]
-    [InlineData(RecipeReadFailure.CreditUsedUp, AiImportReason.Paused)]
-    [InlineData(RecipeReadFailure.RateLimited, AiImportReason.Busy)]
-    [InlineData(RecipeReadFailure.BadAnswer, AiImportReason.Failed)]
-    [InlineData(RecipeReadFailure.Unavailable, AiImportReason.Failed)]
-    [InlineData(RecipeReadFailure.TimedOut, AiImportReason.Failed)]
-    public async Task Text_WhenTheReaderFails_AnswersTheReasonOfTheFailure(RecipeReadFailure failure, AiImportReason reason)
+    [Fact]
+    public async Task Text_Answers202WithTheJobId_AndTheJobEndsDoneWithTheRecipe()
     {
-        var reader = new FakeRecipeReader { Failure = new RecipeReadException(failure, "failed") };
+        var reader = new FakeRecipeReader();
         await using var app = await StartAsync(reader);
         using var client = app.CreateClientFor(Cook);
 
-        var response = await client.PostAsync(ImportPaths.Text, Text("Soup\n2 eggs"), Token);
+        var id = await client.StartTextJobAsync("  Soup\n2 eggs\n  ");
+        var job = await client.WaitForJobAsync(id);
+        var read = await client.JobAsync(id);
 
-        Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
-        Assert.Equal(reason, (await AnswerOf(response)).Reason);
+        Assert.Equal((ImportJobStatus.Done, "Tomato soup", (AiImportReason?)null, 0), (job.Status, job.RecipeName, job.Reason, job.PhotoCount));
+        Assert.Equal(HttpStatusCode.OK, read.StatusCode);
+        Assert.Equal("Tomato soup", (await AnswerOf(read)).Recipe!.Name);
+        Assert.Equal(["Soup\n2 eggs"], reader.Texts.Snapshot());
     }
 
     [Fact]
-    public async Task Text_WhenTheProviderRefusesTheKey_LogsAnErrorThatNamesTheFix()
+    public async Task Text_WithALanguageThatIsNotNlOrEn_Answers400_AndNoJobIsMade()
     {
-        var reader = new FakeRecipeReader { Failure = new RecipeReadException(RecipeReadFailure.Unauthorized, "The provider answered 401") };
+        var reader = new FakeRecipeReader();
         await using var app = await StartAsync(reader);
         using var client = app.CreateClientFor(Cook);
 
-        await client.PostAsync(ImportPaths.Text, Text("Soup\n2 eggs"), Token);
-
-        Assert.Contains(app.Logs.Lines, line => line.StartsWith("Error", StringComparison.Ordinal) && line.Contains("Mistral__ApiKey", StringComparison.Ordinal));
-    }
-
-    [Fact]
-    public async Task Text_AnAnswerWithNoIngredientsAndNoSteps_IsNoRecipe()
-    {
-        var reader = new FakeRecipeReader { Result = new RecipeReadResult(new ImportedRecipe("", null, null, null, null, null, [], []), 900, 20) };
-        await using var app = await StartAsync(reader);
-        using var client = app.CreateClientFor(Cook);
-
-        var response = await client.PostAsync(ImportPaths.Text, Text("Soup\n2 eggs"), Token);
+        var response = await client.PostTextAsync("Soup\n2 eggs", "fr");
 
         Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
-        Assert.Equal(AiImportReason.NoRecipe, (await AnswerOf(response)).Reason);
+        Assert.Empty(reader.Texts.Snapshot());
+        Assert.Empty(await client.JobsAsync());
     }
 
     [Fact]
@@ -82,22 +69,23 @@ public sealed class AiImportApiTests
 
         for (var count = 0; count < AiImportBudget.PerMember; count++)
         {
-            // A photo import counts against the same limit as text, once, whatever its number of photos.
+            // A photo import counts against the same limit as text, once, whatever its number of photos or kind.
             using var ok = count % 2 == 0
                 ? await client.PostPhotosAsync(count % 3 + 1)
-                : await client.PostAsync(ImportPaths.Text, Text("Soup\n2 eggs\nBoil them."), Token);
-            Assert.Equal(count % 2 == 0 ? HttpStatusCode.Accepted : HttpStatusCode.OK, ok.StatusCode);
+                : await client.PostTextAsync("Soup\n2 eggs\nBoil them.");
+            Assert.Equal(HttpStatusCode.Accepted, ok.StatusCode);
         }
 
-        var limitedText = await client.PostAsync(ImportPaths.Text, Text("Soup\n2 eggs"), Token);
+        var limitedText = await client.PostTextAsync("Soup\n2 eggs");
         var limitedPhotos = await client.PostPhotosAsync(3);
-        var free = await other.PostAsync(ImportPaths.Text, Text("Soup\n2 eggs"), Token);
+        var free = await other.PostTextAsync("Soup\n2 eggs");
 
         Assert.Equal(HttpStatusCode.TooManyRequests, limitedText.StatusCode);
         Assert.True(limitedText.Headers.RetryAfter?.Delta > TimeSpan.Zero);
         Assert.Equal(HttpStatusCode.TooManyRequests, limitedPhotos.StatusCode);
-        Assert.Equal(HttpStatusCode.OK, free.StatusCode);
+        Assert.Equal(HttpStatusCode.Accepted, free.StatusCode);
         await ImportJobKit.WaitUntilAsync(() => reader.PhotoCalls.Count == AiImportBudget.PerMember / 2, "the photo reads");
+        await ImportJobKit.WaitUntilAsync(() => reader.Texts.Count == AiImportBudget.PerMember / 2 + 1, "the text reads");
     }
 
     [Fact]
@@ -107,25 +95,13 @@ public sealed class AiImportApiTests
         await using var app = await StartAsync(reader);
         using var client = app.CreateClientFor(Cook);
 
-        await client.PostAsync(ImportPaths.Text, Text("Secret grandma stew\n3 potatoes\nPeel."), Token);
+        var id = await client.StartTextJobAsync("Secret grandma stew\n3 potatoes\nPeel.");
+        await client.WaitForJobAsync(id);
 
         var lines = app.Logs.Lines.Where(line => line.Contains("RSipe.App.Import", StringComparison.Ordinal)).ToList();
-        Assert.Contains(lines, line => line.Contains("Import text: read, 2100 tokens in, 410 out", StringComparison.Ordinal));
+        Assert.Contains(lines, line => line.Contains($"Import text: job {id} queued", StringComparison.Ordinal));
+        Assert.Contains(lines, line => line.Contains("Import job", StringComparison.Ordinal) && line.Contains("read, 2100 tokens in, 410 out", StringComparison.Ordinal));
         Assert.DoesNotContain(app.Logs.Lines, line => line.Contains("Secret grandma stew", StringComparison.Ordinal) || line.Contains("potatoes", StringComparison.Ordinal));
-    }
-
-    [Fact]
-    public async Task Text_ReturnsTheRecipe_AndTheReaderGotTheTrimmedText()
-    {
-        var reader = new FakeRecipeReader();
-        await using var app = await StartAsync(reader);
-        using var client = app.CreateClientFor(Cook);
-
-        var response = await client.PostAsync(ImportPaths.Text, Text("  Soup\n2 eggs\n  "), Token);
-
-        Assert.Equal(HttpStatusCode.OK, response.StatusCode);
-        Assert.Equal("Tomato soup", (await AnswerOf(response)).Recipe!.Name);
-        Assert.Equal(["Soup\n2 eggs"], reader.Texts);
     }
 
     [Fact]
@@ -142,7 +118,8 @@ public sealed class AiImportApiTests
         Assert.Equal(HttpStatusCode.UnsupportedMediaType, form.StatusCode);
         Assert.Equal(HttpStatusCode.BadRequest, blank.StatusCode);
         Assert.Equal(HttpStatusCode.BadRequest, tooLong.StatusCode);
-        Assert.Empty(reader.Texts);
+        Assert.Empty(reader.Texts.Snapshot());
+        Assert.Empty(await client.JobsAsync());
     }
 
     [Fact]
@@ -157,7 +134,7 @@ public sealed class AiImportApiTests
     }
 
     [Fact]
-    public async Task Text_NoReader_AnswersNotSetUp()
+    public async Task Text_NoReader_AnswersNotSetUp_AndNoJobIsMade()
     {
         await using var app = await StartAsync(null);
         using var client = app.CreateClientFor(Cook);
@@ -165,6 +142,7 @@ public sealed class AiImportApiTests
         var response = await client.PostAsync(ImportPaths.Text, Text("Soup\n2 eggs"), Token);
 
         Assert.Equal(AiImportReason.NotSetUp, (await AnswerOf(response)).Reason);
+        Assert.Empty(await client.JobsAsync());
     }
 
     [Fact]

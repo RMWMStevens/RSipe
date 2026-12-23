@@ -20,7 +20,7 @@
    it is the sign-in form, or "sign-in is coming" while the login is off. With a search or a filter
    on, it shows what the API found for them instead of the list, and until the API answers (or when it can't)
    the recipes of the list on the device that match. Under the list, "Find recipes" opens the recipes of members outside the groups (FindPage.razor).
-   The member's photo imports are the first cards (ImportJobCards). *@
+   The member's imports are the first cards (ImportJobCards). *@
 
 @if (Store.SignedOut && Account.State == AccountState.SignedOut)
 {
@@ -186,7 +186,7 @@ else
             {
                 @PinnedRow(pinned, unsentIds)
             }
-            @* The member's photo imports are the first cards of the list, in All and Mine, whatever the sort. *@
+            @* The member's imports are the first cards of the list, in All and Mine, whatever the sort. *@
             @if (Picked != RecipeOwner.Others)
             {
                 <ImportJobCards />

@@ -67,13 +67,16 @@
     <value>Het lezen is gestopt. Kies de foto's opnieuw.</value>
   </data>
   <data name="JobNoName" xml:space="preserve">
-    <value>Recept van foto</value>
+    <value>Geïmporteerd recept</value>
   </data>
   <data name="JobReadingOne" xml:space="preserve">
     <value>1 foto wordt gelezen…</value>
   </data>
   <data name="JobReadingMany" xml:space="preserve">
     <value>{0} foto's worden gelezen…</value>
+  </data>
+  <data name="JobReadingText" xml:space="preserve">
+    <value>Je tekst wordt gelezen…</value>
   </data>
   <data name="JobReady" xml:space="preserve">
     <value>Klaar om te controleren</value>
@@ -94,7 +97,7 @@
     <value>Het recept wordt geopend</value>
   </data>
   <data name="JobGone" xml:space="preserve">
-    <value>Deze import bestaat niet meer. Kies de foto's opnieuw.</value>
+    <value>Deze import bestaat niet meer. Importeer die opnieuw.</value>
   </data>
   <data name="LinkLabel" xml:space="preserve">
     <value>Link naar het recept</value>
@@ -109,7 +112,7 @@
     <value>Recepttekst</value>
   </data>
   <data name="TextInfoAi" xml:space="preserve">
-    <value>De tekst gaat naar een AI-dienst (Mistral, in de EU). Als de AI niet beschikbaar is, wordt hij op je apparaat gelezen.</value>
+    <value>Een AI-dienst (Mistral, in de EU) leest de tekst. Na Importeren staat het recept op het startscherm terwijl het gelezen wordt. Als de AI niet beschikbaar is, wordt de tekst zonder AI gelezen.</value>
   </data>
   <data name="TextInfoAuto" xml:space="preserve">
     <value>Auto raadt de taal uit de tekst. Je kunt die in de editor wijzigen.</value>
@@ -241,7 +244,7 @@
     <value>Geïmporteerde stappen: zet ze in je eigen woorden voordat je publiceert.</value>
   </data>
   <data name="AiNotAvailableNote" xml:space="preserve">
-    <value>De AI was niet beschikbaar, dus de tekst is op je apparaat gelezen: controleer die goed.</value>
+    <value>De AI was niet beschikbaar, dus de tekst is zonder AI gelezen: controleer die goed.</value>
   </data>
   <data name="Close" xml:space="preserve">
     <value>Sluiten</value>
