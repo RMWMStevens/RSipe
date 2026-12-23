@@ -29,7 +29,7 @@ public sealed class PrijsProfeetSource(HttpClient http, IOptions<PrijsProfeetOpt
             if (response.StatusCode is HttpStatusCode.TooManyRequests or HttpStatusCode.ServiceUnavailable)
             {
                 logger.LogWarning("PrijsProfeet answered {StatusCode} for chain {Chain}, page {Page}", (int)response.StatusCode, chainKey, page);
-                return new OfferPageAnswer(OfferPageStatus.RetryLater, [], false, RetryAfter(response));
+                return new OfferPageAnswer(OfferPageStatus.RetryLater, [], false, RetryAfter(response), 0);
             }
 
             if (!response.IsSuccessStatusCode)
@@ -61,6 +61,12 @@ public sealed class PrijsProfeetSource(HttpClient http, IOptions<PrijsProfeetOpt
 
             // Set when the chain filter could not be applied: the rows then come from every chain.
             var filterIgnored = root.TryGetProperty("retailer_filter", out var filter) && filter.ValueKind != JsonValueKind.Null;
+            var total = Integer(root, "total");
+            if (total is null or < 0)
+            {
+                return OfferPageAnswer.Failed;
+            }
+
             var rows = new List<OfferProductRow>();
             foreach (var element in products.EnumerateArray())
             {
@@ -72,7 +78,7 @@ public sealed class PrijsProfeetSource(HttpClient http, IOptions<PrijsProfeetOpt
                 rows.Add(row);
             }
 
-            return new OfferPageAnswer(OfferPageStatus.Ok, rows, filterIgnored, null);
+            return new OfferPageAnswer(OfferPageStatus.Ok, rows, filterIgnored, null, total.Value);
         }
         catch (Exception exception) when (exception is JsonException or InvalidOperationException or FormatException or InvalidDataException)
         {

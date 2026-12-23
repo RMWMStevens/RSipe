@@ -88,7 +88,7 @@ public sealed class OffersFetchServiceTests : IAsyncLifetime
         var before = snapshot.Chain("jumbo")!;
         _app.Clock.Advance(TimeSpan.FromHours(1));
 
-        _source.Answers[("jumbo", 1)] = new OfferPageAnswer(OfferPageStatus.Ok, [FakeOfferSource.Row("jumbo", "Courgette", "p2")], FilterIgnored: true, null);
+        _source.Answers[("jumbo", 1)] = new OfferPageAnswer(OfferPageStatus.Ok, [FakeOfferSource.Row("jumbo", "Courgette", "p2")], FilterIgnored: true, null, 1);
         var failed = await _fetch.RunOnceAsync(["jumbo"], Token);
 
         Assert.Equal(["jumbo"], failed);
@@ -122,13 +122,50 @@ public sealed class OffersFetchServiceTests : IAsyncLifetime
         var snapshot = _app.Services.GetRequiredService<OfferSnapshot>();
         var before = snapshot.Chain("jumbo")!;
 
-        // A full first page means a second one is asked; it fails.
-        _source.Answers[("jumbo", 1)] = FakeOfferSource.Page(FullPage("jumbo"));
+        // A full first page with a total of 150 means a second one is asked; it fails.
+        _source.Answers[("jumbo", 1)] = FakeOfferSource.Page(150, FullPage("jumbo"));
+        var failed = await _fetch.RunOnceAsync(["jumbo"], Token);
+
+        Assert.Equal(["jumbo"], failed);
+        Assert.Contains(("jumbo", 2), _source.Calls);
+        Assert.Equal(before.FetchedAt, snapshot.Chain("jumbo")!.FetchedAt);
+        Assert.Single(snapshot.Chain("jumbo")!.Offers);
+    }
+
+    [Fact]
+    public async Task Run_AShortPageInTheMiddle_KeepsTheChainsOlderOffers()
+    {
+        AnswerAllChainsEmpty();
+        _source.Answers[("jumbo", 1)] = FakeOfferSource.Page(FakeOfferSource.Row("jumbo", "Courgette"));
+        await _fetch.RunOnceAsync(null, Token);
+        var snapshot = _app.Services.GetRequiredService<OfferSnapshot>();
+        var before = snapshot.Chain("jumbo")!;
+
+        // The total names 150 rows: a short second page is not the end, and 110 rows are not the whole chain.
+        _source.Answers[("jumbo", 1)] = FakeOfferSource.Page(150, FullPage("jumbo"));
+        _source.Answers[("jumbo", 2)] = FakeOfferSource.Page(150, [.. Enumerable.Range(1, 10).Select(index => FakeOfferSource.Row("jumbo", "Courgette", $"p{index}"))]);
+
         var failed = await _fetch.RunOnceAsync(["jumbo"], Token);
 
         Assert.Equal(["jumbo"], failed);
         Assert.Equal(before.FetchedAt, snapshot.Chain("jumbo")!.FetchedAt);
         Assert.Single(snapshot.Chain("jumbo")!.Offers);
+    }
+
+    [Fact]
+    public async Task Run_ASourceThatIgnoresThePage_StopsAfterThePagesTheTotalNames()
+    {
+        AnswerAllChainsEmpty();
+        // Every page answers the same 100 rows; the total names 250, so three pages are asked, no more.
+        foreach (var page in new[] { 1, 2, 3 })
+        {
+            _source.Answers[("jumbo", page)] = FakeOfferSource.Page(250, FullPage("jumbo"));
+        }
+
+        var failed = await _fetch.RunOnceAsync(["jumbo"], Token);
+
+        Assert.Equal(["jumbo"], failed);
+        Assert.Equal([("jumbo", 1), ("jumbo", 2), ("jumbo", 3)], _source.Calls);
     }
 
     [Fact]

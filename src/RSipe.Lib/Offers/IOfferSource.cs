@@ -37,9 +37,15 @@ public enum OfferPageStatus
     RetryLater,
 }
 
-public sealed record OfferPageAnswer(OfferPageStatus Status, IReadOnlyList<OfferProductRow> Rows, bool FilterIgnored, TimeSpan? RetryAfter)
+/// <summary>
+/// One page of a chain's offers. <see cref="Total"/> is the number of promotions the chain has in total, as the
+/// source's docs name it: the fetch loop divides it by <see cref="IOfferSource.PageSize"/> for the page count, and
+/// fails the chain when the rows collected differ from it. It counts only on an <see cref="OfferPageStatus.Ok"/>
+/// answer.
+/// </summary>
+public sealed record OfferPageAnswer(OfferPageStatus Status, IReadOnlyList<OfferProductRow> Rows, bool FilterIgnored, TimeSpan? RetryAfter, int Total)
 {
-    public static OfferPageAnswer Failed { get; } = new(OfferPageStatus.Failed, [], false, null);
+    public static OfferPageAnswer Failed { get; } = new(OfferPageStatus.Failed, [], false, null, 0);
 }
 
 public enum LogoStatus

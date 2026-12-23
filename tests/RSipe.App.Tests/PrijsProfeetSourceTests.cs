@@ -39,6 +39,7 @@ public sealed class PrijsProfeetSourceTests
 
         Assert.Equal(OfferPageStatus.Ok, answer.Status);
         Assert.False(answer.FilterIgnored);
+        Assert.Equal(2, answer.Total);
         Assert.Equal(2, answer.Rows.Count);
         var row = answer.Rows[0];
         Assert.Equal("p1", row.ProductId);
@@ -90,6 +91,8 @@ public sealed class PrijsProfeetSourceTests
     [InlineData("not json")]
     [InlineData("{}")]
     [InlineData("{\"products\":{}}")]
+    [InlineData("{\"products\":[]}")]
+    [InlineData("{\"total\":\"2\",\"products\":[]}")]
     [InlineData("{\"products\":[{\"product_id\":\"p1\",\"retailer\":\"jumbo\",\"name\":\"Courgette\"}]}")]
     [InlineData("{\"products\":[{\"product_id\":\"p1\",\"retailer\":\"jumbo\",\"name\":\"Courgette\",\"price\":\"1.5\"}]}")]
     [InlineData("{\"products\":[{\"product_id\":\"p1\",\"retailer\":\"jumbo\",\"name\":\"Courgette\",\"price\":1.5,\"valid_from\":\"yesterday\"}]}")]

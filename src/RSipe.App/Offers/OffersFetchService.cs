@@ -127,11 +127,27 @@ public sealed class OffersFetchService(
     }
 
     // All pages of one chain, or null when the chain keeps its older offers: a page that fails, a filter the source
-    // ignored, or a row of another chain.
+    // ignored, a row of another chain, or a row count that differs from the answer's total. The total says how many
+    // pages there are, so a short page in the middle is not the end, and a source that ignores the page number
+    // stops after the pages the total names.
     private async Task<List<OfferProductRow>?> FetchChainAsync(string key, CancellationToken cancellationToken)
     {
-        var rows = new List<OfferProductRow>();
-        for (var page = 1; ; page++)
+        var first = await GetPageAsync(key, 1, cancellationToken);
+        if (first.Status != OfferPageStatus.Ok || first.FilterIgnored)
+        {
+            logger.LogWarning("The offers of {Chain} were not fetched: page 1 failed or the filter was ignored", key);
+            return null;
+        }
+
+        if (first.Rows.Any(row => row.Retailer != key))
+        {
+            logger.LogWarning("The offers of {Chain} were not fetched: page 1 holds another chain's rows", key);
+            return null;
+        }
+
+        var rows = new List<OfferProductRow>(first.Rows);
+        var pages = (first.Total + IOfferSource.PageSize - 1) / IOfferSource.PageSize;
+        for (var page = 2; page <= pages; page++)
         {
             var answer = await GetPageAsync(key, page, cancellationToken);
             if (answer.Status != OfferPageStatus.Ok || answer.FilterIgnored)
@@ -147,11 +163,15 @@ public sealed class OffersFetchService(
             }
 
             rows.AddRange(answer.Rows);
-            if (answer.Rows.Count < IOfferSource.PageSize)
-            {
-                return rows;
-            }
         }
+
+        if (rows.Count != first.Total)
+        {
+            logger.LogWarning("The offers of {Chain} were not fetched: {Rows} rows came in, the answer names {Total}", key, rows.Count, first.Total);
+            return null;
+        }
+
+        return rows;
     }
 
     private async Task<OfferPageAnswer> GetPageAsync(string key, int page, CancellationToken cancellationToken)

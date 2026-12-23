@@ -19,8 +19,11 @@ public sealed class FakeOfferSource : IOfferSource
         return Task.FromResult(Answers.TryGetValue((chainKey, page), out var answer) ? answer : OfferPageAnswer.Failed);
     }
 
-    /// <summary>A page that answers with these rows.</summary>
-    public static OfferPageAnswer Page(params OfferProductRow[] rows) => new(OfferPageStatus.Ok, rows, false, null);
+    /// <summary>A page that answers with these rows, and names them as the chain's whole total.</summary>
+    public static OfferPageAnswer Page(params OfferProductRow[] rows) => new(OfferPageStatus.Ok, rows, false, null, rows.Length);
+
+    /// <summary>A page that answers with these rows, and says the chain has this many rows in total.</summary>
+    public static OfferPageAnswer Page(int total, params OfferProductRow[] rows) => new(OfferPageStatus.Ok, rows, false, null, total);
 
     /// <summary>A row of the chain, with a lower price and dates around the test clock (2026-12-08).</summary>
     public static OfferProductRow Row(string chainKey, string name, string productId = "p1", decimal price = 1.50m, decimal normal = 2.50m) =>
