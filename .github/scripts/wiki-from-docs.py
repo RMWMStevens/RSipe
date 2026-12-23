@@ -22,7 +22,7 @@ import posixpath
 import re
 import subprocess
 from pathlib import Path, PurePosixPath
-from urllib.parse import quote
+from urllib.parse import quote, unquote
 
 HOME_NOTICE = (
     "> This wiki is generated from `README.md` and `docs/` in the repository, on every push to `main`. "
@@ -33,10 +33,11 @@ SIDEBAR_NAME = "_Sidebar"
 COMMIT_NAME = "github-actions[bot]"
 COMMIT_EMAIL = "41898282+github-actions[bot]@users.noreply.github.com"
 
-LINK_RE = re.compile(r"(!?)\[([^\]]*)\]\(\s*(<[^>]*>|[^)\s]+)(\s+[^)]*)?\)")
+IMAGE_RE = re.compile(r"!\[([^\]]*)\]\(\s*(<[^>]*>|[^)\s]+)(\s+[^)]*)?\)")
+LINK_RE = re.compile(r"\[((?:[^\[\]]|\[[^\]]*\])*)\]\(\s*(<[^>]*>|[^)\s]+)(\s+[^)]*)?\)")
 REF_RE = re.compile(r"^(\s{0,3}\[[^\]]+\]:\s*)(\S+)(.*)$")
 HEADING_RE = re.compile(r"^#\s+(.+?)\s*#*\s*$")
-FENCE_RE = re.compile(r"^\s*(```+|~~~)")
+FENCE_RE = re.compile(r"^\s*(`{3,}|~{3,})")
 SCHEME_RE = re.compile(r"^[a-zA-Z][a-zA-Z0-9+.-]*:")
 
 
@@ -81,6 +82,7 @@ def rewrite_url(url, source_rel, name_by_path, slug, is_image):
     path_part, _, anchor = inner.partition("#")
     if not path_part:
         return url
+    path_part = unquote(path_part)
     base = str(PurePosixPath(source_rel).parent)
     if base == ".":
         target = posixpath.normpath(path_part)
@@ -98,13 +100,17 @@ def rewrite_url(url, source_rel, name_by_path, slug, is_image):
 
 def rewrite_links(text, source_rel, name_by_path, slug):
     out = []
-    in_fence = False
+    fence = None
     for line in text.splitlines(keepends=True):
-        if FENCE_RE.match(line):
-            in_fence = not in_fence
+        match = FENCE_RE.match(line)
+        if fence is not None:
+            # Close only on the same character, at least as long as the opening fence.
+            if match and match.group(1)[0] == fence[0] and len(match.group(1)) >= len(fence):
+                fence = None
             out.append(line)
             continue
-        if in_fence:
+        if match:
+            fence = match.group(1)
             out.append(line)
             continue
         ref = REF_RE.match(line.rstrip("\r\n"))
@@ -114,12 +120,19 @@ def rewrite_links(text, source_rel, name_by_path, slug):
             out.append(ref.group(1) + new + ref.group(3) + ending)
             continue
 
-        def replace(match):
-            bang, label, url, title = match.groups()
-            new = rewrite_url(url, source_rel, name_by_path, slug, is_image=bool(bang))
-            return f"{bang}[{label}]({new}{title or ''})"
+        def replace_image(m):
+            label, url, title = m.groups()
+            new = rewrite_url(url, source_rel, name_by_path, slug, is_image=True)
+            return f"![{label}]({new}{title or ''})"
 
-        out.append(LINK_RE.sub(replace, line))
+        def replace_link(m):
+            label, url, title = m.groups()
+            new = rewrite_url(url, source_rel, name_by_path, slug, is_image=False)
+            return f"[{label}]({new}{title or ''})"
+
+        # Images first: an image inside a link label is rewritten before the outer link.
+        line = IMAGE_RE.sub(replace_image, line)
+        out.append(LINK_RE.sub(replace_link, line))
     return "".join(out)
 
 

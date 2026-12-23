@@ -159,6 +159,39 @@ class LinkTests(unittest.TestCase):
             pages = wiki.generate(repo, SLUG)
             self.assertIn("[keep](docs/README.md)", pages["Home.md"])
 
+    def test_an_image_inside_a_link(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            repo = Path(tmp)
+            make_repo(repo, {
+                "README.md": "# Example\n\n[![badge](docs/pic.png)](docs/x.md)\n",
+                "docs/x.md": "# X\n",
+            })
+            pages = wiki.generate(repo, SLUG)
+            self.assertIn(
+                f"[![badge](https://raw.githubusercontent.com/{SLUG}/main/docs/pic.png)](x)",
+                pages["Home.md"],
+            )
+
+    def test_an_encoded_path_finds_its_page(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            repo = Path(tmp)
+            make_repo(repo, {
+                "README.md": "# Example\n\nSee [the page](docs/my%20page.md).\n",
+                "docs/my page.md": "# My page\n",
+            })
+            pages = wiki.generate(repo, SLUG)
+            self.assertIn("[the page](my%20page)", pages["Home.md"])
+
+    def test_a_shorter_fence_inside_a_longer_one_does_not_close_it(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            repo = Path(tmp)
+            make_repo(repo, {
+                "README.md": "# Example\n\n````\n```\n[keep](docs/README.md)\n```\n````\n",
+                "docs/README.md": "# Docs\n",
+            })
+            pages = wiki.generate(repo, SLUG)
+            self.assertIn("[keep](docs/README.md)", pages["Home.md"])
+
 
 class PageContentTests(unittest.TestCase):
     def test_home_says_where_the_pages_come_from(self):
