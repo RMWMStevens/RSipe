@@ -304,16 +304,13 @@
         max-width: 40rem;
     }
 
-    /* Two equal columns: Account, Settings, Groups and one group. */
-    .page-halves {
+    /* Two equal columns: Account, Settings, Groups, one group, and food rules (the form itself, .food-wide). */
+    .page-halves,
+    .food-wide {
         display: grid;
         grid-template-columns: repeat(2, minmax(0, 1fr));
         gap: 0 2.5rem;
         align-items: start;
-    }
-
-    .page-half {
-        min-width: 0;
     }
 
     /* Settings: each column starts flush with its first heading. */
@@ -321,19 +318,11 @@
         margin-top: 0;
     }
 
-    /* Food rules: the form itself is the grid, and its two halves keep the form's own gap inside them. */
-    .food-form.food-wide {
-        display: grid;
-        grid-template-columns: repeat(2, minmax(0, 1fr));
-        gap: 0 2.5rem;
-        align-items: start;
-    }
-
+    /* Food rules: the two halves keep the form's own gap inside them. */
     .food-col {
         display: flex;
         flex-direction: column;
         gap: 1.25rem;
-        min-width: 0;
     }
 
     /* Shopping list: the recipes with Share and Copy (a third) beside what to buy (two thirds). The side column
@@ -346,17 +335,14 @@
         align-items: start;
     }
 
-    .shopping-side,
-    .shopping-main {
-        min-width: 0;
-    }
-
     .shopping-columns .shopping-heading {
         margin-top: 0;
     }
 
-    .shopping-columns .shopping-staples {
-        margin-top: 1.5rem;
+    /* With every ingredient a staple there is no "To buy" section, so the staples heading starts flush with
+       the headings beside it. */
+    .shopping-main > .shopping-staples:first-child {
+        margin-top: 0;
     }
 
     /* The shop sections in a grid of at least 18rem each; opening a line moves only what is below it in the grid. */
@@ -365,10 +351,6 @@
         grid-template-columns: repeat(auto-fill, minmax(18rem, 1fr));
         gap: 0 2.5rem;
         align-items: start;
-    }
-
-    .shopping-group {
-        min-width: 0;
     }
 
     .shopping-groups .shopping-section {
