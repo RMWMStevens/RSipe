@@ -7,7 +7,8 @@ namespace RSipe.App.Tests;
 
 /// <summary>
 /// The page Apache shows when the app is down (deploy/rsipe-fallback.html). Apache serves it on its
-/// own, so it holds a copy of the app's Calm colours and logo, and its policy names its style by hash.
+/// own, so it holds a copy of the app's Calm colours, the name's own --brand, and the logo, and its
+/// policy names its style by hash.
 /// </summary>
 public sealed partial class FallbackPageTests
 {
@@ -22,20 +23,24 @@ public sealed partial class FallbackPageTests
         var app = CssPalette.Variables(ReadSource("src/RSipe.Client/wwwroot/css/app.css"), dark ? CssPalette.Root() : CssPalette.AppLight());
         var page = PagePalette(dark);
 
-        Assert.All(page, variable => Assert.Equal(app[variable.Key], variable.Value));
-        Assert.Equal(["accent", "bg", "fill", "focus", "lift", "muted", "on-accent", "panel", "text"], page.Keys.Order(StringComparer.Ordinal));
+        // --brand colours the name next to the logo. app.css sets no --brand, so its value is checked here, not against the app.
+        Assert.Equal(dark ? "#5b9dff" : "#1b5cc8", page["brand"]);
+        Assert.All(page.Where(pair => pair.Key != "brand"), pair => Assert.Equal(app[pair.Key], pair.Value));
+        Assert.Equal(["accent", "bg", "brand", "fill", "focus", "lift", "muted", "on-accent", "panel", "text"], page.Keys.Order(StringComparer.Ordinal));
     }
 
     [Theory]
     [InlineData(false, "text", "panel", 4.5)]
     [InlineData(false, "muted", "panel", 4.5)]
     [InlineData(false, "accent", "panel", 4.5)]
+    [InlineData(false, "brand", "panel", 4.5)]
     [InlineData(false, "on-accent", "fill", 4.5)]
     [InlineData(false, "fill", "panel", 3)]
     [InlineData(false, "focus", "panel", 3)]
     [InlineData(true, "text", "panel", 4.5)]
     [InlineData(true, "muted", "panel", 4.5)]
     [InlineData(true, "accent", "panel", 4.5)]
+    [InlineData(true, "brand", "panel", 4.5)]
     [InlineData(true, "on-accent", "fill", 4.5)]
     [InlineData(true, "fill", "panel", 3)]
     [InlineData(true, "focus", "panel", 3)]
@@ -48,11 +53,11 @@ public sealed partial class FallbackPageTests
         Assert.True(ratio >= least, $"--{front} on --{back} is {ratio:F2}:1, under {least}:1");
     }
 
-    // The name next to the logo is blue: the accent, whose contrast on the panel the pairs above check.
+    // The name next to the logo is blue: --brand, whose contrast on the panel the pairs above check.
     [Fact]
-    public void Name_NextToTheLogo_UsesTheAccent()
+    public void Name_NextToTheLogo_UsesTheBrand()
     {
-        Assert.Matches(@"h1 \{[^}]*color: var\(--accent\);", Page);
+        Assert.Matches(@"h1 \{[^}]*color: var\(--brand\);", Page);
     }
 
     [Fact]
