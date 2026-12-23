@@ -143,6 +143,30 @@ public sealed class RecipeHistoryRestoreTests : RecipeHistoryApiBase
         Assert.Equal("Add the lovage.", Assert.Single(restored.Steps).Text);
     }
 
+    // "red zorbion" is only in the variation: it keeps its name, although "zorbion" is in it.
+    [Fact]
+    public async Task Restore_WithAReplacedWordInsideAVariationIngredient_LeavesThatIngredientsName()
+    {
+        var admin = _app.ClientWithSession(await _app.SignInAsync(AppFactory.AdminEmail));
+        var typo = await _app.AddIngredientAsync(null, "zorbion");
+        var right = await _app.AddIngredientAsync(null, "zorbalot", verified: true);
+        var variation = new RecipeVariationSave(
+            "Red",
+            [new RecipeVariationChangeSave(VariationChangeKind.Add, null, new RecipeIngredientSave(1m, Unit.Piece, null, "red zorbion", "en", null, null, false))],
+            [new RecipeVariationStep("Fry the red zorbion and the zorbion.", null, false, null, 0)]);
+        var line = new RecipeIngredientSave(1m, Unit.Piece, null, "zorbion", "en", null, null, false);
+        var first = Satay() with { Ingredients = [line], Steps = [new RecipeStep("Chop the zorbion.", null, false)], Variations = [variation] };
+        var recipe = await CreateAsync(_mia, first);
+        NextRound();
+        await SaveAsync(recipe.Id, Satay() with { Steps = [], Variations = [] });
+        Assert.Equal(HttpStatusCode.NoContent, (await admin.RemoveAsync(typo, right)).StatusCode);
+
+        var restored = await RestoreAsync(recipe.Id, Assert.Single(await HistoryAsync(recipe.Id)).Id);
+
+        Assert.Equal("Chop the zorbalot.", Assert.Single(restored.Steps).Text);
+        Assert.Equal("Fry the red zorbion and the zorbalot.", Assert.Single(Assert.Single(restored.Variations).Steps).Text);
+    }
+
     [Fact]
     public async Task OnlyTheAuthor_ReadsAndRestores()
     {

@@ -162,8 +162,8 @@ public sealed partial class RecipeOrchestrator
         });
     }
 
-    // The save that puts a version back. One the admin replaced is the replacement. An ingredient the caller can't pick
-    // (hidden, as no recipe uses it, or gone without a replacement) goes by the name the version kept.
+    // The save that puts a version back. An ingredient the admin replaced is written as its replacement. One the caller
+    // can't pick (hidden, as no recipe uses it, or gone without a replacement) goes by the name the version kept.
     private async Task<RecipeSave> RestorableAsync(RecipeRevisionData data, string? language, int me, CancellationToken cancellationToken)
     {
         var save = (await WithReplacementsAsync([data], language, me, cancellationToken))[0];
