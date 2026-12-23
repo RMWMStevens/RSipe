@@ -18,7 +18,7 @@ public sealed class JoinRequestMarkupTests
     {
         var people = Read("Pages/People.razor");
 
-        Assert.Contains("@if (request.Knows is { Length: > 0 } knows)", people, StringComparison.Ordinal);
+        Assert.Contains("@if (request.Knows is { } knows)", people, StringComparison.Ordinal);
         Assert.Contains("@Text[\"KnowsName\", knows]", people, StringComparison.Ordinal);
     }
 

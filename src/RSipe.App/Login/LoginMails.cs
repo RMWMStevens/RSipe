@@ -63,7 +63,7 @@ public static class LoginMails
         var list = string.Join("\n\n", requests.Select(request =>
         {
             var lines = new List<string> { $"{request.Name} ({request.Email})" };
-            if (request.Knows is { Length: > 0 } knows)
+            if (request.Knows is { } knows)
             {
                 lines.Add(language == MailLanguage.Nl ? $"Kent {knows}" : $"Knows {knows}");
             }

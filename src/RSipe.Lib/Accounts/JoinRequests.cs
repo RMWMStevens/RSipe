@@ -16,7 +16,7 @@ public sealed record JoinRefusal(string Field, string? Kind = null, string? Bit 
 
 /// <summary>
 /// A waiting request on the People page. <see cref="Member"/>: the address can sign in already. <see cref="Invited"/>: it
-/// has an open invite. <see cref="Knows"/>: the name the visitor typed in the check question, empty for a request from
+/// has an open invite. <see cref="Knows"/>: the name the visitor typed in the check question, null for a request from
 /// before that question existed.
 /// </summary>
 public sealed record JoinRequestSummary(int Id, string Name, string Email, string Note, string? Knows, DateTime CreatedAt, bool Member, bool Invited);
