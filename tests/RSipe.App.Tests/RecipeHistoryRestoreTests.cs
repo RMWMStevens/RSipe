@@ -117,6 +117,23 @@ public sealed class RecipeHistoryRestoreTests : RecipeHistoryApiBase
         Assert.Equal("zorbleaf", Assert.Single(restored.Ingredients).Ingredient.NameEn);
     }
 
+    // A version of a recipe that had no language yet takes the name in the language the recipe has now.
+    [Fact]
+    public async Task Restore_OfAVersionWithoutALanguage_NamesARemovedIngredientInTheRecipesLanguage()
+    {
+        var admin = _app.ClientWithSession(await _app.SignInAsync(AppFactory.AdminEmail));
+        var odd = await _app.AddIngredientAsync("zorbblad", "zorbleaf");
+        var line = new RecipeIngredientSave(1m, Unit.Piece, null, "zorbleaf", "en", null, null, false);
+        var recipe = await CreateAsync(_mia, Draft("Salad") with { Ingredients = [line] });
+        NextRound();
+        await SaveAsync(recipe.Id, Draft("Salade") with { Language = "nl" });
+        Assert.Equal(HttpStatusCode.NoContent, (await admin.RemoveAsync(odd)).StatusCode);
+
+        var restored = await RestoreAsync(recipe.Id, (await HistoryAsync(recipe.Id))[0].Id);
+
+        Assert.Equal("zorbblad", Assert.Single(restored.Ingredients).Ingredient.NameNl);
+    }
+
     [Fact]
     public async Task Restore_WithAnIngredientTheAdminReplaced_TakesTheReplacement()
     {

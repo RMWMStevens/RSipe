@@ -18,7 +18,7 @@ stateDiagram-v2
 - A save that changes nothing and a publish keep nothing and do not restart the 3 hours.
 - A refused or stale save keeps nothing: the version is written in the transaction of the save.
 - A recipe keeps its newest 20 versions.
-- A version holds what a save holds: every field, the ingredients, the steps and the author's variations. It does not hold photos, and it does not hold what belongs to others (contributed variations, notes, pins, views).
+- A version holds what a save holds: every field, the ingredients, the steps and the author's variations. It does not hold photos, and it does not hold what belongs to others (contributed variations, translation corrections, notes, pins, views).
 - Deleting the recipe deletes its versions. When a member leaves, the versions of their recipes are deleted, also of the published recipes that stay.
 
 ## Reading and restoring
@@ -27,7 +27,7 @@ With the switch on, the More menu of the author's own recipe has "History" ("Ges
 
 - **History** (`/app/recipes/{id}/history`): the versions, newest first, each with its day and time on the device's clock and what differs from the recipe now, such as "Different from now: 2 ingredients, 1 step".
 - **A version** (`/app/recipes/{id}/history/{revisionId}`): the recipe as it was, to read. A line, step or variation that is not the same now says "(different now)". "Restore" is there when something differs. A version that the limit of 20 dropped says "This version is no longer kept.", with a button to History.
-- **Restore** asks nothing. It is a save of the version over the recipe: the recipe's version number goes up, a published recipe stays published, and translations, contributed variations and offline copies follow as after any save. The recipe as it is now is kept first, also within the 3 hours, so a restore can be undone the same way. Then the recipe page shows, with a [short message](short-messages.md) that says which version is back.
+- **Restore** asks nothing. It is a save of the version over the recipe: the recipe's version number goes up, a published recipe stays published, and translations, contributed variations and offline copies follow as after any save. The recipe as it is now is kept first, also within the 3 hours, so a restore can be undone the same way. A [translation correction](translation-corrections.md) of a text that the restore changes goes, as after any save, and does not come back with an undo. Then the recipe page shows, with a [short message](short-messages.md) that says which version is back.
 
 ```mermaid
 sequenceDiagram

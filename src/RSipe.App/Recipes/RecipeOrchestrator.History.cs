@@ -177,7 +177,7 @@ public sealed partial class RecipeOrchestrator
                 return line;
 
             var name = names[id];
-            var dutch = name.NameNl is not null && (save.Language == RecipeLanguages.Dutch || name.NameEn is null);
+            var dutch = name.NameNl is not null && ((save.Language ?? language) == RecipeLanguages.Dutch || name.NameEn is null);
             return line with
             {
                 IngredientId = null,
