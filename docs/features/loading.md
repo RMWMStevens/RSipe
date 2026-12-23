@@ -58,7 +58,7 @@ The list text carries `DishPhotoName`, `DishPhotoWidth` and `DishPhotoHeight` of
 `RecipeMemory` holds the last 20 recipes the app got in this session, as `RecipeDetails`, in memory only. It is empty at the start of the app, so it adds no work to a start ([Fast start](../fast-start.md)).
 
 - `RecipeCopies.GetAsync` puts each answer in it, with the generation it read before the call: a call that started before a change cannot put the old recipe back.
-- `RecipeApi` drops a recipe's entry after each change to it (save, publish, delete, pin, unpin, a photo, a variation, a [note](personal-notes.md)), `RecipeCopies.RemoveAsync` when the recipe leaves the device, `GetAsync` when the API says not found or forbidden, and `AccountStore.ForgetAsync` empties it at sign-out.
+- `RecipeApi` drops a recipe's entry after each change to it (save, publish, delete, restore, pin, unpin, a photo, a variation, a [note](personal-notes.md)), `RecipeCopies.RemoveAsync` when the recipe leaves the device, `GetAsync` when the API says not found or forbidden, and `AccountStore.ForgetAsync` empties it at sign-out.
 - `RecipePage` (`RecipePage.State.cs`) and `CookingPage` read it in `OnInitialized`, so the first render already has the recipe. Back from cooking mode, and Back from the editor, show the recipe page complete at once.
 - Next to it, `RecipeCopies.CurrentCopyAsync` gives the offline copy ([Offline recipes](offline-recipes.md)) when the fresh list's version, content stamp and [notes stamp](personal-notes.md#how-the-device-keeps-up) match the copy's, so a recipe the app has kept shows at once in a new session.
 

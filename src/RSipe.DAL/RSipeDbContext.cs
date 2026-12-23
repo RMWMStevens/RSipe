@@ -49,6 +49,8 @@ public sealed class RSipeDbContext(DbContextOptions<RSipeDbContext> options) : D
 
     public DbSet<RecipeNote> RecipeNotes => Set<RecipeNote>();
 
+    public DbSet<RecipeRevision> RecipeRevisions => Set<RecipeRevision>();
+
     public DbSet<Group> Groups => Set<Group>();
 
     public DbSet<GroupMember> GroupMembers => Set<GroupMember>();
@@ -315,6 +317,13 @@ public sealed class RSipeDbContext(DbContextOptions<RSipeDbContext> options) : D
             note.HasIndex(n => n.UserId);
             note.HasOne<Recipe>().WithMany().HasForeignKey(n => n.RecipeId).OnDelete(DeleteBehavior.Cascade);
             note.HasOne<User>().WithMany().HasForeignKey(n => n.UserId).OnDelete(DeleteBehavior.Cascade);
+        });
+
+        modelBuilder.Entity<RecipeRevision>(revision =>
+        {
+            // The recipe's revisions are read together, and the delete with the recipe finds them.
+            revision.HasIndex(r => r.RecipeId);
+            revision.HasOne<Recipe>().WithMany().HasForeignKey(r => r.RecipeId).OnDelete(DeleteBehavior.Cascade);
         });
 
         modelBuilder.Entity<ImportJob>(job =>

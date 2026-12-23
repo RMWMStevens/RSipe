@@ -368,6 +368,21 @@
     margin-right: auto;
 }
 
+/* The history of a recipe: a row per version, with what differs under its time (Pages/RecipeHistoryPage.razor). */
+.nav-group > .version-row {
+    padding-block: 0.75rem;
+}
+
+.version-diff {
+    display: block;
+    font-weight: 400;
+}
+
+/* "(different now)" after a line or a step of an older version stays on one line. */
+.version-mark {
+    white-space: nowrap;
+}
+
 @media screen {
     html[data-look="ink"] :is(.account-card, .nav-group, .about-facts) {
         border-inline: 0;

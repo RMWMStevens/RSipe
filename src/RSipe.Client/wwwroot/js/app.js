@@ -883,6 +883,12 @@
             return dayText(new Date(milliseconds));
         },
 
+        // The minutes after midnight on the device's clock at that moment (Services/BrowserToday.cs).
+        localMinutes(milliseconds) {
+            const moment = new Date(milliseconds);
+            return moment.getHours() * 60 + moment.getMinutes();
+        },
+
         // For the Settings page (Pages/SettingsPage.razor, through Services/BrowserTheme.cs).
         theme: {
             // 'system' for Device, 'light' or 'dark'.

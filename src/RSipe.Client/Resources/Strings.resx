@@ -421,7 +421,7 @@
     <value>Delete your account</value>
   </data>
   <data name="DeleteAccountText" xml:space="preserve">
-    <value>This removes your name and email address from RSipe and signs you out everywhere. Your published recipes and the variations you added stay, with "former member" as the author. Your drafts, food rules, pins, notes, week plan, the record of recipes you opened and your group memberships are deleted.</value>
+    <value>This removes your name and email address from RSipe and signs you out everywhere. Your published recipes and the variations you added stay, with "former member" as the author. Your drafts, food rules, pins, notes, week plan, the record of recipes you opened, the older versions of your recipes and your group memberships are deleted.</value>
   </data>
   <data name="DeleteAccountLink" xml:space="preserve">
     <value>Delete my account</value>
@@ -2318,6 +2318,111 @@
   </data>
   <data name="InviteNoticeOffFailed" xml:space="preserve">
     <value>The setting could not be turned off. Try again.</value>
+  </data>
+  <data name="History" xml:space="preserve">
+    <value>History</value>
+  </data>
+  <data name="HistorySetting" xml:space="preserve">
+    <value>Show recipe history</value>
+  </data>
+  <data name="DeleteFactHistory" xml:space="preserve">
+    <value>The older versions of your recipes are deleted, also of the published ones.</value>
+  </data>
+  <data name="HistoryVersionGone" xml:space="preserve">
+    <value>This version is no longer kept.</value>
+  </data>
+  <data name="HistorySettingHelp" xml:space="preserve">
+    <value>Your own recipes then have History in their More menu. The newest 20 versions of a recipe are kept, also with this off.</value>
+  </data>
+  <data name="HistoryIntro" xml:space="preserve">
+    <value>Each row is the recipe as it was after an afternoon or evening of editing.</value>
+  </data>
+  <data name="HistoryEmpty" xml:space="preserve">
+    <value>No older versions yet. One is added when you edit the recipe again, a few hours after the last time.</value>
+  </data>
+  <data name="HistoryVersionOf" xml:space="preserve">
+    <value>Version of {0}</value>
+  </data>
+  <data name="HistoryDiffers" xml:space="preserve">
+    <value>Different from now: {0}</value>
+  </data>
+  <data name="HistorySame" xml:space="preserve">
+    <value>Same as now</value>
+  </data>
+  <data name="HistoryDiffersNow" xml:space="preserve">
+    <value>(different now)</value>
+  </data>
+  <data name="HistoryRestore" xml:space="preserve">
+    <value>Restore</value>
+  </data>
+  <data name="HistoryRestored" xml:space="preserve">
+    <value>Restored the version of {0}. The one before it is in History.</value>
+  </data>
+  <data name="HistoryRestoreStale" xml:space="preserve">
+    <value>The recipe changed in the meantime. Check the version and tap Restore again.</value>
+  </data>
+  <data name="HistoryRestoreRefused" xml:space="preserve">
+    <value>This version can't be restored.</value>
+  </data>
+  <data name="HistoryRestoreFailed" xml:space="preserve">
+    <value>Restoring didn't work. Try again.</value>
+  </data>
+  <data name="DiffName" xml:space="preserve">
+    <value>name</value>
+  </data>
+  <data name="DiffDescription" xml:space="preserve">
+    <value>description</value>
+  </data>
+  <data name="DiffTypes" xml:space="preserve">
+    <value>type</value>
+  </data>
+  <data name="DiffSeasons" xml:space="preserve">
+    <value>season</value>
+  </data>
+  <data name="DiffYield" xml:space="preserve">
+    <value>servings</value>
+  </data>
+  <data name="DiffReadyIn" xml:space="preserve">
+    <value>ready-in time</value>
+  </data>
+  <data name="DiffLayout" xml:space="preserve">
+    <value>layout of the steps</value>
+  </data>
+  <data name="DiffLanguage" xml:space="preserve">
+    <value>language</value>
+  </data>
+  <data name="DiffSource" xml:space="preserve">
+    <value>source</value>
+  </data>
+  <data name="DiffIngredients" xml:space="preserve">
+    <value>{0} ingredients</value>
+  </data>
+  <data name="DiffIngredientsOne" xml:space="preserve">
+    <value>1 ingredient</value>
+  </data>
+  <data name="DiffSteps" xml:space="preserve">
+    <value>{0} steps</value>
+  </data>
+  <data name="DiffStepsOne" xml:space="preserve">
+    <value>1 step</value>
+  </data>
+  <data name="DiffVariations" xml:space="preserve">
+    <value>{0} variations</value>
+  </data>
+  <data name="DiffVariationsOne" xml:space="preserve">
+    <value>1 variation</value>
+  </data>
+  <data name="DiffIngredientOrder" xml:space="preserve">
+    <value>order of the ingredients</value>
+  </data>
+  <data name="DiffStepOrder" xml:space="preserve">
+    <value>order of the steps</value>
+  </data>
+  <data name="VersionStepAfter" xml:space="preserve">
+    <value>after step {0}</value>
+  </data>
+  <data name="VersionStepFirst" xml:space="preserve">
+    <value>before step 1</value>
   </data>
   <data name="JoinRequestOne" xml:space="preserve">
     <value>1 request</value>

@@ -81,7 +81,7 @@ The editor's ingredient field and the import's cups need the catalogue. The devi
 
 With a connection, the screens that need the ingredient names (the editor, a contributed variation, the imports, the search filters, the food rules, a group's page and the admin pages that pick an ingredient) share one list in memory, so it is asked once ([record 3 of Loading](../decisions/20261215-loading.md#3-does-the-app-keep-the-ingredient-list-in-memory)). It is asked again:
 
-- after a call that can change it, also a failed one: create, save, publish or delete a recipe; add, save or remove a contributed variation; the admin's add, change and remove of an ingredient;
+- after a call that can change it, also a failed one: create, save, publish, delete or restore a recipe; add, save or remove a contributed variation; the admin's add, change and remove of an ingredient;
 - after a save that names ingredients of the list (food rules, a group's food rules, a new swap), also a refused one, so a screen opened after it has a list without a removed ingredient;
 - after an hour, for what another member or a deploy added, and at the next app start;
 - after a sign-out, an ended session or a sign-in as another member, because the list holds the member's own ingredients.

@@ -1,5 +1,6 @@
 @inject IStringLocalizer<Strings> Text
 @inject DeviceRecipeStore Device
+@inject HistoryChoice History
 
 @* recipe-top marks the recipe page for css/wide-layout.css (.app-main:has(> .recipe-top)). *@
 <div class="page-top page-top-tight no-print recipe-top">
@@ -20,7 +21,7 @@
             {
                 @EditButton
             }
-            <RecipeMoreMenu ShowShare="@(!Recipe.IsDraft)" ShowPin="@(Recipe.Id > 0 && Device.Find(Recipe.Id)?.Problem != DeviceProblem.Gone)" Pinned="Pinned" OnShare="OnShare" OnPrint="OnPrint" OnPin="OnPin" ShowDelete="CanDelete" OnDelete="OnDelete" TranslationLanguage="@TranslationLanguage" Id="Id" />
+            <RecipeMoreMenu ShowShare="@(!Recipe.IsDraft)" ShowPin="@(Recipe.Id > 0 && Device.Find(Recipe.Id)?.Problem != DeviceProblem.Gone)" Pinned="Pinned" HistoryAddress="@HistoryAddress" OnShare="OnShare" OnPrint="OnPrint" OnPin="OnPin" ShowDelete="CanDelete" OnDelete="OnDelete" TranslationLanguage="@TranslationLanguage" Id="Id" />
         </div>
     }
     else if (Known is not null)
@@ -100,6 +101,9 @@
 
     [Parameter]
     public EventCallback OnCopy { get; set; }
+
+    private string? HistoryAddress =>
+        Recipe is { } recipe && History.Offers(recipe, Device.Find(recipe.Id)) ? $"recipes/{recipe.Id}/history" : null;
 
     /// <summary>Puts the focus on the "+" button, when the week form it opened closes.</summary>
     public async ValueTask FocusAddAsync()
