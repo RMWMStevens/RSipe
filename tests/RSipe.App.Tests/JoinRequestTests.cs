@@ -137,6 +137,34 @@ public sealed class JoinRequestTests : IAsyncLifetime
     }
 
     [Fact]
+    public async Task Send_TheNameOfAMemberWhoLeft_StoresNothing()
+    {
+        // The leave flow clears the name, so the row is seeded with its name kept: without the filter on
+        // LeftAt the name would match and the request would be stored.
+        await _app.WithDatabaseAsync(database =>
+        {
+            database.Users.Add(new User { DisplayName = "Noor", Email = "noor@example.com", LeftAt = _app.Clock.GetUtcNow().UtcDateTime });
+            return database.SaveChangesAsync(Token);
+        });
+
+        var response = await SendAsync(knows: "Noor");
+
+        Assert.Equal(HttpStatusCode.Accepted, response.StatusCode);
+        Assert.Empty(await StoredAsync());
+    }
+
+    [Fact]
+    public async Task Send_TheNameOnAnOpenInvite_StoresNothing()
+    {
+        await InviteAsync("Ans", "invited@example.com");
+
+        var response = await SendAsync(knows: "Ans");
+
+        Assert.Equal(HttpStatusCode.Accepted, response.StatusCode);
+        Assert.Empty(await StoredAsync());
+    }
+
+    [Fact]
     public async Task Send_DroppedRequests_CountForTheDaysLimit()
     {
         var client = _app.NewClient("198.51.100.9");
