@@ -291,8 +291,13 @@ else
 
     private bool CanMoveDown(int index) => index < Draft.Steps.Count - 1 || (PrepFirst && Draft.Steps[index].IsPrep);
 
-    private void Move(int index, bool up)
+    private async Task Move(int index, bool up)
     {
+        // Emptied and drawn first: two moves in a row can give the same words, and a region that does not change is not read.
+        _said = "";
+        StateHasChanged();
+        await Task.Yield();
+
         var steps = Draft.Steps;
         var step = steps[index];
         _focusMove = (step.Key, up);

@@ -334,17 +334,22 @@ else
     {
         _moved = null;
         var before = _meals?.FirstOrDefault(meal => meal.Id == saved.Id)?.Day;
+        // Taken before the read: a meal moved out of the days shown takes its recipe with it.
+        var name = MealName(saved.RecipeId);
         await ReadMealsAsync();
         _moved = before is { } day && day != saved.Day
-            ? Words["MealMoved", MealName(saved.RecipeId), WeekText.ShortDay(saved.Day)]
-            : Text["SaidSaved", MealName(saved.RecipeId)];
+            ? Words["MealMoved", name, WeekText.ShortDay(saved.Day)]
+            : Text["SaidSaved", name];
     }
 
     private async Task RemovedAsync(int recipeId)
     {
         _focusTitle = true;
-        _moved = Text["SaidRemoved", MealName(recipeId)];
+        var said = Text["SaidRemoved", MealName(recipeId)];
+        // Emptied over the read: two meals of one recipe removed in a row give the same words.
+        _moved = null;
         await ReadMealsAsync();
+        _moved = said;
     }
 
     private string MealName(int recipeId) => _recipes.GetValueOrDefault(recipeId)?.Name ?? Words["NotAvailable"];

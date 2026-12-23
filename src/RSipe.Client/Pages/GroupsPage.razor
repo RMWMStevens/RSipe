@@ -184,13 +184,6 @@ else
         if (firstRender)
         {
             StartTimes.RecordOnce();
-            // Set after the first render, so the region is in the page before its text.
-            if (Groups.SaidNext is { } said)
-            {
-                Groups.SaidNext = null;
-                _gone = said;
-                StateHasChanged();
-            }
         }
 
         if (_focusName)
@@ -223,6 +216,13 @@ else
 
         _loadStarted = true;
         await Task.Yield();
+        // Set after the browser drew the page, so the region is in it before its text.
+        if (Groups.SaidNext is { } said)
+        {
+            Groups.SaidNext = null;
+            _gone = said;
+            StateHasChanged();
+        }
         await LoadAsync();
     }
 

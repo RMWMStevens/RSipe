@@ -21,7 +21,9 @@ public sealed class ScreenReaderTests
     [InlineData("Pages/RecipePage.Variations.cs", "Text[\"SaidRemoved\"")]
     [InlineData("Pages/RecipePage.Actions.cs", "Text[pin ? \"SaidPinned\" : \"SaidUnpinned\"")]
     [InlineData("Pages/Editor/EditIngredients.razor", "Text[\"LineMovedSection\"")]
+    [InlineData("Pages/Editor/EditIngredients.razor", "Text[\"LineMoved\", name")]
     [InlineData("Pages/Editor/EditSteps.razor", "Text[\"StepMoved\"")]
+    [InlineData("Pages/Editor/EditSteps.razor", "Text[\"StepMovedList\"")]
     [InlineData("Pages/WeekPage.razor", "Text[\"SaidSaved\"")]
     [InlineData("Pages/WeekPage.razor", "Text[\"SaidRemoved\"")]
     [InlineData("Pages/ShoppingPage.razor", "Text[\"SaidListCleared\"]")]
@@ -58,7 +60,7 @@ public sealed class ScreenReaderTests
     [Theory]
     [InlineData("Layout/StepTimerBar.razor", "Text[\"TimerBarRow\", timer.RecipeName, key.Step]</a>")]
     [InlineData("Scanning/ProductTimerRow.razor", "@Timer.RecipeName</a>")]
-    [InlineData("Components/CookingOverview.razor", "aria-labelledby=\"cook-number-@step cook-text-@step\"")]
+    [InlineData("Components/CookingOverview.razor", "<span class=\"cook-row-state\" aria-hidden=\"true\">@state</span>")]
     public void Timer_NameOfItsControl_LeavesOutTheTime(string file, string expected) =>
         Assert.Contains(expected, Source(file), StringComparison.Ordinal);
 

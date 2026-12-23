@@ -88,7 +88,8 @@
 
     private bool Full => Picked.Count >= Max;
 
-    private bool NoMatch => _open && _options.Count == 0 && !Full && Catalogue.Count > 0;
+    // The whole catalogue has no match: a name left out because it is picked already is not "no ingredient".
+    private bool NoMatch => _open && _options.Count == 0 && !Full && Catalogue.Count > 0 && Matches(Catalogue, _query).Count == 0;
 
     // What the last pick or removal did, for a screen reader.
     private string _said = "";
@@ -160,8 +161,11 @@
         var free = Catalogue
             .Where(ingredient => !Picked.Any(picked => picked.Id == ingredient.Id) && !PickedElsewhere.Any(picked => picked.Id == ingredient.Id))
             .ToList();
-        return IngredientMatch.Find(free, query, ingredient => RecipeText.IngredientName(ingredient, null, Unit.None), out _);
+        return Matches(free, query);
     }
+
+    private static IReadOnlyList<IngredientName> Matches(IReadOnlyList<IngredientName> ingredients, string query) =>
+        IngredientMatch.Find(ingredients, query, ingredient => RecipeText.IngredientName(ingredient, null, Unit.None), out _);
 
     private async Task PickAsync(int index)
     {

@@ -104,7 +104,7 @@
     [Parameter]
     public bool FromFind { get; set; }
 
-    /// <summary>Called after the picked contributed variation was removed, so the page loads the recipe again.</summary>
+    /// <summary>Called with the variation's name after the picked contributed variation was removed, so the page loads the recipe again and says it.</summary>
     [Parameter]
     public EventCallback<string> OnRemoved { get; set; }
 

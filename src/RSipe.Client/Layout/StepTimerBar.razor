@@ -7,8 +7,8 @@
 @inject IServiceProvider Services
 
 @* The timers bar: at the bottom of every app page while a timer runs, is paused or is done. One row per
-   timer: the recipe, the step and the time left, as a link to that step, and Stop, so a ringing timer
-   can be stopped from any page. Nothing is drawn without a timer, and nothing runs before the first
+   timer: the recipe and the step as a link to that step, the time left beside it, and Stop, so a ringing timer
+   can be stopped from any page.Nothing is drawn without a timer, and nothing runs before the first
    render: the timers are read after it (docs/fast-start.md, rules 1 and 5). *@
 
 @if (Timers.Timers.Count > 0)

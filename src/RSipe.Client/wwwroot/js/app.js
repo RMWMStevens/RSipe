@@ -1041,8 +1041,13 @@
     // covers no control that has the focus (css/editor-fields-and-notices.css). This script runs before the bar exists.
     document.addEventListener('DOMContentLoaded', () => {
         const bar = document.getElementById('blazor-error-ui');
-        if (bar && window.ResizeObserver) {
-            new ResizeObserver(() => document.documentElement.style.setProperty('--error-bar', `${bar.offsetHeight}px`)).observe(bar);
-        }
+        new ResizeObserver(() => {
+            document.documentElement.style.setProperty('--error-bar', `${bar.offsetHeight}px`);
+            // The bar most often shows after a press, on a control that has the focus already: room alone scrolls nothing.
+            const focused = document.activeElement;
+            if (bar.offsetHeight > 0 && focused && focused !== document.body) {
+                focused.scrollIntoView({ block: 'nearest' });
+            }
+        }).observe(bar);
     });
 })();
