@@ -169,11 +169,9 @@ public sealed class CookedApiTests : IAsyncLifetime
     {
         var first = await SaveAsync(_mia, Today, [_miaId, _robinId]);
         Assert.Equal(2, first.Added.Count);
-        Assert.Equal(2, first.Marked);
 
         var again = await SaveAsync(_mia, Today, [_miaId, _robinId]);
         Assert.Empty(again.Added);
-        Assert.Equal(2, again.Marked);
         Assert.Equal(2, (await StoredAsync()).Count);
 
         // Another day is another row.

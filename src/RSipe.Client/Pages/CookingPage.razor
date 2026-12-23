@@ -378,7 +378,7 @@ else
     }
 
     // "Cooked" at the end of cooking mode also does what Finish does, once the server took the save.
-    private void CookedSaved(CookedSaved saved) => Finish();
+    private void CookedSaved() => Finish();
 
     // The rules or the swaps arrived, or the rules were forgotten: swap and check the lines shown again.
     private void OnFoodRulesChanged() => _ = InvokeAsync(() =>

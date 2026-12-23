@@ -127,9 +127,9 @@
     [Parameter]
     public bool Primary { get; set; }
 
-    /// <summary>Raised with the save's answer after the server took it.</summary>
+    /// <summary>Raised after the server took the save.</summary>
     [Parameter]
-    public EventCallback<CookedSaved> OnSaved { get; set; }
+    public EventCallback OnSaved { get; set; }
 
     /// <summary>Raised after an Undo removed the rows.</summary>
     [Parameter]
@@ -239,6 +239,8 @@
 
         _busy = true;
         _error = null;
+        // The message says for how many people the save marked: the ticked count, which the answer no longer carries.
+        var count = _ticked.Count;
         var result = await Cooked.SaveAsync(RecipeId, new CookedSave(_day, [.. _ticked.Order()]));
         _busy = false;
         switch (result.Outcome)
@@ -247,8 +249,8 @@
                 var saved = result.Value!;
                 _open = false;
                 _focusButton = true;
-                await OnSaved.InvokeAsync(saved);
-                var said = new ShortMessage(saved.Marked == 1 ? Words["SaidSavedOne"] : Words["SaidSavedMany", saved.Marked]);
+                await OnSaved.InvokeAsync();
+                var said = new ShortMessage(count == 1 ? Words["SaidSavedOne"] : Words["SaidSavedMany", count]);
                 if (saved.Added.Count > 0)
                 {
                     said = said with { Button = Text["Undo"], Pressed = () => _ = UndoAsync(saved.Added), FocusNext = AfterUndo };

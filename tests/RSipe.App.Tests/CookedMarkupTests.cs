@@ -48,7 +48,7 @@ public sealed class CookedMarkupTests
         Assert.Contains("class=\"button button-primary\" @onclick=\"OnFinish\"", end, StringComparison.Ordinal);
 
         var page = Text("Pages", "CookingPage.razor");
-        Assert.Contains("private void CookedSaved(CookedSaved saved) => Finish();", page, StringComparison.Ordinal);
+        Assert.Contains("private void CookedSaved() => Finish();", page, StringComparison.Ordinal);
     }
 
     [Fact]
@@ -62,6 +62,8 @@ public sealed class CookedMarkupTests
         Assert.Contains("Day=\"@meal.Day\"", row, StringComparison.Ordinal);
         // The plan's people: the group of the meal, or only the member for an own plan.
         Assert.Contains("meal.GroupId is { } group ? EatingPick.Group(group) : EatingPick.OnlyMe", row, StringComparison.Ordinal);
+        // A save or undo reads the plan again through the row's own callback, with no wrapper in between.
+        Assert.Contains("OnSaved=\"OnCookedChanged\" OnUndone=\"OnCookedChanged\"", row, StringComparison.Ordinal);
     }
 
     [Fact]
@@ -89,7 +91,7 @@ public sealed class CookedMarkupTests
     {
         var button = Text("Components", "CookedButton.razor");
 
-        Assert.Contains("Words[\"SaidSavedMany\", saved.Marked]", button, StringComparison.Ordinal);
+        Assert.Contains("Words[\"SaidSavedMany\", count]", button, StringComparison.Ordinal);
         Assert.Contains("if (saved.Added.Count > 0)", button, StringComparison.Ordinal);
         Assert.Contains("Button = Text[\"Undo\"], Pressed = () => _ = UndoAsync(saved.Added)", button, StringComparison.Ordinal);
     }

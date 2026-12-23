@@ -60,7 +60,7 @@
         }
         @if (canMark)
         {
-            <CookedButton RecipeId="@meal.RecipeId" RecipeName="@Recipe!.Name" PlanPick="@planPick" Day="@meal.Day" OnSaved="CookedSavedAsync" OnUndone="CookedUndoneAsync" />
+            <CookedButton RecipeId="@meal.RecipeId" RecipeName="@Recipe!.Name" PlanPick="@planPick" Day="@meal.Day" OnSaved="OnCookedChanged" OnUndone="OnCookedChanged" />
         }
     </div>
     @if (cooked)
@@ -136,10 +136,6 @@
         Close();
         await OnChanged.InvokeAsync(meal);
     }
-
-    private async Task CookedSavedAsync(CookedSaved saved) => await OnCookedChanged.InvokeAsync();
-
-    private async Task CookedUndoneAsync() => await OnCookedChanged.InvokeAsync();
 
     private void Close()
     {

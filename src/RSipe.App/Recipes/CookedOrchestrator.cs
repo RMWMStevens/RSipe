@@ -74,7 +74,7 @@ public sealed class CookedOrchestrator(RSipeDbContext database, TimeProvider clo
         database.CookedMeals.AddRange(rows);
         await database.SaveChangesAsync(cancellationToken);
         await transaction.CommitAsync(cancellationToken);
-        return (RecipeOutcome.Ok, new CookedSaved([.. rows.Select(row => row.Id)], people.Length));
+        return (RecipeOutcome.Ok, new CookedSaved([.. rows.Select(row => row.Id)]));
     }
 
     /// <summary>

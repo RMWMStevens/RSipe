@@ -1,5 +1,4 @@
 @using RSipe.Lib.Cooking
-@using RSipe.Lib.Recipes
 @inject IStringLocalizer<Strings> Text
 
 @* The Back and Next row at the bottom of cooking mode: it stays in place when the screen changes. "All steps" has
@@ -63,5 +62,5 @@
 
     /// <summary>Raised when the server took a Cooked save: cooking mode then finishes too.</summary>
     [Parameter]
-    public EventCallback<CookedSaved> OnCookedSaved { get; set; }
+    public EventCallback OnCookedSaved { get; set; }
 }
