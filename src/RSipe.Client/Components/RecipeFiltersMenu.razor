@@ -15,7 +15,7 @@
     <button type="button" class="round-button toolbar-button @(filters > 0 ? "toolbar-on" : "")" @ref="Button" @onclick="Toggle"
             aria-label="@(filters > 0 ? Text["FiltersOnCount", filters] : Text["Filters"])" aria-haspopup="dialog"
             aria-expanded="@(IsOpen ? "true" : "false")" aria-controls="filters">
-        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" aria-hidden="true"><path d="M4 6h16M7 12h10M10 18h4" /></svg>
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" aria-hidden="true"><path d="M4 6h16M7 12h10M10 18h4" /></svg>
         @if (filters > 0)
         {
             <span class="button-badge" aria-hidden="true">@filters</span>
@@ -26,7 +26,7 @@
         @* Covers the page while the popover is open: a tap outside it lands here and closes it. *@
         <div class="menu-backdrop" @onclick="Close"></div>
         <div id="filters" class="popup-menu filters-menu" role="dialog" aria-label="@Text["Filters"]" tabindex="-1" @ref="_dialog">
-            <RecipeFilterPanel State="State" SliderRecipes="SliderRecipes" Query="Query" ResultCount="ResultCount" OnChanged="OnChanged"
+            <RecipeFilterPanel State="State" PageRecipes="PageRecipes" Query="Query" ResultCount="ResultCount" OnChanged="OnChanged"
                                OnShow="ShowAsync" OnClearAll="OnClearAll" OnSignedOut="OnSignedOut" />
         </div>
     }
@@ -41,7 +41,7 @@
 
     /// <summary>The page's whole list, not the search results: the panel's ready-in slider and its Status and Season groups are built from it.</summary>
     [Parameter]
-    public IReadOnlyList<RecipeSummary>? SliderRecipes { get; set; }
+    public IReadOnlyList<RecipeSummary>? PageRecipes { get; set; }
 
     /// <summary>
     /// The query now. The page passes a new object on each render, so the panel draws again when the page changed

@@ -24,7 +24,7 @@ Source: the features "Allergen and diet icons" and "Dutch ingredients from the s
 
 **Why:** Roel picked the fullest option, so meat recipes also show an icon; the word says what kind of eater the recipe suits. **Undo:** cheap; an icon less.
 
-**Replaced by** [record 7](#7-what-does-the-label-meat-say-now-that-parmesan-falls-under-it) (2026-12-22, in part): the fourth word is "Not vegetarian".
+**Replaced by** [record 7](#7-what-does-the-label-meat-say-now-that-parmesan-falls-under-it) (2026-12-22), in part: the fourth word is "Not vegetarian".
 
 ## 3. How do the allergens show?
 

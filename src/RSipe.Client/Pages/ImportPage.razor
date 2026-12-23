@@ -34,7 +34,7 @@
         <h1>@Words["ImportTitle"]</h1>
         @* The scan opens the page of a box: its cooking time and the recipes made with it (Scanning/). *@
         <a class="button button-outline page-top-action" href="scan" aria-label="@Text["ScanButtonLabel"]">
-            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.25" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8V5a1 1 0 0 1 1-1h3M16 4h3a1 1 0 0 1 1 1v3M20 16v3a1 1 0 0 1-1 1h-3M8 20H5a1 1 0 0 1-1-1v-3M7 12h10" /></svg>
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8V5a1 1 0 0 1 1-1h3M16 4h3a1 1 0 0 1 1 1v3M20 16v3a1 1 0 0 1-1 1h-3M8 20H5a1 1 0 0 1-1-1v-3M7 12h10" /></svg>
             @Text["ScanButton"]
         </a>
     }
@@ -111,7 +111,7 @@ else
                                     <img src="@_photos[i].PreviewUrl" alt="@Words["PhotoPageAlt", i + 1]" />
                                     <span class="photo-page-number" aria-hidden="true">@(i + 1)</span>
                                     <button type="button" class="photo-page-remove" aria-label="@Words["PhotoPageRemove", i + 1]" @ref="_removeButtons[i]" @onclick="() => RemovePhoto(i)">
-                                        <span><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" /></svg></span>
+                                        <span><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" /></svg></span>
                                     </button>
                                 </li>
                             }

@@ -99,6 +99,7 @@ The only call from the server to a site a member names is the [recipe import](fe
 | `/api/v1/people` and below | Login on only: the admin's invites and members; 401 without a member, 403 for a member | [Login](features/login.md#api) |
 | `/api/v1/dev/sign-in`, `/api/v1/dev/sign-out` | Development and Testing only: the Development sign-in | [Recipe data](features/recipe-data.md#development-sign-in) |
 | `/api/...`, anything else | 404 as JSON ProblemDetails | [Security headers](features/security-headers.md) |
+| `/third-party-notices` | The licence notices, as plain text | [Licence notices](features/licence-notices.md) |
 | Any other path | A file from `src/RSipe.App/wwwroot/`, or 404 with an empty body | |
 
 ## Request pipeline
@@ -112,7 +113,7 @@ The only call from the server to a site a member names is the [recipe import](fe
 5. `UseDefaultFiles`: rewrites `/` to `/index.html`, and redirects `/app` to `/app/`.
 6. `UseRouting`.
 7. `UseAuthentication`: finds the signed-in member, from the session cookie or bearer token when the [login](features/login.md#the-switch) is on, or from the [Development sign-in](features/recipe-data.md#development-sign-in) in Development and Testing. Production with the login off has no scheme.
-8. The endpoints: `MapStaticAssets` (the files), `MapClientErrorEndpoint`, `MapHealthEndpoint`, `MapRecipeEndpoints`, `MapFoodRulesEndpoints`, `MapSwapEndpoints`, `MapIngredientAdminEndpoints`, `MapGroupEndpoints`, `MapWeekEndpoints`, `MapPushEndpoints`, `MapShareEndpoints`, `MapPhotoEndpoints`, `MapImportEndpoints`, `MapProductEndpoints`, `MapLoginEndpoints` (login on only), `MapDevelopmentSignIn` (Development and Testing only) and `MapClientFallback`.
+8. The endpoints: `MapStaticAssets` (the files), `MapClientErrorEndpoint`, `MapHealthEndpoint`, `MapThirdPartyNotices`, `MapRecipeEndpoints`, `MapFoodRulesEndpoints`, `MapSwapEndpoints`, `MapIngredientAdminEndpoints`, `MapGroupEndpoints`, `MapWeekEndpoints`, `MapPushEndpoints`, `MapShareEndpoints`, `MapPhotoEndpoints`, `MapImportEndpoints`, `MapProductEndpoints`, `MapLoginEndpoints` (login on only), `MapDevelopmentSignIn` (Development and Testing only) and `MapClientFallback`.
 
 Hosted services: the daily photo sweep (`PhotoSweepService`), the daily view sweep (`RecipeViewSweepService`, [Pins and views](features/pins-and-views.md#how-long-views-are-kept)), the daily week meal sweep (`WeekMealSweepService`, [Week plan](features/week-plan.md#data)), the translation sweep (`TranslationSweepService`, [Translations](features/translations.md#how-it-works)), the start log (`StartLog`), `FreezerReminderService`, `InviteNoticeService` ([invitation notices](features/group-invitation-notices.md#the-notification)), the photo import reads (`ImportJobService`, 3 workers) and their daily sweep (`ImportJobSweepService`, [Photo import](features/photo-import.md#how-a-photo-import-works)), and with the login on, the background runner (`BackgroundWorkService`), which mails sign-in codes after the answer, `AdminRoleSync` ([the admin role](features/login.md#sign-in)) and `MissingMailSettings`, which stops the start with a message that names the missing mail setting.
 
@@ -130,6 +131,7 @@ Hosted services: the daily photo sweep (`PhotoSweepService`), the daily view swe
 | `Login:Enabled`, `Login:AdminEmail`, `Login:AdminName` | Off unless set. Development and Production: on. Development: `admin@example.com` | The login; see [Login](features/login.md#settings) |
 | `Mail:Host`, `Mail:Port`, `Mail:User`, `Mail:Password`, `Mail:From` | Server: `/etc/rsipe-com/app.env`, never in git | SMTP for the login's mails. With the login on outside Development and Testing, the app stops at start when one is missing (not the port: 465 unless set) |
 | `Mistral:ApiKey` | Server: `/etc/rsipe-com/app.env`, never in git | Turns on the translations and the AI import; see [Translations details](features/translations-details.md#the-provider) |
+| `Translation:DailyCap`, `Translation:SweepMinutes`, `Translation:WakeDelaySeconds` | Unset: 200, 10, 30 | The translation sweep: provider calls per UTC day, minutes between sweeps, the wait in seconds after a save; see [Translations details](features/translations-details.md) |
 | `OpenFoodFacts:BaseAddress`, `OpenFoodFacts:ImageHost`, `OpenFoodFacts:TimeoutSeconds` | Unset: `https://world.openfoodfacts.org`, `images.openfoodfacts.org`, 10 | Where the [barcode scan](features/barcode-scan.md#the-server) looks up a box and its photo, and the limit in seconds for one call |
 
 The app also calls `AddSystemd()`, so systemd knows when it is ready. The limits on requests are in [Security headers](features/security-headers.md#other-protections-in-the-app).

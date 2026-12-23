@@ -30,9 +30,9 @@ else if (_started)
         <fieldset class="set-row">
             <legend class="set-title">@Text["ThemeTitle"]</legend>
             <div class="lang-switch">
-                @Pill("theme", _themeRows, 0, BrowserTheme.Light, _theme, Text["ThemeLight"], null, PickTheme)
-                @Pill("theme", _themeRows, 1, BrowserTheme.SameAsDevice, _theme, Text["DeviceOption"], null, PickTheme)
-                @Pill("theme", _themeRows, 2, BrowserTheme.Dark, _theme, Text["ThemeDark"], null, PickTheme)
+                @Pill("theme", BrowserTheme.Light, _theme, Text["ThemeLight"], null, PickTheme)
+                @Pill("theme", BrowserTheme.SameAsDevice, _theme, Text["DeviceOption"], null, PickTheme)
+                @Pill("theme", BrowserTheme.Dark, _theme, Text["ThemeDark"], null, PickTheme)
             </div>
             @if (_theme == BrowserTheme.SameAsDevice)
             {
@@ -42,8 +42,8 @@ else if (_started)
         <fieldset class="set-row">
             <legend class="set-title">@Text["LookTitle"]</legend>
             <div class="lang-switch">
-                @Pill("look", _lookRows, 0, BrowserTheme.Calm, _look, Text["LookCalm"], null, PickLook)
-                @Pill("look", _lookRows, 1, BrowserTheme.Ink, _look, Text["LookInk"], null, PickLook)
+                @Pill("look", BrowserTheme.Calm, _look, Text["LookCalm"], null, PickLook)
+                @Pill("look", BrowserTheme.Ink, _look, Text["LookInk"], null, PickLook)
             </div>
         </fieldset>
         <fieldset class="set-row">
@@ -68,16 +68,16 @@ else if (_started)
         <fieldset class="set-row">
             <legend class="set-title">@Text["TextSizeTitle"]</legend>
             <div class="lang-switch">
-                @Pill("text-size", _textSizeRows, 0, BrowserTheme.NormalText, _textSize, Text["TextSizeNormal"], null, PickTextSize)
-                @Pill("text-size", _textSizeRows, 1, BrowserTheme.LargeText, _textSize, Text["TextSizeLarge"], null, PickTextSize)
-                @Pill("text-size", _textSizeRows, 2, BrowserTheme.LargerText, _textSize, Text["TextSizeLarger"], null, PickTextSize)
+                @Pill("text-size", BrowserTheme.NormalText, _textSize, Text["TextSizeNormal"], null, PickTextSize)
+                @Pill("text-size", BrowserTheme.LargeText, _textSize, Text["TextSizeLarge"], null, PickTextSize)
+                @Pill("text-size", BrowserTheme.LargerText, _textSize, Text["TextSizeLarger"], null, PickTextSize)
             </div>
         </fieldset>
         <fieldset class="set-row">
             <legend class="set-title">@Text["NavigationTitle"]</legend>
             <div class="lang-switch">
-                @Pill("navigation", _navigationRows, 0, BrowserTheme.BottomBar, _navigation, Text["NavigationBottom"], null, PickNavigation)
-                @Pill("navigation", _navigationRows, 1, BrowserTheme.TopBar, _navigation, Text["NavigationTop"], null, PickNavigation)
+                @Pill("navigation", BrowserTheme.BottomBar, _navigation, Text["NavigationBottom"], null, PickNavigation)
+                @Pill("navigation", BrowserTheme.TopBar, _navigation, Text["NavigationTop"], null, PickNavigation)
             </div>
             <p class="note">@Text["NavigationWide"]</p>
         </fieldset>
@@ -89,9 +89,9 @@ else if (_started)
         <fieldset class="set-row" aria-describedby="language-help" @key="_languageVersion">
             <legend class="set-title">@Text["AppLanguageTitle"]</legend>
             <div class="lang-switch">
-                @Pill("language", _languageRows, 0, BrowserLanguage.Dutch, _language, LanguageName(BrowserLanguage.Dutch), BrowserLanguage.Dutch, PickLanguage)
-                @Pill("language", _languageRows, 1, BrowserLanguage.SameAsDevice, _language, Text["DeviceOption"], null, PickLanguage)
-                @Pill("language", _languageRows, 2, BrowserLanguage.English, _language, LanguageName(BrowserLanguage.English), BrowserLanguage.English, PickLanguage)
+                @Pill("language", BrowserLanguage.Dutch, _language, LanguageName(BrowserLanguage.Dutch), BrowserLanguage.Dutch, PickLanguage)
+                @Pill("language", BrowserLanguage.SameAsDevice, _language, Text["DeviceOption"], null, PickLanguage)
+                @Pill("language", BrowserLanguage.English, _language, LanguageName(BrowserLanguage.English), BrowserLanguage.English, PickLanguage)
             </div>
             @if (_language == BrowserLanguage.SameAsDevice)
             {
@@ -116,31 +116,12 @@ else if (_started)
 }
 
 @code {
-    // The language rows in the order of the pill: Dutch, Device, English. Only these rows are read (the focus after a
-    // refused pick); Pill keeps every row it draws, so the theme group gets an array of its own size.
-    private static readonly string[] LanguageChoices = [BrowserLanguage.Dutch, BrowserLanguage.SameAsDevice, BrowserLanguage.English];
-
-    // Light, Device and Dark.
-    private const int ThemeChoiceCount = 3;
-
-    // Calm and Ink.
-    private const int LookChoiceCount = 2;
-
-    // Normal, Large and Larger.
-    private const int TextSizeCount = 3;
-
-    // Bottom bar and Top bar.
-    private const int NavigationCount = 2;
-
-    private readonly ElementReference[] _navigationRows = new ElementReference[NavigationCount];
-    private string _navigation = BrowserTheme.BottomBar;
-    private readonly ElementReference[] _languageRows = new ElementReference[LanguageChoices.Length];
-    private readonly ElementReference[] _themeRows = new ElementReference[ThemeChoiceCount];
-    private readonly ElementReference[] _lookRows = new ElementReference[LookChoiceCount];
-    private readonly ElementReference[] _textSizeRows = new ElementReference[TextSizeCount];
+    // Each pill part's input, for the focus after a refused language pick.
+    private readonly Dictionary<(string Group, string Value), ElementReference> _pillInputs = [];
     private string _look = BrowserTheme.Calm;
     private string _accent = BrowserTheme.Accents(BrowserTheme.Calm)[0];
     private string _textSize = BrowserTheme.NormalText;
+    private string _navigation = BrowserTheme.BottomBar;
     private bool _started;
     private bool _focusLanguage;
     private string _language = BrowserLanguage.SameAsDevice;
@@ -166,7 +147,7 @@ else if (_started)
             if (_focusLanguage)
             {
                 _focusLanguage = false;
-                await _languageRows[Array.IndexOf(LanguageChoices, _language)].FocusAsync();
+                await _pillInputs[("language", _language)].FocusAsync();
             }
 
             return;
@@ -202,13 +183,12 @@ else if (_started)
     };
 
     // One part of a pill: a real radio button in a label, so the arrow keys and a screen reader work, with the flag
-    // when the part has one and the name in its own language when it differs from the app's. rows[index] keeps its
-    // input for the focus after a refused pick.
-    private RenderFragment Pill(string group, ElementReference[] rows, int index, string value, string current, string label, string? lang, Action<string> pick) => __builder =>
+    // when the part has one and the name in its own language when it differs from the app's.
+    private RenderFragment Pill(string group, string value, string current, string label, string? lang, Action<string> pick) => __builder =>
     {
         var isChecked = value == current;
         <label class="lang-option">
-            <input type="radio" name="@group" value="@value" checked="@isChecked" @ref="rows[index]" @onchange="() => pick(value)" />
+            <input type="radio" name="@group" value="@value" checked="@isChecked" @ref="_pillInputs[(group, value)]" @onchange="() => pick(value)" />
             @if (lang is not null)
             {
                 <LanguageFlag Code="@lang" />

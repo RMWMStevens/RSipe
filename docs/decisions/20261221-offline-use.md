@@ -1,6 +1,6 @@
 # Offline use
 
-Source: the feature "Offline use: design and build", on 2026-12-20 and 2026-12-21, and "Maintenance 2026-12-22" (records 11 to 14), from the autopilot's questions. Only Roel's decisions are here.
+Source: the feature "Offline use: design and build", on 2026-12-20 and 2026-12-21, and "Maintenance 2026-12-22" (records 11 to 14) and "Maintenance pass 2026-12-22 evening" (record 17), from the autopilot's questions. Only Roel's decisions are here.
 
 ## 1. Does the app work offline also for adding recipes?
 
@@ -68,8 +68,6 @@ Source: the feature "Offline use: design and build", on 2026-12-20 and 2026-12-2
 
 **Why:** Roel's pick of 2026-12-21 12:46; edits are author only, so a conflict needs the same member's second device. **Undo:** easy.
 
-**Review:** opus, 2026-12-21: the offline sync and conflict logic can lose recipes if it is wrong.
-
 ## 7. Is the editor device-first for every save, or only offline?
 
 **Decision:** always on the device first, every save through the outbox; online, Save waits for the send, so it feels as today (Roel, 2026-12-21, from the design question).
@@ -131,7 +129,7 @@ Source: the feature "Offline use: design and build", on 2026-12-20 and 2026-12-2
 **Decision:** yes: 502, 504 and Cloudflare's 520 to 527 and 530 count like 503 (Roel, 2026-12-22, from the autopilot question).
 
 **Alternatives**
-- **Yes (chosen):** the server or Cloudflare answers these when the app can't be reached. Record 11's health check then decides.
+- **Yes (chosen):** the server or Cloudflare answers these when the app can't be reached. The health check of [record 11](#11-does-one-failed-call-mark-the-whole-app-not-connected) then decides.
 - Leave it: only a network error, a time-out and 503 count.
 - Design it first.
 
@@ -149,7 +147,7 @@ Source: the feature "Offline use: design and build", on 2026-12-20 and 2026-12-2
 
 ## 14. Does sending photos get a time limit?
 
-**Decision:** no: the recipe photo and the photo import are sent without a limit, the one exception to record 10 (Roel, 2026-12-22, from the autopilot question).
+**Decision:** no: the recipe photo and the photo import are sent without a limit, the one exception to [record 10](#10-how-long-does-a-call-wait-for-an-answer) (Roel, 2026-12-22, from the autopilot question).
 
 **Alternatives**
 - **No limit (chosen):** a slow upload on mobile is not cut off.
@@ -179,3 +177,14 @@ Source: the feature "Offline use: design and build", on 2026-12-20 and 2026-12-2
 - The server's version with "Not sent yet": less code, but the save seems to have done nothing.
 
 **Why:** Roel's pick. **Undo:** easy.
+
+## 17. What does "Try again" show when the app is still offline?
+
+**Decision:** the button looks disabled while it checks, then a line says "Still no connection." (Roel, 2026-12-22, from the autopilot question).
+
+**Alternatives**
+- **Busy button and a line (chosen, recommended):** a little more code; the Dutch line is "Nog geen verbinding.".
+- Design it first: a tracker row, nothing changes now.
+- Keep it as it is: no code, but the button looks broken for up to 10 seconds.
+
+**Why:** a failed check showed nothing. **Undo:** easy.

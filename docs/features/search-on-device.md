@@ -14,10 +14,11 @@ sequenceDiagram
     Page->>Local: NameMatches(list on the device, query)
     Local-->>Page: recipes whose name holds "kip"
     Page-->>Member: cards at once, title "Recipes (…)"
+    Note over Member,Page: recipes that only this device has show above these cards
     Page->>API: ?q=kip (after the 300 ms pause)
     alt the server answers
         API-->>Page: the summaries
-        Page-->>Member: exactly the server's cards, their number in the title
+        Page-->>Member: cards of the list are exactly the server's, counted in the title
     else the call fails (no network, server down)
         Page->>Local: Offline(list on the device, query)
         Local-->>Page: name matches narrowed by Type, Season, Ready in and Status
@@ -26,8 +27,8 @@ sequenceDiagram
     end
 ```
 
-- **Before the answer:** only for a search text with no filter on (at least two letters or digits). The cards show on each key, without the 300 ms pause, and the title shows "(…)", so it never shows a count that is about to change. The status text for a screen reader says "Searching…". The matches come from the page's render, from the list already read: no HTTP, JSON or script call. A search kept from before (Back from a recipe) that the server has not answered yet shows them in the first render. With a filter on, the page waits for the server: no card shows and then goes. With no list on the device, nothing changes.
-- **The server's answer replaces them:** the cards are then exactly the server's results in the member's order. An ingredient-only match shows under the name matches, and a recipe on the device that the server no longer has goes away. An older answer is still dropped (`RecipeSearchState.Request`). The device's matches are not kept in `RecipeSearchState.Results`, which stays "what the server answered", so the filters popover's "Show n recipes" is right.
+- **Before the answer:** the recipes of the list show only for a search text with no filter on (at least two letters or digits); the [recipes that only this device has](#recipes-that-only-this-device-has) are matched apart. The cards show on each key, without the 300 ms pause, and the title shows "(…)", so it never shows a count that is about to change. The status text for a screen reader says "Searching…". The matches come from the page's render, from the list already read: no HTTP, JSON or script call. A search kept from before (Back from a recipe) that the server has not answered yet shows them in the first render. With a filter on, the recipes of the list wait for the server: none of their cards shows and then goes. With no list on the device, no card of the list shows.
+- **The server's answer replaces them:** the cards of the list are then exactly the server's results in the member's order, with the [recipes that only this device has](#recipes-that-only-this-device-has) above them. An ingredient-only match shows under the name matches, and a recipe on the device that the server no longer has goes away. An older answer is still dropped (`RecipeSearchState.Request`). The device's matches are not kept in `RecipeSearchState.Results`, which stays "what the server answered", so the filters popover's "Show n recipes" is right.
 - **When the search fails** (any answer other than OK or signed out): the cards are the recipes of the list on the device that hold every search word in their name (all of them when only filters are on), narrowed by the filters a summary can check:
 
 | Filter | On the device |
@@ -41,8 +42,18 @@ sequenceDiagram
   The status text says "Searching names only", and adds "Some filters are off." when one of the filters that are not applied is on. With no match, or no list on the device, it says "Can't search right now. Try again in a moment." and no cards show. When the [connection state](connection.md)'s health check reaches the API (`OnApiChanged`; at the start, when the app comes back to the foreground, and after the app was offline), after 2, 5, 15 and 30 seconds, then every 60 while the API is reachable (`RetryLoop`, started by `RecipeSearchPage.RetrySearchLater`), or the query changes, the search runs again and the server's answer replaces the device's cards.
 - **What the matches cover:** the device's list is the start screen's, so only the server finds the others.
 
+## Recipes that only this device has
+
+A new recipe that is [not sent yet](offline-drafts.md), and a save for a recipe the server no longer has, are never in a server answer. So during a search or a filter the device matches them itself (`RecipeLocalSearch.OnDeviceOnly`), with the rules of the table above, also after the server answered:
+
+- The matches show under the search field, above the results, and count in the title, in "{n} recipes" and in "Show n recipes". With only such a match, the page does not say "No recipes match".
+- With Must have, Leave out or Fits my food rules on, they are left out, because the device can't check these filters. After a failed search they show, under "Searching names only. Some filters are off."
+- "Others" leaves them out, as they are the member's own.
+- The filters popover reads them too: the Status group, the Season group and the ends of the Ready in slider.
+
 ## Files
 
 - `src/RSipe.Lib/Recipes/RecipeLocalSearch.cs`, `RecipeQuery.cs`, `RecipeSorter.cs`
 - `src/RSipe.Client/Pages/RecipeSearchPage.cs` (`DeviceMatches`, `OnApiChanged`), `RecipeList.razor`
-- `src/RSipe.Client/Services/RecipeSearchState.cs`
+- `src/RSipe.Client/Services/RecipeSearchState.cs`, `DeviceView.cs`
+- `tests/RSipe.Lib.Tests/Recipes/RecipeLocalSearchTests.cs`, `tests/RSipe.App.Tests/ListHeaderMarkupTests.cs`

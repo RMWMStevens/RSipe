@@ -1,4 +1,3 @@
-using System.Text.RegularExpressions;
 using RSipe.App.Tests.Support;
 using static System.FormattableString;
 
@@ -8,7 +7,7 @@ namespace RSipe.App.Tests;
 /// The colours of the page at <c>/</c> in css/landing.css: a light palette, a dark one for a dark device,
 /// and enough contrast for every pair the page draws (WCAG 2.2 AA).
 /// </summary>
-public sealed partial class LandingStyleTests(AppFactory factory) : IClassFixture<AppFactory>
+public sealed class LandingStyleTests(AppFactory factory) : IClassFixture<AppFactory>
 {
     private static CancellationToken Token => TestContext.Current.CancellationToken;
 
@@ -55,20 +54,6 @@ public sealed partial class LandingStyleTests(AppFactory factory) : IClassFixtur
     private async Task<string> StylesheetAsync() =>
         await factory.CreateClient().GetStringAsync(new Uri("/css/landing.css", UriKind.Relative), Token);
 
-    private static Dictionary<string, string> Palette(string css, bool dark)
-    {
-        var block = (dark ? DarkBlock() : LightBlock()).Match(css);
-        Assert.True(block.Success, "css/landing.css has no such palette block");
-        return Variable().Matches(block.Groups["body"].Value)
-            .ToDictionary(match => match.Groups["name"].Value, match => match.Groups["value"].Value.Trim());
-    }
-
-    [GeneratedRegex(@"--(?<name>[\w-]+):\s*(?<value>[^;]+);")]
-    private static partial Regex Variable();
-
-    [GeneratedRegex(@"(?m)^:root\s*\{(?<body>[^}]*)\}")]
-    private static partial Regex LightBlock();
-
-    [GeneratedRegex(@"prefers-color-scheme: dark\)\s*\{\s*:root\s*\{(?<body>[^}]*)\}")]
-    private static partial Regex DarkBlock();
+    private static Dictionary<string, string> Palette(string css, bool dark) =>
+        CssPalette.Variables(css, dark ? CssPalette.MediaDark() : CssPalette.Root());
 }

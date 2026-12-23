@@ -111,10 +111,6 @@ A contributed variation's edit does not change the recipe's version. So a cook's
 - Search and filters on a contributed variation's ingredients.
 - A contributed variation that the author's steps pushed over 50 steps: its creator and the admin can still read it in full, and a timer or kept cooking place on step 51 or later is dropped when it loads again (the stored texts allow at most 50 steps). Saving the variation with fewer added steps clears the mark.
 
-## After a revert
-
-The release before this one ignores the three tables. While it runs, the author's saves do not check the contributed variations. After the next deploy forward, a variation can point at lines that moved, without the mark, until the author saves again. The release before also reads a stored timer or kept cooking place of a contributed variation (a negative number) as damaged and drops it; the others stay. A page of this release that is still open (the app updates when the member taps the banner) reads an answer without `contributedVariations` as an empty list, so it shows no contributed variations and does not fail (`RecipeDetails`).
-
 ## Files
 
 - `src/RSipe.Lib/Recipes/` (`ContributedVariation.cs`, `ContributedProblem.cs`, `ContributedVariationSave.cs`, `MyVariation.cs`, `ContributedFit.cs`, `ContributedFitResult.cs`, `FitChange.cs`, `FitStep.cs`, `BaseLineCopy.cs`, `CodeMisfit.cs`, `VariationCodeCheck.cs`, `RecipeRules.cs`, `RecipeRules.Variations.cs` (`CheckContributed`, `StepsFit`), `RecipeVariations.cs`, `RecipePaths.cs`, `RecipeDetails.cs`, `IngredientName.cs`), `src/RSipe.Lib/Cooking/CookingText.cs`, `src/RSipe.Lib/Timers/TimerText.cs`, `src/RSipe.Lib/RSipeJsonContext.cs`

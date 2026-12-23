@@ -135,7 +135,7 @@
     margin-top: 0.5rem;
 }
 
-/* The muted note colour is under 4.5:1 on the warning background in the dark theme. */
+/* The note takes the warning's own colour. */
 .code-check .note {
     color: inherit;
 }

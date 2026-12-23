@@ -548,7 +548,7 @@ public sealed class OutboxTests
     }
 
     [Fact]
-    public void KeptIngredients_AreOldAfterADay()
+    public void IsOld_ADayAfterTheFetch_IsTrue()
     {
         Assert.True(_kit.Kept.IsOld);
 
@@ -646,5 +646,15 @@ public sealed class OutboxTests
         var kept = Assert.Single(_kit.Store.All);
         Assert.Equal(id, kept.Id);
         Assert.Equal(key, kept.CreateKey);
+    }
+
+    [Fact]
+    public void Keep_ForARecipeWithACookingPlace_DropsThePlace()
+    {
+        _kit.Cooking.Begin(7, version: 3, servings: 4, variation: 0);
+
+        _kit.Keep("Soup", id: 7, version: 3);
+
+        Assert.Null(_kit.Cooking.Find(7, version: 3, variation: 0));
     }
 }

@@ -200,6 +200,42 @@ public sealed class ApiStatusConnectionTests
     }
 
     [Fact]
+    public async Task TryAgainAsync_WhileACheckRuns_EndsAtItsFailedAnswer()
+    {
+        var health = new HeldHandler();
+        var status = Status(health);
+        status.ReportFailedCall();
+
+        var again = status.TryAgainAsync();
+        Assert.False(again.IsCompleted);
+        health.Answer.SetException(new HttpRequestException("No connection"));
+        await again.WaitAsync(TimeSpan.FromSeconds(2), TestContext.Current.CancellationToken);
+
+        Assert.True(status.IsUnreachable);
+    }
+
+    [Fact]
+    public async Task TryAgainAsync_DuringTheRetryWait_EndsOnline()
+    {
+        var status = Status(new HealthyAfterOneHandler());
+        status.ReportFailedCall();
+
+        // Well under the 5 s wait between two checks.
+        await status.TryAgainAsync().WaitAsync(TimeSpan.FromSeconds(2), TestContext.Current.CancellationToken);
+
+        Assert.False(status.IsUnreachable);
+    }
+
+    // The health check answers when the test does.
+    private sealed class HeldHandler : HttpMessageHandler
+    {
+        public TaskCompletionSource<HttpResponseMessage> Answer { get; } = new();
+
+        protected override Task<HttpResponseMessage> SendAsync(HttpRequestMessage request, CancellationToken cancellationToken) =>
+            Answer.Task.WaitAsync(cancellationToken);
+    }
+
+    [Fact]
     public async Task Call_TimeOut_MarksOffline()
     {
         var status = Status(new ThrowsHandler());

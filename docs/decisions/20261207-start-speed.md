@@ -54,7 +54,7 @@ Source: project notes and the features "Small whole-app fixes", "Seen nearby: CI
 - **Measure more first:** 10 more cached starts on the Pixel, then decide on their median.
 - **Missed, revisit the frontend:** as the skeleton note's rule says, compare with a JavaScript frontend before building features: a lot of work for a 5 ms miss.
 
-**Why:** after tuning, the Pixel 9 Pro gave a median of 505 ms for 5 cached starts (installed app, closing and opening it), against 799 ms before and a target under 500 ms. The same build varies by 20 to 30 ms between batches on the Zenfone. ⚠️ UNCERTAIN: the Pixel 9 Pro is a fast phone, so a pass there says nothing about a slower device (requires human review).
+**Why:** after tuning, the Pixel 9 Pro gave a median of 505 ms for 5 cached starts (installed app, closing and opening it), against 799 ms before and a target under 500 ms. The same build varies by 20 to 30 ms between batches on the Zenfone. ⚠️ UNCERTAIN: the Pixel 9 Pro is a fast phone, so a pass there says nothing about a slower device (requires human review). **Undo:** another frontend means writing the client again.
 
 ## 5. Should every PR have a start-time check?
 
@@ -154,8 +154,8 @@ Source: project notes and the features "Small whole-app fixes", "Seen nearby: CI
 
 **Alternatives**
 - **3050 KiB (chosen):** more room before the next feature, a looser check.
-- 3040 KiB: about 19 KiB of room over the branch (record 11 gave about 13).
-- Keep 3020 KiB and drop the admin's NEVO search: about 1 KiB, not measured, and it may not hold after a rebuild.
+- 3040 KiB: about 19 KiB of room over the branch ([record 11](#11-may-the-download-budget-go-up-for-the-admin-ingredients-page) gave about 13).
+- Keep 3020 KiB and drop the NEVO search: about 1 KiB, not measured, and it may not hold after a rebuild.
 
 **Why:** the growth is a feature Roel asked for, and a rebuild moves the size by 1 to 2 KiB. **Undo:** one number, its test and the docs.
 
@@ -218,6 +218,7 @@ Source: project notes and the features "Small whole-app fixes", "Seen nearby: CI
 **Why:** the growth is a new feature Roel asked for. The budget still fails the build on growth. **Undo:** one number, its test and the docs.
 
 **Replaces** [record 12](#12-may-the-download-budget-go-up-for-the-nutrition-block).
+
 **Replaced by** [record 19](#19-may-the-download-budget-go-up-for-offline-edits) (2026-12-22): 3150 KiB.
 
 ## 18. Are the two slow queries and the late first calls fixed?

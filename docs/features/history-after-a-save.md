@@ -25,8 +25,7 @@ flowchart TD
 
 ## The editor's entries
 
-The editor pushes an entry for each of its pages (page 2 and 3, and a recipe's `edit` pages), so the Back button steps through them while the member edits: page 3, page 2, page 1, then the page before the editor. That stays as it was.
-
+The editor pushes an entry for each of its pages (page 2 and 3, and a recipe's `edit` pages), so the Back button steps through them while the member edits: page 3, page 2, page 1, then the page before the editor.
 After a save the editor's pages must not stay in the history: Back from the recipe would open a closed editor. `js/app.js` marks each entry at an editor address (`/recipes/new`, `/recipes/{id}/edit` and below) with `rsipeEditor = { depth, before }` in its state, next to `rsipePrevious`:
 
 - `depth` counts the entries of this editor visit up to and including this one (the first is 1).

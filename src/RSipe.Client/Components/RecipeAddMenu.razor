@@ -19,7 +19,7 @@
     <button type="button" class="round-button add-button" @ref="Button" @onclick="Toggle"
             aria-label="@Text["AddMenu"]" title="@Text["AddMenu"]"
             aria-expanded="@(IsOpen ? "true" : "false")" aria-controls="@(IsOpen ? MenuId : null)">
-        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14" /></svg>
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14" /></svg>
     </button>
     @if (IsOpen)
     {
@@ -31,19 +31,19 @@
                 <p class="note">@Text["NeedsConnection"]</p>
             }
             <button type="button" class="more-row" @ref="_shopping" @onclick="() => PickAsync(OnShopping)">
-                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 6h.01M4 12h.01M4 18h.01M9 6h12M9 12h12M9 18h12" /></svg>
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 6h.01M4 12h.01M4 18h.01M9 6h12M9 12h12M9 18h12" /></svg>
                 @Text["ShoppingAdd"]
             </button>
             @if (!ShoppingOnly)
             {
                 <button type="button" class="more-row" aria-disabled="@(Api.IsUnreachable ? "true" : null)" @onclick="WeekAsync">
-                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2" /><path d="M3 10h18M8 3v4M16 3v4" /></svg>
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2" /><path d="M3 10h18M8 3v4M16 3v4" /></svg>
                     @Words["Add"]
                 </button>
                 @if (ShowNote)
                 {
                     <button type="button" class="more-row" aria-disabled="@(Api.IsUnreachable ? "true" : null)" @onclick="NoteAsync">
-                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 3h14v12l-6 6H5zM13 21v-6h6M9 8h6M9 12h3" /></svg>
+                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 3h14v12l-6 6H5zM13 21v-6h6M9 8h6M9 12h3" /></svg>
                         @Notes["Add"]
                     </button>
                 }
@@ -52,17 +52,17 @@
             {
                 @* A filled bookmark while the recipe is in the member's own recipes, and the word says what the row does. *@
                 <button type="button" class="more-row" aria-disabled="@(Api.IsUnreachable ? "true" : null)" @onclick="AddedAsync">
-                    <svg width="20" height="20" viewBox="0 0 24 24" fill="@(Added ? "currentColor" : "none")" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 3h12v18l-6-4-6 4z" /></svg>
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="@(Added ? "currentColor" : "none")" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 3h12v18l-6-4-6 4z" /></svg>
                     @Text[Added ? "RemoveFromMyRecipes" : "AddToMyRecipes"]
                 </button>
                 @* A link, as in MakeItPill: it replaces the menu's own history entry, so Back from the editor comes back to the recipe. *@
                 <a class="more-row" href="@VariationAddress" @onclick="GoVariation" @onclick:preventDefault>
-                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14" /></svg>
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14" /></svg>
                     @Text["VariationAdd"]
                 </a>
                 @* Works without a connection: it only fills the editor. *@
                 <button type="button" class="more-row" @onclick="CopyAsync">
-                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="12" height="12" rx="2" /><path d="M5 15H4a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1h10a1 1 0 0 1 1 1v1" /></svg>
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="12" height="12" rx="2" /><path d="M5 15H4a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1h10a1 1 0 0 1 1 1v1" /></svg>
                     @Text["MakeOwnVersion"]
                 </button>
             }

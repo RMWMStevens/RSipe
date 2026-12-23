@@ -41,13 +41,19 @@ else
         // first screen only (docs/fast-start.md).
         List<DeviceRecipe> unsent = Started && !Store.SignedOut ? [.. Device.All.Where(recipe => recipe.IsUnsent)] : [];
         var unsentIds = unsent.Select(recipe => recipe.Id).ToHashSet();
-        List<RecipeSummary> newOnes = Searching || Picked == RecipeOwner.Others
-            ? []
-            : [.. unsent.Where(recipe => recipe.Id < 0 || recipe.Problem == DeviceProblem.Gone).OrderByDescending(recipe => recipe.QueuedAt).Select(DeviceView.Summary)];
+        List<RecipeSummary> onlyHere = [.. unsent.Where(recipe => recipe.Id < 0 || recipe.Problem == DeviceProblem.Gone).OrderByDescending(recipe => recipe.QueuedAt).Select(DeviceView.Summary)];
+        // A search or a filter keeps the ones that match.
+        var onlyHereMatches = RecipeLocalSearch.OnDeviceOnly(onlyHere, Search.Query, Search.Failed);
+        List<RecipeSummary> newOnes = Picked == RecipeOwner.Others ? [] : onlyHereMatches;
+        var shownCount = ResultCount + newOnes.Count;
+        // A search found recipes and the choice hid them all: this is said instead of "No recipes match".
+        var hidden = Searching && matches.Count == 0 && newOnes.Count == 0 && found.Count + onlyHereMatches.Count > 0
+            ? (RecipeOwnerFilter.Apply(found, Picked).Count == 0 ? Text["OwnerNone"] : Food["SuggestedNone"]).Value
+            : null;
         var cards = newOnes.Count + pinned.Count + rest.Count;
         // No number before the list is there, or on an empty screen with no search on.
         var count = Store.SignedOut || (Store.Recipes is null && !Searching) ? null
-            : Searching ? Search.TitleCount(matches.Count)
+            : Searching ? Search.TitleCount(matches.Count + newOnes.Count)
             : cards > 0 || HasSearch ? $"{cards}"
             : null;
     }
@@ -79,15 +85,15 @@ else
                 }
                 @if (HasSearch)
                 {
-                    <RecipeFiltersMenu @ref="FiltersMenu" State="Search" SliderRecipes="Store.Recipes" Query="Search.Query" ResultCount="ResultCount" OnChanged="OnQueryChanged"
+                    <RecipeFiltersMenu @ref="FiltersMenu" State="Search" PageRecipes="[.. Store.Recipes ?? [], .. onlyHere]" Query="Search.Query" ResultCount="shownCount" OnChanged="OnQueryChanged"
                                        OnShow="FocusTitleAfterRender" OnClearAll="ClearAll" OnSignedOut="LoadListAsync" />
                     <button type="button" class="round-button toolbar-button" aria-label="@Text["SearchButton"]"
                             aria-expanded="@(Search.SearchOpen ? "true" : "false")" aria-controls="recipe-search" @onclick="ToggleSearch" @ref="SearchButton">
-                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.25" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7" /><path d="M20 20l-3.6-3.6" /></svg>
+                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7" /><path d="M20 20l-3.6-3.6" /></svg>
                     </button>
                 }
                 <a class="button button-outline new-recipe" href="recipes/new" aria-label="@Text["NewRecipe"]">
-                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14" /></svg>
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14" /></svg>
                     <span>@Text["New"]</span>
                 </a>
             </div>
@@ -109,8 +115,9 @@ else
         }
     }
 
-    @* The recipes that only this device has show first, also while the list is not there. *@
-    @if (newOnes.Count > 0)
+    @* The recipes that only this device has show first, also while the list is not there. During a search they show
+       under the search field, above the results. *@
+    @if (!Searching && newOnes.Count > 0)
     {
         <RecipeCardList Recipes="newOnes" Unsent="unsentIds" Started="Started" FirstRender="FirstRenderCards" />
     }
@@ -152,7 +159,7 @@ else
     }
     else
     {
-        <RecipeSearchBar @ref="Bar" State="Search" Query="Search.Query" ResultCount="ResultCount" OnChanged="OnQueryChanged" DeviceShown="Search.Failed && device.Count > 0"
+        <RecipeSearchBar @ref="Bar" State="Search" Query="Search.Query" ResultCount="shownCount" NoneText="@hidden" OnChanged="OnQueryChanged" DeviceShown="Search.Failed && device.Count + newOnes.Count > 0"
                          OnClearAll="ClearAll" OnCloseSearch="CloseSearchFromKeyAsync" FiltersMenu="FiltersMenu"
                          ListCount="cards" Whose="@(narrowed ? OwnerName(Picked) : null)" OnChipRemoved="FocusTitleAfterRender">
             @* One line that stays in its place whatever the list shows: whose recipes, and the order. *@
@@ -189,13 +196,21 @@ else
                 <p>@Text["OwnerNone"]</p>
             }
         }
-        else if (found.Count > 0)
+        else
         {
-            @if (matches.Count == 0)
+            @* With an answer the status line above says it; while waiting or after a failure it is said here. *@
+            @if (hidden is not null && ResultCount != 0)
             {
-                <p>@(RecipeOwnerFilter.Apply(found, Picked).Count == 0 ? Text["OwnerNone"] : Food["SuggestedNone"])</p>
+                <p>@hidden</p>
             }
-            <RecipeCardList Recipes="matches" Unsent="unsentIds" Started="Started" FirstRender="FirstRenderCards" />
+            @if (newOnes.Count > 0)
+            {
+                <RecipeCardList Recipes="newOnes" Unsent="unsentIds" Started="Started" FirstRender="FirstRenderCards" />
+            }
+            @if (found.Count > 0)
+            {
+                <RecipeCardList Recipes="matches" Unsent="unsentIds" Started="Started" FirstRender="FirstRenderCards" />
+            }
         }
     }
 
@@ -203,7 +218,7 @@ else
     {
         @* A search text goes along, so a recipe that is not in "my recipes" is one tap away. *@
         <a class="button button-primary button-wide" href="find" @onclick="CarryTextToFind">
-            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.25" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7" /><path d="M20 20l-3.6-3.6" /></svg>
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7" /><path d="M20 20l-3.6-3.6" /></svg>
             @Text["FindRecipes"]
         </a>
     }

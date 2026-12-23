@@ -62,6 +62,10 @@ public sealed class RecipeCopyStore(IRecipeCopyBackend backend, ILogger<RecipeCo
     /// </summary>
     public int Epoch { get; private set; }
 
+    // The highest version written per recipe since the app started. Fetches and saves can answer out of order. Kept in memory
+    // only: after a restored server backup the versions are lower, and the copies must follow the server again.
+    private readonly Dictionary<int, int> _newest = [];
+
     /// <summary>The kept copies by recipe id. Empty when none are kept, or when the browser refuses.</summary>
     public async Task<IReadOnlyDictionary<int, RecipeCopyInfo>> ListAsync()
     {
@@ -113,16 +117,17 @@ public sealed class RecipeCopyStore(IRecipeCopyBackend backend, ILogger<RecipeCo
     }
 
     /// <summary>
-    /// Keeps the recipe as its copy. Does nothing when the copies were cleared since <paramref name="epoch"/> was read, or when the
-    /// browser refuses.
+    /// Keeps the recipe as its copy. Does nothing when the copies were cleared since <paramref name="epoch"/> was read, when a newer
+    /// version of the recipe was kept since the app started, or when the browser refuses.
     /// </summary>
     public async Task PutAsync(RecipeDetails recipe, int epoch)
     {
-        if (epoch != Epoch)
+        if (epoch != Epoch || _newest.GetValueOrDefault(recipe.Id) > recipe.Version)
         {
             return;
         }
 
+        _newest[recipe.Id] = recipe.Version;
         var json = JsonSerializer.Serialize(recipe, RSipeJsonContext.Default.RecipeDetails);
         await TryAsync(async () =>
         {
@@ -180,6 +185,7 @@ public sealed class RecipeCopyStore(IRecipeCopyBackend backend, ILogger<RecipeCo
     public async Task ClearAsync()
     {
         Epoch++;
+        _newest.Clear();
         // The photos first: a photo that is on its way goes into the cache that this deletes.
         try
         {

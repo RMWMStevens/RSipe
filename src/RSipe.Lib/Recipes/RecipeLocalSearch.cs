@@ -43,6 +43,14 @@ public static class RecipeLocalSearch
     }
 
     /// <summary>
+    /// The recipes that only this device has which show for <paramref name="query"/>, all of them for a query that is not
+    /// active. The server never answers for them, so a filter that <see cref="HasUncheckedFilters"/> names leaves them out,
+    /// except after a failed search, when the page says that some filters are off.
+    /// </summary>
+    public static List<RecipeSummary> OnDeviceOnly(IReadOnlyList<RecipeSummary> recipes, RecipeQuery query, bool searchFailed) =>
+        searchFailed || !HasUncheckedFilters(query) ? Offline(recipes, query) : [];
+
+    /// <summary>
     /// True when the query has a filter that <see cref="Offline"/> cannot check: One cook (a summary has no author id),
     /// Must have and Leave out (no ingredients) and Fits my food rules (the flag is not kept on the device).
     /// </summary>

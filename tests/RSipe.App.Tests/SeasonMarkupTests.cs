@@ -17,9 +17,9 @@ public sealed class SeasonMarkupTests
     {
         var markup = Text("Components", "SeasonPicker.razor");
 
-        Assert.Contains("<button type=\"button\" class=\"season-toggle\" aria-expanded=\"@(_open ? \"true\" : \"false\")\" aria-controls=\"@_chipsId\"", markup, StringComparison.Ordinal);
-        Assert.Contains("id=\"@_chipsId\" role=\"group\" aria-label=\"@Text[\"SeasonLabel\"]\" hidden=\"@(!_open)\"", markup, StringComparison.Ordinal);
-        Assert.Contains("_open = Value != RecipeSeasons.None;", markup, StringComparison.Ordinal);
+        Assert.Contains("<button type=\"button\" class=\"season-toggle\" aria-expanded=\"@(_open ? \"true\" : \"false\")\" aria-controls=\"season-chips\"", markup, StringComparison.Ordinal);
+        Assert.Contains("id=\"season-chips\" role=\"group\" aria-label=\"@Text[\"SeasonLabel\"]\" hidden=\"@(!_open)\"", markup, StringComparison.Ordinal);
+        Assert.Contains("if (Value != _shown && Value != RecipeSeasons.None)", markup, StringComparison.Ordinal);
     }
 
     [Fact]
@@ -48,7 +48,7 @@ public sealed class SeasonMarkupTests
         var markup = Text("Components", "RecipeFilterPanel.razor");
 
         Assert.Matches(
-            @"@if \(State\.Seasons != RecipeSeasons\.None \|\| \(SliderRecipes\?\.Any\(recipe => recipe\.Seasons != RecipeSeasons\.None\) \?\? false\)\)\s*\{\s*<SeasonPicker ",
+            @"@if \(State\.Seasons != RecipeSeasons\.None \|\| \(PageRecipes\?\.Any\(recipe => recipe\.Seasons != RecipeSeasons\.None\) \?\? false\)\)\s*\{\s*<SeasonPicker ",
             markup);
     }
 }

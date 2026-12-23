@@ -132,8 +132,8 @@ function onPush(event) {
 }
 
 // A tap on a reminder opens the week page; a tap on a photo import notice opens Home; a tap on an invitation opens the
-// Groups page, and a button answers the invitation here. A window that shows the page already comes forward; any other window of the app keeps its page,
-// so nothing typed there is lost.
+// Groups page, and a button answers the invitation here. A window that shows the page already comes forward; any other
+// window of the app keeps its page, so nothing typed there is lost.
 function onNotificationClick(event) {
     event.notification.close();
     const data = event.notification.data;

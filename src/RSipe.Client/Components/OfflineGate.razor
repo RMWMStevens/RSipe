@@ -17,7 +17,9 @@
     else
     {
         <EmptyState @ref="_state" Icon="@EmptyState.OfflineIcon" Message="@(Reason ?? Text["NeedsConnection"])">
-            <button type="button" class="button button-outline" @onclick="Api.OnBrowserOnlineAsync">@Text["TryAgain"]</button>
+            <button type="button" class="button button-outline" aria-disabled="@(_checking ? "true" : null)" @onclick="TryAgainAsync">@Text["TryAgain"]</button>
+            @* Always beside the button, so a screen reader announces the text when it comes. *@
+            <p class="note" role="status">@(_failed ? Text["StillNoConnection"].Value : null)</p>
         </EmptyState>
     }
 }
@@ -34,6 +36,9 @@
     // The connection state at the last change, and the one of the last render.
     private bool _offline;
     private bool _hidden;
+    // "Try again" runs its check, and the last one it ran found no connection.
+    private bool _checking;
+    private bool _failed;
 
     /// <summary>The server-only content, shown while the app is online.</summary>
     [Parameter]
@@ -69,11 +74,27 @@
     {
         var back = _offline && !Api.IsUnreachable;
         _offline = Api.IsUnreachable;
+        // The next offline screen starts without the line of a failed "Try again".
+        _failed &= _offline;
         StateHasChanged();
         if (back)
         {
             await OnBack.InvokeAsync();
         }
+    }
+
+    private async Task TryAgainAsync()
+    {
+        // The button is aria-disabled while the check runs, so it keeps the focus: a second press does nothing.
+        if (_checking)
+            return;
+
+        _checking = true;
+        // Emptied first, so a second failure is announced again.
+        _failed = false;
+        await Api.TryAgainAsync();
+        _checking = false;
+        _failed = Api.IsUnreachable;
     }
 
     protected override async Task OnAfterRenderAsync(bool firstRender)

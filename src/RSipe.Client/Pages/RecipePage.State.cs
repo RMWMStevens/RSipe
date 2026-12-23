@@ -81,6 +81,8 @@ public partial class RecipePage
     // True when the recipe on screen is the copy kept on the device, because the API could not be reached.
     private bool _fromCopy;
     private bool _disposed;
+    // True while a change on the device loads the recipe again.
+    private bool _reloading;
     private ShareDialog? _share;
     private CopyVariationsDialog? _copySheet;
     private string? _shoppingStatus;
@@ -163,16 +165,34 @@ public partial class RecipePage
 
     private void OnDeviceChanged() => _ = InvokeAsync(async () =>
     {
-        // The save that lay over the recipe was sent or dropped: the recipe is the server's again.
-        if (_source is { ContentStamp: DeviceView.Waiting } && Device.Find(Id) is not { IsUnsent: true })
+        // The save that lay over the recipe was sent or dropped: the recipe is the server's again. One landed save
+        // changes the device twice, so a change during the load starts no second one.
+        if (!_reloading && _source is { ContentStamp: DeviceView.Waiting } && Device.Find(Id) is not { IsUnsent: true })
         {
-            await LoadAsync();
+            _reloading = true;
+            try
+            {
+                await LoadAsync();
+            }
+            finally
+            {
+                _reloading = false;
+            }
         }
 
         StateHasChanged();
     });
 
-    private Task PickedAsync(bool keptMine) => LoadAsync();
+    private async Task PickedAsync(bool keptMine)
+    {
+        await LoadAsync();
+        // The choice's buttons go with it, and the focus with them: it goes to the recipe's title.
+        if (!_disposed && _recipe is not null && Device.Find(Id)?.Problem != DeviceProblem.Changed)
+        {
+            StateHasChanged();
+            await FocusTitleAsync();
+        }
+    }
 
     private void OnPhotosChanged() => _ = InvokeAsync(async () =>
     {

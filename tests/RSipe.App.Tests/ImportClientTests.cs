@@ -146,6 +146,17 @@ public sealed class ImportClientTests
         Assert.Equal("LineCheckUk(UsPint, 570 ml)", text);
     }
 
+    [Fact]
+    public void UkHint_LineOfTwoUsPints_GivesTheUkAmountOfTheWholeLine()
+    {
+        var uk = UkUnits.Of(2, UsUnit.Pint)!;
+
+        var text = ImportText.UkHint(new EnglishImportWords(), new EnglishWords(), uk);
+
+        var whole = RecipeText.Amount(new EnglishWords(), uk.Millilitres, Unit.Millilitre);
+        Assert.Equal($"Read as a US measure: pint. In the UK measure, that is {whole}.", text);
+    }
+
     [Theory]
     [InlineData("ImportStrings.resx")]
     [InlineData("ImportStrings.nl.resx")]
@@ -389,6 +400,18 @@ public sealed class ImportClientTests
         var text = ImportText.Summary(new KeyLocalizer(), new ImportReport(2, 3, 0, 0, AiNotAvailable: true), toCheck: 0);
 
         Assert.Equal("SummaryStart(IngredientsCountMany(2), StepsCountMany(3)) AiNotAvailableNote OwnWords", text);
+    }
+
+    /// <summary>Gives the English texts of ImportStrings.resx.</summary>
+    private sealed class EnglishImportWords : IStringLocalizer<ImportStrings>
+    {
+        private static readonly Dictionary<string, string> Texts = ResourceTexts.Read("ImportStrings.resx");
+
+        public LocalizedString this[string name] => new(name, Texts[name]);
+
+        public LocalizedString this[string name, params object[] arguments] => new(name, string.Format(CultureInfo.InvariantCulture, Texts[name], arguments));
+
+        public IEnumerable<LocalizedString> GetAllStrings(bool includeParentCultures) => [];
     }
 
     /// <summary>Gives each text as its key and arguments, so a test sees which text was picked.</summary>

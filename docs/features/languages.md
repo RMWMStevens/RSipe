@@ -10,7 +10,7 @@ RSipe shows its text in Dutch or English. The landing page picks it with one rul
 
 Some food rules texts sit in the main pair: the delete page's line, the remove label of an ingredient chip and the group page's.
 
-To add text, add the key to both `.resx` files. `ResourceFileTests` fails when a key is in one file but not the other, or when a `.resx` file under `src/` has no Dutch or English partner. Without that test, a key missing from `Strings.nl.resx` would quietly show the English text. It also fails on a text with a word the app has another word for ([record 9](../decisions/20261207-language.md)).
+To add text, add the key to both `.resx` files. `ResourceFileTests` fails when a key is in one file but not the other, or when a `.resx` file under `src/` has no Dutch or English partner. Without that test, a key missing from `Strings.nl.resx` would quietly show the English text. It also fails on a text with a word the app has another word for ([record 9 of Language](../decisions/20261207-language.md#9-which-words-does-the-app-use-when-two-mean-the-same)).
 
 ### Formats without .NET culture data
 

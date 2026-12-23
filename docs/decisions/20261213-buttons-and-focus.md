@@ -46,7 +46,7 @@ Source: the features "Editor: step spacing, Delete in the top row, ingredient sy
 
 **Why:** one word for closing a form and leaving the page confused Roel. **Undo:** easy: two resource keys and the button order.
 
-**Replaced in part by** [record 6](#6-what-does-the-safe-button-of-a-delete-or-remove-question-say) (2026-12-19): delete and remove questions say "Keep it".
+**Replaced by** [record 6](#6-what-does-the-safe-button-of-a-delete-or-remove-question-say) (2026-12-19), in part: delete and remove questions say "Keep it".
 
 ## 5. Do buttons that open a next step end in dots?
 
@@ -88,7 +88,7 @@ Source: the features "Editor: step spacing, Delete in the top row, ingredient sy
 
 **Alternatives**
 - **Focus the code field (chosen):** the new code is typed there.
-- `aria-disabled` on the button during the wait: changes record 7, which keeps `disabled` for a button off for another reason.
+- `aria-disabled` on the button during the wait: changes [record 7](#7-which-way-do-buttons-that-are-off-during-a-call-keep-their-focus), which keeps `disabled` for a button off for another reason.
 - Leave the focus on the button.
 
 **Why:** the new code is typed in the code field, and "too many tries" shows under it. **Undo:** easy, one line.

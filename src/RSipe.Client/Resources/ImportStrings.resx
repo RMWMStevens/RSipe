@@ -223,7 +223,7 @@
     <value>Check this line</value>
   </data>
   <data name="LineCheckUk" xml:space="preserve">
-    <value>Read as a US {0}. A UK {0} is {1}.</value>
+    <value>Read as a US measure: {0}. In the UK measure, that is {1}.</value>
   </data>
   <data name="UsPint" xml:space="preserve">
     <value>pint</value>

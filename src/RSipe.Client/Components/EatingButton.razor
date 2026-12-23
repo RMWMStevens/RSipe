@@ -18,7 +18,7 @@
     <button type="button" class="round-button toolbar-button @(Count > 1 ? "toolbar-on" : "")" @ref="Button" @onclick="OnClick"
             aria-label="@ButtonLabel" title="@ButtonLabel" aria-haspopup="dialog" aria-disabled="@(Api.IsUnreachable ? "true" : null)"
             aria-expanded="@(IsOpen ? "true" : "false")" aria-controls="@(IsOpen ? "eating" : null)">
-        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.25" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
             @if (Together)
             {
                 <circle cx="9" cy="8" r="3.5" /><path d="M2.5 20a6.5 6.5 0 0 1 13 0" /><path d="M16 5a3.5 3.5 0 0 1 0 6.5M18 14.5a6.5 6.5 0 0 1 3.5 5.5" />

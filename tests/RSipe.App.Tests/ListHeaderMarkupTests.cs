@@ -32,6 +32,38 @@ public sealed class ListHeaderMarkupTests
         Assert.Contains("<span class=\"title-count\">", source, StringComparison.Ordinal);
     }
 
+    [Fact]
+    public void StatusGroup_ShowsOnlyOnTheStartScreen_WithADraftOrWhileOn()
+    {
+        var panel = Source("Components", "RecipeFilterPanel.razor");
+
+        Assert.Contains("@if (State.Scope == RecipeScope.Home && (State.Status != RecipeStatus.Any || (PageRecipes?.Any(recipe => recipe.IsDraft) ?? false)))", panel, StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public void Home_RecipesOnlyOnTheDevice_AreSearchedAndCounted()
+    {
+        var home = Source("Pages", "RecipeList.razor");
+
+        Assert.Contains("RecipeLocalSearch.OnDeviceOnly(onlyHere, Search.Query, Search.Failed)", home, StringComparison.Ordinal);
+        Assert.Contains("Search.TitleCount(matches.Count + newOnes.Count)", home, StringComparison.Ordinal);
+        Assert.Contains("var shownCount = ResultCount + newOnes.Count;", home, StringComparison.Ordinal);
+        Assert.Contains("PageRecipes=\"[.. Store.Recipes ?? [], .. onlyHere]\"", home, StringComparison.Ordinal);
+    }
+
+    // The status line says why the count is 0; the page says it only while the line can't.
+    [Theory]
+    [InlineData("RecipeList.razor")]
+    [InlineData("FindPage.razor")]
+    public void ChoiceThatHidesEveryResult_IsSaidOnce(string page)
+    {
+        var source = Source("Pages", page);
+
+        Assert.Contains("NoneText=\"@hidden\"", source, StringComparison.Ordinal);
+        Assert.Contains("@if (hidden is not null && ResultCount != 0)", source, StringComparison.Ordinal);
+        Assert.Contains("0 => NoneText ?? Text[\"NoRecipesMatch\"].Value,", Source("Components", "RecipeSearchBar.razor"), StringComparison.Ordinal);
+    }
+
     // One element that only changes its class: a second one, or one drawn under a condition, is not announced.
     [Fact]
     public void SearchBar_HasOneStatusRegion()

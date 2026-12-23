@@ -112,22 +112,9 @@ public sealed partial class MotionCssTests(AppFactory factory) : IClassFixture<A
         Assert.Matches(@"\.loading-shape::after\s*\{[^}]*animation:\s*loading-sweep var\(--motion-sweep\)", css);
     }
 
-    // Every screen stylesheet that index.html links, in the order it links them (not print.css, which has a media attribute).
-    private async Task<string> CssAsync()
-    {
-        var client = factory.CreateClient();
-        var html = await client.GetStringAsync(new Uri("/app/index.html", UriKind.Relative), Token);
-        var files = Stylesheet().Matches(html).Select(match => match.Groups["path"].Value).ToList();
-        Assert.NotEmpty(files);
-
-        var css = new System.Text.StringBuilder();
-        foreach (var file in files)
-        {
-            css.Append(await client.GetStringAsync(new Uri($"/app/{file}", UriKind.Relative), Token)).Append('\n');
-        }
-
-        return Comment().Replace(css.ToString(), "");
-    }
+    // Every screen stylesheet as one text, in the order the page loads them.
+    private async Task<string> CssAsync() =>
+        string.Join('\n', (await ScreenStylesheets.ReadAsync(factory, Token)).Select(sheet => sheet.Css));
 
     // The text up to the brace that closes the block whose opening brace is just before <paramref name="start"/>.
     private static string BodyAfter(string css, int start)
@@ -142,12 +129,6 @@ public sealed partial class MotionCssTests(AppFactory factory) : IClassFixture<A
 
         return css[start..(index - 1)];
     }
-
-    [GeneratedRegex("""<link rel="stylesheet" href="(?<path>css/[^"]+\.css)">""")]
-    private static partial Regex Stylesheet();
-
-    [GeneratedRegex(@"/\*.*?\*/", RegexOptions.Singleline)]
-    private static partial Regex Comment();
 
     [GeneratedRegex(@"(?m)^:root\s*\{(?<body>[^}]*)\}")]
     private static partial Regex RootBlock();

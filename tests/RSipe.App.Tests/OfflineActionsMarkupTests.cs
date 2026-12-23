@@ -75,6 +75,16 @@ public sealed class OfflineActionsMarkupTests
     }
 
     [Fact]
+    public void Gate_TryAgain_IsOffWhileItChecks_AndSaysWhenItFailed()
+    {
+        var gate = Read("Components/OfflineGate.razor");
+
+        Assert.Contains("aria-disabled=\"@(_checking ? \"true\" : null)\" @onclick=\"TryAgainAsync\"", gate, StringComparison.Ordinal);
+        Assert.Contains("if (_checking)", gate, StringComparison.Ordinal);
+        Assert.Contains("role=\"status\">@(_failed ? Text[\"StillNoConnection\"].Value : null)", gate, StringComparison.Ordinal);
+    }
+
+    [Fact]
     public void Find_ShowsItsOwnReasonUpFront()
     {
         var page = Read("Pages/FindPage.razor");
@@ -181,6 +191,7 @@ public sealed class OfflineActionsMarkupTests
 
             Assert.Contains("NotConnected", keys);
             Assert.Contains("NeedsConnection", keys);
+            Assert.Contains("StillNoConnection", keys);
             Assert.Contains("OfflineWorks", keys);
             Assert.Contains("OfflineWaitingNone", keys);
             Assert.DoesNotContain("RetryBanner", keys);

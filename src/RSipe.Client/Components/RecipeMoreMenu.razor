@@ -25,19 +25,19 @@
             @if (ShowShare)
             {
                 <button type="button" class="more-row" @ref="_share" aria-haspopup="dialog" aria-disabled="@(Api.IsUnreachable ? "true" : null)" @onclick="ShareAsync">
-                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="18" cy="5" r="3" /><circle cx="6" cy="12" r="3" /><circle cx="18" cy="19" r="3" /><path d="M8.6 13.5l6.8 4M15.4 6.5l-6.8 4" /></svg>
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="18" cy="5" r="3" /><circle cx="6" cy="12" r="3" /><circle cx="18" cy="19" r="3" /><path d="M8.6 13.5l6.8 4M15.4 6.5l-6.8 4" /></svg>
                     @Text["ShareButton"]
                 </button>
             }
             <button type="button" class="more-row" @ref="_print" @onclick="() => PickAsync(OnPrint)">
-                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 9V3h10v6M7 18H4v-7a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v7h-3M7 14h10v7H7z" /></svg>
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 9V3h10v6M7 18H4v-7a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v7h-3M7 14h10v7H7z" /></svg>
                 @Text["Print"]
             </button>
             @if (ShowPin)
             {
                 @* A filled pin while the recipe is pinned, and the word says what the row does. *@
                 <button type="button" class="more-row" aria-disabled="@(Api.IsUnreachable ? "true" : null)" @onclick="PinAsync">
-                    <svg width="20" height="20" viewBox="0 0 24 24" fill="@(Pinned ? "currentColor" : "none")" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 3h6l-1 7 4 3v2H6v-2l4-3z" /><path d="M12 15v6" /></svg>
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="@(Pinned ? "currentColor" : "none")" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 3h6l-1 7 4 3v2H6v-2l4-3z" /><path d="M12 15v6" /></svg>
                     @Text[Pinned ? "Unpin" : "Pin"]
                 </button>
             }

@@ -29,6 +29,7 @@ block-beta
 ```
 
 - **Back** says "Back" (accessible name "Back to Recipes") and goes to the start screen. A recipe opened from a card of the [Find page](find.md) has `?from=find` in its address, and its Back (accessible name "Back to Find recipes") goes to the Find page: see [Navigation](navigation.md#the-back-button).
+- **Tiles:** the type and "Ready in", under the title. A recipe with a [season](seasons.md) also has a tile "Season" ("Seasons" with more than one), after "Ready in".
 - **Source:** a website or a product shows a badge with a generic icon (a globe or a box) and the site's name or the brand, and "adapted by" the author. With a link, the badge opens it in a new tab, with `rel="noopener noreferrer"`. RSipe stores no logo and fetches no favicon. An own recipe shows "By" the author.
 - **Based on:** a [copy](copy-a-recipe.md) shows "Based on {name} by {author}" under the source line, as a pill that opens the original. It is printed as text.
 - **Personal notes:** under the description, the member's own [note](personal-notes.md) and those of the people in their groups.
@@ -65,8 +66,6 @@ Under the description (after the translation notice) a member sees "The admin re
 - **Add to my recipes** (or "Remove from my recipes" while the recipe is added) puts the recipe of another member on the member's own recipes, or takes it off: see [Added recipes](added-recipes.md#in-the-app). The row changes at once. When the API took the tap, a status line under the top row says "Added to your recipes." or "Removed from your recipes." (its own status region under the shopping line's, always in the page); a failed call puts the row back and shows a warning line instead.
 - **Add a variation** (a published recipe of another member only) is a link to `recipes/{id}/variations/new`, keeping `?from=find`: see [Contributed variations](contributed-variations.md#the-app). Like the Make it links it replaces the menu's own history entry, so Back from the editor comes back to the recipe.
 - **Make my own version** (a published recipe of another member only) opens the editor with this recipe filled in, after a dialog about its variations when it has any: see [Copy a recipe](copy-a-recipe.md). It works without a connection.
-
-A recipe with a [season](seasons.md) has a third tile, "Season", after "Ready in".
 
 ## The More menu
 

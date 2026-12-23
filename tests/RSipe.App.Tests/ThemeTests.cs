@@ -64,6 +64,22 @@ public sealed partial class ThemeTests(AppFactory factory) : IClassFixture<AppFa
         Assert.All(selectors, selector => Assert.Matches(AllowedSelector(), selector));
     }
 
+    // Accents is a copy: an accent with a block in the CSS but not there would get no contrast check.
+    [Fact]
+    public async Task AccentBlocks_AreThoseOfAccents()
+    {
+        var expected = from look in Looks
+                       from theme in Themes
+                       from accent in Accents[look].Skip(1)
+                       select Selector(look, theme, accent);
+
+        var actual = (await BlocksAsync())
+            .Select(block => block.Selector)
+            .Where(selector => selector.Contains("[data-accent=", StringComparison.Ordinal));
+
+        Assert.Equal(expected.Order(StringComparer.Ordinal), actual.Order(StringComparer.Ordinal));
+    }
+
     [Fact]
     public async Task DarkPalettes_ComeBeforeTheLightOnes()
     {
@@ -267,7 +283,7 @@ public sealed partial class ThemeTests(AppFactory factory) : IClassFixture<AppFa
             ("warning", "warning-bg", 4.5),
 
             // A filled button: its text, and its fill on the page, in a card and on the language switch's pill (--field).
-            // Never a fill on --soft or --selected: dark Calm's is under 3:1 there.
+            // Never a control's fill on --soft or --selected: dark Calm's is under 3:1 there.
             ("on-accent", "fill", 4.5),
             ("fill", "bg", 3),
             ("fill", "panel", 3),
@@ -287,6 +303,11 @@ public sealed partial class ThemeTests(AppFactory factory) : IClassFixture<AppFa
             ("draft", "border", 4.5),
             ("accent-hover", "border", 4.5),
             ("accent-hover", "selected", 4.5),
+
+            // The food rules mark on a recipe card under the mouse, and the hint in the open ingredient form.
+            ("danger", "border", 4.5),
+            ("swap", "border", 4.5),
+            ("draft", "field", 4.5),
 
             // The "Check this line" mark and hint (--draft), field errors and "Delete". The "Draft" badge is --warning on --warning-bg.
             ("draft", "bg", 4.5),

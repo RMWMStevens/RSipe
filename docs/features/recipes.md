@@ -27,7 +27,7 @@ block-beta
 - **Find recipes** is a full-width filled primary button with a search icon under the list, at least 48 px high. It links to the [Find page](find.md), which lists the published recipes of members who share no group with the member. It shows once the list is known or failed to load: also when the list is empty, and during a search. A search text typed on the start screen goes along, and the Find page opens its search field with it.
 - With an empty list, and no new recipe that is not sent yet, the page shows an icon, "No recipes of your own yet. Add one, or find recipes from other people." and a "New recipe" button. Without a signed-in member it is the [sign-in form](accounts.md#the-app), or, while the login is off, it says "Sign-in is coming soon. Until then, recipes stay closed."
 - A card opens the [recipe page](recipe-page.md).
-- A new recipe that is [not sent yet](offline-drafts.md) shows first, above the list, with a "Not sent yet" badge, in All and Mine and without a search. A recipe on the list with a save that waits has the same badge.
+- A new recipe that is [not sent yet](offline-drafts.md) shows first, above the list, with a "Not sent yet" badge, in All and Mine. With a search or a filter on, it shows above the results when it [matches on the device](search-on-device.md#recipes-that-only-this-device-has), and counts in the title. A recipe on the list with a save that waits has the same badge.
 - On a window of 840 x 480 px or more the page is up to 72rem wide and the cards are a grid; the Pinned row stays as it is ([Wide layout](wide-layout.md)).
 
 ## The start screen and fast start

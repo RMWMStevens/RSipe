@@ -121,7 +121,8 @@ size="$(stat -c %s "$UPLOAD")"
 (( size <= MAX_UPLOAD_BYTES )) || fail "the upload is larger than ${MAX_UPLOAD_BYTES} bytes"
 
 mkdir "$STAGING_DIR"
-tar -xzf "$UPLOAD" -C "$STAGING_DIR" --no-same-owner
+tar -xzf "$UPLOAD" -C "$STAGING_DIR" --no-same-owner \
+    || fail "the upload can't be unpacked, it may be cut off; the live release was not changed"
 rm -- "$UPLOAD"
 [[ -z "$(find "$STAGING_DIR" -type l -print -quit)" ]] || fail "the release contains symlinks"
 for executable in "$APP_EXECUTABLE" "$MIGRATION_BUNDLE"; do

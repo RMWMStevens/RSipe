@@ -47,11 +47,8 @@ public static class NevoLinkSeed
     {
         foreach (var row in Read(fileName))
         {
-            var name = row.NameEnNormalized.Replace("'", "''", StringComparison.Ordinal);
             var code = row.Code?.ToString(CultureInfo.InvariantCulture) ?? "NULL";
-            migrationBuilder.Sql(
-                $"UPDATE \"Ingredients\" SET \"NevoCode\" = {code} WHERE \"NameEnNormalized\" = '{name}' AND \"EditedByAdminAt\" IS NULL " +
-                $"AND NOT EXISTS (SELECT 1 FROM \"RemovedIngredients\" WHERE \"NameEnNormalized\" = '{name}');");
+            SeedSql.UpdateUnedited(migrationBuilder, row.NameEnNormalized, $"\"NevoCode\" = {code}");
         }
     }
 

@@ -8,7 +8,7 @@
 @if (_available)
 {
     <button type="button" class="round-button" aria-label="@Text["CookingFullScreen"]" aria-pressed="@(_active ? "true" : "false")" @onclick="ToggleAsync">
-        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
             @if (_active)
             {
                 <path d="M9 4v5H4M15 4v5h5M9 20v-5H4M15 20v-5h5" />

@@ -237,7 +237,7 @@ public partial class RecipePage
         Navigation.NavigateTo("recipes/new", new NavigationOptions { ReplaceHistoryEntry = replace });
     }
 
-    // OK on the replaced notice closed it: the OK button is gone, so the focus goes to the recipe's title.
+    // A notice closed, or a pick ended a conflict: the pressed button is gone, so the focus goes to the recipe's title.
     private async Task FocusTitleAsync()
     {
         if (_title is not null)

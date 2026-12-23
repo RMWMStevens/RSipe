@@ -9,7 +9,7 @@
 @* Page 2 of the editor. A button that goes away puts the keyboard focus on what takes its place (the _focus field). *@
 
 <div class="page-top no-pull-refresh">
-    <BackLink Href="@($"recipes/{Id}/edit")" />
+    <BackLink Href="@($"recipes/{Id}/edit")" @ref="BackButton" />
     @if (Ready)
     {
         <h1>@Text["IngredientsTitle"]</h1>
@@ -433,6 +433,10 @@ else
         }
 
         if (!Editor.IsPublished && !await SaveAsync(toPublish: false))
+            return;
+
+        // The member left the page during the save.
+        if (Closed)
             return;
 
         GoTo("/edit/steps");

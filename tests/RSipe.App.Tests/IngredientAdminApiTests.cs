@@ -263,17 +263,17 @@ public sealed class IngredientAdminApiTests : IAsyncLifetime
     [Fact]
     public async Task Change_ARename_KeepsTheWordsOfAnotherIngredientOfTheRecipe()
     {
-        var onion = await _app.AddIngredientAsync("zevenblad", "goutweed");
-        var red = await _app.AddIngredientAsync("rode zevenblad", "red goutweed", verified: true);
-        var recipe = await _app.AddRecipeUsingAsync(_boId, "Fry", onion, ["Fry the red goutweed and the goutweed."]);
+        var goutweed = await _app.AddIngredientAsync("zevenblad", "goutweed");
+        var redGoutweed = await _app.AddIngredientAsync("rode zevenblad", "red goutweed", verified: true);
+        var recipe = await _app.AddRecipeUsingAsync(_boId, "Fry", goutweed, ["Fry the red goutweed and the goutweed."]);
         await _app.WithDatabaseAsync(async database =>
         {
-            (await database.Recipes.Include(r => r.Ingredients).SingleAsync(r => r.Id == recipe, Token)).Ingredients.Add(new RecipeIngredient { IngredientId = red, Position = 1 });
+            (await database.Recipes.Include(r => r.Ingredients).SingleAsync(r => r.Id == recipe, Token)).Ingredients.Add(new RecipeIngredient { IngredientId = redGoutweed, Position = 1 });
             await database.SaveChangesAsync(Token);
             return 0;
         });
 
-        await _admin.ChangeAsync(onion, IngredientAdminKit.Save(nameNl: "zevenblad", nameEn: "lovage", diet: null, allergens: null));
+        await _admin.ChangeAsync(goutweed, IngredientAdminKit.Save(nameNl: "zevenblad", nameEn: "lovage", diet: null, allergens: null));
 
         var step = await _app.WithDatabaseAsync(database => database.Set<Step>().Where(s => s.RecipeId == recipe).Select(s => s.Text).SingleAsync(Token));
         Assert.Equal("Fry the red goutweed and the lovage.", step);

@@ -12,9 +12,9 @@
 @if (Account.IsSignedIn)
 {
     <a class="@(Tab ? "tab" : "account-button")" href="account" aria-label="@Label"
-       aria-current="@(Tab ? MainNavigation.CurrentMark(Path, "account") : Path == "account" ? "page" : null)">
+       aria-current="@(MainNavigation.ButtonMark(Path, "account", Tab))">
         <span class="tab-icon">
-            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="8" r="4" /><path d="M4 21c0-4.4 3.6-7 8-7s8 2.6 8 7" /></svg>
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="8" r="4" /><path d="M4 21c0-4.4 3.6-7 8-7s8 2.6 8 7" /></svg>
             @if (Invitations.Count > 0)
             {
                 @* The same badge as the shopping button's. The link's label holds the number for a screen reader. *@

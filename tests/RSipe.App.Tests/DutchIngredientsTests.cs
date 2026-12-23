@@ -63,7 +63,9 @@ public sealed class DutchIngredientsTests
         Assert.All(Links, link => Assert.Equal(link.Code, stored[link.NameEnNormalized].NevoCode));
         Assert.All(Pieces, piece => Assert.Equal(piece.Grams, stored[piece.NameEnNormalized].GramsPerPiece));
         Assert.All(Packs, pack => Assert.Equal((pack.Pack, pack.Unit), (stored[pack.NameEnNormalized].PackAmount, stored[pack.NameEnNormalized].PackUnit)));
-        Assert.All(Words, words => Assert.Equal(words.Stored, stored[words.NameEnNormalized].ShortNames));
+        // RemoveCustardWord takes the word of custard powder away.
+        Assert.All(Words.Where(words => words.NameEnNormalized != "custard powder"), words => Assert.Equal(words.Stored, stored[words.NameEnNormalized].ShortNames));
+        Assert.Null(stored["custard powder"].ShortNames);
         Assert.Equal(13, Labels.Count);
         Assert.All(Labels, label => Assert.Equal((label.Diet, label.Allergens), (stored[label.NameEnNormalized].Diet, stored[label.NameEnNormalized].Allergens)));
         Assert.Equal(DietLevel.Meat, stored["parmesan"].Diet);
@@ -180,6 +182,53 @@ public sealed class DutchIngredientsTests
             .ToList();
 
         Assert.Empty(cut);
+    }
+
+    [Theory]
+    [InlineData("en", "200 ml custard", null)]
+    [InlineData("nl", "200 ml custard", null)]
+    [InlineData("en", "200 g custard powder", "custard powder")]
+    [InlineData("nl", "200 g custardpoeder", "custard powder")]
+    public async Task Import_Custard_IsNotCustardPowder(string language, string line, string? found)
+    {
+        await using var factory = new AppFactory();
+        await factory.MigrateDatabaseAsync(Token);
+        var catalogue = await factory.WithDatabaseAsync(CatalogueAsync);
+        var parser = new RSipe.Lib.Import.IngredientLineParser(catalogue, new Dictionary<int, int>(), language);
+
+        var ingredient = parser.Parse(line).Ingredient;
+
+        Assert.Equal(found, ingredient is null ? null : catalogue.Single(row => row.Id == ingredient.Id).NameEn);
+    }
+
+    // The admin's words stay. A row the admin edited for something else still loses the seeded word.
+    [Theory]
+    [InlineData("vla;custard", "vla;custard", 0)]
+    [InlineData("custard", null, 1)]
+    public async Task Migrate_RemoveCustardWord_ClearsOnlyTheSeededWord(string words, string? expected, int stamp)
+    {
+        await using var factory = new AppFactory();
+        var stored = await factory.WithDatabaseAsync(async database =>
+        {
+            var migrations = database.Database.GetMigrations().ToList();
+            var target = migrations.Single(name => name.EndsWith("_RemoveCustardWord", StringComparison.Ordinal));
+            var migrator = database.GetService<IMigrator>();
+            await migrator.MigrateAsync(migrations[migrations.IndexOf(target) - 1], Token);
+            await database.Database.ExecuteSqlAsync(
+                $"UPDATE Ingredients SET ShortNames = {words}, EditedByAdminAt = '2026-12-18 10:00:00' WHERE NameEnNormalized = 'custard powder'", Token);
+            await database.Database.ExecuteSqlRawAsync("INSERT INTO Users (Id, DisplayName, Role, MailLanguage) VALUES (7, 'Mia', 0, 0)", Token);
+            await database.Database.ExecuteSqlRawAsync(
+                "INSERT INTO Recipes (Id, AuthorId, Name, NameNormalized, Types, YieldAmount, YieldUnit, StepLayout, SourceKind, CreatedAt, UpdatedAt, Version) VALUES (1, 7, 'Soup', 'soup', 1, 4, 0, 0, 0, '2026-12-01', '2026-12-01', 1)", Token);
+            await database.Database.ExecuteSqlRawAsync(
+                "INSERT INTO RecipeIngredients (RecipeId, Position, IngredientId, Unit, DontScale) SELECT 1, 0, Id, 0, 0 FROM Ingredients WHERE NameEnNormalized = 'custard powder'", Token);
+
+            await migrator.MigrateAsync(target, Token);
+
+            Assert.Equal(stamp, await database.Recipes.AsNoTracking().Select(row => row.ContentStamp).SingleAsync(Token));
+            return await database.Ingredients.AsNoTracking().Where(row => row.NameEnNormalized == "custard powder").Select(row => row.ShortNames).SingleAsync(Token);
+        });
+
+        Assert.Equal(expected, stored);
     }
 
     // The catalogue without and with AddDutchIngredients.

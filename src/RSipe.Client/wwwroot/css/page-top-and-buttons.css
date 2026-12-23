@@ -194,9 +194,8 @@ svg[viewBox="0 0 24 24"] {
     height: 2.75rem;
 }
 
-/* The More button's place in the recipe page's top row: a shape, not an outlined button (it does nothing yet). */
+/* The More button's place in the recipe page's top row: a loading shape, not a button. */
 .page-actions > .loading-shape {
-    border-color: transparent;
     background: var(--border);
     cursor: default;
 }
@@ -355,8 +354,10 @@ html[data-look="ink"] .loading-thumb {
     text-decoration: none;
 }
 
-html[data-look="ink"][data-theme="light"] :is(.timer-row-link, .week-recipe, .shopping-recipe-name, .link-button:not(:disabled, [aria-disabled="true"])) {
-    text-decoration: underline;
+@media screen {
+    html[data-look="ink"][data-theme="light"] :is(.timer-row-link, .week-recipe, .shopping-recipe-name, .link-button:not(:disabled, [aria-disabled="true"])) {
+        text-decoration: underline;
+    }
 }
 
 .round-button,
@@ -400,10 +401,6 @@ html[data-look="ink"][data-theme="light"] :is(.timer-row-link, .week-recipe, .sh
     position: static;
 }
 
-.add-button[aria-expanded="true"] {
-    background: var(--selected);
-}
-
 /* Edit is a link, so it needs the button's box sizing, and no underline or hover colour of a link. */
 a.edit-button,
 a.edit-button:hover {
@@ -412,12 +409,7 @@ a.edit-button:hover {
     text-decoration: none;
 }
 
-/* The More button and its menu (Components/RecipeMoreMenu.razor; its wrapper .more shares the .sort rules). Open: the
-   background of a pressed button (as the sort button). */
-.more-button[aria-expanded="true"] {
-    background: var(--selected);
-}
-
+/* The More button and its menu (Components/RecipeMoreMenu.razor; its wrapper .more shares the .sort rules). */
 .more-menu {
     display: flex;
     flex-direction: column;
@@ -473,8 +465,11 @@ a.edit-button:hover {
     position: relative;
 }
 
+/* The recipe page's "+" and More look the same while their menu is open. */
 .toolbar-button[aria-expanded="true"],
-.toolbar-on {
+.toolbar-on,
+.add-button[aria-expanded="true"],
+.more-button[aria-expanded="true"] {
     border-color: var(--accent);
     color: var(--text);
     background: var(--selected);
@@ -483,7 +478,9 @@ a.edit-button:hover {
 /* Forced colours give every button the same edge, so a pressed one takes the system's highlight. */
 @media (forced-colors: active) {
     .toolbar-button[aria-expanded="true"],
-    .toolbar-on {
+    .toolbar-on,
+    .add-button[aria-expanded="true"],
+    .more-button[aria-expanded="true"] {
         border-color: Highlight;
     }
 }
