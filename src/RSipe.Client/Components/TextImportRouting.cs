@@ -2,7 +2,7 @@ using RSipe.Lib.Import;
 
 namespace RSipe.Client.Components;
 
-/// <summary>The rule for the banner of a pasted text the server started no job for.</summary>
+/// <summary>The rule for the banner of a pasted text read without the AI.</summary>
 public static class TextImportRouting
 {
     /// <summary>
