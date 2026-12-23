@@ -61,7 +61,7 @@ public sealed class EditorPhotoBusyMarkupTests
         {
             var text = Text("Pages", "Editor", page);
             // The line sits in a status region that is always in the page, under the actions.
-            var sending = text.IndexOf("<p class=\"note photo-sending\">@Text[\"PhotoSending\"]</p>", StringComparison.Ordinal);
+            var sending = text.IndexOf("<p class=\"note photo-line\">@Text[\"PhotoSending\"]</p>", StringComparison.Ordinal);
             Assert.True(sending >= 0, $"{page}: the sending line is there");
             var region = text[..sending].LastIndexOf("<div role=\"status\">", StringComparison.Ordinal);
             var actions = text.IndexOf("<div class=\"actions\">", StringComparison.Ordinal);
@@ -69,7 +69,7 @@ public sealed class EditorPhotoBusyMarkupTests
         }
 
         var css = Text("wwwroot", "css", "editor-fields-and-notices.css");
-        Assert.Matches(@"\.photo-sending \{[^}]*\btext-align: center;", css);
+        Assert.Matches(@"\.photo-line \{[^}]*\btext-align: center;", css);
     }
 
     // A removal sends no photo, so the line stays away while the page deletes one.
@@ -95,7 +95,7 @@ public sealed class EditorPhotoBusyMarkupTests
         foreach (var page in new[] { "EditIngredients.razor", "EditSteps.razor" })
         {
             var text = Text("Pages", "Editor", page);
-            var preparing = text.IndexOf("<p class=\"note photo-sending\">@Text[\"PhotoPreparing\"]</p>", StringComparison.Ordinal);
+            var preparing = text.IndexOf("<p class=\"note photo-line\">@Text[\"PhotoPreparing\"]</p>", StringComparison.Ordinal);
             Assert.True(preparing >= 0, $"{page}: the preparing line is there");
             var region = text[..preparing].LastIndexOf("<div role=\"status\">", StringComparison.Ordinal);
             var actions = text.IndexOf("<div class=\"actions\">", StringComparison.Ordinal);

@@ -760,7 +760,7 @@ textarea.input[readonly] {
 }
 
 /* The photo lines under the editor's buttons: the wait (EditorPage.PhotoBusy) and the send (EditorPage.SendingPhoto). */
-.photo-sending {
+.photo-line {
     margin: 0.5rem 0 0;
     text-align: center;
 }
