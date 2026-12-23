@@ -35,7 +35,6 @@ COMMIT_EMAIL = "41898282+github-actions[bot]@users.noreply.github.com"
 
 IMAGE_RE = re.compile(r"!\[([^\]]*)\]\(\s*(<[^>]*>|[^)\s]+)(\s+[^)]*)?\)")
 LINK_RE = re.compile(r"\[((?:[^\[\]]|\[[^\]]*\])*)\]\(\s*(<[^>]*>|[^)\s]+)(\s+[^)]*)?\)")
-REF_RE = re.compile(r"^(\s{0,3}\[[^\]]+\]:\s*)(\S+)(.*)$")
 HEADING_RE = re.compile(r"^#\s+(.+?)\s*#*\s*$")
 FENCE_RE = re.compile(r"^\s*(`{3,}|~{3,})")
 SCHEME_RE = re.compile(r"^[a-zA-Z][a-zA-Z0-9+.-]*:")
@@ -112,12 +111,6 @@ def rewrite_links(text, source_rel, name_by_path, slug):
         if match:
             fence = match.group(1)
             out.append(line)
-            continue
-        ref = REF_RE.match(line.rstrip("\r\n"))
-        if ref:
-            ending = line[len(line.rstrip("\r\n")):]
-            new = rewrite_url(ref.group(2), source_rel, name_by_path, slug, is_image=False)
-            out.append(ref.group(1) + new + ref.group(3) + ending)
             continue
 
         def replace_image(m):
