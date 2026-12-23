@@ -445,7 +445,7 @@
     <value>Je vastgemaakte recepten, de recepten die je aan je eigen recepten toevoegde en de lijst van recepten die je opende, worden verwijderd. De recepten zelf blijven.</value>
   </data>
   <data name="DeleteFactNotes" xml:space="preserve">
-    <value>Je notities bij recepten, je beoordelingen en wat je als gekookt markeerde, worden verwijderd.</value>
+    <value>Je notities bij recepten, je beoordelingen en wat over je eten is bewaard, worden verwijderd.</value>
   </data>
   <data name="DeleteFactTranslations" xml:space="preserve">
     <value>Vertalingen die je verbeterde, blijven staan, zonder je naam.</value>
