@@ -67,6 +67,23 @@ public sealed class CookedMarkupTests
     }
 
     [Fact]
+    public void WeekRow_TheButtonNamesItsMeal_StartingWithTheVisibleWord()
+    {
+        var row = Text("Components", "WeekMealRow.razor");
+        var button = Text("Components", "CookedButton.razor");
+
+        // Each row's button is heard as "Cooked" only; the accessible name names the meal and starts with the visible
+        // word (WCAG 2.5.3), as the pencil beside it does.
+        Assert.Contains("AccessibleName=\"@CookedWords[\"CookedNamed\", Recipe!.Name]\"", row, StringComparison.Ordinal);
+        Assert.Contains("aria-label=\"@AccessibleName\"", button, StringComparison.Ordinal);
+        foreach (var file in new[] { "CookedStrings.resx", "CookedStrings.nl.resx" })
+        {
+            var texts = ResourceTexts.Read(file);
+            Assert.StartsWith(texts["Cooked"], texts["CookedNamed"].Replace("{0}", "Sam"), StringComparison.Ordinal);
+        }
+    }
+
+    [Fact]
     public void Sheet_WhoAteAndTheDayOfTheLast7_WithTheReasonWhenNobodyIsTicked()
     {
         var button = Text("Components", "CookedButton.razor");

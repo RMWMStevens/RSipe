@@ -15,6 +15,9 @@
   <data name="Cooked" xml:space="preserve">
     <value>Gekookt</value>
   </data>
+  <data name="CookedNamed" xml:space="preserve">
+    <value>Gekookt: {0}</value>
+  </data>
   <data name="WhoAte" xml:space="preserve">
     <value>Wie heeft het gegeten</value>
   </data>

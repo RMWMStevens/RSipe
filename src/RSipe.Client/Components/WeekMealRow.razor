@@ -60,7 +60,7 @@
         }
         @if (canMark)
         {
-            <CookedButton RecipeId="@meal.RecipeId" RecipeName="@Recipe!.Name" PlanPick="@planPick" Day="@meal.Day" OnSaved="OnCookedChanged" OnUndone="OnCookedChanged" />
+            <CookedButton RecipeId="@meal.RecipeId" RecipeName="@Recipe!.Name" PlanPick="@planPick" Day="@meal.Day" AccessibleName="@CookedWords["CookedNamed", Recipe!.Name]" OnSaved="OnCookedChanged" OnUndone="OnCookedChanged" />
         }
     </div>
     @if (cooked)
