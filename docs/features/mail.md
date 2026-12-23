@@ -8,7 +8,7 @@ The mails the login sends, and how the sender tries again. The sign-in itself is
 
 - **The code**, in the app's language at the time of the request: "482913 is your RSipe code" / "482913 is je RSipe-code". The code is in the subject, so a phone's notification shows it; it is then also readable on a locked screen, for 10 minutes and once.
 - **The invite**, in the language the admin picked, from the admin's name: it links to the site the admin used (on the server `https://rsipe.com`, because Apache keeps the host and sends `X-Forwarded-Proto`) and says to install the app first, then sign in. On an iPhone the installed app has its own cookies, apart from Safari.
-- **The list of join requests**, to the admin, for [requests no device got a notification for](join-requests.md#telling-the-admin): name, address and message of each, and a link to the People page.
+- **The list of join requests**, to the admin, for [requests no device got a notification for](join-requests.md#telling-the-admin): name, address, whom they know and message of each, and a link to the People page.
 
 ```mermaid
 flowchart TD
