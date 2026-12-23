@@ -49,6 +49,17 @@ public sealed partial class PageMarkupRulesTests
         Assert.DoesNotContain(notes, found => !found.Line.Contains("@(\" \")<span class=\"note\">(", StringComparison.Ordinal));
     }
 
+    // On a string parameter, From="From" passes the word "From", not the property: it needs From="@From". It compiles,
+    // and here it sent the recipe page's Back to a page named "From".
+    [Fact]
+    public void FromParameter_PassesTheValue_NotItsName()
+    {
+        var markup = Directory.GetFiles(Client, "*.razor", SearchOption.AllDirectories).Select(File.ReadAllText).ToArray();
+
+        Assert.Contains(markup, page => page.Contains(" From=\"@From\"", StringComparison.Ordinal));
+        Assert.DoesNotContain(markup, page => page.Contains(" From=\"From\"", StringComparison.Ordinal));
+    }
+
     // Typed text lives in memory only: the class blocks the pull-to-refresh and the automatic app update.
     [Theory]
     [InlineData("ScanPage.razor")]

@@ -17,7 +17,7 @@
         <div class="page-actions">
             @if (!Recipe.IsDraft || Recipe.Id < 0)
             {
-                <RecipeAddMenu @ref="_add" Id="Id" From="From" OnShopping="OnShopping" OnWeek="OnWeek" ShowNote="ShowNote" OnNote="OnNote" CanAdd="@(!Recipe.IsMine)" Added="Added" OnAdded="OnAdded" ShoppingOnly="@(Recipe.Id < 0)" CopyAsks="@(Recipe.Variations.Count > 0)" OnCopy="OnCopy" />
+                <RecipeAddMenu @ref="_add" Id="Id" From="@From" OnShopping="OnShopping" OnWeek="OnWeek" ShowNote="ShowNote" OnNote="OnNote" CanAdd="@(!Recipe.IsMine)" Added="Added" OnAdded="OnAdded" ShoppingOnly="@(Recipe.Id < 0)" CopyAsks="@(Recipe.Variations.Count > 0)" OnCopy="OnCopy" />
             }
             @if (Recipe.IsMine)
             {

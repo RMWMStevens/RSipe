@@ -37,7 +37,7 @@
 @* The recipe page. Its state and life are in RecipePage.State.cs, the picked variation in RecipePage.Variations.cs and
    what a tap does in RecipePage.Actions.cs, and the admin's delete in RecipePage.Delete.cs. *@
 
-<RecipeTopRow @ref="_topRow" Id="Id" From="From" Recipe="_recipe" TranslationLanguage="@RecipeText.TranslationLanguageOf(_source)" Known="@(ShowsKnown ? _known : null)" Pinned="_pinned" Added="_added" OnAdded="ToggleAddedAsync" OnShare="OpenShareAsync" OnPrint="PrintAsync" OnPin="TogglePinAsync" CanDelete="CanDelete" OnDelete="AskDelete" OnShopping="AddToShopping" OnWeek="OpenWeekAsync" ShowNote="@(_notes?.Any(note => note.By is null) != true)" OnNote="OpenNoteAsync" OnCopy="Copy" />
+<RecipeTopRow @ref="_topRow" Id="Id" From="@From"Recipe="_recipe" TranslationLanguage="@RecipeText.TranslationLanguageOf(_source)" Known="@(ShowsKnown ? _known : null)" Pinned="_pinned" Added="_added" OnAdded="ToggleAddedAsync" OnShare="OpenShareAsync" OnPrint="PrintAsync" OnPin="TogglePinAsync" CanDelete="CanDelete" OnDelete="AskDelete" OnShopping="AddToShopping" OnWeek="OpenWeekAsync" ShowNote="@(_notes?.Any(note => note.By is null) != true)" OnNote="OpenNoteAsync" OnCopy="Copy" />
 
 @* Under the top row: what stops the "+" menu (a full shopping list, plans that could not be loaded) and the week plan's form. What
    went well is a short message at the bottom. The regions are always in the page, so a screen reader announces their text. *@
@@ -201,7 +201,7 @@ else
 
         @* The Variation picker, the "shown as" line and Start: one row on a wide screen, Start at its right end. *@
         <div class="recipe-actions">
-            <VariationPicker Recipe="recipe" Source="_source" Selected="_variation" From="From" OnPick="PickVariation" OnRemoved="VariationRemovedAsync" OnSessionEnded="ShowSignedOut" />
+            <VariationPicker Recipe="recipe" Source="_source" Selected="_variation" From="@From" OnPick="PickVariation" OnRemoved="VariationRemovedAsync" OnSessionEnded="ShowSignedOut" />
             @* Always in the page, so a screen reader announces the line when the rules arrive and pick a variation. *@
             <div class="no-print" role="status">
                 @if (_shownForRules && _applied?.VariationName is { } shownName)
