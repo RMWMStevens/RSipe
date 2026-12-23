@@ -55,6 +55,10 @@ public sealed class ShareStyleTests(AppFactory factory) : IClassFixture<AppFacto
         Assert.NotEmpty(tiles);
         Assert.All(tiles, rule => Assert.Matches(@"border[^;]*transparent", rule.Body));
 
+        var tile = rules.Where(rule => rule.Selector == ".tile").ToList();
+        Assert.NotEmpty(tile);
+        Assert.All(tile, rule => Assert.Contains("border: 0;", rule.Body));
+
         var chips = rules.Where(rule => rule.Selector == ".label-chip").ToList();
         Assert.NotEmpty(chips);
         Assert.All(chips, rule =>
