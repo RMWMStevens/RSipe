@@ -70,7 +70,7 @@
     <value>{0} voor {1}</value>
   </data>
   <data name="LastDay" xml:space="preserve">
-    <value>tot {0}</value>
+    <value>t/m {0}</value>
   </data>
   <data name="CreditNote" xml:space="preserve">
     <value>Prijzen van vandaag. Controleer ze in de winkel: een match kan fout zijn.</value>

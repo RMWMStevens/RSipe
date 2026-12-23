@@ -113,8 +113,9 @@ public partial class RecipePage
 
     private string? From => FromAddress is "find" or "offers" ? FromAddress : null;
 
-    // The offer block of this recipe, loaded only when it was opened from the offers page.
+    // The offer block of this recipe, loaded only when it was opened from the offers page, and how that call ended.
     private RecipeOffersResponse? _offers;
+    private ApiOutcome? _offersOutcome;
 
     // The deal of an offer line as words: the loyalty program, or the multi-buy, or none.
     private string? DealText(RecipeOfferLine line)
@@ -342,6 +343,7 @@ public partial class RecipePage
     {
         _outcome = null;
         _offers = null;
+        _offersOutcome = null;
         var id = Id;
         _loadedId = id;
         // An old link to a recipe that was made on this device and has reached the server since.
@@ -382,15 +384,6 @@ public partial class RecipePage
         // closed meanwhile must not set the title of the page that follows it.
         if (id != Id || _disposed)
             return;
-
-        if (offersCall is not null)
-        {
-            var offers = await offersCall;
-            if (id != Id || _disposed)
-                return;
-
-            _offers = offers.IsOk ? offers.Value : null;
-        }
 
         var addedNow = _added;
         var pinnedNow = _pinned;
@@ -452,7 +445,37 @@ public partial class RecipePage
             }
         }
 
+        // The offers come once the recipe is on screen: a slow call must not keep the whole recipe off it.
+        if (offersCall is not null)
+        {
+            var offers = await offersCall;
+            if (id != Id || _disposed)
+                return;
+
+            _offersOutcome = offers.Outcome;
+            _offers = offers.IsOk ? offers.Value : null;
+            StateHasChanged();
+        }
+
         await PrepareTimersAsync();
+    }
+
+    // The connection is back: the offers are asked again.
+    private async Task ReloadOffersAsync()
+    {
+        if (From != "offers" || _recipe is null)
+        {
+            return;
+        }
+
+        var id = Id;
+        var offers = await Offers.RecipeOffersAsync(id);
+        if (id != Id || _disposed)
+            return;
+
+        _offersOutcome = offers.Outcome;
+        _offers = offers.IsOk ? offers.Value : null;
+        StateHasChanged();
     }
 
     // A recipe with a step, in the recipe or in a variation: load the script now, so the tap on a timer's
