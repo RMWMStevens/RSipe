@@ -180,4 +180,70 @@ public sealed class PhotoSlotTests
         Assert.False(slot.HasPending);
         Assert.Equal(Held, slot.Current);
     }
+
+    [Fact]
+    public void BeginPick_StartsTheWait_AndRaisesChanged()
+    {
+        var slot = Slot();
+        var raised = 0;
+        slot.Changed += () => raised++;
+
+        var generation = slot.BeginPick();
+
+        Assert.True(slot.Preparing);
+        Assert.True(slot.IsCurrentPick(generation));
+        Assert.Equal(1, raised);
+    }
+
+    [Fact]
+    public void EndPick_EndsTheWait_AndKeepsTheAnswerApplicable()
+    {
+        var slot = Slot();
+        var generation = slot.BeginPick();
+
+        slot.EndPick();
+
+        Assert.False(slot.Preparing);
+        Assert.True(slot.IsCurrentPick(generation));
+    }
+
+    [Fact]
+    public void BeginPick_AnOlderPick_IsNoLongerCurrent()
+    {
+        var slot = Slot();
+        var older = slot.BeginPick();
+
+        var newer = slot.BeginPick();
+
+        Assert.False(slot.IsCurrentPick(older));
+        Assert.True(slot.IsCurrentPick(newer));
+        Assert.True(slot.Preparing);
+    }
+
+    [Fact]
+    public void CancelPick_EndsTheWait_AndDropsTheAnswer()
+    {
+        var slot = Slot();
+        var generation = slot.BeginPick();
+        var raised = 0;
+        slot.Changed += () => raised++;
+
+        slot.CancelPick();
+
+        Assert.False(slot.Preparing);
+        Assert.False(slot.IsCurrentPick(generation));
+        Assert.Equal(1, raised);
+    }
+
+    [Fact]
+    public void Reset_DuringAWait_EndsItAndDropsTheAnswer()
+    {
+        var slot = Slot();
+        var generation = slot.BeginPick();
+
+        slot.Reset(Held);
+
+        Assert.False(slot.Preparing);
+        Assert.False(slot.IsCurrentPick(generation));
+    }
 }

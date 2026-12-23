@@ -72,15 +72,19 @@ The recipe page loads the timer script as soon as it shows a recipe, so a tap on
 
 While an import runs, `ImportPage` shows `StirringPan`, the start screen's stirring pan, with the words "Reading the recipe…" in a `role="status"` region that is always in the page. A test compares the pan's markup with `index.html`. Under reduce motion the pan's spoon stands still, as on the start screen.
 
+## The photo pick wait
+
+While the editor makes a picked photo ready (read, decode and shrink, in `js/photo.js`), the field shows a grey block in the photo's place: `.loading-shape`, with its fill and sweep, plus `.photo-busy`, 16:9 like the preview, the words "Getting the photo ready…" and a round stop button named "Stop". The words reach a screen reader from a `role="status"` region that is in the page before the pick; the visible words in the block are `aria-hidden`, so they are not read twice. Under reduce motion the sweep is off, as for every shape. While the page sends a photo of the saved recipe itself, "Sending the photo…" shows under the buttons of all three editor pages, in a status region. The save buttons stay off meanwhile, and a late answer is dropped. See [Photos](photos.md#while-a-picked-photo-is-made-ready).
+
 ## Checks
 
-`LoadingTests`, `UiTextTests`, `MotionCssTests`, `RecipeMemoryTests`, `RecipeApiMemoryTests`, `RecipeCopiesTests` and `SessionEndTests` run these rules. The Edge check of 2026-12-15 (Development sign-in, the recipe call held for 2 s) showed, at 390 px and 1280 px: title, tiles and Edit at 100 ms, shapes for the rest, no "Loading" text, `aria-busy` and one status text; cooking mode, Close and Back from the editor complete from memory; a kept copy that matches the list complete at 250 ms; no frame of a recipe page without title or shapes.
+`LoadingTests`, `UiTextTests`, `MotionCssTests`, `RecipeMemoryTests`, `RecipeApiMemoryTests`, `RecipeCopiesTests`, `SessionEndTests`, `PhotoFieldMarkupTests`, `EditorPhotoBusyMarkupTests` and `PhotoSlotTests` run these rules. The Edge check of 2026-12-15 (Development sign-in, the recipe call held for 2 s) showed, at 390 px and 1280 px: title, tiles and Edit at 100 ms, shapes for the rest, no "Loading" text, `aria-busy` and one status text; cooking mode, Close and Back from the editor complete from memory; a kept copy that matches the list complete at 250 ms; no frame of a recipe page without title or shapes.
 
 ## Files
 
-- `src/RSipe.Client/Components/Loading.razor`, `LoadingShape.cs`, `LoadState.razor`, `RecipeLoading.razor`, `RecipeTitle.razor`, `RecipeTiles.razor`, `RecipePhoto.razor`, `StirringPan.razor`
+- `src/RSipe.Client/Components/Loading.razor`, `LoadingShape.cs`, `LoadState.razor`, `RecipeLoading.razor`, `RecipeTitle.razor`, `RecipeTiles.razor`, `RecipePhoto.razor`, `StirringPan.razor`, `PhotoField.razor` (the pick wait)
 - `src/RSipe.Client/Pages/RecipePage.razor`, `RecipePage.State.cs` (the load), `CookingPage.razor`, `CookingPage.Loading.cs` (the load), `ImportPage.razor`, `RecipeList.razor`, `FindPage.razor`
 - `src/RSipe.Client/Services/RecipeMemory.cs`, `RecipeCopies.cs`, `RecipeApi.cs`, `AccountStore.cs`
-- `src/RSipe.Client/wwwroot/css/page-top-and-buttons.css` (the loading look, `.recipe-photo-frame`, `.import-wait`)
+- `src/RSipe.Client/wwwroot/css/page-top-and-buttons.css` (the loading look, `.recipe-photo-frame`, `.import-wait`), `share-dialog-and-recipe-list.css` (`.photo-busy`), `editor-fields-and-notices.css` (`.photo-sending`)
 - `src/RSipe.Lib/Recipes/RecipeSummary.cs`, `RecipeListText.cs`, `src/RSipe.App/Recipes/RecipeOrchestrator.List.cs` (`ListAsync`)
 - `tests/RSipe.App.Tests/LoadingTests.cs`, `RecipeMemoryTests.cs`, `RecipeApiMemoryTests.cs`, `RecipeCopiesTests.cs`, `MotionCssTests.cs`, `SessionEndTests.cs`

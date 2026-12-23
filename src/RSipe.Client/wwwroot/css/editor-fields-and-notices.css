@@ -759,6 +759,12 @@ textarea.input[readonly] {
     line-height: 1.5;
 }
 
+/* "Sending the photo…" under the editor's buttons, while the page sends a photo itself (EditorPage.SendingPhoto). */
+.photo-sending {
+    margin: 0.5rem 0 0;
+    text-align: center;
+}
+
 .danger-zone {
     display: flex;
     flex-direction: column;

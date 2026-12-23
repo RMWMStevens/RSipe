@@ -1,5 +1,6 @@
 @using System.Globalization
 @using Microsoft.Extensions.Logging
+@implements IDisposable
 @inject IStringLocalizer<Strings> Text
 @inject ILogger<PhotoField> Logger
 @inject IJSRuntime JS
@@ -8,11 +9,24 @@
    import's photo picker (Components/PhotoTile.razor); with a photo it shows the preview, "Change photo" and
    "Remove photo". The file input sits inside the label that looks like the button or the tile, so it is a real
    control: the keyboard and a screen reader reach it. A pick or a removal only waits in the slot until the
-   recipe saves (RecipeEditor); js/photo.js does the work on the file. *@
+   recipe saves (RecipeEditor); js/photo.js does the work on the file. While a picked photo is made ready the
+   field shows a grey block in the photo's place, with the sweep, the words and a stop button, and the editor's
+   save buttons stay off (EditorPage.PhotoBusy). *@
 
 <div class="field photo-field" role="group" aria-labelledby="@(InputId)-label">
     <span id="@(InputId)-label" class="field-label">@Title <span class="field-hint">@Text["Optional"]</span></span>
-    @if (Slot.PreviewUrl(RecipeId) is { } url)
+    @if (Slot.Preparing)
+    {
+        @* The photo's place while the pick is made ready: grey, with the app's sweep, the words and a way out.
+           The file input is off the page meanwhile; the script read the file before its first await. *@
+        <div class="loading-shape photo-busy">
+            <span class="photo-busy-words" aria-hidden="true">@Text["PhotoPreparing"]</span>
+            <button type="button" id="@(InputId)-stop" class="round-button photo-busy-stop" aria-label="@Text["PhotoStop"]" title="@Text["PhotoStop"]" @onclick="StopClicked">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" /></svg>
+            </button>
+        </div>
+    }
+    else if (Slot.PreviewUrl(RecipeId) is { } url)
     {
         var (width, height) = Slot.PreviewSize;
         <div class="photo-card">
@@ -35,6 +49,9 @@
                    aria-describedby="@Described(Disabled)" aria-invalid="@(_error is null ? null : "true")" @onchange="PickedAsync" />
         </PhotoTile>
     }
+    @* Always in the page, so a screen reader announces the words when the wait starts; the visible words in the
+       block are aria-hidden, so they are not read twice. *@
+    <div role="status" class="visually-hidden">@(Slot.Preparing ? Text["PhotoPreparing"].Value : null)</div>
     <FieldError Id="@($"{InputId}-error")" Message="@_error" Announce="true" />
     @if (Slot.PickedHandle is not null)
     {
@@ -58,6 +75,11 @@
     private string? _error;
     private bool _ready;
     private bool _focusInput;
+    private bool _focusStop;
+    private bool _disposed;
+
+    // The generation of the wait this field started, while it runs; 0 when no wait of this field is running.
+    private int _waitGeneration;
 
     /// <summary>The photo this field edits.</summary>
     [Parameter, EditorRequired]
@@ -92,6 +114,8 @@
     [Parameter]
     public EventCallback OnRemoveWaiting { get; set; }
 
+    public void Dispose() => _disposed = true;
+
     // The script loads after the first field has shown; the input stays off until it has.
     private async Task LoadScriptAsync()
     {
@@ -114,9 +138,51 @@
     private async Task PickedAsync()
     {
         _error = null;
-        var answer = await PhotoScript.PrepareAsync(InputId);
-        if (answer.Length == 0)
+        // The script reads the file before its first await, so this call comes before the render that takes the
+        // input off the page; the wait itself starts only after it.
+        var pending = PhotoScript.PrepareAsync(InputId);
+        var generation = Slot.BeginPick();
+        _waitGeneration = generation;
+        _focusStop = true;
+        StateHasChanged();
+
+        string answer;
+        try
+        {
+            answer = await pending;
+        }
+        catch (Exception exception)
+        {
+            Logger.LogWarning(exception, "The photo script failed while making a picked photo ready");
+            answer = "!";
+        }
+
+        if (!Slot.IsCurrentPick(generation))
+        {
+            // A newer pick, the stop button, or an editor that closed or loaded another recipe: the photo is
+            // dropped and its bytes are freed, and no busy state is left behind.
+            Release(answer);
+            if (_waitGeneration == generation)
+            {
+                _waitGeneration = 0;
+                _focusStop = false;
+                Refresh();
+            }
+
             return;
+        }
+
+        Slot.EndPick();
+        _waitGeneration = 0;
+        _focusStop = false;
+        // The stop button leaves the page, so the focus goes back to the file input when nothing else has it.
+        _focusInput = true;
+
+        if (answer.Length == 0)
+        {
+            Refresh();
+            return;
+        }
 
         var parts = answer.Split('\t');
         if (parts.Length != 4
@@ -124,12 +190,33 @@
             || !int.TryParse(parts[3], NumberStyles.None, CultureInfo.InvariantCulture, out var height))
         {
             _error = Text["PhotoCantRead"];
+            Refresh();
             return;
         }
 
-        var hadPreview = Slot.PreviewUrl(RecipeId) is not null;
         Slot.Pick(parts[0], parts[1], width, height);
-        _focusInput = !hadPreview;
+        Refresh();
+    }
+
+    // Frees the bytes of an answer that may no longer be applied.
+    private static void Release(string answer)
+    {
+        var parts = answer.Split('\t');
+        if (parts.Length == 4 && parts[0].Length > 0)
+        {
+            PhotoScript.Release(parts[0]);
+        }
+    }
+
+    // Ends the wait at once: what the field showed before comes back, and the late answer is dropped as an
+    // older pick's, with its bytes freed.
+    private void StopClicked()
+    {
+        Slot.CancelPick();
+        _waitGeneration = 0;
+        _focusStop = false;
+        _focusInput = true;
+        StateHasChanged();
     }
 
     // A photo that was only picked or kept goes first; the one the server holds goes with the next tap.
@@ -151,13 +238,28 @@
         _focusInput = true;
     }
 
-    // The empty tile and the preview replace each other, so the control that had the focus leaves the page. After the
-    // first pick and after a remove the focus then goes to the new file input, when nothing else has it.
+    private void Refresh()
+    {
+        if (!_disposed)
+        {
+            StateHasChanged();
+        }
+    }
+
+    // The empty tile, the preview and the busy block replace each other, so the control that had the focus leaves
+    // the page. After a pick the focus goes to the stop button, and when the wait ends back to the file input,
+    // each time only when nothing else has it.
     // Not an `async` method: that makes the first download larger.
     protected override Task OnAfterRenderAsync(bool firstRender)
     {
         if (firstRender)
             return LoadScriptAsync();
+
+        if (_focusStop)
+        {
+            _focusStop = false;
+            return JS.InvokeVoidAsync("rsipe.focusIfLost", $"#{InputId}-stop").AsTask();
+        }
 
         if (!_focusInput)
             return Task.CompletedTask;
