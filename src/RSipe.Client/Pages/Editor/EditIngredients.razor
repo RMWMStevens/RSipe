@@ -353,9 +353,10 @@ else
 
         _form!.Section = line.Section;
         var group = Groups().First(found => at >= found.Start && at < found.End);
+        var name = RecipeText.IngredientName(line.Name, line.Amount, line.Unit);
         _said = group.Section is { } section
-            ? Text["LineMovedSection", line.Name, at - group.Start + 1, group.End - group.Start, section]
-            : Text["LineMoved", line.Name, at - group.Start + 1, group.End - group.Start];
+            ? Text["LineMovedSection", name, at - group.Start + 1, group.End - group.Start, section]
+            : Text["LineMoved", name, at - group.Start + 1, group.End - group.Start];
         // The moved line, and its form with it, was taken off the page and put back: the pressed arrow takes the focus again.
         var up = direction < 0;
         _focus = ListFocus.UpArrow(up, _editing > 0, _editing < Draft.Lines.Count - 1) ? "#line-up" : "#line-down";

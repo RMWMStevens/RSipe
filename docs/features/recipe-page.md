@@ -17,7 +17,7 @@ block-beta
     labels["(steak) Not vegetarian ⌄   (wheat) Gluten ⌄   (bean) Soybeans"]:4
     nutrition["Nutrition per person · about 540 kcal ⌄"]:4
     serves["Serves"] minus["−"] amount["6"] plus2["+ people"]
-    scaled["Scaled from 4 people. Back to 4"]:4
+    scaled["6 people, scaled from 4 people. Back to 4"]:4
     line1["900 g"] name1["chicken thighs, in cubes"]:3
     section["For the sauce"]:4
     line2["1½"] name2["onions, finely chopped"]:3

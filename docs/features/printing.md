@@ -60,7 +60,7 @@ A step and an ingredient line never break over two pages (`break-inside: avoid`)
 3. **No focus ring.**
 4. **Paper's own sizes** where the screen's differ: headings, labels, line height and gaps, and the Back link as an outline. The Ink and yellow look's corners and heading weight are for the screen only, so both looks print the same.
 5. **The layout** above (a page that is a column as high as the window on screen, with a timers bar or in [cooking mode](cooking-mode.md), is a plain block on paper, and cooking mode's side padding is gone, so its text uses the full width), at 10 pt (every font size in the stylesheets is in `rem`), with tighter spacing than the screen: less space between ingredient lines (a line height of 1.3), between steps (1.35, 0.375 rem apart), under the name and the facts row, and 20 px step numbers. `@page { margin: 10mm }` sets the page margins (Edge's PDF export takes it: the text starts 28.5 pt from the edge, measured 2026-12-13). The size lets a recipe of 12 ingredients and 20 steps fit one page ([record 5 of Printing](../decisions/20261208-printing.md#5-how-big-is-the-text-on-a-printed-recipe-and-how-tight-is-the-spacing)).
-6. **The recipe's facts in one row,** with the "Scaled from" note and the "Back to 4" link hidden.
+6. **The recipe's facts in one row,** with the "scaled from" line and the "Back to 4" link hidden.
 
 ## The Print row
 

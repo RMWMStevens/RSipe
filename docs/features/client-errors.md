@@ -37,6 +37,10 @@ sequenceDiagram
 - An error in the client's `Program.cs` before the host is built shows the error bar, but is not reported: Blazor catches it itself.
 - `tests/js/app-errors.test.mjs` runs `js/app.js` in a fake browser in CI and checks the once-per-start rule, the limit of 10, the cuts and the version.
 
+## The error bar
+
+The "Something went wrong" bar (`#blazor-error-ui` in the client's `index.html`) is fixed at the bottom of the window. It is an alert (`role="alert"`), so a screen reader says it. While it shows, `js/app.js` sets `--error-bar` to its height. The page gets that much room under it, focus scrolls clear of it and the bottom bars sit above it, so it covers no control that has the focus (`tests/js/app-error-bar.test.mjs`).
+
 ## What the endpoint answers
 
 The checks run in this order. Only valid reports count toward the limits, so junk can't use them up.
@@ -56,4 +60,5 @@ The endpoint needs no login: errors before sign-in count too. Every refusal is a
 
 - `src/RSipe.App/ClientErrors/ClientErrorEndpoints.cs`, `src/RSipe.App/Hosting/RequestBody.cs`, `src/RSipe.App/Hosting/RequestLimits.cs`, `src/RSipe.App/ClientErrors/ClientErrorReport.cs`, `src/RSipe.App/ClientErrors/ClientErrorJsonContext.cs`, `src/RSipe.App/Telemetry/SecretPaths.cs` (hides a secret in the page)
 - `src/RSipe.Client/Services/ClientErrorLogger.cs`, `src/RSipe.Client/Program.cs`, `src/RSipe.Client/wwwroot/js/app.js`
-- `tests/RSipe.App.Tests/ClientErrorTests.cs`, `tests/js/app-errors.test.mjs`
+- The error bar: `src/RSipe.Client/wwwroot/index.html`, `src/RSipe.Client/wwwroot/css/editor-fields-and-notices.css`, `navigation.css`, `step-timers-and-cooking-mode.css`
+- `tests/RSipe.App.Tests/ClientErrorTests.cs`, `tests/js/app-errors.test.mjs`, `tests/js/app-error-bar.test.mjs`

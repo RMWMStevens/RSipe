@@ -58,7 +58,7 @@ On pages 2 and 3 a button often goes away with the thing it changed, which would
 | "Comes after" of a variation's own step | The same select, in the step's new place |
 | "Use it" of the [season suggestion](seasons.md#in-the-editor) | Page 1: the picked chip. Page 3: the text "Season: …" in its place |
 
-A step's move arrows keep the focus as before. The − and + buttons that reach their limit on the week and shopping pages stay `disabled` ([record 7 of Buttons and focus](../decisions/20261213-buttons-and-focus.md#7-which-way-do-buttons-that-are-off-during-a-call-keep-their-focus)).
+A step's move arrows keep the focus. A hidden status region says where an arrow put a line or a step ("{name} is now number 2 of 5.", with its section; "The step is now step 3 of 6."; "Step 2 is now under Prep."). The − and + buttons that reach their limit on the week and shopping pages stay `disabled` ([record 7 of Buttons and focus](../decisions/20261213-buttons-and-focus.md#7-which-way-do-buttons-that-are-off-during-a-call-keep-their-focus)).
 
 ## Ingredient coverage
 

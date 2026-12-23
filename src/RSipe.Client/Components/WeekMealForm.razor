@@ -48,7 +48,7 @@
             <span class="shopping-servings">
                 <button type="button" class="round-button" aria-label="@Text["ShoppingFewer", RecipeText.UnitNameMany(Text, YieldUnit.People), Recipe.Name]"
                         disabled="@(_people <= 1)" @onclick="() => _people--">−</button>
-                <span class="shopping-amount" role="status">@_people<span class="visually-hidden"> @RecipeText.YieldUnitName(Text, YieldUnit.People, _people)</span></span>
+                <span class="shopping-amount" role="status">@_people<span class="visually-hidden">@(" " + RecipeText.YieldUnitName(Text, YieldUnit.People, _people))</span></span>
                 <button type="button" class="round-button" aria-label="@Text["ShoppingMore", RecipeText.UnitNameMany(Text, YieldUnit.People), Recipe.Name]"
                         disabled="@(_people >= WeekRules.PeopleMax)" @onclick="() => _people++">+</button>
             </span>

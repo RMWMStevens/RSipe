@@ -22,7 +22,7 @@
 @* The status line is always in the page, so a screen reader announces the first step too. It says both numbers, as the
    stepper's own number is not read out. "Back to" stays out of it: a button is not part of the news. *@
 <div class="@(scaled ? "note scaled-line no-print" : "no-print")">
-    <span role="status">@(scaled ? Text["ScaledServings", RecipeText.ServingsWithPieces(Text, Recipe.YieldUnit, Recipe.YieldAmount, Servings), writtenFor].Value : "")</span>
+    <span class="@(scaled ? null : "visually-hidden")" role="status">@(scaled ? Text["ScaledServings", RecipeText.ServingsWithPieces(Text, Recipe.YieldUnit, Recipe.YieldAmount, Servings), writtenFor].Value : _stepped ? writtenFor : "")</span>
     @if (scaled)
     {
         <button type="button" class="link-button" data-focus-next="#servings" @onclick="() => Set(Recipe.YieldAmount)">@Text["BackTo", inBatches ? writtenFor : Recipe.YieldAmount.ToString(System.Globalization.CultureInfo.CurrentCulture)]</button>
@@ -44,7 +44,14 @@
     // The text of the field while it shows what was typed, before it shows the fitted value.
     private string? _shown;
 
-    private Task Set(decimal servings) => ServingsChanged.InvokeAsync(Fit(servings));
+    // Set once the cook changes the servings: a step back to the recipe's own number is said too, not on opening.
+    private bool _stepped;
+
+    private Task Set(decimal servings)
+    {
+        _stepped = true;
+        return ServingsChanged.InvokeAsync(Fit(servings));
+    }
 
     private decimal Fit(decimal servings) => ServingRules.Fit(Recipe.YieldUnit, Recipe.YieldAmount, servings);
 
@@ -64,6 +71,7 @@
             servings = Fit(typed);
         }
 
+        _stepped = true;
         await ServingsChanged.InvokeAsync(servings);
         if (text == RecipeText.StepperField(Recipe.YieldUnit, Recipe.YieldAmount, servings))
             return;
