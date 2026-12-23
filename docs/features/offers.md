@@ -33,7 +33,7 @@ flowchart LR
 
 `OfferMatcher` matches an offer to an ingredient only when the Dutch product name says nothing beside the brand and a fixed list of neutral words (size, "biologisch", "vers"), and the store's category fits the ingredient's section; an ingredient without a section never matches. Only offers with a lower price than their normal price count; a lower loyalty price counts with its program named (R8). Only main ingredients count (R9): no staple, no section of herbs and sauces, baking, snacks, spreads, drinks or "other", no line in tablespoons, teaspoons or pinches or without an amount, and no line known to weigh under 50 g.
 
-Per ingredient, the offer that costs least for the packs the recipe needs counts, over all the member's stores. Euros off = packs × (normal price − offer price). Packs: the recipe's amount divided by the pack, rounded up, pieces turned into grams with the catalogue's weight per piece; one pack when the units cannot be compared. A deal such as "2 for €3.50" counts at the price per piece.
+Per ingredient, the offer that costs least for the packs the recipe needs counts, over all the member's stores. Euros off = packs × (normal price − offer price). Packs: the recipe's lines of the ingredient added up in the pack's unit, divided by the pack and rounded up, pieces turned into grams with the catalogue's weight per piece; one pack when the units cannot be compared. A deal such as "2 for €3.50" counts at the price per piece.
 
 ### Freshness (R4)
 
@@ -43,7 +43,7 @@ An offer shows only while its dates include today (Amsterdam) and its chain was 
 
 - `Users.StoreChains`: the member's chains as flags, added by the migration `AddStoreChains` with default 0, and cleared when the member leaves.
 - The matched offers: in memory (`OfferSnapshot`) and in one JSON file `offers.json` in the offers folder, written to a temporary name and moved into place. The folder is the `Offers:Folder` setting, else `offers` next to the database file. A restart reads the file and fetches nothing (R3). Nothing goes in the database or the backup. The file's JSON has its own context (`OfferSnapshotJsonContext`), not the shared `RSipeJsonContext`: every type the shared context names rides in the client's first download, and the snapshot's types are the server's own.
-- The logos: one file per chain in the same folder (`LogoFiles`), fetched once from Wikimedia Commons at most one a minute, and kept only when its SHA-256 matches the hash in the code. A download that does not match is refused; a kept file that does not match counts as missing, so the next run fetches it again. After a 429 no logo is fetched until the wait Commons asked for has passed (R22).
+- The logos: one file per chain in the same folder (`LogoFiles`), fetched once from Wikimedia Commons at most one a minute, and kept only when its SHA-256 matches the hash in the code. A download that does not match is refused and not tried again until the app restarts; a kept file that does not match counts as missing, so the next run fetches it again. After a 429 no logo is fetched until the wait Commons asked for has passed (R22).
 
 ### The API
 
@@ -57,10 +57,10 @@ An offer shows only while its dates include today (Amsterdam) and its chain was 
 
 - `src/RSipe.Lib/Offers/` (`IOfferSource`, `OfferModels`, `OfferPaths`, `OfferPricing`, `OfferMatcher`, `MainIngredient`, `OfferFreshness`, `StoreChains`, `OffersDtos`), `src/RSipe.Lib/Globalization/AppCultures.cs`, `src/RSipe.Lib/RSipeJsonContext.cs`, `src/RSipe.Lib/Text/MainNavigation.cs`
 - `src/RSipe.Providers.PrijsProfeet/` (`PrijsProfeetSource`, `CommonsLogoSource`, `PrijsProfeetOptions`, `ServiceCollectionExtensions`)
-- `src/RSipe.App/Offers/` (`OffersEndpoints`, `OffersOrchestrator`, `OffersFetchService`, `OfferSnapshot`, `OfferSnapshotJsonContext`, `LogoFiles`, `OffersOptions`, `OffersSetup`), `src/RSipe.App/Program.cs`, `src/RSipe.App/Login/AccountOrchestrator.cs` (leaving clears the pick), `src/RSipe.App/appsettings.Development.json`, `src/RSipe.App/appsettings.Production.json`
+- `src/RSipe.App/Offers/` (`OffersEndpoints`, `OffersOrchestrator`, `OffersFetchService`, `OfferSnapshot`, `OfferSnapshotJsonContext`, `LogoFiles`, `OffersOptions`, `OffersSetup`, `AmsterdamTime`), `src/RSipe.App/Program.cs`, `src/RSipe.App/Login/AccountOrchestrator.cs` (leaving clears the pick), `src/RSipe.App/appsettings.Development.json`, `src/RSipe.App/appsettings.Production.json`
 - `src/RSipe.DAL/Entities/User.cs` (`StoreChains`), `src/RSipe.DAL/Migrations/20261223122628_AddStoreChains.cs`
 - `src/RSipe.Client/Pages/OffersPage.razor`, `src/RSipe.Client/Pages/RecipeList.razor` (the button), `src/RSipe.Client/Pages/RecipePage.razor` and its `RecipePage.State.cs`, `RecipePage.Actions.cs`, `RecipePage.Delete.cs` (the block, Back), `src/RSipe.Client/Pages/FindPage.razor`, `CookingPage.razor`, `ContributedVariationPage.razor` (the `from` value)
 - `src/RSipe.Client/Components/RecipeCardList.razor`, `RecipeTopRow.razor`, `RecipeAddMenu.razor`, `VariationPicker.razor`, `MakeItOffer.cs`, `RecipeText.cs`, `src/RSipe.Client/Layout/FocusAfterStart.razor`
-- `src/RSipe.Client/Services/OffersApi.cs`, `OffersState.cs`, `StorePickChoice.cs`, `ToggleChoice.cs`, `ShoppingDaysChoice.cs`, `src/RSipe.Client/Program.cs`
+- `src/RSipe.Client/Services/OffersApi.cs`, `OffersState.cs`, `ToggleChoice.cs`, `ShoppingDaysChoice.cs`, `src/RSipe.Client/Program.cs`
 - `src/RSipe.Client/Resources/OffersStrings.resx`, `OffersStrings.nl.resx`, `src/RSipe.Client/wwwroot/css/offers.css`, `app.css`, `index.html`
 - `tests/RSipe.App.Tests/OffersApiTests.cs`, `OffersFetchServiceTests.cs`, `LogoFilesTests.cs`, `PrijsProfeetSourceTests.cs`, `StoreChainsMigrationTests.cs` and their fakes in `Support/`, `tests/RSipe.Lib.Tests/Offers/`, `Globalization/AppCulturesTests.cs`

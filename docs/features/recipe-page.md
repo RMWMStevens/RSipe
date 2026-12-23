@@ -65,7 +65,7 @@ Under the description (after the translation notice) a member sees "The admin re
 - **Add to week plan** opens the meal form in a [sheet](sheets.md) ([Week plan](week-plan.md)). What it added shows as a [short message](short-messages.md). After the form closes, the focus goes back to the "+" button.
 - **Add a note** opens the form under the description: see [Personal notes](personal-notes.md). It needs a connection.
 - **Add to my recipes** (or "Remove from my recipes" while the recipe is added) puts the recipe of another member on the member's own recipes, or takes it off: see [Added recipes](added-recipes.md#in-the-app). The row changes at once. When the API took the tap, a [short message](short-messages.md) says "Added to your recipes." or "Removed from your recipes."; a failed call puts the row back and shows a warning line instead.
-- **Add a variation** (a published recipe of another member only) is a link to `recipes/{id}/variations/new`, keeping `?from=find`: see [Contributed variations](contributed-variations.md#the-app). Like the Make it links it replaces the menu's own history entry, so Back from the editor comes back to the recipe.
+- **Add a variation** (a published recipe of another member only) is a link to `recipes/{id}/variations/new`, keeping `?from=find` or `?from=offers`: see [Contributed variations](contributed-variations.md#the-app). Like the Make it links it replaces the menu's own history entry, so Back from the editor comes back to the recipe.
 - **Make my own version** (a published recipe of another member only) opens the editor with this recipe filled in, after a dialog about its variations when it has any: see [Copy a recipe](copy-a-recipe.md). It works without a connection.
 
 ## The More menu

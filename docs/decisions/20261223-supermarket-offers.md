@@ -29,9 +29,9 @@ Source: the feature "Supermarket offers in RSipe" (the note's decision lines), 2
 
 **Alternatives**
 - **"On offer this week" / "Offers" / "Acties" (chosen).**
-- "Good value this week".
+- "Good value this week": trade-off not recorded.
 - "Cheapest this week": not always true.
-- "Aanbiedingen".
+- "Aanbiedingen": trade-off not recorded.
 
 **Why:** Roel's words. **Undo:** cheap, resource texts only.
 
@@ -40,7 +40,7 @@ Source: the feature "Supermarket offers in RSipe" (the note's decision lines), 2
 **Decision:** all the stores the member marked, added up (Roel, 2026-12-23, from a note line).
 
 **Alternatives**
-- **All the marked stores, added up (chosen).**
+- **All the marked stores, added up (chosen):** the amount can need more than one trip.
 - The best single store per recipe: one trip gets the amount shown.
 
 **Why:** Roel's choice. **Undo:** cheap, the sum in one method.
@@ -50,9 +50,9 @@ Source: the feature "Supermarket offers in RSipe" (the note's decision lines), 2
 **Decision:** every chain with usable data, SPAR included, largest first (Roel, 2026-12-23, from a note line; replaces his 10:45 answer of Albert Heijn, Aldi, Dirk, Jumbo, Lidl, PLUS).
 
 **Alternatives**
-- **Every chain with usable data, largest first (chosen).**
-- Only Albert Heijn, Jumbo and Lidl.
-- Alphabetical order.
+- **Every chain with usable data, largest first (chosen):** 16 tiles to pick from.
+- Only Albert Heijn, Jumbo and Lidl: fewer tiles, other shoppers left out.
+- Alphabetical order: trade-off not recorded.
 
 **Why:** Roel: "If we have the data, we can use it." **Undo:** cheap, the chain list in one file.
 
@@ -61,7 +61,7 @@ Source: the feature "Supermarket offers in RSipe" (the note's decision lines), 2
 **Decision:** the stores to pick from first (Roel, 2026-12-23, from a note line).
 
 **Alternatives**
-- **The stores to pick from first (chosen).**
+- **The stores to pick from first (chosen):** one step before any offer shows.
 - Offers of the three biggest with a banner to pick your own: something shows at once.
 
 **Why:** Roel's choice. **Undo:** cheap, the page's first branch.
@@ -82,8 +82,8 @@ Source: the feature "Supermarket offers in RSipe" (the note's decision lines), 2
 **Decision:** "Find" (Roel, 2026-12-23, from a note line).
 
 **Alternatives**
-- **"Find" (chosen).**
-- "Search".
+- **"Find" (chosen):** trade-off not recorded.
+- "Search": trade-off not recorded.
 - "Show recipes": he looks for discounts, not recipes.
 
 **Why:** Roel's word. **Undo:** cheap, resource texts only.
@@ -93,7 +93,7 @@ Source: the feature "Supermarket offers in RSipe" (the note's decision lines), 2
 **Decision:** they count at the price per piece, and the deal is shown (Roel, 2026-12-23, from a note line).
 
 **Alternatives**
-- **Count at the price per piece, show the deal (chosen).**
+- **Count at the price per piece, show the deal (chosen):** too high when the recipe needs fewer than the deal.
 - Only when the recipe needs that many: most AH and Jumbo offers drop out.
 
 **Why:** Roel's choice. **Undo:** cheap, the pricing in one method.
@@ -103,8 +103,8 @@ Source: the feature "Supermarket offers in RSipe" (the note's decision lines), 2
 **Decision:** those on the start screen, without drafts and recipes that break your food rules (Roel, 2026-12-23, from a note line).
 
 **Alternatives**
-- **The start screen's recipes, no drafts, no rule-breakers (chosen).**
-- Other members' recipes under them.
+- **The start screen's recipes, no drafts, no rule-breakers (chosen):** only recipes you already see.
+- Other members' recipes under them: more to choose from, a longer page.
 
 **Why:** Roel's choice. **Undo:** cheap, the candidate list in one method.
 
@@ -122,7 +122,7 @@ Source: the feature "Supermarket offers in RSipe" (the note's decision lines), 2
 **Decision:** today's offers with their end date; the week plan says which day is best to shop, or that the offers may change before it (Roel, 2026-12-23, from a note line; also touches [the week plan](20261215-week-plan.md)).
 
 **Alternatives**
-- **Today's offers with their end date (chosen).**
+- **Today's offers with their end date (chosen):** an offer can end before you shop.
 - The prices of your next shopping day: often a nearly empty page.
 
 **Why:** Roel's choice. **Undo:** cheap, the week plan's line is its own PR.

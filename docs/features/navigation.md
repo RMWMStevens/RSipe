@@ -34,7 +34,7 @@ block-beta
 | Import | New recipe | Import |
 | Scan a product (`/app/scan`) | Import | Scan a product |
 | A scanned box (`/app/products/{barcode}`) | Scan a product (the scan page) | the box's name, or "Scan a product" while it loads |
-| Contributed variation | the recipe page, in that variation (with `?from=find` when the recipe was opened from the Find page) | the page's title |
+| Contributed variation | the recipe page, in that variation (with `?from=find` or `?from=offers` when the recipe was opened from the Find or the offers page) | the page's title |
 | Find recipes | Recipes (the start screen) | Find recipes, and at the end the Filters and search buttons ([search](find.md)); the two buttons stay together, see "The title in the middle" below |
 | Recipe page, opened from a card of the Find page (`?from=find`) | Find recipes (the Find page, as it was left) | none, as the recipe page below |
 | The offers page | Recipes (the start screen) | the page's title |

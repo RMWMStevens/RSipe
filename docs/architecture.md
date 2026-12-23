@@ -127,7 +127,7 @@ Hosted services: the daily photo sweep (`PhotoSweepService`), the daily view swe
 | Setting | Value | What it does |
 |---|---|---|
 | `ConnectionStrings:RSipe` | Required; Development: `Data Source=rsipe.dev.db`, server: set by the systemd unit | The SQLite file; without it the app stops at start with a message that names the setting |
-| `OTEL_EXPORTER_OTLP_ENDPOINT` | Server: `http://127.0.0.1:590/api/default`, set by the systemd unit; unset elsewhere | Turns on the export to OpenObserve; not an `http` or `https` URL, so the app stops at start with a message that names the setting |
+| `OTEL_EXPORTER_OTLP_ENDPOINT` | Server: `http://127.0.0.1:590/api/default`, set by the systemd unit; unset elsewhere | Turns on the export to OpenObserve. A value that is not an `http` or `https` URL stops the app at start, with a message that names the setting |
 | `OTEL_EXPORTER_OTLP_HEADERS` | Server: in `/etc/rsipe-com/app.env` | OpenObserve's ingestion token. See [Logging](features/logging.md#settings-on-the-server) |
 | `Photos:Folder` | Unset: a `photos` folder next to the SQLite file (`~/app/data/photos` on the server) | Where the recipe photos are kept; [Photos](features/photos-server.md#storage-and-the-sweep) |
 | `AllowedHosts` | Production: `rsipe.com;www.rsipe.com;127.0.0.1` | A request with another `Host` gets 400 |
@@ -139,7 +139,7 @@ Hosted services: the daily photo sweep (`PhotoSweepService`), the daily view swe
 | `Translation:DailyCap`, `Translation:SweepMinutes`, `Translation:WakeDelaySeconds` | Unset: 200, 10, 30 | The translation sweep: provider calls per UTC day, minutes between sweeps, the seconds of wait after a save; see [Translations details](features/translations-details.md) |
 | `OpenFoodFacts:BaseAddress`, `OpenFoodFacts:ImageHost`, `OpenFoodFacts:TimeoutSeconds` | Unset: `https://world.openfoodfacts.org`, `images.openfoodfacts.org`, 10 | Where the [barcode scan](features/barcode-scan.md#the-server) looks up a box and its photo, and the seconds one call may take |
 | `Offers:Enabled`, `Offers:Folder` | Off unless set; Development and Production: on. Folder unset: `offers` next to the SQLite file | The [offers](features/offers.md): the fetch and the routes; the folder holds the snapshot file and the logos |
-| `PrijsProfeet:BaseAddress`, `PrijsProfeet:LogoBaseAddress`, `PrijsProfeet:TimeoutSeconds` | Unset: `https://www.prijsprofeet.nl`, `https://commons.wikimedia.org`, 40 | Where the [offers](features/offers.md) come from, and the limit in seconds for one call |
+| `PrijsProfeet:BaseAddress`, `PrijsProfeet:TimeoutSeconds` | Unset: `https://www.prijsprofeet.nl`, 40 | Where the [offers](features/offers.md) come from, and the limit in seconds for one call |
 
 The app also calls `AddSystemd()`, so systemd knows when it is ready. Request limits: [Security headers](features/security-headers.md#other-protections-in-the-app).
 
@@ -148,9 +148,10 @@ The app also calls `AddSystemd()`, so systemd knows when it is ready. Request li
 `RSipe.DAL` registers `RSipeDbContext` on SQLite. The app never migrates the database itself: the migration bundle does that during the deploy ([Deployment](features/deployment.md)). What each migration adds: [Migrations so far](migrations.md#migrations-so-far). A migration only adds, because a rollback runs the release before it on the new schema.
 
 Every night the home server fetches a checked copy of `rsipe.db` and the photos, and keeps 30 days of copies; see [Backups](features/backups.md).
+
 ## Build settings
 
-`Directory.Build.props` applies to every project: .NET 10, nullable reference types, warnings as errors, the latest analyzers with all security rules, code style checked in the build, lock files per dependency (locked restore in CI), NuGet audit at level low.
+`Directory.Build.props` applies to every project: .NET 10, nullable reference types, warnings as errors, the latest analyzers with all security rules, code style checked in the build, lock files for every dependency (locked restore in CI), NuGet audit at level low.
 
 `RSipe.App` turns on .NET's request delegate generator (`EnableRequestDelegateGenerator`): each endpoint's parameter reading and answer writing is made at build time, not at each start. A publish with a runtime (`-r`, as every release) also precompiles the server's assemblies (`PublishReadyToRun`): machine code next to the normal code, so a fresh start compiles less, at about 20 MB more on disk; a build and the tests do not. The setting has a condition on the runtime, without which the locked restore fails on Windows (NU1004). Never pass it with `-p:`: it would also reach the client project.
 
