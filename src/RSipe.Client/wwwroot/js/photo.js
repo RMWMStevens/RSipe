@@ -204,16 +204,17 @@ export function create(env) {
         });
     }
 
-    function toJpeg(canvas, quality) {
-        return new Promise((resolve, reject) => {
-            canvas.toBlob(blob => {
-                if (blob === null) {
-                    reject(new Error('The browser could not encode the photo.'));
-                } else {
-                    blob.arrayBuffer().then(buffer => resolve(new Uint8Array(buffer)), reject);
-                }
-            }, 'image/jpeg', quality);
-        });
+    // toDataURL encodes at once, on the page's own thread. toBlob waits for an idle page in Chromium and
+    // forces the encode only after a time-out, which held the wait for seconds. "data:," (a canvas with no
+    // pixels) or another type (a fallback) ends in the same error a null blob gave.
+    async function toJpeg(canvas, quality) {
+        const text = canvas.toDataURL('image/jpeg', quality);
+        const comma = text.indexOf(',');
+        if (comma < 0 || comma === text.length - 1 || !text.startsWith('data:image/jpeg')) {
+            throw new Error('The browser could not encode the photo.');
+        }
+
+        return Uint8Array.from(atob(text.slice(comma + 1)), char => char.charCodeAt(0));
     }
 
     // One version: at most maxEdge on its longer edge, and at most maxBytes after the metadata is stripped.
