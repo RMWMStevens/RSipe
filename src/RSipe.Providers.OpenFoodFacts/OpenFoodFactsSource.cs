@@ -2,6 +2,7 @@ using System.Net;
 using System.Text.Json;
 using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Options;
+using RSipe.Lib.Http;
 using RSipe.Lib.Photos;
 using RSipe.Lib.Products;
 
@@ -39,7 +40,7 @@ public sealed class OpenFoodFactsSource(HttpClient http, IOptions<OpenFoodFactsO
                 return ProductLookup.Unavailable;
             }
 
-            var body = await ReadAsync(response, AnswerMaxBytes, timeout.Token);
+            var body = await LimitedRead.ReadAsync(response.Content, AnswerMaxBytes, timeout.Token);
             return body is null ? ProductLookup.Unavailable : Parse(body);
         }
         catch (Exception exception) when (exception is HttpRequestException or IOException or InvalidDataException or TaskCanceledException or OperationCanceledException && !cancellationToken.IsCancellationRequested)
@@ -94,28 +95,7 @@ public sealed class OpenFoodFactsSource(HttpClient http, IOptions<OpenFoodFactsO
         if (!response.IsSuccessStatusCode)
             return null;
 
-        return await ReadAsync(response, maxBytes, cancellationToken);
-    }
-
-    // Reads at most maxBytes; a longer answer is refused, not cut.
-    private static async Task<byte[]?> ReadAsync(HttpResponseMessage response, int maxBytes, CancellationToken cancellationToken)
-    {
-        if (response.Content.Headers.ContentLength > maxBytes)
-            return null;
-
-        await using var stream = await response.Content.ReadAsStreamAsync(cancellationToken);
-        using var buffer = new MemoryStream();
-        var chunk = new byte[16 * 1024];
-        int read;
-        while ((read = await stream.ReadAsync(chunk, cancellationToken)) > 0)
-        {
-            if (buffer.Length + read > maxBytes)
-                return null;
-
-            await buffer.WriteAsync(chunk.AsMemory(0, read), cancellationToken);
-        }
-
-        return buffer.ToArray();
+        return await LimitedRead.ReadAsync(response.Content, maxBytes, cancellationToken);
     }
 
     private static CancellationTokenSource TimeoutFor(OpenFoodFactsOptions settings, CancellationToken cancellationToken)

@@ -1,6 +1,7 @@
 using System.Net;
 using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Options;
+using RSipe.Lib.Http;
 using RSipe.Lib.Offers;
 
 namespace RSipe.Providers.PrijsProfeet;
@@ -47,7 +48,7 @@ public sealed class CommonsLogoSource(HttpClient http, IOptions<PrijsProfeetOpti
                 return LogoAnswer.Failed;
             }
 
-            var bytes = await PrijsProfeetSource.ReadAsync(response, LogoMaxBytes, timeout.Token);
+            var bytes = await LimitedRead.ReadAsync(response.Content, LogoMaxBytes, timeout.Token);
             if (bytes is null)
             {
                 logger.LogWarning("Wikimedia Commons' answer for a logo is over {Max} bytes", LogoMaxBytes);

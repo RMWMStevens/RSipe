@@ -3,6 +3,7 @@ using System.Net;
 using System.Text.Json;
 using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Options;
+using RSipe.Lib.Http;
 using RSipe.Lib.Offers;
 
 namespace RSipe.Providers.PrijsProfeet;
@@ -38,7 +39,7 @@ public sealed class PrijsProfeetSource(HttpClient http, IOptions<PrijsProfeetOpt
                 return OfferPageAnswer.Failed;
             }
 
-            var body = await ReadAsync(response, AnswerMaxBytes, timeout.Token);
+            var body = await LimitedRead.ReadAsync(response.Content, AnswerMaxBytes, timeout.Token);
             if (body is null)
             {
                 logger.LogWarning("PrijsProfeet's answer for chain {Chain}, page {Page} is over {Max} bytes", chainKey, page, AnswerMaxBytes);
@@ -218,31 +219,6 @@ public sealed class PrijsProfeetSource(HttpClient http, IOptions<PrijsProfeetOpt
         }
 
         return null;
-    }
-
-    // Reads at most maxBytes; a longer answer is refused, not cut. Shared with the logo download.
-    internal static async Task<byte[]?> ReadAsync(HttpResponseMessage response, int maxBytes, CancellationToken cancellationToken)
-    {
-        if (response.Content.Headers.ContentLength > maxBytes)
-        {
-            return null;
-        }
-
-        await using var stream = await response.Content.ReadAsStreamAsync(cancellationToken);
-        using var buffer = new MemoryStream();
-        var chunk = new byte[16 * 1024];
-        int read;
-        while ((read = await stream.ReadAsync(chunk, cancellationToken)) > 0)
-        {
-            if (buffer.Length + read > maxBytes)
-            {
-                return null;
-            }
-
-            await buffer.WriteAsync(chunk.AsMemory(0, read), cancellationToken);
-        }
-
-        return buffer.ToArray();
     }
 
     private static CancellationTokenSource TimeoutFor(PrijsProfeetOptions settings, CancellationToken cancellationToken)
