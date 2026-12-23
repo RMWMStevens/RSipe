@@ -14,7 +14,6 @@
     --accent: #1b5cc8;
     --accent-hover: #154a9e;
     --focus: #15181d;
-    --edge: #78808c;
     --selected: #dde8fb;
     --soft: #e3e8ef;
     --on-soft: #15181d;
@@ -36,7 +35,6 @@
         --accent: #8ab6ff;
         --accent-hover: #b0ceff;
         --focus: #eceef2;
-        --edge: #7f8794;
         --selected: #1f3153;
         --soft: #2a2f38;
         --on-soft: #eceef2;
@@ -304,7 +302,6 @@ span.source-badge {
         min-width: min-content;
         padding: 0.75rem 1rem;
         border: 0;
-        border-radius: 0;
         overflow-wrap: break-word;
         background: none;
     }
@@ -426,10 +423,10 @@ span.source-badge {
     justify-content: center;
     width: 44px;
     height: 44px;
-    border: 1px solid var(--edge);
+    border: 2px solid transparent;
     border-radius: 50%;
-    color: var(--text);
-    background: transparent;
+    color: var(--on-soft);
+    background: var(--soft);
     cursor: pointer;
     list-style: none;
 }
@@ -439,23 +436,9 @@ span.source-badge {
 }
 
 .nutrition-info[open] > summary {
+    border-color: var(--accent);
+    color: var(--text);
     background: var(--selected);
-}
-
-/* On screen the (i) is a soft button without an edge, and the open one has the accent edge and the picked
-   fill, as the app's (i) does; on paper it is hidden anyway. */
-@media screen {
-    .nutrition-info > summary {
-        border: 2px solid transparent;
-        color: var(--on-soft);
-        background: var(--soft);
-    }
-
-    .nutrition-info[open] > summary {
-        border-color: var(--accent);
-        color: var(--text);
-        background: var(--selected);
-    }
 }
 
 /* The note and the source have the same 0.375rem gap as the children of .nutrition; a details lays its content out
