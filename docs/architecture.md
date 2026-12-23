@@ -15,7 +15,7 @@ RSipe is one ASP.NET Core app that serves three things: a static landing page at
 | `RSipe.Providers.OpenFoodFacts` | Asks Open Food Facts about a scanned box, for the [barcode scan](features/barcode-scan.md#the-server) | Server |
 | `RSipe.Providers.PrijsProfeet` | A chain's offers from PrijsProfeet, the store logos from Wikimedia Commons, for the [offers](features/offers.md) | Server |
 | `RSipe.Providers.WebPush` | Sends Web Push for the [freezer reminders](features/freezer-reminders.md), [group invitation notices](features/group-invitation-notices.md), [join request notices](features/join-requests.md) and [photo import](features/photo-import.md) notices | Server |
-| `RSipe.App.Tests` | Tests that run the real app in memory, each on its own SQLite database | The PC [before a merge](features/deployment.md#checks-before-a-merge), and a [full CI run](features/deployment.md#two-profiles) |
+| `RSipe.App.Tests` | Tests that run the real app in memory, each on its own in-memory SQLite database | The PC [before a merge](features/deployment.md#checks-before-a-merge), and a [full CI run](features/deployment.md#two-profiles) |
 | `RSipe.Lib.Tests` | Unit tests of `RSipe.Lib` | As above |
 
 Namespaces match project names. Arrows are project references.
