@@ -10,8 +10,8 @@ namespace RSipe.App.Offers;
 /// <summary>
 /// The offers API under <c>/api/v1/offers</c> and a recipe's offers under <c>/api/v1/recipes/{id}/offers</c>. Every
 /// call needs a signed-in member. While the feature is off (<c>Offers:Enabled</c>), every route answers 404, as
-/// <c>/api/v1/me</c> does while the login is off. No route says who the caller is, and no log line holds a product
-/// name or a price from the source.
+/// <c>/api/v1/me</c> does while the login is off; the filter does that for the whole group. No route says who the
+/// caller is, and no log line holds a product name or a price from the source.
 /// </summary>
 public static class OffersEndpoints
 {
@@ -19,22 +19,22 @@ public static class OffersEndpoints
 
     public static IEndpointRouteBuilder MapOffersEndpoints(this IEndpointRouteBuilder endpoints)
     {
-        var group = endpoints.MapGroup(OfferPaths.Base).AddEndpointFilter<RequireMemberFilter>().AddEndpointFilter<JsonOnlyFilter>();
+        var group = endpoints.MapGroup(OfferPaths.Base)
+            .AddEndpointFilter<RequireMemberFilter>()
+            .AddEndpointFilter<JsonOnlyFilter>()
+            .AddEndpointFilter<FeatureOnFilter>();
         group.MapGet("", PageAsync);
         group.MapGet("/stores", ReadPickAsync);
         group.MapPut("/stores", SetPickAsync);
-        group.MapGet("/logos/{key}", LogoAsync);
-        endpoints.MapGet(OfferPaths.RecipeOffersRoute, RecipeOffersAsync).AddEndpointFilter<RequireMemberFilter>();
+        group.MapGet("/logos/{key}", Logo);
+        endpoints.MapGet(OfferPaths.RecipeOffersRoute, RecipeOffersAsync)
+            .AddEndpointFilter<RequireMemberFilter>()
+            .AddEndpointFilter<FeatureOnFilter>();
         return endpoints;
     }
 
-    private static async Task<IResult> PageAsync(HttpContext context, OffersOrchestrator offers, IOptions<OffersOptions> options, ILoggerFactory loggers, CancellationToken cancellationToken, string? eating = null)
+    private static async Task<IResult> PageAsync(HttpContext context, OffersOrchestrator offers, ILoggerFactory loggers, CancellationToken cancellationToken, string? eating = null)
     {
-        if (!options.Value.Enabled)
-        {
-            return TypedResults.NotFound();
-        }
-
         if (!EatingPick.TryParse(eating, out var pick))
         {
             return Invalid(loggers, "eating pick");
@@ -43,23 +43,13 @@ public static class OffersEndpoints
         return TypedResults.Json(await offers.PageAsync(Members.Id(context.User), pick, cancellationToken), RSipeJsonContext.Default.OffersPageResponse);
     }
 
-    private static async Task<IResult> ReadPickAsync(HttpContext context, OffersOrchestrator offers, IOptions<OffersOptions> options, CancellationToken cancellationToken)
+    private static async Task<IResult> ReadPickAsync(HttpContext context, OffersOrchestrator offers, CancellationToken cancellationToken)
     {
-        if (!options.Value.Enabled)
-        {
-            return TypedResults.NotFound();
-        }
-
         return TypedResults.Json(await offers.ReadPickAsync(Members.Id(context.User), cancellationToken), RSipeJsonContext.Default.StorePickResponse);
     }
 
-    private static async Task<IResult> SetPickAsync(HttpContext context, OffersOrchestrator offers, IOptions<OffersOptions> options, ILoggerFactory loggers, CancellationToken cancellationToken)
+    private static async Task<IResult> SetPickAsync(HttpContext context, OffersOrchestrator offers, ILoggerFactory loggers, CancellationToken cancellationToken)
     {
-        if (!options.Value.Enabled)
-        {
-            return TypedResults.NotFound();
-        }
-
         var request = await JsonBody.ReadAsync(context.Request, RSipeJsonContext.Default.StorePickResponse, cancellationToken);
         if (request is null)
         {
@@ -72,9 +62,9 @@ public static class OffersEndpoints
             : Invalid(loggers, "store pick");
     }
 
-    private static IResult LogoAsync(string key, HttpContext context, LogoFiles logos, IOptions<OffersOptions> options)
+    private static IResult Logo(string key, HttpContext context, LogoFiles logos)
     {
-        if (!options.Value.Enabled || StoreChainList.OfKey(key) is null)
+        if (StoreChainList.OfKey(key) is null)
         {
             return TypedResults.NotFound();
         }
@@ -89,13 +79,8 @@ public static class OffersEndpoints
         return TypedResults.Bytes(logo.Bytes, logo.ContentType, enableRangeProcessing: false);
     }
 
-    private static async Task<IResult> RecipeOffersAsync(int id, HttpContext context, OffersOrchestrator offers, IOptions<OffersOptions> options, CancellationToken cancellationToken)
+    private static async Task<IResult> RecipeOffersAsync(int id, HttpContext context, OffersOrchestrator offers, CancellationToken cancellationToken)
     {
-        if (!options.Value.Enabled)
-        {
-            return TypedResults.NotFound();
-        }
-
         return await offers.RecipeOffersAsync(Members.Id(context.User), id, cancellationToken) is { } answer
             ? TypedResults.Json(answer, RSipeJsonContext.Default.RecipeOffersResponse)
             : TypedResults.NotFound();
@@ -105,5 +90,12 @@ public static class OffersEndpoints
     {
         loggers.CreateLogger(LogCategory).LogWarning("Offers: call rejected, the {Problem} is not valid", problem);
         return TypedResults.Problem(statusCode: StatusCodes.Status400BadRequest, title: "The " + problem + " is not valid.");
+    }
+
+    // While the feature is off, every route answers 404, as /api/v1/me does while the login is off.
+    private sealed class FeatureOnFilter(IOptions<OffersOptions> options) : IEndpointFilter
+    {
+        public async ValueTask<object?> InvokeAsync(EndpointFilterInvocationContext context, EndpointFilterDelegate next) =>
+            options.Value.Enabled ? await next(context) : TypedResults.NotFound();
     }
 }

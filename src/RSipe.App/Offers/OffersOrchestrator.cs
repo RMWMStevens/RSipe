@@ -155,9 +155,11 @@ public sealed class OffersOrchestrator(
             return result;
         }
 
+        var dealIds = deals.Keys.ToArray();
         var lines = await database.Recipes.AsNoTracking()
             .Where(recipe => recipeIds.Contains(recipe.Id))
             .SelectMany(recipe => recipe.Ingredients)
+            .Where(line => dealIds.Contains(line.IngredientId))
             .OrderBy(line => line.Position)
             .Select(line => new
             {
