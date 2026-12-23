@@ -10,7 +10,7 @@ namespace RSipe.Providers.PrijsProfeet;
 /// FilePath answers with a redirect to the file itself, so redirects are followed here, and the address they end
 /// on is checked: https on a Wikimedia host, nothing else. The caller checks the bytes against the hash it keeps.
 /// </summary>
-public sealed class CommonsLogoSource(HttpClient http, IOptions<PrijsProfeetOptions> options, ILogger<CommonsLogoSource> logger) : ILogoSource
+public sealed class CommonsLogoSource(HttpClient http, IOptions<PrijsProfeetOptions> options, TimeProvider clock, ILogger<CommonsLogoSource> logger) : ILogoSource
 {
     /// <summary>The most bytes of a logo read: the largest file measured was 57 KiB.</summary>
     internal const int LogoMaxBytes = 256 * 1024;
@@ -31,7 +31,7 @@ public sealed class CommonsLogoSource(HttpClient http, IOptions<PrijsProfeetOpti
             if (response.StatusCode == HttpStatusCode.TooManyRequests)
             {
                 logger.LogWarning("Wikimedia Commons answered 429 for a logo");
-                return new LogoAnswer(LogoStatus.RetryLater, null, PrijsProfeetSource.RetryAfter(response));
+                return new LogoAnswer(LogoStatus.RetryLater, null, PrijsProfeetSource.RetryAfter(response, clock));
             }
 
             if (!response.IsSuccessStatusCode)

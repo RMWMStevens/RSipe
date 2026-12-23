@@ -24,6 +24,7 @@ public sealed class PrijsProfeetSourceTests
                 return answer(request);
             })),
             Options.Create(new PrijsProfeetOptions()),
+            TimeProvider.System,
             NullLogger<PrijsProfeetSource>.Instance);
 
     private static HttpResponseMessage Json(string body, HttpStatusCode status = HttpStatusCode.OK) =>
@@ -122,6 +123,27 @@ public sealed class PrijsProfeetSourceTests
     }
 
     [Fact]
+    public async Task GetPage_429WithADate_WaitsUntilThatDateOnTheInjectedClock()
+    {
+        var clock = new TestClock();
+        var source = new PrijsProfeetSource(
+            new HttpClient(new FakeHandler(_ =>
+            {
+                var response = new HttpResponseMessage((HttpStatusCode)429);
+                response.Headers.RetryAfter = new System.Net.Http.Headers.RetryConditionHeaderValue(clock.GetUtcNow() + TimeSpan.FromMinutes(5));
+                return response;
+            })),
+            Options.Create(new PrijsProfeetOptions()),
+            clock,
+            NullLogger<PrijsProfeetSource>.Instance);
+
+        var answer = await source.GetPageAsync("jumbo", 1, Token);
+
+        Assert.Equal(OfferPageStatus.RetryLater, answer.Status);
+        Assert.Equal(TimeSpan.FromMinutes(5), answer.RetryAfter);
+    }
+
+    [Fact]
     public async Task GetPage_AnAnswerOverTheCap_IsRefused()
     {
         var source = Source(_ => new HttpResponseMessage(HttpStatusCode.OK)
@@ -191,6 +213,7 @@ public sealed class PrijsProfeetSourceTests
         new(
             new HttpClient(new FakeHandler(answer)),
             Options.Create(new PrijsProfeetOptions()),
+            TimeProvider.System,
             NullLogger<CommonsLogoSource>.Instance);
 
     private sealed class FakeHandler(Func<HttpRequestMessage, HttpResponseMessage> answer) : HttpMessageHandler

@@ -13,7 +13,7 @@ namespace RSipe.Providers.PrijsProfeet;
 /// gives bad JSON is a failed page, never an exception. No cookies and no redirects: the call goes to the configured
 /// host only.
 /// </summary>
-public sealed class PrijsProfeetSource(HttpClient http, IOptions<PrijsProfeetOptions> options, ILogger<PrijsProfeetSource> logger) : IOfferSource
+public sealed class PrijsProfeetSource(HttpClient http, IOptions<PrijsProfeetOptions> options, TimeProvider clock, ILogger<PrijsProfeetSource> logger) : IOfferSource
 {
     /// <summary>The most bytes of an answer read: a page of 100 rows was about 146 KiB when measured.</summary>
     internal const int AnswerMaxBytes = 256 * 1024;
@@ -29,7 +29,7 @@ public sealed class PrijsProfeetSource(HttpClient http, IOptions<PrijsProfeetOpt
             if (response.StatusCode is HttpStatusCode.TooManyRequests or HttpStatusCode.ServiceUnavailable)
             {
                 logger.LogWarning("PrijsProfeet answered {StatusCode} for chain {Chain}, page {Page}", (int)response.StatusCode, chainKey, page);
-                return new OfferPageAnswer(OfferPageStatus.RetryLater, [], false, RetryAfter(response), 0);
+                return new OfferPageAnswer(OfferPageStatus.RetryLater, [], false, RetryAfter(response, clock), 0);
             }
 
             if (!response.IsSuccessStatusCode)
@@ -198,7 +198,7 @@ public sealed class PrijsProfeetSource(HttpClient http, IOptions<PrijsProfeetOpt
         return date;
     }
 
-    internal static TimeSpan? RetryAfter(HttpResponseMessage response)
+    internal static TimeSpan? RetryAfter(HttpResponseMessage response, TimeProvider clock)
     {
         var header = response.Headers.RetryAfter;
         if (header is null)
@@ -213,7 +213,7 @@ public sealed class PrijsProfeetSource(HttpClient http, IOptions<PrijsProfeetOpt
 
         if (header.Date is { } date)
         {
-            var wait = date - DateTimeOffset.UtcNow;
+            var wait = date - clock.GetUtcNow();
             return wait > TimeSpan.Zero ? wait : null;
         }
 
