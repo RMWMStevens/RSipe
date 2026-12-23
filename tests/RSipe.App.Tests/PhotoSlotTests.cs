@@ -182,7 +182,7 @@ public sealed class PhotoSlotTests
     }
 
     [Fact]
-    public void BeginPick_StartsTheWait_AndRaisesChanged()
+    public void BeginPick_WithNoWait_StartsTheWaitAndRaisesChanged()
     {
         var slot = Slot();
         var raised = 0;
@@ -196,7 +196,7 @@ public sealed class PhotoSlotTests
     }
 
     [Fact]
-    public void EndPick_EndsTheWait_AndKeepsTheAnswerApplicable()
+    public void EndPick_DuringAWait_EndsItAndKeepsTheAnswerApplicable()
     {
         var slot = Slot();
         var generation = slot.BeginPick();
@@ -221,7 +221,7 @@ public sealed class PhotoSlotTests
     }
 
     [Fact]
-    public void CancelPick_EndsTheWait_AndDropsTheAnswer()
+    public void CancelPick_DuringAWait_EndsItAndDropsTheAnswer()
     {
         var slot = Slot();
         var generation = slot.BeginPick();

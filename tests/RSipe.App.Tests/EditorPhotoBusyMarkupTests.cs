@@ -13,7 +13,7 @@ public sealed class EditorPhotoBusyMarkupTests
     private static string Text(params string[] path) => File.ReadAllText(Path.Combine([Client, .. path]));
 
     [Fact]
-    public void EditorSaveButtons_StayOffWhileAPhotoIsMadeReady()
+    public void EditorSaveButtons_WhileAPhotoIsMadeReady_StayOff()
     {
         var basics = Text("Pages", "Editor", "EditBasics.razor");
         Assert.Contains("aria-disabled=\"@(Busy || _deleting || PhotoBusy ? \"true\" : null)\"", basics, StringComparison.Ordinal);
@@ -28,7 +28,7 @@ public sealed class EditorPhotoBusyMarkupTests
     }
 
     [Fact]
-    public void EditorBackLinks_StayOnWhileAPhotoIsMadeReady()
+    public void EditorBackLinks_WhileAPhotoIsMadeReady_StayOn()
     {
         foreach (var page in new[] { "EditBasics.razor", "EditIngredients.razor", "EditSteps.razor" })
         {
@@ -40,7 +40,7 @@ public sealed class EditorPhotoBusyMarkupTests
     }
 
     [Fact]
-    public void EditorNotices_NoSendStartsWhileAPhotoIsMadeReady()
+    public void EditorNotices_WhileAPhotoIsMadeReady_StartNoSend()
     {
         var notices = Text("Components", "EditorNotices.razor");
         Assert.Contains("aria-disabled=\"@(PhotoBusy ? \"true\" : null)\"", notices, StringComparison.Ordinal);
@@ -55,7 +55,7 @@ public sealed class EditorPhotoBusyMarkupTests
     }
 
     [Fact]
-    public void EditorPages_ShowSendingThePhotoUnderTheButtons()
+    public void EditorPages_WhileAPhotoIsSent_ShowTheLineUnderTheButtons()
     {
         foreach (var page in new[] { "EditBasics.razor", "EditIngredients.razor", "EditSteps.razor" })
         {
