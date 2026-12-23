@@ -5,8 +5,8 @@ using RSipe.Lib.Import;
 namespace RSipe.Client.Services;
 
 /// <summary>
-/// Calls the photo import jobs of the signed-in member: the list for the Home cards, the read of a done job, and the removal of
-/// a done or failed one. Scoped like the HttpClient it uses. The photos go through <see cref="ImportApi.PhotoAsync"/>.
+/// Calls the import jobs of the signed-in member, of photos and of pasted text: the list for the Home cards, the read of a done job, and the removal of
+/// a done or failed one. Scoped like the HttpClient it uses. The photos go through <see cref="ImportApi.PhotoAsync"/>, the text through <see cref="ImportApi.TextAsync"/>.
 /// </summary>
 public sealed class ImportJobApi(HttpClient http, ILogger<ImportJobApi> logger, ApiStatus status)
 {

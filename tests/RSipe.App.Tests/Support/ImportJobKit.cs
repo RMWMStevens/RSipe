@@ -1,15 +1,23 @@
 using System.Net.Http.Headers;
 using System.Net.Http.Json;
+using System.Text;
+using System.Text.Json;
 using RSipe.Lib;
 using RSipe.Lib.Import;
 using RSipe.Lib.Photos;
 
 namespace RSipe.App.Tests.Support;
 
-/// <summary>The steps the photo import job tests share: an upload of synthetic photos, the job calls, and a wait for a read to end.</summary>
+/// <summary>The steps the import job tests share: an upload of synthetic photos or a pasted text, the job calls, and a wait for a read to end.</summary>
 public static class ImportJobKit
 {
     private static CancellationToken Token => TestContext.Current.CancellationToken;
+
+    /// <summary>A text the parser reads: a name, an ingredient and a step.</summary>
+    public const string ParsedText = "Parser soup\n500 g tomatoes\nCook everything.";
+
+    /// <summary>A text the parser finds no ingredient and no step in: only a name.</summary>
+    public const string UnparsedText = "Just a title";
 
     /// <summary>The body of an import of <paramref name="count"/> synthetic photos.</summary>
     public static byte[] Body(int count = 1) =>
@@ -37,6 +45,21 @@ public static class ImportJobKit
     public static async Task<int> StartJobAsync(this HttpClient client, int count = 1, string? language = null)
     {
         var response = await client.PostPhotosAsync(count, language);
+        Assert.Equal(HttpStatusCode.Accepted, response.StatusCode);
+        return (await response.Content.ReadFromJsonAsync(RSipeJsonContext.Default.ImportJobStarted, Token))!.Id;
+    }
+
+    /// <summary>Posts a pasted text, with the picked language (null for the automatic choice).</summary>
+    public static Task<HttpResponseMessage> PostTextAsync(this HttpClient client, string text, string? language = null) =>
+        client.PostAsync(
+            ImportPaths.Text,
+            new StringContent(JsonSerializer.Serialize(new TextImportRequest(text, language), RSipeJsonContext.Default.TextImportRequest), Encoding.UTF8, "application/json"),
+            Token);
+
+    /// <summary>Posts a pasted text, expects 202, and returns the job's id.</summary>
+    public static async Task<int> StartTextJobAsync(this HttpClient client, string text, string? language = null)
+    {
+        var response = await client.PostTextAsync(text, language);
         Assert.Equal(HttpStatusCode.Accepted, response.StatusCode);
         return (await response.Content.ReadFromJsonAsync(RSipeJsonContext.Default.ImportJobStarted, Token))!.Id;
     }

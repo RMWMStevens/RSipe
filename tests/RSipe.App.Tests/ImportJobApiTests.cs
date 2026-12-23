@@ -1,3 +1,4 @@
+using System.Text.Json;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
 using RSipe.App.Import;
@@ -11,8 +12,8 @@ using static RSipe.App.Tests.Support.PushKit;
 
 namespace RSipe.App.Tests;
 
-// The photo import as a background job: the 202 answer, the read in the background, the member's own list, the stopped and the
-// swept jobs, with a fake reader. See docs/features/photo-import.md.
+// The import as a background job, of photos and of pasted text: the 202 answer, the read in the background, the member's own
+// list, the stopped and the swept jobs, with a fake reader. See docs/features/import-jobs.md.
 public sealed class ImportJobApiTests
 {
     private const string Cook = "Test cook";
@@ -40,6 +41,24 @@ public sealed class ImportJobApiTests
         app.WithDatabaseAsync(async database =>
         {
             var job = new ImportJob { UserId = userId, Status = ImportJobStatus.Reading, PhotoCount = 2, CreatedAt = app.Clock.GetUtcNow().UtcDateTime };
+            database.ImportJobs.Add(job);
+            await database.SaveChangesAsync(Token);
+            return job.Id;
+        });
+
+    // A text job row that no read holds, with the parser's recipe of the text in it: what a restart leaves behind.
+    private static Task<int> AddOrphanTextJobAsync(AppFactory app, int userId, string text) =>
+        app.WithDatabaseAsync(async database =>
+        {
+            var parsed = RecipeTextParser.Parse(text);
+            var job = new ImportJob
+            {
+                UserId = userId,
+                Status = ImportJobStatus.Reading,
+                PhotoCount = 0,
+                ResultJson = JsonSerializer.Serialize(parsed, RSipeJsonContext.Default.ImportedRecipe),
+                CreatedAt = app.Clock.GetUtcNow().UtcDateTime,
+            };
             database.ImportJobs.Add(job);
             await database.SaveChangesAsync(Token);
             return job.Id;
@@ -189,6 +208,157 @@ public sealed class ImportJobApiTests
     }
 
     [Fact]
+    public async Task Text_Answers202AtOnce_WhileTheAiStillReads_AndTheJobEndsDoneWithTheRecipe()
+    {
+        var hold = new TaskCompletionSource();
+        var reader = new FakeRecipeReader { Hold = hold };
+        await using var app = await StartAsync(reader);
+        using var client = app.CreateClientFor(Cook);
+
+        var id = await client.StartTextJobAsync(ImportJobKit.ParsedText);
+        await ImportJobKit.WaitUntilAsync(() => reader.Texts.Count == 1, "the read to start");
+        var reading = (await client.JobsAsync()).Single();
+        hold.SetResult();
+        var done = await client.WaitForJobAsync(id);
+        var read = await client.JobAsync(id);
+
+        Assert.Equal((id, ImportJobStatus.Reading, 0), (reading.Id, reading.Status, reading.PhotoCount));
+        Assert.Null(reading.RecipeName);
+        Assert.Equal((ImportJobStatus.Done, "Tomato soup", (AiImportReason?)null), (done.Status, done.RecipeName, done.Reason));
+        Assert.Equal(HttpStatusCode.OK, read.StatusCode);
+        Assert.Equal("Tomato soup", (await AnswerOf(read)).Recipe!.Name);
+        Assert.Equal([ImportJobKit.ParsedText], reader.Texts.Snapshot());
+    }
+
+    [Theory]
+    [InlineData(RecipeReadFailure.Unauthorized, AiImportReason.NotSetUp)]
+    [InlineData(RecipeReadFailure.CreditUsedUp, AiImportReason.Paused)]
+    [InlineData(RecipeReadFailure.RateLimited, AiImportReason.Busy)]
+    [InlineData(RecipeReadFailure.BadAnswer, AiImportReason.Failed)]
+    [InlineData(RecipeReadFailure.Unavailable, AiImportReason.Failed)]
+    [InlineData(RecipeReadFailure.TimedOut, AiImportReason.TimedOut)]
+    public async Task Text_WhenTheReaderFails_EndsDoneWithTheParserRecipeAndTheReason(RecipeReadFailure failure, AiImportReason reason)
+    {
+        var reader = new FakeRecipeReader { Failure = new RecipeReadException(failure, "failed") };
+        await using var app = await StartAsync(reader);
+        using var client = app.CreateClientFor(Cook);
+
+        var id = await client.StartTextJobAsync(ImportJobKit.ParsedText);
+        var job = await client.WaitForJobAsync(id);
+        var read = await client.JobAsync(id);
+        var answer = await AnswerOf(read);
+
+        Assert.Equal((ImportJobStatus.Done, reason, "Parser soup"), (job.Status, job.Reason, job.RecipeName));
+        Assert.Equal(HttpStatusCode.OK, read.StatusCode);
+        Assert.Equal("Parser soup", answer.Recipe!.Name);
+        Assert.Equal(reason, answer.Reason);
+    }
+
+    [Fact]
+    public async Task Text_WhenTheProviderRefusesTheKey_LogsAnErrorThatNamesTheFix()
+    {
+        var reader = new FakeRecipeReader { Failure = new RecipeReadException(RecipeReadFailure.Unauthorized, "The provider answered 401") };
+        await using var app = await StartAsync(reader);
+        using var client = app.CreateClientFor(Cook);
+
+        await client.WaitForJobAsync(await client.StartTextJobAsync(ImportJobKit.ParsedText));
+
+        Assert.Contains(app.Logs.Lines, line => line.StartsWith("Error", StringComparison.Ordinal) && line.Contains("Mistral__ApiKey", StringComparison.Ordinal));
+    }
+
+    [Fact]
+    public async Task Text_WhenTheReaderFailsAndTheParserFindsNothing_EndsFailedAsNoRecipe()
+    {
+        var reader = new FakeRecipeReader { Failure = new RecipeReadException(RecipeReadFailure.RateLimited, "busy") };
+        await using var app = await StartAsync(reader);
+        using var client = app.CreateClientFor(Cook);
+
+        var id = await client.StartTextJobAsync(ImportJobKit.UnparsedText);
+        var job = await client.WaitForJobAsync(id);
+        var read = await client.JobAsync(id);
+
+        Assert.Equal((ImportJobStatus.Failed, AiImportReason.NoRecipe), (job.Status, job.Reason));
+        Assert.Null(job.RecipeName);
+        Assert.Equal(HttpStatusCode.BadRequest, read.StatusCode);
+        Assert.Equal(AiImportReason.NoRecipe, (await AnswerOf(read)).Reason);
+    }
+
+    [Fact]
+    public async Task Text_AnAnswerWithNoIngredientsAndNoSteps_EndsFailedAsNoRecipe()
+    {
+        var reader = new FakeRecipeReader { Result = new RecipeReadResult(new ImportedRecipe("", null, null, null, null, null, [], []), 900, 20) };
+        await using var app = await StartAsync(reader);
+        using var client = app.CreateClientFor(Cook);
+
+        var job = await client.WaitForJobAsync(await client.StartTextJobAsync(ImportJobKit.ParsedText));
+
+        Assert.Equal((ImportJobStatus.Failed, AiImportReason.NoRecipe), (job.Status, job.Reason));
+        Assert.Null(job.RecipeName);
+        var stored = await app.WithDatabaseAsync(database => database.ImportJobs.Select(row => row.ResultJson).SingleAsync(Token));
+        Assert.Null(stored);
+    }
+
+    [Fact]
+    public async Task Text_WithALanguage_EndsTheJobWithThatLanguage_AndWithoutOneKeepsTheReadOne()
+    {
+        var reader = new FakeRecipeReader();
+        await using var app = await StartAsync(reader);
+        using var client = app.CreateClientFor(Cook);
+
+        var picked = await client.StartTextJobAsync(ImportJobKit.ParsedText, "nl");
+        var automatic = await client.StartTextJobAsync(ImportJobKit.ParsedText);
+        await client.WaitForJobAsync(picked);
+        await client.WaitForJobAsync(automatic);
+
+        var pickedRead = await AnswerOf(await client.JobAsync(picked));
+        var automaticRead = await AnswerOf(await client.JobAsync(automatic));
+        Assert.Equal("nl", pickedRead.Recipe!.Language);
+        Assert.Equal("en", automaticRead.Recipe!.Language);
+    }
+
+    [Fact]
+    public async Task Text_WithALanguageAndAFailedRead_KeepsThePickInTheParserRecipe()
+    {
+        var reader = new FakeRecipeReader { Failure = new RecipeReadException(RecipeReadFailure.RateLimited, "busy") };
+        await using var app = await StartAsync(reader);
+        using var client = app.CreateClientFor(Cook);
+
+        var id = await client.StartTextJobAsync(ImportJobKit.ParsedText, "nl");
+        var job = await client.WaitForJobAsync(id);
+        var answer = await AnswerOf(await client.JobAsync(id));
+
+        Assert.Equal((ImportJobStatus.Done, AiImportReason.Busy), (job.Status, job.Reason));
+        Assert.Equal("nl", answer.Recipe!.Language);
+    }
+
+    [Fact]
+    public async Task Jobs_PhotosAndTextShareTheThreeWorkers()
+    {
+        var hold = new TaskCompletionSource();
+        var reader = new FakeRecipeReader { Hold = hold };
+        await using var app = await StartAsync(reader);
+        using var client = app.CreateClientFor(Cook);
+
+        var ids = new List<int>();
+        for (var count = 0; count < 2; count++)
+        {
+            ids.Add(await client.StartJobAsync());
+            ids.Add(await client.StartTextJobAsync(ImportJobKit.ParsedText));
+        }
+
+        await ImportJobKit.WaitUntilAsync(() => reader.PhotoCalls.Count + reader.Texts.Count == ImportJobService.Workers, "three reads to start");
+        await Task.Delay(100, Token);
+        Assert.Equal(ImportJobService.Workers, reader.PhotoCalls.Count + reader.Texts.Count);
+        hold.SetResult();
+        foreach (var id in ids)
+        {
+            await client.WaitForJobAsync(id);
+        }
+
+        Assert.Equal(ImportJobService.Workers, reader.MostAtOnce);
+    }
+
+    [Fact]
     public async Task Job_AnImportOfThreePhotosTakesOneOfTheTwentyImportsOfTheDay()
     {
         var reader = new FakeRecipeReader();
@@ -313,7 +483,57 @@ public sealed class ImportJobApiTests
         Assert.Equal((orphan, ImportJobStatus.Failed, AiImportReason.Stopped), (job.Id, job.Status, job.Reason));
         var push = Assert.Single(app.Push.Sent.Snapshot());
         Assert.Equal(Endpoint + "-phone", push.Target.Endpoint);
-        Assert.Equal(("Photo import failed", "Open RSipe to see why."), (push.Title, push.Body));
+        Assert.Equal(("Import failed", "Open RSipe to see why."), (push.Title, push.Body));
+    }
+
+    [Fact]
+    public async Task TextJob_ThatStillReadsAfterARestart_EndsDoneWithTheParserRecipeAndStopped()
+    {
+        var (app, client, userId) = await StartSignedInAsync(new FakeRecipeReader());
+        await using var _ = app;
+        using var __ = client;
+        var orphan = await AddOrphanTextJobAsync(app, userId, ImportJobKit.ParsedText);
+
+        app.Clock.Advance(TimeSpan.FromSeconds(181));
+        var job = Assert.Single(await client.JobsAsync());
+        var read = await client.JobAsync(orphan);
+        var answer = await AnswerOf(read);
+
+        Assert.Equal((orphan, ImportJobStatus.Done, AiImportReason.Stopped), (job.Id, job.Status, job.Reason));
+        Assert.Equal(HttpStatusCode.OK, read.StatusCode);
+        Assert.Equal("Parser soup", answer.Recipe!.Name);
+        Assert.Equal(AiImportReason.Stopped, answer.Reason);
+    }
+
+    [Fact]
+    public async Task TextJob_ThatStillReadsAfterARestart_GetsTheDonePushWithTheParserName()
+    {
+        var (app, client, userId) = await StartSignedInAsync(new FakeRecipeReader());
+        await using var _ = app;
+        using var __ = client;
+        await client.SubscribeAsync(Subscription(Endpoint + "-phone"));
+        await AddOrphanTextJobAsync(app, userId, ImportJobKit.ParsedText);
+
+        app.Clock.Advance(TimeSpan.FromSeconds(181));
+        await client.JobsAsync();
+
+        var push = Assert.Single(app.Push.Sent.Snapshot());
+        Assert.Equal(Endpoint + "-phone", push.Target.Endpoint);
+        Assert.Equal(("Recipe ready to check", "Parser soup"), (push.Title, push.Body));
+    }
+
+    [Fact]
+    public async Task TextJob_ThatStillReadsAfterARestart_WithNothingTheParserFound_EndsFailedAsNoRecipe()
+    {
+        var (app, client, userId) = await StartSignedInAsync(new FakeRecipeReader());
+        await using var _ = app;
+        using var __ = client;
+        var orphan = await AddOrphanTextJobAsync(app, userId, ImportJobKit.UnparsedText);
+
+        app.Clock.Advance(TimeSpan.FromSeconds(181));
+        var job = Assert.Single(await client.JobsAsync());
+
+        Assert.Equal((orphan, ImportJobStatus.Failed, AiImportReason.NoRecipe), (job.Id, job.Status, job.Reason));
     }
 
     [Fact]

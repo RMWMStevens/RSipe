@@ -4,10 +4,12 @@ using RSipe.Lib.Import;
 namespace RSipe.App.Import;
 
 /// <summary>
-/// Reads the photo imports that wait in the <see cref="ImportJobQueue"/>: up to <see cref="Workers"/> at the same time, so
+/// Reads the imports that wait in the <see cref="ImportJobQueue"/>: up to <see cref="Workers"/> at the same time, so
 /// one slow read does not hold up the others. A read ends its job as done or failed, and then sends the member a push
-/// (<see cref="ImportNoticeOrchestrator"/>). A read that fails is logged and ends its job as failed; the next one still goes.
-/// A read that is still waiting or running when the app stops is lost: the job is then reported as stopped.
+/// (<see cref="ImportNoticeOrchestrator"/>). A read that fails is logged and ends its job through
+/// <see cref="ImportJobOrchestrator.EndFailedReadAsync"/>: a photo job as failed, a text job as done with the parser's recipe
+/// from its start; the next one still goes. A read that is still waiting or running when the app stops is lost: the job is then
+/// reported as stopped.
 /// </summary>
 public sealed class ImportJobService(ImportJobQueue queue, IServiceScopeFactory scopes, ILogger<ImportJobService> logger) : BackgroundService
 {
@@ -51,11 +53,14 @@ public sealed class ImportJobService(ImportJobQueue queue, IServiceScopeFactory 
         var jobs = scope.ServiceProvider.GetRequiredService<ImportJobOrchestrator>();
         string? name = null;
         AiImportReason? failure = null;
+        var done = false;
         try
         {
-            // The endpoint refuses a photo when there is no reader, so a queued job always has one; a missing registration ends the job failed here.
+            // The endpoint refuses an import when there is no reader, so a queued job always has one; a missing registration ends the job as a failed read here.
             var reader = scope.ServiceProvider.GetRequiredService<IRecipeReader>();
-            var result = await reader.ReadPhotosAsync(work.Photos, cancellationToken);
+            var result = work.Text is { } text
+                ? await reader.ReadTextAsync(text, cancellationToken)
+                : await reader.ReadPhotosAsync(work.Photos, cancellationToken);
             // The member's pick overrides the language the AI read; null (Auto) keeps the AI's own.
             var recipe = work.Language is { } language ? result.Recipe with { Language = language } : result.Recipe;
             if (recipe.Ingredients.Count == 0 && recipe.Steps.Count == 0)
@@ -68,6 +73,7 @@ public sealed class ImportJobService(ImportJobQueue queue, IServiceScopeFactory 
                 logger.LogInformation("Import job {JobId}: read, {InputTokens} tokens in, {OutputTokens} out", work.JobId, result.InputTokens, result.OutputTokens);
                 await jobs.DoneAsync(work.JobId, recipe, cancellationToken);
                 name = recipe.Name;
+                done = true;
             }
         }
         catch (RecipeReadException exception)
@@ -82,9 +88,12 @@ public sealed class ImportJobService(ImportJobQueue queue, IServiceScopeFactory 
 
         if (failure is { } reason)
         {
-            await jobs.FailedAsync(work.JobId, reason, cancellationToken);
+            // One ending for both kinds: a text job ends done with the parser's recipe from its start, a photo job as failed.
+            var (_, endedDone, endedName) = await jobs.EndFailedReadAsync(work.JobId, reason, cancellationToken);
+            done = endedDone;
+            name = endedName;
         }
 
-        await jobs.TellAsync(work.UserId, work.JobId, failure is null, name, cancellationToken);
+        await jobs.TellAsync(work.UserId, work.JobId, done, name, cancellationToken);
     }
 }

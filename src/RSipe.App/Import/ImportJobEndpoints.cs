@@ -8,12 +8,13 @@ using RSipe.Lib.Recipes;
 namespace RSipe.App.Import;
 
 /// <summary>
-/// The photo import and its jobs. <c>POST /api/v1/import/photo</c> takes one to three photos of one recipe (an
+/// The photo import and the jobs API. <c>POST /api/v1/import/photo</c> takes one to three photos of one recipe (an
 /// <see cref="ImportPhotos"/> body) and the picked language as the <c>X-RSipe-Language</c> header (absent for the automatic
 /// choice), counts one import against the <see cref="AiImportBudget"/>, queues the read and answers
-/// 202 with the id of the job. The jobs of the signed-in member: <c>GET /api/v1/import/jobs</c> lists them,
-/// <c>GET /api/v1/import/jobs/{id}</c> reads a done one and <c>DELETE</c> removes a done or failed one. A job of another member
-/// is a 404. The photos are kept in memory for the read only, and never logged. See docs/features/photo-import.md.
+/// 202 with the id of the job. The text import starts its job in <see cref="AiImportEndpoints"/>. The jobs of the signed-in
+/// member, of photos and of text: <c>GET /api/v1/import/jobs</c> lists them, <c>GET /api/v1/import/jobs/{id}</c> reads a done
+/// one and <c>DELETE</c> removes a done or failed one. A job of another member is a 404. The photos and the text are kept in
+/// memory for the read only, and never logged. See docs/features/import-jobs.md.
 /// </summary>
 public static class ImportJobEndpoints
 {
@@ -89,7 +90,8 @@ public static class ImportJobEndpoints
     private static async Task<IResult> ListAsync(HttpContext context, ImportJobOrchestrator jobs, CancellationToken cancellationToken) =>
         TypedResults.Json(await jobs.ListAsync(Members.Id(context.User), cancellationToken), RSipeJsonContext.Default.ImportJobSummaryArray);
 
-    // A done job answers 200 with the recipe, a failed one 400 with the reason (as the other imports do), one that still reads 409.
+    // A done job answers 200 with the recipe (and the reason when the parser read it), a failed one 400 with the reason (as the
+    // other imports do), one that still reads 409.
     private static async Task<IResult> ReadAsync(int id, HttpContext context, ImportJobOrchestrator jobs, CancellationToken cancellationToken)
     {
         var read = await jobs.ReadAsync(Members.Id(context.User), id, cancellationToken);
@@ -101,7 +103,7 @@ public static class ImportJobEndpoints
             : TypedResults.Json(
                 read.Answer,
                 RSipeJsonContext.Default.AiImportAnswer,
-                statusCode: read.Answer.Reason is null ? StatusCodes.Status200OK : StatusCodes.Status400BadRequest);
+                statusCode: read.Answer.Recipe is not null ? StatusCodes.Status200OK : StatusCodes.Status400BadRequest);
     }
 
     private static async Task<IResult> RemoveAsync(int id, HttpContext context, ImportJobOrchestrator jobs, CancellationToken cancellationToken) =>

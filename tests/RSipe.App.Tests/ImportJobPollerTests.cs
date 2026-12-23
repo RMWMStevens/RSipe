@@ -2,7 +2,7 @@ using RSipe.Client.Services;
 
 namespace RSipe.App.Tests;
 
-/// <summary>The loop that asks for the photo import jobs while one reads (docs/features/photo-import.md).</summary>
+/// <summary>The loop that asks for the import jobs while one reads (docs/features/import-jobs.md).</summary>
 public sealed class ImportJobPollerTests
 {
     private readonly List<TimeSpan> _waits = [];

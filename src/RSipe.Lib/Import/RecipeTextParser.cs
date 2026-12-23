@@ -6,8 +6,8 @@ namespace RSipe.Lib.Import;
 /// Splits pasted text, such as a note from Google Keep, into a recipe: the name, how many it serves,
 /// the ingredient lines and the steps. It looks for headings in Dutch and English ("Ingrediënten",
 /// "Bereiding", "Ingredients", "Method"). Without headings, a line that starts with an amount is an
-/// ingredient and any other line is a step. It runs in the browser, when the AI reader is not available;
-/// the Import page sends the text to the AI first.
+/// ingredient and any other line is a step. It runs in the browser, when the AI reader is not available, and on the
+/// server when a text import becomes a job; the Import page sends the text to the AI first.
 /// </summary>
 public static class RecipeTextParser
 {

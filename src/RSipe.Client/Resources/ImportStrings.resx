@@ -67,13 +67,16 @@
     <value>Reading was stopped. Pick the photos again.</value>
   </data>
   <data name="JobNoName" xml:space="preserve">
-    <value>Recipe from photo</value>
+    <value>Imported recipe</value>
   </data>
   <data name="JobReadingOne" xml:space="preserve">
     <value>Reading 1 photo…</value>
   </data>
   <data name="JobReadingMany" xml:space="preserve">
     <value>Reading {0} photos…</value>
+  </data>
+  <data name="JobReadingText" xml:space="preserve">
+    <value>Reading your text…</value>
   </data>
   <data name="JobReady" xml:space="preserve">
     <value>Ready to check</value>
@@ -94,7 +97,7 @@
     <value>Opening the recipe</value>
   </data>
   <data name="JobGone" xml:space="preserve">
-    <value>This import no longer exists. Pick the photos again.</value>
+    <value>This import no longer exists. Import it again.</value>
   </data>
   <data name="LinkLabel" xml:space="preserve">
     <value>Link to the recipe</value>
@@ -109,7 +112,7 @@
     <value>Recipe text</value>
   </data>
   <data name="TextInfoAi" xml:space="preserve">
-    <value>The text goes to an AI service (Mistral, in the EU). When the AI is not available, it is read on your device.</value>
+    <value>An AI service (Mistral, in the EU) reads the text. After Import, the recipe shows on the start screen while it is read. When the AI is not available, the text is read without it.</value>
   </data>
   <data name="TextInfoAuto" xml:space="preserve">
     <value>Auto guesses the language from the text. You can change it in the editor.</value>
@@ -241,7 +244,7 @@
     <value>Imported steps: put them in your own words before you publish.</value>
   </data>
   <data name="AiNotAvailableNote" xml:space="preserve">
-    <value>The AI was not available, so the text was read on your device: check it well.</value>
+    <value>The AI was not available, so the text was read without it: check it well.</value>
   </data>
   <data name="Close" xml:space="preserve">
     <value>Close</value>

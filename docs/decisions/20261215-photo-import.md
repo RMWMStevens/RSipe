@@ -38,7 +38,7 @@ Source: the features "Recipe import", "Photo gaps as three dots, pasted text rea
 
 ## 4. Does pasted text go to the AI?
 
-**Decision:** yes, all of it, with or without headings (Roel, 2026-12-20, from a note line). When the AI is not available (paused, over the daily limit, busy, a failed read), the browser parser reads the text and the draft's banner says to check it well; with no key set up the parser reads it with no message. `NoRecipe` stays an error.
+**Decision:** yes, all of it, with or without headings (Roel, 2026-12-20, from a note line). When the AI is not available, the browser parser reads the text and the draft's banner says to check it well; with no key set up it reads with no message. `NoRecipe` stays an error.
 
 **Alternatives**
 - **AI first, parser with a notice (chosen):** text import always works.
@@ -48,6 +48,8 @@ Source: the features "Recipe import", "Photo gaps as three dots, pasted text rea
 **Why:** Flash beat the parser on 6 of 8 samples and tied on 2, at 2 to 5 s and $0.0004 a read. **Undo:** cheap, one branch in the import page.
 
 **Replaces** [record 2](#2-does-text-without-headings-go-to-the-ai).
+
+**Replaced by** [record 14 of Photo import in the background](20261220-photo-import-jobs.md#14-does-a-pasted-text-also-wait-on-home) (2026-12-23), in part: a pasted text is read as a job and waits on Home.
 
 ## 5. Which language choice does the Import page get?
 
@@ -101,6 +103,8 @@ Source: the features "Recipe import", "Photo gaps as three dots, pasted text rea
 - A reason of its own, with the notice that the text went to the AI: the member knows it was sent, but the import interface and its tests change.
 
 **Why:** only the admin can fix a key, and the server logs an error that says how. **Undo:** easy, one more reason in the import answer.
+
+**Unchanged** (2026-12-23): a refused key still gives no notice. The parser's recipe now comes from the job row when a job was made, and from the browser when no job was made.
 
 ## 10. In which order are the import choices, and which tab is open?
 

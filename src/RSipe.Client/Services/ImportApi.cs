@@ -40,17 +40,29 @@ public sealed class ImportApi(HttpClient http, ILogger<ImportApi> logger, ApiSta
         kept.Keep);
 
     /// <summary>
-    /// Asks the server to read pasted text with the AI. The outcome is Ok with the recipe, Invalid with the
-    /// reason there is none (<see cref="AiImportReason.NotSetUp"/> when no AI is set up or Mistral refuses the key), SignedOut, TooMany or Failed.
-    /// Without a connection it is Unavailable at once, with no call, so the text is read on the device.
+    /// Asks the server to read pasted text with the AI, with the picked language (null for the automatic choice). The server starts
+    /// a job that reads the text in the background (<see cref="ImportJobApi"/>): the answer is the job's id, or the refusal (Invalid
+    /// with the reason, SignedOut, TooMany). Without a connection it is
+    /// Unavailable at once, with no call, so the text is read on the device.
     /// </summary>
-    public Task<ApiResult<AiImportAnswer>> TextAsync(string text) => status.IsUnreachable
-        ? Task.FromResult(new ApiResult<AiImportAnswer>(ApiOutcome.Unavailable, null, []))
-        : ApiCall.SendAsync(
-            () => http.PostAsync(ImportPaths.Text, JsonContent.Create(new TextImportRequest(text), RSipeJsonContext.Default.TextImportRequest)),
+    public async Task<TextReading> TextAsync(string text, string? language)
+    {
+        if (status.IsUnreachable)
+            return new TextReading(null, new ApiResult<AiImportAnswer>(ApiOutcome.Unavailable, null, []));
+
+        int? jobId = null;
+        var answer = await ApiCall.SendAsync(
+            () => http.PostAsync(ImportPaths.Text, JsonContent.Create(new TextImportRequest(text, language), RSipeJsonContext.Default.TextImportRequest)),
             RSipeJsonContext.Default.AiImportAnswer,
-            response => ReadReasonAsync(response, RSipeJsonContext.Default.AiImportAnswer, answer => answer.Reason is not null),
-            logger, status);
+            response => ReadReasonAsync(response, RSipeJsonContext.Default.AiImportAnswer, value => value.Reason is not null),
+            logger, status,
+            readAccepted: async response =>
+            {
+                jobId = (await response.Content.ReadFromJsonAsync(RSipeJsonContext.Default.ImportJobStarted))?.Id;
+                return ApiCall.Failed<AiImportAnswer>();
+            });
+        return new TextReading(jobId, jobId is null ? answer : null);
+    }
 
     /// <summary>
     /// Sends the kept pages of a photo import, in the order of their handles (comma-separated), as one import, with the picked
