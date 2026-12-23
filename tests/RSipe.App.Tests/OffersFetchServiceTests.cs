@@ -117,6 +117,26 @@ public sealed class OffersFetchServiceTests : IAsyncLifetime
     }
 
     [Fact]
+    public async Task Run_AnEmptyAnswer_KeepsTheChainsOlderOffers()
+    {
+        AnswerAllChainsEmpty();
+        _source.Answers[("jumbo", 1)] = FakeOfferSource.Page(FakeOfferSource.Row("jumbo", "Courgette"));
+        await _fetch.RunOnceAsync(null, Token);
+        var snapshot = _app.Services.GetRequiredService<OfferSnapshot>();
+        var before = snapshot.Chain("jumbo")!;
+
+        // The source answers no rows at all: not a good fetch while the snapshot holds offers, so the chain
+        // keeps them and counts as failed, and the 24-hour outage check can do its work.
+        _source.Answers[("jumbo", 1)] = FakeOfferSource.Page();
+        var failed = await _fetch.RunOnceAsync(["jumbo"], Token);
+
+        Assert.Equal(["jumbo"], failed);
+        Assert.Equal(before.FetchedAt, snapshot.Chain("jumbo")!.FetchedAt);
+        Assert.Single(snapshot.Chain("jumbo")!.Offers);
+        Assert.Contains(_app.Logs.Lines, line => line.StartsWith("Warning", StringComparison.Ordinal) && line.Contains("jumbo", StringComparison.Ordinal));
+    }
+
+    [Fact]
     public async Task Run_APageThatFailsHalfway_KeepsTheChainsOlderOffers()
     {
         AnswerAllChainsEmpty();

@@ -194,6 +194,14 @@ public sealed class OffersFetchService(
             return null;
         }
 
+        // An answer with no rows at all is not a good fetch while the snapshot still holds offers: it would wipe
+        // them and mark the chain fresh. The chain keeps its older offers, and the 24-hour outage check does its work.
+        if (first.Total == 0 && snapshot.Chain(key) is { Offers: { Count: > 0 } })
+        {
+            logger.LogWarning("The offers of {Chain} were not fetched: the answer names no offers, and the snapshot still holds them", key);
+            return null;
+        }
+
         return rows;
     }
 
