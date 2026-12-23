@@ -2,7 +2,7 @@
 
 A member can start a recipe from one to three photos of one recipe, or from pasted text, with or without headings. An AI model reads it (Mistral 5 Flash, through `RSipe.Providers.Mistral`). Both run in the background as an [import job](import-jobs.md): the call answers at once, and the read becomes a card on Home that opens in the [editor](recipe-editor.md#the-editor) as a draft, as every [import](import.md) does. When no job is made (no key set up, over the daily limit, no connection, no answer), the browser parser reads a pasted text on the device. Requirements: import R13 to R19 (the notes outside the repo).
 
-The AI call, its settings and the answer key are in [Photo import: the reader](photo-import-reader.md).
+The AI call, its settings and the answer key are in [The import reader](photo-import-reader.md).
 
 ## What the user sees
 

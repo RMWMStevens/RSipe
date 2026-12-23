@@ -1,6 +1,6 @@
 # Import jobs
 
-A photo import and a text import both run in the background as a job: the call answers 202 with the job's id at once, the AI reads on the server, and the read becomes a card on Home that opens in the [editor](recipe-editor.md#the-editor) as a draft, as every [import](import.md) does. What the member sees is in [Photo import](photo-import.md); the AI call, its settings and the answer key are in [Photo import: the reader](photo-import-reader.md).
+A photo import and a text import both run in the background as a job: the call answers 202 with the job's id at once, the AI reads on the server, and the read becomes a card on Home that opens in the [editor](recipe-editor.md#the-editor) as a draft, as every [import](import.md) does. What the member sees is in [Photo import](photo-import.md); the AI call, its settings and the answer key are in [The import reader](photo-import-reader.md).
 
 ## How an import job works
 
@@ -38,7 +38,7 @@ One line per import at Information: `Import photo: job {JobId} queued, {Count} p
 ## Files
 
 - `src/RSipe.Lib/Import/` (`IRecipeReader`, `RecipeReadException`, `AiImportAnswer`, `AiImportReason`, `ImportJobStatus`, `ImportJobStarted`, `ImportJobSummary`, `TextImportRequest`, `ImportPaths`, `RecipeTextParser`), `src/RSipe.Lib/Photos/ImportPhotos.cs`, `src/RSipe.Lib/RSipeJsonContext.cs`
-- The reader's files are in [Photo import: the reader](photo-import-reader.md#files)
+- The reader's files are in [The import reader](photo-import-reader.md#files)
 - `src/RSipe.App/Import/` (`AiImportEndpoints`, `AiImportBudget`, `ImportEndpoints`, `ImportJobEndpoints`, `ImportJobOrchestrator`, `ImportJobQueue`, `ImportJobService`, `ImportJobSweepService`), `src/RSipe.App/Push/` (`ImportNoticeOrchestrator`, `ImportNoticeText`), `src/RSipe.App/Login/AccountOrchestrator.cs`
 - `src/RSipe.DAL/Entities/ImportJob.cs`, `src/RSipe.DAL/Migrations/20261220214722_AddImportJobs.cs`, `src/RSipe.DAL/RSipeDbContext.cs`
 - `src/RSipe.Client/Pages/` (`ImportPage.razor`, `ImportJobPage.razor`, `RecipeList.razor`, `Editor/EditorPage.cs`), `src/RSipe.Client/Components/` (`ImportJobCards.razor`, `AiReasonText.cs`, `TextImportRouting.cs`, `Tabs.razor`), `src/RSipe.Client/Services/` (`ImportApi.cs`, `ImportJobApi.cs`, `ImportJobPoller.cs`, `TextReading.cs`, `PhotoReading.cs`, `RecipeEditor.cs`), `src/RSipe.Client/wwwroot/service-worker.published.js`, `src/RSipe.Client/Resources/ImportStrings.resx`, `ImportStrings.nl.resx`
