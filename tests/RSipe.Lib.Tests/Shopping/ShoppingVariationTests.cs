@@ -136,6 +136,7 @@ public sealed class ShoppingVariationTests
         var result = ShoppingVariation.Apply(new ShoppingPick(1, 4, 2, "Vegan"), recipe, recipe, Rules(allergens: Allergens.Milk), Swaps, "en");
 
         Assert.True(result.VariationGone);
+        Assert.Equal(RecipeVariations.Original, result.Number);
         Assert.Null(result.Applied.VariationName);
         Assert.Equal([Rice, PlantButter, Chicken], result.Applied.PlainLines.Select(line => line.Ingredient));
     }
@@ -148,6 +149,7 @@ public sealed class ShoppingVariationTests
 
         var result = ShoppingVariation.Apply(new ShoppingPick(1, 4, 1, "Vegan"), source, translated, FoodRules.None, null, "nl");
 
+        Assert.Equal(1, result.Number);
         Assert.Equal("Vegaans", result.Applied.VariationName);
         Assert.Equal("Pilav", result.Recipe.Name);
     }
