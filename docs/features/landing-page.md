@@ -9,20 +9,21 @@ block-beta
     columns 1
     header["Logo, RSipe, Recipes for family and friends, one sentence on what it does"]
     view["The view for this device (below)"]
-    invite["You need an invite to sign in. Why use RSipe? (link)"]
+    invite["Not a member yet? Scroll down to learn more."]
     phones["Two pictures: the start screen and a recipe page"]
     reasons["Why use RSipe? Six reasons"]
     features["What it looks like: six cards, each a picture and a few lines"]
     themes["Dark or light: the start screen in both themes, side by side"]
-    join["Ask to join RSipe: the form (linked from the top)"]
+    can["What you can do with it: six groups as a list, all in view"]
+    join["Want to join?: the form, with a check question"]
     footer["Still being built, invite-only. The recipes and names in the pictures are made up."]
 ```
 
 On a window of 56 rem or wider, the two pictures sit beside the text above them, and the reasons and cards form columns. The logo is decorative (`alt=""`) and is the 512 icon of the app, which the page's CSP allows as `img-src 'self'`.
 
-The form and its link are [join requests](join-requests.md#the-form). `js/join.js` shows them, so without JavaScript the page says to ask the person who runs RSipe.
+The form is [join requests](join-requests.md#the-form). The top points down to it in words, not with a link, and no text link is left on the page: every anchor is a button. `js/join.js` shows the form, so without JavaScript it stays hidden and the top says to ask the person who runs RSipe.
 
-The reasons are: recipes in one place with search, groups, food rules, offline use, Dutch and English, and no ads, trackers or password. The cards show cooking mode, amounts for any number of people, the food rules, the week plan, the shopping list and import. The page says only what the app does, within its limits (for example, offline covers the recipes on the start screen): a change to one of these features checks the words here.
+The reasons are: recipes in one place with search, groups, food rules, offline use, Dutch and English, and no ads, trackers or password. The cards show cooking mode, amounts for any group, the food rules, the week plan, the shopping list and import. The list under them writes out what you can do with it in six groups, all in view, next to the tiles. The page says only what the app does, within its limits (for example, offline covers the recipes on the start screen): a change to one of these features checks the words here.
 
 ## The pictures
 
@@ -30,6 +31,14 @@ The reasons are: recipes in one place with search, groups, food rules, offline u
 
 - **The app's download and start:** they are outside `RSipe.Client`, so the service worker's list and the [download size](download-size.md) do not include them. All are `loading="lazy"`, so none holds the `load` event that starts the [pre-download](#pre-download). The installed app that opens `/` fetches none.
 - **Size:** at most 70 KiB a picture and 300 KiB a language. `LandingPictureTests` checks that, and that each has an `alt` text, the file's own `width` and `height`, and the page's language.
+
+**Take them again** when files in `src/RSipe.Client` that change the look changed since the last commit on `img/landing/`:
+
+```bash
+git diff --name-only $(git log -1 --format=%H -- src/RSipe.App/wwwroot/img/landing) HEAD -- src/RSipe.Client
+```
+
+When that lists a stylesheet or a page, run `node tools/landing-pictures/take-pictures.mjs` from the repo folder: one command that starts the app itself, takes all 18 pictures and cleans up after itself (the tool's README). A maintenance pass (`/rs:maintain`) does this.
 
 ## The four views
 
@@ -42,7 +51,7 @@ block-beta
     columns 1
     install["Install RSipe (button)"]
     note["Puts RSipe on your home screen. No app store needed."]
-    already["Already installed? Open RSipe (link)"]
+    already["Already installed? Open RSipe (outlined button)"]
 ```
 
 After the install, "Open RSipe" (a link to `/app/`) takes the place of the button, the note and the "Already installed?" line.
@@ -56,7 +65,7 @@ block-beta
     step1["1. Tap the menu button (three dots) of your browser."]
     step2["2. Tap Add app to Home screen, Install app or Install and create shortcut. Not Create shortcut. In Firefox it is under More."]
     note["An icon with a small browser logo is only a shortcut: it opens a browser tab with the address bar. In Chrome, an Install button shows here instead."]
-    already["Already installed? Open RSipe (link)"]
+    already["Already installed? Open RSipe (outlined button)"]
 ```
 
 iPhone and iPad, in Safari:
@@ -80,8 +89,8 @@ A PC, and any browser without JavaScript:
 block-beta
     columns 1
     open["Open RSipe (button, a link to /app/)"]
-    note["On a computer, RSipe runs in your browser."]
-    hint["To put RSipe on your phone, open rsipe.com on your phone."]
+    note["On a computer, RSipe just runs in your browser."]
+    hint["Want it on your phone? Open rsipe.com on your phone."]
 ```
 
 ## How the view is picked
@@ -180,7 +189,7 @@ These are cases from `Root_ShowsTheBrowsersLanguage` in `tests/RSipe.App.Tests/L
 
 ## Colours and accessibility
 
-The colours are those of the look "Calm", light or dark as the device asks (`prefers-color-scheme`); both palettes are variables at the top of `css/landing.css`. The name next to the logo is blue, the palette's `--brand` (`#1b5cc8` light, `#5b9dff` dark), not the `--accent` of links. `LandingStyleTests` calculates that every text pair has a contrast of at least 4.5:1 in both. See [Theme](theme.md). Links and buttons get a 3 px focus ring in the text colour and are at least 44 px high. A long press on a button selects no text and paints no grey tap box (`user-select`, `-webkit-tap-highlight-color` and `-webkit-touch-callout` on `.button`, as in the app: [record 1](../decisions/20261214-long-press.md#1-what-does-a-long-press-on-a-button-do)); Chrome and Firefox keep their menu on the "Open RSipe" link (CSS cannot stop it; the app's `app.js` does, the install page has no such script). The steps are an ordered list, and an icon next to a word is labelled for screen readers. Sizes are in `rem`, and a long word wraps, so the page still fits at 320 px wide and at 200% text size.
+The colours are those of the look "Calm", light or dark as the device asks (`prefers-color-scheme`); both palettes are variables at the top of `css/landing.css`. The name next to the logo is blue, the palette's `--brand` (`#1b5cc8` light, `#5b9dff` dark), not the `--accent` of the outlined button. `LandingStyleTests` calculates that every text pair has a contrast of at least 4.5:1 in both, and that the outlined button's text (4.5:1) and edge (3:1) keep theirs. See [Theme](theme.md). Buttons get a 3 px focus ring in the text colour and are at least 44 px high, and a hover look applies only where a hover exists (`@media (hover: hover)`), so it does not stick after a tap on a touch screen. A long press on a button selects no text and paints no grey tap box (`user-select`, `-webkit-tap-highlight-color` and `-webkit-touch-callout` on `.button`, as in the app: [record 1](../decisions/20261214-long-press.md#1-what-does-a-long-press-on-a-button-do)); Chrome and Firefox keep their menu on the "Open RSipe" link (CSS cannot stop it; the app's `app.js` does, the install page has no such script). The steps are an ordered list, and an icon next to a word is labelled for screen readers. Sizes are in `rem`, and a long word wraps, so the page still fits at 320 px wide and at 200% text size.
 
 ## Files
 

@@ -39,7 +39,7 @@ The old record keeps its text. A record that only builds on another has no mark.
 | [20261206-access-and-accounts.md](20261206-access-and-accounts.md) | Email-code login, who invites, the mail service, who sees which recipe, read-only share links, the words the share page and the app share, asking again who is signed in |
 | [20261206-delivery-and-ci.md](20261206-delivery-and-ci.md) | How a release reaches the server, CI, build minutes, the .NET SDK |
 | [20261206-hosting.md](20261206-hosting.md) | Where the app runs, Cloudflare, Apache, the domain, the landing and down page, the socket, what the app's service may see and use, request and release size |
-| [20261207-install-page.md](20261207-install-page.md) | The install page: what it shows, colours, iPad steps, device test, the app's install banner |
+| [20261207-install-page.md](20261207-install-page.md) | The install page and the landing page: what they show, colours, iPad steps, device test, the app's install banner, the landing page's words, list of features and pictures |
 | [20261207-code-standards-and-tests.md](20261207-code-standards-and-tests.md) | Code standards, code comments, the tests' database and files |
 | [20261207-language.md](20261207-language.md) | Dutch and English, the Settings page, the language of a recipe |
 | [20261207-logging-and-monitoring.md](20261207-logging-and-monitoring.md) | Logs, traces, alerts, OpenObserve's ports, share codes in Apache's log |
@@ -48,7 +48,7 @@ The old record keeps its text. A record that only builds on another has no mark.
 | [20261208-cooking-mode.md](20261208-cooking-mode.md) | Cooking mode, full screen and swipe |
 | [20261208-database-backups.md](20261208-database-backups.md) | Copy before each migration, nightly copies off the server and their encryption, the database before go-live |
 | [20261208-import-and-units.md](20261208-import-and-units.md) | Recipe import, units, British units |
-| [20261215-photo-import.md](20261215-photo-import.md) | Photo import, Import page |
+| [20261215-photo-import.md](20261215-photo-import.md) | Photo import, the Import page and its tab order |
 | [20261208-ingredients-in-steps.md](20261208-ingredients-in-steps.md) | Ingredient names and amounts in steps, the missing-ingredients list |
 | [20261208-light-mode.md](20261208-light-mode.md) | Light and dark theme |
 | [20261208-printing.md](20261208-printing.md) | The printed recipe |
@@ -85,7 +85,7 @@ The old record keeps its text. A record that only builds on another has no mark.
 | [20261222-app-style.md](20261222-app-style.md) | Looks, accent, text size, buttons, pull, audit points, which places are blue |
 | [20261222-ci-runs.md](20261222-ci-runs.md) | What a CI run checks, the deploy runner |
 | [20261222-copy-a-recipe.md](20261222-copy-a-recipe.md) | Copying another member's recipe: which recipes, the variations, the photo, the "Based on" line |
-| [20261222-join-requests.md](20261222-join-requests.md) | Join requests: where the form stands, the list email, the admin's switch, how long a request is kept, the notification's words |
+| [20261222-join-requests.md](20261222-join-requests.md) | Join requests: where the form stands, the check question on it, the list email, the admin's switch, how long a request is kept, the notification's words |
 | [20261222-main-navigation.md](20261222-main-navigation.md) | Bottom or top bar |
 | [20261222-personal-notes.md](20261222-personal-notes.md) | Personal notes on recipes: who reads them, one note, where they show, offline, deletion |
 | [20261222-public-repository.md](20261222-public-repository.md) | Why the repo is public, its licence, its history, the server details left out, what protects `main` |

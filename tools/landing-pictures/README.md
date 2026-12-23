@@ -2,25 +2,14 @@
 
 Takes the 18 pictures of the page at `/` (9 per language) from the real app, in the installed Google Chrome: in the dark theme, and the start screen once more in light. It fills an empty database with made-up recipes and members, and writes WebP files into `src/RSipe.App/wwwroot/img/landing/`. The pictures are committed; CI does not run this.
 
-Take them again when the app looks different. Start the app on a **new** database (a second run on the same one fails), in Git Bash from the repo folder:
+Take them again when the app looks different, in Git Bash from the repo folder:
 
 ```bash
-scratch="$(cygpath -m "$(mktemp -d)")"
-export ConnectionStrings__RSipe="Data Source=$scratch/rsipe.db" Photos__Folder="$scratch/photos" ASPNETCORE_ENVIRONMENT=Development
-dotnet tool restore
-dotnet ef database update --project src/RSipe.DAL --startup-project src/RSipe.App
-dotnet run --project src/RSipe.App -c Release --no-launch-profile --urls http://127.0.0.1:5199
+node tools/landing-pictures/take-pictures.mjs
 ```
 
-Then, in a second window:
+One command does the whole run: it installs the packages when they are missing (`npm ci`), makes a new database in a temp folder, starts the app on a free port, takes the pictures, then stops the app by its PID with its whole process tree and deletes the folder, also after an error. It takes no address: it writes only to the app it starts itself, never to a server that others use. It needs the .NET SDK and runs `dotnet tool restore` and `dotnet ef database update` itself.
 
-```bash
-cd tools/landing-pictures
-npm ci
-node take-pictures.mjs http://127.0.0.1:5199
-```
-
-- **Only a local app:** the script writes members and recipes, so it refuses any other address.
 - **It stops** when a photo is missing from a picture. It uses the app's class names, so a change of the layout can need a change here.
 - **Look at each picture** after a run, and check the `alt` texts in `index.html` and `index.nl.html` against them. `LandingPictureTests` checks the sizes.
 
