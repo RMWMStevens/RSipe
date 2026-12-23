@@ -33,6 +33,16 @@ def make_wiki(root):
     subprocess.run(["git", "init", "--quiet", str(root)], check=True)
 
 
+def commit_all(root):
+    """Commit every file, so git rm can remove them: a fresh clone has no untracked files."""
+    subprocess.run(["git", "-C", str(root), "add", "-A"], check=True)
+    subprocess.run(
+        ["git", "-C", str(root), "-c", "user.name=Test", "-c", "user.email=test@example.test",
+         "commit", "--quiet", "-m", "seed"],
+        check=True,
+    )
+
+
 def commit_count(root):
     result = subprocess.run(
         ["git", "-C", str(root), "rev-list", "--count", "HEAD"],
@@ -185,9 +195,13 @@ class SyncTests(unittest.TestCase):
             make_wiki(wiki_dir)
             (wiki_dir / "OldPage.md").write_bytes(b"# Old\n")
             (wiki_dir / "Home.md").write_bytes(b"hand edit\n")
+            (wiki_dir / "sub").mkdir()
+            (wiki_dir / "sub" / "OldSub.md").write_bytes(b"# Old sub\n")
+            commit_all(wiki_dir)
 
             self.assertTrue(wiki.sync(repo, wiki_dir, SLUG))
             self.assertFalse((wiki_dir / "OldPage.md").exists())
+            self.assertFalse((wiki_dir / "sub" / "OldSub.md").exists())
             home = (wiki_dir / "Home.md").read_text(encoding="utf-8")
             self.assertNotIn("hand edit", home)
             self.assertIn("# Example", home)

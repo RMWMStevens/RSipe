@@ -10,9 +10,10 @@ relative link points at the file on GitHub (blob/main), an image at the raw file
 Absolute links and anchor-only links stay as they are. Fenced code blocks are
 never rewritten.
 
-sync writes the generated pages into a clone of the wiki repository, deletes
-files at its root that have no source, and commits only when something changed.
-The workflow clones, runs sync and pushes; this script never touches the network.
+sync brings a clone of the wiki repository in line with the docs: it removes
+every tracked file, writes the generated pages, and commits only when something
+changed. The workflow clones, runs sync and pushes; this script never touches
+the network.
 """
 
 import argparse
@@ -44,9 +45,7 @@ def fail(message):
 
 
 def page_name(rel):
-    """The wiki page name of a source file, as a repo-relative PurePosixPath."""
-    if rel == PurePosixPath("README.md"):
-        return "Home"
+    """The wiki page name of a file under docs/, from its path under docs/."""
     under = rel.relative_to("docs")
     return str(under.with_suffix("")).replace("/", "-")
 
@@ -168,36 +167,32 @@ def generate(repo, slug):
     return pages
 
 
+def git(wiki, *args):
+    """Run git in the wiki clone and return its stdout."""
+    result = subprocess.run(
+        ["git", "-C", str(wiki), *args], check=True, capture_output=True, text=True
+    )
+    return result.stdout
+
+
 def sync(repo, wiki, slug):
     """Bring the wiki clone in line with the docs. Returns True when it committed."""
     pages = generate(repo, slug)
-    written = 0
-    deleted = 0
+    # git rm takes tracked files only, in subfolders too; a fresh clone has no untracked files.
+    git(wiki, "rm", "-r", "--quiet", "--ignore-unmatch", ".")
     for filename, content in pages.items():
-        target = wiki / filename
-        if not target.is_file() or target.read_bytes() != content.encode("utf-8"):
-            target.write_bytes(content.encode("utf-8"))
-            written += 1
-            print(f"wrote {filename}")
-    for entry in sorted(wiki.iterdir()):
-        if entry.is_file() and entry.name not in pages and entry.name != ".git":
-            entry.unlink()
-            deleted += 1
-            print(f"deleted {entry.name} (no source)")
-    if not written and not deleted:
+        (wiki / filename).write_bytes(content.encode("utf-8"))
+    git(wiki, "add", "-A")
+    if not git(wiki, "status", "--porcelain"):
         print("the wiki already matches the docs; nothing to commit")
         return False
-    subprocess.run(["git", "-C", str(wiki), "add", "-A"], check=True)
-    subprocess.run(
-        [
-            "git", "-C", str(wiki),
-            "-c", f"user.name={COMMIT_NAME}",
-            "-c", f"user.email={COMMIT_EMAIL}",
-            "commit", "--quiet", "-m", "Update the wiki from the docs",
-        ],
-        check=True,
+    git(
+        wiki,
+        "-c", f"user.name={COMMIT_NAME}",
+        "-c", f"user.email={COMMIT_EMAIL}",
+        "commit", "--quiet", "-m", "Update the wiki from the docs",
     )
-    print(f"committed: {written} pages written, {deleted} deleted")
+    print(f"committed: {len(pages)} pages")
     return True
 
 
