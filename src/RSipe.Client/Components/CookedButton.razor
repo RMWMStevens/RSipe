@@ -65,7 +65,7 @@
                                     <input type="radio" name="@RadioName" checked="@(day == _day)" aria-label="@DayLabel(day)"
                                            data-sheet-focus="@(day == _day ? "" : null)" @onchange="() => _day = day" />
                                     <span aria-hidden="true">@WeekText.Weekday(day)</span>
-                                    <b aria-hidden="true">@day.DayNumber</b>
+                                    <b aria-hidden="true">@day.Day</b>
                                 </label>
                             }
                         </div>

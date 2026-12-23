@@ -71,6 +71,8 @@ public sealed class CookedMarkupTests
 
         Assert.Contains("@Words[\"WhoAte\"]", button, StringComparison.Ordinal);
         Assert.Contains("Enumerable.Range(0, CookedRules.PickDays)", button, StringComparison.Ordinal);
+        // The day buttons show the day of the month, as the meal form does, not the count of days since year 1.
+        Assert.Contains("<b aria-hidden=\"true\">@day.Day</b>", button, StringComparison.Ordinal);
         Assert.Contains("@Words[\"KeptLine\"]", button, StringComparison.Ordinal);
         // A person whose switch is off is named, not offered as a box.
         Assert.Contains("@Words[\"NotKept\", person.Name]", button, StringComparison.Ordinal);
