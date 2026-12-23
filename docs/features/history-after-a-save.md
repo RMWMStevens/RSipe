@@ -58,6 +58,10 @@ flowchart TD
 
 The form of a contributed variation (`ContributedVariationPage`) is one entry on the recipe. After a save the recipe is shown with the new variation picked, in place of the form: `ReplaceRecipeAsync` goes back one entry when the entry before is that recipe, then replaces the entry with the recipe at `?variation=`. The history holds the recipe once, and Back leaves it.
 
+## A restored version
+
+The [recipe history](recipe-history.md) is two entries on the recipe: History, then a version. After a restore the recipe is shown in their place: `LeaveVersionAsync` goes back one entry when the entry before is that History page, then goes back to the recipe, or replaces the entry with it. So Back from the recipe does not show the history again.
+
 ## Import
 
 After an import from a link or text the new recipe page replaces the Import page, so Back from it goes to the page before Import (`BackOrReplace("recipes/new")`: back when the entry before is the New recipe page, else replace). Import opened by its address has no such entry, and is replaced.

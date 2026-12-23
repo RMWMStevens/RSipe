@@ -35,7 +35,7 @@ These are cases from `tests/RSipe.Lib.Tests/Globalization/AppCulturesTests.cs`. 
 
 ### Days without time zone data
 
-The client also ships without .NET's time zone data (`InvariantTimezone`), so .NET's local time in the browser is UTC, without an error. The browser names a day on the device's clock: `rsipe.today()` and `rsipe.localDay(milliseconds)` in `js/app.js`, through `BrowserToday`. A moment uses its own offset, so summer and winter time are right. `ClientLocalTimeTests` reads the `.cs` and `.razor` files of `RSipe.Client` and `RSipe.Lib` and fails on a call for .NET's local time. The server keeps its time zone data: the [freezer reminder](freezer-reminders.md) needs `Europe/Amsterdam`.
+The client also ships without .NET's time zone data (`InvariantTimezone`), so .NET's local time in the browser is UTC, without an error. The browser names a day on the device's clock: `rsipe.today()` and `rsipe.localDay(milliseconds)` in `js/app.js`, through `BrowserToday`, and the time of day with `rsipe.localMinutes(milliseconds)` ([Recipe history](recipe-history.md)). A moment uses its own offset, so summer and winter time are right. `ClientLocalTimeTests` reads the `.cs` and `.razor` files of `RSipe.Client` and `RSipe.Lib` and fails on a call for .NET's local time. The server keeps its time zone data: the [freezer reminder](freezer-reminders.md) needs `Europe/Amsterdam`.
 
 ## On the landing page
 
