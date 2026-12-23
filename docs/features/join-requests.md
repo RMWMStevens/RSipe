@@ -99,7 +99,7 @@ erDiagram
         string Name
         string Email UK
         string Note
-        string Knows "the check question, empty before it existed"
+        string Knows "the check question, null before it existed"
         int Language
         datetime CreatedAt
         datetime ToldAt "empty until the admin was told"
