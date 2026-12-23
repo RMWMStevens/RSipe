@@ -1,6 +1,6 @@
 # Wiki
 
-The GitHub wiki of RSipe is generated from `README.md` and `docs/` and follows them on every push to `main`. No page is written by hand in the wiki: the docs are written once, in the repository ([record 1 of Wiki from the docs](../decisions/20261223-wiki-from-docs.md#1-does-the-wiki-hold-pages-written-by-hand)).
+The GitHub wiki of RSipe is generated from `README.md` and `docs/` and follows them on each push to `main` that changes them. No page is written by hand in the wiki: the docs are written once, in the repository ([record 1 of Wiki from the docs](../decisions/20261223-wiki-from-docs.md#1-does-the-wiki-hold-pages-written-by-hand)).
 
 ## How it works
 
