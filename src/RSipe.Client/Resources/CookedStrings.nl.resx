@@ -34,7 +34,7 @@
     <value>Gisteren</value>
   </data>
   <data name="NoneTicked" xml:space="preserve">
-    <value>Vink tenminste één persoon aan.</value>
+    <value>Vink minstens één persoon aan.</value>
   </data>
   <data name="NotKept" xml:space="preserve">
     <value>{0} bewaart niet wat diegene heeft gegeten.</value>
@@ -61,12 +61,12 @@
     <value>Dit recept of deze persoon bestaat niet meer.</value>
   </data>
   <data name="NotBack" xml:space="preserve">
-    <value>Ongedaan maken lukte niet.</value>
+    <value>Herstellen lukte niet.</value>
   </data>
   <data name="RememberLabel" xml:space="preserve">
     <value>Onthoud wat ik heb gegeten</value>
   </data>
   <data name="RememberHelp" xml:space="preserve">
-    <value>Aan: "Gekookt" bewaart het recept en de dag 12 maanden, alleen om te suggereren wat je al lang niet heb gegeten. Uit: wat over je bewaard werd, is verwijderd, en niemand kan jou markeren.</value>
+    <value>Aan: "Gekookt" bewaart het recept en de dag 12 maanden, alleen om te suggereren wat je al lang niet hebt gegeten. Uit: wat over je bewaard werd, is verwijderd, en niemand kan jou markeren.</value>
   </data>
 </root>
