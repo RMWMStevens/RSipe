@@ -27,6 +27,7 @@ flowchart LR
 | Recipe page: "Add to week plan" | What was added | Open |
 | Recipe page: "Add to my recipes" | Added or removed | |
 | Recipe page: the [rating](ratings.md) sheet | "Your rating is saved." or "Your rating is removed." | Undo after a removal |
+| Recipe page, cooking mode and week page: "Cooked" | "Marked as cooked for 1 person." or "for {n} people." | Undo, when the save added rows |
 | Week page: add to the shopping list | How many recipes, and the days | Open |
 | Week page: "+" on a day | What was added | |
 | Week page: "Remove meal" | "{name} removed." | Undo (not when the recipe is not available) |
@@ -44,6 +45,8 @@ flowchart LR
 **Shopping list.** `ShoppingList.Remove` returns what it took: the pick, its place and, after the last recipe, the moved staples. `Restore` puts them back. It does nothing when the recipe was added again meanwhile, and nothing when the list holds 20 recipes by then ([record 2](../decisions/20261222-short-messages.md#2-does-a-message-offer-undo-after-a-removal)). `ShoppingStore.Restored` makes an open list page show the recipe.
 
 **Ratings.** Undo saves the removed stars again ([Ratings](ratings.md#what-the-user-sees)). When the call fails, the message says "Your rating was not put back." with "Try again".
+
+**Cooked.** Undo removes exactly the rows the save added (`DELETE /api/v1/recipes/{id}/cooked?rows=...`); rows already gone change nothing, and only rows of the recipe that belong to the caller or an accepted groupmate go ([Cooked meals](cooked-meals.md)). When the call fails, the message says "Undoing did not work." with "Try again".
 
 ## Files
 
