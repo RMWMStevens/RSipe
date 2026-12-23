@@ -26,20 +26,18 @@ public sealed partial class FallbackPageTests
         // --brand colours the name next to the logo. app.css sets no --brand, so its value is checked here, not against the app.
         Assert.Equal(dark ? "#5b9dff" : "#1b5cc8", page["brand"]);
         Assert.All(page.Where(pair => pair.Key != "brand"), pair => Assert.Equal(app[pair.Key], pair.Value));
-        Assert.Equal(["accent", "bg", "brand", "fill", "focus", "lift", "muted", "on-accent", "panel", "text"], page.Keys.Order(StringComparer.Ordinal));
+        Assert.Equal(["bg", "brand", "fill", "focus", "lift", "muted", "on-accent", "panel", "text"], page.Keys.Order(StringComparer.Ordinal));
     }
 
     [Theory]
     [InlineData(false, "text", "panel", 4.5)]
     [InlineData(false, "muted", "panel", 4.5)]
-    [InlineData(false, "accent", "panel", 4.5)]
     [InlineData(false, "brand", "panel", 4.5)]
     [InlineData(false, "on-accent", "fill", 4.5)]
     [InlineData(false, "fill", "panel", 3)]
     [InlineData(false, "focus", "panel", 3)]
     [InlineData(true, "text", "panel", 4.5)]
     [InlineData(true, "muted", "panel", 4.5)]
-    [InlineData(true, "accent", "panel", 4.5)]
     [InlineData(true, "brand", "panel", 4.5)]
     [InlineData(true, "on-accent", "fill", 4.5)]
     [InlineData(true, "fill", "panel", 3)]
