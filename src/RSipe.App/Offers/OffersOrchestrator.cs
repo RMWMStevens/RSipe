@@ -23,8 +23,9 @@ public sealed class OffersOrchestrator(
     TimeProvider clock,
     ILogger<OffersOrchestrator> logger)
 {
-    /// <summary>The page: the pick, every chain, and the recipes with a main ingredient on offer, most euros off first.</summary>
-    public async Task<OffersPageResponse> PageAsync(int me, EatingPick? pick, CancellationToken cancellationToken)
+    /// <summary>The page: the pick, every chain, and the recipes with a main ingredient on offer, most euros off first.
+    /// Null for a pick the caller may not make (the member left the group): the endpoint answers 404, as the recipe list does.</summary>
+    public async Task<OffersPageResponse?> PageAsync(int me, EatingPick? pick, CancellationToken cancellationToken)
     {
         var picked = await PickedAsync(me, cancellationToken);
         var chains = StoreChainList.All.Select(chain => new OfferChainInfo(chain.Key, chain.Name, logos.IsAvailable(chain.Key), chain.Flag)).ToArray();
@@ -33,7 +34,12 @@ public sealed class OffersOrchestrator(
             return new OffersPageResponse(picked, chains, [], [], Fresh(picked));
         }
 
-        var list = await recipes.ListAsync(me, RecipeQuery.Home, pick, cancellationToken) ?? [];
+        var list = await recipes.ListAsync(me, RecipeQuery.Home, pick, cancellationToken);
+        if (list is null)
+        {
+            return null;
+        }
+
         var candidates = list.Where(recipe => !recipe.IsDraft && !recipe.BreaksRules).ToArray();
         var sums = await SumsAsync(candidates.Select(recipe => recipe.Id).ToArray(), picked, cancellationToken);
         var cards = candidates

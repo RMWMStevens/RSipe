@@ -40,7 +40,10 @@ public static class OffersEndpoints
             return Invalid(loggers, "eating pick");
         }
 
-        return TypedResults.Json(await offers.PageAsync(Members.Id(context.User), pick, cancellationToken), RSipeJsonContext.Default.OffersPageResponse);
+        // A pick the caller may not make answers 404, as the recipe list does, so the client fits the pick and asks again.
+        return await offers.PageAsync(Members.Id(context.User), pick, cancellationToken) is { } page
+            ? TypedResults.Json(page, RSipeJsonContext.Default.OffersPageResponse)
+            : TypedResults.NotFound();
     }
 
     private static async Task<IResult> ReadPickAsync(HttpContext context, OffersOrchestrator offers, CancellationToken cancellationToken)

@@ -7,6 +7,7 @@ using RSipe.App.Tests.Support;
 using RSipe.Lib;
 using RSipe.Lib.Accounts;
 using RSipe.Lib.Food;
+using RSipe.Lib.Groups;
 using RSipe.Lib.Ingredients;
 using RSipe.Lib.Offers;
 using RSipe.Lib.Recipes;
@@ -106,6 +107,16 @@ public sealed class OffersApiTests : IAsyncLifetime
         Assert.Empty(page.Recipes);
         Assert.Equal(16, page.Chains.Length);
         Assert.False(page.Fresh);
+    }
+
+    [Fact]
+    public async Task Page_AnEatingPickTheMemberMayNotMake_Gets404()
+    {
+        await PutPickAsync(StoreChains.Jumbo);
+
+        var answer = await _mia.GetAsync(OfferPaths.Base + EatingPick.AddTo("", EatingPick.Group(999999)), Token);
+
+        Assert.Equal(HttpStatusCode.NotFound, answer.StatusCode);
     }
 
     [Fact]
