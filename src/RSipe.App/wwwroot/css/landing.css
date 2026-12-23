@@ -122,6 +122,11 @@ header {
     text-align: center;
 }
 
+/* The name next to the logo is blue, the accent of this page's Calm palette. */
+header h1 {
+    color: var(--accent);
+}
+
 /* The logo above the name. It is decorative. */
 .logo {
     width: 5rem;

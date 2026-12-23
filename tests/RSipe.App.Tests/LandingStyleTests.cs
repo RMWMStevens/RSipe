@@ -46,6 +46,15 @@ public sealed class LandingStyleTests(AppFactory factory) : IClassFixture<AppFac
         Assert.True(ratio >= 4.5, Invariant($"--{foreground} on --{background}, dark {dark}: {ratio:0.00}:1, needs 4.5:1"));
     }
 
+    // The name next to the logo is blue: the accent of the page's Calm palette, whose contrast the pairs above check.
+    [Fact]
+    public async Task Name_NextToTheLogo_UsesTheAccent()
+    {
+        var css = await StylesheetAsync();
+
+        Assert.Matches(@"(?m)^header h1 \{\s*color: var\(--accent\);", css);
+    }
+
     [Fact]
     public async Task Stylesheet_SetsTheSameVariablesInBothPalettes()
     {

@@ -23,17 +23,19 @@ public sealed partial class FallbackPageTests
         var page = PagePalette(dark);
 
         Assert.All(page, variable => Assert.Equal(app[variable.Key], variable.Value));
-        Assert.Equal(["bg", "fill", "focus", "lift", "muted", "on-accent", "panel", "text"], page.Keys.Order(StringComparer.Ordinal));
+        Assert.Equal(["accent", "bg", "fill", "focus", "lift", "muted", "on-accent", "panel", "text"], page.Keys.Order(StringComparer.Ordinal));
     }
 
     [Theory]
     [InlineData(false, "text", "panel", 4.5)]
     [InlineData(false, "muted", "panel", 4.5)]
+    [InlineData(false, "accent", "panel", 4.5)]
     [InlineData(false, "on-accent", "fill", 4.5)]
     [InlineData(false, "fill", "panel", 3)]
     [InlineData(false, "focus", "panel", 3)]
     [InlineData(true, "text", "panel", 4.5)]
     [InlineData(true, "muted", "panel", 4.5)]
+    [InlineData(true, "accent", "panel", 4.5)]
     [InlineData(true, "on-accent", "fill", 4.5)]
     [InlineData(true, "fill", "panel", 3)]
     [InlineData(true, "focus", "panel", 3)]
@@ -44,6 +46,13 @@ public sealed partial class FallbackPageTests
         var ratio = ThemeTests.Contrast(ThemeTests.Rgb(page[front]), ThemeTests.Rgb(page[back]));
 
         Assert.True(ratio >= least, $"--{front} on --{back} is {ratio:F2}:1, under {least}:1");
+    }
+
+    // The name next to the logo is blue: the accent, whose contrast on the panel the pairs above check.
+    [Fact]
+    public void Name_NextToTheLogo_UsesTheAccent()
+    {
+        Assert.Matches(@"h1 \{[^}]*color: var\(--accent\);", Page);
     }
 
     [Fact]
