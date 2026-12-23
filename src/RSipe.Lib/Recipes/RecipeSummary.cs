@@ -16,7 +16,7 @@ namespace RSipe.Lib.Recipes;
 /// <param name="Language">The language the recipe is written in (<c>nl</c> or <c>en</c>), or null when it is not known or is neither.</param>
 /// <param name="TranslatedName">The name in the other language, made by machine, or null.</param>
 /// <param name="Version">The recipe's version on the server: it grows with each save. It tells the device whether its offline copy is old. It is not in the copy of the list kept on the device (<see cref="RecipeListText"/>): 0 there.</param>
-/// <param name="ContentStamp">Grows with each photo change and each contributed variation change, which leave <paramref name="Version"/> alone. With the version it tells the device whether its offline copy is old. 0 in the copy of the list kept on the device, as the version is.</param>
+/// <param name="ContentStamp">Grows with each photo, contributed variation and translation change, which leave <paramref name="Version"/> alone. With the version it tells the device whether its offline copy is old. 0 in the copy of the list kept on the device, as the version is.</param>
 /// <param name="DishPhotoName">The name of the recipe page's photo (the dish photo), or null. It can differ from <paramref name="PhotoName"/>, which is the box photo for a product recipe.</param>
 /// <param name="DishPhotoWidth">The dish photo's width in pixels, 0 with no dish photo. With the height it gives the recipe page the photo's place before the recipe has loaded.</param>
 /// <param name="DishPhotoHeight">The dish photo's height in pixels, 0 with no dish photo.</param>

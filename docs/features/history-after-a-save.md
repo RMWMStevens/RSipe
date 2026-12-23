@@ -62,7 +62,7 @@ The form of a contributed variation (`ContributedVariationPage`) is one entry on
 
 ## Translation corrections
 
-The [correction page](translation-corrections.md) is one entry on the recipe, opened by "Improve" under a translated recipe or by the menu row "Translation". Its address keeps the recipe page's query (`?variation=`, `from=find`), so the way back is the same page. After Save, and after a Save with nothing changed, `BackOrReplace` goes back one entry when the entry before is that recipe (the "Improve" link), else replaces the page with it (the menu row, which takes the recipe's place in the history).
+The [correction page](translation-corrections.md) is one entry on the recipe, opened by "Improve" under a translated recipe or by the menu row "Translation". Its address keeps the recipe page's query (`?variation=`, `from=find`), so the way back is the same page. Both ways in leave the recipe as the entry before (the menu row takes the place of the open menu's own entry), so after Save, and after a Save with nothing changed, `BackOrReplace` goes back one entry. A page opened by its address has no such entry and is replaced with the recipe.
 
 ## Import
 

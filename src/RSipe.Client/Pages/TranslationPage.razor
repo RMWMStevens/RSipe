@@ -75,7 +75,7 @@ else
                 {
                     <p class="note translation-by">
                         <span>@Text["TranslationImprovedBy", RecipeText.Author(Text, model.Field.CorrectedBy)]</span>
-                        <button type="button" class="link-button" aria-label="@Text["Named", Text["TranslationUseMachine"], Label(kind, model.Field.Key)]" @onclick="() => model.Text = machine">@Text["TranslationUseMachine"]</button>
+                        <button type="button" class="link-button" aria-label="@Text["Named", Text["TranslationUseMachine"], Label(kind, model.Field.Key)]" aria-describedby="@(model.Id)-original" @onclick="() => model.Text = machine">@Text["TranslationUseMachine"]</button>
                     </p>
                 }
                 <FieldError Id="@(model.Id + "-error")" Message="@ErrorFor(model.Id)" Announce="true" />
