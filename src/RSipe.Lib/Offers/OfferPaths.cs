@@ -5,9 +5,6 @@ public static class OfferPaths
 {
     public const string Base = "/api/v1/offers";
 
-    /// <summary>The page size the source is asked for; a full page means there is a next one.</summary>
-    public const int PageSize = 100;
-
     /// <summary>The member's pick of chains: read with GET, saved with PUT.</summary>
     public const string Stores = Base + "/stores";
 

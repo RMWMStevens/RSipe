@@ -147,7 +147,7 @@ public sealed class OffersFetchService(
             }
 
             rows.AddRange(answer.Rows);
-            if (answer.Rows.Count < OfferPaths.PageSize)
+            if (answer.Rows.Count < IOfferSource.PageSize)
             {
                 return rows;
             }

@@ -21,7 +21,7 @@ public sealed class PrijsProfeetSource(HttpClient http, IOptions<PrijsProfeetOpt
     public async Task<OfferPageAnswer> GetPageAsync(string chainKey, int page, CancellationToken cancellationToken)
     {
         var settings = options.Value;
-        var address = new Uri(new Uri(settings.BaseAddress), $"/api/v1/products/promotional/all?retailer={Uri.EscapeDataString(chainKey)}&page={page}&page_size=100");
+        var address = new Uri(new Uri(settings.BaseAddress), $"/api/v1/products/promotional/all?retailer={Uri.EscapeDataString(chainKey)}&page={page}&page_size={IOfferSource.PageSize}");
         try
         {
             using var timeout = TimeoutFor(settings, cancellationToken);
@@ -110,8 +110,13 @@ public sealed class PrijsProfeetSource(HttpClient http, IOptions<PrijsProfeetOpt
             Text(element, "quantity"),
             Text(element, "unified_category"),
             Date(element, "valid_from"),
-            Date(element, "valid_until"));
+            Estimated(element) ? null : Date(element, "valid_until"));
     }
+
+    // The API sets valid_until_estimated when the end date is its own guess: the page then leaves the last day out.
+    private static bool Estimated(JsonElement element) =>
+        element.TryGetProperty("valid_until_estimated", out var value)
+        && value.ValueKind == JsonValueKind.True;
 
     private static string? Text(JsonElement element, string name)
     {
@@ -197,8 +202,8 @@ public sealed class PrijsProfeetSource(HttpClient http, IOptions<PrijsProfeetOpt
         return null;
     }
 
-    // Reads at most maxBytes; a longer answer is refused, not cut.
-    private static async Task<byte[]?> ReadAsync(HttpResponseMessage response, int maxBytes, CancellationToken cancellationToken)
+    // Reads at most maxBytes; a longer answer is refused, not cut. Shared with the logo download.
+    internal static async Task<byte[]?> ReadAsync(HttpResponseMessage response, int maxBytes, CancellationToken cancellationToken)
     {
         if (response.Content.Headers.ContentLength > maxBytes)
         {

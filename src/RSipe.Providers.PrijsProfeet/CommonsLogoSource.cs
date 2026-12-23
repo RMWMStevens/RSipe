@@ -6,7 +6,7 @@ using RSipe.Lib.Offers;
 namespace RSipe.Providers.PrijsProfeet;
 
 /// <summary>
-/// Downloads a store's logo file from Wikimedia Commons, by its file name, through Common's FilePath address.
+/// Downloads a store's logo file from Wikimedia Commons, by its file name, through Commons' FilePath address.
 /// FilePath answers with a redirect to the file itself, so redirects are followed here, and the address they end
 /// on is checked: https on a Wikimedia host, nothing else. The caller checks the bytes against the hash it keeps.
 /// </summary>
@@ -45,7 +45,7 @@ public sealed class CommonsLogoSource(HttpClient http, IOptions<PrijsProfeetOpti
                 return LogoAnswer.Failed;
             }
 
-            var bytes = await ReadAsync(response, LogoMaxBytes, timeout.Token);
+            var bytes = await PrijsProfeetSource.ReadAsync(response, LogoMaxBytes, timeout.Token);
             return bytes is null ? LogoAnswer.Failed : new LogoAnswer(LogoStatus.Ok, bytes, null);
         }
         catch (Exception exception) when (exception is HttpRequestException or IOException or InvalidDataException or TaskCanceledException or OperationCanceledException && !cancellationToken.IsCancellationRequested)
@@ -53,30 +53,5 @@ public sealed class CommonsLogoSource(HttpClient http, IOptions<PrijsProfeetOpti
             logger.LogWarning("Wikimedia Commons could not be reached: {Error}", exception.GetType().Name);
             return LogoAnswer.Failed;
         }
-    }
-
-    // Reads at most maxBytes; a longer answer is refused, not cut.
-    private static async Task<byte[]?> ReadAsync(HttpResponseMessage response, int maxBytes, CancellationToken cancellationToken)
-    {
-        if (response.Content.Headers.ContentLength > maxBytes)
-        {
-            return null;
-        }
-
-        await using var stream = await response.Content.ReadAsStreamAsync(cancellationToken);
-        using var buffer = new MemoryStream();
-        var chunk = new byte[16 * 1024];
-        int read;
-        while ((read = await stream.ReadAsync(chunk, cancellationToken)) > 0)
-        {
-            if (buffer.Length + read > maxBytes)
-            {
-                return null;
-            }
-
-            await buffer.WriteAsync(chunk.AsMemory(0, read), cancellationToken);
-        }
-
-        return buffer.ToArray();
     }
 }

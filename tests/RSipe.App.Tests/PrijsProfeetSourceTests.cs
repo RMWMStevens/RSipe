@@ -59,6 +59,20 @@ public sealed class PrijsProfeetSourceTests
         Assert.Null(answer.Rows[1].ValidFrom);
         Assert.Contains("retailer=jumbo", seen![0].RequestUri!.Query);
         Assert.Contains("page=3", seen[0].RequestUri!.Query);
+        Assert.Contains($"page_size={IOfferSource.PageSize}", seen[0].RequestUri!.Query);
+    }
+
+    [Fact]
+    public async Task GetPage_AnEstimatedEndDate_LeavesTheLastDayOut()
+    {
+        var body = Page.Replace("\"valid_until\":\"2026-12-14\"", "\"valid_until\":\"2026-12-14\",\"valid_until_estimated\":true");
+        var source = Source(_ => Json(body));
+
+        var answer = await source.GetPageAsync("jumbo", 1, Token);
+
+        Assert.Equal(OfferPageStatus.Ok, answer.Status);
+        Assert.Null(answer.Rows[0].ValidUntil);
+        Assert.Equal(new DateOnly(2026, 12, 7), answer.Rows[0].ValidFrom);
     }
 
     [Fact]

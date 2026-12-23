@@ -6,6 +6,9 @@ namespace RSipe.Lib.Offers;
 /// </summary>
 public interface IOfferSource
 {
+    /// <summary>The page size the source is asked for; the fetch loop divides the answer's total by it for the page count.</summary>
+    const int PageSize = 100;
+
     /// <summary>
     /// Asks for one page of the chain's running offers. <see cref="OfferPageAnswer.FilterIgnored"/> is true when the
     /// source did not apply the chain filter (an unknown key gives every chain back, without an error).

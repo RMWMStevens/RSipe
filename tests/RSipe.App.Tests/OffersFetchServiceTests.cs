@@ -260,5 +260,5 @@ public sealed class OffersFetchServiceTests : IAsyncLifetime
     }
 
     private static OfferProductRow[] FullPage(string key) =>
-        [.. Enumerable.Range(1, OfferPaths.PageSize).Select(index => FakeOfferSource.Row(key, "Courgette", $"p{index}"))];
+        [.. Enumerable.Range(1, IOfferSource.PageSize).Select(index => FakeOfferSource.Row(key, "Courgette", $"p{index}"))];
 }
