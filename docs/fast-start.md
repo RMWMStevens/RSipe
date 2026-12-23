@@ -54,7 +54,7 @@ It needs git, the .NET SDK with the `wasm-tools` workload, Node, and Google Chro
 - **The AOT recording** answers the health check, `GET /api/v1/me` and the recipe list itself, with a member and 30 synthetic recipes, so the recorded start takes a signed-in member's path: the cached member and list at the first render, then the fresh ones.
 - **Two builds on a phone:** a script in the project notes runs build A and build B on a phone connected over adb, in the order A B B A. Compare builds only within one batch: the phone's speed drifted 5 to 8% between batches.
 - **Two builds in CI:** the [start-time check](features/start-time-check.md) compares a PR's cached start with its base's on a GitHub runner, when the PR gets the label `start-time`.
-- **The first download:** CI reports its size and fails above 3150 KiB. The publish strips the comments from the client's CSS and JS first (27.0 KiB less on 2026-12-21, local publishes of `main` and the branch from one folder). See [Deployment](features/deployment.md#download-size).
+- **The first download:** CI reports its size and fails above 3150 KiB. The publish strips the comments from the client's CSS and JS first (27.0 KiB less on 2026-12-21, local publishes of `main` and the branch from one folder). See [Download size](features/download-size.md).
 
 ## Files
 

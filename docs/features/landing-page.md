@@ -28,7 +28,7 @@ The reasons are: recipes in one place with search, groups, food rules, offline u
 
 18 WebP files in `src/RSipe.App/wwwroot/img/landing/`, 9 per language, taken from the real app with made-up recipes and members by [`tools/landing-pictures/`](../../tools/landing-pictures/README.md). Per language, 8 show the app's dark theme, on a light and on a dark device, and one shows the start screen in light (`home-light`), next to the dark one under "Dark or light" ([record 9](../decisions/20261207-install-page.md#9-which-theme-do-the-landing-pages-pictures-show)).
 
-- **The app's download and start:** they are outside `RSipe.Client`, so the service worker's list and the [download size](deployment.md#download-size) do not include them. All are `loading="lazy"`, so none holds the `load` event that starts the [pre-download](#pre-download). The installed app that opens `/` fetches none.
+- **The app's download and start:** they are outside `RSipe.Client`, so the service worker's list and the [download size](download-size.md) do not include them. All are `loading="lazy"`, so none holds the `load` event that starts the [pre-download](#pre-download). The installed app that opens `/` fetches none.
 - **Size:** at most 70 KiB a picture and 300 KiB a language. `LandingPictureTests` checks that, and that each has an `alt` text, the file's own `width` and `height`, and the page's language.
 
 ## The four views

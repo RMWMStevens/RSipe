@@ -146,6 +146,10 @@ jobs:
         if: steps.linux.outputs.needed == 'true'
         run: bash deploy/tests/test-check-cloudflare-ips.sh
 
+      - name: Test the advisory check
+        if: steps.linux.outputs.needed == 'true'
+        run: bash deploy/tests/test-check-advisories.sh
+
       - name: Check the systemd units
         if: steps.linux.outputs.needed == 'true'
         run: bash deploy/tests/test-units.sh

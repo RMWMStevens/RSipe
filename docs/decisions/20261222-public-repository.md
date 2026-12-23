@@ -1,6 +1,6 @@
 # Public repository
 
-Source: project notes, the feature "Copyright notice and public readiness". Dates: 2026-12-22. Only Roel's decisions are here.
+Source: project notes, the features "Copyright notice and public readiness" and "Security review fixes". Dates: 2026-12-22. Only Roel's decisions are here.
 
 ## 1. Should the repo be public, for free build minutes?
 
@@ -112,3 +112,14 @@ Source: project notes, the feature "Copyright notice and public readiness". Date
 - Longest: fewest warnings, and food can be bad before one shows.
 
 **Why:** the safe side. **Undo:** a new seed file and migration.
+
+## 11. Is `main` protected before the repo goes public?
+
+**Decision:** yes, at once: `main` takes only pull requests (no force push, no delete), and Actions may only be GitHub's own, pinned to a commit (Roel, 2026-12-22, from the autopilot question).
+
+**Alternatives**
+- **Both now (chosen):** a push to `main` deploys, so nobody pushes there directly. All actions in use already fitted.
+- Only the Actions setting now: the rule on `main` waits for the switch to public.
+- Neither now: both wait for the switch.
+
+**Why:** anyone with write access could push to `main`, which deploys at once. **Undo:** two repo settings.

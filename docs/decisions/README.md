@@ -38,15 +38,15 @@ The old record keeps its text. A record that only builds on another has no mark.
 |---|---|
 | [20261206-access-and-accounts.md](20261206-access-and-accounts.md) | Email-code login, who invites, the mail service, who sees which recipe, read-only share links, the words the share page and the app share, asking again who is signed in |
 | [20261206-delivery-and-ci.md](20261206-delivery-and-ci.md) | How a release reaches the server, CI, build minutes, the .NET SDK |
-| [20261206-hosting.md](20261206-hosting.md) | Where the app runs, Cloudflare, Apache, the domain, the landing and down page |
+| [20261206-hosting.md](20261206-hosting.md) | Where the app runs, Cloudflare, Apache, the domain, the landing and down page, what the app's service may see |
 | [20261207-install-page.md](20261207-install-page.md) | The install page: what it shows, colours, iPad steps, device test, the app's install banner |
 | [20261207-code-standards-and-tests.md](20261207-code-standards-and-tests.md) | Code standards, code comments, the tests' database and files |
 | [20261207-language.md](20261207-language.md) | Dutch and English, the Settings page, the language of a recipe |
-| [20261207-logging-and-monitoring.md](20261207-logging-and-monitoring.md) | Logs, traces, alerts |
+| [20261207-logging-and-monitoring.md](20261207-logging-and-monitoring.md) | Logs, traces, alerts, share codes in Apache's log |
 | [20261207-recipes.md](20261207-recipes.md) | Recipes and ingredients, the editor, the start screen |
 | [20261207-start-speed.md](20261207-start-speed.md) | The download budget, partial AOT and its start list, the start animation, keeping Blazor, the start-time check |
 | [20261208-cooking-mode.md](20261208-cooking-mode.md) | Cooking mode, full screen and swipe |
-| [20261208-database-backups.md](20261208-database-backups.md) | Copy before each migration, nightly copies off the server, the database before go-live |
+| [20261208-database-backups.md](20261208-database-backups.md) | Copy before each migration, nightly copies off the server and their encryption, the database before go-live |
 | [20261208-import-and-units.md](20261208-import-and-units.md) | Recipe import, units, British units |
 | [20261215-photo-import.md](20261215-photo-import.md) | Photo import, Import page |
 | [20261208-ingredients-in-steps.md](20261208-ingredients-in-steps.md) | Ingredient names and amounts in steps, the missing-ingredients list |
@@ -88,5 +88,5 @@ The old record keeps its text. A record that only builds on another has no mark.
 | [20261222-join-requests.md](20261222-join-requests.md) | Join requests: where the form stands, the list email, the admin's switch, how long a request is kept, the notification's words |
 | [20261222-main-navigation.md](20261222-main-navigation.md) | Bottom or top bar |
 | [20261222-personal-notes.md](20261222-personal-notes.md) | Personal notes on recipes: who reads them, one note, where they show, offline, deletion |
-| [20261222-public-repository.md](20261222-public-repository.md) | Why the repo is public, its licence, its history, the server details left out |
+| [20261222-public-repository.md](20261222-public-repository.md) | Why the repo is public, its licence, its history, the server details left out, what protects `main` |
 | [20261222-seasons.md](20261222-seasons.md) | Seasons on recipes |
