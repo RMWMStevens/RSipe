@@ -24,11 +24,11 @@
 </div>
 <div class="field">
     <label class="field-label" for="@Id-tip-nl">@Food["SwapsTipNl"]</label>
-    <input id="@Id-tip-nl" class="input" aria-invalid="@Invalid("tipNl")" aria-describedby="@Described("tipNl")" maxlength="@SwapRules.TipMax" autocomplete="off" value="@TipNl" @onchange="change => TipNlChanged.InvokeAsync(change.Value?.ToString() ?? string.Empty)" />
+    <input id="@Id-tip-nl" class="input" lang="nl" aria-invalid="@Invalid("tipNl")" aria-describedby="@Described("tipNl")" maxlength="@SwapRules.TipMax" autocomplete="off" value="@TipNl" @onchange="change => TipNlChanged.InvokeAsync(change.Value?.ToString() ?? string.Empty)" />
 </div>
 <div class="field">
     <label class="field-label" for="@Id-tip-en">@Food["SwapsTipEn"]</label>
-    <input id="@Id-tip-en" class="input" aria-invalid="@Invalid("tipEn")" aria-describedby="@Described("tipEn")" maxlength="@SwapRules.TipMax" autocomplete="off" value="@TipEn" @onchange="change => TipEnChanged.InvokeAsync(change.Value?.ToString() ?? string.Empty)" />
+    <input id="@Id-tip-en" class="input" lang="en" aria-invalid="@Invalid("tipEn")" aria-describedby="@Described("tipEn")" maxlength="@SwapRules.TipMax" autocomplete="off" value="@TipEn" @onchange="change => TipEnChanged.InvokeAsync(change.Value?.ToString() ?? string.Empty)" />
 </div>
 
 @code {

@@ -65,7 +65,12 @@
 }
 
 @* A pin, or a variation that was removed: the page only shows it. *@
-<span class="visually-hidden" role="status">@_said</span>
+<span class="visually-hidden" role="status">
+    @if (_said is { } said)
+    {
+        <NameInSentence Sentence="@said.Sentence" Name="@said.Name" Lang="@said.Lang" />
+    }
+</span>
 
 @* Always in the page, so a screen reader announces the text when it appears. *@
 <div class="no-print" role="status">

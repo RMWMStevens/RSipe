@@ -71,7 +71,7 @@ public sealed class PersonalNoteMarkupTests
         var section = Text("Components", "RecipeNoteSection.razor");
 
         Assert.Contains("class=\"round-button no-print\" @ref=\"_pencil\"", section, StringComparison.Ordinal);
-        Assert.Contains("aria-disabled=\"@(Api.IsUnreachable ? \"true\" : null)\" @onclick=\"EditAsync\"", section, StringComparison.Ordinal);
+        Assert.Contains("aria-disabled=\"@(Api.IsUnreachable ? \"true\" : null)\" aria-describedby=\"@OffNote\" @onclick=\"EditAsync\"", section, StringComparison.Ordinal);
     }
 
     [Fact]

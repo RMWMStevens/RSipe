@@ -232,7 +232,7 @@
     <value>Nog niet bekend: {0}</value>
   </data>
   <data name="SwapStar" xml:space="preserve">
-    <value>anders dan in het originele recept</value>
+    <value>{0}: anders dan in het originele recept</value>
   </data>
   <data name="SwapWas" xml:space="preserve">
     <value>Origineel:</value>

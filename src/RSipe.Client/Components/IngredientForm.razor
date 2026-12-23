@@ -9,7 +9,7 @@
    are where the page puts the keyboard focus. *@
 
 <div id="line-form" class="line-form" role="group" aria-labelledby="line-form-title" tabindex="-1">
-    <h3 id="line-form-title">@Title</h3>
+    <h3 id="line-form-title" aria-level="@Level">@Title</h3>
 
     <div class="field-row">
         <div class="field field-amount">
@@ -119,6 +119,10 @@
     [Parameter, EditorRequired]
     public string Title { get; set; } = default!;
 
+    /// <summary>The level a screen reader gives the title, where the headings above it make 3 the wrong one.</summary>
+    [Parameter]
+    public int? Level { get; set; }
+
     /// <summary>The language of the recipe: it decides what a typed "paprika" is.</summary>
     [Parameter, EditorRequired]
     public string? Language { get; set; }
@@ -224,6 +228,13 @@
 
     private void OnKey(KeyboardEventArgs key)
     {
+        // Tab leaves the field, so the list goes; a mouse press on a button under it works as before.
+        if (key.Key == "Tab")
+        {
+            _open = false;
+            return;
+        }
+
         if (!Open)
             return;
 

@@ -46,24 +46,24 @@
 
         @if (Api.IsUnreachable)
         {
-            <p class="note">@Text["NeedsConnection"]</p>
+            <p class="note" id="own-note-offline">@Text["NeedsConnection"]</p>
         }
 
         @if (_confirmDelete)
         {
             <p role="alert">@Words["DeleteAsk"]</p>
             <div class="person-actions">
-                <button type="button" class="button button-danger" aria-disabled="@(Off ? "true" : null)" @onclick="DeleteAsync">@Text["Delete"]</button>
+                <button type="button" class="button button-danger" aria-disabled="@(Off ? "true" : null)" aria-describedby="@OffNote" @onclick="DeleteAsync">@Text["Delete"]</button>
                 <button type="button" class="button button-outline" @ref="_keepButton" @onclick="KeepIt">@Text["KeepIt"]</button>
             </div>
         }
         else
         {
             <div class="person-actions">
-                <button type="submit" class="button button-primary" aria-disabled="@(Off ? "true" : null)">@Text["Save"]</button>
+                <button type="submit" class="button button-primary" aria-disabled="@(Off ? "true" : null)" aria-describedby="@OffNote">@Text["Save"]</button>
                 @if (Own is not null)
                 {
-                    <button type="button" class="button button-danger-outline" aria-disabled="@(Off ? "true" : null)" @ref="_deleteButton" @onclick="AskDelete">@Text["Delete"]</button>
+                    <button type="button" class="button button-danger-outline" aria-disabled="@(Off ? "true" : null)" aria-describedby="@OffNote" @ref="_deleteButton" @onclick="AskDelete">@Text["Delete"]</button>
                 }
             </div>
         }
@@ -74,14 +74,14 @@ else if (Own is { } own)
     <NoteCard Note="own" HeadingId="own-note">
         <Action>
             <button type="button" class="round-button no-print" @ref="_pencil" aria-label="@Words["Edit"]" title="@Words["Edit"]"
-                    aria-disabled="@(Api.IsUnreachable ? "true" : null)" @onclick="EditAsync">
+                    aria-disabled="@(Api.IsUnreachable ? "true" : null)" aria-describedby="@OffNote" @onclick="EditAsync">
                 <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16v4z" /></svg>
             </button>
         </Action>
         <ChildContent>
             @if (Api.IsUnreachable)
             {
-                <p class="note no-print">@Text["NeedsConnection"]</p>
+                <p class="note no-print" id="own-note-offline">@Text["NeedsConnection"]</p>
             }
         </ChildContent>
     </NoteCard>
@@ -133,6 +133,9 @@ else if (Own is { } own)
     private IReadOnlyList<PersonalNote> Others => Notes?.Where(note => note.By is not null).ToList() ?? [];
 
     private bool Off => _busy || Api.IsUnreachable;
+
+    // The line that says why a control is off, when the connection is the reason.
+    private string? OffNote => Api.IsUnreachable ? "own-note-offline" : null;
 
     /// <summary>Opens the form with the focus in the field. A form that is open stays as it is, and gets the focus.</summary>
     public async Task OpenAsync()

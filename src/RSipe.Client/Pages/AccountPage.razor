@@ -97,16 +97,16 @@ else
         <h2>@Text["SigningOutTitle"]</h2>
         @if (Api.IsUnreachable)
         {
-            <p class="note">@Text["NeedsConnection"]</p>
+            <p class="note" id="sign-out-offline">@Text["NeedsConnection"]</p>
         }
-        <button type="button" class="button button-outline button-wide" aria-disabled="@(_busy || Api.IsUnreachable ? "true" : null)" @onclick="SignOutAsync">@Text["SignOut"]</button>
-        <button type="button" class="button button-outline button-wide" aria-disabled="@(_busy || Api.IsUnreachable ? "true" : null)" aria-describedby="sign-out-all-help" @onclick="SignOutEverywhereAsync">@Text["SignOutEverywhere"]</button>
+        <button type="button" class="button button-outline button-wide" aria-disabled="@(_busy || Api.IsUnreachable ? "true" : null)" aria-describedby="@(Api.IsUnreachable ? "sign-out-offline" : null)" @onclick="SignOutAsync">@Text["SignOut"]</button>
+        <button type="button" class="button button-outline button-wide" aria-disabled="@(_busy || Api.IsUnreachable ? "true" : null)" aria-describedby="@(Api.IsUnreachable ? "sign-out-offline sign-out-all-help" : "sign-out-all-help")" @onclick="SignOutEverywhereAsync">@Text["SignOutEverywhere"]</button>
         <p id="sign-out-all-help" class="note">@Text["SignOutEverywhereHelp"]</p>
         @* What was not sent goes with the session, so a sign-out asks first. *@
         @if (_confirm is not null && Unsent > 0)
         {
             <p class="notice notice-warning" role="alert">@(Unsent == 1 ? Text["SignOutUnsentOne"] : Text["SignOutUnsent", Unsent])</p>
-            <button type="button" class="button button-danger-outline button-wide" aria-disabled="@(_busy || Api.IsUnreachable ? "true" : null)" @onclick="ConfirmSignOutAsync">@Text["SignOutAnyway"]</button>
+            <button type="button" class="button button-danger-outline button-wide" aria-disabled="@(_busy || Api.IsUnreachable ? "true" : null)" aria-describedby="@(Api.IsUnreachable ? "sign-out-offline" : null)" @onclick="ConfirmSignOutAsync">@Text["SignOutAnyway"]</button>
         }
         <FieldError Id="sign-out-error" Message="@_error" Announce />
     </section>

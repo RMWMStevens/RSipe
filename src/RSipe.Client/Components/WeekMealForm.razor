@@ -13,12 +13,12 @@
 
 @* no-pull-refresh: what is typed here lives only in memory, so a pull and an automatic app update wait while the form is open
    (docs/features/app-updates.md, "Pull-to-refresh"). *@
-<form class="week-form no-pull-refresh" @onsubmit="SaveAsync" novalidate>
-    @if (Meal is null && Plans.Count > 1)
+<form class="week-form no-pull-refresh" aria-label="@(Meal is null ? Words["Add"] : Words["EditMeal", Recipe?.Name ?? Words["NotAvailable"]])" @onsubmit="SaveAsync" novalidate>
+    @if (PicksPlan)
     {
         <div class="field">
             <label class="field-label" for="week-plan">@Words["PlanField"]</label>
-            <select id="week-plan" class="input" @onchange="PickPlan">
+            <select id="week-plan" class="input" @onchange="PickPlan" @ref="_planSelect">
                 @foreach (var plan in Plans)
                 {
                     <option value="@plan.Query" selected="@(plan == _plan)">@plan.Name</option>
@@ -28,12 +28,12 @@
     }
 
     <div class="field">
-        <label class="field-label" for="week-day">@Words["DayField"]</label>
-        <input id="week-day" class="input" type="date" value="@_day.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture)" @onchange="PickDay" @ref="_dayInput" />
+        <label class="field-label" for="@FieldId("week-day")">@Words["DayField"]</label>
+        <input id="@FieldId("week-day")" class="input" type="date" value="@_day.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture)" @onchange="PickDay" @ref="_dayInput" />
     </div>
     <div class="field">
-        <label class="field-label" for="week-days">@Words["DaysField"]</label>
-        <select id="week-days" class="input" @onchange="PickDays">
+        <label class="field-label" for="@FieldId("week-days")">@Words["DaysField"]</label>
+        <select id="@FieldId("week-days")" class="input" @onchange="PickDays">
             @for (var days = 1; days <= WeekRules.DaysMax; days++)
             {
                 <option value="@days" selected="@(days == _days)">@WeekText.Days(Words, days)</option>
@@ -43,8 +43,8 @@
 
     @if (Recipe is { YieldUnit: YieldUnit.People })
     {
-        <div class="field" role="group" aria-labelledby="week-people-label">
-            <span class="field-label" id="week-people-label">@Words["PeopleField"]</span>
+        <div class="field" role="group" aria-labelledby="@FieldId("week-people-label")">
+            <span class="field-label" id="@FieldId("week-people-label")">@Words["PeopleField"]</span>
             <span class="shopping-servings">
                 <button type="button" class="round-button" aria-label="@Text["ShoppingFewer", RecipeText.UnitNameMany(Text, YieldUnit.People), Recipe.Name]"
                         disabled="@(_people <= 1)" @onclick="() => _people--">−</button>
@@ -57,8 +57,8 @@
     }
     else if (Recipe is not null)
     {
-        <div class="field" role="group" aria-labelledby="week-servings-label">
-            <span class="field-label" id="week-servings-label">@Words["ServingsField"]</span>
+        <div class="field" role="group" aria-labelledby="@FieldId("week-servings-label")">
+            <span class="field-label" id="@FieldId("week-servings-label")">@Words["ServingsField"]</span>
             <span class="shopping-servings">
                 <button type="button" class="round-button" aria-label="@Text["ShoppingFewer", RecipeText.UnitNameMany(Text, Recipe.YieldUnit), Recipe.Name]"
                         disabled="@(!ServingRules.CanStep(Recipe.YieldUnit, Recipe.YieldAmount, _servings, -1))" @onclick="() => StepServings(-1)">−</button>
@@ -85,7 +85,7 @@
         </fieldset>
     }
 
-    <FieldError Id="week-error" Message="@_error" Announce />
+    <FieldError Id="@FieldId("week-error")" Message="@_error" Announce />
     @if (_planned is { } planned)
     {
         <div class="notice" role="alert">
@@ -106,7 +106,7 @@
     {
         @if (Api.IsUnreachable)
         {
-            <p class="note">@Text["NeedsConnection"]</p>
+            <p class="note" id="@FieldId("week-offline")">@Text["NeedsConnection"]</p>
         }
         <div class="person-actions">
             <button type="button" class="button button-outline" @onclick="() => OnCancel.InvokeAsync()">@Text["Close"]</button>
@@ -114,13 +114,19 @@
             {
                 <button type="button" class="button button-danger-outline" aria-disabled="@(_busy ? "true" : null)" @ref="_removeButton" @onclick="AskRemove">@Words["RemoveMeal"]</button>
             }
-            <button type="submit" class="button button-outline" aria-disabled="@(_busy || Api.IsUnreachable ? "true" : null)">@Text["Save"]</button>
+            <button type="submit" class="button button-outline" aria-disabled="@(_busy || Api.IsUnreachable ? "true" : null)" aria-describedby="@(Api.IsUnreachable ? FieldId("week-offline") : null)">@Text["Save"]</button>
         </div>
     }
 </form>
 
 @code {
     private ElementReference _dayInput;
+    private ElementReference _planSelect;
+    // Only a new meal with more than one plan to put it on asks for the plan.
+    private bool PicksPlan => Meal is null && Plans.Count > 1;
+
+    // Several rows of the week page can have their form open: an edit form's ids carry the meal's.
+    private string FieldId(string name) => Meal is null ? name : $"{name}-meal-{Meal.Id}";
     // The question and the Remove meal button replace each other. The question takes the focus on its safe choice, Keep it:
     // a held Enter key must not repeat into Remove. Keep it, or a failed remove, brings the focus back to Remove meal.
     private ElementReference _closeButton;
@@ -223,8 +229,8 @@
         _focusRemove = true;
     }
 
-    /// <summary>Puts the keyboard focus on the cooking day.</summary>
-    public ValueTask FocusAsync() => _dayInput.FocusAsync();
+    /// <summary>Puts the keyboard focus on the form's first field: the plan when it is asked, else the cooking day.</summary>
+    public ValueTask FocusAsync() => PicksPlan ? _planSelect.FocusAsync() : _dayInput.FocusAsync();
 
     // One line per catalogue ingredient: a recipe may list the same ingredient in two lines.
     private IEnumerable<RecipeIngredientLine> Lines() => Recipe!.Ingredients.DistinctBy(line => line.Ingredient.Id);

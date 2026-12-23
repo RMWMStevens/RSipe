@@ -1171,10 +1171,10 @@
     <value>Voor</value>
   </data>
   <data name="Fewer" xml:space="preserve">
-    <value>Minder</value>
+    <value>Minder {0}</value>
   </data>
   <data name="More" xml:space="preserve">
-    <value>Meer</value>
+    <value>Meer {0}</value>
   </data>
   <data name="ServingsAmount" xml:space="preserve">
     <value>Aantal {0}</value>
@@ -1445,6 +1445,18 @@
   </data>
   <data name="StepLabel" xml:space="preserve">
     <value>Stap {0}</value>
+  </data>
+  <data name="Named" xml:space="preserve">
+    <value>{0}: {1}</value>
+  </data>
+  <data name="Numbered" xml:space="preserve">
+    <value>{0} ({1})</value>
+  </data>
+  <data name="SaveNameEnd" xml:space="preserve">
+    <value>de naam</value>
+  </data>
+  <data name="SaveExtraRulesEnd" xml:space="preserve">
+    <value>de extra voedselregels</value>
   </data>
   <data name="MinutesField" xml:space="preserve">
     <value>Minuten</value>

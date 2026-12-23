@@ -10,7 +10,7 @@
 {
     @(" ")<button type="button" class="swap-star" aria-expanded="@(_open ? "true" : "false")" @onclick="() => _open = !_open">
         <span aria-hidden="true">*</span>
-        <span class="visually-hidden">@Food["SwapStar"]</span>
+        <span class="visually-hidden">@Food["SwapStar", RecipeText.IngredientName(Line.Line.Ingredient, null, Unit.None)]</span>
     </button>
     @if (_open)
     {

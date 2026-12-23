@@ -72,6 +72,38 @@ public sealed class ScreenReaderTests
         Assert.Contains("(null, null) => \"sign-in-sent\"", form, StringComparison.Ordinal);
     }
 
+    // Buttons and links that repeat on a page carry what they act on in their name (WCAG 2.4.6).
+    [Theory]
+    [InlineData("Components/VariationSteps.razor", "aria-label=\"@Text[\"Named\", Text[\"VariationRemoveStep\"], label]")]
+    [InlineData("Components/VariationPicker.razor", "aria-label=\"@Text[\"Named\", Text[\"Edit\"], picked.Variation.Name]\"")]
+    [InlineData("Components/StepCard.razor", "Text[\"Named\"")]
+    [InlineData("Components/ImportJobCards.razor", "Text[\"Named\", Words[\"JobTryAgain\"], NameOf(job)]")]
+    [InlineData("Pages/GroupPage.razor", "Text[\"SaveNameEnd\"]")]
+    [InlineData("Pages/GroupPage.razor", "Text[\"SaveExtraRulesEnd\"]")]
+    public void RepeatedControl_IsNamedByWhatItActsOn(string file, string expected) =>
+        Assert.Contains(expected, Source(file), StringComparison.Ordinal);
+
+    // A name or text in the recipe's language or in a second language is read with that voice (WCAG 3.1.2).
+    [Theory]
+    [InlineData("Components/WeekMealRow.razor", "\"lang\", NameLang")]
+    [InlineData("Pages/WeekPage.razor", "Lang=\"@")]
+    [InlineData("Pages/ShoppingPage.razor", "lang=\"@NameLang(")]
+    [InlineData("Pages/RecipePage.razor", "<NameInSentence")]
+    [InlineData("Pages/ContributedVariationPage.razor", "RecipeText.NameLang(_recipeName, _originalName, _recipeLanguage)")]
+    [InlineData("Pages/People.razor", "<span lang=\"nl\">")]
+    [InlineData("Pages/SwapsPage.razor", "<span lang=\"nl\">")]
+    [InlineData("Components/IngredientAdminFields.razor", "lang=\"en\"")]
+    [InlineData("Components/StepText.razor", "lang=\"@AppLang\"")]
+    public void TextInAnotherLanguage_IsMarked(string file, string expected) =>
+        Assert.Contains(expected, Source(file), StringComparison.Ordinal);
+
+    // The Tab key leaves the field, so its suggestions close; a mouse press does not close them.
+    [Theory]
+    [InlineData("Components/IngredientForm.razor")]
+    [InlineData("Components/IngredientFilterPicker.razor")]
+    public void IngredientSuggestions_CloseOnTab(string file) =>
+        Assert.Matches("key\\.Key == \"Tab\"\\)\\s*\\{\\s*_open = false;", Source(file));
+
     [Fact]
     public void ErrorBar_IsAnAlert() =>
         Assert.Contains("<div id=\"blazor-error-ui\" role=\"alert\">", Source("wwwroot/index.html"), StringComparison.Ordinal);

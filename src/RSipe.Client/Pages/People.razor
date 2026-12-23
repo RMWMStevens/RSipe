@@ -48,8 +48,8 @@ else
                     </div>
                     <fieldset class="field">
                         <legend class="field-label">@Text["MailLanguageField"]</legend>
-                        <label class="radio"><input type="radio" name="invite-language" value="nl" checked="@_dutch" @onchange="() => _dutch = true" />@Text["LanguageDutch"]</label>
-                        <label class="radio"><input type="radio" name="invite-language" value="en" checked="@(!_dutch)" @onchange="() => _dutch = false" />@Text["LanguageEnglish"]</label>
+                        <label class="radio"><input type="radio" name="invite-language" value="nl" checked="@_dutch" @onchange="() => _dutch = true" /><span lang="nl">@Text["LanguageDutch"]</span></label>
+                        <label class="radio"><input type="radio" name="invite-language" value="en" checked="@(!_dutch)" @onchange="() => _dutch = false" /><span lang="en">@Text["LanguageEnglish"]</span></label>
                     </fieldset>
                     <button type="submit" class="button button-primary button-wide" aria-disabled="@(_busy ? "true" : null)">@Text["SendInvite"]</button>
                 </form>
@@ -94,8 +94,7 @@ else
                             {
                                 <li @key="invite.Id" class="person-card">
                                     <span class="person-name">
-                                        @invite.Name
-                                        <span class="badge-draft">@Text[invite.Expired ? "Expired" : "Waiting"]</span>
+                                        @invite.Name@(" ")<span class="badge-draft">@Text[invite.Expired ? "Expired" : "Waiting"]</span>
                                     </span>
                                     <span class="person-meta">@invite.Email · @Text["InvitedOn", AccountText.ShortDate(invite.CreatedAt)]</span>
                                     <span class="person-actions">

@@ -527,6 +527,31 @@
         }
     }, true);
 
+    // A tap on the "Ready in" bar moves the nearest handle (docs/features/search.md). Only the handles take pointer
+    // events, so a tap between them lands on the bar. A press that started on a handle is a drag, not a tap. The
+    // handle moves through its own input event, as a drag does.
+    let pressed = null;
+    window.addEventListener('pointerdown', event => { pressed = event.target; }, true);
+    window.addEventListener('click', event => {
+        if (!event.target?.matches?.('.range, .range-track, .range-fill') || pressed?.matches?.('.range-input')) {
+            return;
+        }
+
+        const bar = event.target.closest('.range');
+        const [low, high] = bar.querySelectorAll('.range-input');
+        const { left, width } = bar.getBoundingClientRect();
+        // A handle's centre stops half a handle (22px) inside each end.
+        const at = Math.min(Math.max(Math.round((event.clientX - left - 22) / (width - 44) * low.max), 0), Number(low.max));
+        const toLow = Math.abs(at - low.value);
+        const toHigh = Math.abs(at - high.value);
+        // Handles at the same distance, also two on one step: a tap on the left takes the shortest time's.
+        const handle = toLow < toHigh || (toLow === toHigh && at < Number(low.value)) ? low : high;
+        if (at !== Number(handle.value)) {
+            handle.value = String(at);
+            handle.dispatchEvent(new Event('input', { bubbles: true }));
+        }
+    });
+
     // For data-focus-next (follow, above).
     window.addEventListener('focusin', event => follow(event.target));
     // Not every browser focuses a button on a tap.

@@ -408,6 +408,7 @@ a.more-row:hover {
 /* The values with the (i) beside them: the (i) opens the note and the source (Components/NutritionBlock.razor). */
 .nutrition-facts-row {
     display: flex;
+    flex-wrap: wrap;
     align-items: flex-start;
     justify-content: space-between;
     gap: 0.5rem;

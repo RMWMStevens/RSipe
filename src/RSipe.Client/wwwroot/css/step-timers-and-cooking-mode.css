@@ -348,6 +348,23 @@ html[data-look="ink"] .cook-nav .button {
     border-bottom: 0;
 }
 
+/* A swapped line: its star stands beside the label, and the line it replaced under both. */
+.cook-lines li:has(> .swap-star) {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    column-gap: 0.25rem;
+}
+
+.cook-lines li:has(> .swap-star) > .cook-line {
+    flex: 1;
+    min-width: 0;
+}
+
+.cook-lines li > .swap-was {
+    flex-basis: 100%;
+}
+
 .cook-line {
     display: flex;
     align-items: center;

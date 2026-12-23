@@ -28,7 +28,7 @@
         <div id="@MenuId" class="popup-menu more-menu add-menu">
             @if (Api.IsUnreachable && !ShoppingOnly)
             {
-                <p class="note">@Text["NeedsConnection"]</p>
+                <p class="note" id="add-offline">@Text["NeedsConnection"]</p>
             }
             <button type="button" class="more-row" @ref="_shopping" @onclick="() => PickAsync(OnShopping)">
                 <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 6h.01M4 12h.01M4 18h.01M9 6h12M9 12h12M9 18h12" /></svg>
@@ -36,13 +36,13 @@
             </button>
             @if (!ShoppingOnly)
             {
-                <button type="button" class="more-row" aria-disabled="@(Api.IsUnreachable ? "true" : null)" @onclick="WeekAsync">
+                <button type="button" class="more-row" aria-disabled="@(Api.IsUnreachable ? "true" : null)" aria-describedby="@(Api.IsUnreachable ? "add-offline" : null)" @onclick="WeekAsync">
                     <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2" /><path d="M3 10h18M8 3v4M16 3v4" /></svg>
                     @Words["Add"]
                 </button>
                 @if (ShowNote)
                 {
-                    <button type="button" class="more-row" aria-disabled="@(Api.IsUnreachable ? "true" : null)" @onclick="NoteAsync">
+                    <button type="button" class="more-row" aria-disabled="@(Api.IsUnreachable ? "true" : null)" aria-describedby="@(Api.IsUnreachable ? "add-offline" : null)" @onclick="NoteAsync">
                         <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 3h14v12l-6 6H5zM13 21v-6h6M9 8h6M9 12h3" /></svg>
                         @Notes["Add"]
                     </button>
@@ -51,7 +51,7 @@
             @if (CanAdd)
             {
                 @* A filled bookmark while the recipe is in the member's own recipes, and the word says what the row does. *@
-                <button type="button" class="more-row" aria-disabled="@(Api.IsUnreachable ? "true" : null)" @onclick="AddedAsync">
+                <button type="button" class="more-row" aria-disabled="@(Api.IsUnreachable ? "true" : null)" aria-describedby="@(Api.IsUnreachable ? "add-offline" : null)" @onclick="AddedAsync">
                     <svg width="20" height="20" viewBox="0 0 24 24" fill="@(Added ? "currentColor" : "none")" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 3h12v18l-6-4-6 4z" /></svg>
                     @Text[Added ? "RemoveFromMyRecipes" : "AddToMyRecipes"]
                 </button>
