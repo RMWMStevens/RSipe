@@ -360,9 +360,7 @@ jobs:
       - name: Deploy
         run: |
           release="$(date -u +%Y%m%d%H%M%S)-${GITHUB_SHA::7}"
-          # The release name is made on the runner and must expand on the client side, not on the
-          # server: escaping it would send the literal text to the deploy script.
-          # shellcheck disable=SC2029
+          # shellcheck disable=SC2029 # the runner fills in the release name, not the server
           ssh vps "deploy ${release}" < app.tar.gz
 
       # Through Cloudflare and Apache; the version must be this commit's.
