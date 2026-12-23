@@ -212,7 +212,7 @@ test('prepare clears the input also when the file cannot be read', async () => {
     assert.equal(input.value, '');
 });
 
-test('an encode that gives no JPEG ends in the error, as a null blob did', async () => {
+test('prepare and sendImportPhotos answer "!" when the browser gives no JPEG', async () => {
     // "data:," when the canvas has no pixels, another type when the browser falls back from JPEG.
     for (const bad of ['data:,', 'data:image/png;base64,iVBORw0KGgo=']) {
         assert.equal(await create(fakeBrowser({ encodeFails: bad }).env).prepare('photo-input'), '!');

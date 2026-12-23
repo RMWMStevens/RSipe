@@ -204,9 +204,7 @@ export function create(env) {
         });
     }
 
-    // toDataURL encodes at once, on the page's own thread. toBlob waits for an idle page in Chromium and
-    // forces the encode only after a time-out, which held the wait for seconds. "data:," (a canvas with no
-    // pixels) or another type (a fallback) ends in the same error a null blob gave.
+    // toDataURL encodes at once, on the page's own thread. Not toBlob: Chromium runs it only when the page is idle, or after a time-out of seconds. A canvas that can't be encoded gives "data:," or another type.
     async function toJpeg(canvas, quality) {
         const text = canvas.toDataURL('image/jpeg', quality);
         if (!text.startsWith('data:image/jpeg')) {
