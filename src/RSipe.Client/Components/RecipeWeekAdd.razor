@@ -6,7 +6,7 @@
 @inject ShortMessages Messages
 @inject NavigationManager Navigation
 
-@* "Add to week plan" on the recipe page, under the top row: the "+" menu's row calls OpenAsync, which opens the meal form. Nothing
+@* "Add to week plan" on the recipe page: the "+" menu's row calls OpenAsync, which opens the meal form in a sheet. Nothing
    is read before then, so the page's start does no extra call (docs/fast-start.md). A saved meal is said in a short message. The
    line for plans that could not be loaded has its region always in the page, so a screen reader announces it. *@
 <div class="shopping-add week-add no-print">
@@ -18,13 +18,12 @@
     </div>
     @if (_plans is not null)
     {
-        <WeekMealForm @ref="_form" Recipe="Recipe" Plans="_plans" Plan="_initial" Today="_today" Servings="Servings" OnSaved="SavedAsync" OnCancel="CloseAsync" />
+        <WeekMealForm Recipe="Recipe" Plans="_plans" Plan="_initial" Today="_today" Servings="Servings" OnSaved="SavedAsync" OnCancel="CloseAsync" />
     }
 </div>
 
 @code {
     private IReadOnlyList<WeekPlan>? _plans;
-    private WeekMealForm? _form;
     private WeekPlan? _initial;
     private DateOnly _today;
     private bool _busy;
@@ -41,15 +40,9 @@
     [Parameter]
     public EventCallback OnClosed { get; set; }
 
-    // Reads the member's groups, then shows the form. A form that is open stays as it is, and gets the focus.
+    // Reads the member's groups, then shows the form in its sheet.
     public async Task OpenAsync()
     {
-        if (_plans is not null && _form is not null)
-        {
-            await _form.FocusAsync();
-            return;
-        }
-
         if (_plans is not null || _busy)
         {
             return;

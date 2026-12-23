@@ -3,18 +3,14 @@
 @inject AccountStore Account
 @inject IStringLocalizer<Strings> Text
 
-@* The share panel of a published recipe: a modal dialog (css/share-dialog-and-recipe-list.css .share-dialog) that makes, copies,
-   shares, renews and stops the recipe's one read-only link. The native <dialog> keeps the focus inside,
-   closes on Escape and returns the focus to the element that had it when the dialog opened (the More button of the recipe page). docs/features/share-links.md. *@
+@* The share panel of a published recipe: a sheet (Components/Sheet.razor) that makes, copies, shares, renews and stops the
+   recipe's one read-only link. Closing it gives the focus back to the element that had it when it opened (the More button
+   of the recipe page). docs/features/share-links.md. *@
 
-<dialog id="@DialogId" class="share-dialog" aria-labelledby="share-title" @onclose="Closed">
-    <div class="share-head">
-        <h2 id="share-title">@Text["ShareTitle"]</h2>
-        <button type="button" class="round-button share-close" aria-label="@Text["Close"]" @onclick="Close">
-            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" /></svg>
-        </button>
-    </div>
-
+@if (_open)
+{
+<Sheet Id="@DialogId" Title="@Text["ShareTitle"]" Cross OnClose="Closed">
+    <div class="sheet-body">
     @switch (_state)
     {
         case ShareState.Loading:
@@ -79,9 +75,11 @@
             break;
     }
 
-    @* Always in the dialog, so a screen reader announces the text when it appears. *@
+    @* Always in the sheet, so a screen reader announces the text when it appears. *@
     <p class="note share-status" role="status">@_status</p>
-</dialog>
+    </div>
+</Sheet>
+}
 
 @code {
     private const string DialogId = "share-dialog";
@@ -92,6 +90,7 @@
 
     private enum FocusTarget { None, Link, Question, MakeButton, NewButton, StopButton, Retry }
 
+    private bool _open;
     private ShareState _state;
     private Confirm _confirm;
     private ShareLinkInfo? _link;
@@ -126,7 +125,7 @@
     {
         _confirm = Confirm.None;
         _canShare = BrowserShare.CanShare();
-        BrowserDialog.Show(DialogId);
+        _open = true;
         await LoadAsync();
     }
 
@@ -134,7 +133,8 @@
     // or the button that asked it.
     protected override async Task OnAfterRenderAsync(bool firstRender)
     {
-        var target = _focusNext;
+        // Closed while a call ran: nothing of the panel is on the page.
+        var target = _open ? _focusNext : FocusTarget.None;
         _focusNext = FocusTarget.None;
         switch (target)
         {
@@ -346,9 +346,10 @@
 
     private void Close() => BrowserDialog.Close(DialogId);
 
-    // The dialog's close event: the Close button, Escape, or the browser.
+    // The sheet's close: the Close button, Escape, a tap beside it, or the browser.
     private void Closed()
     {
+        _open = false;
         _state = ShareState.Idle;
         _confirm = Confirm.None;
         _status = null;

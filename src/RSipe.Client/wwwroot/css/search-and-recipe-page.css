@@ -38,12 +38,9 @@
     cursor: pointer;
 }
 
-/* The filters inside the popover of the Filters button (.filters-menu; Components/RecipeFilterPanel.razor). */
+/* The filters in the sheet of the Filters button (Components/RecipeFilterPanel.razor). */
 .filter-panel {
-    display: flex;
-    flex-direction: column;
     gap: 1.25rem;
-    padding: 0.5rem;
 }
 
 .filter-panel .field {
@@ -84,12 +81,6 @@
     padding: 0 0.5rem;
     font-size: var(--text-s);
     font-weight: 600;
-}
-
-.filter-actions {
-    display: flex;
-    flex-direction: column;
-    gap: 0.75rem;
 }
 
 .recipes p,

@@ -110,12 +110,11 @@ public sealed class ScreenReaderTests
     public void IngredientSuggestions_CloseOnTab(string file) =>
         Assert.Matches("key\\.Key == \"Tab\"\\)\\s*\\{\\s*_open = false;", Source(file));
 
-    // The heading level of a line's form, the first field of the week form, and ids that differ between two open week forms.
+    // The first field of the week form, and ids that differ between two week forms.
     [Theory]
-    [InlineData("Components/IngredientForm.razor", "aria-level=\"@Level\"")]
-    [InlineData("Components/WeekMealForm.razor", "PicksPlan ? _planSelect.FocusAsync()")]
+    [InlineData("Components/WeekMealForm.razor", "data-sheet-focus=\"@(PicksPlan ? null : \"\")\"")]
     [InlineData("Components/WeekMealForm.razor", "id=\"@FieldId(\"week-day\")\"")]
-    public void Form_HoldsItsLevelFocusAndIds(string file, string expected) =>
+    public void Form_HoldsItsFocusAndIds(string file, string expected) =>
         Assert.Contains(expected, Source(file), StringComparison.Ordinal);
 
     // A button that is off without a connection names the reason as its description (WCAG 3.3.2).

@@ -5,13 +5,13 @@
 @inject IStringLocalizer<Strings> Text
 @inject IStringLocalizer<FoodStrings> Food
 
-@* The filters in the popover of the Filters button (RecipeFiltersMenu): the cook (the Find page only: its Cook list holds
+@* The filters in the sheet of the Filters button (RecipeFiltersMenu): the cook (the Find page only: its Cook list holds
    the members outside the member's groups), type, season, ready-in time, the status (the start screen only), the ingredients a recipe must have or leave out, and the switch "Fits my
-   food rules". It exists only while the popover is open, and loads the cooks (Find only), the catalogue and the food rules
+   food rules". It exists only while the sheet is open, and loads the cooks (Find only), the catalogue and the food rules
    then, so a start that never opens it runs none of that (docs/fast-start.md). A change applies at once: the page searches
    after a short pause. *@
 
-<div class="filter-panel">
+<div class="sheet-body filter-panel">
     @if (State.Scope == RecipeScope.Others)
     {
         <fieldset class="field">
@@ -94,11 +94,10 @@
     {
         <Loading Shape="LoadingShape.Lines" />
     }
-
-    <div class="filter-actions">
-        <button type="button" class="button button-primary button-wide" @onclick="OnShow">@ShowText</button>
-        <button type="button" class="button button-outline button-wide" @onclick="OnClearAll">@Text["ClearAll"]</button>
-    </div>
+</div>
+<div class="sheet-foot">
+    <button type="button" class="button button-outline" @onclick="OnClearAll">@Text["ClearAll"]</button>
+    <button type="button" class="button button-primary" @onclick="OnShow">@ShowText</button>
 </div>
 
 @code {

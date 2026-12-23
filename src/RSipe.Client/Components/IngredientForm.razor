@@ -3,13 +3,14 @@
 @inject IStringLocalizer<Strings> Text
 @inject IStringLocalizer<ImportStrings> Words
 
-@* Adds or changes one ingredient line. The ingredient field suggests catalogue ingredients that
-   match the typed text, ignoring case and accents, and offers a new ingredient when none is the
-   same. A line that exists can also move or go. The ids line-form, line-up, line-down and line-remove
-   are where the page puts the keyboard focus. *@
+@* Adds or changes one ingredient line, in a sheet (Components/Sheet.razor). The ingredient field suggests catalogue
+   ingredients that match the typed text, ignoring case and accents, and offers a new ingredient when none is the
+   same. A line that exists can also move or go. The ids line-up, line-down and line-remove are where the page puts the
+   keyboard focus. *@
 
-<div id="line-form" class="line-form" role="group" aria-labelledby="line-form-title" tabindex="-1">
-    <h3 id="line-form-title" aria-level="@Level">@Title</h3>
+<Sheet Id="line-sheet" Title="@Title" Form OnClose="OnCancel">
+<div id="line-form" class="sheet-body line-form">
+    @Lead
 
     <div class="field-row">
         <div class="field field-amount">
@@ -42,7 +43,8 @@
                aria-expanded="@(Open ? "true" : "false")" aria-controls="ingredient-options"
                aria-activedescendant="@(Open ? $"ingredient-option-{_active}" : null)"
                aria-invalid="@(_ingredientError is null ? null : "true")" aria-describedby="@(_ingredientError is null ? null : "ingredient-error")"
-               maxlength="@RecipeRules.IngredientNameMax" value="@_query" @oninput="OnQuery" @onkeydown="OnKey" @ref="_ingredientInput" />
+               maxlength="@RecipeRules.IngredientNameMax" value="@_query" @oninput="OnQuery" @onkeydown="OnKey" @ref="_ingredientInput"
+               data-sheet-focus="@(IsNew ? "" : null)" />
         @if (Open)
         {
             <ul id="ingredient-options" class="options" role="listbox" aria-label="@Text["IngredientField"]">
@@ -70,11 +72,6 @@
         @Text["DontScale"]
     </label>
 
-    <div class="field-row">
-        <button type="button" class="button button-outline" @onclick="OnCancel">@Text["Close"]</button>
-        <button type="button" class="button button-outline field-grow" @onclick="SaveAsync">@Text[IsNew ? "Add" : "SaveLine"]</button>
-    </div>
-
     @if (!IsNew)
     {
         <div class="field-row">
@@ -91,7 +88,16 @@
             <button type="button" id="line-remove" class="button button-danger-outline" @onclick="OnRemove">@Text["RemoveLine"]</button>
         </div>
     }
+
+    @* Where an arrow put the line. Inside the sheet: a screen reader hears nothing behind a modal dialog. *@
+    <span class="visually-hidden" role="status">@Said</span>
 </div>
+<div class="sheet-foot">
+    @Question
+    <button type="button" class="button button-outline" @onclick="OnCancel">@Text["Close"]</button>
+    <button type="button" class="button button-primary" @onclick="SaveAsync">@Text[IsNew ? "Add" : "SaveLine"]</button>
+</div>
+</Sheet>
 
 @code {
     private static readonly Unit[] Units =
@@ -119,9 +125,17 @@
     [Parameter, EditorRequired]
     public string Title { get; set; } = default!;
 
-    /// <summary>The level a screen reader gives the title, where the headings above it make 3 the wrong one.</summary>
+    /// <summary>Fields above the line's own, such as the section of a variation's added line.</summary>
     [Parameter]
-    public int? Level { get; set; }
+    public RenderFragment? Lead { get; set; }
+
+    /// <summary>A question over the buttons, such as the one before a removal.</summary>
+    [Parameter]
+    public RenderFragment? Question { get; set; }
+
+    /// <summary>What a screen reader hears after a change in the form, such as where the line moved to.</summary>
+    [Parameter]
+    public string? Said { get; set; }
 
     /// <summary>The language of the recipe: it decides what a typed "paprika" is.</summary>
     [Parameter, EditorRequired]
@@ -184,11 +198,6 @@
 
     protected override async Task OnAfterRenderAsync(bool firstRender)
     {
-        if (firstRender && IsNew)
-        {
-            await _ingredientInput.FocusAsync();
-        }
-
         // Once after a refused save: the focus goes to the first wrong field of this form.
         if (_focusInvalid)
         {

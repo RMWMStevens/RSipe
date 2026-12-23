@@ -31,27 +31,31 @@ else
 {
     <p>@Text["GroupsIntro"]</p>
 
+    <button type="button" class="button button-primary button-wide group-new" aria-haspopup="dialog" @ref="_newButton" @onclick="StartCreating">@Text["NewGroup"]</button>
+
     @if (_creating)
     {
-        <form class="group-form" @onsubmit="CreateAsync" novalidate>
-            <div class="field">
-                <label class="field-label" for="group-new-name">@Text["GroupNameLabel"]</label>
-                <input id="group-new-name" class="input" autocomplete="off" maxlength="@GroupRules.NameMax" @bind="_name" @bind:event="oninput" @ref="_nameInput"
-                       aria-invalid="@(_nameError is null ? null : "true")" aria-describedby="@(_nameError is null ? null : "group-new-name-error")" />
-                <FieldError Id="group-new-name-error" Message="@_nameError" Announce />
-            </div>
-            <div class="person-actions">
-                <button type="button" class="button button-outline" @onclick="StopCreating">@Text["Close"]</button>
-                <button type="submit" class="button button-primary" aria-disabled="@(_busy ? "true" : null)">@Text["CreateGroup"]</button>
-            </div>
-        </form>
-    }
-    else
-    {
-        <button type="button" class="button button-primary button-wide group-new" @ref="_newButton" @onclick="StartCreating">@Text["NewGroup"]</button>
+        <Sheet Id="group-sheet" Title="@Text["NewGroup"]" Form OnClose="StopCreating">
+            <form class="sheet-form" @onsubmit="CreateAsync" novalidate>
+                <div class="sheet-body">
+                    <div class="field">
+                        <label class="field-label" for="group-new-name">@Text["GroupNameLabel"]</label>
+                        <input id="group-new-name" class="input" autocomplete="off" maxlength="@GroupRules.NameMax" @bind="_name" @bind:event="oninput" data-sheet-focus
+                               aria-invalid="@(_nameError is null ? null : "true")" aria-describedby="@(_nameError is null ? null : "group-new-name-error")" />
+                        <FieldError Id="group-new-name-error" Message="@_nameError" Announce />
+                    </div>
+                    <FieldError Id="group-new-error" Message="@_error" Announce />
+                </div>
+                <div class="sheet-foot">
+                    <button type="button" class="button button-outline" @onclick="StopCreating">@Text["Close"]</button>
+                    <button type="submit" class="button button-primary" aria-disabled="@(_busy ? "true" : null)">@Text["CreateGroup"]</button>
+                </div>
+            </form>
+        </Sheet>
     }
 
-    <FieldError Id="groups-error" Message="@_error" Announce />
+    @* A failed call while the sheet is open is said there. *@
+    <FieldError Id="groups-error" Message="@(_creating ? null : _error)" Announce />
 
     @* A group that was left or deleted on its own page: said here, where the member lands. *@
     <span class="visually-hidden" role="status">@_gone</span>
@@ -137,7 +141,6 @@ else
     private DefaultGroup? _default;
     private bool _loadFailed;
     private bool _creating;
-    private bool _focusName;
     private bool _focusInvalid;
     private bool _focusNew;
     private ElementReference _newButton;
@@ -149,7 +152,6 @@ else
     private string _name = "";
     private string? _nameError;
     private string? _error;
-    private ElementReference _nameInput;
     private ElementReference _heading;
     // When the clicked button is gone after Accept or Decline, the focus goes to the page title.
     private bool _focusHeading;
@@ -167,12 +169,6 @@ else
         if (firstRender)
         {
             StartTimes.RecordOnce();
-        }
-
-        if (_focusName)
-        {
-            _focusName = false;
-            await _nameInput.FocusAsync();
         }
 
         if (_focusInvalid)
@@ -357,12 +353,12 @@ else
     private void StartCreating()
     {
         _creating = true;
-        _focusName = true;
         _name = "";
         _nameError = null;
+        _error = null;
     }
 
-    // Close goes with the form: the focus moves to "New group".
+    // The sheet goes: the focus moves to "New group".
     private void StopCreating()
     {
         _creating = false;

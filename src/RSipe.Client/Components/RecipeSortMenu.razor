@@ -2,13 +2,12 @@
 @inject IStringLocalizer<Strings> Text
 @inject IStringLocalizer<FoodStrings> Food
 
-@* The sort button of the start screen and the Find page, and the menu it opens: nine orders as radio buttons. The menu and its
-   rows use the .popup-menu and .choice-option rules of css/menus-and-settings.css.
-   The open, close, focus and Back code is in PopupMenuBase (while the menu is open it has its own history entry, so the
-   phone's Back button closes it); opening runs no JS call, so the menu is in the first render with the pick the device
+@* The sort button of the start screen and the Find page, and the sheet it opens (Components/Sheet.razor): nine orders as
+   radio buttons. While the sheet is open it has its own history entry, so the phone's Back button closes it
+   (PopupMenuBase); opening runs no JS call of this component, so the button is in the first render with the pick the device
    kept (docs/fast-start.md). *@
 
-<div class="sort" tabindex="-1" @onfocusin="OnFocusIn" @onfocusout="OnFocusOutAsync" @onkeydown="OnKeyDown">
+<div class="sort">
     <button type="button" class="sort-button" @ref="Button" @onclick="Toggle"
             aria-label="@Text["SortButton", Spoken(Value)]" aria-haspopup="dialog"
             aria-expanded="@(IsOpen ? "true" : "false")" aria-controls="@(IsOpen ? MenuId : null)">
@@ -18,28 +17,26 @@
     </button>
     @if (IsOpen)
     {
-        @* Covers the page while the menu is open: a tap outside the menu lands here and closes it. *@
-        <div class="menu-backdrop" @onclick="Close"></div>
-        <div id="@MenuId" class="popup-menu sort-menu" role="dialog" aria-label="@Text["SortLegend"]" @onkeydown="OnMenuKeyDown" @onkeyup="() => _arrowKeyDown = false">
-            <fieldset>
-                <legend>@Text["SortLegend"]</legend>
-                @for (var i = 0; i < Choices.Length; i++)
-                {
-                    var index = i;
-                    var choice = Choices[i];
-                    var isChecked = choice == Value;
-                    <label class="choice-option @(isChecked ? "choice-option-checked" : null)">
-                        <input type="radio" name="sort" value="@choice" checked="@isChecked" @ref="_options[index]" aria-label="@Spoken(choice)"
-                               @onclick="() => Pick(choice)" @onchange="() => Pick(choice)" />
-                        <span class="sort-option-text">@Label(choice) @Arrow(choice)</span>
-                        @if (isChecked)
-                        {
-                            <svg class="sort-tick" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l5 5 9-10" /></svg>
-                        }
-                    </label>
-                }
-            </fieldset>
-        </div>
+        <Sheet Id="@MenuId" Title="@Text["SortLegend"]" Cross OnClose="Close">
+            <div class="sheet-body sort-menu" @onkeydown="OnMenuKeyDown" @onkeyup="() => _arrowKeyDown = false">
+                <div class="sheet-choices" role="radiogroup" aria-labelledby="@($"{MenuId}-title")">
+                    @for (var i = 0; i < Choices.Length; i++)
+                    {
+                        var choice = Choices[i];
+                        var isChecked = choice == Value;
+                        <label class="choice-option @(isChecked ? "choice-option-checked" : null)">
+                            <input type="radio" name="sort" value="@choice" checked="@isChecked" data-sheet-focus="@(isChecked ? "" : null)" aria-label="@Spoken(choice)"
+                                   @onclick="() => Pick(choice)" @onchange="() => Pick(choice)" />
+                            <span class="sort-option-text">@Label(choice) @Arrow(choice)</span>
+                            @if (isChecked)
+                            {
+                                <svg class="sort-tick" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l5 5 9-10" /></svg>
+                            }
+                        </label>
+                    }
+                </div>
+            </div>
+        </Sheet>
     }
 </div>
 
@@ -53,7 +50,6 @@
         RecipeSortBy.NameAscending, RecipeSortBy.NameDescending, RecipeSortBy.TimeAscending, RecipeSortBy.TimeDescending,
     ];
 
-    private readonly ElementReference[] _options = new ElementReference[Choices.Length];
     private bool _arrowKeyDown;
 
     /// <summary>The order in use.</summary>
@@ -64,7 +60,8 @@
     [Parameter]
     public EventCallback<RecipeSortBy> OnPick { get; set; }
 
-    protected override ValueTask FocusOnOpenAsync() => _options[Array.IndexOf(Choices, Value)].FocusAsync();
+    // The sheet gives the focus: to the picked order with a mouse or keyboard (data-sheet-focus), else to itself.
+    protected override ValueTask FocusOnOpenAsync() => ValueTask.CompletedTask;
 
     protected override void OnOpening() => _arrowKeyDown = false;
 

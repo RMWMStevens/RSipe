@@ -1,33 +1,42 @@
 @using RSipe.Lib.Week
 @inject IStringLocalizer<WeekStrings> Words
 
-@* "Add these days to the shopping list". With shopping days set, the button opens a choice under it: one trip, or all days
+@inject IStringLocalizer<Strings> Text
+
+@* "Add these days to the shopping list". With shopping days set, the button opens a choice in a sheet: one trip, or all days
    shown. The week page adds. Docs: docs/features/week-plan.md. *@
-<button type="button" class="button @(_open ? "button-outline" : "button-primary") week-shopping" aria-expanded="@Expanded" @onclick="PressAsync" @ref="_button">
+<button type="button" class="button button-primary week-shopping" aria-haspopup="@(Trips.Count == 0 ? null : "dialog")" @onclick="PressAsync" @ref="_button">
     <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 6h.01M4 12h.01M4 18h.01M9 6h12M9 12h12M9 18h12" /></svg>
     @Words["ShopAdd"]
 </button>
 
 @if (_open)
 {
-    <form class="week-form" @onsubmit="AddPickedAsync">
-        <fieldset class="field">
-            <legend class="field-label">@Words["ShopWhich"]</legend>
-            @for (var index = 0; index < Trips.Count; index++)
-            {
-                var place = index;
-                <label class="radio">
-                    <input type="radio" name="week-trip" checked="@(_picked == place)" @onchange="() => _picked = place" />
-                    @WeekText.Span(Words, Trips[place].From, Trips[place].To, Today)
-                </label>
-            }
-            <label class="radio">
-                <input type="radio" name="week-trip" checked="@(_picked == Trips.Count)" @onchange="() => _picked = Trips.Count" />
-                @Words["ShopAll"]
-            </label>
-        </fieldset>
-        <button type="submit" class="button button-primary">@Words["ShopPicked"]</button>
-    </form>
+    <Sheet Id="week-shop-sheet" Title="@Words["ShopWhich"]" OnClose="() => _open = false">
+        <form class="sheet-form" @onsubmit="AddPickedAsync">
+            <div class="sheet-body">
+                <fieldset class="field">
+                    <legend class="visually-hidden">@Words["ShopWhich"]</legend>
+                    @for (var index = 0; index < Trips.Count; index++)
+                    {
+                        var place = index;
+                        <label class="radio">
+                            <input type="radio" name="week-trip" checked="@(_picked == place)" data-sheet-focus="@(_picked == place ? "" : null)" @onchange="() => _picked = place" />
+                            @WeekText.Span(Words, Trips[place].From, Trips[place].To, Today)
+                        </label>
+                    }
+                    <label class="radio">
+                        <input type="radio" name="week-trip" checked="@(_picked == Trips.Count)" data-sheet-focus="@(_picked == Trips.Count ? "" : null)" @onchange="() => _picked = Trips.Count" />
+                        @Words["ShopAll"]
+                    </label>
+                </fieldset>
+            </div>
+            <div class="sheet-foot">
+                <button type="button" class="button button-outline" @onclick="() => _open = false">@Text["Close"]</button>
+                <button type="submit" class="button button-primary">@Words["ShopPicked"]</button>
+            </div>
+        </form>
+    </Sheet>
 }
 
 @code {
@@ -56,8 +65,6 @@
     [Parameter, EditorRequired]
     public EventCallback OnAll { get; set; }
 
-    private string? Expanded => Trips.Count == 0 ? null : _open ? "true" : "false";
-
     private async Task PressAsync()
     {
         if (Trips.Count == 0)
@@ -66,14 +73,14 @@
             return;
         }
 
-        _open = !_open;
+        _open = true;
         _picked = First;
     }
 
     private async Task AddPickedAsync()
     {
         _open = false;
-        // The choice leaves the page with the focus in it.
+        // The sheet leaves the page with the focus in it.
         await _button.FocusAsync();
         if (_picked < Trips.Count)
         {

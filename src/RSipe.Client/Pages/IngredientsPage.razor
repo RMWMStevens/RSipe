@@ -60,19 +60,25 @@ else
                 </div>
             </div>
 
-            @* On a wide window the add form is in the right column, so the button stays. *@
+            <p class="ingredient-add">
+                <button type="button" class="button button-outline button-wide" aria-haspopup="@(Wide.IsWide ? null : "dialog")" @ref="_addButton" @onclick="StartAdd">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14" /></svg>
+                    @Words["Add"]
+                </button>
+            </p>
+
+            @* On a wide window the add form is in the right column. *@
             @if (_forms.Adding && !Wide.IsWide)
             {
-                @AddForm
-            }
-            else
-            {
-                <p class="ingredient-add">
-                    <button type="button" class="button button-outline button-wide" @ref="_addButton" @onclick="StartAdd">
-                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14" /></svg>
-                        @Words["Add"]
-                    </button>
-                </p>
+                <Sheet Id="ingredient-add-sheet" Title="@Words["AddTitle"]" Form OnClose="CloseAdd">
+                    <div class="sheet-body" data-form="ingredient-new">
+                        @AddFields
+                    </div>
+                    <div class="sheet-foot">
+                        <button type="button" class="button button-outline" @onclick="CloseAdd">@Text["Close"]</button>
+                        <button type="button" class="button button-primary" aria-disabled="@(_busy ? "true" : null)" @onclick="AddAsync">@Words["AddSave"]</button>
+                    </div>
+                </Sheet>
             }
 
             <div role="status">
@@ -138,21 +144,26 @@ else
 </OfflineGate>
 
 @code {
-    // The add form: in the left column on a phone, in the right column on a wide window.
+    // The add form of a wide window, in the right column; a narrow one has it in a sheet.
     private RenderFragment AddForm => @<section class="ingredient-add ingredient-edit" data-form="ingredient-new" aria-labelledby="ingredient-add-title">
         <h2 id="ingredient-add-title" tabindex="-1" @ref="_addHeading">@Words["AddTitle"]</h2>
-        <IngredientAdminFields Id="ingredient-new" Draft="_draft" Errors="_errors" />
+        @AddFields
         <div class="field-row field-wrap">
             <button type="button" class="button button-outline" @onclick="CloseAdd">@Text["Close"]</button>
             <button type="button" class="button button-primary form-save" aria-disabled="@(_busy ? "true" : null)" @onclick="AddAsync">@Words["AddSave"]</button>
         </div>
+    </section>;
+
+    private RenderFragment AddFields => __builder =>
+    {
+        <IngredientAdminFields Id="ingredient-new" Draft="_draft" Errors="_errors" />
         <div role="status">
             @if (_addFailed)
             {
                 <p class="notice notice-warning">@Words["ErrorFailed"]</p>
             }
         </div>
-    </section>;
+    };
 
     private IReadOnlyList<AdminIngredient>? _all;
     private bool _loadFailed;
@@ -378,7 +389,8 @@ else
         _draft = new IngredientDraft();
         _errors = [];
         _addFailed = false;
-        _focusAddForm = true;
+        // A sheet takes the focus by itself.
+        _focusAddForm = Wide.IsWide;
     }
 
     private void CloseAdd()

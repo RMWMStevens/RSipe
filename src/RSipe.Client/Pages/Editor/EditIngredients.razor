@@ -6,7 +6,8 @@
 @inject IStringLocalizer<FoodStrings> Food
 @inject IJSRuntime JS
 
-@* Page 2 of the editor. A button that goes away puts the keyboard focus on what takes its place (the _focus field). *@
+@* Page 2 of the editor. Its forms open in sheets (Components/Sheet.razor). After a sheet closes or a line moves, the _focus
+   field says which element takes the keyboard focus. *@
 
 <div class="page-top no-pull-refresh">
     <BackLink Href="@($"recipes/{Id}/edit")" @ref="BackButton" />
@@ -32,35 +33,15 @@ else
             <p class="notice notice-warning">@Text["CatalogueFailed"]</p>
         }
     </div>
-    @* Where an arrow put the line: the list only shows it. *@
-    <span class="visually-hidden" role="status">@_said</span>
     <FieldError Id="ingredients-error" Message="@ErrorFor("ingredients")" />
 
     @foreach (var group in Groups())
     {
         @if (group.Section is not null)
         {
-            @if (_renaming == group.Start)
-            {
-                <div id="section-form" class="line-form" role="group" aria-labelledby="section-form-title" tabindex="-1">
-                    <h2 id="section-form-title" class="ingredient-section">@Text["SectionTitle"]</h2>
-                    <div class="field">
-                        <label class="field-label" for="section-name">@Text["SectionName"]</label>
-                        <input id="section-name" class="input" maxlength="@RecipeRules.SectionMax" @bind="_sectionName" />
-                    </div>
-                    <div class="field-row">
-                        <button type="button" class="button button-outline" @onclick="LeaveForm">@Text["Close"]</button>
-                        <button type="button" class="button button-outline field-grow" @onclick="() => RenameSection(group)">@Text["SaveLine"]</button>
-                    </div>
-                    <button type="button" class="button button-danger-outline" @onclick="() => RemoveSection(group)">@Text["RemoveSection"]</button>
-                </div>
-            }
-            else
-            {
-                <h2 class="ingredient-section">
-                    <button type="button" id="section-@group.Start" class="section-button" aria-label="@Text["ChangeSection", group.Section]" @onclick="() => StartRename(group)">@group.Section</button>
-                </h2>
-            }
+            <h2 class="ingredient-section">
+                <button type="button" id="section-@group.Start" class="section-button" aria-haspopup="dialog" aria-label="@Text["ChangeSection", group.Section]" @onclick="() => StartRename(group)">@group.Section</button>
+            </h2>
         }
         <ul class="editor-lines">
             @for (var index = group.Start; index < group.End; index++)
@@ -68,72 +49,77 @@ else
                 var number = index;
                 var line = Draft.Lines[number];
                 <li @key="line">
-                    @if (_editing == number && _form is not null)
+                    <button type="button" id="line-@number" class="line-button" aria-haspopup="dialog" @onclick="() => StartEdit(number)">
+                        <IngredientLineText Amount="line.Amount" Unit="line.Unit" Ingredient="line.Name" Note="@line.Note" />
+                    </button>
+                    @if (line.ToCheck)
                     {
-                        <IngredientForm Line="_form" Catalogue="_catalogue" Language="@Draft.Language" Title="@Text["Named", Text["ChangeLine"], RecipeText.IngredientName(line.Name, null, Unit.None)]" Level="@(group.Section is null ? 2 : null)"
-                                        CanMoveUp="number > 0" CanMoveDown="number < Draft.Lines.Count - 1"
-                                        OnSave="SaveLine" OnCancel="LeaveForm" OnMoveUp="() => Move(number, -1)" OnMoveDown="() => Move(number, 1)"
-                                        OnRemove="() => Remove(number)" />
-                        @if (_askRemove == line)
-                        {
-                            <div class="notice notice-warning" role="alert">
-                                <p>@Text["RemoveLineChanges", string.Join(", ", Draft.VariationsChanging(line).Select(name => RecipeText.VariationName(Text, name)))]</p>
-                                <div class="field-row">
-                                    <button type="button" class="button button-danger-outline" @onclick="() => Remove(number)">@Text["RemoveLine"]</button>
-                                    <button type="button" class="button button-outline" @onclick="KeepLine">@Text["KeepIt"]</button>
-                                </div>
-                            </div>
-                        }
+                        <ImportLineMark Uk="line.Uk" />
                     }
-                    else
-                    {
-                        <button type="button" id="line-@number" class="line-button" @onclick="() => StartEdit(number)">
-                            <IngredientLineText Amount="line.Amount" Unit="line.Unit" Ingredient="line.Name" Note="@line.Note" />
-                        </button>
-                        @if (line.ToCheck)
-                        {
-                            <ImportLineMark Uk="line.Uk" />
-                        }
-                        <FieldError Id="@($"line-{number}-error")" Message="@LineError(number)" />
-                    }
+                    <FieldError Id="@($"line-{number}-error")" Message="@LineError(number)" />
                 </li>
             }
         </ul>
     }
 
-    @if (_adding && _form is not null)
+    <div class="field-row field-wrap">
+        <button type="button" id="add-line" class="button button-outline" aria-haspopup="dialog" @onclick="StartAdd">+ @Text["Ingredient"]</button>
+        <button type="button" id="add-section" class="button button-outline" aria-haspopup="dialog" @onclick="StartNewSection">+ @Text["Section"]</button>
+    </div>
+
+    @* The forms, each in a sheet over the list. *@
+    @if (_editing >= 0 && _form is not null)
+    {
+        var number = _editing;
+        var line = Draft.Lines[number];
+        <IngredientForm Line="_form" Catalogue="_catalogue" Language="@Draft.Language" Said="@_said"
+                        Title="@Text["Named", Text["ChangeLine"], RecipeText.IngredientName(line.Name, null, Unit.None)]"
+                        CanMoveUp="number > 0" CanMoveDown="number < Draft.Lines.Count - 1"
+                        OnSave="SaveLine" OnCancel="LeaveForm" OnMoveUp="() => Move(number, -1)" OnMoveDown="() => Move(number, 1)"
+                        OnRemove="() => Remove(number)" Question="@(_askRemove == line ? RemoveQuestion(number, line) : null)" />
+    }
+    else if (_adding && _form is not null)
     {
         <IngredientForm Line="_form" Catalogue="_catalogue" Language="@Draft.Language" IsNew="true"
                         Title="@(_form.Section is { } section ? Text["AddLineTo", section] : Text["AddLine"])"
-                        Level="@(Draft.Lines.Any(line => line.Section is not null) ? null : 2)"
                         OnSave="SaveLine" OnCancel="LeaveForm" />
     }
     else if (_newSection)
     {
-        <div class="line-form" role="group" aria-labelledby="new-section-title">
-            <h2 id="new-section-title" class="ingredient-section">@Text["NewSection"]</h2>
-            <div class="field">
-                <label class="field-label" for="new-section-name">@Text["SectionName"]</label>
-                <input id="new-section-name" class="input" maxlength="@RecipeRules.SectionMax" placeholder="@Text["SectionExample"]" @bind="_sectionName"
-                       aria-invalid="@(_noSectionName ? "true" : null)" aria-describedby="@(_noSectionName ? "new-section-error" : null)" />
-                <FieldError Id="new-section-error" Message="@(_noSectionName ? Text["RuleRequired"].Value : null)" />
+        <Sheet Id="new-section-sheet" Title="@Text["NewSection"]" Form OnClose="LeaveForm">
+            <div class="sheet-body">
+                <div class="field">
+                    <label class="field-label" for="new-section-name">@Text["SectionName"]</label>
+                    <input id="new-section-name" class="input" maxlength="@RecipeRules.SectionMax" placeholder="@Text["SectionExample"]" @bind="_sectionName" data-sheet-focus
+                           aria-invalid="@(_noSectionName ? "true" : null)" aria-describedby="@(_noSectionName ? "new-section-error" : null)" />
+                    <FieldError Id="new-section-error" Message="@(_noSectionName ? Text["RuleRequired"].Value : null)" />
+                </div>
             </div>
-            <div class="field-row">
+            <div class="sheet-foot">
                 <button type="button" class="button button-outline" @onclick="LeaveForm">@Text["Close"]</button>
-                <button type="button" class="button button-outline field-grow" @onclick="StartSection">@Text["Next"]</button>
+                <button type="button" class="button button-primary" @onclick="StartSection">@Text["Next"]</button>
             </div>
-        </div>
+        </Sheet>
     }
-    else if (_editing < 0 && _renaming < 0)
+    else if (_renaming >= 0 && Groups().FirstOrDefault(found => found.Start == _renaming) is { } group)
     {
-        <div class="field-row field-wrap">
-            <button type="button" id="add-line" class="button button-outline" @onclick="StartAdd">+ @Text["Ingredient"]</button>
-            <button type="button" id="add-section" class="button button-outline" @onclick="StartNewSection">+ @Text["Section"]</button>
-        </div>
+        <Sheet Id="section-sheet" Title="@Text["SectionTitle"]" Form OnClose="LeaveForm">
+            <div class="sheet-body">
+                <div class="field">
+                    <label class="field-label" for="section-name">@Text["SectionName"]</label>
+                    <input id="section-name" class="input" maxlength="@RecipeRules.SectionMax" @bind="_sectionName" data-sheet-focus />
+                </div>
+                <button type="button" class="button button-danger-outline" @onclick="() => RemoveSection(group)">@Text["RemoveSection"]</button>
+            </div>
+            <div class="sheet-foot">
+                <button type="button" class="button button-outline" @onclick="LeaveForm">@Text["Close"]</button>
+                <button type="button" class="button button-primary" @onclick="() => RenameSection(group)">@Text["SaveLine"]</button>
+            </div>
+        </Sheet>
     }
 
     <MakeItNotice Made="_made" />
-    <VariationsEditor @ref="_variations" Draft="Draft" Catalogue="_catalogue" Errors="Errors" OnOpen="CloseForm" />
+    <VariationsEditor @ref="_variations" Draft="Draft" Catalogue="_catalogue" Errors="Errors" />
 
     <div class="actions">
         <PageProgress Page="2" />
@@ -158,6 +144,14 @@ else
     private string _said = "";
 
     private sealed record Group(string? Section, int Start, int End);
+
+    private RenderFragment RemoveQuestion(int number, LineDraft line) => @<div class="notice notice-warning" role="alert">
+        <p>@Text["RemoveLineChanges", string.Join(", ", Draft.VariationsChanging(line).Select(name => RecipeText.VariationName(Text, name)))]</p>
+        <div class="field-row">
+            <button type="button" class="button button-danger-outline" @onclick="() => Remove(number)">@Text["RemoveLine"]</button>
+            <button type="button" class="button button-outline" @onclick="KeepLine">@Text["KeepIt"]</button>
+        </div>
+    </div>;
 
     protected override bool ShowsField(string field) =>
         field.StartsWith("ingredients", StringComparison.Ordinal) || IsVariationIngredientField(field);
@@ -256,27 +250,22 @@ else
     private void StartEdit(int index)
     {
         CloseForm();
-        _variations?.Close();
         _editing = index;
         _form = Draft.Lines[index].Copy();
-        _focus = "#line-form";
     }
 
     private void StartAdd()
     {
         CloseForm();
-        _variations?.Close();
         _adding = true;
         _form = new LineDraft { Section = Draft.Lines.Count > 0 ? Draft.Lines[^1].Section : null };
     }
 
     private void StartNewSection()
     {
-        _variations?.Close();
         _newSection = true;
         _sectionName = string.Empty;
         _noSectionName = false;
-        _focus = "#new-section-name";
     }
 
     private void StartSection()
@@ -290,7 +279,6 @@ else
         }
 
         CloseForm();
-        _variations?.Close();
         _adding = true;
         _form = new LineDraft { Section = name };
     }
@@ -358,7 +346,7 @@ else
         _said = group.Section is { } section
             ? Text["LineMovedSection", name, at - group.Start + 1, group.End - group.Start, section]
             : Text["LineMoved", name, at - group.Start + 1, group.End - group.Start];
-        // The moved line, and its form with it, was taken off the page and put back: the pressed arrow takes the focus again.
+        // An arrow that reached the end of the list is off: the pressed arrow takes the focus again, or else the other one.
         var up = direction < 0;
         _focus = ListFocus.UpArrow(up, _editing > 0, _editing < Draft.Lines.Count - 1) ? "#line-up" : "#line-down";
     }
@@ -389,10 +377,8 @@ else
     private void StartRename(Group group)
     {
         CloseForm();
-        _variations?.Close();
         _renaming = group.Start;
         _sectionName = group.Section ?? "";
-        _focus = "#section-form";
     }
 
     private void RenameSection(Group group)
@@ -436,13 +422,6 @@ else
 
     private async Task NextAsync()
     {
-        // An open line could hold typed text: it must be added or closed first.
-        if (_form is not null || _newSection || _renaming >= 0 || _variations is { IsOpen: true })
-        {
-            Message = Text["FinishLineFirst"];
-            return;
-        }
-
         if (!Editor.IsPublished && !await SaveAsync(toPublish: false))
             return;
 

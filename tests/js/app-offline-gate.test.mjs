@@ -12,7 +12,9 @@ function runPage({ dialogs = [], title = null } = {}) {
         body,
         activeElement: body,
         querySelector: selector => (selector === 'h1[tabindex]' ? title : null),
-        querySelectorAll: selector => (selector === '.offline-gate[hidden] dialog[open]' ? dialogs : []),
+        querySelectorAll: selector => (selector === '.offline-gate[hidden] dialog[open]' ? dialogs
+            : selector === 'dialog[data-gated]' ? dialogs.filter(dialog => dialog.dataset?.gated !== undefined)
+                : []),
     };
     const { page } = runApp({ document });
     const focused = [];
@@ -123,4 +125,27 @@ test('a dialog in a hidden part closes', () => {
     page.rsipe.gate.hid(element('reason'));
 
     assert.equal(closed, 1);
+});
+
+test('a sheet in a hidden part closes, and opens again when the part shows', () => {
+    const calls = [];
+    let hidden = true;
+    const sheet = {
+        classList: { contains: name => name === 'sheet' },
+        dataset: {},
+        closest: () => (hidden ? sheet : null),
+        close: () => calls.push('close'),
+        showModal: () => calls.push('show'),
+    };
+    const { page, element } = runPage({ dialogs: [sheet] });
+
+    page.rsipe.gate.hid(element('reason'));
+    page.rsipe.gate.shown();
+    assert.deepEqual(calls, ['close']);
+
+    hidden = false;
+    page.rsipe.gate.shown();
+    page.rsipe.gate.shown();
+
+    assert.deepEqual(calls, ['close', 'show']);
 });

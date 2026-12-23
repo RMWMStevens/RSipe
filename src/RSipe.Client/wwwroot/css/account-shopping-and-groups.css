@@ -501,10 +501,6 @@
     margin: 0 0 1.5rem;
 }
 
-.group-form {
-    margin: 0 0 1.5rem;
-}
-
 .group-list,
 .group-rows {
     display: flex;
@@ -714,14 +710,6 @@ a.week-recipe::after {
     align-self: center;
 }
 
-.week-form {
-    margin: 0.75rem 0 0.5rem;
-    padding: 1rem;
-    border: 1px solid var(--card-line);
-    border-radius: var(--radius-l);
-    background: var(--panel);
-    box-shadow: var(--lift);
-}
 
 .week-shopping {
     margin: 1.25rem 0 0.5rem;

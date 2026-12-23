@@ -4,11 +4,11 @@ using Microsoft.AspNetCore.Components.Web;
 namespace RSipe.Client.Components;
 
 /// <summary>
-/// The open, close, focus and Back code of a popup menu: a button that opens a .popup-menu with a backdrop. The menu's markup
-/// puts <see cref="Button"/> on the button, calls <see cref="Toggle"/> from its click, <see cref="Close"/> from the
-/// backdrop's click, and the focus and key handlers on the wrapper. While the menu is open it has a history entry
-/// (<see cref="PopupHistory"/>), so the phone's Back button closes it. Opening runs no JS call, so a menu is in the first
-/// render (docs/fast-start.md).
+/// The open, close, focus and Back code of a popup menu: a button that opens a .popup-menu with a backdrop, or a sheet. The
+/// markup puts <see cref="Button"/> on the button, calls <see cref="Toggle"/> from its click and <see cref="Close"/> from the
+/// backdrop's click or the sheet's OnClose. A .popup-menu also puts the focus and key handlers on its wrapper; a sheet is a
+/// modal dialog and needs none. While the menu is open it has a history entry (<see cref="PopupHistory"/>), so the phone's
+/// Back button closes it. Opening runs no JS call here, so a menu is in the first render (docs/fast-start.md).
 /// </summary>
 public abstract class PopupMenuBase : ComponentBase, IDisposable
 {

@@ -41,7 +41,7 @@ public sealed class RecipeCopyMarkupTests
 
         Assert.Contains("@if (!recipe.IsMine && recipe.Variations.Count > 0)", page, StringComparison.Ordinal);
         Assert.Contains("if (_recipe!.Variations.Count > 0)", actions, StringComparison.Ordinal);
-        Assert.Contains("class=\"share-dialog delete-dialog\"", sheet, StringComparison.Ordinal);
+        Assert.Contains("<Sheet Id=\"@DialogId\"", sheet, StringComparison.Ordinal);
         Assert.Contains("_picked.Clear();", sheet, StringComparison.Ordinal);
         Assert.Contains("<label class=\"check\">", sheet, StringComparison.Ordinal);
     }

@@ -2,7 +2,7 @@
 @inject IStringLocalizer<Strings> Text
 @inject IStringLocalizer<WeekStrings> Words
 
-@* One meal on one day of the week page. On its cooking day it has an Edit button, which opens the meal form under it, the
+@* One meal on one day of the week page. On its cooking day it has an Edit button, which opens the meal form in a sheet, the
    freeze note for a long meal, and the freshness warning for an ingredient that would be old by then. On the days it
    covers it says where it is eaten from: the fridge or the freezer. *@
 
@@ -19,7 +19,7 @@
                 <span class="note">@WeekText.Amount(Words, Text, meal, Recipe)@(meal.Days > 1 ? " · " + WeekText.Days(Words, meal.Days) : "")</span>
             </span>
             @* A meal moved to another day is drawn there anew: its Edit button there takes the focus, else the page's title. *@
-            <button type="button" id="meal-edit-@meal.Id" class="button button-outline" data-focus-next="#meal-edit-@meal.Id, h1" aria-expanded="@(_editing ? "true" : "false")" aria-label="@Words["EditMeal", Recipe?.Name ?? Words["NotAvailable"]]" @ref="_editButton" @onclick="() => _editing = !_editing">@Text["Edit"]</button>
+            <button type="button" id="meal-edit-@meal.Id" class="button button-outline" data-focus-next="#meal-edit-@meal.Id, h1" aria-haspopup="dialog" aria-label="@Words["EditMeal", Recipe?.Name ?? Words["NotAvailable"]]" @ref="_editButton" @onclick="() => _editing = true">@Text["Edit"]</button>
         </div>
         @if (meal.Days > WeekFreeze.FridgeDays)
         {

@@ -7,18 +7,20 @@
 @inject IStringLocalizer<Strings> Text
 @inject IStringLocalizer<WeekStrings> Words
 
-@* The form of a meal: it puts a recipe on a plan (Meal is null) or edits a meal of the week page. A recipe in people
-   takes its servings from the people and the days; another recipe has its own servings stepper. Save needs the server: off
-   while the app is offline, with the reason. Docs: docs/features/week-plan.md. *@
+@* The form of a meal, in a sheet (Components/Sheet.razor): it puts a recipe on a plan (Meal is null) or edits a meal of the
+   week page. A recipe in people takes its servings from the people and the days; another recipe has its own servings stepper.
+   Save needs the server: off while the app is offline, with the reason. Docs: docs/features/week-plan.md. *@
 
 @* no-pull-refresh: what is typed here lives only in memory, so a pull and an automatic app update wait while the form is open
    (docs/features/app-updates.md, "Pull-to-refresh"). *@
-<form class="week-form no-pull-refresh" aria-label="@(Meal is null ? Words["Add"] : Words["EditMeal", Recipe?.Name ?? Words["NotAvailable"]])" @onsubmit="SaveAsync" novalidate>
+<Sheet Id="@FieldId("week-sheet")" Title="@Title" Note="@(Meal is null ? Recipe?.Name : null)" Form OnClose="() => OnCancel.InvokeAsync()">
+<form class="sheet-form week-form no-pull-refresh" @onsubmit="SaveAsync" novalidate>
+<div class="sheet-body">
     @if (PicksPlan)
     {
         <div class="field">
             <label class="field-label" for="week-plan">@Words["PlanField"]</label>
-            <select id="week-plan" class="input" @onchange="PickPlan" @ref="_planSelect">
+            <select id="week-plan" class="input" @onchange="PickPlan" data-sheet-focus>
                 @foreach (var plan in Plans)
                 {
                     <option value="@plan.Query" selected="@(plan == _plan)">@plan.Name</option>
@@ -29,7 +31,7 @@
 
     <div class="field">
         <label class="field-label" for="@FieldId("week-day")">@Words["DayField"]</label>
-        <input id="@FieldId("week-day")" class="input" type="date" value="@_day.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture)" @onchange="PickDay" @ref="_dayInput" />
+        <input id="@FieldId("week-day")" class="input" type="date" value="@_day.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture)" @onchange="PickDay" data-sheet-focus="@(PicksPlan ? null : "")" />
     </div>
     <div class="field">
         <label class="field-label" for="@FieldId("week-days")">@Words["DaysField"]</label>
@@ -85,43 +87,40 @@
         </fieldset>
     }
 
-    <FieldError Id="@FieldId("week-error")" Message="@_error" Announce />
-    @if (_planned is { } planned)
+    @if (Meal is not null && !_confirmRemove)
     {
-        <div class="notice" role="alert">
-            <p>@Words["PlannedAlready", WeekText.ShortDay(planned.Day)]</p>
-            <GoButton Href="@($"week?plan={_plan.Query}")">@Words["Open"]</GoButton>
-        </div>
+        <button type="button" class="button button-danger-outline" aria-disabled="@(_busy ? "true" : null)" @ref="_removeButton" @onclick="AskRemove">@Words["RemoveMeal"]</button>
     }
-
+</div>
+<div class="sheet-foot">
     @if (_confirmRemove)
     {
         <p role="alert">@Words["RemoveConfirm"]</p>
-        <div class="person-actions">
-            <button type="button" class="button button-danger" aria-disabled="@(_busy ? "true" : null)" @onclick="RemoveAsync">@Text["Remove"]</button>
-            <button type="button" class="button button-outline" @ref="_closeButton" @onclick="CloseRemove">@Text["KeepIt"]</button>
-        </div>
+        <button type="button" class="button button-danger" aria-disabled="@(_busy ? "true" : null)" @onclick="RemoveAsync">@Text["Remove"]</button>
+        <button type="button" class="button button-outline" @ref="_closeButton" @onclick="CloseRemove">@Text["KeepIt"]</button>
     }
     else
     {
+        <FieldError Id="@FieldId("week-error")" Message="@_error" Announce />
+        @if (_planned is { } planned)
+        {
+            <div class="notice" role="alert">
+                <p>@Words["PlannedAlready", WeekText.ShortDay(planned.Day)]</p>
+                <GoButton Href="@($"week?plan={_plan.Query}")">@Words["Open"]</GoButton>
+            </div>
+        }
         @if (Api.IsUnreachable)
         {
             <p class="note" id="@FieldId("week-offline")">@Text["NeedsConnection"]</p>
         }
-        <div class="person-actions">
-            <button type="button" class="button button-outline" @onclick="() => OnCancel.InvokeAsync()">@Text["Close"]</button>
-            @if (Meal is not null)
-            {
-                <button type="button" class="button button-danger-outline" aria-disabled="@(_busy ? "true" : null)" @ref="_removeButton" @onclick="AskRemove">@Words["RemoveMeal"]</button>
-            }
-            <button type="submit" class="button button-outline" aria-disabled="@(_busy || Api.IsUnreachable ? "true" : null)" aria-describedby="@(Api.IsUnreachable ? FieldId("week-offline") : null)">@Text["Save"]</button>
-        </div>
+        <button type="button" class="button button-outline" @onclick="() => OnCancel.InvokeAsync()">@Text["Close"]</button>
+        <button type="submit" class="button button-primary" aria-disabled="@(_busy || Api.IsUnreachable ? "true" : null)" aria-describedby="@(Api.IsUnreachable ? FieldId("week-offline") : null)">@Text["Save"]</button>
     }
+</div>
 </form>
+</Sheet>
 
 @code {
-    private ElementReference _dayInput;
-    private ElementReference _planSelect;
     // The question and the Remove meal button replace each other. The question takes the focus on its safe choice, Keep it:
     // a held Enter key must not repeat into Remove. Keep it, or a failed remove, brings the focus back to Remove meal.
     private ElementReference _closeButton;
@@ -177,7 +176,9 @@
     // Only a new meal with more than one plan to put it on asks for the plan.
     private bool PicksPlan => Meal is null && Plans.Count > 1;
 
-    // Several rows of the week page can have their form open: an edit form's ids carry the meal's.
+    private string Title => Meal is null ? Words["Add"] : Words["EditMeal", Recipe?.Name ?? Words["NotAvailable"]];
+
+    // The ids of an edit form carry the meal's: each row of the week page has its own.
     private string FieldId(string name) => Meal is null ? name : $"{name}-meal-{Meal.Id}";
 
     public void Dispose() => Api.Changed -= OnApiChanged;
@@ -201,11 +202,6 @@
 
     protected override async Task OnAfterRenderAsync(bool firstRender)
     {
-        if (firstRender)
-        {
-            await FocusAsync();
-        }
-
         if (_focusClose)
         {
             _focusClose = false;
@@ -229,9 +225,6 @@
         _confirmRemove = false;
         _focusRemove = true;
     }
-
-    /// <summary>Puts the keyboard focus on the form's first field: the plan when it is asked, else the cooking day.</summary>
-    public ValueTask FocusAsync() => PicksPlan ? _planSelect.FocusAsync() : _dayInput.FocusAsync();
 
     // One line per catalogue ingredient: a recipe may list the same ingredient in two lines.
     private IEnumerable<RecipeIngredientLine> Lines() => Recipe!.Ingredients.DistinctBy(line => line.Ingredient.Id);

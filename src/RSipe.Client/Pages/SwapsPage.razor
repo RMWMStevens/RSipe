@@ -95,8 +95,8 @@ else
                         {
                             var swap = group[index];
                             var position = index;
-                            @* A swap with its edit fields or remove question open stacks as on a phone, also on a wide window. *@
-                            <li @key="swap.Id" class="@(_editing == swap.Id || _askRemove == swap.Id ? "swap-open" : null)">
+                            @* A swap with its remove question open stacks as on a phone, also on a wide window. *@
+                            <li @key="swap.Id" class="@(_askRemove == swap.Id ? "swap-open" : null)">
                                 <div class="swap-text">
                                     <p>
                                         <span class="swap-to">@Label(swap.To)</span>
@@ -111,40 +111,24 @@ else
                                         <p class="note">EN: <span lang="en">@swap.TipEn</span></p>
                                     }
                                 </div>
-                                @if (_editing == swap.Id)
+                                <div class="field-row field-wrap">
+                                    <button type="button" class="button button-outline" disabled="@(position == 0)" aria-disabled="@(_busy ? "true" : null)" aria-label="@Food["SwapsMoveUp", Label(swap.To), Label(swap.From)]" @ref="_upButtons[swap.Id]" @onclick="() => MoveAsync(swap, true)">↑</button>
+                                    <button type="button" class="button button-outline" disabled="@(position == group.Count - 1)" aria-disabled="@(_busy ? "true" : null)" aria-label="@Food["SwapsMoveDown", Label(swap.To), Label(swap.From)]" @ref="_downButtons[swap.Id]" @onclick="() => MoveAsync(swap, false)">↓</button>
+                                    <button type="button" class="button button-outline" aria-haspopup="dialog" aria-label="@Food["SwapsEditNamed", Label(swap.To), Label(swap.From)]" @ref="_editButtons[swap.Id]" @onclick="() => StartEdit(swap)">@Text["Edit"]</button>
+                                    <button type="button" class="button button-danger-outline" aria-disabled="@(_busy ? "true" : null)" aria-label="@Food["SwapsRemoveNamed", Label(swap.To), Label(swap.From)]" @ref="_removeButtons[swap.Id]" @onclick="() => _askRemove = swap.Id">@Food["SwapsRemove"]</button>
+                                </div>
+                                @if (_askRemove == swap.Id)
                                 {
-                                    @* Named, and it takes the focus when Edit opens it (the Edit button is gone then). *@
-                                    <div role="group" tabindex="-1" aria-label="@Food["SwapsEditNamed", Label(swap.To), Label(swap.From)]" @ref="_forms[swap.Id]">
-                                        <SwapFields Id="@($"swap-{swap.Id}")" Factor="@_editFactor" FactorChanged="value => _editFactor = value" Chosen="_editUnit" ChosenChanged="value => _editUnit = value"
-                                                    TipNl="@_editTipNl" TipNlChanged="value => _editTipNl = value" TipEn="@_editTipEn" TipEnChanged="value => _editTipEn = value"
-                                                    Wrong="@WrongAt(swap.Id)" ErrorId="@($"swap-error-{swap.Id}")" />
-                                        <div class="field-row field-wrap">
-                                            <button type="button" class="button button-outline" @onclick="() => CloseEdit(swap)">@Text["Close"]</button>
-                                            <button type="button" class="button button-outline form-save" aria-disabled="@(_busy ? "true" : null)" @onclick="() => SaveAsync(swap)">@Food["SwapsSave"]</button>
+                                    <div class="notice notice-warning" role="alert">
+                                        <p>@Food["SwapsRemoveAsk", Label(swap.To), Label(swap.From)]</p>
+                                        <div class="field-row">
+                                            <button type="button" class="button button-danger-outline" aria-disabled="@(_busy ? "true" : null)" aria-label="@Food["SwapsRemoveNamed", Label(swap.To), Label(swap.From)]" @onclick="() => RemoveAsync(swap)">@Food["SwapsRemove"]</button>
+                                            <button type="button" class="button button-outline" @onclick="() => KeepSwap(swap)">@Text["KeepIt"]</button>
                                         </div>
                                     </div>
                                 }
-                                else
-                                {
-                                    <div class="field-row field-wrap">
-                                        <button type="button" class="button button-outline" disabled="@(position == 0)" aria-disabled="@(_busy ? "true" : null)" aria-label="@Food["SwapsMoveUp", Label(swap.To), Label(swap.From)]" @ref="_upButtons[swap.Id]" @onclick="() => MoveAsync(swap, true)">↑</button>
-                                        <button type="button" class="button button-outline" disabled="@(position == group.Count - 1)" aria-disabled="@(_busy ? "true" : null)" aria-label="@Food["SwapsMoveDown", Label(swap.To), Label(swap.From)]" @ref="_downButtons[swap.Id]" @onclick="() => MoveAsync(swap, false)">↓</button>
-                                        <button type="button" class="button button-outline" aria-label="@Food["SwapsEditNamed", Label(swap.To), Label(swap.From)]" @ref="_editButtons[swap.Id]" @onclick="() => StartEdit(swap)">@Text["Edit"]</button>
-                                        <button type="button" class="button button-danger-outline" aria-disabled="@(_busy ? "true" : null)" aria-label="@Food["SwapsRemoveNamed", Label(swap.To), Label(swap.From)]" @ref="_removeButtons[swap.Id]" @onclick="() => _askRemove = swap.Id">@Food["SwapsRemove"]</button>
-                                    </div>
-                                    @if (_askRemove == swap.Id)
-                                    {
-                                        <div class="notice notice-warning" role="alert">
-                                            <p>@Food["SwapsRemoveAsk", Label(swap.To), Label(swap.From)]</p>
-                                            <div class="field-row">
-                                                <button type="button" class="button button-danger-outline" aria-disabled="@(_busy ? "true" : null)" aria-label="@Food["SwapsRemoveNamed", Label(swap.To), Label(swap.From)]" @onclick="() => RemoveAsync(swap)">@Food["SwapsRemove"]</button>
-                                                <button type="button" class="button button-outline" @onclick="() => KeepSwap(swap)">@Text["KeepIt"]</button>
-                                            </div>
-                                        </div>
-                                    }
-                                }
-                                @* A refusal or a failed call on this swap shows here, next to its buttons. *@
-                                @if (_message is not null && _messageAt == swap.Id)
+                                @* A refusal or a failed call on this swap shows here, next to its buttons; in the edit sheet while that is open. *@
+                                @if (_message is not null && _messageAt == swap.Id && _editing != swap.Id)
                                 {
                                     <p id="swap-error-@swap.Id" class="notice notice-warning" role="alert">@_message</p>
                                 }
@@ -155,6 +139,25 @@ else
             }
         </div>
     </div>
+
+    @if (Swaps.Swaps.FirstOrDefault(swap => swap.Id == _editing) is { } edited)
+    {
+        <Sheet Id="swap-sheet" Title="@Food["SwapsEditNamed", Label(edited.To), Label(edited.From)]" Form OnClose="() => CloseEdit(edited)">
+            <div class="sheet-body">
+                <SwapFields Id="@($"swap-{edited.Id}")" Factor="@_editFactor" FactorChanged="value => _editFactor = value" Chosen="_editUnit" ChosenChanged="value => _editUnit = value"
+                            TipNl="@_editTipNl" TipNlChanged="value => _editTipNl = value" TipEn="@_editTipEn" TipEnChanged="value => _editTipEn = value"
+                            Wrong="@WrongAt(edited.Id)" ErrorId="@($"swap-error-{edited.Id}")" />
+                @if (_message is not null && _messageAt == edited.Id)
+                {
+                    <p id="swap-error-@edited.Id" class="notice notice-warning" role="alert">@_message</p>
+                }
+            </div>
+            <div class="sheet-foot">
+                <button type="button" class="button button-outline" @onclick="() => CloseEdit(edited)">@Text["Close"]</button>
+                <button type="button" class="button button-primary" aria-disabled="@(_busy ? "true" : null)" @onclick="() => SaveAsync(edited)">@Food["SwapsSave"]</button>
+            </div>
+        </Sheet>
+    }
 }
 </OfflineGate>
 
@@ -194,13 +197,11 @@ else
     private int _focusEdit;
     private int _focusRemove;
 
-    // The page title, the open edit fields of each swap and the arrows of each swap; and what takes the focus after the next render:
-    // the swap whose edit fields just opened, the page title, or the arrow of the swap that was moved (and the arrow that was pressed).
+    // The page title and the arrows of each swap; and what takes the focus after the next render: the page title, or the arrow
+    // of the swap that was moved (and the arrow that was pressed).
     private ElementReference _title;
-    private readonly Dictionary<int, ElementReference> _forms = [];
     private readonly Dictionary<int, ElementReference> _upButtons = [];
     private readonly Dictionary<int, ElementReference> _downButtons = [];
-    private int _focusForm;
     private bool _focusTitle;
     private (int Id, bool Up)? _focusArrow;
 
@@ -263,8 +264,8 @@ else
     private async Task MoveFocusAsync()
     {
         // A button that replaced itself had the focus: it falls to the page, so a button of the same swap takes it.
-        var (edit, remove, form, title, arrow) = (_focusEdit, _focusRemove, _focusForm, _focusTitle, _focusArrow);
-        (_focusEdit, _focusRemove, _focusForm, _focusTitle, _focusArrow) = (0, 0, 0, false, null);
+        var (edit, remove, title, arrow) = (_focusEdit, _focusRemove, _focusTitle, _focusArrow);
+        (_focusEdit, _focusRemove, _focusTitle, _focusArrow) = (0, 0, false, null);
         if (edit != 0 && _editButtons.TryGetValue(edit, out var editButton))
         {
             await editButton.FocusAsync();
@@ -272,10 +273,6 @@ else
         else if (remove != 0 && _removeButtons.TryGetValue(remove, out var removeButton))
         {
             await removeButton.FocusAsync();
-        }
-        else if (form != 0 && _forms.TryGetValue(form, out var formGroup))
-        {
-            await formGroup.FocusAsync();
         }
         else if (title)
         {
@@ -341,7 +338,6 @@ else
 
     private void StartEdit(CatalogueSwap swap)
     {
-        _focusForm = swap.Id;
         _editing = swap.Id;
         _askRemove = 0;
         _editFactor = swap.Factor.ToString("0.##", System.Globalization.CultureInfo.CurrentCulture);
@@ -382,7 +378,7 @@ else
     // A form that opened while a call ran has the focus: it stays there. `before` is the open form at the call's start.
     private bool OpenedSince(int before) => _editing != 0 && _editing != before;
 
-    // The Edit button comes back where the fields were: it takes the focus.
+    // The sheet goes: the swap's Edit button takes the focus.
     private void CloseEdit(CatalogueSwap swap)
     {
         _editing = 0;
@@ -444,11 +440,6 @@ else
         else if (neighbour is null)
         {
             _focusTitle = true;
-        }
-        else if (neighbour.Id == _editing)
-        {
-            // Its edit form is open, so it has no Edit button.
-            _focusForm = neighbour.Id;
         }
         else
         {
