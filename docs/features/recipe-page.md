@@ -32,6 +32,7 @@ block-beta
 - **Tiles:** the type and "Ready in", under the title. A recipe with a [season](seasons.md) also has a tile "Season" ("Seasons" with more than one), after "Ready in".
 - **Source:** a website or a product shows a badge with a generic icon (a globe or a box) and the site's name or the brand, and "adapted by" the author. With a link, the badge opens it in a new tab, with `rel="noopener noreferrer"`. RSipe stores no logo and fetches no favicon. An own recipe shows "By" the author.
 - **Based on:** a [copy](copy-a-recipe.md) shows "Based on {name} by {author}" under the source line, as a pill that opens the original. It is printed as text.
+- **The rating line:** under the description, above the personal notes: a star, the average and the count, or "Rate"; a tap opens the [ratings](ratings.md) sheet. Not on a draft.
 - **Personal notes:** under the description, the member's own [note](personal-notes.md) and those of the people in their groups.
 - **Photos:** the dish photo under the title, and a product recipe's box photo next to the badge. Neither prints. See [Photos](photos.md).
 - **Ingredients** in the author's order, with a heading where the section changes.

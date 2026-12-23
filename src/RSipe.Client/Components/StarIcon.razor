@@ -1,0 +1,10 @@
+@* A star. Filled stands for a picked or given rating, an outline for an open one: a shape, not colour alone. *@
+<svg class="star" width="@Size" height="@Size" viewBox="0 0 24 24" fill="@(Filled ? "currentColor" : "none")" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M12 3.2l2.7 5.7 6.2.8-4.6 4.3 1.2 6.2-5.5-3-5.5 3 1.2-6.2L3.1 9.7l6.2-.8z" /></svg>
+
+@code {
+    [Parameter, EditorRequired]
+    public int Size { get; set; }
+
+    [Parameter]
+    public bool Filled { get; set; }
+}

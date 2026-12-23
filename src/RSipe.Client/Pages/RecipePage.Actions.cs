@@ -29,7 +29,7 @@ public partial class RecipePage
         _said = null;
         // This recipe, kept before the await: a tap on the timers bar can open another one while the call runs.
         var recipe = _recipe;
-        var source = SourceWithNotes;
+        var source = SourceWithNotesAndRatings;
         var id = recipe.Id;
         _pinTapId = id;
         var pin = !_pinned;
@@ -81,7 +81,7 @@ public partial class RecipePage
         _addBusy = true;
         _addTaps++;
         _addFailed = false;
-        var source = SourceWithNotes!;
+        var source = SourceWithNotesAndRatings!;
         _addTapId = source.Id;
         var add = !_added;
         _added = add;
@@ -217,6 +217,16 @@ public partial class RecipePage
         if (_source?.Id == id)
         {
             _notes = notes;
+        }
+    }
+
+    // The server took a save or a removal of the member's rating.
+    private void RatingsChanged(int id, RecipeRatingsView? ratings)
+    {
+        _savedRatings = (id, ratings);
+        if (_source?.Id == id)
+        {
+            _ratings = ratings;
         }
     }
 

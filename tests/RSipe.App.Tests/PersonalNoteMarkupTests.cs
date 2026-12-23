@@ -37,10 +37,10 @@ public sealed class PersonalNoteMarkupTests
 
         Assert.All(pages, page => Assert.DoesNotMatch(@"_source\s*=\s*\w+ with\b", page));
         Assert.Contains(pages, page => page.Contains("_notes = answer.Notes;", StringComparison.Ordinal));
-        // What builds a list entry gets the newer notes too.
+        // What builds a list entry gets the newer notes and ratings too.
         var actions = Text("Pages", "RecipePage.Actions.cs");
-        Assert.Contains("var source = SourceWithNotes;", actions, StringComparison.Ordinal);
-        Assert.Contains("var source = SourceWithNotes!;", actions, StringComparison.Ordinal);
+        Assert.Contains("var source = SourceWithNotesAndRatings;", actions, StringComparison.Ordinal);
+        Assert.Contains("var source = SourceWithNotesAndRatings!;", actions, StringComparison.Ordinal);
     }
 
     [Fact]

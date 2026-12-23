@@ -115,6 +115,38 @@ public sealed class RecipeSorterTests
         Assert.Equal([2, 1], Ids(ordered));
     }
 
+    [Fact]
+    public void BestRated_HighestFirst_ThenMostRatings_ThenNewest_WithoutARatingLast()
+    {
+        RecipeSummary[] recipes =
+        [
+            Recipe(1, "A", minutesOld: 10) with { RatingAverage = 4.0, RatingCount = 2 },
+            Recipe(2, "B", minutesOld: 20) with { RatingAverage = 4.5, RatingCount = 1 },
+            Recipe(3, "C", minutesOld: 30) with { RatingAverage = 4.0, RatingCount = 5 },
+            Recipe(4, "D", minutesOld: 5) with { RatingAverage = 4.0, RatingCount = 5 },
+            Recipe(5, "E", minutesOld: 1),
+        ];
+
+        // 2 (4.5) first; then 4 and 3 (4.0 with 5 ratings, 4 is the newer); then 1 (4.0 with 2); 5 has no rating and comes last.
+        Assert.Equal([2, 4, 3, 1, 5], Ids(RecipeSorter.Order(recipes, RecipeSortBy.BestRated)));
+    }
+
+    [Fact]
+    public void Suggested_FewestDislikesFirst_ThenBestRated_NoRatingCountsAs3_ThenNewest()
+    {
+        RecipeSummary[] recipes =
+        [
+            Recipe(1, "A", minutesOld: 10) with { Dislikes = 1, RatingAverage = 5.0 },
+            Recipe(2, "B", minutesOld: 20) with { RatingAverage = 4.0 },
+            Recipe(3, "C", minutesOld: 30),
+            Recipe(4, "D", minutesOld: 5) with { RatingAverage = 3.0 },
+            Recipe(5, "E", minutesOld: 2) with { RatingAverage = 4.0 },
+        ];
+
+        // The recipes with no dislikes come first: 5 and 2 (4.0, 5 is the newer), then 4 and 3 (3.0, no rating counts as 3, 4 is the newer).
+        Assert.Equal([5, 2, 4, 3, 1], Ids(RecipeSorter.Order(recipes, RecipeSortBy.Suggested)));
+    }
+
     [Theory]
     [InlineData(RecipeSortBy.Recent)]
     [InlineData(RecipeSortBy.Newest)]
@@ -124,6 +156,8 @@ public sealed class RecipeSorterTests
     [InlineData(RecipeSortBy.NameDescending)]
     [InlineData(RecipeSortBy.TimeAscending)]
     [InlineData(RecipeSortBy.TimeDescending)]
+    [InlineData(RecipeSortBy.Suggested)]
+    [InlineData(RecipeSortBy.BestRated)]
     public void KeyAndParse_RoundTrip(RecipeSortBy sort)
     {
         Assert.Equal(sort, RecipeSorter.Parse(RecipeSorter.Key(sort), RecipeSortBy.Newest));

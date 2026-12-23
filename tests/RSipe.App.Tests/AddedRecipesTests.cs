@@ -51,6 +51,25 @@ public sealed class AddedRecipesTests
     private Task KeepCopyAsync(RecipeDetails recipe) => _store.PutAsync(recipe, _store.Epoch);
 
     [Fact]
+    public void Summary_WithRatings_KeepsTheAverageAndCount()
+    {
+        var source = OfCleo() with { Ratings = new RecipeRatingsView(4.0, 2, 3.5, null, null, []) };
+
+        var summary = AddedRecipes.Summary(source, "Cleo soup", DateTime.UtcNow, pinnedAt: null);
+
+        Assert.Equal(4.0, summary.RatingAverage);
+        Assert.Equal(2, summary.RatingCount);
+    }
+
+    [Fact]
+    public void Summary_WithoutRatings_HasNoNumber()
+    {
+        var summary = AddedRecipes.Summary(OfCleo(), "Cleo soup", DateTime.UtcNow, pinnedAt: null);
+
+        Assert.Equal((null, 0), (summary.RatingAverage, summary.RatingCount));
+    }
+
+    [Fact]
     public async Task SetAsync_AddOk_PutsTheRecipeOnTheList_AndSetsItsCopy()
     {
         await KeepCopyAsync(OfCleo());

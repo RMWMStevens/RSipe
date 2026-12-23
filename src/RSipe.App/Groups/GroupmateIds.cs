@@ -2,7 +2,7 @@ using RSipe.DAL;
 
 namespace RSipe.App.Groups;
 
-/// <summary>Who shares a group with a member, for the recipe lists and the shared notes.</summary>
+/// <summary>Who shares a group with a member, for the recipe lists, the shared notes and the ratings.</summary>
 internal static class GroupmateIds
 {
     /// <summary>

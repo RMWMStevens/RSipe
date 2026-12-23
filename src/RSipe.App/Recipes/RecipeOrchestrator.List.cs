@@ -101,7 +101,11 @@ public sealed partial class RecipeOrchestrator
                 marked && r.Ingredients.AsQueryable().Any(breaks) && !r.Ingredients.AsQueryable().Any(stuck),
                 // The dislikes are counted below; an expression tree takes no named arguments.
                 0,
-                r.Seasons),
+                r.Seasons,
+                // Over all members' ratings.
+                RecipeRatingRules.Average(r.RatingSum, r.RatingCount),
+                r.RatingCount,
+                0),
             }).ToArrayAsync(cancellationToken);
         RecipeSummary[] list =
         [

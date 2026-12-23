@@ -155,6 +155,14 @@ else
         {
             <p class="recipe-description" lang="@TextLang">@recipe.Description</p>
         }
+        @if (!recipe.IsDraft && recipe.Id > 0)
+        {
+            @* Above the personal notes: the rating line comes first (docs/features/ratings.md). Its key is its own: the notes
+               beside it use the id, and two siblings with one key crash the page. *@
+            <RecipeRatingSection @key="@($"rating-{recipe.Id}")" RecipeId="@recipe.Id" RecipeName="@recipe.Name" Ratings="@_ratings"
+                                 ContributedVariationId="@RatingContributedVariationId" AuthorVariationName="@RatingAuthorVariationName"
+                                 OnChanged="ratings => RatingsChanged(recipe.Id, ratings)" />
+        }
         <TranslationNotice Source="_source!" OnChanged="TranslationChanged" />
         @if (_source?.ReplacedIngredients is { Count: > 0 } replaced && !_fromCopy)
         {

@@ -55,6 +55,8 @@ erDiagram
         int AuthorId
         guid CreateKey "from the device, against a double create"
         int OlderViews "views older than 12 months"
+        int RatingCount "number of ratings"
+        int RatingSum "sum of their Would make again stars"
         datetime CreatedAt
         datetime UpdatedAt
         datetime ContentChangedAt "last change of what the recipe says; empty: UpdatedAt counts"

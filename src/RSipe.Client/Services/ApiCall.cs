@@ -21,7 +21,8 @@ internal static class ApiCall
     /// Sends the call. <paramref name="typeInfo"/> null: the answer has no body that matters, and Ok
     /// carries true. <paramref name="readInvalid"/> reads a 400's body into the result. <paramref name="readConflict"/>, when
     /// given, reads a 409's body into the result, for a call whose 409 can carry a value. <paramref name="readAccepted"/>, when
-    /// given, reads a 202's body into the result, for a call whose 202 starts something (an import job).
+    /// given, reads a 202's body into the result, for a call whose 202 starts something (an import job). <paramref name="noContentIsOk"/>:
+    /// a 204 (no body) is Ok with no value, for a call whose Ok can be empty.
     /// </summary>
     public static async Task<ApiResult<T>> SendAsync<T>(
         Func<Task<HttpResponseMessage>> send,
@@ -30,7 +31,8 @@ internal static class ApiCall
         ILogger logger,
         ApiStatus status,
         Func<HttpResponseMessage, Task<ApiResult<T>>>? readConflict = null,
-        Func<HttpResponseMessage, Task<ApiResult<T>>>? readAccepted = null)
+        Func<HttpResponseMessage, Task<ApiResult<T>>>? readAccepted = null,
+        bool noContentIsOk = false)
     {
         try
         {
@@ -42,6 +44,9 @@ internal static class ApiCall
                 case HttpStatusCode.OK or HttpStatusCode.Created or HttpStatusCode.Accepted or HttpStatusCode.NoContent:
                     if (typeInfo is null)
                         return new(ApiOutcome.Ok, (T)(object)true, []);
+                    // A 204 has no body to read.
+                    if (response.StatusCode == HttpStatusCode.NoContent)
+                        return noContentIsOk ? new(ApiOutcome.Ok, default, []) : Failed<T>();
                     var value = await response.Content.ReadFromJsonAsync(typeInfo);
                     return value is null ? Failed<T>() : new(ApiOutcome.Ok, value, []);
                 case HttpStatusCode.BadRequest:
