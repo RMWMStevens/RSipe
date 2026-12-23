@@ -42,7 +42,14 @@
         <div class="status-row" role="status">
             @if (_shoppingStatus is not null)
             {
-                <p class="note">@_shoppingStatus</p>
+                if (_shoppingVariation is { } named)
+                {
+                    <p class="note"><NameInSentence Sentence="@_shoppingStatus" Name="@named.Name" Lang="@named.Lang" /></p>
+                }
+                else
+                {
+                    <p class="note">@_shoppingStatus</p>
+                }
                 <GoButton Href="shopping">@Text["ShoppingOpen"]</GoButton>
             }
         </div>

@@ -271,12 +271,23 @@ public partial class RecipePage
         var recipe = _recipe!;
         var pick = ShoppingVariation.PickOf(_source ?? recipe, _servings, _variation, SwapView.IsOff(recipe.Id, FoodStore));
         var what = RecipeText.ServingsText(Text, recipe.YieldUnit, recipe.YieldAmount, _servings);
-        if (_applied is { } applied && RecipeText.VariationAndSwaps(Text, applied) is { } extra)
+        (string Name, string? Lang)? variation = null;
+        if (_applied is { } applied)
         {
-            what += ", " + extra;
+            // The variation's name has its own language, so the sentence holds its place (NameInSentence).
+            if (applied.VariationName is { } name)
+            {
+                variation = (name, RecipeText.VariationNameLang(_source ?? recipe, recipe, _variation));
+                applied = applied with { VariationName = NameInSentence.Mark.ToString() };
+            }
+            if (RecipeText.VariationAndSwaps(Text, applied) is { } extra)
+            {
+                what += ", " + extra;
+            }
         }
 
         var set = Shopping.Set(pick);
+        _shoppingVariation = set == ShoppingSet.Full ? null : variation;
         _shoppingStatus = set switch
         {
             ShoppingSet.Added => Text["ShoppingAdded", what].Value,

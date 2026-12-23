@@ -122,7 +122,7 @@ else
                 @_shopStatus
                 @if (_notAdded.Count > 0)
                 {
-                    var around = Words["ShopNotAdded", ShoppingList.Max, NameInSentence.Mark].Value.Split(NameInSentence.Mark, 2);
+                    var around = Words["ShopNotAdded", NameInSentence.Mark, ShoppingList.Max].Value.Split(NameInSentence.Mark, 2);
                     @(" " + around[0])@for (var index = 0; index < _notAdded.Count; index++)
                     {
                         var name = _notAdded[index];

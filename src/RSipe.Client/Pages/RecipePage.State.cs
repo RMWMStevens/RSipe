@@ -89,6 +89,8 @@ public partial class RecipePage
     private ShareDialog? _share;
     private CopyVariationsDialog? _copySheet;
     private string? _shoppingStatus;
+    // The variation that the shopping status names, in the place of NameInSentence.Mark.
+    private (string Name, string? Lang)? _shoppingVariation;
     private RecipeTopRow? _topRow;
     private RecipeTitle? _title;
     private RecipeWeekAdd? _weekAdd;

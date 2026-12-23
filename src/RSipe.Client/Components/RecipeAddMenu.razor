@@ -15,7 +15,7 @@
    <button class="more-row"> and one more EventCallback; a row that goes to another page is a link, as in MakeItPill.
    Docs: docs/features/recipe-page.md. *@
 
-<div class="more"tabindex="-1" @onfocusin="OnFocusIn" @onfocusout="OnFocusOutAsync" @onkeydown="OnKeyDown">
+<div class="more" tabindex="-1" @onfocusin="OnFocusIn" @onfocusout="OnFocusOutAsync" @onkeydown="OnKeyDown">
     <button type="button" class="round-button add-button" @ref="Button" @onclick="Toggle"
             aria-label="@Text["AddMenu"]" title="@Text["AddMenu"]"
             aria-expanded="@(IsOpen ? "true" : "false")" aria-controls="@(IsOpen ? MenuId : null)">

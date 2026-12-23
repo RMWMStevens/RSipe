@@ -92,7 +92,7 @@ else
                             <span class="note shopping-recipe-what">
                                 @if (variation is not null)
                                 {
-                                    <span lang="@VariationNameLang(id, variation)">@variation</span>
+                                    <span lang="@VariationNameLang(id)">@variation</span>
                                 }@what[(variation?.Length ?? 0)..]
                             </span>
                         }
@@ -462,27 +462,10 @@ else
         ? RecipeText.NameLang(_recipes![recipeId].Name, source.Name, source.Language)
         : null;
 
-    // The `lang` of the picked variation's name: the author's by its place in the list, a contributed one by its id.
-    private string? VariationNameLang(int recipeId, string name)
-    {
-        if (!_sources.TryGetValue(recipeId, out var source))
-        {
-            return null;
-        }
-
-        var shown = _recipes![recipeId];
-        for (var position = 0; position < shown.Variations.Count && position < source.Variations.Count; position++)
-        {
-            if (shown.Variations[position].Name == name)
-            {
-                return RecipeText.NameLang(name, source.Variations[position].Name, source.Language);
-            }
-        }
-
-        return shown.ContributedVariations.FirstOrDefault(contributed => contributed.Variation.Name == name) is { } found
-            ? RecipeText.ContributedNameLang(source, found)
-            : null;
-    }
+    // The `lang` of the name of the variation a listed recipe reads.
+    private string? VariationNameLang(int recipeId) => _sources.TryGetValue(recipeId, out var source)
+        ? RecipeText.VariationNameLang(source, _recipes![recipeId], _shown[recipeId].Number)
+        : null;
 
     // One recipe's part of a shopping line, with the recipe's name left out for NameInSentence.
     private string PartSentence(ShoppingLine line, ShoppingPart part) =>

@@ -196,9 +196,7 @@
     }
 
     // The `lang` of the name of the author's variation at this position, when it is in a language other than the app's.
-    private string? OwnLang(int position) => Source is { } source && position < source.Variations.Count
-        ? RecipeText.NameLang(Recipe.Variations[position].Name, source.Variations[position].Name, source.Language)
-        : null;
+    private string? OwnLang(int position) => Source is { } source ? RecipeText.VariationNameLang(source, Recipe, position + 1) : null;
 
     // The same for a contributed variation, which has the language its maker wrote it in.
     private string? ContributedLang(ContributedVariation shown) => Source is { } source ? RecipeText.ContributedNameLang(source, shown) : null;
