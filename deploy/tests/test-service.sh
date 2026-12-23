@@ -4,7 +4,7 @@
 # out/: runs the migration's unit, starts the app's unit, and checks who can use the socket, the
 # limits, and the restart after a crash. Then starts openobserve.service with a stand-in for the
 # binary, and checks that it can listen on its ports under 1024 and another user can't. Needs Linux
-# with systemd, sqlite3 and sudo, as on the GitHub runner. It adds users and services to the
+# with systemd, sqlite3, python3, setfacl and sudo, as on the GitHub runner. It adds users and services to the
 # machine, so it runs only in GitHub Actions, after the publish and the migration bundle:
 #
 #   bash deploy/tests/test-service.sh
