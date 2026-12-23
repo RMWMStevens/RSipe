@@ -6,7 +6,4 @@ public sealed class OffersOptions
     public const string Section = "Offers";
 
     public bool Enabled { get; set; }
-
-    /// <summary>The folder of the snapshot file and the logo files. Empty: <c>offers</c> next to the database file.</summary>
-    public string? Folder { get; set; }
 }
