@@ -3,7 +3,8 @@
 (() => {
     'use strict';
 
-    // "kinds" and "takeOut" write the server's refusal of a link, email address or phone number in a name or message.
+    // "kinds", "outOf" and "takeOut" write the server's refusal of a link, email address or phone number in the
+    // name, the known name or the message.
     const texts = {
         en: {
             name: 'Enter your name.',
@@ -11,7 +12,8 @@
             knows: 'Enter the full name of someone you know on RSipe.',
             note: 'Keep your message to 300 characters or fewer.',
             kinds: { link: 'link', email: 'email address', phone: 'phone number' },
-            takeOut: (kind, bit, field) => `Take the ${kind} "${bit}" out of your ${field === 'note' ? 'message' : 'name'}.`,
+            outOf: { name: 'your name', knows: 'the name of the person you know', note: 'your message' },
+            takeOut: (kind, bit, outOf) => `Take the ${kind} "${bit}" out of ${outOf}.`,
             tooMany: 'Your request is not sent: there were too many requests today. Try again tomorrow.',
             failed: 'Your request is not sent. Check your internet connection, or try again later.',
         },
@@ -21,7 +23,8 @@
             knows: 'Vul de volledige naam in van iemand die je kent bij RSipe.',
             note: 'Houd je bericht op maximaal 300 tekens.',
             kinds: { link: 'de link', email: 'het e-mailadres', phone: 'het telefoonnummer' },
-            takeOut: (kind, bit, field) => `Haal ${kind} "${bit}" uit je ${field === 'note' ? 'bericht' : 'naam'}.`,
+            outOf: { name: 'je naam', knows: 'de naam van wie je kent', note: 'je bericht' },
+            takeOut: (kind, bit, outOf) => `Haal ${kind} "${bit}" uit ${outOf}.`,
             tooMany: 'Je aanvraag is niet verstuurd: er waren vandaag te veel aanvragen. Probeer het morgen nog eens.',
             failed: 'Je aanvraag is niet verstuurd. Controleer je internetverbinding, of probeer het later nog eens.',
         },
@@ -61,7 +64,7 @@
     }
 
     function refusalText({ field, kind, bit }) {
-        return kind ? text.takeOut(text.kinds[kind], bit, field) : text[field];
+        return kind ? text.takeOut(text.kinds[kind], bit, text.outOf[field]) : text[field];
     }
 
     async function send() {

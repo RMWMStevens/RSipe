@@ -152,7 +152,7 @@ test('a link the server refuses in the known name is named at that field', async
 
     await submit();
 
-    assert.equal(errorOf('join-knows-error'), 'Take the link "bit.ly/x" out of your name.');
+    assert.equal(errorOf('join-knows-error'), 'Take the link "bit.ly/x" out of the name of the person you know.');
     assert.equal(at('join-knows').value, 'bit.ly/x');
     assert.deepEqual(focused, ['join-knows']);
 });
