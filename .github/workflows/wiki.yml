@@ -46,10 +46,15 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          git clone "https://x-access-token:${GH_TOKEN}@github.com/${GITHUB_REPOSITORY}.wiki.git" wiki \
-            || { echo "::error::Could not clone the wiki repository. Open the wiki of the repository once in the browser, so GitHub creates it, and start this workflow again." >&2; exit 1; }
+          # git asks gh for the token, here and for the push in the next step, so the
+          # token is never a program argument and never lands in wiki/.git/config.
+          gh auth setup-git
+          git clone "https://github.com/${GITHUB_REPOSITORY}.wiki.git" wiki \
+            || { echo "::error::Could not clone the wiki repository (git's error is above). If the wiki has no page yet, create its first page on GitHub, then start this workflow again." >&2; exit 1; }
 
       - name: Mirror the docs into the wiki
+        env:
+          GH_TOKEN: ${{ github.token }}
         run: |
           before=$(git -C wiki rev-parse HEAD)
           python .github/scripts/wiki-from-docs.py --repo . --wiki wiki
