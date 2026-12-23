@@ -23,8 +23,12 @@ public partial class RecipePage
     // The ratings on the recipe shown. Apart from _source, like the notes: a newer rating must not replace that object.
     private RecipeRatingsView? _ratings;
 
+    // The contributed variation the page shows, when one is picked.
+    private ContributedVariation? ShownContributed =>
+        _variation < 0 ? _source?.ContributedVariations.FirstOrDefault(contributed => contributed.Number == _variation) : null;
+
     // The picked variation as a rating keeps it: a contributed one by its id, an author's one by its name; both null for the original.
-    private int? RatingContributedVariationId => _variation < 0 ? _source?.ContributedVariations.FirstOrDefault(contributed => contributed.Number == _variation)?.Id : null;
+    private int? RatingContributedVariationId => ShownContributed?.Id;
 
     private string? RatingAuthorVariationName => _variation >= 1 && _source is { } recipe && _variation <= recipe.Variations.Count ? recipe.Variations[_variation - 1].Name : null;
     private AppliedRecipe? _applied;
@@ -131,7 +135,7 @@ public partial class RecipePage
 
     // The "Shown as" line under the picker. A contributed variation credits its maker, as plain text in the second
     // placeholder, so the name keeps its own language span; an author's variation keeps the plain line.
-    private string ShownAsSentence => _variation < 0 && (_source ?? _recipe)?.ContributedVariations.FirstOrDefault(contributed => contributed.Number == _variation) is { } contributed
+    private string ShownAsSentence => ShownContributed is { } contributed
         ? Food["ShownAsBy", NameInSentence.Mark, RecipeText.Author(Text, contributed.CreatorName)]
         : Food["ShownAs", NameInSentence.Mark];
 
