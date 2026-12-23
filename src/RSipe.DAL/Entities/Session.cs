@@ -12,6 +12,6 @@ public sealed class Session
 
     public DateTime CreatedAt { get; set; }
 
-    /// <summary>Written at most once a day; the session ends 180 days after it.</summary>
+    /// <summary>Written at most once a day; the session ends 180 days after it, or a year after <see cref="CreatedAt"/>.</summary>
     public DateTime LastUsedAt { get; set; }
 }

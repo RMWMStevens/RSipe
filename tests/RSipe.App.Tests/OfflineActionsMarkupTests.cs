@@ -122,6 +122,7 @@ public sealed class OfflineActionsMarkupTests
     [InlineData("Components/EatingButton.razor", "OnClick")]
     [InlineData("Components/RecipeMoreMenu.razor", "ShareAsync")]
     [InlineData("Components/RecipeMoreMenu.razor", "PinAsync")]
+    [InlineData("Components/RecipeMoreMenu.razor", "DeleteAsync")]
     [InlineData("Components/RecipeAddMenu.razor", "WeekAsync")]
     [InlineData("Components/RecipeAddMenu.razor", "AddedAsync")]
     [InlineData("Components/ImportJobCards.razor", "RemoveAsync")]

@@ -194,10 +194,11 @@ public sealed partial class RecipeOrchestrator
         return new RecipeResult(RecipeOutcome.Ok, RecipeMapping.ToDetails(recipe, me, admin), []);
     }
 
-    public async Task<RecipeOutcome> DeleteAsync(int id, int me, CancellationToken cancellationToken)
+    public async Task<RecipeOutcome> DeleteAsync(int id, int me, bool admin, CancellationToken cancellationToken)
     {
         var recipe = await database.Recipes.FirstOrDefaultAsync(r => r.Id == id, cancellationToken);
-        if (Refuse(recipe, me) is { } refused)
+        // The admin also deletes a published recipe of someone else; another member's draft stays not found, for them too.
+        if (Refuse(recipe, me) is { } refused && !(admin && refused.Outcome == RecipeOutcome.NotAuthor))
             return refused.Outcome;
 
         await RecipeOrigins.KeepNameAsync(database, recipe!, cancellationToken);

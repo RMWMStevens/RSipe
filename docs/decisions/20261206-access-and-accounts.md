@@ -198,3 +198,23 @@ Source: the features "Email-code login, invite-only, long sessions", "Every memb
 - No end: the invite works for whoever holds the mailbox years later.
 
 **Why:** an open invite is a way into the app. **Undo:** easy, one number.
+
+## 20. Does a sign-in get a maximum age?
+
+**Decision:** one year from the sign-in (Roel, 2026-12-22, from the autopilot question). It builds on [record 3](#3-how-does-the-app-keep-people-signed-in).
+
+**Alternatives**
+- **One year (chosen):** every member signs in again with a mailed code once a year. Unsent work stays on the device.
+- No maximum age: a session that is used now and then, also a stolen one, lives for ever.
+
+**Why:** a session used once in 180 days had no end. **Undo:** easy, one number.
+
+## 21. May the admin delete another member's recipe?
+
+**Decision:** yes, any published one; another member's draft stays hidden from the admin (Roel, 2026-12-22, from a note line: fix every point the security review advises; alternatives from the note).
+
+**Alternatives**
+- **The admin deletes a published recipe (chosen):** from the recipe page's More menu, with the author's question. The variations others added to it go too.
+- Only the author deletes: a recipe that must go waits for its author, or a change by hand in the database.
+
+**Why:** the admin runs the app and had no way to remove a recipe. **Undo:** easy, a code change; a deleted recipe returns only from a backup.

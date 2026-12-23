@@ -254,6 +254,7 @@ public partial class RecipePage
             _source = null;
             _printFailed = false;
             _pinFailed = false;
+            _deleteFailed = false;
             _addStatus = null;
             _addFailed = false;
             _shoppingStatus = null;

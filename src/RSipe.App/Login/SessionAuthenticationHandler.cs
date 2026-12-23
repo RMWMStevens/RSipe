@@ -12,8 +12,9 @@ namespace RSipe.App.Login;
 
 /// <summary>
 /// Finds the signed-in member from the session token in the cookie, or in
-/// <c>Authorization: Bearer</c> for a future native app. A session that was not used for
-/// <see cref="Sessions.Lifetime"/> is deleted. A use extends it, with at most one write a day.
+/// <c>Authorization: Bearer</c> for a future native app. A session that is over
+/// (<see cref="SessionAge"/>) is deleted. A use extends the time without use, with at most one write a day; it does not
+/// move the maximum age.
 /// </summary>
 public sealed class SessionAuthenticationHandler(
     IOptionsMonitor<AuthenticationSchemeOptions> options,
@@ -47,6 +48,7 @@ public sealed class SessionAuthenticationHandler(
             .Join(database.Users, session => session.UserId, user => user.Id, (session, user) => new
             {
                 SessionId = session.Id,
+                session.CreatedAt,
                 session.LastUsedAt,
                 UserId = user.Id,
                 user.DisplayName,
@@ -58,7 +60,7 @@ public sealed class SessionAuthenticationHandler(
             return AuthenticateResult.Fail("No such session.");
 
         var now = clock.GetUtcNow().UtcDateTime;
-        if (found.LastUsedAt + Sessions.Lifetime <= now)
+        if (SessionAge.HasEnded(found.CreatedAt, found.LastUsedAt, now))
         {
             await database.Sessions.Where(session => session.Id == found.SessionId).ExecuteDeleteAsync(cancellationToken);
             return AuthenticateResult.Fail("The session expired.");

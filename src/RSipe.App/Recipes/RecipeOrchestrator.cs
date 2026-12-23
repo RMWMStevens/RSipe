@@ -12,7 +12,8 @@ namespace RSipe.App.Recipes;
 /// <summary>
 /// The recipe actions behind the API: who may see and change a recipe, the rules, the stale check,
 /// and finding or adding catalogue ingredients. A draft is seen only by its author; a published
-/// recipe by every member. Only the author saves, publishes or deletes a recipe.
+/// recipe by every member. Only the author saves or publishes a recipe; the author deletes it, and the admin deletes any
+/// published one.
 /// </summary>
 /// <remarks>
 /// It reads and writes through <see cref="RSipeDbContext"/> directly: EF Core is the repository here,

@@ -96,7 +96,7 @@ An answer that was on its way during such a change is shown but not kept. A new 
 
 A sign-out on a device with unsent work asks first, with the number of recipes, and "Sign out and delete". "Delete my account" deletes it too.
 
-A session that ends by itself (a sign-out on all devices, 180 days without use, a login that was turned off) keeps it ([record 15 of Offline use](../decisions/20261221-offline-use.md#15-what-happens-to-unsent-work-when-a-session-ends-by-itself)): it is set aside, shown to nobody, and comes back when the same member signs in again. A sign-in as another member deletes it.
+A session that ends by itself (a sign-out on all devices, 180 days without use, a year after the sign-in, a login that was turned off) keeps it ([record 15 of Offline use](../decisions/20261221-offline-use.md#15-what-happens-to-unsent-work-when-a-session-ends-by-itself)): it is set aside, shown to nobody, and comes back when the same member signs in again. A sign-in as another member deletes it.
 
 The connection icon's panel says how many recipes wait.
 

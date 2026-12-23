@@ -10,8 +10,8 @@ public enum RecipeOutcome
     /// <summary>The caller is not the author.</summary>
     NotAuthor,
     /// <summary>
-    /// The caller may not do this to a contributed variation: the recipe's author adds none, and only its creator or
-    /// the admin saves or removes one.
+    /// The caller may not do this to a contributed variation: the recipe's author adds none, only its creator or the
+    /// admin saves one, and only they and the recipe's author remove one.
     /// </summary>
     NotAllowed,
     /// <summary>The save is based on an older version, or another save came first.</summary>

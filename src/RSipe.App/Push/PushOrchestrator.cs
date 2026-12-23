@@ -64,12 +64,12 @@ public sealed class PushOrchestrator(RSipeDbContext database, IPushSender sender
         database.PushSubscriptions.Where(row => row.SessionId == sessionId).ExecuteDeleteAsync(cancellationToken);
 
     /// <summary>
-    /// The devices of a member that get a push now: a subscription whose session is not past <see cref="Sessions.Lifetime"/>.
+    /// The devices of a member that get a push now: a subscription whose session is not over (<see cref="SessionAge"/>).
     /// <paramref name="invitesOnly"/> keeps only the subscriptions that turned invitation notices on.
     /// </summary>
     public async Task<List<PushSubscription>> DevicesAsync(int userId, bool invitesOnly, CancellationToken cancellationToken)
     {
-        var sessionsSince = clock.GetUtcNow().UtcDateTime - Sessions.Lifetime;
+        var now = clock.GetUtcNow().UtcDateTime;
         var rows = database.PushSubscriptions.AsNoTracking();
         if (invitesOnly)
         {
@@ -78,7 +78,7 @@ public sealed class PushOrchestrator(RSipeDbContext database, IPushSender sender
 
         return await rows
             .Join(
-                database.Sessions.Where(session => session.UserId == userId && session.LastUsedAt > sessionsSince),
+                database.Sessions.Alive(now).Where(session => session.UserId == userId),
                 row => row.SessionId,
                 session => session.Id,
                 (row, _) => row)

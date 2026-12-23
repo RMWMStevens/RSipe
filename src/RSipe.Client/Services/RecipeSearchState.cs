@@ -48,6 +48,13 @@ public class RecipeSearchState
     /// <summary>What the last search found, or <see langword="null"/> before the first answer.</summary>
     public IReadOnlyList<RecipeSummary>? Results { get; set; }
 
+    /// <summary>Takes a deleted recipe out of what is kept, so no card shows it before the next answer.</summary>
+    public virtual void Remove(int id) => Results = Dropped(Results, id);
+
+    /// <summary>Returns <paramref name="recipes"/> without the recipe, or <see langword="null"/> when there is no list.</summary>
+    protected static IReadOnlyList<RecipeSummary>? Dropped(IReadOnlyList<RecipeSummary>? recipes, int id) =>
+        recipes is null ? null : [.. recipes.Where(recipe => recipe.Id != id)];
+
     /// <summary>True when the last search could not be done.</summary>
     public bool Failed { get; set; }
 
