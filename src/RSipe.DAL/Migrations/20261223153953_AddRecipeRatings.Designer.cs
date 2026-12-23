@@ -11,7 +11,7 @@ using RSipe.DAL;
 namespace RSipe.DAL.Migrations
 {
     [DbContext(typeof(RSipeDbContext))]
-    [Migration("20261223125125_AddRecipeRatings")]
+    [Migration("20261223153953_AddRecipeRatings")]
     partial class AddRecipeRatings
     {
         /// <inheritdoc />
@@ -831,6 +831,12 @@ namespace RSipe.DAL.Migrations
 
                     b.Property<DateTime?>("PublishedAt")
                         .HasColumnType("TEXT");
+
+                    b.Property<int>("RatingCount")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<int>("RatingSum")
+                        .HasColumnType("INTEGER");
 
                     b.Property<int?>("ReadyInMinutes")
                         .HasColumnType("INTEGER");

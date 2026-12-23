@@ -301,6 +301,33 @@ public sealed class RecipeRatingApiTests : IAsyncLifetime
         Assert.Equal((null, 0), (plain.RatingAverage, plain.RatingCount));
     }
 
+    // The list reads a count and a sum kept on the recipe, so every way a rating goes has to count them again.
+    [Fact]
+    public async Task TheList_Follows_AChangedRating_ARemovedOne_AndAMemberWhoLeaves()
+    {
+        await SaveAsync(_mia, 5);
+        await SaveAsync(_robin, 3);
+
+        await SaveAsync(_mia, 4);
+        Assert.Equal((3.5, 2), await ListedRatingAsync());
+
+        Assert.Equal(HttpStatusCode.OK, (await _mia.DeleteAsync(RecipePaths.Rating(_recipe), Token)).StatusCode);
+        Assert.Equal((3.0, 1), await ListedRatingAsync());
+
+        await SaveAsync(_mia, 5);
+        Assert.Equal(HttpStatusCode.NoContent, (await _robin.DeleteAsync(AccountPaths.Me, Token)).StatusCode);
+        Assert.Equal((5.0, 1), await ListedRatingAsync());
+
+        Assert.Equal(HttpStatusCode.NoContent, (await _mia.DeleteAsync(RecipePaths.Rating(_recipe), Token)).StatusCode);
+        Assert.Equal((null, 0), await ListedRatingAsync());
+    }
+
+    private async Task<(double?, int)> ListedRatingAsync()
+    {
+        var listed = Assert.Single(await RecipeApiKit.ListAsync(_dirk), recipe => recipe.Id == _recipe);
+        return (listed.RatingAverage, listed.RatingCount);
+    }
+
     // The list holds every recipe: two empty fields on each unrated one made the answer 70 KiB larger at 1,900 recipes.
     [Fact]
     public async Task TheList_SendsNoRatingFields_ForARecipeWithoutRatings()

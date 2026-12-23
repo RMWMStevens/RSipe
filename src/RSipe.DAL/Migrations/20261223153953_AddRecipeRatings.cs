@@ -11,6 +11,20 @@ namespace RSipe.DAL.Migrations
         /// <inheritdoc />
         protected override void Up(MigrationBuilder migrationBuilder)
         {
+            migrationBuilder.AddColumn<int>(
+                name: "RatingCount",
+                table: "Recipes",
+                type: "INTEGER",
+                nullable: false,
+                defaultValue: 0);
+
+            migrationBuilder.AddColumn<int>(
+                name: "RatingSum",
+                table: "Recipes",
+                type: "INTEGER",
+                nullable: false,
+                defaultValue: 0);
+
             migrationBuilder.CreateTable(
                 name: "RecipeRatings",
                 columns: table => new
@@ -62,6 +76,14 @@ namespace RSipe.DAL.Migrations
         {
             migrationBuilder.DropTable(
                 name: "RecipeRatings");
+
+            migrationBuilder.DropColumn(
+                name: "RatingCount",
+                table: "Recipes");
+
+            migrationBuilder.DropColumn(
+                name: "RatingSum",
+                table: "Recipes");
         }
     }
 }

@@ -78,6 +78,16 @@ public sealed class Recipe
     public int OlderViews { get; set; }
 
     /// <summary>
+    /// The number of ratings and the sum of their Would make again stars, over all members, for the list: counting the
+    /// ratings on each list read made it slower. Whatever writes or deletes ratings counts them again in the same
+    /// transaction. Not part of <see cref="Version"/> or <see cref="ContentStamp"/>.
+    /// </summary>
+    public int RatingCount { get; set; }
+
+    /// <inheritdoc cref="RatingCount"/>
+    public int RatingSum { get; set; }
+
+    /// <summary>
     /// The language the author wrote the recipe in: <c>nl</c> or <c>en</c> (<see cref="RecipeLanguages"/>). It names the
     /// language of a new ingredient's name and the language the recipe is translated from. Empty for a recipe saved before the
     /// field existed, until its next save.

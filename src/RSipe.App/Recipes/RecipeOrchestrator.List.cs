@@ -76,6 +76,9 @@ public sealed partial class RecipeOrchestrator
             {
                 // The recipe's ingredients that someone eating doesn't like, as written; counted below.
                 Disliked = r.Ingredients.Where(line => disliked.Contains(line.IngredientId)).Select(line => line.IngredientId).ToList(),
+                // Over all members' ratings; averaged below.
+                r.RatingCount,
+                r.RatingSum,
                 Summary = new RecipeSummary(
                 r.Id,
                 r.Name,
@@ -105,24 +108,16 @@ public sealed partial class RecipeOrchestrator
             }).ToArrayAsync(cancellationToken);
         RecipeSummary[] list =
         [
-            .. rows.Select(row => row.Disliked.Count == 0 ? row.Summary : row.Summary with { Dislikes = DislikeCount.Of(row.Disliked, rules.Dislikers) }),
+            .. rows.Select(row =>
+            {
+                var summary = row.Disliked.Count == 0 ? row.Summary : row.Summary with { Dislikes = DislikeCount.Of(row.Disliked, rules.Dislikers) };
+                return row.RatingCount == 0 ? summary : summary with { RatingAverage = RecipeRatingRules.Average(row.RatingSum, row.RatingCount), RatingCount = row.RatingCount };
+            }),
         ];
         var noteStamps = await PersonalNoteOrchestrator.StampsAsync(database, me, cancellationToken);
         if (noteStamps.Count > 0)
         {
             list = [.. list.Select(recipe => noteStamps.TryGetValue(recipe.Id, out var stamp) ? recipe with { NotesStamp = stamp } : recipe)];
-        }
-
-        // One grouped read for the whole list: the average and the count of each recipe's ratings.
-        var ratingSums = await RecipeRatingOrchestrator.SumsAsync(database, list.Select(recipe => recipe.Id).ToList(), cancellationToken);
-        if (ratingSums.Count > 0)
-        {
-            list =
-            [
-                .. list.Select(recipe => ratingSums.TryGetValue(recipe.Id, out var sum)
-                    ? recipe with { RatingAverage = RecipeRatingRules.Average(sum.Sum, sum.Count), RatingCount = sum.Count }
-                    : recipe),
-            ];
         }
 
         list = await WithTranslatedNamesAsync(list, cancellationToken);

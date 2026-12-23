@@ -1,5 +1,6 @@
 using Microsoft.EntityFrameworkCore;
 using RSipe.App.Groups;
+using RSipe.App.Recipes;
 using RSipe.App.Week;
 using RSipe.DAL;
 using RSipe.DAL.Entities;
@@ -61,7 +62,9 @@ public sealed class AccountOrchestrator(
         await database.RecipePins.Where(row => row.UserId == userId).ExecuteDeleteAsync(cancellationToken);
         await database.RecipeAdds.Where(row => row.UserId == userId).ExecuteDeleteAsync(cancellationToken);
         await database.RecipeNotes.Where(row => row.UserId == userId).ExecuteDeleteAsync(cancellationToken);
+        var rated = await database.RecipeRatings.Where(row => row.UserId == userId).Select(row => row.RecipeId).ToListAsync(cancellationToken);
         await database.RecipeRatings.Where(row => row.UserId == userId).ExecuteDeleteAsync(cancellationToken);
+        await RecipeRatingOrchestrator.RecountAsync(database, database.Recipes.Where(recipe => EF.Parameter(rated).Contains(recipe.Id)), cancellationToken);
         await database.RecipeViews.Where(row => row.UserId == userId).ExecuteDeleteAsync(cancellationToken);
         await database.ImportJobs.Where(row => row.UserId == userId).ExecuteDeleteAsync(cancellationToken);
         await database.IngredientReplacements.Where(row => row.UserId == userId).ExecuteDeleteAsync(cancellationToken);

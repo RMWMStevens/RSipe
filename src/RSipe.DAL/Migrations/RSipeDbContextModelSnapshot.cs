@@ -829,6 +829,12 @@ namespace RSipe.DAL.Migrations
                     b.Property<DateTime?>("PublishedAt")
                         .HasColumnType("TEXT");
 
+                    b.Property<int>("RatingCount")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<int>("RatingSum")
+                        .HasColumnType("INTEGER");
+
                     b.Property<int?>("ReadyInMinutes")
                         .HasColumnType("INTEGER");
 

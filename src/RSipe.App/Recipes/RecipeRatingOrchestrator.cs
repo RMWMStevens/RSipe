@@ -42,18 +42,14 @@ public sealed class RecipeRatingOrchestrator(RSipeDbContext database, TimeProvid
             ]);
     }
 
-    /// <summary>The count and the sum of the Would make again stars of each recipe in <paramref name="recipeIds"/>, for the list.</summary>
-    internal static async Task<Dictionary<int, (int Count, int Sum)>> SumsAsync(RSipeDbContext database, IReadOnlyCollection<int> recipeIds, CancellationToken cancellationToken)
-    {
-        if (recipeIds.Count == 0)
-            return [];
-        var rows = await database.RecipeRatings.AsNoTracking()
-            .Where(rating => EF.Parameter(recipeIds).Contains(rating.RecipeId))
-            .GroupBy(rating => rating.RecipeId)
-            .Select(group => new { group.Key, Count = group.Count(), Sum = group.Sum(rating => rating.WouldMakeAgain) })
-            .ToListAsync(cancellationToken);
-        return rows.ToDictionary(row => row.Key, row => (row.Count, row.Sum));
-    }
+    /// <summary>
+    /// Counts the ratings of <paramref name="recipes"/> again into <see cref="Recipe.RatingCount"/> and
+    /// <see cref="Recipe.RatingSum"/>, which the list reads. Call it in every transaction that writes or deletes ratings.
+    /// </summary>
+    internal static Task<int> RecountAsync(RSipeDbContext database, IQueryable<Recipe> recipes, CancellationToken cancellationToken) =>
+        recipes.ExecuteUpdateAsync(set => set
+            .SetProperty(recipe => recipe.RatingCount, recipe => database.RecipeRatings.Count(rating => rating.RecipeId == recipe.Id))
+            .SetProperty(recipe => recipe.RatingSum, recipe => database.RecipeRatings.Where(rating => rating.RecipeId == recipe.Id).Sum(rating => rating.WouldMakeAgain)), cancellationToken);
 
     /// <summary>
     /// Saves the caller's rating on a published recipe they may see, in place of the one they had. It keeps the
@@ -97,6 +93,7 @@ public sealed class RecipeRatingOrchestrator(RSipeDbContext database, TimeProvid
             (save.WouldMakeAgain!.Value, save.Taste, save.TimeRight, save.Ease,
                 save.ContributedVariationId, save.AuthorVariationName, clock.GetUtcNow().UtcDateTime);
         await database.SaveChangesAsync(cancellationToken);
+        await RecountAsync(database, database.Recipes.Where(recipe => recipe.Id == id), cancellationToken);
         await transaction.CommitAsync(cancellationToken);
         return (RecipeOutcome.Ok, [], await ReadAsync(database, id, me, cancellationToken));
     }
@@ -107,7 +104,13 @@ public sealed class RecipeRatingOrchestrator(RSipeDbContext database, TimeProvid
     /// </summary>
     public async Task<RecipeRatingsView?> DeleteAsync(int id, int me, CancellationToken cancellationToken)
     {
-        await database.RecipeRatings.Where(row => row.RecipeId == id && row.UserId == me).ExecuteDeleteAsync(cancellationToken);
+        await using (var transaction = await database.Database.BeginTransactionAsync(cancellationToken))
+        {
+            await database.RecipeRatings.Where(row => row.RecipeId == id && row.UserId == me).ExecuteDeleteAsync(cancellationToken);
+            await RecountAsync(database, database.Recipes.Where(recipe => recipe.Id == id), cancellationToken);
+            await transaction.CommitAsync(cancellationToken);
+        }
+
         return await ReadAsync(database, id, me, cancellationToken);
     }
 }
