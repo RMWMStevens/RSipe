@@ -49,6 +49,8 @@ Source: the features "Recipe import", "Photo gaps as three dots, pasted text rea
 
 **Replaces** [record 2](#2-does-text-without-headings-go-to-the-ai).
 
+**Changed by** [record 14 of Photo import in the background](20261220-photo-import-jobs.md#14-does-a-pasted-text-also-wait-on-home) (2026-12-23): the text now goes as a background job and waits on Home. When no job is made (no key, the daily limit, no connection, no answer) the browser parser still reads it; when a job's read fails, the server's parser recipe opens as the draft, with the banner.
+
 ## 5. Which language choice does the Import page get?
 
 **Decision:** the same three-part switch as editor page 1, Dutch | Auto | English, under the title row and above the tabs, Auto the default; one switch and one Import button serve all three tabs (Roel, 2026-12-20, his note and the autopilot question; the position from his note line of 22:55).
@@ -101,6 +103,8 @@ Source: the features "Recipe import", "Photo gaps as three dots, pasted text rea
 - A reason of its own, with the notice that the text went to the AI: the member knows it was sent, but the import interface and its tests change.
 
 **Why:** only the admin can fix a key, and the server logs an error that says how. **Undo:** easy, one more reason in the import answer.
+
+**Unchanged** (2026-12-23): a refused key still gives no notice. The parser's recipe now comes from the job row when a job was made, and from the browser when no job was made.
 
 ## 10. In which order are the import choices, and which tab is open?
 

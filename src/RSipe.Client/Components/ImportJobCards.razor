@@ -7,12 +7,13 @@
 @inject IStringLocalizer<Strings> Text
 @inject IStringLocalizer<ImportStrings> Words
 
-@* The member's photo imports, as the first cards of the recipe list on Home (docs/features/photo-import.md). A job that reads is a
+@* The member's imports, of photos and of pasted text, as the first cards of the recipe list on Home (docs/features/photo-import.md). A job that reads is a
    card that is not a link; a done job is a link to its draft; a failed one gives the reason, Try again and Remove. While a job
    reads, the cards ask for the list every few seconds (ImportJobPoller), and only while the page is visible. A first call that
    failed is made again on the RetryLoop schedule, and when the API answers again. Remove needs the server: off while the app
    is offline, with the reason. The text of each card's state is in a status region outside the link-or-card branch, so it stays
-   in the page when the state changes and a screen reader announces the change. *@
+   in the page when the state changes and a screen reader announces the change. A text job (PhotoCount 0) reads "Reading your
+   text…", and its Try again opens the Text tab. *@
 
 @* A removed card is gone from the list: always in the page, so a screen reader announces it. *@
 <span class="visually-hidden" role="status">@_said</span>
@@ -51,7 +52,7 @@
                     <div class="import-job-actions">
                         @if (job.Status == ImportJobStatus.Failed)
                         {
-                            <a class="button button-outline" href="recipes/import" aria-label="@Text["Named", Words["JobTryAgain"], NameOf(job)]">@Words["JobTryAgain"]</a>
+                            <a class="button button-outline" href="@(job.PhotoCount == 0 ? "recipes/import?tab=text" : "recipes/import")" aria-label="@Text["Named", Words["JobTryAgain"], NameOf(job)]">@Words["JobTryAgain"]</a>
                         }
                         <button type="button" class="button button-outline" id="job-remove-@job.Id" aria-label="@Words["JobRemoveLabel", NameOf(job)]"
                                 aria-disabled="@(Api.IsUnreachable ? "true" : null)" aria-describedby="@(Api.IsUnreachable ? "import-jobs-offline" : null)" @onclick="() => RemoveAsync(job.Id)">@Words["JobRemove"]</button>
@@ -110,9 +111,10 @@
 
     private string StateText(ImportJobSummary job) => job.Status switch
     {
-        ImportJobStatus.Reading => job.PhotoCount == 1 ? Words["JobReadingOne"] : Words["JobReadingMany", job.PhotoCount],
+        ImportJobStatus.Reading => job.PhotoCount == 0 ? Words["JobReadingText"] : job.PhotoCount == 1 ? Words["JobReadingOne"] : Words["JobReadingMany", job.PhotoCount],
         ImportJobStatus.Done => Words["JobReady"],
-        _ => AiReasonText.Of(Words, job.Reason),
+        // A text job fails only when the parser found no recipe either: the text's own sentence.
+        _ => job.PhotoCount == 0 && job.Reason == AiImportReason.NoRecipe ? Words["ErrNoRecipeInText"] : AiReasonText.Of(Words, job.Reason),
     };
 
     private static string Elapsed(int seconds) => $"{seconds / 60}:{seconds % 60:00}";
@@ -146,7 +148,7 @@
         }
         catch (Exception exception)
         {
-            ClientErrorLogger.ReportHandled($"Asking for the photo imports again failed unexpectedly: {exception.Message}", exception.ToString());
+            ClientErrorLogger.ReportHandled($"Asking for the imports again failed unexpectedly: {exception.Message}", exception.ToString());
         }
     }
 

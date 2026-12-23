@@ -1,6 +1,7 @@
 @page "/recipes/import"
 @using RSipe.Lib.Import
 @using RSipe.Lib.Photos
+@using RSipe.Lib.Recipes
 @using Microsoft.Extensions.Logging
 @using JSException = System.Runtime.InteropServices.JavaScript.JSException
 @implements IDisposable
@@ -18,14 +19,15 @@
 
 @* Import a recipe from photos, from pasted text or from a link. The tabs read Photo, Text, Link, in that order, and the
    page opens on Photo. The link goes to the server, which reads the
-   page's recipe data. Pasted text goes to the server, where an AI reads it; when the AI is not available, the
-   browser parser reads the text. One to three photos of ONE recipe also go to the server, where an AI reads them
+   page's recipe data. Pasted text and one to three photos of ONE recipe go to the server, where an AI reads them
    in the background: the member goes to Home, where the read is a card that becomes a draft (ImportJobCards).
-   Whichever way, the result opens in the editor as a draft the author finishes.
+   When no job is made (no key set up, over the daily limit, no connection, no answer), the browser parser reads the
+   text on the device. Whichever way, the result opens in the editor as a draft the author finishes.
    Without a connection only the text tab works, with the browser parser and the kept ingredient list; the link
    and photo panels show the reason, and the page opens on the text tab.
    The page stays short: one language switch above the tabs, one label and one Import button, and each tab's
    detail behind its (i). The photos are picked one page at a time and shown as thumbnails in page order.
+   A ?tab= query opens that tab (Try again on a text job's card asks for the Text tab).
    Docs: docs/features/import.md, docs/features/photo-import.md. *@
 
 <div class="page-top no-pull-refresh">
@@ -204,14 +206,42 @@ else
 
     protected override void OnInitialized()
     {
-        // Pasted text is the one way that works without a connection.
-        if (Api.IsUnreachable)
+        // A ?tab= query opens that tab (Try again on a text job's card); pasted text is also the one way that works without a connection.
+        var asked = QueryTab();
+        if (asked is not null)
+        {
+            _tab = asked.Value;
+            _inUse = true;
+        }
+        else if (Api.IsUnreachable)
         {
             _tab = Way.Text;
         }
 
         Account.Changed += OnChanged;
         Api.Changed += OnApiChanged;
+    }
+
+    // The tab a ?tab= query asks for, or null for none or an unknown key.
+    private Way? QueryTab()
+    {
+        var query = Navigation.ToAbsoluteUri(Navigation.Uri).Query;
+        foreach (var part in query.TrimStart('?').Split('&', StringSplitOptions.RemoveEmptyEntries))
+        {
+            var pair = part.Split('=', 2);
+            if (pair.Length == 2 && pair[0] == "tab")
+            {
+                return pair[1] switch
+                {
+                    "text" => Way.Text,
+                    "photo" => Way.Photo,
+                    "link" => Way.Link,
+                    _ => null,
+                };
+            }
+        }
+
+        return null;
     }
 
     public void Dispose()
@@ -398,21 +428,24 @@ else
                 return;
             }
 
+            if (_tab == Way.Text)
+            {
+                await StartTextAsync(text);
+                return;
+            }
+
             // The catalogue and the grams per cup are asked together with the link, so the import waits once.
             var catalogueCall = Recipes.IngredientsAsync();
             var gramsCall = Import.GramsPerCupAsync();
-            var linkCall = _tab == Way.Link ? Import.LinkAsync(link) : null;
-            var textCall = _tab == Way.Text ? Import.TextAsync(text) : null;
+            var linkCall = Import.LinkAsync(link);
             var catalogue = await catalogueCall;
             var grams = await gramsCall;
-            var linked = linkCall is null ? null : await linkCall;
-            var aiText = textCall is null ? null : await textCall;
+            var linked = await linkCall;
             // The member left the page while it was reading: opening the draft now would take them away from where they are.
             if (_disposed)
                 return;
 
-            if (catalogue.Outcome == ApiOutcome.SignedOut || grams.Outcome == ApiOutcome.SignedOut || linked?.Outcome == ApiOutcome.SignedOut
-                || aiText?.Outcome == ApiOutcome.SignedOut)
+            if (catalogue.Outcome == ApiOutcome.SignedOut || grams.Outcome == ApiOutcome.SignedOut || linked.Outcome == ApiOutcome.SignedOut)
             {
                 _signedOut = true;
                 return;
@@ -425,26 +458,80 @@ else
                 return;
             }
 
-            // Not a link, so the text tab: TextAsync always gave an answer.
-            var recipe = linked is not null ? ReadLink(linked) : ReadAiText(text, aiText!);
+            var recipe = ReadLink(linked);
             if (recipe is null)
                 return;
 
-            var draft = ImportDraftBuilder.Build(
-                recipe, catalogue.Value!, grams.Value!.ToDictionary(value => value.IngredientId, value => value.Grams), RecipeText.Language, _language);
-            if (_aiNotAvailable)
-            {
-                draft = draft with { Report = draft.Report with { AiNotAvailable = true } };
-            }
-
-            Editor.StartImported(draft);
-            // Back to the New recipe page this one came from, so Back from the imported draft leaves it for the page before: the import is no entry to return to.
-            Navigation.BackOrReplace("recipes/new");
+            OpenDraft(recipe, catalogue.Value!, grams.Value!);
         }
         finally
         {
             _busy = false;
         }
+    }
+
+    // Opens the recipe as a draft in the editor, with the banner when the AI was not available.
+    private void OpenDraft(ImportedRecipe recipe, IReadOnlyList<IngredientName> catalogue, IReadOnlyList<GramsPerCup> grams)
+    {
+        var draft = ImportDraftBuilder.Build(
+            recipe, catalogue, grams.ToDictionary(value => value.IngredientId, value => value.Grams), RecipeText.Language, _language);
+        if (_aiNotAvailable)
+        {
+            draft = draft with { Report = draft.Report with { AiNotAvailable = true } };
+        }
+
+        Editor.StartImported(draft);
+        // Back to the New recipe page this one came from, so Back from the imported draft leaves it for the page before: the import is no entry to return to.
+        Navigation.BackOrReplace("recipes/new");
+    }
+
+    // The text is read in the background, as a job, with the picked language. The member goes to Home, where the job is the first
+    // card of the list. When no job is made (no key set up, over the daily limit, no connection, no answer), the device reads the
+    // text, as before, and the catalogue and the grams per cup are asked only then.
+    private async Task StartTextAsync(string text)
+    {
+        var started = await Import.TextAsync(text, _language);
+        // The member left the page while the text was sent: the job shows on Home.
+        if (_disposed)
+            return;
+
+        if (started.Answer?.Outcome == ApiOutcome.SignedOut)
+        {
+            _signedOut = true;
+            return;
+        }
+
+        if (started.JobId is not null)
+        {
+            await Navigation.LeavePhotoImportAsync();
+            return;
+        }
+
+        var catalogueCall = Recipes.IngredientsAsync();
+        var gramsCall = Import.GramsPerCupAsync();
+        var catalogue = await catalogueCall;
+        var grams = await gramsCall;
+        if (_disposed)
+            return;
+
+        if (catalogue.Outcome == ApiOutcome.SignedOut || grams.Outcome == ApiOutcome.SignedOut)
+        {
+            _signedOut = true;
+            return;
+        }
+
+        if (!catalogue.IsOk || !grams.IsOk)
+        {
+            // Offline there is no kept list yet, so trying again does not help.
+            _error = Api.IsUnreachable ? Text["NeedsConnection"] : Words["ErrCatalogue"];
+            return;
+        }
+
+        var recipe = ReadAiText(text, started.Answer!);
+        if (recipe is null)
+            return;
+
+        OpenDraft(recipe, catalogue.Value!, grams.Value!);
     }
 
     // The text is read here. Returns null, with the error set, when it holds no ingredient and no step.
@@ -458,8 +545,9 @@ else
         return _error is null ? recipe : null;
     }
 
-    // Pasted text comes back from the AI. When the AI is not available, the parser reads the text on the
-    // device, and the draft says so, except when no AI is set up at all.
+    // The server started no job for the pasted text. When the AI is not available, the parser reads the text on the
+    // device, and the draft says so, except when no AI is set up at all. A server that still reads during the call
+    // answers with its recipe, which is used at once.
     private ImportedRecipe? ReadAiText(string text, ApiResult<AiImportAnswer> result)
     {
         var decision = TextImportRouting.Decide(result);

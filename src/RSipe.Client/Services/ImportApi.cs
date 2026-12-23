@@ -40,17 +40,82 @@ public sealed class ImportApi(HttpClient http, ILogger<ImportApi> logger, ApiSta
         kept.Keep);
 
     /// <summary>
-    /// Asks the server to read pasted text with the AI. The outcome is Ok with the recipe, Invalid with the
-    /// reason there is none (<see cref="AiImportReason.NotSetUp"/> when no AI is set up or Mistral refuses the key), SignedOut, TooMany or Failed.
-    /// Without a connection it is Unavailable at once, with no call, so the text is read on the device.
+    /// Asks the server to read pasted text with the AI, with the picked language (null for the automatic choice). The server starts
+    /// a job that reads the text in the background (<see cref="ImportJobApi"/>): the answer is the job's id, or the refusal (Invalid
+    /// with the reason, SignedOut, TooMany), or the recipe of a server that still reads during the call. Without a connection it is
+    /// Unavailable at once, with no call, so the text is read on the device.
     /// </summary>
-    public Task<ApiResult<AiImportAnswer>> TextAsync(string text) => status.IsUnreachable
-        ? Task.FromResult(new ApiResult<AiImportAnswer>(ApiOutcome.Unavailable, null, []))
-        : ApiCall.SendAsync(
-            () => http.PostAsync(ImportPaths.Text, JsonContent.Create(new TextImportRequest(text), RSipeJsonContext.Default.TextImportRequest)),
-            RSipeJsonContext.Default.AiImportAnswer,
-            response => ReadReasonAsync(response, RSipeJsonContext.Default.AiImportAnswer, answer => answer.Reason is not null),
-            logger, status);
+    public Task<TextReading> TextAsync(string text, string? language) => status.IsUnreachable
+        ? Task.FromResult(new TextReading(null, new ApiResult<AiImportAnswer>(ApiOutcome.Unavailable, null, [])))
+        : SendTextAsync(text, language);
+
+    // Sends the text and reads the answer: 202 with the job's id, 200 with the recipe (a server that still reads during the call),
+    // 400 with the reason, or a status with a meaning of its own.
+    private async Task<TextReading> SendTextAsync(string text, string? language)
+    {
+        try
+        {
+            using var response = await http.PostAsync(
+                ImportPaths.Text, JsonContent.Create(new TextImportRequest(text, language), RSipeJsonContext.Default.TextImportRequest));
+            if (response.StatusCode == System.Net.HttpStatusCode.Accepted)
+            {
+                var started = await response.Content.ReadFromJsonAsync(RSipeJsonContext.Default.ImportJobStarted);
+                return started is null
+                    ? new TextReading(null, ApiCall.Failed<AiImportAnswer>())
+                    : new TextReading(started.Id, null);
+            }
+
+            ApiResult<AiImportAnswer> answer = response.StatusCode switch
+            {
+                System.Net.HttpStatusCode.OK => await ReadOkAsync(response),
+                System.Net.HttpStatusCode.BadRequest => await ReadReasonAsync(response, RSipeJsonContext.Default.AiImportAnswer, value => value.Reason is not null),
+                _ => OfStatusOrFailed(response),
+            };
+            return new TextReading(null, answer);
+        }
+        catch (Exception exception) when (exception is HttpRequestException or OperationCanceledException)
+        {
+            // A network error or a time-out: maybe offline.
+            status.ReportFailedCall();
+            logger.LogWarning(exception, "The API could not be reached");
+            return new TextReading(null, ApiCall.Failed<AiImportAnswer>());
+        }
+        catch (JsonException exception)
+        {
+            logger.LogWarning(exception, "The API's answer could not be read");
+            return new TextReading(null, ApiCall.Failed<AiImportAnswer>());
+        }
+    }
+
+    private async Task<ApiResult<AiImportAnswer>> ReadOkAsync(HttpResponseMessage response)
+    {
+        try
+        {
+            var answer = await response.Content.ReadFromJsonAsync(RSipeJsonContext.Default.AiImportAnswer);
+            return answer?.Recipe is null ? ApiCall.Failed<AiImportAnswer>() : new ApiResult<AiImportAnswer>(ApiOutcome.Ok, answer, []);
+        }
+        catch (JsonException)
+        {
+            return ApiCall.Failed<AiImportAnswer>();
+        }
+    }
+
+    // A status with a meaning of its own on every call, or a failure, as ApiCall.SendAsync does.
+    private ApiResult<AiImportAnswer> OfStatusOrFailed(HttpResponseMessage response)
+    {
+        if (ApiStatus.IsDown((int)response.StatusCode))
+        {
+            status.ReportFailedCall();
+        }
+
+        if (ApiCall.OfStatus<AiImportAnswer>(response.StatusCode, response.Headers.RetryAfter?.Delta) is { } known)
+        {
+            return known;
+        }
+
+        logger.LogWarning("The API answered {StatusCode}", (int)response.StatusCode);
+        return ApiCall.Failed<AiImportAnswer>();
+    }
 
     /// <summary>
     /// Sends the kept pages of a photo import, in the order of their handles (comma-separated), as one import, with the picked

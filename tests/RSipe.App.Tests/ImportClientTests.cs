@@ -213,10 +213,11 @@ public sealed class ImportClientTests
     {
         var body = JsonSerializer.Serialize(new AiImportAnswer(null, AiImportReason.Busy), RSipeJsonContext.Default.AiImportAnswer);
 
-        var result = await ApiAnswering(HttpStatusCode.BadRequest, body).TextAsync("2 eggs");
+        var reading = await ApiAnswering(HttpStatusCode.BadRequest, body).TextAsync("2 eggs", null);
 
-        Assert.Equal(ApiOutcome.Invalid, result.Outcome);
-        Assert.Equal(AiImportReason.Busy, result.Value!.Reason);
+        Assert.Null(reading.JobId);
+        Assert.Equal(ApiOutcome.Invalid, reading.Answer!.Outcome);
+        Assert.Equal(AiImportReason.Busy, reading.Answer.Value!.Reason);
     }
 
     [Theory]
@@ -224,9 +225,65 @@ public sealed class ImportClientTests
     [InlineData("not json")]
     public async Task Text_BadRequestWithoutAReason_Fails(string body)
     {
-        var result = await ApiAnswering(HttpStatusCode.BadRequest, body).TextAsync("2 eggs");
+        var reading = await ApiAnswering(HttpStatusCode.BadRequest, body).TextAsync("2 eggs", null);
 
-        Assert.Equal(ApiOutcome.Failed, result.Outcome);
+        Assert.Null(reading.JobId);
+        Assert.Equal(ApiOutcome.Failed, reading.Answer!.Outcome);
+    }
+
+    [Fact]
+    public async Task Text_AcceptedWithAJobId_StartsTheJob()
+    {
+        var reading = await ApiAnswering(HttpStatusCode.Accepted, "{\"id\":42}").TextAsync("2 eggs", null);
+
+        Assert.Equal(42, reading.JobId);
+        Assert.Null(reading.Answer);
+    }
+
+    [Fact]
+    public async Task Text_AcceptedWithABrokenBody_Fails()
+    {
+        var reading = await ApiAnswering(HttpStatusCode.Accepted, "not json").TextAsync("2 eggs", null);
+
+        Assert.Null(reading.JobId);
+        Assert.Equal(ApiOutcome.Failed, reading.Answer!.Outcome);
+    }
+
+    [Fact]
+    public async Task Text_OKWithARecipe_IsTheRecipeOfAServerThatStillReadsDuringTheCall()
+    {
+        var recipe = new ImportedRecipe("Soup", null, null, null, null, null, [], ["Boil."]);
+        var body = JsonSerializer.Serialize(new AiImportAnswer(recipe, null), RSipeJsonContext.Default.AiImportAnswer);
+
+        var reading = await ApiAnswering(HttpStatusCode.OK, body).TextAsync("2 eggs", null);
+
+        Assert.Null(reading.JobId);
+        Assert.Equal(ApiOutcome.Ok, reading.Answer!.Outcome);
+        Assert.Equal("Soup", reading.Answer.Value!.Recipe!.Name);
+    }
+
+    [Fact]
+    public async Task Text_TooMany_IsTooMany()
+    {
+        var reading = await ApiAnswering(HttpStatusCode.TooManyRequests, "").TextAsync("2 eggs", null);
+
+        Assert.Null(reading.JobId);
+        Assert.Equal(ApiOutcome.TooMany, reading.Answer!.Outcome);
+    }
+
+    [Fact]
+    public async Task Text_WithALanguage_SendsTheTextAndTheLanguage()
+    {
+        string? body = null;
+        var http = new HttpClient(new Capture(text => body = text)) { BaseAddress = new Uri("https://example.com") };
+        var api = new ImportApi(http, NullLogger<ImportApi>.Instance, RecipeKit.Status(), RecipeKit.Kept());
+
+        var reading = await api.TextAsync("2 eggs", "nl");
+
+        Assert.Equal(1, reading.JobId);
+        using var json = JsonDocument.Parse(body!);
+        Assert.Equal("2 eggs", json.RootElement.GetProperty("text").GetString());
+        Assert.Equal("nl", json.RootElement.GetProperty("language").GetString());
     }
 
     [Fact]
@@ -237,10 +294,11 @@ public sealed class ImportClientTests
         var http = new HttpClient(server) { BaseAddress = new Uri("http://localhost") };
         var api = new ImportApi(http, NullLogger<ImportApi>.Instance, new OutboxKit.FakeStatus { Unreachable = true }, RecipeKit.Kept());
 
-        var result = await api.TextAsync("2 eggs");
+        var reading = await api.TextAsync("2 eggs", null);
 
-        Assert.Equal(ApiOutcome.Unavailable, result.Outcome);
-        Assert.Equal(TextImportRouting.Decision.ReadOnDeviceWithNotice, TextImportRouting.Decide(result));
+        Assert.Null(reading.JobId);
+        Assert.Equal(ApiOutcome.Unavailable, reading.Answer!.Outcome);
+        Assert.Equal(TextImportRouting.Decision.ReadOnDeviceWithNotice, TextImportRouting.Decide(reading.Answer));
     }
 
     private static string AiBody(AiImportAnswer answer) => JsonSerializer.Serialize(answer, RSipeJsonContext.Default.AiImportAnswer);
@@ -348,6 +406,16 @@ public sealed class ImportClientTests
     {
         protected override Task<HttpResponseMessage> SendAsync(HttpRequestMessage request, CancellationToken cancellationToken) =>
             Task.FromResult(new HttpResponseMessage(status) { Content = new StringContent(body, Encoding.UTF8, "application/json") });
+    }
+
+    // A stand-in server that keeps the body of the request and answers 202 with a job id.
+    private sealed class Capture(Action<string> keep) : HttpMessageHandler
+    {
+        protected override async Task<HttpResponseMessage> SendAsync(HttpRequestMessage request, CancellationToken cancellationToken)
+        {
+            keep(await request.Content!.ReadAsStringAsync(cancellationToken));
+            return new HttpResponseMessage(HttpStatusCode.Accepted) { Content = new StringContent("{\"id\":1}", Encoding.UTF8, "application/json") };
+        }
     }
 
     private static ApiResult<AiImportAnswer> AiAnswer(ApiOutcome outcome, AiImportReason? reason = null, ImportedRecipe? recipe = null) =>

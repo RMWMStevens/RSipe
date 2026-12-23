@@ -36,16 +36,11 @@ public sealed class MistralOptions
     public string ImportReasoningEffort { get; set; } = "low";
 
     /// <summary>
-    /// The seconds one text import may take. The request waits for it, so it stays under Apache's <c>ProxyTimeout</c> of 30 s
-    /// (<c>deploy/rsipe-com-ssl.conf</c>), which cuts the request first.
+    /// The seconds one import read may take, of photos or of pasted text. Both run as background jobs that no request waits for,
+    /// so Apache's <c>ProxyTimeout</c> of 30 s (<c>deploy/rsipe-com-ssl.conf</c>) does not apply. A stained page took 71 s in the
+    /// Flash test (2026-12-20), and three photos or a long text may take longer.
     /// </summary>
-    public int ImportTimeoutSeconds { get; set; } = 25;
-
-    /// <summary>
-    /// The seconds a photo import may take. A photo read runs as a background job that no request waits for, so Apache's limit does
-    /// not apply. A stained page took 71 s in the Flash test (2026-12-20), and three photos may take longer.
-    /// </summary>
-    public int ImportPhotoTimeoutSeconds { get; set; } = 120;
+    public int ImportTimeoutSeconds { get; set; } = 120;
 
     public bool HasKey => !string.IsNullOrWhiteSpace(ApiKey);
 }

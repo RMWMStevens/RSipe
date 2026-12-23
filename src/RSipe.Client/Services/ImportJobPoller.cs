@@ -1,7 +1,7 @@
 namespace RSipe.Client.Services;
 
 /// <summary>
-/// The loop that asks for the photo import jobs while one still reads, for the cards on Home. It waits <see cref="Interval"/>,
+/// The loop that asks for the import jobs while one still reads, for the cards on Home. It waits <see cref="Interval"/>,
 /// asks only when the page is visible, and ends when no job reads any more or when it is cancelled (the page closed). One call
 /// of the API is a few hundred bytes.
 /// </summary>

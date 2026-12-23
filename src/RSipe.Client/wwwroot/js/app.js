@@ -1042,7 +1042,7 @@
         },
 
         visibility: {
-            // Whether the page is hidden now (another tab, a locked screen), for the cards of the photo imports, which ask only while it shows.
+            // Whether the page is hidden now (another tab, a locked screen), for the cards of the imports, which ask only while it shows.
             hidden() {
                 return document.visibilityState === 'hidden';
             },

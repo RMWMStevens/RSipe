@@ -3,7 +3,7 @@
 // 1. A new version waits until the app sends SKIP_WAITING (a tap on the update banner) or APPLY_IF_ALONE (js/update.js).
 // 2. Asset URLs resolve against the site root, because the asset list names them app/_framework/...
 // 3. Only requests under /app/ go through the cache, and the photos of recipes (below).
-// 4. It shows the notices that the server pushes: freezer reminders, group invitations, photo imports and join requests.
+// 4. It shows the notices that the server pushes: freezer reminders, group invitations, imports and join requests.
 //    A tap on a reminder opens the week page, on an invitation the Groups page, on the others the page they name; an
 //    invitation's Accept and Decline buttons answer it.
 // 5. A new version copies the unchanged files from the old cache and downloads only the rest.
@@ -105,7 +105,7 @@ const groupsPath = '/app/account/groups';
 // A push is a freezer reminder, { title, body }, or a group invitation, which also has { tag, invite } (the group, and
 // the words of the buttons and the outcome: this file has no .resx). A browser demands a notification for every
 // push. A reminder has one tag, so a new reminder takes the place of one that was not opened; an invitation has a tag
-// per group. A photo import that ended and a new join request have { tag, opens }: a tag per job or one for all
+// per group. An import that ended and a new join request have { tag, opens }: a tag per job or one for all
 // requests, and the page a tap opens (Home or People). All still
 // sound (renotify). A tap on the notification opens `data.opens`, or the week page when it has none; an invitation has
 // the buttons Accept and Decline.

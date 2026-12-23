@@ -84,6 +84,7 @@ public sealed class ImportPageMarkupTests
             Assert.Contains(ai, texts["PhotoInfoAi"], StringComparison.Ordinal);
             Assert.Contains(stored, texts["PhotoInfoAi"], StringComparison.Ordinal);
             Assert.Contains(home, texts["PhotoInfoAi"], StringComparison.Ordinal);
+            Assert.Contains(home, texts["TextInfoAi"], StringComparison.Ordinal);
             foreach (var key in new[] { "LinkInfoAuto", "TextInfoAuto", "PhotoInfoAuto" })
             {
                 Assert.Contains("Auto", texts[key], StringComparison.Ordinal);

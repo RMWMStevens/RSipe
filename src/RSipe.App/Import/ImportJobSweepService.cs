@@ -3,7 +3,7 @@ using RSipe.App.Hosting;
 namespace RSipe.App.Import;
 
 /// <summary>
-/// Sweeps the photo import jobs once a day: it ends a job that was stopped by a restart, and deletes the done and failed jobs
+/// Sweeps the import jobs once a day: it ends a job that was stopped by a restart, and deletes the done and failed jobs
 /// 30 days after they finished (<see cref="ImportJobOrchestrator.KeepFor"/>), with the read they hold. A failed run is
 /// logged; the next day's run still runs. See docs/features/photo-import.md.
 /// </summary>

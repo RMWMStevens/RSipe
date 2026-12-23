@@ -580,7 +580,7 @@ public sealed class Outbox(
         }
 
         editor.Landed(id, landed, version);
-        // The first save of a recipe from a photo import ends its job, so its card leaves Home. A failed call leaves the card, which has Remove.
+        // The first save of a recipe from an import ends its job, so its card leaves Home. A failed call leaves the card, which has Remove.
         if (importJobId is { } jobId)
         {
             _ = importJobs.RemoveAsync(jobId);
