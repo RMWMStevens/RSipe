@@ -1,6 +1,7 @@
 @inherits PopupMenuBase
 @inject ApiStatus Api
 @inject IStringLocalizer<Strings> Text
+@inject NavigationManager Navigation
 
 @* The More button of the recipe page's top row, and the menu it opens: Share (a published recipe only), Print, Pin
    or Unpin, and, for the admin, Delete recipe. A disclosure, not an ARIA menu: a button with aria-expanded and a list of buttons, so Tab moves through the
@@ -18,7 +19,7 @@
         @* Covers the page while the menu is open: a tap outside the menu lands here and closes it. *@
         <div class="menu-backdrop" @onclick="Close"></div>
         <div id="@MenuId" class="popup-menu more-menu">
-            @if (Api.IsUnreachable && (ShowShare || ShowPin || ShowDelete))
+            @if (Api.IsUnreachable && (ShowShare || ShowPin || ShowDelete || ShowTranslation))
             {
                 <p class="note" id="more-offline">@Text["NeedsConnection"]</p>
             }
@@ -40,6 +41,15 @@
                     <svg width="20" height="20" viewBox="0 0 24 24" fill="@(Pinned ? "currentColor" : "none")" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 3h6l-1 7 4 3v2H6v-2l4-3z" /><path d="M12 15v6" /></svg>
                     @Text[Pinned ? "Unpin" : "Pin"]
                 </button>
+            }
+            @if (ShowTranslation && TranslationLanguage is { } language)
+            {
+                @* The author's way to the correction page for the language their app does not read. A link, as in RecipeAddMenu:
+                   it replaces the menu's own history entry, so Back from the page comes back to the recipe. *@
+                <a class="more-row" href="recipes/@Id/translation/@language" aria-disabled="@(Api.IsUnreachable ? "true" : null)" aria-describedby="@(Api.IsUnreachable ? "more-offline" : null)" @onclick="GoTranslation" @onclick:preventDefault>
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5h10M9 3v2M12 5c-1 4-4 7-8 9M6 9c1.5 2.5 3.5 4 6 5M12 21l4.5-10L21 21M13.5 18h6" /></svg>
+                    @Text["TranslationTitle"]
+                </a>
             }
             @if (ShowDelete)
             {
@@ -73,6 +83,18 @@
     /// <summary>True for the admin on a published recipe.</summary>
     [Parameter]
     public bool ShowDelete { get; set; }
+
+    /// <summary>True for the author, when the recipe has a translation in the language it is not written in.</summary>
+    [Parameter]
+    public bool ShowTranslation { get; set; }
+
+    /// <summary>The language the recipe is not written in, when it has a translation into it.</summary>
+    [Parameter]
+    public string? TranslationLanguage { get; set; }
+
+    /// <summary>The recipe's id, for the address of the correction page.</summary>
+    [Parameter]
+    public int Id { get; set; }
 
     [Parameter]
     public EventCallback OnDelete { get; set; }
@@ -108,4 +130,13 @@
     private Task ShareAsync() => Api.IsUnreachable ? Task.CompletedTask : PickAsync(OnShare);
 
     private Task PinAsync() => Api.IsUnreachable ? Task.CompletedTask : PickAsync(OnPin);
+
+    // Opens the correction page. The menu's history entry is replaced, not kept under the new page. Off while offline.
+    private void GoTranslation()
+    {
+        if (!Api.IsUnreachable && TranslationLanguage is { } language)
+        {
+            Navigation.NavigateTo($"recipes/{Id}/translation/{language}", new NavigationOptions { ReplaceHistoryEntry = true });
+        }
+    }
 }

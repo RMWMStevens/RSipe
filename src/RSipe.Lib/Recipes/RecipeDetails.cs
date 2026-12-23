@@ -59,6 +59,10 @@ public sealed record RecipeDetails(
     /// <summary>True when a reader in <paramref name="language"/> gets a translated copy.</summary>
     public bool IsTranslatedFor(string language) => !ReferenceEquals(In(language), this);
 
+    /// <summary>The members who corrected a text that reads in <paramref name="language"/>, newest first; null for a member who left.</summary>
+    public string?[] ImprovedBy(string language) =>
+        language == RecipeLanguages.Dutch ? Translated?.DutchImprovedBy ?? [] : Translated?.EnglishImprovedBy ?? [];
+
     // A release that does not know variations sends no such list, and a client that is still open (it runs the old
     // version until an update applies: docs/features/app-updates.md) reads it as an empty one.
     public IReadOnlyList<RecipeVariation> Variations { get; init; } = Variations ?? [];

@@ -36,6 +36,8 @@ public static class SharePageRenderer
     {
         var translatable = recipe.IsTranslatedFor(text.Language);
         var translated = translatable && !showOriginal;
+        // A corrected text says so, without a name: no member's name goes outside the app.
+        var improved = translated && recipe.ImprovedBy(text.Language).Length > 0;
         if (translated)
         {
             recipe = recipe.In(text.Language);
@@ -70,7 +72,7 @@ public static class SharePageRenderer
         if (translatable)
         {
             html.Append("<p class=\"note translation-note\">")
-                .Append(Encode(text[showOriginal ? "OriginalNotice" : "TranslatedNotice"])).Append(" · <a href=\"")
+                .Append(Encode(text[showOriginal ? "OriginalNotice" : improved ? "ShareTranslatedImprovedNotice" : "TranslatedNotice"])).Append(" · <a href=\"")
                 .Append(showOriginal ? Encode(SharePaths.Page(code)) : "?original=1").Append("\">")
                 .Append(Encode(text[showOriginal ? "ShowTranslation" : "ShowOriginal"])).Append("</a></p>\n");
         }

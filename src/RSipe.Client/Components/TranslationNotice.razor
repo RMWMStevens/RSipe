@@ -1,16 +1,26 @@
 @using RSipe.Lib.Recipes
 @inject IStringLocalizer<Strings> Text
 @inject TranslationChoice Choice
+@inject NavigationManager Navigation
 
-@* Says that the texts are machine translated, with a button to read the original and back. Nothing when no text
-   of the recipe is translated into the reader's language. The button is not printed. *@
+@* Says that the texts are machine translated, with a button to read the original and back, and, when a member corrected a text,
+   the names of the members who did, newest first. The Improve link opens the correction page; cooking mode leaves it out, so a
+   cook keeps their place. The buttons are not printed; the credit line is. Nothing when no text of the recipe is translated into
+   the reader's language. *@
 
 @if (Source.IsTranslatedFor(RecipeText.Language))
 {
     var original = Choice.ShowsOriginal(Source);
+    var credit = original ? null : Credit(Source.ImprovedBy(RecipeText.Language));
     <p class="note translation-note">
-        @Text[original ? "OriginalNotice" : "TranslatedNotice"]
-        <span class="no-print">· <button type="button" class="link-button" @onclick="Toggle">@Text[original ? "ShowTranslation" : "ShowOriginal"]</button></span>
+        @Text[original ? "OriginalNotice" : "TranslatedNotice"]@(credit is null ? "" : $", {credit}")
+        <span class="no-print">
+            · <button type="button" class="link-button" @onclick="Toggle">@Text[original ? "ShowTranslation" : "ShowOriginal"]</button>
+            @if (!original && ShowImprove)
+            {
+                <text> · </text><button type="button" class="link-button" @onclick="Improve">@Text["Improve"]</button>
+            }
+        </span>
     </p>
 }
 
@@ -23,9 +33,30 @@
     [Parameter]
     public EventCallback OnChanged { get; set; }
 
+    // False in cooking mode: a cook would lose their place.
+    [Parameter]
+    public bool ShowImprove { get; set; } = true;
+
     private async Task Toggle()
     {
         Choice.Toggle(Source);
         await OnChanged.InvokeAsync();
+    }
+
+    // Opens the correction page for the language the reader reads the recipe in.
+    private void Improve() => Navigation.NavigateTo($"recipes/{Source.Id}/translation/{RecipeText.Language}");
+
+    // The credit line: at most two names, then "and n others"; a member who left shows as "former member".
+    private string? Credit(string?[] names)
+    {
+        if (names.Length == 0)
+            return null;
+        var first = names[0] ?? Text["FormerMember"];
+        if (names.Length == 1)
+            return Text["TranslationImprovedByOne", first];
+        var second = names[1] ?? Text["FormerMember"];
+        return names.Length == 2
+            ? Text["TranslationImprovedByTwo", first, second]
+            : Text["TranslationImprovedByMore", first, second, names.Length - 2];
     }
 }

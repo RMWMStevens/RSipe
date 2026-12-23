@@ -1,0 +1,284 @@
+@page "/recipes/{Id:int}/translation/{Language}"
+@using RSipe.Lib.Translation
+@inject RecipeApi Recipes
+@inject IStringLocalizer<Strings> Text
+@inject StartTimeStore StartTimes
+@inject NavigationManager Navigation
+@inject AccountStore Account
+
+@* The page where a member corrects the machine translation of a recipe's texts, in the language of the address. Each field
+   holds one original text, with the original above it in its own language; the same original in more than one place is one
+   field. One Save sends only the changed texts. A correction shows to everyone at once, with the member's name; the machine's
+   text is kept and can be put back. Docs: docs/features/translation-corrections.md. *@
+
+<div class="page-top no-pull-refresh">
+    <BackLink Href="@RecipeAddress" />
+    <h1>@Text["TranslationTitle"]</h1>
+</div>
+
+<OfflineGate OnBack="OnBackAsync">
+@if (_page is null)
+{
+    if (_outcome is ApiOutcome.NotFound)
+    {
+        <p role="alert">@Text["TranslationNone"]</p>
+        <p><a class="button button-outline" href="@RecipeAddress">@Text["Close"]</a></p>
+    }
+    else
+    {
+        <LoadState Outcome="_outcome" OnRetry="() => LoadAsync()" />
+    }
+}
+else
+{
+    <p class="note">@Text["TranslationDirection", LanguageName(_page.SourceLanguage), LanguageName(_page.TargetLanguage)]</p>
+    <p class="note">@Text["TranslationKeepNames"]</p>
+
+    <div role="status">
+        @if (_message is not null)
+        {
+            <p class="notice notice-warning">@_message</p>
+        }
+    </div>
+
+    @if (_conflict)
+    {
+        <div class="notice notice-warning" role="alert">
+            <p>@Text["TranslationChanged"]</p>
+            <button type="button" class="button button-outline" @onclick="() => LoadAsync(preserveTyping: true)">@Text["TranslationLoadNewest"]</button>
+        </div>
+    }
+
+    @foreach (var owner in _owners)
+    {
+        @if (owner.Title is { } title)
+        {
+            <h2 lang="@_page.SourceLanguage">@title</h2>
+        }
+        @foreach (var model in owner.Fields)
+        {
+            var kind = CorrectionTexts.KindOf(owner.Key, model.Field.Key);
+            <div class="field">
+                <label class="field-label" for="@model.Id">@Label(kind, model.Field.Key)</label>
+                <p class="translation-original" id="@(model.Id)-original" lang="@_page.SourceLanguage">@model.Field.Original</p>
+                @if (CorrectionTexts.AllowsLineBreaks(kind))
+                {
+                    <textarea id="@model.Id" class="input" rows="2" @bind="model.Text" @bind:event="oninput"
+                              aria-invalid="@Invalid(model.Id)" aria-describedby="@Described(model.Id)"></textarea>
+                }
+                else
+                {
+                    <input id="@model.Id" class="input" autocomplete="off" @bind="model.Text" @bind:event="oninput"
+                           aria-invalid="@Invalid(model.Id)" aria-describedby="@Described(model.Id)" />
+                }
+                @if (model.Field.MachineText is { } machine)
+                {
+                    <p class="note translation-by">
+                        <span>@Text["TranslationImprovedBy", model.Field.CorrectedBy ?? Text["FormerMember"]]</span>
+                        <button type="button" class="link-button" @onclick="() => model.Text = machine">@Text["TranslationUseMachine"]</button>
+                    </p>
+                }
+                <FieldError Id="@(model.Id + "-error")" Message="@ErrorFor(model.Id)" Announce="true" />
+            </div>
+        }
+    }
+
+    <div class="actions">
+        <button type="button" class="button button-primary button-wide" aria-disabled="@(_busy ? "true" : null)" @onclick="SaveAsync">@Text["Save"]</button>
+    </div>
+}
+</OfflineGate>
+
+@code {
+    // One field as the page edits it: the wire field (the original, what shows, the machine's text) and the typed text.
+    private sealed class FieldModel(string id, CorrectionField field)
+    {
+        public string Id { get; } = id;
+        public CorrectionField Field { get; private set; } = field;
+        public string Text { get; set; } = field.Translation;
+
+        // After a reload the field answers what shows now; what was typed stays.
+        public void Reload(CorrectionField field) => Field = field;
+    }
+
+    private sealed record OwnerModel(string Key, string? Title, List<FieldModel> Fields);
+
+    private TranslationCorrectionPage? _page;
+    private List<OwnerModel> _owners = [];
+    private ApiOutcome? _outcome;
+    private IReadOnlyList<RuleError> _errors = [];
+    private string? _message;
+    private bool _conflict;
+    private bool _busy;
+    private bool _focusInvalid;
+
+    [Parameter]
+    public int Id { get; set; }
+
+    /// <summary>The language the translations read in, <c>nl</c> or <c>en</c>.</summary>
+    [Parameter]
+    public string? Language { get; set; }
+
+    private string RecipeAddress => $"recipes/{Id}";
+
+    // The connection is back: a page that failed to load is read again. A loaded page keeps what was typed.
+    private Task OnBackAsync() => _page is null && _outcome is not null and not ApiOutcome.Ok ? LoadAsync() : Task.CompletedTask;
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (_focusInvalid)
+        {
+            _focusInvalid = false;
+            PageFocus.FirstInvalid();
+        }
+
+        if (!firstRender)
+            return;
+
+        // The app can start on this page: then this is Blazor's first render.
+        StartTimes.RecordOnce();
+        await Task.Yield();
+        await LoadAsync();
+    }
+
+    // Reads the page. With preserveTyping (after a 409) a field whose original is still the same keeps what was typed.
+    private async Task LoadAsync(bool preserveTyping = false)
+    {
+        _outcome = null;
+        _message = null;
+        _conflict = false;
+        _errors = [];
+        if (!preserveTyping)
+        {
+            _page = null;
+            _owners = [];
+        }
+        StateHasChanged();
+
+        if (TextLanguages.Parse(Language) is null)
+        {
+            _outcome = ApiOutcome.NotFound;
+            return;
+        }
+
+        var result = await Recipes.GetTranslationAsync(Id, Language!);
+        _outcome = result.Outcome;
+        if (result.Value is not { } page)
+            return;
+
+        var previous = preserveTyping ? _owners.SelectMany(owner => owner.Fields).ToList() : null;
+        _owners =
+        [
+            .. page.Owners.Select(owner => new OwnerModel(owner.Key, owner.Title,
+                [.. owner.Fields.Select(field =>
+                {
+                    var id = HtmlId($"{owner.Key}:{field.Hash}");
+                    var kept = previous?.FirstOrDefault(model => model.Id == id && model.Field.Original == field.Original);
+                    if (kept is null)
+                        return new FieldModel(id, field);
+                    kept.Reload(field);
+                    return kept;
+                })]))
+        ];
+        _page = page;
+        StateHasChanged();
+    }
+
+    private async Task SaveAsync()
+    {
+        if (_page is null || _busy)
+            return;
+        var save = BuildSave();
+        if (save.Owners.Length == 0)
+        {
+            GoBack();
+            return;
+        }
+
+        _busy = true;
+        _errors = [];
+        _conflict = false;
+        _message = null;
+        try
+        {
+            var result = await Recipes.SaveTranslationAsync(Id, Language!, save);
+            switch (result.Outcome)
+            {
+                case ApiOutcome.Ok:
+                    GoBack();
+                    break;
+                case ApiOutcome.Invalid:
+                    _errors = result.Errors;
+                    _focusInvalid = true;
+                    break;
+                case ApiOutcome.Conflict:
+                    _conflict = true;
+                    break;
+                case ApiOutcome.TooMany:
+                    _message = $"{Text["TooManyCorrections"]} {AccountText.TryAgain(Text, result.RetryAfter)}";
+                    break;
+                case ApiOutcome.SignedOut:
+                    if (await Account.SessionEndedAsync())
+                    {
+                        _page = null;
+                        _outcome = ApiOutcome.SignedOut;
+                    }
+                    else
+                    {
+                        _message = Account.IsOff ? Text["SignInComing"] : Text["SessionEnded"];
+                    }
+                    break;
+                case ApiOutcome.NotFound:
+                    _page = null;
+                    _outcome = ApiOutcome.NotFound;
+                    break;
+                default:
+                    _message = Text["SaveFailed"];
+                    break;
+            }
+        }
+        finally
+        {
+            _busy = false;
+        }
+    }
+
+    // Only the changed texts go, each with the fingerprint of its original and the translation the member saw.
+    private TranslationCorrectionSave BuildSave() => new(
+    [
+        .. _owners.Select(owner => new TranslationCorrectionSaveOwner(owner.Key,
+            [.. owner.Fields.Where(model => model.Text != model.Field.Translation)
+                .Select(model => new TranslationCorrectionSaveField(model.Field.Hash, model.Field.Translation, model.Text))]))
+            .Where(owner => owner.Fields.Length > 0)
+    ]);
+
+    private void GoBack() => Navigation.NavigateTo(RecipeAddress, new NavigationOptions { ReplaceHistoryEntry = true });
+
+    // The id of a field in the markup: the owner and the fingerprint, without the colons an id should not hold.
+    private static string HtmlId(string raw) => raw.Replace(':', '-');
+
+    private string? Invalid(string id) => _errors.Any(error => HtmlId(error.Field) == id) ? "true" : null;
+
+    private string Described(string id) => $"{id}-original {id}-error";
+
+    private string? ErrorFor(string id) => _errors.FirstOrDefault(error => HtmlId(error.Field) == id) is { } error ? RecipeText.Rule(Text, error) : null;
+
+    private string Label(CorrectionTextKind kind, string key) => kind switch
+    {
+        CorrectionTextKind.Name => Text["NameField"],
+        CorrectionTextKind.Description => Text["DescriptionField"],
+        CorrectionTextKind.Step => Text["StepLabel", StepNumber(key)],
+        CorrectionTextKind.Section => Text["Section"],
+        CorrectionTextKind.Note => Text["NoteField"],
+        CorrectionTextKind.VariationName => Text["VariationName"],
+        _ => Text["NameField"],
+    };
+
+    private static int StepNumber(string key)
+    {
+        var at = key.LastIndexOf("step:", StringComparison.Ordinal);
+        return at >= 0 && int.TryParse(key.AsSpan(at + 5), out var number) ? number + 1 : 1;
+    }
+
+    private string LanguageName(string code) => Text[code == RecipeLanguages.Dutch ? "DutchName" : "EnglishName"];
+}

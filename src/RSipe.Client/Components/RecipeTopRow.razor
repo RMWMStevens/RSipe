@@ -20,7 +20,7 @@
             {
                 @EditButton
             }
-            <RecipeMoreMenu ShowShare="@(!Recipe.IsDraft)" ShowPin="@(Recipe.Id > 0 && Device.Find(Recipe.Id)?.Problem != DeviceProblem.Gone)" Pinned="Pinned" OnShare="OnShare" OnPrint="OnPrint" OnPin="OnPin" ShowDelete="CanDelete" OnDelete="OnDelete" />
+            <RecipeMoreMenu ShowShare="@(!Recipe.IsDraft)" ShowPin="@(Recipe.Id > 0 && Device.Find(Recipe.Id)?.Problem != DeviceProblem.Gone)" Pinned="Pinned" OnShare="OnShare" OnPrint="OnPrint" OnPin="OnPin" ShowDelete="CanDelete" OnDelete="OnDelete" ShowTranslation="@(TranslationLanguage is not null)" TranslationLanguage="@TranslationLanguage" Id="Id" />
         </div>
     }
     else if (Known is not null)
@@ -110,4 +110,10 @@
     private RenderFragment EditButton => @<a class="round-button edit-button" href="recipes/@Id/edit" aria-label="@Text["EditButton"]" title="@Text["EditButton"]">
         <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16v4z" /></svg>
     </a>;
+
+    // The language the author's recipe is not written in, when it has a translation into it: the row "Translation" opens it.
+    private string? TranslationLanguage => Recipe is { IsMine: true, IsDraft: false, Language: { } language } recipe
+        && recipe.IsTranslatedFor(language == RecipeLanguages.Dutch ? RecipeLanguages.English : RecipeLanguages.Dutch)
+            ? language == RecipeLanguages.Dutch ? RecipeLanguages.English : RecipeLanguages.Dutch
+            : null;
 }

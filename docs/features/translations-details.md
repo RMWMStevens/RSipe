@@ -67,10 +67,14 @@ erDiagram
         string SourceHash
         string Text
         string TextNormalized
+        string MachineText
+        int CorrectedById
+        datetime CorrectedAt
     }
 ```
 
 - `TextTranslations` has two unique indexes: `(RecipeId, Key)` for a recipe's rows (`ContributionId` empty) and `(ContributionId, Key)` for a contributed variation's rows, and a plain index on `RecipeId` for reads of all of a recipe's rows and for the cascade. Both owners cascade on delete. `TextNormalized` is filled for a recipe's name only.
+- `MachineText`, `CorrectedById` and `CorrectedAt` hold a member's [correction](translation-corrections.md): the machine's text, kept while `Text` shows the correction, and the credit. `CorrectedById` has no foreign key, so a member who left keeps it.
 - `Ingredients.MachineNameLanguage` (`nl` or `en`) names the slot that a machine filled. A person's name is never replaced. When a save moves a misfiled name to the other slot ([Recipe language](recipe-data.md#recipe-language)), the machine name in that slot is replaced, and the next sweep makes it again.
 - The migration `AddRecipeTranslations` only adds: new nullable columns and the new table. See [Migrations](../migrations.md).
 

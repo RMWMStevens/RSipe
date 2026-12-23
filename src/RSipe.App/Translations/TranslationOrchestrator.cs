@@ -14,8 +14,9 @@ namespace RSipe.App.Translations;
 /// plus one fix call when the check flags texts, and one for ingredient names, which carries no recipe text. A call holds at most
 /// <see cref="CharactersPerCall"/> characters of text; the rest goes in a later sweep. A text whose original has the fingerprint of a
 /// stored translation reuses it, also at another position. Every translated text is checked against its source, and the version with
-/// fewer flags is stored. A translation or name with a link, email address or phone number is not stored: the original is. Never logs
-/// a recipe's text.
+/// fewer flags is stored. A translation or name with a link, email address or phone number is not stored: the original is. A member's
+/// correction is never overwritten: it moves with its text to another position, with its credit, and a machine answer for a corrected
+/// text of the same original is skipped. Never logs a recipe's text.
 /// </summary>
 public sealed class TranslationOrchestrator(
     RSipeDbContext database,
@@ -163,26 +164,21 @@ public sealed class TranslationOrchestrator(
             .ToList();
 
         // A text whose original has a stored translation keeps it; a text that stands at another position now, or that was translated
-        // before, reuses the translation of its fingerprint.
-        var byHash = rows.GroupBy(row => row.SourceHash).ToDictionary(group => group.Key, group => group.First().Text, StringComparer.Ordinal);
+        // before, reuses the translation of its fingerprint, with a member's correction and its credit when it has one. The reuse is
+        // written only after the provider calls, against the rows as they are then: a correction saved meanwhile wins.
+        var byHash = rows.GroupBy(row => row.SourceHash).ToDictionary(group => group.Key, group => group.OrderByDescending(row => row.CorrectedById is not null).First(), StringComparer.Ordinal);
         var current = rows.ToDictionary(row => row.Key, StringComparer.Ordinal);
         var pending = unit.Texts.Keys
             .Where(key => !(current.TryGetValue(key, out var row) && row.SourceHash == hashes[key]))
             .ToList();
+        var reused = new Dictionary<string, string>(StringComparer.Ordinal);
         foreach (var key in pending.ToList())
         {
-            if (byHash.TryGetValue(hashes[key], out var reused))
+            if (byHash.ContainsKey(hashes[key]))
             {
-                Store(unit, rows, key, hashes[key], reused);
+                reused[key] = hashes[key];
                 pending.Remove(key);
             }
-        }
-
-        if (pending.Count == 0 && names.Count == 0)
-        {
-            Forget(rows, unit.Texts, hashes);
-            await FinishAsync(unit, markDone, markTried, cancellationToken);
-            return true;
         }
 
         var batch = FirstBatch(unit.Texts, pending);
@@ -277,9 +273,28 @@ public sealed class TranslationOrchestrator(
         {
             await NameIngredientsAsync(named.Names, cancellationToken);
         }
+        // The rows as they are now: a member may have corrected a text while the provider worked, and that correction wins.
+        var fresh = await database.TextTranslations.AsNoTracking()
+            .Where(t => t.RecipeId == unit.RecipeId && t.ContributionId == unit.ContributionId)
+            .ToListAsync(cancellationToken);
+        var freshByKey = fresh.ToDictionary(row => row.Key, StringComparer.Ordinal);
+        var freshByHash = fresh.GroupBy(row => row.SourceHash).ToDictionary(group => group.Key, group => group.OrderByDescending(row => row.CorrectedById is not null).First(), StringComparer.Ordinal);
+
+        // A reused text keeps its translation, with a correction and its credit when it has one.
+        foreach (var (key, hash) in reused)
+        {
+            if (freshByKey.TryGetValue(key, out var freshRow) && freshRow.CorrectedById is not null && freshRow.SourceHash == hash)
+                continue;
+            var source = freshByHash.TryGetValue(hash, out var freshSource) ? freshSource : byHash[hash];
+            Store(unit, rows, key, hash, source.Text, source.MachineText, source.CorrectedById, source.CorrectedAt);
+        }
+
+        // A machine answer never overwrites a correction of the same original.
         foreach (var (key, text) in stored)
         {
-            Store(unit, rows, key, hashes[key], text);
+            if (freshByKey.TryGetValue(key, out var freshRow) && freshRow.CorrectedById is not null && freshRow.SourceHash == hashes[key])
+                continue;
+            Store(unit, rows, key, hashes[key], text, null, null, null);
         }
         Forget(rows, unit.Texts, hashes);
 
@@ -443,8 +458,8 @@ public sealed class TranslationOrchestrator(
         }
     }
 
-    // Adds or replaces the stored translation of one text.
-    private void Store(Work unit, List<TextTranslation> rows, string key, string hash, string text)
+    // Adds or replaces the stored translation of one text, with a member's correction and its credit when the text has one.
+    private void Store(Work unit, List<TextTranslation> rows, string key, string hash, string text, string? machineText, int? correctedById, DateTime? correctedAt)
     {
         var row = rows.Find(existing => existing.Key == key);
         if (row is null)
@@ -461,6 +476,9 @@ public sealed class TranslationOrchestrator(
         row.Text = key == "description" || key.Contains("step:", StringComparison.Ordinal) ? clean : TextNormalizer.ReplaceControls(clean).Trim();
         // Only the recipe's name is searched.
         row.TextNormalized = unit.ContributionId is null && key == "name" ? TextNormalizer.Normalize(clean) : null;
+        row.MachineText = machineText;
+        row.CorrectedById = correctedById;
+        row.CorrectedAt = correctedAt;
     }
 
     // Removes the stored translations of texts that are gone, or whose original does not have the fingerprint they were made from.

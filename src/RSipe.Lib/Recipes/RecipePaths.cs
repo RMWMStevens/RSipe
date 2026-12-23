@@ -34,4 +34,7 @@ public static class RecipePaths
 
     /// <summary>The caller's note on the recipe: save it (PUT) or delete it (DELETE). Both answer the notes the caller reads.</summary>
     public static string Note(int id) => $"{Recipes}/{id}/note";
+
+    /// <summary>The translated texts of the recipe that read in <paramref name="language"/> (<c>nl</c> or <c>en</c>): read (GET) or correct (PUT).</summary>
+    public static string Translation(int id, string language) => $"{Recipes}/{id}/translation/{language}";
 }

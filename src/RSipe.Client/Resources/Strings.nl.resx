@@ -447,6 +447,9 @@
   <data name="DeleteFactNotes" xml:space="preserve">
     <value>Je notities bij recepten worden verwijderd.</value>
   </data>
+  <data name="DeleteFactTranslations" xml:space="preserve">
+    <value>Vertalingen die je verbeterde, blijven staan, met je naam.</value>
+  </data>
   <data name="DeleteFactGroups" xml:space="preserve">
     <value>Je verlaat al je groepen. Een groep waar niemand anders in zit, wordt verwijderd.</value>
   </data>
@@ -2063,6 +2066,51 @@
   </data>
   <data name="ShowTranslation" xml:space="preserve">
     <value>Vertaling tonen</value>
+  </data>
+  <data name="Improve" xml:space="preserve">
+    <value>Verbeteren</value>
+  </data>
+  <data name="TranslationTitle" xml:space="preserve">
+    <value>Vertaling</value>
+  </data>
+  <data name="TranslationDirection" xml:space="preserve">
+    <value>{0} naar {1}. Wat je verandert, zien iedereen meteen, met je naam.</value>
+  </data>
+  <data name="TranslationKeepNames" xml:space="preserve">
+    <value>Laat de namen van de ingrediënten staan.</value>
+  </data>
+  <data name="TranslationImprovedBy" xml:space="preserve">
+    <value>Verbeterd door {0}</value>
+  </data>
+  <data name="TranslationUseMachine" xml:space="preserve">
+    <value>Gebruik de tekst van de machine</value>
+  </data>
+  <data name="TranslationImprovedByOne" xml:space="preserve">
+    <value>verbeterd door {0}</value>
+  </data>
+  <data name="TranslationImprovedByTwo" xml:space="preserve">
+    <value>verbeterd door {0} en {1}</value>
+  </data>
+  <data name="TranslationImprovedByMore" xml:space="preserve">
+    <value>verbeterd door {0}, {1} en {2} anderen</value>
+  </data>
+  <data name="TranslationLoadNewest" xml:space="preserve">
+    <value>Laad de nieuwste versie</value>
+  </data>
+  <data name="TranslationNone" xml:space="preserve">
+    <value>Er is geen vertaling in deze taal.</value>
+  </data>
+  <data name="TranslationChanged" xml:space="preserve">
+    <value>De vertaling is veranderd sinds je deze pagina opende. Wat je typte voor een tekst die nog hetzelfde is, blijft staan.</value>
+  </data>
+  <data name="TooManyCorrections" xml:space="preserve">
+    <value>Je hebt vandaag veel verbeteringen opgeslagen.</value>
+  </data>
+  <data name="DutchName" xml:space="preserve">
+    <value>Nederlands</value>
+  </data>
+  <data name="EnglishName" xml:space="preserve">
+    <value>Engels</value>
   </data>
   <data name="PageTitleCooking" xml:space="preserve">
     <value>Kookmodus</value>

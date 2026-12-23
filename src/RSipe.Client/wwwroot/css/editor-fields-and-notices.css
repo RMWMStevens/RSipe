@@ -186,6 +186,24 @@ textarea.input[readonly] {
     margin-top: 0.125rem;
 }
 
+/* The original above a translation field: smaller and muted, so the field stands out. */
+.translation-original {
+    margin: 0;
+    font-size: var(--text-s);
+    line-height: 1.4;
+    color: var(--muted);
+}
+
+/* The credit under a corrected field, with the button that puts the machine's text back. */
+.translation-by {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0 0.75rem;
+    margin: 0;
+}
+
 .radio,
 .check {
     display: flex;
