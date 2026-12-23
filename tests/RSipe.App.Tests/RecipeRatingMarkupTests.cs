@@ -65,7 +65,8 @@ public sealed class RecipeRatingMarkupTests
         Assert.Contains("private const string AfterUndo = \".rating-pill, main h1\";", section, StringComparison.Ordinal);
     }
 
-    // The sheet has no variation picker: a variation the recipe lost would block the save, and the Undo, for good.
+    // The sheet has no variation picker: a variation the recipe lost blocks the save until the recipe is opened again,
+    // and would block the Undo for good.
     [Fact]
     public void ALostVariation_SaysToOpenTheRecipeAgain_AndUndoSavesTheStarsWithoutIt()
     {
@@ -73,7 +74,9 @@ public sealed class RecipeRatingMarkupTests
 
         Assert.Contains("_error = IsVariation(error)", section, StringComparison.Ordinal);
         Assert.Contains("? Words[\"RecipeChanged\"]", section, StringComparison.Ordinal);
+        Assert.Contains("Errors: [var error, ..] } && IsVariation(error))", section, StringComparison.Ordinal);
         Assert.Contains("removed with { ContributedVariationId = null, AuthorVariationName = null }", section, StringComparison.Ordinal);
+        Assert.Contains("error.Field is RecipeRatingRules.ContributedVariationField or RecipeRatingRules.AuthorVariationField;", section, StringComparison.Ordinal);
     }
 
     // The page knows that the original is on screen by _source and _recipe being one object (RecipeText.LangOf,
