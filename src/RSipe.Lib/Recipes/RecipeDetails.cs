@@ -5,7 +5,7 @@ namespace RSipe.Lib.Recipes;
 
 /// <summary>
 /// A whole recipe. <see cref="Version"/> goes back with the next save, to catch a stale save.
-/// <see cref="ContributedVariations"/> are the variations of other members that the caller may see, oldest first.
+/// <see cref="ContributedVariations"/> are the variations of other members that the caller may see: best rated first in the answer of the read call, oldest first in every other answer.
 /// <see cref="IsPinned"/> is true only in the answer of the read call, when the caller pinned the recipe.
 /// <see cref="IsAdded"/> is true only in the answer of the read call, for a recipe of another member that is in the caller's own recipes.
 /// <see cref="ReplacedIngredients"/> holds the notes the caller has not closed yet, about an ingredient the admin swapped out of this recipe, and only the read call fills it.

@@ -78,4 +78,4 @@ Dislikes in a group's extra rules, a maximum spice level, a "check the label" no
 - `src/RSipe.Client/Pages/FoodRulesPage.razor`, `RecipePage.razor` (the rules are applied in `RecipePage.Variations.cs`), `CookingPage.razor`, `RecipeList.razor`, `AccountPage.razor`, `DeleteAccount.razor`
 - `src/RSipe.Client/Components/FoodRuleBlock.razor`, `NameInSentence.razor`, `FoodRulesNotice.razor`, `RuleLine.razor`, `FoodText.cs`, `StepText.razor`, `StepList.razor`, `CookingIngredients.razor`, `RecipeFilterPanel.razor`, `RecipeSearchBar.razor`, `IngredientFilterPicker.razor`
 - `src/RSipe.Client/Resources/FoodStrings.cs`, `FoodStrings.resx`, `FoodStrings.nl.resx`, `Strings.resx`, `Strings.nl.resx`, `src/RSipe.Client/wwwroot/css/variations-and-food-rules.css` (the "Food rules" block), `src/RSipe.Client/wwwroot/css/print.css`
-- `tests/RSipe.Lib.Tests/Food/`, `tests/RSipe.App.Tests/FoodStringsTests.cs`
+- `tests/RSipe.Lib.Tests/Food/`, `tests/RSipe.App.Tests/FoodStringsTests.cs`, `tests/RSipe.App.Tests/FoodShownAsMarkupTests.cs`
