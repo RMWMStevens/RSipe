@@ -588,15 +588,18 @@ button,
  * In Ink and yellow the notices are blue with white text in both themes, not the look's own fill: the update
  * banner (with its "updating" and "updated" bars), the install banner and the import notice (.notice-accent,
  * css/editor-fields-and-notices.css). Calm keeps the palette's fill. The variables are set on the notice
- * itself, so its text, focus rings and buttons follow. NoticeStyleTests checks the values and their contrast.
+ * itself, so its text, focus rings and buttons follow. For the screen only: on paper the print palette of
+ * css/print.css wins, as on main. NoticeStyleTests checks the values, their contrast and the screen scope.
  */
-html[data-look="ink"] :is(.banner-update, .banner-install, .notice-accent) {
-    --fill: #2f6bde;
-    --on-accent: #ffffff;
-}
+@media screen {
+    html[data-look="ink"] :is(.banner-update, .banner-install, .notice-accent) {
+        --fill: #2f6bde;
+        --on-accent: #ffffff;
+    }
 
-html[data-look="ink"][data-theme="light"] :is(.banner-update, .banner-install, .notice-accent) {
-    --fill: #1b5cc8;
+    html[data-look="ink"][data-theme="light"] :is(.banner-update, .banner-install, .notice-accent) {
+        --fill: #1b5cc8;
+    }
 }
 
 /*

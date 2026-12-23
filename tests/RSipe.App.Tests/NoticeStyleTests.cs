@@ -8,6 +8,7 @@ namespace RSipe.App.Tests;
 /// The notices in the look Ink and yellow (css/app.css): the update banner, the install banner and the import
 /// notice are blue with white text in both themes, not the look's own fill. Calm keeps the palette's fill.
 /// The override sets --fill and --on-accent on the notice itself, so the notice rules must read those variables.
+/// It sits inside @media screen, so on paper the print palette of css/print.css wins, as on main.
 /// </summary>
 public sealed partial class NoticeStyleTests
 {
@@ -62,15 +63,39 @@ public sealed partial class NoticeStyleTests
         Assert.All(rules, match => Assert.StartsWith("html[data-look=\"ink\"]", match.Groups["selector"].Value.Trim()));
     }
 
+    [Fact]
+    public void InkOverride_IsScreenOnly()
+    {
+        // Both Ink blocks sit inside one @media screen block, so in print they do not apply and the notice
+        // takes the print palette's inherited fill (css/print.css), as on main.
+        var css = CssPalette.WithoutComments(AppCss);
+        var blocks = MediaScreenBlock().Matches(css)
+            .Where(match => match.Groups["body"].Value.Contains("html[data-look=\"ink\"] :is(.banner-update, .banner-install, .notice-accent)"))
+            .ToList();
+        Assert.Single(blocks);
+        var body = blocks[0].Groups["body"].Value;
+        Assert.Contains("html[data-look=\"ink\"][data-theme=\"light\"] :is(.banner-update, .banner-install, .notice-accent)", body);
+        Assert.Equal(InkNoticeSelector().Matches(css).Count, InkNoticeSelector().Matches(body).Count);
+    }
+
     private static string ReadSource(string path) =>
         File.ReadAllText(Path.Combine(Repository.Root(), path)).ReplaceLineEndings("\n");
 
     // The Ink notice override, with the three classes written out: the dark block, and the light one over it.
-    [GeneratedRegex(@"(?m)^html\[data-look=""ink""\] :is\(\.banner-update, \.banner-install, \.notice-accent\)\s*\{(?<body>[^}]*)\}")]
+    // Indented, because the blocks sit inside @media screen.
+    [GeneratedRegex(@"(?m)^[ \t]*html\[data-look=""ink""\] :is\(\.banner-update, \.banner-install, \.notice-accent\)\s*\{(?<body>[^}]*)\}")]
     private static partial Regex InkNotice();
 
-    [GeneratedRegex(@"(?m)^html\[data-look=""ink""\]\[data-theme=""light""\] :is\(\.banner-update, \.banner-install, \.notice-accent\)\s*\{(?<body>[^}]*)\}")]
+    [GeneratedRegex(@"(?m)^[ \t]*html\[data-look=""ink""\]\[data-theme=""light""\] :is\(\.banner-update, \.banner-install, \.notice-accent\)\s*\{(?<body>[^}]*)\}")]
     private static partial Regex InkLightNotice();
+
+    // An @media screen block, up to its closing brace at the start of a line; the braces inside it are indented.
+    [GeneratedRegex(@"(?ms)^@media screen \{(?<body>.*?)^\}")]
+    private static partial Regex MediaScreenBlock();
+
+    // A selector line of the Ink notice override, dark or light.
+    [GeneratedRegex(@"html\[data-look=""ink""\][^\n]*\.notice-accent")]
+    private static partial Regex InkNoticeSelector();
 
     [GeneratedRegex(@"(?m)^\.(?<class>banner-update|banner-install|notice-accent) \{\s*(?<body>[^}]*)\}")]
     private static partial Regex NoticeRule();
