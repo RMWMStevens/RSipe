@@ -262,6 +262,11 @@ jobs:
           mkdir -p "$RUNNER_TEMP/bundle-test"
           ConnectionStrings__RSipe="Data Source=$RUNNER_TEMP/bundle-test/rsipe.db" ./efbundle
 
+      # Here, and not with the other deploy tests: it runs the units with the release in out/.
+      - name: Test the services with the release
+        if: env.LIGHT_RUN != 'true' && steps.linux.outputs.needed == 'true'
+        run: bash deploy/tests/test-service.sh
+
       # A tarball keeps the executable bits, which an artifact zip loses.
       - name: Pack the release
         if: github.ref == 'refs/heads/main'

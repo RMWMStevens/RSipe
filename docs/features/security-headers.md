@@ -22,7 +22,7 @@ The camera is allowed only for the app's own pages, to scan a barcode ([Barcode 
 
 `SecurityHeadersMiddleware` adds them just before an answer starts, so error answers get them too. It goes by the path as the browser asked for it, before the landing page rewrites `/` to a file name.
 
-On the server the app gets plain http from Apache. It counts a request as https when Apache says so in `X-Forwarded-Proto`. The app takes that header only from a proxy on loopback, so a client can't fake it.
+On the server the app gets plain http from Apache. It counts a request as https when Apache says so in `X-Forwarded-Proto`. The app takes that header only through its socket file, which only Apache and its own user can use, or from loopback, so a client can't fake it.
 
 ## The three content security policies
 
@@ -38,7 +38,7 @@ The client's `index.html` holds no inline script and no import map (`OverrideHtm
 
 - Under `/api`, an error becomes JSON ProblemDetails without exception details. Other paths answer with the bare status code and an empty body (a crash too, so its 500 keeps the headers), except `/r/{code}`, whose 404 and 429 answers are short HTML pages.
 - In Production, a request whose `Host` is not in `AllowedHosts` gets 400. The hosts are in [Architecture](../architecture.md#settings).
-- Kestrel sends no `Server` header and refuses request bodies over 1 MiB (1,048,576 bytes), with 413 problem details under `/api` ([the size budget](recipe-api.md#the-size-budget)). Apache has the same limit and answers its own HTML 413.
+- Kestrel sends no `Server` header and refuses request bodies over 1 MiB (1,048,576 bytes), with 413 problem details under `/api` ([the size budget](recipe-api.md#the-size-budget)). Apache has the same limit for a body that announces its size, and answers its own plain-text 413; a body without a size is limited by the app only.
 - `GET` or `HEAD /r/{code}`, the [shared recipe page](share-links.md#limits), needs no login either: it has limits per client of 120 pages and 20 unknown codes an hour, and every answer is `no-store`.
 - `POST /api/v1/client-errors` needs no login, so it has limits of its own: same-origin requests only, JSON only, 16 KB, and 5 reports a minute per client address, 20 in all. See [Client error reports](client-errors.md#what-the-endpoint-answers).
 
