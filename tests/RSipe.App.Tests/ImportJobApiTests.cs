@@ -294,6 +294,8 @@ public sealed class ImportJobApiTests
 
         Assert.Equal((ImportJobStatus.Failed, AiImportReason.NoRecipe), (job.Status, job.Reason));
         Assert.Null(job.RecipeName);
+        var stored = await app.WithDatabaseAsync(database => database.ImportJobs.Select(row => row.ResultJson).SingleAsync(Token));
+        Assert.Null(stored);
     }
 
     [Fact]

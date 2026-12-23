@@ -127,7 +127,7 @@ public sealed class ImportJobOrchestrator(
                 cancellationToken);
     }
 
-    /// <summary>Ends a job that reads as failed, with the reason. A job that is not reading any more is left alone.</summary>
+    /// <summary>Ends a job that reads as failed, with the reason, and drops the recipe the row holds: a failed job keeps nothing. A job that is not reading any more is left alone.</summary>
     public async Task<bool> FailedAsync(int jobId, AiImportReason reason, CancellationToken cancellationToken)
     {
         var now = Now;
@@ -135,6 +135,7 @@ public sealed class ImportJobOrchestrator(
             .ExecuteUpdateAsync(
                 set => set.SetProperty(row => row.Status, ImportJobStatus.Failed)
                     .SetProperty(row => row.Reason, (AiImportReason?)reason)
+                    .SetProperty(row => row.ResultJson, (string?)null)
                     .SetProperty(row => row.FinishedAt, now),
                 cancellationToken) > 0;
     }

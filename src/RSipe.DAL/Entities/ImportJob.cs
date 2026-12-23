@@ -23,7 +23,7 @@ public sealed class ImportJob
     /// <summary>The recipe's name, for the card and the push: set when the job ends done; null while it reads and for a failed job.</summary>
     public string? RecipeName { get; set; }
 
-    /// <summary>The recipe as the JSON of an <c>ImportedRecipe</c>: the read when the job is done, the parser's from the start of a text job.</summary>
+    /// <summary>The recipe as the JSON of an <c>ImportedRecipe</c>: the read when the job is done, the parser's from the start of a text job; null for a failed job, which keeps nothing.</summary>
     public string? ResultJson { get; set; }
 
     /// <summary>How many photos the member sent (1 to 3); 0 means the job reads a pasted text.</summary>
