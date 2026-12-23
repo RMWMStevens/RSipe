@@ -66,7 +66,7 @@ public sealed record RecipeQuery(
     {
         get
         {
-            var all = SplitWords(TextNormalizer.Normalize(Text));
+            var all = WordSplit.SplitWords(TextNormalizer.Normalize(Text));
             return all.Sum(word => word.EnumerateRunes().Count(Rune.IsLetterOrDigit)) < TextMin
                 ? []
                 : all.Distinct(StringComparer.Ordinal).Take(WordsMax).ToArray();
@@ -265,45 +265,6 @@ public sealed record RecipeQuery(
         }
         return parts.Count == 0 ? "" : "?" + string.Join('&', parts);
     }
-
-    // A word starts at a letter or digit and goes on through letters, digits and combining marks (the
-    // vowel signs of other scripts). It works on runes, so a letter outside the basic range is one letter.
-    private static List<string> SplitWords(string text)
-    {
-        var words = new List<string>();
-        var start = -1;
-        var index = 0;
-        foreach (var rune in text.EnumerateRunes())
-        {
-            if (Rune.IsLetterOrDigit(rune) || (start >= 0 && IsMark(rune)))
-            {
-                if (start < 0)
-                {
-                    start = index;
-                }
-            }
-            else if (start >= 0)
-            {
-                words.Add(text[start..index]);
-                start = -1;
-            }
-
-            index += rune.Utf16SequenceLength;
-        }
-
-        if (start >= 0)
-        {
-            words.Add(text[start..]);
-        }
-        return words;
-    }
-
-    // The vowel signs and accents of a script. Not the variation selectors (U+FE00 to U+FE0F) that make a
-    // letter or digit into an emoji, nor an enclosing mark such as the keycap: they end a word like any
-    // other emoji part.
-    private static bool IsMark(Rune rune) =>
-        Rune.GetUnicodeCategory(rune) is UnicodeCategory.NonSpacingMark or UnicodeCategory.SpacingCombiningMark
-        && rune.Value is not (>= 0xFE00 and <= 0xFE0F);
 
     private static string Ids(IReadOnlyList<int> ids) =>
         string.Join(',', ids.Select(id => id.ToString(CultureInfo.InvariantCulture)));
