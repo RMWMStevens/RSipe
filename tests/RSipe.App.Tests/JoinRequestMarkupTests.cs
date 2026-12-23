@@ -42,5 +42,14 @@ public sealed class JoinRequestMarkupTests
         Assert.Contains(".join .error[hidden] {\n    display: none;\n}", css, StringComparison.Ordinal);
     }
 
+    [Fact]
+    public void InstalledApp_ShowsTheFormOnlyForItsLink()
+    {
+        var css = File.ReadAllText(Path.Combine(Repository.Root(), "src", "RSipe.App", "wwwroot", "css", "landing.css"));
+
+        // Without #join the page moves on to /app/, and the form must not flash meanwhile.
+        Assert.Contains("[data-platform=\"installed\"] :is(.hero-pictures, .more, .reasons, .features, .join:not(:target), footer)", css, StringComparison.Ordinal);
+    }
+
     private static string Read(string file) => File.ReadAllText(Path.Combine(Client, file));
 }

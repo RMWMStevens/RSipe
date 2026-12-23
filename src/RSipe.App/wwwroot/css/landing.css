@@ -176,7 +176,7 @@ header {
 }
 
 /* Opened as the installed app: only the name (and for #join the form) shows, and no picture is fetched. */
-[data-platform="installed"] :is(.hero-pictures, .more, .reasons, .features, footer) {
+[data-platform="installed"] :is(.hero-pictures, .more, .reasons, .features, .join:not(:target), footer) {
     display: none;
 }
 

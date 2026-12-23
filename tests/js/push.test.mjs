@@ -1,4 +1,4 @@
-// Tests src/RSipe.Client/wwwroot/js/push.js, the browser side of the freezer reminder and the invitation notices. It runs the real file with
+// Tests src/RSipe.Client/wwwroot/js/push.js, the browser side of the freezer reminder and the notices. It runs the real file with
 // fakes for the browser; the permission question and a real push are checked in the browser
 // (docs/features/freezer-reminders.md). Needs only Node. From the repo root: node --test tests/js/*.test.mjs
 import assert from 'node:assert/strict';
@@ -134,7 +134,7 @@ test('the two boxes keep the subscription for each other', async () => {
     assert.equal(values.get('rsipe.invites'), '');
 });
 
-test('the subscription is removed only when both are off', async () => {
+test('the subscription is removed only when all are off', async () => {
     const { did, values } = browser({ stored: { 'rsipe.invites': '1' }, subscribedKey: serverKey });
 
     assert.equal(await push.turnInvitesOff(), 'off');
