@@ -52,6 +52,9 @@ else
 
     <FieldError Id="groups-error" Message="@_error" Announce />
 
+    @* A group that was left or deleted on its own page: said here, where the member lands. *@
+    <span class="visually-hidden" role="status">@_gone</span>
+
     @* The region is always in the page: a screen reader may not announce a region that arrives with its text. *@
     <div role="status">
         @if (_inviteStatus is not null)
@@ -144,6 +147,7 @@ else
     // The groups the member is invited to; none while the list is not loaded.
     private GroupInvitation[]? _invitations;
     private string? _inviteStatus;
+    private string? _gone;
 
     // The group the member's checks use next to their own rules; null while it is not loaded, and its GroupId null for "only my rules".
     private DefaultGroup? _default;
@@ -180,6 +184,13 @@ else
         if (firstRender)
         {
             StartTimes.RecordOnce();
+            // Set after the first render, so the region is in the page before its text.
+            if (Groups.SaidNext is { } said)
+            {
+                Groups.SaidNext = null;
+                _gone = said;
+                StateHasChanged();
+            }
         }
 
         if (_focusName)

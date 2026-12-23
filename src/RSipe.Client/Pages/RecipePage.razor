@@ -64,6 +64,9 @@
     <DeleteRecipeDialog @ref="_deleteDialog" RecipeName="@_recipe!.Name" OnDelete="DeleteAsync" />
 }
 
+@* A pin, or a variation that was removed: the page only shows it. *@
+<span class="visually-hidden" role="status">@_said</span>
+
 @* Always in the page, so a screen reader announces the text when it appears. *@
 <div class="no-print" role="status">
     @if (_deleteFailed)

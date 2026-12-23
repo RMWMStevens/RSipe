@@ -109,6 +109,11 @@
         {
             <p class="note">@Words["NevoNoResults"]</p>
         }
+        @* The results show below as buttons: how many there are is only said. *@
+        @if (_found is { Length: > 0 and var count })
+        {
+            <p class="visually-hidden">@(count >= IngredientAdminRules.NevoSearchMax ? Words["NevoFoundFirst", count] : count == 1 ? Words["NevoFoundOne"] : Words["NevoFound", count])</p>
+        }
         @if (_searchFailed)
         {
             <p class="note">@Words["NevoSearchFailed"]</p>
@@ -208,6 +213,8 @@
 
         _searching = true;
         _searchFailed = false;
+        // The last results go, so the same number is read again for the next search.
+        _found = null;
         try
         {
             var result = await Ingredients.SearchNevoAsync(_query.Trim());

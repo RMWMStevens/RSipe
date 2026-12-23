@@ -339,6 +339,18 @@
   <data name="SwapsRemoveNamed" xml:space="preserve">
     <value>Remove the swap {0} for {1}</value>
   </data>
+  <data name="SwapsSaidAdded" xml:space="preserve">
+    <value>Swap {0} for {1} added.</value>
+  </data>
+  <data name="SwapsSaidSaved" xml:space="preserve">
+    <value>Swap {0} for {1} saved.</value>
+  </data>
+  <data name="SwapsSaidRemoved" xml:space="preserve">
+    <value>Swap {0} for {1} removed.</value>
+  </data>
+  <data name="SwapsSaidMoved" xml:space="preserve">
+    <value>{0} is now number {1} of {2} for {3}.</value>
+  </data>
   <data name="SwapsRemove" xml:space="preserve">
     <value>Remove</value>
   </data>

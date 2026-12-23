@@ -40,7 +40,7 @@
         <p class="note" role="status">@_status</p>
         @if (_problem is not null)
         {
-            <p class="notice notice-warning" role="alert">@_problem</p>
+            <p class="notice notice-warning" role="@(_pressed ? "alert" : null)">@_problem</p>
         }
     </div>
 }
@@ -53,6 +53,8 @@
     private int _minutes = PushRules.DefaultMinutes;
     private string? _status;
     private string? _problem;
+    // A problem that the page finds by itself is not read out: only one after a press.
+    private bool _pressed;
 
     // The Settings page draws this after its first render, so no start waits for the script.
     protected override async Task OnAfterRenderAsync(bool firstRender)
@@ -103,6 +105,7 @@
         // TurnOnAsync runs before the first await, so the tap still counts when the browser asks for the permission.
         var result = await RunAsync(() => wanted ? ReminderScript.TurnOnAsync(_minutes) : ReminderScript.TurnOffAsync());
         _on = result is "on" || (!wanted && result != "off");
+        _pressed = true;
         _problem = result switch
         {
             "denied" => Words["ReminderDenied"].Value,
@@ -127,6 +130,7 @@
             _minutes = before;
         }
 
+        _pressed = true;
         _problem = saved ? null : Words["ReminderFailed"].Value;
         _status = saved ? Words["ReminderIsOn"].Value : null;
     }

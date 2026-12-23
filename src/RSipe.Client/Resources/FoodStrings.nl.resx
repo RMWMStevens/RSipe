@@ -339,6 +339,18 @@
   <data name="SwapsRemoveNamed" xml:space="preserve">
     <value>Verwijder de vervanger {0} voor {1}</value>
   </data>
+  <data name="SwapsSaidAdded" xml:space="preserve">
+    <value>Vervanger {0} voor {1} toegevoegd.</value>
+  </data>
+  <data name="SwapsSaidSaved" xml:space="preserve">
+    <value>Vervanger {0} voor {1} opgeslagen.</value>
+  </data>
+  <data name="SwapsSaidRemoved" xml:space="preserve">
+    <value>Vervanger {0} voor {1} verwijderd.</value>
+  </data>
+  <data name="SwapsSaidMoved" xml:space="preserve">
+    <value>{0} staat nu op plek {1} van {2} bij {3}.</value>
+  </data>
   <data name="SwapsRemove" xml:space="preserve">
     <value>Verwijder</value>
   </data>

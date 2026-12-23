@@ -1036,4 +1036,13 @@
             },
         },
     };
+
+    // The error bar is fixed at the bottom of the window: its height, 0 while it is hidden, is room under the page, so it
+    // covers no control that has the focus (css/editor-fields-and-notices.css). This script runs before the bar exists.
+    document.addEventListener('DOMContentLoaded', () => {
+        const bar = document.getElementById('blazor-error-ui');
+        if (bar && window.ResizeObserver) {
+            new ResizeObserver(() => document.documentElement.style.setProperty('--error-bar', `${bar.offsetHeight}px`)).observe(bar);
+        }
+    });
 })();

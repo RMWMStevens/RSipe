@@ -67,6 +67,8 @@ else
         </label>
     </fieldset>
     <FieldError Id="steps-error" Message="@ErrorFor("steps")" />
+    @* Where an arrow put the step: the list only shows it. *@
+    <span class="visually-hidden" role="status">@_said</span>
 
     @if (Draft.Layout == StepLayout.PrepFirst)
     {
@@ -132,6 +134,7 @@ else
     private readonly Dictionary<int, StepCard> _cards = [];
     private (int Key, bool Up)? _focusMove;
     private int? _focusText;
+    private string _said = "";
     // The add button that takes the focus after the last step was removed, as a selector.
     private string? _focus;
 
@@ -297,12 +300,14 @@ else
         if (PrepFirst && up && !step.IsPrep && (index == 0 || steps[index - 1].IsPrep))
         {
             step.IsPrep = true;
+            _said = Text["StepMovedList", index + 1, Text["Prep"]];
             return;
         }
 
         if (PrepFirst && !up && step.IsPrep && (index == steps.Count - 1 || !steps[index + 1].IsPrep))
         {
             step.IsPrep = false;
+            _said = Text["StepMovedList", index + 1, Text["Cook"]];
             return;
         }
 
@@ -310,6 +315,7 @@ else
         if (target < 0 || target >= steps.Count)
             return;
         (steps[index], steps[target]) = (steps[target], steps[index]);
+        _said = Text["StepMoved", target + 1, steps.Count];
     }
 
     private void Remove(int index)

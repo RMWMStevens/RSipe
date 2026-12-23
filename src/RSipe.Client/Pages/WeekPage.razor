@@ -91,7 +91,7 @@ else
                         @foreach (var entry in entries)
                         {
                             <WeekMealRow @key="(entry.Meal.Id, entry.Kind)" Entry="entry" Recipe="@_recipes.GetValueOrDefault(entry.Meal.RecipeId)" Today="_today"
-                                         Shopped="Shopped" WeekFrom="From" OnChanged="ReloadAsync" OnRemoved="RemovedAsync" />
+                                         Shopped="Shopped" WeekFrom="From" OnChanged="ReloadAsync" OnRemoved="() => RemovedAsync(entry.Meal.RecipeId)" />
                         }
                     </ul>
                 }
@@ -328,23 +328,26 @@ else
         return false;
     }
 
-    // Reads the same days again after a meal changed, without the loading shapes. A meal that moved to another day is said.
+    // Reads the same days again after a meal changed, without the loading shapes. The save is said, with the new day when
+    // the meal moved.
     private async Task ReloadAsync(WeekMeal saved)
     {
         _moved = null;
         var before = _meals?.FirstOrDefault(meal => meal.Id == saved.Id)?.Day;
         await ReadMealsAsync();
-        if (before is { } day && day != saved.Day)
-        {
-            _moved = Words["MealMoved", _recipes.GetValueOrDefault(saved.RecipeId)?.Name ?? Words["NotAvailable"], WeekText.ShortDay(saved.Day)];
-        }
+        _moved = before is { } day && day != saved.Day
+            ? Words["MealMoved", MealName(saved.RecipeId), WeekText.ShortDay(saved.Day)]
+            : Text["SaidSaved", MealName(saved.RecipeId)];
     }
 
-    private async Task RemovedAsync()
+    private async Task RemovedAsync(int recipeId)
     {
         _focusTitle = true;
+        _moved = Text["SaidRemoved", MealName(recipeId)];
         await ReadMealsAsync();
     }
+
+    private string MealName(int recipeId) => _recipes.GetValueOrDefault(recipeId)?.Name ?? Words["NotAvailable"];
 
     private async Task PickPlanAsync(ChangeEventArgs change)
     {

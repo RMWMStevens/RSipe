@@ -106,7 +106,7 @@
 
     /// <summary>Called after the picked contributed variation was removed, so the page loads the recipe again.</summary>
     [Parameter]
-    public EventCallback OnRemoved { get; set; }
+    public EventCallback<string> OnRemoved { get; set; }
 
     /// <summary>Called when the remove got a 401 and the member was signed out, so the page leaves the recipe for the sign-in form.</summary>
     [Parameter]
@@ -183,7 +183,7 @@
             if (!_failed)
             {
                 _askRemove = false;
-                await OnRemoved.InvokeAsync();
+                await OnRemoved.InvokeAsync(variation.Variation.Name);
             }
         }
         finally

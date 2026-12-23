@@ -28,7 +28,8 @@
                     else
                     {
                         @* While cooking mode is open for this recipe and variation, the row shows that step's screen there: no navigation, so no history entry. *@
-                        <a class="timer-row-link" href="@RecipeAddress(key)" @onclick="() => ShowStep(key)" @onclick:preventDefault="@Cooking.IsOpen(key.RecipeId, key.Variation)">@Text["TimerBarRow", timer.RecipeName, key.Step, RecipeText.TimerRowState(Text, timer, now)]</a>
+                        @* The time stands beside the link, not in it: a name that changes each second is read out each second. *@
+                        <span class="timer-row-text"><a class="timer-row-link" href="@RecipeAddress(key)" @onclick="() => ShowStep(key)" @onclick:preventDefault="@Cooking.IsOpen(key.RecipeId, key.Variation)">@Text["TimerBarRow", timer.RecipeName, key.Step]</a> <span>· @RecipeText.TimerRowState(Text, timer, now)</span></span>
                         @* One button for both looks, so it keeps the focus when the timer ends. After Stop the focus goes to
                            the Stop in its place, else the last one, else the page's title, else Back. *@
                         var done = timer.State == TimerState.Done;

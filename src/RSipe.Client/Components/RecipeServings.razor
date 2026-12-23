@@ -19,14 +19,13 @@
     <button type="button" class="round-button" aria-label="@Text[inBatches ? "MoreBatches" : "More"]" disabled="@(!ServingRules.CanStep(Recipe.YieldUnit, Recipe.YieldAmount, Servings, 1))" @onclick="() => Set(ServingRules.Step(Recipe.YieldUnit, Recipe.YieldAmount, Servings, 1))">+</button>
     <span>@RecipeText.StepperUnit(Text, Recipe.YieldUnit, Recipe.YieldAmount, Servings)</span>
 </div>
-@* Always in the page, so a screen reader announces "Scaled from" when the first step is made. *@
-<div class="no-print" role="status">
+@* The status line is always in the page, so a screen reader announces the first step too. It says both numbers, as the
+   stepper's own number is not read out. "Back to" stays out of it: a button is not part of the news. *@
+<div class="@(scaled ? "note scaled-line no-print" : "no-print")">
+    <span role="status">@(scaled ? Text["ScaledServings", RecipeText.ServingsWithPieces(Text, Recipe.YieldUnit, Recipe.YieldAmount, Servings), writtenFor].Value : "")</span>
     @if (scaled)
     {
-        <p class="note">
-            @Text["ScaledFrom", writtenFor]
-            <button type="button" class="link-button" data-focus-next="#servings" @onclick="() => Set(Recipe.YieldAmount)">@Text["BackTo", inBatches ? writtenFor : Recipe.YieldAmount.ToString(System.Globalization.CultureInfo.CurrentCulture)]</button>
-        </p>
+        <button type="button" class="link-button" data-focus-next="#servings" @onclick="() => Set(Recipe.YieldAmount)">@Text["BackTo", inBatches ? writtenFor : Recipe.YieldAmount.ToString(System.Globalization.CultureInfo.CurrentCulture)]</button>
     }
 </div>
 

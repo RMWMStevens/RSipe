@@ -135,9 +135,6 @@
   <data name="TimerStopProduct" xml:space="preserve">
     <value>Stop the timer for {0}</value>
   </data>
-  <data name="TimerBarRowProduct" xml:space="preserve">
-    <value>{0} · {1}</value>
-  </data>
   <data name="TimerDoneProduct" xml:space="preserve">
     <value>Timer for {0} is done.</value>
   </data>
