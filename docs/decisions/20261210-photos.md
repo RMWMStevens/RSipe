@@ -1,6 +1,6 @@
 # Photos
 
-Source: the features "Dish photo and box photo" and "Import page: short title, photo picker, info icon, language pill", 2026-12-10 to 2026-12-21. Only Roel's decisions are here.
+Source: the features "Dish photo and box photo", "Import page: short title, photo picker, info icon, language pill" and "Photo pick loading state", 2026-12-10 to 2026-12-23. Only Roel's decisions are here.
 
 ## 1. Where does the server keep the photos?
 
@@ -53,3 +53,35 @@ Source: the features "Dish photo and box photo" and "Import page: short title, p
 - Leave the outline button: the editor keeps its old look, and the two pickers differ.
 
 **Why:** one look for every photo picker. **Undo:** easy.
+
+## 6. How does a photo field look while a picked photo is made ready?
+
+**Decision:** a grey block in the photo's place at its full size, 16:9 like the preview, with the app's sweep and the words "Getting the photo ready…" (Roel, 2026-12-23, from the autopilot question).
+
+**Alternatives**
+- **A grey block in the photo's place (chosen):** the photo fills the same place, so the page does not move again.
+- The tile stays, with the sweep and the words, and the old photo stays under the sweep with Change photo: the page moves when the photo comes.
+
+**Why:** the app's own loading look, no second jump. **Undo:** easy, the app only.
+
+## 7. How does a member get out of a photo that takes very long?
+
+**Decision:** a stop button on the busy photo (Roel, 2026-12-23, from the autopilot question).
+
+**Alternatives**
+- **A stop button (chosen):** the member decides how long is too long.
+- A time limit of 30 seconds: no extra button, but a slow download that needs longer never works.
+- Neither: least to build, but then only Back helps, which drops what was typed since the last save.
+
+**Why:** Next is off meanwhile, so a slow photo must not hold the recipe. **Undo:** easy, the app only.
+
+## 8. Does the wait for a photo's upload get a sign?
+
+**Decision:** yes: "Sending the photo…" under the buttons, on all three editor pages (Roel, 2026-12-23, from the autopilot question).
+
+**Alternatives**
+- **A line under the button (chosen):** the same with one button and with two.
+- The button says it: page 3 must remember which button was tapped.
+- Leave it: only the faded button.
+
+**Why:** the same silence as at the pick. **Undo:** easy, the app only.

@@ -1893,6 +1893,15 @@
   <data name="PhotoTooMany" xml:space="preserve">
     <value>Het recept is opgeslagen. De server neemt nu geen foto's meer aan: probeer het later opnieuw.</value>
   </data>
+  <data name="PhotoPreparing" xml:space="preserve">
+    <value>De foto wordt klaargemaakt…</value>
+  </data>
+  <data name="PhotoSending" xml:space="preserve">
+    <value>De foto wordt verstuurd…</value>
+  </data>
+  <data name="PhotoStop" xml:space="preserve">
+    <value>Stop</value>
+  </data>
   <data name="ShoppingButtonOne" xml:space="preserve">
     <value>Boodschappenlijst, 1 recept</value>
   </data>

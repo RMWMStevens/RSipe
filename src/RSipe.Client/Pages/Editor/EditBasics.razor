@@ -52,7 +52,7 @@ else
     }
 
     <EditorNotices IsStale="IsStale" Message="@Message" OtherErrors="OtherErrors().ToList()" OnReload="LoadNewestAsync"
-                   Kept="Kept" Busy="Busy" PhotoMessage="@PhotoMessage" CanRetryPhoto="PhotoCanRetry" OnRetryPhoto="RetryPhotosAsync" OnPicked="PickedAsync" />
+                   Kept="Kept" Busy="Busy" PhotoBusy="PhotoBusy" PhotoMessage="@PhotoMessage" CanRetryPhoto="PhotoCanRetry" OnRetryPhoto="RetryPhotosAsync" OnPicked="PickedAsync" />
 
     @* Read only: the author of a copy can't change or remove it. *@
     @if (Draft.BasedOn is { } basedOn)
@@ -159,7 +159,14 @@ else
 
     <div class="actions">
         <PageProgress Page="1" />
-        <button type="button" class="button button-primary button-wide" aria-disabled="@(Busy || _deleting ? "true" : null)" @onclick="NextAsync">@Text["NextIngredients"]</button>
+        <button type="button" class="button button-primary button-wide" aria-disabled="@(Busy || _deleting || PhotoBusy ? "true" : null)" @onclick="NextAsync">@Text["NextIngredients"]</button>
+    </div>
+    @* Always in the page, so a screen reader announces the line when a send starts. *@
+    <div role="status">
+        @if (SendingPhoto)
+        {
+            <p class="note photo-line">@Text["PhotoSending"]</p>
+        }
     </div>
 
 }

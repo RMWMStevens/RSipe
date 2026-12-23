@@ -100,6 +100,15 @@ public abstract class EditorPage : ComponentBase, IDisposable
 
     protected bool Busy { get; private set; }
 
+    /// <summary>
+    /// True while a picked photo is being made ready and its field can show (the box field only for a product):
+    /// the save buttons and the notices' sends stay off.
+    /// </summary>
+    protected bool PhotoBusy => Editor.Dish.Preparing || (Editor.Box.Preparing && Editor.Draft?.Source == SourceKind.Product);
+
+    /// <summary>True while the page sends a photo of the saved recipe itself (ApplyPhotosAsync).</summary>
+    protected bool SendingPhoto { get; private set; }
+
     /// <summary>True after the member left the page.</summary>
     protected bool Closed => _closed.IsCancellationRequested;
 
@@ -123,6 +132,8 @@ public abstract class EditorPage : ComponentBase, IDisposable
         Api.Changed += OnConnectionChanged;
         Device.Changed += OnKeptChanged;
         Photos.Changed += OnPhotosChanged;
+        Editor.Dish.Changed += OnPhotoSlotChanged;
+        Editor.Box.Changed += OnPhotoSlotChanged;
     }
 
     public virtual void Dispose()
@@ -131,6 +142,8 @@ public abstract class EditorPage : ComponentBase, IDisposable
         Api.Changed -= OnConnectionChanged;
         Device.Changed -= OnKeptChanged;
         Photos.Changed -= OnPhotosChanged;
+        Editor.Dish.Changed -= OnPhotoSlotChanged;
+        Editor.Box.Changed -= OnPhotoSlotChanged;
         // What was typed since the last tick: the next page of the editor, or a later visit, starts with it.
         Outbox.KeepTyping();
         // The phone's Back runs no Cancel: going back to the original drops a copy nobody changed, so no new recipe is left behind.
@@ -154,6 +167,9 @@ public abstract class EditorPage : ComponentBase, IDisposable
     }
 
     private void OnPhotosChanged() => _ = InvokeAsync(ShowWaitingPhotoAsync);
+
+    // A photo field started or ended a wait: the save buttons and the notices follow.
+    private void OnPhotoSlotChanged() => _ = InvokeAsync(StateHasChanged);
 
     // Shows the dish photo that is kept on the device for the recipe, when there is one.
     private async Task ShowWaitingPhotoAsync()
@@ -525,8 +541,8 @@ public abstract class EditorPage : ComponentBase, IDisposable
     /// <summary>Sends the photo changes that wait again, after one failed.</summary>
     protected async Task RetryPhotosAsync()
     {
-        // A second tap while the first send runs would send the photo twice.
-        if (Busy)
+        // A second tap while the first send runs would send the photo twice, and no send starts while a pick is made ready.
+        if (Busy || PhotoBusy)
             return;
 
         Busy = true;
@@ -552,17 +568,33 @@ public abstract class EditorPage : ComponentBase, IDisposable
         PhotoMessage = null;
         Editor.DropBoxUnlessProduct();
 
-        foreach (var slot in new[] { Editor.Dish, Editor.Box })
+        // The sign while the page sends a picked photo itself. A removal sends no photo and gets no sign, and a
+        // dish photo the device keeps goes in the background and gets none either.
+        SendingPhoto = Editor.Dish.PickedHandle is not null || Editor.Box.PickedHandle is not null;
+        if (SendingPhoto)
         {
-            if (!slot.HasPending)
-                continue;
+            StateHasChanged();
+        }
 
-            var message = await SendPhotoAsync(slot);
-            if (message is not null)
+        try
+        {
+            foreach (var slot in new[] { Editor.Dish, Editor.Box })
             {
-                PhotoMessage = message;
-                return false;
+                if (!slot.HasPending)
+                    continue;
+
+                var message = await SendPhotoAsync(slot);
+                if (message is not null)
+                {
+                    PhotoMessage = message;
+                    return false;
+                }
             }
+        }
+        finally
+        {
+            SendingPhoto = false;
+            StateHasChanged();
         }
 
         return await TakeBoxPhotoFromProductAsync();
