@@ -5,6 +5,7 @@ using RSipe.Client.Services;
 using RSipe.Lib.Recipes;
 using RSipe.Lib.Text;
 using RSipe.Lib.Timers;
+using RSipe.Lib.Translation;
 
 namespace RSipe.Client.Components;
 
@@ -91,6 +92,37 @@ public static class RecipeText
     /// <summary>The author's name, or "former member" for someone who left.</summary>
     public static string Author(IStringLocalizer<Strings> text, string? authorName) =>
         string.IsNullOrEmpty(authorName) ? text["FormerMember"] : authorName;
+
+    /// <summary>
+    /// Returns who corrected the translation, for the line under a translated recipe: at most two names, then "and n others".
+    /// A null name is a member who left. Null when nobody corrected a text.
+    /// </summary>
+    public static string? ImprovedBy(IStringLocalizer<Strings> text, string?[] names)
+    {
+        if (names.Length == 0)
+            return null;
+        var first = Author(text, names[0]);
+        if (names.Length == 1)
+            return text["TranslationImprovedByOne", first];
+        var second = Author(text, names[1]);
+        return names.Length switch
+        {
+            2 => text["TranslationImprovedByTwo", first, second],
+            3 => text["TranslationImprovedByOneMore", first, second],
+            _ => text["TranslationImprovedByMore", first, second, names.Length - 2],
+        };
+    }
+
+    /// <summary>
+    /// Returns the language the author's published recipe is not written in, when it has a translation into it, else null.
+    /// Pass the recipe as the API sent it: a translated copy holds no translations.
+    /// </summary>
+    public static string? TranslationLanguageOf(RecipeDetails? source) =>
+        source is { IsMine: true, IsDraft: false }
+            && TextLanguages.Parse(source.Language)?.Target().Code() is { } other
+            && source.IsTranslatedFor(other)
+                ? other
+                : null;
 
     public static string Minutes(IStringLocalizer<Strings> text, int minutes) => text["Minutes", minutes];
 

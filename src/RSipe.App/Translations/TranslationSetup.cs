@@ -18,6 +18,7 @@ public static class TranslationSetup
         services.AddSingleton<ITranslationCheck, TranslationCheck>();
         services.AddMistral(builder.Configuration);
         services.AddScoped<TranslationOrchestrator>();
+        services.AddScoped<CorrectionOrchestrator>();
         services.AddHostedService<TranslationSweepService>();
         return builder;
     }

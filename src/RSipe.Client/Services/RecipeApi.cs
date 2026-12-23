@@ -9,6 +9,7 @@ using RSipe.Lib.Ingredients;
 using RSipe.Lib.Photos;
 using RSipe.Lib.Recipes;
 using RSipe.Lib.Sharing;
+using RSipe.Lib.Translation;
 
 namespace RSipe.Client.Services;
 
@@ -18,7 +19,7 @@ namespace RSipe.Client.Services;
 /// </summary>
 /// <remarks>
 /// A call that changes a recipe (a save, a publish, a delete, a pin, an unpin, an add, a removal of an add, a photo, a
-/// contributed variation, a personal note, closing the notes about replaced ingredients) drops the recipe from
+/// contributed variation, a personal note, a translation correction, closing the notes about replaced ingredients) drops the recipe from
 /// <paramref name="memory"/> once it is done, also when it failed: the server may have applied it. A call that can change which
 /// ingredients the member sees (a recipe create, save, publish or delete, a contributed variation) drops the ingredient list
 /// in memory the same way (<see cref="KeptIngredients.DropAfterAsync"/>).
@@ -83,6 +84,16 @@ public sealed class RecipeApi(HttpClient http, ILogger<RecipeApi> logger, Recipe
     /// <summary>Deletes the member's note on the recipe. Ok carries the notes the member reads on it.</summary>
     public Task<ApiResult<PersonalNote[]>> DeleteNoteAsync(int id) =>
         ChangeAsync(id, SendAsync(() => http.DeleteAsync(RecipePaths.Note(id)), RSipeJsonContext.Default.PersonalNoteArray));
+
+    /// <summary>The translated texts of the recipe that read in <paramref name="language"/>, for the correction page.</summary>
+    public Task<ApiResult<TranslationCorrectionPage>> GetTranslationAsync(int id, string language) =>
+        SendAsync(() => http.GetAsync(RecipePaths.Translation(id, language)), RSipeJsonContext.Default.TranslationCorrectionPage);
+
+    /// <summary>Saves the member's corrections: only the changed texts. Ok carries the fresh page.</summary>
+    public Task<ApiResult<TranslationCorrectionPage>> SaveTranslationAsync(int id, string language, TranslationCorrectionSave save) =>
+        ChangeAsync(id, SendAsync(
+            () => http.PutAsync(RecipePaths.Translation(id, language), JsonContent.Create(save, RSipeJsonContext.Default.TranslationCorrectionSave)),
+            RSipeJsonContext.Default.TranslationCorrectionPage));
 
     /// <summary>
     /// Sends the photo the browser holds under <paramref name="handle"/> (<see cref="PhotoScript"/>) as the

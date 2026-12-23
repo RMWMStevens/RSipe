@@ -51,6 +51,7 @@ public sealed partial class EditorFocusTests
     [InlineData("Components/IngredientAdminRow.razor", "PageFocus.FirstInvalid($\"[data-form=")]
     [InlineData("Pages/IngredientsPage.razor", "PageFocus.FirstInvalid(\"[data-form=\\\"ingredient-new\\\"]\");")]
     [InlineData("Pages/SwapsPage.razor", "PageFocus.FirstInvalid();")]
+    [InlineData("Pages/TranslationPage.razor", "PageFocus.FirstInvalid();")]
     public void ARefusedSave_FocusesTheWrongField(string file, string call)
     {
         Assert.Contains(call, File.ReadAllText(Path.Combine(Client, file)), StringComparison.Ordinal);

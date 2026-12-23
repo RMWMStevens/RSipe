@@ -1,6 +1,6 @@
 # Decisions: recipe translations
 
-Source: the features "Recipe translations" and "Seen nearby: UI and accessibility" (the design questions of 2026-12-14), "Maintenance 2026-12-22" (records 13 and 14) and "Accessibility fixes" (record 15). How it works: [Translations](../features/translations.md).
+Source: the features "Recipe translations" and "Seen nearby: UI and accessibility" (the design questions of 2026-12-14), "Maintenance 2026-12-22" (records 13 and 14), "Accessibility fixes" (record 15) and "Translation corrections by members" (records 16 to 20). How it works: [Translations](../features/translations.md).
 
 ## 1. Which service translates recipes?
 
@@ -168,3 +168,55 @@ Source: the features "Recipe translations" and "Seen nearby: UI and accessibilit
 - Leave it: the effect is a few words per step.
 
 **Why:** the screen reader's voice then fits the words. **Undo:** easy: markup only.
+
+## 16. How does a member correct a translation?
+
+**Decision:** one page with all texts, the original above each field, one Save (Roel, 2026-12-22, from the autopilot question).
+
+**Alternatives**
+- **One page, one Save (chosen):** the recipe page stays clean and it works like the editor.
+- A pencil per text with a small panel: quicker for one word, but a button on every line and a save per text.
+
+**Why:** the recipe page stays clean, and the page works like the editor. **Undo:** medium: the page is replaced; the data stays.
+
+## 17. Who can change a corrected text again?
+
+**Decision:** any member; the machine's text is kept and anyone can put it back (Roel, 2026-12-22, from the autopilot question).
+
+**Alternatives**
+- **Any member (chosen):** one rule for every text.
+- Only the corrector, the author and the admin: safer for the corrector's work, but some fields are then closed to some members.
+
+**Why:** one rule for every text. **Undo:** cheap: one check on the server.
+
+## 18. How does the author find a correction?
+
+**Decision:** a row "Translation" in the author's More menu, no alert (Roel, 2026-12-22, from the autopilot question).
+
+**Alternatives**
+- **A menu row, no alert (chosen):** an author who reads in the recipe's own language never sees the translation, so the row is their way in.
+- Also a line on the recipe page while a correction is there: noticed, but one more line.
+- No way in: nobody finds it.
+
+**Why:** an author who reads in the recipe's own language never sees the translation. **Undo:** cheap.
+
+## 19. What does the shared page say about a correction?
+
+**Decision:** "Improved by a member", no name (Roel, 2026-12-22, from the autopilot question).
+
+**Alternatives**
+- **No name (chosen):** no member's name goes outside the app without their choice.
+- The name, as in the app: credit, but public on a link someone else shared.
+- Only "Machine translated": nothing says a person improved it.
+
+**Why:** no member's name goes outside the app without their choice. **Undo:** cheap: one text.
+
+## 20. Can members correct a machine-made ingredient name there?
+
+**Decision:** no, the admin does (Roel, 2026-12-22, from the autopilot question).
+
+**Alternatives**
+- **No (chosen):** a name is shared by all recipes; the admin's Ingredients page corrects it.
+- Yes: fixed at once, but it changes every recipe with that ingredient and needs rules for names that exist or are checked.
+
+**Why:** a name is shared by all recipes. **Undo:** cheap to add later.
