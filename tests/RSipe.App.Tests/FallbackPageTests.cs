@@ -7,8 +7,8 @@ namespace RSipe.App.Tests;
 
 /// <summary>
 /// The page Apache shows when the app is down (deploy/rsipe-fallback.html). Apache serves it on its
-/// own, so it holds a copy of the app's Calm colours, the name's own --brand, and the logo, and its
-/// policy names its style by hash.
+/// own, so it holds a copy of the app's Calm colours, --brand for the name included, and the logo, and
+/// its policy names its style by hash.
 /// </summary>
 public sealed partial class FallbackPageTests
 {
@@ -23,9 +23,7 @@ public sealed partial class FallbackPageTests
         var app = CssPalette.Variables(ReadSource("src/RSipe.Client/wwwroot/css/app.css"), dark ? CssPalette.Root() : CssPalette.AppLight());
         var page = PagePalette(dark);
 
-        // --brand colours the name next to the logo. app.css sets no --brand, so its value is checked here, not against the app.
-        Assert.Equal(dark ? "#5b9dff" : "#1b5cc8", page["brand"]);
-        Assert.All(page.Where(pair => pair.Key != "brand"), pair => Assert.Equal(app[pair.Key], pair.Value));
+        Assert.All(page, pair => Assert.Equal(app[pair.Key], pair.Value));
         Assert.Equal(["bg", "brand", "fill", "focus", "lift", "muted", "on-accent", "panel", "text"], page.Keys.Order(StringComparer.Ordinal));
     }
 
