@@ -46,6 +46,13 @@ public sealed class User
     public bool ShareFoodRules { get; set; } = true;
 
     /// <summary>
+    /// Whether "Cooked" keeps what the member ate (the recipe and the day, 12 months, only to suggest what they have
+    /// not had in a while). On by default; off deletes the member's <see cref="CookedMeal"/> rows at once, and nobody
+    /// can mark them.
+    /// </summary>
+    public bool RememberWhatIAte { get; set; } = true;
+
+    /// <summary>
     /// The group whose food rules the member's checks count next to their own; empty for "only my rules". No foreign
     /// key: the code clears it when the member leaves that group or it is deleted, and a leftover id points to nothing,
     /// because ids are never reused and the checks also require the membership.

@@ -1,5 +1,6 @@
 using Microsoft.EntityFrameworkCore;
 using RSipe.App.Groups;
+using RSipe.App.Recipes;
 using RSipe.DAL;
 using RSipe.DAL.Entities;
 using RSipe.Lib.Week;
@@ -16,7 +17,8 @@ public sealed class WeekOrchestrator(RSipeDbContext database, TimeProvider clock
 {
     /// <summary>
     /// The meals of one plan that cover a day from <paramref name="from"/> to <paramref name="to"/>, oldest first, or
-    /// <see langword="null"/> when <paramref name="groupId"/> is a group the caller is not in.
+    /// <see langword="null"/> when <paramref name="groupId"/> is a group the caller is not in. <see cref="WeekMeal.Cooked"/>
+    /// tells whether someone of the plan has the recipe marked as cooked on its cooking day.
     /// </summary>
     public async Task<WeekMeal[]?> ListAsync(int me, int? groupId, DateOnly from, DateOnly to, CancellationToken cancellationToken)
     {
@@ -30,7 +32,33 @@ public sealed class WeekOrchestrator(RSipeDbContext database, TimeProvider clock
         var plan = PlanOf(me, groupId).AsNoTracking()
             .Where(meal => meal.Day >= earliest && meal.Day <= to);
         var meals = await plan.Include(meal => meal.Frozen).OrderBy(meal => meal.Day).ThenBy(meal => meal.Id).ToArrayAsync(cancellationToken);
-        return [.. meals.Select(ToMeal).Where(meal => meal.LastDay >= from)];
+        WeekMeal[] listed = [.. meals.Select(ToMeal).Where(meal => meal.LastDay >= from)];
+        return await WithCookedAsync(me, groupId, listed, cancellationToken);
+    }
+
+    // The tick: a meal shows "Cooked" when someone of the plan has its recipe marked as cooked on its cooking day,
+    // wherever it was marked. The plan's people are the group's accepted members, or the caller for an own plan.
+    // Rows outside the 12 months of ViewRetention count for nothing, also before the sweep ran.
+    private async Task<WeekMeal[]> WithCookedAsync(int me, int? groupId, WeekMeal[] meals, CancellationToken cancellationToken)
+    {
+        if (meals.Length == 0)
+            return meals;
+        int[] audience = groupId is { } group
+            ? await database.GroupMembers.AsNoTracking()
+                .Where(member => member.GroupId == group && member.AcceptedAt != null)
+                .Select(member => member.UserId)
+                .ToArrayAsync(cancellationToken)
+            : [me];
+        var cutoff = ViewRetention.Cutoff(clock);
+        var recipeIds = meals.Select(meal => meal.RecipeId).Distinct().ToArray();
+        var days = meals.Select(meal => meal.Day).Distinct().ToArray();
+        var cooked = (await database.CookedMeals.AsNoTracking()
+                .Where(row => recipeIds.Contains(row.RecipeId) && days.Contains(row.Day) && row.Day >= cutoff && audience.Contains(row.UserId))
+                .Select(row => new { row.RecipeId, row.Day })
+                .ToListAsync(cancellationToken))
+            .Select(row => (row.RecipeId, row.Day))
+            .ToHashSet();
+        return [.. meals.Select(meal => cooked.Contains((meal.RecipeId, meal.Day)) ? meal with { Cooked = true } : meal)];
     }
 
     /// <summary>

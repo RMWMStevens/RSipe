@@ -4,7 +4,8 @@ namespace RSipe.Lib.Week;
 /// One meal of a week plan: a recipe cooked on <see cref="Day"/> that covers <see cref="Days"/> days. The plan is a
 /// group's (<see cref="GroupId"/>) or, when that is empty, the caller's own "Only me" plan.
 /// <see cref="Servings"/> is in the recipe's yield unit. <see cref="FrozenIngredientIds"/> are the catalogue ingredients
-/// the cook takes from the freezer for this meal.
+/// the cook takes from the freezer for this meal. <see cref="Cooked"/> is true when someone of the plan has the recipe
+/// marked as cooked on its cooking day (<see cref="Day"/>), wherever it was marked.
 /// </summary>
 public sealed record WeekMeal(
     int Id,
@@ -14,7 +15,8 @@ public sealed record WeekMeal(
     int Days,
     int People,
     decimal Servings,
-    int[] FrozenIngredientIds)
+    int[] FrozenIngredientIds,
+    bool Cooked = false)
 {
     /// <summary>The last day the meal covers.</summary>
     public DateOnly LastDay => Day.AddDays(Days - 1);

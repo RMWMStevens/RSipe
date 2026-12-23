@@ -31,12 +31,18 @@ public sealed partial class RecipeOrchestrator
     /// line that no swap fits. All are done in SQL, from the rules and swaps that <see cref="RuleLookup"/> reads.
     /// <paramref name="pick"/> says whose rules count (none is the default group); for a pick the caller may not make
     /// the result is <see langword="null"/>. <see cref="RecipeSummary.Dislikes"/> counts the people who dislike an
-    /// ingredient; the list query reads each recipe's disliked lines with it.
+    /// ingredient; the list query reads each recipe's disliked lines with it. <see cref="RecipeSummary.LastDayEaten"/>
+    /// is the last day someone eating has the recipe cooked, one day for all the people eating together, over the rows
+    /// inside the 12 months of <see cref="ViewRetention"/>.
     /// </remarks>
     public async Task<RecipeSummary[]?> ListAsync(int me, RecipeQuery query, EatingPick? pick, CancellationToken cancellationToken)
     {
         var words = query.Words;
         if (await RuleLookup.ReadAsync(database, me, pick, cancellationToken) is not { } rules)
+            return null;
+        // Who ate follows the same pick as the rules, but not food-rule sharing: see CookedAudience. A pick the
+        // caller may not make was refused above already; this answers the same.
+        if (await CookedAudience.ReadIdsAsync(database, me, pick, cancellationToken) is not { } audience)
             return null;
 
         var breaks = rules.Breaks();
@@ -105,7 +111,9 @@ public sealed partial class RecipeOrchestrator
                 // Over all members' ratings.
                 RecipeRatingRules.Average(r.RatingSum, r.RatingCount),
                 r.RatingCount,
-                0),
+                0,
+                // One last day eaten for all the people eating together; rows outside the 12 months count for nothing.
+                database.CookedMeals.Where(c => c.RecipeId == r.Id && audience.Contains(c.UserId) && c.Day >= since).Max(c => (DateOnly?)c.Day)),
             }).ToArrayAsync(cancellationToken);
         RecipeSummary[] list =
         [

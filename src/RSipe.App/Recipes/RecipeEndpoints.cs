@@ -39,6 +39,9 @@ public static class RecipeEndpoints
         recipes.MapDelete("{id:int}/note", DeleteNoteAsync);
         recipes.MapPut("{id:int}/rating", SaveRatingAsync);
         recipes.MapDelete("{id:int}/rating", DeleteRatingAsync);
+        recipes.MapGet("{id:int}/cooked", CookedPeopleAsync);
+        recipes.MapPut("{id:int}/cooked", SaveCookedAsync);
+        recipes.MapDelete("{id:int}/cooked", UndoCookedAsync);
         recipes.MapGet("{id:int}/history", HistoryAsync);
         recipes.MapGet("{id:int}/history/{revisionId:int}", RevisionAsync);
         recipes.MapPost("{id:int}/history/{revisionId:int}/restore", RestoreAsync);
@@ -235,6 +238,61 @@ public static class RecipeEndpoints
     {
         var read = await ratings.DeleteAsync(id, Members.Id(context.User), cancellationToken);
         return read is null ? TypedResults.NoContent() : TypedResults.Json(read, RSipeJsonContext.Default.RecipeRatingsView);
+    }
+
+    // The people the caller can mark on the recipe, for the Cooked sheet. A pick the caller may not make answers as
+    // an unknown id, and nothing of it is logged.
+    private static async Task<IResult> CookedPeopleAsync(
+        int id, HttpContext context, CookedOrchestrator cooked, ILoggerFactory loggers, CancellationToken cancellationToken,
+        string? eating = null)
+    {
+        if (!EatingPick.TryParse(eating, out var pick))
+        {
+            loggers.CreateLogger(LogCategory).LogWarning("Recipe {RecipeId}: cooked people rejected, the eating pick is not valid", id);
+            return TypedResults.Problem(statusCode: StatusCodes.Status400BadRequest, title: "The eating pick is not valid.");
+        }
+
+        return await cooked.PeopleAsync(id, Members.Id(context.User), pick, cancellationToken) is { } people
+            ? TypedResults.Json(people, RSipeJsonContext.Default.CookedPersonArray)
+            : TypedResults.NotFound();
+    }
+
+    // The log never gets who ate, only the recipe id and that the save was refused.
+    private static async Task<IResult> SaveCookedAsync(
+        int id, HttpContext context, CookedOrchestrator cooked, ILoggerFactory loggers, CancellationToken cancellationToken)
+    {
+        var save = await JsonBody.ReadAsync(context.Request, RSipeJsonContext.Default.CookedSave, cancellationToken);
+        if (save is null)
+        {
+            loggers.CreateLogger(LogCategory).LogWarning("Recipe {RecipeId}: body rejected, it is not a cooked save in JSON", id);
+            return TypedResults.Problem(statusCode: StatusCodes.Status400BadRequest, title: "The body is not a cooked save in JSON.");
+        }
+
+        var (outcome, saved) = await cooked.SaveAsync(id, save, Members.Id(context.User), cancellationToken);
+        switch (outcome)
+        {
+            case RecipeOutcome.Ok:
+                return TypedResults.Json(saved, RSipeJsonContext.Default.CookedSaved);
+            case RecipeOutcome.NotFound:
+                loggers.CreateLogger(LogCategory).LogInformation("Recipe {RecipeId}: cooked save refused, no such recipe or person", id);
+                return TypedResults.NotFound();
+            default:
+                loggers.CreateLogger(LogCategory).LogWarning("Recipe {RecipeId}: cooked save rejected, the day or the people are not valid", id);
+                return TypedResults.Problem(statusCode: StatusCodes.Status400BadRequest, title: "Pick a day in the last 7 days and at least one person.");
+        }
+    }
+
+    // Undo removes the rows of an earlier save; the answer is 204 also when they are gone already.
+    private static async Task<IResult> UndoCookedAsync(
+        int id, HttpContext context, CookedOrchestrator cooked, CancellationToken cancellationToken,
+        string? rows = null)
+    {
+        var ids = (rows ?? "").Split(',', StringSplitOptions.RemoveEmptyEntries)
+            .Select(text => int.TryParse(text, out var row) ? row : 0)
+            .Where(row => row > 0)
+            .ToArray();
+        await cooked.UndoAsync(id, Members.Id(context.User), ids, cancellationToken);
+        return TypedResults.NoContent();
     }
 
     private static async Task<JsonHttpResult<IngredientName[]>> ListIngredientsAsync(

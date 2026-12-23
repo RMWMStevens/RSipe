@@ -14,12 +14,14 @@ namespace RSipe.Lib.Food;
 /// <param name="AvoidIngredients">Catalogue ingredients to avoid.</param>
 /// <param name="DislikeIngredients">Catalogue ingredients the member does not like: a quiet note, never a warning.</param>
 /// <param name="ShareWithGroups">Whether the member's rules count in the checks of the people in their groups. Only a member's own rules say it; it stays on for a group's extra rules.</param>
+/// <param name="RememberWhatIAte">Whether "Cooked" keeps what the member ate (the recipe and the day, 12 months, only to suggest). Off deletes what was kept, and nobody can mark the member. Only a member's own rules say it.</param>
 public sealed record FoodRules(
     DietLevel? Diet,
     Allergens AvoidAllergens,
     IReadOnlyList<IngredientName> AvoidIngredients,
     IReadOnlyList<IngredientName> DislikeIngredients,
-    bool ShareWithGroups = true)
+    bool ShareWithGroups = true,
+    bool RememberWhatIAte = true)
 {
     /// <summary>No diet and no rules.</summary>
     public static FoodRules None { get; } = new(null, Allergens.None, [], []);
