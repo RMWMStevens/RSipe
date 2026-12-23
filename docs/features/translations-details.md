@@ -15,7 +15,7 @@ Settings, under `Mistral` (the provider) and `Translation` (the sweep):
 | `Mistral:Model` | `mistral-5-flash` | The model |
 | `Mistral:TranslationReasoningEffort` | none | Sent as `reasoning_effort` with a translation call, as written (the Flash test ran `low` and `high`); blank sends none |
 | `Mistral:TimeoutSeconds` | 90 | One translation call |
-| `Mistral:ImportReasoningEffort`, `Mistral:ImportTimeoutSeconds` | `low`, 120 | The import's effort, and the one time-out of an import read, of photos or of pasted text ([The import reader](photo-import-reader.md#settings)) | |
+| `Mistral:ImportReasoningEffort`, `Mistral:ImportTimeoutSeconds` | `low`, 120 | The import's effort, and the one time-out of an import read, of photos or of pasted text ([The import reader](photo-import-reader.md#settings)) |
 | `Translation:DailyCap` | 200 | Calls per UTC day |
 | `Translation:AuthorDailyCap` | 60 | Of those, the calls for one author's recipes and variations |
 | `Translation:SweepMinutes` | 10 | The time between sweeps |
