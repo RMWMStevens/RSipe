@@ -8,7 +8,7 @@ namespace RSipe.App.Tests;
 /// The notices in the look Ink and yellow (css/app.css): the update banner, the install banner and the import
 /// notice are blue with white text in both themes, not the look's own fill. Calm keeps the palette's fill.
 /// The override sets --fill and --on-accent on the notice itself, so the notice rules must read those variables.
-/// It sits inside @media screen, so on paper the print palette of css/print.css wins, as on main.
+/// It sits inside @media screen, so on paper the print palette of css/print.css wins.
 /// </summary>
 public sealed partial class NoticeStyleTests
 {
@@ -67,7 +67,7 @@ public sealed partial class NoticeStyleTests
     public void InkOverride_IsScreenOnly()
     {
         // Both Ink blocks sit inside one @media screen block, so in print they do not apply and the notice
-        // takes the print palette's inherited fill (css/print.css), as on main.
+        // takes the print palette's inherited fill (css/print.css).
         var css = CssPalette.WithoutComments(AppCss);
         var blocks = MediaScreenBlock().Matches(css)
             .Where(match => match.Groups["body"].Value.Contains("html[data-look=\"ink\"] :is(.banner-update, .banner-install, .notice-accent)"))
