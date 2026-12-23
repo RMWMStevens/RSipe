@@ -44,6 +44,27 @@ public sealed class ShareStyleTests(AppFactory factory) : IClassFixture<AppFacto
             CssPalette.Variables(css, CssPalette.MediaDark()).Keys.Order(StringComparer.Ordinal));
     }
 
+    // The screen rules draw the soft look: no edge on the card and the chips, and the chip's fill and text
+    // are the app's soft pair. This fails on the old stylesheet, whose only screen rule is the header's padding.
+    [Fact]
+    public async Task ScreenRules_TilesAndChipsHaveNoEdge()
+    {
+        var rules = CssPalette.RulesInMedia(await GetAsync("/css/share.css"), "screen");
+
+        var tiles = rules.Where(rule => rule.Selector == ".tiles").ToList();
+        Assert.NotEmpty(tiles);
+        Assert.All(tiles, rule => Assert.Matches(@"border[^;]*transparent", rule.Body));
+
+        var chips = rules.Where(rule => rule.Selector == ".label-chip").ToList();
+        Assert.NotEmpty(chips);
+        Assert.All(chips, rule =>
+        {
+            Assert.Matches(@"border[^;]*transparent", rule.Body);
+            Assert.Contains("color: var(--on-soft)", rule.Body);
+            Assert.Contains("background: var(--soft)", rule.Body);
+        });
+    }
+
     [Fact]
     public void Words_HaveTheSameKeysInBothLanguages()
     {

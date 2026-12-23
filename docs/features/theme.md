@@ -45,7 +45,7 @@ The choices are per device, not per person. `tests/js/app-theme.test.mjs` runs `
 - **The page at `/`** follows the device. `src/RSipe.App/wwwroot/css/landing.css` holds its own light and dark palettes, those of the look "Calm". `LandingStyleTests` checks their contrast. See [Landing page](landing-page.md#colours-and-accessibility).
 - **The shared recipe page** at `/r/{code}` follows the device and shows Calm with the blue accent, whatever the device picked: `src/RSipe.App/wwwroot/css/share.css` holds the light palette in `:root` and the dark one under `prefers-color-scheme: dark`, with the app's values (it can't read the app's variables). `ShareStyleTests` checks that they equal the app's, so change both together. See [Share links](share-links.md).
 - **The fallback page** (`deploy/rsipe-fallback.html`, shown when the app is down) follows the device and shows Calm, whatever the device picked: its `<style>` holds a copy of the values. `FallbackPageTests` checks that they equal the app's, and their contrast, so change both together. See [Connection](connection.md#on-the-server).
-- **The diet and allergen row** uses no colour of its own: the icons and words are `--text`. On the shared page the chip edge is `--muted`. Colour carries no meaning there ([Diet and allergen icons](diet-and-allergen-icons.md)).
+- **The diet and allergen row** uses no colour of its own: the icons and words are `--text`. On the shared page the chips have the soft fill `--soft` with `--on-soft` and no edge on screen; on paper they keep a thin edge. Colour carries no meaning there ([Diet and allergen icons](diet-and-allergen-icons.md)).
 
 ## Printing
 

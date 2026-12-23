@@ -31,4 +31,49 @@ internal static partial class CssPalette
 
     [GeneratedRegex(@"--(?<name>[\w-]+):\s*(?<value>[^;]+);")]
     private static partial Regex Variable();
+
+    /// <summary>Returns the rules (selector, body) inside the <c>@media</c> blocks whose query holds <paramref name="media"/>.</summary>
+    public static List<(string Selector, string Body)> RulesInMedia(string css, string media)
+    {
+        var text = Comment().Replace(css, "");
+        var rules = new List<(string, string)>();
+        foreach (Match block in MediaBlock().Matches(text))
+        {
+            if (!block.Groups["query"].Value.Contains(media, StringComparison.OrdinalIgnoreCase))
+                continue;
+
+            var body = BlockBody(text, block.Index + block.Length - 1);
+            foreach (Match rule in Rule().Matches(body))
+            {
+                rules.Add((rule.Groups["selector"].Value.Trim(), rule.Groups["body"].Value.Trim()));
+            }
+        }
+
+        return rules;
+    }
+
+    // The body of the block that opens at <paramref name="openBrace"/>, by counting braces. Empty when the braces never close.
+    private static string BlockBody(string css, int openBrace)
+    {
+        var depth = 0;
+        for (var index = openBrace; index < css.Length; index++)
+        {
+            if (css[index] == '{')
+            {
+                depth++;
+            }
+            else if (css[index] == '}' && --depth == 0)
+            {
+                return css[(openBrace + 1)..index];
+            }
+        }
+
+        return string.Empty;
+    }
+
+    [GeneratedRegex(@"@media(?<query>[^{]*)\{")]
+    private static partial Regex MediaBlock();
+
+    [GeneratedRegex(@"(?<selector>[^{}]+)\{(?<body>[^{}]*)\}")]
+    private static partial Regex Rule();
 }
