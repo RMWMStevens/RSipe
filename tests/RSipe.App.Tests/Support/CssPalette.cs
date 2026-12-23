@@ -2,7 +2,7 @@ using System.Text.RegularExpressions;
 
 namespace RSipe.App.Tests.Support;
 
-/// <summary>Reads the variables of one palette block of a stylesheet, for the tests that compare copies of the app's colours.</summary>
+/// <summary>Reads palette variables and screen rules from a stylesheet, for the tests of the app's look.</summary>
 internal static partial class CssPalette
 {
     /// <summary>Returns the variables of the block that matches: name without "--", value as written.</summary>
