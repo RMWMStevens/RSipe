@@ -49,6 +49,7 @@ public sealed partial class EditorFocusTests
     [InlineData("Scanning/BarcodeScanner.razor", "PageFocus.FirstInvalid();")]
     [InlineData("Scanning/ProductPage.razor", "PageFocus.FirstInvalid();")]
     [InlineData("Components/IngredientAdminRow.razor", "PageFocus.FirstInvalid($\"[data-form=")]
+    [InlineData("Components/RecipeRatingSection.razor", "PageFocus.FirstInvalid(\"[data-form=\\\"rating\\\"]\");")]
     [InlineData("Pages/IngredientsPage.razor", "PageFocus.FirstInvalid(\"[data-form=\\\"ingredient-new\\\"]\");")]
     [InlineData("Pages/SwapsPage.razor", "PageFocus.FirstInvalid();")]
     [InlineData("Pages/TranslationPage.razor", "PageFocus.FirstInvalid();")]

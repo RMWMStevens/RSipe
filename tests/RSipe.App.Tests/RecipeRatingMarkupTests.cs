@@ -70,6 +70,44 @@ public sealed class RecipeRatingMarkupTests
     }
 
     [Fact]
+    public void AnOptionalRow_WithAPick_HasAClearButton_AsALinkButton()
+    {
+        var section = Text("Components", "RecipeRatingSection.razor");
+
+        // Only an optional row that has a pick shows the button; the needed row never does.
+        Assert.Contains("row.Key != RecipeRatingRules.WouldMakeAgainField && row.Mine is not null", section, StringComparison.Ordinal);
+        // The app's pattern for a small action beside text, as "Clear all" uses it: no underlined text control.
+        Assert.Contains("class=\"link-button star-clear\"", section, StringComparison.Ordinal);
+        var css = Text("wwwroot", "css", "search-and-recipe-page.css");
+        var rule = css[css.IndexOf(".star-clear {", StringComparison.Ordinal)..];
+        Assert.DoesNotContain("underline", rule[..rule.IndexOf('}')], StringComparison.Ordinal);
+        // The row's name stays in the accessible name, visually hidden.
+        Assert.Contains("<span class=\"visually-hidden\">@($\" {row.Name}\")</span>", section, StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public void TheRowError_IsLinkedToTheStarsOfItsRow_AndMarksThemInvalid()
+    {
+        var section = Text("Components", "RecipeRatingSection.razor");
+
+        Assert.Contains("aria-describedby=\"@(row.Key == RecipeRatingRules.WouldMakeAgainField && _rowError is not null ? \"rating-row-error\" : null)\"", section, StringComparison.Ordinal);
+        Assert.Contains("aria-invalid=\"@(row.Key == RecipeRatingRules.WouldMakeAgainField && _rowError is not null ? \"true\" : null)\"", section, StringComparison.Ordinal);
+        Assert.Contains("<FieldError Id=\"rating-row-error\"", section, StringComparison.Ordinal);
+    }
+
+    // The numbers follow the app's culture (4,3 in Dutch, 4.3 in English); a fixed culture would show the wrong
+    // decimal mark. These assertions failed before the culture fix.
+    [Fact]
+    public void TheNumbers_UseTheCurrentCulture()
+    {
+        Assert.Contains("Average.ToString(\"0.0\", CultureInfo.CurrentCulture)", Text("Components", "RatingNumber.razor"), StringComparison.Ordinal);
+
+        var section = Text("Components", "RecipeRatingSection.razor");
+        Assert.Contains("WouldMakeAgainAverage.ToString(\"0.0\", CultureInfo.CurrentCulture)", section, StringComparison.Ordinal);
+        Assert.Contains("rowAverage.ToString(\"0.0\", CultureInfo.CurrentCulture)", section, StringComparison.Ordinal);
+    }
+
+    [Fact]
     public void TheCards_ShowTheNumberBeforeTheTime_AndThePinnedCardsToo()
     {
         var cards = Text("Components", "RecipeCardList.razor");
