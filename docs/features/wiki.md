@@ -1,6 +1,6 @@
 # Wiki
 
-The GitHub wiki of RSipe is generated from `README.md` and `docs/` and follows them on every push to `main`. No page is written by hand in the wiki: the docs are written once, in the repository ([record 1 of Wiki from the docs](../decisions/20261223-wiki-from-docs.md#1-does-the-wiki-hold-pages-written-by-hand)).
+The GitHub wiki of RSipe is generated from `README.md` and `docs/` and follows them on each push to `main` that changes them. No page is written by hand in the wiki: the docs are written once, in the repository ([record 1 of Wiki from the docs](../decisions/20261223-wiki-from-docs.md#1-does-the-wiki-hold-pages-written-by-hand)).
 
 ## How it works
 
@@ -11,7 +11,7 @@ The GitHub wiki of RSipe is generated from `README.md` and `docs/` and follows t
 
 ## The workflow
 
-[`.github/workflows/wiki.yml`](../../.github/workflows/wiki.yml) runs on a push to `main` that touches `README.md`, `docs/**`, the workflow, the script or its tests, and when started by hand, but only on `main`: a run on another branch skips the job, so unmerged docs never reach the wiki. Never on a pull request. The job clones the wiki repository, runs the script and pushes with `GITHUB_TOKEN`; `gh auth setup-git` hands git the token, so the token is never a program argument. This is the only job with `contents: write`: no new secret, no step by hand. Actions are pinned to a commit, as the repo already does, and there is no force-push. If the wiki has no page yet, the clone fails: create its first page on GitHub, then start the workflow again.
+[`.github/workflows/wiki.yml`](../../.github/workflows/wiki.yml) runs on a push to `main` that touches `README.md`, `docs/**`, the workflow, the script or its tests, and when started by hand, but only on `main`: a run on another branch skips the job, so unmerged docs never reach the wiki. Never on a pull request. The job clones the wiki repository, runs the script and pushes with `GITHUB_TOKEN`; `gh auth setup-git` hands git the token, so the token is never a program argument. This is the only job with `contents: write`: no new secret, no step by hand. Actions are pinned to a commit, as the repo already does, and there is no force-push. If the wiki has no page yet, the clone fails: create its first page on GitHub, then start the workflow again. The build job of `ci.yml` runs actionlint on every workflow file, so a file GitHub cannot parse fails CI.
 
 The script and its tests hold no repo-specific name: both read `GITHUB_REPOSITORY`, so the same files work in another repository. The tests run the script into local folders, no network, in the build job of [`ci.yml`](../../.github/workflows/ci.yml) and on the PC before a merge ([Deployment](deployment.md#checks-before-a-merge)).
 
