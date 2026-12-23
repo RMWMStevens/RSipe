@@ -42,12 +42,12 @@ public sealed class ImportJobOrchestrator(
 
     /// <summary>
     /// Makes a job that reads a pasted text, queues it with the picked language, and returns the job's id. The parser reads the text
-    /// now and its recipe goes in the job row, so a restart loses nothing and the pasted text itself is never stored; a read that
-    /// fails ends as done with that recipe (<see cref="EndTextReadAsync"/>).
+    /// now and its recipe, with the picked language, goes in the job row, so a restart loses nothing, a failed read keeps the pick,
+    /// and the pasted text itself is never stored; a read that fails ends as done with that recipe (<see cref="EndTextReadAsync"/>).
     /// </summary>
     public async Task<int> StartTextAsync(int userId, string text, string? language, CancellationToken cancellationToken)
     {
-        var parsed = RecipeTextParser.Parse(text);
+        var parsed = RecipeTextParser.Parse(text) with { Language = language };
         var job = new ImportJob
         {
             UserId = userId,

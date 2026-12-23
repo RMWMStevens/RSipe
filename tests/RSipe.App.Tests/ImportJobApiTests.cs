@@ -313,6 +313,21 @@ public sealed class ImportJobApiTests
     }
 
     [Fact]
+    public async Task Text_WithALanguageAndAFailedRead_KeepsThePickInTheParserRecipe()
+    {
+        var reader = new FakeRecipeReader { Failure = new RecipeReadException(RecipeReadFailure.RateLimited, "busy") };
+        await using var app = await StartAsync(reader);
+        using var client = app.CreateClientFor(Cook);
+
+        var id = await client.StartTextJobAsync(ImportJobKit.ParsedText, "nl");
+        var job = await client.WaitForJobAsync(id);
+        var answer = await AnswerOf(await client.JobAsync(id));
+
+        Assert.Equal((ImportJobStatus.Done, AiImportReason.Busy), (job.Status, job.Reason));
+        Assert.Equal("nl", answer.Recipe!.Language);
+    }
+
+    [Fact]
     public async Task Jobs_PhotosAndTextShareTheThreeWorkers()
     {
         var hold = new TaskCompletionSource();
