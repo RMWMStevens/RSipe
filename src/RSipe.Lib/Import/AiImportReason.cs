@@ -1,6 +1,6 @@
 namespace RSipe.Lib.Import;
 
-/// <summary>Why an AI import found no recipe. Each reason has its own message in the app. Stored as its number, so keep the numbers.</summary>
+/// <summary>Why an AI import found no recipe, or why the parser read the text instead. Each reason has its own message in the app. Stored as its number, so keep the numbers.</summary>
 public enum AiImportReason
 {
     /// <summary>No provider key is set, or the provider refused it.</summary>

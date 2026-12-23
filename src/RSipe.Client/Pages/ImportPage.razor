@@ -135,7 +135,7 @@ else
         <button type="submit" class="button button-primary button-wide" aria-disabled="@(_busy || TabIsOff ? "true" : null)" aria-describedby="@(TabIsOff ? $"import-{TabKey}-offline" : null)">@Label</button>
     </form>
 
-    @* The wait of a link, a photo or a text read by the AI takes seconds and has no layout to show shapes for: the start screen's stirring pan.
+    @* The wait of a link or of a text the device reads takes seconds and has no layout to show shapes for: the start screen's stirring pan.
        Always in the page, so a screen reader announces the text when it appears. *@
     <div class="import-wait" role="status">
         @if (_busy)
@@ -468,7 +468,7 @@ else
 
     // The text is read in the background, as a job, with the picked language. The member goes to Home, where the job is the first
     // card of the list. When no job is made (no key set up, over the daily limit, no connection, no answer), the device reads the
-    // text, as before, and the catalogue and the grams per cup are asked only then.
+    // text, and the catalogue and the grams per cup are asked only then.
     private async Task StartTextAsync(string text)
     {
         var started = await Import.TextAsync(text, _language);

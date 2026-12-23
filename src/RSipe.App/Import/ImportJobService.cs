@@ -56,7 +56,7 @@ public sealed class ImportJobService(ImportJobQueue queue, IServiceScopeFactory 
         var done = false;
         try
         {
-            // The endpoint refuses an import when there is no reader, so a queued job always has one; a missing registration ends the job failed here.
+            // The endpoint refuses an import when there is no reader, so a queued job always has one; a missing registration ends the job as a failed read here.
             var reader = scope.ServiceProvider.GetRequiredService<IRecipeReader>();
             var result = work.Text is { } text
                 ? await reader.ReadTextAsync(text, cancellationToken)

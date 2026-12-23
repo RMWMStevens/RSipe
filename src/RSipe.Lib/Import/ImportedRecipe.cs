@@ -14,8 +14,8 @@ namespace RSipe.Lib.Import;
 /// <param name="Ingredients">The ingredient lines, in order.</param>
 /// <param name="Steps">The steps, in order, one text each.</param>
 /// <param name="Language">
-/// The language the page says the recipe is in (its JSON-LD <c>inLanguage</c>), as <c>nl</c> or <c>en</c>. It is
-/// <see langword="null"/> for a pasted text, and for a page that says none or says another language.
+/// The language the recipe is in, as <c>nl</c> or <c>en</c>: what the page says (its JSON-LD <c>inLanguage</c>), or for a
+/// pasted text the language the member picked or the one the AI read; <see langword="null"/> when there is neither.
 /// </param>
 public sealed record ImportedRecipe(
     string Name,
