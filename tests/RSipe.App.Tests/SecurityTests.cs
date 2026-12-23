@@ -1,6 +1,7 @@
 using Microsoft.AspNetCore.Mvc.Testing;
 using Microsoft.AspNetCore.TestHost;
 using Microsoft.Extensions.DependencyInjection;
+using RSipe.App.Hosting;
 using RSipe.App.Security;
 using RSipe.App.Tests.Support;
 using RSipe.DAL;
@@ -108,22 +109,40 @@ public sealed class SecurityTests(AppFactory factory) : IClassFixture<AppFactory
         Assert.Equal(SecurityHeadersMiddleware.StrictTransportSecurity, Assert.Single(response.Headers.GetValues("Strict-Transport-Security")));
     }
 
-    // In production Apache calls the app over http from loopback and sends X-Forwarded-Proto.
+    // In production Apache calls the app over http through a socket file, whose connection has no
+    // address, and sends X-Forwarded-Proto.
     [Theory]
+    [InlineData(null, true)]
     [InlineData("127.0.0.1", true)]
     [InlineData("203.0.113.5", false)]
-    public async Task ForwardedHttps_HasStrictTransportSecurityOnlyFromLoopback(string remoteAddress, bool expected)
+    public async Task ForwardedHttps_HasStrictTransportSecurityOnlyFromTheSocketOrLoopback(string? remoteAddress, bool expected)
     {
         var context = await factory.Server.SendAsync(
             context =>
             {
                 context.Request.Path = "/";
                 context.Request.Headers["X-Forwarded-Proto"] = "https";
-                context.Connection.RemoteIpAddress = IPAddress.Parse(remoteAddress);
+                context.Connection.RemoteIpAddress = remoteAddress is null ? null : IPAddress.Parse(remoteAddress);
             },
             Token);
 
         Assert.Equal(expected, context.Response.Headers.ContainsKey("Strict-Transport-Security"));
+    }
+
+    // The limits per visitor count by the address Apache adds to X-Forwarded-For.
+    [Fact]
+    public async Task ForwardedClient_OverTheSocket_IsTheAddressApacheSends()
+    {
+        var context = await factory.Server.SendAsync(
+            context =>
+            {
+                context.Request.Path = "/";
+                context.Request.Headers["X-Forwarded-For"] = "203.0.113.5";
+                context.Connection.RemoteIpAddress = null;
+            },
+            Token);
+
+        Assert.Equal("203.0.113.5", RequestInfo.ClientKey(context));
     }
 
     [Fact]
@@ -147,7 +166,7 @@ public sealed class SecurityTests(AppFactory factory) : IClassFixture<AppFactory
     [Theory]
     [InlineData("rsipe.com", HttpStatusCode.OK)]
     [InlineData("www.rsipe.com", HttpStatusCode.OK)]
-    [InlineData("127.0.0.1:5082", HttpStatusCode.OK)]
+    [InlineData("127.0.0.1", HttpStatusCode.OK)]
     [InlineData("evil.example", HttpStatusCode.BadRequest)]
     [InlineData("localhost", HttpStatusCode.BadRequest)]
     public async Task Production_OnlyAcceptsKnownHosts(string host, HttpStatusCode expected)

@@ -24,7 +24,7 @@ Environment="ConnectionStrings__RSipe=Data Source=/home/__USER__/app/data/rsipe.
 # The bundle unpacks its native libraries (SQLite) here; PrivateTmp removes them when it ends.
 Environment=DOTNET_BUNDLE_EXTRACT_BASE_DIR=/tmp
 
-# Sandbox: the same as rsipe-com.service.
+# Sandbox: the same as rsipe-com.service, but for UMask: the bundle makes no socket.
 NoNewPrivileges=true
 PrivateTmp=true
 PrivateDevices=true
@@ -50,4 +50,9 @@ CapabilityBoundingSet=
 AmbientCapabilities=
 SystemCallArchitectures=native
 UMask=0077
+# The limits of rsipe-com.service: the bundle comes from the upload.
+MemoryMax=768M
+MemorySwapMax=0
+CPUQuota=200%
+TasksMax=256
 # Left out on purpose: MemoryDenyWriteExecute=true breaks the .NET JIT compiler.

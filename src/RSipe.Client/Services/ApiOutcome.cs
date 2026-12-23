@@ -17,7 +17,7 @@ public enum ApiOutcome
     /// <see cref="ApiResult{T}.Failure"/> why a sign-in failed.
     /// </summary>
     Invalid,
-    /// <summary>413: the body is over the limit of the app or of the server in front of it (which may answer with an HTML page).</summary>
+    /// <summary>413: the body is over the limit of the app or of the server in front of it (which answers with plain text).</summary>
     TooLarge,
     /// <summary>429: a limit is reached; <see cref="ApiResult{T}.RetryAfter"/> says for how long.</summary>
     TooMany,

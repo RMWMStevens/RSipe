@@ -98,18 +98,20 @@ EOF
 cat "${FAKE_LOG%/*}/migrate-result" 2> /dev/null || echo success
 EOF
 
-    # Healthy when the live release holds a file named "healthy".
+    # Healthy when the live release holds a file named "healthy". Refuses any call that does not go
+    # over the app's socket, or that does not try again while the socket file is missing.
     cat > "${server}/bin/curl" << 'EOF'
 #!/usr/bin/env bash
 url="${*: -1}"
-[[ "$url" == "http://127.0.0.1:5082/api/v1/health" ]] || { echo "fake curl: unexpected url: $url" >&2; exit 2; }
+[[ "$url" == "http://127.0.0.1/api/v1/health" && " $* " == *" --unix-socket /run/rsipe-com/app.sock "* \
+    && " $* " == *" --retry-all-errors "* ]] || { echo "fake curl: unexpected call: $*" >&2; exit 2; }
 echo "health $(basename "$(readlink -e "${HOME}/app/current")")" >> "$FAKE_LOG"
 [[ -f "${HOME}/app/current/healthy" ]] || exit 22
 EOF
     chmod 755 "${server}/bin/sudo" "${server}/bin/systemctl" "${server}/bin/curl"
 }
 
-# make_release <name> [healthy] [adds-migration] [migration-fails] [migration-hangs] [no-app] [no-bundle] [symlink]
+# make_release <name> [healthy] [adds-migration] [migration-fails] [migration-hangs] [no-app] [no-bundle] [symlink] [big]
 # Writes the tarball "${work}/<name>.tar.gz".
 make_release() {
     local name="$1"
@@ -146,6 +148,7 @@ EOF
             no-app) rm "${dir}/RSipe.App" ;;
             no-bundle) rm "${dir}/efbundle" ;;
             symlink) ln -s /etc/passwd "${dir}/passwd" ;;
+            big) head -c 1048576 /dev/zero > "${dir}/zeros" ;;
             *) echo "make_release: unknown option ${option}" >&2; exit 2 ;;
         esac
     done

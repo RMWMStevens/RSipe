@@ -14,7 +14,7 @@ public static class ImportPhotos
     /// <summary>The content type of the body.</summary>
     public const string BundleType = "application/vnd.rsipe.import-photos";
 
-    /// <summary>The most bytes of a body: the app's request limit of 1 MiB, which Apache's <c>LimitRequestBody</c> repeats.</summary>
+    /// <summary>The most bytes of a body: the app's request limit of 1 MiB, which Apache checks too, on the size a request announces.</summary>
     public const int MaxBodyBytes = 1024 * 1024;
 
     private const int HeaderLength = 4;

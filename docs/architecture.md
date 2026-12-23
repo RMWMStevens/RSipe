@@ -54,9 +54,9 @@ flowchart LR
     end
     subgraph Server
         Apache
-        App[RSipe.App on 127.0.0.1:5082]
+        App[RSipe.App on a socket file]
         DB[(rsipe.db, SQLite)]
-        OO[(OpenObserve on 127.0.0.1:5090)]
+        OO[(OpenObserve on 127.0.0.1:590)]
     end
     Client -->|"/app files"| SW
     SW -->|"install, update, files not cached"| Cloudflare
@@ -106,7 +106,7 @@ The only call from the server to a site a member names is the [recipe import](fe
 
 `src/RSipe.App/Program.cs` sets up the pipeline in this order:
 
-1. `UseForwardedHeaders`: takes the client address and the scheme from `X-Forwarded-For` and `X-Forwarded-Proto`, only when they come from a proxy on loopback (Apache).
+1. `UseForwardedHeaders`: takes the client address and the scheme from `X-Forwarded-For` and `X-Forwarded-Proto`, only when they come through the socket (Apache) or from loopback.
 2. `UseSecurityHeaders`: adds the [security headers](features/security-headers.md) to every response.
 3. `UseErrorHandling`: under `/api`, turns errors into JSON ProblemDetails without exception details. On other paths, a crash answers an empty 500 that keeps the security headers.
 4. `UseLandingPageLanguage`: rewrites `/` to `/index.nl.html` for a browser that prefers Dutch.
@@ -122,11 +122,11 @@ Hosted services: the daily photo sweep (`PhotoSweepService`), the daily view swe
 | Setting | Value | What it does |
 |---|---|---|
 | `ConnectionStrings:RSipe` | Required. Development: `Data Source=rsipe.dev.db`. Server: set by the systemd unit | The SQLite file. Without it the app stops at start, with a message that names the setting |
-| `OTEL_EXPORTER_OTLP_ENDPOINT` | Server: `http://127.0.0.1:5090/api/default`, set by the systemd unit. Unset elsewhere | Turns on the export to OpenObserve. Not an `http` or `https` URL: the app stops at start, with a message that names the setting |
+| `OTEL_EXPORTER_OTLP_ENDPOINT` | Server: `http://127.0.0.1:590/api/default`, set by the systemd unit. Unset elsewhere | Turns on the export to OpenObserve. Not an `http` or `https` URL: the app stops at start, with a message that names the setting |
 | `OTEL_EXPORTER_OTLP_HEADERS` | Server: in `/etc/rsipe-com/app.env` | OpenObserve's ingestion token. See [Logging](features/logging.md#settings-on-the-server) |
 | `Photos:Folder` | Unset: a `photos` folder next to the SQLite file (`~/app/data/photos` on the server) | Where the recipe photos are kept; see [Photos](features/photos-server.md#storage-and-the-sweep) |
 | `AllowedHosts` | Production: `rsipe.com;www.rsipe.com;127.0.0.1` | A request with another `Host` gets 400 |
-| `ASPNETCORE_URLS` | Server: `http://127.0.0.1:5082` | Where the app listens |
+| `ASPNETCORE_URLS` | Server: `http://unix:/run/rsipe-com/app.sock` | Where the app listens: a socket file, no port |
 | `ASPNETCORE_ENVIRONMENT` | Server: `Production` (systemd unit). Local runs: `Development`; tests: `Testing` | Development and Testing add the Development sign-in, not in a published build |
 | `Login:Enabled`, `Login:AdminEmail`, `Login:AdminName` | Off unless set. Development and Production: on. Development: `admin@example.com` | The login; see [Login](features/login.md#settings) |
 | `Mail:Host`, `Mail:Port`, `Mail:User`, `Mail:Password`, `Mail:From` | Server: `/etc/rsipe-com/app.env`, never in git | SMTP for the login's mails. With the login on outside Development and Testing, the app stops at start when one is missing (not the port: 465 unless set) |
