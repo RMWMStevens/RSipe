@@ -28,9 +28,26 @@
                         @(" ")<span class="badge-draft">@Text["NotSentYet"]</span>
                     }
                 </span>
-                @if (RecipeText.CardMeta(Text, recipe) is { Length: > 0 } meta)
+                @{
+                    var meta = RecipeText.CardMeta(Text, recipe);
+                }
+                @if (recipe.RatingAverage is not null || meta.Length > 0)
                 {
-                    <span class="recipe-card-meta">@if (recipe.ReadyInMinutes is not null) { @ClockIcon }@meta</span>
+                    <span class="recipe-card-meta">
+                        @if (recipe.RatingAverage is { } average)
+                        {
+                            <RatingNumber Average="average" />
+                            @if (meta.Length > 0)
+                            {
+                                @(" · ")
+                            }
+                        }
+                        @if (recipe.ReadyInMinutes is not null)
+                        {
+                            @ClockIcon
+                        }
+                        @meta
+                    </span>
                 }
                 @if (recipe.BreaksRules)
                 {

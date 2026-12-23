@@ -1096,6 +1096,53 @@ namespace RSipe.DAL.Migrations
                     b.ToTable("RecipePins");
                 });
 
+            modelBuilder.Entity("RSipe.DAL.Entities.RecipeRating", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("INTEGER");
+
+                    b.Property<string>("AuthorVariationName")
+                        .HasMaxLength(60)
+                        .HasColumnType("TEXT");
+
+                    b.Property<int?>("ContributedVariationId")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<int?>("Ease")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<int>("RecipeId")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<int?>("Taste")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<int?>("TimeRight")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<DateTime>("UpdatedAt")
+                        .HasColumnType("TEXT");
+
+                    b.Property<int>("UserId")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<int>("WouldMakeAgain")
+                        .HasColumnType("INTEGER");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("UserId");
+
+                    b.HasIndex("RecipeId", "UserId")
+                        .IsUnique();
+
+                    b.ToTable("RecipeRatings", t =>
+                        {
+                            t.HasCheckConstraint("CK_RecipeRatings_Stars", "\"WouldMakeAgain\" BETWEEN 1 AND 5 AND (\"Taste\" IS NULL OR \"Taste\" BETWEEN 1 AND 5) AND (\"TimeRight\" IS NULL OR \"TimeRight\" BETWEEN 1 AND 5) AND (\"Ease\" IS NULL OR \"Ease\" BETWEEN 1 AND 5)");
+                        });
+                });
+
             modelBuilder.Entity("RSipe.DAL.Entities.RecipeRevision", b =>
                 {
                     b.Property<int>("Id")
@@ -1836,6 +1883,21 @@ namespace RSipe.DAL.Migrations
                 });
 
             modelBuilder.Entity("RSipe.DAL.Entities.RecipePin", b =>
+                {
+                    b.HasOne("RSipe.DAL.Entities.Recipe", null)
+                        .WithMany()
+                        .HasForeignKey("RecipeId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("RSipe.DAL.Entities.User", null)
+                        .WithMany()
+                        .HasForeignKey("UserId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+                });
+
+            modelBuilder.Entity("RSipe.DAL.Entities.RecipeRating", b =>
                 {
                     b.HasOne("RSipe.DAL.Entities.Recipe", null)
                         .WithMany()

@@ -615,3 +615,92 @@ a.more-row:hover {
     padding: 0;
     border: 0;
 }
+
+/* The rating line under the recipe's description (Components/RecipeRatingSection.razor). The head's flex gap gives its place. */
+.rating-pill {
+    display: inline-flex;
+    align-self: flex-start;
+    align-items: center;
+    gap: 0.25rem;
+    min-height: 44px;
+    padding: 0 0.875rem;
+    border: 1px solid var(--border);
+    border-radius: var(--radius-pill);
+    font: inherit;
+    color: var(--text);
+    background: var(--panel);
+    cursor: pointer;
+}
+
+.rating-pill .star {
+    color: var(--accent);
+}
+
+/* The four rows of stars in the rating sheet. */
+.star-row {
+    margin: 0 0 0.5rem;
+    padding: 0;
+    border: 0;
+}
+
+.star-row legend {
+    display: flex;
+    justify-content: space-between;
+    gap: 0.5rem;
+    width: 100%;
+    padding: 0;
+}
+
+.stars,
+.star-ends {
+    display: flex;
+    justify-content: space-between;
+    max-width: 17rem;
+}
+
+.star-pick {
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 48px;
+    height: 44px;
+    border-radius: var(--radius-m);
+    cursor: pointer;
+}
+
+.star-pick input {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    margin: 0;
+    opacity: 0;
+}
+
+/* Filled up to the picked star: a filled shape against an outline, so not by colour alone. */
+.stars:has(input:checked) .star-pick .star {
+    fill: currentColor;
+}
+
+.stars .star-pick:has(input:checked) ~ .star-pick .star {
+    fill: none;
+}
+
+.star-pick:has(input:focus-visible) {
+    outline: 3px solid var(--focus);
+    outline-offset: -2px;
+}
+
+.star-ends {
+    margin-top: -0.25rem;
+    font-size: var(--text-xs);
+    color: var(--muted);
+}
+
+.remove-rating {
+    margin: 0.25rem 0 1rem;
+}
+
+.keep-line {
+    margin: 0.25rem 0 0.75rem;
+}

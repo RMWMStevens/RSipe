@@ -1,0 +1,255 @@
+@using System.Globalization
+@implements IDisposable
+@inject ApiStatus Api
+@inject RecipeApi Recipes
+@inject RecipeCopies Copies
+@inject AccountStore Account
+@inject ShortMessages Messages
+@inject IStringLocalizer<Strings> Text
+@inject IStringLocalizer<RatingStrings> Words
+
+@* The rating line under the recipe's description and the sheet it opens (Components/Sheet.razor): four rows of 1 to 5
+   stars, Would make again first and needed, the other three may stay empty. The line shows the average of Would make
+   again and the number of ratings, or "Rate" without one. The sheet shows each row's average and the stars of the people
+   in the member's groups. Saving and removing need the server: off while the app is offline, with the reason.
+   Docs: docs/features/ratings.md. *@
+
+<button type="button" class="rating-pill no-print" @onclick="Open">
+    @if (Ratings is { } rated)
+    {
+        @* The visible text stays part of the accessible name (WCAG 2.5.3): no aria-label over it. *@
+        <span class="visually-hidden">@Words["WouldMakeAgain"]@(": ")</span>
+        <StarIcon Size="18" Filled="true" />
+        <b>@rated.WouldMakeAgainAverage.ToString("0.0", CultureInfo.InvariantCulture)</b>
+        <span class="note">@CountText(rated.Count)</span>
+        <span class="visually-hidden">@(". ")@Words["OpenRatings"]</span>
+    }
+    else
+    {
+        <StarIcon Size="18" Filled="true" />
+        @Words["Rate"]
+        <span class="visually-hidden">@(" ")@Words["LineNew"]</span>
+    }
+</button>
+
+@if (_open)
+{
+    <Sheet Id="rating-sheet" Title="@(Own is null ? Words["Rate"] : Words["Ratings"])" Note="@SheetNote" Form OnClose="Close">
+        <form class="sheet-form no-pull-refresh" @onsubmit="SaveAsync" novalidate>
+            <div class="sheet-body">
+                @foreach (var row in Rows)
+                {
+                    <fieldset class="star-row">
+                        <legend>
+                            <b>@row.Name</b>
+                            @if (row.Average is { } average || row.Others is not null)
+                            {
+                                <span class="note">
+                                    @if (row.Average is { } rowAverage)
+                                    {
+                                        @Words["Average", rowAverage.ToString("0.0", CultureInfo.InvariantCulture)]
+                                    }
+                                    @if (row.Others is not null)
+                                    {
+                                        <br />@row.Others
+                                    }
+                                </span>
+                            }
+                        </legend>
+                        <div class="stars" role="radiogroup" aria-label="@row.Name">
+                            @for (var value = RecipeRatingRules.Min; value <= RecipeRatingRules.Max; value++)
+                            {
+                                var star = value;
+                                <label class="star-pick">
+                                    <input type="radio" name="@($"rating-{row.Key}")" checked="@(row.Mine == star)" aria-label="@StarLabel(row, star)"
+                                           data-sheet-focus="@(FocusStar(row, star) ? "" : null)" @onchange="() => Pick(row.Key, star)" />
+                                    <StarIcon Size="30" />
+                                </label>
+                            }
+                        </div>
+                        <div class="star-ends" aria-hidden="true"><span>@row.Low</span><span>@row.High</span></div>
+                        @if (row.Key == WouldMakeAgainKey && _rowError is not null)
+                        {
+                            <FieldError Id="rating-row-error" Message="@_rowError" Announce />
+                        }
+                    </fieldset>
+                }
+                <p class="note keep-line">@Words["GroupsSee"]</p>
+                @if (Own is not null)
+                {
+                    <button type="button" class="button button-danger-outline remove-rating" aria-disabled="@(Off ? "true" : null)" aria-describedby="@OffNote" @onclick="RemoveAsync">@Words["RemoveMine"]</button>
+                }
+            </div>
+            <div class="sheet-foot">
+                <FieldError Id="rating-error" Message="@_error" Announce />
+                @if (Api.IsUnreachable)
+                {
+                    <p class="note" id="rating-offline">@Text["NeedsConnection"]</p>
+                }
+                <button type="button" class="button button-outline" @onclick="Close">@Text["Close"]</button>
+                <button type="submit" class="button button-primary" aria-disabled="@(Off ? "true" : null)" aria-describedby="@OffNote">@Text["Save"]</button>
+            </div>
+        </form>
+    </Sheet>
+}
+
+@code {
+    private const string WouldMakeAgainKey = "wouldMakeAgain";
+
+    private bool _open;
+    private bool _busy;
+    private string? _error;
+    private string? _rowError;
+    private Dictionary<string, int?> _picked = new();
+
+    /// <summary>The recipe the rating is about.</summary>
+    [Parameter, EditorRequired]
+    public int RecipeId { get; set; }
+
+    [Parameter, EditorRequired]
+    public string RecipeName { get; set; } = "";
+
+    /// <summary>The ratings the member reads on the recipe, or null when there are none.</summary>
+    [Parameter]
+    public RecipeRatingsView? Ratings { get; set; }
+
+    /// <summary>The variation the page shows now: a contributed one by its id, an author's one by its name, both null for the original.</summary>
+    [Parameter]
+    public int? ContributedVariationId { get; set; }
+
+    [Parameter]
+    public string? AuthorVariationName { get; set; }
+
+    /// <summary>The ratings after the server took a save or a removal, or null when none are left.</summary>
+    [Parameter]
+    public EventCallback<RecipeRatingsView?> OnChanged { get; set; }
+
+    private RecipeRatingStar? Own => Ratings?.Stars.FirstOrDefault(star => star.By is null);
+
+    private bool Off => _busy || Api.IsUnreachable;
+
+    // The line that says why a control is off, when the connection is the reason.
+    private string? OffNote => Api.IsUnreachable ? "rating-offline" : null;
+
+    private string CountText(int count) => count == 1 ? Words["RatingCountOne"] : Words["RatingCountMany", count];
+
+    private string SheetNote => Ratings is { } rated ? $"{RecipeName} · {CountText(rated.Count)}" : RecipeName;
+
+    private List<StarRow> Rows =>
+    [
+        new(WouldMakeAgainKey, Words["WouldMakeAgain"], Words["Never"], Words["Surely"], Ratings?.WouldMakeAgainAverage, OthersText(star => star.WouldMakeAgain), _picked.GetValueOrDefault(WouldMakeAgainKey)),
+        new("taste", Words["Taste"], Words["Bad"], Words["Great"], Ratings?.TasteAverage, OthersText(star => star.Taste), _picked.GetValueOrDefault("taste")),
+        new("timeRight", Words["TimeRight"], Words["WayOff"], Words["SpotOn"], Ratings?.TimeRightAverage, OthersText(star => star.TimeRight), _picked.GetValueOrDefault("timeRight")),
+        new("ease", Words["Ease"], Words["Hard"], Words["Easy"], Ratings?.EaseAverage, OthersText(star => star.Ease), _picked.GetValueOrDefault("ease")),
+    ];
+
+    // The stars of the people in the member's groups that filled this row: "Anna 5, Ben 3".
+    private string? OthersText(Func<RecipeRatingStar, int?> row)
+    {
+        var others = Ratings?.Stars.Where(star => star.By is not null && row(star) is not null).Select(star => $"{star.By} {row(star)}").ToList();
+        return others is { Count: > 0 } ? string.Join(", ", others) : null;
+    }
+
+    private string StarLabel(StarRow row, int value) =>
+        value == RecipeRatingRules.Min ? $"{Words["StarLabel", value]}, {row.Low}" : value == RecipeRatingRules.Max ? $"{Words["StarLabel", value]}, {row.High}" : Words["StarLabel", value];
+
+    // The first star of the Would-make-again row takes the focus when the sheet opens: the picked one, else the first.
+    private bool FocusStar(StarRow row, int value) =>
+        row.Key == WouldMakeAgainKey && (row.Mine == value || (row.Mine is null && value == RecipeRatingRules.Min));
+
+    public void Dispose() => Api.Changed -= OnApiChanged;
+
+    private void OnApiChanged() => _ = InvokeAsync(StateHasChanged);
+
+    protected override void OnInitialized() => Api.Changed += OnApiChanged;
+
+    private void Open()
+    {
+        var own = Own;
+        _picked = new Dictionary<string, int?>
+        {
+            [WouldMakeAgainKey] = own?.WouldMakeAgain,
+            ["taste"] = own?.Taste,
+            ["timeRight"] = own?.TimeRight,
+            ["ease"] = own?.Ease,
+        };
+        _error = null;
+        _rowError = null;
+        _open = true;
+    }
+
+    private void Close() => _open = false;
+
+    private void Pick(string key, int value) => _picked[key] = value;
+
+    private async Task SaveAsync()
+    {
+        if (Off)
+            return;
+
+        if (_picked.GetValueOrDefault(WouldMakeAgainKey) is not { } again)
+        {
+            _rowError = Words["RowNeeded"];
+            return;
+        }
+
+        _busy = true;
+        _error = null;
+        _rowError = null;
+        var save = new RecipeRatingSave(again, _picked.GetValueOrDefault("taste"), _picked.GetValueOrDefault("timeRight"), _picked.GetValueOrDefault("ease"), ContributedVariationId, AuthorVariationName);
+        var result = await Recipes.SaveRatingAsync(RecipeId, save);
+        _busy = false;
+        switch (result.Outcome)
+        {
+            case ApiOutcome.Ok:
+                await Copies.KeepRatingsAsync(RecipeId, result.Value);
+                await OnChanged.InvokeAsync(result.Value);
+                _open = false;
+                Messages.Show(Words["SaidSaved"]);
+                break;
+            case ApiOutcome.SignedOut:
+                await Account.SessionEndedAsync();
+                break;
+            case ApiOutcome.Invalid when result.Errors is [var error, ..]:
+                _error = RecipeText.RuleOutsideRecipe(Text, error);
+                break;
+            case ApiOutcome.NotFound:
+                _error = Words["Gone"];
+                break;
+            default:
+                _error = Words["SaveFailed"];
+                break;
+        }
+    }
+
+    private async Task RemoveAsync()
+    {
+        if (Off)
+            return;
+
+        _busy = true;
+        _error = null;
+        var result = await Recipes.DeleteRatingAsync(RecipeId);
+        _busy = false;
+        switch (result.Outcome)
+        {
+            case ApiOutcome.Ok:
+                await Copies.KeepRatingsAsync(RecipeId, result.Value);
+                await OnChanged.InvokeAsync(result.Value);
+                _open = false;
+                Messages.Show(Words["SaidRemoved"]);
+                break;
+            case ApiOutcome.SignedOut:
+                await Account.SessionEndedAsync();
+                break;
+            case ApiOutcome.NotFound:
+                _error = Words["Gone"];
+                break;
+            default:
+                _error = Words["RemoveFailed"];
+                break;
+        }
+    }
+
+    private sealed record StarRow(string Key, string Name, string Low, string High, double? Average, string? Others, int? Mine);
+}

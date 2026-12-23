@@ -29,6 +29,12 @@ namespace RSipe.Lib.Recipes;
 /// "Suggested" order sorts on it. Not in the copy of the list kept on the device, like <paramref name="BreaksRules"/>.
 /// </param>
 /// <param name="Seasons">The seasons and special days the recipe fits; the cards do not show them.</param>
+/// <param name="RatingAverage">
+/// The average of the Would make again stars over all members, with one decimal, or null when the recipe has no
+/// ratings. The cards show it and the "Best rated" order sorts on it. It is in the copy of the list kept on the
+/// device too, so the order works offline.
+/// </param>
+/// <param name="RatingCount">The number of ratings over all members. It breaks the tie of <see cref="RatingAverage"/> in the "Best rated" order.</param>
 /// <param name="NotesStamp">
 /// <see cref="PersonalNoteRules.Stamp(IEnumerable{PersonalNote})"/> of the notes the caller reads on the recipe. Not in the copy of the list
 /// kept on the device, like <paramref name="Version"/>.
@@ -57,6 +63,8 @@ public sealed record RecipeSummary(
     bool FitsWithSwaps = false,
     int Dislikes = 0,
     RecipeSeasons Seasons = RecipeSeasons.None,
+    double? RatingAverage = null,
+    int RatingCount = 0,
     [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)] long NotesStamp = 0)
 {
     /// <summary>

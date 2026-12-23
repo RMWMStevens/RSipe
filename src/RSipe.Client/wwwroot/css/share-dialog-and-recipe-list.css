@@ -281,6 +281,19 @@
     font-size: var(--text-s);
 }
 
+/* The rating on a card: a star and the average of Would make again (Components/RatingNumber.razor). */
+.card-stars {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.25rem;
+    font-weight: 600;
+    color: var(--text);
+}
+
+.card-stars .star {
+    color: var(--accent);
+}
+
 /* A photo import's card on Home (Components/ImportJobCards.razor): the card, and under it the Try again and Remove buttons. A card
    that reads is not a link, so it keeps the card's look without the hover. Its state is in words, not in colour. */
 .import-jobs {

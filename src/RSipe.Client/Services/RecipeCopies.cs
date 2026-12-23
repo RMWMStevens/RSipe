@@ -86,10 +86,17 @@ public sealed class RecipeCopies(
             return null;
 
         return await store.GetAsync(id) is { } copy && copy.Version == summary.Version && copy.ContentStamp == summary.ContentStamp
-            && PersonalNoteRules.Stamp(copy.Notes) == summary.NotesStamp
+            && PersonalNoteRules.Stamp(copy.Notes) == summary.NotesStamp && RatingsMatch(copy, summary)
             ? WithWaiting(WithListPin(copy))
             : null;
     }
+
+    // A rating changes neither the version nor the content stamp, so the list's average and count say whether the copy's
+    // ratings are current, as the notes stamp does for the notes.
+    private static bool RatingsMatch(RecipeDetails copy, RecipeSummary summary) =>
+        copy.Ratings is null
+            ? summary.RatingAverage is null
+            : copy.Ratings.WouldMakeAgainAverage == summary.RatingAverage && copy.Ratings.Count == summary.RatingCount;
 
     /// <summary>
     /// True when a page that shows <paramref name="shown"/> can keep it as it is for the server's <paramref name="answer"/>: same version,
@@ -151,14 +158,14 @@ public sealed class RecipeCopies(
         if (store.IsBroken || epoch != store.Epoch)
             return;
 
-        // The answer to a save lacks the pin, the added mark, the replaced-ingredient notes, the personal notes and the translation.
+        // The answer to a save lacks the pin, the added mark, the replaced-ingredient notes, the personal notes, the ratings and the translation.
         // All but the last come from the list and the old copy; the translation belongs to the old text. A copy of this version or
         // a newer one holds more than the answer, so it stays.
         var copy = await store.GetAsync(saved.Id);
         if (copy is null || copy.Version < saved.Version)
         {
             await store.PutAsync(
-                WithListPin(saved with { IsPinned = copy?.IsPinned ?? false, IsAdded = copy?.IsAdded ?? false, ReplacedIngredients = copy?.ReplacedIngredients, Notes = copy?.Notes }),
+                WithListPin(saved with { IsPinned = copy?.IsPinned ?? false, IsAdded = copy?.IsAdded ?? false, ReplacedIngredients = copy?.ReplacedIngredients, Notes = copy?.Notes, Ratings = copy?.Ratings }),
                 epoch);
         }
 
@@ -230,6 +237,23 @@ public sealed class RecipeCopies(
         if (await store.GetAsync(id) is { } copy)
         {
             await store.PutAsync(copy with { Notes = notes }, epoch);
+        }
+    }
+
+    /// <summary>
+    /// Sets the ratings in the recipe's kept copy and their average and count in the list, once the API took the member's
+    /// save or removal: the answer holds them all. So the copy still shows at once (<see cref="CurrentCopyAsync"/>).
+    /// </summary>
+    public async Task KeepRatingsAsync(int id, RecipeRatingsView? ratings)
+    {
+        list.Change(id, listed => listed with { RatingAverage = ratings?.WouldMakeAgainAverage, RatingCount = ratings?.Count ?? 0 });
+        if (store.IsBroken)
+            return;
+
+        var epoch = store.Epoch;
+        if (await store.GetAsync(id) is { } copy)
+        {
+            await store.PutAsync(copy with { Ratings = ratings }, epoch);
         }
     }
 

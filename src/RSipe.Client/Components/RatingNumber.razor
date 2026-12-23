@@ -1,0 +1,13 @@
+@using System.Globalization
+@inject IStringLocalizer<RatingStrings> Words
+
+@* The rating of a recipe on a card: a star and the average of Would make again, with the row named for a screen reader. *@
+<span class="card-stars"><StarIcon Size="@Size" Filled="true" /><span class="visually-hidden">@Words["WouldMakeAgain"]@(" ")</span>@Average.ToString("0.0", CultureInfo.InvariantCulture)</span>
+
+@code {
+    [Parameter, EditorRequired]
+    public double Average { get; set; }
+
+    [Parameter]
+    public int Size { get; set; } = 14;
+}

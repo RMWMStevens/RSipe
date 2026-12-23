@@ -2,7 +2,7 @@
 @inject IStringLocalizer<Strings> Text
 @inject IStringLocalizer<FoodStrings> Food
 
-@* The sort button of the start screen and the Find page, and the sheet it opens (Components/Sheet.razor): nine orders as
+@* The sort button of the start screen and the Find page, and the sheet it opens (Components/Sheet.razor): ten orders as
    radio buttons. While the sheet is open it has its own history entry, so the phone's Back button closes it
    (PopupMenuBase); opening runs no JS call of this component, so the button is in the first render with the pick the device
    kept (docs/fast-start.md). *@
@@ -47,7 +47,7 @@
     private static readonly RecipeSortBy[] Choices =
     [
         RecipeSortBy.Suggested, RecipeSortBy.Recent, RecipeSortBy.Newest, RecipeSortBy.Oldest, RecipeSortBy.Popular,
-        RecipeSortBy.NameAscending, RecipeSortBy.NameDescending, RecipeSortBy.TimeAscending, RecipeSortBy.TimeDescending,
+        RecipeSortBy.BestRated, RecipeSortBy.NameAscending, RecipeSortBy.NameDescending, RecipeSortBy.TimeAscending, RecipeSortBy.TimeDescending,
     ];
 
     private bool _arrowKeyDown;
@@ -74,6 +74,7 @@
         RecipeSortBy.NameAscending => Text["SortNameAscending"],
         RecipeSortBy.NameDescending => Text["SortNameDescending"],
         RecipeSortBy.Suggested => Food["SortSuggested"],
+        RecipeSortBy.BestRated => Text["SortBestRated"],
         _ => Text["SortTime"],
     };
 

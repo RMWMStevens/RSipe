@@ -28,7 +28,10 @@ public enum RecipeSortBy
 
     /// <summary>
     /// Only the recipes that fit everyone eating (<see cref="RecipeSorter.Fitting"/>), the ones fewest of them don't
-    /// like first, then newest.
+    /// like first, then the best rated (no rating counts as 3), then newest.
     /// </summary>
     Suggested,
+
+    /// <summary>The highest rating first, then the most ratings, then newest; the recipes without a rating last.</summary>
+    BestRated,
 }

@@ -113,6 +113,18 @@ public sealed partial class RecipeOrchestrator
             list = [.. list.Select(recipe => noteStamps.TryGetValue(recipe.Id, out var stamp) ? recipe with { NotesStamp = stamp } : recipe)];
         }
 
+        // One grouped read for the whole list: the average and the count of each recipe's ratings.
+        var ratingSums = await RecipeRatingOrchestrator.SumsAsync(database, list.Select(recipe => recipe.Id).ToList(), cancellationToken);
+        if (ratingSums.Count > 0)
+        {
+            list =
+            [
+                .. list.Select(recipe => ratingSums.TryGetValue(recipe.Id, out var sum)
+                    ? recipe with { RatingAverage = RecipeRatingRules.Average(sum.Sum, sum.Count), RatingCount = sum.Count }
+                    : recipe),
+            ];
+        }
+
         list = await WithTranslatedNamesAsync(list, cancellationToken);
         if (words.Count == 0)
             return list;

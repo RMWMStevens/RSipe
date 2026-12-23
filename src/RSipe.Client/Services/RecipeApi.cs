@@ -97,6 +97,15 @@ public sealed class RecipeApi(HttpClient http, ILogger<RecipeApi> logger, Recipe
     public Task<ApiResult<PersonalNote[]>> DeleteNoteAsync(int id) =>
         ChangeAsync(id, SendAsync(() => http.DeleteAsync(RecipePaths.Note(id)), RSipeJsonContext.Default.PersonalNoteArray));
 
+    /// <summary>Saves the member's rating of the recipe. Ok carries the ratings the member reads on it now.</summary>
+    public Task<ApiResult<RecipeRatingsView>> SaveRatingAsync(int id, RecipeRatingSave rating) => ChangeAsync(id, SendAsync(
+        () => http.PutAsync(RecipePaths.Rating(id), JsonContent.Create(rating, RSipeJsonContext.Default.RecipeRatingSave)),
+        RSipeJsonContext.Default.RecipeRatingsView));
+
+    /// <summary>Removes the member's own rating. Ok carries the ratings the member reads on the recipe now, or null when none are left.</summary>
+    public Task<ApiResult<RecipeRatingsView>> DeleteRatingAsync(int id) =>
+        ChangeAsync(id, SendAsync(() => http.DeleteAsync(RecipePaths.Rating(id)), RSipeJsonContext.Default.RecipeRatingsView));
+
     /// <summary>The translated texts of the recipe that read in <paramref name="language"/>, for the correction page.</summary>
     public Task<ApiResult<TranslationCorrectionPage>> GetTranslationAsync(int id, string language) =>
         SendAsync(() => http.GetAsync(RecipePaths.Translation(id, language)), RSipeJsonContext.Default.TranslationCorrectionPage);

@@ -1,0 +1,27 @@
+# Ratings
+
+A member rates a published recipe with four rows of 1 to 5 stars: Would make again (needed), Taste, Time right and Ease. The recipe's one number is the average of Would make again over all members, with one decimal. There are no comments: they invite spam. Roel's decisions: [Ratings](../decisions/20261222-ratings.md).
+
+## What the user sees
+
+- **The rating line:** under the recipe's description, above the [personal notes](personal-notes.md): a star, the number and "3 ratings", or "Rate" when the recipe has none. Not on a draft, and not on paper. A tap opens the sheet.
+- **The sheet** ([Sheets](sheets.md)): four rows of 1 to 5 stars, Would make again first, with a word at both ends of each row (Never to Surely, Bad to Great, Way off to Spot on, Hard to Easy). Each row shows its average and the stars of the people in the member's groups ("Anna 5, Ben 3"); the others count only in the averages and the count. Before Save it says that the people in the groups see your stars with your name. "Remove my rating" deletes the member's own rating.
+- **Save:** Would make again is needed; without it, the row says so. Saving again replaces the rating, and a short message says it is saved or removed. The rating keeps the variation the page shows: a contributed one by its id, an author's one by its name, so a later save of the recipe (which makes the author's variations anew) does not lose it. A deleted contributed variation leaves the rating.
+- **The cards** of Recipes and Find show the number before the time, the pinned cards too; a recipe without a rating shows nothing.
+- **Best rated** is a sort on both pages: the highest number, then the most ratings, then newest; a recipe without a rating comes last. See [Sorting](sorting.md).
+- **Suggested** takes the best rated key between the dislikes and newest; no rating counts as 3 ([Who's eating](whos-eating.md#suggested)).
+- **Offline:** the line and the sheet show what the device holds; Save and Remove are off with the reason ([Connection state](connection.md)).
+
+## Data and calls
+
+- One row per member and recipe (`RecipeRatings`, unique `(RecipeId, UserId)`): `WouldMakeAgain` (1 to 5, needed), `Taste`, `TimeRight`, `Ease` (each empty or 1 to 5), `ContributedVariationId`, `AuthorVariationName`, `UpdatedAt`. A check constraint keeps every star within 1 to 5. Neither variation column is a foreign key: a deleted variation leaves the rating. The database deletes a rating with its recipe; leaving deletes the member's rows by hand ([Accounts](accounts.md#the-app)).
+- `PUT /api/v1/recipes/{id}/rating` saves the caller's rating (an upsert in a transaction, so two saves at once leave one row) and answers the ratings the caller reads; `DELETE` removes only the caller's own. A draft or an unknown recipe answers 404; a star outside 1 to 5, a missing Would make again or an unknown variation answers 400 with the field.
+- The list call sends each recipe's average and count (`RecipeSummary.RatingAverage`, `RatingCount`), also in the list copy on the device (`RecipeListText`, version `v8`). The recipe call sends `RecipeDetails.Ratings`: the averages over all members, the count, and the stars the caller may see, their own first, then those of accepted groupmates by name. An open invitation counts for nothing; a member who leaves the group is hidden at the next read.
+- The average of Would make again is over all members, with one decimal (a half rounds up); a row's average is over the ratings that filled that row. Your own recipe counts like any other.
+- A rating changes neither the recipe's version nor its content stamp. The device compares the list's average and count with the kept copy's ratings, as the notes stamp does for the notes (`RecipeCopies.RatingsMatch`), and a save or removal writes the answer into the copy and the list (`RecipeCopies.KeepRatingsAsync`).
+- No log line holds the stars, only the recipe id and the broken rule.
+
+## Files
+
+- `src/RSipe.DAL/Entities/RecipeRating.cs`, `src/RSipe.App/Recipes/RecipeRatingOrchestrator.cs`, `src/RSipe.Lib/Recipes/RecipeRatingSave.cs`, `RecipeRatingStar.cs`, `RecipeRatingsView.cs`, `RecipeRatingRules.cs`, `src/RSipe.Client/Components/RecipeRatingSection.razor`, `StarIcon.razor`, `RatingNumber.razor`, `src/RSipe.Client/Resources/RatingStrings.resx` and `.nl.resx`
+- Tests: `tests/RSipe.App.Tests/RecipeRatingApiTests.cs`, `RecipeRatingMarkupTests.cs`, `RecipeRatingMigrationTests.cs`, `tests/RSipe.Lib.Tests/Recipes/RecipeRatingRulesTests.cs`, `RecipeSorterTests.cs`, `RecipeListTextTests.cs`, and `LeaveTests.cs`, `OfflineActionsMarkupTests.cs`

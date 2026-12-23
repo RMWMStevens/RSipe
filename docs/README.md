@@ -28,6 +28,7 @@ RSipe has a landing page at `/`, the recipe API and the app at `/app`. The app l
 | [Copy a recipe](features/copy-a-recipe.md) | "Make my own version" of another's recipe, and its "Based on" line | Copy a recipe R1 to R15 |
 | [Recipe history](features/recipe-history.md) | Older versions of a recipe: read one and put it back | Recipe version history R1 to R20 |
 | [Personal notes](features/personal-notes.md) | A note on a recipe, for the writer or their groups: page, cooking mode, paper, offline | Personal notes R1 to R20 |
+| [Ratings](features/ratings.md) | Four rows of stars per member and recipe, the average on the page and the cards, "Best rated" | Ratings R1 to R9 |
 | [Diet and allergen icons](features/diet-and-allergen-icons.md) | The diet and allergen row under the tiles | Diet and allergen icons R1 to R12 |
 | [Swaps](features/swaps.md), [admin ingredients](features/admin-ingredients.md) | Catalogue swaps, Make it, Fits with swaps; admin ingredient page | Swaps R1 to R16, Admin ingredients R1 to R15 |
 | [Nutrition](features/nutrition.md) | One portion's nutrition, under the label row | Nutrition R1 to R12 |
@@ -60,7 +61,7 @@ RSipe has a landing page at `/`, the recipe API and the app at `/app`. The app l
 | [Search speed](features/search-speed.md) | Timings, query plans | Search |
 | [Find recipes](features/find.md) | The Find page: recipes outside the groups, Cook filter and sort | My recipes and Find recipes R1 to R9 |
 | [Offline recipes](features/offline-recipes.md), [drafts](features/offline-drafts.md) | Device copies, offline reading and writing | Offline recipes R10 to R18, offline use R4 to R12 |
-| [Pins and views](features/pins-and-views.md), [added](features/added-recipes.md) | Sort orders, pins, views; Add to my recipes | Sorting and pins R1 to R12 |
+| [Pins and views](features/pins-and-views.md), [sorting](features/sorting.md), [added](features/added-recipes.md) | Sort orders, pins, views; Add to my recipes | Sorting and pins R1 to R12 |
 | [Languages](features/languages.md) | Dutch and English text and formats, how each part picks one | R2, R3, R7, and the settings page's R4 to R7 |
 | [Translations](features/translations.md), [details](features/translations-details.md), [corrections](features/translation-corrections.md) | Machine translation, Dutch and English; a member's corrections | Translations R1 to R13, corrections R14 to R30 |
 | [Theme](features/theme.md), [looks and palettes](features/palettes.md), [focus and long press](features/focus-and-long-press.md), [Save button](features/save-button.md) | Looks, theme pick; focus, long press; Saved state | The install page's R10, light mode's R1 to R10, Browser toolbars R1 to R3 |

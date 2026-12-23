@@ -1,0 +1,97 @@
+using RSipe.App.Tests.Support;
+
+namespace RSipe.App.Tests;
+
+/// <summary>
+/// Checks on the rating's markup (docs/features/ratings.md). The client has no component tests, so the markup is read
+/// as text. How it behaves in a browser is checked on a running app.
+/// </summary>
+public sealed class RecipeRatingMarkupTests
+{
+    private static readonly string Client = Path.Combine(Repository.Root(), "src", "RSipe.Client");
+
+    private static string Text(params string[] path) => File.ReadAllText(Path.Combine([Client, .. path]));
+
+    [Fact]
+    public void TheLine_IsForAPublishedRecipe_UnderTheDescription_AndAboveTheNotes()
+    {
+        var page = Text("Pages", "RecipePage.razor");
+
+        var description = page.IndexOf("class=\"recipe-description\"", StringComparison.Ordinal);
+        var rating = page.IndexOf("<RecipeRatingSection", StringComparison.Ordinal);
+        var notes = page.IndexOf("<RecipeNoteSection", StringComparison.Ordinal);
+        Assert.True(description > 0 && rating > description && notes > rating);
+        Assert.Contains("@if (!recipe.IsDraft && recipe.Id > 0)", page[description..rating], StringComparison.Ordinal);
+    }
+
+    // The page knows that the original is on screen by _source and _recipe being one object (RecipeText.LangOf,
+    // RecipeEditor.StartCopy). A new _source for newer ratings would break that, as it would for the notes.
+    [Fact]
+    public void NewerRatings_DoNotReplaceTheRecipe()
+    {
+        var pages = Directory.GetFiles(Path.Combine(Client, "Pages"))
+            .Where(file => Path.GetFileName(file).StartsWith("RecipePage", StringComparison.Ordinal) || Path.GetFileName(file).StartsWith("CookingPage", StringComparison.Ordinal))
+            .Select(File.ReadAllText)
+            .ToList();
+
+        Assert.All(pages, page => Assert.DoesNotMatch(@"_source\s*=\s*\w+ with\b", page));
+        Assert.Contains(pages, page => page.Contains("_ratings = answer.Ratings;", StringComparison.Ordinal));
+    }
+
+    [Fact]
+    public void TheSheet_HasFourRows_WouldMakeAgainFirst_AndSaysWhoSeesTheStars()
+    {
+        var section = Text("Components", "RecipeRatingSection.razor");
+
+        var again = section.IndexOf("WouldMakeAgainKey", StringComparison.Ordinal);
+        var taste = section.IndexOf("\"taste\"", StringComparison.Ordinal);
+        var timeRight = section.IndexOf("\"timeRight\"", StringComparison.Ordinal);
+        var ease = section.IndexOf("\"ease\"", StringComparison.Ordinal);
+        Assert.True(again > 0 && taste > again && timeRight > taste && ease > timeRight);
+        Assert.Contains("Words[\"GroupsSee\"]", section, StringComparison.Ordinal);
+        Assert.Contains("Words[\"RemoveMine\"]", section, StringComparison.Ordinal);
+        // Would make again is needed: the error sits at its row.
+        Assert.Contains("row.Key == WouldMakeAgainKey && _rowError is not null", section, StringComparison.Ordinal);
+        Assert.Contains("_picked.GetValueOrDefault(WouldMakeAgainKey) is not { }", section, StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public void TheStars_AreRadioGroups_WithAWordAtBothEnds()
+    {
+        var section = Text("Components", "RecipeRatingSection.razor");
+
+        Assert.Contains("role=\"radiogroup\"", section, StringComparison.Ordinal);
+        Assert.Contains("type=\"radio\"", section, StringComparison.Ordinal);
+        Assert.Contains("class=\"star-ends\" aria-hidden=\"true\"", section, StringComparison.Ordinal);
+        Assert.Contains("aria-label=\"@StarLabel(row, star)\"", section, StringComparison.Ordinal);
+        // The picked stars fill up to the pick, as a shape and not by colour alone.
+        Assert.Contains(".stars:has(input:checked)", Text("wwwroot", "css", "search-and-recipe-page.css"), StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public void TheCards_ShowTheNumberBeforeTheTime_AndThePinnedCardsToo()
+    {
+        var cards = Text("Components", "RecipeCardList.razor");
+
+        var rating = cards.IndexOf("<RatingNumber Average=\"average\" />", StringComparison.Ordinal);
+        var clock = cards.IndexOf("@ClockIcon", StringComparison.Ordinal);
+        Assert.True(rating > 0 && clock > rating);
+        Assert.Contains("recipe.RatingAverage is not null || meta.Length > 0", cards, StringComparison.Ordinal);
+
+        var pinned = Text("Pages", "RecipeList.razor");
+        Assert.Contains("recipe.RatingAverage is { } average", pinned, StringComparison.Ordinal);
+        Assert.Contains("<RatingNumber Average=\"average\" />", pinned, StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public void BestRated_IsANewSort_OnBothPages()
+    {
+        var menu = Text("Components", "RecipeSortMenu.razor");
+
+        Assert.Contains("RecipeSortBy.BestRated", menu, StringComparison.Ordinal);
+        Assert.Contains("Text[\"SortBestRated\"]", menu, StringComparison.Ordinal);
+        // The one menu serves the start screen and the Find page.
+        Assert.Contains("<RecipeSortMenu", Text("Pages", "RecipeList.razor"), StringComparison.Ordinal);
+        Assert.Contains("<RecipeSortMenu", Text("Pages", "FindPage.razor"), StringComparison.Ordinal);
+    }
+}

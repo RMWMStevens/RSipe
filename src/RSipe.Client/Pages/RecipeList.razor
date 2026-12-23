@@ -384,6 +384,10 @@ else
                             {
                                 @(" ")<span class="badge-draft">@Text["NotSentYet"]</span>
                             }
+                            @if (recipe.RatingAverage is { } average)
+                            {
+                                <span class="recipe-card-meta"><RatingNumber Average="average" /></span>
+                            }
                             @if (recipe.ReadyInMinutes is { } minutes)
                             {
                                 <span class="recipe-card-meta">@RecipeCardList.ClockIcon@RecipeText.Minutes(Text, minutes)</span>

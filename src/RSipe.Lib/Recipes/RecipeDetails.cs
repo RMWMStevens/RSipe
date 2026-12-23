@@ -15,6 +15,7 @@ namespace RSipe.Lib.Recipes;
 /// <see cref="SourceBarcode"/> is the stored barcode of a product recipe's box, or <see langword="null"/>.
 /// <see cref="BasedOn"/> is set for a copy of another member's recipe.
 /// <see cref="Notes"/> holds the personal notes the caller reads on a published recipe, their own first, and only the read call fills it.
+/// <see cref="Ratings"/> holds the ratings the caller reads on a published recipe, and only the read call fills it; it is null for a draft and when there are none.
 /// </summary>
 public sealed record RecipeDetails(
     int Id,
@@ -48,7 +49,8 @@ public sealed record RecipeDetails(
     IReadOnlyList<IngredientReplaced>? ReplacedIngredients = null,
     RecipeSeasons Seasons = RecipeSeasons.None,
     RecipeBasedOn? BasedOn = null,
-    IReadOnlyList<PersonalNote>? Notes = null)
+    IReadOnlyList<PersonalNote>? Notes = null,
+    RecipeRatingsView? Ratings = null)
 {
     /// <summary>
     /// Returns the recipe as a reader in <paramref name="language"/> (<c>nl</c> or <c>en</c>) reads it: the translated copy, or the

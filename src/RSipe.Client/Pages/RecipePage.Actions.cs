@@ -220,6 +220,16 @@ public partial class RecipePage
         }
     }
 
+    // The server took a save or a removal of the member's rating.
+    private void RatingsChanged(int id, RecipeRatingsView? ratings)
+    {
+        _savedRatings = (id, ratings);
+        if (_source?.Id == id)
+        {
+            _ratings = ratings;
+        }
+    }
+
     // "Make my own version" of the "+" menu. With variations of the author to choose from, the sheet asks first. Without, the
     // menu is still open: the editor replaces the menu's history entry, so its Back comes here.
     private void Copy()

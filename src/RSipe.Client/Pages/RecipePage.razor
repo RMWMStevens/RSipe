@@ -155,6 +155,13 @@ else
         {
             <p class="recipe-description" lang="@TextLang">@recipe.Description</p>
         }
+        @if (!recipe.IsDraft && recipe.Id > 0)
+        {
+            @* Above the personal notes: the rating line comes first (docs/features/ratings.md). *@
+            <RecipeRatingSection RecipeId="@recipe.Id" RecipeName="@recipe.Name" Ratings="@_ratings"
+                                 ContributedVariationId="@RatingContributedVariationId" AuthorVariationName="@RatingAuthorVariationName"
+                                 OnChanged="ratings => RatingsChanged(recipe.Id, ratings)" />
+        }
         <TranslationNotice Source="_source!" OnChanged="TranslationChanged" />
         @if (_source?.ReplacedIngredients is { Count: > 0 } replaced && !_fromCopy)
         {

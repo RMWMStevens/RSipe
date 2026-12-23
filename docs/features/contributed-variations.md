@@ -5,7 +5,7 @@ A member who is not a recipe's author can add a variation to it, such as "Vegan"
 A contributed variation is the same thing as an author's [variation](variations.md): a name, a code, changes to the ingredient lines and steps of its own. It follows the same rules, and the recipe page, cooking mode, print and the step timers treat it alike. These parts differ:
 
 - It has its own tables, so the author's save never deletes it.
-- It is addressed by its own number, `-{id}`, so the address, a timer and a kept cooking place keep pointing at it when variations come and go.
+- It is addressed by its own number, `-{id}`, so the address, a timer, a kept cooking place and a [rating](ratings.md) keep pointing at it when variations come and go.
 - The server checks it against the recipe on each save of the author's, and marks it when it no longer fits.
 
 ## Rights
