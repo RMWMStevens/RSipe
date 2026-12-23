@@ -23,7 +23,7 @@ readonly BASE=http://127.0.0.1:8099
 # The path the directives name; the unit makes it on the server.
 readonly SOCKET_DIR=/run/rsipe-com
 readonly SOCKET="${SOCKET_DIR}/app.sock"
-readonly FALLBACK_CSP="default-src 'none'; style-src 'sha256-/tMvYlFCqQUche8UsJIYEF6XBb6oS4yASN03kgpnhKs='; base-uri 'none'; form-action 'none'; frame-ancestors 'none'"
+readonly FALLBACK_CSP="default-src 'none'; style-src 'sha256-Wz+c+TyY1OBTUIRirucmgZUyMXsdaszY/vI9GRE7KZw='; base-uri 'none'; form-action 'none'; frame-ancestors 'none'"
 
 work="$(mktemp -d)"
 app_pid=""
