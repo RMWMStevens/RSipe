@@ -16,12 +16,11 @@ public abstract class RecipeHistoryApiBase : IAsyncLifetime
     protected readonly AppFactory _app = new() { LoginEnabled = true };
     protected HttpClient _mia = null!;
     protected HttpClient _bas = null!;
-    protected int _miaId;
 
     public async ValueTask InitializeAsync()
     {
         await _app.MigrateDatabaseAsync(Token);
-        _miaId = await _app.AddMemberAsync("Mia", "mia@example.com");
+        await _app.AddMemberAsync("Mia", "mia@example.com");
         await _app.AddMemberAsync("Bas", "bas@example.com");
         _mia = _app.ClientWithSession(await _app.SignInAsync("mia@example.com"));
         _bas = _app.ClientWithSession(await _app.SignInAsync("bas@example.com"));

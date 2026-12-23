@@ -418,7 +418,7 @@
     <value>Je account verwijderen</value>
   </data>
   <data name="DeleteAccountText" xml:space="preserve">
-    <value>Dit haalt je naam en e-mailadres uit RSipe en logt je overal uit. Je gepubliceerde recepten en de varianten die je toevoegde blijven, met "oud-lid" als maker. Je concepten, voedselregels, wat je vastmaakte, je notities, je weekplanning, de lijst van recepten die je opende en je groepslidmaatschappen worden verwijderd.</value>
+    <value>Dit haalt je naam en e-mailadres uit RSipe en logt je overal uit. Je gepubliceerde recepten en de varianten die je toevoegde blijven, met "oud-lid" als maker. Je concepten, voedselregels, wat je vastmaakte, je notities, je weekplanning, de lijst van recepten die je opende, de oudere versies van je recepten en je groepslidmaatschappen worden verwijderd.</value>
   </data>
   <data name="DeleteAccountLink" xml:space="preserve">
     <value>Mijn account verwijderen</value>
@@ -2229,8 +2229,14 @@
   <data name="HistorySetting" xml:space="preserve">
     <value>Toon receptgeschiedenis</value>
   </data>
+  <data name="DeleteFactHistory" xml:space="preserve">
+    <value>De oudere versies van je recepten worden verwijderd, ook van de gepubliceerde.</value>
+  </data>
+  <data name="HistoryVersionGone" xml:space="preserve">
+    <value>Deze versie wordt niet meer bewaard.</value>
+  </data>
   <data name="HistorySettingHelp" xml:space="preserve">
-    <value>Bij je eigen recepten staat dan Geschiedenis in het menu Meer. Oude versies worden altijd bewaard.</value>
+    <value>Bij je eigen recepten staat dan Geschiedenis in het menu Meer. De nieuwste 20 versies van een recept worden bewaard, ook als dit uit staat.</value>
   </data>
   <data name="HistoryIntro" xml:space="preserve">
     <value>Elke rij is het recept zoals het was na een middag of avond bewerken.</value>

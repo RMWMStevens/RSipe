@@ -22,6 +22,8 @@ block-beta
 | Editor page 1 (new or saved recipe) | the recipe, or the start screen for a recipe never saved; for an unsaved [copy](copy-a-recipe.md), the original | New recipe or Edit recipe, and at the end the Import button (new recipe) or the round bin button that deletes the recipe (saved recipe) |
 | Editor page 2 | page 1 | Ingredients |
 | Editor page 3 | page 2 | Steps |
+| [History](recipe-history.md) | the recipe | History |
+| A version in the history | History | none: the version's name is under the row |
 | Delete account | Account | Delete your account? |
 | Start times | Recipes (the start screen) | the page's title |
 | Not found | Recipes (the start screen) | none: the title is under the row, with an icon and a "Go to the recipes" button |
@@ -92,6 +94,6 @@ Which pages block a pull down from the top (it reloads the page in Chrome on And
 - `src/RSipe.Client/Components/BackLink.razor`, `src/RSipe.Client/Components/GoButton.razor`, `src/RSipe.Client/Components/RecipeTopRow.razor`, `src/RSipe.Client/Components/Loading.razor`, `src/RSipe.Client/Components/LoadState.razor`, `src/RSipe.Client/Components/SignedOutNotice.razor`, `src/RSipe.Client/Components/EmptyState.razor`
 - `src/RSipe.Client/Layout/AppTitle.razor`, `src/RSipe.Client/Layout/MainLayout.razor`, `src/RSipe.Client/wwwroot/index.html`
 - `src/RSipe.Client/wwwroot/css/page-top-and-buttons.css` (`.back-link`, `.page-top`, `.page-top-action`, `.loading`), `src/RSipe.Client/wwwroot/css/app.css` (`.app-title`, `.app-mark`), `src/RSipe.Client/wwwroot/css/navigation.css` (the row that stays in view) and `src/RSipe.Client/wwwroot/css/step-timers-and-cooking-mode.css` (the pull-to-refresh rule next to `html:has(.cook)`)
-- `src/RSipe.Client/Pages/About.razor`, `AccountPage.razor`, `ContributedVariationPage.razor`, `CookingPage.razor` (with `CookingPage.Loading.cs`), `DeleteAccount.razor`, `FindPage.razor`, `FoodRulesPage.razor`, `GroupPage.razor`, `GroupsPage.razor`, `ImportJobPage.razor`, `ImportPage.razor`, `IngredientsPage.razor`, `NotFound.razor`, `People.razor`, `RecipeList.razor`, `RecipePage.razor` (with `RecipePage.State.cs`, `.Variations.cs` and `.Actions.cs`), `SettingsPage.razor`, `ShoppingPage.razor`, `StartTimes.razor`, `SwapsPage.razor`, `WeekPage.razor`; `src/RSipe.Client/Scanning/ScanPage.razor` and `ProductPage.razor`
+- `src/RSipe.Client/Pages/About.razor`, `AccountPage.razor`, `ContributedVariationPage.razor`, `CookingPage.razor` (with `CookingPage.Loading.cs`), `DeleteAccount.razor`, `FindPage.razor`, `FoodRulesPage.razor`, `GroupPage.razor`, `GroupsPage.razor`, `ImportJobPage.razor`, `ImportPage.razor`, `IngredientsPage.razor`, `NotFound.razor`, `People.razor`, `RecipeHistoryPage.razor`, `RecipeList.razor`, `RecipePage.razor` (with `RecipePage.State.cs`, `.Variations.cs` and `.Actions.cs`), `RecipeVersionPage.razor`, `SettingsPage.razor`, `ShoppingPage.razor`, `StartTimes.razor`, `SwapsPage.razor`, `WeekPage.razor`; `src/RSipe.Client/Scanning/ScanPage.razor` and `ProductPage.razor`
 - `src/RSipe.Client/Pages/Editor/EditBasics.razor`, `EditIngredients.razor`, `EditSteps.razor`
 - `tests/RSipe.App.Tests/ThemeTests.cs` (the contrast of the edge and the text), `tests/RSipe.App.Tests/UiTextTests.cs` (the status regions, the words of the back and form buttons)

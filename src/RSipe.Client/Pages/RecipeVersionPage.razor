@@ -15,7 +15,14 @@
 </div>
 
 <OfflineGate OnBack="LoadAsync">
-    @if (_version is null)
+    @if (_outcome == ApiOutcome.NotFound)
+    {
+        @* The limit of versions can drop one that is still linked: the recipe itself may well be there. *@
+        <EmptyState MessageIsTitle="true" Icon="@EmptyState.SearchIcon" Message="@Text["HistoryVersionGone"]">
+            <a class="button button-primary" href="recipes/@Id/history">@Text["History"]</a>
+        </EmptyState>
+    }
+    else if (_version is null)
     {
         <LoadState Outcome="_outcome" OnRetry="LoadAsync" />
     }
@@ -71,6 +78,9 @@
     private async Task LoadAsync()
     {
         _outcome = null;
+        // What an earlier restore said is about the version as it was loaded then.
+        _message = null;
+        _rules = [];
         StateHasChanged();
         var result = await Recipes.RevisionAsync(Id, RevisionId);
         _outcome = result.Outcome;
@@ -101,8 +111,12 @@
                 break;
             case ApiOutcome.Conflict:
                 // The recipe changed since this page loaded: the version loads again, against the recipe of now.
+                // With nothing left to restore (the lost answer of this very restore), there is nothing to tap again.
                 await LoadAsync();
-                _message = "HistoryRestoreStale";
+                if (_version is { } fresh && !HistoryText.IsSame(fresh.Diff))
+                {
+                    _message = "HistoryRestoreStale";
+                }
                 break;
             case ApiOutcome.SignedOut or ApiOutcome.Forbidden or ApiOutcome.NotFound:
                 _version = null;

@@ -124,14 +124,19 @@ public sealed class RecipeHistoryRestoreTests : RecipeHistoryApiBase
         var typo = await _app.AddIngredientAsync(null, "lovaje");
         var lovage = await _app.AddIngredientAsync("lavas", "lovage", verified: true);
         var line = new RecipeIngredientSave(1m, Unit.Piece, null, "lovaje", "en", null, null, false);
-        var recipe = await CreateAsync(_mia, Satay() with { Ingredients = [line], Steps = [] });
+        var first = Satay() with { Ingredients = [line], Steps = [new RecipeStep("Add the lovaje.", null, false)] };
+        var recipe = await CreateAsync(_mia, first);
         NextRound();
-        await SaveAsync(recipe.Id, Satay() with { Steps = [] });
+        await SaveAsync(recipe.Id, first with { Name = "Soup" });
         Assert.Equal(HttpStatusCode.NoContent, (await admin.RemoveAsync(typo, lovage)).StatusCode);
         var version = Assert.Single(await HistoryAsync(recipe.Id));
 
-        // The version still reads with the name it had.
-        Assert.Equal("lovaje", Assert.Single((await RevisionAsync(recipe.Id, version.Id)).Recipe.Ingredients).Ingredient.NameEn);
+        // The version still reads with the name it had, and the replacement alone is no difference.
+        var read = await RevisionAsync(recipe.Id, version.Id);
+        Assert.Equal("lovaje", Assert.Single(read.Recipe.Ingredients).Ingredient.NameEn);
+        Assert.Equal(0, version.Diff.Ingredients);
+        Assert.Equal(0, read.Diff.Ingredients);
+        Assert.Equal(0, version.Diff.Steps);
         var restored = await RestoreAsync(recipe.Id, version.Id);
 
         Assert.Equal(lovage, Assert.Single(restored.Ingredients).Ingredient.Id);

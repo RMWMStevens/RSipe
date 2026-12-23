@@ -60,7 +60,7 @@ The form of a contributed variation (`ContributedVariationPage`) is one entry on
 
 ## A restored version
 
-The [recipe history](recipe-history.md) is two entries on the recipe: History, then a version. After a restore the recipe is shown in their place: `LeaveVersionAsync` goes back one entry when the entry before is that History page, then goes back to the recipe, or replaces the entry with it. So Back from the recipe does not show the history again.
+The [recipe history](recipe-history.md) is two entries on the recipe: History, then a version. After a restore the recipe is shown in their place: `LeaveVersionAsync` goes back one entry when the entry before is that History page, then goes back to the recipe page when that is before it (also one with a query, such as `?variation=`), or replaces the entry with the recipe. So Back from the recipe does not show the history again.
 
 ## Import
 

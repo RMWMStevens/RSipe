@@ -418,7 +418,7 @@
     <value>Delete your account</value>
   </data>
   <data name="DeleteAccountText" xml:space="preserve">
-    <value>This removes your name and email address from RSipe and signs you out everywhere. Your published recipes and the variations you added stay, with "former member" as the author. Your drafts, food rules, pins, notes, week plan, the record of recipes you opened and your group memberships are deleted.</value>
+    <value>This removes your name and email address from RSipe and signs you out everywhere. Your published recipes and the variations you added stay, with "former member" as the author. Your drafts, food rules, pins, notes, week plan, the record of recipes you opened, the older versions of your recipes and your group memberships are deleted.</value>
   </data>
   <data name="DeleteAccountLink" xml:space="preserve">
     <value>Delete my account</value>
@@ -2229,8 +2229,14 @@
   <data name="HistorySetting" xml:space="preserve">
     <value>Show recipe history</value>
   </data>
+  <data name="DeleteFactHistory" xml:space="preserve">
+    <value>The older versions of your recipes are deleted, also of the published ones.</value>
+  </data>
+  <data name="HistoryVersionGone" xml:space="preserve">
+    <value>This version is no longer kept.</value>
+  </data>
   <data name="HistorySettingHelp" xml:space="preserve">
-    <value>Your own recipes then have History in their More menu. Old versions are always kept.</value>
+    <value>Your own recipes then have History in their More menu. The newest 20 versions of a recipe are kept, also with this off.</value>
   </data>
   <data name="HistoryIntro" xml:space="preserve">
     <value>Each row is the recipe as it was after an afternoon or evening of editing.</value>

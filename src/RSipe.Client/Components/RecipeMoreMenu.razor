@@ -4,8 +4,9 @@
 @inject IStringLocalizer<Strings> Text
 
 @* The More button of the recipe page's top row, and the menu it opens: Share (a published recipe only), Print, Pin
-   or Unpin, and History (the author's recipe, with the switch on the Settings page).A disclosure, not an ARIA menu: a button with aria-expanded and a list of buttons, so Tab moves through the
-   rows. The menu is the sort menu's popover (.popup-menu, .menu-backdrop). The open, close, focus and Back code is in
+   or Unpin, and History (the author's recipe, with the switch on the Settings page).
+   A disclosure, not an ARIA menu: a button with aria-expanded and a list of rows, so Tab moves through them. The menu
+   is the sort menu's popover (.popup-menu, .menu-backdrop). The open, close, focus and Back code is in
    PopupMenuBase: while the menu is open it has its own history entry, so the phone's Back button closes it. *@
 
 <div class="more" tabindex="-1" @onfocusin="OnFocusIn" @onfocusout="OnFocusOutAsync" @onkeydown="OnKeyDown">

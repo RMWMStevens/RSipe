@@ -47,7 +47,9 @@ sequenceDiagram
     end
 ```
 
-The photos of now stay. A version with another source drops the box photo, as a save does. An ingredient of the version that no recipe uses any more comes back by the name the version kept, and one that the admin replaced comes back as its replacement.
+The photos of now stay. A version with another source drops the box photo, as a save does. An ingredient of the version that no recipe uses any more comes back by the name the version kept, and one that the admin replaced comes back as its replacement. The differences count a replacement as the same ingredient, so it alone does not offer a restore.
+
+After a restore the history goes from the browser's way back ([history after a save](history-after-a-save.md#a-restored-version)).
 
 ## Calls
 
@@ -61,7 +63,7 @@ Only the author: another member gets 403 for a published recipe and 404 for a dr
 
 ## Data
 
-The table `RecipeRevisions` (`Id`, `RecipeId`, `SavedAt`, `Json`) holds one JSON text per version: the recipe in the shape of a save, and the names of its ingredients. A new optional field of a save needs no migration. The migration `AddRecipeHistory` adds the table and the nullable column `Recipes.ContentChangedAt`. The release before it does not set the column, so after a [rollback](../migrations.md) a version can be kept sooner than 3 hours.
+The table `RecipeRevisions` (`Id`, `RecipeId`, `SavedAt`, `Json`) holds one JSON text per version: the recipe in the shape of a save, and the names of its ingredients. A new optional field of a save needs no migration. The migration `AddRecipeHistory` adds the table and the nullable column `Recipes.ContentChangedAt`. The release before it does not set the column, so after a [rollback](../migrations.md) a version can be kept sooner than 3 hours. It also does not know the table: a member who leaves while it runs keeps the versions of their published recipes in the database.
 
 The differences (`RecipeDiff` in `RSipe.Lib`) compare two saves: the fields, and per ingredient line, step and variation whether the other side has an equal one. One edited line counts once. Another order is named only when nothing else differs.
 

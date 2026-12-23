@@ -116,7 +116,7 @@ public sealed partial class RecipeOrchestrator
             // Read from the recipe before the save replaces what it says.
             if (keepNow || now - recipe.ContentChangedAt >= RevisionPause)
             {
-                await KeepRevisionAsync(recipe, cancellationToken);
+                await KeepRevisionAsync(recipe, recipe.ContentChangedAt.Value, cancellationToken);
             }
             recipe.ContentChangedAt = now;
         }

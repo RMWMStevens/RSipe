@@ -113,16 +113,29 @@ public static class NavigationHistory
 
     /// <summary>
     /// Leaves a version of the history after its restore and shows the recipe: the history page goes too, so Back on the
-    /// recipe does not show it. Without that entry before this one, the recipe takes the place of this entry.
+    /// recipe does not show it. It goes back to the recipe page, also one opened with a query (a picked variation). Without
+    /// that page before them, the recipe takes the place of this entry.
     /// </summary>
-    public static async Task LeaveVersionAsync(this NavigationManager navigation, int recipeId)
+    public static Task LeaveVersionAsync(this NavigationManager navigation, int recipeId) =>
+        navigation.LeaveVersionAsync(recipeId, BrowserHistory.Previous, BrowserHistory.Back, BrowserHistory.GoAndWaitAsync);
+
+    /// <summary>The rule of <see cref="LeaveVersionAsync(NavigationManager, int)"/>, with the browser's history passed in.</summary>
+    public static async Task LeaveVersionAsync(
+        this NavigationManager navigation, int recipeId, Func<string?> previous, Action back, Func<int, Task<bool>> goAndWait)
     {
-        if (WithoutQuery(BrowserHistory.Previous()) == Absolute(navigation, $"recipes/{recipeId}/history"))
+        var recipe = $"recipes/{recipeId}";
+        if (WithoutQuery(previous()) == Absolute(navigation, $"{recipe}/history"))
         {
-            await BrowserHistory.GoAndWaitAsync(-1);
+            await goAndWait(-1);
         }
 
-        navigation.BackOrReplace($"recipes/{recipeId}");
+        if (WithoutQuery(previous()) == Absolute(navigation, recipe))
+        {
+            back();
+            return;
+        }
+
+        navigation.NavigateTo(recipe, replace: true);
     }
 
     private static string Absolute(NavigationManager navigation, string address) => navigation.ToAbsoluteUri(address).AbsoluteUri.Split('#')[0];

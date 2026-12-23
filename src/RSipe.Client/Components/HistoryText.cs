@@ -23,9 +23,8 @@ public static class HistoryText
     ];
 
     /// <summary>"Sun 20 Dec, 21:14" on the device's clock, for a moment given in UTC.</summary>
-    public static string When(DateTime utc) => When(BrowserToday.DayAt(utc), BrowserToday.TimeAt(utc));
-
-    public static string When(DateOnly day, TimeOnly time) => $"{WeekText.ShortDay(day)}, {time.ToString("HH:mm", CultureInfo.InvariantCulture)}";
+    public static string When(DateTime utc) =>
+        $"{WeekText.ShortDay(BrowserToday.DayAt(utc))}, {BrowserToday.TimeAt(utc).ToString("HH:mm", CultureInfo.InvariantCulture)}";
 
     /// <summary>"Different from now: name, 2 ingredients, 1 step", or "Same as now".</summary>
     public static string Differences(IStringLocalizer<Strings> text, RecipeDiff diff)

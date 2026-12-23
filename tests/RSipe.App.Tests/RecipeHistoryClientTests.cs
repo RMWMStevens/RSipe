@@ -1,4 +1,6 @@
+using Microsoft.AspNetCore.Components;
 using RSipe.App.Tests.Support;
+using RSipe.Client.Components;
 using RSipe.Client.Services;
 using RSipe.Lib.Recipes;
 
@@ -9,7 +11,7 @@ public sealed class RecipeHistoryClientTests
 {
     private static readonly string Client = Path.Combine(Repository.Root(), "src", "RSipe.Client");
 
-    private static string File_(params string[] path) => File.ReadAllText(Path.Combine([Client, .. path]));
+    private static string Read(params string[] path) => File.ReadAllText(Path.Combine([Client, .. path]));
 
     [Fact]
     public void Switch_IsOffUntilTurnedOn_AndKeptOnTheDevice()
@@ -48,20 +50,87 @@ public sealed class RecipeHistoryClientTests
     [Fact]
     public void MoreMenu_HasHistoryAfterPin_AndItIsOffWhileOffline()
     {
-        var menu = File_("Components", "RecipeMoreMenu.razor");
+        var menu = Read("Components", "RecipeMoreMenu.razor");
 
         var pin = menu.IndexOf("Pinned ? \"Unpin\" : \"Pin\"", StringComparison.Ordinal);
         var history = menu.IndexOf("Text[\"History\"]", StringComparison.Ordinal);
         Assert.True(pin > 0 && history > pin, "History comes after Pin.");
         Assert.Contains("<a class=\"more-row\" href=\"@HistoryAddress\" aria-disabled=\"@(Api.IsUnreachable ? \"true\" : null)\"", menu, StringComparison.Ordinal);
-        Assert.Contains("History.Offers(recipe, Device.Find(recipe.Id))", File_("Components", "RecipeTopRow.razor"), StringComparison.Ordinal);
+        Assert.Contains("History.Offers(recipe, Device.Find(recipe.Id))", Read("Components", "RecipeTopRow.razor"), StringComparison.Ordinal);
     }
 
     [Fact]
     public void Settings_HasTheSwitch()
     {
-        var page = File_("Pages", "SettingsPage.razor");
+        var page = Read("Pages", "SettingsPage.razor");
 
         Assert.Contains("role=\"switch\" aria-labelledby=\"history-title\" aria-describedby=\"history-help\" checked=\"@History.Shown\"", page, StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public void Differences_NameTheFieldsAndCountTheRest_AndSameAsNowHasNothingToRestore()
+    {
+        var words = new EnglishWords();
+        var same = new RecipeDiff(RecipeDiffFields.None, 0, 0, 0, [], [], []);
+        var changed = new RecipeDiff(RecipeDiffFields.Name | RecipeDiffFields.StepOrder, 2, 1, 0, [], [], []);
+
+        Assert.Equal("Same as now", HistoryText.Differences(words, same));
+        Assert.Equal("Different from now: name, 2 ingredients, 1 step, order of the steps", HistoryText.Differences(words, changed));
+        Assert.True(HistoryText.IsSame(same));
+        Assert.False(HistoryText.IsSame(changed));
+        Assert.False(HistoryText.IsSame(same with { Variations = 1 }));
+    }
+
+    [Fact]
+    public void RestoredNotice_IsReadOnce_AndOnlyByItsRecipe()
+    {
+        var notice = new RestoredNotice();
+        var saved = new DateTime(2026, 12, 20, 21, 14, 0, DateTimeKind.Utc);
+
+        notice.Set(3, saved);
+        Assert.Equal(saved, notice.Take(3));
+        Assert.Null(notice.Take(3));
+
+        notice.Set(3, saved);
+        Assert.Null(notice.Take(4));
+        Assert.Null(notice.Take(3));
+    }
+
+    [Theory]
+    // The history, then the recipe page: back past both.
+    [InlineData("http://localhost/app/recipes/3/history", "http://localhost/app/recipes/3", "go -1", "back")]
+    // The recipe page was open with a variation picked.
+    [InlineData("http://localhost/app/recipes/3/history", "http://localhost/app/recipes/3?variation=2", "go -1", "back")]
+    // The history opened by its address.
+    [InlineData("http://localhost/app/recipes/3/history", null, "go -1", "replace recipes/3")]
+    // The version opened by its address.
+    [InlineData(null, null, "replace recipes/3")]
+    public async Task LeaveVersion_GivenTheEntriesBefore_LeavesNoHistoryBehindTheRecipe(string? first, string? second, params string[] expected)
+    {
+        var moves = new List<string>();
+        var previous = first;
+
+        await new FakeNavigation(moves).LeaveVersionAsync(3, () => previous, () => moves.Add("back"), delta =>
+        {
+            moves.Add($"go {delta}");
+            previous = second;
+            return Task.FromResult(true);
+        });
+
+        Assert.Equal(expected, moves);
+    }
+
+    private sealed class FakeNavigation : NavigationManager
+    {
+        private readonly List<string> _moves;
+
+        public FakeNavigation(List<string> moves)
+        {
+            _moves = moves;
+            Initialize("http://localhost/app/", "http://localhost/app/recipes/3/history/1");
+        }
+
+        protected override void NavigateToCore(string uri, NavigationOptions options) =>
+            _moves.Add($"{(options.ReplaceHistoryEntry ? "replace" : "push")} {uri}");
     }
 }
