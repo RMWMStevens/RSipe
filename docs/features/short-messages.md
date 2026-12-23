@@ -1,0 +1,45 @@
+# Short messages
+
+What says that something worked shows for a few seconds in one place at the bottom of the window, so it does not push the page. It is a dark bar on a light page and a light bar on a dark page ([record 1](../decisions/20261222-short-messages.md#1-how-does-a-short-message-look)).
+
+```mermaid
+flowchart LR
+    page["A page: Messages.Show"] --> store["ShortMessages<br/>one message"]
+    store --> bar["ShortMessageBar<br/>above the timers bar and the bottom bar"]
+    bar -->|"8 s with a button, 4 s without"| gone["gone"]
+    bar -->|"button"| action["Open or Undo, then gone"]
+```
+
+## The rules
+
+- **One at a time.** A new message takes the old one's place, with its own time.
+- **It goes by itself** after 8 seconds with a button and 4 without. It stays while the button has the focus or the pointer is on it.
+- **It stays across pages,** so an Undo still works after a tap on another page. It goes at sign-out.
+- **It is not printed.** It lies over the content, above the timers bar and the bottom bar, and at the bottom of the window where neither shows, also on a short page. In [cooking mode](cooking-mode.md) it takes its own room, so it covers no button.
+- **A screen reader hears it once:** the `role="status"` region is always in the page, and each message is a new element in it. The button is described by the text.
+- **Focus.** A focused element scrolls clear of the message. When the button goes, the focus goes to the element the message names (`ShortMessage.FocusNext`), else the page title.
+
+## What shows there
+
+| Where | Message | Button |
+|---|---|---|
+| Recipe page: "Add to shopping list" | On your shopping list, changed, or already on it | Open |
+| Recipe page: "Add to week plan" | What was added | Open |
+| Recipe page: "Add to my recipes" | Added or removed | |
+| Week page: add to the shopping list | How many recipes, and the days | Open |
+| Shopping list: remove a recipe | "{name} removed." | Undo |
+| Shopping list: "Copy" | "List copied." | |
+| Group, Groups and People pages | Added, removed, invited, accepted, declined, default group, request deleted | |
+
+**Stays in the page:** an error, a full shopping list, "Not added: …", "Nothing is planned for …", and any other text the member must act on. Texts that only a screen reader gets ("Name saved.", a person removed) stay where they were.
+
+## Undo on the shopping list
+
+`ShoppingList.Remove` returns what it took: the pick, its place and, after the last recipe, the moved staples. `Restore` puts them back. It does nothing when the recipe was added again meanwhile, and nothing when the list holds 20 recipes by then ([record 2](../decisions/20261222-short-messages.md#2-does-a-message-offer-undo-after-a-removal)). `ShoppingStore.Restored` makes an open list page show the recipe.
+
+## Files
+
+- `src/RSipe.Client/Services/ShortMessages.cs`, `src/RSipe.Client/Layout/ShortMessageBar.razor`, `src/RSipe.Client/Layout/MainLayout.razor`
+- `src/RSipe.Client/wwwroot/css/navigation.css` (place and colours), `motion.css` (it rises in), `print.css`
+- `src/RSipe.Lib/Shopping/ShoppingList.cs`, `ShoppingRemoved.cs`, `src/RSipe.Client/Services/ShoppingStore.cs`
+- Tests: `tests/RSipe.App.Tests/ShortMessagesTests.cs`, `ShoppingStoreTests.cs`, `tests/RSipe.Lib.Tests/Shopping/ShoppingListTests.cs`

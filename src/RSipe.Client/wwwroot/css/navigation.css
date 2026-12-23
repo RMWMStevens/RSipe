@@ -84,10 +84,12 @@
         min-height: 100dvh;
     }
 
-    #app:has(.message) .app-main {
+    /* content-box, also with a timers bar: with border-box the padding would come out of the max width, and the content would
+       narrow when the message or the bar comes. */
+    #app:has(.message, .timer-bar) .app-main:not(:has(> .cook)) {
         flex: 1 0 auto;
-        box-sizing: border-box;
-        width: 100%;
+        box-sizing: content-box;
+        width: calc(100% - 2rem);
     }
 
     /* Cooking mode: the message takes its own room, so it covers no button. */
