@@ -5,15 +5,22 @@ namespace RSipe.Lib.Tests.Recipes;
 public sealed class RecipeRatingRulesTests
 {
     [Theory]
-    [InlineData(new[] { 5, 4, 4 }, 4.3)]
-    [InlineData(new[] { 5, 4 }, 4.5)]
-    [InlineData(new[] { 3, 3, 3 }, 3.0)]
-    public void Average_RoundsToOneDecimal(int[] values, double expected) =>
-        Assert.Equal(expected, RecipeRatingRules.Average(values));
+    [InlineData(13, 3, 4.3)]
+    [InlineData(9, 2, 4.5)]
+    [InlineData(9, 3, 3.0)]
+    public void Average_RoundsToOneDecimal(int sum, int count, double expected) =>
+        Assert.Equal(expected, RecipeRatingRules.Average(sum, count));
 
     [Fact]
     public void Average_NoValues_IsNull() =>
-        Assert.Null(RecipeRatingRules.Average([]));
+        Assert.Null(RecipeRatingRules.Average(0, 0));
+
+    [Fact]
+    public void Average_OfARow_LeavesOutTheEmptyOnes()
+    {
+        Assert.Equal(4.5, RecipeRatingRules.Average([5, null, 4]));
+        Assert.Null(RecipeRatingRules.Average([null, null]));
+    }
 
     [Fact]
     public void Average_AHalfRoundsUp() =>
@@ -47,12 +54,16 @@ public sealed class RecipeRatingRulesTests
         Assert.Equal((RecipeRatingRules.ContributedVariationField, RecipeRule.UnknownValue), (error.Field, error.Rule));
     }
 
-    [Fact]
-    public void Check_AnAuthorVariationNameTooLong_NamesTheRow()
+    [Theory]
+    [InlineData(0, null, RecipeRatingRules.TimeRightField)]
+    [InlineData(6, null, RecipeRatingRules.TimeRightField)]
+    [InlineData(null, 0, RecipeRatingRules.EaseField)]
+    [InlineData(null, 6, RecipeRatingRules.EaseField)]
+    public void Check_TimeRightAndEaseOutsideOneToFive_NameTheRow(int? timeRight, int? ease, string field)
     {
-        var error = Assert.Single(RecipeRatingRules.Check(new RecipeRatingSave(4, AuthorVariationName: new string('a', RecipeRules.VariationNameMax + 1))));
+        var error = Assert.Single(RecipeRatingRules.Check(new RecipeRatingSave(4, TimeRight: timeRight, Ease: ease)));
 
-        Assert.Equal((RecipeRatingRules.AuthorVariationField, RecipeRule.TooLong), (error.Field, error.Rule));
+        Assert.Equal((field, RecipeRule.OutOfRange), (error.Field, error.Rule));
     }
 
     [Fact]

@@ -55,19 +55,14 @@ public static class RecipeRatingRules
             errors.Add(new(ContributedVariationField, RecipeRule.UnknownValue));
         }
 
-        if (save.AuthorVariationName is { Length: > RecipeRules.VariationNameMax })
-        {
-            errors.Add(new(AuthorVariationField, RecipeRule.TooLong));
-        }
-
         return errors;
     }
 
-    /// <summary>The average of the values, with one decimal, or <see langword="null"/> for none.</summary>
-    public static double? Average(IEnumerable<int> values)
+    /// <summary>The average of the values that are filled, with one decimal, or <see langword="null"/> for none.</summary>
+    public static double? Average(IEnumerable<int?> values)
     {
-        var list = values as IReadOnlyCollection<int> ?? values.ToList();
-        return Average(list.Sum(), list.Count);
+        var filled = values.OfType<int>().ToList();
+        return Average(filled.Sum(), filled.Count);
     }
 
     /// <summary>The average of <paramref name="sum"/> over <paramref name="count"/> values, with one decimal, or <see langword="null"/> for none.</summary>

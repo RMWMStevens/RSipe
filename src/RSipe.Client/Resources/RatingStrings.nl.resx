@@ -25,7 +25,7 @@
     <value>{0} beoordelingen</value>
   </data>
   <data name="LineNew" xml:space="preserve">
-    <value>dit recept. Open de beoordelingen</value>
+    <value>van dit recept. Open de beoordelingen</value>
   </data>
   <data name="OpenRatings" xml:space="preserve">
     <value>Open de beoordelingen</value>
@@ -55,7 +55,7 @@
     <value>Geweldig</value>
   </data>
   <data name="WayOff" xml:space="preserve">
-    <value>Er naast</value>
+    <value>Ernaast</value>
   </data>
   <data name="SpotOn" xml:space="preserve">
     <value>Precies goed</value>
@@ -86,6 +86,12 @@
   </data>
   <data name="SaidRemoved" xml:space="preserve">
     <value>Je beoordeling is verwijderd.</value>
+  </data>
+  <data name="NotBack" xml:space="preserve">
+    <value>Je beoordeling is niet teruggezet.</value>
+  </data>
+  <data name="RecipeChanged" xml:space="preserve">
+    <value>Het recept is veranderd. Open het opnieuw en beoordeel het dan.</value>
   </data>
   <data name="SaveFailed" xml:space="preserve">
     <value>De beoordeling is niet opgeslagen. Probeer het opnieuw.</value>

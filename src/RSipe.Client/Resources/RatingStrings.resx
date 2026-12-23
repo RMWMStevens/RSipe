@@ -87,6 +87,12 @@
   <data name="SaidRemoved" xml:space="preserve">
     <value>Your rating is removed.</value>
   </data>
+  <data name="NotBack" xml:space="preserve">
+    <value>Your rating was not put back.</value>
+  </data>
+  <data name="RecipeChanged" xml:space="preserve">
+    <value>The recipe has changed. Open it again, then rate it.</value>
+  </data>
   <data name="SaveFailed" xml:space="preserve">
     <value>The rating was not saved. Try again.</value>
   </data>

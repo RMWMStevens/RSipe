@@ -26,6 +26,7 @@ flowchart LR
 | Recipe page: "Add to shopping list" | On your shopping list, changed, or already on it | Open |
 | Recipe page: "Add to week plan" | What was added | Open |
 | Recipe page: "Add to my recipes" | Added or removed | |
+| Recipe page: the [rating](ratings.md) sheet | "Your rating is saved." or "Your rating is removed." | Undo after a removal |
 | Week page: add to the shopping list | How many recipes, and the days | Open |
 | Week page: "+" on a day | What was added | |
 | Week page: "Remove meal" | "{name} removed." | Undo (not when the recipe is not available) |
@@ -42,8 +43,11 @@ flowchart LR
 
 **Shopping list.** `ShoppingList.Remove` returns what it took: the pick, its place and, after the last recipe, the moved staples. `Restore` puts them back. It does nothing when the recipe was added again meanwhile, and nothing when the list holds 20 recipes by then ([record 2](../decisions/20261222-short-messages.md#2-does-a-message-offer-undo-after-a-removal)). `ShoppingStore.Restored` makes an open list page show the recipe.
 
+**Ratings.** Undo saves the removed stars again ([Ratings](ratings.md#what-the-user-sees)). When the call fails, the message says "Your rating was not put back." with "Try again".
+
 ## Files
 
+- `src/RSipe.Client/Components/RecipeRatingSection.razor`
 - `src/RSipe.Client/Services/ShortMessages.cs`, `src/RSipe.Client/Layout/ShortMessageBar.razor`, `src/RSipe.Client/Layout/MainLayout.razor`
 - `src/RSipe.Client/Services/AccountStore.cs` (clears it), `tests/RSipe.App.Tests/SessionEndTests.cs`
 - `src/RSipe.Client/wwwroot/css/navigation.css` (place and colours), `motion.css` (it rises in), `print.css`

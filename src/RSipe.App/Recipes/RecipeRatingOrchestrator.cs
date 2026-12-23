@@ -30,11 +30,11 @@ public sealed class RecipeRatingOrchestrator(RSipeDbContext database, TimeProvid
         var groupmates = (await GroupmateIds.Of(database, me).ToListAsync(cancellationToken)).ToHashSet();
         var others = rows.Where(row => row.UserId != me && groupmates.Contains(row.UserId)).OrderByName(row => row.DisplayName, row => row.UserId);
         return new RecipeRatingsView(
-            RecipeRatingRules.Average(rows.Select(row => row.WouldMakeAgain))!.Value,
+            RecipeRatingRules.Average(rows.Sum(row => row.WouldMakeAgain), rows.Count)!.Value,
             rows.Count,
-            RecipeRatingRules.Average(rows.Where(row => row.Taste is not null).Select(row => row.Taste!.Value)),
-            RecipeRatingRules.Average(rows.Where(row => row.TimeRight is not null).Select(row => row.TimeRight!.Value)),
-            RecipeRatingRules.Average(rows.Where(row => row.Ease is not null).Select(row => row.Ease!.Value)),
+            RecipeRatingRules.Average(rows.Select(row => row.Taste)),
+            RecipeRatingRules.Average(rows.Select(row => row.TimeRight)),
+            RecipeRatingRules.Average(rows.Select(row => row.Ease)),
             [
                 .. rows.Where(row => row.UserId == me)
                     .Concat(others)

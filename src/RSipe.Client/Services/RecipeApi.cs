@@ -105,8 +105,7 @@ public sealed class RecipeApi(HttpClient http, ILogger<RecipeApi> logger, Recipe
     /// <summary>Removes the member's own rating. Ok carries the ratings the member reads on the recipe now; when none are
     /// left the server answers 204 and Ok carries null.</summary>
     public Task<ApiResult<RecipeRatingsView>> DeleteRatingAsync(int id) =>
-        ChangeAsync(id, SendAsync(() => http.DeleteAsync(RecipePaths.Rating(id)), RSipeJsonContext.Default.RecipeRatingsView,
-            readNoContent: () => Task.FromResult(new ApiResult<RecipeRatingsView>(ApiOutcome.Ok, null, []))));
+        ChangeAsync(id, SendAsync(() => http.DeleteAsync(RecipePaths.Rating(id)), RSipeJsonContext.Default.RecipeRatingsView, noContentIsOk: true));
 
     /// <summary>The translated texts of the recipe that read in <paramref name="language"/>, for the correction page.</summary>
     public Task<ApiResult<TranslationCorrectionPage>> GetTranslationAsync(int id, string language) =>
@@ -235,7 +234,7 @@ public sealed class RecipeApi(HttpClient http, ILogger<RecipeApi> logger, Recipe
         }
     }
 
-    // typeInfo null: the answer has no body, and Ok carries true. readNoContent says what a 204 carries, when a call can answer one.
-    private Task<ApiResult<T>> SendAsync<T>(Func<Task<HttpResponseMessage>> send, JsonTypeInfo<T>? typeInfo, Func<Task<ApiResult<T>>>? readNoContent = null) =>
-        ApiCall.SendAsync(send, typeInfo, async response => new ApiResult<T>(ApiOutcome.Invalid, default, await ApiCall.ReadErrorsAsync(response)), logger, status, readNoContent: readNoContent);
+    // typeInfo null: the answer has no body, and Ok carries true. noContentIsOk: a 204 is Ok with no value.
+    private Task<ApiResult<T>> SendAsync<T>(Func<Task<HttpResponseMessage>> send, JsonTypeInfo<T>? typeInfo, bool noContentIsOk = false) =>
+        ApiCall.SendAsync(send, typeInfo, async response => new ApiResult<T>(ApiOutcome.Invalid, default, await ApiCall.ReadErrorsAsync(response)), logger, status, noContentIsOk: noContentIsOk);
 }

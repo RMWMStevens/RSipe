@@ -76,9 +76,6 @@ public sealed partial class RecipeOrchestrator
             {
                 // The recipe's ingredients that someone eating doesn't like, as written; counted below.
                 Disliked = r.Ingredients.Where(line => disliked.Contains(line.IngredientId)).Select(line => line.IngredientId).ToList(),
-                // Over all members' ratings; averaged below.
-                r.RatingCount,
-                r.RatingSum,
                 Summary = new RecipeSummary(
                 r.Id,
                 r.Name,
@@ -104,15 +101,15 @@ public sealed partial class RecipeOrchestrator
                 marked && r.Ingredients.AsQueryable().Any(breaks) && !r.Ingredients.AsQueryable().Any(stuck),
                 // The dislikes are counted below; an expression tree takes no named arguments.
                 0,
-                r.Seasons),
+                r.Seasons,
+                // Over all members' ratings.
+                RecipeRatingRules.Average(r.RatingSum, r.RatingCount),
+                r.RatingCount,
+                0),
             }).ToArrayAsync(cancellationToken);
         RecipeSummary[] list =
         [
-            .. rows.Select(row =>
-            {
-                var summary = row.Disliked.Count == 0 ? row.Summary : row.Summary with { Dislikes = DislikeCount.Of(row.Disliked, rules.Dislikers) };
-                return row.RatingCount == 0 ? summary : summary with { RatingAverage = RecipeRatingRules.Average(row.RatingSum, row.RatingCount), RatingCount = row.RatingCount };
-            }),
+            .. rows.Select(row => row.Disliked.Count == 0 ? row.Summary : row.Summary with { Dislikes = DislikeCount.Of(row.Disliked, rules.Dislikers) }),
         ];
         var noteStamps = await PersonalNoteOrchestrator.StampsAsync(database, me, cancellationToken);
         if (noteStamps.Count > 0)

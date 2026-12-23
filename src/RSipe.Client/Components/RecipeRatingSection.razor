@@ -26,7 +26,7 @@
     }
     else
     {
-        <StarIcon Size="18" Filled="true" />
+        <StarIcon Size="18" />
         @Words["Rate"]
         <span class="visually-hidden">@(" ")@Words["LineNew"]</span>
     }
@@ -42,7 +42,7 @@
                     <fieldset class="star-row">
                         <legend>
                             <b>@row.Name</b>
-                            @if (row.Average is { } average || row.Others is not null)
+                            @if (row.Average is not null || row.Others is not null)
                             {
                                 <span class="note">
                                     @if (row.Average is { } rowAverage)
@@ -81,7 +81,7 @@
                         }
                     </fieldset>
                 }
-                <p class="note keep-line">@Words["GroupsSee"]</p>
+                <p class="note rating-who">@Words["GroupsSee"]</p>
                 @if (Own is not null)
                 {
                     <button type="button" class="button button-danger-outline remove-rating" aria-disabled="@(Off ? "true" : null)" aria-describedby="@OffNote" @onclick="RemoveAsync">@Words["RemoveMine"]</button>
@@ -253,58 +253,74 @@
         _rowError = null;
         var save = new RecipeRatingSave(again, _picked.GetValueOrDefault(RecipeRatingRules.TasteField), _picked.GetValueOrDefault(RecipeRatingRules.TimeRightField), _picked.GetValueOrDefault(RecipeRatingRules.EaseField), ContributedVariationId, AuthorVariationName);
         var result = await Recipes.SaveRatingAsync(RecipeId, save);
+        await TakeAsync(result, new ShortMessage(Words["SaidSaved"]), Words["SaveFailed"]);
+    }
+
+    private async Task RemoveAsync()
+    {
+        if (Off || Own is not { } own)
+            return;
+
+        _busy = true;
+        _error = null;
+        var removed = new RecipeRatingSave(own.WouldMakeAgain, own.Taste, own.TimeRight, own.Ease, ContributedVariationId, AuthorVariationName);
+        var result = await Recipes.DeleteRatingAsync(RecipeId);
+        var said = new ShortMessage(Words["SaidRemoved"]) { Button = Text["Undo"], Pressed = () => _ = UndoAsync(removed) };
+        await TakeAsync(result, said, Words["RemoveFailed"]);
+    }
+
+    private async Task TakeAsync(ApiResult<RecipeRatingsView> result, ShortMessage done, string failed)
+    {
         _busy = false;
         switch (result.Outcome)
         {
             case ApiOutcome.Ok:
-                await Copies.KeepRatingsAsync(RecipeId, result.Value);
-                await OnChanged.InvokeAsync(result.Value);
+                await ChangedAsync(result.Value);
                 _open = false;
                 _focusPill = true;
-                Messages.Show(Words["SaidSaved"]);
+                Messages.Show(done);
                 break;
             case ApiOutcome.SignedOut:
                 await Account.SessionEndedAsync();
                 break;
             case ApiOutcome.Invalid when result.Errors is [var error, ..]:
-                _error = RecipeText.RuleOutsideRecipe(Text, error);
+                // The page shows a variation the recipe no longer has; the sheet has none to pick.
+                _error = error.Field is RecipeRatingRules.ContributedVariationField or RecipeRatingRules.AuthorVariationField
+                    ? Words["RecipeChanged"]
+                    : RecipeText.RuleOutsideRecipe(Text, error);
                 break;
             case ApiOutcome.NotFound:
                 _error = Words["Gone"];
                 break;
             default:
-                _error = Words["SaveFailed"];
+                _error = failed;
                 break;
         }
     }
 
-    private async Task RemoveAsync()
+    // Also when the page moved on: the copy on the device and the list take the new ratings.
+    private async Task ChangedAsync(RecipeRatingsView? ratings)
     {
-        if (Off)
-            return;
+        await Copies.KeepRatingsAsync(RecipeId, ratings);
+        await OnChanged.InvokeAsync(ratings);
+    }
 
-        _busy = true;
-        _error = null;
-        var result = await Recipes.DeleteRatingAsync(RecipeId);
-        _busy = false;
-        switch (result.Outcome)
+    // Also runs after the member left the recipe, when this section is gone from the page.
+    private async Task UndoAsync(RecipeRatingSave removed)
+    {
+        var result = await Recipes.SaveRatingAsync(RecipeId, removed);
+        if (result.Outcome == ApiOutcome.Ok)
         {
-            case ApiOutcome.Ok:
-                await Copies.KeepRatingsAsync(RecipeId, result.Value);
-                await OnChanged.InvokeAsync(result.Value);
-                _open = false;
-                _focusPill = true;
-                Messages.Show(Words["SaidRemoved"]);
-                break;
-            case ApiOutcome.SignedOut:
-                await Account.SessionEndedAsync();
-                break;
-            case ApiOutcome.NotFound:
-                _error = Words["Gone"];
-                break;
-            default:
-                _error = Words["RemoveFailed"];
-                break;
+            await ChangedAsync(result.Value);
+        }
+        else if (result.Outcome == ApiOutcome.SignedOut)
+        {
+            await Account.SessionEndedAsync();
+        }
+        // Signed out while the call ran: no message on the signed-out page.
+        else if (Account.IsSignedIn)
+        {
+            Messages.Show(new ShortMessage(Words["NotBack"]) { Button = Text["TryAgain"], Pressed = () => _ = UndoAsync(removed) });
         }
     }
 

@@ -624,7 +624,7 @@ a.more-row:hover {
     gap: 0.25rem;
     min-height: 44px;
     padding: 0 0.875rem;
-    border: 1px solid var(--border);
+    border: 1px solid var(--edge);
     border-radius: var(--radius-pill);
     font: inherit;
     color: var(--text);
@@ -697,7 +697,7 @@ a.more-row:hover {
     color: var(--muted);
 }
 
-/* A pick on an optional row can be cleared again: a small link button beside the row, as .filter-clear is.
+/* A pick on an optional row can be cleared again: a small link button under the row, as .filter-clear is.
    The accent colour and the 44 px height come from .link-button; the short word needs the width here. */
 .star-clear {
     min-width: 2.75rem;
@@ -709,6 +709,6 @@ a.more-row:hover {
     margin: 0.25rem 0 1rem;
 }
 
-.keep-line {
+.rating-who {
     margin: 0.25rem 0 0.75rem;
 }

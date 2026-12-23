@@ -52,6 +52,17 @@ public sealed class RecipeRatingMarkupTests
         Assert.Contains("min-width: 2.75rem;", rule[..rule.IndexOf('}')], StringComparison.Ordinal);
     }
 
+    [Fact]
+    public void Removing_SaysSoWithUndo_WhichSavesTheRemovedStarsAgain()
+    {
+        var section = Text("Components", "RecipeRatingSection.razor");
+
+        Assert.Contains("new RecipeRatingSave(own.WouldMakeAgain, own.Taste, own.TimeRight, own.Ease, ContributedVariationId, AuthorVariationName)", section, StringComparison.Ordinal);
+        Assert.Contains("Button = Text[\"Undo\"], Pressed = () => _ = UndoAsync(removed)", section, StringComparison.Ordinal);
+        Assert.Contains("await Recipes.SaveRatingAsync(RecipeId, removed);", section, StringComparison.Ordinal);
+        Assert.Contains("Button = Text[\"TryAgain\"], Pressed = () => _ = UndoAsync(removed)", section, StringComparison.Ordinal);
+    }
+
     // The page knows that the original is on screen by _source and _recipe being one object (RecipeText.LangOf,
     // RecipeEditor.StartCopy). A new _source for newer ratings would break that, as it would for the notes.
     [Fact]

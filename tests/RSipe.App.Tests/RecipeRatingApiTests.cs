@@ -5,6 +5,7 @@ using RSipe.Lib;
 using RSipe.Lib.Accounts;
 using RSipe.Lib.Groups;
 using RSipe.Lib.Recipes;
+using RSipe.Lib.Sharing;
 
 namespace RSipe.App.Tests;
 
@@ -84,13 +85,15 @@ public sealed class RecipeRatingApiTests : IAsyncLifetime
     }
 
     [Theory]
-    [InlineData(0, null, "wouldMakeAgain")]
-    [InlineData(6, null, "wouldMakeAgain")]
-    [InlineData(4, 0, "taste")]
-    [InlineData(4, 6, "taste")]
-    public async Task Save_StarsOutsideOneToFive_AreRefusedAtTheRow(int wouldMakeAgain, int? taste, string field)
+    [InlineData(0, null, null, null, "wouldMakeAgain")]
+    [InlineData(6, null, null, null, "wouldMakeAgain")]
+    [InlineData(4, 0, null, null, "taste")]
+    [InlineData(4, 6, null, null, "taste")]
+    [InlineData(4, null, 6, null, "timeRight")]
+    [InlineData(4, null, null, 0, "ease")]
+    public async Task Save_StarsOutsideOneToFive_AreRefusedAtTheRow(int wouldMakeAgain, int? taste, int? timeRight, int? ease, string field)
     {
-        var response = await PutAsync(_mia, new RecipeRatingSave(wouldMakeAgain, taste));
+        var response = await PutAsync(_mia, new RecipeRatingSave(wouldMakeAgain, taste, timeRight, ease));
 
         Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
         Assert.Equal(["OutOfRange"], (await RecipeApiKit.ErrorsAsync(response))[field]);
@@ -104,6 +107,45 @@ public sealed class RecipeRatingApiTests : IAsyncLifetime
 
         Assert.Equal((4, null, null, null), (saved.Stars[0].WouldMakeAgain, saved.Stars[0].Taste, saved.Stars[0].TimeRight, saved.Stars[0].Ease));
         Assert.Null(saved.TasteAverage);
+    }
+
+    [Fact]
+    public async Task Save_EachRow_KeepsItsOwnStarsAndAverage()
+    {
+        Assert.Equal(HttpStatusCode.OK, (await PutAsync(_robin, new RecipeRatingSave(4, 3, 2, 1))).StatusCode);
+        Assert.Equal(HttpStatusCode.OK, (await PutAsync(_mia, new RecipeRatingSave(5, 4, 3, 2))).StatusCode);
+
+        var mine = (await RatingsAsync(_mia))!;
+
+        var own = mine.Stars[0];
+        Assert.Equal((5, 4, 3, 2), (own.WouldMakeAgain, own.Taste, own.TimeRight, own.Ease));
+        Assert.Equal((4.5, 3.5, 2.5, 1.5), (mine.WouldMakeAgainAverage, mine.TasteAverage, mine.TimeRightAverage, mine.EaseAverage));
+    }
+
+    [Fact]
+    public async Task ARating_DoesNotShowOnTheSharePage()
+    {
+        await SaveAsync(_mia, 5);
+        await SaveAsync(_robin, 3);
+
+        var response = await _dirk.PostAsJsonAsync(SharePaths.Share(_recipe), new ShareLinkRequest(true), RSipeJsonContext.Default.ShareLinkRequest, Token);
+        var link = (await response.Content.ReadFromJsonAsync(RSipeJsonContext.Default.ShareLinkInfo, Token))!;
+        using var nobody = _app.NewClient();
+        var page = await nobody.GetStringAsync(new Uri(link.Url).PathAndQuery, Token);
+
+        Assert.Contains("Dirk soup", page, StringComparison.Ordinal);
+        Assert.DoesNotContain("Robin", page, StringComparison.Ordinal);
+        Assert.DoesNotContain("rating", page, StringComparison.OrdinalIgnoreCase);
+    }
+
+    [Fact]
+    public async Task TheLog_HoldsNoTextOfARefusedRating()
+    {
+        await PutAsync(_mia, new RecipeRatingSave(4, AuthorVariationName: "sambal@example.com"));
+        await _mia.PutAsync(RecipePaths.Rating(_recipe), new StringContent("{\"authorVariationName\":\"sambal", System.Text.Encoding.UTF8, "application/json"), Token);
+
+        Assert.NotEmpty(_app.Logs.Lines);
+        Assert.DoesNotContain(_app.Logs.Lines, line => line.Contains("sambal", StringComparison.OrdinalIgnoreCase));
     }
 
     [Fact]
