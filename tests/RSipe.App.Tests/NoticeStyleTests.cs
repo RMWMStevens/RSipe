@@ -19,14 +19,11 @@ public sealed partial class NoticeStyleTests
     [InlineData(false, "#1b5cc8")]
     public void InkNotice_IsWhiteOnBlue(bool dark, string fill)
     {
-        var blocks = NoticeBlocks().Matches(WithoutComments(AppCss)).ToList();
-        Assert.True(blocks.Count == 2, $"css/app.css has {blocks.Count} Ink notice blocks, expected 2 (the dark default and the light override)");
-
         // As the browser cascades them: the base block always, the light one over it in light.
-        var variables = Variables(blocks.Single(match => !match.Groups["light"].Success));
+        var variables = CssPalette.Variables(AppCss, InkNotice());
         if (!dark)
         {
-            foreach (var (name, value) in Variables(blocks.Single(match => match.Groups["light"].Success)))
+            foreach (var (name, value) in CssPalette.Variables(AppCss, InkLightNotice()))
             {
                 variables[name] = value;
             }
@@ -40,23 +37,11 @@ public sealed partial class NoticeStyleTests
     }
 
     [Fact]
-    public void InkNotice_CoversTheUpdateInstallAndImportNotices()
-    {
-        var selectors = NoticeBlocks().Matches(WithoutComments(AppCss)).Select(match => match.Groups["classes"].Value).Distinct().ToList();
-
-        Assert.Single(selectors);
-        foreach (var name in new[] { ".banner-update", ".banner-install", ".notice-accent" })
-        {
-            Assert.Contains(name, selectors[0]);
-        }
-    }
-
-    [Fact]
     public void NoticeRules_UseTheFillVariables()
     {
         foreach (var (css, name) in new[] { (AppCss, "banner-update"), (AppCss, "banner-install"), (NoticesCss, "notice-accent") })
         {
-            var rules = NoticeRule().Matches(WithoutComments(css)).Where(match => match.Groups["class"].Value == name).ToList();
+            var rules = NoticeRule().Matches(CssPalette.WithoutComments(css)).Where(match => match.Groups["class"].Value == name).ToList();
             Assert.True(rules.Count == 1, $"the stylesheet has {rules.Count} .{name} rules, expected 1");
             Assert.Contains("color: var(--on-accent)", rules[0].Groups["body"].Value);
             Assert.Contains("background: var(--fill)", rules[0].Groups["body"].Value);
@@ -64,33 +49,35 @@ public sealed partial class NoticeStyleTests
     }
 
     [Fact]
-    public void CalmNotice_KeepsThePaletteFill()
+    public void OnlyTheInkBlocks_SetTheNoticeFill()
     {
-        Assert.DoesNotMatch(CalmOverride(), WithoutComments(AppCss));
+        // No rule in either stylesheet that names one of the three classes sets --fill but the two Ink blocks,
+        // so Calm and every other look keep the palette's fill.
+        var rules = NoticeClassRule().Matches(CssPalette.WithoutComments(AppCss))
+            .Concat(NoticeClassRule().Matches(CssPalette.WithoutComments(NoticesCss)))
+            .Where(match => FillSetting().IsMatch(match.Groups["body"].Value))
+            .ToList();
+
+        Assert.Equal(2, rules.Count);
+        Assert.All(rules, match => Assert.StartsWith("html[data-look=\"ink\"]", match.Groups["selector"].Value.Trim()));
     }
 
     private static string ReadSource(string path) =>
         File.ReadAllText(Path.Combine(Repository.Root(), path)).ReplaceLineEndings("\n");
 
-    private static string WithoutComments(string css) => Comment().Replace(css, "");
+    // The Ink notice override, with the three classes written out: the dark block, and the light one over it.
+    [GeneratedRegex(@"(?m)^html\[data-look=""ink""\] :is\(\.banner-update, \.banner-install, \.notice-accent\)\s*\{(?<body>[^}]*)\}")]
+    private static partial Regex InkNotice();
 
-    private static Dictionary<string, string> Variables(Match block) =>
-        Variable().Matches(block.Groups["body"].Value)
-            .ToDictionary(match => match.Groups["name"].Value, match => match.Groups["value"].Value.Trim());
-
-    // The Ink notice override: the dark block has no [data-theme="light"], the light one has.
-    [GeneratedRegex(@"(?m)^html\[data-look=""ink""\](?<light>\[data-theme=""light""\])? :is\((?<classes>[^)]*)\)\s*\{(?<body>[^}]*)\}")]
-    private static partial Regex NoticeBlocks();
+    [GeneratedRegex(@"(?m)^html\[data-look=""ink""\]\[data-theme=""light""\] :is\(\.banner-update, \.banner-install, \.notice-accent\)\s*\{(?<body>[^}]*)\}")]
+    private static partial Regex InkLightNotice();
 
     [GeneratedRegex(@"(?m)^\.(?<class>banner-update|banner-install|notice-accent) \{\s*(?<body>[^}]*)\}")]
     private static partial Regex NoticeRule();
 
-    [GeneratedRegex(@"(?m)^html\[data-look=""calm""\][^\n]*:is\([^)]*\.(banner-update|banner-install|notice-accent)")]
-    private static partial Regex CalmOverride();
+    [GeneratedRegex(@"(?m)^(?<selector>[^\n{]*\.(?:banner-update|banner-install|notice-accent)[^\n{]*)\{(?<body>[^}]*)\}")]
+    private static partial Regex NoticeClassRule();
 
-    [GeneratedRegex(@"/\*.*?\*/", RegexOptions.Singleline)]
-    private static partial Regex Comment();
-
-    [GeneratedRegex(@"--(?<name>[\w-]+):\s*(?<value>[^;]+);")]
-    private static partial Regex Variable();
+    [GeneratedRegex(@"--fill\s*:")]
+    private static partial Regex FillSetting();
 }
