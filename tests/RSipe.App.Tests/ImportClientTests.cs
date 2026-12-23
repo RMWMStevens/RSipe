@@ -274,7 +274,7 @@ public sealed class ImportClientTests
     }
 
     [Fact]
-    public async Task Text_WithoutAConnection_AsksNoServer_AndIsReadOnTheDevice()
+    public async Task Text_WithoutAConnection_AsksNoServer_IsUnavailable()
     {
         // The stand-in server would answer Ok, so Unavailable says it was not asked.
         var server = new Answer(HttpStatusCode.OK, AiBody(new AiImportAnswer(null, null)));
