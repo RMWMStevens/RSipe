@@ -14,7 +14,7 @@ namespace RSipe.App.Import;
 /// 202 with the id of the job. The text import starts its job in <see cref="AiImportEndpoints"/>. The jobs of the signed-in
 /// member, of photos and of text: <c>GET /api/v1/import/jobs</c> lists them, <c>GET /api/v1/import/jobs/{id}</c> reads a done
 /// one and <c>DELETE</c> removes a done or failed one. A job of another member is a 404. The photos and the text are kept in
-/// memory for the read only, and never logged. See docs/features/photo-import.md.
+/// memory for the read only, and never logged. See docs/features/import-jobs.md.
 /// </summary>
 public static class ImportJobEndpoints
 {

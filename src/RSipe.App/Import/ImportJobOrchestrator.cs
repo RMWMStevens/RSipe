@@ -13,7 +13,7 @@ namespace RSipe.App.Import;
 /// one when its read is done. A text job holds the parser's recipe from its start, so a read that fails ends as done with that recipe
 /// (the reason says why the AI was not available), or as failed when the parser found nothing. A job that still reads <see cref="StopAfter"/>
 /// after it was made, and that the <see cref="ImportJobQueue"/> does not hold (the app restarted), is ended when it is listed, read,
-/// removed or swept, and the member gets the push then: the app does no database work at its start. See docs/features/photo-import.md.
+/// removed or swept, and the member gets the push then: the app does no database work at its start. See docs/features/import-jobs.md.
 /// </summary>
 public sealed class ImportJobOrchestrator(
     RSipeDbContext database,

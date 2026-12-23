@@ -5,7 +5,7 @@ namespace RSipe.App.Import;
 /// <summary>
 /// Sweeps the import jobs once a day: it ends a job that was stopped by a restart, and deletes the done and failed jobs
 /// 30 days after they finished (<see cref="ImportJobOrchestrator.KeepFor"/>), with the read they hold. A failed run is
-/// logged; the next day's run still runs. See docs/features/photo-import.md.
+/// logged; the next day's run still runs. See docs/features/import-jobs.md.
 /// </summary>
 public sealed class ImportJobSweepService(IServiceScopeFactory scopes, ILogger<ImportJobSweepService> logger) : DailySweepService
 {

@@ -7,7 +7,7 @@ namespace RSipe.DAL.Entities;
 /// opens it as a draft, removes it, or the daily sweep deletes it 30 days after it finished. A text job (<see cref="PhotoCount"/> 0)
 /// holds the parser's recipe from its start, so a restart loses nothing; the pasted text itself is never stored. The photos are never
 /// stored, only the text the AI read from them. The user row stays when the member leaves, so the delete does not cascade:
-/// AccountOrchestrator removes their jobs by hand. See docs/features/photo-import.md.
+/// AccountOrchestrator removes their jobs by hand. See docs/features/import-jobs.md.
 /// </summary>
 public sealed class ImportJob
 {

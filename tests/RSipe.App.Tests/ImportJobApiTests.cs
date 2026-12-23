@@ -13,7 +13,7 @@ using static RSipe.App.Tests.Support.PushKit;
 namespace RSipe.App.Tests;
 
 // The import as a background job, of photos and of pasted text: the 202 answer, the read in the background, the member's own
-// list, the stopped and the swept jobs, with a fake reader. See docs/features/photo-import.md.
+// list, the stopped and the swept jobs, with a fake reader. See docs/features/import-jobs.md.
 public sealed class ImportJobApiTests
 {
     private const string Cook = "Test cook";

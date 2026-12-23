@@ -3,7 +3,7 @@ namespace RSipe.App.Push;
 /// <summary>
 /// Sends the push of an import whose read ended: "ready to check" with the recipe's name, or "Import failed". It goes to
 /// every device of the member that has a push subscription (for a reminder or notices), in the language of that device. A
-/// device of an ended session gets nothing. A tap opens Home. See docs/features/photo-import.md.
+/// device of an ended session gets nothing. A tap opens Home. See docs/features/import-jobs.md.
 /// </summary>
 public sealed class ImportNoticeOrchestrator(PushOrchestrator push)
 {
