@@ -1,6 +1,6 @@
 # Install page
 
-Source: the features "Install page", on 2026-12-07, "App without browser toolbars", on 2026-12-15, and "Landing page with screenshots and reasons to use it" and "Maintenance pass 2026-12-22 evening", on 2026-12-22. Only Roel's decisions are here.
+Source: the features "Install page", on 2026-12-07, "App without browser toolbars", on 2026-12-15, "Landing page with screenshots and reasons to use it" and "Maintenance pass 2026-12-22 evening", on 2026-12-22, and "Landing page wording, join check, import order", on 2026-12-23. Only Roel's decisions are here.
 
 ## 1. When does the install page go live?
 
@@ -106,3 +106,32 @@ Source: the features "Install page", on 2026-12-07, "App without browser toolbar
 - Leave it as the open step of the landing page's note: no work now, old pictures longer.
 
 **Why:** the style pull requests the retake waited for are merged, and the pictures showed the old look. **Undo:** easy.
+
+## 11. How are the features written out on the landing page?
+
+**Decision:** as a list with everything in view, next to the tiles and pictures (Roel, 2026-12-23, from the autopilot question).
+
+**Alternatives**
+- **A list with everything in view (chosen):** a visitor reads it all without tapping.
+- Rows that open: shorter on a phone, but most people won't open all.
+
+**Why:** "not only as the plain tiles that do nothing" (his note of 2026-12-23). **Undo:** easy.
+
+## 12. How does the landing page talk?
+
+**Decision:** casual, as if Roel wrote it himself, without text links; the mockup's words (Roel, 2026-12-23, from the autopilot question).
+
+**Alternatives**
+- **Casual, without text links (chosen):** the words of the design's copy sheet, in English and Dutch.
+- The same plus a line in the first person about why he made RSipe.
+
+**Why:** it read "a bit formal and business-like" (his note of 2026-12-23). **Undo:** easy.
+
+## 13. Who retakes the landing page's pictures, and when?
+
+**Decision:** one script, run in a maintenance pass when the app's look changed (Roel, 2026-12-23, his own words).
+
+**Alternatives**
+- No other options were weighed: Roel's wish.
+
+**Why:** not given. **Undo:** easy. Builds on [record 10](#10-when-are-the-landing-pages-pictures-taken-again).

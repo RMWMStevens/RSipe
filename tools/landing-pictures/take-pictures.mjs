@@ -1,19 +1,33 @@
 // Takes the pictures of the page at / from a local run of the app, in English and Dutch, as WebP, into
 // src/RSipe.App/wwwroot/img/landing/. All recipes and names in them are made up. See README.md.
 //
-//   node take-pictures.mjs <base url>
+//   node take-pictures.mjs
+//
+// The script does the whole run itself, so a maintenance pass needs one command: it installs its packages when
+// they are missing, makes a new database in a temp folder, starts the app on a free port, takes the pictures,
+// then stops the app by its PID with its whole process tree and deletes the folder, also after an error. It
+// takes no address: it writes only to the app it started itself, never to a server that others use.
 import fs from 'node:fs';
+import net from 'node:net';
+import os from 'node:os';
 import path from 'node:path';
-import { chromium } from 'playwright';
-import { launchChrome } from '../chrome-profile.mjs';
+import { spawn, spawnSync } from 'node:child_process';
 
-const [base] = process.argv.slice(2);
-if (!base) throw new Error('Usage: node take-pictures.mjs <base url>. See README.md.');
-// The script writes members, recipes and groups: never to a server that others use.
-if (!/^http:\/\/(127\.0\.0\.1|localhost):\d+$/.test(base)) throw new Error(`Only a local app, such as http://127.0.0.1:5199: ${base}`);
-const photos = path.join(import.meta.dirname, 'photos');
+if (process.argv.length > 2) throw new Error('Usage: node take-pictures.mjs. It takes no address: it starts the app itself.');
+
+const repo = path.join(import.meta.dirname, '../..');
 const out = path.join(import.meta.dirname, '../../src/RSipe.App/wwwroot/img/landing');
 fs.mkdirSync(out, { recursive: true });
+
+// The packages first: the imports below need them.
+if (!fs.existsSync(path.join(import.meta.dirname, 'node_modules', 'playwright'))) {
+    console.log('Packages are missing: npm ci');
+    // Through a shell: current Node refuses to start npm.cmd directly on Windows.
+    const installed = spawnSync('npm ci', { cwd: import.meta.dirname, stdio: 'inherit', shell: true });
+    if (installed.status !== 0) throw new Error(`npm ci failed.${installed.error ? ' ' + installed.error.message : ''}`);
+}
+const { chromium } = await import('playwright');
+const { launchChrome } = await import('../chrome-profile.mjs');
 
 const size = { width: 390, height: 780 };
 // The record and unit separators of the stored shopping list.
@@ -49,6 +63,9 @@ const recipes = [
     },
 ];
 
+// The address of the app this run started. Set before the pictures are taken; the script takes no address.
+let base = '';
+
 // The development run has no login: this cookie names the member who calls.
 async function api(user, method, apiPath, body) {
     const response = await fetch(base + apiPath, { method, headers: { Cookie: `rsipe-dev-user=${encodeURIComponent(user)}`, ...(body ? { 'Content-Type': 'application/json' } : {}) }, body: body && JSON.stringify(body) });
@@ -59,7 +76,7 @@ async function api(user, method, apiPath, body) {
 
 // The photo's two sizes, through the app's own script, so the server accepts them.
 async function sendPhoto(page, id, file) {
-    const data = `data:image/jpeg;base64,${fs.readFileSync(path.join(photos, `${file}.jpg`)).toString('base64')}`;
+    const data = `data:image/jpeg;base64,${fs.readFileSync(path.join(import.meta.dirname, 'photos', `${file}.jpg`)).toString('base64')}`;
     const status = await page.evaluate(async ([data, id]) => {
         const { stripMetadata, packBundle, BUNDLE_TYPE } = await import('/app/js/photo.js');
         const image = new Image();
@@ -196,7 +213,8 @@ async function take(language) {
     await scrollTo('.shopping-section', 0, 68);
     await shot('shopping');
     await visit('recipes/import', '.app-main h1');
-    await page.locator('.chips .chip').last().click();
+    // The Photo tab by its id, not as the last chip: the order of the tabs can change.
+    await page.locator('#tab-photo').click();
     await shot('import');
     // Last: the running timer shows on every page after it.
     await visit(`recipes/${ids.soup}/cook`, '.cook');
@@ -209,10 +227,77 @@ async function take(language) {
     await shot('cook');
 }
 
+// --- The run: a new database in a temp folder, the app on a free port, then the pictures. ---
+
+const scratch = fs.mkdtempSync(path.join(os.tmpdir(), 'rsipe-pictures-'));
+// The photo folder follows the database file, so both live in the temp folder and go with it.
+const env = { ...process.env, ConnectionStrings__RSipe: `Data Source=${path.join(scratch, 'rsipe.db')}`, ASPNETCORE_ENVIRONMENT: 'Development' };
+
+function run(command, args) {
+    const result = spawnSync(command, args, { cwd: repo, env, stdio: 'inherit' });
+    if (result.status !== 0) throw new Error(`${command} ${args.join(' ')} failed.`);
+}
+
+function freePort() {
+    return new Promise((resolve, reject) => {
+        const server = net.createServer();
+        server.on('error', reject);
+        server.listen(0, '127.0.0.1', () => {
+            const { port } = server.address();
+            server.close(() => resolve(port));
+        });
+    });
+}
+
+let appLog = '';
+
+async function waitForApp(app) {
+    const deadline = Date.now() + 10 * 60 * 1000;
+    while (Date.now() < deadline) {
+        if (app.exitCode !== null) throw new Error(`The app stopped during its start (exit ${app.exitCode}):\n${appLog}`);
+        try {
+            const response = await fetch(`${base}/api/v1/health`);
+            if (response.ok) return;
+        } catch {
+            // Not up yet.
+        }
+        await new Promise(resolve => setTimeout(resolve, 1000));
+    }
+    throw new Error(`The app did not answer on ${base} within 10 minutes:\n${appLog}`);
+}
+
+// Stops the app by its PID, with its whole process tree: `dotnet run` starts the app as its own child.
+function stopApp(app) {
+    if (app.pid === undefined) return;
+    if (process.platform === 'win32') {
+        spawnSync('taskkill', ['/PID', String(app.pid), '/T', '/F'], { stdio: 'ignore' });
+    } else {
+        // detached: true makes the app the head of its own process group, so the group goes with one signal.
+        try {
+            process.kill(-app.pid, 'SIGTERM');
+        } catch {
+            // Already gone.
+        }
+    }
+}
+
+let app = null;
 try {
+    run('dotnet', ['tool', 'restore']);
+    run('dotnet', ['ef', 'database', 'update', '--project', 'src/RSipe.DAL', '--startup-project', 'src/RSipe.App']);
+    const port = await freePort();
+    base = `http://127.0.0.1:${port}`;
+    console.log(`Starting the app on ${base}, with a new database in ${scratch}`);
+    app = spawn('dotnet', ['run', '--project', 'src/RSipe.App', '-c', 'Release', '--no-launch-profile', '--urls', base], { cwd: repo, env, stdio: ['ignore', 'pipe', 'pipe'], detached: process.platform !== 'win32' });
+    app.stdout.on('data', data => { appLog = (appLog + data).slice(-4000); });
+    app.stderr.on('data', data => { appLog = (appLog + data).slice(-4000); });
+    await waitForApp(app);
     await Promise.all(['en', 'nl'].map(take));
 } finally {
+    // Also after an error: no app and no temp folder left behind.
+    if (app) stopApp(app);
     await Promise.all(contexts.map(context => context.close()));
+    fs.rmSync(scratch, { recursive: true, force: true, maxRetries: 5, retryDelay: 200 });
 }
 if (pageErrors.length) throw new Error(`Errors on the app's pages, do not use these pictures: ${pageErrors.join('; ')}`);
 console.log('--- end');

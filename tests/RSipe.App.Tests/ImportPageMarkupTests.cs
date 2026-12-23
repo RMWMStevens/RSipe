@@ -113,6 +113,22 @@ public sealed class ImportPageMarkupTests
     }
 
     [Fact]
+    public void TabsAndPanels_ReadPhotoTextLink_AndThePageOpensOnPhoto()
+    {
+        var page = Page;
+
+        Assert.Contains("(\"photo\", Words[\"TabPhoto\"].Value), (\"text\", Words[\"TabText\"].Value), (\"link\", Words[\"TabLink\"].Value)", page, StringComparison.Ordinal);
+        var photo = page.IndexOf("id=\"panel-photo\"", StringComparison.Ordinal);
+        var text = page.IndexOf("id=\"panel-text\"", StringComparison.Ordinal);
+        var link = page.IndexOf("id=\"panel-link\"", StringComparison.Ordinal);
+        var button = page.IndexOf("type=\"submit\"", StringComparison.Ordinal);
+        Assert.True(photo > 0 && text > photo && link > text && button > link, "Panels: Photo, Text, Link, then Import.");
+        Assert.Contains("private Way _tab = Way.Photo;", page, StringComparison.Ordinal);
+        // Without a connection the page still opens on Text.
+        Assert.Contains("_tab = Way.Text;", page, StringComparison.Ordinal);
+    }
+
+    [Fact]
     public void LanguageChoice_HasOneLook_WithAutoInTheMiddleAndRealRadios()
     {
         var choice = Text("Components", "LanguageChoice.razor");

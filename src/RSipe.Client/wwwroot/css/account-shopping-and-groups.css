@@ -222,12 +222,6 @@
     line-height: 1.5;
 }
 
-/* At least 44 px high, also inside a sentence. */
-.sign-in-text a {
-    display: inline-block;
-    padding: 0.625rem 0.25rem;
-}
-
 .sign-in-address {
     overflow-wrap: anywhere;
 }

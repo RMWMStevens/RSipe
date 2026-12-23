@@ -98,7 +98,7 @@ public sealed class AccountOrchestrator(
             .OrderBy(request => request.CreatedAt)
             .ThenBy(request => request.Id)
             .Select(request => new JoinRequestSummary(
-                request.Id, request.Name, request.Email, request.Note, request.CreatedAt,
+                request.Id, request.Name, request.Email, request.Note, request.Knows, request.CreatedAt,
                 database.Users.Any(user => user.Email == request.Email && user.LeftAt == null),
                 database.Invites.Any(invite => invite.Email == request.Email && invite.UserId == null)))
             .ToArrayAsync(cancellationToken);

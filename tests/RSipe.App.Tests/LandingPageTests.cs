@@ -40,24 +40,75 @@ public sealed class LandingPageTests(AppFactory factory) : IClassFixture<AppFact
         Assert.Contains(JoinScript, html, StringComparison.Ordinal);
     }
 
-    // The request to join: its own section after "What it looks like", with a link to it at the top. Without the script
-    // css/landing.css hides both and keeps the sentence about asking. No input has a name, so a plain submit sends nothing.
+    // The request to join: its own section after the list of features. The top points down to it in words, not with a
+    // link; without the script the form stays hidden and the top says to ask the person who runs RSipe. No input has a
+    // name, so a plain submit sends nothing.
     [Theory]
-    [InlineData("nl-NL", "Vraag of je mee mag doen", "Vraag degene die RSipe voor je familie beheert")]
-    [InlineData("en-US", "Ask to join", "Ask the person who runs RSipe for your family")]
-    public async Task Root_HasTheFormToAskToJoin_AfterThePictures(string acceptLanguage, string ask, string withoutScript)
+    [InlineData("nl-NL", "Nog geen lid? Scroll naar beneden en lees meer.", "Vraag degene die RSipe voor je familie beheert", "Wie ken je bij RSipe?")]
+    [InlineData("en-US", "Not a member yet? Scroll down to learn more.", "Ask the person who runs RSipe for your family", "Who do you know on RSipe?")]
+    public async Task Root_HasTheFormToAskToJoin_AfterThePictures(string acceptLanguage, string pointDown, string withoutScript, string knows)
     {
         var html = await (await GetRootAsync(acceptLanguage)).Content.ReadAsStringAsync(Token);
 
-        Assert.Contains($"<a href=\"#join\">{ask}</a>", html, StringComparison.Ordinal);
+        Assert.Contains(pointDown, html, StringComparison.Ordinal);
         Assert.Contains(withoutScript, html, StringComparison.Ordinal);
+        Assert.DoesNotContain("href=\"#join\"", html, StringComparison.Ordinal);
+        Assert.DoesNotContain("href=\"#why\"", html, StringComparison.Ordinal);
         var section = html.IndexOf("<section class=\"join\" id=\"join\"", StringComparison.Ordinal);
         Assert.True(section > html.IndexOf("class=\"features", StringComparison.Ordinal), "The form comes after the pictures.");
+        Assert.True(section > html.IndexOf("class=\"can\"", StringComparison.Ordinal), "The form comes after the list of features.");
         var form = html[section..html.IndexOf("</form>", section, StringComparison.Ordinal)];
         Assert.Contains("novalidate", form, StringComparison.Ordinal);
         Assert.DoesNotContain(" name=", form, StringComparison.Ordinal);
+        Assert.Contains(knows, form, StringComparison.Ordinal);
         Assert.Contains("maxlength=\"80\"", form, StringComparison.Ordinal);
         Assert.Contains("maxlength=\"300\"", form, StringComparison.Ordinal);
+    }
+
+    // The page's own words, in both languages.
+    [Theory]
+    [InlineData("nl-NL", "Jij leest Nederlands, zij Engels", "Kook voor elke groep", "voor jezelf of voor je groep(en)", "je kunt erin zoeken")]
+    [InlineData("en-US", "You read English, they read Dutch", "Cook for any group", "for yourself or for your group(s)", "you can search through them")]
+    public async Task Root_InEachLanguage_HasItsOwnWords(string acceptLanguage, params string[] sentences)
+    {
+        var html = await (await GetRootAsync(acceptLanguage)).Content.ReadAsStringAsync(Token);
+
+        foreach (var sentence in sentences)
+        {
+            Assert.Contains(sentence, html, StringComparison.Ordinal);
+        }
+    }
+
+    // Every anchor in the page is a button, never a text link.
+    [Theory]
+    [InlineData("nl-NL")]
+    [InlineData("en-US")]
+    public async Task Root_EveryAnchor_IsAButton(string acceptLanguage)
+    {
+        var html = await (await GetRootAsync(acceptLanguage)).Content.ReadAsStringAsync(Token);
+        var main = html[html.IndexOf("<main>", StringComparison.Ordinal)..html.IndexOf("</main>", StringComparison.Ordinal)];
+
+        foreach (var anchor in main.Split("<a ").Skip(1))
+        {
+            Assert.Contains("class=\"button", anchor[..anchor.IndexOf('>')], StringComparison.Ordinal);
+        }
+    }
+
+    // The features as a list, all in view: six groups between "Dark or light" and the form.
+    [Theory]
+    [InlineData("nl-NL", "Wat je er allemaal mee kunt")]
+    [InlineData("en-US", "What you can do with it")]
+    public async Task Root_HasTheFeaturesAsAList_BetweenThePicturesAndTheForm(string acceptLanguage, string title)
+    {
+        var html = await (await GetRootAsync(acceptLanguage)).Content.ReadAsStringAsync(Token);
+
+        var can = html.IndexOf("<section class=\"can\"", StringComparison.Ordinal);
+        var join = html.IndexOf("<section class=\"join\"", StringComparison.Ordinal);
+        Assert.True(can > html.IndexOf("class=\"themes\"", StringComparison.Ordinal), "The list follows Dark or light.");
+        Assert.True(can < join, "The list comes before the form.");
+        Assert.Contains(title, html[can..join], StringComparison.Ordinal);
+        Assert.Equal(6, CountOf("<h3>", html[can..join]));
+        Assert.Equal(6, CountOf("<ul>", html[can..join]));
     }
 
     [Fact]

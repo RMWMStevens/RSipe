@@ -83,14 +83,6 @@ img {
     display: block;
 }
 
-a {
-    color: var(--accent);
-}
-
-a:hover {
-    color: var(--accent-hover);
-}
-
 a:focus-visible,
 button:focus-visible,
 [tabindex="-1"]:focus-visible {
@@ -124,7 +116,7 @@ header {
     text-align: center;
 }
 
-/* The name next to the logo is blue: --brand, the name's own blue, not the accent of links. */
+/* The name next to the logo is blue: --brand, the name's own blue, not the accent of the outlined button. */
 header h1 {
     color: var(--brand);
 }
@@ -183,7 +175,7 @@ header h1 {
 }
 
 /* Opened as the installed app: only the name (and for #join the form) shows, and no picture is fetched. */
-[data-platform="installed"] :is(.hero-pictures, .more, .reasons, .features, .join:not(:target), footer) {
+[data-platform="installed"] :is(.hero-pictures, .more, .reasons, .features, .can, .join:not(:target), footer) {
     display: none;
 }
 
@@ -234,9 +226,24 @@ header h1 {
     -webkit-touch-callout: none;
 }
 
-.button:hover {
-    background: var(--fill-hover);
-    color: var(--on-fill);
+/* A hover look only where a hover exists: on a touch screen it would stick after a tap. */
+@media (hover: hover) {
+    .button:hover {
+        background: var(--fill-hover);
+        color: var(--on-fill);
+    }
+
+    .button-outline:hover {
+        background: var(--selected);
+        color: var(--text);
+    }
+}
+
+/* The second button of a view, next to "Already installed?": outlined, so the two buttons differ. */
+.button-outline {
+    border: 2px solid var(--accent);
+    background: none;
+    color: var(--accent);
 }
 
 .button svg {
@@ -301,16 +308,17 @@ header h1 {
     vertical-align: -0.3em;
 }
 
+/* "Already installed?" with its button under it, or beside it on a wide window. */
+.already {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 0.625rem;
+}
+
 .already,
 .more {
     text-align: center;
-}
-
-/* A link on its own line is at least 44 px high. */
-.already a,
-.more a {
-    display: inline-block;
-    padding: 0.625rem 0.25rem;
 }
 
 .phone-hint {
@@ -333,12 +341,14 @@ header h1 {
 /* ---- Why use it, and what it looks like. ---- */
 
 .reasons,
-.features {
+.features,
+.can {
     margin-top: 4rem;
 }
 
 .reasons > h2,
-.features > h2 {
+.features > h2,
+.can > h2 {
     margin-bottom: 1.5rem;
     font-size: 1.75rem;
     line-height: 1.2;
@@ -440,7 +450,32 @@ header h1 {
     margin-bottom: 0.5rem;
 }
 
-/* ---- Asking for an invite. js/join.js sets data-join on <html>: without it, the form and its link stay hidden. ---- */
+/* ---- What you can do with it: the features as a list, all in view. ---- */
+
+.can-groups {
+    padding: 1.5rem;
+    border-radius: 1.25rem;
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 17rem), 1fr));
+    gap: 1.75rem 2rem;
+    background: var(--panel);
+    box-shadow: var(--lift);
+}
+
+.can ul {
+    margin-top: 0.5rem;
+    padding-left: 1.25rem;
+}
+
+.can li + li {
+    margin-top: 0.375rem;
+}
+
+.can li::marker {
+    color: var(--accent);
+}
+
+/* ---- Asking for an invite. js/join.js sets data-join on <html>: without it, the form stays hidden and the top line says to ask the person who runs RSipe. ---- */
 
 .join,
 .join-on,
@@ -596,6 +631,15 @@ header h1 {
         text-align: left;
     }
 
+    .already {
+        flex-direction: row;
+        justify-content: flex-start;
+    }
+
+    .already .button {
+        width: auto;
+    }
+
     .already,
     .more {
         text-align: left;
@@ -606,12 +650,14 @@ header h1 {
     }
 
     .reasons,
-    .features {
+    .features,
+    .can {
         margin-top: 6rem;
     }
 
     .reasons > h2,
-    .features > h2 {
+    .features > h2,
+    .can > h2 {
         margin-bottom: 2rem;
         font-size: 2.25rem;
     }

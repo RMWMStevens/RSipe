@@ -47,6 +47,10 @@ else
                             }
                         </span>
                         <span class="person-meta">@request.Email · @Text["AskedOn", AccountText.ShortDate(request.CreatedAt)]</span>
+                        @if (request.Knows is { } knows)
+                        {
+                            <p class="join-note">@Text["KnowsName", knows]</p>
+                        }
                         @if (request.Note.Length > 0)
                         {
                             <p class="join-note">@request.Note</p>

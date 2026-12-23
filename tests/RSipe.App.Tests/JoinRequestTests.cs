@@ -112,22 +112,125 @@ public sealed class JoinRequestTests : IAsyncLifetime
     [Fact]
     public async Task Send_WithTheHiddenFieldFilled_Returns202_AndStoresNothing()
     {
-        var response = await PostAsync(_app.NewClient(), new JoinRequestRequest("Sanne", Sanne, "", "en", "https://example.com"));
+        var response = await PostAsync(_app.NewClient(), new JoinRequestRequest("Sanne", Sanne, "Mia", "", "en", "https://example.com"));
 
         Assert.Equal(HttpStatusCode.Accepted, response.StatusCode);
         Assert.Empty(await StoredAsync());
     }
 
-    [Theory]
-    [InlineData("", Sanne, "", "en", "name", null)]
-    [InlineData("Sanne", "not-an-address", "", "en", "email", null)]
-    [InlineData("Sanne", Sanne, "", "de", "language", null)]
-    [InlineData("see www.example.com", Sanne, "", "en", "name", "link")]
-    [InlineData("Sanne", Sanne, "Write to spam@example.com", "en", "note", "email")]
-    [InlineData("Sanne", Sanne, "Call 06 12345678 now", "en", "note", "phone")]
-    public async Task Send_Refused_Returns400NamingTheField_AndStoresNothing(string name, string email, string note, string language, string field, string? kind)
+    [Fact]
+    public async Task Send_WithoutAMatchingName_StoresNothingSendsNothing_AndTheAddressCanAskAgain()
     {
-        var response = await SendAsync(name, email, note, language);
+        var mails = _app.Mail.Sent.Count;
+        var pushes = _app.Push.Sent.Snapshot().Length;
+
+        var dropped = await SendAsync(knows: "Nobody Here");
+
+        Assert.Equal(HttpStatusCode.Accepted, dropped.StatusCode);
+        Assert.Empty(await StoredAsync());
+        Assert.Equal(mails, _app.Mail.Sent.Count);
+        Assert.Equal(pushes, _app.Push.Sent.Snapshot().Length);
+
+        // Nothing was stored for the address, so a second request with a name that matches goes through.
+        await SendAsync();
+        Assert.Single(await StoredAsync());
+    }
+
+    [Fact]
+    public async Task Send_TheNameOfAMemberWhoLeft_StoresNothing()
+    {
+        // The leave flow clears the name, so the row is seeded with its name kept: without the filter on
+        // LeftAt the name would match and the request would be stored.
+        await _app.WithDatabaseAsync(database =>
+        {
+            database.Users.Add(new User { DisplayName = "Noor", Email = "noor@example.com", LeftAt = _app.Clock.GetUtcNow().UtcDateTime });
+            return database.SaveChangesAsync(Token);
+        });
+
+        var response = await SendAsync(knows: "Noor");
+
+        Assert.Equal(HttpStatusCode.Accepted, response.StatusCode);
+        Assert.Empty(await StoredAsync());
+    }
+
+    [Fact]
+    public async Task Send_TheNameOnAnOpenInvite_StoresNothing()
+    {
+        await InviteAsync("Ans", "invited@example.com");
+
+        var response = await SendAsync(knows: "Ans");
+
+        Assert.Equal(HttpStatusCode.Accepted, response.StatusCode);
+        Assert.Empty(await StoredAsync());
+    }
+
+    [Fact]
+    public async Task Send_DroppedRequests_CountForTheDaysLimit()
+    {
+        var client = _app.NewClient("198.51.100.9");
+        for (var i = 0; i < JoinRequestEndpoints.PerClient; i++)
+        {
+            Assert.Equal(HttpStatusCode.Accepted, (await PostAsync(client, new JoinRequestRequest("Sanne", $"d{i}@example.com", "Nobody Here", "", "en"))).StatusCode);
+        }
+
+        var refused = await PostAsync(client, new JoinRequestRequest("Sanne", Sanne, "Mia", "", "en"));
+
+        Assert.Equal(HttpStatusCode.TooManyRequests, refused.StatusCode);
+        Assert.Empty(await StoredAsync());
+    }
+
+    [Fact]
+    public async Task Send_AMatchANonMatchAndARepeat_GetTheSameAnswer()
+    {
+        var match = await SendAsync(email: "match@example.com");
+        var noMatch = await SendAsync(email: "nomatch@example.com", knows: "Nobody Here");
+        var repeat = await SendAsync(email: "match@example.com");
+
+        foreach (var response in new[] { match, noMatch, repeat })
+        {
+            Assert.Equal(HttpStatusCode.Accepted, response.StatusCode);
+            Assert.Empty(await response.Content.ReadAsByteArrayAsync(Token));
+        }
+
+        var headers = (HttpResponseMessage response) => response.Headers.Select(header => header.Key).Order().ToArray();
+        Assert.Equal(headers(match), headers(noMatch));
+        Assert.Equal(headers(match), headers(repeat));
+        Assert.Single(await StoredAsync());
+    }
+
+    [Fact]
+    public async Task Send_WithAMatchingName_StoresTheNameAsTyped_AndThePeoplePageShowsIt()
+    {
+        await SendAsync(knows: "mia jansen");
+
+        Assert.Equal("mia jansen", (await StoredAsync()).Single().Knows);
+        Assert.Equal("mia jansen", (await PeopleAsync()).Requests.Single().Knows);
+    }
+
+    [Fact]
+    public async Task People_ARequestFromBeforeTheCheckQuestion_HasNoKnownName()
+    {
+        await _app.WithDatabaseAsync(database =>
+        {
+            database.JoinRequests.Add(new JoinRequest { Name = "Old", Email = "old@example.com", Language = MailLanguage.En, CreatedAt = _app.Clock.GetUtcNow().UtcDateTime });
+            return database.SaveChangesAsync(Token);
+        });
+
+        Assert.Null((await PeopleAsync()).Requests.Single().Knows);
+    }
+
+    [Theory]
+    [InlineData("", Sanne, "Mia", "", "en", "name", null)]
+    [InlineData("Sanne", "not-an-address", "Mia", "", "en", "email", null)]
+    [InlineData("Sanne", Sanne, "", "", "en", "knows", null)]
+    [InlineData("Sanne", Sanne, "Mia", "", "de", "language", null)]
+    [InlineData("see www.example.com", Sanne, "Mia", "", "en", "name", "link")]
+    [InlineData("Sanne", Sanne, "see www.example.com", "", "en", "knows", "link")]
+    [InlineData("Sanne", Sanne, "Mia", "Write to spam@example.com", "en", "note", "email")]
+    [InlineData("Sanne", Sanne, "Mia", "Call 06 12345678 now", "en", "note", "phone")]
+    public async Task Send_Refused_Returns400NamingTheField_AndStoresNothing(string name, string email, string knows, string note, string language, string field, string? kind)
+    {
+        var response = await SendAsync(name, email, note, language, knows);
 
         Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
         var refusal = await response.Content.ReadFromJsonAsync(RSipeJsonContext.Default.JoinRefusal, Token);
@@ -343,13 +446,13 @@ public sealed class JoinRequestTests : IAsyncLifetime
         Assert.Equal((2, 0), ((await MeAsync(_admin)).JoinRequests, (await MeAsync(mia)).JoinRequests));
     }
 
-    private static JoinRequestRequest Request(string email) => new("Sanne", email, "", "en");
+    private static JoinRequestRequest Request(string email) => new("Sanne", email, "Mia", "", "en");
 
     private static Task<HttpResponseMessage> PostAsync(HttpClient client, JoinRequestRequest request) =>
         client.PostAsJsonAsync(AccountPaths.JoinRequests, request, RSipeJsonContext.Default.JoinRequestRequest, Token);
 
-    private Task<HttpResponseMessage> SendAsync(string name = "Sanne", string email = Sanne, string note = "", string language = "en") =>
-        PostAsync(_app.NewClient(), new JoinRequestRequest(name, email, note, language));
+    private Task<HttpResponseMessage> SendAsync(string name = "Sanne", string email = Sanne, string note = "", string language = "en", string knows = "Mia") =>
+        PostAsync(_app.NewClient(), new JoinRequestRequest(name, email, knows, note, language));
 
     private async Task<HttpResponseMessage> ApproveAsync()
     {

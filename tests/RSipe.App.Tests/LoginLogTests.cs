@@ -63,16 +63,18 @@ public sealed class LoginLogTests : IAsyncLifetime
         var failedRequest = await LoginKit.RequestIdOfAsync(await client.AskCodeAsync(AppFactory.AdminEmail));
         await client.WaitForFailedMailAsync(failedRequest);
         secrets.Add(failedRequest);
-        // Requests to join: stored, refused, listed by mail (which fails), approved and declined.
+        // Requests to join: stored, refused, dropped by the check question, listed by mail (which fails), approved and declined.
+        // Mia has left by now, so the name that matches is the admin's.
         _app.Mail.Fail = false;
-        foreach (var (name, email, note) in new[]
+        foreach (var (name, email, knows, note) in new[]
         {
-            ("Zebulon", "zebulon@example.com", "Cousin of the aardvark."),
-            ("Quirine", "quirine@example.com", "Write to spam@example.com"),
-            ("Quirine", "quirine@example.com", ""),
+            ("Zebulon", "zebulon@example.com", "Admin", "Cousin of the aardvark."),
+            ("Quirine", "quirine@example.com", "Admin", "Write to spam@example.com"),
+            ("Quirine", "quirine@example.com", "Admin", ""),
+            ("Wanderer", "wanderer@example.com", "Unknown Person", ""),
         })
         {
-            await _app.NewClient().PostAsJsonAsync(AccountPaths.JoinRequests, new JoinRequestRequest(name, email, note, "en"), RSipeJsonContext.Default.JoinRequestRequest, Token);
+            await _app.NewClient().PostAsJsonAsync(AccountPaths.JoinRequests, new JoinRequestRequest(name, email, knows, note, "en"), RSipeJsonContext.Default.JoinRequestRequest, Token);
         }
         _app.Mail.Fail = true;
         // A day later: a list mail waits while 5 mails went out in the last one.
@@ -88,13 +90,13 @@ public sealed class LoginLogTests : IAsyncLifetime
         [
             "Sign-in code", "asked", "mailed to user", "no member, open invite or admin", "wrong code", "signed in with code",
             "signed out", "signed out on all devices", "deleted their account", "left:", "Invite", "mailed by user", "joined as admin",
-            "locked after", "the mail failed", "Join request refused: the note", "join requests failed", "approved by user", "declined by user",
+            "locked after", "the mail failed", "Join request refused: the note", "Join request dropped", "join requests failed", "approved by user", "declined by user",
         ];
         foreach (var text in events)
         {
             Assert.Contains(lines, line => line.Contains(text, StringComparison.Ordinal));
         }
-        foreach (var secret in secrets.Concat([Mia, Ans, Stranger, Sam, AppFactory.AdminEmail, "mia@", "stranger@", "zebulon", "quirine", "aardvark", "spam@"]))
+        foreach (var secret in secrets.Concat([Mia, Ans, Stranger, Sam, AppFactory.AdminEmail, "mia@", "stranger@", "zebulon", "quirine", "aardvark", "spam@", "wanderer", "Unknown Person"]))
         {
             Assert.DoesNotContain(lines, line => line.Contains(secret, StringComparison.OrdinalIgnoreCase));
         }

@@ -1,6 +1,6 @@
 # Photo import
 
-Source: the features "Recipe import", "Photo gaps as three dots, pasted text read by Flash first", "Import page: short title, photo picker, info icon, language pill" and "Seen nearby 2026-12-21", 2026-12-15 to 2026-12-21. Only Roel's decisions are here.
+Source: the features "Recipe import", "Photo gaps as three dots, pasted text read by Flash first", "Import page: short title, photo picker, info icon, language pill", "Seen nearby 2026-12-21", 2026-12-15 to 2026-12-21, and "Landing page wording, join check, import order", on 2026-12-23. Only Roel's decisions are here.
 
 ## 1. What must photo import pass before it ships?
 
@@ -101,3 +101,13 @@ Source: the features "Recipe import", "Photo gaps as three dots, pasted text rea
 - A reason of its own, with the notice that the text went to the AI: the member knows it was sent, but the import interface and its tests change.
 
 **Why:** only the admin can fix a key, and the server logs an error that says how. **Undo:** easy, one more reason in the import answer.
+
+## 10. In which order are the import choices, and which tab is open?
+
+**Decision:** Photo, Text, Link, and the page opens on Photo (Roel, 2026-12-23, his words for the order, from the autopilot question for the open tab).
+
+**Alternatives**
+- **Photo, Text, Link, opening on Photo (chosen):** the order Roel asked for, with the photo tab first.
+- Keep Link open: only the order changes.
+
+**Why:** not given. **Undo:** easy.

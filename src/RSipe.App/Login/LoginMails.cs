@@ -61,7 +61,20 @@ public static class LoginMails
     public static OutgoingMail JoinRequestList(MailLanguage language, string to, IReadOnlyList<JoinRequest> requests, string peopleUrl)
     {
         var list = string.Join("\n\n", requests.Select(request =>
-            request.Note.Length == 0 ? $"{request.Name} ({request.Email})" : $"{request.Name} ({request.Email})\n{request.Note}"));
+        {
+            var lines = new List<string> { $"{request.Name} ({request.Email})" };
+            if (request.Knows is { } knows)
+            {
+                lines.Add(language == MailLanguage.Nl ? $"Kent {knows}" : $"Knows {knows}");
+            }
+
+            if (request.Note.Length > 0)
+            {
+                lines.Add(request.Note);
+            }
+
+            return string.Join("\n", lines);
+        }));
         var (subject, intro, outro) = language == MailLanguage.Nl
             ? ("Aanvragen om mee te doen met RSipe", "Deze mensen willen meedoen met RSipe:", "Goedkeuren of afwijzen:")
             : ("Requests to join RSipe", "These people ask to join RSipe:", "Approve or decline:");

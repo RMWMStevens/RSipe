@@ -3,23 +3,28 @@
 (() => {
     'use strict';
 
-    // "kinds" and "takeOut" write the server's refusal of a link, email address or phone number in a name or message.
+    // "kinds", "outOf" and "takeOut" write the server's refusal of a link, email address or phone number in the
+    // name, the known name or the message.
     const texts = {
         en: {
             name: 'Enter your name.',
             email: 'Enter a valid email address.',
+            knows: 'Enter the full name of someone you know on RSipe.',
             note: 'Keep your message to 300 characters or fewer.',
             kinds: { link: 'link', email: 'email address', phone: 'phone number' },
-            takeOut: (kind, bit, field) => `Take the ${kind} "${bit}" out of your ${field === 'name' ? 'name' : 'message'}.`,
+            outOf: { name: 'your name', knows: 'the name of the person you know', note: 'your message' },
+            takeOut: (kind, bit, outOf) => `Take the ${kind} "${bit}" out of ${outOf}.`,
             tooMany: 'Your request is not sent: there were too many requests today. Try again tomorrow.',
             failed: 'Your request is not sent. Check your internet connection, or try again later.',
         },
         nl: {
             name: 'Vul je naam in.',
             email: 'Vul een geldig e-mailadres in.',
+            knows: 'Vul de volledige naam in van iemand die je kent bij RSipe.',
             note: 'Houd je bericht op maximaal 300 tekens.',
             kinds: { link: 'de link', email: 'het e-mailadres', phone: 'het telefoonnummer' },
-            takeOut: (kind, bit, field) => `Haal ${kind} "${bit}" uit je ${field === 'name' ? 'naam' : 'bericht'}.`,
+            outOf: { name: 'je naam', knows: 'de naam van wie je kent', note: 'je bericht' },
+            takeOut: (kind, bit, outOf) => `Haal ${kind} "${bit}" uit ${outOf}.`,
             tooMany: 'Je aanvraag is niet verstuurd: er waren vandaag te veel aanvragen. Probeer het morgen nog eens.',
             failed: 'Je aanvraag is niet verstuurd. Controleer je internetverbinding, of probeer het later nog eens.',
         },
@@ -28,7 +33,7 @@
     const root = document.documentElement;
     const text = texts[root.lang] ?? texts.en;
     const byId = id => document.getElementById(id);
-    const fields = { name: byId('join-name'), email: byId('join-email'), note: byId('join-note') };
+    const fields = { name: byId('join-name'), email: byId('join-email'), knows: byId('join-knows'), note: byId('join-note') };
     const failed = byId('join-failed');
     let sending = false;
 
@@ -59,7 +64,7 @@
     }
 
     function refusalText({ field, kind, bit }) {
-        return kind ? text.takeOut(text.kinds[kind], bit, field) : text[field];
+        return kind ? text.takeOut(text.kinds[kind], bit, text.outOf[field]) : text[field];
     }
 
     async function send() {
@@ -70,6 +75,7 @@
             body: JSON.stringify({
                 name: fields.name.value,
                 email,
+                knows: fields.knows.value,
                 note: fields.note.value,
                 language: root.lang,
                 website: byId('join-website').value,
@@ -105,6 +111,10 @@
         }
         if (!fields.email.value.trim() || !fields.email.validity.valid) {
             refuse('email', text.email);
+            return;
+        }
+        if (!fields.knows.value.trim()) {
+            refuse('knows', text.knows);
             return;
         }
         sending = true;
