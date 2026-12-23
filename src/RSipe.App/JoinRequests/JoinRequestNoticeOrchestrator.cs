@@ -51,17 +51,16 @@ public sealed class JoinRequestNoticeOrchestrator(
         if (!await database.JoinRequests.AnyAsync(row => row.Id == requestId && row.ToldAt == null, cancellationToken))
             return;
 
-        var admins = await database.Users
+        var admin = await database.Users
             .Where(user => user.Role == UserRole.Admin && user.LeftAt == null)
-            .Select(user => user.Id)
-            .ToListAsync(cancellationToken);
-        var devices = new List<PushSubscription>();
-        foreach (var admin in admins)
-        {
-            var all = await push.DevicesAsync(admin, invitesOnly: false, cancellationToken);
-            devices.AddRange(all.Where(device => device.JoinRequests));
-        }
+            .Select(user => (int?)user.Id)
+            .FirstOrDefaultAsync(cancellationToken);
+        if (admin is not { } adminId)
+            return;
 
+        var devices = (await push.DevicesAsync(adminId, invitesOnly: false, cancellationToken))
+            .Where(device => device.JoinRequests)
+            .ToList();
         if (devices.Count == 0)
             return;
 

@@ -175,7 +175,7 @@ header {
     display: flex;
 }
 
-/* Opened as the installed app: only the name shows while /app/ loads, and no picture is fetched. */
+/* Opened as the installed app: only the name (and for #join the form) shows, and no picture is fetched. */
 [data-platform="installed"] :is(.hero-pictures, .more, .reasons, .features, footer) {
     display: none;
 }
@@ -541,6 +541,12 @@ header {
 
 .join .button {
     max-width: none;
+}
+
+/* While the request is on its way. The button keeps the focus, so it is not "disabled". */
+.join .button[aria-disabled="true"] {
+    cursor: default;
+    opacity: 0.6;
 }
 
 /* Out of sight, not "display: none": a script that fills every field must still find it. */

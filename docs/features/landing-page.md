@@ -91,7 +91,9 @@ block-beta
 ```mermaid
 flowchart TD
     start["landing.js runs in the head"] --> standalone{"Opened as an installed app?"}
-    standalone -- yes --> app["location.replace to /app/"]
+    standalone -- yes --> hash{"#join in the address?"}
+    hash -- yes --> join["stay here: the header and the form show"]
+    hash -- no --> app["location.replace to /app/"]
     standalone -- no --> ios{"iPhone, iPad or iPod in the user agent, or Macintosh with a touch screen?"}
     ios -- yes --> iosView["data-platform=ios: Home Screen steps; data-device=ipad on an iPad"]
     ios -- no --> android{"Android in the user agent?"}

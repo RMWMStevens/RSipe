@@ -64,7 +64,7 @@
         }
         catch (ScriptException exception)
         {
-            Logger.LogError(exception, "The invitation notice script failed");
+            Logger.LogError(exception, "The notice script failed");
             _problem = Text["InviteNoticeFailed"].Value;
         }
 
@@ -107,7 +107,7 @@
         }
         catch (ScriptException exception)
         {
-            Logger.LogError(exception, "The invitation notice script failed");
+            Logger.LogError(exception, "The notice script failed");
             result = "failed";
         }
         finally

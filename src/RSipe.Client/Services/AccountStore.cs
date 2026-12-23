@@ -19,7 +19,7 @@ namespace RSipe.Client.Services;
 /// editor's working copy, the step timers (they hold recipe names), the places kept by cooking mode
 /// (they hold recipe ids), the search text and filters, the food rules (they can hold health data), who's eating (a
 /// group's name or member ids) and the shopping list (it holds recipe ids), the recipes kept in memory for this session,
-/// the offline copies of recipes (they hold drafts), the unsent recipes and the kept ingredient list, and the freezer reminder's time and the invitation notices' switch (the
+/// the offline copies of recipes (they hold drafts), the unsent recipes and the kept ingredient list, and the freezer reminder's time and the switches of the notices (the
 /// server drops the subscription with the session; see docs/features/freezer-reminders.md). A session that ends by itself
 /// keeps the unsent recipes and photos, hidden, for that member (<see cref="DeviceRecipeStore.SetAside"/>).
 /// </para>

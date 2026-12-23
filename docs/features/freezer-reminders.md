@@ -31,7 +31,7 @@ sequenceDiagram
 
 - `js/push.js` is an ES module that loads only when the Settings page shows it, and ten seconds after a start on a device that has the reminder, the invitation notices or the join request notices on ([Fast start](../fast-start.md), rule 7). That second load sends the subscription again, so one that the browser or the server lost comes back, and the server gets the current language. It does so only for a signed-in member.
 - The device keeps the time under `rsipe.reminder` in `localStorage`; empty or absent is off. Every end of a session empties it (`AccountStore`), so the next member of the device does not take it over.
-- The same browser subscription also serves the [group invitation notices](group-invitation-notices.md#settings-and-the-subscription) , the [join request notices](join-requests.md#telling-the-admin) and the [photo import's push](photo-import.md#how-a-photo-import-works). `save()` sends all three settings (`minutes`, `invites` and `joinRequests`). Turning the reminder off while notices are on saves `minutes: null`; the subscription is removed only when all are off.
+- The same browser subscription also serves the [group invitation notices](group-invitation-notices.md#settings-and-the-subscription), the [join request notices](join-requests.md#telling-the-admin) and the [photo import's push](photo-import.md#how-a-photo-import-works). `save()` sends all three settings (`minutes`, `invites` and `joinRequests`). Turning the reminder off while notices are on saves `minutes: null`; the subscription is removed only when all are off.
 - A server with another key (a restored database) makes the module drop the old subscription and make a new one.
 
 ## The calls
@@ -42,7 +42,7 @@ All three need a signed-in member (401 without one). A call that changes somethi
 |---|---|
 | `GET /api/v1/push/key` | The server's public key, `{ "publicKey": "..." }`. The first call makes the key pair. |
 | `PUT /api/v1/push/subscription` | Saves this session's subscription and what it is for: `endpoint`, `p256dh`, `auth`, `minutes` (minute of the day, a step of 15; `null` for no reminder), `invites` (the [invitation notices](group-invitation-notices.md), default false), `joinRequests` (default false; only the admin's devices are sent them) and `language` (`nl` or `en`). 204. A broken field is 400, and so is the Development sign-in, which has no session, and a request with no time and no notices on. |
-| `DELETE /api/v1/push/subscription` | Removes this session's subscription: the reminder, the invitation notices and the photo import's push. 204. |
+| `DELETE /api/v1/push/subscription` | Removes this session's subscription: the reminder, the invitation and join request notices and the photo import's push. 204. |
 
 **The address is checked.** The server sends a POST to `endpoint`, so it takes only an `https` address on the default port, without a user name, on a push service of a browser: `fcm.googleapis.com`, `jmt17.google.com`, `updates.push.services.mozilla.com`, `*.notify.windows.com` and `*.push.apple.com` (`PushRules.IsPushService`). A browser with another push service can't turn the reminder on.
 
@@ -77,13 +77,13 @@ The code is `src/RSipe.Providers.WebPush`, with .NET's own cryptography and no p
 - **Encryption** (RFC 8291, `aes128gcm`): only the device can read the text; the push service can't. `WebPushSenderTests` checks it against the RFC's own example.
 - The call follows no redirect, uses no cookie or proxy, gives up after 10 seconds, and is not logged or traced, because the address names one browser. A failure is logged with the host and the status only.
 
-The service worker (`service-worker.published.js`) shows the notification and handles the tap: it brings an open week page forward, else opens one. It shows the [invitation notices](group-invitation-notices.md#the-notification) and the photo import's push the same way, under tags of their own. The development worker has no push handler, so a push shows only on a published build.
+The service worker (`service-worker.published.js`) shows the notification and handles the tap: it brings an open week page forward, else opens one. It shows the [invitation notices](group-invitation-notices.md#the-notification), the [join request notices](join-requests.md#telling-the-admin) and the photo import's push the same way, under tags of their own. The development worker has no push handler, so a push shows only on a published build.
 
 ## Data and privacy
 
 | Table | Holds |
 |---|---|
-| `PushSubscriptions` | `SessionId` (one per session), `Endpoint` (unique), `P256dh`, `Auth`, `Minutes` (1440 for a device with only invitation notices: no reminder is ever due), `Invites`, `Language`, `CheckedOn` |
+| `PushSubscriptions` | `SessionId` (one per session), `Endpoint` (unique), `P256dh`, `Auth`, `Minutes` (1440 for a device with only notices: no reminder is ever due), `Invites`, `JoinRequests`, `Language`, `CheckedOn` |
 | `PushKeys` | One row: the server's `PublicKey` and `PrivateKey` |
 
 The migration `AddPushReminders` only adds the two tables, so the release before it still runs ([migrations](../migrations.md)). `AddInviteNotices` adds the column `Invites`.

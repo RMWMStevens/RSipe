@@ -8,7 +8,7 @@
         en: {
             name: 'Enter your name.',
             email: 'Enter a valid email address.',
-            note: 'Keep your message under 300 characters.',
+            note: 'Keep your message to 300 characters or fewer.',
             kinds: { link: 'link', email: 'email address', phone: 'phone number' },
             takeOut: (kind, bit, field) => `Take the ${kind} "${bit}" out of your ${field === 'name' ? 'name' : 'message'}.`,
             tooMany: 'Your request is not sent: there were too many requests today. Try again tomorrow.',
@@ -17,7 +17,7 @@
         nl: {
             name: 'Vul je naam in.',
             email: 'Vul een geldig e-mailadres in.',
-            note: 'Houd je bericht korter dan 300 tekens.',
+            note: 'Houd je bericht op maximaal 300 tekens.',
             kinds: { link: 'de link', email: 'het e-mailadres', phone: 'het telefoonnummer' },
             takeOut: (kind, bit, field) => `Haal ${kind} "${bit}" uit je ${field === 'name' ? 'naam' : 'bericht'}.`,
             tooMany: 'Je aanvraag is niet verstuurd: er waren vandaag te veel aanvragen. Probeer het morgen nog eens.',
@@ -108,6 +108,8 @@
             return;
         }
         sending = true;
+        const button = byId('join-send');
+        button.setAttribute('aria-disabled', 'true');
         send()
             .catch(error => {
                 console.warn('RSipe could not send the request to join.', error);
@@ -115,6 +117,7 @@
             })
             .finally(() => {
                 sending = false;
+                button.removeAttribute('aria-disabled');
             });
     });
 })();

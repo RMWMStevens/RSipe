@@ -89,6 +89,17 @@ test('a request sends the fields and the page language, and the answer replaces 
     assert.deepEqual(focused, ['join-sent-title']);
 });
 
+test('the button is off while the request is on its way, and on again after it', async () => {
+    const { at, fill, submit } = runJoin({ answer: { status: 500 } });
+    fill('Sanne', 'sanne@example.com');
+
+    const done = submit();
+    assert.equal(at('join-send').attributes['aria-disabled'], 'true');
+
+    await done;
+    assert.equal(at('join-send').attributes['aria-disabled'], undefined);
+});
+
 test('an empty name and a wrong address are told before anything is sent, with the focus on the field', async () => {
     const { at, fill, submit, errorOf, focused, sent } = runJoin();
     fill(' ', 'sanne@example.com');

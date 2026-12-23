@@ -3,7 +3,7 @@ using System.Runtime.InteropServices.JavaScript;
 namespace RSipe.Client.Services;
 
 /// <summary>
-/// js/push.js: this device's freezer reminder and invitation notices. The module loads when the Settings page shows it, with
+/// js/push.js: this device's freezer reminder and notices. The module loads when the Settings page shows it, with
 /// <see cref="JSHost.ImportAsync"/>, so a start loads nothing of it (docs/fast-start.md, rule 7). Calls go through
 /// <c>[JSImport]</c>, as <see cref="TypeRowScript"/> does.
 /// </summary>
