@@ -2,6 +2,15 @@
 
 A member sees which of their recipes have a main ingredient on offer at their supermarkets, with the euros off. The server fetches today's offers of 16 chains from PrijsProfeet twice a day, matches them to the catalogue's ingredients, and keeps the matched offers in memory and in one JSON file beside the database. Requirements: Supermarket offers R1 to R18, R21 and R22; R19 and R20 (the week plan's line) are a later PR.
 
+```mermaid
+flowchart LR
+    PP[PrijsProfeet] -->|today's offers, twice a day| Fetch[OffersFetchService]
+    WC[Wikimedia Commons] -->|the store logos| Fetch
+    Fetch -->|the matched offers| Snap[("offers.json, beside the database")]
+    Snap --> API["/api/v1/offers, /api/v1/recipes/{id}/offers"]
+    API --> Page[the offers page and a recipe's offer block]
+```
+
 ## The page
 
 - The start screen's list bar shows an "Offers" ("Acties") button once the server has answered that the feature is on. The start screen itself shows no price, number or mark about offers (R10).
@@ -18,7 +27,7 @@ A member sees which of their recipes have a main ingredient on offer at their su
 
 ### The fetch (R1, R2, R5)
 
-`OffersFetchService` runs twice a day, around 06:00 and 18:00 Europe/Amsterdam over `TimeProvider`, with 2.1 s between requests (under the source's 30 a minute). A failed run retries the failed chains once after 30 minutes. A chain counts as fetched only when all its pages came in, every row is of that chain, and the answer does not say the filter was ignored; otherwise the chain keeps its older offers. One error is logged per outage (a chain whose offers are 24 hours old or more), and the down flag lives in the snapshot file so a restart does not log the same outage again; single failed tries are warnings, without text from the source.
+`OffersFetchService` runs twice a day, around 06:00 and 18:00 Europe/Amsterdam over `TimeProvider`, with 2.1 s between requests (under the source's 30 a minute). A failed run retries the failed chains once after 30 minutes; a run that throws is logged, and the next scheduled run still happens. A chain counts as fetched only when all its pages came in (the answer's `total` names the page count), every row is of that chain, the rows collected match the `total`, and the answer does not say the filter was ignored; otherwise the chain keeps its older offers. A 429 whose wait is over the 30 minutes counts the chain as failed, so a long wait blocks no other chain; a shorter wait is waited out and the page asked once more. One error is logged per outage (a chain whose offers are 24 hours old or more), and the down flag lives in the snapshot file so a restart does not log the same outage again; single failed tries are warnings, without text from the source.
 
 ### Matching and prices (R7, R8, R9, R13)
 
@@ -34,7 +43,7 @@ An offer shows only while its dates include today (Amsterdam) and its chain was 
 
 - `Users.StoreChains`: the member's chains as flags, added by the migration `AddStoreChains` with default 0, and cleared when the member leaves.
 - The matched offers: in memory (`OfferSnapshot`) and in one JSON file `offers.json` in the offers folder, written to a temporary name and moved into place. The folder is the `Offers:Folder` setting, else `offers` next to the database file. A restart reads the file and fetches nothing (R3). Nothing goes in the database or the backup.
-- The logos: one file per chain in the same folder (`LogoFiles`), fetched once from Wikimedia Commons at most one a minute, and kept only when its SHA-256 matches the hash in the code; a file that does not match is refused and the chain's name shows (R22).
+- The logos: one file per chain in the same folder (`LogoFiles`), fetched once from Wikimedia Commons at most one a minute, and kept only when its SHA-256 matches the hash in the code. A download that does not match is refused; a kept file that does not match counts as missing, so the next run fetches it again. After a 429 no logo is fetched until the wait Commons asked for has passed (R22).
 
 ### The API
 
@@ -42,4 +51,16 @@ An offer shows only while its dates include today (Amsterdam) and its chain was 
 
 ### The switch and the source's terms
 
-`Offers:Enabled` is false by default in code and true in `appsettings.Development.json` and `appsettings.Production.json`; while it is off, nothing is fetched and every route answers 404 (R6). The client learns this from a 404 of the offers calls (`OffersState`). PrijsProfeet's terms ask for a credit link on every screen with the data, no price older than 24 hours, and no offer data in the public repo; the test data is made up. The logos are trademarks of the stores: RSipe has no ties with them, and the pick screen says so.
+`Offers:Enabled` is false by default in code and true in `appsettings.Development.json` and `appsettings.Production.json`; while it is off, nothing is fetched and every route answers 404 (R6). The client learns this from a 404 of the offers calls (`OffersState`). PrijsProfeet's terms ask for a credit link on every screen with the data, no price older than 24 hours, no offer data in the public repo, and deletion of the stored data within 14 days after use ends: when the feature stops for good, the offers folder is deleted within 14 days. The test data is made up. The logos are trademarks of the stores: RSipe has no ties with them, and the pick screen says so.
+
+## Files
+
+- `src/RSipe.Lib/Offers/` (`IOfferSource`, `OfferModels`, `OfferPaths`, `OfferPricing`, `OfferMatcher`, `MainIngredient`, `OfferFreshness`, `StoreChains`, `OffersDtos`), `src/RSipe.Lib/Globalization/AppCultures.cs`, `src/RSipe.Lib/RSipeJsonContext.cs`, `src/RSipe.Lib/Text/MainNavigation.cs`
+- `src/RSipe.Providers.PrijsProfeet/` (`PrijsProfeetSource`, `CommonsLogoSource`, `PrijsProfeetOptions`, `ServiceCollectionExtensions`)
+- `src/RSipe.App/Offers/` (`OffersEndpoints`, `OffersOrchestrator`, `OffersFetchService`, `OfferSnapshot`, `LogoFiles`, `OffersOptions`, `OffersSetup`), `src/RSipe.App/Program.cs`, `src/RSipe.App/Login/AccountOrchestrator.cs` (leaving clears the pick), `src/RSipe.App/appsettings.Development.json`, `src/RSipe.App/appsettings.Production.json`
+- `src/RSipe.DAL/Entities/User.cs` (`StoreChains`), `src/RSipe.DAL/Migrations/20261223122628_AddStoreChains.cs`
+- `src/RSipe.Client/Pages/OffersPage.razor`, `src/RSipe.Client/Pages/RecipeList.razor` (the button), `src/RSipe.Client/Pages/RecipePage.razor` and its `RecipePage.State.cs`, `RecipePage.Actions.cs`, `RecipePage.Delete.cs` (the block, Back), `src/RSipe.Client/Pages/FindPage.razor`, `CookingPage.razor`, `ContributedVariationPage.razor` (the `from` value)
+- `src/RSipe.Client/Components/RecipeCardList.razor`, `RecipeTopRow.razor`, `RecipeAddMenu.razor`, `VariationPicker.razor`, `MakeItOffer.cs`, `RecipeText.cs`, `src/RSipe.Client/Layout/FocusAfterStart.razor`
+- `src/RSipe.Client/Services/OffersApi.cs`, `OffersState.cs`, `StorePickChoice.cs`, `ToggleChoice.cs`, `ShoppingDaysChoice.cs`, `src/RSipe.Client/Program.cs`
+- `src/RSipe.Client/Resources/OffersStrings.resx`, `OffersStrings.nl.resx`, `src/RSipe.Client/wwwroot/css/offers.css`, `app.css`, `index.html`
+- `tests/RSipe.App.Tests/OffersApiTests.cs`, `OffersFetchServiceTests.cs`, `LogoFilesTests.cs`, `PrijsProfeetSourceTests.cs`, `StoreChainsMigrationTests.cs` and their fakes in `Support/`, `tests/RSipe.Lib.Tests/Offers/`, `Globalization/AppCulturesTests.cs`

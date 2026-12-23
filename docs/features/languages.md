@@ -25,7 +25,7 @@ These are cases from `tests/RSipe.Lib.Tests/Globalization/AppCulturesTests.cs`. 
 
 - Both are neutral cultures (`nl`, not `nl-NL`): without culture data, .NET finds the Dutch resource file only under the name `nl`.
 - In both, the week starts on Monday.
-- Currency has the app's own formats since the offers page: `AppCultures.Money` reads €2.10 in English and € 2,10 in Dutch (the currency symbol, separators and positive pattern of each culture). Percentages keep the invariant pattern (`50 %`), with the culture's decimal separator (`12,5 %` in Dutch).
+- Currency has the app's own formats: `AppCultures.Money` reads €2.10 in English and € 2,10 in Dutch (the currency symbol, separators and positive pattern of each culture). Percentages keep the invariant pattern (`50 %`), with the culture's decimal separator (`12,5 %` in Dutch).
 - Without culture data, string comparison and sorting are ordinal, by character code ([invariant mode](https://github.com/dotnet/runtime/blob/main/docs/design/features/globalization-invariant-mode.md#string-sorting-and-searching)). So accented letters don't sort as in a dictionary.
 - `Normalize` returns the string unchanged ([string normalization](https://github.com/dotnet/runtime/blob/main/docs/design/features/globalization-invariant-mode.md#string-normalization)), so .NET can't remove accents. `TextNormalizer` in `RSipe.Lib` folds them with a table of its own, so the server and the browser compare recipe and ingredient names the same way; see [Recipe data](recipe-data.md#data). For sorting as in a dictionary, use the browser's `Intl.Collator`.
 - Recipe amounts use these number formats, and units and ingredient names follow the app's language: see [Scaling](scaling.md#scaling).
