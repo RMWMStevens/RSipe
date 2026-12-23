@@ -220,22 +220,12 @@ public sealed class SmtpMailSender : IMailSender
         throw lastFailure ?? new TimeoutException();
     }
 
-    // Takes turns between the address families, each in the order the lookup gave them, so one silent
-    // family does not use up the whole try.
-    private static IEnumerable<IPAddress> TakeTurns(IPAddress[] addresses)
-    {
-        var families = addresses.GroupBy(address => address.AddressFamily).Select(group => new Queue<IPAddress>(group)).ToList();
-        while (families.Any(family => family.Count > 0))
-        {
-            foreach (var family in families)
-            {
-                if (family.Count > 0)
-                {
-                    yield return family.Dequeue();
-                }
-            }
-        }
-    }
+    // Takes turns between the address families, each in the order the lookup gave them.
+    private static IEnumerable<IPAddress> TakeTurns(IPAddress[] addresses) =>
+        addresses.GroupBy(address => address.AddressFamily)
+            .SelectMany(family => family.Index())
+            .OrderBy(entry => entry.Index)
+            .Select(entry => entry.Item);
 
     // The mail has gone, so a failure to close the connection is only logged.
     private async Task CloseAsync(SmtpClient client, CancellationToken cancellationToken)
