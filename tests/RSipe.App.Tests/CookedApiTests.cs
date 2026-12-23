@@ -198,6 +198,21 @@ public sealed class CookedApiTests : IAsyncLifetime
     }
 
     [Fact]
+    public async Task Undo_AStrangersRowId_AndARowOfAnotherRecipe_Stay()
+    {
+        var mine = await SaveAsync(_mia, Today, [_miaId]);
+        var other = await _app.AddPlainRecipeAsync(_dirkId, "Other soup");
+        var otherSave = await SaveAsync(_mia, Today, [_miaId], other);
+
+        // Dirk, in no group, sends Mia's row id: the row stays, and the answer is the same 204.
+        Assert.Equal(HttpStatusCode.NoContent, (await UndoAsync(_dirk, mine.Added[0])).StatusCode);
+        // A row id of another recipe stays too, whoever sends it.
+        Assert.Equal(HttpStatusCode.NoContent, (await UndoAsync(_mia, otherSave.Added[0])).StatusCode);
+
+        Assert.Equal(2, (await StoredAsync()).Count);
+    }
+
+    [Fact]
     public async Task Save_OwnDraft_CanBeMarked_AndAnotherMembersDraft_Cannot()
     {
         var draft = await _app.AddPlainRecipeAsync(_miaId, "Mia draft", published: false);
