@@ -4,7 +4,7 @@ The recipe page scales the amounts to another yield, and a step shows the amount
 
 ## Scaling
 
-The stepper (−, a number, +) works in the yield's own unit, from 1 to 1000, for people and tins; a recipe in pieces counts [batches](#batches). Each amount is multiplied by the new yield ÷ the recipe's yield and rounded by `Scaling` in `RSipe.Lib`:
+The stepper (−, a number, +) works in the yield's own unit, from 1 to 1000, for people and tins; a recipe in pieces counts [batches](#batches). A screen reader hears − and + with the unit ("Fewer people", "More tins"), or as "Fewer batches" and "More batches". Each amount is multiplied by the new yield ÷ the recipe's yield and rounded by `Scaling` in `RSipe.Lib`:
 
 | Unit | Rounded to |
 |---|---|
