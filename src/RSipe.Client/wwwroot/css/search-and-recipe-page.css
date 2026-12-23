@@ -698,8 +698,9 @@ a.more-row:hover {
 }
 
 /* A pick on an optional row can be cleared again: a small link button beside the row, as .filter-clear is.
-   The accent colour and the 44 px target come from .link-button. */
+   The accent colour and the 44 px height come from .link-button; the short word needs the width here. */
 .star-clear {
+    min-width: 2.75rem;
     padding: 0 0.25rem;
     font-size: var(--text-xs);
 }

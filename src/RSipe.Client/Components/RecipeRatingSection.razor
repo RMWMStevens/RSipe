@@ -61,7 +61,7 @@
                             {
                                 var star = value;
                                 <label class="star-pick">
-                                    <input type="radio" name="@($"rating-{row.Key}")" checked="@(row.Mine == star)" aria-label="@StarLabel(row, star)"
+                                    <input type="radio" @ref="_stars[(row.Key, star)]" name="@($"rating-{row.Key}")" checked="@(row.Mine == star)" aria-label="@StarLabel(row, star)"
                                            aria-describedby="@(row.Key == RecipeRatingRules.WouldMakeAgainField && _rowError is not null ? "rating-row-error" : null)"
                                            aria-invalid="@(row.Key == RecipeRatingRules.WouldMakeAgainField && _rowError is not null ? "true" : null)"
                                            data-sheet-focus="@(FocusStar(row, star) ? "" : null)" @onchange="() => Pick(row.Key, star)" />
@@ -106,6 +106,9 @@
     private ElementReference _pill;
     private bool _focusPill;
     private bool _focusInvalid;
+    // The row whose Clear button just emptied it: the button goes, so the focus moves to the row's first star.
+    private string? _cleared;
+    private readonly Dictionary<(string Row, int Value), ElementReference> _stars = [];
     private bool _busy;
     private string? _error;
     private string? _rowError;
@@ -187,6 +190,12 @@
             _focusInvalid = false;
             PageFocus.FirstInvalid("[data-form=\"rating\"]");
         }
+
+        if (_cleared is { } cleared)
+        {
+            _cleared = null;
+            await _stars[(cleared, RecipeRatingRules.Min)].FocusAsync();
+        }
     }
 
     private void Open()
@@ -221,7 +230,11 @@
     }
 
     // An optional row's pick goes back to empty.
-    private void Clear(string key) => _picked[key] = null;
+    private void Clear(string key)
+    {
+        _picked[key] = null;
+        _cleared = key;
+    }
 
     private async Task SaveAsync()
     {

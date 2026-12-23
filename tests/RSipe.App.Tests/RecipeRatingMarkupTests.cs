@@ -1,3 +1,4 @@
+using System.Text.RegularExpressions;
 using RSipe.App.Tests.Support;
 
 namespace RSipe.App.Tests;
@@ -22,6 +23,33 @@ public sealed class RecipeRatingMarkupTests
         var notes = page.IndexOf("<RecipeNoteSection", StringComparison.Ordinal);
         Assert.True(description > 0 && rating > description && notes > rating);
         Assert.Contains("@if (!recipe.IsDraft && recipe.Id > 0)", page[description..rating], StringComparison.Ordinal);
+    }
+
+    // Blazor keys are unique among all siblings, whatever their component. Two siblings with the recipe's id as their key
+    // crashed the page at its next render: removing a rating did that.
+    [Fact]
+    public void TheLineAndTheNotes_HaveKeysOfTheirOwn()
+    {
+        var page = Text("Pages", "RecipePage.razor");
+
+        var rating = Regex.Match(page, "<RecipeRatingSection @key=\"(?<key>.*?)\" RecipeId=").Groups["key"].Value;
+        var notes = Regex.Match(page, "<RecipeNoteSection @key=\"(?<key>.*?)\" @ref=").Groups["key"].Value;
+        Assert.NotEqual("", rating);
+        Assert.NotEqual("", notes);
+        Assert.NotEqual(rating, notes);
+    }
+
+    // The Clear button goes away with its pick: the focus moves to the row's first star, not out of the sheet.
+    [Fact]
+    public void Clear_MovesTheFocusToTheRowsFirstStar_AndKeepsA44PxTarget()
+    {
+        var section = Text("Components", "RecipeRatingSection.razor");
+        Assert.Contains("@ref=\"_stars[(row.Key, star)]\"", section, StringComparison.Ordinal);
+        Assert.Contains("await _stars[(cleared, RecipeRatingRules.Min)].FocusAsync();", section, StringComparison.Ordinal);
+
+        var css = Text("wwwroot", "css", "search-and-recipe-page.css");
+        var rule = css[css.IndexOf(".star-clear {", StringComparison.Ordinal)..];
+        Assert.Contains("min-width: 2.75rem;", rule[..rule.IndexOf('}')], StringComparison.Ordinal);
     }
 
     // The page knows that the original is on screen by _source and _recipe being one object (RecipeText.LangOf,
