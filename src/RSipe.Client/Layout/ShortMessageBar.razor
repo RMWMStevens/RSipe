@@ -1,0 +1,58 @@
+@implements IDisposable
+@inject ShortMessages Messages
+@inject AccountStore Account
+
+@* The short message above the timers bar and the bottom bar (css/navigation.css). The region is always in the page: a screen
+   reader may not announce a region that arrives with its text. Docs: docs/features/short-messages.md. *@
+<div class="message-place" role="status">
+    @if (Messages.Current is { } message)
+    {
+        <div class="message" @key="Messages.Number" @onfocusin="() => Messages.Focus(true)" @onfocusout="() => Messages.Focus(false)"
+             @onpointerenter="() => Messages.Point(true)" @onpointerleave="() => Messages.Point(false)">
+            <p id="short-message">
+                @if (message.Name is null)
+                {
+                    @message.Text
+                }
+                else
+                {
+                    <NameInSentence Sentence="@message.Text" Name="@message.Name" Lang="@message.Lang" />
+                }
+            </p>
+            @if (message.Button is { } button)
+            {
+                <button type="button" class="button" aria-describedby="short-message" data-focus-next="@message.FocusNext" @onclick="Messages.Press">@button</button>
+            }
+        </div>
+    }
+</div>
+
+@code {
+    private int? _member;
+
+    protected override void OnInitialized()
+    {
+        _member = Account.MemberId;
+        Messages.Changed += OnChanged;
+        Account.Changed += OnAccountChanged;
+    }
+
+    public void Dispose()
+    {
+        Messages.Changed -= OnChanged;
+        Account.Changed -= OnAccountChanged;
+    }
+
+    private void OnChanged() => _ = InvokeAsync(StateHasChanged);
+
+    // A message can name the recipes and people of the member who was signed in: it goes with them.
+    private void OnAccountChanged()
+    {
+        if (_member is not null && _member != Account.MemberId)
+        {
+            Messages.Clear();
+        }
+
+        _member = Account.MemberId;
+    }
+}

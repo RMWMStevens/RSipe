@@ -98,7 +98,8 @@ public sealed class ScreenReaderTests
     [InlineData("Pages/ContributedVariationPage.razor", "Language=\"@_recipeLanguage\"")]
     [InlineData("Pages/WeekPage.razor", "<span lang=\"@LangOfName(name)\">")]
     [InlineData("Pages/ShoppingPage.razor", "<span lang=\"@VariationNameLang(id)\">")]
-    [InlineData("Pages/RecipePage.razor", "Lang=\"@named.Lang\"")]
+    [InlineData("Pages/RecipePage.Actions.cs", "Lang = variation?.Lang")]
+    [InlineData("Layout/ShortMessageBar.razor", "Lang=\"@message.Lang\"")]
     public void TextInAnotherLanguage_IsMarked(string file, string expected) =>
         Assert.Contains(expected, Source(file), StringComparison.Ordinal);
 

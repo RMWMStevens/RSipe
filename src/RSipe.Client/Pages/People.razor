@@ -6,6 +6,7 @@
 @inject AccountApi Accounts
 @inject ApiStatus Api
 @inject StartTimeStore StartTimes
+@inject ShortMessages Messages
 @inject IStringLocalizer<Strings> Text
 
 <div class="page-top no-pull-refresh">
@@ -27,13 +28,6 @@ else if (!Account.IsAdmin || _notAdmin)
 }
 else
 {
-    @* What an answer to a request did. The region is always in the page, also once the last request is gone. *@
-    <div role="status">
-        @if (_requestStatus is not null)
-        {
-            <p class="notice">@_requestStatus</p>
-        }
-    </div>
     <FieldError Id="request-error" Message="@_requestError" Announce />
 
     @* Requests to join, oldest first, while any wait. Docs: docs/features/join-requests.md. *@
@@ -105,13 +99,6 @@ else
                     <button type="submit" class="button button-primary button-wide" aria-disabled="@(_busy ? "true" : null)">@Text["SendInvite"]</button>
                 </form>
                 <p class="note">@Text["InviteHelp"]</p>
-                @* The region is always in the page: a screen reader may not announce a region that arrives with its text. *@
-                <div role="status">
-                    @if (_status is not null)
-                    {
-                        <p class="notice">@_status</p>
-                    }
-                </div>
                 <FieldError Id="invite-error" Message="@_error" Announce />
                 @* A member removed or an invite withdrawn: the lists only show it. *@
                 <span class="visually-hidden" role="status">@_said</span>
@@ -208,7 +195,6 @@ else
     private string? _nameError;
     private string? _emailError;
     private string? _error;
-    private string? _status;
     private string _said = "";
     private int? _removing;
 
@@ -221,7 +207,6 @@ else
     private int _focusSend;
     private bool _focusKeep;
     private bool _focusTitle;
-    private string? _requestStatus;
     private string? _requestError;
     // The first button of each request's row, for the focus after an answer.
     private readonly Dictionary<int, ElementReference> _requestButtons = [];
@@ -331,7 +316,6 @@ else
 
     private async Task InviteAsync()
     {
-        _status = null;
         _error = null;
         var name = _name.Trim();
         var email = _email.Trim();
@@ -348,7 +332,7 @@ else
         _busy = false;
         if (result.IsOk)
         {
-            _status = Text["InviteSent", email];
+            Messages.Show(Text["InviteSent", email]);
             _name = "";
             _email = "";
         }
@@ -369,14 +353,13 @@ else
 
     private async Task SendAgainAsync(InviteSummary invite)
     {
-        _status = null;
         _error = null;
         _busy = true;
         var result = await Accounts.SendAgainAsync(invite.Id);
         _busy = false;
         if (result.IsOk)
         {
-            _status = Text["InviteSent", invite.Email];
+            Messages.Show(Text["InviteSent", invite.Email]);
             // The mail starts the invite's days anew, so an "Expired" row is "Waiting" again.
             await LoadAsync();
         }
@@ -392,7 +375,6 @@ else
 
     private async Task WithdrawAsync(InviteSummary invite)
     {
-        _status = null;
         _error = null;
         _said = "";
         var invites = _people!.Invites;
@@ -417,7 +399,6 @@ else
 
     private async Task RemoveAsync(PersonSummary member)
     {
-        _status = null;
         _error = null;
         _said = "";
         // Only the other members have a Remove button.
@@ -449,7 +430,7 @@ else
         var (result, neighbour) = await AnswerAsync(request, () => Accounts.ApproveJoinRequestAsync(request.Id));
         if (result.IsOk)
         {
-            _requestStatus = Text["InviteSent", request.Email];
+            Messages.Show(Text["InviteSent", request.Email]);
         }
         else if (result.Outcome is not (ApiOutcome.NotFound or ApiOutcome.SignedOut))
         {
@@ -463,7 +444,7 @@ else
         var (result, neighbour) = await AnswerAsync(request, () => Accounts.DeclineJoinRequestAsync(request.Id));
         if (result.IsOk)
         {
-            _requestStatus = Text["RequestDeleted"];
+            Messages.Show(Text["RequestDeleted"]);
         }
         else if (result.Outcome is not (ApiOutcome.NotFound or ApiOutcome.SignedOut))
         {
@@ -475,7 +456,6 @@ else
     // Sends an answer to a request, and says which row is next to it, for the focus.
     private async Task<(ApiResult<T> Result, JoinRequestSummary? Neighbour)> AnswerAsync<T>(JoinRequestSummary request, Func<Task<ApiResult<T>>> send)
     {
-        _requestStatus = null;
         _requestError = null;
         var requests = _people!.Requests;
         var neighbour = ListFocus.Neighbour(requests, Array.FindIndex(requests, other => other.Id == request.Id));
