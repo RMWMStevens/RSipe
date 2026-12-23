@@ -16,7 +16,7 @@ Decisions about the short message at the bottom of the window. The feature: [Sho
 
 ## 2. Does a message offer Undo after a removal?
 
-**Decision:** Yes, for a recipe on the shopping list and for a meal in the week plan, and the question "Remove this meal from the plan?" goes (Roel, 2026-12-22, from the autopilot question). The meal part is built with the week plan's day cards.
+**Decision:** Yes, for a recipe on the shopping list and for a meal in the week plan, and the question "Remove this meal from the plan?" goes (Roel, 2026-12-22, from the autopilot question). It is built: see [Short messages](../features/short-messages.md#undo).
 
 **Alternatives:**
 - Both (chosen).

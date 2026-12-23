@@ -67,7 +67,7 @@ An in-app move is a button or a card, never a link inside a sentence ([record 3 
 |---|---|---|
 | The "Who's eating" sheet, with no group | Your groups | the Groups page |
 | The full shopping list (recipe page) and the week page's "Not added" line | Open the list | the shopping list |
-| The week form's "Already planned" notice | Open the week plan | the week page, on the plan of the meal |
+| The week form's "Already planned" notice, off the week page | Open the week plan | the week page, on the plan of the meal |
 | An editor error on another page | the page's name | that page of the editor |
 | About this version | Start times | the start times page |
 | The bottom of the account page | About this version | the About page |

@@ -34,18 +34,18 @@ block-beta
 |---|---|
 | Start and Find | Filters, Sort, Who's eating. A filter applies at once; "Show n recipes" and "Clear all" stay in view |
 | Recipe page | Share, Delete recipe (admin), Copy variations, Keep the other, Add to week plan |
-| Week page | Edit a meal, "Which days?" |
+| Week page | Plan and shopping days, "+" on a day (pick a recipe), Add or edit a meal, "Which days?" |
 | Editor | Add or change an ingredient, new and renamed section, variation changes, Delete recipe, Keep the other |
 | Contributed variation | Variation changes |
 | Swaps, Groups | Edit a swap, New group |
 | [Admin ingredients](admin-ingredients.md) | Add and edit. From 840x480 the form stays beside the list |
 
-The other remove questions stay in the page, or in the form's sheet ("Remove meal", a line that variations change).
+The other remove questions stay in the page, or in the form's sheet (a line that variations change). "Remove meal" asks nothing: it has [Undo](short-messages.md#undo).
 
 ## Files
 
 - `src/RSipe.Client/Components/Sheet.razor`, `src/RSipe.Client/Services/BrowserDialog.cs`
 - `src/RSipe.Client/wwwroot/js/app.js` (open, keyboard, offline gate)
 - `src/RSipe.Client/wwwroot/css/share-dialog-and-recipe-list.css` (`.sheet`), `motion.css`, `wide-layout.css`
-- `src/RSipe.Client/Components/WeekMealForm.razor`, `IngredientForm.razor`, `IngredientAdminRow.razor`, `VariationsEditor.razor`
+- `src/RSipe.Client/Components/WeekMealForm.razor`, `WeekAddSheet.razor`, `IngredientForm.razor`, `IngredientAdminRow.razor`, `VariationsEditor.razor`
 - Tests: `tests/js/app-sheet.test.mjs`, `app-offline-gate.test.mjs`, `tests/RSipe.App.Tests/SheetMarkupTests.cs`
