@@ -74,12 +74,15 @@ public sealed partial class FallbackPageTests
     }
 
     [Fact]
-    public void Logo_InThePage_HasTheShapesOfTheAppIcon()
+    public void Logo_InThePageAndTheReadme_HasTheShapesOfTheAppIcon()
     {
         var shapes = Shape().Matches(ReadSource("tools/render-icons/logo.svg")).Select(match => match.Value).ToList();
+        // docs/logo.svg, the README's picture, must keep the same shapes, or a logo change leaves the old logo there.
+        var readme = ReadSource("docs/logo.svg");
 
         Assert.NotEmpty(shapes);
         Assert.All(shapes, shape => Assert.Contains(shape, Page, StringComparison.Ordinal));
+        Assert.All(shapes, shape => Assert.Contains(shape, readme, StringComparison.Ordinal));
     }
 
     [Theory]
