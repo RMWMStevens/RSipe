@@ -301,6 +301,16 @@ public sealed class RecipeRatingApiTests : IAsyncLifetime
         Assert.Equal((null, 0), (plain.RatingAverage, plain.RatingCount));
     }
 
+    // The list holds every recipe: two empty fields on each unrated one made the answer 70 KiB larger at 1,900 recipes.
+    [Fact]
+    public async Task TheList_SendsNoRatingFields_ForARecipeWithoutRatings()
+    {
+        var list = await _mia.GetStringAsync(new Uri(RecipePaths.Recipes, UriKind.Relative), Token);
+
+        Assert.Contains("Dirk soup", list, StringComparison.Ordinal);
+        Assert.DoesNotContain("\"rating", list, StringComparison.Ordinal);
+    }
+
     [Fact]
     public async Task Leaving_DeletesTheMembersRatings_AndDeletingTheRecipeDeletesAllOfThem()
     {

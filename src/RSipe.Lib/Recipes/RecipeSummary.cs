@@ -63,8 +63,8 @@ public sealed record RecipeSummary(
     bool FitsWithSwaps = false,
     int Dislikes = 0,
     RecipeSeasons Seasons = RecipeSeasons.None,
-    double? RatingAverage = null,
-    int RatingCount = 0,
+    [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)] double? RatingAverage = null,
+    [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)] int RatingCount = 0,
     [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)] long NotesStamp = 0)
 {
     /// <summary>
