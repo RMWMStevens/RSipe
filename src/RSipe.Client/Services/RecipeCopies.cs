@@ -77,7 +77,7 @@ public sealed class RecipeCopies(
     public RecipeDetails? Remembered(int id) => memory.Get(id) is { } kept ? WithWaiting(WithListPin(kept)) : null;
 
     /// <summary>
-    /// The offline copy of the recipe when the fresh list says it is current (same version, content stamp and notes stamp), or
+    /// The offline copy of the recipe when the fresh list says it is current (same version, content stamp, notes stamp and ratings), or
     /// <see langword="null"/>: a page shows it at once while the API answers, as it does for a remembered recipe.
     /// </summary>
     public async Task<RecipeDetails?> CurrentCopyAsync(int id)

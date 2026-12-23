@@ -19,7 +19,7 @@ namespace RSipe.Client.Services;
 /// </summary>
 /// <remarks>
 /// A call that changes a recipe (a save, a publish, a delete, a pin, an unpin, an add, a removal of an add, a photo, a
-/// contributed variation, a restore of an older version, a personal note, a translation correction, closing the notes about
+/// contributed variation, a restore of an older version, a personal note, a rating, a translation correction, closing the notes about
 /// replaced ingredients) drops the recipe from <paramref name="memory"/> once it is done, also when it failed: the server may
 /// have applied it. A call that can change which ingredients the member sees (a recipe create, save, publish, delete or
 /// restore, a contributed variation) drops the ingredient list in memory the same way
