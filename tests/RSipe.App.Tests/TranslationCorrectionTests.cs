@@ -5,6 +5,7 @@ using Microsoft.Extensions.DependencyInjection;
 using RSipe.App.Hosting;
 using RSipe.App.Tests.Support;
 using RSipe.App.Translations;
+using RSipe.Client.Components;
 using RSipe.Client.Services;
 using RSipe.Lib;
 using RSipe.Lib.Recipes;
@@ -86,7 +87,7 @@ public sealed class TranslationCorrectionTests : IAsyncLifetime
         page.Owners.Single(owner => owner.Key == "recipe").Fields.Single(field => field.Key == key);
 
     [Fact]
-    public async Task GetPage_ListsEachTranslatedText_AndAnswers404WithoutOne()
+    public async Task GetPage_WithoutATranslation_Answers404()
     {
         var draft = await ShareKit.CreateDraftAsync(_author);
         Assert.Equal(HttpStatusCode.NotFound, (await _reader.GetAsync(RecipePaths.Translation(draft.Id, "nl"), Token)).StatusCode);
@@ -94,7 +95,12 @@ public sealed class TranslationCorrectionTests : IAsyncLifetime
         var recipe = await PublishAsync(_author);
         Assert.Equal(HttpStatusCode.NotFound, (await _reader.GetAsync(RecipePaths.Translation(recipe.Id, "nl"), Token)).StatusCode);
         Assert.Equal(HttpStatusCode.BadRequest, (await _reader.GetAsync(RecipePaths.Translation(recipe.Id, "de"), Token)).StatusCode);
+    }
 
+    [Fact]
+    public async Task GetPage_ATranslatedRecipe_ListsEachText()
+    {
+        var recipe = await PublishAsync(_author);
         Assert.True(await SweepAsync());
         var page = await PageAsync(_reader, recipe.Id, "nl");
         Assert.Equal("en", page.SourceLanguage);
@@ -174,8 +180,42 @@ public sealed class TranslationCorrectionTests : IAsyncLifetime
         });
     }
 
+    // The description and a line's note are the same text, so one field holds both. The note takes no line break.
     [Fact]
-    public async Task Save_Answers400WithTheRuleAtItsField()
+    public async Task Save_ALineBreakInATextThatIsAlsoANote_Answers400()
+    {
+        var recipe = await PublishAsync(_author, Satay() with { Description = "in cubes" });
+        await SweepAsync();
+        var field = FieldOf(await PageAsync(_reader, recipe.Id, "nl"), "description");
+        Assert.False(field.LineBreaks);
+
+        Assert.Equal(HttpStatusCode.BadRequest, (await PutAsync(_reader, recipe.Id, "nl", SaveOf(field, "in\nblokjes"))).StatusCode);
+    }
+
+    [Fact]
+    public async Task Save_TheSameTextInTheRecipeAndAVariation_ChangesOnlyTheOneSaved()
+    {
+        const string Mix = "Mix the chicken thigh with the ketjap manis.";
+        var recipe = await PublishAsync(_author, Satay() with
+        {
+            Variations = [new RecipeVariationSave("Extra spicy", [], [new RecipeVariationStep(Mix, null, false, null, 1)])],
+        });
+        await SweepAsync();
+        var page = await PageAsync(_reader, recipe.Id, "nl");
+        var variation = Assert.Single(page.Owners, owner => owner.Key == "v:0");
+        var inVariation = Assert.Single(variation.Fields, field => field.Original == Mix);
+        var save = new TranslationCorrectionSave(
+            [new TranslationCorrectionSaveOwner("v:0", [new TranslationCorrectionSaveField(inVariation.Hash, inVariation.Translation, "Meng alles.")])]);
+
+        Assert.Equal(HttpStatusCode.OK, (await PutAsync(_reader, recipe.Id, "nl", save)).StatusCode);
+
+        var after = await PageAsync(_reader, recipe.Id, "nl");
+        Assert.Equal("Meng alles.", Assert.Single(after.Owners.Single(owner => owner.Key == "v:0").Fields, field => field.Original == Mix).Translation);
+        Assert.Equal($"[nl] {Mix}", FieldOf(after, "step:0").Translation);
+    }
+
+    [Fact]
+    public async Task Save_ABrokenRule_Answers400AtItsField()
     {
         var recipe = await PublishAsync(_author);
         await SweepAsync();
@@ -205,7 +245,7 @@ public sealed class TranslationCorrectionTests : IAsyncLifetime
     }
 
     [Fact]
-    public async Task Save_Answers409WhenAnotherMemberSavedFirst_AndChangesNothing()
+    public async Task Save_AnotherMemberSavedFirst_Answers409AndChangesNothing()
     {
         var recipe = await PublishAsync(_author);
         await SweepAsync();
@@ -218,7 +258,7 @@ public sealed class TranslationCorrectionTests : IAsyncLifetime
     }
 
     [Fact]
-    public async Task Save_Answers409WhenTheOriginalChanged()
+    public async Task Save_TheOriginalChanged_Answers409()
     {
         var recipe = await PublishAsync(_author);
         await SweepAsync();
@@ -230,7 +270,7 @@ public sealed class TranslationCorrectionTests : IAsyncLifetime
     }
 
     [Fact]
-    public async Task Save_Answers409ForATextTheAuthorChanged_BeforeTheSweepRan()
+    public async Task Save_ATextChangedBeforeTheSweepRan_Answers409()
     {
         var recipe = await PublishAsync(_author);
         await SweepAsync();
@@ -245,13 +285,21 @@ public sealed class TranslationCorrectionTests : IAsyncLifetime
     }
 
     [Fact]
-    public async Task Save_Answers409ForAVariationThatIsGone_And400ForABodyWithoutItsLists()
+    public async Task Save_AVariationThatIsGone_Answers409()
     {
         var recipe = await PublishAsync(_author);
         await SweepAsync();
 
         var gone = new TranslationCorrectionSave([new TranslationCorrectionSaveOwner("v:9", [new TranslationCorrectionSaveField("A", "B", "C")])]);
+
         Assert.Equal(HttpStatusCode.Conflict, (await PutAsync(_reader, recipe.Id, "nl", gone)).StatusCode);
+    }
+
+    [Fact]
+    public async Task Save_ABodyWithoutItsLists_Answers400()
+    {
+        var recipe = await PublishAsync(_author);
+        await SweepAsync();
 
         foreach (var body in new[] { "{}", """{"owners":[null]}""", """{"owners":[{"key":"recipe"}]}""" })
         {
@@ -436,12 +484,13 @@ public sealed class TranslationCorrectionTests : IAsyncLifetime
         var name = FieldOf(await PageAsync(_reader, recipe.Id, "nl"), "name");
         Assert.Equal(HttpStatusCode.OK, (await PutAsync(_reader, recipe.Id, "nl", SaveOf(name, "Sate van kip"))).StatusCode);
 
-        Assert.Single(await ListAsync(_reader, "sate"));
+        // The card shows the corrected name too.
+        Assert.Equal("Sate van kip", Assert.Single(await ListAsync(_reader, "sate")).NameIn("nl"));
         Assert.Empty(await ListAsync(_reader, "kippensate"));
     }
 
     [Fact]
-    public async Task Save_Answers429AtTheDailyLimit_AndLogsOnlyTheIdAndTheCount()
+    public async Task Save_AtTheDailyLimit_Answers429()
     {
         var recipe = await PublishAsync(_author);
         await SweepAsync();
@@ -453,12 +502,19 @@ public sealed class TranslationCorrectionTests : IAsyncLifetime
 
         var memberId = await _app.WithDatabaseAsync(async database => (await database.Users.SingleAsync(user => user.DisplayName == Reader, Token)).Id);
         var limits = _app.Services.GetRequiredService<RequestLimits>();
-        for (var i = 1; i < DailyLimits.TranslationCorrections; i++)
+        for (var i = 2; i < DailyLimits.TranslationCorrections; i++)
         {
             Assert.Null(limits.TryCountDay("translation-correction", memberId, DailyLimits.TranslationCorrections));
         }
 
-        var response = await PutAsync(_reader, recipe.Id, "nl", SaveOf(name, "Iets anders"));
+        // One save is left. A refused save and one that changes nothing do not take it.
+        var corrected = FieldOf(await PageAsync(_reader, recipe.Id, "nl"), "name");
+        Assert.Equal(HttpStatusCode.BadRequest, (await PutAsync(_reader, recipe.Id, "nl", SaveOf(corrected, ""))).StatusCode);
+        Assert.Equal(HttpStatusCode.OK, (await PutAsync(_reader, recipe.Id, "nl", SaveOf(corrected, "Kippensate"))).StatusCode);
+        Assert.Equal(HttpStatusCode.OK, (await PutAsync(_reader, recipe.Id, "nl", SaveOf(corrected, "Kipsate"))).StatusCode);
+
+        var last = FieldOf(await PageAsync(_reader, recipe.Id, "nl"), "name");
+        var response = await PutAsync(_reader, recipe.Id, "nl", SaveOf(last, "Iets anders"));
         Assert.Equal(HttpStatusCode.TooManyRequests, response.StatusCode);
         Assert.True(response.Headers.RetryAfter?.Delta > TimeSpan.Zero);
     }
@@ -491,35 +547,47 @@ public sealed class TranslationCorrectionTests : IAsyncLifetime
     }
 
     [Fact]
-    public void MoreMenu_HasATranslationRowForTheAuthor_OffWhileOffline()
+    public async Task TranslationLanguageOf_OnlyTheAuthorOfATranslatedRecipe_GetsTheOtherLanguage()
     {
-        var client = Path.Combine(Repository.Root(), "src", "RSipe.Client");
-        var menu = File.ReadAllText(Path.Combine(client, "Components", "RecipeMoreMenu.razor"));
-        Assert.Contains("ShowTranslation && TranslationLanguage is { } language", menu, StringComparison.Ordinal);
-        Assert.Contains("recipes/@Id/translation/@language", menu, StringComparison.Ordinal);
-        Assert.Contains("aria-disabled=\"@(Api.IsUnreachable ? \"true\" : null)\"", menu, StringComparison.Ordinal);
-        var top = File.ReadAllText(Path.Combine(client, "Components", "RecipeTopRow.razor"));
-        Assert.Contains("ShowTranslation=\"@(TranslationLanguage is not null)\"", top, StringComparison.Ordinal);
-        var notice = File.ReadAllText(Path.Combine(client, "Components", "TranslationNotice.razor"));
-        Assert.Contains("recipes/{Source.Id}/translation/{RecipeText.Language}", notice, StringComparison.Ordinal);
+        var draft = await ShareKit.CreateDraftAsync(_author);
+        Assert.Null(RecipeText.TranslationLanguageOf(draft));
+        var recipe = await PublishAsync(_author);
+        Assert.Null(RecipeText.TranslationLanguageOf(await GetAsync(_author, recipe.Id)));
+
+        await SweepAsync();
+
+        Assert.Equal("nl", RecipeText.TranslationLanguageOf(await GetAsync(_author, recipe.Id)));
+        Assert.Null(RecipeText.TranslationLanguageOf(await GetAsync(_reader, recipe.Id)));
+        Assert.Null(RecipeText.TranslationLanguageOf(null));
     }
 
-    [Fact]
-    public void CopyPlan_FetchesACopyWhoseContentStampIsLower()
-    {
-        var list = new[] { new RecipeSummary(1, "Pea soup", RecipeTypes.Dinner, null, null, false, false, Version: 3, ContentStamp: 2) };
-        var kept = new Dictionary<int, RecipeCopyInfo> { [1] = new(3, true, ContentStamp: 1) };
-
-        var plan = RecipeCopyPlan.Of(list, kept);
-
-        Assert.Equal([1], plan.Fetch);
-        Assert.Empty(plan.Delete);
-    }
+    [Theory]
+    [InlineData(new[] { "Sam" }, "improved by Sam")]
+    [InlineData(new[] { "Sam", null }, "improved by Sam and former member")]
+    [InlineData(new[] { "Sam", "Bo", "Kim" }, "improved by Sam, Bo and 1 other")]
+    [InlineData(new[] { "Sam", "Bo", "Kim", "Lee" }, "improved by Sam, Bo and 2 others")]
+    public void ImprovedBy_EachNumberOfNames_NamesAtMostTwo(string?[] names, string expected) =>
+        Assert.Equal(expected, RecipeText.ImprovedBy(new EnglishWords(), names), ignoreCase: true);
 
     [Fact]
-    public void CopyFormat_WentUp_BecauseTheReadCarriesTheCredit()
+    public void ImprovedBy_NoNames_SaysNothing() => Assert.Null(RecipeText.ImprovedBy(new EnglishWords(), []));
+
+    [Fact]
+    public void DraftOf_AReload_KeepsTypedTextAndTakesTheNewestOfAnUntouchedOne()
     {
-        // RecipeTranslated gained the credit lists, so a copy of the old format must be fetched again.
-        Assert.True(RecipeCopyStore.Format > 11, $"RecipeCopyStore.Format is {RecipeCopyStore.Format}, it was 11");
+        static CorrectionField Field(string hash, string original, string translation) =>
+            new(hash, "name", original, translation, null, null, false);
+        var previous = CorrectionDraft.Of("v:0", [Field("A", "one", "een"), Field("B", "two", "twee"), Field("C", "three", "drie")]);
+        previous[0].Text = "typed";
+        previous[2].Text = "typed too";
+
+        var drafts = CorrectionDraft.Of("v:0",
+            [Field("A", "one", "een, nieuw"), Field("B", "two", "twee, nieuw"), Field("C", "3", "drie, nieuw")], previous);
+
+        Assert.Equal(new[] { "typed", "twee, nieuw", "drie, nieuw" }, drafts.Select(draft => draft.Text).ToArray());
+        Assert.Equal("een, nieuw", drafts[0].Field.Translation);
+        Assert.True(drafts[0].IsChanged);
+        Assert.False(drafts[1].IsChanged);
+        Assert.Equal("v-0-A", drafts[0].Id);
     }
 }

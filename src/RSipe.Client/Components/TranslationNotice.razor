@@ -11,14 +11,14 @@
 @if (Source.IsTranslatedFor(RecipeText.Language))
 {
     var original = Choice.ShowsOriginal(Source);
-    var credit = original ? null : Credit(Source.ImprovedBy(RecipeText.Language));
+    var credit = original ? null : RecipeText.ImprovedBy(Text, Source.ImprovedBy(RecipeText.Language));
     <p class="note translation-note">
         @Text[original ? "OriginalNotice" : "TranslatedNotice"]@(credit is null ? "" : $", {credit}")
         <span class="no-print">
             · <button type="button" class="link-button" @onclick="Toggle">@Text[original ? "ShowTranslation" : "ShowOriginal"]</button>
             @if (!original && ShowImprove)
             {
-                <text> · </text><button type="button" class="link-button" @onclick="Improve">@Text["Improve"]</button>
+                <text> · </text><a class="link-button" href="@ImproveAddress">@Text["Improve"]</a>
             }
         </span>
     </p>
@@ -43,20 +43,7 @@
         await OnChanged.InvokeAsync();
     }
 
-    // Opens the correction page for the language the reader reads the recipe in.
-    private void Improve() => Navigation.NavigateTo($"recipes/{Source.Id}/translation/{RecipeText.Language}");
-
-    // The credit line: at most two names, then "and n others"; a member who left shows as "former member".
-    private string? Credit(string?[] names)
-    {
-        if (names.Length == 0)
-            return null;
-        var first = names[0] ?? Text["FormerMember"];
-        if (names.Length == 1)
-            return Text["TranslationImprovedByOne", first];
-        var second = names[1] ?? Text["FormerMember"];
-        return names.Length == 2
-            ? Text["TranslationImprovedByTwo", first, second]
-            : Text["TranslationImprovedByMore", first, second, names.Length - 2];
-    }
+    // The correction page for the language the reader reads the recipe in. It keeps this page's query (the picked variation,
+    // from=find), so the way back is the same page.
+    private string ImproveAddress => $"recipes/{Source.Id}/translation/{RecipeText.Language}{new Uri(Navigation.Uri).Query}";
 }

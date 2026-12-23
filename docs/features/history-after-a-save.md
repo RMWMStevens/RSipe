@@ -60,6 +60,10 @@ flowchart TD
 
 The form of a contributed variation (`ContributedVariationPage`) is one entry on the recipe. After a save the recipe is shown with the new variation picked, in place of the form: `ReplaceRecipeAsync` goes back one entry when the entry before is that recipe, then replaces the entry with the recipe at `?variation=`. The history holds the recipe once, and Back leaves it.
 
+## Translation corrections
+
+The [correction page](translation-corrections.md) is one entry on the recipe, opened by "Improve" under a translated recipe or by the menu row "Translation". Its address keeps the recipe page's query (`?variation=`, `from=find`), so the way back is the same page. After Save, and after a Save with nothing changed, `BackOrReplace` goes back one entry when the entry before is that recipe (the "Improve" link), else replaces the page with it (the menu row, which takes the recipe's place in the history).
+
 ## Import
 
 After an import from a link or text the new recipe page replaces the Import page, so Back from it goes to the page before Import (`BackOrReplace("recipes/new")`: back when the entry before is the New recipe page, else replace). Import opened by its address has no such entry, and is replaced.

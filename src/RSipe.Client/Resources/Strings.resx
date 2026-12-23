@@ -2091,11 +2091,11 @@
   <data name="TranslationImprovedByTwo" xml:space="preserve">
     <value>improved by {0} and {1}</value>
   </data>
+  <data name="TranslationImprovedByOneMore" xml:space="preserve">
+    <value>improved by {0}, {1} and 1 other</value>
+  </data>
   <data name="TranslationImprovedByMore" xml:space="preserve">
     <value>improved by {0}, {1} and {2} others</value>
-  </data>
-  <data name="TranslationLoadNewest" xml:space="preserve">
-    <value>Load the newest version</value>
   </data>
   <data name="TranslationNone" xml:space="preserve">
     <value>There is no translation in this language.</value>
@@ -2108,12 +2108,6 @@
   </data>
   <data name="TooManyCorrections" xml:space="preserve">
     <value>You saved many corrections today.</value>
-  </data>
-  <data name="DutchName" xml:space="preserve">
-    <value>Dutch</value>
-  </data>
-  <data name="EnglishName" xml:space="preserve">
-    <value>English</value>
   </data>
   <data name="PageTitleCooking" xml:space="preserve">
     <value>Cooking mode</value>

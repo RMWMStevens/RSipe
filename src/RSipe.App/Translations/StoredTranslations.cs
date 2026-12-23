@@ -40,6 +40,9 @@ internal static class StoredTranslations
         var translated = RecipeTranslator.Build(details, Of(null, TextLanguages.Parse(recipe.Language)), contributed);
         if (translated is null)
             return null;
+        // Most recipes have no correction: skip the work of the credit.
+        if (rows.TrueForAll(row => row.CorrectedById is null))
+            return translated;
 
         // A correction counts only while its text still shows: the original has its fingerprint, in an owner the reader sees.
         var ownTexts = RecipeTexts.Of(details);

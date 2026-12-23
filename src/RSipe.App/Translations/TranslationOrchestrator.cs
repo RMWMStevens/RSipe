@@ -152,7 +152,8 @@ public sealed class TranslationOrchestrator(
         Func<DateTime, Task<int>> markTried,
         CancellationToken cancellationToken)
     {
-        var rows = await database.TextTranslations
+        // Read untracked: the rows to write are read again after the provider calls.
+        var rows = await database.TextTranslations.AsNoTracking()
             .Where(t => t.RecipeId == unit.RecipeId && t.ContributionId == unit.ContributionId)
             .ToListAsync(cancellationToken);
         var hashes = unit.Texts.ToDictionary(pair => pair.Key, pair => TextHash.Of(pair.Value), StringComparer.Ordinal);
@@ -165,8 +166,8 @@ public sealed class TranslationOrchestrator(
 
         // A text whose original has a stored translation keeps it; a text that stands at another position now, or that was translated
         // before, reuses the translation of its fingerprint, with a member's correction and its credit when it has one. The reuse is
-        // written only after the provider calls, against the rows as they are then: a correction saved meanwhile wins.
-        var byHash = rows.GroupBy(row => row.SourceHash).ToDictionary(group => group.Key, group => group.OrderByDescending(row => row.CorrectedById is not null).First(), StringComparer.Ordinal);
+        // written only after the provider calls, from the rows as they are then: a correction saved meanwhile wins.
+        var translatedHashes = rows.Select(row => row.SourceHash).ToHashSet(StringComparer.Ordinal);
         var current = rows.ToDictionary(row => row.Key, StringComparer.Ordinal);
         var pending = unit.Texts.Keys
             .Where(key => !(current.TryGetValue(key, out var row) && row.SourceHash == hashes[key]))
@@ -174,7 +175,7 @@ public sealed class TranslationOrchestrator(
         var reused = new Dictionary<string, string>(StringComparer.Ordinal);
         foreach (var key in pending.ToList())
         {
-            if (byHash.ContainsKey(hashes[key]))
+            if (translatedHashes.Contains(hashes[key]))
             {
                 reused[key] = hashes[key];
                 pending.Remove(key);
@@ -276,29 +277,33 @@ public sealed class TranslationOrchestrator(
         // The rows as they are now: a member may have corrected a text while the provider worked, and that correction wins.
         // The transaction holds SQLite's write lock, so none is saved between this read and the write.
         await using var transaction = await database.Database.BeginTransactionAsync(cancellationToken);
-        var fresh = await database.TextTranslations.AsNoTracking()
+        var fresh = await database.TextTranslations
             .Where(t => t.RecipeId == unit.RecipeId && t.ContributionId == unit.ContributionId)
             .ToListAsync(cancellationToken);
-        var freshByKey = fresh.ToDictionary(row => row.Key, StringComparer.Ordinal);
-        var freshByHash = fresh.GroupBy(row => row.SourceHash).ToDictionary(group => group.Key, group => group.OrderByDescending(row => row.CorrectedById is not null).First(), StringComparer.Ordinal);
+        // Taken before the first write, because a write changes a row that another key may take its text from.
+        var kept = fresh.GroupBy(row => row.SourceHash, StringComparer.Ordinal).ToDictionary(
+            group => group.Key,
+            group => group.OrderByDescending(row => row.CorrectedById is not null)
+                .Select(row => (row.Text, row.MachineText, row.CorrectedById, row.CorrectedAt))
+                .First(),
+            StringComparer.Ordinal);
 
-        // A reused text keeps its translation, with a correction and its credit when it has one.
+        // A reused text keeps its translation, with a correction and its credit when it has one. When its rows are gone (the
+        // recipe was saved meanwhile), the next sweep translates it.
         foreach (var (key, hash) in reused)
         {
-            if (freshByKey.TryGetValue(key, out var freshRow) && freshRow.CorrectedById is not null && freshRow.SourceHash == hash)
-                continue;
-            var source = freshByHash.TryGetValue(hash, out var freshSource) ? freshSource : byHash[hash];
-            Store(unit, rows, key, hash, source.Text, source.MachineText, source.CorrectedById, source.CorrectedAt);
+            if (kept.TryGetValue(hash, out var source))
+            {
+                Store(unit, fresh, key, hash, source.Text, source.MachineText, source.CorrectedById, source.CorrectedAt);
+            }
         }
 
-        // A machine answer never overwrites a correction of the same original.
+        // A machine answer is for an original that had no translation, so it overwrites no correction of that original.
         foreach (var (key, text) in stored)
         {
-            if (freshByKey.TryGetValue(key, out var freshRow) && freshRow.CorrectedById is not null && freshRow.SourceHash == hashes[key])
-                continue;
-            Store(unit, rows, key, hashes[key], text, null, null, null);
+            Store(unit, fresh, key, hashes[key], text, null, null, null);
         }
-        Forget(rows, unit.Texts, hashes);
+        Forget(fresh, unit.Texts, hashes);
 
         // A text the answer left out is asked for again after RetryAfter, because the recipe is marked as tried: the stored ones keep their translation.
         // When the texts are complete, an ingredient name it left out is not asked for again until the next save of the recipe.

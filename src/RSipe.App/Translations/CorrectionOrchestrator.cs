@@ -9,16 +9,6 @@ using RSipe.Lib.Translation;
 
 namespace RSipe.App.Translations;
 
-/// <summary>The outcome of a read or a save of translation corrections.</summary>
-public sealed record CorrectionResult(
-    RecipeOutcome Outcome,
-    TranslationCorrectionPage? Page = null,
-    IReadOnlyList<RuleError>? Errors = null,
-    TimeSpan Wait = default)
-{
-    public static CorrectionResult Of(RecipeOutcome outcome) => new(outcome);
-}
-
 /// <summary>
 /// Reads and saves a member's corrections of the machine translations of one recipe. Any member may correct any translated text
 /// of a published recipe; the correction shows to everyone at once, with the member's name in the app. The machine's text is kept
@@ -40,12 +30,11 @@ public sealed class CorrectionOrchestrator(
     public async Task<CorrectionResult> GetAsync(int id, TextLanguage target, int me, CancellationToken cancellationToken)
     {
         var recipe = await recipes.LoadAsync(id, cancellationToken, tracking: false);
-        if (recipe is null || recipe.PublishedAt is null || !RecipeVisibility.CanSee(recipe, me))
+        // A published recipe is every member's to see.
+        if (recipe?.PublishedAt is null)
             return CorrectionResult.Of(RecipeOutcome.NotFound);
 
         var owners = await OwnersAsync(recipe, target, me, tracking: false, cancellationToken);
-        if (owners.Count == 0)
-            return CorrectionResult.Of(RecipeOutcome.NotFound);
         var page = await PageAsync(target, owners, cancellationToken);
         return page.Owners.Length == 0
             ? CorrectionResult.Of(RecipeOutcome.NotFound)
@@ -63,11 +52,8 @@ public sealed class CorrectionOrchestrator(
         // keeps the content stamp and the rows together: a reader never gets the new stamp with the old texts.
         await using var transaction = await database.Database.BeginTransactionAsync(cancellationToken);
         var recipe = await recipes.LoadAsync(id, cancellationToken, tracking: false);
-        if (recipe is null || recipe.PublishedAt is null || !RecipeVisibility.CanSee(recipe, me))
+        if (recipe?.PublishedAt is null)
             return CorrectionResult.Of(RecipeOutcome.NotFound);
-
-        if (limits.TryCountDay("translation-correction", me, DailyLimits.TranslationCorrections) is { } wait)
-            return new CorrectionResult(RecipeOutcome.TooMany, Wait: wait);
 
         var owners = await OwnersAsync(recipe, target, me, tracking: true, cancellationToken);
         if (owners.Count == 0)
@@ -75,7 +61,7 @@ public sealed class CorrectionOrchestrator(
 
         // First pass: every sent text must still show what the member saw, and must keep the rules. Nothing is written when one fails.
         var errors = new List<RuleError>();
-        var writes = new List<(Owner Owner, TextTranslation First, List<TextTranslation> Group, CorrectionTextKind Kind, string Text)>();
+        var writes = new List<(Owner Owner, List<TextTranslation> Group, string Text)>();
         foreach (var saved in save.Owners)
         {
             var owner = owners.FirstOrDefault(candidate => candidate.Key == saved.Key);
@@ -88,33 +74,37 @@ public sealed class CorrectionOrchestrator(
                 // original are still stored, and a correction of one would be lost.
                 var group = owner.Rows
                     .Where(row => row.SourceHash == field.Hash && owner.Texts.TryGetValue(row.Key, out var original) && TextHash.Of(original) == field.Hash)
-                    .OrderBy(row => row.Key, StringComparer.Ordinal)
+                    .OrderBy(row => CorrectionTexts.OrderOf(owner.Key, row.Key))
                     .ToList();
+                // The first place is the one the page showed.
                 if (group.Count == 0 || group[0].Text != field.Seen)
                     return CorrectionResult.Of(RecipeOutcome.Stale);
-                var first = group[0];
-                var kind = CorrectionTexts.KindOf(owner.Key, first.Key);
-                foreach (var rule in CorrectionTexts.RulesBroken(kind, field.Text))
+                // The text goes to every place, so it keeps the rules of each.
+                foreach (var rule in group.SelectMany(row => CorrectionTexts.RulesBroken(CorrectionTexts.KindOf(owner.Key, row.Key), field.Text)).Distinct())
                 {
                     errors.Add(new RuleError($"{owner.Key}:{field.Hash}", rule));
                 }
-                writes.Add((owner, first, group, kind, field.Text));
+                var stored = InvisibleText.ToStored(field.Text) ?? "";
+                if (stored != group[0].Text)
+                {
+                    writes.Add((owner, group, stored));
+                }
             }
         }
         if (errors.Count > 0)
             return new CorrectionResult(RecipeOutcome.Invalid, Errors: errors);
 
+        // A refused save, and one that changes nothing, counts nothing.
+        if (writes.Count > 0 && limits.TryCountDay("translation-correction", me, DailyLimits.TranslationCorrections) is { } wait)
+            return new CorrectionResult(RecipeOutcome.TooMany, Wait: wait);
+
         // Second pass: write. The machine's text is kept; saving it removes the correction and its credit.
         var now = clock.GetUtcNow().UtcDateTime;
-        var changed = 0;
-        foreach (var (owner, first, group, kind, text) in writes)
+        foreach (var (owner, group, stored) in writes)
         {
-            var stored = CorrectionTexts.Stored(kind, text);
-            if (stored == first.Text)
-                continue;
-            var machine = first.MachineText ?? first.Text;
+            var machine = group[0].MachineText ?? group[0].Text;
             // The machine's text can have a space at an end that the typed rules take off.
-            var removing = stored == CorrectionTexts.Stored(kind, machine);
+            var removing = stored == InvisibleText.ToStored(machine);
             foreach (var row in group)
             {
                 row.Text = removing ? machine : stored;
@@ -126,15 +116,14 @@ public sealed class CorrectionOrchestrator(
                     row.TextNormalized = TextNormalizer.Normalize(row.Text);
                 }
             }
-            changed++;
         }
 
-        if (changed > 0)
+        if (writes.Count > 0)
         {
             await database.RaiseContentStampAsync(id, cancellationToken);
             await database.SaveChangesAsync(cancellationToken);
             await transaction.CommitAsync(cancellationToken);
-            logger.LogInformation("Recipe {RecipeId}: {Count} translated texts corrected", id, changed);
+            logger.LogInformation("Recipe {RecipeId}: {Count} translated texts corrected", id, writes.Count);
         }
 
         return new CorrectionResult(RecipeOutcome.Ok, await PageAsync(target, await OwnersAsync(recipe, target, me, tracking: false, cancellationToken), cancellationToken));

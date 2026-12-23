@@ -61,10 +61,35 @@ public sealed class CorrectionTextsTests
         Assert.Empty(CorrectionTexts.RulesBroken(CorrectionTextKind.Name, "Pea\u200Bsoup"));
 
     [Fact]
-    public void Stored_KeepsALineBreakOnlyInADescriptionAndAStep()
+    public void RulesBroken_ATextAtTheLimitWithASpaceAtAnEnd_IsAccepted() =>
+        Assert.Empty(CorrectionTexts.RulesBroken(CorrectionTextKind.Name, new string('x', 2 * RecipeRules.NameMax) + " "));
+
+    // A heading over lines 8 to 11: by key, line 10 would come before line 8.
+    [Fact]
+    public void FieldsOf_AHeadingOverLines8To11_TakesTheFirstLineAsTheRecipeReads()
     {
-        Assert.Equal("Cook.\nServe.", CorrectionTexts.Stored(CorrectionTextKind.Step, "Cook.\nServe."));
-        Assert.Equal("Pea soup", CorrectionTexts.Stored(CorrectionTextKind.Name, "  Pea\nsoup  "));
+        var texts = new Dictionary<string, string>(StringComparer.Ordinal);
+        for (var line = 8; line <= 11; line++)
+        {
+            texts[$"line:{line}:section"] = "For the sauce";
+        }
+        texts["line:9:note"] = "Finely chopped";
+        var rows = texts.Select(pair => new CorrectionRow(pair.Key, TextHash.Of(pair.Value), $"[{pair.Key}]", null, null)).ToArray();
+
+        var fields = CorrectionTexts.FieldsOf("recipe", texts, rows);
+
+        Assert.Equal(new[] { "line:8:section", "line:9:note" }, fields.Select(field => field.Key).ToArray());
+    }
+
+    [Fact]
+    public void FieldsOf_ADescriptionEqualToTheName_TakesNoLineBreak()
+    {
+        var texts = new Dictionary<string, string>(StringComparer.Ordinal) { ["name"] = "Pea soup", ["description"] = "Pea soup", ["step:0"] = "Cook." };
+        var rows = texts.Select(pair => new CorrectionRow(pair.Key, TextHash.Of(pair.Value), $"[{pair.Value}]", null, null)).ToArray();
+
+        var fields = CorrectionTexts.FieldsOf("recipe", texts, rows);
+
+        Assert.Equal(new[] { false, true }, fields.Select(field => field.LineBreaks).ToArray());
     }
 
     // A heading over three ingredient lines is one original text in three places: one field.

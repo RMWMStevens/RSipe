@@ -20,12 +20,13 @@ public enum CorrectionTextKind
 public sealed record CorrectionRow(string Key, string Hash, string Text, string? MachineText, string? CorrectedBy);
 
 /// <summary>One field of the correction page: one original text of one owner, with the translation that shows now.</summary>
-public sealed record CorrectionField(string Hash, string Key, string Original, string Translation, string? MachineText, string? CorrectedBy);
+/// <param name="LineBreaks">True when every place of the text takes a line break.</param>
+public sealed record CorrectionField(string Hash, string Key, string Original, string Translation, string? MachineText, string? CorrectedBy, bool LineBreaks);
 
 /// <summary>
 /// The rules and the grouping of a member's correction of a machine translation. A correction follows the rules of typed text,
 /// with the limit of its field doubled, because a translation can be longer than its original. The same original text in more
-/// than one place of an owner is one field: a save changes all its places.
+/// than one place of an owner is one field: a save changes all its places, and keeps the rules of each.
 /// </summary>
 public static class CorrectionTexts
 {
@@ -57,12 +58,15 @@ public static class CorrectionTexts
     /// <summary>Only a description and a step may hold a line break, as in the editor.</summary>
     public static bool AllowsLineBreaks(CorrectionTextKind kind) => kind is CorrectionTextKind.Description or CorrectionTextKind.Step;
 
-    /// <summary>Returns the rules a correction of this kind breaks. Invisible characters are removed first, as typed text is cleaned.</summary>
+    /// <summary>
+    /// Returns the rules a correction of this kind breaks. The text is checked as it is stored
+    /// (<see cref="InvisibleText.ToStored"/>): without invisible characters and nothing blank at an end.
+    /// </summary>
     public static IReadOnlyList<RecipeRule> RulesBroken(CorrectionTextKind kind, string? text)
     {
         var rules = new List<RecipeRule>();
-        var clean = InvisibleText.Remove(text) ?? "";
-        if (clean.Trim().Length == 0)
+        var clean = InvisibleText.ToStored(text) ?? "";
+        if (clean.Length == 0)
         {
             rules.Add(RecipeRule.Required);
         }
@@ -70,14 +74,9 @@ public static class CorrectionTexts
         {
             rules.Add(RecipeRule.TooLong);
         }
-        if (ContactDetails.Find(clean) is { } found)
+        if (RecipeRules.ContactError("", clean) is { } contact)
         {
-            rules.Add(found.Kind switch
-            {
-                ContactKind.Email => RecipeRule.EmailInText,
-                ContactKind.Phone => RecipeRule.PhoneInText,
-                _ => RecipeRule.LinkInText,
-            });
+            rules.Add(contact.Rule);
         }
         if (!AllowsLineBreaks(kind) && clean.Any(char.IsControl))
         {
@@ -87,37 +86,25 @@ public static class CorrectionTexts
     }
 
     /// <summary>
-    /// Returns the text as it is stored, as typed text is: no invisible characters, nothing blank at an end, and no line break
-    /// outside a description and a step.
-    /// </summary>
-    public static string Stored(CorrectionTextKind kind, string? text)
-    {
-        var clean = InvisibleText.Remove(text) ?? "";
-        return (AllowsLineBreaks(kind) ? clean : TextNormalizer.ReplaceControls(clean)).Trim();
-    }
-
-    /// <summary>
     /// Returns the fields of one owner: its rows whose original still has their fingerprint, grouped by that fingerprint, so the
-    /// same original text in more than one place is one field. The first row by key gives the field's key, translation and credit,
-    /// and the fields show in the order the recipe reads.
+    /// same original text in more than one place is one field. The place the recipe reads first gives the field's key,
+    /// translation and credit, and the fields show in that order.
     /// </summary>
     public static List<CorrectionField> FieldsOf(string owner, IReadOnlyDictionary<string, string> texts, IEnumerable<CorrectionRow> rows) =>
         [.. rows
             .Where(row => texts.TryGetValue(row.Key, out var original) && TextHash.Of(original) == row.Hash)
             .GroupBy(row => row.Hash, StringComparer.Ordinal)
-            .Select(group => group.OrderBy(row => row.Key, StringComparer.Ordinal).First())
-            .OrderBy(first => OrderOf(owner, first.Key))
-            .Select(first => new CorrectionField(first.Hash, first.Key, texts[first.Key], first.Text, first.MachineText, first.CorrectedBy))];
+            .Select(group => group.OrderBy(row => OrderOf(owner, row.Key)).ToList())
+            .OrderBy(places => OrderOf(owner, places[0].Key))
+            .Select(places => new CorrectionField(
+                places[0].Hash, places[0].Key, texts[places[0].Key], places[0].Text, places[0].MachineText, places[0].CorrectedBy,
+                places.All(row => AllowsLineBreaks(KindOf(owner, row.Key)))))];
 
-    // The key without its owner's prefix: an author's variation has <c>v:0:</c> before its keys, the recipe and a contributed
-    // variation have none.
-    private static string WithoutPrefix(string owner, string key) =>
-        owner.StartsWith("v:", StringComparison.Ordinal) && key.StartsWith(owner + ":", StringComparison.Ordinal)
-            ? key[(owner.Length + 1)..]
-            : key;
-
-    // The order the fields show in, as the recipe reads: name, description, the lines, the steps; a variation: name, changes, steps.
-    private static (int Rank, int A, int B) OrderOf(string owner, string key)
+    /// <summary>
+    /// Returns where the text <paramref name="key"/> stands as the recipe reads: name, description, the lines, the steps; a
+    /// variation: name, changes, steps.
+    /// </summary>
+    public static (int Rank, int A, int B) OrderOf(string owner, string key)
     {
         var text = WithoutPrefix(owner, key);
         if (text == "name")
@@ -136,4 +123,11 @@ public static class CorrectionTexts
         }
         return (owner == "recipe" ? 3 : 2, int.Parse(text.AsSpan(5)), 0);
     }
+
+    // The key without its owner's prefix: an author's variation has <c>v:0:</c> before its keys, the recipe and a contributed
+    // variation have none.
+    private static string WithoutPrefix(string owner, string key) =>
+        owner.StartsWith("v:", StringComparison.Ordinal) && key.StartsWith(owner + ":", StringComparison.Ordinal)
+            ? key[(owner.Length + 1)..]
+            : key;
 }

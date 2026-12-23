@@ -45,7 +45,7 @@ else
     {
         <div class="notice notice-warning" role="alert">
             <p>@Text["TranslationChanged"]</p>
-            <button type="button" class="button button-outline" @onclick="() => LoadAsync(preserveTyping: true)">@Text["TranslationLoadNewest"]</button>
+            <button type="button" class="button button-outline" data-focus-next="h1" @onclick="() => LoadAsync(preserveTyping: true)">@Text["LoadNewest"]</button>
         </div>
     }
 
@@ -61,21 +61,21 @@ else
             <div class="field">
                 <label class="field-label" for="@model.Id">@Label(kind, model.Field.Key)</label>
                 <p class="translation-original" id="@(model.Id)-original" lang="@_page.SourceLanguage">@model.Field.Original</p>
-                @if (CorrectionTexts.AllowsLineBreaks(kind))
+                @if (model.Field.LineBreaks)
                 {
-                    <textarea id="@model.Id" class="input" rows="2" @bind="model.Text" @bind:event="oninput"
+                    <textarea id="@model.Id" class="input" rows="2" lang="@RecipeText.LangFor(_page.TargetLanguage)" @bind="model.Text" @bind:event="oninput"
                               aria-invalid="@Invalid(model.Id)" aria-describedby="@Described(model.Id)"></textarea>
                 }
                 else
                 {
-                    <input id="@model.Id" class="input" autocomplete="off" @bind="model.Text" @bind:event="oninput"
+                    <input id="@model.Id" class="input" autocomplete="off" lang="@RecipeText.LangFor(_page.TargetLanguage)" @bind="model.Text" @bind:event="oninput"
                            aria-invalid="@Invalid(model.Id)" aria-describedby="@Described(model.Id)" />
                 }
                 @if (model.Field.MachineText is { } machine)
                 {
                     <p class="note translation-by">
-                        <span>@Text["TranslationImprovedBy", model.Field.CorrectedBy ?? Text["FormerMember"]]</span>
-                        <button type="button" class="link-button" @onclick="() => model.Text = machine">@Text["TranslationUseMachine"]</button>
+                        <span>@Text["TranslationImprovedBy", RecipeText.Author(Text, model.Field.CorrectedBy)]</span>
+                        <button type="button" class="link-button" aria-label="@Text["Named", Text["TranslationUseMachine"], Label(kind, model.Field.Key)]" @onclick="() => model.Text = machine">@Text["TranslationUseMachine"]</button>
                     </p>
                 }
                 <FieldError Id="@(model.Id + "-error")" Message="@ErrorFor(model.Id)" Announce="true" />
@@ -90,26 +90,7 @@ else
 </OfflineGate>
 
 @code {
-    // One field as the page edits it: the wire field (the original, what shows, the machine's text) and the typed text.
-    private sealed class FieldModel(string id, CorrectionField field)
-    {
-        public string Id { get; } = id;
-        public CorrectionField Field { get; private set; } = field;
-        public string Text { get; set; } = field.Translation;
-
-        // After a reload the field answers what shows now. What was typed stays; an untouched field takes the new translation,
-        // or the next save would put the old one back over another member's correction.
-        public void Reload(CorrectionField field)
-        {
-            if (Text == Field.Translation)
-            {
-                Text = field.Translation;
-            }
-            Field = field;
-        }
-    }
-
-    private sealed record OwnerModel(string Key, string? Title, List<FieldModel> Fields);
+    private sealed record OwnerModel(string Key, string? Title, List<CorrectionDraft> Fields);
 
     private TranslationCorrectionPage? _page;
     private List<OwnerModel> _owners = [];
@@ -127,7 +108,8 @@ else
     [Parameter]
     public string? Language { get; set; }
 
-    private string RecipeAddress => $"recipes/{Id}";
+    // The recipe as it was left: the query this page was opened with (the picked variation, from=find) goes back with it.
+    private string RecipeAddress => $"recipes/{Id}{new Uri(Navigation.Uri).Query}";
 
     // The connection is back: a page that failed to load is read again. A loaded page keeps what was typed.
     private Task OnBackAsync() => _page is null && _outcome is not null and not ApiOutcome.Ok ? LoadAsync() : Task.CompletedTask;
@@ -184,19 +166,7 @@ else
         _conflict = false;
 
         var previous = preserveTyping ? _owners.SelectMany(owner => owner.Fields).ToList() : null;
-        _owners =
-        [
-            .. page.Owners.Select(owner => new OwnerModel(owner.Key, owner.Title,
-                [.. owner.Fields.Select(field =>
-                {
-                    var id = HtmlId($"{owner.Key}:{field.Hash}");
-                    var kept = previous?.FirstOrDefault(model => model.Id == id && model.Field.Original == field.Original);
-                    if (kept is null)
-                        return new FieldModel(id, field);
-                    kept.Reload(field);
-                    return kept;
-                })]))
-        ];
+        _owners = [.. page.Owners.Select(owner => new OwnerModel(owner.Key, owner.Title, CorrectionDraft.Of(owner.Key, owner.Fields, previous)))];
         _page = page;
         StateHasChanged();
     }
@@ -264,14 +234,15 @@ else
     private TranslationCorrectionSave BuildSave() => new(
     [
         .. _owners.Select(owner => new TranslationCorrectionSaveOwner(owner.Key,
-            [.. owner.Fields.Where(model => model.Text != model.Field.Translation)
+            [.. owner.Fields.Where(model => model.IsChanged)
                 .Select(model => new TranslationCorrectionSaveField(model.Field.Hash, model.Field.Translation, model.Text))]))
             .Where(owner => owner.Fields.Length > 0)
     ]);
 
-    private void GoBack() => Navigation.NavigateTo(RecipeAddress, new NavigationOptions { ReplaceHistoryEntry = true });
+    // Back to the recipe without a second entry for it: see docs/features/history-after-a-save.md.
+    private void GoBack() => Navigation.BackOrReplace(RecipeAddress);
 
-    // The id of a field in the markup: the owner and the fingerprint, without the colons an id should not hold.
+    // An error names its field as "owner:fingerprint", the field's id with a colon.
     private static string HtmlId(string raw) => raw.Replace(':', '-');
 
     private string? Invalid(string id) => _errors.Any(error => HtmlId(error.Field) == id) ? "true" : null;
@@ -297,5 +268,5 @@ else
         return at >= 0 && int.TryParse(key.AsSpan(at + 5), out var number) ? number + 1 : 1;
     }
 
-    private string LanguageName(string code) => Text[code == RecipeLanguages.Dutch ? "DutchName" : "EnglishName"];
+    private string LanguageName(string code) => Text[code == RecipeLanguages.Dutch ? "RecipeLanguageNl" : "RecipeLanguageEn"];
 }
