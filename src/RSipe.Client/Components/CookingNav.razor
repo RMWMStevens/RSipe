@@ -1,8 +1,10 @@
 @using RSipe.Lib.Cooking
+@using RSipe.Lib.Groups
+@using RSipe.Lib.Recipes
 @inject IStringLocalizer<Strings> Text
 
 @* The Back and Next row at the bottom of cooking mode: it stays in place when the screen changes. "All steps" has
-   "Finish" instead. *@
+   "Finish" and "Cooked" instead: Finish the grey one, Cooked the blue one, which does what Finish does and more. *@
 <div class="cook-nav">
     @switch (Screen.Kind)
     {
@@ -25,7 +27,8 @@
             break;
 
         default:
-            <button type="button" class="button button-primary" @onclick="OnFinish">@Text["CookingFinish"]</button>
+            <button type="button" class="button button-outline" @onclick="OnFinish">@Text["CookingFinish"]</button>
+            <CookedButton RecipeId="@RecipeId" RecipeName="@RecipeName" Pick="@Pick" Primary OnSaved="OnCookedSaved" />
             break;
     }
 </div>
@@ -42,4 +45,19 @@
 
     [Parameter]
     public EventCallback OnFinish { get; set; }
+
+    /// <summary>The recipe cooking mode is about, for the Cooked button on "All steps".</summary>
+    [Parameter]
+    public int RecipeId { get; set; }
+
+    [Parameter]
+    public string RecipeName { get; set; } = "";
+
+    /// <summary>Who's eating, for the people the Cooked sheet offers.</summary>
+    [Parameter]
+    public EatingPick? Pick { get; set; }
+
+    /// <summary>Raised when the server took a Cooked save: cooking mode then finishes too.</summary>
+    [Parameter]
+    public EventCallback<CookedSaved> OnCookedSaved { get; set; }
 }

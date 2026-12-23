@@ -1,0 +1,63 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype">
+    <value>text/microsoft-resx</value>
+  </resheader>
+  <resheader name="version">
+    <value>2.0</value>
+  </resheader>
+  <resheader name="reader">
+    <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <resheader name="writer">
+    <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <data name="Cooked" xml:space="preserve">
+    <value>Cooked</value>
+  </data>
+  <data name="WhoAte" xml:space="preserve">
+    <value>Who ate it</value>
+  </data>
+  <data name="You" xml:space="preserve">
+    <value>You</value>
+  </data>
+  <data name="Day" xml:space="preserve">
+    <value>Day</value>
+  </data>
+  <data name="Today" xml:space="preserve">
+    <value>Today</value>
+  </data>
+  <data name="Yesterday" xml:space="preserve">
+    <value>Yesterday</value>
+  </data>
+  <data name="NoneTicked" xml:space="preserve">
+    <value>Tick at least one person.</value>
+  </data>
+  <data name="NotKept" xml:space="preserve">
+    <value>{0} does not keep what they ate.</value>
+  </data>
+  <data name="KeptLine" xml:space="preserve">
+    <value>Kept for 12 months, only to suggest what nobody has had in a while.</value>
+  </data>
+  <data name="SaidSavedOne" xml:space="preserve">
+    <value>Marked as cooked for 1 person.</value>
+  </data>
+  <data name="SaidSavedMany" xml:space="preserve">
+    <value>Marked as cooked for {0} people.</value>
+  </data>
+  <data name="LoadFailed" xml:space="preserve">
+    <value>The people could not be loaded.</value>
+  </data>
+  <data name="Gone" xml:space="preserve">
+    <value>This recipe or person is gone.</value>
+  </data>
+  <data name="NotBack" xml:space="preserve">
+    <value>Undoing did not work.</value>
+  </data>
+  <data name="RememberLabel" xml:space="preserve">
+    <value>Remember what I ate</value>
+  </data>
+  <data name="RememberHelp" xml:space="preserve">
+    <value>On: "Cooked" keeps the recipe and the day for 12 months, only to suggest what you have not had in a while. Off: what was kept about you is deleted, and nobody can mark you.</value>
+  </data>
+</root>

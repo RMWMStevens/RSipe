@@ -72,8 +72,8 @@
         grid-area: facts;
     }
 
-    /* The Variation picker at the left, Start (about 12rem) at the right end, the "shown as" line under them. The order
-       puts Start on the picker's row although the status line sits between them in the page. */
+    /* The Variation picker at the left, Start and Cooked (about 12rem for Start) at the right end, the "shown as" line
+       under them. The order puts the buttons on the picker's row although the status line sits between them in the page. */
     .recipe-body:has(.print-steps) .recipe-actions {
         grid-area: actions;
         display: flex;
@@ -86,14 +86,17 @@
         order: 1;
     }
 
-    .recipe-actions > .cook-start {
+    .recipe-actions > .cook-actions {
         order: 2;
-        width: 12rem;
         margin: 1.6rem 0 0 auto;
     }
 
-    .recipe-actions:not(:has(> .variation-picker)) > .cook-start {
+    .recipe-actions:not(:has(> .variation-picker)) > .cook-actions {
         margin-top: 0;
+    }
+
+    .cook-actions > .cook-start {
+        flex: 0 1 12rem;
     }
 
     .recipe-actions > [role="status"] {

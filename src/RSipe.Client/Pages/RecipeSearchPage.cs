@@ -375,9 +375,10 @@ public abstract class RecipeSearchPage : ComponentBase, IDisposable
         return Search.Failed ? RecipeLocalSearch.Offline(recipes, Search.Query) : RecipeLocalSearch.NameMatches(recipes, Search.Query);
     }
 
-    // The list in the member's order. While "Suggested" can't be applied, it is newest first.
+    // The list in the member's order. While "Suggested" can't be applied, it is newest first. "Suggested" counts the
+    // last 4 weeks from the device's day.
     protected IReadOnlyList<RecipeSummary> Ordered(IReadOnlyList<RecipeSummary> recipes, IReadOnlyList<string>? words, bool answered) =>
-        RecipeSorter.Order(Shown(recipes, answered), Suggested && !CanSuggest(answered) ? RecipeSortBy.Newest : SortChoice.Value, words);
+        RecipeSorter.Order(Shown(recipes, answered), Suggested && !CanSuggest(answered) ? RecipeSortBy.Newest : SortChoice.Value, words, BrowserToday.Get());
 
     protected void OnSortPicked(RecipeSortBy sort)
     {

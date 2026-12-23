@@ -20,6 +20,7 @@
 @inject StartTimeStore StartTimes
 @inject StepTimerService Timers
 @inject CookingStore Cooking
+@inject EatingChoice Eating
 @inject TranslationChoice Translations
 @inject ShoppingStore Shopping
 @inject ShortMessages Messages
@@ -213,13 +214,21 @@ else
                     <p class="note food-shown-as"><NameInSentence Sentence="@Food["ShownAs", NameInSentence.Mark]" Name="@shownName" Lang="@VariationLang" /></p>
                 }
             </div>
-            @if (_steps is { Count: > 0 })
-            {
-                <button type="button" class="button button-primary button-wide cook-start" @onclick="StartCookingAsync">
-                    <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5.5v13l11-6.5z" /></svg>
-                    @Text["StartCooking"]
-                </button>
-            }
+            @* Start and Cooked beside each other (the mockup's .cook-actions), also on a recipe without steps.
+               A recipe only on this device (id below 0) has no server row to mark. *@
+            <div class="cook-actions">
+                @if (_steps is { Count: > 0 })
+                {
+                    <button type="button" class="button button-primary button-wide cook-start" @onclick="StartCookingAsync">
+                        <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5.5v13l11-6.5z" /></svg>
+                        @Text["StartCooking"]
+                    </button>
+                }
+                @if (recipe.Id > 0)
+                {
+                    <CookedButton RecipeId="@recipe.Id" RecipeName="@recipe.Name" Pick="@Eating.Pick" />
+                }
+            </div>
         </div>
 
         @* The pills, the nutrition, the food rule notices and the ingredients: the left column beside the steps on a wide screen. *@

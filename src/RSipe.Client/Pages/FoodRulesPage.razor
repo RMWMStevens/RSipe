@@ -9,6 +9,7 @@
 @inject StartTimeStore StartTimes
 @inject IStringLocalizer<Strings> Text
 @inject IStringLocalizer<FoodStrings> Food
+@inject IStringLocalizer<CookedStrings> Cooked
 
 @* The member's food rules: a diet, the allergens and ingredients to avoid, and the ingredients they don't like.
    Only that member changes them; while sharing is on, the people in a group they accepted see them. Docs: docs/features/food-rules.md. *@
@@ -69,6 +70,14 @@ else
                 <p id="share-help" class="note">@Food["ShareWithGroupsHelp"]</p>
             </div>
 
+            <div class="field">
+                <label class="food-check">
+                    <input type="checkbox" checked="@_remember" aria-describedby="remember-help" @onchange="e => { _remember = e.Value is true; Edited(); }" />
+                    @Cooked["RememberLabel"]
+                </label>
+                <p id="remember-help" class="note">@Cooked["RememberHelp"]</p>
+            </div>
+
             <p class="note">@Food["FoodRulesAid"]</p>
             <p><strong>@Food["FoodRulesPrivate"]</strong></p>
 
@@ -85,6 +94,7 @@ else
     private DietLevel? _diet;
     private Allergens _allergens;
     private bool _share = true;
+    private bool _remember = true;
     private readonly List<IngredientName> _avoid = [];
     private readonly List<IngredientName> _dislike = [];
     private bool _loaded;
@@ -154,6 +164,7 @@ else
         _diet = rules.Diet;
         _allergens = rules.AvoidAllergens;
         _share = rules.ShareWithGroups;
+        _remember = rules.RememberWhatIAte;
         _avoid.Clear();
         _avoid.AddRange(rules.AvoidIngredients);
         _dislike.Clear();
@@ -176,7 +187,7 @@ else
         _saved = null;
         _error = null;
         var result = await Accounts.SaveFoodRulesAsync(new FoodRulesSave(
-            _diet, _allergens, [.. _avoid.Select(ingredient => ingredient.Id)], [.. _dislike.Select(ingredient => ingredient.Id)], _share));
+            _diet, _allergens, [.. _avoid.Select(ingredient => ingredient.Id)], [.. _dislike.Select(ingredient => ingredient.Id)], _share, _remember));
         _busy = false;
         if (_disposed)
             return;

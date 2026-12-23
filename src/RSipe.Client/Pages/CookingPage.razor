@@ -1,6 +1,7 @@
 @page "/recipes/{Id:int}/cook"
 @using RSipe.Lib.Cooking
 @using RSipe.Lib.Food
+@using RSipe.Lib.Recipes
 @implements IDisposable
 @inject RecipeCopies Copies
 @inject DeviceRecipeStore Device
@@ -13,6 +14,7 @@
 @inject StartTimeStore StartTimes
 @inject StepTimerService Timers
 @inject CookingStore Cooking
+@inject EatingChoice Eating
 @inject TranslationChoice Translations
 @inject NavigationManager Navigation
 @inject IStringLocalizer<Strings> Text
@@ -109,7 +111,8 @@ else
             </div>
         </div>
 
-        <CookingNav Screen="_screen" StepCount="steps.Count" OnGo="Go" OnFinish="Finish" />
+        <CookingNav Screen="_screen" StepCount="steps.Count" OnGo="Go" OnFinish="Finish"
+                    RecipeId="@recipe.Id" RecipeName="@recipe.Name" Pick="@Eating.Pick" OnCookedSaved="CookedSaved" />
     </div>
 }
 
@@ -374,6 +377,9 @@ else
         Cooking.Remove(Id);
         _history.Close();
     }
+
+    // "Cooked" at the end of cooking mode also does what Finish does, once the server took the save.
+    private void CookedSaved(CookedSaved saved) => Finish();
 
     // The rules or the swaps arrived, or the rules were forgotten: swap and check the lines shown again.
     private void OnFoodRulesChanged() => _ = InvokeAsync(() =>

@@ -1,0 +1,31 @@
+using System.Net.Http.Json;
+using System.Text.Json.Serialization.Metadata;
+using Microsoft.Extensions.Logging;
+using RSipe.Lib;
+using RSipe.Lib.Groups;
+using RSipe.Lib.Recipes;
+
+namespace RSipe.Client.Services;
+
+/// <summary>
+/// Calls the cooked API: the people a member can mark on a recipe, a save of who ate it on which day, and the undo
+/// of a save. Every call answers with an <see cref="ApiResult{T}"/> instead of throwing. Scoped like the HttpClient
+/// it uses. Docs: docs/features/cooked-meals.md.
+/// </summary>
+public sealed class CookedApi(HttpClient http, ILogger<CookedApi> logger, ApiStatus status)
+{
+    /// <summary>The people the caller can mark on the recipe, for the <paramref name="pick"/> (null is the default group).</summary>
+    public Task<ApiResult<CookedPerson[]>> PeopleAsync(int id, EatingPick? pick) =>
+        SendAsync(() => http.GetAsync(RecipePaths.Cooked(id) + EatingPick.AddTo("", pick)), RSipeJsonContext.Default.CookedPersonArray);
+
+    /// <summary>Marks the recipe as cooked for the people of <paramref name="save"/>, on its day.</summary>
+    public Task<ApiResult<CookedSaved>> SaveAsync(int id, CookedSave save) =>
+        SendAsync(() => http.PutAsync(RecipePaths.Cooked(id), JsonContent.Create(save, RSipeJsonContext.Default.CookedSave)), RSipeJsonContext.Default.CookedSaved);
+
+    /// <summary>Removes the rows of an earlier save, for Undo.</summary>
+    public Task<ApiResult<bool>> UndoAsync(int id, IReadOnlyList<int> rows) =>
+        SendAsync<bool>(() => http.DeleteAsync(RecipePaths.Cooked(id) + "?rows=" + string.Join(',', rows)), typeInfo: null);
+
+    private Task<ApiResult<T>> SendAsync<T>(Func<Task<HttpResponseMessage>> send, JsonTypeInfo<T>? typeInfo) =>
+        ApiCall.SendAsync(send, typeInfo, async response => new ApiResult<T>(ApiOutcome.Invalid, default, await ApiCall.ReadErrorsAsync(response)), logger, status);
+}

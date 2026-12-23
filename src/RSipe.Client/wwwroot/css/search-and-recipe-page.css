@@ -712,3 +712,38 @@ a.more-row:hover {
 .rating-who {
     margin: 0.25rem 0 0.75rem;
 }
+
+/* Start and Cooked beside each other on the recipe page (Components/CookedButton.razor): Start takes the room,
+   and Cooked wraps under it when the row is too narrow. The wide layout places the row itself (wide-layout.css). */
+.cook-actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: stretch;
+    gap: 0.75rem;
+    margin: 0 0 1.25rem;
+}
+
+.cook-actions > .cook-start {
+    flex: 2 1 9rem;
+    width: auto;
+    max-width: none;
+    margin: 0;
+}
+
+.cook-actions > .cooked-button {
+    flex: 1 1 auto;
+}
+
+/* The Cooked sheet: the people who ate, each a check row (.check gives the 44 px), and the note for a person
+   whose switch is off. */
+.eater {
+    margin: 0;
+}
+
+.not-kept {
+    margin: 0.25rem 0;
+}
+
+.keep-line {
+    margin: 0.75rem 0 0;
+}

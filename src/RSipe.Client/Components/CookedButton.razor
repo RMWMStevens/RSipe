@@ -1,0 +1,282 @@
+@using RSipe.Lib.Groups
+@implements IDisposable
+@inject ApiStatus Api
+@inject CookedApi Cooked
+@inject AccountStore Account
+@inject ShortMessages Messages
+@inject IStringLocalizer<Strings> Text
+@inject IStringLocalizer<CookedStrings> Words
+
+@* The "Cooked" button and the sheet it opens (Components/Sheet.razor): who ate the recipe, and on which day of the
+   last 7. The people are the member and the people of the pick (the recipe page and cooking mode pass the "Who's
+   eating" pick, the week page the plan's people); a person whose "Remember what I ate" switch is off is named and
+   cannot be ticked. Save keeps one row per person, recipe and day, and says for how many people, with Undo, which
+   removes only the rows this save added. Both need the server: off while the app is offline, with the reason.
+   Docs: docs/features/cooked-meals.md. *@
+
+<button type="button" class="@ButtonClass" @ref="_button" aria-disabled="@(Api.IsUnreachable ? "true" : null)" aria-describedby="@(Api.IsUnreachable ? OfflineId : null)" @onclick="OpenAsync">
+    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l5 5 9-10" /></svg>
+    @Words["Cooked"]
+</button>
+@if (Api.IsUnreachable)
+{
+    <p class="note" id="@OfflineId">@Text["NeedsConnection"]</p>
+}
+
+@if (_open)
+{
+    <Sheet Id="@SheetId" Title="@Words["Cooked"]" Note="@RecipeName" Form OnClose="Close">
+        <form class="sheet-form no-pull-refresh" data-form="cooked" @onsubmit="SaveAsync" novalidate>
+            <div class="sheet-body">
+                @if (_people is null)
+                {
+                    if (_error is null)
+                    {
+                        <Loading />
+                    }
+                }
+                else
+                {
+                    <fieldset class="field">
+                        <legend class="field-label">@Words["WhoAte"]</legend>
+                        @foreach (var person in _people)
+                        {
+                            if (person.Keeps)
+                            {
+                                <label class="check eater">
+                                    <input type="checkbox" checked="@_ticked.Contains(person.Id)" @onchange="e => Toggle(person.Id, e.Value is true)" />
+                                    @(person.Id == Account.MemberId ? Words["You"] : person.Name)
+                                </label>
+                            }
+                            else
+                            {
+                                @* Off: nobody can mark this person, so the sheet names them instead of offering a box. *@
+                                <p class="note not-kept">@Words["NotKept", person.Name]</p>
+                            }
+                        }
+                    </fieldset>
+                    <fieldset class="field">
+                        <legend class="field-label">@Words["Day"]</legend>
+                        @* The same day buttons as the meal form (css/account-shopping-and-groups.css .day-grid). *@
+                        <div class="day-grid">
+                            @foreach (var day in _days)
+                            {
+                                <label class="day-choice">
+                                    <input type="radio" name="@RadioName" checked="@(day == _day)" aria-label="@DayLabel(day)"
+                                           data-sheet-focus="@(day == _day ? "" : null)" @onchange="() => _day = day" />
+                                    <span aria-hidden="true">@WeekText.Weekday(day)</span>
+                                    <b aria-hidden="true">@day.DayNumber</b>
+                                </label>
+                            }
+                        </div>
+                    </fieldset>
+                    <p class="note keep-line">@Words["KeptLine"]</p>
+                }
+            </div>
+            <div class="sheet-foot">
+                <FieldError Id="@ErrorId" Message="@_error" Announce />
+                @if (Api.IsUnreachable)
+                {
+                    <p class="note" id="@SheetOfflineId">@Text["NeedsConnection"]</p>
+                }
+                @if (_people is not null && _ticked.Count == 0)
+                {
+                    <p class="note" id="@NoneId">@Words["NoneTicked"]</p>
+                }
+                <button type="button" class="button button-outline" @onclick="Close">@Text["Close"]</button>
+                <button type="submit" class="button button-primary" aria-disabled="@(SaveOff ? "true" : null)" aria-describedby="@SaveOffNote">@Text["Save"]</button>
+            </div>
+        </form>
+    </Sheet>
+}
+
+@code {
+    private bool _open;
+    private ElementReference _button;
+    private bool _focusButton;
+    private CookedPerson[]? _people;
+    private readonly HashSet<int> _ticked = [];
+    private DateOnly[] _days = [];
+    private DateOnly _day;
+    private bool _busy;
+    private string? _error;
+
+    /// <summary>The recipe the mark is about.</summary>
+    [Parameter, EditorRequired]
+    public int RecipeId { get; set; }
+
+    [Parameter, EditorRequired]
+    public string RecipeName { get; set; } = "";
+
+    /// <summary>Who's eating, for the people the sheet offers; null is the default group. The recipe page and cooking
+    /// mode pass the member's pick, the week page the plan's people.</summary>
+    [Parameter]
+    public EatingPick? Pick { get; set; }
+
+    /// <summary>The day the sheet picks first: today, or the planned meal's day on the week page.</summary>
+    [Parameter]
+    public DateOnly Day { get; set; }
+
+    /// <summary>The blue button, as at the end of cooking mode; else the outline one.</summary>
+    [Parameter]
+    public bool Primary { get; set; }
+
+    /// <summary>Raised with the save's answer after the server took it.</summary>
+    [Parameter]
+    public EventCallback<CookedSaved> OnSaved { get; set; }
+
+    /// <summary>Raised after an Undo removed the rows.</summary>
+    [Parameter]
+    public EventCallback OnUndone { get; set; }
+
+    private string ButtonClass => Primary ? "button button-primary cooked-button" : "button button-outline cooked-button";
+
+    // The ids are per button: the week page has one per meal row.
+    private string Key => $"cooked-{RecipeId}-{Day.DayNumber}";
+    private string SheetId => $"{Key}-sheet";
+    private string RadioName => $"{Key}-day";
+    private string ErrorId => $"{Key}-error";
+    private string OfflineId => $"{Key}-offline";
+    private string SheetOfflineId => $"{Key}-sheet-offline";
+    private string NoneId => $"{Key}-none";
+
+    private bool SaveOff => _busy || Api.IsUnreachable || _people is null || _ticked.Count == 0;
+
+    // The lines that say why Save is off: the connection, or nobody ticked.
+    private string? SaveOffNote =>
+        Api.IsUnreachable && _people is not null && _ticked.Count == 0 ? $"{SheetOfflineId} {NoneId}"
+        : Api.IsUnreachable ? SheetOfflineId
+        : _people is not null && _ticked.Count == 0 ? NoneId
+        : null;
+
+    public void Dispose() => Api.Changed -= OnApiChanged;
+
+    private void OnApiChanged() => _ = InvokeAsync(StateHasChanged);
+
+    protected override void OnInitialized() => Api.Changed += OnApiChanged;
+
+    // The sheet is gone from the page: the focus goes back to the button that opened it (docs/features/sheets.md).
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (_focusButton)
+        {
+            _focusButton = false;
+            await _button.FocusAsync();
+        }
+    }
+
+    private async Task OpenAsync()
+    {
+        if (Api.IsUnreachable)
+            return;
+
+        _error = null;
+        _people = null;
+        _ticked.Clear();
+        var today = BrowserToday.Get();
+        _days = [.. Enumerable.Range(0, CookedRules.PickDays).Select(offset => today.AddDays(-offset)).Order()];
+        _day = _days.Contains(Day) ? Day : today;
+        _open = true;
+
+        var result = await Cooked.PeopleAsync(RecipeId, Pick);
+        if (!_open)
+            return;
+
+        switch (result.Outcome)
+        {
+            case ApiOutcome.Ok:
+                _people = result.Value!;
+                foreach (var person in _people.Where(person => person.Keeps))
+                {
+                    _ticked.Add(person.Id);
+                }
+                break;
+            case ApiOutcome.SignedOut:
+                await Account.SessionEndedAsync();
+                break;
+            default:
+                _error = Words["LoadFailed"];
+                break;
+        }
+    }
+
+    private void Close()
+    {
+        _open = false;
+        _focusButton = true;
+    }
+
+    private void Toggle(int id, bool on)
+    {
+        if (on)
+        {
+            _ticked.Add(id);
+        }
+        else
+        {
+            _ticked.Remove(id);
+        }
+    }
+
+    // The name of a day button, as the meal form names them: the date first, then "Today" or "Yesterday".
+    private string DayLabel(DateOnly day) =>
+        day == _days[^1] ? $"{WeekText.ShortDay(day)}, {Words["Today"]}"
+        : day == _days[^2] ? $"{WeekText.ShortDay(day)}, {Words["Yesterday"]}"
+        : WeekText.ShortDay(day);
+
+    private async Task SaveAsync()
+    {
+        if (SaveOff)
+            return;
+
+        _busy = true;
+        _error = null;
+        var result = await Cooked.SaveAsync(RecipeId, new CookedSave(_day, [.. _ticked.Order()]));
+        _busy = false;
+        switch (result.Outcome)
+        {
+            case ApiOutcome.Ok:
+                var saved = result.Value!;
+                _open = false;
+                _focusButton = true;
+                await OnSaved.InvokeAsync(saved);
+                var said = new ShortMessage(saved.Marked == 1 ? Words["SaidSavedOne"] : Words["SaidSavedMany", saved.Marked]);
+                if (saved.Added.Count > 0)
+                {
+                    said = said with { Button = Text["Undo"], Pressed = () => _ = UndoAsync(saved.Added), FocusNext = AfterUndo };
+                }
+                Messages.Show(said);
+                break;
+            case ApiOutcome.SignedOut:
+                await Account.SessionEndedAsync();
+                break;
+            case ApiOutcome.NotFound:
+                _error = Words["Gone"];
+                break;
+            default:
+                _error = Text["SaveFailed"];
+                break;
+        }
+    }
+
+    // Also runs after the page moved on: the rows go only when they are still there and the caller may remove them.
+    private async Task UndoAsync(IReadOnlyList<int> rows)
+    {
+        var result = await Cooked.UndoAsync(RecipeId, rows);
+        if (result.Outcome == ApiOutcome.Ok)
+        {
+            await OnUndone.InvokeAsync();
+        }
+        else if (result.Outcome == ApiOutcome.SignedOut)
+        {
+            await Account.SessionEndedAsync();
+        }
+        else if (Account.IsSignedIn)
+        {
+            Messages.Show(new ShortMessage(Words["NotBack"]) { Button = Text["TryAgain"], Pressed = () => _ = UndoAsync(rows), FocusNext = AfterUndo });
+        }
+    }
+
+    // Where the focus goes when the message's button goes: the Cooked button, else the page's title.
+    private const string AfterUndo = ".cooked-button, main h1";
+}

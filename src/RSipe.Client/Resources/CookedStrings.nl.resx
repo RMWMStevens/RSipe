@@ -1,0 +1,63 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype">
+    <value>text/microsoft-resx</value>
+  </resheader>
+  <resheader name="version">
+    <value>2.0</value>
+  </resheader>
+  <resheader name="reader">
+    <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <resheader name="writer">
+    <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <data name="Cooked" xml:space="preserve">
+    <value>Gekookt</value>
+  </data>
+  <data name="WhoAte" xml:space="preserve">
+    <value>Wie heeft het gegeten</value>
+  </data>
+  <data name="You" xml:space="preserve">
+    <value>Jij</value>
+  </data>
+  <data name="Day" xml:space="preserve">
+    <value>Dag</value>
+  </data>
+  <data name="Today" xml:space="preserve">
+    <value>Vandaag</value>
+  </data>
+  <data name="Yesterday" xml:space="preserve">
+    <value>Gisteren</value>
+  </data>
+  <data name="NoneTicked" xml:space="preserve">
+    <value>Vink tenminste één persoon aan.</value>
+  </data>
+  <data name="NotKept" xml:space="preserve">
+    <value>{0} bewaart niet wat diegene heeft gegeten.</value>
+  </data>
+  <data name="KeptLine" xml:space="preserve">
+    <value>12 maanden bewaard, alleen om te suggereren wat niemand lang heeft gegeten.</value>
+  </data>
+  <data name="SaidSavedOne" xml:space="preserve">
+    <value>Voor 1 persoon als gekookt gemarkeerd.</value>
+  </data>
+  <data name="SaidSavedMany" xml:space="preserve">
+    <value>Voor {0} personen als gekookt gemarkeerd.</value>
+  </data>
+  <data name="LoadFailed" xml:space="preserve">
+    <value>De personen konden niet worden geladen.</value>
+  </data>
+  <data name="Gone" xml:space="preserve">
+    <value>Dit recept of deze persoon bestaat niet meer.</value>
+  </data>
+  <data name="NotBack" xml:space="preserve">
+    <value>Ongedaan maken lukte niet.</value>
+  </data>
+  <data name="RememberLabel" xml:space="preserve">
+    <value>Onthoud wat ik heb gegeten</value>
+  </data>
+  <data name="RememberHelp" xml:space="preserve">
+    <value>Aan: "Gekookt" bewaart het recept en de dag 12 maanden, alleen om te suggereren wat je al lang niet heb gegeten. Uit: wat over je bewaard werd, is verwijderd, en niemand kan jou markeren.</value>
+  </data>
+</root>
