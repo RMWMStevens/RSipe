@@ -28,7 +28,7 @@
     private DateOnly _today;
     private bool _busy;
     private bool _plansFailed;
-    private bool _closed;
+    private bool _focusAdd;
 
     [Parameter, EditorRequired]
     public RecipeDetails Recipe { get; set; } = default!;
@@ -80,9 +80,9 @@
     // The page moves the focus once the sheet is off it: while it is open the button behind it cannot take it.
     protected override async Task OnAfterRenderAsync(bool firstRender)
     {
-        if (_closed)
+        if (_focusAdd)
         {
-            _closed = false;
+            _focusAdd = false;
             await OnClosed.InvokeAsync();
         }
     }
@@ -101,7 +101,7 @@
     private void Close()
     {
         _plans = null;
-        _closed = true;
+        _focusAdd = true;
         StateHasChanged();
     }
 }

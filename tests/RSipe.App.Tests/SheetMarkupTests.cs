@@ -22,6 +22,19 @@ public sealed class SheetMarkupTests
         Assert.Contains("if (!Form)\n        {\n            Close();", sheet, StringComparison.Ordinal);
     }
 
+    // The read takes the removed meal's sheet off the page: a focus on the title before that is lost.
+    [Fact]
+    public void ARemovedMeal_GivesTheTitleTheFocusAfterTheRead()
+    {
+        var page = Text("Pages", "WeekPage.razor");
+        var removed = page[page.IndexOf("private async Task RemovedAsync(", StringComparison.Ordinal)..];
+
+        var read = removed.IndexOf("await ReadMealsAsync();", StringComparison.Ordinal);
+        var focus = removed.IndexOf("_focusTitle = true;", StringComparison.Ordinal);
+
+        Assert.True(read > 0 && focus > read);
+    }
+
     // While the sheet is open, the button behind it is inert: a focus call in the same event does nothing.
     [Theory]
     [InlineData("WeekMealRow.razor", "_editButton")]

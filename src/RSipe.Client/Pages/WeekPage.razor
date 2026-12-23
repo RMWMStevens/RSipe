@@ -377,12 +377,13 @@ else
 
     private async Task RemovedAsync(int recipeId)
     {
-        _focusTitle = true;
         var (name, lang) = MealName(recipeId);
         var sentence = Text["SaidRemoved", NameInSentence.Mark];
         // Emptied over the read: two meals of one recipe removed in a row give the same words.
         _moved = null;
         await ReadMealsAsync();
+        // Only now is the meal's sheet off the page: while it is open the title cannot take the focus.
+        _focusTitle = true;
         _moved = (sentence, name, lang);
     }
 

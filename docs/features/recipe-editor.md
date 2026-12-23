@@ -50,7 +50,7 @@ On pages 2 and 3 a button often goes away with the thing it changed, which would
 | Move a line | The pressed arrow, or the other one when the line reached the end |
 | Remove a line or a change | The one now in its place, else the one before, else "+ Ingredient" or "+ Replace" |
 | "Keep it" on a line | The form's Remove |
-| "+ Replace", "+ Leave out" | The line pick (the pick's panel when no line is left); its Close and "Leave it out" go back to the button that opened it |
+| "+ Replace", "+ Leave out" | The line pick (the sheet itself when no line is left); its Close and "Leave it out" go back to the button that opened it |
 | Variation Remove, then "Keep it" | "Keep it", then that variation's Remove |
 | Remove a variation | The Remove of the variation in its place, else of the one before, else "+ Variation" |
 | Remove a step | The text of the step in its place, else of the one before, else the add button |
