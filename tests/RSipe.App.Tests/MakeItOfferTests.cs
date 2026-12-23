@@ -46,15 +46,17 @@ public sealed class MakeItOfferTests
         Assert.Empty(offer.ForAllergen(Allergens.Gluten));
     }
 
-    // One that needs an update is in the answer of the recipe's author, and in no other reader's.
+    // One that needs an update is also sent to its maker and the admin, whose new variation could not take its name.
     [Theory]
-    [InlineData(false, false)]
-    [InlineData(true, true)]
-    public void Codes_AContributedVariationWithTheCode_TakesTheOption_UnlessItNeedsAnUpdate(bool needsUpdate, bool offered)
+    [InlineData(false, false, false)]
+    [InlineData(false, true, false)]
+    [InlineData(true, false, false)]
+    [InlineData(true, true, true)]
+    public void Codes_AContributedVariationWithTheCode_TakesTheOption_ButNotTheAuthorsOnceItNeedsAnUpdate(bool mine, bool needsUpdate, bool offered)
     {
         var vegan = new ContributedVariation(1, "Ben", false, false, needsUpdate, new RecipeVariation("Vegan", [], [], VariationCode.Vegan), []);
 
-        var offer = new MakeItOffer(WithButter(mine: false) with { ContributedVariations = [vegan] }, fromFind: false);
+        var offer = new MakeItOffer(WithButter(mine) with { ContributedVariations = [vegan] }, fromFind: false);
 
         Assert.Equal(offered, offer.Codes.Contains(VariationCode.Vegan));
     }

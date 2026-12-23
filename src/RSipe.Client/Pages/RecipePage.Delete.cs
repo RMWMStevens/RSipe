@@ -31,10 +31,10 @@ public partial class RecipePage
         if (result.IsOk || result.Outcome == ApiOutcome.NotFound)
         {
             Deleted.Forget(id);
-            // The page closes, unless another recipe opened meanwhile.
+            // The page closes as its back button does, unless another recipe opened meanwhile.
             if (_loadedId == id)
             {
-                Navigation.BackOrTo("");
+                Navigation.BackOrTo(FromFind ? "find" : "");
             }
             return;
         }
