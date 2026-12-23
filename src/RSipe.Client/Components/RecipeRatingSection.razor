@@ -68,7 +68,7 @@
                             }
                         </div>
                         <div class="star-ends" aria-hidden="true"><span>@row.Low</span><span>@row.High</span></div>
-                        @if (row.Key == WouldMakeAgainKey && _rowError is not null)
+                        @if (row.Key == RecipeRatingRules.WouldMakeAgainField && _rowError is not null)
                         {
                             <FieldError Id="rating-row-error" Message="@_rowError" Announce />
                         }
@@ -94,8 +94,6 @@
 }
 
 @code {
-    private const string WouldMakeAgainKey = "wouldMakeAgain";
-
     private bool _open;
     // The button that opens the sheet, and true when the focus goes back to it after the sheet closes.
     private ElementReference _pill;
@@ -140,10 +138,10 @@
 
     private List<StarRow> Rows =>
     [
-        new(WouldMakeAgainKey, Words["WouldMakeAgain"], Words["Never"], Words["Surely"], Ratings?.WouldMakeAgainAverage, OthersText(star => star.WouldMakeAgain), _picked.GetValueOrDefault(WouldMakeAgainKey)),
-        new("taste", Words["Taste"], Words["Bad"], Words["Great"], Ratings?.TasteAverage, OthersText(star => star.Taste), _picked.GetValueOrDefault("taste")),
-        new("timeRight", Words["TimeRight"], Words["WayOff"], Words["SpotOn"], Ratings?.TimeRightAverage, OthersText(star => star.TimeRight), _picked.GetValueOrDefault("timeRight")),
-        new("ease", Words["Ease"], Words["Hard"], Words["Easy"], Ratings?.EaseAverage, OthersText(star => star.Ease), _picked.GetValueOrDefault("ease")),
+        new(RecipeRatingRules.WouldMakeAgainField, Words["WouldMakeAgain"], Words["Never"], Words["Surely"], Ratings?.WouldMakeAgainAverage, OthersText(star => star.WouldMakeAgain), _picked.GetValueOrDefault(RecipeRatingRules.WouldMakeAgainField)),
+        new(RecipeRatingRules.TasteField, Words["Taste"], Words["Bad"], Words["Great"], Ratings?.TasteAverage, OthersText(star => star.Taste), _picked.GetValueOrDefault(RecipeRatingRules.TasteField)),
+        new(RecipeRatingRules.TimeRightField, Words["TimeRight"], Words["WayOff"], Words["SpotOn"], Ratings?.TimeRightAverage, OthersText(star => star.TimeRight), _picked.GetValueOrDefault(RecipeRatingRules.TimeRightField)),
+        new(RecipeRatingRules.EaseField, Words["Ease"], Words["Hard"], Words["Easy"], Ratings?.EaseAverage, OthersText(star => star.Ease), _picked.GetValueOrDefault(RecipeRatingRules.EaseField)),
     ];
 
     // The stars of the people in the member's groups that filled this row: "Anna 5, Ben 3".
@@ -158,7 +156,7 @@
 
     // The first star of the Would-make-again row takes the focus when the sheet opens: the picked one, else the first.
     private bool FocusStar(StarRow row, int value) =>
-        row.Key == WouldMakeAgainKey && (row.Mine == value || (row.Mine is null && value == RecipeRatingRules.Min));
+        row.Key == RecipeRatingRules.WouldMakeAgainField && (row.Mine == value || (row.Mine is null && value == RecipeRatingRules.Min));
 
     public void Dispose() => Api.Changed -= OnApiChanged;
 
@@ -181,10 +179,10 @@
         var own = Own;
         _picked = new Dictionary<string, int?>
         {
-            [WouldMakeAgainKey] = own?.WouldMakeAgain,
-            ["taste"] = own?.Taste,
-            ["timeRight"] = own?.TimeRight,
-            ["ease"] = own?.Ease,
+            [RecipeRatingRules.WouldMakeAgainField] = own?.WouldMakeAgain,
+            [RecipeRatingRules.TasteField] = own?.Taste,
+            [RecipeRatingRules.TimeRightField] = own?.TimeRight,
+            [RecipeRatingRules.EaseField] = own?.Ease,
         };
         _error = null;
         _rowError = null;
@@ -204,7 +202,7 @@
         if (Off)
             return;
 
-        if (_picked.GetValueOrDefault(WouldMakeAgainKey) is not { } again)
+        if (_picked.GetValueOrDefault(RecipeRatingRules.WouldMakeAgainField) is not { } again)
         {
             _rowError = Words["RowNeeded"];
             return;
@@ -213,7 +211,7 @@
         _busy = true;
         _error = null;
         _rowError = null;
-        var save = new RecipeRatingSave(again, _picked.GetValueOrDefault("taste"), _picked.GetValueOrDefault("timeRight"), _picked.GetValueOrDefault("ease"), ContributedVariationId, AuthorVariationName);
+        var save = new RecipeRatingSave(again, _picked.GetValueOrDefault(RecipeRatingRules.TasteField), _picked.GetValueOrDefault(RecipeRatingRules.TimeRightField), _picked.GetValueOrDefault(RecipeRatingRules.EaseField), ContributedVariationId, AuthorVariationName);
         var result = await Recipes.SaveRatingAsync(RecipeId, save);
         _busy = false;
         switch (result.Outcome)

@@ -42,17 +42,18 @@ public sealed class RecipeRatingMarkupTests
     public void TheSheet_HasFourRows_WouldMakeAgainFirst_AndSaysWhoSeesTheStars()
     {
         var section = Text("Components", "RecipeRatingSection.razor");
+        var rows = section[section.IndexOf("private List<StarRow> Rows", StringComparison.Ordinal)..];
 
-        var again = section.IndexOf("WouldMakeAgainKey", StringComparison.Ordinal);
-        var taste = section.IndexOf("\"taste\"", StringComparison.Ordinal);
-        var timeRight = section.IndexOf("\"timeRight\"", StringComparison.Ordinal);
-        var ease = section.IndexOf("\"ease\"", StringComparison.Ordinal);
+        var again = rows.IndexOf("RecipeRatingRules.WouldMakeAgainField", StringComparison.Ordinal);
+        var taste = rows.IndexOf("RecipeRatingRules.TasteField", StringComparison.Ordinal);
+        var timeRight = rows.IndexOf("RecipeRatingRules.TimeRightField", StringComparison.Ordinal);
+        var ease = rows.IndexOf("RecipeRatingRules.EaseField", StringComparison.Ordinal);
         Assert.True(again > 0 && taste > again && timeRight > taste && ease > timeRight);
         Assert.Contains("Words[\"GroupsSee\"]", section, StringComparison.Ordinal);
         Assert.Contains("Words[\"RemoveMine\"]", section, StringComparison.Ordinal);
         // Would make again is needed: the error sits at its row.
-        Assert.Contains("row.Key == WouldMakeAgainKey && _rowError is not null", section, StringComparison.Ordinal);
-        Assert.Contains("_picked.GetValueOrDefault(WouldMakeAgainKey) is not { }", section, StringComparison.Ordinal);
+        Assert.Contains("row.Key == RecipeRatingRules.WouldMakeAgainField && _rowError is not null", section, StringComparison.Ordinal);
+        Assert.Contains("_picked.GetValueOrDefault(RecipeRatingRules.WouldMakeAgainField) is not { }", section, StringComparison.Ordinal);
     }
 
     [Fact]
