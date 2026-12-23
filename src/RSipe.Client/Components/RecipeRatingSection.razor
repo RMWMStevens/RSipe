@@ -35,7 +35,7 @@
 @if (_open)
 {
     <Sheet Id="rating-sheet" Title="@(Own is null ? Words["Rate"] : Words["Ratings"])" Note="@SheetNote" Form OnClose="Close">
-        <form class="sheet-form no-pull-refresh" @onsubmit="SaveAsync" novalidate>
+        <form class="sheet-form no-pull-refresh" data-form="rating" @onsubmit="SaveAsync" novalidate>
             <div class="sheet-body">
                 @foreach (var row in Rows)
                 {
@@ -62,6 +62,8 @@
                                 var star = value;
                                 <label class="star-pick">
                                     <input type="radio" name="@($"rating-{row.Key}")" checked="@(row.Mine == star)" aria-label="@StarLabel(row, star)"
+                                           aria-describedby="@(row.Key == RecipeRatingRules.WouldMakeAgainField && _rowError is not null ? "rating-row-error" : null)"
+                                           aria-invalid="@(row.Key == RecipeRatingRules.WouldMakeAgainField && _rowError is not null ? "true" : null)"
                                            data-sheet-focus="@(FocusStar(row, star) ? "" : null)" @onchange="() => Pick(row.Key, star)" />
                                     <StarIcon Size="30" />
                                 </label>
@@ -98,6 +100,7 @@
     // The button that opens the sheet, and true when the focus goes back to it after the sheet closes.
     private ElementReference _pill;
     private bool _focusPill;
+    private bool _focusInvalid;
     private bool _busy;
     private string? _error;
     private string? _rowError;
@@ -172,6 +175,13 @@
             _focusPill = false;
             await _pill.FocusAsync();
         }
+
+        // After a refused save: the first star of the row that needs one takes the focus, and reads its error.
+        if (_focusInvalid)
+        {
+            _focusInvalid = false;
+            PageFocus.FirstInvalid("[data-form=\"rating\"]");
+        }
     }
 
     private void Open()
@@ -195,7 +205,15 @@
         _focusPill = true;
     }
 
-    private void Pick(string key, int value) => _picked[key] = value;
+    private void Pick(string key, int value)
+    {
+        _picked[key] = value;
+        // A pick on the row the error names answers it.
+        if (key == RecipeRatingRules.WouldMakeAgainField)
+        {
+            _rowError = null;
+        }
+    }
 
     private async Task SaveAsync()
     {
@@ -205,6 +223,7 @@
         if (_picked.GetValueOrDefault(RecipeRatingRules.WouldMakeAgainField) is not { } again)
         {
             _rowError = Words["RowNeeded"];
+            _focusInvalid = true;
             return;
         }
 
