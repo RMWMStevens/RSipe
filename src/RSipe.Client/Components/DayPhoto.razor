@@ -1,0 +1,23 @@
+@using RSipe.Lib.Photos
+
+@* A recipe's small photo in a row of the week page or of its "+" sheet, or a pot without one. *@
+
+@if (Photo is { } photo)
+{
+    <img class="day-photo" src="@PhotoPaths.Image(RecipeId, photo, small: true)" width="@Size" height="@Size" alt="" loading="lazy" decoding="async" />
+}
+else
+{
+    <span class="day-photo no-photo" aria-hidden="true">@RecipeCardList.PotIcon(24)</span>
+}
+
+@code {
+    [Parameter, EditorRequired]
+    public int RecipeId { get; set; }
+
+    [Parameter, EditorRequired]
+    public string? Photo { get; set; }
+
+    [Parameter, EditorRequired]
+    public int Size { get; set; }
+}

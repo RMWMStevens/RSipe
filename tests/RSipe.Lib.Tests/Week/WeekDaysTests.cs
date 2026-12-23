@@ -29,5 +29,16 @@ public sealed class WeekDaysTests
         Assert.Equal([WeekEntryKind.Cooked, WeekEntryKind.Cooked, WeekEntryKind.Leftover], entries.Select(entry => entry.Kind));
     }
 
+    [Theory]
+    [InlineData(0, 0)]
+    [InlineData(6, 0)]
+    [InlineData(7, 7)]
+    [InlineData(21, 21)]
+    [InlineData(-1, -7)]
+    [InlineData(-7, -7)]
+    [InlineData(-8, -14)]
+    public void WeekShift_IsTheFirstDayOfTheWeekThatHoldsTheDay(int daysAfterToday, int shift) =>
+        Assert.Equal(shift, WeekDays.WeekShift(Monday, Monday.AddDays(daysAfterToday)));
+
     private static WeekEntryKind[] Kinds(WeekMeal[] meals, int offset) => [.. WeekDays.On(meals, Monday.AddDays(offset)).Select(entry => entry.Kind)];
 }

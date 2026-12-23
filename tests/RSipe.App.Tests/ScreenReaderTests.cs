@@ -86,7 +86,7 @@ public sealed class ScreenReaderTests
 
     // A name or text in the recipe's language or in a second language is read with that voice (WCAG 3.1.2).
     [Theory]
-    [InlineData("Components/WeekMealRow.razor", "\"lang\", NameLang")]
+    [InlineData("Components/WeekMealRow.razor", "lang=\"@NameLang\"")]
     [InlineData("Pages/WeekPage.razor", "Lang=\"@")]
     [InlineData("Pages/ShoppingPage.razor", "lang=\"@NameLang(")]
     [InlineData("Pages/RecipePage.razor", "<NameInSentence")]

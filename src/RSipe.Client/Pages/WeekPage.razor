@@ -420,6 +420,10 @@ else
         var (name, lang) = MealName(meal.RecipeId);
         _moved = null;
         await ReadMealsAsync();
+        // The read ends the session on a 401, and a message goes with the session.
+        if (!Account.IsSignedIn)
+            return;
+
         // Only now is the meal's sheet off the page: while it is open the title cannot take the focus.
         _focusTitle = true;
         Messages.Show(known
@@ -441,7 +445,8 @@ else
         {
             await Account.SessionEndedAsync();
         }
-        else if (outcome != ApiOutcome.Ok)
+        // Signed out while the call ran: no message on the signed-out page.
+        else if (outcome != ApiOutcome.Ok && Account.IsSignedIn)
         {
             Messages.Show(new ShortMessage(Words["MealNotBack", NameInSentence.Mark])
             {
@@ -474,7 +479,7 @@ else
     {
         _adding = null;
         var plan = _plans!.First(plan => plan.GroupId == meal.GroupId);
-        var shift = (int)Math.Floor((meal.Day.DayNumber - _today.DayNumber) / (double)WeekRules.DaysMax) * WeekRules.DaysMax;
+        var shift = WeekDays.WeekShift(_today, meal.Day);
         var elsewhere = plan != _plan || shift != _shift;
         (_plan, _shift) = (plan, shift);
         if (elsewhere)
@@ -485,6 +490,10 @@ else
         {
             await ReadMealsAsync();
         }
+
+        // The read ends the session on a 401, and a message goes with the session.
+        if (!Account.IsSignedIn)
+            return;
 
         _focusSelector = $"#{WeekDayCard.AddButtonId(meal.Day)}";
         Messages.Show(new ShortMessage(Words["Added", plan.Name, WeekText.ShortDay(meal.Day)]));

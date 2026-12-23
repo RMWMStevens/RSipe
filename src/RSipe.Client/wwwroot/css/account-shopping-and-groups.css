@@ -592,8 +592,8 @@
     color: var(--muted);
 }
 
-/* The week plan (Pages/WeekPage.razor, Components/WeekMealRow.razor, Components/WeekMealForm.razor,
-   Components/ShoppingDaysPick.razor). */
+/* The week plan (Pages/WeekPage.razor, Components/WeekDayCard.razor, Components/WeekMealRow.razor, Components/DayPhoto.razor,
+   Components/WeekAddSheet.razor, Components/WeekMealForm.razor, Components/ShoppingDaysPick.razor). */
 .week-shopping-days .note {
     margin: 0.25rem 0 0;
 }
@@ -855,6 +855,8 @@ a.week-recipe::after {
 }
 
 .day-choice:has(input:focus-visible) {
+    /* Over the next button, which is closer than the ring is wide. */
+    z-index: 1;
     outline: 3px solid var(--focus);
     outline-offset: 2px;
 }
@@ -864,6 +866,14 @@ a.week-recipe::after {
 }
 
 /* The recipes to plan, in the "+" sheet (Components/WeekAddSheet.razor). */
+/* Stays at the top of the scrolling list, so the line of a failed pick is in view. */
+.pick-note {
+    position: sticky;
+    top: 0;
+    z-index: 1;
+    background: var(--panel);
+}
+
 .pick-note:empty {
     display: none;
 }

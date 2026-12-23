@@ -16,6 +16,7 @@ const appCss = fs.readFileSync(new URL('wwwroot/css/app.css', clientRoot), 'utf8
 const notControls = new Map([
     ['source-badge', 'a text link to the recipe source: selectable with a mouse, no browser menu'],
     ['shopping-recipe-name', 'a text link in the shopping list'],
+    ['week-recipe', 'a text link to the recipe in a day of the week page'],
     ['cook-line', 'an ingredient or step line in cooking mode: content text'],
     ['field-label', 'the label of a text field'],
     ['minutes-label', 'the label of a minutes field'],

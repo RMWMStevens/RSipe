@@ -205,7 +205,7 @@ async function take(language) {
     for (let press = 0; press < 2; press++) await page.locator('.stepper .round-button').last().click();
     await scrollTo('.stepper', 0, 118);
     await shot('amounts');
-    await visit('week', '.week-meal');
+    await visit('week', '.day-row');
     await scrollTo('.app-main h2');
     await shot('week');
     await visit('shopping', '.shopping-line');
