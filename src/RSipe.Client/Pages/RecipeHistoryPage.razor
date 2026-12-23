@@ -1,0 +1,68 @@
+@page "/recipes/{Id:int}/history"
+@using RSipe.Lib.Recipes
+@inject RecipeApi Recipes
+@inject StartTimeStore StartTimes
+@inject IStringLocalizer<Strings> Text
+
+@* The author's list of older versions of a recipe. Docs: docs/features/recipe-history.md. *@
+
+<div class="page-top">
+    <BackLink Href="@($"recipes/{Id}")" Target="@_history?.Name" />
+    <h1 tabindex="-1">@Text["History"]</h1>
+</div>
+
+<OfflineGate OnBack="LoadAsync">
+    @if (_history is null)
+    {
+        <LoadState Outcome="_outcome" OnRetry="LoadAsync" />
+    }
+    else
+    {
+        <p class="recipe-description recipe-text">@_history.Name</p>
+        @if (_history.Revisions.Count == 0)
+        {
+            <p class="note">@Text["HistoryEmpty"]</p>
+        }
+        else
+        {
+            <p class="note">@Text["HistoryIntro"]</p>
+            <div class="nav-group">
+                @foreach (var revision in _history.Revisions)
+                {
+                    <a class="nav-card version-row" href="recipes/@Id/history/@revision.Id">
+                        <span>@HistoryText.When(revision.SavedAt)<span class="note version-diff">@HistoryText.Differences(Text, revision.Diff)</span></span>
+                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7" /></svg>
+                    </a>
+                }
+            </div>
+        }
+    }
+</OfflineGate>
+
+@code {
+    private RecipeRevisionList? _history;
+    private ApiOutcome? _outcome;
+
+    [Parameter]
+    public int Id { get; set; }
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (firstRender)
+        {
+            // The app can start on this page: then this is Blazor's first render.
+            StartTimes.RecordOnce();
+            await LoadAsync();
+        }
+    }
+
+    private async Task LoadAsync()
+    {
+        _outcome = null;
+        StateHasChanged();
+        var result = await Recipes.HistoryAsync(Id);
+        _outcome = result.Outcome;
+        _history = result.Value;
+        StateHasChanged();
+    }
+}

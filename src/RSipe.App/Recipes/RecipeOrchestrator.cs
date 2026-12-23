@@ -16,11 +16,11 @@ namespace RSipe.App.Recipes;
 /// </summary>
 /// <remarks>
 /// It reads and writes through <see cref="RSipeDbContext"/> directly: EF Core is the repository here,
-/// and the tests run it on an in-memory SQLite database. The class is in four files, by topic: this one (one recipe,
+/// and the tests run it on an in-memory SQLite database. The class is in five files, by topic: this one (one recipe,
 /// the catalogue, loading), <c>RecipeOrchestrator.List.cs</c> (the list, search and filters),
-/// <c>RecipeOrchestrator.Save.cs</c> (create, save, publish, delete) and <c>RecipeOrchestrator.Lines.cs</c> (finding
-/// the ingredient of each line). Who may see a recipe is <see cref="RecipeVisibility"/>, and the mapping to what
-/// the API sends is <see cref="RecipeMapping"/>.
+/// <c>RecipeOrchestrator.Save.cs</c> (create, save, publish, delete), <c>RecipeOrchestrator.History.cs</c> (the older
+/// versions) and <c>RecipeOrchestrator.Lines.cs</c> (finding the ingredient of each line). Who may see a recipe is
+/// <see cref="RecipeVisibility"/>, and the mapping to what the API sends is <see cref="RecipeMapping"/>.
 /// </remarks>
 public sealed partial class RecipeOrchestrator(RSipeDbContext database, TranslationWake wake, TimeProvider clock, RequestLimits limits)
 {

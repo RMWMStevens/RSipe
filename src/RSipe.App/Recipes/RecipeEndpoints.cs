@@ -35,6 +35,9 @@ public static class RecipeEndpoints
         recipes.MapDelete("{id:int}/add", RemoveAddAsync);
         recipes.MapPut("{id:int}/note", SaveNoteAsync);
         recipes.MapDelete("{id:int}/note", DeleteNoteAsync);
+        recipes.MapGet("{id:int}/history", HistoryAsync);
+        recipes.MapGet("{id:int}/history/{revisionId:int}", RevisionAsync);
+        recipes.MapPost("{id:int}/history/{revisionId:int}/restore", RestoreAsync);
         recipes.MapGet("variations", MyVariationsAsync);
         recipes.MapPost("{id:int}/variations", AddVariationAsync);
         recipes.MapPut("{id:int}/variations/{variationId:int}", SaveVariationAsync);
@@ -105,6 +108,39 @@ public static class RecipeEndpoints
     {
         var outcome = await recipes.DeleteAsync(id, Members.Id(context.User), cancellationToken);
         return outcome == RecipeOutcome.Ok ? TypedResults.NoContent() : Respond(RecipeResult.Of(outcome), id, "delete", loggers);
+    }
+
+    private static async Task<IResult> HistoryAsync(
+        int id, HttpContext context, RecipeOrchestrator recipes, ILoggerFactory loggers, CancellationToken cancellationToken)
+    {
+        var (outcome, history) = await recipes.HistoryAsync(id, Members.Id(context.User), cancellationToken);
+        return outcome == RecipeOutcome.Ok
+            ? TypedResults.Json(history, RSipeJsonContext.Default.RecipeRevisionList)
+            : Refuse(outcome, [], id, "read history", loggers);
+    }
+
+    private static async Task<IResult> RevisionAsync(
+        int id, int revisionId, HttpContext context, RecipeOrchestrator recipes, ILoggerFactory loggers, CancellationToken cancellationToken)
+    {
+        var (outcome, revision) = await recipes.RevisionAsync(id, revisionId, Members.Id(context.User), cancellationToken);
+        return outcome == RecipeOutcome.Ok
+            ? TypedResults.Json(revision, RSipeJsonContext.Default.RecipeRevisionDetails)
+            : Refuse(outcome, [], id, $"read version {revisionId}", loggers);
+    }
+
+    private static async Task<IResult> RestoreAsync(
+        int id, int revisionId, HttpContext context, RecipeOrchestrator recipes, ILoggerFactory loggers, CancellationToken cancellationToken)
+    {
+        var restore = await JsonBody.ReadAsync(context.Request, RSipeJsonContext.Default.RecipeRestore, cancellationToken);
+        if (restore is null)
+        {
+            loggers.CreateLogger(LogCategory).LogWarning("Recipe {RecipeId}: body rejected, it is not a restore in JSON", id);
+            return TypedResults.Problem(statusCode: StatusCodes.Status400BadRequest, title: "The body is not a restore in JSON.");
+        }
+
+        return Respond(
+            await recipes.RestoreAsync(id, revisionId, restore.Version, Members.Id(context.User), Members.IsAdmin(context.User), cancellationToken),
+            id, $"restore version {revisionId}", loggers);
     }
 
     private static async Task<IResult> CountViewAsync(

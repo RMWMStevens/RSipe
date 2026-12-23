@@ -34,4 +34,13 @@ public static class RecipePaths
 
     /// <summary>The caller's note on the recipe: save it (PUT) or delete it (DELETE). Both answer the notes the caller reads.</summary>
     public static string Note(int id) => $"{Recipes}/{id}/note";
+
+    /// <summary>The recipe's history: its older versions, for the author.</summary>
+    public static string History(int id) => $"{Recipes}/{id}/history";
+
+    /// <summary>One older version (GET).</summary>
+    public static string Revision(int id, int revisionId) => $"{Recipes}/{id}/history/{revisionId}";
+
+    /// <summary>Puts an older version back (POST).</summary>
+    public static string Restore(int id, int revisionId) => $"{Recipes}/{id}/history/{revisionId}/restore";
 }

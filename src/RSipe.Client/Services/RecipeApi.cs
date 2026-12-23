@@ -63,7 +63,18 @@ public sealed class RecipeApi(HttpClient http, ILogger<RecipeApi> logger, Recipe
     /// <summary>Counts the member's opening of the recipe page. The server keeps one view per member and day.</summary>
     public Task<ApiResult<bool>> CountViewAsync(int id) => SendAsync<bool>(() => http.PostAsync(RecipePaths.Views(id), content: null), typeInfo: null);
 
-    public Task<ApiResult<bool>> PinAsync(int id) => ChangeAsync(id, SendAsync<bool>(() => http.PutAsync(RecipePaths.Pin(id), content: null), typeInfo: null));
+    /// <summary>The older versions of the caller's recipe, newest first.</summary>
+    public Task<ApiResult<RecipeRevisionList>> HistoryAsync(int id) =>
+        SendAsync(() => http.GetAsync(RecipePaths.History(id)), RSipeJsonContext.Default.RecipeRevisionList);
+
+    public Task<ApiResult<RecipeRevisionDetails>> RevisionAsync(int id, int revisionId) =>
+        SendAsync(() => http.GetAsync(RecipePaths.Revision(id, revisionId)), RSipeJsonContext.Default.RecipeRevisionDetails);
+
+    /// <summary>Puts an older version back. Conflict when the recipe's version is not the one in <paramref name="restore"/>.</summary>
+    public Task<ApiResult<RecipeDetails>> RestoreAsync(int id, int revisionId, RecipeRestore restore) => kept.DropAfterAsync(
+        ChangeAsync(id, SendAsync(() => http.PostAsync(RecipePaths.Restore(id, revisionId), JsonContent.Create(restore, RSipeJsonContext.Default.RecipeRestore)), RSipeJsonContext.Default.RecipeDetails)));
+
+    public Task<ApiResult<bool>> PinAsync(int id) =>ChangeAsync(id, SendAsync<bool>(() => http.PutAsync(RecipePaths.Pin(id), content: null), typeInfo: null));
 
     public Task<ApiResult<bool>> UnpinAsync(int id) => ChangeAsync(id, SendAsync<bool>(() => http.DeleteAsync(RecipePaths.Pin(id)), typeInfo: null));
 

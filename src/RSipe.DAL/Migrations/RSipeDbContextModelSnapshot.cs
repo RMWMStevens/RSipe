@@ -748,6 +748,9 @@ namespace RSipe.DAL.Migrations
                     b.Property<int>("AuthorId")
                         .HasColumnType("INTEGER");
 
+                    b.Property<DateTime?>("ContentChangedAt")
+                        .HasColumnType("TEXT");
+
                     b.Property<int>("ContentStamp")
                         .HasColumnType("INTEGER");
 
@@ -1046,6 +1049,29 @@ namespace RSipe.DAL.Migrations
                         .IsUnique();
 
                     b.ToTable("RecipePins");
+                });
+
+            modelBuilder.Entity("RSipe.DAL.Entities.RecipeRevision", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("INTEGER");
+
+                    b.Property<string>("Json")
+                        .IsRequired()
+                        .HasColumnType("TEXT");
+
+                    b.Property<int>("RecipeId")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<DateTime>("SavedAt")
+                        .HasColumnType("TEXT");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("RecipeId");
+
+                    b.ToTable("RecipeRevisions");
                 });
 
             modelBuilder.Entity("RSipe.DAL.Entities.RecipeView", b =>
@@ -1766,6 +1792,15 @@ namespace RSipe.DAL.Migrations
                     b.HasOne("RSipe.DAL.Entities.User", null)
                         .WithMany()
                         .HasForeignKey("UserId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+                });
+
+            modelBuilder.Entity("RSipe.DAL.Entities.RecipeRevision", b =>
+                {
+                    b.HasOne("RSipe.DAL.Entities.Recipe", null)
+                        .WithMany()
+                        .HasForeignKey("RecipeId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
                 });

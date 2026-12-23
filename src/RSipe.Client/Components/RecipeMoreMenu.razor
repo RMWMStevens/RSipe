@@ -1,9 +1,10 @@
 @inherits PopupMenuBase
 @inject ApiStatus Api
+@inject NavigationManager Navigation
 @inject IStringLocalizer<Strings> Text
 
-@* The More button of the recipe page's top row, and the menu it opens: Share (a published recipe only), Print, and Pin
-   or Unpin. A disclosure, not an ARIA menu: a button with aria-expanded and a list of buttons, so Tab moves through the
+@* The More button of the recipe page's top row, and the menu it opens: Share (a published recipe only), Print, Pin
+   or Unpin, and History (the author's recipe, with the switch on the Settings page).A disclosure, not an ARIA menu: a button with aria-expanded and a list of buttons, so Tab moves through the
    rows. The menu is the sort menu's popover (.popup-menu, .menu-backdrop). The open, close, focus and Back code is in
    PopupMenuBase: while the menu is open it has its own history entry, so the phone's Back button closes it. *@
 
@@ -41,6 +42,14 @@
                     @Text[Pinned ? "Unpin" : "Pin"]
                 </button>
             }
+            @if (HistoryAddress is not null)
+            {
+                @* A link, as "Add a variation" in RecipeAddMenu: it replaces the menu's own history entry. *@
+                <a class="more-row" href="@HistoryAddress" aria-disabled="@(Api.IsUnreachable ? "true" : null)" @onclick="GoHistory" @onclick:preventDefault>
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12a8 8 0 1 0 2.6-5.9L4 8.5" /><path d="M4 4v4.5h4.5" /><path d="M12 8v4.5l3 2" /></svg>
+                    @Text["History"]
+                </a>
+            }
         </div>
     }
 </div>
@@ -62,6 +71,10 @@
     /// <summary>True while the recipe is pinned: the row says Unpin and shows a filled pin.</summary>
     [Parameter]
     public bool Pinned { get; set; }
+
+    /// <summary>The address of the recipe's history, or null for no row History.</summary>
+    [Parameter]
+    public string? HistoryAddress { get; set; }
 
     [Parameter]
     public EventCallback OnShare { get; set; }
@@ -88,7 +101,15 @@
 
     private void OnConnectionChanged() => _ = InvokeAsync(StateHasChanged);
 
-    // Share and Pin need the server: off while the app is offline, with the reason above the rows.
+    private void GoHistory()
+    {
+        if (!Api.IsUnreachable)
+        {
+            Navigation.NavigateTo(HistoryAddress!, new NavigationOptions { ReplaceHistoryEntry = true });
+        }
+    }
+
+    // Share, Pin and History need the server: off while the app is offline, with the reason above the rows.
     private Task ShareAsync() => Api.IsUnreachable ? Task.CompletedTask : PickAsync(OnShare);
 
     private Task PinAsync() => Api.IsUnreachable ? Task.CompletedTask : PickAsync(OnPin);

@@ -111,6 +111,20 @@ public static class NavigationHistory
         navigation.NavigateTo(address, replace: true);
     }
 
+    /// <summary>
+    /// Leaves a version of the history after its restore and shows the recipe: the history page goes too, so Back on the
+    /// recipe does not show it. Without that entry before this one, the recipe takes the place of this entry.
+    /// </summary>
+    public static async Task LeaveVersionAsync(this NavigationManager navigation, int recipeId)
+    {
+        if (WithoutQuery(BrowserHistory.Previous()) == Absolute(navigation, $"recipes/{recipeId}/history"))
+        {
+            await BrowserHistory.GoAndWaitAsync(-1);
+        }
+
+        navigation.BackOrReplace($"recipes/{recipeId}");
+    }
+
     private static string Absolute(NavigationManager navigation, string address) => navigation.ToAbsoluteUri(address).AbsoluteUri.Split('#')[0];
 
     private static string? WithoutQuery(string? address) => address?.Split('#')[0].Split('?')[0];

@@ -17,6 +17,7 @@
 @inject SwapApi SwapCalls
 @inject IStringLocalizer<FoodStrings> Food
 @inject StartTimeStore StartTimes
+@inject RestoredNotice Restored
 @inject StepTimerService Timers
 @inject CookingStore Cooking
 @inject TranslationChoice Translations
@@ -60,6 +61,10 @@
 
 @* Always in the page, so a screen reader announces the text when it appears. *@
 <div class="no-print" role="status">
+    @if (_restored is not null)
+    {
+        <p class="note">@_restored</p>
+    }
     @if (_printFailed)
     {
         <p class="notice notice-warning">@Text["PrintFailed"]</p>

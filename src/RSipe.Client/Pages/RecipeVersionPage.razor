@@ -1,0 +1,118 @@
+@page "/recipes/{Id:int}/history/{RevisionId:int}"
+@using RSipe.Lib.Recipes
+@inject RecipeApi Recipes
+@inject RecipeCopies Copies
+@inject RestoredNotice Restored
+@inject StartTimeStore StartTimes
+@inject NavigationManager Navigation
+@inject IStringLocalizer<Strings> Text
+
+@* One older version of the author's recipe, and Restore. Restore asks nothing: the recipe as it is now becomes a version
+   itself. Docs: docs/features/recipe-history.md. *@
+
+<div class="page-top">
+    <BackLink Href="@($"recipes/{Id}/history")" Target="@Text["History"]" />
+</div>
+
+<OfflineGate OnBack="LoadAsync">
+    @if (_version is null)
+    {
+        <LoadState Outcome="_outcome" OnRetry="LoadAsync" />
+    }
+    else
+    {
+        <div class="recipe-head">
+            <h1 tabindex="-1"><span class="recipe-text" lang="@RecipeText.LangFor(_version.Recipe.Language)">@_version.Recipe.Name</span></h1>
+            <p class="note">@Text["HistoryVersionOf", HistoryText.When(_version.SavedAt)]. @HistoryText.Differences(Text, _version.Diff).</p>
+        </div>
+        @* Always in the page, so a screen reader announces the text when it appears. *@
+        <div role="status">
+            @if (_message is not null)
+            {
+                <p class="notice notice-warning">@Text[_message]</p>
+            }
+            @foreach (var rule in _rules)
+            {
+                <p class="notice notice-warning">@rule</p>
+            }
+        </div>
+        @if (!HistoryText.IsSame(_version.Diff))
+        {
+            <button type="button" class="button button-primary button-wide" aria-disabled="@(_busy ? "true" : null)" @onclick="RestoreAsync">@Text["HistoryRestore"]</button>
+        }
+        <RecipeVersion Recipe="_version.Recipe" Diff="_version.Diff" />
+    }
+</OfflineGate>
+
+@code {
+    private RecipeRevisionDetails? _version;
+    private ApiOutcome? _outcome;
+    private bool _busy;
+    // The resource key of what a restore that did not happen says, and the broken rules behind it.
+    private string? _message;
+    private string[] _rules = [];
+
+    [Parameter]
+    public int Id { get; set; }
+
+    [Parameter]
+    public int RevisionId { get; set; }
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (firstRender)
+        {
+            // The app can start on this page: then this is Blazor's first render.
+            StartTimes.RecordOnce();
+            await LoadAsync();
+        }
+    }
+
+    private async Task LoadAsync()
+    {
+        _outcome = null;
+        StateHasChanged();
+        var result = await Recipes.RevisionAsync(Id, RevisionId);
+        _outcome = result.Outcome;
+        _version = result.Value;
+        StateHasChanged();
+    }
+
+    private async Task RestoreAsync()
+    {
+        if (_busy || _version is not { } version)
+            return;
+
+        _busy = true;
+        _message = null;
+        _rules = [];
+        var epoch = Copies.Epoch;
+        var result = await Recipes.RestoreAsync(Id, RevisionId, new RecipeRestore(version.Version));
+        switch (result.Outcome)
+        {
+            case ApiOutcome.Ok:
+                _ = Copies.RefreshAsync(result.Value!, epoch);
+                Restored.Set(Id, version.SavedAt);
+                await Navigation.LeaveVersionAsync(Id);
+                return;
+            case ApiOutcome.Invalid:
+                _message = "HistoryRestoreRefused";
+                _rules = [.. result.Errors.Select(error => RecipeText.Rule(Text, error)).Distinct()];
+                break;
+            case ApiOutcome.Conflict:
+                // The recipe changed since this page loaded: the version loads again, against the recipe of now.
+                await LoadAsync();
+                _message = "HistoryRestoreStale";
+                break;
+            case ApiOutcome.SignedOut or ApiOutcome.Forbidden or ApiOutcome.NotFound:
+                _version = null;
+                _outcome = result.Outcome;
+                break;
+            default:
+                _message = "HistoryRestoreFailed";
+                break;
+        }
+
+        _busy = false;
+    }
+}

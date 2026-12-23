@@ -58,6 +58,8 @@ public partial class RecipePage
     private int _countedId;
     private string? _scrollToStep;
     private bool _printFailed;
+    // Which version a restore just put back, said once.
+    private string? _restored;
     private bool _pinned;
     private bool _pinBusy;
     private bool _pinFailed;
@@ -255,6 +257,7 @@ public partial class RecipePage
             _addStatus = null;
             _addFailed = false;
             _shoppingStatus = null;
+            _restored = null;
             SetKnown();
             await LoadAsync();
         }
@@ -280,6 +283,12 @@ public partial class RecipePage
             // The app can start on this page: then this is Blazor's first render.
             StartTimes.RecordOnce();
             await Task.Yield();
+            // After the first render, so the status region is there and a screen reader announces the text.
+            if (Restored.Take(Id) is { } version)
+            {
+                _restored = Text["HistoryRestored", HistoryText.When(version)];
+                StateHasChanged();
+            }
             await LoadAsync();
             return;
         }
