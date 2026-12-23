@@ -83,7 +83,7 @@ if [ "$(hostname)" = "{server}" ]; then
     if systemctl stop rsipe-com && install -d -o rsipe -g rsipe -m 700 "$r" && mv "$d"/rsipe.db* "$r"/ &&
       install -o rsipe -g rsipe -m 600 "$b/$c" "$d/rsipe.db" &&
       [ "$(sudo -u rsipe sqlite3 -safe -batch "$d/rsipe.db" 'PRAGMA journal_mode=wal;')" = "wal" ] && systemctl start rsipe-com; then
-      sleep 5; curl -fsS http://127.0.0.1:5082/api/v1/health; echo; echo "replaced files: $r"; ls -l "$r" "$d"
+      sleep 5; curl -fsS --unix-socket /run/rsipe-com/app.sock http://127.0.0.1/api/v1/health; echo; echo "replaced files: $r"; ls -l "$r" "$d"
     else echo "FAILED: see the error above; the app may be stopped. Files already moved are in $r"; ls -l "$r" "$d"; fi
   else echo "STOP: no copy $b/$c, or it fails its check"; fi
 else echo "STOP: not the server"; fi; echo "--- end"
@@ -102,7 +102,7 @@ if [ "$(hostname)" = "{server}" ]; then
   if [ -n "$h" ] && [ -f "$r/rsipe.db" ] && [ "${r#"$h/app/backups/replaced-"}" != "$r" ]; then
     if systemctl stop rsipe-com && install -d -o rsipe -g rsipe -m 700 "$r/restored" &&
       { [ ! -e "$d/rsipe.db" ] || mv "$d"/rsipe.db* "$r/restored"/; } && mv "$r"/rsipe.db* "$d"/ && systemctl start rsipe-com; then
-      sleep 5; curl -fsS http://127.0.0.1:5082/api/v1/health; echo; ls -l "$d"
+      sleep 5; curl -fsS --unix-socket /run/rsipe-com/app.sock http://127.0.0.1/api/v1/health; echo; ls -l "$d"
     else echo "FAILED: see the error above; the app may be stopped"; ls -l "$r" "$r/restored" "$d"; fi
   else echo "STOP: $r is not a replaced- folder with a rsipe.db"; fi
 else echo "STOP: not the server"; fi; echo "--- end"

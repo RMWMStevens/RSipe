@@ -41,12 +41,15 @@ readonly STAGING_DIR="${APP_DIR}/staging"
 readonly UPLOAD="${APP_DIR}/upload.tar.gz"
 readonly SERVICE="rsipe-com"
 readonly MIGRATE_SERVICE="rsipe-com-migrate"
-readonly HEALTH_URL="http://127.0.0.1:5082/api/v1/health"
+readonly SOCKET="/run/rsipe-com/app.sock"
+# curl takes the Host header from this, and AllowedHosts holds 127.0.0.1.
+readonly HEALTH_URL="http://127.0.0.1/api/v1/health"
 readonly APP_EXECUTABLE="RSipe.App"
 readonly MIGRATION_BUNDLE="efbundle"
 readonly MIGRATION_LOCK_DOCS="https://learn.microsoft.com/ef/core/providers/sqlite/limitations#concurrent-migrations-protection"
 readonly KEEP_RELEASES=3
-readonly MAX_UPLOAD_BYTES=$((300 * 1024 * 1024))
+# For the packed upload and for the unpacked release.
+readonly MAX_RELEASE_BYTES=$((250 * 1024 * 1024))
 # The deploy job stops after 15 minutes, so no upload takes longer.
 readonly UPLOAD_TIMEOUT=15m
 
@@ -66,7 +69,10 @@ activate() {
 }
 
 healthy() {
-    curl -fsS --max-time 5 --retry 10 --retry-connrefused --retry-delay 2 "$HEALTH_URL" > /dev/null
+    # --retry-all-errors: while the app restarts the socket file is missing, and curl does not
+    # retry that by itself.
+    curl -fsS --max-time 5 --retry 10 --retry-all-errors --retry-delay 2 \
+        --unix-socket "$SOCKET" "$HEALTH_URL" > /dev/null
 }
 
 restart_service() {
@@ -114,11 +120,17 @@ trap 'rm -rf -- "$STAGING_DIR" "$UPLOAD"' EXIT
 
 # Read one byte more than the limit, so an oversized upload is rejected instead of cut off. A
 # connection that stays half open must not hold the lock for hours.
-timeout "$UPLOAD_TIMEOUT" head -c $((MAX_UPLOAD_BYTES + 1)) > "$UPLOAD" \
+timeout "$UPLOAD_TIMEOUT" head -c $((MAX_RELEASE_BYTES + 1)) > "$UPLOAD" \
     || fail "the upload failed or took longer than ${UPLOAD_TIMEOUT}; the live release was not changed"
 size="$(stat -c %s "$UPLOAD")"
 (( size > 0 )) || fail "the upload is empty"
-(( size <= MAX_UPLOAD_BYTES )) || fail "the upload is larger than ${MAX_UPLOAD_BYTES} bytes"
+(( size <= MAX_RELEASE_BYTES )) || fail "the upload is larger than ${MAX_RELEASE_BYTES} bytes"
+
+# Count the unpacked bytes before anything is written. head stops gzip at the limit, which gzip
+# reports as an error, and tar below refuses a broken archive.
+unpacked="$(gzip -dc "$UPLOAD" 2> /dev/null | head -c $((MAX_RELEASE_BYTES + 1)) | wc -c)" || true
+(( unpacked <= MAX_RELEASE_BYTES )) \
+    || fail "the release unpacks to more than ${MAX_RELEASE_BYTES} bytes; the live release was not changed"
 
 mkdir "$STAGING_DIR"
 tar -xzf "$UPLOAD" -C "$STAGING_DIR" --no-same-owner \
