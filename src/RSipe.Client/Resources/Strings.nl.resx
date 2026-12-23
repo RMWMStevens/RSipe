@@ -922,7 +922,7 @@
     <value>Klaar, {0} u geleden</value>
   </data>
   <data name="TimerBarRow" xml:space="preserve">
-    <value>{0} · stap {1} · {2}</value>
+    <value>{0} · stap {1}</value>
   </data>
   <data name="TimerDoneAnnounce" xml:space="preserve">
     <value>De timer van stap {0} van {1} is klaar.</value>
@@ -1185,6 +1185,9 @@
   <data name="ScaledFrom" xml:space="preserve">
     <value>Omgerekend van {0}.</value>
   </data>
+  <data name="ScaledServings" xml:space="preserve">
+    <value>{0}, omgerekend van {1}.</value>
+  </data>
   <data name="BackTo" xml:space="preserve">
     <value>Terug naar {0}</value>
   </data>
@@ -1368,6 +1371,18 @@
   <data name="MoveLineUp" xml:space="preserve">
     <value>Omhoog</value>
   </data>
+  <data name="LineMoved" xml:space="preserve">
+    <value>{0} staat nu op plek {1} van {2}.</value>
+  </data>
+  <data name="LineMovedSection" xml:space="preserve">
+    <value>{0} staat nu op plek {1} van {2} bij {3}.</value>
+  </data>
+  <data name="StepMoved" xml:space="preserve">
+    <value>De stap is nu stap {0} van {1}.</value>
+  </data>
+  <data name="StepMovedList" xml:space="preserve">
+    <value>Stap {0} staat nu bij {1}.</value>
+  </data>
   <data name="MoveLineDown" xml:space="preserve">
     <value>Omlaag</value>
   </data>
@@ -1472,6 +1487,30 @@
   </data>
   <data name="Saved" xml:space="preserve">
     <value>Opgeslagen</value>
+  </data>
+  <data name="SaidAdded" xml:space="preserve">
+    <value>{0} toegevoegd.</value>
+  </data>
+  <data name="SaidSaved" xml:space="preserve">
+    <value>{0} opgeslagen.</value>
+  </data>
+  <data name="SaidRemoved" xml:space="preserve">
+    <value>{0} verwijderd.</value>
+  </data>
+  <data name="SaidPinned" xml:space="preserve">
+    <value>{0} vastgemaakt.</value>
+  </data>
+  <data name="SaidUnpinned" xml:space="preserve">
+    <value>{0} losgemaakt.</value>
+  </data>
+  <data name="SaidPicked" xml:space="preserve">
+    <value>{0} gekozen.</value>
+  </data>
+  <data name="SaidLeft" xml:space="preserve">
+    <value>Je hebt {0} verlaten.</value>
+  </data>
+  <data name="SaidListCleared" xml:space="preserve">
+    <value>Boodschappenlijst leeggemaakt.</value>
   </data>
   <data name="Publish" xml:space="preserve">
     <value>Publiceren</value>

@@ -141,7 +141,7 @@ public sealed partial class IngredientAdminOrchestrator(RSipeDbContext database,
     }
 
     /// <summary>
-    /// Returns up to <see cref="NevoSearchMax"/> NEVO foods whose Dutch or English name holds <paramref name="query"/>, the names that
+    /// Returns up to <see cref="IngredientAdminRules.NevoSearchMax"/> NEVO foods whose Dutch or English name holds <paramref name="query"/>, the names that
     /// start with it first. A query shorter than <see cref="IngredientAdminRules.NevoSearchMinLength"/> characters finds none. The match ignores case for plain letters only.
     /// </summary>
     public async Task<NevoFoodInfo[]> SearchNevoAsync(string? query, CancellationToken cancellationToken)
@@ -159,12 +159,9 @@ public sealed partial class IngredientAdminOrchestrator(RSipeDbContext database,
             .OrderBy(food => food.NameNl.StartsWith(text, StringComparison.OrdinalIgnoreCase) || food.NameEn.StartsWith(text, StringComparison.OrdinalIgnoreCase) ? 0 : 1)
             .ThenBy(food => Math.Min(food.NameNl.Length, food.NameEn.Length))
             .ThenBy(food => food.Code)
-            .Take(NevoSearchMax)
+            .Take(IngredientAdminRules.NevoSearchMax)
             .Select(InfoOf)];
     }
-
-    /// <summary>The most foods a search answers with.</summary>
-    public const int NevoSearchMax = 20;
 
     // The food a save links, or null for none. A code the table does not hold is a broken rule.
     private async Task<NevoFood?> FoodAsync(IngredientAdminSave save, List<RuleError> errors, CancellationToken cancellationToken)

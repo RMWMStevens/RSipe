@@ -97,6 +97,8 @@ How they are applied is in [Theme](theme.md#choosing-the-theme), and what each g
 
 For the admin, the same component draws a third row, "Join requests", off by default and per device. What it does is in [Join requests](join-requests.md#telling-the-admin).
 
+A warning under any of these switches is an alert (`role="alert"`) only after a press. One that a row finds by itself, as the page opens, is not read out.
+
 ## Checks
 
 - `tests/js/app-language.test.mjs`: the language per stored value and browser list, the invalid value, a blocked `localStorage`, and `rsipe.languageChoice` (`choice`, `device`, `choose`). `tests/js/app-theme.test.mjs`: the theme, look, accent and text size. `tests/js/app-navigation.test.mjs`: the navigation. `node --test tests/js/*.test.mjs`, in the `build` job.

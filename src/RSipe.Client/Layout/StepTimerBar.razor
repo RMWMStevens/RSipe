@@ -7,7 +7,7 @@
 @inject IServiceProvider Services
 
 @* The timers bar: at the bottom of every app page while a timer runs, is paused or is done. One row per
-   timer: the recipe, the step and the time left, as a link to that step, and Stop, so a ringing timer
+   timer: the recipe and the step as a link to that step, the time left beside it, and Stop, so a ringing timer
    can be stopped from any page. Nothing is drawn without a timer, and nothing runs before the first
    render: the timers are read after it (docs/fast-start.md, rules 1 and 5). *@
 
@@ -28,7 +28,8 @@
                     else
                     {
                         @* While cooking mode is open for this recipe and variation, the row shows that step's screen there: no navigation, so no history entry. *@
-                        <a class="timer-row-link" href="@RecipeAddress(key)" @onclick="() => ShowStep(key)" @onclick:preventDefault="@Cooking.IsOpen(key.RecipeId, key.Variation)">@Text["TimerBarRow", timer.RecipeName, key.Step, RecipeText.TimerRowState(Text, timer, now)]</a>
+                        @* The time stands beside the link, not in it: a name that changes each second is read out each second. *@
+                        <span class="timer-row-text"><a class="timer-row-link" href="@RecipeAddress(key)" @onclick="() => ShowStep(key)" @onclick:preventDefault="@Cooking.IsOpen(key.RecipeId, key.Variation)">@Text["TimerBarRow", timer.RecipeName, key.Step]</a> <span>· @RecipeText.TimerRowState(Text, timer, now)</span></span>
                         @* One button for both looks, so it keeps the focus when the timer ends. After Stop the focus goes to
                            the Stop in its place, else the last one, else the page's title, else Back. *@
                         var done = timer.State == TimerState.Done;

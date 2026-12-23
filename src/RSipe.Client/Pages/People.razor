@@ -113,6 +113,8 @@ else
                     }
                 </div>
                 <FieldError Id="invite-error" Message="@_error" Announce />
+                @* A member removed or an invite withdrawn: the lists only show it. *@
+                <span class="visually-hidden" role="status">@_said</span>
             </section>
         </div>
 
@@ -208,6 +210,7 @@ else
     private string? _emailError;
     private string? _error;
     private string? _status;
+    private string _said = "";
     private int? _removing;
 
     // The button that had the focus can leave the page with its row or its question: these say where the focus goes.
@@ -392,6 +395,7 @@ else
     {
         _status = null;
         _error = null;
+        _said = "";
         var invites = _people!.Invites;
         var neighbour = ListFocus.Neighbour(invites, Array.FindIndex(invites, other => other.Id == invite.Id));
         _busy = true;
@@ -406,6 +410,7 @@ else
         // While the row is there, its button keeps the focus.
         if (_people.Invites.All(other => other.Id != invite.Id))
         {
+            _said = Text["GroupInviteBackStatus", invite.Name];
             _focusSend = _people.Invites.Any(other => other.Id == neighbour?.Id) ? neighbour!.Id : 0;
             _focusTitle = _focusSend == 0;
         }
@@ -415,6 +420,7 @@ else
     {
         _status = null;
         _error = null;
+        _said = "";
         // Only the other members have a Remove button.
         var others = _people!.Members.Where(other => other.Id != Account.MemberId).ToList();
         var neighbour = ListFocus.Neighbour(others, others.FindIndex(other => other.Id == member.Id));
@@ -431,6 +437,10 @@ else
         // After a failed remove the row's Remove button is back; a removed row hands the focus on.
         _focusRemove = Listed(member.Id) ? member.Id : neighbour is not null && Listed(neighbour.Id) ? neighbour.Id : 0;
         _focusTitle = _focusRemove == 0;
+        if (!Listed(member.Id))
+        {
+            _said = Text["SaidRemoved", member.Name];
+        }
 
         bool Listed(int id) => _people.Members.Any(other => other.Id == id);
     }

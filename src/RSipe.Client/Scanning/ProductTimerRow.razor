@@ -3,10 +3,10 @@
 @inject IStringLocalizer<ScanStrings> Text
 @inject IStringLocalizer<Strings> Common
 
-@* The inside of a timers bar row for the timer of a scanned box: the box's name and the time left, as a link to its product page, and
-   Stop. The bar draws the row's <li>. *@
+@* The inside of a timers bar row for the timer of a scanned box: the box's name as a link to its product page, the time left beside it,
+   and Stop. The bar draws the row's <li>. *@
 
-<a class="timer-row-link" href="products/@Timer.Key.Barcode">@Text["TimerBarRowProduct", Timer.RecipeName, RecipeText.TimerRowState(Common, Timer, Now)]</a>
+<span class="timer-row-text"><a class="timer-row-link" href="products/@Timer.Key.Barcode">@Timer.RecipeName</a> <span>· @RecipeText.TimerRowState(Common, Timer, Now)</span></span>
 @{
     var done = Timer.State == TimerState.Done;
 }

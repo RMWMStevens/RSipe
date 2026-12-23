@@ -14,6 +14,8 @@
     <BackLink Href="scan" Target="@Text["ScanTitle"]" />
     <h1>@Title</h1>
 </div>
+@* The box's name arrives after the page: a screen reader hears it, also when nothing is known about the box. *@
+<span class="visually-hidden" role="status">@Arrived</span>
 
 <OfflineGate OnBack="OnBackAsync">
 @if (_details is null)
@@ -154,6 +156,13 @@ else
     private string TimerName => _details?.Name ?? _details?.StoredName ?? Text["ProductTitle", _code].Value;
 
     private string Title => _details is null ? Text["ScanTitle"].Value : TimerName;
+
+    private string Arrived => _details switch
+    {
+        null => "",
+        { Found: false } unknown => $"{TimerName}. {Text[unknown.DetailsUnavailable ? "ProductUnavailable" : "ProductNotFound"]}",
+        _ => TimerName,
+    };
 
     // The connection is back: a box that failed to load is looked up again.
     private Task OnBackAsync() => _details is null && _outcome is ApiOutcome.Failed or ApiOutcome.Unavailable ? LoadAsync() : Task.CompletedTask;

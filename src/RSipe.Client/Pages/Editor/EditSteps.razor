@@ -67,6 +67,8 @@ else
         </label>
     </fieldset>
     <FieldError Id="steps-error" Message="@ErrorFor("steps")" />
+    @* Where an arrow put the step: the list only shows it. *@
+    <span class="visually-hidden" role="status">@_said</span>
 
     @if (Draft.Layout == StepLayout.PrepFirst)
     {
@@ -132,6 +134,8 @@ else
     private readonly Dictionary<int, StepCard> _cards = [];
     private (int Key, bool Up)? _focusMove;
     private int? _focusText;
+    private string _said = "";
+    private const int SayDelayMilliseconds = 100;
     // The add button that takes the focus after the last step was removed, as a selector.
     private string? _focus;
 
@@ -288,7 +292,20 @@ else
 
     private bool CanMoveDown(int index) => index < Draft.Steps.Count - 1 || (PrepFirst && Draft.Steps[index].IsPrep);
 
-    private void Move(int index, bool up)
+    // The move shows at once and is said a moment later: two moves in a row can give the same words, and the region
+    // is read again only when it was empty in between.
+    private async Task Move(int index, bool up)
+    {
+        if (Moved(index, up) is not { } said)
+            return;
+        _said = "";
+        StateHasChanged();
+        await Task.Delay(SayDelayMilliseconds);
+        _said = said;
+    }
+
+    // Moves the step and returns what to say about it, or null when it stays.
+    private string? Moved(int index, bool up)
     {
         var steps = Draft.Steps;
         var step = steps[index];
@@ -297,19 +314,20 @@ else
         if (PrepFirst && up && !step.IsPrep && (index == 0 || steps[index - 1].IsPrep))
         {
             step.IsPrep = true;
-            return;
+            return Text["StepMovedList", index + 1, Text["Prep"]];
         }
 
         if (PrepFirst && !up && step.IsPrep && (index == steps.Count - 1 || !steps[index + 1].IsPrep))
         {
             step.IsPrep = false;
-            return;
+            return Text["StepMovedList", index + 1, Text["Cook"]];
         }
 
         var target = up ? index - 1 : index + 1;
         if (target < 0 || target >= steps.Count)
-            return;
+            return null;
         (steps[index], steps[target]) = (steps[target], steps[index]);
+        return Text["StepMoved", target + 1, steps.Count];
     }
 
     private void Remove(int index)

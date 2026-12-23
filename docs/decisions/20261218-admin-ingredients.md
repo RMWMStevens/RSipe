@@ -1,6 +1,6 @@
 # Admin ingredients
 
-Source: the feature "Admin page for ingredients" (records 1 to 10) and "Ingredients page: Remove button on the far right" (records 11 to 13), on 2026-12-18, and "Bug list docs review 2026-12-22" (record 16), on 2026-12-22. Only Roel's decisions are here.
+Source: the feature "Admin page for ingredients" (records 1 to 10) and "Ingredients page: Remove button on the far right" (records 11 to 13), on 2026-12-18, "Bug list docs review 2026-12-22" (record 16) and "Accessibility fixes" (record 17), on 2026-12-22. Only Roel's decisions are here.
 
 ## 1. What does the admin page do with an ingredient that recipes use?
 
@@ -173,3 +173,13 @@ Source: the feature "Admin page for ingredients" (records 1 to 10) and "Ingredie
 - Keep them: they hold ingredient names and a member number, no name or address.
 
 **Why:** nobody can read them any more. **Undo:** easy in code, but deleted notes do not come back.
+
+## 17. Does the NEVO search say how many foods it found?
+
+**Decision:** yes (Roel, 2026-12-22, from the autopilot question).
+
+**Alternatives**
+- **One hidden line (chosen, recommended):** a screen reader hears the number; the screen shows the same as before.
+- Leave it: a screen reader hears only "nothing found".
+
+**Why:** the recipe search does the same. **Undo:** easy, one text.

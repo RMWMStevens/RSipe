@@ -14,6 +14,9 @@ namespace RSipe.Client.Services;
 /// </summary>
 public sealed class GroupApi(HttpClient http, ILogger<GroupApi> logger, ApiStatus status, KeptIngredients kept)
 {
+    /// <summary>What the Groups page says once: a group left or deleted on its own page, which closes with it.</summary>
+    public string? SaidNext { get; set; }
+
     public Task<ApiResult<GroupSummary[]>> ListAsync() =>
         SendAsync(() => http.GetAsync(GroupPaths.Groups), RSipeJsonContext.Default.GroupSummaryArray);
 

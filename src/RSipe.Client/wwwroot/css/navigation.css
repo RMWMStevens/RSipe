@@ -24,7 +24,7 @@
     /* The timers bar and the tab bar under it, together at the bottom of the window. */
     .bottom-bars {
         position: sticky;
-        bottom: 0;
+        bottom: var(--error-bar, 0px);
         z-index: 1;
     }
 
@@ -152,11 +152,11 @@
     }
 
     html[data-nav="bottom"]:has(.tab-bar:not([hidden])) {
-        scroll-padding-bottom: 4rem;
+        scroll-padding-bottom: calc(4rem + var(--error-bar, 0px));
     }
 
     html[data-nav="bottom"]:has(.tab-bar:not([hidden])):has(.timer-bar) {
-        scroll-padding-bottom: calc(var(--timer-bar-max) + 4rem);
+        scroll-padding-bottom: calc(var(--timer-bar-max) + 4rem + var(--error-bar, 0px));
     }
 
     /* The top bar is away. While the app is offline it shows as a slim row that holds only the offline icon. */

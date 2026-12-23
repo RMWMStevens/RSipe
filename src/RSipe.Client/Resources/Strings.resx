@@ -922,7 +922,7 @@
     <value>Done, {0} h ago</value>
   </data>
   <data name="TimerBarRow" xml:space="preserve">
-    <value>{0} · step {1} · {2}</value>
+    <value>{0} · step {1}</value>
   </data>
   <data name="TimerDoneAnnounce" xml:space="preserve">
     <value>Timer for step {0} of {1} is done.</value>
@@ -1185,6 +1185,9 @@
   <data name="ScaledFrom" xml:space="preserve">
     <value>Scaled from {0}.</value>
   </data>
+  <data name="ScaledServings" xml:space="preserve">
+    <value>{0}, scaled from {1}.</value>
+  </data>
   <data name="BackTo" xml:space="preserve">
     <value>Back to {0}</value>
   </data>
@@ -1368,6 +1371,18 @@
   <data name="MoveLineUp" xml:space="preserve">
     <value>Move up</value>
   </data>
+  <data name="LineMoved" xml:space="preserve">
+    <value>{0} is now number {1} of {2}.</value>
+  </data>
+  <data name="LineMovedSection" xml:space="preserve">
+    <value>{0} is now number {1} of {2} in {3}.</value>
+  </data>
+  <data name="StepMoved" xml:space="preserve">
+    <value>The step is now step {0} of {1}.</value>
+  </data>
+  <data name="StepMovedList" xml:space="preserve">
+    <value>Step {0} is now under {1}.</value>
+  </data>
   <data name="MoveLineDown" xml:space="preserve">
     <value>Move down</value>
   </data>
@@ -1472,6 +1487,30 @@
   </data>
   <data name="Saved" xml:space="preserve">
     <value>Saved</value>
+  </data>
+  <data name="SaidAdded" xml:space="preserve">
+    <value>{0} added.</value>
+  </data>
+  <data name="SaidSaved" xml:space="preserve">
+    <value>{0} saved.</value>
+  </data>
+  <data name="SaidRemoved" xml:space="preserve">
+    <value>{0} removed.</value>
+  </data>
+  <data name="SaidPinned" xml:space="preserve">
+    <value>{0} pinned.</value>
+  </data>
+  <data name="SaidUnpinned" xml:space="preserve">
+    <value>{0} unpinned.</value>
+  </data>
+  <data name="SaidPicked" xml:space="preserve">
+    <value>{0} picked.</value>
+  </data>
+  <data name="SaidLeft" xml:space="preserve">
+    <value>You left {0}.</value>
+  </data>
+  <data name="SaidListCleared" xml:space="preserve">
+    <value>Shopping list cleared.</value>
   </data>
   <data name="Publish" xml:space="preserve">
     <value>Publish</value>

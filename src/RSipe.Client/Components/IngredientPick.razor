@@ -1,6 +1,8 @@
 @using RSipe.Lib.Ingredients
 @using RSipe.Lib.Recipes
 @using RSipe.Lib.Text
+@inject IStringLocalizer<Strings> Text
+@inject IStringLocalizer<IngredientStrings> Words
 
 @* A field that picks one catalogue ingredient from the suggestions under it: a combobox. The typed text matches either name,
    ignoring case and accents (IngredientMatch, as the editor's picker does). Value is the id of the pick, or 0 while nothing is picked. Used by the remove question of the admin's
@@ -23,9 +25,13 @@
         }
     </ul>
 }
+@* A word without a match shows; a pick is only said. *@
+<p class="@(NoMatch ? "note" : "visually-hidden")" role="status">@(NoMatch ? Words["NoMatch"].Value : _said)</p>
 
 @code {
     private const int CloseDelayMilliseconds = 200;
+    private string _said = "";
+    private bool NoMatch => _open && _options.Count == 0 && _text.Trim().Length > 0;
 
     private string _text = "";
     private int _active;
@@ -91,6 +97,7 @@
         _options = [.. IngredientMatch.Find(_names, _text, Names, out _)];
         _active = 0;
         _open = true;
+        _said = "";
         // Typing again drops the pick until a suggestion is chosen.
         if (Value != 0)
         {
@@ -129,6 +136,7 @@
         var option = _options[number];
         _text = Names(option);
         _open = false;
+        _said = Text["SaidPicked", _text];
         await ValueChanged.InvokeAsync(option.Id);
     }
 }

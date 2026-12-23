@@ -26,6 +26,7 @@ public partial class RecipePage
         _pinBusy = true;
         _pinTaps++;
         _pinFailed = false;
+        _said = "";
         // This recipe, kept before the await: a tap on the timers bar can open another one while the call runs.
         var recipe = _recipe;
         var source = SourceWithNotes;
@@ -39,6 +40,12 @@ public partial class RecipePage
         if (result.Outcome == ApiOutcome.Ok)
         {
             KeepListInStep(recipe, source, pin);
+            // Not after a tap on the timers bar opened another recipe.
+            if (_loadedId == id)
+            {
+                _said = Text[pin ? "SaidPinned" : "SaidUnpinned", recipe.Name];
+            }
+
             return;
         }
 

@@ -31,7 +31,7 @@
 else
 {
     <h1>@Text["CheckEmailTitle"]</h1>
-    <p class="sign-in-text">@CodeSentSentence()</p>
+    <p class="sign-in-text" id="sign-in-sent">@CodeSentSentence()</p>
     <form class="sign-in-form" @onsubmit="VerifyAsync" novalidate>
         <div class="field">
             <label class="field-label" for="sign-in-code">@Text["CodeField"]</label>
@@ -82,13 +82,13 @@ else
     private bool _focusInvalid;
     private int _wait;
 
-    // The messages under the code field, for the field's aria-describedby.
-    private string? CodeDescribedBy => (_codeError, _mailError) switch
+    // The field's aria-describedby: where the code went, then the messages under the field.
+    private string CodeDescribedBy => (_codeError, _mailError) switch
     {
-        (null, null) => null,
-        (not null, null) => "sign-in-code-error",
-        (null, not null) => "sign-in-mail-error",
-        _ => "sign-in-code-error sign-in-mail-error",
+        (null, null) => "sign-in-sent",
+        (not null, null) => "sign-in-sent sign-in-code-error",
+        (null, not null) => "sign-in-sent sign-in-mail-error",
+        _ => "sign-in-sent sign-in-code-error sign-in-mail-error",
     };
 
     // The address is what someone typed, so it is encoded before it goes into the sentence as markup.
