@@ -46,11 +46,13 @@ Decisions for [join requests](../features/join-requests.md): where the form stan
 
 ## 5. What does the notification about a request say?
 
-**Decision:** no name, in words such as "Someone has requested access to RSipe" (Roel, 2026-12-23, his own answer to the autopilot question). Chrome on the phone showed "Possible spam" for that sentence, so it is "There is a new request to join RSipe." ("Er is een nieuwe aanvraag voor RSipe."), which Chrome showed.
+**Decision:** no name, and "There is a new request to join RSipe." ("Er is een nieuwe aanvraag voor RSipe.") (Roel, 2026-12-23, from the autopilot question).
 
 **Alternatives**
-- "Open RSipe to see who it is." (recommended then): no name, showed on the phone.
-- The name only when two or more wait: showed on the phone with three.
+- **No name, in these words (chosen):** Chrome on the phone showed both.
+- "Someone has requested access to RSipe" (Roel's own words, as an example): Chrome showed "Possible spam".
+- "Open RSipe to see who it is." (recommended then): showed on the phone.
+- The name only when two or more wait: showed on the phone with three waiting.
 - The name always, as first asked: Chrome may show "Possible spam" for one request.
 
 **Why:** not given. **Undo:** easy: one text in `JoinRequestNoticeText`; check new words on a phone first.
