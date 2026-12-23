@@ -53,7 +53,7 @@ On paper the theme does not apply. `css/print.css`, loaded with `media="print"`,
 
 ## How the CSS is built
 
-- **CSS rules** use `var(--…)`, never a colour of their own, so every palette reaches every rule. The rules for new CSS are in [Looks, palettes and sizes](palettes.md#rules-for-new-css).
+- **CSS rules** use `var(--…)`, never a colour of their own, so every palette reaches every rule. The exceptions, among them the Ink notices, which set `--fill` and `--on-accent` themselves, are listed in [Looks, palettes and sizes](palettes.md#rules-for-new-css).
 - **The focus ring** and **a long press on a control** (no text selection, no tap box, no browser menu) are on [Focus rings and long press](focus-and-long-press.md).
 - **`color-scheme`** is `dark` in the dark block and `light` in the light block, so the browser draws its own parts, such as scroll bars, to match.
 
