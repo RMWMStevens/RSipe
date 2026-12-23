@@ -98,6 +98,17 @@ class PageNamesTests(unittest.TestCase):
             with self.assertRaises(SystemExit):
                 wiki.generate(Path(tmp), SLUG)
 
+    def test_a_file_that_maps_to_the_sidebar_fails(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            repo = Path(tmp)
+            make_repo(repo, {
+                "README.md": "# Example\n",
+                "docs/_Sidebar.md": "# Hand sidebar\n",
+            })
+            with self.assertRaises(SystemExit) as raised:
+                wiki.generate(repo, SLUG)
+            self.assertIn("_Sidebar", str(raised.exception))
+
 
 class LinkTests(unittest.TestCase):
     def setUp(self):
@@ -148,6 +159,16 @@ class LinkTests(unittest.TestCase):
         self.assertIn("[a site](https://example.test/x)", self.pages["Home.md"])
         self.assertIn("[an anchor](#top)", self.pages["Home.md"])
         self.assertIn("[amount](#amounts)", self.pages["features-recipes.md"])
+
+    def test_a_link_outside_the_repository_stays(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            repo = Path(tmp)
+            make_repo(repo, {
+                "README.md": "# Example\n",
+                "docs/README.md": "# Docs\n\nSee [outside](../../outside.md).\n",
+            })
+            pages = wiki.generate(repo, SLUG)
+            self.assertIn("[outside](../../outside.md)", pages["README.md"])
 
     def test_fenced_code_is_not_rewritten(self):
         with tempfile.TemporaryDirectory() as tmp:
