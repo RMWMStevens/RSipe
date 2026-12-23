@@ -112,13 +112,14 @@
 
             @* The pick's messages. The region stays in the page while its text changes, so a screen reader reads it. *@
             <div role="status">
-                @if (_picking && _choice?.Failed == true)
-                {
-                    <p class="note">@Text["PickFailed"]</p>
-                }
-                else if (_picking && _pickFirst)
+                @* "Pick a store first." goes first: it answers the last tap, on Find, also after a failed save. *@
+                @if (_picking && _pickFirst)
                 {
                     <p class="note">@Text["PickFirst"]</p>
+                }
+                else if (_picking && _choice?.Failed == true)
+                {
+                    <p class="note">@Text["PickFailed"]</p>
                 }
             </div>
         </OfflineGate>

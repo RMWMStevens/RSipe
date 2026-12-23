@@ -240,14 +240,14 @@ else
                         {
                             <p class="note" role="alert">@OffersTexts["LoadFailed"]</p>
                         }
-                        else if (_offers is { Lines.Length: > 0 } answer)
+                        else if (ShownOffers(recipe) is { Length: > 0 } offered)
                         {
                             <ul class="offer-products">
-                                @foreach (var line in answer.Lines)
+                                @foreach (var (line, name) in offered)
                                 {
                                     <li>
                                         <span class="offer-what">
-                                            <b>@OfferIngredientName(recipe, line.IngredientId)</b>
+                                            <b>@name</b>
                                             <span class="note">@line.ChainName: @line.ProductName</span>
                                             @if (line.LastDay is { } lastDay)
                                             {

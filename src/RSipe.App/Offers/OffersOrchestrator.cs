@@ -2,7 +2,6 @@ using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Logging;
 using RSipe.App.Recipes;
 using RSipe.DAL;
-using RSipe.DAL.Entities;
 using RSipe.Lib.Groups;
 using RSipe.Lib.Offers;
 using RSipe.Lib.Recipes;

@@ -117,11 +117,15 @@ public partial class RecipePage
     private RecipeOffersResponse? _offers;
     private ApiOutcome? _offersOutcome;
 
-    // The ingredient of an offer line, named as the recipe's ingredients list names it: in the app's language.
-    private static string OfferIngredientName(RecipeDetails recipe, int ingredientId) =>
-        recipe.Ingredients.FirstOrDefault(line => line.Ingredient.Id == ingredientId) is { } found
-            ? RecipeText.IngredientName(found.Ingredient, found.Amount, found.Unit)
-            : "";
+    // The offer lines of the ingredients the shown recipe has, each named as its ingredients list names it, in the
+    // app's language. A recipe with an edit that still waits can lack an ingredient the server's recipe has.
+    private (RecipeOfferLine Offer, string Name)[] ShownOffers(RecipeDetails recipe) =>
+    [
+        .. from offer in _offers?.Lines ?? []
+           let found = recipe.Ingredients.FirstOrDefault(line => line.Ingredient.Id == offer.IngredientId)
+           where found is not null
+           select (offer, RecipeText.IngredientName(found.Ingredient, found.Amount, found.Unit)),
+    ];
 
     // The deal of an offer line as words: the loyalty program, or the multi-buy, or none.
     private string? DealText(RecipeOfferLine line)
