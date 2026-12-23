@@ -127,8 +127,8 @@ public sealed partial class ThemeTests(AppFactory factory) : IClassFixture<AppFa
         Assert.True(failures.Count == 0, $"{look}, {theme}, {accent}: {string.Join("; ", failures)}");
     }
 
-    // The name "RSipe" in the top bar takes --brand, the blue of before the Ink and yellow style, so it is
-    // blue in both looks and whatever accent is picked (--brand is set once per theme, not per look).
+    // The name "RSipe" in the top bar takes --brand, which is set once per theme, so it is blue in
+    // both looks and whatever accent is picked.
     [Fact]
     public async Task AppTitle_TakesTheBrandBlue()
     {

@@ -10,8 +10,8 @@
  *
  * --accent is for text, icons and edges. --fill is the background of a filled control, with --on-accent as
  * its text. --soft and --on-soft are a soft button or chip. --lift is a card's shadow, --card-line its edge
- * (only Ink draws one), --over a button on a photo. --brand is the name "RSipe" next to the logo: the blue
- * it had before the Ink and yellow style, the same in both looks and whatever accent is picked.
+ * (only Ink draws one), --over a button on a photo. --brand is the name "RSipe" next to the logo: the same
+ * blue in both looks, whatever accent is picked.
  *
  * tests/RSipe.App.Tests/ThemeTests.cs checks the contrast of each pair in all 16 palettes. The contrast of
  * each pair is in docs/features/palettes.md.
