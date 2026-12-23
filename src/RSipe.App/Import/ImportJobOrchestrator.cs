@@ -128,7 +128,7 @@ public sealed class ImportJobOrchestrator(
     }
 
     /// <summary>Ends a job that reads as failed, with the reason, and drops the recipe the row holds: a failed job keeps nothing. A job that is not reading any more is left alone.</summary>
-    public async Task<bool> FailedAsync(int jobId, AiImportReason reason, CancellationToken cancellationToken)
+    private async Task<bool> FailedAsync(int jobId, AiImportReason reason, CancellationToken cancellationToken)
     {
         var now = Now;
         return await database.ImportJobs.Where(row => row.Id == jobId && row.Status == ImportJobStatus.Reading)
@@ -155,19 +155,13 @@ public sealed class ImportJobOrchestrator(
         if (job is null)
             return (false, false, null);
 
-        if (job.PhotoCount != 0 || reason == AiImportReason.NoRecipe)
+        var parsed = job.PhotoCount == 0 && reason != AiImportReason.NoRecipe
+            ? JsonSerializer.Deserialize(job.ResultJson!, RSipeJsonContext.Default.ImportedRecipe)
+            : null;
+        if (parsed is null || (parsed.Ingredients.Count == 0 && parsed.Steps.Count == 0))
         {
-            return await FailedAsync(jobId, reason, cancellationToken)
-                ? (true, false, null)
-                : (false, false, null);
-        }
-
-        var parsed = JsonSerializer.Deserialize(job.ResultJson!, RSipeJsonContext.Default.ImportedRecipe)!;
-        if (parsed.Ingredients.Count == 0 && parsed.Steps.Count == 0)
-        {
-            return await FailedAsync(jobId, AiImportReason.NoRecipe, cancellationToken)
-                ? (true, false, null)
-                : (false, false, null);
+            var failedAs = job.PhotoCount == 0 ? AiImportReason.NoRecipe : reason;
+            return (await FailedAsync(jobId, failedAs, cancellationToken), false, null);
         }
 
         var now = Now;
