@@ -299,6 +299,7 @@ html[data-look="ink"] .cook-progress i {
 
 .cook-nav {
     display: flex;
+    flex-wrap: wrap;
     gap: 0.75rem;
     margin-top: auto;
     padding-top: 1rem;
@@ -310,6 +311,11 @@ html[data-look="ink"] .cook-progress i {
     gap: 0;
     min-width: 0;
     min-height: 64px;
+}
+
+/* The offline note of the Cooked button takes a row of its own, so it squeezes no button. */
+.cook-nav .note {
+    flex-basis: 100%;
 }
 
 html[data-look="ink"] .cook-nav .button {
