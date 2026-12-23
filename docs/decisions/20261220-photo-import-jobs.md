@@ -153,3 +153,5 @@ Source: the feature "Photo import in the background with Home cards, up to 3 pho
 - Stay on the page, up to 2 minutes: no jump to Home, but a longer waiting screen, and the page keeps asking the server.
 
 **Why:** the page gave up after 25 s and the simpler parser read the text; his reason for this option was not given. **Undo:** medium, the Import page and the text call. It extends [record 3](#3-where-does-the-member-wait-for-the-read) to text.
+
+**Replaces** [record 4 of Photo import](20261215-photo-import.md#4-does-pasted-text-go-to-the-ai), in part.
