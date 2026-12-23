@@ -73,7 +73,7 @@
                         @if (row.Key != RecipeRatingRules.WouldMakeAgainField && row.Mine is not null)
                         {
                             @* An optional row may stay empty: a mis-tap is cleared without removing the whole rating. *@
-                            <button type="button" class="star-clear" @onclick="() => Clear(row.Key)">@Words["Clear"]<span class="visually-hidden">@($" {row.Name}")</span></button>
+                            <button type="button" class="link-button star-clear" @onclick="() => Clear(row.Key)">@Words["Clear"]<span class="visually-hidden">@($" {row.Name}")</span></button>
                         }
                         @if (row.Key == RecipeRatingRules.WouldMakeAgainField && _rowError is not null)
                         {

@@ -697,17 +697,11 @@ a.more-row:hover {
     color: var(--muted);
 }
 
-/* A pick on an optional row can be cleared again. Small text, but the target stays 44 px. */
+/* A pick on an optional row can be cleared again: a small link button beside the row, as .filter-clear is.
+   The accent colour and the 44 px target come from .link-button. */
 .star-clear {
-    min-height: 44px;
     padding: 0 0.25rem;
-    border: 0;
-    font: inherit;
     font-size: var(--text-xs);
-    color: var(--muted);
-    background: none;
-    text-decoration: underline;
-    cursor: pointer;
 }
 
 .remove-rating {
