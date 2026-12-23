@@ -44,8 +44,7 @@ public sealed class ShareStyleTests(AppFactory factory) : IClassFixture<AppFacto
             CssPalette.Variables(css, CssPalette.MediaDark()).Keys.Order(StringComparer.Ordinal));
     }
 
-    // The screen rules draw the soft look: no edge on the card and the chips, and the chip's fill and text
-    // are the app's soft pair. This fails on the old stylesheet, whose only screen rule is the header's padding.
+    // On screen the card, its tiles and the chips have no edge, and the chips use the app's soft pair.
     [Fact]
     public async Task ScreenRules_TilesAndChipsHaveNoEdge()
     {
