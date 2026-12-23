@@ -7,6 +7,7 @@ using Microsoft.EntityFrameworkCore.Diagnostics;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.DependencyInjection.Extensions;
 using Microsoft.Extensions.Logging;
+using RSipe.App.Offers;
 using RSipe.App.Photos;
 using RSipe.App.Security;
 using RSipe.App.Translations;
@@ -211,6 +212,13 @@ public sealed class AppFactory : WebApplicationFactory<Program>
             services.RemoveAll<IPushSender>();
             services.AddSingleton<IPushSender>(Push);
             services.AddSingleton(Check ?? new NoOpTranslationCheck());
+
+            // The tests drive the offer fetch themselves, so its timed loop stays out of their way: the waits run
+            // on the test clock, and a clock a test moves must not start a run. Same idea as the translation sweep above.
+            foreach (var hosted in services.Where(descriptor => descriptor.ImplementationFactory?.Method.Name == nameof(OffersSetup.HostedFetchService)).ToList())
+            {
+                services.Remove(hosted);
+            }
         });
 
         if (!LoginEnabled)

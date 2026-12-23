@@ -1,4 +1,7 @@
 using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.Logging;
+using Microsoft.Extensions.Logging.Abstractions;
+using Microsoft.Extensions.Options;
 using RSipe.App.Offers;
 using RSipe.App.Tests.Support;
 using RSipe.Lib.Offers;
@@ -288,6 +291,121 @@ public sealed class OffersFetchServiceTests : IAsyncLifetime
         }
     }
 
+    [Fact]
+    public async Task Schedule_AFailedRun_RetriesTheFailedChainsAfterTheRetryDelay()
+    {
+        _fetch.RetryDelay = TimeSpan.FromMinutes(30);
+        // No chain answers: the run fails them all.
+        var running = _fetch.RunWithRetryAsync(Token);
+        await WaitForAsync(() => _app.Clock.PendingTimers == 1, "the retry wait");
+        Assert.Equal(16, _source.Calls.Count);
+
+        // The retry waits on the clock, not on a real timer.
+        _app.Clock.Advance(TimeSpan.FromMinutes(29));
+        Assert.Equal(16, _source.Calls.Count);
+        _app.Clock.Advance(TimeSpan.FromMinutes(1));
+        await WaitForAsync(() => _source.Calls.Count == 32, "the retry run");
+        await running;
+    }
+
+    [Fact]
+    public async Task Schedule_TheRequestsKeepTheirPaceOnTheClock()
+    {
+        _fetch.RequestDelay = TimeSpan.FromMinutes(1);
+        AnswerAllChainsEmpty();
+
+        var running = _fetch.RunOnceAsync(null, Token);
+        await WaitForAsync(() => _app.Clock.PendingTimers == 1, "the wait between requests");
+        Assert.Single(_source.Calls);
+
+        // Each minute on the clock sends one more request; no real time passes in between.
+        for (var sent = 2; sent <= 16; sent++)
+        {
+            _app.Clock.Advance(TimeSpan.FromMinutes(1));
+            await WaitForAsync(() => _source.Calls.Count == sent, $"request {sent}");
+            if (sent < 16)
+            {
+                await WaitForAsync(() => _app.Clock.PendingTimers == 1, $"the wait before request {sent + 1}");
+            }
+        }
+
+        await running;
+    }
+
+    [Fact]
+    public async Task Execute_RunsAtTheScheduledTime_AndKeepsGoingAfterAFailure()
+    {
+        _fetch.RetryDelay = TimeSpan.FromMinutes(30);
+        await _fetch.StartAsync(Token);
+        try
+        {
+            // The first wait is until the next 06:00 or 18:00 Amsterdam time; no request goes out before it.
+            await WaitForAsync(() => _app.Clock.PendingTimers == 1, "the wait for the scheduled time");
+            Assert.Empty(_source.Calls);
+            _app.Clock.Advance(_fetch.NextRun(_app.Clock.GetUtcNow()) - _app.Clock.GetUtcNow());
+            await WaitForAsync(() => _source.Calls.Count == 16, "the scheduled run");
+
+            // Every chain failed: the retry waits 30 minutes on the clock, then runs.
+            await WaitForAsync(() => _app.Clock.PendingTimers == 1, "the retry wait");
+            _app.Clock.Advance(TimeSpan.FromMinutes(30));
+            await WaitForAsync(() => _source.Calls.Count == 32, "the retry run");
+        }
+        finally
+        {
+            await _fetch.StopAsync(CancellationToken.None);
+        }
+    }
+
+    [Fact]
+    public async Task Run_AThatThrows_IsLogged_AndTheNextRunStillHappens()
+    {
+        var clock = new TestClock();
+        var source = new ThrowingOfferSource();
+        var fetch = ManualFetch(source, clock, out var logs);
+
+        await fetch.RunWithRetryAsync(Token);
+        await fetch.RunWithRetryAsync(Token);
+
+        Assert.Equal(2, source.Calls);
+        Assert.Equal(2, logs.Lines.Count(line => line.StartsWith("Error", StringComparison.Ordinal) && line.Contains("The offers fetch failed", StringComparison.Ordinal)));
+    }
+
+    [Fact]
+    public async Task Run_AWaitOverTheRetryDelay_CountsTheChainAsFailed_WithoutWaiting()
+    {
+        var clock = new TestClock();
+        var source = new SequenceOfferSource(new OfferPageAnswer(OfferPageStatus.RetryLater, [], false, TimeSpan.FromMinutes(31), 0));
+        var fetch = ManualFetch(source, clock, out _);
+        fetch.RetryDelay = TimeSpan.FromMinutes(30);
+
+        var failed = await fetch.RunOnceAsync(["jumbo"], Token);
+
+        Assert.Equal(["jumbo"], failed);
+        Assert.Equal(1, source.Calls);
+        Assert.Equal(0, clock.PendingTimers);
+    }
+
+    [Fact]
+    public async Task Run_AShortRetryAfter_WaitsOnTheClock_ThenAsksThePageOnceMore()
+    {
+        var clock = new TestClock();
+        var source = new SequenceOfferSource(
+            new OfferPageAnswer(OfferPageStatus.RetryLater, [], false, TimeSpan.FromMinutes(10), 0),
+            OfferPageAnswer.Failed);
+        var fetch = ManualFetch(source, clock, out _);
+        fetch.RetryDelay = TimeSpan.FromMinutes(30);
+
+        var running = fetch.RunOnceAsync(["jumbo"], Token);
+        await WaitForAsync(() => clock.PendingTimers == 1, "the wait the source asks for");
+        Assert.Equal(1, source.Calls);
+
+        clock.Advance(TimeSpan.FromMinutes(10));
+        var failed = await running;
+
+        Assert.Equal(2, source.Calls);
+        Assert.Equal(["jumbo"], failed);
+    }
+
     private void AnswerAllChainsEmpty()
     {
         foreach (var chain in StoreChainList.All)
@@ -298,4 +416,57 @@ public sealed class OffersFetchServiceTests : IAsyncLifetime
 
     private static OfferProductRow[] FullPage(string key) =>
         [.. Enumerable.Range(1, IOfferSource.PageSize).Select(index => FakeOfferSource.Row(key, "Courgette", $"p{index}"))];
+
+    // Waits until the condition holds, polling in real time; the code under test runs on the test clock.
+    private static async Task WaitForAsync(Func<bool> condition, string what)
+    {
+        using var timeout = new CancellationTokenSource(TimeSpan.FromSeconds(15));
+        while (!condition())
+        {
+            await Task.Delay(10, timeout.Token);
+        }
+    }
+
+    // A fetch service over a source the test drives, with no database and no logos: every chain fails, so no
+    // catalogue is read.
+    private static OffersFetchService ManualFetch(IOfferSource source, TestClock clock, out LogCapture logs)
+    {
+        logs = new LogCapture();
+        var folder = Path.Combine(Path.GetTempPath(), $"rsipe-test-fetch-{Guid.NewGuid():N}");
+        var fetch = new OffersFetchService(
+            new ServiceCollection().BuildServiceProvider(),
+            new OfferSnapshot(Path.Combine(folder, "offers.json"), NullLogger<OfferSnapshot>.Instance),
+            new LogoFiles(folder, NullLogger<LogoFiles>.Instance, []),
+            source,
+            new FakeLogoSource(),
+            Options.Create(new OffersOptions { Enabled = true }),
+            clock,
+            new LoggerFactory([logs]).CreateLogger<OffersFetchService>());
+        fetch.RequestDelay = TimeSpan.Zero;
+        fetch.LogoInterval = TimeSpan.Zero;
+        return fetch;
+    }
+
+    private sealed class ThrowingOfferSource : IOfferSource
+    {
+        public int Calls { get; private set; }
+
+        public Task<OfferPageAnswer> GetPageAsync(string chainKey, int page, CancellationToken cancellationToken)
+        {
+            Calls++;
+            throw new InvalidDataException("The answer could not be read");
+        }
+    }
+
+    // Answers the calls in order, and repeats the last answer.
+    private sealed class SequenceOfferSource(params OfferPageAnswer[] answers) : IOfferSource
+    {
+        public int Calls { get; private set; }
+
+        public Task<OfferPageAnswer> GetPageAsync(string chainKey, int page, CancellationToken cancellationToken)
+        {
+            Calls++;
+            return Task.FromResult(answers[Math.Min(Calls - 1, answers.Length - 1)]);
+        }
+    }
 }

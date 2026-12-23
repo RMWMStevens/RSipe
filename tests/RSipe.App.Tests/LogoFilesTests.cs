@@ -85,7 +85,7 @@ public sealed class LogoFilesTests : IDisposable
     {
         var logos = new FakeLogoSource();
         logos.Answers["Test Logo.svg"] = new LogoAnswer(LogoStatus.Ok, Bytes, null);
-        var fetch = Fetch(logos, out var files);
+        var fetch = Fetch(logos, out var files, out _);
 
         await fetch.RunOnceAsync(null, Token);
 
@@ -95,20 +95,30 @@ public sealed class LogoFilesTests : IDisposable
     }
 
     [Fact]
-    public async Task Fetch_A429WaitsAsCommonsAsks_ThenRetries()
+    public async Task Fetch_A429StopsTheLoop_UntilTheWaitCommonsAsksHasPassed()
     {
         var calls = 0;
         var logos = new AnsweringLogoSource(_ =>
         {
             calls++;
             return calls == 1
-                ? new LogoAnswer(LogoStatus.RetryLater, null, TimeSpan.FromMilliseconds(1))
+                ? new LogoAnswer(LogoStatus.RetryLater, null, TimeSpan.FromMinutes(10))
                 : new LogoAnswer(LogoStatus.Ok, Bytes, null);
         });
-        var fetch = Fetch(logos, out var files);
+        var fetch = Fetch(logos, out var files, out var clock);
 
         await fetch.RunOnceAsync(null, Token);
 
+        // The 429 stops the loop: no wait inside the run, and the logo stays missing.
+        Assert.Equal(1, calls);
+        Assert.True(files.NeedsFetch("jumbo"));
+
+        // A run before the wait has passed fetches nothing; one after it goes on.
+        await fetch.RunOnceAsync(null, Token);
+        Assert.Equal(1, calls);
+
+        clock.Advance(TimeSpan.FromMinutes(10));
+        await fetch.RunOnceAsync(null, Token);
         Assert.Equal(2, calls);
         Assert.NotNull(files.Read("jumbo"));
     }
@@ -116,7 +126,7 @@ public sealed class LogoFilesTests : IDisposable
     [Fact]
     public async Task Fetch_ADownloadThatFails_LeavesTheLogoMissing_ForTheNextRun()
     {
-        var fetch = Fetch(new FakeLogoSource(), out var files);
+        var fetch = Fetch(new FakeLogoSource(), out var files, out _);
 
         await fetch.RunOnceAsync(null, Token);
 
@@ -125,9 +135,10 @@ public sealed class LogoFilesTests : IDisposable
     }
 
     // The fetch service over a test logo list, with every offer chain failing so no catalogue is read.
-    private OffersFetchService Fetch(ILogoSource logoSource, out LogoFiles files)
+    private OffersFetchService Fetch(ILogoSource logoSource, out LogoFiles files, out TestClock clock)
     {
         files = Files();
+        clock = new TestClock();
         var snapshot = new OfferSnapshot(Path.Combine(_folder, "offers.json"), NullLogger<OfferSnapshot>.Instance);
         var fetch = new OffersFetchService(
             new ServiceCollection().BuildServiceProvider(),
@@ -136,7 +147,7 @@ public sealed class LogoFilesTests : IDisposable
             new FakeOfferSource(),
             logoSource,
             Options.Create(new OffersOptions { Enabled = true }),
-            new TestClock(),
+            clock,
             NullLogger<OffersFetchService>.Instance);
         fetch.RequestDelay = TimeSpan.Zero;
         fetch.LogoInterval = TimeSpan.Zero;

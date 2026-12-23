@@ -31,7 +31,11 @@ public static class OffersSetup
             new LogoFiles(full, serviceProvider.GetRequiredService<ILogger<LogoFiles>>()));
         builder.Services.AddScoped<OffersOrchestrator>();
         builder.Services.AddSingleton<OffersFetchService>();
-        builder.Services.AddHostedService(serviceProvider => serviceProvider.GetRequiredService<OffersFetchService>());
+        builder.Services.AddHostedService(HostedFetchService);
         return builder;
     }
+
+    /// <summary>The fetch service as the host's background work. Named, so a test host can tell this registration
+    /// apart and keep the timed loop out of its way, as it does for the translation sweep.</summary>
+    internal static OffersFetchService HostedFetchService(IServiceProvider services) => services.GetRequiredService<OffersFetchService>();
 }

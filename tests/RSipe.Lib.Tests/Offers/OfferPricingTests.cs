@@ -98,6 +98,7 @@ public sealed class OfferPricingTests
     [InlineData("")]
     [InlineData("2 st")]
     [InlineData("een zak")]
+    [InlineData("99999999999999999999999999999999 g")]
     public void Pack_WithoutAAmount_GivesNull(string? quantity)
     {
         Assert.Null(OfferPricing.Pack(quantity));

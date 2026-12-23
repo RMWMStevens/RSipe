@@ -10,11 +10,13 @@ namespace RSipe.App.Offers;
 
 /// <summary>
 /// Fetches the offers of every chain twice a day, around 06:00 and 18:00 Amsterdam time, and keeps the matched
-/// ones in the snapshot. A chain counts as fetched only when all its pages came in, every row is of that chain and
-/// the source did not ignore the filter; otherwise the chain keeps its older offers. The requests stay under the
-/// source's limit of 30 a minute. A failed run retries the failed chains once after <see cref="RetryDelay"/>.
-/// When a chain has no offers younger than 24 hours, one error is logged per outage, which reaches the error alert;
-/// single failed tries are warnings. While the feature is off (<c>Offers:Enabled</c>), the service does nothing.
+/// ones in the snapshot. A chain counts as fetched only when all its pages came in, every row is of that chain, the
+/// answer does not say the filter was ignored and the rows collected match the answer's total; otherwise the chain
+/// keeps its older offers. The requests stay under the source's limit of 30 a minute. A failed run retries the
+/// failed chains once after <see cref="RetryDelay"/>. A run that throws is logged and the next scheduled run still
+/// happens. When a chain has no offers younger than 24 hours, one error is logged per outage, which reaches the
+/// error alert; single failed tries are warnings. While the feature is off (<c>Offers:Enabled</c>), the service
+/// does nothing. Every wait runs on the injected <see cref="TimeProvider"/>, so a test moves them with its clock.
 /// </summary>
 public sealed class OffersFetchService(
     IServiceProvider services,
@@ -38,6 +40,8 @@ public sealed class OffersFetchService(
     private readonly TimeZoneInfo _amsterdam = TimeZoneInfo.FindSystemTimeZoneById("Europe/Amsterdam");
     private DateTimeOffset _lastRequest = DateTimeOffset.MinValue;
     private DateTimeOffset _lastLogo = DateTimeOffset.MinValue;
+    // After a 429 on a logo, no logo is fetched before this instant; a later run goes on.
+    private DateTimeOffset _logosNotBefore = DateTimeOffset.MinValue;
 
     /// <summary>The next 06:00 or 18:00 Amsterdam time after <paramref name="utcNow"/>, as a UTC instant.</summary>
     internal DateTimeOffset NextRun(DateTimeOffset utcNow)
@@ -69,28 +73,48 @@ public sealed class OffersFetchService(
         // A restart reads the file the snapshot loaded; no request goes out for it. Only the outage check runs,
         // and only for chains that were fetched before: a chain that never was is not an outage yet.
         EvaluateOutages(atStartup: true);
-        while (!stoppingToken.IsCancellationRequested)
+        try
         {
-            var wait = NextRun(clock.GetUtcNow()) - clock.GetUtcNow();
-            if (wait > TimeSpan.Zero)
+            while (true)
             {
-                await Task.Delay(wait, stoppingToken);
-            }
-
-            if (stoppingToken.IsCancellationRequested)
-            {
-                break;
-            }
-
-            var failed = await RunOnceAsync(null, stoppingToken);
-            if (failed.Count > 0 && !stoppingToken.IsCancellationRequested)
-            {
-                await Task.Delay(RetryDelay, stoppingToken);
-                if (!stoppingToken.IsCancellationRequested)
+                var wait = NextRun(clock.GetUtcNow()) - clock.GetUtcNow();
+                if (wait > TimeSpan.Zero)
                 {
-                    await RunOnceAsync(failed, stoppingToken);
+                    await Task.Delay(wait, clock, stoppingToken);
                 }
+
+                await RunWithRetryAsync(stoppingToken);
             }
+        }
+        catch (OperationCanceledException) when (stoppingToken.IsCancellationRequested)
+        {
+            // The host stops: the wait throws.
+        }
+    }
+
+    /// <summary>One scheduled run, and one retry of its failed chains after <see cref="RetryDelay"/>.</summary>
+    internal async Task RunWithRetryAsync(CancellationToken stoppingToken)
+    {
+        var failed = await RunCatchingAsync(null, stoppingToken);
+        if (failed.Count > 0)
+        {
+            await Task.Delay(RetryDelay, clock, stoppingToken);
+            await RunCatchingAsync(failed, stoppingToken);
+        }
+    }
+
+    // A run that throws (the database, a number too long to parse) must not stop the app: the host's default
+    // stops on an exception from a background service. It is logged, and the next scheduled run still happens.
+    private async Task<IReadOnlyList<string>> RunCatchingAsync(IReadOnlyList<string>? onlyChains, CancellationToken cancellationToken)
+    {
+        try
+        {
+            return await RunOnceAsync(onlyChains, cancellationToken);
+        }
+        catch (Exception exception) when (exception is not OperationCanceledException)
+        {
+            logger.LogError(exception, "The offers fetch failed");
+            return [];
         }
     }
 
@@ -180,8 +204,17 @@ public sealed class OffersFetchService(
         var answer = await source.GetPageAsync(key, page, cancellationToken);
         if (answer.Status == OfferPageStatus.RetryLater)
         {
-            // The source asks to wait; one retry after that, then the chain keeps its older offers.
-            await Task.Delay(answer.RetryAfter ?? TimeSpan.FromSeconds(30), cancellationToken);
+            // The source asks to wait. A wait over the retry delay would block every chain behind it, so the chain
+            // counts as failed and the run's retry comes back to it. A shorter wait is waited out, and the page
+            // is asked once more.
+            var wait = answer.RetryAfter ?? TimeSpan.FromSeconds(30);
+            if (wait > RetryDelay)
+            {
+                logger.LogWarning("The offers of {Chain} were not fetched: the source asks to wait {Wait}", key, wait);
+                return OfferPageAnswer.Failed;
+            }
+
+            await Task.Delay(wait, clock, cancellationToken);
             await WaitTurnAsync(cancellationToken);
             answer = await source.GetPageAsync(key, page, cancellationToken);
         }
@@ -194,7 +227,7 @@ public sealed class OffersFetchService(
         var wait = RequestDelay - (clock.GetUtcNow() - _lastRequest);
         if (wait > TimeSpan.Zero)
         {
-            await Task.Delay(wait, cancellationToken);
+            await Task.Delay(wait, clock, cancellationToken);
         }
 
         _lastRequest = clock.GetUtcNow();
@@ -284,9 +317,15 @@ public sealed class OffersFetchService(
         }
     }
 
-    // The logos that are still missing, one file a minute; after a 429 the wait the source asks for.
+    // The logos that are still missing, one file a minute. A 429 stops the loop until the wait the source asked
+    // for has passed; a later run goes on, so a long wait blocks no offer run.
     private async Task FetchLogosAsync(CancellationToken cancellationToken)
     {
+        if (clock.GetUtcNow() < _logosNotBefore)
+        {
+            return;
+        }
+
         foreach (var logo in logos.Logos)
         {
             if (!logos.NeedsFetch(logo.ChainKey))
@@ -297,16 +336,16 @@ public sealed class OffersFetchService(
             var wait = LogoInterval - (clock.GetUtcNow() - _lastLogo);
             if (wait > TimeSpan.Zero)
             {
-                await Task.Delay(wait, cancellationToken);
+                await Task.Delay(wait, clock, cancellationToken);
             }
 
             _lastLogo = clock.GetUtcNow();
             var answer = await logoSource.GetLogoAsync(logo.FileName, cancellationToken);
             if (answer.Status == LogoStatus.RetryLater)
             {
-                await Task.Delay(answer.RetryAfter ?? TimeSpan.FromMinutes(1), cancellationToken);
-                _lastLogo = clock.GetUtcNow();
-                answer = await logoSource.GetLogoAsync(logo.FileName, cancellationToken);
+                _logosNotBefore = clock.GetUtcNow() + (answer.RetryAfter ?? TimeSpan.FromMinutes(1));
+                logger.LogWarning("The logos wait until {NotBefore}: the source asks for a pause", _logosNotBefore);
+                return;
             }
 
             if (answer.Status == LogoStatus.Ok && answer.Bytes is { } bytes)

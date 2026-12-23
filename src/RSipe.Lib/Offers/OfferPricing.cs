@@ -51,7 +51,12 @@ public static partial class OfferPricing
             return null;
         }
 
-        var amount = decimal.Parse(match.Groups[1].Value.Replace(',', '.'), System.Globalization.CultureInfo.InvariantCulture);
+        if (!decimal.TryParse(match.Groups[1].Value.Replace(',', '.'), System.Globalization.NumberStyles.Number, System.Globalization.CultureInfo.InvariantCulture, out var amount))
+        {
+            // A number too long for a decimal: the pack is unknown, not a crashed run.
+            return null;
+        }
+
         return match.Groups[2].Value switch
         {
             "kg" => (amount * 1000, OfferPackUnit.Gram),
