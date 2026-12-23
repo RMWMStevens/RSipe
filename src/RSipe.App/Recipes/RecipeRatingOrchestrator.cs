@@ -61,7 +61,7 @@ public sealed class RecipeRatingOrchestrator(RSipeDbContext database, TimeProvid
     /// time the last one stays. Ok gives the ratings the caller reads on the recipe now.
     /// </summary>
     public async Task<(RecipeOutcome Outcome, IReadOnlyList<RuleError> Errors, RecipeRatingsView? Ratings)> SaveAsync(
-        int id, RecipeRatingSave save, int me, bool admin, CancellationToken cancellationToken)
+        int id, RecipeRatingSave save, int me, CancellationToken cancellationToken)
     {
         var errors = RecipeRatingRules.Check(save);
         if (errors.Count > 0)
@@ -72,11 +72,9 @@ public sealed class RecipeRatingOrchestrator(RSipeDbContext database, TimeProvid
         if (!await RecipeVisibility.Visible(database.Recipes, me).AnyAsync(recipe => recipe.Id == id && recipe.PublishedAt != null, cancellationToken))
             return (RecipeOutcome.NotFound, [], null);
 
-        // The picked variation must be one the caller may see now; a rating keeps it even after it is gone.
+        // The picked variation must belong to the recipe; a rating keeps it even after it is gone.
         if (save.ContributedVariationId is { } contributionId && !await database.Contributions.AnyAsync(
-                contribution => contribution.Id == contributionId && contribution.RecipeId == id
-                    && (contribution.NeedsUpdateSince == null || contribution.CreatorId == me || admin
-                        || database.Recipes.Any(recipe => recipe.Id == id && recipe.AuthorId == me)), cancellationToken))
+                contribution => contribution.Id == contributionId && contribution.RecipeId == id, cancellationToken))
         {
             return (RecipeOutcome.Invalid, [new RuleError(RecipeRatingRules.ContributedVariationField, RecipeRule.UnknownValue)], null);
         }

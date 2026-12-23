@@ -223,7 +223,7 @@ public static class RecipeEndpoints
             return TypedResults.Problem(statusCode: StatusCodes.Status400BadRequest, title: "The body is not a rating in JSON.");
         }
 
-        var (outcome, errors, read) = await ratings.SaveAsync(id, save, Members.Id(context.User), Members.IsAdmin(context.User), cancellationToken);
+        var (outcome, errors, read) = await ratings.SaveAsync(id, save, Members.Id(context.User), cancellationToken);
         return outcome == RecipeOutcome.Ok
             ? TypedResults.Json(read, RSipeJsonContext.Default.RecipeRatingsView)
             : Refuse(outcome, errors, id, "save rating", loggers);
