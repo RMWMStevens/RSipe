@@ -70,8 +70,8 @@ jobs:
   # shellcheck on every shell script, and tests the server files in deploy/: the deploy script
   # against fake releases, the backup scripts, the Apache directives in a local Apache, the check of
   # Cloudflare's IP ranges, the systemd units and, after the publish, the services with the release.
-  # A push of the fast profile skips those when nothing they check changed
-  # (.github/scripts/linux-checks-needed.sh). A light run (checks=linux) does only those that need
+  # A push of the fast profile skips those when deploy/ and .github/ are the same as in the last
+  # green run on main (.github/scripts/linux-checks-needed.sh). A light run (checks=linux) does only those that need
   # no build, and skips the other steps. On main it also packs the release for the deploy job.
   # Has no access to any secret of the repository. One job, because GitHub rounds each job up to a
   # whole minute. A pull request in the fast profile skips it, which a required check counts as passed.
