@@ -34,7 +34,7 @@ These are the same in both looks, dark / light: warnings `--warning` on `--warni
 - The spiral is set once, in the dark block: golden yellow on the sauce (`#9a4423`) in every palette, so the pan still looks like food. At opacity 0.9 it is 3.5:1 on the sauce.
 - With "reduce motion", the start caption fades down to `--pulse-faintest` of `--text`, which stays at least 4.5:1.
 - No meaning rests on colour alone: a picked chip also has a tick, the "Draft" badge is a word, a variation icon has its own shape.
-- In Ink and yellow the notices are blue with white text in both themes, not the look's own fill: the update banner (with its "updating" and "updated" bars), the install banner and the import notice. The override in `css/app.css` sets `--fill` (`#2f6bde` dark, `#1b5cc8` light) and `--on-accent` (`#ffffff`) on the notice itself, so its text, focus rings and buttons follow; the contrast is 4.91:1 dark and 6.16:1 light. Calm keeps the palette's fill. `NoticeStyleTests` checks the values and their contrast.
+- In Ink and yellow the notices are blue with white text in both themes, not the look's own fill: the update banner (with its "updating" and "updated" bars), the install banner and the import notice. The override in `css/app.css` sets `--fill` (`#2f6bde` dark, `#1b5cc8` light) and `--on-accent` (`#ffffff`) on the notice itself, so its text, focus rings and buttons follow. It sits in `@media screen`: a variable set on the element itself would also beat the print palette. The contrast is 4.91:1 dark and 6.16:1 light. Calm keeps the palette's fill. `NoticeStyleTests` checks the values and their contrast.
 
 ## Accent colours
 
