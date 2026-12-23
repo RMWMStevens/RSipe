@@ -1,9 +1,11 @@
-name: Cloudflare IPs
+name: Monthly checks
 
 # Checks once a month that deploy/rsipe-com-ssl.conf lets in every IP range Cloudflare publishes,
 # and no other (deploy/tests/check-cloudflare-ips.sh). Cloudflare adds a range to its lists before
 # it uses it, but gives no lead time, so a new range can give 403 until this check fails and the
 # file is installed again (developers.cloudflare.com/fundamentals/concepts/cloudflare-ip-addresses/).
+# It also fails when a GitHub security advisory covers the version of zxing-wasm or OpenObserve that
+# the repo names (deploy/tests/check-advisories.sh).
 # It also runs by hand:
 #
 #   gh workflow run cloudflare-ips.yml --ref <branch>
@@ -31,3 +33,11 @@ jobs:
 
       - name: Compare with Cloudflare's lists
         run: bash deploy/tests/check-cloudflare-ips.sh
+
+      # Runs also when the step above failed, so one run reports both. The run token only raises
+      # GitHub's limit on the calls: the advisories are public.
+      - name: Look for security advisories
+        if: ${{ !cancelled() }}
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: bash deploy/tests/check-advisories.sh

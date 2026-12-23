@@ -15,6 +15,32 @@ public sealed class AccountStoreCacheTests
     private readonly FakeStorage _storage = new();
 
     [Fact]
+    public async Task JoinRequests_FollowTheServerAndAnAnswer_ForTheAdminOnly()
+    {
+        var account = RecipeKit.Account(_storage);
+        var changes = 0;
+        account.Changed += () => changes++;
+        var admin = new Me(12, "Ann", "ann@example.com", UserRole.Admin, JoinRequests: 3);
+
+        account.SignedIn(admin);
+        Assert.Equal(3, account.JoinRequests);
+
+        changes = 0;
+        account.SetJoinRequests(2);
+        Assert.Equal((2, 1), (account.JoinRequests, changes));
+
+        // A new answer of the server wins over the number the People page set.
+        account.SignedIn(admin with { JoinRequests = 4 });
+        Assert.Equal(4, account.JoinRequests);
+
+        await account.SignedOutAsync();
+        Assert.Equal(0, account.JoinRequests);
+
+        account.SignedIn(new Me(7, "Bo", "bo@example.com", UserRole.Member, JoinRequests: 3));
+        Assert.Equal(0, account.JoinRequests);
+    }
+
+    [Fact]
     public void SignedIn_KeepsTheRoleTheIdAndTheNameOnFourLines()
     {
         var account = RecipeKit.Account(_storage);

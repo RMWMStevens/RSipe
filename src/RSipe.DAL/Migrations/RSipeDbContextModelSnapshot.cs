@@ -542,6 +542,44 @@ namespace RSipe.DAL.Migrations
                     b.ToTable("Invites");
                 });
 
+            modelBuilder.Entity("RSipe.DAL.Entities.JoinRequest", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("INTEGER");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("Email")
+                        .IsRequired()
+                        .HasMaxLength(254)
+                        .HasColumnType("TEXT");
+
+                    b.Property<int>("Language")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<string>("Name")
+                        .IsRequired()
+                        .HasMaxLength(80)
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("Note")
+                        .IsRequired()
+                        .HasMaxLength(300)
+                        .HasColumnType("TEXT");
+
+                    b.Property<DateTime?>("ToldAt")
+                        .HasColumnType("TEXT");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("Email")
+                        .IsUnique();
+
+                    b.ToTable("JoinRequests");
+                });
+
             modelBuilder.Entity("RSipe.DAL.Entities.NevoFood", b =>
                 {
                     b.Property<int>("Code")
@@ -710,6 +748,9 @@ namespace RSipe.DAL.Migrations
                         .HasColumnType("TEXT");
 
                     b.Property<bool>("Invites")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<bool>("JoinRequests")
                         .HasColumnType("INTEGER");
 
                     b.Property<string>("Language")

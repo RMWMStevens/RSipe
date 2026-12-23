@@ -9,7 +9,7 @@
 
     // How long a print has to show a beforeprint event, in an iPhone or iPad Home Screen app.
     const printNoticeDelayMs = 1000;
-    // Well after the start, so renewing the freezer reminder or the invitation notices costs the start nothing.
+    // Well after the start, so renewing the freezer reminder or the notices costs the start nothing.
     const reminderRenewDelayMs = 10000;
     // The title of index.html: its <title> comes before this script.
     const appTitle = document.title;
@@ -620,10 +620,10 @@
         }
     }
 
-    // A device with the freezer reminder or the invitation notices on sends its subscription to the server again, some
-    // seconds after the start, so one that got lost comes back. Without either, nothing loads (js/push.js,
-    // docs/features/freezer-reminders.md).
-    if (readStorage('rsipe.reminder') || readStorage('rsipe.invites')) { // secret-ok: the names of localStorage entries
+    // A device with the freezer reminder, the invitation notices or the join request notices on sends its subscription to
+    // the server again, some seconds after the start, so one that got lost comes back. Without any, nothing loads
+    // (js/push.js, docs/features/freezer-reminders.md).
+    if (readStorage('rsipe.reminder') || readStorage('rsipe.invites') || readStorage('rsipe.requests')) { // secret-ok: the names of localStorage entries
         setTimeout(() => import('./push.js')
             .then(push => push.refresh())
             .catch(error => console.warn('RSipe could not renew the push settings.', error)), reminderRenewDelayMs);

@@ -61,8 +61,8 @@ public static class PushRules
             return "time";
         }
 
-        // A device that wants neither has no subscription: it is removed, not saved.
-        if (request.Minutes is null && !request.Invites)
+        // A device that wants none of the three has no subscription: it is removed, not saved.
+        if (request.Minutes is null && !request.Invites && !request.JoinRequests)
         {
             return "purpose";
         }

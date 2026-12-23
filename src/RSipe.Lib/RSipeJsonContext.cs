@@ -56,6 +56,8 @@ namespace RSipe.Lib;
 [JsonSerializable(typeof(PeopleList))]
 [JsonSerializable(typeof(InviteRequest))]
 [JsonSerializable(typeof(InviteSummary))]
+[JsonSerializable(typeof(JoinRequestRequest))]
+[JsonSerializable(typeof(JoinRefusal))]
 [JsonSerializable(typeof(ShareLinkInfo))]
 [JsonSerializable(typeof(ShareLinkRequest))]
 [JsonSerializable(typeof(PhotoInfo))]

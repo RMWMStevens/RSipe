@@ -54,6 +54,12 @@ public sealed class AccountApi(HttpClient http, ILogger<AccountApi> logger, Eati
 
     public Task<ApiResult<bool>> RemoveAsync(int userId) => SendAsync<bool>(() => http.DeleteAsync(AccountPaths.Member(userId)), null);
 
+    public Task<ApiResult<InviteSummary>> ApproveJoinRequestAsync(int requestId) =>
+        SendAsync(() => http.PostAsync(AccountPaths.ApproveJoinRequest(requestId), content: null), RSipeJsonContext.Default.InviteSummary);
+
+    public Task<ApiResult<bool>> DeclineJoinRequestAsync(int requestId) =>
+        SendAsync<bool>(() => http.DeleteAsync(AccountPaths.JoinRequest(requestId)), null);
+
     /// <summary>The caller's food rules and the part of the others eating (without a pick, the default group), for the checks.</summary>
     public Task<ApiResult<CheckedFoodRules>> CheckedFoodRulesAsync() =>
         eating.SendAsync(pick =>

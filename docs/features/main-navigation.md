@@ -46,7 +46,7 @@ flowchart TD
 | Week | the week plan | the week plan |
 | New (Nieuw), named "New recipe" | the editor for a new recipe | Import, Scan and a scanned box |
 | Shopping (Boodschappen), with the number of recipes on the list | the shopping list | the shopping list |
-| You (Account), with the number of open group invitations | your account | the account pages, Settings, About, People, Ingredients, Swaps, Start times |
+| You (Account), with the number of open group invitations and, for the admin, [join requests](join-requests.md#the-admins-answer) | your account | the account pages, Settings, About, People, Ingredients, Swaps, Start times |
 
 - **One source for counts:** the Week, Shopping and You tabs are `WeekButton`, `ShoppingButton` and `AccountButton` with `Tab` set, so the counts come from the same place as in the top bar.
 - **The current place** is bold, in the accent colour and on a pill, so not by colour alone. Its `aria-current` is `page` on the tab's own page and `true` on a page under it (a recipe under Recipes). The New tab's icon is always filled. `MainNavigation.TabOf` in `RSipe.Lib` says which tab a page belongs to.

@@ -2,6 +2,10 @@
 # (docs/features/logging.md). Install the binary as /usr/local/bin/openobserve, put the admin login
 # in /etc/openobserve/root.env (owned by root, mode 600), then install this file as
 # /etc/systemd/system/openobserve.service.
+#
+# The release that runs on the server. The monthly check looks for security advisories that cover it
+# (deploy/tests/check-advisories.sh), so keep this line right after an update there.
+# OpenObserve version: 1.2.0
 
 [Unit]
 Description=OpenObserve, the store for RSipe's telemetry
@@ -47,7 +51,7 @@ Environment=ZO_MEM_TABLE_MAX_SIZE=128
 Environment=ZO_MEMORY_CACHE_DATAFUSION_MAX_SIZE=192
 MemoryMax=768M
 
-# Sandbox: the same as rsipe-com.service.
+# Sandbox: like rsipe-com.service, with no home folder at all.
 NoNewPrivileges=true
 PrivateTmp=true
 PrivateDevices=true

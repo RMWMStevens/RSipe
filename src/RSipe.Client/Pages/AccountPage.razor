@@ -59,7 +59,10 @@ else
         {
             <a class="nav-card" href="people">
                 <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="3.5" /><path d="M5.5 20a6.5 6.5 0 0 1 13 0" /></svg>
-                <span>@Text["PeopleLink"]</span>
+                <span>@Text["PeopleLink"]@if (Account.JoinRequests > 0)
+                {
+                    <span class="group-count"> · @AccountText.JoinRequests(Text, Account.JoinRequests)</span>
+                }</span>
                 <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" aria-hidden="true"><path d="M9 5l7 7-7 7" /></svg>
             </a>
             <a class="nav-card" href="swaps">

@@ -1,11 +1,12 @@
+using RSipe.DAL.Entities;
 using RSipe.Lib.Accounts;
 using RSipe.Lib.Mail;
 
 namespace RSipe.App.Login;
 
 /// <summary>
-/// The two mails of the login, in Dutch and English, as plain text. The code is in the subject, so
-/// a phone's notification shows it.
+/// The mails of the login, in Dutch and English, as plain text: the sign-in code, the invite, and the admin's list of
+/// requests to join. The code is in the subject, so a phone's notification shows it.
 /// </summary>
 public static class LoginMails
 {
@@ -55,4 +56,15 @@ public static class LoginMails
             2. Sign in with this email address: {to}. RSipe then mails you a code. You don't need a password.
             """),
     };
+
+    /// <summary>The requests to join that no notification reached the admin about, with a link to the People page.</summary>
+    public static OutgoingMail JoinRequestList(MailLanguage language, string to, IReadOnlyList<JoinRequest> requests, string peopleUrl)
+    {
+        var list = string.Join("\n\n", requests.Select(request =>
+            request.Note.Length == 0 ? $"{request.Name} ({request.Email})" : $"{request.Name} ({request.Email})\n{request.Note}"));
+        var (subject, intro, outro) = language == MailLanguage.Nl
+            ? ("Aanvragen om mee te doen met RSipe", "Deze mensen willen meedoen met RSipe:", "Goedkeuren of afwijzen:")
+            : ("Requests to join RSipe", "These people ask to join RSipe:", "Approve or decline:");
+        return new(to, subject, $"{intro}\n\n{list}\n\n{outro} {peopleUrl}");
+    }
 }
