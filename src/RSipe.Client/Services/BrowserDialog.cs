@@ -18,7 +18,7 @@ internal static partial class BrowserDialog
 
     /// <summary>
     /// Opens a sheet (Components/Sheet.razor) as a modal. The focus goes to the sheet, so a phone shows no keyboard yet; with a
-    /// mouse it goes to the field marked <c>data-sheet-focus</c>.
+    /// mouse it goes to the field marked <c>data-sheet-focus</c>. A button marked <c>autofocus</c> keeps the focus.
     /// </summary>
     [JSImport("globalThis.rsipe.dialog.sheet")]
     public static partial void ShowSheet(string id);
