@@ -1,5 +1,5 @@
 // Strips comments from the CSS and JS files of the client's wwwroot at publish time, so the
-// shipped files shrink (docs/features/deployment.md, "Download size"). Only comments go: code,
+// shipped files shrink (docs/features/download-size.md). Only comments go: code,
 // strings, template literals and regex literals stay byte for byte, and so do the comments that
 // must stay (/*! and @license/@preserve headers, sourceMappingURL lines). Blank lines stay; a
 // line that held only a comment goes with it.

@@ -69,7 +69,7 @@
 
   <!--
     Strips the comments from the CSS and JS under wwwroot at publish, so the shipped files shrink
-    (docs/features/deployment.md, "Download size"). Runs only in a Release publish: a build, a
+    (docs/features/download-size.md). Runs only in a Release publish: a build, a
     test run and Development keep the readable source files and need no Node. The source files
     stay untouched; the publish reads the stripped copies from obj/strip-comments, so the .br and
     .gz copies, the fingerprints and the service worker's file list all come from the stripped

@@ -46,7 +46,7 @@ public static class LoginEndpoints
         return app;
     }
 
-    // The same answer for every address: 202 with a random request id. Over a limit: 429 with Retry-After.
+    // 202 with a random request id for every address. Over a limit: 429 with Retry-After.
     private static async Task<IResult> RequestCodeAsync(
         HttpContext context, SignInOrchestrator signIn, ILoggerFactory loggers, CancellationToken cancellationToken)
     {

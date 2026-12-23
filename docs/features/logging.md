@@ -99,7 +99,7 @@ OpenObserve runs as its own service, `deploy/openobserve.service`, next to the a
 - It keeps 30 days of data.
 - It sends nothing out: no heartbeat to its makers (`ZO_TELEMETRY=false`), no GeoIP download and no AI model prices from GitHub. Its Synthetics and Profiling modules are off.
 - systemd makes its user (`DynamicUser`) and its data folder, `/var/lib/openobserve`. The admin login sits in `/etc/openobserve/root.env`, readable by root only.
-- It is a single binary that Ubuntu doesn't update. Updates are a step by hand.
+- It is a single binary that Ubuntu doesn't update. Updates are a step by hand. After an update, change the `OpenObserve version:` line in `deploy/openobserve.service`: the [monthly advisory check](deployment.md#around-the-app) reads it.
 
 `deploy/openobserve/` holds what is made in OpenObserve after the install: the two alerts (`error-alert.json`, `no-data-alert.json`), their messages (`ntfy-template.json`, `ntfy-no-data-template.json`) and the dashboard (`dashboard.json`). The destination, with the ntfy topic, is made on the server only, so the topic stays out of the repo. Name it `ntfy` and give it the template `rsipe-ntfy`: the error alert names no template, so it uses the destination's, and the no-data alert sets its own (`rsipe-ntfy-no-data`).
 
