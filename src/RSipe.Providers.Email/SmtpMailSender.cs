@@ -187,12 +187,11 @@ public sealed class SmtpMailSender : IMailSender
         Exception? lastFailure = null;
         foreach (var ip in TakeTurns(addresses))
         {
-            var remaining = _stepTimeout - Stopwatch.GetElapsedTime(started);
-            if (remaining <= TimeSpan.Zero)
+            if (tryBudget.IsCancellationRequested)
                 break;
 
             using var ipBudget = CancellationTokenSource.CreateLinkedTokenSource(tryBudget.Token);
-            ipBudget.CancelAfter(remaining < _addressTimeout ? remaining : _addressTimeout);
+            ipBudget.CancelAfter(_addressTimeout);
             var ipStarted = Stopwatch.GetTimestamp();
             try
             {
