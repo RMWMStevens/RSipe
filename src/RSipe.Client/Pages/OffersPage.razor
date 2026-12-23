@@ -194,6 +194,8 @@
         var outcome = await _choice.ToggleAsync(chain);
         if (outcome == ApiOutcome.SignedOut)
         {
+            // The session ended: the notice replaces the tiles, as on the week and food rules pages.
+            _outcome = ApiOutcome.SignedOut;
             await Account.SessionEndedAsync();
         }
     }
