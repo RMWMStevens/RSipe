@@ -141,6 +141,9 @@ class Server(socketserver.ThreadingMixIn, socketserver.UnixStreamServer):
     daemon_threads = True
 
 class Handler(http.server.BaseHTTPRequestHandler):
+    # HTTP/1.1, as the app: Apache passes "Expect: 100-continue" on and waits for the app's go-ahead.
+    protocol_version = "HTTP/1.1"
+
     # Reads the body first: an answer to a half-read request can reach Apache as a broken connection.
     def do_POST(self):
         with open(sys.argv[2], "a") as posts:
