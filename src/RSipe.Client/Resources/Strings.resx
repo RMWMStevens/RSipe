@@ -1174,10 +1174,10 @@
     <value>Makes</value>
   </data>
   <data name="Fewer" xml:space="preserve">
-    <value>Fewer</value>
+    <value>Fewer {0}</value>
   </data>
   <data name="More" xml:space="preserve">
-    <value>More</value>
+    <value>More {0}</value>
   </data>
   <data name="ServingsAmount" xml:space="preserve">
     <value>Number of {0}</value>
@@ -1448,6 +1448,12 @@
   </data>
   <data name="StepLabel" xml:space="preserve">
     <value>Step {0}</value>
+  </data>
+  <data name="Named" xml:space="preserve">
+    <value>{0}: {1}</value>
+  </data>
+  <data name="Numbered" xml:space="preserve">
+    <value>{0} ({1})</value>
   </data>
   <data name="MinutesField" xml:space="preserve">
     <value>Minutes</value>

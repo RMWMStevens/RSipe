@@ -39,9 +39,17 @@
                         <RuleLine Check="Report.Check(position)">
                             <IngredientLineText Amount="Scaling.Scale(line, Recipe.YieldAmount, Recipe.YieldUnit, Servings)" Unit="line.Unit" Ingredient="line.Ingredient" Note="@line.Note" NoteLang="@Lang" />
                         </RuleLine>
-                        <LineMark Line="Applied.Lines[position]" Recipe="Recipe" Servings="Servings" />
+                        @if (Applied.Lines[position].Swap is null)
+                        {
+                            <LineMark Line="Applied.Lines[position]" Recipe="Recipe" Servings="Servings" />
+                        }
                     </span>
                 </label>
+                @* The star of a swap is a button: inside the label its words would name the tick box. *@
+                @if (Applied.Lines[position].Swap is not null)
+                {
+                    <LineMark Line="Applied.Lines[position]" Recipe="Recipe" Servings="Servings" />
+                }
             </li>
         }
     </ul>

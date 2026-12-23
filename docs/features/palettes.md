@@ -61,7 +61,7 @@ The sizes are variables in a second `:root` block of `css/app.css`.
 
 ## Rules for new CSS
 
-- Use `var(--…)`, never a colour of your own. Two are the same everywhere: the thin shadow round a language flag and the black behind the camera view. The accent samples of the Settings page are the other exception (`.swatch-*` in `css/menus-and-settings.css`): the page holds only the picked accent's variables. `ThemeTests` compares each sample with its palette.
+- Use `var(--…)`, never a colour of your own. Two are the same everywhere: the thin shadow round a language flag and the black behind the camera view. The accent samples of the Settings page are the other exception (`.swatch-*` in `css/menus-and-settings.css`): the page holds only the picked accent's variables. `ThemeTests` compares each sample with its palette. In a Windows contrast theme (forced colours) the samples keep their colours.
 - A filled button, badge or banner takes `--fill` with `--on-accent`, never `--accent` as its background. A ticked box, a radio button and a switch take `--accent`, with `--panel` for the mark.
 - A new variable gets a value in both `:root` theme blocks, and in the print palette of `css/print.css`. An Ink block overrides only what differs.
 - No palette selector is more specific than `:root[data-theme]`, so the print palette wins on paper.

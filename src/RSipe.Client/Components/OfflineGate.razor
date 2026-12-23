@@ -12,7 +12,7 @@
 {
     @if (Inline)
     {
-        <p class="note" tabindex="-1" @ref="_reason">@(Reason ?? Text["NeedsConnection"])</p>
+        <p class="note" id="@ReasonId" tabindex="-1" @ref="_reason">@(Reason ?? Text["NeedsConnection"])</p>
     }
     else
     {
@@ -43,6 +43,10 @@
     /// <summary>The server-only content, shown while the app is online.</summary>
     [Parameter]
     public RenderFragment? ChildContent { get; set; }
+
+    /// <summary>The id of the one-line reason, so a button beside the gate that is off can name it as its description.</summary>
+    [Parameter]
+    public string? ReasonId { get; set; }
 
     /// <summary>The reason to show while offline, when the shared one does not fit the page.</summary>
     [Parameter]

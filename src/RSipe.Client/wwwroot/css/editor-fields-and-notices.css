@@ -499,7 +499,7 @@ textarea.input[readonly] {
     flex: none;
 }
 
-/* The ready-in slider: two range inputs on one track. Only the handles take taps. */
+/* The ready-in slider: two range inputs on one track. Only the handles can be dragged; a tap on the bar moves the nearest one (js/app.js). */
 .range {
     position: relative;
     height: 44px;
@@ -613,6 +613,49 @@ textarea.input[readonly] {
 
 .range-input:focus-visible::-moz-range-thumb {
     background: radial-gradient(circle, var(--accent) 0 11px, var(--bg) 11px 14px, var(--focus) 14px 17px, transparent 18px);
+}
+
+/* High contrast takes away the track's and the bars' backgrounds: the whole slider is drawn in system colours. */
+@media (forced-colors: active) {
+    .range {
+        forced-color-adjust: none;
+    }
+
+    .range-track {
+        background: GrayText;
+    }
+
+    .range-fill-high::-webkit-progress-value {
+        background: Highlight;
+    }
+
+    .range-fill-high::-moz-progress-bar {
+        background: Highlight;
+    }
+
+    .range-fill-low::-webkit-progress-value {
+        background: GrayText;
+    }
+
+    .range-fill-low::-moz-progress-bar {
+        background: GrayText;
+    }
+
+    .range-input::-webkit-slider-thumb {
+        background: radial-gradient(circle, CanvasText 0 11px, transparent 12px);
+    }
+
+    .range-input::-moz-range-thumb {
+        background: radial-gradient(circle, CanvasText 0 11px, transparent 12px);
+    }
+
+    .range-input:focus-visible::-webkit-slider-thumb {
+        background: radial-gradient(circle, CanvasText 0 11px, Canvas 11px 14px, Highlight 14px 17px, transparent 18px);
+    }
+
+    .range-input:focus-visible::-moz-range-thumb {
+        background: radial-gradient(circle, CanvasText 0 11px, Canvas 11px 14px, Highlight 14px 17px, transparent 18px);
+    }
 }
 
 .range-ends {
@@ -947,6 +990,11 @@ textarea.input[readonly] {
     flex-direction: column;
     gap: 0.5rem;
     min-width: 0;
+}
+
+/* The minutes and their button go on two lines where the text is large (320px). */
+.step-fields .field-row {
+    flex-wrap: wrap;
 }
 
 .minutes-label {

@@ -11,12 +11,12 @@
 <div class="stepper" role="group" aria-labelledby="servings-label">
     <span id="servings-label" class="stepper-label">@Text[$"Serves{Recipe.YieldUnit}"]</span>
     @* A recipe in pieces counts batches (½, 1, 2 …) in a text field, so "½" and "0,5" can be typed; the others count whole servings. *@
-    <button type="button" class="round-button" aria-label="@Text[inBatches ? "FewerBatches" : "Fewer"]" disabled="@(!ServingRules.CanStep(Recipe.YieldUnit, Recipe.YieldAmount, Servings, -1))" @onclick="() => Set(ServingRules.Step(Recipe.YieldUnit, Recipe.YieldAmount, Servings, -1))">−</button>
+    <button type="button" class="round-button" aria-label="@(inBatches ? Text["FewerBatches"] : Text["Fewer", RecipeText.UnitNameMany(Text, Recipe.YieldUnit)])" disabled="@(!ServingRules.CanStep(Recipe.YieldUnit, Recipe.YieldAmount, Servings, -1))" @onclick="() => Set(ServingRules.Step(Recipe.YieldUnit, Recipe.YieldAmount, Servings, -1))">−</button>
     <input id="servings" class="stepper-input" type="@(inBatches ? "text" : "number")" inputmode="@(inBatches ? "decimal" : "numeric")"
            min="@(inBatches ? null : RecipeRules.YieldMin)" max="@(inBatches ? null : RecipeRules.YieldMax)"
            aria-label="@Text["ServingsAmount", RecipeText.UnitNameMany(Text, Recipe.YieldUnit)]"
            value="@(_shown ?? RecipeText.StepperField(Recipe.YieldUnit, Recipe.YieldAmount, Servings))" @onchange="OnTyped" />
-    <button type="button" class="round-button" aria-label="@Text[inBatches ? "MoreBatches" : "More"]" disabled="@(!ServingRules.CanStep(Recipe.YieldUnit, Recipe.YieldAmount, Servings, 1))" @onclick="() => Set(ServingRules.Step(Recipe.YieldUnit, Recipe.YieldAmount, Servings, 1))">+</button>
+    <button type="button" class="round-button" aria-label="@(inBatches ? Text["MoreBatches"] : Text["More", RecipeText.UnitNameMany(Text, Recipe.YieldUnit)])" disabled="@(!ServingRules.CanStep(Recipe.YieldUnit, Recipe.YieldAmount, Servings, 1))" @onclick="() => Set(ServingRules.Step(Recipe.YieldUnit, Recipe.YieldAmount, Servings, 1))">+</button>
     <span>@RecipeText.StepperUnit(Text, Recipe.YieldUnit, Recipe.YieldAmount, Servings)</span>
 </div>
 @* The status line is always in the page, so a screen reader announces the first step too. It says both numbers, as the

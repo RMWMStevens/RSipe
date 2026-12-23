@@ -105,8 +105,8 @@
     }
 
     // The page draws the panel again after a change in the other field, so an open list leaves out what was picked there.
-    // The list does not close when the focus leaves the field: it sits in the page, and closing it would move
-    // the buttons under a mouse press and lose the click.
+    // The Tab key closes the list. A mouse press outside the field does not: the list sits in the page, and closing
+    // it would move the buttons under the press and lose the click.
     protected override void OnParametersSet()
     {
         if (!_open)
@@ -127,6 +127,12 @@
 
     private async Task OnKey(KeyboardEventArgs key)
     {
+        if (key.Key == "Tab")
+        {
+            _open = false;
+            return;
+        }
+
         if (!Open)
             return;
 

@@ -18,7 +18,7 @@
             }
             <span class="step-number" aria-hidden="true">@number</span>
             <span>
-                <StepText Pieces="Amounts[number]" Swaps="applied.Swaps" Strikes="Report.StrikesIn(step.Text)" Lang="@(applied.OwnStep ? OwnLang : Lang)" RecipeYield="RecipeYield" YieldUnit="YieldUnit" Servings="Servings" />
+                <span class="visually-hidden no-print">@Text["StepLabel", number]: </span><StepText Pieces="Amounts[number]" Swaps="applied.Swaps" Strikes="Report.StrikesIn(step.Text)" Lang="@(applied.OwnStep ? OwnLang : Lang)" RecipeYield="RecipeYield" YieldUnit="YieldUnit" Servings="Servings" />
                 @if (applied.OwnStep && VariationName is { } variationName)
                 {
                     @(" ")<span class="note step-own" lang="@OwnLang">@variationName</span>

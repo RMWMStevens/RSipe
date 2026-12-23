@@ -1,6 +1,6 @@
 # Decisions: recipe translations
 
-Source: the features "Recipe translations" and "Seen nearby: UI and accessibility" (the design questions of 2026-12-14), and "Maintenance 2026-12-22" (records 13 and 14). How it works: [Translations](../features/translations.md).
+Source: the features "Recipe translations" and "Seen nearby: UI and accessibility" (the design questions of 2026-12-14), "Maintenance 2026-12-22" (records 13 and 14) and "Accessibility fixes" (record 15). How it works: [Translations](../features/translations.md).
 
 ## 1. Which service translates recipes?
 
@@ -158,3 +158,13 @@ Source: the features "Recipe translations" and "Seen nearby: UI and accessibilit
 - Take it out: 1,000 is read as 1.0 again, as the measuring kit the check was copied from does.
 
 **Why:** the check flagged correct translations. **Undo:** cheap: one rule.
+
+## 15. Do the amounts and the app's own words in a recipe in the other language get the app's language?
+
+**Decision:** yes (Roel, 2026-12-22, from the autopilot question).
+
+**Alternatives**
+- **Three language marks in one file (chosen, recommended):** the amounts and hidden words in a step carry the app's `lang`.
+- Leave it: the effect is a few words per step.
+
+**Why:** the screen reader's voice then fits the words. **Undo:** easy: markup only.

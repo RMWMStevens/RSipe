@@ -15,7 +15,7 @@
     @if (piece.Lines.Count > 0)
     {
         @* Not the list's "amount" class: that one is a column of fixed width. *@
-        @(" (")<strong class="step-amount">@Amounts(piece)</strong>@(")")
+        @(" (")<strong class="step-amount" lang="@AppLang">@Amounts(piece)</strong>@(")")
     }
     offset += piece.Text.Length;
 }</span>
@@ -26,6 +26,9 @@
     /// <summary>The <c>lang</c> of the text, when it is in a language other than the app's.</summary>
     [Parameter]
     public string? Lang { get; set; }
+
+    // The amounts and the hidden words are the app's own, so in a text in another language they say so.
+    private string? AppLang => Lang is null ? null : RecipeText.Language;
 
     /// <summary>
     /// The words a variation swapped into the text, as places in the whole step text: each shows in its own
@@ -78,7 +81,7 @@
                     @part
                 }@if (swapEnds)
                 {
-                    <span class="visually-hidden"> (@Text["VariationInsteadOf", covering.InsteadOf])</span>
+                    <span class="visually-hidden" lang="@AppLang"> (@Text["VariationInsteadOf", covering.InsteadOf])</span>
                 }</span>
             }
             else if (strike is not null)
@@ -92,7 +95,7 @@
 
             if (strike is { } struck && struck.Start >= offset && Math.Min(struck.Start + struck.Length - offset, text.Length) == to)
             {
-                <span class="visually-hidden no-print"> (@Food["LineAvoid"])</span>
+                <span class="visually-hidden no-print" lang="@AppLang"> (@Food["LineAvoid"])</span>
             }
         }
     };

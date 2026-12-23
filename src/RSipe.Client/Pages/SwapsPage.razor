@@ -104,11 +104,11 @@ else
                                     </p>
                                     @if (!string.IsNullOrEmpty(swap.TipNl))
                                     {
-                                        <p class="note">NL: @swap.TipNl</p>
+                                        <p class="note">NL: <span lang="nl">@swap.TipNl</span></p>
                                     }
                                     @if (!string.IsNullOrEmpty(swap.TipEn))
                                     {
-                                        <p class="note">EN: @swap.TipEn</p>
+                                        <p class="note">EN: <span lang="en">@swap.TipEn</span></p>
                                     }
                                 </div>
                                 @if (_editing == swap.Id)

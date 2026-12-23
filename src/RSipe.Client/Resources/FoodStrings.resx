@@ -232,7 +232,7 @@
     <value>Not known yet: {0}</value>
   </data>
   <data name="SwapStar" xml:space="preserve">
-    <value>changed from the original recipe</value>
+    <value>{0}: changed from the original recipe</value>
   </data>
   <data name="SwapWas" xml:space="preserve">
     <value>Original:</value>

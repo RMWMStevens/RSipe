@@ -10,12 +10,12 @@
 <div class="notice notice-warning no-print" role="alert">
     <p>@Text["NotSentChanged"]</p>
     <div class="share-actions">
-        <button type="button" class="button button-outline" aria-disabled="@Off" @onclick="KeepMineAsync">@Text["KeepMine"]</button>
-        <button type="button" class="button button-outline" aria-disabled="@Off" aria-haspopup="dialog" @onclick="AskKeepOther">@Text["KeepOther"]</button>
+        <button type="button" class="button button-outline" aria-disabled="@Off" aria-describedby="@(Api.IsUnreachable ? "conflict-offline" : null)" @onclick="KeepMineAsync">@Text["KeepMine"]</button>
+        <button type="button" class="button button-outline" aria-disabled="@Off" aria-describedby="@(Api.IsUnreachable ? "conflict-offline" : null)" aria-haspopup="dialog" @onclick="AskKeepOther">@Text["KeepOther"]</button>
     </div>
     @if (Api.IsUnreachable)
     {
-        <p class="note">@Text["NeedsConnection"]</p>
+        <p class="note" id="conflict-offline">@Text["NeedsConnection"]</p>
     }
     else if (_failed)
     {

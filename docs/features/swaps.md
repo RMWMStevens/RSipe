@@ -16,7 +16,7 @@ flowchart TD
 
 ## What a member sees
 
-- **A swapped line** shows the new amount and ingredient with a star after it. The star is a button of 44 px with the hidden words "changed from the original recipe"; a tap shows "Original: 100 g butter" under it, scaled to the servings. The line is no longer struck through. A line that no swap fits keeps its warning.
+- **A swapped line** shows the new amount and ingredient with a star after it. The star is a button of 44 px with the hidden words "{ingredient}: changed from the original recipe" (in cooking mode it stands outside the tick box's label); a tap shows "Original: 100 g butter" under it, scaled to the servings. The line is no longer struck through. A line that no swap fits keeps its warning.
 - **The rule block** says "Swapped: butter → plant butter (milk)" for each swap, with one button, "Show without swaps", or "Show swaps" when they are off; a press keeps the focus and is said ("The swaps are off.", "The swaps are on."). It starts open while a swap is made or turned off.
 - **Steps** name the new ingredient as a variation does (swap colour, dotted underline, hidden "(instead of …)"), and the amounts in steps follow the new lines. The swap's tip shows under the first step that names the new ingredient: "Tip for plant butter: …".
 - **Cooking mode** swaps the same way.

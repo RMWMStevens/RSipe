@@ -55,6 +55,20 @@ public static class RecipeText
         return LangOf(source, shown);
     }
 
+    /// <summary>
+    /// The <c>lang</c> value for the name of variation <paramref name="number"/> as a list of variations shows it: the
+    /// author's is matched by its place and follows <see cref="NameLang"/>, a contributed one by its number.
+    /// </summary>
+    public static string? VariationNameLang(RecipeDetails source, RecipeDetails shown, int number)
+    {
+        if (number >= 1 && number <= shown.Variations.Count && number <= source.Variations.Count)
+            return NameLang(shown.Variations[number - 1].Name, source.Variations[number - 1].Name, source.Language);
+
+        return number < 0 && shown.ContributedVariations.FirstOrDefault(contributed => contributed.Number == number) is { } found
+            ? ContributedNameLang(source, found)
+            : null;
+    }
+
     /// <summary>The <c>lang</c> value for the name of a contributed variation: the one the recipe's original holds, matched by id.</summary>
     public static string? ContributedNameLang(RecipeDetails source, ContributedVariation shown) =>
         source.ContributedVariations.FirstOrDefault(original => original.Id == shown.Id) is { } found
