@@ -16,7 +16,7 @@ internal static class ContributionMapper
     /// the oldest. Without ratings every variation counts as unrated, which gives the oldest first. The recipe must
     /// come loaded with its contributions and their creators, changes and steps, or it has none.
     /// </summary>
-    public static ContributedVariation[] Of(Recipe recipe, int me, bool admin, IReadOnlyDictionary<int, (int Sum, int Count)>? ratings = null)
+    public static ContributedVariation[] Of(Recipe recipe, int me, bool admin, IReadOnlyDictionary<int, (double Average, int Count)>? ratings = null)
     {
         if (recipe.Contributions.Count == 0)
             return [];
@@ -28,23 +28,17 @@ internal static class ContributionMapper
         [
             .. recipe.Contributions
                 .Where(contribution => contribution.NeedsUpdateSince is null || contribution.CreatorId == me || admin || author)
-                .OrderByDescending(contribution => AverageOf(contribution.Id, ratings))
-                .ThenByDescending(contribution => CountOf(contribution.Id, ratings))
+                .OrderByDescending(contribution => RatingOf(contribution.Id, ratings).Average)
+                .ThenByDescending(contribution => RatingOf(contribution.Id, ratings).Count)
                 .ThenBy(contribution => contribution.CreatedAt)
                 .ThenBy(contribution => contribution.Id)
                 .Select(contribution => ToWire(contribution, me, admin, lines, texts, author)),
         ];
     }
 
-    // The key of the best-rated order: the average of Would make again over the ratings given with the variation, one
-    // decimal; no rating counts as 3.
-    private static double AverageOf(int id, IReadOnlyDictionary<int, (int Sum, int Count)>? ratings) =>
-        ratings is not null && ratings.TryGetValue(id, out var tally) && tally.Count > 0
-            ? RecipeRatingRules.Average(tally.Sum, tally.Count)!.Value
-            : 3.0;
-
-    private static int CountOf(int id, IReadOnlyDictionary<int, (int Sum, int Count)>? ratings) =>
-        ratings is not null && ratings.TryGetValue(id, out var tally) ? tally.Count : 0;
+    // No rating counts as 3.
+    private static (double Average, int Count) RatingOf(int id, IReadOnlyDictionary<int, (double Average, int Count)>? ratings) =>
+        ratings is not null && ratings.TryGetValue(id, out var rating) ? rating : (3.0, 0);
 
     /// <summary>Returns one contributed variation as the API sends it to this caller.</summary>
     /// <param name="author">True when the recipe is the caller's: they may remove the variation, not edit it.</param>

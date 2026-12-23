@@ -40,15 +40,9 @@ public sealed partial class RecipeOrchestrator(RSipeDbContext database, Translat
             .Select(note => new IngredientReplaced(note.Was, note.Now, note.ContributionId))
             .ToListAsync(cancellationToken);
         // The contributed variations go out best rated first. The order is set before the translated copies are made
-        // from these details. A recipe with fewer than two contributions needs no ratings query; a rating on the
-        // original or an author's variation has no contributed variation and counts for none.
+        // from these details. A recipe with fewer than two contributions needs no ratings query.
         var contributionRatings = recipe.Contributions.Count > 1
-            ? (await database.RecipeRatings.AsNoTracking()
-                .Where(rating => rating.RecipeId == id && rating.ContributedVariationId != null)
-                .Select(rating => new { rating.ContributedVariationId, rating.WouldMakeAgain })
-                .ToListAsync(cancellationToken))
-            .GroupBy(row => row.ContributedVariationId!.Value)
-            .ToDictionary(group => group.Key, group => (group.Sum(row => row.WouldMakeAgain), group.Count()))
+            ? await RecipeRatingOrchestrator.ReadByContributionAsync(database, id, cancellationToken)
             : null;
         // The pin and the add go in first: the translated copies are made from these details.
         var details = RecipeMapping.ToDetails(recipe, me, admin, contributionRatings) with { IsPinned = pinned, IsAdded = added, ReplacedIngredients = replaced.Count == 0 ? null : replaced };
