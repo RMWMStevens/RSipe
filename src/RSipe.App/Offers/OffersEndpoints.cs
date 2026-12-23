@@ -67,11 +67,7 @@ public static class OffersEndpoints
 
     private static IResult Logo(string key, HttpContext context, LogoFiles logos)
     {
-        if (StoreChainList.OfKey(key) is null)
-        {
-            return TypedResults.NotFound();
-        }
-
+        // Read answers null for an unknown key too, so one check covers both.
         if (logos.Read(key) is not { } logo)
         {
             return TypedResults.NotFound();
