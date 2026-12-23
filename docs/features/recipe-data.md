@@ -57,7 +57,7 @@ erDiagram
         datetime UpdatedAt
         datetime PublishedAt "empty: draft"
         int Version "concurrency token"
-        int ContentStamp "photo, contributed variation and translation changes"
+        int ContentStamp "photo, contributed variation and translation correction changes"
         string Language "nl or en; empty: not set yet"
     }
     RecipeIngredients {
