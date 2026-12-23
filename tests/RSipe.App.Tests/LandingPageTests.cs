@@ -65,11 +65,11 @@ public sealed class LandingPageTests(AppFactory factory) : IClassFixture<AppFact
         Assert.Contains("maxlength=\"300\"", form, StringComparison.Ordinal);
     }
 
-    // The sentences Roel named in his note of 2026-12-23, in both languages.
+    // The page's own words, in both languages.
     [Theory]
     [InlineData("nl-NL", "Jij leest Nederlands, zij Engels", "Kook voor elke groep", "voor jezelf of voor je groep(en)", "je kunt erin zoeken")]
     [InlineData("en-US", "You read English, they read Dutch", "Cook for any group", "for yourself or for your group(s)", "you can search through them")]
-    public async Task Root_HasTheWordsRoelNamed(string acceptLanguage, params string[] sentences)
+    public async Task Root_InEachLanguage_HasItsOwnWords(string acceptLanguage, params string[] sentences)
     {
         var html = await (await GetRootAsync(acceptLanguage)).Content.ReadAsStringAsync(Token);
 
@@ -79,11 +79,11 @@ public sealed class LandingPageTests(AppFactory factory) : IClassFixture<AppFact
         }
     }
 
-    // No text link is left: every anchor in the page is a button.
+    // Every anchor in the page is a button, never a text link.
     [Theory]
     [InlineData("nl-NL")]
     [InlineData("en-US")]
-    public async Task Root_HasNoTextLinkLeft_EveryAnchorIsAButton(string acceptLanguage)
+    public async Task Root_EveryAnchor_IsAButton(string acceptLanguage)
     {
         var html = await (await GetRootAsync(acceptLanguage)).Content.ReadAsStringAsync(Token);
         var main = html[html.IndexOf("<main>", StringComparison.Ordinal)..html.IndexOf("</main>", StringComparison.Ordinal)];
