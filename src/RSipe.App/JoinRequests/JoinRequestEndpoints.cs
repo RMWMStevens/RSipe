@@ -7,8 +7,9 @@ namespace RSipe.App.JoinRequests;
 
 /// <summary>
 /// <c>POST /api/v1/join-requests</c>, open to anyone: the form on the landing page. Every valid request gets 202 without
-/// content, also one for a member, an open invite or an address that asked already, and one with the hidden field filled,
-/// so the answer never shows who is a member. No log line holds what was typed. Docs: docs/features/join-requests.md.
+/// content, also one for a member, an open invite, an address that asked already or one whose check question matches no
+/// member, and one with the hidden field filled, so the answer never shows who is a member. No log line holds what was
+/// typed. Docs: docs/features/join-requests.md.
 /// </summary>
 public static class JoinRequestEndpoints
 {
