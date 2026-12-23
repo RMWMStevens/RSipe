@@ -24,12 +24,12 @@ else
     <Sheet Id="week-add-sheet" Title="@Words["AddMeal"]" Note="@Words["AddNote", WeekText.ShortDay(Day), Plan.Name]" Cross OnClose="OnClose">
         <div class="sheet-body">
             <input class="input" type="search" autocomplete="off" enterkeyhint="search" aria-label="@Words["SearchRecipes"]" placeholder="@Words["SearchRecipes"]"
-                   value="@_query" @oninput="e => _query = e.Value?.ToString() ?? string.Empty" />
+                   value="@_query" @oninput="Search" />
             @* Always in the page, so a screen reader hears each line. *@
             <p class="note pick-note" role="status">@Line</p>
             @if (_failed)
             {
-                <button type="button" class="button button-outline retry" data-focus-next=".pick-row, .retry" @onclick="LoadAsync">@Text["TryAgain"]</button>
+                <button type="button" class="button button-outline retry" data-focus-next=".pick-list li:first-child .pick-row, .retry" @onclick="LoadAsync">@Text["TryAgain"]</button>
             }
             <ul class="pick-list">
                 @foreach (var recipe in Shown)
@@ -97,6 +97,13 @@ else
         : "";
 
     public void Dispose() => _disposed = true;
+
+    private void Search(ChangeEventArgs input)
+    {
+        _query = input.Value?.ToString() ?? string.Empty;
+        // The line of a failed pick would hide "No recipes match".
+        _pickError = null;
+    }
 
     protected override async Task OnAfterRenderAsync(bool firstRender)
     {
