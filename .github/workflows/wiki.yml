@@ -1,10 +1,11 @@
 name: Wiki
 
 # Mirrors README.md and docs/ into the GitHub wiki, on every push to main that touches
-# them, and when started by hand. Never on a pull request. The wiki is a mirror: a page
-# with no source is deleted and a hand edit is overwritten. Home says where the pages
-# come from. The script and its tests: .github/scripts/wiki-from-docs.py and
-# .github/scripts/tests/test-wiki-from-docs.py; the tests run in ci.yml.
+# them, and when started by hand on main (on another branch the job is skipped). Never on
+a pull request. The wiki is a mirror: a page with no source is deleted and a hand edit is
+# overwritten. Home says where the pages come from. The script and its tests:
+# .github/scripts/wiki-from-docs.py and .github/scripts/tests/test-wiki-from-docs.py; the
+# tests run in ci.yml.
 #
 # The same two files work in another repository: nothing here names this repository.
 
@@ -30,6 +31,9 @@ concurrency:
 jobs:
   mirror:
     name: mirror
+    # Only on main: a run started by hand on another branch must not overwrite the
+    # wiki with that branch's unmerged docs.
+    if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     timeout-minutes: 5
     # The only job with contents: write. It pushes to the wiki repository with
