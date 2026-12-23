@@ -185,6 +185,9 @@ public sealed class SmtpMailSender : IMailSender
 
         var lookup = Stopwatch.GetElapsedTime(started);
         Exception? lastFailure = null;
+        // One line per address that failed or stayed silent: its IP, the milliseconds and the socket
+        // error. The mail server's addresses are public and belong to no person; a member's address
+        // never appears.
         foreach (var ip in TakeTurns(addresses))
         {
             if (tryBudget.IsCancellationRequested)
@@ -200,12 +203,14 @@ public sealed class SmtpMailSender : IMailSender
             }
             catch (OperationCanceledException) when (!cancellationToken.IsCancellationRequested)
             {
-                LogIp(attempt, ip, Stopwatch.GetElapsedTime(ipStarted), null);
+                _logger.LogWarning("Mail attempt {Attempt} of {Attempts}: the address {Ip} did not answer within {Milliseconds} ms",
+                    attempt, Attempts, ip, (long)Stopwatch.GetElapsedTime(ipStarted).TotalMilliseconds);
             }
-            catch (Exception exception) when (exception is IOException or SocketException)
+            catch (SocketException exception)
             {
                 lastFailure = exception;
-                LogIp(attempt, ip, Stopwatch.GetElapsedTime(ipStarted), exception);
+                _logger.LogWarning("Mail attempt {Attempt} of {Attempts}: the address {Ip} failed after {Milliseconds} ms (socket error {SocketError})",
+                    attempt, Attempts, ip, (long)Stopwatch.GetElapsedTime(ipStarted).TotalMilliseconds, exception.SocketErrorCode);
             }
         }
 
@@ -230,21 +235,6 @@ public sealed class SmtpMailSender : IMailSender
                 }
             }
         }
-    }
-
-    // One line per address that failed or stayed silent: its IP, the milliseconds and the socket error.
-    // The mail server's addresses are public and belong to no person; a member's address never appears.
-    private void LogIp(int attempt, IPAddress ip, TimeSpan took, Exception? failure)
-    {
-        if (failure is null)
-        {
-            _logger.LogWarning("Mail attempt {Attempt} of {Attempts}: the address {Ip} did not answer within {Milliseconds} ms (socket error none)",
-                attempt, Attempts, ip, (long)took.TotalMilliseconds);
-            return;
-        }
-
-        _logger.LogWarning("Mail attempt {Attempt} of {Attempts}: the address {Ip} failed after {Milliseconds} ms (socket error {SocketError})",
-            attempt, Attempts, ip, (long)took.TotalMilliseconds, (failure as SocketException)?.SocketErrorCode.ToString() ?? "none");
     }
 
     // The mail has gone, so a failure to close the connection is only logged.
