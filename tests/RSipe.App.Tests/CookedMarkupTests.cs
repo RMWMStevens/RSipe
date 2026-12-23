@@ -1,0 +1,110 @@
+using RSipe.App.Tests.Support;
+
+namespace RSipe.App.Tests;
+
+/// <summary>
+/// Checks on the Cooked button's markup (docs/features/cooked-meals.md). The client has no component tests, so the
+/// markup is read as text. How it behaves in a browser is checked on a running app.
+/// </summary>
+public sealed class CookedMarkupTests
+{
+    private static readonly string Client = Path.Combine(Repository.Root(), "src", "RSipe.Client");
+
+    private static string Text(params string[] path) => File.ReadAllText(Path.Combine([Client, .. path])).ReplaceLineEndings("\n");
+
+    [Fact]
+    public void RecipePage_CookedIsBesideStart_AlsoWithoutSteps()
+    {
+        var page = Text("Pages", "RecipePage.razor");
+
+        var actions = page.IndexOf("<div class=\"cook-actions\">", StringComparison.Ordinal);
+        var start = page.IndexOf("cook-start", StringComparison.Ordinal);
+        var cooked = page.IndexOf("<CookedButton", StringComparison.Ordinal);
+        Assert.True(actions > 0 && start > actions && cooked > start);
+
+        // The steps guard holds Start only: a recipe without steps has the Cooked button too.
+        var guard = page.IndexOf("@if (_steps is { Count: > 0 })", StringComparison.Ordinal);
+        var guardEnd = page.IndexOf("\n                }", guard, StringComparison.Ordinal);
+        var body = page[guard..guardEnd];
+        Assert.Contains("cook-start", body, StringComparison.Ordinal);
+        Assert.DoesNotContain("CookedButton", body, StringComparison.Ordinal);
+
+        // A recipe only on this device has no server row to mark.
+        Assert.Contains("@if (recipe.Id > 0)", page, StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public void CookingMode_CookedIsTheBlueButton_FinishTheGreyOne_AndASaveFinishesToo()
+    {
+        var nav = Text("Components", "CookingNav.razor");
+        var end = nav[nav.IndexOf("default:", StringComparison.Ordinal)..];
+
+        Assert.Contains("class=\"button button-outline\" @onclick=\"OnFinish\"", end, StringComparison.Ordinal);
+        Assert.Contains("<CookedButton", end, StringComparison.Ordinal);
+        Assert.Contains("Primary", end, StringComparison.Ordinal);
+
+        var page = Text("Pages", "CookingPage.razor");
+        Assert.Contains("private void CookedSaved(CookedSaved saved) => Finish();", page, StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public void WeekRow_TheMarkWhenMarked_TheButtonOnACookingDayOfTheLast7()
+    {
+        var row = Text("Components", "WeekMealRow.razor");
+
+        Assert.Contains("@if (meal.Cooked)", row, StringComparison.Ordinal);
+        Assert.Contains("class=\"cooked-mark\"", row, StringComparison.Ordinal);
+        Assert.Contains("CookedRules.PickDays", row, StringComparison.Ordinal);
+        Assert.Contains("Day=\"@meal.Day\"", row, StringComparison.Ordinal);
+        // The plan's people: the group of the meal, or only the member for an own plan.
+        Assert.Contains("meal.GroupId is { } group ? EatingPick.Group(group) : EatingPick.OnlyMe", row, StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public void Sheet_WhoAteAndTheDayOfTheLast7_WithTheReasonWhenNobodyIsTicked()
+    {
+        var button = Text("Components", "CookedButton.razor");
+
+        Assert.Contains("@Words[\"WhoAte\"]", button, StringComparison.Ordinal);
+        Assert.Contains("Enumerable.Range(0, CookedRules.PickDays)", button, StringComparison.Ordinal);
+        Assert.Contains("@Words[\"KeptLine\"]", button, StringComparison.Ordinal);
+        // A person whose switch is off is named, not offered as a box.
+        Assert.Contains("@Words[\"NotKept\", person.Name]", button, StringComparison.Ordinal);
+        // Nobody ticked: Save is off and says why.
+        Assert.Contains("_ticked.Count == 0", button, StringComparison.Ordinal);
+        Assert.Contains("@Words[\"NoneTicked\"]", button, StringComparison.Ordinal);
+        Assert.Contains("aria-describedby=\"@SaveOffNote\"", button, StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public void Save_SaysForHowManyPeople_WithUndoForTheRowsItAdded()
+    {
+        var button = Text("Components", "CookedButton.razor");
+
+        Assert.Contains("Words[\"SaidSavedMany\", saved.Marked]", button, StringComparison.Ordinal);
+        Assert.Contains("if (saved.Added.Count > 0)", button, StringComparison.Ordinal);
+        Assert.Contains("Button = Text[\"Undo\"], Pressed = () => _ = UndoAsync(saved.Added)", button, StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public void Offline_TheButtonAndSaveAreOffWithTheReason()
+    {
+        var button = Text("Components", "CookedButton.razor");
+
+        Assert.Contains("aria-disabled=\"@(Api.IsUnreachable ? \"true\" : null)\"", button, StringComparison.Ordinal);
+        Assert.Contains("@Text[\"NeedsConnection\"]", button, StringComparison.Ordinal);
+        Assert.Contains("if (Api.IsUnreachable)\n            return;", button, StringComparison.Ordinal);
+        Assert.Contains("if (SaveOff)\n            return;", button, StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public void FoodRulesPage_TheRememberSwitch_SavesWithTheRules()
+    {
+        var page = Text("Pages", "FoodRulesPage.razor");
+
+        Assert.Contains("@Cooked[\"RememberLabel\"]", page, StringComparison.Ordinal);
+        Assert.Contains("@Cooked[\"RememberHelp\"]", page, StringComparison.Ordinal);
+        Assert.Contains("_remember = rules.RememberWhatIAte;", page, StringComparison.Ordinal);
+        Assert.Contains("_share, _remember));", page, StringComparison.Ordinal);
+    }
+}

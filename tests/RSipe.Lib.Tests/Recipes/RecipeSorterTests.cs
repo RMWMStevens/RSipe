@@ -147,6 +147,75 @@ public sealed class RecipeSorterTests
         Assert.Equal([5, 2, 4, 3, 1], Ids(RecipeSorter.Order(recipes, RecipeSortBy.Suggested)));
     }
 
+    // The day "Suggested" counts the last 4 weeks from, and the days the recipes were last eaten.
+    private static readonly DateOnly Today = new(2026, 12, 8);
+
+    private static RecipeSummary Eaten(int id, int daysAgo) =>
+        Recipe(id, $"R{id}", minutesOld: id) with { LastDayEaten = Today.AddDays(-daysAgo) };
+
+    [Fact]
+    public void Suggested_HadInTheLast4Weeks_GoesToTheBottom()
+    {
+        RecipeSummary[] recipes =
+        [
+            Eaten(1, 10) with { RatingAverage = 5.0 }, // had it lately, but the best rated
+            Eaten(2, 40),
+            Recipe(3, "R3", minutesOld: 3), // never had
+        ];
+
+        // 3 (never) and 2 (40 days ago) above 1 (10 days ago), whatever the rating.
+        Assert.Equal([3, 2, 1], Ids(RecipeSorter.Order(recipes, RecipeSortBy.Suggested, today: Today)));
+    }
+
+    [Fact]
+    public void Suggested_The4WeeksBoundary_AnExacly28DaysOldMealStillCountsAsLately()
+    {
+        RecipeSummary[] recipes = [Eaten(1, 28), Eaten(2, 29)];
+
+        // 28 days ago is still inside the last 4 weeks, so it goes to the bottom; 29 days ago is not.
+        Assert.Equal([2, 1], Ids(RecipeSorter.Order(recipes, RecipeSortBy.Suggested, today: Today)));
+    }
+
+    [Fact]
+    public void Suggested_NotLately_NeverHadFirst_ThenLongestAgo()
+    {
+        RecipeSummary[] recipes =
+        [
+            Eaten(1, 40),
+            Eaten(2, 100),
+            Recipe(3, "R3", minutesOld: 3), // never had
+        ];
+
+        // All outside the last 4 weeks and equal otherwise: never had first, then the longest ago.
+        Assert.Equal([3, 2, 1], Ids(RecipeSorter.Order(recipes, RecipeSortBy.Suggested, today: Today)));
+    }
+
+    [Fact]
+    public void Suggested_TheCookedKeysComeBeforeTheDislikes()
+    {
+        RecipeSummary[] recipes =
+        [
+            Eaten(1, 10) with { Dislikes = 0, RatingAverage = 5.0 }, // lately, no dislikes, best rated
+            Eaten(2, 40) with { Dislikes = 3 }, // not lately, but disliked
+        ];
+
+        // The 4-week key decides before the dislikes and the rating do.
+        Assert.Equal([2, 1], Ids(RecipeSorter.Order(recipes, RecipeSortBy.Suggested, today: Today)));
+    }
+
+    [Fact]
+    public void Suggested_WithoutAToday_NothingCountsAsLately()
+    {
+        RecipeSummary[] recipes =
+        [
+            Eaten(1, 10) with { Dislikes = 0, RatingAverage = 5.0 },
+            Eaten(2, 40) with { Dislikes = 3 },
+        ];
+
+        // No today (a list without the server's answer): the 4-week key is out, so the dislikes and rating decide as before.
+        Assert.Equal([1, 2], Ids(RecipeSorter.Order(recipes, RecipeSortBy.Suggested)));
+    }
+
     [Theory]
     [InlineData(RecipeSortBy.Recent)]
     [InlineData(RecipeSortBy.Newest)]
