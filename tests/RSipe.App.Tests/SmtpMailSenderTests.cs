@@ -45,7 +45,7 @@ public sealed class SmtpMailSenderTests
         Assert.Equal([V6A, V4A], script.ConnectCalls);
         Assert.Equal(["lookup", "connect", "connect", "tls", "login", "send", "disconnect"], script.Calls);
         Assert.Contains(logs.Lines, line => line.Contains("Warning", StringComparison.Ordinal) && line.Contains($"the address {V6A} did not answer within", StringComparison.Ordinal));
-        Assert.Contains(logs.Lines, line => line.Contains("Mail sent on attempt 1 of 2", StringComparison.Ordinal) && line.Contains($"connect to {V4A} in", StringComparison.Ordinal) && line.Contains("TLS and greeting", StringComparison.Ordinal));
+        Assert.Contains(logs.Lines, line => line.Contains("Mail sent on attempt 1 of 2", StringComparison.Ordinal) && line.Contains("lookup", StringComparison.Ordinal) && line.Contains($"connect to {V4A} in", StringComparison.Ordinal) && line.Contains("TLS and greeting", StringComparison.Ordinal));
         Assert.DoesNotContain(logs.Lines, line => line.Contains("mia", StringComparison.OrdinalIgnoreCase));
     }
 
