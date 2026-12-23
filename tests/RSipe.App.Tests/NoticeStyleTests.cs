@@ -51,8 +51,8 @@ public sealed partial class NoticeStyleTests
     [Fact]
     public void OnlyTheInkBlocks_SetTheNoticeFill()
     {
-        // No rule in either stylesheet that names one of the three classes sets --fill but the two Ink blocks,
-        // so Calm and every other look keep the palette's fill.
+        // No rule in either stylesheet that names one of the three classes sets --fill, except the two Ink
+        // blocks; Calm and every other look keep the palette's fill.
         var rules = NoticeClassRule().Matches(CssPalette.WithoutComments(AppCss))
             .Concat(NoticeClassRule().Matches(CssPalette.WithoutComments(NoticesCss)))
             .Where(match => FillSetting().IsMatch(match.Groups["body"].Value))
