@@ -311,11 +311,20 @@ public sealed class RecipeCopiesTests : RecipeCopiesBase
         ServerHolds((1, 3));
         _account.SignedIn(new Me(7, "Ann", "ann@example.com", UserRole.Member));
         await _copies.SyncAsync();
+        // Off the start screen the page open queues no background keep, so no write is in flight at the switch below.
+        _list.Update([]);
         await _copies.GetAsync(1);
 
         _account.SignedIn(new Me(7, "Ann", "ann@example.com", UserRole.Member));
         Assert.NotNull(await _store.GetAsync(1));
+        var calls = _backend.Calls;
         _account.SignedIn(new Me(8, "Bas", "bas@example.com", UserRole.Member));
+
+        // The clear runs in the background; wait for its backend call before reading the store.
+        for (var wait = 0; wait < 200 && _backend.Calls == calls; wait++)
+        {
+            await Task.Delay(10, TestContext.Current.CancellationToken);
+        }
 
         Assert.Null(await _store.GetAsync(1));
         Assert.Null(_copies.Remembered(1));

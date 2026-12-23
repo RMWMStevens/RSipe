@@ -57,14 +57,20 @@ public sealed class RecipeCopyStore(IRecipeCopyBackend backend, ILogger<RecipeCo
     public bool PhotosBroken { get; private set; }
 
     /// <summary>
-    /// Grows each time the copies are cleared. A job that reads it before it starts, and gives it back to <see cref="PutAsync"/>,
-    /// writes nothing when the member signed out meanwhile, so the next member never gets a copy of the last one's.
+    /// Grows each time the copies are cleared, at once when the clear starts. A job that reads it before it starts, and gives it
+    /// back to <see cref="PutAsync"/>, writes nothing when the member signed out meanwhile: the check and the write hold the
+    /// gate against the clear, so the write lands before the clear's delete or is refused by the check. So the next member never
+    /// gets a copy of the last one's.
     /// </summary>
     public int Epoch { get; private set; }
 
     // The highest version written per recipe since the app started. Fetches and saves can answer out of order. Kept in memory
     // only: after a restored server backup the versions are lower, and the copies must follow the server again.
     private readonly Dictionary<int, int> _newest = [];
+
+    // Serializes the writes against a clear: a write that read the epoch before the clear either lands before the clear's
+    // delete or is refused by its check inside the gate, so no write lands after it.
+    private readonly SemaphoreSlim _gate = new(1, 1);
 
     /// <summary>The kept copies by recipe id. Empty when none are kept, or when the browser refuses.</summary>
     public async Task<IReadOnlyDictionary<int, RecipeCopyInfo>> ListAsync()
@@ -122,18 +128,26 @@ public sealed class RecipeCopyStore(IRecipeCopyBackend backend, ILogger<RecipeCo
     /// </summary>
     public async Task PutAsync(RecipeDetails recipe, int epoch)
     {
-        if (epoch != Epoch || _newest.GetValueOrDefault(recipe.Id) > recipe.Version)
+        await _gate.WaitAsync();
+        try
         {
-            return;
-        }
+            if (epoch != Epoch || _newest.GetValueOrDefault(recipe.Id) > recipe.Version)
+            {
+                return;
+            }
 
-        _newest[recipe.Id] = recipe.Version;
-        var json = JsonSerializer.Serialize(recipe, RSipeJsonContext.Default.RecipeDetails);
-        await TryAsync(async () =>
+            _newest[recipe.Id] = recipe.Version;
+            var json = JsonSerializer.Serialize(recipe, RSipeJsonContext.Default.RecipeDetails);
+            await TryAsync(async () =>
+            {
+                await backend.PutAsync(recipe.Id, recipe.Version, recipe.Translated is not null, Format, recipe.DishPhoto?.Name ?? "", recipe.BoxPhoto?.Name ?? "", recipe.ContentStamp, PersonalNoteRules.Stamp(recipe.Notes), json);
+                return true;
+            });
+        }
+        finally
         {
-            await backend.PutAsync(recipe.Id, recipe.Version, recipe.Translated is not null, Format, recipe.DishPhoto?.Name ?? "", recipe.BoxPhoto?.Name ?? "", recipe.ContentStamp, PersonalNoteRules.Stamp(recipe.Notes), json);
-            return true;
-        });
+            _gate.Release();
+        }
     }
 
     /// <summary>The paths of the kept photos. Empty when none are kept, or when the browser refuses.</summary>
@@ -153,14 +167,25 @@ public sealed class RecipeCopyStore(IRecipeCopyBackend backend, ILogger<RecipeCo
         if (epoch != Epoch)
             return PhotoKeep.Stop;
 
-        // Status 0 is also what a call that was not made gives.
-        return await TryAsync(() => backend.KeepPhotoAsync(path), photos: true) switch
+        await _gate.WaitAsync();
+        try
         {
-            200 => epoch == Epoch ? PhotoKeep.Kept : PhotoKeep.Stop,
-            404 => PhotoKeep.Gone,
-            401 => PhotoKeep.SignedOut,
-            _ => PhotoKeep.Stop,
-        };
+            if (epoch != Epoch)
+                return PhotoKeep.Stop;
+
+            // Status 0 is also what a call that was not made gives.
+            return await TryAsync(() => backend.KeepPhotoAsync(path), photos: true) switch
+            {
+                200 => epoch == Epoch ? PhotoKeep.Kept : PhotoKeep.Stop,
+                404 => PhotoKeep.Gone,
+                401 => PhotoKeep.SignedOut,
+                _ => PhotoKeep.Stop,
+            };
+        }
+        finally
+        {
+            _gate.Release();
+        }
     }
 
     public async Task RemovePhotoAsync(string path) =>
@@ -184,25 +209,35 @@ public sealed class RecipeCopyStore(IRecipeCopyBackend backend, ILogger<RecipeCo
     /// </summary>
     public async Task ClearAsync()
     {
+        // Outside the gate, so a write that starts now is refused at once and a photo call in flight stops.
         Epoch++;
-        _newest.Clear();
-        // The photos first: a photo that is on its way goes into the cache that this deletes.
-        try
-        {
-            await backend.ClearPhotosAsync();
-        }
-        catch (Exception exception)
-        {
-            BreakPhotos(exception);
-        }
 
+        await _gate.WaitAsync();
         try
         {
-            await backend.ClearAsync();
+            _newest.Clear();
+            // The photos first: a photo that is on its way goes into the cache that this deletes.
+            try
+            {
+                await backend.ClearPhotosAsync();
+            }
+            catch (Exception exception)
+            {
+                BreakPhotos(exception);
+            }
+
+            try
+            {
+                await backend.ClearAsync();
+            }
+            catch (Exception exception)
+            {
+                Break(exception);
+            }
         }
-        catch (Exception exception)
+        finally
         {
-            Break(exception);
+            _gate.Release();
         }
     }
 

@@ -135,7 +135,7 @@ public sealed class AccountStore(
             device.Clear();
             ingredients.Clear();
             memory.Clear();
-            // Not awaited: the copies refuse a write from before this call at once (RecipeCopyStore.Epoch).
+            // Not awaited: the store's gate orders the clear against the writes in flight, and its epoch check refuses the rest.
             _ = copies.ClearAsync();
         }
 

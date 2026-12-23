@@ -70,7 +70,7 @@ The old record keeps its text. A record that only builds on another has no mark.
 | [20261214-docs-and-decision-records.md](20261214-docs-and-decision-records.md) | Size limits for docs pages and decision records, the sweep of the project notes |
 | [20261214-groups.md](20261214-groups.md) | Groups: their recipes, who changes them, invites, offline copies, food rules, sharing, the default group, who's eating, Save buttons, invitation notices |
 | [20261214-long-press.md](20261214-long-press.md) | A long press: only recipe text selects, no tap box, no browser menu; the source link |
-| [20261214-offline-recipes.md](20261214-offline-recipes.md) | Offline recipes: what the device keeps, and the photos |
+| [20261214-offline-recipes.md](20261214-offline-recipes.md) | Offline recipes: what the device keeps, the photos, and the clear at a member switch |
 | [20261214-translations.md](20261214-translations.md) | Recipe translations: service and model, when a reader sees it, corrections, what is translated, Flash preview, PR split, unit words, the check and fix call |
 | [20261215-barcode-scan.md](20261215-barcode-scan.md) | Barcode scan: what a scan does, the ingredients, the reader on devices without one, the shared cooking time, the allergens of Open Food Facts |
 | [20261215-loading.md](20261215-loading.md) | Loading: waiting pages, import wait, ingredient list |

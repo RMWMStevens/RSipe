@@ -180,9 +180,13 @@ public sealed class RecipeCopyPhotosTests : RecipeCopiesBase
     {
         ServerHoldsPhotos(1, "dish1");
         ServerHoldsPhotos(2, "dish2");
-        _backend.OnPhotoCall = () => _store.ClearAsync().GetAwaiter().GetResult();
+        // The clear queues behind the photo call in flight on the store's gate: capture it and await it after the sync,
+        // not inside the callback, where blocking would deadlock.
+        Task clear = Task.CompletedTask;
+        _backend.OnPhotoCall = () => clear = _store.ClearAsync();
 
         await _copies.SyncAsync();
+        await clear;
 
         Assert.Single(_backend.PhotoCalls);
         Assert.Empty(_backend.Photos);

@@ -1,6 +1,6 @@
 # Offline recipes
 
-Source: the features "My recipes, Find recipes and offline recipes", "Seen nearby: server, photos and telemetry" and "Seen nearby: client and app code tidy", 2026-12-14. Only Roel's decisions are here.
+Source: the features "My recipes, Find recipes and offline recipes", "Seen nearby: server, photos and telemetry" and "Seen nearby: client and app code tidy", 2026-12-14 (records 1 to 7), and the change stage of "Shared recipe page: soft tiles and chips", 2026-12-23 (record 8, from the autopilot question). Only Roel's decisions are here.
 
 ## 1. Does the device keep the recipes for use without a connection?
 
@@ -80,3 +80,13 @@ Source: the features "My recipes, Find recipes and offline recipes", "Seen nearb
 - Design it first: a row in Bugs and changes.
 
 **Why:** a signed-out member's recipes must not stay on the device. **Undo:** easy: one call in `RecipeCopies`.
+
+## 8. Can a copy write that was in flight when the member switched land after the clear?
+
+**Decision:** no: the copy and photo writes and the clear take the store's gate, so a write lands before the clear's delete or is refused by its epoch check (Roel, 2026-12-23, from the autopilot question).
+
+**Alternatives**
+- **Gate the writes against the clear (chosen):** a lock in `RecipeCopyStore` orders them; the member-switch test waits for the clear and opens the page off the start screen, so no keep is in flight.
+- Fix only the test: no background keep in flight at the switch. The race stays in the app: the next member can see the previous member's recipes, which hold notes.
+
+**Why:** the member-switch test failed 3 of 10 full check runs; a write in flight during the switch can land after the clear. **Undo:** easy: drop the gate.
