@@ -229,9 +229,13 @@ public static class RecipeEndpoints
             : Refuse(outcome, errors, id, "save rating", loggers);
     }
 
-    private static async Task<JsonHttpResult<RecipeRatingsView?>> DeleteRatingAsync(
-        int id, HttpContext context, RecipeRatingOrchestrator ratings, CancellationToken cancellationToken) =>
-        TypedResults.Json(await ratings.DeleteAsync(id, Members.Id(context.User), cancellationToken), RSipeJsonContext.Default.RecipeRatingsView);
+    // 204 when no rating is left: an answer without a body, which the client reads as Ok with no ratings.
+    private static async Task<IResult> DeleteRatingAsync(
+        int id, HttpContext context, RecipeRatingOrchestrator ratings, CancellationToken cancellationToken)
+    {
+        var read = await ratings.DeleteAsync(id, Members.Id(context.User), cancellationToken);
+        return read is null ? TypedResults.NoContent() : TypedResults.Json(read, RSipeJsonContext.Default.RecipeRatingsView);
+    }
 
     private static async Task<JsonHttpResult<IngredientName[]>> ListIngredientsAsync(
         HttpContext context, RecipeOrchestrator recipes, CancellationToken cancellationToken) =>

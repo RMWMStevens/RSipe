@@ -244,6 +244,18 @@ public sealed class RecipeRatingApiTests : IAsyncLifetime
     }
 
     [Fact]
+    public async Task Delete_TheLastRating_AnswersNoContent()
+    {
+        await SaveAsync(_mia, 5);
+
+        var response = await _mia.DeleteAsync(RecipePaths.Rating(_recipe), Token);
+
+        Assert.Equal(HttpStatusCode.NoContent, response.StatusCode);
+        Assert.Empty(await StoredAsync());
+        Assert.Null(await RatingsAsync(_mia));
+    }
+
+    [Fact]
     public async Task ADraft_AndARecipeThatIsNotThere_TakeNoRating_AndSendNoRatings()
     {
         var draft = await _app.AddPlainRecipeAsync(_miaId, "Mia draft", published: false);
