@@ -223,7 +223,7 @@ else
 
             <section class="recipe-section print-ingredients" aria-labelledby="ingredients-title">
                 <h2 id="ingredients-title">@Text["IngredientsTitle"]</h2>
-                <RecipeServings @key="recipe.Id" Recipe="recipe"Servings="_servings" ServingsChanged="SetServings" />
+                <RecipeServings @key="recipe.Id" Recipe="recipe" Servings="_servings" ServingsChanged="SetServings" />
                 <RecipeIngredientList Recipe="recipe" Applied="_applied" Report="_report" Servings="_servings" Lang="@TextLang" />
             </section>
         </div>
