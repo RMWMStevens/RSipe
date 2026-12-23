@@ -103,7 +103,7 @@ public sealed class RecipeHistoryClientTests
     // Another recipe, or the history opened by its address.
     [InlineData("http://localhost/app/recipes/31", "push recipes/3")]
     [InlineData(null, "push recipes/3")]
-    public void HistoryBack_GivenTheEntryBefore_GoesBackToTheRecipeAsItWas(string? previous, string expected)
+    public void BackOrToAnyQuery_GivenTheEntryBefore_GoesBackToTheRecipeOrPushesIt(string? previous, string expected)
     {
         var moves = new List<string>();
 
