@@ -49,7 +49,7 @@ public sealed class ShareStyleTests(AppFactory factory) : IClassFixture<AppFacto
     [Fact]
     public async Task ScreenRules_TilesAndChipsHaveNoEdge()
     {
-        var rules = CssPalette.RulesInMedia(await GetAsync("/css/share.css"), "screen");
+        var rules = CssPalette.ScreenRules(await GetAsync("/css/share.css"));
 
         var tiles = rules.Where(rule => rule.Selector == ".tiles").ToList();
         Assert.NotEmpty(tiles);
