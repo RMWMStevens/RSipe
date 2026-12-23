@@ -129,6 +129,12 @@ public partial class RecipePage
 
     private string? VariationLang => RecipeText.VariationLang(_source, _recipe, _variation);
 
+    // The "Shown as" line under the picker. A contributed variation credits its maker, as plain text in the second
+    // placeholder, so the name keeps its own language span; an author's variation keeps the plain line.
+    private string ShownAsSentence => _variation < 0 && (_source ?? _recipe)?.ContributedVariations.FirstOrDefault(contributed => contributed.Number == _variation) is { } contributed
+        ? Food["ShownAsBy", NameInSentence.Mark, RecipeText.Author(Text, contributed.CreatorName)]
+        : Food["ShownAs", NameInSentence.Mark];
+
     // A recipe opened earlier in this session shows complete in the first render; the server is asked after it (LoadAsync).
     // The memory is empty when the app starts on this page, so a start shows nothing from it (docs/fast-start.md).
     protected override void OnInitialized()

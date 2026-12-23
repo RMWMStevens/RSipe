@@ -29,10 +29,72 @@ public sealed class FitVariationTests
     }
 
     [Fact]
-    public void Pick_ContributedVariationThatFits_IsNotPickedOnItsOwn()
+    public void Pick_AContributedVariationThatFits_IsPickedWhenNoAuthorsVariationFits()
     {
         var contributed = new ContributedVariation(7, "Bo", false, false, false, Vegan, []);
         var recipe = Recipe(Spicy) with { ContributedVariations = [contributed] };
+
+        Assert.Equal(-7, FitVariation.Pick(Rules(diet: DietLevel.Vegan), recipe, "en"));
+    }
+
+    [Fact]
+    public void Pick_ANAuthorsVariationThatFits_GoesBeforeAContributedOneThatLeavesFewerLines()
+    {
+        // The author's Vegan swaps only the chicken, so the butter stays avoided; the contributed one leaves no line.
+        var half = Variation("Vegan", VariationCode.Vegan, [Replace(2, Rice)]);
+        var contributed = new ContributedVariation(7, "Bo", false, false, false, Vegan, []);
+        var recipe = Recipe(half) with { ContributedVariations = [contributed] };
+
+        Assert.Equal(1, FitVariation.Pick(Rules(diet: DietLevel.Vegan), recipe, "en"));
+    }
+
+    [Fact]
+    public void Pick_AContributedVariationWithAnotherCode_IsNotPicked_EvenWhenItFixesTheLine()
+    {
+        var contributed = new ContributedVariation(7, "Bo", false, false, false, Spicy, []);
+        var recipe = Recipe() with { ContributedVariations = [contributed] };
+
+        Assert.Equal(0, FitVariation.Pick(Rules(diet: DietLevel.Vegan), recipe, "en"));
+    }
+
+    [Fact]
+    public void Pick_TheMembersOwnContributedVariation_OpensBeforeOnesTheServerSentFirst()
+    {
+        // The server sent the other member's variation first (better rated); the member's own opens all the same.
+        var other = new ContributedVariation(7, "Bo", false, false, false, Vegan, []);
+        var own = new ContributedVariation(8, "Cy", true, true, false, Vegan, []);
+        var recipe = Recipe(Spicy) with { ContributedVariations = [other, own] };
+
+        Assert.Equal(-8, FitVariation.Pick(Rules(diet: DietLevel.Vegan), recipe, "en"));
+    }
+
+    [Fact]
+    public void Pick_TheMembersOwnContributedVariationThatDoesNotFit_LeavesTheNextOne()
+    {
+        // The own one has the right code but swaps the rice for rice, so no line is left out less.
+        var own = new ContributedVariation(8, "Cy", true, true, false, Variation("Vegan", VariationCode.Vegan, [Replace(0, Rice)]), []);
+        var other = new ContributedVariation(7, "Bo", false, false, false, Vegan, []);
+        var recipe = Recipe(Spicy) with { ContributedVariations = [other, own] };
+
+        Assert.Equal(-7, FitVariation.Pick(Rules(diet: DietLevel.Vegan), recipe, "en"));
+    }
+
+    [Fact]
+    public void Pick_TwoOfTheMembersOwnContributedVariations_TheFirstInTheServersOrderOpens()
+    {
+        var first = new ContributedVariation(8, "Cy", true, true, false, Vegan, []);
+        var second = new ContributedVariation(9, "Cy", true, true, false, Vegan, []);
+        var recipe = Recipe(Spicy) with { ContributedVariations = [first, second] };
+
+        Assert.Equal(-8, FitVariation.Pick(Rules(diet: DietLevel.Vegan), recipe, "en"));
+    }
+
+    [Fact]
+    public void Pick_AContributedVariationThatNeedsAnUpdate_NeverOpensOnItsOwn()
+    {
+        // Its maker, the recipe's author and the admin still see it in the picker, but it never opens by itself.
+        var marked = new ContributedVariation(7, "Bo", true, true, true, Vegan, []);
+        var recipe = Recipe(Spicy) with { ContributedVariations = [marked] };
 
         Assert.Equal(0, FitVariation.Pick(Rules(diet: DietLevel.Vegan), recipe, "en"));
     }
