@@ -42,7 +42,7 @@ The old record keeps its text. A record that only builds on another has no mark.
 | [20261207-install-page.md](20261207-install-page.md) | The install page: what it shows, colours, iPad steps, device test, the app's install banner |
 | [20261207-code-standards-and-tests.md](20261207-code-standards-and-tests.md) | Code standards, code comments, the tests' database and files |
 | [20261207-language.md](20261207-language.md) | Dutch and English, the Settings page, the language of a recipe |
-| [20261207-logging-and-monitoring.md](20261207-logging-and-monitoring.md) | Logs, traces, alerts, share codes in Apache's log |
+| [20261207-logging-and-monitoring.md](20261207-logging-and-monitoring.md) | Logs, traces, alerts, OpenObserve's ports, share codes in Apache's log |
 | [20261207-recipes.md](20261207-recipes.md) | Recipes and ingredients, the editor, the start screen |
 | [20261207-start-speed.md](20261207-start-speed.md) | The download budget, partial AOT and its start list, the start animation, keeping Blazor, the start-time check |
 | [20261208-cooking-mode.md](20261208-cooking-mode.md) | Cooking mode, full screen and swipe |

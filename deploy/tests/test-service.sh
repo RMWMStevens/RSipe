@@ -41,6 +41,8 @@ cleanup() {
     done
     sudo systemctl daemon-reload
     sudo rm -rf -- "$SETTINGS" "$OO_SETTINGS"
+    # The stand-in and the data folder systemd made for it.
+    sudo rm -rf -- /usr/local/bin/openobserve /var/lib/openobserve /var/lib/private/openobserve
     sudo gpasswd -d www-data "$APP_USER" > /dev/null 2>&1 || true
     sudo userdel -r "$APP_USER" > /dev/null 2>&1 || true
 }
@@ -87,6 +89,9 @@ property() {
 # folder: the runner's /etc/skel is large, and copying it takes long.
 sudo useradd --no-create-home --home-dir "/home/${APP_USER}" "$APP_USER"
 sudo install -d -o "$APP_USER" -g "$APP_USER" -m 750 "/home/${APP_USER}"
+# The runner's /home has a default ACL: the new folders would inherit it, and then Linux ignores the
+# umask of the units.
+sudo setfacl -b -k "/home/${APP_USER}"
 sudo usermod -aG "$APP_USER" www-data
 sudo -u "$APP_USER" mkdir -m 700 "$APP" "${APP}/current" "${APP}/data" "${APP}/backups" "${APP}/staging"
 for dir in current staging; do
@@ -106,9 +111,6 @@ start "$MIGRATE_SERVICE"
 check "the migration unit made the database" \
     "$(sudo sqlite3 "${APP}/data/rsipe.db" "SELECT count(*) > 0 FROM __EFMigrationsHistory;")" 1
 check "the migration unit keeps the group out of the database" "$(sudo stat -c %a "${APP}/data/rsipe.db")" 600
-echo "umask of the unit: $(property "$MIGRATE_SERVICE" UMask)"
-sudo ls -la "${APP}/data"
-if command -v getfacl > /dev/null; then sudo getfacl "/home/${APP_USER}" "${APP}/data"; fi
 check "migration: at most 768 MB" "$(property "$MIGRATE_SERVICE" MemoryMax)" 805306368
 check "migration: no swap" "$(property "$MIGRATE_SERVICE" MemorySwapMax)" 0
 check "migration: at most 2 cores" "$(property "$MIGRATE_SERVICE" CPUQuotaPerSecUSec)" 2s

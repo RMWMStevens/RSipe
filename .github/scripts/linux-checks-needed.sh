@@ -1,7 +1,8 @@
 #!/usr/bin/env bash
 #
-# Says whether ci.yml runs shellcheck and the tests of deploy/. They test only deploy/ and .github/,
-# so a push skips them when both are the same as in the last green run of ci.yml on main. Not the
+# Says whether ci.yml runs shellcheck and the tests of deploy/. What they check is set in
+# deploy/ and .github/ (test-service.sh also runs the release), so a push skips them when both are
+# the same as in the last green run of ci.yml on main. Not the
 # push before: a run that failed or never started tested nothing. A full run (FULL_RUN=true), a run
 # by hand and a pull request always run them, and so does a push when that run cannot be found or
 # compared.

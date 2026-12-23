@@ -13,8 +13,8 @@ public sealed class RecipeSizeClientTests
 {
     private const string TooBigEnglish = "This recipe is too long to save. Shorten a step, the description or a variation, or remove one.";
 
-    // Apache answers a body over its limit with an HTML page, not with the app's problem details.
-    private const string ApacheBody = "<!DOCTYPE HTML><html><head><title>413 Request Entity Too Large</title></head><body><h1>Request Entity Too Large</h1></body></html>";
+    // Apache answers a body over its limit with plain text, not with the app's problem details.
+    private const string ApacheBody = "Request body too large";
 
     private static RecipeApi Api(HttpStatusCode status, string body, string mediaType)
     {
@@ -23,7 +23,7 @@ public sealed class RecipeSizeClientTests
     }
 
     [Theory]
-    [InlineData(ApacheBody, "text/html")]
+    [InlineData(ApacheBody, "text/plain")]
     [InlineData("""{"type":"https://tools.ietf.org/html/rfc9110#section-15.5.14","title":"Request Entity Too Large","status":413}""", "application/problem+json")]
     public async Task Save_A413FromApacheOrFromTheApp_IsTooLarge(string body, string mediaType)
     {

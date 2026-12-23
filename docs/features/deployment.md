@@ -54,7 +54,7 @@ A client PR whose local size comes out above 3143 KiB also gets a `build` run on
 
 | The PR changes | Run on the branch | Command |
 |---|---|---|
-| `deploy/` (its shell scripts, Apache file and tests), with no change in a unit, `test-service.sh`, `src/RSipe.DAL` or `.github/` (other changes are checked on the PC) | `linux`: `shellcheck` and the tests of `deploy/`, nothing .NET (about 1 billed minute) | `gh workflow run ci.yml --ref <branch> -f checks=linux` |
+| `deploy/` (its shell scripts, Apache file and tests), with no change in a unit, `test-service.sh`, `src/RSipe.DAL` or `.github/` (other changes are checked on the PC) | `linux`: `shellcheck` and the tests of `deploy/` but `test-service.sh`, nothing .NET (about 1 billed minute) | `gh workflow run ci.yml --ref <branch> -f checks=linux` |
 | a migration or model in `src/RSipe.DAL`, a unit in `deploy/` or `test-service.sh` | `build`: the migration bundle and the service test need the build | `gh workflow run ci.yml --ref <branch>` |
 | `.github/` (workflows or scripts, `.github/scripts/*.sh` too: the `linux` run does not run all their tests) | `build` | same |
 | the format, solution build or test step of `ci.yml` | `full`: no other run has them | `gh workflow run ci.yml --ref <branch> -f checks=full` |
@@ -118,7 +118,7 @@ The database file, `~/app/data/rsipe.db`, sits outside the releases. A rollback 
 ## Around the app
 
 - The app runs as the systemd service `rsipe-com` on Ubuntu's ASP.NET Core 10 runtime. It listens on the socket file `/run/rsipe-com/app.sock` and on no port; only the app's user and Apache can use it. Its sandbox can write only to `~/app/data`, and sees neither the database copies in `~/app/backups` nor `~/.ssh` ([record 16 of Hosting](../decisions/20261206-hosting.md#16-how-far-is-the-apps-service-closed-off)).
-- The service and the migrate service each get at most 768 MB of memory, no swap, 2 of the server's 4 cores and 256 processes and threads ([Hosting](../decisions/20261206-hosting.md)).
+- The service and the migrate service each get at most 768 MB of memory, no swap, 2 of the server's 4 cores and 256 processes and threads ([record 19](../decisions/20261206-hosting.md#19-how-much-of-the-processor-may-the-app-use) and [record 20 of Hosting](../decisions/20261206-hosting.md#20-how-much-memory-may-the-app-use)).
 - The unit reads `/etc/rsipe-com/app.env` (root only) when it exists: the place for settings that never go in git. [Logging](logging.md#settings-on-the-server) uses it for OpenObserve's ingestion token (`OTEL_EXPORTER_OTLP_HEADERS`). The [login](login.md#settings) uses it for `Mail__Password` and the other `Mail__*` settings, `Login__AdminEmail` and `Login__AdminName`. [Translations](translations-details.md#the-provider) and [photo import](photo-import-reader.md#settings) use it for `Mistral__ApiKey`: with no key, the app runs, shows the originals and has no AI import.
 - Apache passes rsipe.com on to it (`deploy/rsipe-com-ssl.conf`), behind Cloudflare, and answers [only Cloudflare](only-cloudflare.md). When the app is down, Apache serves `deploy/rsipe-fallback.html` (R10), a page installed by hand ([Connection](connection.md#on-the-server)).
 - OpenObserve runs next to it as the systemd service `openobserve` (`deploy/openobserve.service`), on `127.0.0.1:590`, and keeps the app's telemetry. The deploy doesn't touch it; see [Logging](logging.md#openobserve-on-the-server).

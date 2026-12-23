@@ -127,5 +127,5 @@ ssh -N -L 5090:127.0.0.1:590 {user}@{server}
 - The client error reports have their own files, listed in [Client error reports](client-errors.md#files).
 - `src/RSipe.App/Health/HealthEndpoints.cs` (its `Version` is the version `StartLog` logs and the telemetry reports)
 - `src/RSipe.App/Program.cs`, `Directory.Packages.props`, `.github/dependabot.yml` (the OpenTelemetry hold)
-- `deploy/rsipe-com.service`, `deploy/openobserve.service`, `deploy/openobserve/`, `deploy/tests/test-units.sh`
+- `deploy/rsipe-com.service`, `deploy/openobserve.service`, `deploy/openobserve/`, `deploy/tests/test-units.sh`, `deploy/tests/test-service.sh`
 - `tests/RSipe.App.Tests/TelemetryTests.cs`, `tests/RSipe.App.Tests/SecretPathsTests.cs`, `tests/RSipe.App.Tests/ShareLogTests.cs`, `tests/RSipe.App.Tests/Support/TelemetryCapture.cs`, `tests/RSipe.App.Tests/Support/LockedList.cs`
