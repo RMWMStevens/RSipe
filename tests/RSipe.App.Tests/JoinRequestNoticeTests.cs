@@ -112,8 +112,8 @@ public sealed class JoinRequestNoticeTests : IAsyncLifetime
 
         var mail = Assert.Single(Lists());
         Assert.Equal("Aanvragen om mee te doen met RSipe", mail.Subject);
-        Assert.Contains("Sanne (sanne@example.com)\nI am your cousin.", mail.Body, StringComparison.Ordinal);
-        Assert.Contains("Ans (ans@example.com)", mail.Body, StringComparison.Ordinal);
+        Assert.Contains("Sanne (sanne@example.com)\nKent Mia\nI am your cousin.", mail.Body, StringComparison.Ordinal);
+        Assert.Contains("Ans (ans@example.com)\nKent Mia", mail.Body, StringComparison.Ordinal);
         Assert.Contains("https://rsipe.com/app/people", mail.Body, StringComparison.Ordinal);
     }
 
@@ -210,7 +210,7 @@ public sealed class JoinRequestNoticeTests : IAsyncLifetime
     private async Task SendAsync(string name, string email, string note = "")
     {
         var response = await _app.NewClient().PostAsJsonAsync(
-            AccountPaths.JoinRequests, new JoinRequestRequest(name, email, note, "en"), RSipeJsonContext.Default.JoinRequestRequest, Token);
+            AccountPaths.JoinRequests, new JoinRequestRequest(name, email, "Mia", note, "en"), RSipeJsonContext.Default.JoinRequestRequest, Token);
         Assert.Equal(HttpStatusCode.Accepted, response.StatusCode);
     }
 

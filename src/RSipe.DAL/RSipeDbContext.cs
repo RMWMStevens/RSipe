@@ -114,6 +114,7 @@ public sealed class RSipeDbContext(DbContextOptions<RSipeDbContext> options) : D
             request.Property(r => r.Name).HasMaxLength(SignInRules.NameMax);
             request.Property(r => r.Email).HasMaxLength(EmailAddress.MaxLength);
             request.Property(r => r.Note).HasMaxLength(JoinRequestRules.NoteMax);
+            request.Property(r => r.Knows).HasMaxLength(SignInRules.NameMax);
             // One waiting request per address, also when two arrive at once.
             request.HasIndex(r => r.Email).IsUnique();
         });

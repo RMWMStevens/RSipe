@@ -57,6 +57,29 @@ public sealed class LandingStyleTests(AppFactory factory) : IClassFixture<AppFac
         Assert.Matches(@"(?m)^header h1 \{\s*color: var\(--brand\);", css);
     }
 
+    // The outlined button ("Already installed?" with "Open RSipe"): its text needs 4.5:1, its edge 3:1 (WCAG 2.2 AA).
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public async Task OutlinedButton_TextAndEdge_HaveEnoughContrast(bool dark)
+    {
+        var css = await StylesheetAsync();
+        var palette = Palette(css, dark);
+
+        var rule = css[css.IndexOf("\n.button-outline {", StringComparison.Ordinal)..];
+        rule = rule[..rule.IndexOf('}', StringComparison.Ordinal)];
+        var foreground = rule.Split("color: var(--")[1].Split(')')[0];
+        var edge = rule.Split("border: 2px solid var(--")[1].Split(')')[0];
+
+        foreach (var background in new[] { "bg", "panel" })
+        {
+            var text = ThemeTests.Contrast(ThemeTests.Rgb(palette[foreground]), ThemeTests.Rgb(palette[background]));
+            Assert.True(text >= 4.5, Invariant($"--{foreground} on --{background}, dark {dark}: {text:0.00}:1, needs 4.5:1"));
+            var outline = ThemeTests.Contrast(ThemeTests.Rgb(palette[edge]), ThemeTests.Rgb(palette[background]));
+            Assert.True(outline >= 3, Invariant($"the edge --{edge} on --{background}, dark {dark}: {outline:0.00}:1, needs 3:1"));
+        }
+    }
+
     [Fact]
     public async Task Stylesheet_SetsTheSameVariablesInBothPalettes()
     {

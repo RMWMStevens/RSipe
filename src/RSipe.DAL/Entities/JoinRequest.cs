@@ -19,6 +19,9 @@ public sealed class JoinRequest
     /// <summary>The optional message; empty when there is none.</summary>
     public string Note { get; set; } = "";
 
+    /// <summary>The name the visitor typed in the check question, as typed; null for a request from before it existed.</summary>
+    public string? Knows { get; set; }
+
     /// <summary>The language of the page the request came from: the invite goes out in it.</summary>
     public MailLanguage Language { get; set; }
 

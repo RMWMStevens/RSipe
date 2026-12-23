@@ -2448,6 +2448,9 @@
   <data name="AskedOn" xml:space="preserve">
     <value>gevraagd {0}</value>
   </data>
+  <data name="KnowsName" xml:space="preserve">
+    <value>Kent {0}</value>
+  </data>
   <data name="ApproveRequest" xml:space="preserve">
     <value>Goedkeuren</value>
   </data>

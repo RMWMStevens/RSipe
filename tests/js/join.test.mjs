@@ -53,9 +53,10 @@ function runJoin({ lang = 'en', hash = '', answer = { status: 202 } } = {}) {
     vm.runInContext(joinScript, page, { filename: 'join.js' });
 
     const at = id => page.document.getElementById(id);
-    const fill = (name, email, note = '') => {
+    const fill = (name, email, note = '', knows = 'Sam') => {
         at('join-name').value = name;
         at('join-email').value = email;
+        at('join-knows').value = knows;
         at('join-note').value = note;
     };
     const submit = async () => {
@@ -82,7 +83,7 @@ test('a request sends the fields and the page language, and the answer replaces 
     assert.equal(sent.length, 1);
     assert.equal(sent[0].url, '/api/v1/join-requests');
     assert.equal(sent[0].headers['Content-Type'], 'application/json');
-    assert.deepEqual(sent[0].body, { name: 'Sanne', email: 'sanne@example.com', note: 'Hoi', language: 'nl', website: '' });
+    assert.deepEqual(sent[0].body, { name: 'Sanne', email: 'sanne@example.com', knows: 'Sam', note: 'Hoi', language: 'nl', website: '' });
     assert.equal(at('join-ask').hidden, true);
     assert.equal(at('join-sent').hidden, false);
     assert.equal(at('join-sent-email').textContent, 'sanne@example.com');
@@ -120,6 +121,18 @@ test('an empty name and a wrong address are told before anything is sent, with t
     assert.equal(sent.length, 0);
 });
 
+test('an empty known name is told before anything is sent, with the focus on the field', async () => {
+    const { at, fill, submit, errorOf, focused, sent } = runJoin();
+    fill('Sanne', 'sanne@example.com', '', '');
+
+    await submit();
+
+    assert.equal(errorOf('join-knows-error'), 'Enter the full name of someone you know on RSipe.');
+    assert.equal(at('join-knows').attributes['aria-invalid'], 'true');
+    assert.deepEqual(focused, ['join-knows']);
+    assert.equal(sent.length, 0);
+});
+
 test('a link the server refuses is named at its field, and the typed text stays', async () => {
     const answer = { status: 400, body: { field: 'note', kind: 'link', bit: 'bit.ly/x' } };
     const { at, fill, submit, errorOf, focused } = runJoin({ answer });
@@ -130,6 +143,18 @@ test('a link the server refuses is named at its field, and the typed text stays'
     assert.equal(errorOf('join-note-error'), 'Take the link "bit.ly/x" out of your message.');
     assert.equal(at('join-note').value, 'bit.ly/x');
     assert.deepEqual(focused, ['join-note']);
+});
+
+test('a link the server refuses in the known name is named at that field', async () => {
+    const answer = { status: 400, body: { field: 'knows', kind: 'link', bit: 'bit.ly/x' } };
+    const { at, fill, submit, errorOf, focused } = runJoin({ answer });
+    fill('Sanne', 'sanne@example.com', '', 'bit.ly/x');
+
+    await submit();
+
+    assert.equal(errorOf('join-knows-error'), 'Take the link "bit.ly/x" out of your name.');
+    assert.equal(at('join-knows').value, 'bit.ly/x');
+    assert.deepEqual(focused, ['join-knows']);
 });
 
 for (const [name, answer, message] of [

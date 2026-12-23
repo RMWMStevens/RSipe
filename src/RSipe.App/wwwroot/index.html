@@ -20,7 +20,7 @@
                     <img class="logo" src="/app/icons/rsipe-logo-512.png" alt="" width="80" height="80">
                     <h1>RSipe</h1>
                     <p class="tagline">Recipes for family and friends.</p>
-                    <p>Keep your recipes together, plan the week, make one shopping list and cook step by step.</p>
+                    <p>Keep your recipes in one place, plan your week, shop with one list and cook step by step.</p>
                 </header>
 
                 <!-- Android, once Chrome offers its install dialog. -->
@@ -33,7 +33,10 @@
                         <a id="open-installed" class="button" href="/app/">Open RSipe</a>
                         <p class="note before-install">Puts RSipe on your home screen. No app store needed.</p>
                     </div>
-                    <p class="already before-install">Already installed? <a href="/app/">Open RSipe</a></p>
+                    <div class="already before-install">
+                        <p>Already installed?</p>
+                        <a class="button button-outline" href="/app/">Open RSipe</a>
+                    </div>
                 </section>
 
                 <!-- Android in other browsers, or when Chrome offers no install dialog. -->
@@ -45,7 +48,10 @@
                         <li><span class="step-number" aria-hidden="true">2</span><span>Tap <strong>Add app to Home screen</strong>, <strong>Install app</strong> or <strong>Install and create shortcut</strong>. Not <strong>Create shortcut</strong>. In Firefox it is under <strong>More</strong>.</span></li>
                     </ol>
                     <p class="note">An icon with a small browser logo is only a shortcut: it opens a browser tab with the address bar. In Chrome, an Install button shows here instead.</p>
-                    <p class="already">Already installed? <a href="/app/">Open RSipe</a></p>
+                    <div class="already">
+                        <p>Already installed?</p>
+                        <a class="button button-outline" href="/app/">Open RSipe</a>
+                    </div>
                 </section>
 
                 <!-- iPhone and iPad, in Safari. The words are those of Apple's own guides for iOS and iPadOS 26 and 27. -->
@@ -64,17 +70,16 @@
                 <section data-view="pc">
                     <div class="action">
                         <a class="button" href="/app/">Open RSipe</a>
-                        <p class="note">On a computer, RSipe runs in your browser.</p>
+                        <p class="note">On a computer, RSipe just runs in your browser.</p>
                     </div>
                     <div class="phone-hint">
                         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="6" y="2.5" width="12" height="19" rx="2.5"/><path d="M10.5 18.5h3"/></svg>
-                        <p>To put RSipe on your phone, open <strong>rsipe.com</strong> on your phone.</p>
+                        <p>Want it on your phone? Open <strong>rsipe.com</strong> on your phone.</p>
                     </div>
                 </section>
 
                 <div class="more">
-                    <p class="note">You need an invite to sign in. <span class="join-off">No invite yet? Ask the person who runs RSipe for your family.</span><span class="join-on">No invite yet? <a href="#join">Ask to join</a></span></p>
-                    <p><a href="#why">Why use RSipe?</a></p>
+                    <p class="note"><span class="join-off">RSipe is for family and friends, so you need an invite. Ask the person who runs RSipe for your family.</span><span class="join-on">Not a member yet? Scroll down to learn more.</span></p>
                 </div>
             </div>
 
@@ -85,37 +90,37 @@
         </div>
 
         <section class="reasons" aria-labelledby="why">
-            <h2 id="why" tabindex="-1">Why use RSipe?</h2>
+            <h2 id="why">Why use RSipe?</h2>
             <ul class="grid" role="list">
                 <li>
                     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 4h11a3 3 0 0 1 3 3v13H8a3 3 0 0 1-3-3zM5 17a3 3 0 0 1 3-3h11"/></svg>
-                    <h3>Your recipes are everywhere</h3>
-                    <p>In chats, screenshots, cookbooks and on websites. RSipe keeps them in one place, and you can search them.</p>
+                    <h3>Your recipes are all over the place</h3>
+                    <p>In chats, screenshots, cookbooks and on websites. RSipe keeps them together, and you can search through them.</p>
                 </li>
                 <li>
                     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c0-3.6 2.9-6 6.5-6s6.5 2.4 6.5 6M16 4.8a3.5 3.5 0 0 1 0 6.4M18 14.4c2.1.8 3.5 2.8 3.5 5.6"/></svg>
                     <h3>You cook with others</h3>
-                    <p>Make a group with your family or friends. The recipes they publish show on your start screen, and yours on theirs.</p>
+                    <p>Make a group with your family, and another one with your friends. The recipes they publish show up on your start screen, and yours on theirs.</p>
                 </li>
                 <li>
                     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20C3 10 10 3 20 4c1 10-6 17-16 16zM9 15h.01M12 12h.01M15 9h.01"/></svg>
                     <h3>Someone eats differently</h3>
-                    <p>Pick who is eating, and RSipe checks each recipe against their diet and what they avoid.</p>
+                    <p>Pick who's eating, and RSipe checks every recipe against their diet and the things they avoid.</p>
                 </li>
                 <li>
                     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.500a10 10 0 0 1 14 0M8.500 16a5 5 0 0 1 7 0M12 19.500h.01M4 4l16 16"/></svg>
                     <h3>The kitchen has bad reception</h3>
-                    <p>The recipes on your start screen also open without internet, and so does a shopping list of those recipes.</p>
+                    <p>The recipes on your start screen also work without internet. So does a shopping list made from them.</p>
                 </li>
                 <li>
                     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3 3 3 15 0 18M12 3c-3 3-3 15 0 18"/></svg>
-                    <h3>You read Dutch, they read English</h3>
-                    <p>The app is in both languages, and published recipes are translated automatically.</p>
+                    <h3>You read English, they read Dutch</h3>
+                    <p>The app comes in both languages, and published recipes get translated automatically.</p>
                 </li>
                 <li>
                     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l8 3v6c0 5-3.500 8-8 9-4.500-1-8-4-8-9V6zM8.500 12l2.500 2.500 4.500-5"/></svg>
                     <h3>You just want the recipe</h3>
-                    <p>No ads and no trackers. No password either: you sign in with a code by email.</p>
+                    <p>No ads and no trackers. No password to remember either: you sign in with a code from your email.</p>
                 </li>
             </ul>
         </section>
@@ -125,32 +130,32 @@
             <ul class="grid" role="list">
                 <li>
                     <div class="shot"><img src="/img/landing/cook.en.webp" alt="Step 2 of 4 in large letters, with a running 12-minute timer and the buttons Back and Next." width="640" height="919" loading="lazy" decoding="async"></div>
-                    <div class="feature-text"><h3>Cook one step at a time</h3><p>Large text, the amounts in the step, and a timer you start with one tap. The screen stays on.</p></div>
+                    <div class="feature-text"><h3>Cook one step at a time</h3><p>Big letters, the amounts right there in the step, and a timer you start with one tap. The screen stays on.</p></div>
                 </li>
                 <li>
                     <div class="shot"><img src="/img/landing/amounts.en.webp" alt="The ingredients of a recipe for 4 people, changed to 6 people: 450 g rice noodles instead of 300 g." width="640" height="919" loading="lazy" decoding="async"></div>
-                    <div class="feature-text"><h3>Cook for any number</h3><p>Change the number of people, and the amounts change with it.</p></div>
+                    <div class="feature-text"><h3>Cook for any group</h3><p>Cooking for two or for ten? Change the number of people, and the amounts change with it.</p></div>
                 </li>
                 <li>
                     <div class="shot"><img src="/img/landing/rules.en.webp" alt="A note above the ingredients: fish sauce is swapped for soy sauce, because of your diet." width="640" height="919" loading="lazy" decoding="async"></div>
-                    <div class="feature-text"><h3>See if it fits</h3><p>RSipe points out what doesn't fit your food rules, and swaps it when it knows a swap. It helps you check, but always read the label.</p></div>
+                    <div class="feature-text"><h3>See if it fits</h3><p>RSipe points out what doesn't fit your food rules, and swaps it if it knows a swap. It's there to help, but always read the label.</p></div>
                 </li>
                 <li>
                     <div class="shot"><img src="/img/landing/week.en.webp" alt="The week plan: meals for 4 people on different days, the first one today." width="640" height="919" loading="lazy" decoding="async"></div>
-                    <div class="feature-text"><h3>Plan the week</h3><p>Put recipes on days, for yourself or with your group.</p></div>
+                    <div class="feature-text"><h3>Plan the week</h3><p>Put recipes on days, for yourself or for your group(s).</p></div>
                 </li>
                 <li>
                     <div class="shot"><img src="/img/landing/shopping.en.webp" alt="A shopping list by shop section: vegetables and fruit; meat, fish and vegetarian; pasta, rice and world foods." width="640" height="919" loading="lazy" decoding="async"></div>
-                    <div class="feature-text"><h3>Shop with one list</h3><p>RSipe adds up the ingredients of the recipes you pick and sorts them by shop section.</p></div>
+                    <div class="feature-text"><h3>Shop with one list</h3><p>RSipe adds up the ingredients of the recipes you pick, and sorts them by shop section.</p></div>
                 </li>
                 <li>
-                    <div class="shot"><img src="/img/landing/import.en.webp" alt="The import page, with the choices Link, Text and Photo, and a field to add up to 3 photos." width="640" height="919" loading="lazy" decoding="async"></div>
-                    <div class="feature-text"><h3>Add a recipe without typing it over</h3><p>Use a link, a piece of text or photos of a cookbook page. You check the result before you publish it.</p></div>
+                    <div class="shot"><img src="/img/landing/import.en.webp" alt="The import page, with the choices Photo, Text and Link, and a field to add up to 3 photos." width="640" height="919" loading="lazy" decoding="async"></div>
+                    <div class="feature-text"><h3>Add a recipe without typing it over</h3><p>Use photos of a cookbook page, a piece of text or a link. You check it before you publish it.</p></div>
                 </li>
             </ul>
             <div class="themes">
                 <h3>Dark or light</h3>
-                <p>RSipe follows your device. You can also pick dark or light in Settings.</p>
+                <p>RSipe does what your device does. Rather pick it yourself? You can, in Settings.</p>
                 <div class="theme-pictures">
                     <figure><img src="/img/landing/home.en.webp" alt="The start screen in the dark theme." width="640" height="1280" loading="lazy" decoding="async"><figcaption>Dark</figcaption></figure>
                     <figure><img src="/img/landing/home-light.en.webp" alt="The same start screen in the light theme." width="640" height="1280" loading="lazy" decoding="async"><figcaption>Light</figcaption></figure>
@@ -158,11 +163,68 @@
             </div>
         </section>
 
+        <section class="can" aria-labelledby="can">
+            <h2 id="can">What you can do with it</h2>
+            <div class="can-groups">
+                <div>
+                    <h3>Save recipes</h3>
+                    <ul>
+                        <li>Take a photo of a cookbook page, and RSipe types it out for you.</li>
+                        <li>Found one on a website? Paste the link. That works for most sites.</li>
+                        <li>Or just type it in yourself, and add a photo of the dish.</li>
+                        <li>Write a note with a recipe, like "a bit less salt". Only for you, or for your groups too.</li>
+                    </ul>
+                </div>
+                <div>
+                    <h3>Decide what to eat</h3>
+                    <ul>
+                        <li>Search for a dish, or for something you still have in the fridge.</li>
+                        <li>Only see what's ready in half an hour, or what suits the season.</li>
+                        <li>Keep your favourites at the top.</li>
+                    </ul>
+                </div>
+                <div>
+                    <h3>Plan and shop</h3>
+                    <ul>
+                        <li>Put recipes on the days of the week, for yourself or for your group(s).</li>
+                        <li>Get one shopping list for all of them.</li>
+                        <li>Send that list to whoever does the shopping.</li>
+                        <li>Let RSipe remind you to take something out of the freezer for tomorrow.</li>
+                    </ul>
+                </div>
+                <div>
+                    <h3>Cook</h3>
+                    <ul>
+                        <li>See one step at a time, in big letters.</li>
+                        <li>Start a timer from the recipe. More than one at once is fine.</li>
+                        <li>More people at the table? The amounts change with it.</li>
+                        <li>Rather have it on paper? Print it.</li>
+                    </ul>
+                </div>
+                <div>
+                    <h3>Eat what suits you</h3>
+                    <ul>
+                        <li>Tell RSipe what you can't or don't want to eat, and it warns you.</li>
+                        <li>For some things it knows what to use instead, like plant butter for butter.</li>
+                        <li>See roughly how many calories are in a portion.</li>
+                    </ul>
+                </div>
+                <div>
+                    <h3>Share</h3>
+                    <ul>
+                        <li>Make a group with your family or friends, and see each other's recipes.</li>
+                        <li>Send a recipe to anyone with a link. They don't need RSipe for that.</li>
+                        <li>Read it in English or in Dutch.</li>
+                    </ul>
+                </div>
+            </div>
+        </section>
+
         <!-- Hidden until js/join.js runs: without it nothing can be sent. -->
         <section class="join" id="join" aria-labelledby="join-title">
             <div id="join-ask">
-                <h2 id="join-title">Ask to join RSipe</h2>
-                <p>RSipe is for family and friends. Ask here. If the answer is yes, you get an invite by email.</p>
+                <h2 id="join-title">Want to join?</h2>
+                <p>RSipe is for family and friends, so you need an invite. Ask for one here. If the answer is yes, you get it by email.</p>
                 <!-- The fields have no name: a submit without the script would send nothing. -->
                 <form id="join-form" novalidate>
                     <div>
@@ -171,16 +233,22 @@
                         <p class="error" id="join-name-error" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7.5v5.5M12 16.5h.01"/></svg><span></span></p>
                     </div>
                     <div>
-                        <label for="join-email">Email address</label>
+                        <label for="join-email">Your email address</label>
                         <input id="join-email" type="email" autocomplete="email" maxlength="254" required aria-describedby="join-email-error join-email-hint">
                         <p class="error" id="join-email-error" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7.5v5.5M12 16.5h.01"/></svg><span></span></p>
                         <p class="hint" id="join-email-hint">Your invite goes here.</p>
                     </div>
                     <div>
+                        <label for="join-knows">Who do you know on RSipe?</label>
+                        <input id="join-knows" maxlength="80" required aria-describedby="join-knows-error join-knows-hint">
+                        <p class="error" id="join-knows-error" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7.5v5.5M12 16.5h.01"/></svg><span></span></p>
+                        <p class="hint" id="join-knows-hint">The full name of someone who already uses it. This keeps spam out.</p>
+                    </div>
+                    <div>
                         <label for="join-note">Message <span>(optional)</span></label>
                         <textarea id="join-note" maxlength="300" aria-describedby="join-note-error join-note-hint"></textarea>
                         <p class="error" id="join-note-error" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7.5v5.5M12 16.5h.01"/></svg><span></span></p>
-                        <p class="hint" id="join-note-hint">For example, who you know on RSipe.</p>
+                        <p class="hint" id="join-note-hint">For example, how you know each other.</p>
                     </div>
                     <!-- A trap for scripts that fill every field: nobody sees it, tabs to it or hears it. -->
                     <div class="join-trap" aria-hidden="true">
@@ -188,20 +256,20 @@
                         <input id="join-website" tabindex="-1" autocomplete="off">
                     </div>
                     <p class="error" id="join-failed" role="alert" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7.5v5.5M12 16.5h.01"/></svg><span></span></p>
-                    <button type="submit" class="button" id="join-send">Send request</button>
-                    <p class="note">Only the person who runs RSipe sees this. Without an answer, your request is deleted after 30 days.</p>
+                    <button type="submit" class="button" id="join-send">Send</button>
+                    <p class="note">Only the person who runs RSipe gets to see this. No answer after 30 days? Then your request is deleted.</p>
                 </form>
             </div>
             <div id="join-sent" hidden>
-                <h2 id="join-sent-title" tabindex="-1">Your request is sent</h2>
-                <p>If the answer is yes, you get an email with your invite at <strong id="join-sent-email"></strong>. You hear nothing until then. Already have an account or an invite? Then you can just sign in.</p>
+                <h2 id="join-sent-title" tabindex="-1">Sent!</h2>
+                <p>If the name is right and the answer is yes, you get an email with your invite at <strong id="join-sent-email"></strong>. Heard nothing after a few days? Check the name with the person you know, and try again. Already have an account or an invite? Then you can just sign in.</p>
             </div>
         </section>
         <script src="/js/join.js" defer></script>
     </main>
 
     <footer>
-        <p class="note">RSipe is still being built, and is invite-only. The recipes and names in the pictures are made up.</p>
+        <p class="note">RSipe is still being built, and you can only join with an invite. The recipes and names in the pictures are made up.</p>
     </footer>
 </body>
 </html>

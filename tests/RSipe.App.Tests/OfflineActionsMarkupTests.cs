@@ -47,15 +47,15 @@ public sealed class OfflineActionsMarkupTests
     public void Import_OnlyTheTextTabWorksOffline()
     {
         var page = Read("Pages/ImportPage.razor");
-        var link = page.IndexOf("id=\"panel-link\"", StringComparison.Ordinal);
-        var text = page.IndexOf("id=\"panel-text\"", StringComparison.Ordinal);
         var photo = page.IndexOf("id=\"panel-photo\"", StringComparison.Ordinal);
+        var text = page.IndexOf("id=\"panel-text\"", StringComparison.Ordinal);
+        var link = page.IndexOf("id=\"panel-link\"", StringComparison.Ordinal);
         var submit = page.IndexOf("type=\"submit\"", StringComparison.Ordinal);
 
-        Assert.Contains("<OfflineGate Inline=\"true\" ReasonId=\"import-link-offline\">", page[link..text], StringComparison.Ordinal);
-        Assert.DoesNotContain("OfflineGate", page[text..photo], StringComparison.Ordinal);
-        Assert.Contains("<OfflineGate Inline=\"true\" ReasonId=\"import-photo-offline\">", page[photo..submit], StringComparison.Ordinal);
-        Assert.DoesNotContain("OfflineGate", page[..link], StringComparison.Ordinal);
+        Assert.Contains("<OfflineGate Inline=\"true\" ReasonId=\"import-photo-offline\">", page[photo..text], StringComparison.Ordinal);
+        Assert.DoesNotContain("OfflineGate", page[text..link], StringComparison.Ordinal);
+        Assert.Contains("<OfflineGate Inline=\"true\" ReasonId=\"import-link-offline\">", page[link..submit], StringComparison.Ordinal);
+        Assert.DoesNotContain("OfflineGate", page[..photo], StringComparison.Ordinal);
         Assert.Contains("aria-disabled=\"@(_busy || TabIsOff ? \"true\" : null)\"", page, StringComparison.Ordinal);
         Assert.Contains("if (_busy || TabIsOff)", page, StringComparison.Ordinal);
     }

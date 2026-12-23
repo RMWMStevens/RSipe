@@ -17,10 +17,22 @@ public sealed class JoinRequestOrchestrator(
 {
     /// <summary>
     /// Stores the request and queues the notification about it. An address that has a waiting request keeps that one, so
-    /// a stranger can't overwrite someone's message.
+    /// a stranger can't overwrite someone's message. A request whose check question matches no member is dropped:
+    /// nothing is stored and nothing is sent, and the answer is the same as for a stored one.
     /// </summary>
     public async Task SubmitAsync(JoinRequestFields fields, CancellationToken cancellationToken)
     {
+        // The check question against spam: the typed name must match a member who has not left. Open invites don't count.
+        var members = await database.Users
+            .Where(user => user.LeftAt == null)
+            .Select(user => user.DisplayName)
+            .ToListAsync(cancellationToken);
+        if (!members.Any(name => KnowsName.Matches(name, fields.Knows)))
+        {
+            logger.LogInformation("Join request dropped: the name given matches no member");
+            return;
+        }
+
         // Checked first, so a repeat logs no database error. The unique index settles two at the same time.
         if (await database.JoinRequests.AnyAsync(row => row.Email == fields.Email, cancellationToken))
             return;
@@ -29,6 +41,7 @@ public sealed class JoinRequestOrchestrator(
         {
             Name = fields.Name,
             Email = fields.Email,
+            Knows = fields.Knows,
             Note = fields.Note,
             Language = fields.Language,
             CreatedAt = clock.GetUtcNow().UtcDateTime,

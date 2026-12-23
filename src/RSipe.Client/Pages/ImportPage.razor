@@ -16,7 +16,8 @@
 @inject IStringLocalizer<Strings> Text
 @inject IStringLocalizer<ImportStrings> Words
 
-@* Import a recipe from a link, from pasted text or from photos. The link goes to the server, which reads the
+@* Import a recipe from photos, from pasted text or from a link. The tabs read Photo, Text, Link, in that order, and the
+   page opens on Photo. The link goes to the server, which reads the
    page's recipe data. Pasted text goes to the server, where an AI reads it; when the AI is not available, the
    browser parser reads the text. One to three photos of ONE recipe also go to the server, where an AI reads them
    in the background: the member goes to Home, where the read is a card that becomes a draft (ImportJobCards).
@@ -49,40 +50,10 @@ else
     <LanguageChoice Name="import-language" Auto="true" @bind-Value="_language" />
 
     <Tabs Class="import-tabs" Label="@Words["TabsLabel"]"
-          Items="@(new[] { ("link", Words["TabLink"].Value), ("text", Words["TabText"].Value), ("photo", Words["TabPhoto"].Value) })"
+          Items="@(new[] { ("photo", Words["TabPhoto"].Value), ("text", Words["TabText"].Value), ("link", Words["TabLink"].Value) })"
           Selected="@TabKey" SelectedChanged="Select" />
 
     <form @onsubmit="SubmitAsync" @onfocusin="() => _inUse = true" novalidate>
-        <div role="tabpanel" id="panel-link" aria-labelledby="tab-link" hidden="@(_tab != Way.Link)">
-            <OfflineGate Inline="true" ReasonId="import-link-offline">
-                <div class="field">
-                    <div class="field-label-row">
-                        <label class="field-label" for="import-link">@Words["LinkLabel"]</label>
-                        <InfoButton Open="_info == Way.Link" Controls="info-link" Label="@Words["InfoHowItWorks"]" OnClick="() => ToggleInfo(Way.Link)" />
-                    </div>
-                    <div id="info-link" class="info-body" hidden="@(_info != Way.Link)">
-                        <p class="note">@Words["LinkInfoWorks"]</p>
-                        <p class="note">@Words["LinkInfoAuto"]</p>
-                    </div>
-                    <LinkField Id="import-link" @bind-Value="_link" Described="@Described" Invalid="@Invalid" />
-                </div>
-            </OfflineGate>
-        </div>
-
-        <div role="tabpanel" id="panel-text" aria-labelledby="tab-text" hidden="@(_tab != Way.Text)">
-            <div class="field">
-                <div class="field-label-row">
-                    <label class="field-label" for="import-text">@Words["TextLabel"]</label>
-                    <InfoButton Open="_info == Way.Text" Controls="info-text" Label="@Words["InfoHowItWorks"]" OnClick="() => ToggleInfo(Way.Text)" />
-                </div>
-                <div id="info-text" class="info-body" hidden="@(_info != Way.Text)">
-                    <p class="note">@Words["TextInfoAi"]</p>
-                    <p class="note">@Words["TextInfoAuto"]</p>
-                </div>
-                <textarea id="import-text" class="input" rows="12" @bind="_text" aria-describedby="@Described" aria-invalid="@Invalid"></textarea>
-            </div>
-        </div>
-
         <div role="tabpanel" id="panel-photo" aria-labelledby="tab-photo" hidden="@(_tab != Way.Photo)">
             <OfflineGate Inline="true" ReasonId="import-photo-offline">
                 <div class="field" role="group" aria-labelledby="photo-label">
@@ -129,6 +100,36 @@ else
             </OfflineGate>
         </div>
 
+        <div role="tabpanel" id="panel-text" aria-labelledby="tab-text" hidden="@(_tab != Way.Text)">
+            <div class="field">
+                <div class="field-label-row">
+                    <label class="field-label" for="import-text">@Words["TextLabel"]</label>
+                    <InfoButton Open="_info == Way.Text" Controls="info-text" Label="@Words["InfoHowItWorks"]" OnClick="() => ToggleInfo(Way.Text)" />
+                </div>
+                <div id="info-text" class="info-body" hidden="@(_info != Way.Text)">
+                    <p class="note">@Words["TextInfoAi"]</p>
+                    <p class="note">@Words["TextInfoAuto"]</p>
+                </div>
+                <textarea id="import-text" class="input" rows="12" @bind="_text" aria-describedby="@Described" aria-invalid="@Invalid"></textarea>
+            </div>
+        </div>
+
+        <div role="tabpanel" id="panel-link" aria-labelledby="tab-link" hidden="@(_tab != Way.Link)">
+            <OfflineGate Inline="true" ReasonId="import-link-offline">
+                <div class="field">
+                    <div class="field-label-row">
+                        <label class="field-label" for="import-link">@Words["LinkLabel"]</label>
+                        <InfoButton Open="_info == Way.Link" Controls="info-link" Label="@Words["InfoHowItWorks"]" OnClick="() => ToggleInfo(Way.Link)" />
+                    </div>
+                    <div id="info-link" class="info-body" hidden="@(_info != Way.Link)">
+                        <p class="note">@Words["LinkInfoWorks"]</p>
+                        <p class="note">@Words["LinkInfoAuto"]</p>
+                    </div>
+                    <LinkField Id="import-link" @bind-Value="_link" Described="@Described" Invalid="@Invalid" />
+                </div>
+            </OfflineGate>
+        </div>
+
         <button type="submit" class="button button-primary button-wide" aria-disabled="@(_busy || TabIsOff ? "true" : null)" aria-describedby="@(TabIsOff ? $"import-{TabKey}-offline" : null)">@Label</button>
     </form>
 
@@ -166,7 +167,7 @@ else
         _ => "link",
     };
 
-    private Way _tab = Way.Link;
+    private Way _tab = Way.Photo;
     // True once the member picked a tab or used the form: the page then keeps the tab.
     private bool _inUse;
     private Way? _info;

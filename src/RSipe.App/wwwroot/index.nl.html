@@ -20,7 +20,7 @@
                     <img class="logo" src="/app/icons/rsipe-logo-512.png" alt="" width="80" height="80">
                     <h1>RSipe</h1>
                     <p class="tagline">Recepten voor familie en vrienden.</p>
-                    <p>Bewaar je recepten bij elkaar, plan de week, maak één boodschappenlijst en kook stap voor stap.</p>
+                    <p>Bewaar je recepten op één plek, plan je week, doe boodschappen met één lijst en kook stap voor stap.</p>
                 </header>
 
                 <!-- Android, once Chrome offers its install dialog. -->
@@ -33,7 +33,10 @@
                         <a id="open-installed" class="button" href="/app/">Open RSipe</a>
                         <p class="note before-install">RSipe komt op je startscherm. Geen app store nodig.</p>
                     </div>
-                    <p class="already before-install">Al geïnstalleerd? <a href="/app/">Open RSipe</a></p>
+                    <div class="already before-install">
+                        <p>Al geïnstalleerd?</p>
+                        <a class="button button-outline" href="/app/">Open RSipe</a>
+                    </div>
                 </section>
 
                 <!-- Android in other browsers, or when Chrome offers no install dialog. -->
@@ -45,7 +48,10 @@
                         <li><span class="step-number" aria-hidden="true">2</span><span>Tik op <strong>App aan startscherm toevoegen</strong>, <strong>App installeren</strong> of <strong>Installeren en snelkoppeling maken</strong>. Niet <strong>Snelkoppeling maken</strong>. In Firefox staat het onder <strong>Meer</strong>.</span></li>
                     </ol>
                     <p class="note">Een icoon met een klein browserlogo is alleen een snelkoppeling: die opent een browsertabblad met de adresbalk. In Chrome zie je hier in plaats daarvan een installatieknop.</p>
-                    <p class="already">Al geïnstalleerd? <a href="/app/">Open RSipe</a></p>
+                    <div class="already">
+                        <p>Al geïnstalleerd?</p>
+                        <a class="button button-outline" href="/app/">Open RSipe</a>
+                    </div>
                 </section>
 
                 <!-- iPhone and iPad, in Safari. The words are those of Apple's own guides for iOS and iPadOS 26 and 27. -->
@@ -64,17 +70,16 @@
                 <section data-view="pc">
                     <div class="action">
                         <a class="button" href="/app/">Open RSipe</a>
-                        <p class="note">Op een computer werkt RSipe in je browser.</p>
+                        <p class="note">Op een computer werkt RSipe gewoon in je browser.</p>
                     </div>
                     <div class="phone-hint">
                         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="6" y="2.5" width="12" height="19" rx="2.5"/><path d="M10.5 18.5h3"/></svg>
-                        <p>Wil je RSipe op je telefoon? Open dan <strong>rsipe.com</strong> op je telefoon.</p>
+                        <p>Wil je het op je telefoon? Open dan <strong>rsipe.com</strong> op je telefoon.</p>
                     </div>
                 </section>
 
                 <div class="more">
-                    <p class="note">Je hebt een uitnodiging nodig om in te loggen. <span class="join-off">Nog geen uitnodiging? Vraag degene die RSipe voor je familie beheert.</span><span class="join-on">Nog geen uitnodiging? <a href="#join">Vraag of je mee mag doen</a></span></p>
-                    <p><a href="#why">Waarom RSipe?</a></p>
+                    <p class="note"><span class="join-off">RSipe is voor familie en vrienden, dus je hebt een uitnodiging nodig. Vraag degene die RSipe voor je familie beheert.</span><span class="join-on">Nog geen lid? Scroll naar beneden en lees meer.</span></p>
                 </div>
             </div>
 
@@ -85,37 +90,37 @@
         </div>
 
         <section class="reasons" aria-labelledby="why">
-            <h2 id="why" tabindex="-1">Waarom RSipe?</h2>
+            <h2 id="why">Waarom RSipe?</h2>
             <ul class="grid" role="list">
                 <li>
                     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 4h11a3 3 0 0 1 3 3v13H8a3 3 0 0 1-3-3zM5 17a3 3 0 0 1 3-3h11"/></svg>
-                    <h3>Je recepten staan overal</h3>
-                    <p>In chats, schermafbeeldingen, kookboeken en op websites. RSipe bewaart ze op één plek, en je kunt erin zoeken.</p>
+                    <h3>Je recepten staan overal en nergens</h3>
+                    <p>In chats, screenshots, kookboeken en op websites. RSipe houdt ze bij elkaar, en je kunt erin zoeken.</p>
                 </li>
                 <li>
                     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c0-3.6 2.9-6 6.5-6s6.5 2.4 6.5 6M16 4.8a3.5 3.5 0 0 1 0 6.4M18 14.4c2.1.8 3.5 2.8 3.5 5.6"/></svg>
                     <h3>Je kookt samen met anderen</h3>
-                    <p>Maak een groep met je familie of vrienden. De recepten die zij publiceren staan op jouw startscherm, en die van jou op dat van hen.</p>
+                    <p>Maak een groep met je familie, en nog een met je vrienden. De recepten die zij publiceren zie je op je startscherm, en zij die van jou.</p>
                 </li>
                 <li>
                     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20C3 10 10 3 20 4c1 10-6 17-16 16zM9 15h.01M12 12h.01M15 9h.01"/></svg>
                     <h3>Iemand eet anders</h3>
-                    <p>Kies wie er mee-eet, en RSipe vergelijkt elk recept met hun dieet en met wat ze vermijden.</p>
+                    <p>Kies wie er mee-eet, en RSipe kijkt bij elk recept of het past bij hun dieet en bij wat ze niet eten.</p>
                 </li>
                 <li>
                     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.500a10 10 0 0 1 14 0M8.500 16a5 5 0 0 1 7 0M12 19.500h.01M4 4l16 16"/></svg>
                     <h3>In de keuken is het bereik slecht</h3>
-                    <p>De recepten op je startscherm openen ook zonder internet, en een boodschappenlijst van die recepten ook.</p>
+                    <p>De recepten op je startscherm doen het ook zonder internet. Een boodschappenlijst van die recepten ook.</p>
                 </li>
                 <li>
                     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3 3 3 15 0 18M12 3c-3 3-3 15 0 18"/></svg>
                     <h3>Jij leest Nederlands, zij Engels</h3>
-                    <p>De app is er in beide talen, en gepubliceerde recepten worden automatisch vertaald.</p>
+                    <p>De app is er in beide talen, en gepubliceerde recepten worden vanzelf vertaald.</p>
                 </li>
                 <li>
                     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l8 3v6c0 5-3.500 8-8 9-4.500-1-8-4-8-9V6zM8.500 12l2.500 2.500 4.500-5"/></svg>
                     <h3>Je wilt gewoon het recept</h3>
-                    <p>Geen reclame en geen trackers. Ook geen wachtwoord: je logt in met een code per mail.</p>
+                    <p>Geen reclame en geen trackers. Je hoeft ook geen wachtwoord te onthouden: je logt in met een code uit je mail.</p>
                 </li>
             </ul>
         </section>
@@ -125,32 +130,32 @@
             <ul class="grid" role="list">
                 <li>
                     <div class="shot"><img src="/img/landing/cook.nl.webp" alt="Stap 2 van 4 in grote letters, met een lopende timer van 12 minuten en de knoppen Terug en Volgende." width="640" height="919" loading="lazy" decoding="async"></div>
-                    <div class="feature-text"><h3>Kook stap voor stap</h3><p>Grote letters, de hoeveelheden in de stap, en een timer die je met één tik start. Het scherm blijft aan.</p></div>
+                    <div class="feature-text"><h3>Kook stap voor stap</h3><p>Grote letters, de hoeveelheden gewoon in de stap, en een timer die je met één tik start. Het scherm blijft aan.</p></div>
                 </li>
                 <li>
                     <div class="shot"><img src="/img/landing/amounts.nl.webp" alt="De ingrediënten van een recept voor 4 personen, omgerekend naar 6 personen: 450 g rijstnoedels in plaats van 300 g." width="640" height="919" loading="lazy" decoding="async"></div>
-                    <div class="feature-text"><h3>Kook voor elk aantal</h3><p>Verander het aantal personen, en de hoeveelheden veranderen mee.</p></div>
+                    <div class="feature-text"><h3>Kook voor elke groep</h3><p>Kook je voor twee of voor tien? Verander het aantal personen, en de hoeveelheden gaan mee.</p></div>
                 </li>
                 <li>
                     <div class="shot"><img src="/img/landing/rules.nl.webp" alt="Een melding boven de ingrediënten: vissaus is vervangen door sojasaus, vanwege je dieet." width="640" height="919" loading="lazy" decoding="async"></div>
-                    <div class="feature-text"><h3>Zie of het past</h3><p>RSipe laat zien wat niet bij je voedselregels past, en vervangt het als het een vervanger kent. Het helpt je controleren, maar lees altijd het etiket.</p></div>
+                    <div class="feature-text"><h3>Kijk of het past</h3><p>RSipe laat zien wat niet bij je voedselregels past, en vervangt het als het iets anders weet. Het helpt je, maar lees altijd het etiket.</p></div>
                 </li>
                 <li>
                     <div class="shot"><img src="/img/landing/week.nl.webp" alt="De weekplanning: maaltijden voor 4 personen op verschillende dagen, de eerste vandaag." width="640" height="919" loading="lazy" decoding="async"></div>
-                    <div class="feature-text"><h3>Plan de week</h3><p>Zet recepten op dagen, voor jezelf of samen met je groep.</p></div>
+                    <div class="feature-text"><h3>Plan de week</h3><p>Zet recepten op dagen, voor jezelf of voor je groep(en).</p></div>
                 </li>
                 <li>
                     <div class="shot"><img src="/img/landing/shopping.nl.webp" alt="Een boodschappenlijst per afdeling: groente en fruit; vlees, vis en vegetarisch; pasta, rijst en wereldkeuken." width="640" height="919" loading="lazy" decoding="async"></div>
-                    <div class="feature-text"><h3>Eén boodschappenlijst</h3><p>RSipe telt de ingrediënten van de recepten die je kiest op en sorteert ze per afdeling van de winkel.</p></div>
+                    <div class="feature-text"><h3>Eén boodschappenlijst</h3><p>RSipe telt de ingrediënten op van de recepten die je kiest, en zet ze per afdeling van de winkel bij elkaar.</p></div>
                 </li>
                 <li>
-                    <div class="shot"><img src="/img/landing/import.nl.webp" alt="De importpagina, met de keuzes Link, Tekst en Foto, en een veld voor hoogstens 3 foto's." width="640" height="919" loading="lazy" decoding="async"></div>
-                    <div class="feature-text"><h3>Voeg een recept toe zonder overtypen</h3><p>Gebruik een link, een stuk tekst of foto's van een kookboekpagina. Je controleert het resultaat voordat je het publiceert.</p></div>
+                    <div class="shot"><img src="/img/landing/import.nl.webp" alt="De importpagina, met de keuzes Foto, Tekst en Link, en een veld voor hoogstens 3 foto's." width="640" height="919" loading="lazy" decoding="async"></div>
+                    <div class="feature-text"><h3>Voeg een recept toe zonder overtypen</h3><p>Met foto's van een kookboekpagina, een stuk tekst of een link. Je kijkt het na voordat je het publiceert.</p></div>
                 </li>
             </ul>
             <div class="themes">
                 <h3>Donker of licht</h3>
-                <p>RSipe volgt je apparaat. In Instellingen kun je ook donker of licht kiezen.</p>
+                <p>RSipe doet wat je apparaat doet. Liever zelf kiezen? Dat kan bij Instellingen.</p>
                 <div class="theme-pictures">
                     <figure><img src="/img/landing/home.nl.webp" alt="Het startscherm in het donkere thema." width="640" height="1280" loading="lazy" decoding="async"><figcaption>Donker</figcaption></figure>
                     <figure><img src="/img/landing/home-light.nl.webp" alt="Hetzelfde startscherm in het lichte thema." width="640" height="1280" loading="lazy" decoding="async"><figcaption>Licht</figcaption></figure>
@@ -158,11 +163,68 @@
             </div>
         </section>
 
+        <section class="can" aria-labelledby="can">
+            <h2 id="can">Wat je er allemaal mee kunt</h2>
+            <div class="can-groups">
+                <div>
+                    <h3>Recepten bewaren</h3>
+                    <ul>
+                        <li>Maak een foto van een pagina uit je kookboek, en RSipe typt hem voor je over.</li>
+                        <li>Iets gevonden op een website? Plak de link. Dat werkt bij de meeste sites.</li>
+                        <li>Of typ het gewoon zelf in, en zet er een foto van het gerecht bij.</li>
+                        <li>Schrijf een notitie bij een recept, zoals "iets minder zout". Alleen voor jezelf, of ook voor je groepen.</li>
+                    </ul>
+                </div>
+                <div>
+                    <h3>Kiezen wat je eet</h3>
+                    <ul>
+                        <li>Zoek een gerecht, of zoek op iets wat je nog in de koelkast hebt.</li>
+                        <li>Bekijk alleen wat in een half uur klaar is, of wat bij het seizoen past.</li>
+                        <li>Zet je favorieten bovenaan.</li>
+                    </ul>
+                </div>
+                <div>
+                    <h3>Plannen en boodschappen doen</h3>
+                    <ul>
+                        <li>Zet recepten op de dagen van de week, voor jezelf of voor je groep(en).</li>
+                        <li>Je krijgt één boodschappenlijst voor allemaal samen.</li>
+                        <li>Stuur die lijst naar wie de boodschappen doet.</li>
+                        <li>Laat RSipe je eraan herinneren om iets voor morgen uit de vriezer te halen.</li>
+                    </ul>
+                </div>
+                <div>
+                    <h3>Koken</h3>
+                    <ul>
+                        <li>Zie één stap tegelijk, in grote letters.</li>
+                        <li>Start een timer vanuit het recept. Meer tegelijk kan ook.</li>
+                        <li>Schuiven er meer mensen aan? De hoeveelheden gaan mee.</li>
+                        <li>Liever op papier? Print het.</li>
+                    </ul>
+                </div>
+                <div>
+                    <h3>Eten wat bij je past</h3>
+                    <ul>
+                        <li>Vertel RSipe wat je niet mag of niet wilt eten, en het waarschuwt je.</li>
+                        <li>Soms weet het ook wat je dan wel kunt gebruiken, zoals plantaardige boter in plaats van boter.</li>
+                        <li>Zie ongeveer hoeveel calorieën er in een portie zitten.</li>
+                    </ul>
+                </div>
+                <div>
+                    <h3>Delen</h3>
+                    <ul>
+                        <li>Maak een groep met je familie of vrienden, en bekijk elkaars recepten.</li>
+                        <li>Stuur een recept met een link naar wie je wilt. Diegene heeft RSipe daar niet voor nodig.</li>
+                        <li>Lees het in het Nederlands of in het Engels.</li>
+                    </ul>
+                </div>
+            </div>
+        </section>
+
         <!-- Verborgen tot js/join.js draait: zonder dat script kan er niets verstuurd worden. -->
         <section class="join" id="join" aria-labelledby="join-title">
             <div id="join-ask">
-                <h2 id="join-title">Meedoen met RSipe</h2>
-                <p>RSipe is voor familie en vrienden. Vraag het hier. Bij een ja krijg je een uitnodiging per mail.</p>
+                <h2 id="join-title">Meedoen?</h2>
+                <p>RSipe is voor familie en vrienden, dus je hebt een uitnodiging nodig. Die vraag je hier aan. Is het antwoord ja, dan krijg je hem per mail.</p>
                 <!-- The fields have no name: a submit without the script would send nothing. -->
                 <form id="join-form" novalidate>
                     <div>
@@ -171,16 +233,22 @@
                         <p class="error" id="join-name-error" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7.5v5.5M12 16.5h.01"/></svg><span></span></p>
                     </div>
                     <div>
-                        <label for="join-email">E-mailadres</label>
+                        <label for="join-email">Je e-mailadres</label>
                         <input id="join-email" type="email" autocomplete="email" maxlength="254" required aria-describedby="join-email-error join-email-hint">
                         <p class="error" id="join-email-error" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7.5v5.5M12 16.5h.01"/></svg><span></span></p>
                         <p class="hint" id="join-email-hint">Hier gaat je uitnodiging naartoe.</p>
                     </div>
                     <div>
+                        <label for="join-knows">Wie ken je bij RSipe?</label>
+                        <input id="join-knows" maxlength="80" required aria-describedby="join-knows-error join-knows-hint">
+                        <p class="error" id="join-knows-error" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7.5v5.5M12 16.5h.01"/></svg><span></span></p>
+                        <p class="hint" id="join-knows-hint">De volledige naam van iemand die het al gebruikt. Zo houden we spam buiten.</p>
+                    </div>
+                    <div>
                         <label for="join-note">Bericht <span>(mag leeg)</span></label>
                         <textarea id="join-note" maxlength="300" aria-describedby="join-note-error join-note-hint"></textarea>
                         <p class="error" id="join-note-error" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7.5v5.5M12 16.5h.01"/></svg><span></span></p>
-                        <p class="hint" id="join-note-hint">Bijvoorbeeld wie je kent bij RSipe.</p>
+                        <p class="hint" id="join-note-hint">Bijvoorbeeld waar jullie elkaar van kennen.</p>
                     </div>
                     <!-- A trap for scripts that fill every field: nobody sees it, tabs to it or hears it. -->
                     <div class="join-trap" aria-hidden="true">
@@ -188,20 +256,20 @@
                         <input id="join-website" tabindex="-1" autocomplete="off">
                     </div>
                     <p class="error" id="join-failed" role="alert" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7.5v5.5M12 16.5h.01"/></svg><span></span></p>
-                    <button type="submit" class="button" id="join-send">Aanvraag sturen</button>
-                    <p class="note">Alleen de beheerder van RSipe ziet dit. Zonder antwoord wordt je aanvraag na 30 dagen verwijderd.</p>
+                    <button type="submit" class="button" id="join-send">Versturen</button>
+                    <p class="note">Alleen de beheerder van RSipe krijgt dit te zien. Na 30 dagen nog geen antwoord? Dan wordt je aanvraag verwijderd.</p>
                 </form>
             </div>
             <div id="join-sent" hidden>
-                <h2 id="join-sent-title" tabindex="-1">Je aanvraag is verstuurd</h2>
-                <p>Bij een ja krijg je een mail met je uitnodiging op <strong id="join-sent-email"></strong>. Tot die tijd hoor je niets. Heb je al een account of uitnodiging? Dan kun je gewoon inloggen.</p>
+                <h2 id="join-sent-title" tabindex="-1">Verstuurd!</h2>
+                <p>Klopt de naam en is het antwoord ja, dan krijg je een mail met je uitnodiging op <strong id="join-sent-email"></strong>. Na een paar dagen nog niets gehoord? Vraag even na of de naam klopt, en probeer het nog eens. Heb je al een account of een uitnodiging? Dan kun je gewoon inloggen.</p>
             </div>
         </section>
         <script src="/js/join.js" defer></script>
     </main>
 
     <footer>
-        <p class="note">RSipe wordt nog gebouwd, en is alleen op uitnodiging. De recepten en namen in de afbeeldingen zijn verzonnen.</p>
+        <p class="note">RSipe wordt nog gebouwd, en je kunt alleen meedoen met een uitnodiging. De recepten en namen in de afbeeldingen zijn verzonnen.</p>
     </footer>
 </body>
 </html>

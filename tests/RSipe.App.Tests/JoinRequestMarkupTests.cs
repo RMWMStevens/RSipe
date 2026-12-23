@@ -8,9 +8,18 @@ public sealed class JoinRequestMarkupTests
     private static readonly string Client = Path.Combine(Repository.Root(), "src", "RSipe.Client");
 
     [Fact]
-    public void SignInForm_LinksToTheForm()
+    public void SignInForm_HasAButtonToTheForm()
     {
-        Assert.Contains("<a href=\"/#join\">@Text[\"AskToJoin\"]</a>", Read("Components/SignInForm.razor"), StringComparison.Ordinal);
+        Assert.Contains("<a class=\"button button-outline\" href=\"/#join\">@Text[\"AskToJoin\"]</a>", Read("Components/SignInForm.razor"), StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public void People_ShowsWhomTheVisitorKnows_OnlyWhenTheRequestHasIt()
+    {
+        var people = Read("Pages/People.razor");
+
+        Assert.Contains("@if (request.Knows is { Length: > 0 } knows)", people, StringComparison.Ordinal);
+        Assert.Contains("@Text[\"KnowsName\", knows]", people, StringComparison.Ordinal);
     }
 
     [Fact]
@@ -48,7 +57,7 @@ public sealed class JoinRequestMarkupTests
         var css = File.ReadAllText(Path.Combine(Repository.Root(), "src", "RSipe.App", "wwwroot", "css", "landing.css"));
 
         // Without #join the page moves on to /app/, and the form must not flash meanwhile.
-        Assert.Contains("[data-platform=\"installed\"] :is(.hero-pictures, .more, .reasons, .features, .join:not(:target), footer)", css, StringComparison.Ordinal);
+        Assert.Contains("[data-platform=\"installed\"] :is(.hero-pictures, .more, .reasons, .features, .can, .join:not(:target), footer)", css, StringComparison.Ordinal);
     }
 
     private static string Read(string file) => File.ReadAllText(Path.Combine(Client, file));
