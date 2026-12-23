@@ -1,12 +1,14 @@
 using RSipe.Lib;
 using RSipe.Lib.Recipes;
+using RSipe.Lib.Translation;
 using static RSipe.App.Tests.Support.ContributedVariationApiKit;
 
 namespace RSipe.App.Tests.Support;
 
 /// <summary>
 /// The people and the app of the contributed variation API tests: Ann (the author), Bo and Cy (members), and the admin.
-/// Each test class starts from it, so every test gets a fresh app.
+/// Each test class starts from it, so every test gets a fresh app. A class that reads translated copies passes its
+/// translator, such as <see cref="FakeTranslator"/>.
 /// </summary>
 public abstract class ContributedVariationApiBase : IAsyncLifetime
 {
@@ -15,11 +17,13 @@ public abstract class ContributedVariationApiBase : IAsyncLifetime
     private const string AnnEmail = "ann@example.com";
     private const string CyEmail = "cy@example.com";
 
-    protected readonly AppFactory _app = new() { LoginEnabled = true };
+    protected readonly AppFactory _app;
     protected HttpClient _ann = null!;
     protected HttpClient _bo = null!;
     protected HttpClient _cy = null!;
     protected HttpClient _admin = null!;
+
+    protected ContributedVariationApiBase(ITranslator? translator = null) => _app = new AppFactory { LoginEnabled = true, Translator = translator };
 
     public async ValueTask InitializeAsync()
     {

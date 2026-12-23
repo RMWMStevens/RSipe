@@ -38,7 +38,7 @@ public sealed class FitVariationTests
     }
 
     [Fact]
-    public void Pick_ANAuthorsVariationThatFits_GoesBeforeAContributedOneThatLeavesFewerLines()
+    public void Pick_AnAuthorsVariationThatFits_GoesBeforeAContributedOneThatLeavesFewerLines()
     {
         // The author's Vegan swaps only the chicken, so the butter stays avoided; the contributed one leaves no line.
         var half = Variation("Vegan", VariationCode.Vegan, [Replace(2, Rice)]);
