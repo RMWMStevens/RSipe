@@ -58,9 +58,22 @@ public sealed class RecipeRatingMarkupTests
         var section = Text("Components", "RecipeRatingSection.razor");
 
         Assert.Contains("new RecipeRatingSave(own.WouldMakeAgain, own.Taste, own.TimeRight, own.Ease, ContributedVariationId, AuthorVariationName)", section, StringComparison.Ordinal);
-        Assert.Contains("Button = Text[\"Undo\"], Pressed = () => _ = UndoAsync(removed)", section, StringComparison.Ordinal);
+        Assert.Contains("Button = Text[\"Undo\"], Pressed = () => _ = UndoAsync(removed), FocusNext = AfterUndo", section, StringComparison.Ordinal);
         Assert.Contains("await Recipes.SaveRatingAsync(RecipeId, removed);", section, StringComparison.Ordinal);
-        Assert.Contains("Button = Text[\"TryAgain\"], Pressed = () => _ = UndoAsync(removed)", section, StringComparison.Ordinal);
+        Assert.Contains("Button = Text[\"TryAgain\"], Pressed = () => _ = UndoAsync(removed), FocusNext = AfterUndo", section, StringComparison.Ordinal);
+        // The rating line takes the focus back, not the page's title.
+        Assert.Contains("private const string AfterUndo = \".rating-pill, main h1\";", section, StringComparison.Ordinal);
+    }
+
+    // The sheet has no variation picker: a variation the recipe lost would block the save, and the Undo, for good.
+    [Fact]
+    public void ALostVariation_SaysToOpenTheRecipeAgain_AndUndoSavesTheStarsWithoutIt()
+    {
+        var section = Text("Components", "RecipeRatingSection.razor");
+
+        Assert.Contains("_error = IsVariation(error)", section, StringComparison.Ordinal);
+        Assert.Contains("? Words[\"RecipeChanged\"]", section, StringComparison.Ordinal);
+        Assert.Contains("removed with { ContributedVariationId = null, AuthorVariationName = null }", section, StringComparison.Ordinal);
     }
 
     // The page knows that the original is on screen by _source and _recipe being one object (RecipeText.LangOf,

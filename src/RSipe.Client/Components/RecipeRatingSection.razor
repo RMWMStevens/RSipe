@@ -265,7 +265,7 @@
         _error = null;
         var removed = new RecipeRatingSave(own.WouldMakeAgain, own.Taste, own.TimeRight, own.Ease, ContributedVariationId, AuthorVariationName);
         var result = await Recipes.DeleteRatingAsync(RecipeId);
-        var said = new ShortMessage(Words["SaidRemoved"]) { Button = Text["Undo"], Pressed = () => _ = UndoAsync(removed) };
+        var said = new ShortMessage(Words["SaidRemoved"]) { Button = Text["Undo"], Pressed = () => _ = UndoAsync(removed), FocusNext = AfterUndo };
         await TakeAsync(result, said, Words["RemoveFailed"]);
     }
 
@@ -285,7 +285,7 @@
                 break;
             case ApiOutcome.Invalid when result.Errors is [var error, ..]:
                 // The page shows a variation the recipe no longer has; the sheet has none to pick.
-                _error = error.Field is RecipeRatingRules.ContributedVariationField or RecipeRatingRules.AuthorVariationField
+                _error = IsVariation(error)
                     ? Words["RecipeChanged"]
                     : RecipeText.RuleOutsideRecipe(Text, error);
                 break;
@@ -309,6 +309,12 @@
     private async Task UndoAsync(RecipeRatingSave removed)
     {
         var result = await Recipes.SaveRatingAsync(RecipeId, removed);
+        // The recipe lost that variation: the stars go back without it.
+        if (result is { Outcome: ApiOutcome.Invalid, Errors: [var error, ..] } && IsVariation(error))
+        {
+            result = await Recipes.SaveRatingAsync(RecipeId, removed with { ContributedVariationId = null, AuthorVariationName = null });
+        }
+
         if (result.Outcome == ApiOutcome.Ok)
         {
             await ChangedAsync(result.Value);
@@ -320,9 +326,15 @@
         // Signed out while the call ran: no message on the signed-out page.
         else if (Account.IsSignedIn)
         {
-            Messages.Show(new ShortMessage(Words["NotBack"]) { Button = Text["TryAgain"], Pressed = () => _ = UndoAsync(removed) });
+            Messages.Show(new ShortMessage(Words["NotBack"]) { Button = Text["TryAgain"], Pressed = () => _ = UndoAsync(removed), FocusNext = AfterUndo });
         }
     }
+
+    // Where the focus goes when the message's button goes: the rating line, else the page's title.
+    private const string AfterUndo = ".rating-pill, main h1";
+
+    private static bool IsVariation(RuleError error) =>
+        error.Field is RecipeRatingRules.ContributedVariationField or RecipeRatingRules.AuthorVariationField;
 
     private sealed record StarRow(string Key, string Name, string Low, string High, double? Average, string? Others, int? Mine);
 }
