@@ -1,7 +1,7 @@
 /*
     The page on /: what RSipe is, how to put it on this device, why to use it, and pictures of it.
     js/landing.js sets data-platform, data-device and data-install on <html>, and the view that fits shows. With none of them set, the PC view shows.
-    The colours are those of the app's look Calm, light or dark as the device asks. LandingStyleTests calculates the contrast of each pair.
+    The colours are those of the app's look Calm, light or dark as the device asks, plus --brand for the name next to the logo. LandingStyleTests calculates the contrast of each pair.
 */
 :root {
     color-scheme: light dark;
@@ -11,6 +11,7 @@
     --muted: #545b66;
     --accent: #1b5cc8;
     --accent-hover: #154a9e;
+    --brand: #1b5cc8;
     --fill: #1b5cc8;
     --fill-hover: #154a9e;
     --on-fill: #ffffff;
@@ -32,6 +33,7 @@
         --muted: #a4abb7;
         --accent: #8ab6ff;
         --accent-hover: #b0ceff;
+        --brand: #5b9dff;
         --fill: #2f6bde;
         --fill-hover: #2559c0;
         --on-fill: #ffffff;
@@ -120,6 +122,11 @@ header {
     align-items: center;
     gap: 0.75rem;
     text-align: center;
+}
+
+/* The name next to the logo is blue: --brand, the name's own blue, not the accent of links. */
+header h1 {
+    color: var(--brand);
 }
 
 /* The logo above the name. It is decorative. */

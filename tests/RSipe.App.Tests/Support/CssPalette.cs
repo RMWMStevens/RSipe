@@ -14,6 +14,9 @@ internal static partial class CssPalette
             .ToDictionary(match => match.Groups["name"].Value, match => match.Groups["value"].Value.Trim());
     }
 
+    /// <summary>The stylesheet without its /* */ comments, for the tests that match rules in it.</summary>
+    public static string WithoutComments(string css) => Comment().Replace(css, "");
+
     // The first :root block, also an indented one: the light palette in share.css and the fallback page, the dark one in app.css.
     [GeneratedRegex(@"(?m)^\s*:root\s*\{(?<body>[^}]*)\}")]
     public static partial Regex Root();
