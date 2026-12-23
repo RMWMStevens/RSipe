@@ -16,9 +16,9 @@ name: CI
 #   gh workflow run ci.yml --ref <branch> -f checks=linux  linux: only shellcheck and the tests of
 #                                                          deploy/ that need no build
 #
-# In the fast profile a push runs what a build run does, but skips shellcheck and the tests of
-# deploy/ when deploy/ and .github/ are the same as in the last green run on main. linux is for a
-# branch only: on main it counts as build, as the deploy job needs the release. Which run when:
+# In the fast profile a push runs what a build run does, but skips shellcheck, actionlint and the
+# tests of deploy/ when deploy/ and .github/ are the same as in the last green run on main. linux is
+# for a branch only: on main it counts as build, as the deploy job needs the release. Which run when:
 # docs/features/deployment.md, "Which run on a branch".
 #
 # A push that changes only files in docs/, Markdown files or tools/ starts no run: none of them is
@@ -67,12 +67,14 @@ jobs:
   # Builds and checks the commit, measures the download size of /app, and runs the
   # migration bundle once. The .NET tests and the format check run only in a full run: the full
   # profile (see the header; an unknown visibility counts as public), or checks=full. Also runs
-  # shellcheck on every shell script, and tests the server files in deploy/: the deploy script
+  # shellcheck on every shell script, actionlint on every workflow file, and tests the server files
+  # in deploy/: the deploy script
   # against fake releases, the backup scripts, the Apache directives in a local Apache, the check of
   # Cloudflare's IP ranges, the systemd units and, after the publish, the services with the release.
   # A push of the fast profile skips those when deploy/ and .github/ are the same as in the last
-  # green run on main (.github/scripts/linux-checks-needed.sh). A light run (checks=linux) does only those that need
-  # no build, and skips the other steps. On main it also packs the release for the deploy job.
+  # green run on main (.github/scripts/linux-checks-needed.sh). A light run (checks=linux) does only
+  # the shell scripts and deploy tests that need no build, and skips the other steps, actionlint
+  # included. On main it also packs the release for the deploy job.
   # Has no access to any secret of the repository. One job, because GitHub rounds each job up to a
   # whole minute. A pull request in the fast profile skips it, which a required check counts as passed.
   build:
@@ -110,6 +112,19 @@ jobs:
       - name: Check shell scripts
         if: steps.linux.outputs.needed == 'true'
         run: shellcheck -x deploy/*.sh deploy/tests/*.sh .github/scripts/*.sh .github/scripts/tests/*.sh
+
+      # A workflow file GitHub cannot parse starts no job and fails no check, so the build lints the
+      # files themselves. With the Linux checks, which compare .github/ with the last green run on
+      # main, and not in a light run: this step downloads actionlint. Pinned to the release and its
+      # sha256, as the repo pins actions to a commit.
+      - name: Check the workflow files
+        if: steps.linux.outputs.needed == 'true' && env.LIGHT_RUN != 'true'
+        run: |
+          curl -fsSL -o "$RUNNER_TEMP/actionlint.tar.gz" https://github.com/rhysd/actionlint/releases/download/v1.7.12/actionlint_1.7.12_linux_amd64.tar.gz
+          echo "8aca8db96f1b94770f1b0d72b6dddcb1ebb8123cb3712530b08cc387b349a3d8  $RUNNER_TEMP/actionlint.tar.gz" | sha256sum -c -
+          tar -xzf "$RUNNER_TEMP/actionlint.tar.gz" -C "$RUNNER_TEMP" actionlint
+          "$RUNNER_TEMP/actionlint" -color
+        shell: bash
 
       - name: Test the decision on the Linux checks
         if: steps.linux.outputs.needed == 'true'
@@ -346,6 +361,9 @@ jobs:
       - name: Deploy
         run: |
           release="$(date -u +%Y%m%d%H%M%S)-${GITHUB_SHA::7}"
+          # The release name is made on the runner and must expand on the client side, not on the
+          # server: escaping it would send the literal text to the deploy script.
+          # shellcheck disable=SC2029
           ssh vps "deploy ${release}" < app.tar.gz
 
       # Through Cloudflare and Apache; the version must be this commit's.
