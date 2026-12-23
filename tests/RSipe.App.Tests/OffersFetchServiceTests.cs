@@ -292,7 +292,7 @@ public sealed class OffersFetchServiceTests : IAsyncLifetime
     }
 
     [Fact]
-    public async Task Schedule_AFailedRun_RetriesTheFailedChainsAfterTheRetryDelay()
+    public async Task RunWithRetry_AFailedRun_RetriesTheFailedChainsAfterTheRetryDelay()
     {
         _fetch.RetryDelay = TimeSpan.FromMinutes(30);
         // No chain answers: the run fails them all.
@@ -309,7 +309,7 @@ public sealed class OffersFetchServiceTests : IAsyncLifetime
     }
 
     [Fact]
-    public async Task Schedule_TheRequestsKeepTheirPaceOnTheClock()
+    public async Task RunOnce_TheRequestsKeepTheirPaceOnTheClock()
     {
         _fetch.RequestDelay = TimeSpan.FromMinutes(1);
         AnswerAllChainsEmpty();
@@ -357,7 +357,7 @@ public sealed class OffersFetchServiceTests : IAsyncLifetime
     }
 
     [Fact]
-    public async Task Run_AThatThrows_IsLogged_AndTheNextRunStillHappens()
+    public async Task RunWithRetry_AThatThrows_IsLogged_AndTheNextRunStillHappens()
     {
         var clock = new TestClock();
         var source = new ThrowingOfferSource();
