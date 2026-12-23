@@ -499,7 +499,7 @@ textarea.input[readonly] {
     flex: none;
 }
 
-/* The ready-in slider: two range inputs on one track. Only the handles take taps. */
+/* The ready-in slider: two range inputs on one track. Only the handles can be dragged; a tap on the bar moves the nearest one (js/app.js). */
 .range {
     position: relative;
     height: 44px;

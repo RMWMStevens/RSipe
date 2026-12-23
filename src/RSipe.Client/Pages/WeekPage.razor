@@ -118,7 +118,18 @@ else
     <div class="status-row" role="status">
         @if (_shopStatus is not null)
         {
-            <p class="note">@_shopStatus</p>
+            <p class="note">
+                @_shopStatus
+                @if (_notAdded.Count > 0)
+                {
+                    var around = Words["ShopNotAdded", ShoppingList.Max, NameInSentence.Mark].Value.Split(NameInSentence.Mark, 2);
+                    @(" " + around[0])@for (var index = 0; index < _notAdded.Count; index++)
+                    {
+                        var name = _notAdded[index];
+                        @(index == 0 ? "" : ", ")<span lang="@LangOfName(name)">@name</span>
+                    }@around[1]
+                }
+            </p>
             <GoButton Href="shopping">@Text["ShoppingOpen"]</GoButton>
         }
     </div>
@@ -156,6 +167,7 @@ else
     // days shown, because a shopping trip can go that far.
     private IReadOnlyList<WeekMeal> _cooked = [];
     private string? _shopStatus;
+    private IReadOnlyList<string> _notAdded = [];
     private ShoppingDaysChoice? _shoppingDays;
 
     private DateOnly From => _today.AddDays(_shift);
@@ -435,17 +447,20 @@ else
         var count = result.Added + result.Changed + result.Same;
         // By date: "Today" has a capital and would stand in the middle of the sentence.
         var span = WeekText.Span(Words, from, to, null);
-        var notAdded = result.NotAdded.Count > 0 ? Words["ShopNotAdded", ShoppingList.Max, string.Join(", ", result.NotAdded)].Value : null;
+        // The recipes the full list had no room for stand after the count, each name with its own language.
+        _notAdded = result.NotAdded;
         _shopStatus = count switch
         {
-            0 when notAdded is not null => notAdded,
+            0 when _notAdded.Count > 0 => "",
             0 => Words["ShopRangeEmpty", span],
             1 => nameDays ? Words["ShopRangeOne", span] : Words["ShopDoneOne"],
             _ => nameDays ? Words["ShopRangeMany", count, span] : Words["ShopDoneMany", count],
         };
-        if (count > 0 && notAdded is not null)
-        {
-            _shopStatus += " " + notAdded;
-        }
     }
+
+    // The `lang` of a recipe's name as the week page shows it.
+    private string? LangOfName(string name) => _weekRecipes
+        .Where(recipe => recipe.Value.Name == name)
+        .Select(recipe => _nameLangs.GetValueOrDefault(recipe.Key))
+        .FirstOrDefault();
 }

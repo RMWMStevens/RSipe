@@ -51,9 +51,9 @@ public sealed class OfflineActionsMarkupTests
         var photo = page.IndexOf("id=\"panel-photo\"", StringComparison.Ordinal);
         var submit = page.IndexOf("type=\"submit\"", StringComparison.Ordinal);
 
-        Assert.Contains("<OfflineGate Inline=\"true\">", page[link..text], StringComparison.Ordinal);
+        Assert.Contains("<OfflineGate Inline=\"true\" ReasonId=\"import-link-offline\">", page[link..text], StringComparison.Ordinal);
         Assert.DoesNotContain("OfflineGate", page[text..photo], StringComparison.Ordinal);
-        Assert.Contains("<OfflineGate Inline=\"true\">", page[photo..submit], StringComparison.Ordinal);
+        Assert.Contains("<OfflineGate Inline=\"true\" ReasonId=\"import-photo-offline\">", page[photo..submit], StringComparison.Ordinal);
         Assert.DoesNotContain("OfflineGate", page[..link], StringComparison.Ordinal);
         Assert.Contains("aria-disabled=\"@(_busy || TabIsOff ? \"true\" : null)\"", page, StringComparison.Ordinal);
         Assert.Contains("if (_busy || TabIsOff)", page, StringComparison.Ordinal);

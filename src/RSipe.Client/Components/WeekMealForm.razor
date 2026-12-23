@@ -122,11 +122,6 @@
 @code {
     private ElementReference _dayInput;
     private ElementReference _planSelect;
-    // Only a new meal with more than one plan to put it on asks for the plan.
-    private bool PicksPlan => Meal is null && Plans.Count > 1;
-
-    // Several rows of the week page can have their form open: an edit form's ids carry the meal's.
-    private string FieldId(string name) => Meal is null ? name : $"{name}-meal-{Meal.Id}";
     // The question and the Remove meal button replace each other. The question takes the focus on its safe choice, Keep it:
     // a held Enter key must not repeat into Remove. Keep it, or a failed remove, brings the focus back to Remove meal.
     private ElementReference _closeButton;
@@ -178,6 +173,12 @@
     public EventCallback OnRemoved { get; set; }
 
     private decimal PeopleServings => Math.Min(_people * _days, RecipeRules.YieldMax);
+
+    // Only a new meal with more than one plan to put it on asks for the plan.
+    private bool PicksPlan => Meal is null && Plans.Count > 1;
+
+    // Several rows of the week page can have their form open: an edit form's ids carry the meal's.
+    private string FieldId(string name) => Meal is null ? name : $"{name}-meal-{Meal.Id}";
 
     public void Dispose() => Api.Changed -= OnApiChanged;
 

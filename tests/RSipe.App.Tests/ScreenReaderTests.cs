@@ -17,7 +17,7 @@ public sealed class ScreenReaderTests
     [InlineData("Components/ImportJobCards.razor", "Text[\"SaidRemoved\"")]
     [InlineData("Components/RecipeNoteSection.razor", "Words[\"SaidSaved\"]")]
     [InlineData("Components/RecipeNoteSection.razor", "Words[\"SaidDeleted\"]")]
-    [InlineData("Components/VariationPicker.razor", "OnRemoved.InvokeAsync(variation.Variation.Name)")]
+    [InlineData("Components/VariationPicker.razor", "OnRemoved.InvokeAsync((variation.Variation.Name, ContributedLang(variation)))")]
     [InlineData("Pages/RecipePage.Variations.cs", "Text[\"SaidRemoved\"")]
     [InlineData("Pages/RecipePage.Actions.cs", "Text[pin ? \"SaidPinned\" : \"SaidUnpinned\"")]
     [InlineData("Pages/Editor/EditIngredients.razor", "Text[\"LineMovedSection\"")]
@@ -78,8 +78,8 @@ public sealed class ScreenReaderTests
     [InlineData("Components/VariationPicker.razor", "aria-label=\"@Text[\"Named\", Text[\"Edit\"], picked.Variation.Name]\"")]
     [InlineData("Components/StepCard.razor", "Text[\"Named\"")]
     [InlineData("Components/ImportJobCards.razor", "Text[\"Named\", Words[\"JobTryAgain\"], NameOf(job)]")]
-    [InlineData("Pages/GroupPage.razor", "Text[\"SaveNameEnd\"]")]
-    [InlineData("Pages/GroupPage.razor", "Text[\"SaveExtraRulesEnd\"]")]
+    [InlineData("Pages/GroupPage.razor", "@(\": \" + Text[\"GroupNameLabel\"])")]
+    [InlineData("Pages/GroupPage.razor", "@(\": \" + Text[\"GroupFoodRulesTitle\"])")]
     public void RepeatedControl_IsNamedByWhatItActsOn(string file, string expected) =>
         Assert.Contains(expected, Source(file), StringComparison.Ordinal);
 
@@ -94,6 +94,10 @@ public sealed class ScreenReaderTests
     [InlineData("Pages/SwapsPage.razor", "<span lang=\"nl\">")]
     [InlineData("Components/IngredientAdminFields.razor", "lang=\"en\"")]
     [InlineData("Components/StepText.razor", "lang=\"@AppLang\"")]
+    [InlineData("Components/VariationPicker.razor", "Lang=\"@ContributedLang(asked)\"")]
+    [InlineData("Pages/ContributedVariationPage.razor", "Language=\"@_recipeLanguage\"")]
+    [InlineData("Pages/WeekPage.razor", "<span lang=\"@LangOfName(name)\">")]
+    [InlineData("Pages/ShoppingPage.razor", "<span lang=\"@VariationNameLang(id, variation)\">")]
     public void TextInAnotherLanguage_IsMarked(string file, string expected) =>
         Assert.Contains(expected, Source(file), StringComparison.Ordinal);
 
@@ -103,6 +107,24 @@ public sealed class ScreenReaderTests
     [InlineData("Components/IngredientFilterPicker.razor")]
     public void IngredientSuggestions_CloseOnTab(string file) =>
         Assert.Matches("key\\.Key == \"Tab\"\\)\\s*\\{\\s*_open = false;", Source(file));
+
+    // The heading level of a line's form, the first field of the week form, and ids that differ between two open week forms.
+    [Theory]
+    [InlineData("Components/IngredientForm.razor", "aria-level=\"@Level\"")]
+    [InlineData("Components/WeekMealForm.razor", "PicksPlan ? _planSelect.FocusAsync()")]
+    [InlineData("Components/WeekMealForm.razor", "id=\"@FieldId(\"week-day\")\"")]
+    public void Form_HoldsItsLevelFocusAndIds(string file, string expected) =>
+        Assert.Contains(expected, Source(file), StringComparison.Ordinal);
+
+    // A button that is off without a connection names the reason as its description (WCAG 3.3.2).
+    [Theory]
+    [InlineData("Pages/ImportPage.razor", "aria-describedby=\"@(TabIsOff ? $\"import-{TabKey}-offline\" : null)\"")]
+    [InlineData("Pages/Editor/EditBasics.razor", "\"edit-delete-offline\"")]
+    [InlineData("Pages/Editor/EditBasics.razor", "OffNote=\"@(Api.IsUnreachable ? \"edit-offline\" : null)\"")]
+    [InlineData("Scanning/ScanBoxField.razor", "aria-describedby=\"@OffNote\"")]
+    [InlineData("Components/PhotoField.razor", "aria-describedby=\"@Described(Disabled)\"")]
+    public void Control_OffWithoutAConnection_IsDescribed(string file, string expected) =>
+        Assert.Contains(expected, Source(file), StringComparison.Ordinal);
 
     [Fact]
     public void ErrorBar_IsAnAlert() =>

@@ -74,7 +74,7 @@
         @if (_askRemove && Chosen is { CanRemove: true } asked)
         {
             <div class="notice notice-warning" role="alert">
-                <p>@Text["VariationRemoveAsk", asked.Variation.Name]</p>
+                <p><NameInSentence Sentence="@Text["VariationRemoveAsk", NameInSentence.Mark]" Name="@asked.Variation.Name" Lang="@ContributedLang(asked)" /></p>
                 <div class="field-row">
                     <button type="button" class="button button-danger-outline" aria-disabled="@(_busy || Api.IsUnreachable ? "true" : null)" aria-describedby="@(Api.IsUnreachable ? "variation-offline" : null)" @onclick="() => RemoveAsync(asked)">@Text["VariationRemove"]</button>
                     <button type="button" class="button button-outline" @onclick="KeepIt">@Text["KeepIt"]</button>
@@ -104,9 +104,12 @@
     [Parameter]
     public bool FromFind { get; set; }
 
-    /// <summary>Called with the variation's name after the picked contributed variation was removed, so the page loads the recipe again and says it.</summary>
+    /// <summary>
+    /// Called with the variation's name and its <c>lang</c> after the picked contributed variation was removed, so the page
+    /// loads the recipe again and says it.
+    /// </summary>
     [Parameter]
-    public EventCallback<string> OnRemoved { get; set; }
+    public EventCallback<(string Name, string? Lang)> OnRemoved { get; set; }
 
     /// <summary>Called when the remove got a 401 and the member was signed out, so the page leaves the recipe for the sign-in form.</summary>
     [Parameter]
@@ -183,7 +186,7 @@
             if (!_failed)
             {
                 _askRemove = false;
-                await OnRemoved.InvokeAsync(variation.Variation.Name);
+                await OnRemoved.InvokeAsync((variation.Variation.Name, ContributedLang(variation)));
             }
         }
         finally

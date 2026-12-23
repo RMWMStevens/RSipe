@@ -1455,12 +1455,6 @@
   <data name="Numbered" xml:space="preserve">
     <value>{0} ({1})</value>
   </data>
-  <data name="SaveNameEnd" xml:space="preserve">
-    <value>the name</value>
-  </data>
-  <data name="SaveExtraRulesEnd" xml:space="preserve">
-    <value>the extra food rules</value>
-  </data>
   <data name="MinutesField" xml:space="preserve">
     <value>Minutes</value>
   </data>

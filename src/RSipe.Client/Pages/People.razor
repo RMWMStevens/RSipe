@@ -49,7 +49,7 @@ else
                             @request.Name
                             @if (request.Member || request.Invited)
                             {
-                                <span class="badge-draft">@Text[request.Member ? "RequestMember" : "RequestInvited"]</span>
+                                @(" ")<span class="badge-draft">@Text[request.Member ? "RequestMember" : "RequestInvited"]</span>
                             }
                         </span>
                         <span class="person-meta">@request.Email · @Text["AskedOn", AccountText.ShortDate(request.CreatedAt)]</span>
