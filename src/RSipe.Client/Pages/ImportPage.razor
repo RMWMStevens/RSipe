@@ -484,7 +484,7 @@ else
 
         if (started.JobId is not null)
         {
-            await Navigation.LeavePhotoImportAsync();
+            await Navigation.LeaveImportAsync();
             return;
         }
 
@@ -551,7 +551,7 @@ else
         if (started.JobId is not null)
         {
             ClearPhotos();
-            await Navigation.LeavePhotoImportAsync();
+            await Navigation.LeaveImportAsync();
             return;
         }
 

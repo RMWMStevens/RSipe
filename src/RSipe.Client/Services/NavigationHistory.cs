@@ -50,11 +50,11 @@ public static class NavigationHistory
     /// (Home, New recipe, Import), it goes back to it and the start screen takes its place, so Back never shows that page: the
     /// start screen is then in the history twice. Else the same as <see cref="BackOrTo"/> the start screen.
     /// </summary>
-    public static Task LeavePhotoImportAsync(this NavigationManager navigation) =>
-        navigation.LeavePhotoImportAsync(BrowserHistory.Previous(), BrowserHistory.Back, BrowserHistory.GoAndWaitAsync);
+    public static Task LeaveImportAsync(this NavigationManager navigation) =>
+        navigation.LeaveImportAsync(BrowserHistory.Previous(), BrowserHistory.Back, BrowserHistory.GoAndWaitAsync);
 
-    /// <summary>The rule of <see cref="LeavePhotoImportAsync(NavigationManager)"/>, with the browser's history passed in.</summary>
-    public static async Task LeavePhotoImportAsync(this NavigationManager navigation, string? previous, Action back, Func<int, Task<bool>> goAndWait)
+    /// <summary>The rule of <see cref="LeaveImportAsync(NavigationManager)"/>, with the browser's history passed in.</summary>
+    public static async Task LeaveImportAsync(this NavigationManager navigation, string? previous, Action back, Func<int, Task<bool>> goAndWait)
     {
         if (previous == navigation.BaseUri)
         {
