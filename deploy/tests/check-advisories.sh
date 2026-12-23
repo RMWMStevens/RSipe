@@ -46,25 +46,33 @@ covers() {
     local patched_shape='^[[:space:]]*(>=)?[[:space:]]*v?([0-9]+\.[0-9]+\.[0-9]+)[[:space:]]*$'
     local -a clauses=()
 
+    # All clauses must be readable before one may rule the version out: in text such as
+    # "< 1.0.0 or >= 1.1.0" the first part alone says nothing.
     IFS=',' read -r -a clauses <<< "$range"
     [[ ${#clauses[@]} -gt 0 ]] || readable="no"
     for clause in ${clauses[@]+"${clauses[@]}"}; do
-        if [[ ! "$clause" =~ $clause_shape ]]; then
-            readable="no"
-            continue
-        fi
-        operator="${BASH_REMATCH[1]}"
-        bound="${BASH_REMATCH[2]}"
-        case "$operator" in
-            "<") [[ "$version" != "$bound" ]] && at_most "$version" "$bound" || return 1; upper="yes" ;;
-            "<=") at_most "$version" "$bound" || return 1; upper="yes" ;;
-            ">") [[ "$version" != "$bound" ]] && at_most "$bound" "$version" || return 1 ;;
-            ">=") at_most "$bound" "$version" || return 1 ;;
-            *) [[ "$version" == "$bound" ]] || return 1; upper="yes" ;;
-        esac
+        [[ "$clause" =~ $clause_shape ]] || readable="no"
     done
 
-    [[ "$readable" == "yes" && "$upper" == "yes" ]] && return 0
+    if [[ "$readable" == "yes" ]]; then
+        for clause in "${clauses[@]}"; do
+            [[ "$clause" =~ $clause_shape ]]
+            operator="${BASH_REMATCH[1]}"
+            bound="${BASH_REMATCH[2]}"
+            # sort -V puts 1.2.0 before 1.2.0-rc1, so a lower end such as ">= 1.2.0-rc1" is read
+            # as ">= 1.2.0".
+            [[ "$operator" == ">" && "$bound" == *-* ]] && operator=">="
+            case "$operator" in
+                "<") [[ "$version" != "$bound" ]] && at_most "$version" "$bound" || return 1; upper="yes" ;;
+                "<=") at_most "$version" "$bound" || return 1; upper="yes" ;;
+                ">") [[ "$version" != "$bound" ]] && at_most "$bound" "$version" || return 1 ;;
+                ">=") at_most "${bound%%-*}" "$version" || return 1 ;;
+                *) [[ "$version" == "$bound" ]] || return 1; upper="yes" ;;
+            esac
+        done
+        [[ "$upper" == "yes" ]] && return 0
+    fi
+
     [[ "$patched" =~ $patched_shape ]] && at_most "${BASH_REMATCH[2]}" "$version" && return 1
     return 0
 }
@@ -86,7 +94,8 @@ rows="$(gh api --paginate "repos/openobserve/openobserve/security-advisories?per
     .[] | select(.withdrawn_at == null) | .ghsa_id as $id
     | (if (.vulnerabilities | length) == 0 then [{}] else .vulnerabilities end)[]
     | select((.package.name // "") | ascii_downcase | . == "" or contains("openobserve"))
-    | [$id, (.vulnerable_version_range // ""), (.patched_versions // "")] | join("|")')" ||
+    | [$id, (.vulnerable_version_range // ""), (.patched_versions // "")]
+    | map(gsub("[|\r\n]"; " ")) | join("|")')" ||
     die "could not ask GitHub about OpenObserve"
 [[ -n "$rows" ]] || die "GitHub lists no advisory for OpenObserve at all, so the query no longer works"
 while IFS='|' read -r id range patched; do

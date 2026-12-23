@@ -9,9 +9,8 @@ set -euo pipefail
 
 script_dir="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 repo_dir="$(cd "${script_dir}/../.." && pwd)"
-
-work="$(mktemp -d)"
-trap 'rm -rf -- "$work"' EXIT
+# shellcheck source-path=SCRIPTDIR source=lib-assert.sh
+source "${script_dir}/lib-assert.sh"
 
 # The script reads the two versions from its own repo folder, so it runs from a copy of that layout.
 mkdir -p "${work}/deploy/tests" "${work}/src/RSipe.App/wwwroot/scanner" "${work}/bin"
@@ -21,7 +20,8 @@ notice="${work}/src/RSipe.App/wwwroot/scanner/NOTICE.txt"
 unit="${work}/deploy/openobserve.service"
 
 # The fake gh prints $FAKE_ZXING (ids) or $FAKE_OPENOBSERVE (id|range|patched lines), as the real
-# one does after --jq. FAKE_FAIL names the one whose call fails.
+# one does after --jq. With FAKE_JSON set, the OpenObserve call runs the script's --jq filter over
+# that JSON with jq, so the filter is tested too. FAKE_FAIL names the one whose call fails.
 cat > "${work}/bin/gh" <<'EOF'
 #!/usr/bin/env bash
 case "$*" in
@@ -30,28 +30,16 @@ case "$*" in
     *) exit 2 ;;
 esac
 [[ "${FAKE_FAIL:-}" == "$name" ]] && exit 1
+if [[ "$name" == openobserve && -n "${FAKE_JSON:-}" ]]; then
+    while [[ "$1" != --jq ]]; do shift; done
+    jq -r "$2" <<< "$FAKE_JSON"
+    exit
+fi
 [[ -z "$text" ]] || printf '%s\n' "$text"
 EOF
 chmod +x "${work}/bin/gh"
 
-passed=0
-failed=0
-
-# run_check <name> <expected exit code> <text the output must hold>, with FAKE_* set.
-run_check() {
-    local name="$1" want_code="$2" want_text="$3" output code=0
-    output="$(PATH="${work}/bin:${PATH}" bash "$check" 2>&1)" || code=$?
-    if [[ "$code" -eq "$want_code" && "$output" == *"$want_text"* ]]; then
-        echo "ok - ${name}"
-        passed=$((passed + 1))
-    else
-        echo "FAIL - ${name}: exit ${code}, wanted ${want_code} with '${want_text}'" >&2
-        echo "$output" >&2
-        failed=$((failed + 1))
-    fi
-}
-
-export FAKE_ZXING="" FAKE_FAIL=""
+export FAKE_ZXING="" FAKE_FAIL="" FAKE_JSON=""
 export FAKE_OPENOBSERVE="GHSA-old|< 1.0.0|1.0.0"
 
 # The repo's own files, so a change in how they name a version fails here and not a month later.
@@ -84,6 +72,26 @@ spared "a lower end above the version" ">= 1.3.0, < 1.4.0" "1.4.0"
 spared "another single version" "0.9.1" "0.10.8"
 spared "an open range whose patched version is older" ">= v0.5.2" "v0.5.2"
 spared "a range that can't be read, patched in the version" "all before" ">= 1.2.0"
+covered "a lower end that is a pre-release of the version" ">= 1.2.0-rc1, < 1.3.0" "1.3.0"
+covered "a lower end above a pre-release of the version" "> 1.2.0-rc1, < 1.3.0" "1.3.0"
+spared "an upper end that is an older pre-release" "<= 1.0.0-rc1" "1.0.0"
+covered "two ranges in one text" "<= 0.5.0, >= 0.1.0 or >= 1.1.0" "1.3.0"
+
+# filtered <name> <expected exit code> <text the output must hold> <JSON as GitHub answers>
+filtered() {
+    FAKE_JSON="$4"
+    run_check "$1" "$2" "$3"
+    FAKE_JSON=""
+}
+old='{"ghsa_id":"GHSA-old","withdrawn_at":null,"vulnerabilities":[{"package":{"name":"openobserve"},"vulnerable_version_range":"< 1.0.0","patched_versions":"1.0.0"}]}'
+filtered "a withdrawn advisory fails nothing" 0 "no advisory covers" \
+    "[${old},{\"ghsa_id\":\"GHSA-gone\",\"withdrawn_at\":\"2026-01-01T00:00:00Z\",\"vulnerabilities\":[]}]"
+filtered "another package's range fails nothing" 0 "no advisory covers" \
+    "[${old},{\"ghsa_id\":\"GHSA-web\",\"withdrawn_at\":null,\"vulnerabilities\":[{\"package\":{\"name\":\"some-ui\"},\"vulnerable_version_range\":\"< 9.0.0\"}]}]"
+filtered "an advisory without a range counts" 1 "security/advisories/GHSA-bare" \
+    "[${old},{\"ghsa_id\":\"GHSA-bare\",\"withdrawn_at\":null,\"vulnerabilities\":[]}]"
+filtered "a range with || counts" 1 "security/advisories/GHSA-or" \
+    "[{\"ghsa_id\":\"GHSA-or\",\"withdrawn_at\":null,\"vulnerabilities\":[{\"package\":{\"name\":\"OpenObserve\"},\"vulnerable_version_range\":\"< 1.0.0 || >= 1.1.0, < 1.3.0\",\"patched_versions\":\"1.3.0\"}]}]"
 
 FAKE_OPENOBSERVE="GHSA-3jpx-57gj-w458|All (before fix)|TBD"
 run_check "a skipped advisory fails nothing" 0 "no advisory covers"
@@ -106,5 +114,4 @@ FAKE_OPENOBSERVE="GHSA-old|< 1.0.0|1.0.0"
 printf '# OpenObserve\n' > "$unit"
 run_check "a unit without a version stops the check" 1 "deploy/openobserve.service does not name one version"
 
-echo "test-check-advisories: ${passed} passed, ${failed} failed"
-[[ "$failed" -eq 0 ]]
+finish
