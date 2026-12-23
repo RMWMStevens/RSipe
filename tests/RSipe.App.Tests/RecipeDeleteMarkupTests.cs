@@ -1,4 +1,6 @@
 using RSipe.App.Tests.Support;
+using RSipe.Client.Services;
+using RSipe.Lib.Recipes;
 
 namespace RSipe.App.Tests;
 
@@ -11,6 +13,19 @@ public sealed class RecipeDeleteMarkupTests
     private static readonly string Client = Path.Combine(Repository.Root(), "src", "RSipe.Client");
 
     private static string Text(params string[] path) => File.ReadAllText(Path.Combine([Client, .. path]));
+
+    [Fact]
+    public void ADeletedRecipe_LeavesTheSearchResultsAndTheFindList()
+    {
+        var soup = new RecipeSummary(1, "Soup", RecipeTypes.Dinner, null, "Ben", false, false);
+        var stew = soup with { Id = 2, Name = "Stew" };
+        var find = new FindSearchState { All = [soup, stew], Results = [soup] };
+
+        find.Remove(1);
+
+        Assert.Equal([stew], find.All);
+        Assert.Empty(find.Results!);
+    }
 
     [Fact]
     public void TheMoreMenu_HasTheDeleteRow_OnlyWhenItShowsDelete()
