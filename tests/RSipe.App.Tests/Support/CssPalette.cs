@@ -2,7 +2,7 @@ using System.Text.RegularExpressions;
 
 namespace RSipe.App.Tests.Support;
 
-/// <summary>Reads the variables of one palette block of a stylesheet, for the tests that compare copies of the app's colours.</summary>
+/// <summary>Reads palette variables and screen rules from a stylesheet, for the tests of the app's look.</summary>
 internal static partial class CssPalette
 {
     /// <summary>Returns the variables of the block that matches: name without "--", value as written.</summary>
@@ -34,4 +34,27 @@ internal static partial class CssPalette
 
     [GeneratedRegex(@"--(?<name>[\w-]+):\s*(?<value>[^;]+);")]
     private static partial Regex Variable();
+
+    /// <summary>Returns the rules (selector, body) inside the <c>@media screen</c> blocks.</summary>
+    public static List<(string Selector, string Body)> ScreenRules(string css)
+    {
+        var text = Comment().Replace(css, "");
+        var rules = new List<(string, string)>();
+        foreach (Match block in ScreenBlock().Matches(text))
+        {
+            foreach (Match rule in Rule().Matches(block.Groups["body"].Value))
+            {
+                rules.Add((rule.Groups["selector"].Value.Trim(), rule.Groups["body"].Value.Trim()));
+            }
+        }
+
+        return rules;
+    }
+
+    // One level of nesting inside @media screen: a rule's body holds no braces of its own.
+    [GeneratedRegex(@"@media screen\s*\{(?<body>(?:[^{}]*\{[^{}]*\})*)\s*\}")]
+    private static partial Regex ScreenBlock();
+
+    [GeneratedRegex(@"(?<selector>[^{}]+)\{(?<body>[^{}]*)\}")]
+    private static partial Regex Rule();
 }

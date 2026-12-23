@@ -44,6 +44,41 @@ public sealed class ShareStyleTests(AppFactory factory) : IClassFixture<AppFacto
             CssPalette.Variables(css, CssPalette.MediaDark()).Keys.Order(StringComparer.Ordinal));
     }
 
+    // On screen the card, its tiles and the chips have no edge, and the chips use the app's soft pair.
+    [Fact]
+    public async Task ScreenRules_TilesAndChipsHaveNoEdge()
+    {
+        var rules = CssPalette.ScreenRules(await GetAsync("/css/share.css"));
+
+        var tiles = rules.Where(rule => rule.Selector == ".tiles").ToList();
+        Assert.NotEmpty(tiles);
+        Assert.All(tiles, rule => Assert.Matches(@"border[^;]*transparent", rule.Body));
+
+        var tile = rules.Where(rule => rule.Selector == ".tile").ToList();
+        Assert.NotEmpty(tile);
+        Assert.All(tile, rule => Assert.Contains("border: 0;", rule.Body));
+
+        var chips = rules.Where(rule => rule.Selector == ".label-chip").ToList();
+        Assert.NotEmpty(chips);
+        Assert.All(chips, rule =>
+        {
+            Assert.Matches(@"border[^;]*transparent", rule.Body);
+            Assert.Contains("color: var(--on-soft)", rule.Body);
+            Assert.Contains("background: var(--soft)", rule.Body);
+        });
+    }
+
+    // On screen the name "RSipe" is blue, as in the app's top bar; paper keeps the base rule's accent.
+    [Fact]
+    public async Task ScreenRules_NameIsBlue()
+    {
+        var rules = CssPalette.ScreenRules(await GetAsync("/css/share.css"));
+
+        var brand = rules.Where(rule => rule.Selector == ".brand").ToList();
+        Assert.NotEmpty(brand);
+        Assert.All(brand, rule => Assert.Contains("color: var(--brand)", rule.Body));
+    }
+
     [Fact]
     public void Words_HaveTheSameKeysInBothLanguages()
     {

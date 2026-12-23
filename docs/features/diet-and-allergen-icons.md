@@ -54,7 +54,7 @@ flowchart LR
 
 ## The shared page
 
-`SharePageRenderer.Labels` writes the row for the recipe as written, after the tiles. The shared page has its own list of words (`SharePageText`): the keys `ShareLabels…`, `ShareLabelDiet…` and `ShareAllergen…`, the app's `FoodStrings` words with `Share` in front. A test checks that both languages have every word, that each equals the app's, and that every allergen and diet has one. `share.css` has the chip styles, with `--muted` for the edge.
+`SharePageRenderer.Labels` writes the row for the recipe as written, after the tiles. The shared page has its own list of words (`SharePageText`): the keys `ShareLabels…`, `ShareLabelDiet…` and `ShareAllergen…`, the app's `FoodStrings` words with `Share` in front. A test checks that both languages have every word, that each equals the app's, and that every allergen and diet has one. `share.css` has the chip styles: on screen the soft fill `--soft` with the text `--on-soft` and no edge, as in the app; on paper a thin edge, because a print drops fills.
 
 ## Words
 
