@@ -1,7 +1,6 @@
 using System.Text.Json;
 using System.Threading;
 using Microsoft.Extensions.Logging;
-using RSipe.Lib;
 using RSipe.Lib.Offers;
 
 namespace RSipe.App.Offers;
@@ -60,7 +59,7 @@ public sealed class OfferSnapshot
         try
         {
             var bytes = File.ReadAllBytes(_filePath);
-            var file = JsonSerializer.Deserialize(bytes, RSipeJsonContext.Default.OfferSnapshotFile);
+            var file = JsonSerializer.Deserialize(bytes, OfferSnapshotJsonContext.Default.OfferSnapshotFile);
             if (file is null || file.Version != OfferSnapshotFile.CurrentVersion)
             {
                 _logger.LogWarning("The offers file has an unknown version; it is left out");
@@ -82,7 +81,7 @@ public sealed class OfferSnapshot
             Directory.CreateDirectory(Path.GetDirectoryName(_filePath)!);
             var bytes = JsonSerializer.SerializeToUtf8Bytes(
                 new OfferSnapshotFile(OfferSnapshotFile.CurrentVersion, [.. _chains]),
-                RSipeJsonContext.Default.OfferSnapshotFile);
+                OfferSnapshotJsonContext.Default.OfferSnapshotFile);
             var temporary = _filePath + ".tmp";
             File.WriteAllBytes(temporary, bytes);
             File.Move(temporary, _filePath, overwrite: true);
