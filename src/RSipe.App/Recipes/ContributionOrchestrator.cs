@@ -30,13 +30,18 @@ public sealed class ContributionOrchestrator(RSipeDbContext database, RecipeOrch
     public async Task<RecipeOutcome> RemoveAsync(int recipeId, int variationId, int me, bool admin, CancellationToken cancellationToken)
     {
         await using var transaction = await database.Database.BeginTransactionAsync(cancellationToken);
-        if (!await RecipeVisibility.Visible(database.Recipes, me).AnyAsync(r => r.Id == recipeId, cancellationToken))
+        var author = await RecipeVisibility.Visible(database.Recipes, me)
+            .Where(r => r.Id == recipeId)
+            .Select(r => (int?)r.AuthorId)
+            .FirstOrDefaultAsync(cancellationToken);
+        if (author is null)
             return RecipeOutcome.NotFound;
 
         var contribution = await database.Contributions.FirstOrDefaultAsync(c => c.Id == variationId && c.RecipeId == recipeId, cancellationToken);
         if (contribution is null)
             return RecipeOutcome.NotFound;
-        if (contribution.CreatorId != me && !admin)
+        // Its maker, the admin, and the recipe's author, who removes a variation on their recipe but can't edit it.
+        if (contribution.CreatorId != me && !admin && author != me)
             return RecipeOutcome.NotAllowed;
 
         database.Contributions.Remove(contribution);

@@ -60,7 +60,7 @@ internal static class RecipeKit
         return new AccountStore(storage, list, new RecipeEditor(), new StepTimerService(storage, NullLogger<StepTimerService>.Instance),
             new CookingStore(storage), search, find, food, new ShoppingStore(storage), copies, memory,
             new EatingChoice(storage, food, list, search, find), Device(storage), kept ?? new KeptIngredients(storage),
-            photos ?? new PendingPhotoStore(storage, new FakePhotoFiles()));
+            photos ?? new PendingPhotoStore(storage, new FakePhotoFiles()), new FakeNotifications());
     }
 
     /// <summary>Returns the kept ingredient lists of an empty device.</summary>

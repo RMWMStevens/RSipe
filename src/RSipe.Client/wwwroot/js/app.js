@@ -25,9 +25,48 @@
         }
     }
 
+    // A tab whose member signed out or was replaced in another tab reloads and writes nothing more, so what it holds in
+    // memory can't land in the next member's drafts (docs/features/accounts.md). The member is read from AccountStore's
+    // copy, which the tab that signs in or out writes first. tests/js/app-account-tabs.test.mjs tests it.
+    const accountKey = 'rsipe.account'; // secret-ok: the name of a localStorage entry
+    let tabMember = memberOf(readStorage(accountKey));
+    let leaving = false;
+
+    // The member id of the copy, '' for an older copy without one, or null when nobody is signed in.
+    function memberOf(account) {
+        const lines = account?.split('\n');
+        return lines?.[0] === 'in' ? (lines.length >= 4 ? lines[2] : '') : null;
+    }
+
+    // True, and a reload is on its way, when this tab's member signed out or another one signed in elsewhere. A new name
+    // or role of the same member is not a change.
+    function memberChanged() {
+        if (!leaving && tabMember !== null) {
+            const stored = memberOf(readStorage(accountKey));
+            if (stored === null || (stored && tabMember && stored !== tabMember)) {
+                leaving = true;
+                window.location.reload();
+            }
+        }
+        return leaving;
+    }
+
+    window.addEventListener('storage', event => {
+        // A null key is a clear of the whole storage.
+        if (event.key === accountKey || event.key === null) {
+            memberChanged();
+        }
+    });
+
     function writeStorage(key, value) {
+        if (memberChanged())
+            return false;
+
         try {
             window.localStorage.setItem(key, value);
+            if (key === accountKey) {
+                tabMember = memberOf(value);
+            }
             return true;
         } catch (error) {
             console.warn('RSipe could not write localStorage.', key, error);
@@ -562,6 +601,15 @@
             .catch(error => console.warn('RSipe could not renew the push settings.', error)), reminderRenewDelayMs);
     }
 
+    // Every notification of the app, at the end of a session. Without a registered service worker there are none, and
+    // nothing is waited for: a sign-out never hangs on it.
+    function closeNotifications() {
+        navigator.serviceWorker?.getRegistration()
+            .then(registration => registration?.getNotifications())
+            .then(notifications => notifications?.forEach(notification => notification.close()))
+            .catch(error => console.warn('RSipe could not close its notifications.', error));
+    }
+
     // A Date as yyyy-MM-dd on the device's clock.
     function dayText(date) {
         const pad = number => String(number).padStart(2, '0');
@@ -593,6 +641,8 @@
                 return kept;
             },
         },
+
+        closeNotifications,
 
         // Called by .NET once, at the first render: the tools that measure a start read it here.
         markStart(milliseconds) {

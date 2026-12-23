@@ -16,6 +16,7 @@ builder.Logging.AddClientErrorReporting();
 builder.Services.AddScoped(_ => new HttpClient { BaseAddress = new Uri(builder.HostEnvironment.BaseAddress), Timeout = TimeSpan.FromSeconds(30) });
 builder.Services.AddLocalization();
 builder.Services.AddSingleton<BrowserStorage>();
+builder.Services.AddSingleton<BrowserNotifications>();
 builder.Services.AddSingleton<StartTimeStore>();
 builder.Services.AddSingleton<StepTimerService>();
 builder.Services.AddSingleton<CookingStore>();

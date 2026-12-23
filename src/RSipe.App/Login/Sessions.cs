@@ -7,7 +7,8 @@ namespace RSipe.App.Login;
 /// <summary>
 /// Starts and ends sessions. A session is a random token: the browser keeps it in the cookie
 /// <see cref="CookieName"/>, the database keeps only its hash. It ends <see cref="Lifetime"/> after
-/// its last use.
+/// its last use, and <see cref="MaxAge"/> after it started, whichever comes first
+/// (<see cref="SessionAge"/>).
 /// </summary>
 public sealed class Sessions(RSipeDbContext database, TimeProvider clock)
 {
@@ -24,6 +25,9 @@ public sealed class Sessions(RSipeDbContext database, TimeProvider clock)
 
     public static readonly TimeSpan Lifetime = TimeSpan.FromDays(180);
 
+    /// <summary>A session ends this long after it started, also when it is used every day.</summary>
+    public static readonly TimeSpan MaxAge = TimeSpan.FromDays(365);
+
     /// <summary>A session's last use is written at most this often.</summary>
     public static readonly TimeSpan WriteInterval = TimeSpan.FromDays(1);
 
@@ -34,7 +38,7 @@ public sealed class Sessions(RSipeDbContext database, TimeProvider clock)
     public async Task<NewSession> StartAsync(int userId, CancellationToken cancellationToken)
     {
         var now = clock.GetUtcNow().UtcDateTime;
-        await database.Sessions.Where(session => session.LastUsedAt <= now - Lifetime).ExecuteDeleteAsync(cancellationToken);
+        await database.Sessions.Ended(now).ExecuteDeleteAsync(cancellationToken);
 
         var token = Secrets.NewToken();
         var session = new Session { UserId = userId, TokenHash = Secrets.Hash(token), CreatedAt = now, LastUsedAt = now };

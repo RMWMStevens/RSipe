@@ -9,6 +9,9 @@ internal sealed class FakeStorage : BrowserStorage
 
     public Action<string>? OnGet { get; init; }
 
+    /// <summary>Called with each write, before it happens.</summary>
+    public Action<string, string>? OnSet { get; set; }
+
     public override string? Get(string key)
     {
         OnGet?.Invoke(key);
@@ -25,6 +28,7 @@ internal sealed class FakeStorage : BrowserStorage
 
     public override void Set(string key, string value)
     {
+        OnSet?.Invoke(key, value);
         if (key == Refused)
             return;
 

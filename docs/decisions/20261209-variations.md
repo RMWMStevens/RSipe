@@ -58,6 +58,8 @@ Source: the features "Variations" and "Contributed variations", 2026-12-09 to 20
 
 **Why:** the plan says "auto-applied for matching rules", but there is no base yet: no diet setting or food rules, no meal ratings, no catalogue swaps. **Undo:** stored variations need a migration to remove.
 
+**Replaced by** [record 11](#11-may-an-author-remove-another-members-variation) (2026-12-22, in part): the recipe's author may also remove one.
+
 ## 6. What happens when the author changes a recipe under a contributed variation?
 
 **Decision:** hide it until fixed (Roel, 2026-12-10).
@@ -109,3 +111,15 @@ Source: the features "Variations" and "Contributed variations", 2026-12-09 to 20
 - Keep "Add your variation".
 
 **Why:** his wording. **Undo:** easy, two strings.
+
+## 11. May an author remove another member's variation?
+
+**Decision:** yes, remove only (Roel, 2026-12-22, from the autopilot question).
+
+**Alternatives**
+- **Remove only (chosen):** the recipe's author takes it off the recipe, without editing it and with no message to its maker. The author also sees the ones that need an update.
+- Keep it: only the maker and the admin remove it, so the author can't clear their own recipe's page.
+
+**Why:** a variation shows on the author's recipe, and a hidden one still counts towards the limit of 10. **Undo:** easy, a code change; a removed variation is gone.
+
+**Replaces** [record 5](#5-what-do-contributed-variations-build-now), in part.

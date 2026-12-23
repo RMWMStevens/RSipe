@@ -5,7 +5,8 @@ namespace RSipe.App.Recipes;
 
 /// <summary>
 /// Turns the contributed variations of a loaded recipe into what the API sends to one caller. The caller gets every
-/// variation that fits the recipe, and also one that needs an update when it is their own or they are the admin.
+/// variation that fits the recipe, and also one that needs an update when it is their own, they are the admin or the
+/// recipe is theirs.
 /// </summary>
 internal static class ContributionMapper
 {
@@ -20,18 +21,21 @@ internal static class ContributionMapper
 
         var lines = LinesOf(recipe.Ingredients);
         var texts = recipe.Steps.OrderBy(step => step.Position).Select(step => step.Text).ToList();
+        var author = recipe.AuthorId == me;
         return
         [
             .. recipe.Contributions
-                .Where(contribution => contribution.NeedsUpdateSince is null || contribution.CreatorId == me || admin)
+                .Where(contribution => contribution.NeedsUpdateSince is null || contribution.CreatorId == me || admin || author)
                 .OrderBy(contribution => contribution.CreatedAt)
                 .ThenBy(contribution => contribution.Id)
-                .Select(contribution => ToWire(contribution, me, admin, lines, texts)),
+                .Select(contribution => ToWire(contribution, me, admin, lines, texts, author)),
         ];
     }
 
     /// <summary>Returns one contributed variation as the API sends it to this caller.</summary>
-    public static ContributedVariation ToWire(Contribution contribution, int me, bool admin, IReadOnlyList<BaseLineCopy> lines, IReadOnlyList<string> texts)
+    /// <param name="author">True when the recipe is the caller's: they may remove the variation, not edit it.</param>
+    public static ContributedVariation ToWire(
+        Contribution contribution, int me, bool admin, IReadOnlyList<BaseLineCopy> lines, IReadOnlyList<string> texts, bool author = false)
     {
         var changes = contribution.Changes.OrderBy(change => change.Position).ToList();
         var steps = contribution.Steps.OrderBy(step => step.Position).ToList();
@@ -54,8 +58,10 @@ internal static class ContributionMapper
             isMine || admin,
             needsUpdate,
             variation,
-            needsUpdate && (isMine || admin) ? ProblemsOf(changes, steps, lines, texts) : [],
-            contribution.Language);
+            // Also for the author: without them their app would apply a change to whatever stands at its old place now.
+            needsUpdate && (isMine || admin || author) ? ProblemsOf(changes, steps, lines, texts) : [],
+            contribution.Language,
+            isMine || admin || author);
     }
 
     /// <summary>Returns a stored step of a contributed variation as the rules and the API read it.</summary>

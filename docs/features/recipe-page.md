@@ -73,17 +73,18 @@ Under the description (after the translation notice) a member sees "The admin re
 block-beta
     columns 4
     back["‹ Back"]:2 edit["(pencil, author only)"] more["(⋮)"]
-    space:2 menu["(share) Share · (printer) Print · (pin) Pin"]:2
+    space:2 menu["(share) Share · (printer) Print · (pin) Pin · (bin) Delete recipe, admin only"]:2
 ```
 
 `Components/RecipeMoreMenu.razor` is a disclosure: a button with `aria-expanded` and `aria-controls`, and a list of buttons under it. It is not an ARIA `menu`, so Tab moves through the rows and there are no arrow-key rules. It uses the sort menu's popover (`.popup-menu`, `.menu-backdrop`) and opening it runs no script call, so it is in the first render. The open, close, focus and Back code (below) is in `Components/PopupMenuBase.cs`, which this menu, the "+" menu, the Make it popup of a pill, the filters popover and the [sort menu](pins-and-views.md#what-the-user-sees) inherit; each menu only says which element gets the focus when it opens.
 
-- **Rows**, in this order: Share (a published recipe only), Print, and Pin or Unpin. Each is at least 44 px high, with its icon and its word (`ShareButton`, `Print`, `Pin` or `Unpin`). Share opens the [share panel](share-links.md), Print the [print dialog](printing.md), and Pin pins or unpins ([Pins and views](pins-and-views.md)). The menu closes after a pick. The notices "Can't print…" and "Can't pin or unpin…" stay under the top row.
+- **Delete recipe** shows for the admin on every published recipe ([record 21 of Access and accounts](../decisions/20261206-access-and-accounts.md#21-may-the-admin-delete-another-members-recipe)), in the danger colour. It asks the same question as the author's bin in the [editor](recipe-editor.md#the-editor) (`DeleteRecipeDialog`), then deletes the recipe, drops what the device keeps of it and goes back. A failed delete shows under the top row (`Pages/RecipePage.Delete.cs`).
+- **Rows**, in this order: Share (a published recipe only), Print, Pin or Unpin, and Delete recipe. Each is at least 44 px high, with its icon and its word (`ShareButton`, `Print`, `Pin` or `Unpin`). Share opens the [share panel](share-links.md), Print the [print dialog](printing.md), and Pin pins or unpins ([Pins and views](pins-and-views.md)). The menu closes after a pick. The notices "Can't print…" and "Can't pin or unpin…" stay under the top row.
 - **Focus:** Enter or Space on the button opens the menu and puts the focus on its first row. Escape, a tap outside it or a pick closes it and puts the focus back on the button; Tab away closes it. While the menu is open it has its own history entry at the same address (`PopupHistory`, as in [Pins and views](pins-and-views.md#what-the-user-sees)), so the phone's Back button closes it and stays on the recipe page, with the focus back on the button. Every other close takes that entry off again, so a closed menu leaves no extra entry. A pick moves the focus to the button before it starts the action, so the share panel, a native `<dialog>`, gives the focus back to a button that exists.
 - **Pinned:** the pin row says "Unpin" with a filled pin while the recipe is pinned, and "Pin" with an empty one when not. The state also shows without the menu: a small filled pin in the accent colour follows the recipe's name in the heading, with the accessible text "Pinned" ("Vastgemaakt"), and it is not printed.
 
 ## Files
 
-- `src/RSipe.Client/Pages/RecipePage.razor` (with `RecipePage.State.cs`, `.Variations.cs` and `.Actions.cs`)
+- `src/RSipe.Client/Pages/RecipePage.razor` (with `RecipePage.State.cs`, `.Variations.cs`, `.Actions.cs` and `.Delete.cs`, with `Components/DeleteRecipeDialog.razor`)
 - `src/RSipe.Client/Components/` (`RecipeTopRow.razor`, `RecipeAddMenu.razor` is the "+" menu with the add row, `RecipeWeekAdd.razor`, `RecipeMoreMenu.razor` is the More menu, `PopupMenuBase.cs` its open, close and focus code, `PopupHistory.cs` gives an open menu its history entry)
 - `src/RSipe.Client/Services/BrowserPrint.cs`, `src/RSipe.Client/Components/NutritionBlock.razor` ([Nutrition](nutrition.md))

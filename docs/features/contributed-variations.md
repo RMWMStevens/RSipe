@@ -10,19 +10,19 @@ A contributed variation is the same thing as an author's [variation](variations.
 
 ## Rights
 
-| Who | Add | Change or remove | Sees one that needs an update |
-|---|---|---|---|
-| A member, not the recipe's author | Yes, on a published recipe | Their own | Their own |
-| The recipe's author | No (403): the author uses the editor | No | No |
-| The admin | Yes, as a member | Any | Yes |
+| Who | Add | Change | Remove | Sees one that needs an update |
+|---|---|---|---|---|
+| A member, not the recipe's author | Yes, on a published recipe | Their own | Their own | Their own |
+| The recipe's author | No (403): the author uses the editor | No (403) | Any on their recipe | Yes |
+| The admin | Yes, as a member | Any | Any | Yes |
 
-Anyone else who tries to change or remove a variation gets 403. A draft is not visible to anyone but its author, so an add to it is 404, as for the recipe. The admin is the user with the role `Admin` (`Members.IsAdmin`).
+Anyone else who tries to change or remove a variation gets 403. The author removes without a message to the maker ([record 11 of Variations](../decisions/20261209-variations.md#11-may-an-author-remove-another-members-variation)). A draft is not visible to anyone but its author, so an add to it is 404, as for the recipe. The admin is the user with the role `Admin` (`Members.IsAdmin`).
 
 ## API
 
 | Call | Does |
 |---|---|
-| `GET /api/v1/recipes/{id}` | Adds `contributedVariations` after `variations`, oldest first: `id`, the variation (`name`, `code`, `changes`, `steps`), `creatorName` (`null` for a member who left: the app shows "former member"), `isMine`, `canManage`, `needsUpdate`, `language` and `problems` (empty unless the variation is marked and the caller may manage it) |
+| `GET /api/v1/recipes/{id}` | Adds `contributedVariations` after `variations`, oldest first: `id`, the variation (`name`, `code`, `changes`, `steps`), `creatorName` (`null` for a member who left: the app shows "former member"), `isMine`, `canManage` (change and remove), `canRemove` (also the recipe's author), `needsUpdate`, `language` and `problems` (empty unless the variation is marked and the caller may manage or remove it) |
 | `POST /api/v1/recipes/{id}/variations` | Adds one. Answers 201 with the variation, or 429 over the [daily limit](recipes.md#daily-limits) |
 | `PUT /api/v1/recipes/{id}/variations/{variationId}` | Replaces the name, code, language, changes and steps, and clears the mark |
 | `DELETE /api/v1/recipes/{id}/variations/{variationId}` | Removes it. Answers 204 |
@@ -89,13 +89,13 @@ sequenceDiagram
     API-->>Creator: 200, the mark is cleared
 ```
 
-A marked variation is in the list only for its creator and the admin. Its `problems` say which changes and steps no longer match, with the copy of the line or step they pointed at. A save by the creator or the admin that passes the rules on the current recipe clears the mark and takes new copies. Nothing else clears it: when the author puts a line back, the variation stays hidden from others until it is saved. Readers and the editor leave out the changes and steps named in `problems` (`ContributedVariation.Fitting`), because each would stand on whatever line or step holds its old position.
+A marked variation is in the list only for its creator, the recipe's author and the admin. Its `problems` say which changes and steps no longer match, with the copy of the line or step they pointed at. A save by the creator or the admin that passes the rules on the current recipe clears the mark and takes new copies. Nothing else clears it: when the author puts a line back, the variation stays hidden from others until it is saved. Readers and the editor leave out the changes and steps named in `problems` (`ContributedVariation.Fitting`), because each would stand on whatever line or step holds its old position.
 
 A contributed variation's edit does not change the recipe's version. So a cook's kept place (version, step) can be one line off after an edit of a variation the cook was in. It is not handled.
 
 ## The app
 
-- **Picker:** after the author's variations, each contributed one has its icon, its name, "by {name}" and, when marked, "Needs an update" (text, not colour). A member who is not the author sees "Add a variation" as a row of the "+" menu in the top row on a published recipe, also when the recipe has no variation yet; it leads to `recipes/{id}/variations/new` and keeps `?from=find`. With a variation of their own picked (any, for the admin): "Edit" and "Remove variation" under the picker. The remove asks first. After a remove the keyboard focus goes to the picked choice, "Original", or to the recipe's title when no variation is left.
+- **Picker:** after the author's variations, each contributed one has its icon, its name, "by {name}" and, when marked, "Needs an update" (text, not colour). A member who is not the author sees "Add a variation" as a row of the "+" menu in the top row on a published recipe, also when the recipe has no variation yet; it leads to `recipes/{id}/variations/new` and keeps `?from=find`. With a variation of their own picked (any, for the admin): "Edit" and "Remove variation" under the picker. The recipe's author has "Remove variation" only, on any contributed one. The remove asks first. After a remove the keyboard focus goes to the picked choice, "Original", or to the recipe's title when no variation is left.
 - **Language:** the first field of the page, "Language of the variation", is the same two-part switch with flags as page 1 of the [editor](recipe-editor.md#the-editor), Dutch or English, with no hint (`LanguageChoice`). It starts with the variation's own language, else the recipe's, else a guess from the recipe's text, else the app's, and it names the language of the variation's new ingredients.
 - **Editor page** (`recipes/{id}/variations/new` and `recipes/{id}/variations/{variationId}/edit`): the variation parts of the author's editor on one page, `VariationsEditor` (name, code, changes) with the single-variation setting, then `VariationSteps`, and above the Save button the [list of missing ingredients](ingredient-coverage.md) (the coverage check; a save is refused while it has a name, and the line says "You can save once every ingredient is in a step."). The top row is the "‹ Back" [back button](navigation.md#the-back-button) and the page's title. The page holds the recipe's lines and steps in the order the server holds them, because the variation points at them by position (`ContributedDraft`). A marked variation opens with a notice and the list of what does not match. A change or a step that does not match is left out of the editor, because its old position may now hold another line or step: the list names what it was made for and what it said, so its creator can add it again. Save, Back and Close go back to the recipe page in that variation, and keep `?from=find` when the recipe was opened from the Find page. Save shows the recipe in place of the form's entry and of the recipe page before it, so the history holds the recipe once and Back leaves it ([History after a save](history-after-a-save.md#a-saved-contributed-variation)). An address that names a variation that is gone, hidden or not the member's says "You cannot change this variation."
 - **Code check:** under the code choice, in the author's editor and here, a notice names the ingredients of the variation's result that the catalogue says do not fit the code, or that have no label for it (`VariationCodeCheck`). Vegan and Vegetarian look at the ingredient's diet, Gluten free and Dairy free at its gluten and milk allergen tags. Spicy and Other are not checked. The save still goes through, because an ingredient typed new has no labels until someone sets them. The notice is in a live region.
