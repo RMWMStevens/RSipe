@@ -1,6 +1,5 @@
 @using System.Globalization
 @using Microsoft.Extensions.Logging
-@implements IDisposable
 @inject IStringLocalizer<Strings> Text
 @inject ILogger<PhotoField> Logger
 @inject IJSRuntime JS
@@ -76,10 +75,6 @@
     private bool _ready;
     private bool _focusInput;
     private bool _focusStop;
-    private bool _disposed;
-
-    // The generation of the wait this field started, while it runs; 0 when no wait of this field is running.
-    private int _waitGeneration;
 
     /// <summary>The photo this field edits.</summary>
     [Parameter, EditorRequired]
@@ -114,8 +109,6 @@
     [Parameter]
     public EventCallback OnRemoveWaiting { get; set; }
 
-    public void Dispose() => _disposed = true;
-
     // The script loads after the first field has shown; the input stays off until it has.
     private async Task LoadScriptAsync()
     {
@@ -142,9 +135,7 @@
         // input off the page; the wait itself starts only after it.
         var pending = PhotoScript.PrepareAsync(InputId);
         var generation = Slot.BeginPick();
-        _waitGeneration = generation;
         _focusStop = true;
-        StateHasChanged();
 
         string answer;
         try
@@ -162,40 +153,28 @@
             // A newer pick, the stop button, or an editor that closed or loaded another recipe: the photo is
             // dropped and its bytes are freed, and no busy state is left behind.
             Release(answer);
-            if (_waitGeneration == generation)
-            {
-                _waitGeneration = 0;
-                _focusStop = false;
-                Refresh();
-            }
-
             return;
         }
 
-        Slot.EndPick();
-        _waitGeneration = 0;
-        _focusStop = false;
         // The stop button leaves the page, so the focus goes back to the file input when nothing else has it.
         _focusInput = true;
-
-        if (answer.Length == 0)
+        if (answer.Length != 0)
         {
-            Refresh();
-            return;
+            var parts = answer.Split('\t');
+            if (parts.Length != 4
+                || !int.TryParse(parts[2], NumberStyles.None, CultureInfo.InvariantCulture, out var width)
+                || !int.TryParse(parts[3], NumberStyles.None, CultureInfo.InvariantCulture, out var height))
+            {
+                _error = Text["PhotoCantRead"];
+            }
+            else
+            {
+                Slot.Pick(parts[0], parts[1], width, height);
+            }
         }
 
-        var parts = answer.Split('\t');
-        if (parts.Length != 4
-            || !int.TryParse(parts[2], NumberStyles.None, CultureInfo.InvariantCulture, out var width)
-            || !int.TryParse(parts[3], NumberStyles.None, CultureInfo.InvariantCulture, out var height))
-        {
-            _error = Text["PhotoCantRead"];
-            Refresh();
-            return;
-        }
-
-        Slot.Pick(parts[0], parts[1], width, height);
-        Refresh();
+        // Last: EndPick raises Changed, and the page draws with the photo or the error already applied.
+        Slot.EndPick();
     }
 
     // Frees the bytes of an answer that may no longer be applied.
@@ -209,14 +188,11 @@
     }
 
     // Ends the wait at once: what the field showed before comes back, and the late answer is dropped as an
-    // older pick's, with its bytes freed.
+    // older pick's, with its bytes freed. The focus goes back to the file input when nothing else has it.
     private void StopClicked()
     {
-        Slot.CancelPick();
-        _waitGeneration = 0;
-        _focusStop = false;
         _focusInput = true;
-        StateHasChanged();
+        Slot.CancelPick();
     }
 
     // A photo that was only picked or kept goes first; the one the server holds goes with the next tap.
@@ -236,14 +212,6 @@
         }
 
         _focusInput = true;
-    }
-
-    private void Refresh()
-    {
-        if (!_disposed)
-        {
-            StateHasChanged();
-        }
     }
 
     // The empty tile, the preview and the busy block replace each other, so the control that had the focus leaves
