@@ -21,7 +21,7 @@ public sealed record OffersPageResponse(
     bool Fresh);
 
 /// <summary>The member's pick of chains, as the store endpoint reads and writes it.</summary>
-public sealed record StorePickResponse(StoreChains Picked);
+public sealed record StorePick(StoreChains Picked);
 
 /// <summary>One ingredient's offer in a recipe opened from the offers page.</summary>
 /// <param name="IngredientId">The ingredient; the app names it as the recipe's ingredients list does.</param>

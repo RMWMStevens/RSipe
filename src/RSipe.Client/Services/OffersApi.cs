@@ -19,11 +19,11 @@ public sealed class OffersApi(HttpClient http, ILogger<OffersApi> logger, Eating
         eating.SendAsync(pick => SendAsync(() => http.GetAsync(OfferPaths.Base + EatingPick.AddTo("", pick)), RSipeJsonContext.Default.OffersPageResponse));
 
     /// <summary>The member's pick of chains. A 404 means the feature is off.</summary>
-    public Task<ApiResult<StorePickResponse>> ReadPickAsync() =>
-        SendAsync(() => http.GetAsync(OfferPaths.Stores), RSipeJsonContext.Default.StorePickResponse);
+    public Task<ApiResult<StorePick>> ReadPickAsync() =>
+        SendAsync(() => http.GetAsync(OfferPaths.Stores), RSipeJsonContext.Default.StorePick);
 
     public Task<ApiResult<bool>> SetPickAsync(StoreChains picked) =>
-        SendAsync<bool>(() => http.PutAsync(OfferPaths.Stores, JsonContent.Create(new StorePickResponse(picked), RSipeJsonContext.Default.StorePickResponse)), null);
+        SendAsync<bool>(() => http.PutAsync(OfferPaths.Stores, JsonContent.Create(new StorePick(picked), RSipeJsonContext.Default.StorePick)), null);
 
     /// <summary>The offer block of one recipe, for a recipe opened from the offers page.</summary>
     public Task<ApiResult<RecipeOffersResponse>> RecipeOffersAsync(int id) =>

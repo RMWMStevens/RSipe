@@ -56,7 +56,7 @@ public sealed class OffersApiTests : IAsyncLifetime
 
         Assert.Equal(HttpStatusCode.NotFound, (await client.GetAsync(OfferPaths.Base, Token)).StatusCode);
         Assert.Equal(HttpStatusCode.NotFound, (await client.GetAsync(OfferPaths.Stores, Token)).StatusCode);
-        Assert.Equal(HttpStatusCode.NotFound, (await client.PutAsJsonAsync(OfferPaths.Stores, new StorePickResponse(StoreChains.Jumbo), Token)).StatusCode);
+        Assert.Equal(HttpStatusCode.NotFound, (await client.PutAsJsonAsync(OfferPaths.Stores, new StorePick(StoreChains.Jumbo), Token)).StatusCode);
         Assert.Equal(HttpStatusCode.NotFound, (await client.GetAsync(OfferPaths.Logo("jumbo"), Token)).StatusCode);
         Assert.Equal(HttpStatusCode.NotFound, (await client.GetAsync(OfferPaths.RecipeOffers(1), Token)).StatusCode);
 
@@ -256,9 +256,9 @@ public sealed class OffersApiTests : IAsyncLifetime
     private async Task<OffersPageResponse> ReadPageAsync() =>
         (await _mia.GetFromJsonAsync(OfferPaths.Base, RSipeJsonContext.Default.OffersPageResponse, Token))!;
 
-    private async Task<StorePickResponse> ReadPickAsync() =>
-        (await _mia.GetFromJsonAsync(OfferPaths.Stores, RSipeJsonContext.Default.StorePickResponse, Token))!;
+    private async Task<StorePick> ReadPickAsync() =>
+        (await _mia.GetFromJsonAsync(OfferPaths.Stores, RSipeJsonContext.Default.StorePick, Token))!;
 
     private Task<HttpResponseMessage> PutPickAsync(StoreChains picked) =>
-        _mia.PutAsJsonAsync(OfferPaths.Stores, new StorePickResponse(picked), Token);
+        _mia.PutAsJsonAsync(OfferPaths.Stores, new StorePick(picked), Token);
 }

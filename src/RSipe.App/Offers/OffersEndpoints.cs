@@ -48,12 +48,12 @@ public static class OffersEndpoints
 
     private static async Task<IResult> ReadPickAsync(HttpContext context, OffersOrchestrator offers, CancellationToken cancellationToken)
     {
-        return TypedResults.Json(await offers.ReadPickAsync(Members.Id(context.User), cancellationToken), RSipeJsonContext.Default.StorePickResponse);
+        return TypedResults.Json(await offers.ReadPickAsync(Members.Id(context.User), cancellationToken), RSipeJsonContext.Default.StorePick);
     }
 
     private static async Task<IResult> SetPickAsync(HttpContext context, OffersOrchestrator offers, ILoggerFactory loggers, CancellationToken cancellationToken)
     {
-        var request = await JsonBody.ReadAsync(context.Request, RSipeJsonContext.Default.StorePickResponse, cancellationToken);
+        var request = await JsonBody.ReadAsync(context.Request, RSipeJsonContext.Default.StorePick, cancellationToken);
         if (request is null)
         {
             loggers.CreateLogger(LogCategory).LogWarning("Offers: body rejected, it is not a store pick in JSON");

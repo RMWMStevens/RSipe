@@ -82,7 +82,7 @@ public sealed class OffersOrchestrator(
         return new RecipeOffersResponse([.. lines], Fresh(picked));
     }
 
-    public async Task<StorePickResponse> ReadPickAsync(int me, CancellationToken cancellationToken) =>
+    public async Task<StorePick> ReadPickAsync(int me, CancellationToken cancellationToken) =>
         new(await PickedAsync(me, cancellationToken));
 
     /// <summary>Saves the pick; false when it holds a bit that is not a chain.</summary>

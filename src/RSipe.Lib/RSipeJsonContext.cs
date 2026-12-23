@@ -99,6 +99,6 @@ namespace RSipe.Lib;
 [JsonSerializable(typeof(RecipeRevisionDetails))]
 [JsonSerializable(typeof(RecipeRestore))]
 [JsonSerializable(typeof(OffersPageResponse))]
-[JsonSerializable(typeof(StorePickResponse), GenerationMode = JsonSourceGenerationMode.Default)]
+[JsonSerializable(typeof(StorePick), GenerationMode = JsonSourceGenerationMode.Default)]
 [JsonSerializable(typeof(RecipeOffersResponse))]
 public sealed partial class RSipeJsonContext : JsonSerializerContext;
