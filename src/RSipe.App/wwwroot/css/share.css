@@ -84,8 +84,8 @@ a:focus-visible,
 /*
  * On a window wider than the content (42rem with its padding, without a classic scrollbar), the logo
  * lines up with the left edge of the 40rem of text, like the app's top bar does with the wide pages.
- * Below that width, and on paper, the padding stays 1rem. On screen the bar also takes the page's
- * background and loses its bottom line, as the app's top bar does; on paper the panel and the line stay.
+ * Below that width the padding stays 1rem. On screen the bar also takes the page's background and loses
+ * its bottom line, as the app's top bar does.
  */
 @media screen {
     .site-header {
@@ -111,7 +111,7 @@ a:focus-visible,
     border-radius: 22%;
 }
 
-/* On screen the name has the app's top bar look: the text colour, 1.25rem, bold. On paper the accent colour stays. */
+/* On screen the name has the app's top bar look: the text colour, 1.25rem, bold. */
 @media screen {
     .brand {
         font-size: 1.25rem;
@@ -192,8 +192,7 @@ span.source-badge {
     color: var(--text);
 }
 
-/* On screen the pills are soft, without an edge and without the link's blue and underline, as in the app;
-   on paper the edged pills and the link's look stay. */
+/* On screen the pills are soft, without an edge and without the link's blue and underline, as in the app. */
 @media screen {
     .source-badge,
     span.source-badge {
@@ -283,9 +282,7 @@ span.source-badge {
     font-weight: 600;
 }
 
-/* On screen the tiles are one card with thin lines between them, as the app's recipe page draws them.
-   Each tile draws a line left of and above itself, in the gap; for the first of a row and the first row
-   that line falls outside the card, which clips it. On paper the separate edged tiles of the base rules stay. */
+/* On screen the tiles are one card; each tile draws a line left of and above itself, and the card clips the outer ones. */
 @media screen {
     .tiles {
         display: flex;
@@ -366,7 +363,7 @@ span.source-badge {
     margin: 0;
 }
 
-/* On screen the chips are soft pills without an edge, as in the app; on paper the edged chips of the base rules stay. */
+/* On screen the chips are soft pills without an edge, as in the app. */
 @media screen {
     .label-row,
     .label-chips {
