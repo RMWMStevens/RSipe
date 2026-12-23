@@ -14,14 +14,10 @@ public static class JoinRequestNoticeText
 
     public static string Title(string language) => language == "nl" ? "Aanvraag om mee te doen" : "Join request";
 
-    /// <summary>Names the newest request, and how many others wait.</summary>
-    public static string Body(string language, string name, int others) => (language == "nl", others) switch
-    {
-        (true, 0) => $"{name} wil meedoen met RSipe.",
-        (true, 1) => $"{name} en nog 1 ander willen meedoen met RSipe.",
-        (true, _) => $"{name} en {others} anderen willen meedoen met RSipe.",
-        (false, 0) => $"{name} wants to join RSipe.",
-        (false, 1) => $"{name} and 1 other want to join RSipe.",
-        (false, _) => $"{name} and {others} others want to join RSipe.",
-    };
+    /// <summary>
+    /// No name of who asks: Chrome showed "Possible spam" in place of such a text for one request (checked on a phone,
+    /// 2026-12-23).
+    /// </summary>
+    public static string Body(string language) =>
+        language == "nl" ? "Open RSipe om te zien wie het is." : "Open RSipe to see who it is.";
 }

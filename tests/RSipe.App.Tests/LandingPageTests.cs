@@ -65,7 +65,7 @@ public sealed class LandingPageTests(AppFactory factory) : IClassFixture<AppFact
     {
         var css = await factory.CreateClient().GetStringAsync(new Uri("/css/landing.css", UriKind.Relative), Token);
 
-        Assert.Contains(".join,\n.join-on,\n[data-join] .join-off,", css.ReplaceLineEndings("\n"), StringComparison.Ordinal);
+        Assert.Contains(".join,\n.join-on,\n[data-join] .join-off {\n    display: none;\n}", css.ReplaceLineEndings("\n"), StringComparison.Ordinal);
     }
 
     [Theory]

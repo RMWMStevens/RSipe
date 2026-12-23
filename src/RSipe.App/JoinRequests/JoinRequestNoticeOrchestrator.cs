@@ -48,11 +48,7 @@ public sealed class JoinRequestNoticeOrchestrator(
     /// </summary>
     public async Task PushAsync(int requestId, CancellationToken cancellationToken)
     {
-        var name = await database.JoinRequests
-            .Where(row => row.Id == requestId && row.ToldAt == null)
-            .Select(row => row.Name)
-            .FirstOrDefaultAsync(cancellationToken);
-        if (name is null)
+        if (!await database.JoinRequests.AnyAsync(row => row.Id == requestId && row.ToldAt == null, cancellationToken))
             return;
 
         var admins = await database.Users
@@ -69,12 +65,11 @@ public sealed class JoinRequestNoticeOrchestrator(
         if (devices.Count == 0)
             return;
 
-        var others = await database.JoinRequests.CountAsync(cancellationToken) - 1;
         var taken = await push.SendToAllAsync(
             devices,
             language => new PushMessage(
                 JoinRequestNoticeText.Title(language),
-                JoinRequestNoticeText.Body(language, name, others),
+                JoinRequestNoticeText.Body(language),
                 JoinRequestNoticeText.Tag,
                 Opens: JoinRequestNoticeText.Opens),
             TimeToLive,

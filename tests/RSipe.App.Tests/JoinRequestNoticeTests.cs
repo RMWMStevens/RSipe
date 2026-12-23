@@ -50,33 +50,23 @@ public sealed class JoinRequestNoticeTests : IAsyncLifetime
         await WaitForToldAsync("sanne@example.com");
 
         var push = Assert.Single(_app.Push.Sent.Snapshot());
-        Assert.Equal((Phone, "Join request", "Sanne wants to join RSipe."), (push.Target.Endpoint, push.Title, push.Body));
+        Assert.Equal((Phone, "Join request", "Open RSipe to see who it is."), (push.Target.Endpoint, push.Title, push.Body));
+        Assert.DoesNotContain("Sanne", push.Json, StringComparison.Ordinal);
         Assert.Contains("\"/app/people\"", push.Json, StringComparison.Ordinal);
         Assert.Contains(JoinRequestNoticeText.Tag, push.Json, StringComparison.Ordinal);
     }
 
     [Fact]
-    public async Task SecondRequest_NamesTheNewestAndTheOthers_InTheDevicesLanguage()
+    public async Task Push_IsInTheDevicesLanguage()
     {
         await _admin.SubscribeAsync(Subscription(Phone, language: "nl", joinRequests: true));
-        await SendAsync("Ans", "ans@example.com");
-        await WaitForToldAsync("ans@example.com");
 
         await SendAsync("Sanne", "sanne@example.com");
         await WaitForToldAsync("sanne@example.com");
 
-        var push = _app.Push.Sent.Snapshot()[^1];
-        Assert.Equal(("Aanvraag om mee te doen", "Sanne en nog 1 ander willen meedoen met RSipe."), (push.Title, push.Body));
+        var push = Assert.Single(_app.Push.Sent.Snapshot());
+        Assert.Equal(("Aanvraag om mee te doen", "Open RSipe om te zien wie het is."), (push.Title, push.Body));
     }
-
-    [Theory]
-    [InlineData("en", 0, "Sanne wants to join RSipe.")]
-    [InlineData("en", 1, "Sanne and 1 other want to join RSipe.")]
-    [InlineData("en", 2, "Sanne and 2 others want to join RSipe.")]
-    [InlineData("nl", 0, "Sanne wil meedoen met RSipe.")]
-    [InlineData("nl", 2, "Sanne en 2 anderen willen meedoen met RSipe.")]
-    public void Body_CountsTheOthers(string language, int others, string expected) =>
-        Assert.Equal(expected, JoinRequestNoticeText.Body(language, "Sanne", others));
 
     [Fact]
     public async Task PushThatNoServiceTakes_LeavesTheRequestForTheList()
