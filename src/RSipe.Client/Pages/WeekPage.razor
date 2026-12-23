@@ -11,15 +11,27 @@
 @inject NavigationManager Navigation
 @inject TranslationChoice Translations
 @inject StartTimeStore StartTimes
+@inject ApiStatus Api
+@inject IJSRuntime JS
 @inject IStringLocalizer<Strings> Text
 @inject IStringLocalizer<WeekStrings> Words
 
-@* The week plan: 7 days of the plan of a group or "Only me", its shopping days, the meals of each day, a "For tomorrow" list of
-   what to move from the freezer to the fridge, and "Add to shopping list" per trip or for the days shown. Docs: docs/features/week-plan.md. *@
+@* The week plan: 7 day cards of the plan of a group or "Only me", a "For tomorrow" list of what to move from the freezer to the
+   fridge, and "Add to shopping list" per trip or for the days shown. The button with the plan's name opens the plan and its
+   shopping days; "+" on a day plans a recipe on it. Docs: docs/features/week-plan.md. *@
 
 <div class="page-top">
     <BackLink Href="" Target="@Text["Recipes"]" />
     <h1 tabindex="-1" @ref="_title">@Text["WeekTitle"]</h1>
+    @if (Account.IsSignedIn && _plans is not null && !Api.IsUnreachable)
+    {
+        <div class="page-actions">
+            <button type="button" class="sort-button week-plan-button" aria-haspopup="dialog" aria-label="@Words["PlanButton", _plan.Name]" @onclick="() => _planOpen = true">
+                <span>@_plan.Name</span>
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6" /></svg>
+            </button>
+        </div>
+    }
 </div>
 
 <OfflineGate OnBack="OnBackAsync">
@@ -33,22 +45,6 @@ else if (_plans is null)
 }
 else
 {
-    @if (_plans.Count > 1)
-    {
-        <div class="field">
-            <label class="field-label" for="week-plan-pick">@Words["PlanField"]</label>
-            <select id="week-plan-pick" class="input" @onchange="PickPlanAsync">
-                @foreach (var plan in _plans)
-                {
-                    <option value="@plan.Query" selected="@(plan == _plan)">@plan.Name</option>
-                }
-            </select>
-        </div>
-    }
-
-    @* Always drawn, so the page does not jump when the plan's days arrive. *@
-    <ShoppingDaysPick Days="Shopped" Failed="@(DaysChoice?.Failed == true)" Waiting="DaysChoice is null" OnToggle="ToggleShoppingDayAsync" />
-
     @* Always in the page, so a screen reader announces the text when it appears. *@
     <span class="visually-hidden" role="status">
         @if (_moved is { } moved)
@@ -58,9 +54,13 @@ else
     </span>
 
     <div class="week-nav">
-        <button type="button" class="button button-outline" aria-disabled="@(_meals is null ? "true" : null)" @onclick="() => MoveAsync(-WeekRules.DaysMax)">@Words["Earlier"]</button>
+        <button type="button" class="round-button" aria-label="@Words["Earlier"]" aria-disabled="@(_meals is null ? "true" : null)" @onclick="() => MoveAsync(-WeekRules.DaysMax)">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7" /></svg>
+        </button>
         <span class="week-range" role="status">@Words["Range", WeekText.ShortDay(From), WeekText.ShortDay(To)]</span>
-        <button type="button" class="button button-outline" aria-disabled="@(_meals is null ? "true" : null)" @onclick="() => MoveAsync(WeekRules.DaysMax)">@Words["Later"]</button>
+        <button type="button" class="round-button" aria-label="@Words["Later"]" aria-disabled="@(_meals is null ? "true" : null)" @onclick="() => MoveAsync(WeekRules.DaysMax)">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7" /></svg>
+        </button>
     </div>
 
     @if (_meals is null)
@@ -82,29 +82,14 @@ else
             </section>
         }
 
-        @for (var offset = 0; offset < WeekRules.DaysMax; offset++)
-        {
-            var day = From.AddDays(offset);
-            var entries = WeekDays.On(_meals, day);
-            <section class="week-day" aria-labelledby="week-day-@offset">
-                <h2 id="week-day-@offset">@WeekText.DayTitle(Words, day, _today)</h2>
-                @if (entries.Count == 0)
-                {
-                    <p class="note">@Words["DayEmpty"]</p>
-                }
-                else
-                {
-                    <ul class="week-entries">
-                        @foreach (var entry in entries)
-                        {
-                            <WeekMealRow @key="(entry.Meal.Id, entry.Kind)" Entry="entry" Recipe="@_recipes.GetValueOrDefault(entry.Meal.RecipeId)" Today="_today"
-                                         NameLang="@_nameLangs.GetValueOrDefault(entry.Meal.RecipeId)"
-                                         Shopped="Shopped" WeekFrom="From" OnChanged="ReloadAsync" OnRemoved="() => RemovedAsync(entry.Meal.RecipeId)" />
-                        }
-                    </ul>
-                }
-            </section>
-        }
+        <div class="day-cards">
+            @for (var offset = 0; offset < WeekRules.DaysMax; offset++)
+            {
+                var day = From.AddDays(offset);
+                <WeekDayCard @key="day" Day="day" Today="_today" Entries="WeekDays.On(_meals, day)" Recipes="_recipes" NameLangs="_nameLangs"
+                             Shopped="Shopped" WeekFrom="From" OnAdd="picked => _adding = picked" OnChanged="ReloadAsync" OnRemoved="RemovedAsync" />
+            }
+        </div>
 
         var trips = WeekTrips.Covering(Shopped, From, To);
         @* The last trip can run past the days shown, so its meals count too. *@
@@ -136,12 +121,46 @@ else
             <GoButton Href="shopping">@Text["ShoppingOpen"]</GoButton>
         }
     </div>
+
+    @if (_planOpen)
+    {
+        <Sheet Id="week-plan-sheet" Title="@Words["PlanField"]" Cross OnClose="() => _planOpen = false">
+            <div class="sheet-body">
+                @if (_plans.Count > 1)
+                {
+                    <div class="field">
+                        <label class="field-label" for="week-plan-pick">@Words["WhosePlan"]</label>
+                        <select id="week-plan-pick" class="input" @onchange="PickPlanAsync">
+                            @foreach (var plan in _plans)
+                            {
+                                <option value="@plan.Query" selected="@(plan == _plan)">@plan.Name</option>
+                            }
+                        </select>
+                    </div>
+                }
+
+                <ShoppingDaysPick Days="Shopped" Failed="@(DaysChoice?.Failed == true)" Waiting="DaysChoice is null" OnToggle="ToggleShoppingDayAsync" />
+            </div>
+        </Sheet>
+    }
+
+    @if (_adding is { } adding)
+    {
+        <WeekAddSheet @key="adding" Day="adding" Today="_today" Plan="_plan" Plans="_plans" OnSaved="AddedAsync" OnClose="CloseAdd" />
+    }
 }
 </OfflineGate>
 
 @code {
     private ElementReference _title;
     private bool _focusTitle;
+    private bool _planOpen;
+
+    // The day whose "+" sheet is open.
+    private DateOnly? _adding;
+
+    // What gets the focus after the next render, such as the "+" of a day once its sheet is gone.
+    private string? _focusSelector;
 
     // What the last edit of a meal moved, for a screen reader: the sentence, and the recipe's name in it.
     private (string Sentence, string Name, string? Lang)? _moved;
@@ -183,12 +202,25 @@ else
 
     private ShoppingDays Shopped => DaysChoice?.Days ?? ShoppingDays.None;
 
-    // The page follows the account: a session that ends while it is open shows the sign-in notice.
-    protected override void OnInitialized() => Account.Changed += OnAccountChanged;
+    // The page follows the account (a session that ends while it is open shows the sign-in notice), the connection (the plan
+    // button shows only online) and a meal that an Undo put back.
+    protected override void OnInitialized()
+    {
+        Account.Changed += OnOutsideChanged;
+        Api.Changed += OnOutsideChanged;
+        Week.Restored += OnRestored;
+    }
 
-    public void Dispose() => Account.Changed -= OnAccountChanged;
+    public void Dispose()
+    {
+        Account.Changed -= OnOutsideChanged;
+        Api.Changed -= OnOutsideChanged;
+        Week.Restored -= OnRestored;
+    }
 
-    private void OnAccountChanged() => InvokeAsync(StateHasChanged);
+    private void OnOutsideChanged() => _ = InvokeAsync(StateHasChanged);
+
+    private void OnRestored(WeekMeal meal) => _ = InvokeAsync(() => RestoredAsync(meal));
 
     // The connection is back: what failed to load runs again.
     private Task OnBackAsync() => _plans is null
@@ -210,6 +242,12 @@ else
         {
             _focusTitle = false;
             await _title.FocusAsync();
+        }
+
+        if (_focusSelector is { } selector)
+        {
+            _focusSelector = null;
+            await JS.InvokeVoidAsync("rsipe.focus", selector);
         }
     }
 
@@ -375,16 +413,101 @@ else
         _moved = (sentence, name, lang);
     }
 
-    private async Task RemovedAsync(int recipeId)
+    private async Task RemovedAsync(WeekMeal meal)
     {
-        var (name, lang) = MealName(recipeId);
-        var sentence = Text["SaidRemoved", NameInSentence.Mark];
-        // Emptied over the read: two meals of one recipe removed in a row give the same words.
+        // A meal whose recipe is gone can't be planned again, so it has no Undo.
+        var known = _recipes.ContainsKey(meal.RecipeId);
+        var (name, lang) = MealName(meal.RecipeId);
         _moved = null;
         await ReadMealsAsync();
+        // The read ends the session on a 401, and a message goes with the session.
+        if (!Account.IsSignedIn)
+            return;
+
         // Only now is the meal's sheet off the page: while it is open the title cannot take the focus.
         _focusTitle = true;
-        _moved = (sentence, name, lang);
+        Messages.Show(known
+            ? new ShortMessage(Text["SaidRemoved", NameInSentence.Mark])
+            {
+                Name = name,
+                Lang = lang,
+                Button = Text["Undo"],
+                Pressed = () => _ = UndoAsync(meal, name, lang),
+            }
+            : new ShortMessage(Words["MealRemoved"]));
+    }
+
+    // Also runs after the member left the page, so it uses services only; an open week page reads again on Restored.
+    private async Task UndoAsync(WeekMeal meal, string name, string? lang)
+    {
+        var outcome = await Week.RestoreAsync(meal);
+        if (outcome == ApiOutcome.SignedOut)
+        {
+            await Account.SessionEndedAsync();
+        }
+        // Signed out while the call ran: no message on the signed-out page.
+        else if (outcome != ApiOutcome.Ok && Account.IsSignedIn)
+        {
+            Messages.Show(new ShortMessage(Words["MealNotBack", NameInSentence.Mark])
+            {
+                Name = name,
+                Lang = lang,
+                Button = Text["TryAgain"],
+                Pressed = () => _ = UndoAsync(meal, name, lang),
+            });
+        }
+    }
+
+    private async Task RestoredAsync(WeekMeal meal)
+    {
+        if (_plans is null)
+            return;
+
+        _moved = null;
+        await ReadMealsAsync();
+        if (_recipes.ContainsKey(meal.RecipeId))
+        {
+            var (name, lang) = MealName(meal.RecipeId);
+            _moved = (Text["SaidAdded", NameInSentence.Mark], name, lang);
+        }
+
+        StateHasChanged();
+    }
+
+    // A meal planned with "+": the page shows its plan and week, and the focus goes to the "+" of its day.
+    private async Task AddedAsync(WeekMeal meal)
+    {
+        _adding = null;
+        var plan = _plans!.First(plan => plan.GroupId == meal.GroupId);
+        var shift = WeekDays.WeekShift(_today, meal.Day);
+        var elsewhere = plan != _plan || shift != _shift;
+        (_plan, _shift) = (plan, shift);
+        if (elsewhere)
+        {
+            await LoadMealsAsync();
+        }
+        else
+        {
+            await ReadMealsAsync();
+        }
+
+        // The read ends the session on a 401, and a message goes with the session.
+        if (!Account.IsSignedIn)
+            return;
+
+        _focusSelector = $"#{WeekDayCard.AddButtonId(meal.Day)}";
+        Messages.Show(new ShortMessage(Words["Added", plan.Name, WeekText.ShortDay(meal.Day)]));
+        StateHasChanged();
+    }
+
+    private void CloseAdd()
+    {
+        if (_adding is { } day)
+        {
+            _focusSelector = $"#{WeekDayCard.AddButtonId(day)}";
+        }
+
+        _adding = null;
     }
 
     private (string Name, string? Lang) MealName(int recipeId) => _recipes.GetValueOrDefault(recipeId) is { } recipe

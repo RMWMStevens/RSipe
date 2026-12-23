@@ -18,9 +18,7 @@
                 }
                 else
                 {
-                    <span class="recipe-card-photo no-photo" aria-hidden="true">
-                        <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M5 10h14v7a3 3 0 0 1-3 3H8a3 3 0 0 1-3-3zM3 12h2M19 12h2M9 6.5c0-1.5 1-1.5 1-3M14 6.5c0-1.5 1-1.5 1-3" /></svg>
-                    </span>
+                    <span class="recipe-card-photo no-photo" aria-hidden="true">@PotIcon(28)</span>
                 }
                 <span class="recipe-card-title">
                     <span class="recipe-card-name" lang="@RecipeText.NameLang(recipe.NameIn(RecipeText.Language), recipe.Name, recipe.Language)">@recipe.NameIn(RecipeText.Language)</span>
@@ -33,7 +31,7 @@
                         @(" ")<span class="badge-draft">@Text["NotSentYet"]</span>
                     }
                 </span>
-                @if (Meta(recipe) is { Length: > 0 } meta)
+                @if (RecipeText.CardMeta(Text, recipe) is { Length: > 0 } meta)
                 {
                     <span class="recipe-card-meta">@if (recipe.ReadyInMinutes is not null) { @ClockIcon }@meta</span>
                 }
@@ -62,6 +60,12 @@
     public static readonly RenderFragment ClockIcon = __builder =>
     {
         <svg class="meta-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9" /><path d="M12 7v5l3 2" /></svg>
+    };
+
+    /// <summary>The pot of a recipe without a photo, at this many pixels.</summary>
+    public static readonly RenderFragment<int> PotIcon = size => __builder =>
+    {
+        <svg width="@size" height="@size" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M5 10h14v7a3 3 0 0 1-3 3H8a3 3 0 0 1-3-3zM3 12h2M19 12h2M9 6.5c0-1.5 1-1.5 1-3M14 6.5c0-1.5 1-1.5 1-3" /></svg>
     };
 
     /// <summary>The cards, in the order to show them.</summary>
@@ -93,24 +97,4 @@
     public IReadOnlyList<RecipeOfferSum>? OfferSums { get; set; }
 
     private RecipeOfferSum? SumOf(int id) => OfferSums?.FirstOrDefault(sum => sum.RecipeId == id);
-
-    // The time (after its clock icon), the types, and the author of another member's recipe. Your own recipes and drafts have no name.
-    private string Meta(RecipeSummary recipe)
-    {
-        var parts = new List<string>(3);
-        if (recipe.ReadyInMinutes is { } minutes)
-        {
-            parts.Add(RecipeText.Minutes(Text, minutes));
-        }
-        if (recipe.Types != RecipeTypes.None)
-        {
-            parts.Add(RecipeText.Types(Text, recipe.Types));
-        }
-        if (!recipe.IsMine)
-        {
-            parts.Add(RecipeText.Author(Text, recipe.AuthorName));
-        }
-
-        return string.Join(" · ", parts);
-    }
 }

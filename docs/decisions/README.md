@@ -76,7 +76,7 @@ The old record keeps its text. A record that only builds on another has no mark.
 | [20261215-loading.md](20261215-loading.md) | Loading: waiting pages, import wait, ingredient list |
 | [20261215-spam-and-abuse.md](20261215-spam-and-abuse.md) | The check on save for links, contact details and invisible characters; insults and food safety |
 | [20261215-swaps.md](20261215-swaps.md) | Swaps: who fills them, how they meet variations, Make it and the list mark, no mockup |
-| [20261215-week-plan.md](20261215-week-plan.md) | The week plan: who owns a plan, how a day is laid out, the freezer reminder and what it holds, shopping days, the freshness warning |
+| [20261215-week-plan.md](20261215-week-plan.md) | The week plan: who owns a plan, how a day is laid out, the freezer reminder and what it holds, shopping days, the freshness warning, the day cards and picking a day or a recipe |
 | [20261218-admin-ingredients.md](20261218-admin-ingredients.md) | The admin's ingredient page: what can change, remove with a replacement, the author's note, former members, food rules, steps |
 | [20261218-nutrition.md](20261218-nutrition.md) | Nutrition per recipe: the NEVO table, values, portion, uncounted lines, where it shows, admin's link, weights per piece, folded look, NEVO checks, added foods |
 | [20261218-wide-layout.md](20261218-wide-layout.md) | Wide layout: which screens and window sizes, foldables, the top bar and its width, the tablet check, admin pages, banners, the column of the app pages |
@@ -93,4 +93,5 @@ The old record keeps its text. A record that only builds on another has no mark.
 | [20261222-seasons.md](20261222-seasons.md) | Seasons on recipes |
 | [20261222-sheets.md](20261222-sheets.md) | Sheets: which forms open in one, Filters and Sort on a PC, no swipe down |
 | [20261222-short-messages.md](20261222-short-messages.md) | The short message at the bottom of the window: its look, Undo after a removal |
+| [20261223-wiki-from-docs.md](20261223-wiki-from-docs.md) | The wiki generated from the docs, following them on every push to main |
 | [20261223-supermarket-offers.md](20261223-supermarket-offers.md) | Supermarket offers: the ranking, where they show, the name, the stores, the logos, the button, deals, which recipes and ingredients, the week plan's line |

@@ -25,7 +25,7 @@ public static class RecipeLocalSearch
     /// For a search the server could not answer: the recipes that hold every search word in their name (all of them
     /// with no search text), and keep to the filters a summary can check: Type and Season (any of them), Ready in and Status.
     /// A recipe without a ready-in time drops out when a limit is on, as on the server. The filters that
-    /// <see cref="HasUncheckedFilters"/> names are not applied.
+    /// <see cref="HasUncheckedFilters"/> names are not applied. The week page's "+" sheet searches the list with it too.
     /// </summary>
     public static List<RecipeSummary> Offline(IReadOnlyList<RecipeSummary> recipes, RecipeQuery query)
     {

@@ -39,14 +39,32 @@
   <data name="ThawLine" xml:space="preserve">
     <value>{0}: {1}</value>
   </data>
-  <data name="DayEmpty" xml:space="preserve">
-    <value>Niets gepland.</value>
+  <data name="Tomorrow" xml:space="preserve">
+    <value>Morgen</value>
   </data>
-  <data name="TodayDate" xml:space="preserve">
-    <value>Vandaag, {0}</value>
+  <data name="WhosePlan" xml:space="preserve">
+    <value>Wiens planning</value>
   </data>
-  <data name="TomorrowDate" xml:space="preserve">
-    <value>Morgen, {0}</value>
+  <data name="PlanButton" xml:space="preserve">
+    <value>{0}, planning en boodschappendagen</value>
+  </data>
+  <data name="ShoppingDay" xml:space="preserve">
+    <value>Boodschappendag</value>
+  </data>
+  <data name="AddOnDay" xml:space="preserve">
+    <value>Zet een maaltijd op {0}</value>
+  </data>
+  <data name="AddMeal" xml:space="preserve">
+    <value>Maaltijd plannen</value>
+  </data>
+  <data name="AddNote" xml:space="preserve">
+    <value>{0}, planning {1}</value>
+  </data>
+  <data name="SearchRecipes" xml:space="preserve">
+    <value>Zoek in je recepten</value>
+  </data>
+  <data name="NoRecipesToAdd" xml:space="preserve">
+    <value>Nog geen recepten om te plannen. Voeg er een toe, of zoek recepten van anderen.</value>
   </data>
   <data name="ShopAdd" xml:space="preserve">
     <value>Zet deze dagen op de boodschappenlijst</value>
@@ -93,14 +111,14 @@
   <data name="NotAvailable" xml:space="preserve">
     <value>Dit recept is niet beschikbaar</value>
   </data>
-  <data name="Leftovers" xml:space="preserve">
-    <value>Restjes:</value>
+  <data name="LeftoversCooked" xml:space="preserve">
+    <value>Restjes, gekookt op {0}</value>
   </data>
-  <data name="FromFreezer" xml:space="preserve">
-    <value>Uit de vriezer:</value>
+  <data name="FreezerCooked" xml:space="preserve">
+    <value>Uit de vriezer, gekookt op {0}</value>
   </data>
-  <data name="CookedOn" xml:space="preserve">
-    <value>(gekookt op {0})</value>
+  <data name="AnotherDay" xml:space="preserve">
+    <value>Andere dag</value>
   </data>
   <data name="DayField" xml:space="preserve">
     <value>Kookdag</value>
@@ -141,8 +159,11 @@
   <data name="FreezerHint" xml:space="preserve">
     <value>Vink aan wat je op de kookdag uit de vriezer haalt.</value>
   </data>
-  <data name="RemoveConfirm" xml:space="preserve">
-    <value>Deze maaltijd van de planning halen?</value>
+  <data name="MealRemoved" xml:space="preserve">
+    <value>Maaltijd verwijderd.</value>
+  </data>
+  <data name="MealNotBack" xml:space="preserve">
+    <value>{0} kon niet worden teruggezet.</value>
   </data>
   <data name="RemoveMeal" xml:space="preserve">
     <value>Haal van de planning</value>

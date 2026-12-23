@@ -49,7 +49,7 @@ RSipe has a landing page at `/`, the recipe API and the app at `/app`. The app l
 | [Sheets](features/sheets.md) | The sheet that forms, filters, sort and who's eating open in: how it closes, focus, keyboard, offline | Pop-up sheets R7 to R12 |
 | [Share links](features/share-links.md) | The Share panel, read-only page at `/r/{code}`, chat preview, limits, logs | Share links R1 to R14 |
 | [Shopping list](features/shopping-list.md), [amounts](features/shopping-list-amounts.md) | Lines by section, whole packs, staples, Share, Copy | Shopping list R1 to R13, pack sizes R1 to R10 |
-| [Week plan](features/week-plan.md), [reminders](features/freezer-reminders.md) | Meals, freezing, freshness, trips, push | Week plan R1 to R14, freshness R1 to R9 |
+| [Week plan](features/week-plan.md), [reminders](features/freezer-reminders.md) | Day cards, meals, freezing, freshness, trips, push | Week plan R1 to R14, freshness R1 to R9, pop-up sheets R13 to R17 |
 | [App updates](features/app-updates.md) | A new version applies by itself, or by a tap | R4 |
 | [Connection state](features/connection.md) | "Not connected" on each drop, then a top-bar icon; server actions off | R10 |
 | [Install banner](features/install-banner.md) | The offer to install the app on Android | Browser toolbars R5 |
@@ -69,6 +69,7 @@ RSipe has a landing page at `/`, the recipe API and the app at `/app`. The app l
 | [Motion](features/motion.md) | Where the app moves, how it stays cheap, reduce motion | Motion R1 to R15 |
 | [Loading](features/loading.md) | Grey shapes while loading, what shows first, recipe memory | Loading R1 to R11 |
 | [Deployment](features/deployment.md), [only Cloudflare](features/only-cloudflare.md) | Checks before a merge, build and deploy on `main` | R7 to R10 |
+| [Wiki](features/wiki.md) | The GitHub wiki generated from `README.md` and `docs/`, following them on every push to `main` | the note's R1 to R7 |
 | [Download size](features/download-size.md) | The budget of `/app`'s first download, what the publish strips | R7 |
 | [Licence notices](features/licence-notices.md) | Third-party notices, source credits | R1 to R3 |
 | [Start-time check](features/start-time-check.md) | On demand: a PR's cached start against its base's | R6 |

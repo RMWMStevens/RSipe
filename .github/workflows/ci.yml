@@ -123,6 +123,11 @@ jobs:
           node --version
           node --test tests/js/*.test.mjs
 
+      # The tests of the wiki script, with the runner's own Python, so nothing is installed.
+      - name: Test the wiki script
+        if: env.LIGHT_RUN != 'true'
+        run: python .github/scripts/tests/test-wiki-from-docs.py
+
       # One file per group of cases: a new test-deploy-*.sh file runs without a change here.
       - name: Test the deploy script
         if: steps.linux.outputs.needed == 'true'

@@ -9,11 +9,11 @@ namespace RSipe.Client.Components;
 /// <summary>The words of the week page and the add form that need a rule: a day's name, a count, the freeze note, the freshness note.</summary>
 public static class WeekText
 {
-    /// <summary>"Today, Tue 15 Dec", "Tomorrow, Wed 16 Dec" or "Thu 17 Dec".</summary>
-    public static string DayTitle(IStringLocalizer<WeekStrings> words, DateOnly day, DateOnly today)
+    /// <summary>The name of a day button in the meal form: "Tue 15 Dec, Today". It starts with what the button shows.</summary>
+    public static string DayChoice(IStringLocalizer<WeekStrings> words, DateOnly day, DateOnly today)
     {
         var date = ShortDay(day);
-        return day == today ? words["TodayDate", date].Value : day == today.AddDays(1) ? words["TomorrowDate", date].Value : date;
+        return day == today ? $"{date}, {words["Today"]}" : day == today.AddDays(1) ? $"{date}, {words["Tomorrow"]}" : date;
     }
 
     /// <summary>"Tue 15 Dec".</summary>

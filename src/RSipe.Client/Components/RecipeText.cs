@@ -89,6 +89,29 @@ public static class RecipeText
     // The lookup the shared recipe words (RecipeWords, also used by the share page) take.
     private static Func<string, string> Words(IStringLocalizer<Strings> text) => key => text[key];
 
+    /// <summary>
+    /// The line under a recipe's name in a list: the time, the types, and the author of another member's recipe. Your own
+    /// recipes and drafts have no name.
+    /// </summary>
+    public static string CardMeta(IStringLocalizer<Strings> text, RecipeSummary recipe)
+    {
+        var parts = new List<string>(3);
+        if (recipe.ReadyInMinutes is { } minutes)
+        {
+            parts.Add(Minutes(text, minutes));
+        }
+        if (recipe.Types != RecipeTypes.None)
+        {
+            parts.Add(Types(text, recipe.Types));
+        }
+        if (!recipe.IsMine)
+        {
+            parts.Add(Author(text, recipe.AuthorName));
+        }
+
+        return string.Join(" · ", parts);
+    }
+
     /// <summary>The author's name, or "former member" for someone who left.</summary>
     public static string Author(IStringLocalizer<Strings> text, string? authorName) =>
         string.IsNullOrEmpty(authorName) ? text["FormerMember"] : authorName;
