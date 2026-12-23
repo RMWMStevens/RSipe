@@ -209,15 +209,14 @@ export function create(env) {
     // pixels) or another type (a fallback) ends in the same error a null blob gave.
     async function toJpeg(canvas, quality) {
         const text = canvas.toDataURL('image/jpeg', quality);
-        const comma = text.indexOf(',');
-        if (comma < 0 || comma === text.length - 1 || !text.startsWith('data:image/jpeg')) {
+        if (!text.startsWith('data:image/jpeg')) {
             throw new Error('The browser could not encode the photo.');
         }
 
         // A plain loop, not Uint8Array.from with a callback: the callback runs once per byte on the page's own
         // thread, which on a photo with real detail costs more than the encode itself. push.js:64 uses the short
         // form, which is fine there for a short key.
-        const binary = atob(text.slice(comma + 1));
+        const binary = atob(text.slice(text.indexOf(',') + 1));
         const bytes = new Uint8Array(binary.length);
         for (let index = 0; index < binary.length; index++) {
             bytes[index] = binary.charCodeAt(index);
