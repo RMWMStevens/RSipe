@@ -27,7 +27,7 @@
    and photo panels show the reason, and the page opens on the text tab.
    The page stays short: one language switch above the tabs, one label and one Import button, and each tab's
    detail behind its (i). The photos are picked one page at a time and shown as thumbnails in page order.
-   A ?tab= query opens that tab (Try again on a text job's card asks for the Text tab).
+   A ?tab=text query opens the Text tab (Try again on a text job's card asks for it).
    Docs: docs/features/import.md, docs/features/photo-import.md. *@
 
 <div class="page-top no-pull-refresh">
@@ -169,6 +169,10 @@ else
         _ => "link",
     };
 
+    // The tab a ?tab= query asks for: "text" opens the Text tab (Try again on a text job's card); anything else opens Photo.
+    [SupplyParameterFromQuery(Name = "tab")]
+    public string? Tab { get; set; }
+
     private Way _tab = Way.Photo;
     // True once the member picked a tab or used the form: the page then keeps the tab.
     private bool _inUse;
@@ -206,11 +210,10 @@ else
 
     protected override void OnInitialized()
     {
-        // A ?tab= query opens that tab (Try again on a text job's card); pasted text is also the one way that works without a connection.
-        var asked = QueryTab();
-        if (asked is not null)
+        // A ?tab=text query opens the Text tab (Try again on a text job's card); pasted text is also the one way that works without a connection.
+        if (Tab == "text")
         {
-            _tab = asked.Value;
+            _tab = Way.Text;
             _inUse = true;
         }
         else if (Api.IsUnreachable)
@@ -220,28 +223,6 @@ else
 
         Account.Changed += OnChanged;
         Api.Changed += OnApiChanged;
-    }
-
-    // The tab a ?tab= query asks for, or null for none or an unknown key.
-    private Way? QueryTab()
-    {
-        var query = Navigation.ToAbsoluteUri(Navigation.Uri).Query;
-        foreach (var part in query.TrimStart('?').Split('&', StringSplitOptions.RemoveEmptyEntries))
-        {
-            var pair = part.Split('=', 2);
-            if (pair.Length == 2 && pair[0] == "tab")
-            {
-                return pair[1] switch
-                {
-                    "text" => Way.Text,
-                    "photo" => Way.Photo,
-                    "link" => Way.Link,
-                    _ => null,
-                };
-            }
-        }
-
-        return null;
     }
 
     public void Dispose()
