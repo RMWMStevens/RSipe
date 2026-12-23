@@ -14,7 +14,6 @@
 @inject StartTimeStore StartTimes
 @inject StepTimerService Timers
 @inject CookingStore Cooking
-@inject EatingChoice Eating
 @inject TranslationChoice Translations
 @inject NavigationManager Navigation
 @inject IStringLocalizer<Strings> Text
@@ -112,7 +111,7 @@ else
         </div>
 
         <CookingNav Screen="_screen" StepCount="steps.Count" OnGo="Go" OnFinish="Finish"
-                    RecipeId="@recipe.Id" RecipeName="@recipe.Name" Pick="@Eating.Pick" OnCookedSaved="CookedSaved" />
+                    RecipeId="@recipe.Id" RecipeName="@recipe.Name" OnCookedSaved="CookedSaved" />
     </div>
 }
 

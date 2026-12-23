@@ -20,7 +20,6 @@
 @inject StartTimeStore StartTimes
 @inject StepTimerService Timers
 @inject CookingStore Cooking
-@inject EatingChoice Eating
 @inject TranslationChoice Translations
 @inject ShoppingStore Shopping
 @inject ShortMessages Messages
@@ -226,7 +225,7 @@ else
                 }
                 @if (recipe.Id > 0)
                 {
-                    <CookedButton RecipeId="@recipe.Id" RecipeName="@recipe.Name" Pick="@Eating.Pick" />
+                    <CookedButton RecipeId="@recipe.Id" RecipeName="@recipe.Name" />
                 }
             </div>
         </div>

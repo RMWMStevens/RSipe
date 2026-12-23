@@ -1,5 +1,4 @@
 @using RSipe.Lib.Cooking
-@using RSipe.Lib.Groups
 @using RSipe.Lib.Recipes
 @inject IStringLocalizer<Strings> Text
 
@@ -28,7 +27,7 @@
 
         default:
             <button type="button" class="button button-outline" @onclick="OnFinish">@Text["CookingFinish"]</button>
-            <CookedButton RecipeId="@RecipeId" RecipeName="@RecipeName" Pick="@Pick" Primary OnSaved="OnCookedSaved" />
+            <CookedButton RecipeId="@RecipeId" RecipeName="@RecipeName" Primary OnSaved="OnCookedSaved" />
             break;
     }
 </div>
@@ -52,10 +51,6 @@
 
     [Parameter]
     public string RecipeName { get; set; } = "";
-
-    /// <summary>Who's eating, for the people the Cooked sheet offers.</summary>
-    [Parameter]
-    public EatingPick? Pick { get; set; }
 
     /// <summary>Raised when the server took a Cooked save: cooking mode then finishes too.</summary>
     [Parameter]
