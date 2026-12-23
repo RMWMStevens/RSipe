@@ -165,7 +165,14 @@ public sealed class OffersOrchestrator(
                 line.Amount,
                 line.Unit,
                 line.Position,
-                Ingredient = line.Ingredient,
+                Ingredient = new OfferIngredient(
+                    line.Ingredient.Id,
+                    line.Ingredient.NameNl,
+                    line.Ingredient.PluralNl,
+                    line.Ingredient.ShortNames,
+                    line.Ingredient.Section,
+                    line.Ingredient.IsStaple == true,
+                    line.Ingredient.GramsPerPiece),
             })
             .ToListAsync(cancellationToken);
 
@@ -174,22 +181,11 @@ public sealed class OffersOrchestrator(
             var perIngredient = new List<(int, OfferPricing.OfferChoice, int)>();
             foreach (var ingredientGroup in group.GroupBy(line => line.IngredientId))
             {
-                if (!deals.TryGetValue(ingredientGroup.Key, out var ingredientDeals))
-                {
-                    continue;
-                }
-
+                // The query keeps only lines whose ingredient is in deals, so the lookup cannot fail.
+                var ingredientDeals = deals[ingredientGroup.Key];
                 var ingredient = ingredientGroup.First().Ingredient;
-                var catalogue = new OfferIngredient(
-                    ingredient.Id,
-                    ingredient.NameNl,
-                    ingredient.PluralNl,
-                    ingredient.ShortNames,
-                    ingredient.Section,
-                    ingredient.IsStaple == true,
-                    ingredient.GramsPerPiece);
                 var amounts = ingredientGroup
-                    .Where(line => MainIngredient.IsMain(catalogue, line.Amount, line.Unit))
+                    .Where(line => MainIngredient.IsMain(ingredient, line.Amount, line.Unit))
                     .Select(line => (line.Amount ?? 0, line.Unit))
                     .ToList();
                 if (amounts.Count == 0)
