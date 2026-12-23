@@ -86,7 +86,7 @@ The service worker (`service-worker.published.js`) shows the notification and ha
 | `PushSubscriptions` | `SessionId` (one per session), `Endpoint` (unique), `P256dh`, `Auth`, `Minutes` (1440 for a device with only notices: no reminder is ever due), `Invites`, `JoinRequests`, `Language`, `CheckedOn` |
 | `PushKeys` | One row: the server's `PublicKey` and `PrivateKey` |
 
-The migration `AddPushReminders` only adds the two tables, so the release before it still runs ([migrations](../migrations.md)). `AddInviteNotices` adds the column `Invites`.
+The migration `AddPushReminders` only adds the two tables, so the release before it still runs ([migrations](../migrations.md)). `AddInviteNotices` adds the column `Invites`, and `AddJoinRequests` the column `JoinRequests`.
 
 A subscription belongs to its session: the database deletes it with the session (cascade), so sign-out, "Sign out on all devices", the clean-up of old sessions and leaving the app need no code of their own. A session past its lifetime gets no push. A browser that subscribes again from a new session takes its old row away. A deleted subscription, and the server's private key, stay in the database copies of the nightly [backup](backups.md) until those expire.
 
