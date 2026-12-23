@@ -62,8 +62,11 @@ a {
     color: var(--accent);
 }
 
-a:hover {
-    color: var(--accent-hover);
+/* Only for a mouse: after a tap a finger's hover colour would stay. */
+@media (hover: hover) {
+    a:hover {
+        color: var(--accent-hover);
+    }
 }
 
 a:focus-visible,
