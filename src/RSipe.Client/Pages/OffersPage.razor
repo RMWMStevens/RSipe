@@ -2,7 +2,6 @@
 @using RSipe.Lib.Globalization
 @using RSipe.Lib.Offers
 @inject OffersApi Api
-@inject OffersState Offers
 @inject AccountStore Account
 @inject StartTimeStore StartTimes
 @inject IStringLocalizer<OffersStrings> Text
@@ -19,111 +18,104 @@
         <h1 id="offers-title" tabindex="-1" @ref="_title">@Text["OffersTitle"]</h1>
     </div>
 
-    @if (Offers.Available == false)
-    {
-        <p class="note">@Text["Unavailable"]</p>
-    }
-    else
-    {
-        <OfflineGate OnBack="OnBackAsync">
-            @if (_outcome is null)
+    <OfflineGate OnBack="OnBackAsync">
+        @if (_outcome is null)
+        {
+            <Loading Label="@Text["LoadingOffers"]" />
+        }
+        else if (_outcome == ApiOutcome.NotFound)
+        {
+            @* The feature is off on the server (R6). *@
+            <p class="note">@Text["Unavailable"]</p>
+        }
+        else if (_outcome == ApiOutcome.SignedOut)
+        {
+            <SignedOutNotice />
+        }
+        else if (_outcome != ApiOutcome.Ok || _page is null)
+        {
+            <p class="note" role="alert">@Text["LoadFailed"]</p>
+            <button type="button" class="button button-outline retry" data-focus-next="h1, .retry" @onclick="LoadAsync">@Strings["TryAgain"]</button>
+        }
+        else if (_picking)
+        {
+            <fieldset class="field">
+                <legend class="field-label">@Text["StoreField"]</legend>
+                <div class="store-tiles">
+                    @foreach (var chain in _page.Chains)
+                    {
+                        <button type="button" class="store-tile" aria-pressed="@(_choice?.Shown.HasFlag(chain.Flag) == true ? "true" : "false")" @onclick="() => ToggleAsync(chain.Flag)">
+                            @if (chain.HasLogo)
+                            {
+                                <span class="store-logo"><img src="@OfferPaths.Logo(chain.Key)" alt="" width="52" height="36" /></span>
+                            }
+                            else
+                            {
+                                @* The name follows in the tile's own line; here it would be read twice. *@
+                                <span class="store-logo store-name" aria-hidden="true">@chain.Name</span>
+                            }
+                            <span class="store-tile-name">@if (_choice?.Shown.HasFlag(chain.Flag) == true)
+                            {<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l5 5 9-10" /></svg>}@chain.Name</span>
+                        </button>
+                    }
+                </div>
+            </fieldset>
+            <button type="button" class="button button-primary button-wide" @onclick="FindAsync">@Text["FindButton"]</button>
+            <p class="note">@Text["LogoNote"]</p>
+        }
+        else
+        {
+            <div class="offer-stores">
+                <ul class="store-logos" aria-label="@Text["YourStores"]">
+                    @foreach (var chain in _page.Chains.Where(chain => _page.Picked.HasFlag(chain.Flag)))
+                    {
+                        <li>
+                            @if (chain.HasLogo)
+                            {
+                                <span class="store-logo"><img src="@OfferPaths.Logo(chain.Key)" alt="@chain.Name" width="52" height="36" /></span>
+                            }
+                            else
+                            {
+                                <span class="store-logo store-name">@chain.Name</span>
+                            }
+                        </li>
+                    }
+                </ul>
+                <button type="button" class="button button-outline" @onclick="StartPicking">@Text["ChangeButton"]</button>
+            </div>
+
+            @if (!_page.Fresh)
             {
-                <Loading Label="@Text["LoadingOffers"]" />
+                <p class="note">@Text["NotFresh"]</p>
             }
-            else if (_outcome == ApiOutcome.NotFound)
+            else if (_page.Recipes.Length == 0)
             {
-                @* The feature is off on the server (R6). *@
-                <p class="note">@Text["Unavailable"]</p>
-            }
-            else if (_outcome == ApiOutcome.SignedOut)
-            {
-                <SignedOutNotice />
-            }
-            else if (_outcome != ApiOutcome.Ok || _page is null)
-            {
-                <p class="note" role="alert">@Text["LoadFailed"]</p>
-                <button type="button" class="button button-outline retry" data-focus-next="h1, .retry" @onclick="LoadAsync">@Strings["TryAgain"]</button>
-            }
-            else if (_picking)
-            {
-                <fieldset class="field">
-                    <legend class="field-label">@Text["StoreField"]</legend>
-                    <div class="store-tiles">
-                        @foreach (var chain in _page.Chains)
-                        {
-                            <button type="button" class="store-tile" aria-pressed="@(_choice?.Shown.HasFlag(chain.Flag) == true ? "true" : "false")" @onclick="() => ToggleAsync(chain.Flag)">
-                                @if (chain.HasLogo)
-                                {
-                                    <span class="store-logo"><img src="@OfferPaths.Logo(chain.Key)" alt="" width="52" height="36" /></span>
-                                }
-                                else
-                                {
-                                    @* The name follows in the tile's own line; here it would be read twice. *@
-                                    <span class="store-logo store-name" aria-hidden="true">@chain.Name</span>
-                                }
-                                <span class="store-tile-name">@if (_choice?.Shown.HasFlag(chain.Flag) == true)
-                                {<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l5 5 9-10" /></svg>}@chain.Name</span>
-                            </button>
-                        }
-                    </div>
-                </fieldset>
-                <button type="button" class="button button-primary button-wide" @onclick="FindAsync">@Text["FindButton"]</button>
-                <p class="note">@Text["LogoNote"]</p>
+                <p>@Text["NoOffers"]</p>
             }
             else
             {
-                <div class="offer-stores">
-                    <ul class="store-logos" aria-label="@Text["YourStores"]">
-                        @foreach (var chain in _page.Chains.Where(chain => _page.Picked.HasFlag(chain.Flag)))
-                        {
-                            <li>
-                                @if (chain.HasLogo)
-                                {
-                                    <span class="store-logo"><img src="@OfferPaths.Logo(chain.Key)" alt="@chain.Name" width="52" height="36" /></span>
-                                }
-                                else
-                                {
-                                    <span class="store-logo store-name">@chain.Name</span>
-                                }
-                            </li>
-                        }
-                    </ul>
-                    <button type="button" class="button button-outline" @onclick="StartPicking">@Text["ChangeButton"]</button>
-                </div>
-
-                @if (!_page.Fresh)
-                {
-                    <p class="note">@Text["NotFresh"]</p>
-                }
-                else if (_page.Recipes.Length == 0)
-                {
-                    <p>@Text["NoOffers"]</p>
-                }
-                else
-                {
-                    <RecipeCardList Recipes="_page.Recipes" OfferSums="_page.Sums" From="offers" Started="true" />
-                }
-
-                <div class="offer-credit">
-                    <p class="note">@Text["CreditNote"]</p>
-                    <a class="button button-outline" href="https://www.prijsprofeet.nl" target="_blank" rel="noopener">@Text["CreditLink"]<span class="visually-hidden"> @Strings["OpensInNewTab"]</span></a>
-                </div>
+                <RecipeCardList Recipes="_page.Recipes" OfferSums="_page.Sums" From="offers" Started="true" />
             }
 
-            @* The pick's messages. The region stays in the page while its text changes, so a screen reader reads it. *@
-            <div role="status">
-                @* "Pick a store first." goes first: it answers the last tap, on Find, also after a failed save. *@
-                @if (_picking && _pickFirst)
-                {
-                    <p class="note">@Text["PickFirst"]</p>
-                }
-                else if (_picking && _choice?.Failed == true)
-                {
-                    <p class="note">@Text["PickFailed"]</p>
-                }
+            <div class="offer-credit">
+                <p class="note">@Text["CreditNote"]</p>
+                <a class="button button-outline" href="https://www.prijsprofeet.nl" target="_blank" rel="noopener">@Text["CreditLink"]<span class="visually-hidden"> @Strings["OpensInNewTab"]</span></a>
             </div>
-        </OfflineGate>
-    }
+        }
+
+        @* The pick's messages. The region stays in the page while its text changes, so a screen reader reads it. *@
+        <div role="status">
+            @* "Pick a store first." goes first: it answers the last tap, on Find, also after a failed save. *@
+            @if (_picking && _pickFirst)
+            {
+                <p class="note">@Text["PickFirst"]</p>
+            }
+            else if (_picking && _choice?.Failed == true)
+            {
+                <p class="note">@Text["PickFailed"]</p>
+            }
+        </div>
+    </OfflineGate>
 </div>
 
 @code {
@@ -139,13 +131,11 @@
 
     protected override void OnInitialized()
     {
-        Offers.Changed += OnOffersChanged;
         Account.Changed += OnAccountChanged;
     }
 
     public void Dispose()
     {
-        Offers.Changed -= OnOffersChanged;
         Account.Changed -= OnAccountChanged;
     }
 
@@ -243,8 +233,6 @@
         // The Change button is gone: the focus goes to the page's title.
         _focusTitle = true;
     }
-
-    private void OnOffersChanged() => InvokeAsync(StateHasChanged);
 
     private void OnAccountChanged() => InvokeAsync(StateHasChanged);
 }
