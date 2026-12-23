@@ -25,54 +25,33 @@ public enum StoreChains
 
 /// <summary>
 /// The chains of <see cref="StoreChains"/>, largest first, with the key the offers source expects and the name
-/// the page shows. A chain without a logo file shows its name in the tile.
+/// the page shows.
 /// </summary>
 public static class StoreChainList
 {
-    public sealed record Info(StoreChains Flag, string Key, string Name, bool HasLogo);
+    public sealed record Info(StoreChains Flag, string Key, string Name);
 
     public static readonly Info[] All =
     [
-        new(StoreChains.AlbertHeijn, "albert_heijn", "Albert Heijn", true),
-        new(StoreChains.Jumbo, "jumbo", "Jumbo", true),
-        new(StoreChains.Lidl, "lidl", "Lidl", true),
-        new(StoreChains.Plus, "plus", "PLUS", true),
-        new(StoreChains.Aldi, "aldi", "Aldi", true),
-        new(StoreChains.Dirk, "dirk", "Dirk", true),
-        new(StoreChains.Vomar, "vomar", "Vomar", true),
-        new(StoreChains.Hoogvliet, "hoogvliet", "Hoogvliet", true),
-        new(StoreChains.DekaMarkt, "dekamarkt", "DekaMarkt", true),
-        new(StoreChains.Spar, "spar", "SPAR", true),
-        new(StoreChains.Poiesz, "poiesz", "Poiesz", false),
-        new(StoreChains.BoonsMarkt, "boons_markt", "Boon's Markt", true),
-        new(StoreChains.Ekoplaza, "ekoplaza", "Ekoplaza", true),
-        new(StoreChains.Dagwinkel, "dagwinkel", "Dagwinkel", false),
-        new(StoreChains.AmazingOriental, "amazing_oriental", "Amazing Oriental", true),
-        new(StoreChains.Coop, "coop", "Coop", true),
+        new(StoreChains.AlbertHeijn, "albert_heijn", "Albert Heijn"),
+        new(StoreChains.Jumbo, "jumbo", "Jumbo"),
+        new(StoreChains.Lidl, "lidl", "Lidl"),
+        new(StoreChains.Plus, "plus", "PLUS"),
+        new(StoreChains.Aldi, "aldi", "Aldi"),
+        new(StoreChains.Dirk, "dirk", "Dirk"),
+        new(StoreChains.Vomar, "vomar", "Vomar"),
+        new(StoreChains.Hoogvliet, "hoogvliet", "Hoogvliet"),
+        new(StoreChains.DekaMarkt, "dekamarkt", "DekaMarkt"),
+        new(StoreChains.Spar, "spar", "SPAR"),
+        new(StoreChains.Poiesz, "poiesz", "Poiesz"),
+        new(StoreChains.BoonsMarkt, "boons_markt", "Boon's Markt"),
+        new(StoreChains.Ekoplaza, "ekoplaza", "Ekoplaza"),
+        new(StoreChains.Dagwinkel, "dagwinkel", "Dagwinkel"),
+        new(StoreChains.AmazingOriental, "amazing_oriental", "Amazing Oriental"),
+        new(StoreChains.Coop, "coop", "Coop"),
     ];
 
     public static Info? OfKey(string key) => All.FirstOrDefault(chain => chain.Key == key);
-
-    public static Info? OfFlag(StoreChains flag) => All.FirstOrDefault(chain => chain.Flag == flag);
-
-    /// <summary>The flags of the keys, ignoring keys that are not a chain.</summary>
-    public static StoreChains FlagsOf(IEnumerable<string> keys)
-    {
-        var flags = StoreChains.None;
-        foreach (var key in keys)
-        {
-            if (OfKey(key) is { } chain)
-            {
-                flags |= chain.Flag;
-            }
-        }
-
-        return flags;
-    }
-
-    /// <summary>The keys of the flags, in the order of <see cref="All"/>.</summary>
-    public static string[] KeysOf(StoreChains flags) =>
-        All.Where(chain => flags.HasFlag(chain.Flag)).Select(chain => chain.Key).ToArray();
 
     /// <summary>True when every bit of <paramref name="flags"/> is a known chain.</summary>
     public static bool IsKnown(StoreChains flags) =>
