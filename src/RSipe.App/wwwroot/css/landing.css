@@ -116,7 +116,7 @@ header {
     text-align: center;
 }
 
-/* The name next to the logo is blue: --brand, the name's own blue, not the accent of links. */
+/* The name next to the logo is blue: --brand, the name's own blue, not the accent of the outlined button. */
 header h1 {
     color: var(--brand);
 }
