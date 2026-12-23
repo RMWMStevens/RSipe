@@ -106,6 +106,9 @@ start "$MIGRATE_SERVICE"
 check "the migration unit made the database" \
     "$(sudo sqlite3 "${APP}/data/rsipe.db" "SELECT count(*) > 0 FROM __EFMigrationsHistory;")" 1
 check "the migration unit keeps the group out of the database" "$(sudo stat -c %a "${APP}/data/rsipe.db")" 600
+echo "umask of the unit: $(property "$MIGRATE_SERVICE" UMask)"
+sudo ls -la "${APP}/data"
+if command -v getfacl > /dev/null; then sudo getfacl "/home/${APP_USER}" "${APP}/data"; fi
 check "migration: at most 768 MB" "$(property "$MIGRATE_SERVICE" MemoryMax)" 805306368
 check "migration: no swap" "$(property "$MIGRATE_SERVICE" MemorySwapMax)" 0
 check "migration: at most 2 cores" "$(property "$MIGRATE_SERVICE" CPUQuotaPerSecUSec)" 2s
