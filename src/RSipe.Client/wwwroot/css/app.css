@@ -1,5 +1,6 @@
 /*
- * Every palette colour of the app, in one place: the rules below use these variables, not their own values.
+ * Every palette colour of the app, in one place: the rules below use these variables, not their own values,
+ * except the Ink notices, which set --fill and --on-accent themselves.
  * Two looks, Calm and Ink, each with a dark and a light palette and a choice of accent colours. js/app.js
  * sets data-look, data-theme and data-accent on <html> before the first paint; data-accent is absent for
  * the look's own accent (blue in Calm, yellow in Ink).
