@@ -49,7 +49,7 @@ RSipe has a landing page at `/`, the recipe API and the app at `/app`. The app l
 | [Sheets](features/sheets.md) | The sheet that forms, filters, sort and who's eating open in: how it closes, focus, keyboard, offline | Pop-up sheets R7 to R12 |
 | [Share links](features/share-links.md) | The Share panel, read-only page at `/r/{code}`, chat preview, limits, logs | Share links R1 to R14 |
 | [Shopping list](features/shopping-list.md), [amounts](features/shopping-list-amounts.md) | Lines by section, whole packs, staples, Share, Copy | Shopping list R1 to R13, pack sizes R1 to R10 |
-| [Week plan](features/week-plan.md), [reminders](features/freezer-reminders.md) | Meals, freezing, freshness, trips, push | Week plan R1 to R14, freshness R1 to R9 |
+| [Week plan](features/week-plan.md), [reminders](features/freezer-reminders.md) | Day cards, meals, freezing, freshness, trips, push | Week plan R1 to R14, freshness R1 to R9, pop-up sheets R13 to R17 |
 | [App updates](features/app-updates.md) | A new version applies by itself, or by a tap | R4 |
 | [Connection state](features/connection.md) | "Not connected" on each drop, then a top-bar icon; server actions off | R10 |
 | [Install banner](features/install-banner.md) | The offer to install the app on Android | Browser toolbars R5 |

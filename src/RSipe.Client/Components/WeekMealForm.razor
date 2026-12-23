@@ -9,30 +9,39 @@
 
 @* The form of a meal, in a sheet (Components/Sheet.razor): it puts a recipe on a plan (Meal is null) or edits a meal of the
    week page. A recipe in people takes its servings from the people and the days; another recipe has its own servings stepper.
-   Save needs the server: off while the app is offline, with the reason. Docs: docs/features/week-plan.md. *@
+   The cooking day is one of 14 days from today, or "Another day". Save needs the server: off while the app is offline, with
+   the reason. Remove meal removes at once; the page offers Undo. Docs: docs/features/week-plan.md. *@
 
 @* no-pull-refresh: what is typed here lives only in memory, so a pull and an automatic app update wait while the form is open
    (docs/features/app-updates.md, "Pull-to-refresh"). *@
 <Sheet Id="@FieldId("week-sheet")" Title="@Title" Note="@(Meal is null ? Recipe?.Name : null)" Form OnClose="() => OnCancel.InvokeAsync()">
 <form class="sheet-form no-pull-refresh" @onsubmit="SaveAsync" novalidate>
 <div class="sheet-body">
-    @if (PicksPlan)
-    {
-        <div class="field">
-            <label class="field-label" for="week-plan">@Words["PlanField"]</label>
-            <select id="week-plan" class="input" @onchange="PickPlan" data-sheet-focus>
-                @foreach (var plan in Plans)
-                {
-                    <option value="@plan.Query" selected="@(plan == _plan)">@plan.Name</option>
-                }
-            </select>
+    <fieldset class="field">
+        <legend class="field-label">@Words["DayField"]</legend>
+        <div class="day-grid">
+            @for (var offset = 0; offset < DayChoices; offset++)
+            {
+                var day = Today.AddDays(offset);
+                <label class="day-choice">
+                    <input type="radio" name="@FieldId("week-day-choice")" checked="@(day == _day)" aria-label="@WeekText.DayChoice(Words, day, Today)"
+                           data-sheet-focus="@(day == _day ? "" : null)" @onchange="() => _day = day" />
+                    <span aria-hidden="true">@WeekText.Weekday(day)</span>
+                    <b aria-hidden="true">@day.Day</b>
+                </label>
+            }
         </div>
-    }
-
-    <div class="field">
-        <label class="field-label" for="@FieldId("week-day")">@Words["DayField"]</label>
-        <input id="@FieldId("week-day")" class="input" type="date" value="@_day.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture)" @onchange="PickDay" data-sheet-focus="@(PicksPlan ? null : "")" />
-    </div>
+        @if (_otherDay)
+        {
+            <label class="field-label" for="@FieldId("week-day")">@Words["AnotherDay"]</label>
+            <input id="@FieldId("week-day")" class="input" type="date" value="@_day.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture)"
+                   @ref="_dateField" @onchange="PickDay" data-sheet-focus="@(InGrid ? null : "")" />
+        }
+        else
+        {
+            <button type="button" class="button button-outline day-other" @onclick="ShowDate">@Words["AnotherDay"]</button>
+        }
+    </fieldset>
     <div class="field">
         <label class="field-label" for="@FieldId("week-days")">@Words["DaysField"]</label>
         <select id="@FieldId("week-days")" class="input" @onchange="PickDays">
@@ -49,10 +58,10 @@
             <span class="field-label" id="@FieldId("week-people-label")">@Words["PeopleField"]</span>
             <span class="shopping-servings">
                 <button type="button" class="round-button" aria-label="@Text["ShoppingFewer", RecipeText.UnitNameMany(Text, YieldUnit.People), Recipe.Name]"
-                        disabled="@(_people <= 1)" @onclick="() => _people--">−</button>
+                        disabled="@(_people <= 1)" @onclick="() => StepPeople(-1)">−</button>
                 <span class="shopping-amount" role="status">@_people<span class="visually-hidden">@(" " + RecipeText.YieldUnitName(Text, YieldUnit.People, _people))</span></span>
                 <button type="button" class="round-button" aria-label="@Text["ShoppingMore", RecipeText.UnitNameMany(Text, YieldUnit.People), Recipe.Name]"
-                        disabled="@(_people >= WeekRules.PeopleMax)" @onclick="() => _people++">+</button>
+                        disabled="@(_people >= WeekRules.PeopleMax)" @onclick="() => StepPeople(1)">+</button>
             </span>
         </div>
         <p class="note">@Words["ServingsNote", RecipeText.ServingsText(Text, Recipe.YieldUnit, Recipe.YieldAmount, PeopleServings)]</p>
@@ -68,6 +77,19 @@
                 <button type="button" class="round-button" aria-label="@Text["ShoppingMore", RecipeText.UnitNameMany(Text, Recipe.YieldUnit), Recipe.Name]"
                         disabled="@(!ServingRules.CanStep(Recipe.YieldUnit, Recipe.YieldAmount, _servings, 1))" @onclick="() => StepServings(1)">+</button>
             </span>
+        </div>
+    }
+
+    @if (PicksPlan)
+    {
+        <div class="field">
+            <label class="field-label" for="week-plan">@Words["PlanField"]</label>
+            <select id="week-plan" class="input" @onchange="PickPlan">
+                @foreach (var plan in Plans)
+                {
+                    <option value="@plan.Query" selected="@(plan == _plan)">@plan.Name</option>
+                }
+            </select>
         </div>
     }
 
@@ -87,54 +109,52 @@
         </fieldset>
     }
 
-    @if (Meal is not null && !_confirmRemove)
+    @if (Meal is not null)
     {
-        <button type="button" class="button button-danger-outline" aria-disabled="@(_busy ? "true" : null)" @ref="_removeButton" @onclick="AskRemove">@Words["RemoveMeal"]</button>
+        <button type="button" class="button button-danger-outline" aria-disabled="@(_busy ? "true" : null)" @onclick="RemoveAsync">@Words["RemoveMeal"]</button>
     }
 </div>
 <div class="sheet-foot">
-    @if (_confirmRemove)
+    <FieldError Id="@FieldId("week-error")" Message="@_error" Announce />
+    @if (_planned is { } planned)
     {
-        <p role="alert">@Words["RemoveConfirm"]</p>
-        <button type="button" class="button button-danger" aria-disabled="@(_busy ? "true" : null)" @onclick="RemoveAsync">@Text["Remove"]</button>
-        <button type="button" class="button button-outline" @ref="_closeButton" @onclick="CloseRemove">@Text["KeepIt"]</button>
-    }
-    else
-    {
-        <FieldError Id="@FieldId("week-error")" Message="@_error" Announce />
-        @if (_planned is { } planned)
-        {
-            <div class="notice" role="alert">
-                <p>@Words["PlannedAlready", WeekText.ShortDay(planned.Day)]</p>
+        <div class="notice" role="alert">
+            <p>@Words["PlannedAlready", WeekText.ShortDay(planned.Day)]</p>
+            @if (!InWeek)
+            {
                 <GoButton Href="@($"week?plan={_plan.Query}")">@Words["Open"]</GoButton>
-            </div>
-        }
-        @if (Api.IsUnreachable)
-        {
-            <p class="note" id="@FieldId("week-offline")">@Text["NeedsConnection"]</p>
-        }
-        <button type="button" class="button button-outline" @onclick="() => OnCancel.InvokeAsync()">@Text["Close"]</button>
-        <button type="submit" class="button button-primary" aria-disabled="@(_busy || Api.IsUnreachable ? "true" : null)" aria-describedby="@(Api.IsUnreachable ? FieldId("week-offline") : null)">@Text["Save"]</button>
+            }
+        </div>
     }
+    @if (Api.IsUnreachable)
+    {
+        <p class="note" id="@FieldId("week-offline")">@Text["NeedsConnection"]</p>
+    }
+    <button type="button" class="button button-outline" @onclick="() => OnCancel.InvokeAsync()">@Text["Close"]</button>
+    <button type="submit" class="button button-primary" aria-disabled="@(_busy || Api.IsUnreachable ? "true" : null)" aria-describedby="@(Api.IsUnreachable ? FieldId("week-offline") : null)">@Text["Save"]</button>
 </div>
 </form>
 </Sheet>
 
 @code {
-    // The question and the Remove meal button replace each other. The question takes the focus on its safe choice, Keep it:
-    // a held Enter key must not repeat into Remove. Keep it, or a failed remove, brings the focus back to Remove meal.
-    private ElementReference _closeButton;
-    private ElementReference _removeButton;
-    private bool _focusClose;
-    private bool _focusRemove;
+    // The days offered as buttons, from today.
+    private const int DayChoices = 14;
+
+    private ElementReference _dateField;
+    private bool _focusDate;
     private WeekPlan _plan = default!;
     private DateOnly _day;
+
+    // The date field shows instead of the "Another day" button.
+    private bool _otherDay;
     private int _days = 1;
     private int _people = 1;
+
+    // The member set the people: a later plan pick leaves them.
+    private bool _peopleSet;
     private decimal _servings;
     private HashSet<int> _ticked = [];
     private bool _busy;
-    private bool _confirmRemove;
     private string? _error;
 
     // The meal of the same recipe on the same day that the plan has already: the answer to a Save that adds nothing.
@@ -158,6 +178,14 @@
     [Parameter]
     public DateOnly Today { get; set; }
 
+    // The day a new meal starts on; today without it.
+    [Parameter]
+    public DateOnly? Day { get; set; }
+
+    // True on the week page, where "Open the week plan" would lead to where the member is.
+    [Parameter]
+    public bool InWeek { get; set; }
+
     // The servings a new meal starts with, for a recipe that does not count in people.
     [Parameter]
     public decimal Servings { get; set; }
@@ -168,13 +196,16 @@
     [Parameter]
     public EventCallback OnCancel { get; set; }
 
+    // Raised with the meal that was removed.
     [Parameter]
-    public EventCallback OnRemoved { get; set; }
+    public EventCallback<WeekMeal> OnRemoved { get; set; }
 
     private decimal PeopleServings => Math.Min(_people * _days, RecipeRules.YieldMax);
 
     // Only a new meal with more than one plan to put it on asks for the plan.
     private bool PicksPlan => Meal is null && Plans.Count > 1;
+
+    private bool InGrid => _day.DayNumber >= Today.DayNumber && _day.DayNumber - Today.DayNumber < DayChoices;
 
     private string Title => Meal is null ? Words["Add"] : Words["EditMeal", Recipe?.Name ?? Words["NotAvailable"]];
 
@@ -191,39 +222,32 @@
         if (Meal is { } meal)
         {
             (_day, _days, _people, _servings, _ticked) = (meal.Day, meal.Days, meal.People, meal.Servings, [.. meal.FrozenIngredientIds]);
-            return;
+        }
+        else
+        {
+            _plan = Plan ?? Plans[^1];
+            _day = Day ?? Today;
+            _people = _plan.People;
+            _servings = Servings;
         }
 
-        _plan = Plan ?? Plans[^1];
-        _day = Today;
-        _people = _plan.People;
-        _servings = Servings;
+        // A day outside the buttons shows in the date field.
+        _otherDay = !InGrid;
     }
 
     protected override async Task OnAfterRenderAsync(bool firstRender)
     {
-        if (_focusClose)
+        if (_focusDate)
         {
-            _focusClose = false;
-            await _closeButton.FocusAsync();
-        }
-        else if (_focusRemove)
-        {
-            _focusRemove = false;
-            await _removeButton.FocusAsync();
+            _focusDate = false;
+            await _dateField.FocusAsync();
         }
     }
 
-    private void AskRemove()
+    private void ShowDate()
     {
-        _confirmRemove = true;
-        _focusClose = true;
-    }
-
-    private void CloseRemove()
-    {
-        _confirmRemove = false;
-        _focusRemove = true;
+        _otherDay = true;
+        _focusDate = true;
     }
 
     // One line per catalogue ingredient: a recipe may list the same ingredient in two lines.
@@ -232,7 +256,10 @@
     private void PickPlan(ChangeEventArgs change)
     {
         _plan = Plans.First(plan => plan.Query == change.Value?.ToString());
-        _people = _plan.People;
+        if (!_peopleSet)
+        {
+            _people = _plan.People;
+        }
     }
 
     private void PickDay(ChangeEventArgs change)
@@ -244,6 +271,12 @@
     }
 
     private void PickDays(ChangeEventArgs change) => _days = int.TryParse(change.Value?.ToString(), out var days) ? Math.Clamp(days, 1, WeekRules.DaysMax) : _days;
+
+    private void StepPeople(int direction)
+    {
+        _people += direction;
+        _peopleSet = true;
+    }
 
     private void StepServings(int direction) => _servings = ServingRules.Step(Recipe!.YieldUnit, Recipe.YieldAmount, _servings, direction);
 
@@ -300,12 +333,16 @@
 
     private async Task RemoveAsync()
     {
+        if (_busy)
+            return;
+
         _busy = true;
+        _error = null;
         var result = await Week.DeleteAsync(Meal!.Id);
         _busy = false;
         if (result.Outcome is ApiOutcome.Ok or ApiOutcome.NotFound)
         {
-            await OnRemoved.InvokeAsync();
+            await OnRemoved.InvokeAsync(Meal);
         }
         else if (result.Outcome == ApiOutcome.SignedOut)
         {
@@ -313,8 +350,6 @@
         }
         else
         {
-            _confirmRemove = false;
-            _focusRemove = true;
             _error = Words["Failed"];
         }
     }

@@ -39,14 +39,32 @@
   <data name="ThawLine" xml:space="preserve">
     <value>{0}: {1}</value>
   </data>
-  <data name="DayEmpty" xml:space="preserve">
-    <value>Nothing planned.</value>
+  <data name="Tomorrow" xml:space="preserve">
+    <value>Tomorrow</value>
   </data>
-  <data name="TodayDate" xml:space="preserve">
-    <value>Today, {0}</value>
+  <data name="WhosePlan" xml:space="preserve">
+    <value>Whose plan</value>
   </data>
-  <data name="TomorrowDate" xml:space="preserve">
-    <value>Tomorrow, {0}</value>
+  <data name="PlanButton" xml:space="preserve">
+    <value>{0}, plan and shopping days</value>
+  </data>
+  <data name="ShoppingDay" xml:space="preserve">
+    <value>Shopping day</value>
+  </data>
+  <data name="AddOnDay" xml:space="preserve">
+    <value>Add a meal on {0}</value>
+  </data>
+  <data name="AddMeal" xml:space="preserve">
+    <value>Add a meal</value>
+  </data>
+  <data name="AddNote" xml:space="preserve">
+    <value>{0}, plan {1}</value>
+  </data>
+  <data name="SearchRecipes" xml:space="preserve">
+    <value>Search your recipes</value>
+  </data>
+  <data name="NoRecipesToAdd" xml:space="preserve">
+    <value>No recipes to plan yet. Add one, or find recipes from other people.</value>
   </data>
   <data name="ShopAdd" xml:space="preserve">
     <value>Add these days to the shopping list</value>
@@ -93,14 +111,14 @@
   <data name="NotAvailable" xml:space="preserve">
     <value>This recipe is not available</value>
   </data>
-  <data name="Leftovers" xml:space="preserve">
-    <value>Leftovers:</value>
+  <data name="LeftoversCooked" xml:space="preserve">
+    <value>Leftovers, cooked {0}</value>
   </data>
-  <data name="FromFreezer" xml:space="preserve">
-    <value>From the freezer:</value>
+  <data name="FreezerCooked" xml:space="preserve">
+    <value>From the freezer, cooked {0}</value>
   </data>
-  <data name="CookedOn" xml:space="preserve">
-    <value>(cooked {0})</value>
+  <data name="AnotherDay" xml:space="preserve">
+    <value>Another day</value>
   </data>
   <data name="DayField" xml:space="preserve">
     <value>Cooking day</value>
@@ -141,8 +159,11 @@
   <data name="FreezerHint" xml:space="preserve">
     <value>Tick what you take from the freezer on the cooking day.</value>
   </data>
-  <data name="RemoveConfirm" xml:space="preserve">
-    <value>Remove this meal from the plan?</value>
+  <data name="MealRemoved" xml:space="preserve">
+    <value>Meal removed.</value>
+  </data>
+  <data name="MealNotBack" xml:space="preserve">
+    <value>{0} could not be put back.</value>
   </data>
   <data name="RemoveMeal" xml:space="preserve">
     <value>Remove meal</value>

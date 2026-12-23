@@ -1,0 +1,81 @@
+@using RSipe.Lib.Week
+@inject IStringLocalizer<WeekStrings> Words
+
+@* One day of the week page: the day, "Today" or "Tomorrow" in words, a bag on a shopping day, "+" to plan a recipe on it,
+   and the meals of the day. An empty day is the head alone. Docs: docs/features/week-plan.md. *@
+<section class="day-card" aria-labelledby="day-title-@Id">
+    <div class="day-head">
+        <div class="day-title">
+            <h2 id="day-title-@Id">
+                @if (Day == Today || Day == Today.AddDays(1))
+                {
+                    @Words[Day == Today ? "Today" : "Tomorrow"] <span class="note">@WeekText.ShortDay(Day)</span>
+                }
+                else
+                {
+                    @WeekText.ShortDay(Day)
+                }
+            </h2>
+            @if ((Shopped & WeekTrips.Of(Day.DayOfWeek)) != 0)
+            {
+                <span class="day-shop">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 8h14l-1 12H6zM9 8V6a3 3 0 0 1 6 0v2" /></svg>
+                    @Words["ShoppingDay"]
+                </span>
+            }
+        </div>
+        <button type="button" id="@AddButtonId(Day)" class="round-button" aria-haspopup="dialog" aria-label="@Words["AddOnDay", WeekText.ShortDay(Day)]" @onclick="() => OnAdd.InvokeAsync(Day)">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14" /></svg>
+        </button>
+    </div>
+    @if (Entries.Count > 0)
+    {
+        <ul class="day-rows">
+            @foreach (var entry in Entries)
+            {
+                <WeekMealRow @key="(entry.Meal.Id, entry.Kind)" Entry="entry" Recipe="@Recipes.GetValueOrDefault(entry.Meal.RecipeId)" Today="Today"
+                             NameLang="@NameLangs.GetValueOrDefault(entry.Meal.RecipeId)"
+                             Shopped="Shopped" WeekFrom="WeekFrom" OnChanged="OnChanged" OnRemoved="OnRemoved" />
+            }
+        </ul>
+    }
+</section>
+
+@code {
+    [Parameter, EditorRequired]
+    public DateOnly Day { get; set; }
+
+    [Parameter, EditorRequired]
+    public DateOnly Today { get; set; }
+
+    [Parameter, EditorRequired]
+    public IReadOnlyList<WeekEntry> Entries { get; set; } = [];
+
+    [Parameter, EditorRequired]
+    public IReadOnlyDictionary<int, RecipeDetails> Recipes { get; set; } = default!;
+
+    // The language of each recipe's name; null when it is the app's.
+    [Parameter, EditorRequired]
+    public IReadOnlyDictionary<int, string?> NameLangs { get; set; } = default!;
+
+    [Parameter]
+    public ShoppingDays Shopped { get; set; }
+
+    // The first day of the week the page shows.
+    [Parameter]
+    public DateOnly WeekFrom { get; set; }
+
+    [Parameter]
+    public EventCallback<DateOnly> OnAdd { get; set; }
+
+    [Parameter]
+    public EventCallback<WeekMeal> OnChanged { get; set; }
+
+    [Parameter]
+    public EventCallback<WeekMeal> OnRemoved { get; set; }
+
+    private string Id => Day.DayNumber.ToString(System.Globalization.CultureInfo.InvariantCulture);
+
+    /// <summary>The id of the "+" of a day, so the page can give it the focus back.</summary>
+    public static string AddButtonId(DateOnly day) => $"day-add-{day.DayNumber}";
+}

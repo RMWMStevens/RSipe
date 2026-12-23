@@ -30,6 +30,13 @@ public static class WeekDays
             .OrderBy(entry => entry.Kind)
             .ThenBy(entry => entry.Meal.Id)];
 
+    /// <summary>
+    /// Returns how many days after <paramref name="today"/> the week that holds <paramref name="day"/> starts, with weeks
+    /// of 7 days counted from today: 0, 7, 14, and -7 for the days before today.
+    /// </summary>
+    public static int WeekShift(DateOnly today, DateOnly day) =>
+        (int)Math.Floor((day.DayNumber - today.DayNumber) / (double)WeekRules.DaysMax) * WeekRules.DaysMax;
+
     private static WeekEntryKind KindOn(WeekMeal meal, DateOnly day) =>
         day == meal.Day ? WeekEntryKind.Cooked : WeekFreeze.IsFromFreezer(meal, day) ? WeekEntryKind.FromFreezer : WeekEntryKind.Leftover;
 }
