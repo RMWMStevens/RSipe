@@ -158,7 +158,7 @@ else
         @if (!recipe.IsDraft && recipe.Id > 0)
         {
             @* Above the personal notes: the rating line comes first (docs/features/ratings.md). *@
-            <RecipeRatingSection RecipeId="@recipe.Id" RecipeName="@recipe.Name" Ratings="@_ratings"
+            <RecipeRatingSection @key="recipe.Id" RecipeId="@recipe.Id" RecipeName="@recipe.Name" Ratings="@_ratings"
                                  ContributedVariationId="@RatingContributedVariationId" AuthorVariationName="@RatingAuthorVariationName"
                                  OnChanged="ratings => RatingsChanged(recipe.Id, ratings)" />
         }
