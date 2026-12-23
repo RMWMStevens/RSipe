@@ -269,16 +269,6 @@ else
         Offers.Changed -= OnOffersChanged;
     }
 
-    // The offers button shows once the server has answered whether it has the feature; the ask runs after the first render.
-    protected override async Task OnAfterRenderAsync(bool firstRender)
-    {
-        await base.OnAfterRenderAsync(firstRender);
-        if (firstRender && !Store.SignedOut)
-        {
-            _ = Offers.EnsureAsync();
-        }
-    }
-
     private void OnOffersChanged() => _ = InvokeAsync(StateHasChanged);
 
     // Unsent work changed, or the list was fetched again after a reconnect.
@@ -305,6 +295,9 @@ else
                 Store.Update(result.Value!);
                 // After the list shows: the device keeps a copy of each recipe on it, for use without a connection.
                 _ = Copies.SyncAsync();
+                // The offers button shows once the server has answered whether it has the feature. Here, so a
+                // sign-in on this page and a retried load ask too.
+                _ = Offers.EnsureAsync();
                 break;
             case ApiOutcome.SignedOut:
                 // The session on the device ended, so the member cached there is out of date.

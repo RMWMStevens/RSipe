@@ -2,7 +2,7 @@ using RSipe.Lib.Recipes;
 
 namespace RSipe.Lib.Offers;
 
-/// <summary>A chain as the offers page shows it: its key, its name, whether the server has a logo file for it, and its flag, so an older client never looks a new key up in its own list.</summary>
+/// <summary>A chain as the offers page shows it: its key, its name, whether the server has a logo file for it, and its flag, for the toggle.</summary>
 public sealed record OfferChainInfo(string Key, string Name, bool HasLogo, StoreChains Flag);
 
 /// <summary>The offers of one recipe on the page: how many ingredients are on offer and the euros off together.</summary>
@@ -24,14 +24,12 @@ public sealed record OffersPageResponse(
 public sealed record StorePickResponse(StoreChains Picked);
 
 /// <summary>One ingredient's offer in a recipe opened from the offers page.</summary>
-/// <param name="IngredientName">The ingredient's name in the recipe's language, as the ingredients list shows it.</param>
+/// <param name="IngredientId">The ingredient; the app names it as the recipe's ingredients list does.</param>
 /// <param name="LoyaltyProgram">The programme the price needs, such as "Lidl Plus"; null when no card is needed.</param>
 /// <param name="MultiBuyQuantity">The bundle the offer names, with <see cref="MultiBuyPrice"/> what it costs.</param>
 /// <param name="LastDay">The last day the offer runs, or null when it has no end date.</param>
 public sealed record RecipeOfferLine(
     int IngredientId,
-    string IngredientName,
-    string ChainKey,
     string ChainName,
     string ProductName,
     decimal Price,

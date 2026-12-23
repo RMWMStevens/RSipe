@@ -61,7 +61,7 @@ public static partial class OfferPricing
         {
             "kg" => (amount * 1000, OfferPackUnit.Gram),
             "g" or "gram" => (amount, OfferPackUnit.Gram),
-            "l" => (amount * 1000, OfferPackUnit.Millilitre),
+            "l" or "liter" => (amount * 1000, OfferPackUnit.Millilitre),
             "cl" => (amount * 10, OfferPackUnit.Millilitre),
             "ml" => (amount, OfferPackUnit.Millilitre),
             _ => null,
@@ -69,48 +69,43 @@ public static partial class OfferPricing
     }
 
     /// <summary>
-    /// How many packs of the offer a line needs: the line's amount divided by the pack, rounded up. A line in
-    /// pieces turns into grams with the catalogue's weight per piece. One pack when the units cannot be compared
-    /// or the offer gives no pack.
+    /// How many packs of the offer the lines of one ingredient need: their amounts in the pack's unit, added up,
+    /// divided by the pack and rounded up once. A line in pieces turns into grams with the catalogue's weight per
+    /// piece. A line that cannot be compared with the pack adds nothing. One pack at least, also when no line can
+    /// be compared or the offer gives no pack.
     /// </summary>
-    public static int Packs(decimal amount, Unit unit, decimal? gramsPerPiece, decimal? packAmount, OfferPackUnit? packUnit)
+    public static int Packs(IReadOnlyList<(decimal Amount, Unit Unit)> amounts, decimal? gramsPerPiece, decimal? packAmount, OfferPackUnit? packUnit)
     {
         if (packAmount is not { } knownAmount || knownAmount <= 0 || packUnit is not { } knownUnit)
         {
             return 1;
         }
 
-        var needed = unit switch
+        var needed = amounts.Sum(line => line.Unit switch
         {
-            Unit.Gram when knownUnit == OfferPackUnit.Gram => amount,
-            Unit.Kilogram when knownUnit == OfferPackUnit.Gram => amount * 1000,
-            Unit.Millilitre when knownUnit == OfferPackUnit.Millilitre => amount,
-            Unit.Litre when knownUnit == OfferPackUnit.Millilitre => amount * 1000,
-            Unit.Piece when knownUnit == OfferPackUnit.Gram && gramsPerPiece is { } perPiece => amount * perPiece,
-            _ => -1,
-        };
-        return needed < 0 ? 1 : Math.Max(1, (int)Math.Ceiling(needed / knownAmount));
+            Unit.Gram when knownUnit == OfferPackUnit.Gram => line.Amount,
+            Unit.Kilogram when knownUnit == OfferPackUnit.Gram => line.Amount * 1000,
+            Unit.Millilitre when knownUnit == OfferPackUnit.Millilitre => line.Amount,
+            Unit.Litre when knownUnit == OfferPackUnit.Millilitre => line.Amount * 1000,
+            Unit.Piece when knownUnit == OfferPackUnit.Gram && gramsPerPiece is { } perPiece => line.Amount * perPiece,
+            _ => 0,
+        });
+        return Math.Max(1, (int)Math.Ceiling(needed / knownAmount));
     }
 
     /// <summary>
-    /// The offer that costs least for the amounts of one ingredient, over the deals given: per deal the packs each
-    /// amount needs, and the total cost and saving over all of them. Ties go to the larger saving. Null when there
-    /// are no deals.
+    /// The offer that costs least for the amounts of one ingredient, over the deals given: per deal the packs the
+    /// amounts need together, and what they cost and save. Ties go to the larger saving. Null when there are no
+    /// deals.
     /// </summary>
     public static OfferChoice? BestOffer(IReadOnlyList<(decimal Amount, Unit Unit)> amounts, decimal? gramsPerPiece, IReadOnlyList<OfferDeal> deals)
     {
         OfferChoice? best = null;
         foreach (var deal in deals)
         {
-            var cost = 0m;
-            var saving = 0m;
-            foreach (var (amount, unit) in amounts)
-            {
-                var packs = Packs(amount, unit, gramsPerPiece, deal.PackAmount, deal.PackUnit);
-                cost += packs * deal.Price;
-                saving += packs * (deal.NormalPrice - deal.Price);
-            }
-
+            var packs = Packs(amounts, gramsPerPiece, deal.PackAmount, deal.PackUnit);
+            var cost = packs * deal.Price;
+            var saving = packs * (deal.NormalPrice - deal.Price);
             if (best is null || cost < best.Cost || (cost == best.Cost && saving > best.Saving))
             {
                 best = new OfferChoice(deal, cost, saving);
@@ -123,6 +118,6 @@ public static partial class OfferPricing
     /// <summary>The chosen offer for an ingredient: the deal, what the amounts cost with it, and the euros off.</summary>
     public sealed record OfferChoice(OfferDeal Deal, decimal Cost, decimal Saving);
 
-    [GeneratedRegex(@"^\s*(?:ca\.?\s*)?(\d+(?:[.,]\d+)?)\s*(kg|gram|g|ml|cl|l)\b", RegexOptions.IgnoreCase)]
+    [GeneratedRegex(@"^\s*(?:ca\.?\s*)?(\d+(?:[.,]\d+)?)\s*(kg|gram|g|ml|cl|liter|l)\b", RegexOptions.IgnoreCase)]
     private static partial Regex PackRegex();
 }

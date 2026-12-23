@@ -7,7 +7,8 @@ namespace RSipe.Lib.Offers;
 /// Matches a store's product name to the catalogue ingredients it can be: the ingredient's Dutch name must be all
 /// the name says, beside the brand and a fixed list of neutral words (size, "biologisch", "vers"), and the store's
 /// category must fit the ingredient's section. A product whose name says something else (a sauce with garlic, an
-/// ice cream with strawberry) matches nothing, and so does a name that two or three ingredients could own.
+/// ice cream with strawberry) matches nothing, and so does a name that holds two ingredients, or that more than two
+/// ingredients could own.
 /// </summary>
 /// <remarks>
 /// The word lists and the category map are the ones tested against a week of real offers

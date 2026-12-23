@@ -5,8 +5,8 @@ namespace RSipe.Client.Services;
 
 /// <summary>
 /// Knows whether the server has the offers feature on. Scoped like the API it calls, which in the browser is one
-/// instance per app run. The start screen asks once, after its first render, so the "Offers" button shows only when
-/// the page answers. A 404 of the pick call means the feature is off; a failed call leaves the answer unknown, and
+/// instance per app run. The start screen asks after each load of its list until there is an answer, so the
+/// "Offers" button shows only when the server has the feature. A 404 of the pick call means the feature is off; a failed call leaves the answer unknown, and
 /// the next ask tries again.
 /// </summary>
 public sealed class OffersState(OffersApi api, ILogger<OffersState> logger)

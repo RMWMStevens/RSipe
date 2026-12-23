@@ -128,7 +128,7 @@ public sealed class LogoFiles
 
     /// <summary>
     /// Keeps downloaded bytes when they match the logo's hash, and refuses them when they do not. A refused
-    /// download writes no file and stays refused until a matching download replaces it.
+    /// download writes no file and stays refused until the app restarts; the next run then tries again.
     /// </summary>
     public void Store(string chainKey, byte[] bytes)
     {

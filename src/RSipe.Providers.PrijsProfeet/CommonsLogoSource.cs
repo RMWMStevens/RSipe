@@ -15,12 +15,14 @@ public sealed class CommonsLogoSource(HttpClient http, IOptions<PrijsProfeetOpti
     /// <summary>The most bytes of a logo read: the largest file measured was 57 KiB.</summary>
     internal const int LogoMaxBytes = 256 * 1024;
 
+    private static readonly Uri Commons = new("https://commons.wikimedia.org");
+
     private static readonly string[] AllowedHosts = ["commons.wikimedia.org", "upload.wikimedia.org"];
 
     public async Task<LogoAnswer> GetLogoAsync(string fileName, CancellationToken cancellationToken)
     {
         var settings = options.Value;
-        var address = new Uri(new Uri(settings.LogoBaseAddress), $"/wiki/Special:FilePath/{Uri.EscapeDataString(fileName)}");
+        var address = new Uri(Commons, $"/wiki/Special:FilePath/{Uri.EscapeDataString(fileName)}");
         try
         {
             using var timeout = CancellationTokenSource.CreateLinkedTokenSource(cancellationToken);

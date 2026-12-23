@@ -37,7 +37,6 @@ public sealed class OffersFetchService(
     /// <summary>The wait before a failed run retries its failed chains.</summary>
     internal TimeSpan RetryDelay { get; set; } = TimeSpan.FromMinutes(30);
 
-    private readonly TimeZoneInfo _amsterdam = TimeZoneInfo.FindSystemTimeZoneById("Europe/Amsterdam");
     private DateTimeOffset _lastRequest = DateTimeOffset.MinValue;
     private DateTimeOffset _lastLogo = DateTimeOffset.MinValue;
     // After a 429 on a logo, no logo is fetched before this instant; a later run goes on.
@@ -46,17 +45,17 @@ public sealed class OffersFetchService(
     /// <summary>The next 06:00 or 18:00 Amsterdam time after <paramref name="utcNow"/>, as a UTC instant.</summary>
     internal DateTimeOffset NextRun(DateTimeOffset utcNow)
     {
-        var local = TimeZoneInfo.ConvertTime(utcNow, _amsterdam);
+        var local = TimeZoneInfo.ConvertTime(utcNow, AmsterdamTime.Zone);
         var today = local.Date;
         var next = new[] { today.AddHours(6), today.AddHours(18) }
-            .Select(time => new DateTimeOffset(time, _amsterdam.GetUtcOffset(time)))
+            .Select(time => new DateTimeOffset(time, AmsterdamTime.Zone.GetUtcOffset(time)))
             .Where(time => time > utcNow)
             .OrderBy(time => time)
             .FirstOrDefault();
         if (next == default)
         {
             var tomorrow = today.AddDays(1).AddHours(6);
-            next = new DateTimeOffset(tomorrow, _amsterdam.GetUtcOffset(tomorrow));
+            next = new DateTimeOffset(tomorrow, AmsterdamTime.Zone.GetUtcOffset(tomorrow));
         }
 
         return next.ToUniversalTime();
@@ -246,7 +245,7 @@ public sealed class OffersFetchService(
     // The rows that run today with a lower price, matched to their ingredients. Only matched offers are kept.
     private List<MatchedOffer> MatchRows(OfferMatcher matcher, string key, List<OfferProductRow> rows)
     {
-        var today = Today();
+        var today = AmsterdamTime.Today(clock);
         var matched = new List<MatchedOffer>();
         foreach (var row in rows)
         {
@@ -358,6 +357,4 @@ public sealed class OffersFetchService(
             }
         }
     }
-
-    private DateOnly Today() => DateOnly.FromDateTime(TimeZoneInfo.ConvertTime(clock.GetUtcNow(), _amsterdam).DateTime);
 }

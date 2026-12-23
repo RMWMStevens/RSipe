@@ -357,7 +357,7 @@ public sealed class OffersFetchServiceTests : IAsyncLifetime
     }
 
     [Fact]
-    public async Task RunWithRetry_AThatThrows_IsLogged_AndTheNextRunStillHappens()
+    public async Task RunWithRetry_ARunThatThrows_IsLogged_AndTheNextRunStillHappens()
     {
         var clock = new TestClock();
         var source = new ThrowingOfferSource();

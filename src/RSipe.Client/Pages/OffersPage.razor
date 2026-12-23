@@ -51,7 +51,7 @@
                     <div class="store-tiles">
                         @foreach (var chain in _page.Chains)
                         {
-                            <button type="button" class="store-tile" aria-pressed="@(_choice?.Picked.HasFlag(chain.Flag) == true ? "true" : "false")" @onclick="() => ToggleAsync(chain.Flag)">
+                            <button type="button" class="store-tile" aria-pressed="@(_choice?.Shown.HasFlag(chain.Flag) == true ? "true" : "false")" @onclick="() => ToggleAsync(chain.Flag)">
                                 @if (chain.HasLogo)
                                 {
                                     <span class="store-logo"><img src="@OfferPaths.Logo(chain.Key)" alt="" width="52" height="36" /></span>
@@ -61,7 +61,7 @@
                                     @* The name follows in the tile's own line; here it would be read twice. *@
                                     <span class="store-logo store-name" aria-hidden="true">@chain.Name</span>
                                 }
-                                <span class="store-tile-name">@if (_choice?.Picked.HasFlag(chain.Flag) == true)
+                                <span class="store-tile-name">@if (_choice?.Shown.HasFlag(chain.Flag) == true)
                                 {<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l5 5 9-10" /></svg>}@chain.Name</span>
                             </button>
                         }
@@ -129,7 +129,8 @@
     private ElementReference _title;
     private OffersPageResponse? _page;
     private ApiOutcome? _outcome;
-    private StorePickChoice? _choice;
+    // A tap adds or takes out one chain, and saves the set.
+    private ToggleChoice<StoreChains, StoreChains>? _choice;
     private bool _picking;
     private bool _pickFirst;
     // Set when the button that was pressed is gone after the render: the focus goes to the title.
@@ -181,7 +182,7 @@
         _page = result.IsOk ? result.Value : null;
         if (_page is not null)
         {
-            _choice = new StorePickChoice(_page.Picked, SavePickAsync);
+            _choice = new(_page.Picked, (picked, chain) => picked ^ chain, SavePickAsync);
             _picking = _page.Picked == StoreChains.None;
             _pickFirst = false;
         }
@@ -213,19 +214,15 @@
             return;
         }
 
-        // A save that still runs finishes first, so the page asks for the pick the taps showed.
-        if (_choice.Running is { } running)
+        // A save that still runs finishes first, so the page asks for the pick the taps showed. When it fails,
+        // stay on the toggles, with the message under them. A save that failed earlier does not stop Find: the
+        // tiles show the stored pick again.
+        if (_choice.Running is { } running && await running != ApiOutcome.Ok)
         {
-            await running;
-        }
-
-        if (_choice.Failed)
-        {
-            // The save failed: stay on the toggles, with the message under them.
             return;
         }
 
-        if (_choice.Picked == StoreChains.None)
+        if (_choice.Shown == StoreChains.None)
         {
             _pickFirst = true;
             return;

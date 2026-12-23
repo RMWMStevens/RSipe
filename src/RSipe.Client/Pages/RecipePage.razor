@@ -247,7 +247,7 @@ else
                                 {
                                     <li>
                                         <span class="offer-what">
-                                            <b>@line.IngredientName</b>
+                                            <b>@OfferIngredientName(recipe, line.IngredientId)</b>
                                             <span class="note">@line.ChainName: @line.ProductName</span>
                                             @if (line.LastDay is { } lastDay)
                                             {

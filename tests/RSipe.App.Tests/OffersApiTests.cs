@@ -185,8 +185,7 @@ public sealed class OffersApiTests : IAsyncLifetime
         Assert.NotNull(answer);
         Assert.True(answer.Fresh);
         var line = Assert.Single(answer.Lines);
-        Assert.Equal("courgette", line.IngredientName);
-        Assert.Equal("jumbo", line.ChainKey);
+        Assert.Equal(pasta.Ingredients[0].Ingredient.Id, line.IngredientId);
         Assert.Equal("Jumbo", line.ChainName);
         Assert.Equal("Courgette", line.ProductName);
         Assert.Equal(1.50m, line.Price);

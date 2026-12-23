@@ -82,6 +82,7 @@ public sealed class OfferPricingTests
     [InlineData("ca. 1 kg", 1000, OfferPackUnit.Gram)]
     [InlineData("500 gram", 500, OfferPackUnit.Gram)]
     [InlineData("1 l", 1000, OfferPackUnit.Millilitre)]
+    [InlineData("1,5 liter", 1500, OfferPackUnit.Millilitre)]
     [InlineData("33 cl", 330, OfferPackUnit.Millilitre)]
     [InlineData("750 ml", 750, OfferPackUnit.Millilitre)]
     [InlineData("1,5 kg", 1500, OfferPackUnit.Gram)]
@@ -99,7 +100,7 @@ public sealed class OfferPricingTests
     [InlineData("2 st")]
     [InlineData("een zak")]
     [InlineData("99999999999999999999999999999999 g")]
-    public void Pack_WithoutAAmount_GivesNull(string? quantity)
+    public void Pack_WithoutAnAmount_GivesNull(string? quantity)
     {
         Assert.Null(OfferPricing.Pack(quantity));
     }
@@ -107,26 +108,35 @@ public sealed class OfferPricingTests
     [Fact]
     public void Packs_RoundsUp()
     {
-        Assert.Equal(2, OfferPricing.Packs(300m, Unit.Gram, null, 250m, OfferPackUnit.Gram));
-        Assert.Equal(1, OfferPricing.Packs(250m, Unit.Gram, null, 250m, OfferPackUnit.Gram));
-        Assert.Equal(4, OfferPricing.Packs(1m, Unit.Kilogram, null, 250m, OfferPackUnit.Gram));
+        Assert.Equal(2, OfferPricing.Packs([(300m, Unit.Gram)], null, 250m, OfferPackUnit.Gram));
+        Assert.Equal(1, OfferPricing.Packs([(250m, Unit.Gram)], null, 250m, OfferPackUnit.Gram));
+        Assert.Equal(4, OfferPricing.Packs([(1m, Unit.Kilogram)], null, 250m, OfferPackUnit.Gram));
     }
 
     [Fact]
     public void Packs_PiecesTurnIntoGramsWithTheCatalogueWeight()
     {
-        Assert.Equal(2, OfferPricing.Packs(4m, Unit.Piece, 80m, 250m, OfferPackUnit.Gram)); // 320 g
-        Assert.Equal(1, OfferPricing.Packs(3m, Unit.Piece, 80m, 500m, OfferPackUnit.Gram)); // 240 g
+        Assert.Equal(2, OfferPricing.Packs([(4m, Unit.Piece)], 80m, 250m, OfferPackUnit.Gram)); // 320 g
+        Assert.Equal(1, OfferPricing.Packs([(3m, Unit.Piece)], 80m, 500m, OfferPackUnit.Gram)); // 240 g
+    }
+
+    [Fact]
+    public void Packs_LinesInTwoUnits_AreAddedUpAndRoundedOnce()
+    {
+        // 500 g and 2 pieces of 100 g are 700 g: one pack of 1 kg.
+        Assert.Equal(1, OfferPricing.Packs([(500m, Unit.Gram), (2m, Unit.Piece)], 100m, 1000m, OfferPackUnit.Gram));
+        // A line that cannot be compared adds nothing.
+        Assert.Equal(1, OfferPricing.Packs([(200m, Unit.Gram), (1m, Unit.Litre)], null, 250m, OfferPackUnit.Gram));
     }
 
     [Fact]
     public void Packs_UnitsThatCannotBeCompared_GiveOnePack()
     {
-        Assert.Equal(1, OfferPricing.Packs(300m, Unit.Gram, null, 250m, OfferPackUnit.Millilitre));
-        Assert.Equal(1, OfferPricing.Packs(300m, Unit.Millilitre, null, 250m, OfferPackUnit.Gram));
-        Assert.Equal(1, OfferPricing.Packs(3m, Unit.Piece, null, 250m, OfferPackUnit.Gram));
-        Assert.Equal(1, OfferPricing.Packs(3m, Unit.Piece, 80m, 250m, OfferPackUnit.Millilitre));
-        Assert.Equal(1, OfferPricing.Packs(300m, Unit.Gram, null, null, null));
+        Assert.Equal(1, OfferPricing.Packs([(300m, Unit.Gram)], null, 250m, OfferPackUnit.Millilitre));
+        Assert.Equal(1, OfferPricing.Packs([(300m, Unit.Millilitre)], null, 250m, OfferPackUnit.Gram));
+        Assert.Equal(1, OfferPricing.Packs([(3m, Unit.Piece)], null, 250m, OfferPackUnit.Gram));
+        Assert.Equal(1, OfferPricing.Packs([(3m, Unit.Piece)], 80m, 250m, OfferPackUnit.Millilitre));
+        Assert.Equal(1, OfferPricing.Packs([(300m, Unit.Gram)], null, null, null));
     }
 
     [Fact]
@@ -150,7 +160,6 @@ public sealed class OfferPricingTests
         var best = OfferPricing.BestOffer([(300m, Unit.Gram)], null, [deal]);
 
         Assert.NotNull(best);
-        Assert.Equal(2, OfferPricing.Packs(300m, Unit.Gram, null, 250m, OfferPackUnit.Gram));
         Assert.Equal(3.00m, best.Cost);
         Assert.Equal(2.00m, best.Saving);
     }

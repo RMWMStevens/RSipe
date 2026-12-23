@@ -93,9 +93,9 @@ public sealed class PrijsProfeetSourceTests
     [InlineData("{\"products\":{}}")]
     [InlineData("{\"products\":[]}")]
     [InlineData("{\"total\":\"2\",\"products\":[]}")]
-    [InlineData("{\"products\":[{\"product_id\":\"p1\",\"retailer\":\"jumbo\",\"name\":\"Courgette\"}]}")]
-    [InlineData("{\"products\":[{\"product_id\":\"p1\",\"retailer\":\"jumbo\",\"name\":\"Courgette\",\"price\":\"1.5\"}]}")]
-    [InlineData("{\"products\":[{\"product_id\":\"p1\",\"retailer\":\"jumbo\",\"name\":\"Courgette\",\"price\":1.5,\"valid_from\":\"yesterday\"}]}")]
+    [InlineData("{\"total\":1,\"products\":[{\"product_id\":\"p1\",\"retailer\":\"jumbo\",\"name\":\"Courgette\"}]}")]
+    [InlineData("{\"total\":1,\"products\":[{\"product_id\":\"p1\",\"retailer\":\"jumbo\",\"name\":\"Courgette\",\"price\":\"1.5\"}]}")]
+    [InlineData("{\"total\":1,\"products\":[{\"product_id\":\"p1\",\"retailer\":\"jumbo\",\"name\":\"Courgette\",\"price\":1.5,\"valid_from\":\"yesterday\"}]}")]
     public async Task GetPage_AnAnswerThatCannotBeRead_IsFailed(string body)
     {
         var source = Source(_ => Json(body));

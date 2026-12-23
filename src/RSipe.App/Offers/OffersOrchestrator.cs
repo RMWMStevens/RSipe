@@ -24,8 +24,6 @@ public sealed class OffersOrchestrator(
     TimeProvider clock,
     ILogger<OffersOrchestrator> logger)
 {
-    private readonly TimeZoneInfo _amsterdam = TimeZoneInfo.FindSystemTimeZoneById("Europe/Amsterdam");
-
     /// <summary>The page: the pick, every chain, and the recipes with a main ingredient on offer, most euros off first.</summary>
     public async Task<OffersPageResponse> PageAsync(int me, EatingPick? pick, CancellationToken cancellationToken)
     {
@@ -50,11 +48,7 @@ public sealed class OffersOrchestrator(
     /// <summary>The offer block of one recipe, in the order of its ingredient lines. Null when the recipe is not visible to the caller.</summary>
     public async Task<RecipeOffersResponse?> RecipeOffersAsync(int me, int recipeId, CancellationToken cancellationToken)
     {
-        var recipe = await RecipeVisibility.Visible(database.Recipes, me)
-            .Where(row => row.Id == recipeId)
-            .Select(row => new { row.Id, row.Language })
-            .FirstOrDefaultAsync(cancellationToken);
-        if (recipe is null)
+        if (!await RecipeVisibility.Visible(database.Recipes, me).AnyAsync(row => row.Id == recipeId, cancellationToken))
         {
             return null;
         }
@@ -64,13 +58,11 @@ public sealed class OffersOrchestrator(
         var lines = new List<RecipeOfferLine>();
         if (choices.TryGetValue(recipeId, out var perIngredient))
         {
-            foreach (var (ingredientId, choice, ingredient, _) in perIngredient.OrderBy(entry => entry.Position))
+            foreach (var (ingredientId, choice, _) in perIngredient.OrderBy(entry => entry.Position))
             {
                 var chain = StoreChainList.OfKey(choice.Deal.ChainKey);
                 lines.Add(new RecipeOfferLine(
                     ingredientId,
-                    RecipeMapping.NameIn(ingredient, recipe.Language),
-                    choice.Deal.ChainKey,
                     chain?.Name ?? choice.Deal.ChainKey,
                     choice.Deal.ProductName,
                     choice.Deal.Price,
@@ -130,19 +122,19 @@ public sealed class OffersOrchestrator(
         return sums;
     }
 
-    // Per recipe, per ingredient: the chosen offer, the ingredient and the position of its first line.
-    private async Task<Dictionary<int, List<(int IngredientId, OfferPricing.OfferChoice Choice, Ingredient Ingredient, int Position)>>> ChoicesAsync(
+    // Per recipe, per ingredient: the chosen offer and the position of the ingredient's first line.
+    private async Task<Dictionary<int, List<(int IngredientId, OfferPricing.OfferChoice Choice, int Position)>>> ChoicesAsync(
         int[] recipeIds,
         StoreChains picked,
         CancellationToken cancellationToken)
     {
-        var result = new Dictionary<int, List<(int, OfferPricing.OfferChoice, Ingredient, int)>>();
+        var result = new Dictionary<int, List<(int, OfferPricing.OfferChoice, int)>>();
         if (recipeIds.Length == 0 || picked == StoreChains.None)
         {
             return result;
         }
 
-        var today = DateOnly.FromDateTime(TimeZoneInfo.ConvertTime(clock.GetUtcNow(), _amsterdam).DateTime);
+        var today = AmsterdamTime.Today(clock);
         var now = clock.GetUtcNow().UtcDateTime;
         var deals = snapshot.Chains
             .Where(chain => StoreChainList.OfKey(chain.Key) is { } info && picked.HasFlag(info.Flag) && OfferFreshness.IsYoung(chain.FetchedAt, now))
@@ -174,7 +166,7 @@ public sealed class OffersOrchestrator(
 
         foreach (var group in lines.GroupBy(line => line.RecipeId))
         {
-            var perIngredient = new List<(int, OfferPricing.OfferChoice, Ingredient, int)>();
+            var perIngredient = new List<(int, OfferPricing.OfferChoice, int)>();
             foreach (var ingredientGroup in group.GroupBy(line => line.IngredientId))
             {
                 if (!deals.TryGetValue(ingredientGroup.Key, out var ingredientDeals))
@@ -191,11 +183,9 @@ public sealed class OffersOrchestrator(
                     ingredient.Section,
                     ingredient.IsStaple == true,
                     ingredient.GramsPerPiece);
-                // The main lines of the ingredient, summed per unit: the packs are counted over the whole amount.
                 var amounts = ingredientGroup
                     .Where(line => MainIngredient.IsMain(catalogue, line.Amount, line.Unit))
-                    .GroupBy(line => line.Unit)
-                    .Select(unitGroup => (unitGroup.Sum(line => line.Amount ?? 0), unitGroup.Key))
+                    .Select(line => (line.Amount ?? 0, line.Unit))
                     .ToList();
                 if (amounts.Count == 0)
                 {
@@ -205,7 +195,7 @@ public sealed class OffersOrchestrator(
                 var choice = OfferPricing.BestOffer(amounts, ingredient.GramsPerPiece, ingredientDeals);
                 if (choice is not null)
                 {
-                    perIngredient.Add((ingredientGroup.Key, choice, ingredient, ingredientGroup.Min(line => line.Position)));
+                    perIngredient.Add((ingredientGroup.Key, choice, ingredientGroup.Min(line => line.Position)));
                 }
             }
 
