@@ -11,7 +11,7 @@ namespace RSipe.Lib.Recipes;
 /// <see cref="ReplacedIngredients"/> holds the notes the caller has not closed yet, about an ingredient the admin swapped out of this recipe, and only the read call fills it.
 /// <see cref="Language"/> is the language the author wrote it in, <c>nl</c> or <c>en</c>; empty for a recipe saved before the field existed.
 /// <see cref="Translated"/> is set only in the answer of the read call and on the share page, and only for a published recipe.
-/// <see cref="ContentStamp"/> grows with each photo change and each contributed variation change, which leave <see cref="Version"/> alone.
+/// <see cref="ContentStamp"/> grows with each photo change, contributed variation change and saved translation correction, which leave <see cref="Version"/> alone.
 /// <see cref="SourceBarcode"/> is the stored barcode of a product recipe's box, or <see langword="null"/>.
 /// <see cref="BasedOn"/> is set for a copy of another member's recipe.
 /// <see cref="Notes"/> holds the personal notes the caller reads on a published recipe, their own first, and only the read call fills it.
@@ -58,6 +58,10 @@ public sealed record RecipeDetails(
 
     /// <summary>True when a reader in <paramref name="language"/> gets a translated copy.</summary>
     public bool IsTranslatedFor(string language) => !ReferenceEquals(In(language), this);
+
+    /// <summary>The members who corrected a text that reads in <paramref name="language"/>, newest first; null for a member who left.</summary>
+    public string?[] ImprovedBy(string language) =>
+        language == RecipeLanguages.Dutch ? Translated?.DutchImprovedBy ?? [] : Translated?.EnglishImprovedBy ?? [];
 
     // A release that does not know variations sends no such list, and a client that is still open (it runs the old
     // version until an update applies: docs/features/app-updates.md) reads it as an empty one.

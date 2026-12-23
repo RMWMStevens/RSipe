@@ -80,6 +80,7 @@ public sealed class ScreenReaderTests
     [InlineData("Components/ImportJobCards.razor", "Text[\"Named\", Words[\"JobTryAgain\"], NameOf(job)]")]
     [InlineData("Pages/GroupPage.razor", "@(\": \" + Text[\"GroupNameLabel\"])")]
     [InlineData("Pages/GroupPage.razor", "@(\": \" + Text[\"GroupFoodRulesTitle\"])")]
+    [InlineData("Pages/TranslationPage.razor", "aria-label=\"@Text[\"Named\", Text[\"TranslationUseMachine\"], Label(kind, model.Field.Key)]\"")]
     public void RepeatedControl_IsNamedByWhatItActsOn(string file, string expected) =>
         Assert.Contains(expected, Source(file), StringComparison.Ordinal);
 
@@ -99,6 +100,7 @@ public sealed class ScreenReaderTests
     [InlineData("Pages/WeekPage.razor", "<span lang=\"@LangOfName(name)\">")]
     [InlineData("Pages/ShoppingPage.razor", "<span lang=\"@VariationNameLang(id)\">")]
     [InlineData("Pages/RecipePage.Actions.cs", "Lang = variation?.Lang")]
+    [InlineData("Pages/TranslationPage.razor", "lang=\"@RecipeText.LangFor(_page.TargetLanguage)\"")]
     [InlineData("Layout/ShortMessageBar.razor", "Lang=\"@message.Lang\"")]
     public void TextInAnotherLanguage_IsMarked(string file, string expected) =>
         Assert.Contains(expected, Source(file), StringComparison.Ordinal);

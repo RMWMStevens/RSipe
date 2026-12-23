@@ -447,6 +447,9 @@
   <data name="DeleteFactNotes" xml:space="preserve">
     <value>Your notes on recipes are deleted.</value>
   </data>
+  <data name="DeleteFactTranslations" xml:space="preserve">
+    <value>Translations you improved stay, without your name.</value>
+  </data>
   <data name="DeleteFactGroups" xml:space="preserve">
     <value>You leave all your groups. A group with no one else in it is deleted.</value>
   </data>
@@ -2069,6 +2072,48 @@
   </data>
   <data name="ShowTranslation" xml:space="preserve">
     <value>Show translation</value>
+  </data>
+  <data name="Improve" xml:space="preserve">
+    <value>Improve</value>
+  </data>
+  <data name="TranslationTitle" xml:space="preserve">
+    <value>Translation</value>
+  </data>
+  <data name="TranslationDirection" xml:space="preserve">
+    <value>{0} to {1}. What you change shows to everyone at once, with your name.</value>
+  </data>
+  <data name="TranslationKeepNames" xml:space="preserve">
+    <value>Keep the ingredient names as they are.</value>
+  </data>
+  <data name="TranslationImprovedBy" xml:space="preserve">
+    <value>Improved by {0}</value>
+  </data>
+  <data name="TranslationUseMachine" xml:space="preserve">
+    <value>Use the machine's text</value>
+  </data>
+  <data name="TranslationImprovedByOne" xml:space="preserve">
+    <value>improved by {0}</value>
+  </data>
+  <data name="TranslationImprovedByTwo" xml:space="preserve">
+    <value>improved by {0} and {1}</value>
+  </data>
+  <data name="TranslationImprovedByOneMore" xml:space="preserve">
+    <value>improved by {0}, {1} and 1 other</value>
+  </data>
+  <data name="TranslationImprovedByMore" xml:space="preserve">
+    <value>improved by {0}, {1} and {2} others</value>
+  </data>
+  <data name="TranslationNone" xml:space="preserve">
+    <value>There is no translation in this language.</value>
+  </data>
+  <data name="TranslationChanged" xml:space="preserve">
+    <value>The translation changed since you opened this page. What you typed for a text that is still the same stays.</value>
+  </data>
+  <data name="TranslationLoadFailed" xml:space="preserve">
+    <value>Couldn't load the newest version. What you typed is still here.</value>
+  </data>
+  <data name="TooManyCorrections" xml:space="preserve">
+    <value>You saved many corrections today.</value>
   </data>
   <data name="PageTitleCooking" xml:space="preserve">
     <value>Cooking mode</value>

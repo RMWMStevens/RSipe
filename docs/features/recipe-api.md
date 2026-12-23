@@ -18,6 +18,7 @@ Every call needs a signed-in member: without one it answers 401. Errors are JSON
 | `DELETE /api/v1/recipes/{id}/replaced` | Closes the caller's notes about ingredients the admin replaced in the recipe (`replacedIngredients` in the answer of `GET`), see [Admin ingredients](admin-ingredients.md#the-note-for-the-author) |
 | `PUT` and `DELETE /api/v1/recipes/{id}/note` | The caller's note on the recipe, see [Personal notes](personal-notes.md#data-and-calls). `GET /api/v1/recipes/{id}` has `notes` |
 | `/api/v1/recipes/{id}/share` | The recipe's share link, see [Share links](share-links.md#api) |
+| `GET` and `PUT /api/v1/recipes/{id}/translation/{language}` | The translated texts a member can correct, and a save of the changed ones, see [Translation corrections](translation-corrections.md#the-api) |
 | `/api/v1/recipes/{id}/variations`, `/api/v1/recipes/variations` | Variations other members add to a recipe, and a member's own list, see [Contributed variations](contributed-variations.md#api) |
 | `/api/v1/recipes/{id}/photos/…` | The recipe's photos: `PUT` and `DELETE` on `…/photos/dish` and `…/photos/box`, `GET` on `…/photos/{name}`, see [Photos](photos-server.md#on-the-server). `GET /api/v1/recipes/{id}` has `dishPhoto` and `boxPhoto` (name and sizes, or `null`), and the list has `photoName` |
 | `/api/v1/products/{barcode}`, `POST …/photos/box/product` | A box's page data, its shared cooking time, and the box photo from Open Food Facts, see [Barcode scan](barcode-scan.md#the-server) |

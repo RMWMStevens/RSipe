@@ -1319,9 +1319,18 @@ namespace RSipe.DAL.Migrations
                     b.Property<int?>("ContributionId")
                         .HasColumnType("INTEGER");
 
+                    b.Property<DateTime?>("CorrectedAt")
+                        .HasColumnType("TEXT");
+
+                    b.Property<int?>("CorrectedById")
+                        .HasColumnType("INTEGER");
+
                     b.Property<string>("Key")
                         .IsRequired()
                         .HasMaxLength(40)
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("MachineText")
                         .HasColumnType("TEXT");
 
                     b.Property<int>("RecipeId")

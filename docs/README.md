@@ -60,7 +60,7 @@ RSipe has a landing page at `/`, the recipe API and the app at `/app`. The app l
 | [Offline recipes](features/offline-recipes.md), [drafts](features/offline-drafts.md) | Device copies, offline reading and writing | Offline recipes R10 to R18, offline use R4 to R12 |
 | [Pins and views](features/pins-and-views.md), [added](features/added-recipes.md) | Sort orders, pins, views; Add to my recipes | Sorting and pins R1 to R12 |
 | [Languages](features/languages.md) | Dutch and English text and formats, how each part picks one | R2, R3, R7, and the settings page's R4 to R7 |
-| [Translations](features/translations.md), [details](features/translations-details.md) | Machine translation, Dutch and English | Translations R1 to R13 |
+| [Translations](features/translations.md), [details](features/translations-details.md), [corrections](features/translation-corrections.md) | Machine translation, Dutch and English; a member's corrections | Translations R1 to R13, corrections R14 to R30 |
 | [Theme](features/theme.md), [looks and palettes](features/palettes.md), [focus and long press](features/focus-and-long-press.md), [Save button](features/save-button.md) | Looks, theme pick; focus, long press; Saved state | The install page's R10, light mode's R1 to R10, Browser toolbars R1 to R3 |
 | [Settings](features/settings.md) | Language, theme, look, accent, text size, navigation, reminder | Settings page R1 to R11 |
 | [Motion](features/motion.md) | Where the app moves, how it stays cheap, reduce motion | Motion R1 to R15 |

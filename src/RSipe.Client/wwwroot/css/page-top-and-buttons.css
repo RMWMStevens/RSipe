@@ -345,6 +345,12 @@ html[data-look="ink"] .loading-thumb {
     cursor: pointer;
 }
 
+/* A link that looks like its neighbouring buttons gets their touch target. */
+a.link-button {
+    display: inline-flex;
+    align-items: center;
+}
+
 /* The space of a paragraph, under the servings stepper (Components/RecipeServings.razor). */
 .scaled-line {
     margin: 1em 0;

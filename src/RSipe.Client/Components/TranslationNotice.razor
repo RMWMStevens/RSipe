@@ -1,16 +1,26 @@
 @using RSipe.Lib.Recipes
 @inject IStringLocalizer<Strings> Text
 @inject TranslationChoice Choice
+@inject NavigationManager Navigation
 
-@* Says that the texts are machine translated, with a button to read the original and back. Nothing when no text
-   of the recipe is translated into the reader's language. The button is not printed. *@
+@* Says that the texts are machine translated, with a button to read the original and back, and, when a member corrected a text,
+   the names of the members who did, newest first. The Improve link opens the correction page; cooking mode leaves it out, so a
+   cook keeps their place. The button and the link are not printed; the credit line is. Nothing when no text of the recipe is translated into
+   the reader's language. *@
 
 @if (Source.IsTranslatedFor(RecipeText.Language))
 {
     var original = Choice.ShowsOriginal(Source);
+    var credit = original ? null : RecipeText.ImprovedBy(Text, Source.ImprovedBy(RecipeText.Language));
     <p class="note translation-note">
-        @Text[original ? "OriginalNotice" : "TranslatedNotice"]
-        <span class="no-print">· <button type="button" class="link-button" @onclick="Toggle">@Text[original ? "ShowTranslation" : "ShowOriginal"]</button></span>
+        @Text[original ? "OriginalNotice" : "TranslatedNotice"]@(credit is null ? "" : $", {credit}")
+        <span class="no-print">
+            · <button type="button" class="link-button" @onclick="Toggle">@Text[original ? "ShowTranslation" : "ShowOriginal"]</button>
+            @if (!original && ShowImprove)
+            {
+                <text> · </text><a class="link-button" href="@ImproveAddress">@Text["Improve"]</a>
+            }
+        </span>
     </p>
 }
 
@@ -23,9 +33,17 @@
     [Parameter]
     public EventCallback OnChanged { get; set; }
 
+    // False in cooking mode: a cook would lose their place.
+    [Parameter]
+    public bool ShowImprove { get; set; } = true;
+
     private async Task Toggle()
     {
         Choice.Toggle(Source);
         await OnChanged.InvokeAsync();
     }
+
+    // The correction page for the language the reader reads the recipe in. It keeps this page's query (the picked variation,
+    // from=find), so the way back is the same page.
+    private string ImproveAddress => $"recipes/{Source.Id}/translation/{RecipeText.Language}{new Uri(Navigation.Uri).Query}";
 }
