@@ -30,8 +30,8 @@ public sealed class CookedOrchestrator(RSipeDbContext database, TimeProvider clo
     /// <summary>
     /// Marks the recipe as cooked for the people of <paramref name="save"/>, on its day. A row that is already there
     /// stays and is not counted as added. Ok gives the ids of the rows this save added, so Undo removes exactly those.
-    /// NotFound for a recipe the caller may not see, a person who is not the caller or an accepted groupmate, a member
-    /// who left, or a person whose switch is off: an unknown id, and nothing is saved. Invalid for a day outside the
+    /// NotFound for a recipe the caller may not see, a person who is not the caller or an accepted groupmate, or a
+    /// person whose switch is off: an unknown id, and nothing is saved. Invalid for a day outside the
     /// window of <see cref="CookedRules"/>, nobody ticked, or a body without its people.
     /// </summary>
     public async Task<(RecipeOutcome Outcome, CookedSaved? Saved)> SaveAsync(int id, CookedSave save, int me, CancellationToken cancellationToken)
@@ -55,10 +55,10 @@ public sealed class CookedOrchestrator(RSipeDbContext database, TimeProvider clo
         var groupmates = (await GroupmateIds.Of(database, me).ToListAsync(cancellationToken)).ToHashSet();
         var found = await database.Users.AsNoTracking()
             .Where(user => people.Contains(user.Id))
-            .Select(user => new { user.Id, user.LeftAt, user.RememberWhatIAte })
+            .Select(user => new { user.Id, user.RememberWhatIAte })
             .ToListAsync(cancellationToken);
         if (found.Count != people.Length
-            || found.Any(person => person.LeftAt != null || !person.RememberWhatIAte || person.Id != me && !groupmates.Contains(person.Id)))
+            || found.Any(person => !person.RememberWhatIAte || person.Id != me && !groupmates.Contains(person.Id)))
         {
             return (RecipeOutcome.NotFound, null);
         }
