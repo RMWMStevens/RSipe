@@ -29,9 +29,9 @@ sequenceDiagram
     JS->>JS: keep the time under rsipe.reminder
 ```
 
-- `js/push.js` is an ES module that loads only when the Settings page shows it, and ten seconds after a start on a device that has the reminder or the invitation notices on ([Fast start](../fast-start.md), rule 7). That second load sends the subscription again, so one that the browser or the server lost comes back, and the server gets the current language. It does so only for a signed-in member.
+- `js/push.js` is an ES module that loads only when the Settings page shows it, and ten seconds after a start on a device that has the reminder, the invitation notices or the join request notices on ([Fast start](../fast-start.md), rule 7). That second load sends the subscription again, so one that the browser or the server lost comes back, and the server gets the current language. It does so only for a signed-in member.
 - The device keeps the time under `rsipe.reminder` in `localStorage`; empty or absent is off. Every end of a session empties it (`AccountStore`), so the next member of the device does not take it over.
-- The same browser subscription also serves the [group invitation notices](group-invitation-notices.md#settings-and-the-subscription) and the [photo import's push](photo-import.md#how-a-photo-import-works). `save()` sends both settings (`minutes` and `invites`). Turning the reminder off while the notices are on saves `minutes: null`; the subscription is removed only when both are off.
+- The same browser subscription also serves the [group invitation notices](group-invitation-notices.md#settings-and-the-subscription) , the [join request notices](join-requests.md#telling-the-admin) and the [photo import's push](photo-import.md#how-a-photo-import-works). `save()` sends all three settings (`minutes`, `invites` and `joinRequests`). Turning the reminder off while notices are on saves `minutes: null`; the subscription is removed only when all are off.
 - A server with another key (a restored database) makes the module drop the old subscription and make a new one.
 
 ## The calls
@@ -41,7 +41,7 @@ All three need a signed-in member (401 without one). A call that changes somethi
 | Call | Does |
 |---|---|
 | `GET /api/v1/push/key` | The server's public key, `{ "publicKey": "..." }`. The first call makes the key pair. |
-| `PUT /api/v1/push/subscription` | Saves this session's subscription and what it is for: `endpoint`, `p256dh`, `auth`, `minutes` (minute of the day, a step of 15; `null` for no reminder), `invites` (the [invitation notices](group-invitation-notices.md), default false) and `language` (`nl` or `en`). 204. A broken field is 400, and so is the Development sign-in, which has no session, and a request with neither a time nor `invites`. |
+| `PUT /api/v1/push/subscription` | Saves this session's subscription and what it is for: `endpoint`, `p256dh`, `auth`, `minutes` (minute of the day, a step of 15; `null` for no reminder), `invites` (the [invitation notices](group-invitation-notices.md), default false), `joinRequests` (default false; only the admin's devices are sent them) and `language` (`nl` or `en`). 204. A broken field is 400, and so is the Development sign-in, which has no session, and a request with no time and no notices on. |
 | `DELETE /api/v1/push/subscription` | Removes this session's subscription: the reminder, the invitation notices and the photo import's push. 204. |
 
 **The address is checked.** The server sends a POST to `endpoint`, so it takes only an `https` address on the default port, without a user name, on a push service of a browser: `fcm.googleapis.com`, `jmt17.google.com`, `updates.push.services.mozilla.com`, `*.notify.windows.com` and `*.push.apple.com` (`PushRules.IsPushService`). A browser with another push service can't turn the reminder on.

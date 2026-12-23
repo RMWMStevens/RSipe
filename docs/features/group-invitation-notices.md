@@ -62,7 +62,7 @@ sequenceDiagram
 
 ## Settings and the subscription
 
-One browser subscription serves both the reminder and the invitation notices, so the row has both settings:
+One browser subscription serves the reminder, the invitation notices and, for the admin, the [join request notices](join-requests.md#telling-the-admin), so the row has all three settings. The table shows the first two:
 
 | `Minutes` | `Invites` | The device gets |
 |---|---|---|
@@ -70,9 +70,9 @@ One browser subscription serves both the reminder and the invitation notices, so
 | a time | on | both |
 | 1440 (`PushRules.NoReminder`) | on | invitation notices only |
 
-- `PUT /api/v1/push/subscription` takes `minutes` (a quarter of an hour, or `null` for no reminder) and `invites`. Both off is 400: the page sends `DELETE` instead.
+- `PUT /api/v1/push/subscription` takes `minutes` (a quarter of an hour, or `null` for no reminder), `invites` and `joinRequests`. All off is 400: the page sends `DELETE` instead.
 - 1440 is past the last minute of the day, so no reminder is ever due for the row, also in the release before this one.
-- `js/push.js` keeps `rsipe.invites` ("1" or empty) next to `rsipe.reminder`. Turning one box off saves the other; the browser subscription is removed only when both are off. Both entries are emptied at every end of a session (`AccountStore`), and `app.js` renews the subscription ten seconds after a start when either is on.
+- `js/push.js` keeps `rsipe.invites` ("1" or empty) next to `rsipe.reminder`, and `rsipe.joins` the same way for the join requests. Turning one box off saves the others; the browser subscription is removed only when all are off. All are emptied at every end of a session (`AccountStore`), and `app.js` renews the subscription ten seconds after a start when one is on.
 - The photo import's push ([Photo import](photo-import.md#how-a-photo-import-works)) uses the same rows and the same `PushMessage`, but goes to every row of the member with a live session, whatever its `Minutes` and `Invites`: it follows the member's own import, not a setting. Its words sit in `ImportNoticeText`, its tag is `rsipe-import-{jobId}` and a tap opens Home.
 
 ## Data

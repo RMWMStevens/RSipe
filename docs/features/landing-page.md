@@ -14,10 +14,13 @@ block-beta
     reasons["Why use RSipe? Six reasons"]
     features["What it looks like: six cards, each a picture and a few lines"]
     themes["Dark or light: the start screen in both themes, side by side"]
+    join["Ask to join RSipe: the form (linked from the top)"]
     footer["Still being built, invite-only. The recipes and names in the pictures are made up."]
 ```
 
 On a window of 56 rem or wider, the two pictures sit beside the text above them, and the reasons and cards form columns. The logo is decorative (`alt=""`) and is the 512 icon of the app, which the page's CSP allows as `img-src 'self'`.
+
+The form and its link are [join requests](join-requests.md#the-form). `js/join.js` shows them, so without JavaScript the page says to ask the person who runs RSipe.
 
 The reasons are: recipes in one place with search, groups, food rules, offline use, Dutch and English, and no ads, trackers or password. The cards show cooking mode, amounts for any number of people, the food rules, the week plan, the shopping list and import. The page says only what the app does, within its limits (for example, offline covers the recipes on the start screen): a change to one of these features checks the words here.
 
@@ -99,7 +102,7 @@ flowchart TD
     nojs["No JavaScript"] --> pc
 ```
 
-- **Installed app:** when `/` opens with `display-mode: standalone`, the script moves on to `/app/` with `location.replace`, so the page is not in the history. This covers a Home Screen icon that saved `/` instead of `/app/`. It sets `data-platform="installed"` first, which no view matches and which hides everything below the views, so only the header shows while `/app/` loads and no picture is fetched.
+- **Installed app:** when `/` opens with `display-mode: standalone`, the script moves on to `/app/` with `location.replace`, so the page is not in the history. This covers a Home Screen icon that saved `/` instead of `/app/`. It sets `data-platform="installed"` first, which no view matches and which hides everything below the views, so only the header shows while `/app/` loads and no picture is fetched. With `#join` in the address it stays on this page, and the header and the [form](join-requests.md#the-form) show.
 - **iPad:** Safari on an iPad asks for the desktop site and then says it is a Mac. A Mac has no touch screen, so `Macintosh` with `navigator.maxTouchPoints > 1` counts as an iPad.
 - **Install button (Android only):** the script keeps Chrome's `beforeinstallprompt` event and shows the button. A tap calls `prompt()`. When the user accepts, or on `appinstalled`, `data-install="done"` shows "Open RSipe", and after a tap the focus moves to it. When the user dismisses the dialog, or it fails, the menu steps show again and the focus moves to their heading. On a PC the script leaves the event alone, so Chrome keeps its own install icon in the address bar.
 
@@ -142,7 +145,7 @@ sequenceDiagram
 
 ## How `/` is served
 
-The page is two static files in `src/RSipe.App/wwwroot/`, without Blazor: `index.html` (English) and `index.nl.html` (Dutch). Both use `css/landing.css` and `js/landing.js`. A request for `/` is served in three steps:
+The page is two static files in `src/RSipe.App/wwwroot/`, without Blazor: `index.html` (English) and `index.nl.html` (Dutch). Both use `css/landing.css`, `js/landing.js` and, loaded with `defer`, `js/join.js`. A request for `/` is served in three steps:
 
 1. `UseLandingPageLanguage` reads `Accept-Language` on a request for `/`. When the browser prefers Dutch, it rewrites the path to `/index.nl.html`.
 2. Otherwise `UseDefaultFiles` rewrites `/` to `/index.html`.
@@ -170,7 +173,7 @@ These are cases from `Root_ShowsTheBrowsersLanguage` in `tests/RSipe.App.Tests/L
 
 ## Security and indexing
 
-- The page's content security policy allows a script, a service worker and a manifest from the site, and nothing inline. See [Security headers](security-headers.md).
+- The page's content security policy allows a script, a service worker, a manifest and calls to the site itself (for the form), and nothing inline. See [Security headers](security-headers.md).
 - Only `/` may be indexed. Every other answer sends `X-Robots-Tag: noindex`, also `/index.html`, `/index.nl.html` and `/js/landing.js`. The security headers decide this on the path as the browser asked for it, before the rewrite.
 
 ## Colours and accessibility
@@ -181,6 +184,6 @@ The colours are those of the look "Calm", light or dark as the device asks (`pre
 
 - `src/RSipe.App/Hosting/LandingPageExtensions.cs`
 - `src/RSipe.App/wwwroot/index.html`, `src/RSipe.App/wwwroot/index.nl.html`
-- `src/RSipe.App/wwwroot/css/landing.css`, `src/RSipe.App/wwwroot/js/landing.js`
+- `src/RSipe.App/wwwroot/css/landing.css`, `src/RSipe.App/wwwroot/js/landing.js`, `join.js`
 - `src/RSipe.App/wwwroot/img/landing/`, `tools/landing-pictures/`
 - `tests/RSipe.App.Tests/LandingPageTests.cs`, `LandingPictureTests.cs`, `LandingStyleTests.cs`, `tests/js/landing.test.mjs` (the view pick: iPhone, iPad, a Mac with a touch screen, Android, PC, the installed app)

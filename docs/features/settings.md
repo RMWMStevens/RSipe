@@ -34,6 +34,7 @@ block-beta
         notesH["Notifications on this device"]
         remind["Freezer reminders (switch)"]
         invites["Group invitations (switch)"]
+        requests["Join requests (switch, admin only)"]
     end
 ```
 
@@ -91,6 +92,10 @@ How they are applied is in [Theme](theme.md#choosing-the-theme), and what each g
 ## Group invitations
 
 `InviteSettings.razor` draws the row under it, "Group invitations", off by default, per device and apart from the reminder. It needs the browser's permission, like the reminder. What it does is in [Group invitation notices](group-invitation-notices.md#settings-and-the-subscription).
+
+## Join requests
+
+For the admin, the same component draws a third row, "Join requests", off by default and per device. What it does is in [Join requests](join-requests.md#telling-the-admin).
 
 ## Checks
 
