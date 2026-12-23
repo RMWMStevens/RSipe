@@ -22,9 +22,9 @@ fs.mkdirSync(out, { recursive: true });
 // The packages first: the imports below need them.
 if (!fs.existsSync(path.join(import.meta.dirname, 'node_modules', 'playwright'))) {
     console.log('Packages are missing: npm ci');
-    const npm = process.platform === 'win32' ? 'npm.cmd' : 'npm';
-    const installed = spawnSync(npm, ['ci'], { cwd: import.meta.dirname, stdio: 'inherit' });
-    if (installed.status !== 0) throw new Error('npm ci failed.');
+    // Through a shell: current Node refuses to start npm.cmd directly on Windows.
+    const installed = spawnSync('npm ci', { cwd: import.meta.dirname, stdio: 'inherit', shell: true });
+    if (installed.status !== 0) throw new Error(`npm ci failed.${installed.error ? ' ' + installed.error.message : ''}`);
 }
 const { chromium } = await import('playwright');
 const { launchChrome } = await import('../chrome-profile.mjs');
@@ -272,14 +272,11 @@ function stopApp(app) {
     if (process.platform === 'win32') {
         spawnSync('taskkill', ['/PID', String(app.pid), '/T', '/F'], { stdio: 'ignore' });
     } else {
+        // detached: true makes the app the head of its own process group, so the group goes with one signal.
         try {
             process.kill(-app.pid, 'SIGTERM');
         } catch {
-            try {
-                process.kill(app.pid, 'SIGTERM');
-            } catch {
-                // Already gone.
-            }
+            // Already gone.
         }
     }
 }
