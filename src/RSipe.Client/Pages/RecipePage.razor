@@ -213,7 +213,7 @@ else
                     <p class="note food-shown-as"><NameInSentence Sentence="@Food["ShownAs", NameInSentence.Mark]" Name="@shownName" Lang="@VariationLang" /></p>
                 }
             </div>
-            @* Start and Cooked beside each other (the mockup's .cook-actions), also on a recipe without steps.
+            @* Start and Cooked beside each other, also on a recipe without steps.
                A recipe only on this device (id below 0) has no server row to mark. *@
             <div class="cook-actions">
                 @if (_steps is { Count: > 0 })
