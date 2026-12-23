@@ -5,8 +5,9 @@ namespace RSipe.App.Tests;
 /// <summary>
 /// The wide layout's marks in the pages' markup (docs/features/wide-layout.md): the seven pages mark their title
 /// row `wide-page` while a member is signed in, so the width is there from the first render and a signed-out
-/// visitor keeps the 40rem column, and one group's page puts "Add people" right after the people on every size.
-/// The client has no component tests, so the markup is read as text.
+/// visitor keeps the 40rem column, and one group's page puts its parts in the order of R6 on every size: name,
+/// people, Add people, the others' rules, the extra rules, Leave, Delete. The client has no component tests, so
+/// the markup is read as text.
 /// </summary>
 public sealed class WideLayoutMarkupTests
 {
@@ -28,7 +29,7 @@ public sealed class WideLayoutMarkupTests
     }
 
     [Fact]
-    public void GroupPage_PutsAddPeopleRightAfterThePeople()
+    public void GroupPage_PutsTheSectionsInTheOrderOfR6()
     {
         var page = Page("GroupPage.razor");
 
@@ -37,7 +38,9 @@ public sealed class WideLayoutMarkupTests
         var add = page.IndexOf("aria-labelledby=\"group-add-title\"", StringComparison.Ordinal);
         var others = page.IndexOf("aria-labelledby=\"group-people-rules-title\"", StringComparison.Ordinal);
         var extra = page.IndexOf("aria-labelledby=\"group-rules-title\"", StringComparison.Ordinal);
-        Assert.True(name >= 0 && people > name && add > people && others > add && extra > others,
-            "The order is: name, people, Add people, the others' rules, the extra rules.");
+        var leave = page.IndexOf("@onclick=\"AskOrLeaveAsync\"", StringComparison.Ordinal);
+        var delete = page.IndexOf("@onclick=\"AskDelete\"", StringComparison.Ordinal);
+        Assert.True(name >= 0 && people > name && add > people && others > add && extra > others && leave > extra && delete > leave,
+            "The order is: name, people, Add people, the others' rules, the extra rules, Leave, Delete.");
     }
 }
