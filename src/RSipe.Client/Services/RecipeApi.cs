@@ -74,7 +74,7 @@ public sealed class RecipeApi(HttpClient http, ILogger<RecipeApi> logger, Recipe
     public Task<ApiResult<RecipeDetails>> RestoreAsync(int id, int revisionId, RecipeRestore restore) => kept.DropAfterAsync(
         ChangeAsync(id, SendAsync(() => http.PostAsync(RecipePaths.Restore(id, revisionId), JsonContent.Create(restore, RSipeJsonContext.Default.RecipeRestore)), RSipeJsonContext.Default.RecipeDetails)));
 
-    public Task<ApiResult<bool>> PinAsync(int id) =>ChangeAsync(id, SendAsync<bool>(() => http.PutAsync(RecipePaths.Pin(id), content: null), typeInfo: null));
+    public Task<ApiResult<bool>> PinAsync(int id) => ChangeAsync(id, SendAsync<bool>(() => http.PutAsync(RecipePaths.Pin(id), content: null), typeInfo: null));
 
     public Task<ApiResult<bool>> UnpinAsync(int id) => ChangeAsync(id, SendAsync<bool>(() => http.DeleteAsync(RecipePaths.Pin(id)), typeInfo: null));
 
