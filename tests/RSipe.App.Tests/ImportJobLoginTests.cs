@@ -10,7 +10,7 @@ using static RSipe.App.Tests.Support.PushKit;
 
 namespace RSipe.App.Tests;
 
-// What a photo import job needs a signed-in member for: the push when the read ends, and the deletion of the member's jobs
+// What an import job needs a signed-in member for: the push when the read ends, and the deletion of the member's jobs
 // when they leave. The push is sent in the background, so a test waits for the pushes it expects.
 public sealed class ImportJobLoginTests : IAsyncLifetime
 {
