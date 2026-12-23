@@ -6,7 +6,9 @@
     width: 100%;
     max-width: 100%;
     max-height: calc(var(--visible, 100dvh) - 1rem);
-    margin: auto 0 var(--keyboard, 0);
+    /* A modal dialog is fixed to the top and the bottom of the window: the raised bottom lifts it over the keyboard. */
+    bottom: var(--keyboard, 0);
+    margin: auto 0 0;
     padding: 0;
     overflow: hidden;
     border: 1px solid var(--border);
@@ -106,11 +108,6 @@
 
 .sheet .sheet-foot > .button-primary {
     flex-grow: 1.6;
-}
-
-/* The list of suggestions is part of the form here, so the body scrolls to it instead of cutting it off. */
-.sheet .options {
-    position: static;
 }
 
 @media (min-width: 600px) {

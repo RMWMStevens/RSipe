@@ -34,8 +34,8 @@ public abstract class PopupMenuBase : ComponentBase, IDisposable
     [Inject]
     private NavigationManager Navigation { get; set; } = default!;
 
-    /// <summary>Puts the focus on the row that gets it when the menu opens.</summary>
-    protected abstract ValueTask FocusOnOpenAsync();
+    /// <summary>Puts the focus on the row that gets it when the menu opens. A sheet sets its own focus.</summary>
+    protected virtual ValueTask FocusOnOpenAsync() => ValueTask.CompletedTask;
 
     /// <summary>Runs when the menu opens, before it renders. A menu with its own state resets it here.</summary>
     protected virtual void OnOpening()

@@ -12,7 +12,7 @@
 
 @if (_open)
 {
-    <Sheet Id="week-shop-sheet" Title="@Words["ShopWhich"]" OnClose="() => _open = false">
+    <Sheet Id="week-shop-sheet" Title="@Words["ShopWhich"]" OnClose="Close">
         <form class="sheet-form" @onsubmit="AddPickedAsync">
             <div class="sheet-body">
                 <fieldset class="field">
@@ -32,7 +32,7 @@
                 </fieldset>
             </div>
             <div class="sheet-foot">
-                <button type="button" class="button button-outline" @onclick="() => _open = false">@Text["Close"]</button>
+                <button type="button" class="button button-outline" @onclick="Close">@Text["Close"]</button>
                 <button type="submit" class="button button-primary">@Words["ShopPicked"]</button>
             </div>
         </form>
@@ -42,6 +42,7 @@
 @code {
     private ElementReference _button;
     private bool _open;
+    private bool _focusButton;
 
     // The place in Trips of the trip picked; Trips.Count is "All days shown".
     private int _picked;
@@ -77,11 +78,25 @@
         _picked = First;
     }
 
-    private async Task AddPickedAsync()
+    // The focus moves once the sheet is off the page: while it is open the button behind it cannot take it.
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (_focusButton)
+        {
+            _focusButton = false;
+            await _button.FocusAsync();
+        }
+    }
+
+    private void Close()
     {
         _open = false;
-        // The sheet leaves the page with the focus in it.
-        await _button.FocusAsync();
+        _focusButton = true;
+    }
+
+    private async Task AddPickedAsync()
+    {
+        Close();
         if (_picked < Trips.Count)
         {
             await OnTrip.InvokeAsync(Trips[_picked]);

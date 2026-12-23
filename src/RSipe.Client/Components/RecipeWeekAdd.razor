@@ -18,7 +18,7 @@
     </div>
     @if (_plans is not null)
     {
-        <WeekMealForm Recipe="Recipe" Plans="_plans" Plan="_initial" Today="_today" Servings="Servings" OnSaved="SavedAsync" OnCancel="CloseAsync" />
+        <WeekMealForm Recipe="Recipe" Plans="_plans" Plan="_initial" Today="_today" Servings="Servings" OnSaved="Saved" OnCancel="Close" />
     }
 </div>
 
@@ -28,6 +28,7 @@
     private DateOnly _today;
     private bool _busy;
     private bool _plansFailed;
+    private bool _closed;
 
     [Parameter, EditorRequired]
     public RecipeDetails Recipe { get; set; } = default!;
@@ -76,7 +77,17 @@
         StateHasChanged();
     }
 
-    private async Task SavedAsync(WeekMeal meal)
+    // The page moves the focus once the sheet is off it: while it is open the button behind it cannot take it.
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (_closed)
+        {
+            _closed = false;
+            await OnClosed.InvokeAsync();
+        }
+    }
+
+    private void Saved(WeekMeal meal)
     {
         var plan = _plans!.First(plan => plan.GroupId == meal.GroupId);
         Messages.Show(new ShortMessage(Words["Added", plan.Name, WeekText.ShortDay(meal.Day)])
@@ -84,13 +95,13 @@
             Button = Text["Open"],
             Pressed = () => Navigation.NavigateTo($"week?plan={plan.Query}"),
         });
-        await CloseAsync();
+        Close();
     }
 
-    private async Task CloseAsync()
+    private void Close()
     {
         _plans = null;
+        _closed = true;
         StateHasChanged();
-        await OnClosed.InvokeAsync();
     }
 }

@@ -14,7 +14,7 @@
 @* no-pull-refresh: what is typed here lives only in memory, so a pull and an automatic app update wait while the form is open
    (docs/features/app-updates.md, "Pull-to-refresh"). *@
 <Sheet Id="@FieldId("week-sheet")" Title="@Title" Note="@(Meal is null ? Recipe?.Name : null)" Form OnClose="() => OnCancel.InvokeAsync()">
-<form class="sheet-form week-form no-pull-refresh" @onsubmit="SaveAsync" novalidate>
+<form class="sheet-form no-pull-refresh" @onsubmit="SaveAsync" novalidate>
 <div class="sheet-body">
     @if (PicksPlan)
     {

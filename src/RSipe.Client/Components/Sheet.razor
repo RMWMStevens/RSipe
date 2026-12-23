@@ -69,8 +69,8 @@
 
     public void Dispose() => _disposed = true;
 
-    /// <summary>Closes the sheet as its close button does: the focus goes back to what had it, then <see cref="OnClose"/> runs.</summary>
-    public void Close() => BrowserDialog.Close(Id);
+    // The focus goes back to what had it, then OnClose runs.
+    private void Close() => BrowserDialog.Close(Id);
 
     protected override void OnAfterRender(bool firstRender)
     {

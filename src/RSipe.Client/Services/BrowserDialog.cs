@@ -12,10 +12,6 @@ namespace RSipe.Client.Services;
 /// </remarks>
 internal static partial class BrowserDialog
 {
-    /// <summary>Opens the dialog with this id as a modal: the page behind it is inert, Tab stays inside, Escape closes it.</summary>
-    [JSImport("globalThis.rsipe.dialog.show")]
-    public static partial void Show(string id);
-
     /// <summary>Closes the dialog with this id; the browser puts the focus back on the button that opened it.</summary>
     [JSImport("globalThis.rsipe.dialog.close")]
     public static partial void Close(string id);

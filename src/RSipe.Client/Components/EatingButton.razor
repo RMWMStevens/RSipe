@@ -184,9 +184,6 @@
         OnChanged();
     }
 
-    // The sheet takes the focus itself.
-    protected override ValueTask FocusOnOpenAsync() => ValueTask.CompletedTask;
-
     protected override void OnOpening() => _ = LoadAsync();
 
     private async Task LoadAsync()

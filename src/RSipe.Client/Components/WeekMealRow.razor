@@ -35,7 +35,7 @@
 
         @if (_editing)
         {
-            <WeekMealForm Recipe="Recipe" Meal="meal" Today="Today" OnSaved="SavedAsync" OnCancel="CloseAsync" OnRemoved="OnRemoved" />
+            <WeekMealForm Recipe="Recipe" Meal="meal" Today="Today" OnSaved="SavedAsync" OnCancel="Close" OnRemoved="OnRemoved" />
         }
     }
     else
@@ -51,6 +51,7 @@
 @code {
     private ElementReference _editButton;
     private bool _editing;
+    private bool _focusEdit;
 
     [Parameter, EditorRequired]
     public WeekEntry Entry { get; set; } = default!;
@@ -107,16 +108,26 @@
         ? null
         : [.. Recipe.Ingredients.Select(line => new FreshLine(line.Ingredient.Id, RecipeText.IngredientName(line.Ingredient, null, Unit.None), line.DaysFresh))];
 
+    // The focus moves once the sheet is off the page: while it is open the button behind it cannot take it.
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (_focusEdit)
+        {
+            _focusEdit = false;
+            await _editButton.FocusAsync();
+        }
+    }
+
     private async Task SavedAsync(WeekMeal meal)
     {
-        await CloseAsync();
+        Close();
         await OnChanged.InvokeAsync(meal);
     }
 
-    private async Task CloseAsync()
+    private void Close()
     {
         _editing = false;
+        _focusEdit = true;
         StateHasChanged();
-        await _editButton.FocusAsync();
     }
 }

@@ -337,12 +337,13 @@
         }
     });
 
-    // Escape in a field with suggestions closes its list, not the sheet around it (Components/Sheet.razor).
+    // Escape in a field with suggestions closes its list, not the sheet around it (Components/Sheet.razor). The capture
+    // phase runs before the field's own handler, so the field still says that its list is open.
     document.addEventListener('keydown', event => {
         if (event.key === 'Escape' && event.target?.matches?.('[role="combobox"][aria-expanded="true"]')) {
             event.preventDefault();
         }
-    });
+    }, true);
 
     // The on-screen keyboard covers the bottom of the page and does not make it shorter: an open sheet stands above it
     // (--keyboard and --visible, css/share-dialog-and-recipe-list.css .sheet), and the field typed in scrolls into view.
@@ -798,7 +799,8 @@
                     // In a part inside another one it can still be hidden: that part's gate calls again.
                     if (!dialog.closest('[hidden]')) {
                         delete dialog.dataset.gated;
-                        dialog.showModal();
+                        // As when it first opened: no keyboard by itself.
+                        window.rsipe.dialog.sheet(dialog.id);
                     }
                 });
                 const kept = this.kept;
@@ -970,18 +972,12 @@
         // The app's modal dialogs: Services/BrowserDialog.cs. Sharing and copying
         // text (the share panel and the shopping list): Services/BrowserShare.cs. docs/features/share-links.md.
         dialog: {
-            // A modal dialog: the browser makes the page behind it inert, keeps Tab inside, closes it on
-            // Escape and puts the focus back on the button that opened it.
-            show(id) {
-                const dialog = document.getElementById(id);
-                if (dialog && !dialog.open) {
-                    dialog.showModal();
-                }
-            },
+            // Closing puts the focus back on the button that opened the dialog.
             close(id) {
                 document.getElementById(id)?.close();
             },
-            // A sheet (Components/Sheet.razor): the dialog takes the focus, so a phone shows no keyboard yet. With a
+            // Opens a sheet (Components/Sheet.razor) as a modal: the browser makes the page behind it inert, keeps Tab
+            // inside and closes it on Escape. The dialog takes the focus, so a phone shows no keyboard yet. With a
             // mouse the field marked data-sheet-focus takes it, and a button marked autofocus keeps it.
             sheet(id) {
                 const dialog = document.getElementById(id);

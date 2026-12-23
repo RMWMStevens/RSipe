@@ -6,7 +6,7 @@ using RSipe.Lib.Recipes;
 namespace RSipe.Client.Pages;
 
 /// <summary>
-/// What the start screen and the Find page share: the search field and filters popover, the search call after a pause,
+/// What the start screen and the Find page share: the search field and filters sheet, the search call after a pause,
 /// and what shows while the answer is on its way or failed. A page gives its own search state, sort and list.
 /// </summary>
 public abstract class RecipeSearchPage : ComponentBase, IDisposable
@@ -196,7 +196,7 @@ public abstract class RecipeSearchPage : ComponentBase, IDisposable
         OnQueryChanged();
     }
 
-    // "Show {n} recipes" closed the filters popover, or a filter chip went away: the title, which holds the count, gets
+    // "Show {n} recipes" closed the filters sheet, or a filter chip went away: the title, which holds the count, gets
     // the focus once the page has drawn again.
     protected void FocusTitleAfterRender()
     {

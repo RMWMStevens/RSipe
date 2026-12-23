@@ -66,9 +66,6 @@
     /// <summary>Puts the focus on the Filters button.</summary>
     public ValueTask FocusButtonAsync() => Button.FocusAsync();
 
-    // The sheet takes the focus itself: its controls load their lists as it opens, and a screen reader reads its name first.
-    protected override ValueTask FocusOnOpenAsync() => ValueTask.CompletedTask;
-
     // The sheet closes without a focus move to the button: the page moves it to its title.
     private async Task ShowAsync()
     {

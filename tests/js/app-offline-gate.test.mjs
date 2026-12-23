@@ -131,13 +131,18 @@ test('a sheet in a hidden part closes, and opens again when the part shows', () 
     const calls = [];
     let hidden = true;
     const sheet = {
+        id: 'sheet',
         classList: { contains: name => name === 'sheet' },
         dataset: {},
         closest: () => (hidden ? sheet : null),
         close: () => calls.push('close'),
         showModal: () => calls.push('show'),
+        // It opens as any sheet does: the sheet takes the focus, so no keyboard opens by itself.
+        querySelector: () => null,
+        focus: () => calls.push('focus'),
     };
     const { page, element } = runPage({ dialogs: [sheet] });
+    page.document.getElementById = () => sheet;
 
     page.rsipe.gate.hid(element('reason'));
     page.rsipe.gate.shown();
@@ -147,5 +152,5 @@ test('a sheet in a hidden part closes, and opens again when the part shows', () 
     page.rsipe.gate.shown();
     page.rsipe.gate.shown();
 
-    assert.deepEqual(calls, ['close', 'show']);
+    assert.deepEqual(calls, ['close', 'show', 'focus']);
 });

@@ -60,9 +60,8 @@
     [Parameter]
     public EventCallback<RecipeSortBy> OnPick { get; set; }
 
-    // The sheet gives the focus: to the picked order with a mouse or keyboard (data-sheet-focus), else to itself.
-    protected override ValueTask FocusOnOpenAsync() => ValueTask.CompletedTask;
-
+    // The sheet gives the focus (no FocusOnOpenAsync here): to the picked order with a mouse or keyboard
+    // (data-sheet-focus), else to itself.
     protected override void OnOpening() => _arrowKeyDown = false;
 
     // What the button and the menu show.
