@@ -59,7 +59,7 @@ public sealed class Recipe
     public int Version { get; set; }
 
     /// <summary>
-    /// Goes up by one when a photo or a contributed variation of the recipe changes: changes that leave <see cref="Version"/> alone,
+    /// Goes up by one when a photo, a contributed variation or a translation of the recipe changes: changes that leave <see cref="Version"/> alone,
     /// so the editor's next save is not stale. A device compares it with its offline copy's, to tell the copy is old. Not a
     /// concurrency token.
     /// </summary>
