@@ -202,35 +202,15 @@ def sync(repo, wiki, slug):
     return True
 
 
-def repo_slug(args):
-    slug = args.repo_slug or os.environ.get("GITHUB_REPOSITORY")
-    if not slug:
-        fail("no repository name: pass --repo-slug owner/name or set GITHUB_REPOSITORY")
-    return slug
-
-
 def main():
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
-    sub = parser.add_subparsers(dest="command", required=True)
-    gen = sub.add_parser("generate", help="write the wiki pages into a folder")
-    gen.add_argument("--repo", required=True, type=Path)
-    gen.add_argument("--out", required=True, type=Path)
-    gen.add_argument("--repo-slug")
-    syn = sub.add_parser("sync", help="bring a clone of the wiki repository in line with the docs")
-    syn.add_argument("--repo", required=True, type=Path)
-    syn.add_argument("--wiki", required=True, type=Path)
-    syn.add_argument("--repo-slug")
+    parser.add_argument("--repo", required=True, type=Path, help="the repository checkout")
+    parser.add_argument("--wiki", required=True, type=Path, help="a clone of the wiki repository")
     args = parser.parse_args()
-
-    slug = repo_slug(args)
-    if args.command == "generate":
-        pages = generate(args.repo, slug)
-        args.out.mkdir(parents=True, exist_ok=True)
-        for filename, content in pages.items():
-            (args.out / filename).write_bytes(content.encode("utf-8"))
-        print(f"wrote {len(pages)} pages into {args.out}")
-    else:
-        sync(args.repo, args.wiki, slug)
+    slug = os.environ.get("GITHUB_REPOSITORY")
+    if not slug:
+        fail("no repository name: set GITHUB_REPOSITORY to owner/name")
+    sync(args.repo, args.wiki, slug)
 
 
 if __name__ == "__main__":

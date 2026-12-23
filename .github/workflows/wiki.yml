@@ -52,7 +52,7 @@ jobs:
       - name: Mirror the docs into the wiki
         run: |
           before=$(git -C wiki rev-parse HEAD)
-          python .github/scripts/wiki-from-docs.py sync --repo . --wiki wiki
+          python .github/scripts/wiki-from-docs.py --repo . --wiki wiki
           after=$(git -C wiki rev-parse HEAD)
           if [ "$before" = "$after" ]; then
             echo "The wiki already matches the docs; nothing pushed."
