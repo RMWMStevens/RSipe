@@ -16,7 +16,7 @@
     var cooked = Entry.Kind == WeekEntryKind.Cooked;
     IReadOnlyList<FreshWarning> fresh = cooked ? WeekFresh.ForMeal(meal, FreshLines(), Shopped, Today, WeekFrom) : [];
     // The button marks the meal on its cooking day, and only of the last 7 days (R10); the mark says it was marked (R14).
-    var canMark = cooked && Recipe is not null && meal.Day <= Today && meal.Day >= Today.AddDays(-(CookedRules.PickDays - 1));
+    var canMark = cooked && Recipe is not null && meal.Day <= Today && meal.Day >= CookedRules.EarliestPick(Today);
     var planPick = meal.GroupId is { } group ? EatingPick.Group(group) : EatingPick.OnlyMe;
 }
 <li class="day-row">

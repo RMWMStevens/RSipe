@@ -18,5 +18,5 @@ public static class CookedRules
 
     /// <summary>True when the server accepts <paramref name="day"/> as the day of a save made on <paramref name="today"/> (UTC).</summary>
     public static bool Allows(DateOnly day, DateOnly today) =>
-        day >= today.AddDays(-(PickDays - 1 + RoomDays)) && day <= today.AddDays(RoomDays);
+        day >= EarliestPick(today).AddDays(-RoomDays) && day <= today.AddDays(RoomDays);
 }

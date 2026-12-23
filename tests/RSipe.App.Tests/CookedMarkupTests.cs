@@ -54,7 +54,7 @@ public sealed class CookedMarkupTests
 
         Assert.Contains("@if (meal.Cooked)", row, StringComparison.Ordinal);
         Assert.Contains("class=\"cooked-mark\"", row, StringComparison.Ordinal);
-        Assert.Contains("CookedRules.PickDays", row, StringComparison.Ordinal);
+        Assert.Contains("CookedRules.EarliestPick", row, StringComparison.Ordinal);
         Assert.Contains("Day=\"@meal.Day\"", row, StringComparison.Ordinal);
         // The plan's people: the group of the meal, or only the member for an own plan.
         Assert.Contains("meal.GroupId is { } group ? EatingPick.Group(group) : EatingPick.OnlyMe", row, StringComparison.Ordinal);
