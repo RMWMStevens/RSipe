@@ -26,8 +26,8 @@ public sealed class KnowsNameTests
     [InlineData(null, "Sam")]
     [InlineData("", "")]
     [InlineData("José", "Jos")]
-    // A mark of another script (U+093E, a Devanagari vowel sign) stays inside its word: one word "ab\u093Ecd",
-    // not the two words "ab" and "cd" the old split gave.
+    // A mark of another script (U+093E, a Devanagari vowel sign) stays inside its word:
+    // "ab\u093Ecd" is one word, so "ab cd" does not hold it.
     [InlineData("ab\u093Ecd", "ab cd")]
     public void Matches_NotEveryStoredWordIsTyped_False(string? stored, string? typed) =>
         Assert.False(KnowsName.Matches(stored, typed));
