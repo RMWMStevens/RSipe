@@ -1,6 +1,6 @@
 # Variations
 
-Source: the features "Variations" and "Contributed variations", 2026-12-09 to 2026-12-10, and "Recipe page: info icon, wide-screen steps, Add a variation, Make it popup width" (records 8 to 10), on 2026-12-19 and 2026-12-20. Only Roel's decisions are here.
+Source: the features "Variations" and "Contributed variations", 2026-12-09 to 2026-12-10, and "Recipe page: info icon, wide-screen steps, Add a variation, Make it popup width" (records 8 to 10), on 2026-12-19 and 2026-12-20, and "Security review fixes" (record 11), 2026-12-22. Only Roel's decisions are here.
 
 ## 1. What do the author's own variations cover?
 
@@ -71,6 +71,8 @@ Source: the features "Variations" and "Contributed variations", 2026-12-09 to 20
 
 **Why:** the author may remove or change a line or step the variation uses; swaps and in-app notifications do not exist yet. **Undo:** cheap.
 
+**Replaced by** [record 11](#11-may-an-author-remove-another-members-variation) (2026-12-22, in part): the recipe's author also sees it.
+
 ## 7. Is a variation's code checked?
 
 **Decision:** warn, do not block (Roel, 2026-12-10).
@@ -122,4 +124,4 @@ Source: the features "Variations" and "Contributed variations", 2026-12-09 to 20
 
 **Why:** a variation shows on the author's recipe, and a hidden one still counts towards the limit of 10. **Undo:** easy, a code change; a removed variation is gone.
 
-**Replaces** [record 5](#5-what-do-contributed-variations-build-now), in part.
+**Replaces** [record 5](#5-what-do-contributed-variations-build-now) and [record 6](#6-what-happens-when-the-author-changes-a-recipe-under-a-contributed-variation), in part.

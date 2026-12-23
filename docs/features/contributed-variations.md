@@ -1,6 +1,6 @@
 # Contributed variations
 
-A member who is not a recipe's author can add a variation to it, such as "Vegan" or "Dairy free". Everyone who opens the recipe sees it in the picker, after the author's own, with "by {name}". Its creator changes or removes it, and so does the admin. When the author edits the recipe in a way that breaks a variation, it is hidden from others until its creator (or the admin) saves it again.
+A member who is not a recipe's author can add a variation to it, such as "Vegan" or "Dairy free". Everyone who opens the recipe sees it in the picker, after the author's own, with "by {name}". Its creator changes or removes it, and so does the admin; the recipe's author can remove it. When the author edits the recipe in a way that breaks a variation, only its creator, the author and the admin see it until its creator (or the admin) saves it again.
 
 A contributed variation is the same thing as an author's [variation](variations.md): a name, a code, changes to the ingredient lines and steps of its own. It follows the same rules, and the recipe page, cooking mode, print and the step timers treat it alike. These parts differ:
 

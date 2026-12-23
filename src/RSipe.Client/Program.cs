@@ -47,6 +47,7 @@ builder.Services.AddScoped<ApiStatus>();
 builder.Services.AddScoped<RecipeApi>();
 builder.Services.AddScoped<RecipeCopies>();
 builder.Services.AddScoped<AddedRecipes>();
+builder.Services.AddScoped<DeletedRecipes>();
 builder.Services.AddScoped<ImportApi>();
 builder.Services.AddScoped<ImportJobApi>();
 builder.Services.AddScoped<Outbox>();

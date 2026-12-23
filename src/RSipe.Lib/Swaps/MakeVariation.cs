@@ -26,12 +26,14 @@ public static class MakeVariation
 
     /// <summary>
     /// Returns true when the recipe page offers <paramref name="code"/> to a reader: as <see cref="Offered(RecipeDetails, VariationCode)"/>,
-    /// but a contributed variation the reader can see with that code counts too, so no option is left for what exists already.
+    /// but a contributed variation with that code counts too, so no option is left for what exists already. One that needs
+    /// an update does not count: only its maker, the author and the admin see it.
     /// </summary>
     public static bool OfferedToReaders(RecipeDetails recipe, VariationCode code) =>
         Offered(
             recipe.Ingredients,
-            recipe.Variations.Select(variation => variation.Code).Concat(recipe.ContributedVariations.Select(contributed => contributed.Variation.Code)),
+            recipe.Variations.Select(variation => variation.Code)
+                .Concat(recipe.ContributedVariations.Where(contributed => !contributed.NeedsUpdate).Select(contributed => contributed.Variation.Code)),
             code);
 
     /// <summary>The same for the lines and the variation codes a caller holds, such as the editor with a draft.</summary>

@@ -25,9 +25,10 @@
         }
     }
 
-    // A tab whose member signed out or was replaced in another tab reloads and writes nothing more, so what it holds in
-    // memory can't land in the next member's drafts (docs/features/accounts.md). The member is read from AccountStore's
-    // copy, which the tab that signs in or out writes first. tests/js/app-account-tabs.test.mjs tests it.
+    // A tab whose member is not the signed-in one reloads and writes nothing more, so what it holds in memory can't land
+    // in another member's drafts, and it shows no drafts of a member who signed in elsewhere (docs/features/accounts.md).
+    // The member is read from AccountStore's copy, which the tab that signs in or out writes first.
+    // tests/js/app-account-tabs.test.mjs tests it.
     const accountKey = 'rsipe.account'; // secret-ok: the name of a localStorage entry
     let tabMember = memberOf(readStorage(accountKey));
     let leaving = false;
@@ -38,12 +39,14 @@
         return lines?.[0] === 'in' ? (lines.length >= 4 ? lines[2] : '') : null;
     }
 
-    // True, and a reload is on its way, when this tab's member signed out or another one signed in elsewhere. A new name
-    // or role of the same member is not a change.
+    // True, and a reload is on its way, when another tab signed this tab's member out or signed another one in, also
+    // into a tab where nobody is signed in. A new name or role of the same member is not a change, and neither is an id
+    // that an older copy lacks.
     function memberChanged() {
-        if (!leaving && tabMember !== null) {
+        if (!leaving) {
             const stored = memberOf(readStorage(accountKey));
-            if (stored === null || (stored && tabMember && stored !== tabMember)) {
+            const same = stored === tabMember || (stored !== null && tabMember !== null && (!stored || !tabMember));
+            if (!same) {
                 leaving = true;
                 window.location.reload();
             }

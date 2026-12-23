@@ -9,8 +9,8 @@ namespace RSipe.App.Recipes;
 
 /// <summary>
 /// The contributed variations behind the API: any member except the recipe's author adds one to a published recipe,
-/// and its creator or the admin saves or removes it. It reads and writes through <see cref="RSipeDbContext"/>, as
-/// <see cref="RecipeOrchestrator"/> does.
+/// and its creator or the admin saves or removes it; the recipe's author may remove it too. It reads and writes
+/// through <see cref="RSipeDbContext"/>, as <see cref="RecipeOrchestrator"/> does.
 /// </summary>
 /// <remarks>
 /// A contributed variation points at the recipe's lines and steps by position, so an add or a save names the recipe

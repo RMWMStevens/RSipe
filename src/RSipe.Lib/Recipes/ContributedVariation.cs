@@ -12,8 +12,7 @@ namespace RSipe.Lib.Recipes;
 /// <param name="Language">The language its maker wrote it in, <c>nl</c> or <c>en</c>; null for one made before the field existed.</param>
 /// <param name="CanManage">True for its creator and for the admin: they edit and remove it.</param>
 /// <param name="CanRemove">
-/// True for who may remove it: those who manage it, and the recipe's author, who can't edit it. False in a copy stored
-/// before the field existed, so ask <c>CanManage || CanRemove</c>.
+/// True for who may remove it: those who manage it, and the recipe's author, who can't edit it.
 /// </param>
 /// <param name="NeedsUpdate">
 /// True after the author's save left a line or step it points at gone or different (<see cref="ContributedFit"/>), an

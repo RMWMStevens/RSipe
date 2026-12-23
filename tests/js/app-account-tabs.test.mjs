@@ -99,13 +99,31 @@ test('a tab that signs out itself keeps writing', () => {
     assert.equal(page.reloads(), 0);
 });
 
-test('a signed-out tab keeps writing when another tab signs in', () => {
+// The member who signs in there must not get what the next one signs into here without a clear.
+test('a signed-out tab reloads when another tab signs in', () => {
     const page = tab('out');
 
     page.otherTab(ann);
 
+    assert.equal(page.reloads(), 1);
+    assert.equal(page.page.rsipe.storage.set(draftsKey, 'my typing'), false);
+});
+
+test('a signed-out tab keeps writing while nobody signs in', () => {
+    const page = tab('out');
+
+    page.otherTab('off');
+
     assert.equal(page.reloads(), 0);
     assert.equal(page.page.rsipe.storage.set(draftsKey, ''), true);
+});
+
+test('a tab that signs in itself does not reload', () => {
+    const page = tab('out');
+
+    assert.equal(page.page.rsipe.storage.set(accountKey, ann), true);
+    assert.equal(page.page.rsipe.storage.set(draftsKey, ''), true);
+    assert.equal(page.reloads(), 0);
 });
 
 test('a tab reloads when another tab clears the storage', () => {

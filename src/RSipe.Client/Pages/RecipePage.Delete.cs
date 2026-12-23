@@ -30,11 +30,8 @@ public partial class RecipePage
         _deleting = false;
         if (result.IsOk || result.Outcome == ApiOutcome.NotFound)
         {
-            // The device drops what it keeps of the recipe, and the page closes unless another recipe opened meanwhile.
-            ListStore.Remove(id);
-            _ = Copies.RemoveAsync(id);
-            Device.Remove(id);
-            _ = Photos.RemoveAsync(id);
+            Deleted.Forget(id);
+            // The page closes, unless another recipe opened meanwhile.
             if (_loadedId == id)
             {
                 Navigation.BackOrTo("");

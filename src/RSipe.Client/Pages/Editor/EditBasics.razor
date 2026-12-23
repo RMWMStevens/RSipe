@@ -1,7 +1,7 @@
 @page "/recipes/new"
 @page "/recipes/{Id:int}/edit"
 @inherits EditorPage
-@inject RecipeListStore ListStore
+@inject DeletedRecipes Deleted
 @inject ShoppingStore ShoppingPicks
 @inject CookingStore Cooking
 
@@ -229,8 +229,6 @@ else
             ShoppingPicks.Remove(own);
             Cooking.Remove(own);
             // A recipe the server had may still be in the kept list and have a copy.
-            ListStore.Remove(own);
-            _ = Copies.RemoveAsync(own);
             Gone(own);
             return;
         }
@@ -254,8 +252,6 @@ else
             var result = await Recipes.DeleteAsync(id);
             if (result.IsOk || result.Outcome == ApiOutcome.NotFound)
             {
-                ListStore.Remove(id);
-                _ = Copies.RemoveAsync(id);
                 Gone(id);
                 return;
             }
@@ -276,8 +272,7 @@ else
     // The recipe is deleted: the device drops what it keeps of it, and the editor closes.
     private void Gone(int id)
     {
-        Device.Remove(id);
-        _ = Photos.RemoveAsync(id);
+        Deleted.Forget(id);
         Editor.Close();
         Navigation.BackOrTo("");
     }

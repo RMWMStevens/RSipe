@@ -57,7 +57,7 @@
             }
         </div>
         <p class="note variation-summary" role="status">@Summary()</p>
-        @if (Chosen is { } picked && MayRemove(picked))
+        @if (Chosen is { CanRemove: true } picked)
         {
             <div class="field-row field-wrap">
                 @if (picked.CanManage)
@@ -71,7 +71,7 @@
                 <p class="note">@Text["NeedsConnection"]</p>
             }
         }
-        @if (_askRemove && Chosen is { } asked && MayRemove(asked))
+        @if (_askRemove && Chosen is { CanRemove: true } asked)
         {
             <div class="notice notice-warning" role="alert">
                 <p>@Text["VariationRemoveAsk", asked.Variation.Name]</p>
@@ -202,9 +202,6 @@
 
     // The contributed variation that is picked.
     private ContributedVariation? Chosen => Selected < 0 ? Recipe.ContributedVariations.FirstOrDefault(variation => variation.Number == Selected) : null;
-
-    // Its maker and the admin manage it; the recipe's author may only remove it. A copy from before CanRemove has false.
-    private static bool MayRemove(ContributedVariation variation) => variation.CanManage || variation.CanRemove;
 
     // What the picked variation changes in the ingredients: "tofu instead of chicken thigh, without salt, plus lime".
     private string Summary()
