@@ -43,7 +43,7 @@
                 @if (ShowNote)
                 {
                     <button type="button" class="more-row" aria-disabled="@(Api.IsUnreachable ? "true" : null)" @onclick="NoteAsync">
-                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 3h14v12l-6 6H5zM13 21v-6h6M9 8h6M9 12h3" /></svg>
+                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 3h14v12l-6 6H5zM13 21v-6h6M9 8h6M9 12h3" /></svg>
                         @Notes["Add"]
                     </button>
                 }

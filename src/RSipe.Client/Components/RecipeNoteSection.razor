@@ -23,10 +23,10 @@
        open (docs/features/app-updates.md, "Pull-to-refresh"). *@
     <form class="note-card no-pull-refresh no-print" @onsubmit="SaveAsync" novalidate>
         <div class="note-card-head">
-            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 3h14v12l-6 6H5zM13 21v-6h6M9 8h6M9 12h3" /></svg>
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 3h14v12l-6 6H5zM13 21v-6h6M9 8h6M9 12h3" /></svg>
             <h2><label for="own-note-field">@Words["Yours"]</label></h2>
             <button type="button" class="round-button" aria-label="@Text["Close"]" title="@Text["Close"]" @onclick="CloseAsync">
-                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" /></svg>
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" /></svg>
             </button>
         </div>
         <textarea id="own-note-field" class="input" rows="3" maxlength="@PersonalNoteRules.TextMax" @ref="_field" @bind="_text" @bind:event="oninput"
@@ -75,7 +75,7 @@ else if (Own is { } own)
         <Action>
             <button type="button" class="round-button no-print" @ref="_pencil" aria-label="@Words["Edit"]" title="@Words["Edit"]"
                     aria-disabled="@(Api.IsUnreachable ? "true" : null)" @onclick="EditAsync">
-                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16v4z" /></svg>
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16v4z" /></svg>
             </button>
         </Action>
         <ChildContent>

@@ -203,9 +203,9 @@ public sealed class DutchIngredientsTests
 
     // The admin's words stay. A row the admin edited for something else still loses the seeded word.
     [Theory]
-    [InlineData("vla;custard", "vla;custard")]
-    [InlineData("custard", null)]
-    public async Task Migrate_RemoveCustardWord_ClearsOnlyTheSeededWord(string words, string? expected)
+    [InlineData("vla;custard", "vla;custard", 0)]
+    [InlineData("custard", null, 1)]
+    public async Task Migrate_RemoveCustardWord_ClearsOnlyTheSeededWord(string words, string? expected, int stamp)
     {
         await using var factory = new AppFactory();
         var stored = await factory.WithDatabaseAsync(async database =>
@@ -216,9 +216,15 @@ public sealed class DutchIngredientsTests
             await migrator.MigrateAsync(migrations[migrations.IndexOf(target) - 1], Token);
             await database.Database.ExecuteSqlAsync(
                 $"UPDATE Ingredients SET ShortNames = {words}, EditedByAdminAt = '2026-12-18 10:00:00' WHERE NameEnNormalized = 'custard powder'", Token);
+            await database.Database.ExecuteSqlRawAsync("INSERT INTO Users (Id, DisplayName, Role, MailLanguage) VALUES (7, 'Mia', 0, 0)", Token);
+            await database.Database.ExecuteSqlRawAsync(
+                "INSERT INTO Recipes (Id, AuthorId, Name, NameNormalized, Types, YieldAmount, YieldUnit, StepLayout, SourceKind, CreatedAt, UpdatedAt, Version) VALUES (1, 7, 'Soup', 'soup', 1, 4, 0, 0, 0, '2026-12-01', '2026-12-01', 1)", Token);
+            await database.Database.ExecuteSqlRawAsync(
+                "INSERT INTO RecipeIngredients (RecipeId, Position, IngredientId, Unit, DontScale) SELECT 1, 0, Id, 0, 0 FROM Ingredients WHERE NameEnNormalized = 'custard powder'", Token);
 
             await migrator.MigrateAsync(target, Token);
 
+            Assert.Equal(stamp, await database.Recipes.AsNoTracking().Select(row => row.ContentStamp).SingleAsync(Token));
             return await database.Ingredients.AsNoTracking().Where(row => row.NameEnNormalized == "custard powder").Select(row => row.ShortNames).SingleAsync(Token);
         });
 
