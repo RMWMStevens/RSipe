@@ -15,9 +15,9 @@ public static class JoinRequestNoticeText
     public static string Title(string language) => language == "nl" ? "Aanvraag om mee te doen" : "Join request";
 
     /// <summary>
-    /// No name of who asks: Chrome showed "Possible spam" in place of such a text for one request (checked on a phone,
-    /// 2026-12-23).
+    /// No name of who asks, and these very words: Chrome showed "Possible spam" in place of a text with one name, and of
+    /// "Someone has requested access to RSipe." (checked on a phone, 2026-12-23).
     /// </summary>
     public static string Body(string language) =>
-        language == "nl" ? "Open RSipe om te zien wie het is." : "Open RSipe to see who it is.";
+        language == "nl" ? "Er is een nieuwe aanvraag voor RSipe." : "There is a new request to join RSipe.";
 }

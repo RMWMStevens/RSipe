@@ -50,7 +50,7 @@ public sealed class JoinRequestNoticeTests : IAsyncLifetime
         await WaitForToldAsync("sanne@example.com");
 
         var push = Assert.Single(_app.Push.Sent.Snapshot());
-        Assert.Equal((Phone, "Join request", "Open RSipe to see who it is."), (push.Target.Endpoint, push.Title, push.Body));
+        Assert.Equal((Phone, "Join request", "There is a new request to join RSipe."), (push.Target.Endpoint, push.Title, push.Body));
         Assert.DoesNotContain("Sanne", push.Json, StringComparison.Ordinal);
         Assert.Contains("\"/app/people\"", push.Json, StringComparison.Ordinal);
         Assert.Contains(JoinRequestNoticeText.Tag, push.Json, StringComparison.Ordinal);
@@ -65,7 +65,7 @@ public sealed class JoinRequestNoticeTests : IAsyncLifetime
         await WaitForToldAsync("sanne@example.com");
 
         var push = Assert.Single(_app.Push.Sent.Snapshot());
-        Assert.Equal(("Aanvraag om mee te doen", "Open RSipe om te zien wie het is."), (push.Title, push.Body));
+        Assert.Equal(("Aanvraag om mee te doen", "Er is een nieuwe aanvraag voor RSipe."), (push.Title, push.Body));
     }
 
     [Fact]

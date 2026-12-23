@@ -75,7 +75,7 @@ sequenceDiagram
     end
 ```
 
-**Push.** [Settings](settings.md) has a switch "Join requests", for the admin only, off by default, per device. It is apart from the [freezer reminder](freezer-reminders.md) and the [group invitations](group-invitation-notices.md): the subscription goes only when all three are off. The title is "Join request", the body "Open RSipe to see who it is." It names nobody: Chrome on the phone showed "Possible spam" in place of "Sanne wants to join RSipe." One tag, so a newer notification replaces the older. A tap opens the People page.
+**Push.** [Settings](settings.md) has a switch "Join requests", for the admin only, off by default, per device. It is apart from the [freezer reminder](freezer-reminders.md) and the [group invitations](group-invitation-notices.md): the subscription goes only when all three are off. The title is "Join request", the body "There is a new request to join RSipe." It names nobody: Chrome on the phone showed "Possible spam" in place of "Sanne wants to join RSipe." ([why these words](../decisions/20261222-join-requests.md#5-what-does-the-notification-about-a-request-say)). One tag, so a newer notification replaces the older. A tap opens the People page.
 
 **List mail.** For requests no push service took: names, addresses and messages, with a link to `https://rsipe.com/app/people`, in the admin's mail language.
 

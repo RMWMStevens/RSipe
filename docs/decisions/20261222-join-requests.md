@@ -1,6 +1,6 @@
 # Join requests
 
-Decisions for [join requests](../features/join-requests.md): where the form stands, how the admin hears about a request, and how long a request is kept.
+Decisions for [join requests](../features/join-requests.md): where the form stands, how the admin hears about a request, what the notification says, and how long a request is kept.
 
 ## 1. Where does the form to ask for an invite stand?
 
@@ -43,3 +43,14 @@ Decisions for [join requests](../features/join-requests.md): where the form stan
 - Keep it until you answer, without an end: nothing gets lost, but spam stays.
 
 **Why:** 30 days is how long an invite works. **Undo:** easy: deleted requests don't come back.
+
+## 5. What does the notification about a request say?
+
+**Decision:** no name, in words such as "Someone has requested access to RSipe" (Roel, 2026-12-23, his own answer to the autopilot question). Chrome on the phone showed "Possible spam" for that sentence, so it is "There is a new request to join RSipe." ("Er is een nieuwe aanvraag voor RSipe."), which Chrome showed.
+
+**Alternatives**
+- "Open RSipe to see who it is." (recommended then): no name, showed on the phone.
+- The name only when two or more wait: showed on the phone with three.
+- The name always, as first asked: Chrome may show "Possible spam" for one request.
+
+**Why:** not given. **Undo:** easy: one text in `JoinRequestNoticeText`; check new words on a phone first.
