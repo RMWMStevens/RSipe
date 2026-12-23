@@ -34,7 +34,7 @@ public static class ShoppingSum
     public static ShoppingResult Of(IEnumerable<ShoppingRecipe> recipes, IReadOnlySet<int> movedStaples, string language)
     {
         var entries = new Dictionary<int, Entry>();
-        foreach (var (recipe, picked, applied, _) in recipes)
+        foreach (var (recipe, picked, applied, _, _) in recipes)
         {
             // A value kept before batches, such as 26 pieces for a recipe of 25, sums as the batch value nearest to it.
             var servings = ServingRules.Fit(recipe.YieldUnit, recipe.YieldAmount, picked);

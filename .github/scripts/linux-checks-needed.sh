@@ -1,9 +1,10 @@
 #!/usr/bin/env bash
 #
-# Says whether ci.yml runs shellcheck and the tests of deploy/. They test only deploy/ and .github/,
-# so a push skips them when both are the same as in the last green run of ci.yml on main. Not the
-# push before: a run that failed or never started tested nothing. A full run (FULL_RUN=true), a run
-# by hand and a pull request always run them, and so does a push when that run cannot be found or
+# Says whether ci.yml runs shellcheck and the tests of deploy/. They mostly check deploy/ and
+# .github/, so a push skips them when both are the same as in the last green run of ci.yml on main.
+# Not the push before: a run that failed or never started tested nothing. A push that changes only
+# the app skips test-service.sh too, although that test runs the app. A full run (FULL_RUN=true), a
+# run by hand and a pull request always run them, and so does a push when that run cannot be found or
 # compared.
 #
 # Prints the reason and writes needed=true or needed=false to GITHUB_OUTPUT. Run it in a checkout with

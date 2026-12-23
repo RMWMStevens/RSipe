@@ -91,7 +91,7 @@ A `ShareLinks` table (migration `20261209214042_AddShareLinks`, additive): `Id`,
 
 ### Translated recipes
 
-A visitor whose browser prefers the other language than the recipe's gets the machine translation, with a line "Machine translated" and a link "Show original" (`?original=1`); the original view says "Original text" with a link "Show translation". `ShareEndpoints` reads the browser's language and `?original=1`, and `ShareOrchestrator` adds the translated copies (`RecipeDetails.Translated`) to the recipe `SharePageRenderer` draws. The page stays free of script. See [Translations](translations.md).
+A visitor whose browser prefers the other language than the recipe's gets the machine translation, with a line "Machine translated" ("Machine translated, improved by a member" when a member [corrected a text](translation-corrections.md), with no name) and a link "Show original" (`?original=1`); the original view says "Original text" with a link "Show translation". `ShareEndpoints` reads the browser's language and `?original=1`, and `ShareOrchestrator` adds the translated copies (`RecipeDetails.Translated`) to the recipe `SharePageRenderer` draws. The page stays free of script. See [Translations](translations.md).
 
 ### Limits
 

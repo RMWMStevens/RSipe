@@ -117,9 +117,9 @@ public partial class RecipePage
     }
 
     // A removed contributed variation is gone: the recipe loads again, on the original, at the servings the cook had set.
-    private async Task VariationRemovedAsync(string name)
+    private async Task VariationRemovedAsync((string Name, string? Lang) removed)
     {
-        _said = Text["SaidRemoved", name];
+        _said = (Text["SaidRemoved", NameInSentence.Mark], removed.Name, removed.Lang);
         var servings = _servings;
         PickVariation(RecipeVariations.Original);
         await LoadAsync();

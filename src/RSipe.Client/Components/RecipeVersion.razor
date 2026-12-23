@@ -1,0 +1,136 @@
+@using RSipe.Lib.Recipes
+@inject IStringLocalizer<Strings> Text
+
+@* A recipe as an older version had it, to read only: the text, the facts, the ingredients, the steps and the author's
+   variations, without photos, scaling or timers. A line, step or variation that is not the same now says so.
+   Docs: docs/features/recipe-history.md. *@
+
+@if (!string.IsNullOrEmpty(Recipe.Description))
+{
+    <p class="recipe-description" lang="@Lang">@Recipe.Description</p>
+}
+<SourceBadge Recipe="Recipe" />
+<RecipeTiles Types="Recipe.Types" ReadyInMinutes="Recipe.ReadyInMinutes" Seasons="Recipe.Seasons" />
+
+<section class="recipe-section" aria-labelledby="version-ingredients">
+    <h2 id="version-ingredients">@Text["IngredientsTitle"]</h2>
+    <p class="note">@RecipeText.ServingsWithPieces(Text, Recipe.YieldUnit, Recipe.YieldAmount, Recipe.YieldAmount)</p>
+    @foreach (var group in IngredientGroup.Of(Recipe.Ingredients))
+    {
+        @if (group.Section is not null)
+        {
+            <h3 class="ingredient-section recipe-text" lang="@Lang">@group.Section</h3>
+        }
+        <ul class="ingredient-lines">
+            @for (var index = 0; index < group.Lines.Count; index++)
+            {
+                var line = group.Lines[index];
+                <li>
+                    <IngredientLineText Amount="line.Amount" Unit="line.Unit" Ingredient="line.Ingredient" Note="@line.Note" NoteLang="@Lang" />
+                    @Mark(Diff.IngredientDiffers[group.Start + index])
+                </li>
+            }
+        </ul>
+    }
+</section>
+
+@if (Recipe.Steps.Count > 0)
+{
+    var number = 0;
+    <section class="recipe-section" aria-label="@Text["StepsTitle"]">
+        @foreach (var (title, steps) in StepGroups)
+        {
+            <h2>@Text[title]</h2>
+            <ol class="step-list">
+                @foreach (var index in steps)
+                {
+                    var step = Recipe.Steps[index];
+                    number++;
+                    <li class="step-card" value="@number">
+                        <span class="step-number" aria-hidden="true">@number</span>
+                        <span><span class="recipe-text" lang="@Lang">@step.Text</span>@Minutes(step.DurationMinutes) @Mark(Diff.StepDiffers[index])</span>
+                    </li>
+                }
+            </ol>
+        }
+    </section>
+}
+
+@if (Recipe.Variations.Count > 0)
+{
+    <section class="recipe-section" aria-labelledby="version-variations">
+        <h2 id="version-variations">@Text["VariationsTitle"]</h2>
+        @for (var index = 0; index < Recipe.Variations.Count; index++)
+        {
+            var variation = Recipe.Variations[index];
+            <h3><span class="recipe-text" lang="@Lang">@variation.Name</span> @Mark(Diff.VariationDiffers[index])</h3>
+            <ul class="ingredient-lines">
+                @foreach (var change in variation.Changes)
+                {
+                    var from = change.FromLine is { } position && position < Recipe.Ingredients.Count ? Recipe.Ingredients[position] : null;
+                    <li>
+                        @if (change.To is { } to)
+                        {
+                            <IngredientLineText Amount="to.Amount" Unit="to.Unit" Ingredient="to.Ingredient" Note="@to.Note" NoteLang="@Lang" />
+                            @(" ")<span class="note">@(from is null ? Text["VariationAddedMark"] : Text["VariationInsteadOf", RecipeText.IngredientName(from.Ingredient, from.Amount, from.Unit)])</span>
+                        }
+                        else if (from is not null)
+                        {
+                            <span class="note">@Text["VariationLeaveOutMark"]:</span>
+                            @(" ")<IngredientLineText Amount="from.Amount" Unit="from.Unit" Ingredient="from.Ingredient" Note="@from.Note" NoteLang="@Lang" />
+                        }
+                    </li>
+                }
+                @foreach (var step in variation.Steps)
+                {
+                    <li><span class="recipe-text" lang="@Lang">@step.Text</span>@Minutes(step.DurationMinutes) <span class="note">@Place(step)</span></li>
+                }
+            </ul>
+        }
+    </section>
+}
+
+@code {
+    [Parameter, EditorRequired]
+    public RecipeDetails Recipe { get; set; } = default!;
+
+    [Parameter, EditorRequired]
+    public RecipeDiff Diff { get; set; } = default!;
+
+    private string? Lang => RecipeText.LangFor(Recipe.Language);
+
+    // The steps by heading, as positions in Recipe.Steps: with "Prep first" the prep steps come first, as on the recipe page.
+    private IEnumerable<(string Title, int[] Steps)> StepGroups
+    {
+        get
+        {
+            var all = Enumerable.Range(0, Recipe.Steps.Count).ToArray();
+            if (Recipe.StepLayout != StepLayout.PrepFirst)
+                return [("StepsTitle", all)];
+
+            return new[]
+            {
+                ("Prep", all.Where(index => Recipe.Steps[index].IsPrep).ToArray()),
+                ("Cook", all.Where(index => !Recipe.Steps[index].IsPrep).ToArray()),
+            }.Where(group => group.Item2.Length > 0);
+        }
+    }
+
+    // The number a base step shows above.
+    private int NumberOf(int position) => StepGroups.SelectMany(group => group.Steps).ToList().IndexOf(position) + 1;
+
+    private string Place(RecipeVariationStep step) =>
+        step.ReplacesStep is { } replaced ? Text["VariationInsteadOf", Text["StepLabel", NumberOf(replaced)].Value.ToLowerInvariant()]
+        : step.AfterStep is { } after ? Text["VersionStepAfter", NumberOf(after)]
+        : Text["VersionStepFirst"];
+
+    private RenderFragment Minutes(int? minutes) => @<text>@if (minutes is { } time)
+    {
+        <span class="note"> · @RecipeText.Minutes(Text, time)</span>
+    }</text>;
+
+    private RenderFragment Mark(bool differs) => @<text>@if (differs)
+    {
+        <span class="note version-mark">@Text["HistoryDiffersNow"]</span>
+    }</text>;
+}

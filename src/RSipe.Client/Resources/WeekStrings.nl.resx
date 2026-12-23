@@ -58,7 +58,7 @@
     <value>{0} recepten staan op je boodschappenlijst.</value>
   </data>
   <data name="ShopNotAdded" xml:space="preserve">
-    <value>De lijst kan hoogstens {0} recepten bevatten. Niet toegevoegd: {1}.</value>
+    <value>De lijst kan hoogstens {1} recepten bevatten. Niet toegevoegd: {0}.</value>
   </data>
   <data name="ShoppingDays" xml:space="preserve">
     <value>Boodschappendagen</value>

@@ -22,7 +22,7 @@ The camera is allowed only for the app's own pages, to scan a barcode ([Barcode 
 
 `SecurityHeadersMiddleware` adds them just before an answer starts, so error answers get them too. It goes by the path as the browser asked for it, before the landing page rewrites `/` to a file name.
 
-On the server the app gets plain http from Apache. It counts a request as https when Apache says so in `X-Forwarded-Proto`. The app takes that header only from a proxy on loopback, so a client can't fake it.
+On the server the app gets plain http from Apache. It counts a request as https when Apache says so in `X-Forwarded-Proto`. The app takes that header only through its socket file, which only Apache and its own user can use, or from loopback, so a client can't fake it.
 
 ## The three content security policies
 
@@ -30,7 +30,7 @@ On the server the app gets plain http from Apache. It counts a request as https 
 |---|---|---|
 | `/api` and below | `default-src 'none'; frame-ancestors 'none'` | JSON only: nothing to load |
 | `/app` and below | `default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; style-src 'self'; img-src 'self' blob:; connect-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'` | Microsoft's starting policy for Blazor WebAssembly: the .NET runtime needs `'wasm-unsafe-eval'`, and `connect-src 'self'` lets the app call `/api`. `img-src` has `blob:` for the photo previews of the [editor](photos.md#in-the-browser) and the Import page; no other policy allows it |
-| Every other path, such as `/` and `/r/{code}` | `default-src 'none'; script-src 'self'; worker-src 'self'; manifest-src 'self'; style-src 'self'; img-src 'self'; font-src 'self'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'` | Static pages. The [landing page](landing-page.md) runs `/js/landing.js`, registers the app's service worker and links the app's manifest, all from the site. The [shared recipe page](share-links.md) uses only `style-src` and `img-src`: it has no script and no inline style |
+| Every other path, such as `/` and `/r/{code}` | `default-src 'none'; script-src 'self'; worker-src 'self'; manifest-src 'self'; style-src 'self'; img-src 'self'; font-src 'self'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'`, and on `/`, `/index.html` and `/index.nl.html` also `connect-src 'self'` | Static pages. The [landing page](landing-page.md) runs its scripts, registers the app's service worker, links the app's manifest and sends the [join request form](join-requests.md), all from or to the site. The [shared recipe page](share-links.md) uses only `style-src` and `img-src`: it has no script and no inline style |
 
 The client's `index.html` holds no inline script and no import map (`OverrideHtmlAssetPlaceholders` is `false` in `RSipe.Client.csproj`), so the app policy needs no hash that changes per build. The landing page holds no inline script or style either.
 
@@ -38,7 +38,7 @@ The client's `index.html` holds no inline script and no import map (`OverrideHtm
 
 - Under `/api`, an error becomes JSON ProblemDetails without exception details. Other paths answer with the bare status code and an empty body (a crash too, so its 500 keeps the headers), except `/r/{code}`, whose 404 and 429 answers are short HTML pages.
 - In Production, a request whose `Host` is not in `AllowedHosts` gets 400. The hosts are in [Architecture](../architecture.md#settings).
-- Kestrel sends no `Server` header and refuses request bodies over 1 MiB (1,048,576 bytes), with 413 problem details under `/api` ([the size budget](recipe-api.md#the-size-budget)). Apache has the same limit and answers its own HTML 413.
+- Kestrel sends no `Server` header and refuses request bodies over 1 MiB (1,048,576 bytes), with 413 problem details under `/api` ([the size budget](recipe-api.md#the-size-budget)). Apache has the same limit for a body that announces its size, and answers its own plain-text 413; a body without a size is limited by the app only.
 - `GET` or `HEAD /r/{code}`, the [shared recipe page](share-links.md#limits), needs no login either: it has limits per client of 120 pages and 20 unknown codes an hour, and every answer is `no-store`.
 - `POST /api/v1/client-errors` needs no login, so it has limits of its own: same-origin requests only, JSON only, 16 KB, and 5 reports a minute per client address, 20 in all. See [Client error reports](client-errors.md#what-the-endpoint-answers).
 

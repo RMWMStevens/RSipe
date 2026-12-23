@@ -345,6 +345,12 @@ html[data-look="ink"] .loading-thumb {
     cursor: pointer;
 }
 
+/* A link that looks like its neighbouring buttons gets their touch target. */
+a.link-button {
+    display: inline-flex;
+    align-items: center;
+}
+
 /* The space of a paragraph, under the servings stepper (Components/RecipeServings.razor). */
 .scaled-line {
     margin: 1em 0;
@@ -396,13 +402,13 @@ html[data-look="ink"] .loading-thumb {
     background: var(--danger-soft);
 }
 
-/* The Add button's menu (Components/RecipeAddMenu.razor) is anchored to the title line, not to its button: three buttons
-   sit at the right of Back, so a menu at the right edge of the button would leave a 320px screen. */
-.page-top:has(.add-wrap) {
+/* The Add and More menus (Components/RecipeAddMenu.razor, RecipeMoreMenu.razor) are anchored to the title line, not to
+   their buttons: buttons sit at the right of Back, so a menu at the right edge of one would leave a 320px screen. */
+.page-top:has(.more) {
     position: relative;
 }
 
-.more.add-wrap {
+.page-top .more {
     position: static;
 }
 

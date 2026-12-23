@@ -46,11 +46,13 @@
 }
 
 /*
- * With a timers bar, the page is a column as high as the window, so the bar sits at the bottom of a
- * short page, and stays at the bottom of the window on a long one, without covering content. Cooking
- * mode is a column as high as the window too (see "Cooking mode"). Other pages keep their normal layout.
+ * With a timers bar or a short message, the page is a column as high as the window, so they sit at the
+ * bottom of a short page. The bar stays at the bottom of the window on a long page, without covering
+ * content. Cooking mode is a column as high as the window too (see "Cooking mode"). Other pages keep
+ * their normal layout. How .app-main fills the column with a bar or a message is in navigation.css.
  */
 #app:has(.timer-bar),
+#app:has(.message),
 #app:has(.cook) {
     display: flex;
     flex-direction: column;
@@ -58,7 +60,6 @@
     min-height: 100dvh;
 }
 
-#app:has(.timer-bar) .app-main,
 #app:has(.cook) .app-main {
     flex: 1 0 auto;
     box-sizing: border-box;
@@ -346,6 +347,23 @@ html[data-look="ink"] .cook-nav .button {
 
 .cook-lines li:last-child {
     border-bottom: 0;
+}
+
+/* A swapped line: its star stands beside the label, and the line it replaced under both. */
+.cook-lines li:has(> .swap-star) {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    column-gap: 0.25rem;
+}
+
+.cook-lines li:has(> .swap-star) > .cook-line {
+    flex: 1;
+    min-width: 0;
+}
+
+.cook-lines li > .swap-was {
+    flex-basis: 100%;
 }
 
 .cook-line {

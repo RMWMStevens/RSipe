@@ -52,6 +52,12 @@ public sealed class Recipe
 
     public DateTime UpdatedAt { get; set; }
 
+    /// <summary>
+    /// When the author last changed what the recipe says. A publish and a save without a change move <see cref="UpdatedAt"/>
+    /// and leave this alone. Empty for a recipe not saved since the history existed: <see cref="UpdatedAt"/> then counts. UTC.
+    /// </summary>
+    public DateTime? ContentChangedAt { get; set; }
+
     /// <summary>Empty while the recipe is a draft.</summary>
     public DateTime? PublishedAt { get; set; }
 
@@ -59,7 +65,7 @@ public sealed class Recipe
     public int Version { get; set; }
 
     /// <summary>
-    /// Goes up by one when a photo or a contributed variation of the recipe changes: changes that leave <see cref="Version"/> alone,
+    /// Goes up by one when a photo or a contributed variation of the recipe changes, or a member saves a translation correction: changes that leave <see cref="Version"/> alone,
     /// so the editor's next save is not stale. A device compares it with its offline copy's, to tell the copy is old. Not a
     /// concurrency token.
     /// </summary>

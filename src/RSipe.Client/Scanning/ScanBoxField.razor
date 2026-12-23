@@ -9,13 +9,13 @@
 
 <div class="field scan-box">
     <div class="scan-box-actions">
-        <button type="button" class="button button-outline" aria-expanded="@(_open ? "true" : "false")" aria-controls="@PanelId" aria-disabled="@(Disabled ? "true" : null)" @ref="_toggle" @onclick="Toggle">
+        <button type="button" class="button button-outline" aria-expanded="@(_open ? "true" : "false")" aria-controls="@PanelId" aria-disabled="@(Disabled ? "true" : null)" aria-describedby="@OffNote" @ref="_toggle" @onclick="Toggle">
             @(_open ? Text["ScanBoxClose"] : Text["ScanBox"])
         </button>
         @if (Draft.SourceBarcode.Length > 0)
         {
             <span class="note">@Text["ScanBoxBarcode", Draft.SourceBarcode]</span>
-            <button type="button" class="button button-outline" aria-disabled="@(Disabled ? "true" : null)" @onclick="Remove">@Text["ScanBoxRemove"]</button>
+            <button type="button" class="button button-outline" aria-disabled="@(Disabled ? "true" : null)" aria-describedby="@OffNote" @onclick="Remove">@Text["ScanBoxRemove"]</button>
         }
     </div>
 
@@ -63,6 +63,10 @@
     /// <summary>True while the editor saves or sends a photo.</summary>
     [Parameter]
     public bool Disabled { get; set; }
+
+    /// <summary>The id of the page's note that says why the buttons are off; null when no note shows.</summary>
+    [Parameter]
+    public string? OffNote { get; set; }
 
     /// <summary>Raised after the scan changed the draft, so the page draws the new brand and name.</summary>
     [Parameter]

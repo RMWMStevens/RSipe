@@ -176,7 +176,8 @@ public sealed class SignInOrchestrator(
         await database.SaveChangesAsync(cancellationToken);
         logger.LogInformation("User {UserId} signed in with code {CodeId}, session {SessionId}", user.Id, latest.Id, session.Id);
         var invitations = await database.GroupMembers.CountAsync(row => row.UserId == user.Id && row.AcceptedAt == null, cancellationToken);
-        return VerifyOutcome.SignedIn(new Me(user.Id, user.DisplayName, user.Email, user.Role, invitations), session.Token);
+        var joinRequests = user.Role == UserRole.Admin ? await database.JoinRequests.CountAsync(cancellationToken) : 0;
+        return VerifyOutcome.SignedIn(new Me(user.Id, user.DisplayName, user.Email, user.Role, invitations, joinRequests), session.Token);
     }
 
     // Adds a new code, which replaces the older one, unless the address asked for one less than a

@@ -7,7 +7,7 @@
 
 @* The header's account button, on the right, while someone is signed in. While group invitations wait it shows their
    number, as the shopping button shows its recipes: the count kept on the device, then the one of the account's answer.
-   With Tab it is the bottom bar's "You" (TabBar.razor). *@
+   The admin's number also counts the waiting requests to join. With Tab it is the bottom bar's "You" (TabBar.razor). *@
 
 @if (Account.IsSignedIn)
 {
@@ -15,10 +15,10 @@
        aria-current="@(MainNavigation.ButtonMark(Path, "account", Tab))">
         <span class="tab-icon">
             <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="8" r="4" /><path d="M4 21c0-4.4 3.6-7 8-7s8 2.6 8 7" /></svg>
-            @if (Invitations.Count > 0)
+            @if (Invitations.Count + Account.JoinRequests > 0)
             {
-                @* The same badge as the shopping button's. The link's label holds the number for a screen reader. *@
-                <span class="icon-badge" aria-hidden="true">@Invitations.Count</span>
+                @* The same badge as the shopping button's. The link's label holds the numbers for a screen reader. *@
+                <span class="icon-badge" aria-hidden="true">@(Invitations.Count + Account.JoinRequests)</span>
             }
         </span>
         @if (Tab)
@@ -37,9 +37,23 @@
     // A control's name holds the word it shows, so someone who speaks to their phone can say it (WCAG 2.5.3).
     private string Label => Tab ? $"{Text["TabYou"]}: {AccountLabel}" : AccountLabel;
 
-    private string AccountLabel => Invitations.Count == 0
-        ? Text["YourAccount"]
-        : Text["YourAccountInvitations", Invitations.Count == 1 ? Text["GroupInvitationOne"].Value : Text["GroupInvitationMany", Invitations.Count].Value];
+    private string AccountLabel
+    {
+        get
+        {
+            var waiting = new List<string>(2);
+            if (Invitations.Count > 0)
+            {
+                waiting.Add(Invitations.Count == 1 ? Text["GroupInvitationOne"].Value : Text["GroupInvitationMany", Invitations.Count].Value);
+            }
+            if (Account.JoinRequests > 0)
+            {
+                waiting.Add(AccountText.JoinRequests(Text, Account.JoinRequests));
+            }
+
+            return waiting.Count == 0 ? Text["YourAccount"] : Text["YourAccountInvitations", string.Join(", ", waiting)];
+        }
+    }
 
     protected override void OnInitialized()
     {

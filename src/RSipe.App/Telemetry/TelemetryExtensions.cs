@@ -13,7 +13,7 @@ public static class TelemetryExtensions
 {
     /// <summary>
     /// The setting that turns the export on: the base URL of OpenObserve's OTLP API, for example
-    /// <c>http://127.0.0.1:5090/api/default</c>. The exporter adds <c>/v1/traces</c>, <c>/v1/logs</c>
+    /// <c>http://127.0.0.1:590/api/default</c>. The exporter adds <c>/v1/traces</c>, <c>/v1/logs</c>
     /// and <c>/v1/metrics</c>. Same name as OpenTelemetry's standard environment variable.
     /// </summary>
     public const string EndpointSetting = "OTEL_EXPORTER_OTLP_ENDPOINT";
@@ -37,13 +37,13 @@ public static class TelemetryExtensions
         if (string.IsNullOrWhiteSpace(endpoint))
             return builder;
 
-        // "localhost:5090/api/default" parses as a URL with the scheme "localhost", so the scheme is checked too.
+        // "localhost:590/api/default" parses as a URL with the scheme "localhost", so the scheme is checked too.
         if (!Uri.TryCreate(endpoint, UriKind.Absolute, out var baseUrl)
             || (baseUrl.Scheme != Uri.UriSchemeHttp && baseUrl.Scheme != Uri.UriSchemeHttps))
         {
             throw new InvalidOperationException(
                 $"The setting '{EndpointSetting}' is not an http or https URL: '{endpoint}'. " +
-                "Set it to OpenObserve's OTLP base URL, for example http://127.0.0.1:5090/api/default, or remove it.");
+                "Set it to OpenObserve's OTLP base URL, for example http://127.0.0.1:590/api/default, or remove it.");
         }
 
         builder.Services.AddOpenTelemetry()

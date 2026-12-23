@@ -227,7 +227,7 @@ test_refuses_an_empty_upload() {
 
 test_refuses_an_oversized_upload() {
     # The same script with a 1 KiB limit, installed in place of the real one.
-    sed 's/^readonly MAX_UPLOAD_BYTES=.*/readonly MAX_UPLOAD_BYTES=1024/' "$DEPLOY_SCRIPT" > "${work}/small-limit-deploy"
+    sed 's/^readonly MAX_RELEASE_BYTES=.*/readonly MAX_RELEASE_BYTES=1024/' "$DEPLOY_SCRIPT" > "${work}/small-limit-deploy"
     install -m 0755 "${work}/small-limit-deploy" "${server}/usr/local/bin/rsipe-com-deploy"
     head -c 2048 /dev/zero > "${work}/big-upload"
     deploy "deploy ${RELEASE_1}" "${work}/big-upload"
@@ -236,6 +236,25 @@ test_refuses_an_oversized_upload() {
     expect "the limit is named" contains "$out" "the upload is larger than 1024 bytes"
     expect "nothing unpacked" equals "$(releases)" ""
     expect "no upload left" equals "$(find "${home}/app" -maxdepth 1 \( -name upload.tar.gz -o -name staging \) -print)" ""
+}
+
+test_refuses_a_release_that_unpacks_over_the_limit() {
+    make_release good healthy
+    deploy "deploy ${RELEASE_1}" "${work}/good.tar.gz"
+    # 1 MiB of zeros packs to about 1 KiB, so only the unpacked size is over a 64 KiB limit.
+    make_release big healthy big
+    sed 's/^readonly MAX_RELEASE_BYTES=.*/readonly MAX_RELEASE_BYTES=65536/' "$DEPLOY_SCRIPT" > "${work}/small-limit-deploy"
+    install -m 0755 "${work}/small-limit-deploy" "${server}/usr/local/bin/rsipe-com-deploy"
+    : > "$log"
+    deploy "deploy ${RELEASE_2}" "${work}/big.tar.gz"
+
+    expect "exit code 1" equals "$code" 1
+    expect "the limit is named" contains "$out" "the release unpacks to more than 65536 bytes"
+    expect "the packed upload is under the limit" test "$(stat -c %s "${work}/big.tar.gz")" -lt 65536
+    expect "nothing ran" equals "$(calls)" ""
+    expect "the release before is still live" equals "$(live)" "$RELEASE_1"
+    expect "nothing of the big release is kept" equals "$(releases)" "$RELEASE_1"
+    expect "no staging folder or upload left" equals "$(leftovers)" ""
 }
 
 test_gives_up_on_an_upload_that_never_ends() {
@@ -323,9 +342,18 @@ test_setup_files_fit_the_script() {
         "$(grep '^Environment="ConnectionStrings__RSipe=' "$migrate_unit")" \
         "$(grep '^Environment="ConnectionStrings__RSipe=' "$app_unit")"
     expect "the bundle unpacks into the unit's private /tmp" grep -qxF 'Environment=DOTNET_BUNDLE_EXTRACT_BASE_DIR=/tmp' "$migrate_unit"
+    # The sandbox and the limits are the same, but for one line: the bundle makes no socket, so it
+    # keeps UMask=0077.
     while read -r line; do
         expect "the migrate unit has '${line}'" grep -qxF "$line" "$migrate_unit"
-    done < <(sed -n '/^NoNewPrivileges=/,/^UMask=/p' "$app_unit")
+    done < <(sed -n '/^NoNewPrivileges=/,/^UMask=/p' "$app_unit" | grep -vE '^(#|UMask=)' \
+        && grep -E '^(MemoryMax|MemorySwapMax|CPUQuota|TasksMax)=' "$app_unit")
+    expect "the app unit has all four limits" equals \
+        "$(grep -cE '^(MemoryMax|MemorySwapMax|CPUQuota|TasksMax)=' "$app_unit")" 4
+    expect "the app unit lets the group use the socket" grep -qxF 'UMask=0007' "$app_unit"
+    expect "the migrate unit keeps the group out" grep -qxF 'UMask=0077' "$migrate_unit"
+    expect "the script checks the health on the app's socket" grep -qxF \
+        'Environment=ASPNETCORE_URLS=http://unix:/run/rsipe-com/app.sock' "$app_unit"
     expect "sudoers allows the migration" grep -qxF '__USER__ ALL=(root) NOPASSWD: /usr/bin/systemctl start rsipe-com-migrate' "$sudoers"
     expect "sudoers allows the restart" grep -qxF '__USER__ ALL=(root) NOPASSWD: /usr/bin/systemctl restart rsipe-com' "$sudoers"
     expect "sudoers allows nothing else" equals "$(grep -c '^__USER__' "$sudoers")" 2
@@ -348,6 +376,7 @@ run_test test_refuses_a_release_without_app_or_bundle
 run_test test_refuses_an_existing_release
 run_test test_refuses_an_empty_upload
 run_test test_refuses_an_oversized_upload
+run_test test_refuses_a_release_that_unpacks_over_the_limit
 run_test test_gives_up_on_an_upload_that_never_ends
 run_test test_refuses_an_upload_that_is_cut_off
 run_test test_refuses_without_data_folder

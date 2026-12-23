@@ -137,13 +137,13 @@ public sealed class RecipeCopies(
     }
 
     /// <summary>
-    /// Which member's copies these are (<see cref="RecipeCopyStore.Epoch"/>): read before a save or publish is sent, for
+    /// Which member's copies these are (<see cref="RecipeCopyStore.Epoch"/>): read before a save, publish or restore is sent, for
     /// <see cref="RefreshAsync(RecipeDetails, int)"/>.
     /// </summary>
     public int Epoch => store.Epoch;
 
     /// <summary>
-    /// After a save or publish: keeps the server's answer as the copy at once, so a connection that drops now leaves the saved
+    /// After a save, publish or restore: keeps the server's answer as the copy at once, so a connection that drops now leaves the saved
     /// version on the device, then fetches as <see cref="RefreshAsync(int)"/> does. Does nothing after a sign-out since <paramref name="epoch"/>.
     /// </summary>
     public async Task RefreshAsync(RecipeDetails saved, int epoch)

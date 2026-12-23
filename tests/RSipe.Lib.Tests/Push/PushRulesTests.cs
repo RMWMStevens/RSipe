@@ -50,7 +50,7 @@ public sealed class PushRulesTests
     [InlineData(null, true, null)]
     [InlineData(1200, false, null)]
     [InlineData(1200, true, null)]
-    public void ADevice_NeedsTheReminderOrTheInvitationNotices(int? minutes, bool invites, string? problem) =>
+    public void ADevice_NeedsTheReminderOrNotices(int? minutes, bool invites, string? problem) =>
         Assert.Equal(problem, PushRules.Problem(new PushSubscriptionRequest("https://fcm.googleapis.com/fcm/send/abc", Key, Secret, minutes, "nl", invites)));
 
     [Fact]

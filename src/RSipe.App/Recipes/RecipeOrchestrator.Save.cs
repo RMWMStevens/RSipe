@@ -1,5 +1,6 @@
 using System.Text.Json;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.EntityFrameworkCore.Storage;
 using RSipe.App.Hosting;
 using RSipe.DAL.Entities;
 using RSipe.Lib;
@@ -42,7 +43,7 @@ public sealed partial class RecipeOrchestrator
 
         save = RemovedWords.Rewrite(save, swaps, lines.Select(line => line.Ingredient));
         var now = clock.GetUtcNow().UtcDateTime;
-        var recipe = new Recipe { AuthorId = me, CreatedAt = now, UpdatedAt = now, Version = 1, CreateKey = save.CreateKey };
+        var recipe = new Recipe { AuthorId = me, CreatedAt = now, UpdatedAt = now, ContentChangedAt = now, Version = 1, CreateKey = save.CreateKey };
         Apply(recipe, save, lines, targets);
         await MoveMisfiledNamesAsync(0, recipe.Language, lines, targets, cancellationToken);
         database.Recipes.Add(recipe);
@@ -75,6 +76,15 @@ public sealed partial class RecipeOrchestrator
                 : RecipeResult.Of(RecipeOutcome.Stale);
         }
 
+        return await WriteAsync(recipe, save, me, admin, keepNow: false, transaction, cancellationToken);
+    }
+
+    // Checks a save, writes it onto the loaded recipe and commits. A restore goes through here too: it keeps the recipe
+    // as it is now even within the pause of RecipeOrchestrator.History.cs.
+    private async Task<RecipeResult> WriteAsync(
+        Recipe recipe, RecipeSave save, int me, bool admin, bool keepNow, IDbContextTransaction transaction, CancellationToken cancellationToken)
+    {
+        var id = recipe.Id;
         // A save from before variations existed has no list: it would drop the variations the recipe has.
         if (save.Variations is null && recipe.Variations.Count > 0)
             return RecipeResult.Broken([new RuleError("variations", RecipeRule.Required)]);
@@ -97,6 +107,18 @@ public sealed partial class RecipeOrchestrator
             var uncovered = CheckCoverage(save, lines.Select(line => line.Ingredient), targets.Select(row => row.Select(target => target?.Ingredient)));
             if (uncovered.Count > 0)
                 return RecipeResult.Broken(uncovered);
+        }
+
+        var now = clock.GetUtcNow().UtcDateTime;
+        recipe.ContentChangedAt ??= recipe.UpdatedAt;
+        if (!Holds(recipe, save, lines, targets))
+        {
+            // Read from the recipe before the save replaces what it says.
+            if (keepNow || now - recipe.ContentChangedAt >= RevisionPause)
+            {
+                await KeepRevisionAsync(recipe, recipe.ContentChangedAt.Value, cancellationToken);
+            }
+            recipe.ContentChangedAt = now;
         }
 
         var renamed = recipe.Name != save.Name.Trim();
@@ -122,7 +144,7 @@ public sealed partial class RecipeOrchestrator
             database.RecipePhotos.Remove(boxPhoto);
         }
         recipe.Version++;
-        recipe.UpdatedAt = clock.GetUtcNow().UtcDateTime;
+        recipe.UpdatedAt = now;
         recipe.TranslationTriedAt = null;
         ContributionRefresh.Run(recipe.Contributions, lines, save.Steps, recipe.UpdatedAt);
         if (!await TrySaveAsync(cancellationToken))
@@ -159,6 +181,8 @@ public sealed partial class RecipeOrchestrator
 
             var now = clock.GetUtcNow().UtcDateTime;
             recipe.PublishedAt = now;
+            // A publish changes nothing the recipe says, so it does not restart the pause of the history.
+            recipe.ContentChangedAt ??= recipe.UpdatedAt;
             recipe.UpdatedAt = now;
             recipe.Version++;
             recipe.TranslationTriedAt = null;
@@ -183,20 +207,25 @@ public sealed partial class RecipeOrchestrator
         return RecipeOutcome.Ok;
     }
 
-    // Whether saving this body would leave the stored recipe as it is. It writes nothing: the body is copied onto a
-    // throwaway recipe that the database never sees.
+    // Whether saving this body would leave the stored recipe as it is.
     private async Task<bool> HoldsAsync(Recipe stored, RecipeSave save, int me, CancellationToken cancellationToken)
     {
         var (lines, targets, lineErrors, swaps) = await ResolveAsync(save, save.Language ?? stored.Language, me, cancellationToken);
         if (lineErrors.Count > 0)
             return false;
 
-        var used = lines.Concat(targets.SelectMany(row => row).OfType<RecipeIngredient>()).ToList();
+        var used = lines.Concat(targets.SelectMany(row => row).OfType<RecipeIngredient>()).Select(line => line.Ingredient);
+        return Holds(stored, RemovedWords.Rewrite(save, swaps, used), lines, targets);
+    }
+
+    // The same for a save whose lines are resolved. It writes nothing: the body is copied onto a throwaway recipe that
+    // the database never sees.
+    private static bool Holds(Recipe stored, RecipeSave save, List<RecipeIngredient> lines, List<List<RecipeIngredient?>> targets)
+    {
         // A name the catalogue doesn't know yet was never saved.
-        if (used.Exists(line => line.Ingredient.Id == 0))
+        if (lines.Concat(targets.SelectMany(row => row).OfType<RecipeIngredient>()).Any(line => line.Ingredient.Id == 0))
             return false;
 
-        save = RemovedWords.Rewrite(save, swaps, used.Select(line => line.Ingredient));
         var copy = new Recipe { Language = stored.Language, SourceBarcode = stored.SourceBarcode, Seasons = stored.Seasons, Version = stored.Version };
         Apply(copy, save, lines, targets);
         foreach (var line in copy.Ingredients)

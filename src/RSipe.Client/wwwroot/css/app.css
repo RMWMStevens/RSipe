@@ -1,5 +1,6 @@
 /*
- * Every palette colour of the app, in one place: the rules below use these variables, not their own values.
+ * Every palette colour of the app, in one place: the rules below use these variables, not their own values,
+ * except the Ink notices, which set --fill and --on-accent themselves.
  * Two looks, Calm and Ink, each with a dark and a light palette and a choice of accent colours. js/app.js
  * sets data-look, data-theme and data-accent on <html> before the first paint; data-accent is absent for
  * the look's own accent (blue in Calm, yellow in Ink).
@@ -415,7 +416,8 @@ a {
 }
 
 a:focus-visible,
-button:focus-visible {
+button:focus-visible,
+summary:focus-visible {
     outline: 3px solid var(--focus);
     outline-offset: 3px;
 }
@@ -453,6 +455,7 @@ button,
 .pin-card,
 .recipe-card,
 .round-button,
+.link-button,
 .more-row,
 .app-title,
 .account-button,
@@ -582,6 +585,24 @@ button,
 @media screen and (min-width: 74.0625rem) {
     .banner-install .notice-close {
         margin-right: -0.5rem;
+    }
+}
+
+/*
+ * In Ink and yellow the notices are blue with white text in both themes, not the look's own fill: the update
+ * banner (with its "updating" and "updated" bars), the install banner and the import notice (.notice-accent,
+ * css/editor-fields-and-notices.css). Calm keeps the palette's fill. The variables are set on the notice
+ * itself, so its text, focus rings and buttons follow. For the screen only: on paper the print palette of
+ * css/print.css wins. NoticeStyleTests checks the values, their contrast and the screen scope.
+ */
+@media screen {
+    html[data-look="ink"] :is(.banner-update, .banner-install, .notice-accent) {
+        --fill: #2f6bde;
+        --on-accent: #ffffff;
+    }
+
+    html[data-look="ink"][data-theme="light"] :is(.banner-update, .banner-install, .notice-accent) {
+        --fill: #1b5cc8;
     }
 }
 

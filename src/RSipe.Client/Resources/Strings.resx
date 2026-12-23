@@ -304,7 +304,10 @@
     <value>Send code</value>
   </data>
   <data name="NoInviteYet" xml:space="preserve">
-    <value>No invite yet? Ask the person who runs RSipe for your family to invite you.</value>
+    <value>No invite yet?</value>
+  </data>
+  <data name="AskToJoin" xml:space="preserve">
+    <value>Ask to join</value>
   </data>
   <data name="EmailInvalid" xml:space="preserve">
     <value>Enter an email address, such as name@example.com.</value>
@@ -418,7 +421,7 @@
     <value>Delete your account</value>
   </data>
   <data name="DeleteAccountText" xml:space="preserve">
-    <value>This removes your name and email address from RSipe and signs you out everywhere. Your published recipes and the variations you added stay, with "former member" as the author. Your drafts, food rules, pins, notes, week plan, the record of recipes you opened and your group memberships are deleted.</value>
+    <value>This removes your name and email address from RSipe and signs you out everywhere. Your published recipes and the variations you added stay, with "former member" as the author. Your drafts, food rules, pins, notes, week plan, the record of recipes you opened, the older versions of your recipes and your group memberships are deleted.</value>
   </data>
   <data name="DeleteAccountLink" xml:space="preserve">
     <value>Delete my account</value>
@@ -443,6 +446,9 @@
   </data>
   <data name="DeleteFactNotes" xml:space="preserve">
     <value>Your notes on recipes are deleted.</value>
+  </data>
+  <data name="DeleteFactTranslations" xml:space="preserve">
+    <value>Translations you improved stay, without your name.</value>
   </data>
   <data name="DeleteFactGroups" xml:space="preserve">
     <value>You leave all your groups. A group with no one else in it is deleted.</value>
@@ -478,7 +484,7 @@
     <value>Send invite</value>
   </data>
   <data name="InviteHelp" xml:space="preserve">
-    <value>The person gets an email with a link to RSipe, and signs in with this address. Codes and invites share a limit of 10 emails a day.</value>
+    <value>The person gets an email with a link to RSipe, and signs in with this address. Codes, invites and lists of join requests share a limit of 10 emails a day.</value>
   </data>
   <data name="InviteNameInvalid" xml:space="preserve">
     <value>Enter a name of 1 to 80 characters.</value>
@@ -493,7 +499,7 @@
     <value>The email could not be sent. The invite is in the list: send it again later.</value>
   </data>
   <data name="MailLimit" xml:space="preserve">
-    <value>Codes and invites reached today's limit of 10 emails.</value>
+    <value>Codes, invites and lists of join requests reached today's limit of 10 emails.</value>
   </data>
   <data name="OpenInvitesTitle" xml:space="preserve">
     <value>Invited, not signed in yet</value>
@@ -1171,10 +1177,10 @@
     <value>Makes</value>
   </data>
   <data name="Fewer" xml:space="preserve">
-    <value>Fewer</value>
+    <value>Fewer {0}</value>
   </data>
   <data name="More" xml:space="preserve">
-    <value>More</value>
+    <value>More {0}</value>
   </data>
   <data name="ServingsAmount" xml:space="preserve">
     <value>Number of {0}</value>
@@ -1445,6 +1451,12 @@
   </data>
   <data name="StepLabel" xml:space="preserve">
     <value>Step {0}</value>
+  </data>
+  <data name="Named" xml:space="preserve">
+    <value>{0}: {1}</value>
+  </data>
+  <data name="Numbered" xml:space="preserve">
+    <value>{0} ({1})</value>
   </data>
   <data name="MinutesField" xml:space="preserve">
     <value>Minutes</value>
@@ -1911,6 +1923,12 @@
   <data name="ShoppingOpen" xml:space="preserve">
     <value>Open the list</value>
   </data>
+  <data name="Open" xml:space="preserve">
+    <value>Open</value>
+  </data>
+  <data name="Undo" xml:space="preserve">
+    <value>Undo</value>
+  </data>
   <data name="ShoppingTitle" xml:space="preserve">
     <value>Shopping list</value>
   </data>
@@ -2054,6 +2072,48 @@
   </data>
   <data name="ShowTranslation" xml:space="preserve">
     <value>Show translation</value>
+  </data>
+  <data name="Improve" xml:space="preserve">
+    <value>Improve</value>
+  </data>
+  <data name="TranslationTitle" xml:space="preserve">
+    <value>Translation</value>
+  </data>
+  <data name="TranslationDirection" xml:space="preserve">
+    <value>{0} to {1}. What you change shows to everyone at once, with your name.</value>
+  </data>
+  <data name="TranslationKeepNames" xml:space="preserve">
+    <value>Keep the ingredient names as they are.</value>
+  </data>
+  <data name="TranslationImprovedBy" xml:space="preserve">
+    <value>Improved by {0}</value>
+  </data>
+  <data name="TranslationUseMachine" xml:space="preserve">
+    <value>Use the machine's text</value>
+  </data>
+  <data name="TranslationImprovedByOne" xml:space="preserve">
+    <value>improved by {0}</value>
+  </data>
+  <data name="TranslationImprovedByTwo" xml:space="preserve">
+    <value>improved by {0} and {1}</value>
+  </data>
+  <data name="TranslationImprovedByOneMore" xml:space="preserve">
+    <value>improved by {0}, {1} and 1 other</value>
+  </data>
+  <data name="TranslationImprovedByMore" xml:space="preserve">
+    <value>improved by {0}, {1} and {2} others</value>
+  </data>
+  <data name="TranslationNone" xml:space="preserve">
+    <value>There is no translation in this language.</value>
+  </data>
+  <data name="TranslationChanged" xml:space="preserve">
+    <value>The translation changed since you opened this page. What you typed for a text that is still the same stays.</value>
+  </data>
+  <data name="TranslationLoadFailed" xml:space="preserve">
+    <value>Couldn't load the newest version. What you typed is still here.</value>
+  </data>
+  <data name="TooManyCorrections" xml:space="preserve">
+    <value>You saved many corrections today.</value>
   </data>
   <data name="PageTitleCooking" xml:space="preserve">
     <value>Cooking mode</value>
@@ -2261,5 +2321,164 @@
   </data>
   <data name="InviteNoticeOffFailed" xml:space="preserve">
     <value>The setting could not be turned off. Try again.</value>
+  </data>
+  <data name="History" xml:space="preserve">
+    <value>History</value>
+  </data>
+  <data name="HistorySetting" xml:space="preserve">
+    <value>Show recipe history</value>
+  </data>
+  <data name="DeleteFactHistory" xml:space="preserve">
+    <value>The older versions of your recipes are deleted, also of the published ones.</value>
+  </data>
+  <data name="HistoryVersionGone" xml:space="preserve">
+    <value>This version is no longer kept.</value>
+  </data>
+  <data name="HistorySettingHelp" xml:space="preserve">
+    <value>Your own recipes then have History in their More menu. The newest 20 versions of a recipe are kept, also with this off.</value>
+  </data>
+  <data name="HistoryIntro" xml:space="preserve">
+    <value>Each row is the recipe as it was after an afternoon or evening of editing.</value>
+  </data>
+  <data name="HistoryEmpty" xml:space="preserve">
+    <value>No older versions yet. One is added when you edit the recipe again, a few hours after the last time.</value>
+  </data>
+  <data name="HistoryVersionOf" xml:space="preserve">
+    <value>Version of {0}</value>
+  </data>
+  <data name="HistoryDiffers" xml:space="preserve">
+    <value>Different from now: {0}</value>
+  </data>
+  <data name="HistorySame" xml:space="preserve">
+    <value>Same as now</value>
+  </data>
+  <data name="HistoryDiffersNow" xml:space="preserve">
+    <value>(different now)</value>
+  </data>
+  <data name="HistoryRestore" xml:space="preserve">
+    <value>Restore</value>
+  </data>
+  <data name="HistoryRestored" xml:space="preserve">
+    <value>Restored the version of {0}. The one before it is in History.</value>
+  </data>
+  <data name="HistoryRestoreStale" xml:space="preserve">
+    <value>The recipe changed in the meantime. Check the version and tap Restore again.</value>
+  </data>
+  <data name="HistoryRestoreRefused" xml:space="preserve">
+    <value>This version can't be restored.</value>
+  </data>
+  <data name="HistoryRestoreFailed" xml:space="preserve">
+    <value>Restoring didn't work. Try again.</value>
+  </data>
+  <data name="DiffName" xml:space="preserve">
+    <value>name</value>
+  </data>
+  <data name="DiffDescription" xml:space="preserve">
+    <value>description</value>
+  </data>
+  <data name="DiffTypes" xml:space="preserve">
+    <value>type</value>
+  </data>
+  <data name="DiffSeasons" xml:space="preserve">
+    <value>season</value>
+  </data>
+  <data name="DiffYield" xml:space="preserve">
+    <value>servings</value>
+  </data>
+  <data name="DiffReadyIn" xml:space="preserve">
+    <value>ready-in time</value>
+  </data>
+  <data name="DiffLayout" xml:space="preserve">
+    <value>layout of the steps</value>
+  </data>
+  <data name="DiffLanguage" xml:space="preserve">
+    <value>language</value>
+  </data>
+  <data name="DiffSource" xml:space="preserve">
+    <value>source</value>
+  </data>
+  <data name="DiffIngredients" xml:space="preserve">
+    <value>{0} ingredients</value>
+  </data>
+  <data name="DiffIngredientsOne" xml:space="preserve">
+    <value>1 ingredient</value>
+  </data>
+  <data name="DiffSteps" xml:space="preserve">
+    <value>{0} steps</value>
+  </data>
+  <data name="DiffStepsOne" xml:space="preserve">
+    <value>1 step</value>
+  </data>
+  <data name="DiffVariations" xml:space="preserve">
+    <value>{0} variations</value>
+  </data>
+  <data name="DiffVariationsOne" xml:space="preserve">
+    <value>1 variation</value>
+  </data>
+  <data name="DiffIngredientOrder" xml:space="preserve">
+    <value>order of the ingredients</value>
+  </data>
+  <data name="DiffStepOrder" xml:space="preserve">
+    <value>order of the steps</value>
+  </data>
+  <data name="VersionStepAfter" xml:space="preserve">
+    <value>after step {0}</value>
+  </data>
+  <data name="VersionStepFirst" xml:space="preserve">
+    <value>before step 1</value>
+  </data>
+  <data name="JoinRequestOne" xml:space="preserve">
+    <value>1 request</value>
+  </data>
+  <data name="JoinRequestMany" xml:space="preserve">
+    <value>{0} requests</value>
+  </data>
+  <data name="RequestsTitle" xml:space="preserve">
+    <value>Requests</value>
+  </data>
+  <data name="RequestMember" xml:space="preserve">
+    <value>Already a member</value>
+  </data>
+  <data name="RequestMemberText" xml:space="preserve">
+    <value>This address can sign in already.</value>
+  </data>
+  <data name="RequestInvited" xml:space="preserve">
+    <value>Already invited</value>
+  </data>
+  <data name="AskedOn" xml:space="preserve">
+    <value>asked {0}</value>
+  </data>
+  <data name="ApproveRequest" xml:space="preserve">
+    <value>Approve</value>
+  </data>
+  <data name="ApproveRequestLabel" xml:space="preserve">
+    <value>Approve: {0}</value>
+  </data>
+  <data name="DeclineRequest" xml:space="preserve">
+    <value>Decline</value>
+  </data>
+  <data name="DeclineRequestLabel" xml:space="preserve">
+    <value>Decline: {0}</value>
+  </data>
+  <data name="DeleteRequestLabel" xml:space="preserve">
+    <value>Delete: {0}</value>
+  </data>
+  <data name="RequestsHelp" xml:space="preserve">
+    <value>Approve sends the invite by email. Decline deletes the request, without an email.</value>
+  </data>
+  <data name="RequestDeleted" xml:space="preserve">
+    <value>Request deleted.</value>
+  </data>
+  <data name="JoinNoticeTitle" xml:space="preserve">
+    <value>Join requests</value>
+  </data>
+  <data name="JoinNoticeHelp" xml:space="preserve">
+    <value>A notification on this device when someone asks to join RSipe.</value>
+  </data>
+  <data name="JoinNoticeIsOn" xml:space="preserve">
+    <value>Notifications about join requests are on for this device.</value>
+  </data>
+  <data name="JoinNoticeIsOff" xml:space="preserve">
+    <value>Notifications about join requests are off for this device.</value>
   </data>
 </root>

@@ -112,11 +112,6 @@
     overflow-wrap: anywhere;
 }
 
-/* Blazor drops the space between the name and the badge, so the badge has its own gap (as the pinned mark has). */
-.recipe-head .badge-draft {
-    margin-left: 0.5rem;
-}
-
 /* The head's gap is the only space around the "Only you see this draft" line: a flex item's own margins would add to it. */
 .recipe-head > .note {
     margin: 0;
@@ -408,6 +403,7 @@ a.more-row:hover {
 /* The values with the (i) beside them: the (i) opens the note and the source (Components/NutritionBlock.razor). */
 .nutrition-facts-row {
     display: flex;
+    flex-wrap: wrap;
     align-items: flex-start;
     justify-content: space-between;
     gap: 0.5rem;

@@ -21,9 +21,14 @@ public sealed class LandingStyleTests(AppFactory factory) : IClassFixture<AppFac
             pairs.Add(dark, "text", "panel");
             pairs.Add(dark, "text", "selected");
             pairs.Add(dark, "muted", "bg");
+            pairs.Add(dark, "muted", "panel");
+            pairs.Add(dark, "error", "panel");
+            pairs.Add(dark, "error", "bg");
             pairs.Add(dark, "accent", "bg");
             pairs.Add(dark, "accent", "panel");
             pairs.Add(dark, "accent", "selected");
+            pairs.Add(dark, "brand", "bg");
+            pairs.Add(dark, "brand", "panel");
             pairs.Add(dark, "accent-hover", "bg");
             pairs.Add(dark, "on-fill", "fill");
             pairs.Add(dark, "on-fill", "fill-hover");
@@ -41,6 +46,15 @@ public sealed class LandingStyleTests(AppFactory factory) : IClassFixture<AppFac
         var ratio = ThemeTests.Contrast(ThemeTests.Rgb(palette[foreground]), ThemeTests.Rgb(palette[background]));
 
         Assert.True(ratio >= 4.5, Invariant($"--{foreground} on --{background}, dark {dark}: {ratio:0.00}:1, needs 4.5:1"));
+    }
+
+    // The name next to the logo is blue: --brand, whose contrast the pairs above check.
+    [Fact]
+    public async Task Name_NextToTheLogo_UsesTheBrand()
+    {
+        var css = await StylesheetAsync();
+
+        Assert.Matches(@"(?m)^header h1 \{\s*color: var\(--brand\);", css);
     }
 
     [Fact]

@@ -11,6 +11,7 @@ Every member sees every published recipe, and only its author changes it. The ru
 | The list | Without `by`, every published recipe and the caller's own drafts (an app version cached on a phone asks this). `by=home`: the caller's own recipes, the ones they pinned or added and the published ones of members who share a [group](groups.md#the-lists) with the caller. `by=others`: the published recipes of members who share none | `RecipeApiTests.List_ShowsPublishedRecipesAndOwnDraftsNewestFirst`, `SearchFilterApiTests` |
 | A recipe | Any published recipe; someone else's draft is 404 | `Get_PublishedRecipe_OthersSeeItButNotAsTheirs`, `Get_SomeoneElsesDraft_Returns404` |
 | Save, publish, delete | Only the author: 403 for a published recipe of someone else, 404 for their draft. The admin may also delete a published one | `OtherUser_CantSavePublishOrDeletePublishedRecipe`, `OtherUser_SomeoneElsesDraft_GetsNotFoundForEveryChange`, `Delete_TheAdmin_RemovesAnotherMembersPublishedRecipe_ButNotTheirDraft` |
+| History and restore | Only the author: 403 for a published recipe of someone else, 404 for their draft, the admin too ([Recipe history](recipe-history.md#calls)) | `RecipeHistoryRestoreTests.OnlyTheAuthor_ReadsAndRestores` |
 | The catalogue | Ingredients with checked labels (the seed list counts as checked), the ingredients of any published recipe (also those a [contributed variation](contributed-variations.md#rules) brings in), and those of the caller's own recipes. A new ingredient typed in someone else's draft is hidden until a published recipe uses it, and a deleted draft takes it out of sight again. A new name that matches a hidden ingredient reuses its row: only the name is shared, never the draft. A save that names a hidden ingredient by id gets `UnknownValue`, the same as an id that does not exist | `Ingredients_NewOneInADraft_IsHiddenFromOthersUntilAPublishedRecipeUsesIt`, `Create_HiddenIngredientId_Returns400ForOthersButNotForTheAuthor` |
 | Search engines | `noindex` on every path except `/` ([Security headers](security-headers.md)) | `LandingPageTests.OtherPath_HasNoIndex` |
 
@@ -29,6 +30,7 @@ erDiagram
     Recipes ||--o{ Steps : has
     Recipes ||--o{ RecipePhotos : "has at most two"
     Recipes ||--o| RecipeOrigins : "is a copy"
+    Recipes ||--o{ RecipeRevisions : "has older versions"
     Ingredients ||--o{ RecipeIngredients : "is used in"
     Users {
         int Id
@@ -55,9 +57,10 @@ erDiagram
         int OlderViews "views older than 12 months"
         datetime CreatedAt
         datetime UpdatedAt
+        datetime ContentChangedAt "last change of what the recipe says; empty: UpdatedAt counts"
         datetime PublishedAt "empty: draft"
         int Version "concurrency token"
-        int ContentStamp "photo and contributed variation changes"
+        int ContentStamp "photo, contributed variation and translation correction changes"
         string Language "nl or en; empty: not set yet"
     }
     RecipeIngredients {

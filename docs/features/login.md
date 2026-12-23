@@ -76,7 +76,7 @@ sequenceDiagram
 |---|---|---|
 | Per address: a new code at most once a minute, and 5 a day | `SignInCodes`, by the address hash, so it holds for every address and survives a restart | 429 with `Retry-After` |
 | Per client address: 6 code requests in 24 hours and 30 sign-in tries an hour | Memory (`RequestLimits` in `Hosting/`, a sliding window); a restart empties it | 429 with `Retry-After` |
-| The whole app: 10 mails in any 24 hours, codes and invites together. Codes stop at 8 mails, and at 6 for an address that asked 2 or more codes in 24 hours. Invites stop at 10 | `SentMails`, without addresses | 429 with `Retry-After`, checked before the member is looked up |
+| The whole app: 10 mails in any 24 hours, codes, invites and [join request lists](join-requests.md#telling-the-admin) together. Codes stop at 8 mails, and at 6 for an address that asked 2 or more codes in 24 hours. Invites stop at 10, lists at 5 | `SentMails`, without addresses | 429 with `Retry-After`, checked before the member is looked up |
 
 Migadu allows 20 mails a day for all of Roel's domains together, so RSipe keeps half. Codes stop earlier (`MailBudget`), so requests from outside can't use up the mails for invites, or one address the mails of the others. The client address is what Apache passes on: the server-wide `cloudflare-remoteip` setting makes Apache take the visitor's address from `CF-Connecting-IP`, Apache adds it to `X-Forwarded-For`, and the app uses the last entry ([go-live step 4](#go-live-steps)). An IPv6 address counts by its /64 network, because one connection usually gets a whole /64. `SignInOrchestrator` checks the limits, in the order of the table's last column: the client address, the app's mails, then the address.
 
@@ -84,7 +84,7 @@ Migadu allows 20 mails a day for all of Roel's domains together, so RSipe keeps 
 
 ## Deny by default
 
-Every `/api` endpoint group carries `RequireMemberFilter` (401 without a member), except health, `POST /api/v1/auth/code`, `GET /api/v1/auth/code/{id}`, `POST /api/v1/auth/verify` and `POST /api/v1/client-errors` (see [Client error reports](client-errors.md#what-the-endpoint-answers)), and the Development sign-in in Development and Testing. The People group, the admin's ingredient calls and the swaps' changing calls also carry `RequireAdminFilter` (403 for a member). `SessionTests` calls every mapped `/api` endpoint without a session and expects 401 for all others, so a new endpoint without the filter fails the test. How calls from other sites are stopped (the cookie, JSON only, no CORS) is in [Security headers](security-headers.md#calls-from-other-sites).
+Every `/api` endpoint group carries `RequireMemberFilter` (401 without a member), except health, `POST /api/v1/auth/code`, `GET /api/v1/auth/code/{id}`, `POST /api/v1/auth/verify`, `POST /api/v1/join-requests` ([join requests](join-requests.md#the-call)) and `POST /api/v1/client-errors` (see [Client error reports](client-errors.md#what-the-endpoint-answers)), and the Development sign-in in Development and Testing. The People group, the admin's ingredient calls and the swaps' changing calls also carry `RequireAdminFilter` (403 for a member). `SessionTests` calls every mapped `/api` endpoint without a session and expects 401 for all others, so a new endpoint without the filter fails the test. How calls from other sites are stopped (the cookie, JSON only, no CORS) is in [Security headers](security-headers.md#calls-from-other-sites).
 
 ## API
 
@@ -92,12 +92,13 @@ Every `/api` endpoint group carries `RequireMemberFilter` (401 without a member)
 |---|---|
 | `POST /api/v1/auth/code` `{email, language}` | 202 with `{id}`, a random request id, for every address. 400 for no address, 429 over a limit |
 | `GET /api/v1/auth/code/{id}` | 200 with `{failed}`: true only when the mail of that request failed in the last 10 minutes. Open to anyone |
-| `POST /api/v1/auth/verify` `{email, code, language}` | 200 with `{id, name, email, role, invitations}` and the cookie; 400 with the reason and the tries left |
+| `POST /api/v1/auth/verify` `{email, code, language}` | 200 with `{id, name, email, role, invitations, joinRequests}` and the cookie; 400 with the reason and the tries left |
 | `POST /api/v1/auth/sign-out` | 204; ends this session |
 | `POST /api/v1/auth/sign-out-everywhere` | 204; ends all sessions of the member |
-| `GET /api/v1/me` | 200 with `{id, name, email, role, invitations}` |
+| `GET /api/v1/me` | 200 with `{id, name, email, role, invitations, joinRequests}` |
 | `DELETE /api/v1/me` | 204; [leaving](accounts.md#leaving) |
-| `GET /api/v1/people` | Admin: the members, and the invites nobody signed in with yet |
+| `GET /api/v1/people` | Admin: the members, the invites nobody signed in with yet, and the [join requests](join-requests.md#the-admins-answer) |
+| `POST /api/v1/people/requests/{id}/approve`, `DELETE /api/v1/people/requests/{id}` | Admin: answers a [join request](join-requests.md#the-admins-answer) |
 | `POST /api/v1/people/invites` `{name, email, language}` | Admin: 201 with the invite, after the mail went out. 409 for a member's address or an open invite's; 429 when the day's mails are used up; 503 when the mail failed (the invite stays) |
 | `POST /api/v1/people/invites/{id}/send` | Admin: mails the invite again |
 | `DELETE /api/v1/people/invites/{id}` | Admin: withdraws the invite by deleting it, so its address gets no code from it and the name and address of someone who never joined are gone |

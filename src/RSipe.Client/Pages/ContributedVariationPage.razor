@@ -39,7 +39,7 @@
 }
 else
 {
-    <p class="note">@Text["ContributedFor", _recipeName]</p>
+    <p class="note"><NameInSentence Sentence="@Text["ContributedFor", NameInSentence.Mark]" Name="@_recipeName" Lang="@RecipeText.NameLang(_recipeName, _originalName, _recipeLanguage)" /></p>
     <EditorNotices IsStale="_stale" Message="@_message" OnReload="LoadAsync" />
     <LanguageChoice Name="variation-language" ForVariation="true" Value="@_draft.Draft.Language" ValueChanged="code => _draft.Draft.Language = code ?? _draft.Draft.Language" />
 
@@ -71,7 +71,7 @@ else
 
     <VariationsEditor @ref="_variations" Draft="_draft.Draft" Catalogue="_catalogue" Errors="_errors" Single="true" OnChanged="VariationChanged" />
     @* "Give the variation a change or a step" shows once, under the changes: the steps' part leaves it out. *@
-    <VariationSteps Draft="_draft.Draft" Variation="_draft.Variation" Index="0" Errors="StepErrors" OnChanged="VariationChanged" />
+    <VariationSteps Draft="_draft.Draft" Variation="_draft.Variation" Index="0" Errors="StepErrors" OnChanged="VariationChanged" Language="@_recipeLanguage" />
 
     <MissingIngredients Missing="@_draft.Draft.MissingNames(_draft.Variation, RecipeText.Language)" IsPublished="true" Alert="_alert" />
 
@@ -90,6 +90,9 @@ else
     private VariationsEditor? _variations;
     private ApiOutcome? _outcome;
     private string _recipeName = "";
+    // The name and the language the recipe was written in: the draft's language is the variation's own.
+    private string _originalName = "";
+    private string _recipeLanguage = "";
     private string? _message;
     private bool _catalogueFailed;
     private bool _isAuthor;
@@ -193,6 +196,7 @@ else
         {
             // The name as the reader reads the recipe; the editor below keeps the original texts, as the fit check works on them.
             _recipeName = Translations.View(recipe).Name;
+            (_originalName, _recipeLanguage) = (recipe.Name, recipe.Language ?? "");
             _isAuthor = recipe.IsMine && VariationId is null;
             _existing = VariationId is { } id ? recipe.ContributedVariations.FirstOrDefault(variation => variation.Id == id && variation.CanManage) : null;
             if (!_isAuthor && VariationId is not null && _existing is null)

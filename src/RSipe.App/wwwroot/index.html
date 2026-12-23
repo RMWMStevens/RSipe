@@ -73,7 +73,7 @@
                 </section>
 
                 <div class="more">
-                    <p class="note">You need an invite to sign in. No invite yet? Ask the person who runs RSipe for your family.</p>
+                    <p class="note">You need an invite to sign in. <span class="join-off">No invite yet? Ask the person who runs RSipe for your family.</span><span class="join-on">No invite yet? <a href="#join">Ask to join</a></span></p>
                     <p><a href="#why">Why use RSipe?</a></p>
                 </div>
             </div>
@@ -157,6 +157,47 @@
                 </div>
             </div>
         </section>
+
+        <!-- Hidden until js/join.js runs: without it nothing can be sent. -->
+        <section class="join" id="join" aria-labelledby="join-title">
+            <div id="join-ask">
+                <h2 id="join-title">Ask to join RSipe</h2>
+                <p>RSipe is for family and friends. Ask here. If the answer is yes, you get an invite by email.</p>
+                <!-- The fields have no name: a submit without the script would send nothing. -->
+                <form id="join-form" novalidate>
+                    <div>
+                        <label for="join-name">Your name</label>
+                        <input id="join-name" autocomplete="name" maxlength="80" required aria-describedby="join-name-error">
+                        <p class="error" id="join-name-error" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7.5v5.5M12 16.5h.01"/></svg><span></span></p>
+                    </div>
+                    <div>
+                        <label for="join-email">Email address</label>
+                        <input id="join-email" type="email" autocomplete="email" maxlength="254" required aria-describedby="join-email-error join-email-hint">
+                        <p class="error" id="join-email-error" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7.5v5.5M12 16.5h.01"/></svg><span></span></p>
+                        <p class="hint" id="join-email-hint">Your invite goes here.</p>
+                    </div>
+                    <div>
+                        <label for="join-note">Message <span>(optional)</span></label>
+                        <textarea id="join-note" maxlength="300" aria-describedby="join-note-error join-note-hint"></textarea>
+                        <p class="error" id="join-note-error" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7.5v5.5M12 16.5h.01"/></svg><span></span></p>
+                        <p class="hint" id="join-note-hint">For example, who you know on RSipe.</p>
+                    </div>
+                    <!-- A trap for scripts that fill every field: nobody sees it, tabs to it or hears it. -->
+                    <div class="join-trap" aria-hidden="true">
+                        <label for="join-website">Website</label>
+                        <input id="join-website" tabindex="-1" autocomplete="off">
+                    </div>
+                    <p class="error" id="join-failed" role="alert" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7.5v5.5M12 16.5h.01"/></svg><span></span></p>
+                    <button type="submit" class="button" id="join-send">Send request</button>
+                    <p class="note">Only the person who runs RSipe sees this. Without an answer, your request is deleted after 30 days.</p>
+                </form>
+            </div>
+            <div id="join-sent" hidden>
+                <h2 id="join-sent-title" tabindex="-1">Your request is sent</h2>
+                <p>If the answer is yes, you get an email with your invite at <strong id="join-sent-email"></strong>. You hear nothing until then. Already have an account or an invite? Then you can just sign in.</p>
+            </div>
+        </section>
+        <script src="/js/join.js" defer></script>
     </main>
 
     <footer>

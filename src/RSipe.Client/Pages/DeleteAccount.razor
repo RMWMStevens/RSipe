@@ -25,9 +25,11 @@ else
         <li>@Text["DeleteFactName"]</li>
         <li>@Text["DeleteFactRecipes"]</li>
         <li>@Text["DeleteFactDrafts"]</li>
+        <li>@Text["DeleteFactHistory"]</li>
         <li>@Text["DeleteFactFoodRules"]</li>
         <li>@Text["DeleteFactPins"]</li>
         <li>@Text["DeleteFactNotes"]</li>
+        <li>@Text["DeleteFactTranslations"]</li>
         <li>@Text["DeleteFactGroups"]</li>
         <li>@Text["DeleteFactWeek"]</li>
         <li>@Text["DeleteFactReminders"]</li>
@@ -40,9 +42,9 @@ else
         <FieldError Id="delete-error" Message="@_error" Announce />
         @if (Api.IsUnreachable)
         {
-            <p class="note">@Text["NeedsConnection"]</p>
+            <p class="note" id="delete-offline">@Text["NeedsConnection"]</p>
         }
-        <button type="button" class="button button-danger button-wide" aria-disabled="@(_busy || Api.IsUnreachable ? "true" : null)" @onclick="DeleteAsync">@Text["DeleteMyAccount"]</button>
+        <button type="button" class="button button-danger button-wide" aria-disabled="@(_busy || Api.IsUnreachable ? "true" : null)" aria-describedby="@(Api.IsUnreachable ? "delete-offline" : null)" @onclick="DeleteAsync">@Text["DeleteMyAccount"]</button>
         <a class="button button-outline button-wide" href="account" @onclick='() => Navigation.BackOrTo("account")' @onclick:preventDefault>@Text["KeepMyAccount"]</a>
     </div>
 }

@@ -1,6 +1,6 @@
 # Buttons and focus
 
-Source: the features "Editor: step spacing, Delete in the top row, ingredient synonyms" (records 1 and 2), "Bug list 2026-12-17 (c)" (record 3), "Ingredients page: Remove button on the far right" (record 4), "Drop the dots from buttons that open a question" (record 5), "Bug list 2026-12-19" (records 6 and 7), "Vibe test 2: focus follow-up bundle" (records 8 to 10), "Seen nearby: PhotoField client markup" (record 11) and "Maintenance 2026-12-22" (record 12), 2026-12-13 to 2026-12-22. Only Roel's decisions are here.
+Source: the features "Editor: step spacing, Delete in the top row, ingredient synonyms" (records 1 and 2), "Bug list 2026-12-17 (c)" (record 3), "Ingredients page: Remove button on the far right" (record 4), "Drop the dots from buttons that open a question" (record 5), "Bug list 2026-12-19" (records 6 and 7), "Vibe test 2: focus follow-up bundle" (records 8 to 10), "Seen nearby: PhotoField client markup" (record 11), "Maintenance 2026-12-22" (record 12) and "Accessibility fixes" (record 13), 2026-12-13 to 2026-12-22. Only Roel's decisions are here.
 
 ## 1. What does the Delete button in the top row look like?
 
@@ -138,3 +138,13 @@ Source: the features "Editor: step spacing, Delete in the top row, ingredient sy
 - Design it first: a focus map to agree on before the build.
 
 **Why:** a keyboard or screen reader user starts at the top again after nearly every action. **Undo:** easy, client only.
+
+## 13. Do the ingredient suggestions close when you leave the field?
+
+**Decision:** yes, with the Tab key only (Roel, 2026-12-22, from the autopilot question).
+
+**Alternatives**
+- **Close on Tab (chosen, recommended):** a mouse click works as before.
+- Leave them open: a keyboard user goes on with the list open above the next field.
+
+**Why:** closing on a mouse press would move the buttons under it. **Undo:** easy, one line per field.

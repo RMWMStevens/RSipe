@@ -37,7 +37,7 @@ public static class ShoppingVariation
         var applied = swaps is null || pick.SwapsOff
             ? RecipeVariations.Apply(shown, number, language)
             : RecipeSwaps.Apply(shown, number, rules, swaps, language);
-        return new ShoppingRecipe(shown, pick.Servings, applied, gone);
+        return new ShoppingRecipe(shown, pick.Servings, applied, gone, number);
     }
 
     /// <summary>

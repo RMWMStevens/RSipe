@@ -15,6 +15,7 @@ Short, calm motion shows that something changed or where it came from: a new pag
 | The search field | drops in 8 px, with a fade, when it opens (also when one left open comes back with its list page after Back: it drops in as the page fades in) | 150 ms |
 | The Share and Delete dialogs and their backdrop; every popup menu and panel (sort, "+", More, filters, Who's eating, Make it, offline) | they grow from 96%, with a fade (a menu from its top right corner, Make it and offline from the top left); the backdrop fades | 200 ms |
 | The update, install and "Not connected" banners | fade in | 200 ms |
+| A [short message](short-messages.md) | rises 8 px, with a fade | 200 ms |
 | The timers bar | grows up from its bottom edge (from half its height, with a fade), when a tap on Start brings the first timer | 200 ms |
 | The loading shapes | a light band sweeps over each shape, again and again, until the content arrives | 1600 ms a sweep |
 | The pills of the recipe page that lead to "Make it …" options | a ring grows 15% from the pill's edge and fades, twice, when the pill is inserted (each load of the page), then stops | 750 ms a pulse |

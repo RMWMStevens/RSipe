@@ -27,6 +27,25 @@ public static class NavigationHistory
         BackOr(navigation, address, replace: true);
 
     /// <summary>
+    /// <see cref="BackOrTo"/> for a page that may be open with a query (the recipe with a picked variation, or opened from
+    /// Find): when the entry before is that page with any query, it goes back to it as it was. Else the address is pushed.
+    /// </summary>
+    public static void BackOrToAnyQuery(this NavigationManager navigation, string address) =>
+        navigation.BackOrToAnyQuery(address, BrowserHistory.Previous(), BrowserHistory.Back);
+
+    /// <summary>The rule of <see cref="BackOrToAnyQuery(NavigationManager, string)"/>, with the browser's history passed in.</summary>
+    public static void BackOrToAnyQuery(this NavigationManager navigation, string address, string? previous, Action back)
+    {
+        if (WithoutQuery(previous) == Absolute(navigation, address))
+        {
+            back();
+            return;
+        }
+
+        navigation.NavigateTo(address);
+    }
+
+    /// <summary>
     /// Leaves the import page for the start screen after photos were sent. When the entry before is the empty New recipe page
     /// (Home, New recipe, Import), it goes back to it and the start screen takes its place, so Back never shows that page: the
     /// start screen is then in the history twice. Else the same as <see cref="BackOrTo"/> the start screen.
@@ -109,6 +128,33 @@ public static class NavigationHistory
         }
 
         navigation.NavigateTo(address, replace: true);
+    }
+
+    /// <summary>
+    /// Leaves a version of the history after its restore and shows the recipe: the history page goes too, so Back on the
+    /// recipe does not show it. It goes back to the recipe page, also one opened with a query (a picked variation). Without
+    /// that page before them, the recipe takes the place of this entry.
+    /// </summary>
+    public static Task LeaveVersionAsync(this NavigationManager navigation, int recipeId) =>
+        navigation.LeaveVersionAsync(recipeId, BrowserHistory.Previous, BrowserHistory.Back, BrowserHistory.GoAndWaitAsync);
+
+    /// <summary>The rule of <see cref="LeaveVersionAsync(NavigationManager, int)"/>, with the browser's history passed in.</summary>
+    public static async Task LeaveVersionAsync(
+        this NavigationManager navigation, int recipeId, Func<string?> previous, Action back, Func<int, Task<bool>> goAndWait)
+    {
+        var recipe = $"recipes/{recipeId}";
+        if (WithoutQuery(previous()) == Absolute(navigation, $"{recipe}/history"))
+        {
+            await goAndWait(-1);
+        }
+
+        if (WithoutQuery(previous()) == Absolute(navigation, recipe))
+        {
+            back();
+            return;
+        }
+
+        navigation.NavigateTo(recipe, replace: true);
     }
 
     private static string Absolute(NavigationManager navigation, string address) => navigation.ToAbsoluteUri(address).AbsoluteUri.Split('#')[0];

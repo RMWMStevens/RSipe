@@ -10,7 +10,7 @@ public sealed record RecipeCopyPlan(IReadOnlyList<int> Fetch, IReadOnlyList<int>
     /// <summary>
     /// Compares the fresh list with the kept copies. A copy is old when its version is lower than the list's, when the list has a
     /// translated name and the copy holds no translation yet (a translation does not change the version), or when its content stamp
-    /// is lower than the list's (a photo or a contributed variation changed, which does not change the version either). A copy that
+    /// is lower than the list's (a photo or a contributed variation changed, or a member saved a translation correction, which does not change the version either). A copy that
     /// is newer than the list (just saved on this device) stays. Personal notes change neither: a copy whose notes stamp is not the
     /// list's is fetched again, also when the copy is the newer one.
     /// </summary>

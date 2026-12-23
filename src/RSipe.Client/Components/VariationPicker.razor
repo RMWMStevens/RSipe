@@ -62,21 +62,21 @@
             <div class="field-row field-wrap">
                 @if (picked.CanManage)
                 {
-                    <a class="button button-outline" href="recipes/@Recipe.Id/variations/@picked.Id/edit@(RecipeText.WithFromFind("", FromFind))">@Text["Edit"]</a>
+                    <a class="button button-outline" href="recipes/@Recipe.Id/variations/@picked.Id/edit@(RecipeText.WithFromFind("", FromFind))" aria-label="@Text["Named", Text["Edit"], picked.Variation.Name]">@Text["Edit"]</a>
                 }
-                <button type="button" class="button button-danger-outline" @ref="_removeButton" aria-disabled="@(Api.IsUnreachable ? "true" : null)" @onclick="AskRemove">@Text["VariationRemove"]</button>
+                <button type="button" class="button button-danger-outline" @ref="_removeButton" aria-disabled="@(Api.IsUnreachable ? "true" : null)" aria-describedby="@(Api.IsUnreachable ? "variation-offline" : null)" @onclick="AskRemove">@Text["VariationRemove"]</button>
             </div>
             @if (Api.IsUnreachable)
             {
-                <p class="note">@Text["NeedsConnection"]</p>
+                <p class="note" id="variation-offline">@Text["NeedsConnection"]</p>
             }
         }
         @if (_askRemove && Chosen is { CanRemove: true } asked)
         {
             <div class="notice notice-warning" role="alert">
-                <p>@Text["VariationRemoveAsk", asked.Variation.Name]</p>
+                <p><NameInSentence Sentence="@Text["VariationRemoveAsk", NameInSentence.Mark]" Name="@asked.Variation.Name" Lang="@ContributedLang(asked)" /></p>
                 <div class="field-row">
-                    <button type="button" class="button button-danger-outline" aria-disabled="@(_busy || Api.IsUnreachable ? "true" : null)" @onclick="() => RemoveAsync(asked)">@Text["VariationRemove"]</button>
+                    <button type="button" class="button button-danger-outline" aria-disabled="@(_busy || Api.IsUnreachable ? "true" : null)" aria-describedby="@(Api.IsUnreachable ? "variation-offline" : null)" @onclick="() => RemoveAsync(asked)">@Text["VariationRemove"]</button>
                     <button type="button" class="button button-outline" @onclick="KeepIt">@Text["KeepIt"]</button>
                 </div>
             </div>
@@ -104,9 +104,12 @@
     [Parameter]
     public bool FromFind { get; set; }
 
-    /// <summary>Called with the variation's name after the picked contributed variation was removed, so the page loads the recipe again and says it.</summary>
+    /// <summary>
+    /// Called with the variation's name and its <c>lang</c> after the picked contributed variation was removed, so the page
+    /// loads the recipe again and says it.
+    /// </summary>
     [Parameter]
-    public EventCallback<string> OnRemoved { get; set; }
+    public EventCallback<(string Name, string? Lang)> OnRemoved { get; set; }
 
     /// <summary>Called when the remove got a 401 and the member was signed out, so the page leaves the recipe for the sign-in form.</summary>
     [Parameter]
@@ -183,7 +186,7 @@
             if (!_failed)
             {
                 _askRemove = false;
-                await OnRemoved.InvokeAsync(variation.Variation.Name);
+                await OnRemoved.InvokeAsync((variation.Variation.Name, ContributedLang(variation)));
             }
         }
         finally
@@ -193,9 +196,7 @@
     }
 
     // The `lang` of the name of the author's variation at this position, when it is in a language other than the app's.
-    private string? OwnLang(int position) => Source is { } source && position < source.Variations.Count
-        ? RecipeText.NameLang(Recipe.Variations[position].Name, source.Variations[position].Name, source.Language)
-        : null;
+    private string? OwnLang(int position) => Source is { } source ? RecipeText.VariationNameLang(source, Recipe, position + 1) : null;
 
     // The same for a contributed variation, which has the language its maker wrote it in.
     private string? ContributedLang(ContributedVariation shown) => Source is { } source ? RecipeText.ContributedNameLang(source, shown) : null;

@@ -4,8 +4,8 @@ namespace RSipe.App.Login;
 
 /// <summary>
 /// The queue of the login's background work: work that should not hold up the answer, such as mailing a
-/// sign-in code (the photo sweep has its own service). <see cref="BackgroundWorkService"/> runs one piece at a time, in order, each in its
-/// own DI scope.
+/// sign-in code or the push about a join request (the photo sweep has its own service).
+/// <see cref="BackgroundWorkService"/> runs one piece at a time, in order, each in its own DI scope.
 /// </summary>
 public sealed class BackgroundWork
 {

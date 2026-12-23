@@ -11,6 +11,7 @@
 @inject FoodRulesStore FoodStore
 @inject StartTimeStore StartTimes
 @inject NavigationManager Navigation
+@inject ShortMessages Messages
 @inject IStringLocalizer<Strings> Text
 @inject IStringLocalizer<FoodStrings> Food
 
@@ -57,18 +58,11 @@ else
                    aria-invalid="@(_nameError is null ? null : "true")" aria-describedby="@(_nameError is null ? null : "group-name-error")" />
             <FieldError Id="group-name-error" Message="@_nameError" Announce />
         </div>
-        <SaveButton Type="submit" Class="button-outline" Disabled="_busy" Saved="@(_nameSaved is not null)">@Text["Save"]</SaveButton>
+        <SaveButton Type="submit" Class="button-outline" Disabled="_busy" Saved="@(_nameSaved is not null)">@Text["Save"]<span class="visually-hidden">@(": " + Text["GroupNameLabel"])</span></SaveButton>
         @* The button shows the result; "Name saved." is for screen readers. The region is always in the page: a screen reader may not announce a region that arrives with its text. *@
         <div class="visually-hidden" role="status">@_nameSaved</div>
     </form>
 
-    @* The region is always in the page: a screen reader may not announce a region that arrives with its text. *@
-    <div role="status">
-        @if (_status is not null)
-        {
-            <p class="notice">@_status</p>
-        }
-    </div>
     <FieldError Id="group-error" Message="@_error" Announce />
 
     <section class="account-section" aria-labelledby="group-people-title">
@@ -94,7 +88,7 @@ else
         </div>
         @if (_peopleFailed)
         {
-            <button type="button" class="button button-outline retry" data-focus-next="#group-people-rules-title, .retry" @onclick="RetryPeopleAsync">@Text["TryAgain"]</button>
+            <button type="button" class="button button-outline retry" data-focus-next="#group-people-rules-title, .retry" aria-label="@Text["Named", Text["TryAgain"], Text["GroupPeopleRulesTitle"]]" @onclick="RetryPeopleAsync">@Text["TryAgain"]</button>
         }
         else if (_people is not null)
         {
@@ -114,7 +108,7 @@ else
         </div>
         @if (_extraFailed)
         {
-            <button type="button" class="button button-outline retry" data-focus-next="#group-rules-title, .retry" @onclick="LoadAsync">@Text["TryAgain"]</button>
+            <button type="button" class="button button-outline retry" data-focus-next="#group-rules-title, .retry" aria-label="@Text["Named", Text["TryAgain"], Text["GroupFoodRulesTitle"]]" @onclick="LoadAsync">@Text["TryAgain"]</button>
         }
         else
         {
@@ -129,7 +123,7 @@ else
                     }
                 </div>
 
-                <SaveButton Class="button-primary button-wide" Disabled="_busy" OnClick="SaveExtraAsync" Saved="@(_extraSaved is not null)">@Text["Save"]</SaveButton>
+                <SaveButton Class="button-primary button-wide" Disabled="_busy" OnClick="SaveExtraAsync" Saved="@(_extraSaved is not null)">@Text["Save"]<span class="visually-hidden">@(": " + Text["GroupFoodRulesTitle"])</span></SaveButton>
                 @* Always in the page, so a screen reader announces the result (WCAG 4.1.3). A failure shows as a line; a save shows on the button, and its sentence is hidden. *@
                 <p class="@(_extraError is null ? "visually-hidden" : "notice notice-warning")" role="status">@(_extraError ?? _extraSaved)</p>
             </div>
@@ -250,7 +244,6 @@ else
     private string _name = "";
     private string _search = "";
     private string? _nameError;
-    private string? _status;
     private string? _nameSaved;
     private string? _error;
     private int? _focusId;
@@ -447,7 +440,6 @@ else
 
     private async Task SaveExtraAsync()
     {
-        _status = null;
         _error = null;
         ExtraEdited();
         var result = await RunAsync(() => Groups.SaveFoodRulesAsync(Id, new GroupFoodRulesSave(_extraDiet, _extraAllergens, [.. _extraAvoid.Select(ingredient => ingredient.Id)])));
@@ -477,7 +469,6 @@ else
 
     private async Task RenameAsync()
     {
-        _status = null;
         _nameSaved = null;
         _error = null;
         // The field shows the name as it is stored, without invisible characters.
@@ -505,7 +496,6 @@ else
 
     private async Task AddAsync(GroupMemberName person)
     {
-        _status = null;
         _error = null;
         var candidates = Candidates;
         var index = candidates.FindIndex(other => other.Id == person.Id);
@@ -514,7 +504,7 @@ else
         if (result?.Value is { } group)
         {
             Show(group);
-            _status = Text["GroupAdded", person.Name];
+            Messages.Show(Text["GroupAdded", person.Name]);
             _focusAddId = neighbour?.Id ?? 0;
             _focusSearch = neighbour is null;
             await RefreshPeopleAsync();
@@ -529,7 +519,6 @@ else
     // After a remove, the focus goes to the Remove button of the next row, else of the one before it, else to the search field.
     private async Task RemoveAsync(GroupMemberName person)
     {
-        _status = null;
         _error = null;
         var members = _group!.Members;
         var index = Array.FindIndex(members, member => member.Id == person.Id);
@@ -553,7 +542,7 @@ else
         }
 
         Show(fresh.Value);
-        _status = person.Accepted ? Text["GroupRemoved", person.Name] : Text["GroupInviteBackStatus", person.Name];
+        Messages.Show(person.Accepted ? Text["GroupRemoved", person.Name] : Text["GroupInviteBackStatus", person.Name]);
         _focusId = next?.Id;
         _focusSearch = next is null;
         await RefreshPeopleAsync();
@@ -586,7 +575,6 @@ else
 
     private async Task LeaveAsync()
     {
-        _status = null;
         _error = null;
         var name = _group!.Name;
         var result = await RunAsync(() => Groups.LeaveAsync(Id));
@@ -606,7 +594,6 @@ else
 
     private async Task DeleteAsync()
     {
-        _status = null;
         _error = null;
         var name = _group!.Name;
         var result = await RunAsync(() => Groups.DeleteAsync(Id));

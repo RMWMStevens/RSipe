@@ -35,6 +35,7 @@ These are the same in both looks, dark / light: warnings `--warning` on `--warni
 - The spiral is set once, in the dark block: golden yellow on the sauce (`#9a4423`) in every palette, so the pan still looks like food. At opacity 0.9 it is 3.5:1 on the sauce.
 - With "reduce motion", the start caption fades down to `--pulse-faintest` of `--text`, which stays at least 4.5:1.
 - No meaning rests on colour alone: a picked chip also has a tick, the "Draft" badge is a word, a variation icon has its own shape.
+- In Ink and yellow the notices are blue with white text in both themes, not the look's own fill: the update banner (with its "updating" and "updated" bars), the install banner and the import notice. The override in `css/app.css` sets `--fill` (`#2f6bde` dark, `#1b5cc8` light) and `--on-accent` (`#ffffff`) on the notice itself, so its text, focus rings and buttons follow. It sits in `@media screen`: a variable set on the element itself would also beat the print palette. The contrast is 4.91:1 dark and 6.16:1 light. Calm keeps the palette's fill. `NoticeStyleTests` checks the values and their contrast.
 
 ## Accent colours
 
@@ -62,7 +63,7 @@ The sizes are variables in a second `:root` block of `css/app.css`.
 
 ## Rules for new CSS
 
-- Use `var(--…)`, never a colour of your own. Two are the same everywhere: the thin shadow round a language flag and the black behind the camera view. The accent samples of the Settings page are the other exception (`.swatch-*` in `css/menus-and-settings.css`): the page holds only the picked accent's variables. `ThemeTests` compares each sample with its palette.
+- Use `var(--…)`, never a colour of your own. Two are the same everywhere: the thin shadow round a language flag and the black behind the camera view. The other exceptions set their own values: the accent samples of the Settings page (`.swatch-*` in `css/menus-and-settings.css`), where the page holds only the picked accent's variables, and the notices in Ink and yellow, which set `--fill` and `--on-accent` on themselves (see above). `ThemeTests` compares each sample with its palette. In a Windows contrast theme (forced colours) the samples keep their colours.
 - A filled button, badge or banner takes `--fill` with `--on-accent`, never `--accent` as its background. A ticked box, a radio button and a switch take `--accent`, with `--panel` for the mark.
 - A new variable gets a value in both `:root` theme blocks, and in the print palette of `css/print.css`. An Ink block overrides only what differs.
 - No palette selector is more specific than `:root[data-theme]`, so the print palette wins on paper.
@@ -72,4 +73,4 @@ The sizes are variables in a second `:root` block of `css/app.css`.
 
 - `src/RSipe.Client/wwwroot/css/app.css`
 - `src/RSipe.Client/wwwroot/css/menus-and-settings.css` (the accent samples), `src/RSipe.Client/wwwroot/css/print.css`
-- `tests/RSipe.App.Tests/ThemeTests.cs`, `tests/RSipe.App.Tests/SizeCssTests.cs`
+- `tests/RSipe.App.Tests/ThemeTests.cs`, `tests/RSipe.App.Tests/SizeCssTests.cs`, `tests/RSipe.App.Tests/NoticeStyleTests.cs`

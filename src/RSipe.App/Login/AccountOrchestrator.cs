@@ -10,7 +10,8 @@ using RSipe.Lib.Week;
 namespace RSipe.App.Login;
 
 /// <summary>
-/// The signed-in member's account, and the admin's People page: invites and members.
+/// The signed-in member's account, and the admin's People page: invites, members and the list of requests to join
+/// (answering one is <c>JoinRequestOrchestrator</c>).
 /// </summary>
 public sealed class AccountOrchestrator(
     RSipeDbContext database,
@@ -25,15 +26,17 @@ public sealed class AccountOrchestrator(
             .Where(user => user.Id == userId && user.LeftAt == null)
             .Select(user => new Me(
                 user.Id, user.DisplayName, user.Email, user.Role,
-                database.GroupMembers.Count(row => row.UserId == user.Id && row.AcceptedAt == null)))
+                database.GroupMembers.Count(row => row.UserId == user.Id && row.AcceptedAt == null),
+                user.Role == UserRole.Admin ? database.JoinRequests.Count() : 0))
             .FirstOrDefaultAsync(cancellationToken);
 
     /// <summary>
     /// Clears the member's name and email address and keeps the row, so their published recipes
     /// and the variations they added show "former member". Ends their sessions, and deletes their codes, invites, drafts,
-    /// food rules, pins, adds, personal notes, views, photo import jobs, notes about replaced ingredients, their own week plan
+    /// food rules, the history of their recipes, pins, adds, personal notes, views, photo import jobs, notes about replaced ingredients, their own week plan
     /// and group memberships (so the view counts of other recipes drop a little, and a group they were the last member of is
-    /// gone), and clears their diet, default group and shopping days. Returns <see langword="false"/> when there is no such member.
+    /// gone), and clears their diet, default group and shopping days. A waiting request to join with their address goes too.
+    /// Returns <see langword="false"/> when there is no such member.
     /// </summary>
     public async Task<bool> RemoveAsync(int userId, CancellationToken cancellationToken)
     {
@@ -51,6 +54,8 @@ public sealed class AccountOrchestrator(
         user.LeftAt = clock.GetUtcNow().UtcDateTime;
         await database.SaveChangesAsync(cancellationToken);
 
+        // The published recipes stay, so their history goes by hand: only the author could read it.
+        await database.RecipeRevisions.Where(row => database.Recipes.Any(recipe => recipe.Id == row.RecipeId && recipe.AuthorId == userId)).ExecuteDeleteAsync(cancellationToken);
         // The user row stays, so the database's cascade from the user never fires: the rules, pins, adds, notes, views, import jobs, ingredient notes, own week plan and group memberships go by hand.
         await database.FoodRules.Where(row => row.UserId == userId).ExecuteDeleteAsync(cancellationToken);
         await database.RecipePins.Where(row => row.UserId == userId).ExecuteDeleteAsync(cancellationToken);
@@ -69,6 +74,7 @@ public sealed class AccountOrchestrator(
         {
             var emailHash = Secrets.EmailHash(email);
             await database.SignInCodes.Where(row => row.EmailHash == emailHash).ExecuteDeleteAsync(cancellationToken);
+            await database.JoinRequests.Where(row => row.Email == email).ExecuteDeleteAsync(cancellationToken);
         }
 
         await transaction.CommitAsync(cancellationToken);
@@ -76,7 +82,7 @@ public sealed class AccountOrchestrator(
         return true;
     }
 
-    /// <summary>The members, and the invites nobody signed in with yet.</summary>
+    /// <summary>The members, the invites nobody signed in with yet, and the requests to join.</summary>
     public async Task<PeopleList> PeopleAsync(CancellationToken cancellationToken)
     {
         var members = await database.Users
@@ -88,12 +94,21 @@ public sealed class AccountOrchestrator(
             .Where(invite => invite.UserId == null)
             .OrderBy(invite => invite.CreatedAt)
             .ToArrayAsync(cancellationToken);
+        var requests = await database.JoinRequests
+            .OrderBy(request => request.CreatedAt)
+            .ThenBy(request => request.Id)
+            .Select(request => new JoinRequestSummary(
+                request.Id, request.Name, request.Email, request.Note, request.CreatedAt,
+                database.Users.Any(user => user.Email == request.Email && user.LeftAt == null),
+                database.Invites.Any(invite => invite.Email == request.Email && invite.UserId == null)))
+            .ToArrayAsync(cancellationToken);
         return new PeopleList(
             [.. members.Select(member => member with { LastActiveAt = Utc(member.LastActiveAt) })],
-            [.. invites.Select(ToSummary)]);
+            [.. invites.Select(ToSummary)],
+            [.. requests.Select(request => request with { CreatedAt = Utc(request.CreatedAt) })]);
     }
 
-    /// <summary>Adds an invite and mails it.</summary>
+    /// <summary>Adds an invite and mails it. A request to join with the same address is deleted in the same save.</summary>
     public async Task<InviteResult> InviteAsync(int adminId, InviteRequest request, string siteUrl, CancellationToken cancellationToken)
     {
         var email = EmailAddress.Normalize(request.Email);
@@ -116,6 +131,7 @@ public sealed class AccountOrchestrator(
             CreatedAt = clock.GetUtcNow().UtcDateTime,
         };
         database.Invites.Add(invite);
+        database.JoinRequests.RemoveRange(await database.JoinRequests.Where(row => row.Email == email).ToListAsync(cancellationToken));
         await database.SaveChangesAsync(cancellationToken);
         logger.LogInformation("Invite {InviteId} added by user {UserId}", invite.Id, adminId);
         return await MailInviteAsync(invite, adminId, siteUrl, cancellationToken);

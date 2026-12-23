@@ -54,7 +54,7 @@ else
 
     <form @onsubmit="SubmitAsync" @onfocusin="() => _inUse = true" novalidate>
         <div role="tabpanel" id="panel-link" aria-labelledby="tab-link" hidden="@(_tab != Way.Link)">
-            <OfflineGate Inline="true">
+            <OfflineGate Inline="true" ReasonId="import-link-offline">
                 <div class="field">
                     <div class="field-label-row">
                         <label class="field-label" for="import-link">@Words["LinkLabel"]</label>
@@ -84,7 +84,7 @@ else
         </div>
 
         <div role="tabpanel" id="panel-photo" aria-labelledby="tab-photo" hidden="@(_tab != Way.Photo)">
-            <OfflineGate Inline="true">
+            <OfflineGate Inline="true" ReasonId="import-photo-offline">
                 <div class="field" role="group" aria-labelledby="photo-label">
                     <div class="field-label-row">
                         <span id="photo-label" class="field-label">@Words["PhotoLabel"]</span>
@@ -129,7 +129,7 @@ else
             </OfflineGate>
         </div>
 
-        <button type="submit" class="button button-primary button-wide" aria-disabled="@(_busy || TabIsOff ? "true" : null)">@Label</button>
+        <button type="submit" class="button button-primary button-wide" aria-disabled="@(_busy || TabIsOff ? "true" : null)" aria-describedby="@(TabIsOff ? $"import-{TabKey}-offline" : null)">@Label</button>
     </form>
 
     @* The wait of a link, a photo or a text read by the AI takes seconds and has no layout to show shapes for: the start screen's stirring pan.

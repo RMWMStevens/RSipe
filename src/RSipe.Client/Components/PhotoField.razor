@@ -20,11 +20,11 @@
             <div class="photo-card-actions">
                 <label class="button button-over photo-pick">
                     <input id="@InputId" class="visually-hidden" type="file" accept="image/*" disabled="@(!_ready)" aria-disabled="@(Disabled ? "true" : null)"
-                           aria-describedby="@(_error is null ? null : $"{InputId}-error")" aria-invalid="@(_error is null ? null : "true")" @onchange="PickedAsync" />
+                           aria-describedby="@Described(Disabled)" aria-invalid="@(_error is null ? null : "true")" @onchange="PickedAsync" />
                     <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8h3l2-3h6l2 3h3a1 1 0 0 1 1 1v10a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V9a1 1 0 0 1 1-1z" /><circle cx="12" cy="13.5" r="3.5" /></svg>
                     @Text["ChangePhoto"]
                 </label>
-                <button type="button" class="round-button button-over" aria-label="@Text["RemovePhoto"]" title="@Text["RemovePhoto"]" aria-disabled="@(Disabled || RemoveDisabled ? "true" : null)" @onclick="RemoveClicked"><BinIcon Size="20" /></button>
+                <button type="button" class="round-button button-over" aria-label="@Text["RemovePhoto"]" title="@Text["RemovePhoto"]" aria-disabled="@(Disabled || RemoveDisabled ? "true" : null)" aria-describedby="@(Disabled || RemoveDisabled ? OffNote : null)" @onclick="RemoveClicked"><BinIcon Size="20" /></button>
             </div>
         </div>
     }
@@ -32,7 +32,7 @@
     {
         <PhotoTile Title="@Text["AddPhoto"]">
             <input id="@InputId" class="visually-hidden" type="file" accept="image/*" disabled="@(!_ready)" aria-disabled="@(Disabled ? "true" : null)"
-                   aria-describedby="@(_error is null ? null : $"{InputId}-error")" aria-invalid="@(_error is null ? null : "true")" @onchange="PickedAsync" />
+                   aria-describedby="@Described(Disabled)" aria-invalid="@(_error is null ? null : "true")" @onchange="PickedAsync" />
         </PhotoTile>
     }
     <FieldError Id="@($"{InputId}-error")" Message="@_error" Announce="true" />
@@ -81,6 +81,12 @@
     /// <summary>True when a saved photo can't be removed, such as without a connection.</summary>
     [Parameter]
     public bool RemoveDisabled { get; set; }
+
+    /// <summary>The id of the page's note that says why a control is off; null when no note shows.</summary>
+    [Parameter]
+    public string? OffNote { get; set; }
+
+    private string? Described(bool off) => _error is not null ? $"{InputId}-error" : off ? OffNote : null;
 
     /// <summary>Drops the kept photo that waits, when the member takes it away.</summary>
     [Parameter]

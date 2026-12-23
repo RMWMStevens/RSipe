@@ -23,9 +23,14 @@
         else
         {
             <button type="button" class="round-button round-button-danger page-top-action" aria-label="@Text["DeleteRecipe"]" title="@Text["DeleteRecipe"]"
-                    aria-haspopup="dialog" aria-disabled="@(_deleting || Busy || (Api.IsUnreachable && !IsDeviceOnly) ? "true" : null)" @onclick="AskDelete">
+                    aria-haspopup="dialog" aria-disabled="@(_deleting || Busy || (Api.IsUnreachable && !IsDeviceOnly) ? "true" : null)"
+                    aria-describedby="@(Api.IsUnreachable && !IsDeviceOnly ? "edit-delete-offline" : null)" @onclick="AskDelete">
                 <BinIcon Size="20" />
             </button>
+            @if (Api.IsUnreachable && !IsDeviceOnly)
+            {
+                <span class="visually-hidden" id="edit-delete-offline">@Text["NeedsConnection"]</span>
+            }
         }
     }
 </div>
@@ -43,7 +48,7 @@ else
 {
     @if (Api.IsUnreachable)
     {
-        <p class="note">@Text["OfflineEditing"]</p>
+        <p class="note" id="edit-offline">@Text["OfflineEditing"]</p>
     }
 
     <EditorNotices IsStale="IsStale" Message="@Message" OtherErrors="OtherErrors().ToList()" OnReload="LoadNewestAsync"
@@ -73,7 +78,8 @@ else
 
     @* The dish photo can be picked without a connection: it is kept on the device and sent later. A saved one can't be removed then. *@
     <PhotoField Slot="Editor.Dish" RecipeId="Editor.Id" Title="@Text["DishPhoto"]" InputId="dish-photo" Disabled="@(Busy || _deleting)"
-                RemoveDisabled="@(Api.IsUnreachable && Editor.Dish.PickedHandle is null && Editor.Dish.Waiting is null)" OnRemoveWaiting="RemoveWaitingPhotoAsync" />
+                RemoveDisabled="@(Api.IsUnreachable && Editor.Dish.PickedHandle is null && Editor.Dish.Waiting is null)" OnRemoveWaiting="RemoveWaitingPhotoAsync"
+                OffNote="@(Api.IsUnreachable ? "edit-offline" : null)" />
 
     <TypePicker @bind-Value="Draft.Types" Error="@ErrorFor("types")" />
 
@@ -125,7 +131,7 @@ else
     }
     else if (Draft.Source == SourceKind.Product)
     {
-        <ScanBoxField Draft="Draft" Disabled="@(Busy || _deleting || Api.IsUnreachable)" OnFilled="ScanFilled" />
+        <ScanBoxField Draft="Draft" Disabled="@(Busy || _deleting || Api.IsUnreachable)" OffNote="@(Api.IsUnreachable ? "edit-offline" : null)" OnFilled="ScanFilled" />
         <div class="field">
             <label class="field-label" for="source-brand">@Text["ProductBrand"]</label>
             <input id="source-brand" class="input" maxlength="@RecipeRules.SourceNameMax" @bind="Draft.SourceBrand" @bind:event="oninput"
@@ -143,7 +149,7 @@ else
             <LinkField Id="source-link" @bind-Value="Draft.SourceLink" Invalid="@Invalid("sourceLink")" Described="@Described("sourceLink")" />
             <FieldError Id="sourceLink-error" Message="@ErrorFor("sourceLink")" />
         </div>
-        <PhotoField Slot="Editor.Box" RecipeId="Editor.Id" Title="@Text["BoxPhoto"]" InputId="box-photo" Disabled="@(Busy || _deleting || Api.IsUnreachable)" />
+        <PhotoField Slot="Editor.Box" RecipeId="Editor.Id" Title="@Text["BoxPhoto"]" InputId="box-photo" Disabled="@(Busy || _deleting || Api.IsUnreachable)" OffNote="@(Api.IsUnreachable ? "edit-offline" : null)" />
     }
 
     @if (Draft.Source != SourceKind.Product && Editor.Box.Current is not null)

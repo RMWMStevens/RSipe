@@ -378,11 +378,11 @@ else
                             <span class="pin-card-name" lang="@RecipeText.NameLang(recipe.NameIn(RecipeText.Language), recipe.Name, recipe.Language)">@recipe.NameIn(RecipeText.Language)</span>
                             @if (recipe.IsDraft)
                             {
-                                <span class="badge-draft">@Text["Draft"]</span>
+                                @(" ")<span class="badge-draft">@Text["Draft"]</span>
                             }
                             @if (unsentIds.Contains(recipe.Id))
                             {
-                                <span class="badge-draft">@Text["NotSentYet"]</span>
+                                @(" ")<span class="badge-draft">@Text["NotSentYet"]</span>
                             }
                             @if (recipe.ReadyInMinutes is { } minutes)
                             {

@@ -26,6 +26,7 @@ RSipe has a landing page at `/`, the recipe API and the app at `/app`. The app l
 | [Variations](features/variations.md) | The author's variations: code, icon, picker, editor, rules, data | Variations R1 to R17 |
 | [Contributed variations](features/contributed-variations.md) | A member adds a variation to another's recipe: rights, API, check | Contributed variations R1 to R14 |
 | [Copy a recipe](features/copy-a-recipe.md) | "Make my own version" of another's recipe, and its "Based on" line | Copy a recipe R1 to R15 |
+| [Recipe history](features/recipe-history.md) | Older versions of a recipe: read one and put it back | Recipe version history R1 to R20 |
 | [Personal notes](features/personal-notes.md) | A note on a recipe, for the writer or their groups: page, cooking mode, paper, offline | Personal notes R1 to R20 |
 | [Diet and allergen icons](features/diet-and-allergen-icons.md) | The diet and allergen row under the tiles | Diet and allergen icons R1 to R12 |
 | [Swaps](features/swaps.md), [admin ingredients](features/admin-ingredients.md) | Catalogue swaps, Make it, Fits with swaps; admin ingredient page | Swaps R1 to R16, Admin ingredients R1 to R15 |
@@ -36,6 +37,7 @@ RSipe has a landing page at `/`, the recipe API and the app at `/app`. The app l
 | [Accounts](features/accounts.md) | The sign-in form, account page, People page and invites, leaving, the tables | Login R1 to R18 |
 | [Groups](features/groups.md), [food rules](features/group-food-rules.md), [notices](features/group-invitation-notices.md) | Pages, lists, rules | Groups R1 to R16, group privacy R1 to R13, group invitations R1 to R13 |
 | [Who's eating](features/whos-eating.md) | The pick the checks follow, and "Suggested" | Who's eating R1 to R10 |
+| [Join requests](features/join-requests.md) | The form on the landing page, the admin's answer, the push and the list mail | Join requests R1 to R26 |
 | [Login mail](features/mail.md) | The code and invite mails, the sender's one retry | Login R1 to R18 |
 | [Step timers](features/step-timers.md) | Timers, the bar, chime, screen on, background | Step timers R1 to R11 |
 | [Prep ahead](features/prep-ahead.md) | The "All steps" and "Prep ahead" tabs, and how steps are picked | Prep-ahead view R1 to R11 |
@@ -43,6 +45,7 @@ RSipe has a landing page at `/`, the recipe API and the app at `/app`. The app l
 | [Cooking mode details](features/cooking-mode-details.md) | Timers, screen on, variations, food rules, place kept, fast start | Cooking mode R1 to R15 |
 | [Wide layout](features/wide-layout.md) | Tablet or browser: steps beside ingredients, card grid, admin, top bar, banners | Browser and tablet view R1 to R12 |
 | [Printing](features/printing.md) | Print row, steps-beside layout, palette, PDF name | The print layout's R1 to R11, and print steps-beside R1 to R5 (its R1 and R2 replace R12) |
+| [Short messages](features/short-messages.md) | What says that something worked, at the bottom of the window, with Open or Undo | Pop-up sheets, week plan day cards and short messages R1 to R6 |
 | [Share links](features/share-links.md) | The Share panel, read-only page at `/r/{code}`, chat preview, limits, logs | Share links R1 to R14 |
 | [Shopping list](features/shopping-list.md), [amounts](features/shopping-list-amounts.md) | Lines by section, whole packs, staples, Share, Copy | Shopping list R1 to R13, pack sizes R1 to R10 |
 | [Week plan](features/week-plan.md), [reminders](features/freezer-reminders.md) | Meals, freezing, freshness, trips, push | Week plan R1 to R14, freshness R1 to R9 |
@@ -58,7 +61,7 @@ RSipe has a landing page at `/`, the recipe API and the app at `/app`. The app l
 | [Offline recipes](features/offline-recipes.md), [drafts](features/offline-drafts.md) | Device copies, offline reading and writing | Offline recipes R10 to R18, offline use R4 to R12 |
 | [Pins and views](features/pins-and-views.md), [added](features/added-recipes.md) | Sort orders, pins, views; Add to my recipes | Sorting and pins R1 to R12 |
 | [Languages](features/languages.md) | Dutch and English text and formats, how each part picks one | R2, R3, R7, and the settings page's R4 to R7 |
-| [Translations](features/translations.md), [details](features/translations-details.md) | Machine translation, Dutch and English | Translations R1 to R13 |
+| [Translations](features/translations.md), [details](features/translations-details.md), [corrections](features/translation-corrections.md) | Machine translation, Dutch and English; a member's corrections | Translations R1 to R13, corrections R14 to R30 |
 | [Theme](features/theme.md), [looks and palettes](features/palettes.md), [focus and long press](features/focus-and-long-press.md), [Save button](features/save-button.md) | Looks, theme pick; focus, long press; Saved state | The install page's R10, light mode's R1 to R10, Browser toolbars R1 to R3 |
 | [Settings](features/settings.md) | Language, theme, look, accent, text size, navigation, reminder | Settings page R1 to R11 |
 | [Motion](features/motion.md) | Where the app moves, how it stays cheap, reduce motion | Motion R1 to R15 |

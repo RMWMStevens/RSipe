@@ -2,16 +2,18 @@
 @inject GroupApi Groups
 @inject AccountStore Account
 @inject IStringLocalizer<WeekStrings> Words
+@inject IStringLocalizer<Strings> Text
+@inject ShortMessages Messages
+@inject NavigationManager Navigation
 
 @* "Add to week plan" on the recipe page, under the top row: the "+" menu's row calls OpenAsync, which opens the meal form. Nothing
-   is read before then, so the page's start does no extra call (docs/fast-start.md). The status line is always in the page, so a
-   screen reader announces the text when it appears. *@
+   is read before then, so the page's start does no extra call (docs/fast-start.md). A saved meal is said in a short message. The
+   line for plans that could not be loaded has its region always in the page, so a screen reader announces it. *@
 <div class="shopping-add week-add no-print">
     <div class="status-row" role="status">
-        @if (_status is not null)
+        @if (_plansFailed)
         {
-            <p class="note">@_status</p>
-            <GoButton Href="@($"week?plan={_savedQuery}")">@Words["Open"]</GoButton>
+            <p class="note">@Words["PlansFailed"]</p>
         }
     </div>
     @if (_plans is not null)
@@ -26,10 +28,7 @@
     private WeekPlan? _initial;
     private DateOnly _today;
     private bool _busy;
-    private string? _status;
-
-    // The week page's plan query of the plan the last meal went on.
-    private string? _savedQuery;
+    private bool _plansFailed;
 
     [Parameter, EditorRequired]
     public RecipeDetails Recipe { get; set; } = default!;
@@ -57,7 +56,7 @@
         }
 
         _busy = true;
-        _status = null;
+        _plansFailed = false;
         StateHasChanged();
         var listing = Groups.ListAsync();
         var defaulting = Groups.DefaultAsync();
@@ -72,7 +71,7 @@
 
         if (groups.Value is null || current.Value is null)
         {
-            _status = Words["PlansFailed"];
+            _plansFailed = true;
             StateHasChanged();
             return;
         }
@@ -87,8 +86,11 @@
     private async Task SavedAsync(WeekMeal meal)
     {
         var plan = _plans!.First(plan => plan.GroupId == meal.GroupId);
-        _status = Words["Added", plan.Name, WeekText.ShortDay(meal.Day)];
-        _savedQuery = plan.Query;
+        Messages.Show(new ShortMessage(Words["Added", plan.Name, WeekText.ShortDay(meal.Day)])
+        {
+            Button = Text["Open"],
+            Pressed = () => Navigation.NavigateTo($"week?plan={plan.Query}"),
+        });
         await CloseAsync();
     }
 

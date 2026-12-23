@@ -19,7 +19,8 @@ using RSipe.App.Translations;
 using RSipe.App.Week;
 using RSipe.DAL;
 
-// RecipeRules.BodyMax (the size budget of a recipe save) is below this and Apache's LimitRequestBody: keep it that way.
+// RecipeRules.BodyMax (the size budget of a recipe save) is below this, and Apache has the same limit
+// (deploy/rsipe-com-ssl.conf): keep it that way.
 const long MaxRequestBodyBytes = 1024 * 1024;
 const string ConnectionStringName = "RSipe";
 
@@ -35,8 +36,9 @@ builder.Services.AddSystemd();
 builder.Services.AddProblemDetails();
 builder.AddRSipeTelemetry();
 
-// Apache runs on the same server, and loopback proxies are trusted by default. Apache and
-// Cloudflare redirect to https, so the app does no redirect of its own.
+// Apache runs on the same server and calls the app through a socket file. Such a connection has no
+// address, and ASP.NET Core then takes the headers without a check of the proxy; over TCP it trusts
+// loopback only. Apache and Cloudflare redirect to https, so the app does no redirect of its own.
 builder.Services.Configure<ForwardedHeadersOptions>(options =>
     options.ForwardedHeaders = ForwardedHeaders.XForwardedFor | ForwardedHeaders.XForwardedProto);
 

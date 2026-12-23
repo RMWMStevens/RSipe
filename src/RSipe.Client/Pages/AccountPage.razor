@@ -59,7 +59,10 @@ else
         {
             <a class="nav-card" href="people">
                 <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="3.5" /><path d="M5.5 20a6.5 6.5 0 0 1 13 0" /></svg>
-                <span>@Text["PeopleLink"]</span>
+                <span>@Text["PeopleLink"]@if (Account.JoinRequests > 0)
+                {
+                    <span class="group-count"> · @AccountText.JoinRequests(Text, Account.JoinRequests)</span>
+                }</span>
                 <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" aria-hidden="true"><path d="M9 5l7 7-7 7" /></svg>
             </a>
             <a class="nav-card" href="swaps">
@@ -97,16 +100,16 @@ else
         <h2>@Text["SigningOutTitle"]</h2>
         @if (Api.IsUnreachable)
         {
-            <p class="note">@Text["NeedsConnection"]</p>
+            <p class="note" id="sign-out-offline">@Text["NeedsConnection"]</p>
         }
-        <button type="button" class="button button-outline button-wide" aria-disabled="@(_busy || Api.IsUnreachable ? "true" : null)" @onclick="SignOutAsync">@Text["SignOut"]</button>
-        <button type="button" class="button button-outline button-wide" aria-disabled="@(_busy || Api.IsUnreachable ? "true" : null)" aria-describedby="sign-out-all-help" @onclick="SignOutEverywhereAsync">@Text["SignOutEverywhere"]</button>
+        <button type="button" class="button button-outline button-wide" aria-disabled="@(_busy || Api.IsUnreachable ? "true" : null)" aria-describedby="@(Api.IsUnreachable ? "sign-out-offline" : null)" @onclick="SignOutAsync">@Text["SignOut"]</button>
+        <button type="button" class="button button-outline button-wide" aria-disabled="@(_busy || Api.IsUnreachable ? "true" : null)" aria-describedby="@(Api.IsUnreachable ? "sign-out-offline sign-out-all-help" : "sign-out-all-help")" @onclick="SignOutEverywhereAsync">@Text["SignOutEverywhere"]</button>
         <p id="sign-out-all-help" class="note">@Text["SignOutEverywhereHelp"]</p>
         @* What was not sent goes with the session, so a sign-out asks first. *@
         @if (_confirm is not null && Unsent > 0)
         {
             <p class="notice notice-warning" role="alert">@(Unsent == 1 ? Text["SignOutUnsentOne"] : Text["SignOutUnsent", Unsent])</p>
-            <button type="button" class="button button-danger-outline button-wide" aria-disabled="@(_busy || Api.IsUnreachable ? "true" : null)" @onclick="ConfirmSignOutAsync">@Text["SignOutAnyway"]</button>
+            <button type="button" class="button button-danger-outline button-wide" aria-disabled="@(_busy || Api.IsUnreachable ? "true" : null)" aria-describedby="@(Api.IsUnreachable ? "sign-out-offline" : null)" @onclick="ConfirmSignOutAsync">@Text["SignOutAnyway"]</button>
         }
         <FieldError Id="sign-out-error" Message="@_error" Announce />
     </section>

@@ -42,6 +42,22 @@ function localDayIn(zone, moment) {
     }
 }
 
+test('localMinutes gives the time on the clock in Amsterdam, in winter and in summer', () => {
+    const before = process.env.TZ;
+    process.env.TZ = 'Europe/Amsterdam';
+    try {
+        const { localMinutes } = runApp().page.rsipe;
+        assert.equal(localMinutes(Date.parse('2026-12-20T20:14:00Z')), 21 * 60 + 14);
+        assert.equal(localMinutes(Date.parse('2026-07-01T22:30:00Z')), 30);
+    } finally {
+        if (before === undefined) {
+            delete process.env.TZ;
+        } else {
+            process.env.TZ = before;
+        }
+    }
+});
+
 test('localDay gives the next day in Amsterdam late in a UTC evening, in winter and in summer', () => {
     assert.equal(localDayIn('Europe/Amsterdam', '2026-12-21T23:30:00Z'), '2026-12-22');
     assert.equal(localDayIn('Europe/Amsterdam', '2026-07-01T22:30:00Z'), '2026-07-02');

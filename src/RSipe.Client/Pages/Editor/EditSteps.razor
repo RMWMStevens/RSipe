@@ -121,9 +121,9 @@ else
         {
             @if (Api.IsUnreachable)
             {
-                <p class="note">@Text["NeedsConnection"]</p>
+                <p class="note" id="publish-offline">@Text["NeedsConnection"]</p>
             }
-            <button type="button" class="button button-primary button-wide" aria-disabled="@(Busy || Api.IsUnreachable ? "true" : null)" @onclick="PublishAndCloseAsync">@Text["Publish"]</button>
+            <button type="button" class="button button-primary button-wide" aria-disabled="@(Busy || Api.IsUnreachable ? "true" : null)" aria-describedby="@(Api.IsUnreachable ? "publish-offline" : null)" @onclick="PublishAndCloseAsync">@Text["Publish"]</button>
             <button type="button" class="button button-outline button-wide" aria-disabled="@(Busy ? "true" : null)" @onclick="SaveAndCloseAsync">@Text["SaveAsDraft"]</button>
             <p class="note actions-note">@Text["PublishNote"]</p>
         }

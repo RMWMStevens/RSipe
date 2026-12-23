@@ -244,6 +244,7 @@ public sealed class SessionTests : IAsyncLifetime
             ("POST", AccountPaths.Code),
             ("GET", AccountPaths.CodeStatusRoute),
             ("POST", AccountPaths.Verify),
+            ("POST", AccountPaths.JoinRequests),
             ("POST", ClientErrorEndpoints.Path),
             ("GET", DevelopmentSignIn.SignInPath),
             ("GET", DevelopmentSignIn.SignOutPath),
@@ -260,7 +261,7 @@ public sealed class SessionTests : IAsyncLifetime
         var client = _app.NewClient();
         foreach (var (method, route) in endpoints.Except(open))
         {
-            using var request = new HttpRequestMessage(new HttpMethod(method), route.Replace("{id:int}", "1", StringComparison.Ordinal).Replace("{variationId:int}", "1", StringComparison.Ordinal).Replace("{userId:int}", "1", StringComparison.Ordinal));
+            using var request = new HttpRequestMessage(new HttpMethod(method), route.Replace("{id:int}", "1", StringComparison.Ordinal).Replace("{variationId:int}", "1", StringComparison.Ordinal).Replace("{userId:int}", "1", StringComparison.Ordinal).Replace("{revisionId:int}", "1", StringComparison.Ordinal));
             var response = await client.SendAsync(request, Token);
             Assert.True(response.StatusCode == HttpStatusCode.Unauthorized, $"{method} {route} answered {(int)response.StatusCode}");
         }
@@ -272,6 +273,8 @@ public sealed class SessionTests : IAsyncLifetime
     [InlineData("POST", "/api/v1/people/invites/1/send")]
     [InlineData("DELETE", "/api/v1/people/invites/1")]
     [InlineData("DELETE", "/api/v1/people/members/1")]
+    [InlineData("POST", "/api/v1/people/requests/1/approve")]
+    [InlineData("DELETE", "/api/v1/people/requests/1")]
     public async Task AdminEndpoints_Member_Returns403(string method, string path)
     {
         var client = _app.ClientWithSession(await _app.SignInAsync(Mia));
