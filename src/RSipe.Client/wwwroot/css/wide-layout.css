@@ -259,8 +259,8 @@
         display: none;
     }
 
-    /* Swaps: each swap's text and buttons on one line. A swap with its edit fields or remove question open
-       (`swap-open`) stacks as on a phone. */
+    /* Swaps: each swap's text and buttons on one line. A swap with its remove question open (`swap-open`) stacks as on
+       a phone. */
     .swap-group .swap-list > li:not(.swap-open) {
         display: grid;
         grid-template-columns: minmax(0, 1fr) auto;

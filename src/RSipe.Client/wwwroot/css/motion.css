@@ -51,6 +51,12 @@
     }
 }
 
+@keyframes motion-sheet-in {
+    from {
+        transform: translateY(100%);
+    }
+}
+
 @keyframes motion-slide-from-end {
     from {
         opacity: 0;
@@ -174,19 +180,26 @@ html[data-way="switch"] .app-main {
 .search-field {
     animation: motion-drop-in var(--motion-short) var(--motion-ease);
 }
-/* The sheet grows from its bottom edge on a phone, the card from its middle. */
-.share-dialog[open] {
-    transform-origin: 50% 100%;
-    animation: motion-grow-in var(--motion-base) var(--motion-ease);
+
+/* A sheet slides up from the bottom of a phone; from 600 px it is a card that grows from its middle. It closes at once. */
+.sheet[open] {
+    animation: motion-sheet-in var(--motion-base) var(--motion-ease);
 }
 
 @media (min-width: 600px) {
-    .share-dialog[open] {
-        transform-origin: 50% 50%;
+    .sheet[open] {
+        animation-name: motion-grow-in;
     }
 }
 
-.share-dialog[open]::backdrop {
+/* A slide has no distance variable to turn to 0: it starts below the screen. */
+@media (prefers-reduced-motion: reduce) {
+    .sheet[open] {
+        animation-name: motion-fade-in;
+    }
+}
+
+.sheet[open]::backdrop {
     animation: motion-fade-in var(--motion-base) var(--motion-ease);
 }
 

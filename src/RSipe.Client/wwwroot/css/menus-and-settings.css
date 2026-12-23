@@ -1,8 +1,8 @@
 /*
- * The sort menu (Components/RecipeSortMenu.razor), the More menu (Components/RecipeMoreMenu.razor), the "+" menu
- * (Components/RecipeAddMenu.razor), the Make it popup of a pill (Components/MakeItPill.razor) and the filters popover
- * (Components/RecipeFiltersMenu.razor) use .menu-backdrop and .popup-menu (it opens under its button, at the right; the
- * filters popover, the "+" and More menus and the pill popup are placed under their row, see .filters-menu, .page-top:has(.more) in css/page-top-and-buttons.css, and .make-menu). The sort menu also uses .choice-option with its -checked variant and input rule.
+ * The More menu (Components/RecipeMoreMenu.razor), the "+" menu (Components/RecipeAddMenu.razor) and the Make it popup of a
+ * pill (Components/MakeItPill.razor) use .menu-backdrop and .popup-menu (it opens under its button, at the right; the "+" and
+ * More menus and the pill popup are placed under their row, see .page-top:has(.more) in css/page-top-and-buttons.css and
+ * .make-menu). The sort menu and "Who's eating", which open in a sheet, use .choice-option with its -checked variant and input rule.
  * The Settings page's groups, rows and accent swatches are at the end of this file.
  */
 
@@ -50,38 +50,8 @@
     max-width: 28rem;
 }
 
-/*
- * The filters popover (Components/RecipeFiltersMenu.razor): the sort menu's look, under the title line instead of under its
- * button. The title line is the containing block, so on a phone the popover is as wide as the column; from 600px it is 28rem,
- * at the right. A taller popover scrolls inside itself: 11rem is the top bar and a title line of two rows (the buttons wrap
- * under a long title) and a margin, so it ends inside the screen (dvh: the screen without the browser bar).
- */
-.page-top:has(.filters-wrap) {
-    position: relative;
-}
-
-/* Over the backdrop while the popover is open, so a press on the button closes it, as the button says it does. */
-.filters-wrap:has(.filters-menu) .toolbar-button {
-    z-index: 3;
-}
-
-.filters-menu,
-.eating-menu {
-    left: 0;
-    right: 0;
-    width: auto;
-    max-width: none;
-    max-height: calc(100dvh - 11rem);
-    overflow-y: auto;
-    overscroll-behavior: contain;
-}
-
-/*
- * The page behind an open dialog or one of these panels does not scroll. Under a banner it still does with a panel
- * open: the banner pushes the panel down, and its last buttons are reached by scrolling.
- */
-html:has(dialog[open]),
-html:has(.filters-menu, .eating-menu):not(:has(.banner)) {
+/* The page behind an open sheet does not scroll. */
+html:has(dialog[open]) {
     overflow: hidden;
 }
 
@@ -92,33 +62,6 @@ html {
 
 dialog[open] {
     overscroll-behavior: contain;
-}
-
-/* It takes focus when it opens, so Tab goes on to its first control; a ring on the box would say nothing. */
-.filters-menu:focus,
-.eating-menu:focus {
-    outline: none;
-}
-
-@media (min-width: 600px) {
-    .filters-menu,
-    .eating-menu {
-        left: auto;
-        width: 28rem;
-        max-width: 100%;
-    }
-}
-
-/*
- * "Who's eating" (Components/EatingButton.razor): a round button as Filters and search are, and its panel under the title
- * line, placed as the filters popover is.
- */
-.page-top:has(.eating) {
-    position: relative;
-}
-
-.eating:has(.eating-menu) .toolbar-button {
-    z-index: 3;
 }
 
 /* On a phone "New" is its plus alone, so the start screen's title line holds four buttons (its accessible name stays). */
@@ -139,8 +82,7 @@ dialog[open] {
     gap: 0.5rem;
 }
 
-/* The sort menu's list of radio buttons. Not .popup-menu: the filters popover holds fieldsets of its own. */
-.sort-menu fieldset,
+/* The lists of radio buttons of "Who's eating". */
 .eating-menu fieldset {
     display: flex;
     flex-direction: column;
@@ -149,7 +91,6 @@ dialog[open] {
     border: 0;
 }
 
-.sort-menu legend,
 .eating-menu legend {
     padding: 0.5rem 0.5rem 0.25rem;
     font-size: var(--text-s);

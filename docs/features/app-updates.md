@@ -101,7 +101,7 @@ The document scrolls, so a pull down from the top of a page makes Chrome on Andr
 | Recipe page, while the [note](personal-notes.md) form is open | blocked | the typed text is in memory |
 | Any page while the sign-in form shows | blocked | the code step is lost, and a new code costs one of the app's 10 mails a day |
 
-One rule in `css/step-timers-and-cooking-mode.css`, `html:has(.cook, .sign-in-form, .no-pull-refresh) { overscroll-behavior-y: contain; }`, with the class `no-pull-refresh` on the `.page-top` of every other blocked page and on the meal form (`WeekMealForm`) while it is open. `contain` stops the refresh and keeps the overscroll glow. A new page keeps the browser's pull until it gets the class. The same classes keep an automatic app update from reloading the page: a page with a form in memory needs the class for both. Chrome on Android takes the value from `html` (checked on a Zenfone 9 with a real pull, 2026-12-14).
+One rule in `css/step-timers-and-cooking-mode.css`, `html:has(.cook, .sign-in-form, .no-pull-refresh) { overscroll-behavior-y: contain; }`, with the class `no-pull-refresh` on the `.page-top` of every other blocked page and on the meal form (`WeekMealForm`) while it is open in its [sheet](sheets.md). `contain` stops the refresh and keeps the overscroll glow. A new page keeps the browser's pull until it gets the class. The same classes keep an automatic app update from reloading the page: a page with a form in memory needs the class for both. Chrome on Android takes the value from `html` (checked on a Zenfone 9 with a real pull, 2026-12-14).
 
 ## Files
 

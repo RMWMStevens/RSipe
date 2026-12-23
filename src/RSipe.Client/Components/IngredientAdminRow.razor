@@ -4,9 +4,10 @@
 @inject IStringLocalizer<Strings> Text
 @inject IStringLocalizer<IngredientStrings> Words
 
-@* One ingredient in the admin's list. Its buttons open the edit fields or the remove question in the row. The remove question says
-   what uses the ingredient and asks for the ingredient that takes its place. On a wide window they open in the page's right
-   column instead (Wide), as this row's own section; the row keeps its Edit button and is marked. Docs: docs/features/admin-ingredients.md. *@
+@* One ingredient in the admin's list. Its Edit button opens the edit fields in a sheet (Components/Sheet.razor), and Remove there
+   asks in the row. The remove question says what uses the ingredient and asks for the ingredient that takes its place. On a wide
+   window the fields and the question open in the page's right column instead (Wide), as this row's own section, and the row is
+   marked. Docs: docs/features/admin-ingredients.md. *@
 
 <li class="@(Picked ? "picked" : null)" aria-current="@(Picked ? "true" : null)">
     <div class="ingredient-row">
@@ -21,17 +22,24 @@
                 <p class="note">@(English is null ? Words["NoEnglishName"] : Words["NoDutchName"]) · @Used</p>
             }
         </div>
-        @if (_mode != Mode.Edit || Wide)
-        {
-            <button type="button" class="button button-outline" aria-label="@Words["EditNamed", Primary]" @ref="_editButton" @onclick="StartEdit">@Text["Edit"]</button>
-        }
+        <button type="button" class="button button-outline" aria-haspopup="@(Wide ? null : "dialog")" aria-label="@Words["EditNamed", Primary]" @ref="_editButton" @onclick="StartEdit">@Text["Edit"]</button>
     </div>
 
     @if (!Wide)
     {
         @if (_mode == Mode.Edit)
         {
-            @EditForm
+            <Sheet Id="@($"ingredient-sheet-{Item.Id}")" Title="@Words["EditGroup", Primary]" Form OnClose="CloseAsync">
+                <div class="sheet-body" data-form="ingredient-@Item.Id">
+                    @Fields
+                    <button type="button" class="button button-danger-outline" aria-disabled="@(_busy ? "true" : null)" aria-label="@Words["RemoveFormNamed", Primary]" @onclick="AskRemoveAsync">@Words["RemoveButton"]</button>
+                    @FailedNotice
+                </div>
+                <div class="sheet-foot">
+                    <button type="button" class="button button-outline" @onclick="CloseAsync">@Text["Close"]</button>
+                    <button type="button" class="button button-primary" aria-disabled="@(_busy ? "true" : null)" @onclick="SaveAsync">@Text["Save"]</button>
+                </div>
+            </Sheet>
         }
         else if (_mode == Mode.Remove)
         {
@@ -56,23 +64,27 @@
 </li>
 
 @code {
-    // The edit fields and the remove question: in the row on a phone, in the page's right column on a wide window.
-    // Named by the panel's heading when there is one (a wide window), else by its own label: a screen reader says the name once.
-    // On a phone the group takes the focus when Edit opens it (the Edit button is gone then).
-    private RenderFragment EditForm => @<div class="ingredient-edit" data-form="ingredient-@Item.Id" role="group" aria-label="@(Wide ? null : Words["EditGroup", Primary].Value)" aria-labelledby="@(Wide ? HeadingId : null)"
-                                              tabindex="@(Wide ? null : "-1")" @ref="_editGroup">
-        <IngredientAdminFields Id="@($"ingredient-{Item.Id}")" Draft="_draft" Errors="_errors" MachineLanguage="@Item.MachineNameLanguage"
-                               Hint="@(Item.Recipes == 0 ? null : Item.Recipes == 1 ? Words["SpellingHintOne"].Value : Words["SpellingHintMany", Item.Recipes].Value)" />
+    // The edit form of a wide window, in the page's right column. Named by the panel's heading.
+    private RenderFragment EditForm => @<div class="ingredient-edit" data-form="ingredient-@Item.Id" role="group" aria-labelledby="@HeadingId">
+        @Fields
         <div class="field-row field-wrap form-buttons-last">
             <button type="button" class="button button-outline" @onclick="CloseAsync">@Text["Close"]</button>
             <button type="button" class="button button-danger-outline" aria-disabled="@(_busy ? "true" : null)" aria-label="@Words["RemoveFormNamed", Primary]" @onclick="AskRemoveAsync">@Words["RemoveButton"]</button>
             <button type="button" class="button button-primary form-save" aria-disabled="@(_busy ? "true" : null)" @onclick="SaveAsync">@Text["Save"]</button>
         </div>
-        @if (_message is not null)
+        @FailedNotice
+    </div>;
+
+    private RenderFragment Fields => @<IngredientAdminFields Id="@($"ingredient-{Item.Id}")" Draft="_draft" Errors="_errors" MachineLanguage="@Item.MachineNameLanguage"
+                                                            Hint="@(Item.Recipes == 0 ? null : Item.Recipes == 1 ? Words["SpellingHintOne"].Value : Words["SpellingHintMany", Item.Recipes].Value)" />;
+
+    private RenderFragment FailedNotice => __builder =>
+    {
+        if (_message is not null)
         {
             <p class="notice notice-warning" role="alert">@_message</p>
         }
-    </div>;
+    };
 
     // Only the question's text is an alert: the pick of the replacement inside the box must not make a screen reader read it all again.
     private RenderFragment RemoveQuestion => @<div class="notice notice-warning remove-ask" data-form="ingredient-@Item.Id">
@@ -137,9 +149,7 @@
     private bool _focusCloseRemove;
     // Set after a refused save or removal: the focus goes to the wrong field.
     private bool _focusInvalid;
-    private bool _focusEditGroup;
     private ElementReference _editButton;
-    private ElementReference _editGroup;
     private ElementReference _heading;
     private ElementReference _closeRemove;
 
@@ -241,12 +251,6 @@
             await _heading.FocusAsync();
         }
 
-        if (_focusEditGroup && _editGroup.Id is not null)
-        {
-            _focusEditGroup = false;
-            await _editGroup.FocusAsync();
-        }
-
         // The edit form is gone and with it the Remove button that had the focus: the question's safe choice takes it.
         if (_focusCloseRemove && _closeRemove.Id is not null)
         {
@@ -281,7 +285,6 @@
         _message = null;
         _mode = Mode.Edit;
         _focusHeading = Wide;
-        _focusEditGroup = !Wide;
         await Opened.InvokeAsync(Item.Id);
     }
 

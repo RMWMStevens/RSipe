@@ -21,7 +21,7 @@ const notControls = new Map([
     ['minutes-label', 'the label of a minutes field'],
     ['note', 'a label that holds a note: content text'],
     ['menu-backdrop', 'the empty area behind a menu: no text'],
-    ['share-dialog', 'a dialog that closes on a click on its backdrop: its text is content'],
+    ['sheet', 'a dialog that closes on a click on its backdrop: its text is content'],
 ]);
 
 // The selectors of the rule that sets --press-control.

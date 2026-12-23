@@ -1,0 +1,93 @@
+@implements IDisposable
+@inject ApiStatus Api
+@inject IStringLocalizer<Strings> Text
+
+@* A sheet: a native modal dialog at the bottom of a phone, a card in the middle from 600 px (css/share-dialog-and-recipe-list.css
+   .sheet). It exists only while open: the page puts it in the markup to open it and takes it out to close it. The title and the
+   buttons stay and the content scrolls, so the content gives a .sheet-body and, under it, a .sheet-foot; a form wraps both
+   in an element with .sheet-form. The close button, Escape, the phone's Back button and a tap beside it (not for a form) all
+   end in the dialog's close event, then OnClose. docs/features/sheets.md. *@
+
+<dialog id="@Id" class="sheet" role="@Role" tabindex="-1" aria-labelledby="@TitleId" aria-describedby="@DescribedBy" @onclose="ClosedAsync" @onclick="Beside">
+    <div class="sheet-box" @onclick:stopPropagation="true">
+        <div class="sheet-head">
+            <h2 id="@TitleId">
+                @Title
+                @if (Note is not null)
+                {
+                    <span class="note">@Note</span>
+                }
+            </h2>
+            @if (Cross)
+            {
+                <button type="button" class="round-button sheet-close" aria-label="@Text["Close"]" @onclick="Close">
+                    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" /></svg>
+                </button>
+            }
+        </div>
+        @ChildContent
+    </div>
+</dialog>
+
+@code {
+    /// <summary>The dialog's id, the only one with it on the page.</summary>
+    [Parameter, EditorRequired]
+    public string Id { get; set; } = default!;
+
+    [Parameter, EditorRequired]
+    public string Title { get; set; } = default!;
+
+    /// <summary>A second line under the title, such as the recipe the sheet is about.</summary>
+    [Parameter]
+    public string? Note { get; set; }
+
+    /// <summary>A close button beside the title, for a sheet with nothing to save.</summary>
+    [Parameter]
+    public bool Cross { get; set; }
+
+    /// <summary>A form: a tap beside it does not close it, so typed text is not lost by accident.</summary>
+    [Parameter]
+    public bool Form { get; set; }
+
+    /// <summary><c>alertdialog</c> for a question that removes something.</summary>
+    [Parameter]
+    public string? Role { get; set; }
+
+    [Parameter]
+    public string? DescribedBy { get; set; }
+
+    [Parameter]
+    public RenderFragment? ChildContent { get; set; }
+
+    /// <summary>The sheet was closed: the page takes it out of its markup.</summary>
+    [Parameter, EditorRequired]
+    public EventCallback OnClose { get; set; }
+
+    private bool _disposed;
+
+    private string TitleId => $"{Id}-title";
+
+    public void Dispose() => _disposed = true;
+
+    // The focus goes back to what had it, then OnClose runs.
+    private void Close() => BrowserDialog.Close(Id);
+
+    protected override void OnAfterRender(bool firstRender)
+    {
+        if (firstRender)
+        {
+            BrowserDialog.ShowSheet(Id);
+        }
+    }
+
+    private void Beside()
+    {
+        if (!Form)
+        {
+            Close();
+        }
+    }
+
+    // The offline gate closes a sheet in the part it hides, and opens it again later: what was typed stays.
+    private Task ClosedAsync() => _disposed || (Api.IsUnreachable && BrowserDialog.IsGated(Id)) ? Task.CompletedTask : OnClose.InvokeAsync();
+}

@@ -6,7 +6,7 @@
 @inject ShortMessages Messages
 @inject NavigationManager Navigation
 
-@* "Add to week plan" on the recipe page, under the top row: the "+" menu's row calls OpenAsync, which opens the meal form. Nothing
+@* "Add to week plan" on the recipe page: the "+" menu's row calls OpenAsync, which opens the meal form in a sheet. Nothing
    is read before then, so the page's start does no extra call (docs/fast-start.md). A saved meal is said in a short message. The
    line for plans that could not be loaded has its region always in the page, so a screen reader announces it. *@
 <div class="shopping-add week-add no-print">
@@ -18,17 +18,17 @@
     </div>
     @if (_plans is not null)
     {
-        <WeekMealForm @ref="_form" Recipe="Recipe" Plans="_plans" Plan="_initial" Today="_today" Servings="Servings" OnSaved="SavedAsync" OnCancel="CloseAsync" />
+        <WeekMealForm Recipe="Recipe" Plans="_plans" Plan="_initial" Today="_today" Servings="Servings" OnSaved="Saved" OnCancel="Close" />
     }
 </div>
 
 @code {
     private IReadOnlyList<WeekPlan>? _plans;
-    private WeekMealForm? _form;
     private WeekPlan? _initial;
     private DateOnly _today;
     private bool _busy;
     private bool _plansFailed;
+    private bool _focusAdd;
 
     [Parameter, EditorRequired]
     public RecipeDetails Recipe { get; set; } = default!;
@@ -41,15 +41,9 @@
     [Parameter]
     public EventCallback OnClosed { get; set; }
 
-    // Reads the member's groups, then shows the form. A form that is open stays as it is, and gets the focus.
+    // Reads the member's groups, then shows the form in its sheet.
     public async Task OpenAsync()
     {
-        if (_plans is not null && _form is not null)
-        {
-            await _form.FocusAsync();
-            return;
-        }
-
         if (_plans is not null || _busy)
         {
             return;
@@ -83,7 +77,17 @@
         StateHasChanged();
     }
 
-    private async Task SavedAsync(WeekMeal meal)
+    // The page moves the focus once the sheet is off it: while it is open the button behind it cannot take it.
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (_focusAdd)
+        {
+            _focusAdd = false;
+            await OnClosed.InvokeAsync();
+        }
+    }
+
+    private void Saved(WeekMeal meal)
     {
         var plan = _plans!.First(plan => plan.GroupId == meal.GroupId);
         Messages.Show(new ShortMessage(Words["Added", plan.Name, WeekText.ShortDay(meal.Day)])
@@ -91,13 +95,13 @@
             Button = Text["Open"],
             Pressed = () => Navigation.NavigateTo($"week?plan={plan.Query}"),
         });
-        await CloseAsync();
+        Close();
     }
 
-    private async Task CloseAsync()
+    private void Close()
     {
         _plans = null;
+        _focusAdd = true;
         StateHasChanged();
-        await OnClosed.InvokeAsync();
     }
 }

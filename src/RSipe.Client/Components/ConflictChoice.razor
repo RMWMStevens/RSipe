@@ -4,8 +4,8 @@
 @inject IStringLocalizer<Strings> Text
 
 @* A save on the device was refused because the recipe changed on another device: the member picks which of the two stays.
-   Until then theirs is kept. Both need the server. "Keep the other" asks first, with the Delete dialog's look: it drops the
-   change for good. docs/features/offline-drafts.md, "A recipe that changed elsewhere". *@
+   Until then theirs is kept. Both need the server. "Keep the other" asks first, in a sheet: it drops the change for good.
+   docs/features/offline-drafts.md, "A recipe that changed elsewhere". *@
 
 <div class="notice notice-warning no-print" role="alert">
     <p>@Text["NotSentChanged"]</p>
@@ -22,20 +22,23 @@
         <p>@Text["SaveFailed"]</p>
     }
 </div>
-<dialog id="@DialogId" class="share-dialog delete-dialog" role="alertdialog" aria-labelledby="keep-other-title" aria-describedby="keep-other-text" @onclick="Close">
-    <div class="delete-body" @onclick:stopPropagation="true">
-        <h2 id="keep-other-title">@Text["KeepOtherTitle"]</h2>
-        <p id="keep-other-text" class="note">@Text["KeepOtherText"]</p>
-        <div class="share-actions">
+@if (_asking)
+{
+    <Sheet Id="@DialogId" Title="@Text["KeepOtherTitle"]" Role="alertdialog" DescribedBy="keep-other-text" OnClose="() => _asking = false">
+        <div class="sheet-body">
+            <p id="keep-other-text" class="note">@Text["KeepOtherText"]</p>
+        </div>
+        <div class="sheet-foot">
             <button type="button" class="button button-danger" @onclick="KeepOtherAsync">@Text["KeepOther"]</button>
             <button type="button" class="button button-outline" autofocus @onclick="Close">@Text["Close"]</button>
         </div>
-    </div>
-</dialog>
+    </Sheet>
+}
 
 @code {
     private const string DialogId = "keep-other-dialog";
 
+    private bool _asking;
     private bool _busy;
     private bool _failed;
 
@@ -71,10 +74,7 @@
 
     private void AskKeepOther()
     {
-        if (Off is null)
-        {
-            BrowserDialog.Show(DialogId);
-        }
+        _asking = Off is null;
     }
 
     private void Close() => BrowserDialog.Close(DialogId);

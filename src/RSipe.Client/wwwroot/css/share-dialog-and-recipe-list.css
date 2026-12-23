@@ -1,71 +1,128 @@
-/* The share panel (Components/ShareDialog.razor): a sheet at the bottom of a phone, a card on a wide screen. */
-.share-dialog {
+/* A sheet (Components/Sheet.razor): at the bottom of a phone, a card in the middle from 600 px. It has no padding of its own,
+   so a tap on the dimmed page is a click on the dialog itself and a tap inside it is not. --keyboard and --visible are set
+   while the on-screen keyboard is open (rsipe in js/app.js): the sheet then stands above it. */
+.sheet {
     box-sizing: border-box;
     width: 100%;
     max-width: 100%;
+    max-height: calc(var(--visible, 100dvh) - 1rem);
+    /* A modal dialog is fixed to the top and the bottom of the window: the raised bottom lifts it over the keyboard. */
+    bottom: var(--keyboard, 0);
     margin: auto 0 0;
-    padding: 1.25rem 1rem 1.75rem;
+    padding: 0;
+    overflow: hidden;
     border: 1px solid var(--border);
     border-radius: var(--radius-l) var(--radius-l) 0 0;
     color: var(--text);
     background: var(--panel);
 }
 
-.share-dialog[open] {
+.sheet[open] {
     display: flex;
     flex-direction: column;
-    gap: 1rem;
 }
 
-.share-dialog::backdrop {
+.sheet::backdrop {
     background: var(--backdrop);
 }
 
+/* The sheet itself takes the focus when it opens: a ring around the whole card says nothing. */
+.sheet:focus {
+    outline: none;
+}
+
+.sheet-box,
+.sheet-form {
+    display: flex;
+    flex-direction: column;
+    min-height: 0;
+}
+
+.sheet-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem;
+    padding: 0.75rem 1rem;
+}
+
+.sheet-head h2 {
+    margin: 0;
+    font-size: var(--text-l);
+    overflow-wrap: anywhere;
+}
+
+.sheet-head .note {
+    display: block;
+    font-weight: 400;
+}
+
+.sheet-close {
+    flex: none;
+    border: 0;
+}
+
+/* The title and the buttons stay; this scrolls. Its own padding holds the focus ring of what is inside. */
+.sheet-body {
+    display: flex;
+    flex: 0 1 auto;
+    flex-direction: column;
+    gap: 1rem;
+    min-height: 0;
+    padding: 0.25rem 1rem 1.25rem;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+}
+
+/* The rows keep their height in the column, also with large text: the body scrolls instead. */
+.sheet-body > * {
+    flex-shrink: 0;
+}
+
+.sheet-body p,
+.sheet-body > .field {
+    margin: 0;
+}
+
+.sheet-foot {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.75rem;
+}
+
+.sheet .sheet-foot {
+    padding: 0.75rem 1rem;
+    border-top: 1px solid var(--border);
+}
+
+/* A message or the reason over the buttons takes a row of its own. */
+.sheet-foot > :not(.button) {
+    flex: 1 0 100%;
+    margin: 0;
+}
+
+.sheet .sheet-foot > .button {
+    flex: 1 1 6rem;
+    min-height: 48px;
+}
+
+.sheet .sheet-foot > .button-primary {
+    flex-grow: 1.6;
+}
+
 @media (min-width: 600px) {
-    .share-dialog {
+    .sheet {
         width: 30rem;
         margin: auto;
         border-radius: var(--radius-l);
     }
 }
 
-.share-dialog p {
-    margin: 0;
-}
-
-/* "Delete this recipe?" (Components/DeleteRecipeDialog.razor) is a share dialog with its padding on the inner element, so a tap
-   on the dimmed page is a click on the dialog itself and a tap inside it is not. */
-.delete-dialog {
-    padding: 0;
-}
-
-.delete-body {
-    display: flex;
-    flex-direction: column;
-    gap: 1rem;
-    padding: 1.25rem 1rem 1.75rem;
-}
-
-.delete-body h2 {
-    margin: 0;
-    font-size: var(--text-l);
-    overflow-wrap: anywhere;
-}
-
-.share-head {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 0.75rem;
-}
-
-.share-head h2 {
-    margin: 0;
-    font-size: var(--text-l);
-}
-
-.share-close {
-    border: 0;
+/* A field has the focus on a touch screen, so the keyboard is up: the bottom bar would stand between it and the sheet. */
+@media (pointer: coarse) {
+    html:has(input:not([type="checkbox"], [type="radio"], [type="range"]):focus, textarea:focus) .tab-bar:not([hidden]) {
+        display: none;
+    }
 }
 
 .share-field {
@@ -301,9 +358,7 @@
 
 /* The wrapper takes focus only so a press on the backdrop or on the menu's padding keeps the focus inside it: otherwise the
    focus-out closes the menu before the backdrop's click. It shows no ring. */
-.sort:focus,
-.more:focus,
-.filters-wrap:focus {
+.more:focus {
     outline: none;
 }
 
@@ -349,6 +404,12 @@
 .owner-dots i.on {
     border-color: var(--accent);
     background: var(--accent);
+}
+
+/* The sort sheet's list of radio buttons. */
+.sheet-choices {
+    display: flex;
+    flex-direction: column;
 }
 
 .sort-menu .choice-option {

@@ -51,6 +51,7 @@ flowchart TD
 - **One source for counts:** the Week, Shopping and You tabs are `WeekButton`, `ShoppingButton` and `AccountButton` with `Tab` set, so the counts come from the same place as in the top bar.
 - **The current place** is bold, in the accent colour and on a pill, so not by colour alone. Its `aria-current` is `page` on the tab's own page and `true` on a page under it (a recipe under Recipes). The New tab's icon is always filled. `MainNavigation.TabOf` in `RSipe.Lib` says which tab a page belongs to.
 - **No bar** on the editor's pages, the variation forms and cooking mode (`MainNavigation.HidesBar`): a tap there would leave the typed text or the step.
+- **Hidden while you type** on a touch screen: with the focus in a field the keyboard is up, and the bar would stand between it and a [sheet](sheets.md) (`share-dialog-and-recipe-list.css`).
 - **It stays in view** at the bottom of the window. The [timers bar](step-timers.md) sits above it. A focused control scrolls clear of both.
 
 ## The bar at the top

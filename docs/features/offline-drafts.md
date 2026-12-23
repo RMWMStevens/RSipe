@@ -49,7 +49,7 @@ flowchart LR
     Refused["409: changed on another device"] --> Mine["Keep mine"]
     Refused --> Other["Keep the other"]
     Mine -->|"read the server's version number, send again"| Server["The typed version is on the server"]
-    Other -->|"confirm"| Drop["The typed version and its waiting photo are dropped"]
+    Other -->|"confirm in a sheet"| Drop["The typed version and its waiting photo are dropped"]
 ```
 
 A second 409, from a save made between the read and the send, asks again.

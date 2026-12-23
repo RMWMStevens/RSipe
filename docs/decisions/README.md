@@ -91,4 +91,5 @@ The old record keeps its text. A record that only builds on another has no mark.
 | [20261222-public-repository.md](20261222-public-repository.md) | Why the repo is public, its licence, its history, the server details left out, what protects `main` |
 | [20261222-recipe-history.md](20261222-recipe-history.md) | Older versions of a recipe: when one is kept, how many, where History is, restoring |
 | [20261222-seasons.md](20261222-seasons.md) | Seasons on recipes |
+| [20261222-sheets.md](20261222-sheets.md) | Sheets: which forms open in one, Filters and Sort on a PC, no swipe down |
 | [20261222-short-messages.md](20261222-short-messages.md) | The short message at the bottom of the window: its look, Undo after a removal |

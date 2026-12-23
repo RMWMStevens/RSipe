@@ -14,7 +14,7 @@
    it. The groups are asked for only when the panel opens (docs/fast-start.md). While the app is offline the button is off
    and its name gives the reason. Docs: docs/features/whos-eating.md. *@
 
-<div class="eating" tabindex="-1" @onfocusin="OnFocusIn" @onfocusout="OnFocusOutAsync" @onkeydown="OnKeyDown">
+<div class="eating">
     <button type="button" class="round-button toolbar-button @(Count > 1 ? "toolbar-on" : "")" @ref="Button" @onclick="OnClick"
             aria-label="@ButtonLabel" title="@ButtonLabel" aria-haspopup="dialog" aria-disabled="@(Api.IsUnreachable ? "true" : null)"
             aria-expanded="@(IsOpen ? "true" : "false")" aria-controls="@(IsOpen ? "eating" : null)">
@@ -35,51 +35,52 @@
     </button>
     @if (IsOpen)
     {
-        @* Covers the page while the panel is open: a tap outside it lands here and closes it. *@
-        <div class="menu-backdrop" @onclick="Close"></div>
-        <div id="eating" class="popup-menu eating-menu" role="dialog" aria-label="@Text["EatingTitle"]" tabindex="-1" @ref="_dialog">
-            @if (_failed)
-            {
-                <p class="notice notice-warning" role="alert">@Food["EatingFailed"]</p>
-            }
-            else if (_groups is null)
-            {
-                <Loading Shape="LoadingShape.Lines" />
-            }
-            <fieldset>
-                <legend>@Text["EatingTitle"]</legend>
-                @Radio(EatingPick.OnlyMe, Text["EatingOnlyMe"], null)
-                @foreach (var group in _groups ?? [])
+        <Sheet Id="eating" Title="@Text["EatingTitle"]" Cross OnClose="Close">
+            <div class="sheet-body eating-menu">
+                @if (_failed)
                 {
-                    @Radio(EatingPick.Group(group.Id), group.Name, group.Name)
+                    <p class="notice notice-warning" role="alert">@Food["EatingFailed"]</p>
                 }
-            </fieldset>
-            @if (People.Count > 0)
-            {
+                else if (_groups is null)
+                {
+                    <Loading Shape="LoadingShape.Lines" />
+                }
                 <fieldset>
-                    <legend>@Food["EatingPeople"]</legend>
-                    @foreach (var person in People)
+                    <legend class="visually-hidden">@Text["EatingTitle"]</legend>
+                    @Radio(EatingPick.OnlyMe, Text["EatingOnlyMe"], null)
+                    @foreach (var group in _groups ?? [])
                     {
-                        var picked = Current?.People.Contains(person.Id) == true;
-                        <label class="choice-option @(picked ? "choice-option-checked" : null)" @key="person.Id">
-                            <input type="checkbox" checked="@picked" @onchange="change => PickPerson(person.Id, change.Value is true)" />
-                            <span>@person.Name</span>
-                        </label>
+                        @Radio(EatingPick.Group(group.Id), group.Name, group.Name)
                     }
                 </fieldset>
-            }
-            @if (_groups is { Length: 0 })
-            {
-                <p class="note">@Food["EatingNoGroups"]</p>
-                <GoButton Href="account/groups" Replace>@Food["EatingGroupsLink"]</GoButton>
-            }
-            <button type="button" class="button button-primary button-wide" @onclick="Close">@Food["EatingDone"]</button>
-        </div>
+                @if (People.Count > 0)
+                {
+                    <fieldset>
+                        <legend>@Food["EatingPeople"]</legend>
+                        @foreach (var person in People)
+                        {
+                            var picked = Current?.People.Contains(person.Id) == true;
+                            <label class="choice-option @(picked ? "choice-option-checked" : null)" @key="person.Id">
+                                <input type="checkbox" checked="@picked" @onchange="change => PickPerson(person.Id, change.Value is true)" />
+                                <span>@person.Name</span>
+                            </label>
+                        }
+                    </fieldset>
+                }
+                @if (_groups is { Length: 0 })
+                {
+                    <p class="note">@Food["EatingNoGroups"]</p>
+                    <GoButton Href="account/groups" Replace>@Food["EatingGroupsLink"]</GoButton>
+                }
+            </div>
+            <div class="sheet-foot">
+                <button type="button" class="button button-primary" @onclick="Close">@Food["EatingDone"]</button>
+            </div>
+        </Sheet>
     }
 </div>
 
 @code {
-    private ElementReference _dialog;
     private GroupSummary[]? _groups;
     private int? _defaultGroup;
     private bool _failed;
@@ -182,8 +183,6 @@
 
         OnChanged();
     }
-
-    protected override ValueTask FocusOnOpenAsync() => _dialog.FocusAsync();
 
     protected override void OnOpening() => _ = LoadAsync();
 

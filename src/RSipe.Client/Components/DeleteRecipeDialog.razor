@@ -1,25 +1,27 @@
 @inject IStringLocalizer<Strings> Text
 
-@* The question "Delete this recipe?" over page 1 of the editor, and over the recipe page for the admin: a modal dialog,
-   with the Share dialog's look (css/share-dialog-and-recipe-list.css .share-dialog). The native <dialog> keeps the focus
-   inside, closes on Escape and gives the focus back to the button that had it (the editor's bin, the More button).
-   The focus starts on "Keep it", so Enter never deletes by accident. A tap on the dimmed page behind it also keeps the
-   recipe: the click lands on the dialog element itself, because the content sits in an inner element that stops the click.
+@* The question "Delete this recipe?" over page 1 of the editor, and over the recipe page for the admin: a sheet
+   (Components/Sheet.razor). Closing it gives the focus back to the button that had it (the editor's bin, the More button).
+   The focus starts on "Keep it", so Enter never deletes by accident. A tap beside it also keeps the recipe.
    docs/features/recipe-editor.md, "The editor". *@
 
-<dialog id="@DialogId" class="share-dialog delete-dialog" role="alertdialog" aria-labelledby="delete-title" aria-describedby="delete-text" @onclick="Close">
-    <div class="delete-body" @onclick:stopPropagation="true">
-        <h2 id="delete-title">@Text["DeleteDialogTitle", RecipeName]</h2>
-        <p id="delete-text" class="note">@Text["DeleteDialogText"]</p>
-        <div class="actions">
-            <button type="button" class="button button-danger button-wide" @onclick="DeleteAsync">@Text["Delete"]</button>
-            <button type="button" class="button button-outline button-wide" autofocus @onclick="Close">@Text["KeepIt"]</button>
+@if (_open)
+{
+    <Sheet Id="@DialogId" Title="@Text["DeleteDialogTitle", RecipeName]" Role="alertdialog" DescribedBy="delete-text" OnClose="() => _open = false">
+        <div class="sheet-body">
+            <p id="delete-text" class="note">@Text["DeleteDialogText"]</p>
         </div>
-    </div>
-</dialog>
+        <div class="sheet-foot">
+            <button type="button" class="button button-danger" @onclick="DeleteAsync">@Text["Delete"]</button>
+            <button type="button" class="button button-outline" aria-describedby="delete-text" autofocus @onclick="Close">@Text["KeepIt"]</button>
+        </div>
+    </Sheet>
+}
 
 @code {
     private const string DialogId = "delete-dialog";
+
+    private bool _open;
 
     [Parameter, EditorRequired]
     public string RecipeName { get; set; } = "";
@@ -28,8 +30,12 @@
     [Parameter, EditorRequired]
     public EventCallback OnDelete { get; set; }
 
-    /// <summary>Opens the question as a modal dialog.</summary>
-    public void Open() => BrowserDialog.Show(DialogId);
+    /// <summary>Opens the question.</summary>
+    public void Open()
+    {
+        _open = true;
+        StateHasChanged();
+    }
 
     private void Close() => BrowserDialog.Close(DialogId);
 

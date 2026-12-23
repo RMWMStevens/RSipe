@@ -1,31 +1,34 @@
 @inject IStringLocalizer<Strings> Text
 
 @* "Take {name}'s variations too?", over the recipe page after "Make my own version": a tick box per variation of the author,
-   none ticked. A modal dialog with the look of DeleteRecipeDialog: "Close", Escape and a tap on the dimmed page behind it close
-   it, and nothing is copied. docs/features/copy-a-recipe.md. *@
+   none ticked, in a sheet (Components/Sheet.razor). "Close", Escape and a tap beside it close it, and nothing is copied.
+   docs/features/copy-a-recipe.md. *@
 
-<dialog id="@DialogId" class="share-dialog delete-dialog" aria-labelledby="copy-variations-title" @onclick="Close">
-    <div class="delete-body" @onclick:stopPropagation="true">
-        <h2 id="copy-variations-title">@Text["CopyVariationsTitle", RecipeText.Author(Text, AuthorName)]</h2>
-        @for (var index = 0; index < Names.Count; index++)
-        {
-            var position = index;
-            <label class="check">
-                <input type="checkbox" checked="@_picked.Contains(position)" @onchange="change => Pick(position, change.Value is true)" />
-                <span lang="@Lang">@Names[position]</span>
-            </label>
-        }
-        <div class="actions">
-            <button type="button" class="button button-primary button-wide" @onclick="NextAsync">@Text["Next"]</button>
-            <button type="button" class="button button-outline button-wide" @onclick="Close">@Text["Close"]</button>
+@if (_open)
+{
+    <Sheet Id="@DialogId" Title="@Text["CopyVariationsTitle", RecipeText.Author(Text, AuthorName)]" OnClose="() => _open = false">
+        <div class="sheet-body">
+            @for (var index = 0; index < Names.Count; index++)
+            {
+                var position = index;
+                <label class="check">
+                    <input type="checkbox" checked="@_picked.Contains(position)" @onchange="change => Pick(position, change.Value is true)" />
+                    <span lang="@Lang">@Names[position]</span>
+                </label>
+            }
         </div>
-    </div>
-</dialog>
+        <div class="sheet-foot">
+            <button type="button" class="button button-outline" @onclick="Close">@Text["Close"]</button>
+            <button type="button" class="button button-primary" @onclick="NextAsync">@Text["Next"]</button>
+        </div>
+    </Sheet>
+}
 
 @code {
     private const string DialogId = "copy-variations-dialog";
 
     private readonly HashSet<int> _picked = [];
+    private bool _open;
 
     /// <summary>The names of the author's variations, as the page shows them.</summary>
     [Parameter, EditorRequired]
@@ -42,12 +45,12 @@
     [Parameter, EditorRequired]
     public EventCallback<IReadOnlyCollection<int>> OnNext { get; set; }
 
-    /// <summary>Opens the question as a modal dialog, with no box ticked.</summary>
+    /// <summary>Opens the question, with no box ticked.</summary>
     public void Open()
     {
         _picked.Clear();
+        _open = true;
         StateHasChanged();
-        BrowserDialog.Show(DialogId);
     }
 
     private void Pick(int position, bool ticked)

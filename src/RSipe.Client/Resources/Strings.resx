@@ -1440,9 +1440,6 @@
   <data name="IngredientsHelp" xml:space="preserve">
     <value>Tap a line to change, move or remove it.</value>
   </data>
-  <data name="FinishLineFirst" xml:space="preserve">
-    <value>Add or close the open ingredient first.</value>
-  </data>
   <data name="MoveStepUp" xml:space="preserve">
     <value>Move step {0} up</value>
   </data>

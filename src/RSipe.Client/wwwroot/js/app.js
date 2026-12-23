@@ -337,6 +337,56 @@
         }
     });
 
+    // Escape in a field with suggestions closes its list, not the sheet around it (Components/Sheet.razor). The capture
+    // phase runs before the field's own handler, so the field still says that its list is open.
+    document.addEventListener('keydown', event => {
+        if (event.key === 'Escape' && event.target?.matches?.('[role="combobox"][aria-expanded="true"]')) {
+            event.preventDefault();
+        }
+    }, true);
+
+    // The on-screen keyboard covers the bottom of the page and does not make it shorter: an open sheet stands above it
+    // (--keyboard and --visible, css/share-dialog-and-recipe-list.css .sheet), and the field typed in scrolls into view.
+    const viewport = window.visualViewport;
+    function followKeyboard(resized) {
+        const style = document.documentElement.style;
+        // A pinched page is shorter too, and has no keyboard.
+        if (viewport.scale > 1.01 || window.innerHeight - viewport.height <= 1) {
+            style.removeProperty('--keyboard');
+            style.removeProperty('--visible');
+            return;
+        }
+
+        style.setProperty('--keyboard', `${Math.max(0, Math.round(window.innerHeight - viewport.height - viewport.offsetTop))}px`);
+        style.setProperty('--visible', `${Math.round(viewport.height)}px`);
+        if (resized) {
+            reveal(document.activeElement);
+        }
+    }
+    viewport?.addEventListener('resize', () => followKeyboard(true));
+    viewport?.addEventListener('scroll', () => followKeyboard(false));
+
+    // A field with suggestions goes to the top of the sheet's body, its label first, so its list shows under it,
+    // above the keyboard. Only the body scrolls: scrollIntoView would also move the sheet's title off the screen.
+    function reveal(field) {
+        const body = field?.closest?.('.sheet-body');
+        if (!body) {
+            return;
+        }
+
+        if (field.matches('[role="combobox"]')) {
+            body.scrollTop += (field.labels[0] ?? field).getBoundingClientRect().top - body.getBoundingClientRect().top;
+        } else {
+            field.scrollIntoView({ block: 'nearest' });
+        }
+    }
+    // A frame later: the list is on the page only then.
+    document.addEventListener('input', event => {
+        if (event.target?.matches?.('[role="combobox"]')) {
+            window.requestAnimationFrame(() => reveal(event.target));
+        }
+    });
+
     // The history trail: each entry this page pushes keeps the address of the entry before it in its state
     // (rsipePrevious, next to Blazor's own fields), so a back button can tell when the entry before is its own
     // target and go back to it, instead of pushing the address again (Services/NavigationHistory.cs,
@@ -726,7 +776,13 @@
             kept: null,
             hid(reason) {
                 // A modal dialog in a hidden part would still block the rest of the page.
-                document.querySelectorAll('.offline-gate[hidden] dialog[open]').forEach(dialog => dialog.close());
+                document.querySelectorAll('.offline-gate[hidden] dialog[open]').forEach(dialog => {
+                    // A sheet holds what was typed: shown() opens it again.
+                    if (dialog.classList?.contains('sheet')) {
+                        dialog.dataset.gated = '';
+                    }
+                    dialog.close();
+                });
                 // In a part that is closed itself, such as another tab's panel, nothing the user saw was hidden.
                 if (reason.closest('[hidden]'))
                     return;
@@ -739,6 +795,14 @@
             },
             // The reason is gone, and with it the focus: it goes back to where it was, else to the page's title.
             shown() {
+                document.querySelectorAll('dialog[data-gated]').forEach(dialog => {
+                    // In a part inside another one it can still be hidden: that part's gate calls again.
+                    if (!dialog.closest('[hidden]')) {
+                        delete dialog.dataset.gated;
+                        // As when it first opened: no keyboard by itself.
+                        window.rsipe.dialog.sheet(dialog.id);
+                    }
+                });
                 const kept = this.kept;
                 // In a part inside another one the element can still be hidden: that part's gate calls again.
                 if (!kept || kept.closest('[hidden]'))
@@ -914,16 +978,28 @@
         // The app's modal dialogs: Services/BrowserDialog.cs. Sharing and copying
         // text (the share panel and the shopping list): Services/BrowserShare.cs. docs/features/share-links.md.
         dialog: {
-            // A modal dialog: the browser makes the page behind it inert, keeps Tab inside, closes it on
-            // Escape and puts the focus back on the button that opened it.
-            show(id) {
-                const dialog = document.getElementById(id);
-                if (dialog && !dialog.open) {
-                    dialog.showModal();
-                }
-            },
+            // Closing puts the focus back on the button that opened the dialog.
             close(id) {
                 document.getElementById(id)?.close();
+            },
+            // Opens a sheet (Components/Sheet.razor) as a modal: the browser makes the page behind it inert, keeps Tab
+            // inside and closes it on Escape. The dialog takes the focus, so a phone shows no keyboard yet. With a
+            // mouse the field marked data-sheet-focus takes it, and a button marked autofocus keeps it.
+            sheet(id) {
+                const dialog = document.getElementById(id);
+                if (!dialog || dialog.open)
+                    return;
+
+                dialog.showModal();
+                if (dialog.querySelector('[autofocus]'))
+                    return;
+
+                const field = window.matchMedia?.('(pointer: coarse)').matches ? null : dialog.querySelector('[data-sheet-focus]');
+                (field ?? dialog).focus();
+            },
+            // True for a sheet that the offline gate closed and will open again.
+            gated(id) {
+                return document.getElementById(id)?.dataset.gated !== undefined;
             },
         },
 

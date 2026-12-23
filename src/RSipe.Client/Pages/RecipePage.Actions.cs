@@ -192,7 +192,7 @@ public partial class RecipePage
         await screen;
     }
 
-    // "Add to week plan" of the "+" menu: the form opens under the top row, with the focus on its first field.
+    // "Add to week plan" of the "+" menu: the form opens in a sheet.
     private async Task OpenWeekAsync()
     {
         if (_weekAdd is not null)

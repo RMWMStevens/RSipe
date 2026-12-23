@@ -69,7 +69,7 @@ else
 
     <MakeItNotice Made="_made" />
 
-    <VariationsEditor @ref="_variations" Draft="_draft.Draft" Catalogue="_catalogue" Errors="_errors" Single="true" OnChanged="VariationChanged" />
+    <VariationsEditor Draft="_draft.Draft" Catalogue="_catalogue" Errors="_errors" Single="true" OnChanged="VariationChanged" />
     @* "Give the variation a change or a step" shows once, under the changes: the steps' part leaves it out. *@
     <VariationSteps Draft="_draft.Draft" Variation="_draft.Variation" Index="0" Errors="StepErrors" OnChanged="VariationChanged" Language="@_recipeLanguage" />
 
@@ -87,7 +87,6 @@ else
     private ContributedVariation? _existing;
     private IReadOnlyList<IngredientName> _catalogue = [];
     private IReadOnlyList<RuleError> _errors = [];
-    private VariationsEditor? _variations;
     private ApiOutcome? _outcome;
     private string _recipeName = "";
     // The name and the language the recipe was written in: the draft's language is the variation's own.
@@ -242,13 +241,6 @@ else
     {
         if (_draft is not { } draft)
             return;
-
-        // An open line could hold typed text: it must be added or closed first.
-        if (_variations is { IsOpen: true })
-        {
-            _message = Text["FinishLineFirst"];
-            return;
-        }
 
         _message = null;
         _stale = false;

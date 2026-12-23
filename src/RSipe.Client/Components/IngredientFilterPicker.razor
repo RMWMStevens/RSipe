@@ -11,7 +11,7 @@
            aria-expanded="@(Open ? "true" : "false")" aria-controls="@(Id)-options"
            aria-activedescendant="@(Open ? $"{Id}-option-{_active}" : null)"
            maxlength="@RecipeRules.IngredientNameMax" placeholder="@Text["AddIngredient"]"
-           value="@_query" @oninput="OnQuery" @onkeydown="OnKey" @onkeydown:stopPropagation="Open" @ref="_input" />
+           value="@_query" @oninput="OnQuery" @onkeydown="OnKey" @ref="_input" />
     @if (Open)
     {
         <ul id="@(Id)-options" class="options" role="listbox" aria-label="@Label">
@@ -148,10 +148,7 @@
                 await PickAsync(_active);
                 break;
             case "Escape":
-                // While the list is open, this field keeps Escape from the popover around it (stopPropagation above).
-                // That flag follows Open, and a draw inside this event would clear it before the event is passed on:
-                // the list closes after the event.
-                await Task.Yield();
+                // js/app.js keeps this Escape from the sheet around the field.
                 _open = false;
                 break;
         }

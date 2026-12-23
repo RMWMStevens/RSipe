@@ -4,11 +4,11 @@ using Microsoft.AspNetCore.Components.Web;
 namespace RSipe.Client.Components;
 
 /// <summary>
-/// The open, close, focus and Back code of a popup menu: a button that opens a .popup-menu with a backdrop. The menu's markup
-/// puts <see cref="Button"/> on the button, calls <see cref="Toggle"/> from its click, <see cref="Close"/> from the
-/// backdrop's click, and the focus and key handlers on the wrapper. While the menu is open it has a history entry
-/// (<see cref="PopupHistory"/>), so the phone's Back button closes it. Opening runs no JS call, so a menu is in the first
-/// render (docs/fast-start.md).
+/// The open, close, focus and Back code of a popup menu: a button that opens a .popup-menu with a backdrop, or a sheet. The
+/// markup puts <see cref="Button"/> on the button, calls <see cref="Toggle"/> from its click and <see cref="Close"/> from the
+/// backdrop's click or the sheet's OnClose. A .popup-menu also puts the focus and key handlers on its wrapper; a sheet is a
+/// modal dialog and needs none. While the menu is open it has a history entry (<see cref="PopupHistory"/>), so the phone's
+/// Back button closes it. Opening runs no JS call here, so a menu is in the first render (docs/fast-start.md).
 /// </summary>
 public abstract class PopupMenuBase : ComponentBase, IDisposable
 {
@@ -34,8 +34,8 @@ public abstract class PopupMenuBase : ComponentBase, IDisposable
     [Inject]
     private NavigationManager Navigation { get; set; } = default!;
 
-    /// <summary>Puts the focus on the row that gets it when the menu opens.</summary>
-    protected abstract ValueTask FocusOnOpenAsync();
+    /// <summary>Puts the focus on the row that gets it when the menu opens. A sheet sets its own focus.</summary>
+    protected virtual ValueTask FocusOnOpenAsync() => ValueTask.CompletedTask;
 
     /// <summary>Runs when the menu opens, before it renders. A menu with its own state resets it here.</summary>
     protected virtual void OnOpening()

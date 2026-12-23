@@ -28,7 +28,7 @@ sequenceDiagram
 ```
 
 - **Before the answer:** the recipes of the list show only for a search text with no filter on (at least two letters or digits); the [recipes that only this device has](#recipes-that-only-this-device-has) are matched apart. The cards show on each key, without the 300 ms pause, and the title shows "(…)", so it never shows a count that is about to change. The status text for a screen reader says "Searching…". The matches come from the page's render, from the list already read: no HTTP, JSON or script call. A search kept from before (Back from a recipe) that the server has not answered yet shows them in the first render. With a filter on, the recipes of the list wait for the server: none of their cards shows and then goes. With no list on the device, no card of the list shows.
-- **The server's answer replaces them:** the cards of the list are then exactly the server's results in the member's order, with the [recipes that only this device has](#recipes-that-only-this-device-has) above them. An ingredient-only match shows under the name matches, and a recipe on the device that the server no longer has goes away. An older answer is still dropped (`RecipeSearchState.Request`). The device's matches are not kept in `RecipeSearchState.Results`, which stays "what the server answered", so the filters popover's "Show n recipes" is right.
+- **The server's answer replaces them:** the cards of the list are then exactly the server's results in the member's order, with the [recipes that only this device has](#recipes-that-only-this-device-has) above them. An ingredient-only match shows under the name matches, and a recipe on the device that the server no longer has goes away. An older answer is still dropped (`RecipeSearchState.Request`). The device's matches are not kept in `RecipeSearchState.Results`, which stays "what the server answered", so the filters sheet's "Show n recipes" is right.
 - **When the search fails** (any answer other than OK or signed out): the cards are the recipes of the list on the device that hold every search word in their name (all of them when only filters are on), narrowed by the filters a summary can check:
 
 | Filter | On the device |
@@ -49,7 +49,7 @@ A new recipe that is [not sent yet](offline-drafts.md), and a save for a recipe 
 - The matches show under the search field, above the results, and count in the title, in "{n} recipes" and in "Show n recipes". With only such a match, the page does not say "No recipes match".
 - With Must have, Leave out or Fits my food rules on, they are left out, because the device can't check these filters. After a failed search they show, under "Searching names only. Some filters are off."
 - "Others" leaves them out, as they are the member's own.
-- The filters popover reads them too: the Status group, the Season group and the ends of the Ready in slider.
+- The filters sheet reads them too: the Status group, the Season group and the ends of the Ready in slider.
 
 ## Files
 
