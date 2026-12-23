@@ -20,7 +20,7 @@
         @* The visible text stays part of the accessible name (WCAG 2.5.3): no aria-label over it. *@
         <span class="visually-hidden">@Words["WouldMakeAgain"]@(": ")</span>
         <StarIcon Size="18" Filled="true" />
-        <b>@rated.WouldMakeAgainAverage.ToString("0.0", CultureInfo.InvariantCulture)</b>
+        <b>@rated.WouldMakeAgainAverage.ToString("0.0", CultureInfo.CurrentCulture)</b>
         <span class="note">@CountText(rated.Count)</span>
         <span class="visually-hidden">@(". ")@Words["OpenRatings"]</span>
     }
@@ -47,7 +47,7 @@
                                 <span class="note">
                                     @if (row.Average is { } rowAverage)
                                     {
-                                        @Words["Average", rowAverage.ToString("0.0", CultureInfo.InvariantCulture)]
+                                        @Words["Average", rowAverage.ToString("0.0", CultureInfo.CurrentCulture)]
                                     }
                                     @if (row.Others is not null)
                                     {
