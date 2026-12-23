@@ -75,7 +75,7 @@ Dislikes in a group's extra rules, a maximum spice level, a "check the label" no
 - The files for a group's rules are listed in [Food rules of a group](group-food-rules.md#files), those of the pick in [Who's eating](whos-eating.md#files)
 - `src/RSipe.Lib/Food/`, `src/RSipe.Lib/Recipes/IngredientName.cs`, `RecipeSummary.cs`, `RecipeQuery.cs`
 - The files of the device store, the API and the tables are in [Food rules: device, API, privacy and data](food-rules-details.md#files)
-- `src/RSipe.Client/Pages/FoodRulesPage.razor`, `RecipePage.razor` (the rules are applied in `RecipePage.Variations.cs`), `CookingPage.razor`, `RecipeList.razor`, `AccountPage.razor`, `DeleteAccount.razor`
+- `src/RSipe.Client/Pages/FoodRulesPage.razor`, `RecipePage.razor` (the rules are applied in `RecipePage.Variations.cs`, the "Shown as" line in `RecipePage.State.cs`), `CookingPage.razor`, `RecipeList.razor`, `AccountPage.razor`, `DeleteAccount.razor`
 - `src/RSipe.Client/Components/FoodRuleBlock.razor`, `NameInSentence.razor`, `FoodRulesNotice.razor`, `RuleLine.razor`, `FoodText.cs`, `StepText.razor`, `StepList.razor`, `CookingIngredients.razor`, `RecipeFilterPanel.razor`, `RecipeSearchBar.razor`, `IngredientFilterPicker.razor`
 - `src/RSipe.Client/Resources/FoodStrings.cs`, `FoodStrings.resx`, `FoodStrings.nl.resx`, `Strings.resx`, `Strings.nl.resx`, `src/RSipe.Client/wwwroot/css/variations-and-food-rules.css` (the "Food rules" block), `src/RSipe.Client/wwwroot/css/print.css`
 - `tests/RSipe.Lib.Tests/Food/`, `tests/RSipe.App.Tests/FoodStringsTests.cs`, `tests/RSipe.App.Tests/FoodShownAsMarkupTests.cs`
