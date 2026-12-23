@@ -1,8 +1,11 @@
 /*
  * The wide layout: a window at least 840px wide and 480px tall (a tablet, a foldable unfolded, a browser on a
  * PC). Below that the phone layout stays as it is, so a phone turned sideways (under 480px tall) keeps it. The
- * rules follow the window live. Only the recipe page, cooking mode, Home, Find and the admin pages (Ingredients,
- * Swaps, People) change; every other page keeps its 40rem column. `screen` keeps paper as it is (css/print.css).
+ * rules follow the window live. The recipe page, cooking mode, Home, Find and the admin pages (Ingredients, Swaps,
+ * People) change, and so do the account, groups, one group, food rules, settings, week and shopping pages; every
+ * other page keeps its 40rem column. Those seven carry a `wide-page` class on their .page-top while a member is
+ * signed in, so their width is there from the first render (loading, a failed load, offline and an empty page keep
+ * it); a signed-out visitor has no mark and keeps the 40rem column. `screen` keeps paper as it is (css/print.css).
  * The query is also in js/app.js (wideWindow): for the Ingredients page, whose form moves out of its row, and for the
  * bottom bar, which a wide window never has.
  * Docs: docs/features/wide-layout.md.
@@ -22,14 +25,19 @@
     display: contents;
 }
 
+/* Food rules' two halves take no box below the wide layout, so the form's flex gap between its parts is unchanged. */
+.food-col {
+    display: contents;
+}
+
 @media screen and (min-width: 840px) and (min-height: 480px) {
     /* The pages that change are up to 72rem wide, in the middle of the window. */
-    .app-main:has(> .recipe-top, > .recipes, > .admin-columns, > .offline-gate:not([hidden]) > .admin-columns) {
+    .app-main:has(> .recipe-top, > .recipes, > .admin-columns, > .offline-gate:not([hidden]) > .admin-columns, > .page-top.wide-page) {
         max-width: 72rem;
     }
 
     /* The timers bar lines up with them. */
-    #app:has(.recipe-top, .recipes, .cook, :not([hidden]) > .admin-columns) .timer-rows {
+    #app:has(.recipe-top, .recipes, .cook, :not([hidden]) > .admin-columns, .page-top.wide-page) .timer-rows {
         max-width: 72rem;
     }
 
@@ -284,5 +292,105 @@
     .admin-main .people-list {
         display: grid;
         grid-template-columns: repeat(auto-fill, minmax(18rem, 1fr));
+    }
+
+    /* The account, groups, one group, food rules, settings, week and shopping pages (marked `wide-page` on
+       .page-top while signed in). Below the wide layout their wrappers are plain blocks, so the phone layout and
+       the print are unchanged; only food rules' .food-col takes no box (the base rule above), because its parent
+       is a flex column whose gap must reach the parts directly. */
+
+    /* A line of running text above the columns stays readable. */
+    .wide-text {
+        max-width: 40rem;
+    }
+
+    /* Two equal columns: Account, Settings, Groups and one group. */
+    .page-halves {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 0 2.5rem;
+        align-items: start;
+    }
+
+    .page-half {
+        min-width: 0;
+    }
+
+    /* Settings: each column starts flush with its first heading. */
+    .page-half > .set-head:first-child {
+        margin-top: 0;
+    }
+
+    /* Food rules: the form itself is the grid, and its two halves keep the form's own gap inside them. */
+    .food-form.food-wide {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 0 2.5rem;
+        align-items: start;
+    }
+
+    .food-col {
+        display: flex;
+        flex-direction: column;
+        gap: 1.25rem;
+        min-width: 0;
+    }
+
+    /* Shopping list: the recipes with Share and Copy (a third) beside what to buy (two thirds). The side column
+       scrolls with the page: one that stays in view scrolls inside itself, and hid Copy under four recipes in a
+       window 600 px tall. */
+    .shopping-columns {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) minmax(0, 2fr);
+        gap: 0 2.5rem;
+        align-items: start;
+    }
+
+    .shopping-side,
+    .shopping-main {
+        min-width: 0;
+    }
+
+    .shopping-columns .shopping-heading {
+        margin-top: 0;
+    }
+
+    .shopping-columns .shopping-staples {
+        margin-top: 1.5rem;
+    }
+
+    /* The shop sections in a grid of at least 18rem each; opening a line moves only what is below it in the grid. */
+    .shopping-groups {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(18rem, 1fr));
+        gap: 0 2.5rem;
+        align-items: start;
+    }
+
+    .shopping-group {
+        min-width: 0;
+    }
+
+    .shopping-groups .shopping-section {
+        margin-top: 0.75rem;
+    }
+
+    /* Week plan: the day cards in a grid of at least 15rem a card (four across at 1152 px, three at 840 px), and
+       the arrows with the dates and "Add these days to the shopping list" centred, at most 24rem. */
+    .week-nav {
+        max-width: 24rem;
+        margin-inline: auto;
+    }
+
+    .day-cards {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(15rem, 1fr));
+        gap: 0.75rem;
+    }
+
+    .week-shopping {
+        display: flex;
+        max-width: 24rem;
+        margin-inline: auto;
     }
 }

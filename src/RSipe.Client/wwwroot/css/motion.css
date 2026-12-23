@@ -131,7 +131,8 @@
  * animation) and not the loading shapes (they show at once and stand where the content then comes, so they
  * do not move). Not the recipe page's head and facts after the page showed the known parts: they stand where
  * the known parts were (.no-enter). The children of the recipe page's .recipe-body move one by one, not the
- * wrapper. Cooking mode only fades: its swipe arrows are fixed, and a transform on their parent would move their
+ * wrapper. The column wrappers of the wide pages (.page-halves, .shopping-columns) never move themselves either:
+ * their children do, the same elements as before the wrappers existed (css/wide-layout.css). Cooking mode only fades: its swipe arrows are fixed, and a transform on their parent would move their
  * anchor until the animation ends.
  */
 .app-main {
@@ -151,9 +152,12 @@ html[data-way="switch"] .app-main {
     overflow-x: clip;
 }
 
+.app-main.page-motion > .page-halves > .page-half > :not(dialog, .loading, .no-enter),
+.app-main.page-motion > .offline-gate > .page-halves > .page-half > :not(dialog, .loading, .no-enter),
+.app-main.page-motion > .shopping-columns > :is(.shopping-side, .shopping-main) > :not(dialog, .loading, .no-enter),
 .app-main.page-motion > .recipe-body > :not(.loading, .no-enter),
-.app-main.page-motion > .offline-gate > :not(dialog, .loading, .no-enter),
-.app-main.page-motion > :not(.cook, dialog, .loading, .no-enter, .recipe-body) {
+.app-main.page-motion > .offline-gate > :not(dialog, .loading, .no-enter, .page-halves, .shopping-columns),
+.app-main.page-motion > :not(.cook, dialog, .loading, .no-enter, .recipe-body, .page-halves, .shopping-columns) {
     animation: var(--page-enter) var(--motion-base) var(--motion-ease);
 }
 

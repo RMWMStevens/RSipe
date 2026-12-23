@@ -20,7 +20,7 @@
    fridge, and "Add to shopping list" per trip or for the days shown. The button with the plan's name opens the plan and its
    shopping days; "+" on a day plans a recipe on it. Docs: docs/features/week-plan.md. *@
 
-<div class="page-top">
+<div class="page-top@(Account.IsSignedIn ? " wide-page" : null)">
     <BackLink Href="" Target="@Text["Recipes"]" />
     <h1 tabindex="-1" @ref="_title">@Text["WeekTitle"]</h1>
     @if (Account.IsSignedIn && _plans is not null && !Api.IsUnreachable)

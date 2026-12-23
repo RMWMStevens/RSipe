@@ -14,7 +14,7 @@
 @* The member's groups: a list with "New group", and the choice of the group their recipe checks use next to their own
    food rules. A group's people see each other's recipes on their start screens. Docs: docs/features/groups.md. *@
 
-<div class="page-top no-pull-refresh">
+<div class="page-top no-pull-refresh@(Account.IsSignedIn ? " wide-page" : null)">
     <BackLink Href="account" Target="@Text["Account"]" />
     @if (Account.IsSignedIn)
     {
@@ -29,104 +29,113 @@
 }
 else
 {
-    <p>@Text["GroupsIntro"]</p>
+    <p class="wide-text">@Text["GroupsIntro"]</p>
 
-    <button type="button" class="button button-primary button-wide group-new" aria-haspopup="dialog" @ref="_newButton" @onclick="StartCreating">@Text["NewGroup"]</button>
+    @* On a wide window "New group", the errors, the invitations and the groups are the left column and the default
+       group the right one (css/wide-layout.css); below that the two wrappers are plain blocks.
+       Docs: docs/features/wide-layout.md. *@
+    <div class="page-halves">
+        <div class="page-half">
+            <button type="button" class="button button-primary button-wide group-new" aria-haspopup="dialog" @ref="_newButton" @onclick="StartCreating">@Text["NewGroup"]</button>
 
-    @if (_creating)
-    {
-        <Sheet Id="group-sheet" Title="@Text["NewGroup"]" Form OnClose="StopCreating">
-            <form class="sheet-form" @onsubmit="CreateAsync" novalidate>
-                <div class="sheet-body">
-                    <div class="field">
-                        <label class="field-label" for="group-new-name">@Text["GroupNameLabel"]</label>
-                        <input id="group-new-name" class="input" autocomplete="off" maxlength="@GroupRules.NameMax" @bind="_name" @bind:event="oninput" data-sheet-focus
-                               aria-invalid="@(_nameError is null ? null : "true")" aria-describedby="@(_nameError is null ? null : "group-new-name-error")" />
-                        <FieldError Id="group-new-name-error" Message="@_nameError" Announce />
-                    </div>
-                    <FieldError Id="group-new-error" Message="@_error" Announce />
-                </div>
-                <div class="sheet-foot">
-                    <button type="button" class="button button-outline" @onclick="StopCreating">@Text["Close"]</button>
-                    <button type="submit" class="button button-primary" aria-disabled="@(_busy ? "true" : null)">@Text["CreateGroup"]</button>
-                </div>
-            </form>
-        </Sheet>
-    }
-
-    @* A failed call while the sheet is open is said there. *@
-    <FieldError Id="groups-error" Message="@(_creating ? null : _error)" Announce />
-
-    @* A group that was left or deleted on its own page: said here, where the member lands. *@
-    <span class="visually-hidden" role="status">@_gone</span>
-
-    @if (_invitations is { Length: > 0 })
-    {
-        <section class="account-section" aria-labelledby="group-invitations-title">
-            <h2 id="group-invitations-title">@Text["GroupInvitationsTitle"]</h2>
-            <ul class="group-rows">
-                @foreach (var invitation in _invitations)
-                {
-                    <li @key="invitation.GroupId" class="group-row group-invite">
-                        <span class="group-invite-text">
-                            <span class="group-row-name">@invitation.Name</span>
-                            <span class="group-count">@Text["GroupInvitationWith", string.Join(", ", invitation.AcceptedNames)]</span>
-                        </span>
-                        <span class="person-actions">
-                            <button type="button" class="button button-outline" aria-disabled="@(_busy ? "true" : null)" aria-label="@Text["GroupAcceptLabel", invitation.Name]" @onclick="() => AcceptAsync(invitation)">@Text["GroupAccept"]</button>
-                            <button type="button" class="button button-outline" aria-disabled="@(_busy ? "true" : null)" aria-label="@Text["GroupDeclineLabel", invitation.Name]" @onclick="() => DeclineAsync(invitation)">@Text["GroupDecline"]</button>
-                        </span>
-                    </li>
-                }
-            </ul>
-        </section>
-    }
-
-    @if (_groups is null)
-    {
-        @if (_loadFailed)
-        {
-            <p class="note" role="alert">@Text["AccountFailed"]</p>
-            <button type="button" class="button button-outline retry" data-focus-next="h1, .retry" @onclick="LoadAsync">@Text["TryAgain"]</button>
-        }
-        else
-        {
-            <Loading Shape="LoadingShape.Lines" />
-        }
-    }
-    else if (_groups.Length == 0)
-    {
-        <p class="note">@Text["GroupsEmpty"]</p>
-    }
-    else
-    {
-        <ul class="group-list">
-            @foreach (var group in _groups)
+            @if (_creating)
             {
-                <li @key="group.Id">
-                    <a class="nav-card" href="account/groups/@group.Id">
-                        <span class="group-name">@group.Name <span class="group-count">· @Count(group)</span></span>
-                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" aria-hidden="true"><path d="M9 5l7 7-7 7" /></svg>
-                    </a>
-                </li>
+                <Sheet Id="group-sheet" Title="@Text["NewGroup"]" Form OnClose="StopCreating">
+                    <form class="sheet-form" @onsubmit="CreateAsync" novalidate>
+                        <div class="sheet-body">
+                            <div class="field">
+                                <label class="field-label" for="group-new-name">@Text["GroupNameLabel"]</label>
+                                <input id="group-new-name" class="input" autocomplete="off" maxlength="@GroupRules.NameMax" @bind="_name" @bind:event="oninput" data-sheet-focus
+                                       aria-invalid="@(_nameError is null ? null : "true")" aria-describedby="@(_nameError is null ? null : "group-new-name-error")" />
+                                <FieldError Id="group-new-name-error" Message="@_nameError" Announce />
+                            </div>
+                            <FieldError Id="group-new-error" Message="@_error" Announce />
+                        </div>
+                        <div class="sheet-foot">
+                            <button type="button" class="button button-outline" @onclick="StopCreating">@Text["Close"]</button>
+                            <button type="submit" class="button button-primary" aria-disabled="@(_busy ? "true" : null)">@Text["CreateGroup"]</button>
+                        </div>
+                    </form>
+                </Sheet>
             }
-        </ul>
 
-        @if (_default is { } current)
-        {
-            <fieldset class="field group-default">
-                <legend class="field-label">@Text["GroupsDefaultTitle"]</legend>
-                <div class="chips">
-                    @DefaultChoice(current, null, Text["GroupsDefaultOnlyMine"])
+            @* A failed call while the sheet is open is said there. *@
+            <FieldError Id="groups-error" Message="@(_creating ? null : _error)" Announce />
+
+            @* A group that was left or deleted on its own page: said here, where the member lands. *@
+            <span class="visually-hidden" role="status">@_gone</span>
+
+            @if (_invitations is { Length: > 0 })
+            {
+                <section class="account-section" aria-labelledby="group-invitations-title">
+                    <h2 id="group-invitations-title">@Text["GroupInvitationsTitle"]</h2>
+                    <ul class="group-rows">
+                        @foreach (var invitation in _invitations)
+                        {
+                            <li @key="invitation.GroupId" class="group-row group-invite">
+                                <span class="group-invite-text">
+                                    <span class="group-row-name">@invitation.Name</span>
+                                    <span class="group-count">@Text["GroupInvitationWith", string.Join(", ", invitation.AcceptedNames)]</span>
+                                </span>
+                                <span class="person-actions">
+                                    <button type="button" class="button button-outline" aria-disabled="@(_busy ? "true" : null)" aria-label="@Text["GroupAcceptLabel", invitation.Name]" @onclick="() => AcceptAsync(invitation)">@Text["GroupAccept"]</button>
+                                    <button type="button" class="button button-outline" aria-disabled="@(_busy ? "true" : null)" aria-label="@Text["GroupDeclineLabel", invitation.Name]" @onclick="() => DeclineAsync(invitation)">@Text["GroupDecline"]</button>
+                                </span>
+                            </li>
+                        }
+                    </ul>
+                </section>
+            }
+
+            @if (_groups is null)
+            {
+                @if (_loadFailed)
+                {
+                    <p class="note" role="alert">@Text["AccountFailed"]</p>
+                    <button type="button" class="button button-outline retry" data-focus-next="h1, .retry" @onclick="LoadAsync">@Text["TryAgain"]</button>
+                }
+                else
+                {
+                    <Loading Shape="LoadingShape.Lines" />
+                }
+            }
+            else if (_groups.Length == 0)
+            {
+                <p class="note">@Text["GroupsEmpty"]</p>
+            }
+            else
+            {
+                <ul class="group-list">
                     @foreach (var group in _groups)
                     {
-                        @DefaultChoice(current, group.Id, group.Name)
+                        <li @key="group.Id">
+                            <a class="nav-card" href="account/groups/@group.Id">
+                                <span class="group-name">@group.Name <span class="group-count">· @Count(group)</span></span>
+                                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7" /></svg>
+                            </a>
+                        </li>
                     }
-                </div>
-                <p class="note">@Text["GroupsDefaultHelp"]</p>
-            </fieldset>
-        }
-    }
+                </ul>
+            }
+        </div>
+
+        <div class="page-half">
+            @if (_groups is { Length: > 0 } && _default is { } current)
+            {
+                <fieldset class="field group-default">
+                    <legend class="field-label">@Text["GroupsDefaultTitle"]</legend>
+                    <div class="chips">
+                        @DefaultChoice(current, null, Text["GroupsDefaultOnlyMine"])
+                        @foreach (var group in _groups)
+                        {
+                            @DefaultChoice(current, group.Id, group.Name)
+                        }
+                    </div>
+                    <p class="note">@Text["GroupsDefaultHelp"]</p>
+                </fieldset>
+            }
+        </div>
+    </div>
 }
 </OfflineGate>
 
