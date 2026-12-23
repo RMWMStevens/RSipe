@@ -11,7 +11,7 @@ block-beta
     prompt["Install RSipe to use it as an app, without the browser bars.   [Install]   (x)"]
 ```
 
-The first line is the banner in a browser that has no install dialog for the page (Firefox). The second is Chrome, which sends the `beforeinstallprompt` event: the Install button opens Chrome's own dialog. The banner sits under the app header and the update banner, over the full width, in the accent colours of the update banner. Close (a round 44 px button, "Close" for a screen reader) hides it for good on that device.
+The first line is the banner in a browser that has no install dialog for the page (Firefox). The second is Chrome, which sends the `beforeinstallprompt` event: the Install button opens Chrome's own dialog. The banner sits under the app header and the update banner, over the full width, in the colours of the update banner ([Looks and palettes](palettes.md)). Close (a round 44 px button, "Close" for a screen reader) hides it for good on that device.
 
 ## When it shows
 
