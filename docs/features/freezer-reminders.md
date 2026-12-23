@@ -42,7 +42,7 @@ All three need a signed-in member (401 without one). A call that changes somethi
 |---|---|
 | `GET /api/v1/push/key` | The server's public key, `{ "publicKey": "..." }`. The first call makes the key pair. |
 | `PUT /api/v1/push/subscription` | Saves this session's subscription and what it is for: `endpoint`, `p256dh`, `auth`, `minutes` (minute of the day, a step of 15; `null` for no reminder), `invites` (the [invitation notices](group-invitation-notices.md), default false), `joinRequests` (default false; only the admin's devices are sent them) and `language` (`nl` or `en`). 204. A broken field is 400, and so is the Development sign-in, which has no session, and a request with no time and no notices on. |
-| `DELETE /api/v1/push/subscription` | Removes this session's subscription: the reminder, the invitation and join request notices and the photo import's push. 204. |
+| `DELETE /api/v1/push/subscription` | Removes this session's subscription: the reminder, the invitation and join request notices and the import's push. 204. |
 
 **The address is checked.** The server sends a POST to `endpoint`, so it takes only an `https` address on the default port, without a user name, on a push service of a browser: `fcm.googleapis.com`, `jmt17.google.com`, `updates.push.services.mozilla.com`, `*.notify.windows.com` and `*.push.apple.com` (`PushRules.IsPushService`). A browser with another push service can't turn the reminder on.
 
@@ -77,7 +77,7 @@ The code is `src/RSipe.Providers.WebPush`, with .NET's own cryptography and no p
 - **Encryption** (RFC 8291, `aes128gcm`): only the device can read the text; the push service can't. `WebPushSenderTests` checks it against the RFC's own example.
 - The call follows no redirect, uses no cookie or proxy, gives up after 10 seconds, and is not logged or traced, because the address names one browser. A failure is logged with the host and the status only.
 
-The service worker (`service-worker.published.js`) shows the notification and handles the tap: it brings an open week page forward, else opens one. It shows the [invitation notices](group-invitation-notices.md#the-notification), the [join request notices](join-requests.md#telling-the-admin) and the photo import's push the same way, under tags of their own. The development worker has no push handler, so a push shows only on a published build.
+The service worker (`service-worker.published.js`) shows the notification and handles the tap: it brings an open week page forward, else opens one. It shows the [invitation notices](group-invitation-notices.md#the-notification), the [join request notices](join-requests.md#telling-the-admin) and the import's push the same way, under tags of their own. The development worker has no push handler, so a push shows only on a published build.
 
 ## Data and privacy
 

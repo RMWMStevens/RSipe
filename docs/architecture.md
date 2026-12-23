@@ -11,9 +11,9 @@ RSipe is one ASP.NET Core app that serves three things: a static landing page at
 | `RSipe.Lib` | Code the server and the client share, one folder per topic: the API's records, paths and rules; the calculations and texts (scaling, step timers, cooking mode, shopping list, swaps, nutrition, week plan); the reading of an imported recipe; the food rules and photo checks; the interfaces of the providers; the JSON context, the app version and the app's Dutch and English cultures | Both |
 | `RSipe.DAL` | EF Core on SQLite: `RSipeDbContext`, its entities, its migrations and the ingredient seed list | Server |
 | `RSipe.Providers.Email` | Sends mail over SMTP with MailKit, for the [login](features/mail.md#mail) | Server |
-| `RSipe.Providers.Mistral` | The app's one client for Mistral's chat API (the `Mistral` settings): translates recipe text between Dutch and English, for the [translations](features/translations-details.md#the-provider), and reads a recipe from a photo or from pasted text, for the [photo import](features/photo-import.md) | Server |
+| `RSipe.Providers.Mistral` | The app's one client for Mistral's chat API (the `Mistral` settings): translates recipe text between Dutch and English, for the [translations](features/translations-details.md#the-provider), and reads a recipe from a photo or from pasted text, for the [import](features/import-jobs.md) | Server |
 | `RSipe.Providers.OpenFoodFacts` | Asks Open Food Facts for a box's name, brand, allergens and photo, for the [barcode scan](features/barcode-scan.md#the-server) | Server |
-| `RSipe.Providers.WebPush` | Sends Web Push, for the [freezer reminders](features/freezer-reminders.md), the [group invitation notices](features/group-invitation-notices.md), the [join request notices](features/join-requests.md) and the [photo import](features/photo-import.md) notices | Server |
+| `RSipe.Providers.WebPush` | Sends Web Push, for the [freezer reminders](features/freezer-reminders.md), the [group invitation notices](features/group-invitation-notices.md), the [join request notices](features/join-requests.md) and the [import](features/import-jobs.md) notices | Server |
 | `RSipe.App.Tests` | Tests that run the real app in memory, each on its own in-memory SQLite database | The PC [before a merge](features/deployment.md#checks-before-a-merge), and a [full CI run](features/deployment.md#two-profiles) |
 | `RSipe.Lib.Tests` | Unit tests of `RSipe.Lib` | As above |
 
@@ -64,7 +64,7 @@ flowchart LR
     Cloudflare --> Apache --> App --> DB
     App -->|"SMTP, login on only"| Migadu
     App -->|"traces, logs, metrics"| OO
-    App -->|"reminders, invitations, photo imports"| PS[Push services]
+    App -->|"reminders, invitations, imports"| PS[Push services]
     App -->|"recipe import: one page of a link a member gave"| Sites[Recipe sites]
     App -->|"recipe text and photos, key set only"| Mistral[Mistral, EU]
     App -->|"barcode"| OFF[Open Food Facts]
@@ -88,7 +88,7 @@ The only call from the server to a site a member names is the [recipe import](fe
 | `/api/v1/import/link`, `/api/v1/ingredients/grams-per-cup` | The recipe import: read the recipe of a link, and the grams in a cup of an ingredient; 401 without a signed-in member | [Recipe import](features/import.md), [grams per cup](features/import-text.md#grams-per-cup) |
 | `/api/v1/import/photo`, `/api/v1/import/text`, `/api/v1/import/jobs` and below | The AI import: 1 to 3 photos or a pasted text as one background job (202 with its id), with Mistral; the member's jobs: list, read, remove; 401 without a signed-in member, 400 with a reason, 429 over the daily limit | [Import jobs](features/import-jobs.md) |
 | `/api/v1/me/food-rules`, `/api/v1/me/checked-food-rules` | The caller's food rules: GET and PUT; the rules a recipe is checked against, those of the others eating too: GET; 401 without a signed-in member | [Food rules](features/food-rules-details.md#api) |
-| `/api/v1/push` and below | Freezer reminders, notices of invitations, join requests and photo imports; 401 without a member | [Reminders](features/freezer-reminders.md#the-calls) |
+| `/api/v1/push` and below | Freezer reminders, notices of invitations, join requests and imports; 401 without a member | [Reminders](features/freezer-reminders.md#the-calls) |
 | `/api/v1/swaps` and below | The catalogue's swaps: every member reads; 401 without a member, 403 for a member on a change | [Swaps](features/swaps.md#data-and-api) |
 | `/api/v1/admin/ingredients` and below | The admin's ingredient catalogue; 401 without a member, 403 for a member | [Admin ingredients](features/admin-ingredients.md#api) |
 | `/api/v1/groups` and below, `/api/v1/members` | The groups, their members and invitations, a group's food rules, the default group, and every member's name; 401 without a member | [Groups](features/groups.md#api) |

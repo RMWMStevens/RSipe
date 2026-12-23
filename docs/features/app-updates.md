@@ -94,7 +94,7 @@ The document scrolls, so a pull down from the top of a page makes Chrome on Andr
 | Editor (new, edit, ingredients, steps) | blocked | the unsaved typing is lost (`RecipeEditor` is memory only) |
 | Contributed variation (new, edit) | blocked | the form is in memory |
 | Import | blocked | the pasted text or photo is lost, and an AI call may run |
-| A finished photo import that opens | blocked | it builds the draft in memory |
+| A finished import that opens | blocked | it builds the draft in memory |
 | Food rules | blocked | a half-filled form |
 | Swaps (admin), Ingredients (admin) | blocked | the add form and a swap or an ingredient being edited are in memory |
 | Recipe page and week page, while a meal form is open | blocked | the typed days, people and servings are in memory |
