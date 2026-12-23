@@ -46,11 +46,13 @@
 }
 
 /*
- * With a timers bar, the page is a column as high as the window, so the bar sits at the bottom of a
- * short page, and stays at the bottom of the window on a long one, without covering content. Cooking
- * mode is a column as high as the window too (see "Cooking mode"). Other pages keep their normal layout.
+ * With a timers bar or a short message, the page is a column as high as the window, so they sit at the
+ * bottom of a short page. The bar stays at the bottom of the window on a long page, without covering
+ * content. Cooking mode is a column as high as the window too (see "Cooking mode"). Other pages keep
+ * their normal layout. How .app-main fills the column with a bar or a message is in navigation.css.
  */
 #app:has(.timer-bar),
+#app:has(.message),
 #app:has(.cook) {
     display: flex;
     flex-direction: column;
@@ -58,7 +60,6 @@
     min-height: 100dvh;
 }
 
-#app:has(.timer-bar) .app-main,
 #app:has(.cook) .app-main {
     flex: 1 0 auto;
     box-sizing: border-box;

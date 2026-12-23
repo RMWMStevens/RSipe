@@ -90,3 +90,4 @@ The old record keeps its text. A record that only builds on another has no mark.
 | [20261222-personal-notes.md](20261222-personal-notes.md) | Personal notes on recipes: who reads them, one note, where they show, offline, deletion |
 | [20261222-public-repository.md](20261222-public-repository.md) | Why the repo is public, its licence, its history, the server details left out, what protects `main` |
 | [20261222-seasons.md](20261222-seasons.md) | Seasons on recipes |
+| [20261222-short-messages.md](20261222-short-messages.md) | The short message at the bottom of the window: its look, Undo after a removal |

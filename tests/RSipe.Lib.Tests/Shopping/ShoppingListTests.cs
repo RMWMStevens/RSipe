@@ -146,6 +146,63 @@ public sealed class ShoppingListTests
     }
 
     [Fact]
+    public void Restore_PutsTheRecipeBackInItsOldPlace_AsItWas()
+    {
+        var pick = new ShoppingPick(5, 2, 1, "Vegan", true);
+        var list = new ShoppingList([new ShoppingPick(3, 4), pick, new ShoppingPick(7, 6)], []);
+        var removed = list.Remove(5);
+
+        Assert.Equal(ShoppingSet.Added, list.Restore(removed!));
+
+        Assert.Equal([new ShoppingPick(3, 4), pick, new ShoppingPick(7, 6)], list.Picks);
+    }
+
+    [Fact]
+    public void Restore_TheLastRecipe_AlsoPutsTheMovedStaplesBack()
+    {
+        var list = new ShoppingList([new ShoppingPick(3, 4)], [7]);
+        var removed = list.Remove(3);
+
+        list.Restore(removed!);
+
+        Assert.Equal([new ShoppingPick(3, 4)], list.Picks);
+        Assert.Equal([7], list.MovedStaples);
+    }
+
+    [Fact]
+    public void Restore_ARecipeAddedAgainMeanwhile_LeavesIt()
+    {
+        var list = new ShoppingList([new ShoppingPick(3, 4)], []);
+        var removed = list.Remove(3);
+        list.Set(3, 8);
+
+        Assert.Equal(ShoppingSet.Same, list.Restore(removed!));
+
+        Assert.Equal([new ShoppingPick(3, 8)], list.Picks);
+    }
+
+    [Fact]
+    public void Restore_OnAListThatFilledUpMeanwhile_IsRefused()
+    {
+        var list = new ShoppingList([new ShoppingPick(999, 4)], []);
+        var removed = list.Remove(999);
+        for (var id = 1; id <= ShoppingList.Max; id++)
+        {
+            list.Set(id, 4);
+        }
+
+        Assert.Equal(ShoppingSet.Full, list.Restore(removed!));
+
+        Assert.Equal(ShoppingList.Max, list.Picks.Count);
+    }
+
+    [Fact]
+    public void Remove_ARecipeThatIsNotOnTheList_GivesNothing()
+    {
+        Assert.Null(new ShoppingList([new ShoppingPick(3, 4)], []).Remove(9));
+    }
+
+    [Fact]
     public void MoveStaple_Twice_IsKeptOnceAndClearResetsIt()
     {
         var list = new ShoppingList([new ShoppingPick(3, 4)], []);

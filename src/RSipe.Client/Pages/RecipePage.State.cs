@@ -67,9 +67,6 @@ public partial class RecipePage
     private bool _addBusy;
     private bool _addFailed;
 
-    // The line under the top row that says what the last tap on the add row did, after the API took it.
-    private string? _addStatus;
-
     // What a screen reader hears after a pin or a removed variation, which the page only shows.
     private (string Sentence, string Name, string? Lang)? _said;
 
@@ -88,9 +85,8 @@ public partial class RecipePage
     private bool _reloading;
     private ShareDialog? _share;
     private CopyVariationsDialog? _copySheet;
-    private string? _shoppingStatus;
-    // The variation that the shopping status names, in the place of NameInSentence.Mark.
-    private (string Name, string? Lang)? _shoppingVariation;
+    // True after a tap on "shopping list" found it full.
+    private bool _shoppingFull;
     private RecipeTopRow? _topRow;
     private RecipeTitle? _title;
     private RecipeWeekAdd? _weekAdd;
@@ -258,18 +254,17 @@ public partial class RecipePage
             _printFailed = false;
             _pinFailed = false;
             _deleteFailed = false;
-            _addStatus = null;
             _said = null;
             _addFailed = false;
-            _shoppingStatus = null;
+            _shoppingFull = false;
             SetKnown();
             await LoadAsync();
         }
         else if (_recipe is not null && _appliedFor != VariationNumber)
         {
-            // The same recipe at another variation, for example after a tap on the timers bar. The shopping
-            // message named the old pick, so it goes.
-            _shoppingStatus = null;
+            // The same recipe at another variation, for example after a tap on the timers bar. The full list's
+            // line was for the old one, so it goes.
+            _shoppingFull = false;
             ApplyVariation();
             _scrollToStep = StepIdInAddress();
             // The step is looked up on "All steps": the prep list has only the steps that count as prep.

@@ -1923,6 +1923,12 @@
   <data name="ShoppingOpen" xml:space="preserve">
     <value>Open the list</value>
   </data>
+  <data name="Open" xml:space="preserve">
+    <value>Open</value>
+  </data>
+  <data name="Undo" xml:space="preserve">
+    <value>Undo</value>
+  </data>
   <data name="ShoppingTitle" xml:space="preserve">
     <value>Shopping list</value>
   </data>

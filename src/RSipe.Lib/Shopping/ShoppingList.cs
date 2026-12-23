@@ -106,14 +106,43 @@ public sealed class ShoppingList
         return true;
     }
 
-    /// <summary>Takes a recipe off the list. The last one going takes the moved staples with it.</summary>
-    public void Remove(int recipeId)
+    /// <summary>
+    /// Takes a recipe off the list. The last one going takes the moved staples with it. Returns what went, so
+    /// <see cref="Restore"/> can put it back, or <see langword="null"/> for a recipe that was not on the list.
+    /// </summary>
+    public ShoppingRemoved? Remove(int recipeId)
     {
-        _picks.RemoveAll(pick => pick.RecipeId == recipeId);
+        var index = _picks.FindIndex(pick => pick.RecipeId == recipeId);
+        if (index < 0)
+            return null;
+
+        var pick = _picks[index];
+        _picks.RemoveAt(index);
+        int[] staples = [];
         if (_picks.Count == 0)
         {
+            staples = [.. _staples];
             _staples.Clear();
         }
+
+        return new ShoppingRemoved(pick, index, staples);
+    }
+
+    /// <summary>
+    /// Puts back what <see cref="Remove"/> took, in its old place, or at the end of a list that is shorter now. A recipe that is
+    /// on the list again keeps the pick it has, and a full list takes nothing.
+    /// </summary>
+    public ShoppingSet Restore(ShoppingRemoved removed)
+    {
+        if (_picks.Exists(pick => pick.RecipeId == removed.Pick.RecipeId))
+            return ShoppingSet.Same;
+
+        if (_picks.Count >= Max)
+            return ShoppingSet.Full;
+
+        _picks.Insert(Math.Min(removed.Index, _picks.Count), removed.Pick);
+        _staples.UnionWith(removed.Staples);
+        return ShoppingSet.Added;
     }
 
     /// <summary>Moves a staple onto the list, so its amount is on the list and in the export.</summary>
