@@ -13,14 +13,12 @@ namespace RSipe.Providers.Email;
 /// <summary>
 /// Sends each mail over its own SMTP connection with TLS from the first byte (port 465). RSipe sends
 /// at most a few mails a day, so a connection that stays open would buy nothing. The sender looks the
-/// server's addresses up itself and gives each one 2 s to connect, taking turns between the address
-/// families in the order of the lookup, so one silent address does not use up a whole try; the lookup
-/// and the connects of a try share the step timeout. When the connect or the login fails with a timeout
-/// or a network error, it tries once more after a second. A refusal by the server is not tried again:
-/// a second try gets the same answer. Nor is any failure from the send on: the mail may have gone
-/// already. Every failure it knows (a timeout, a network or TLS error, a refusal) leaves as a
-/// <see cref="MailSendException"/> without the server's text; any other exception, such as the caller's
-/// own cancellation, goes on unchanged.
+/// server's addresses up itself and tries them in turn, so one silent address does not use up a whole
+/// try. When the connect or the login fails with a timeout or a network error, it tries once more after
+/// a second. A refusal by the server is not tried again: a second try gets the same answer. Nor is any
+/// failure from the send on: the mail may have gone already. Every failure it knows (a timeout, a
+/// network or TLS error, a refusal) leaves as a <see cref="MailSendException"/> without the server's
+/// text; any other exception, such as the caller's own cancellation, goes on unchanged.
 /// </summary>
 public sealed class SmtpMailSender : IMailSender
 {
@@ -33,9 +31,10 @@ public sealed class SmtpMailSender : IMailSender
     private const string LoginStep = "login";
     private const string SendStep = "send";
 
-    // MailKit applies the timeout to each step on its own (connect, each read and write), not to the whole mail.
-    // Two timed-out connects then take 25 s, under Apache's ProxyTimeout of 30 s (deploy/rsipe-com-ssl.conf):
-    // an invite is mailed inside the admin's request, and Apache would cut a longer one before the app answers.
+    // The lookup and the connects of one try share this time. MailKit applies it to each read and write
+    // on its own, not to the whole mail. Two timed-out tries then take 25 s, under Apache's ProxyTimeout
+    // of 30 s (deploy/rsipe-com-ssl.conf): an invite is mailed inside the admin's request, and Apache
+    // would cut a longer one before the app answers.
     private static readonly TimeSpan StepTimeout = TimeSpan.FromSeconds(12);
 
     // One address gets this long to answer before the sender goes on to the next. The addresses answer
