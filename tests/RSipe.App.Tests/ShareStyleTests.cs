@@ -68,6 +68,17 @@ public sealed class ShareStyleTests(AppFactory factory) : IClassFixture<AppFacto
         });
     }
 
+    // On screen the name "RSipe" is blue, as in the app's top bar; paper keeps the base rule's accent.
+    [Fact]
+    public async Task ScreenRules_NameIsBlue()
+    {
+        var rules = CssPalette.ScreenRules(await GetAsync("/css/share.css"));
+
+        var brand = rules.Where(rule => rule.Selector == ".brand").ToList();
+        Assert.NotEmpty(brand);
+        Assert.All(brand, rule => Assert.Contains("color: var(--brand)", rule.Body));
+    }
+
     [Fact]
     public void Words_HaveTheSameKeysInBothLanguages()
     {

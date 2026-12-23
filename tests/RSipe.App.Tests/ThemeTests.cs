@@ -127,6 +127,18 @@ public sealed partial class ThemeTests(AppFactory factory) : IClassFixture<AppFa
         Assert.True(failures.Count == 0, $"{look}, {theme}, {accent}: {string.Join("; ", failures)}");
     }
 
+    // The name "RSipe" in the top bar takes --brand, the blue of before the Ink and yellow style, so it is
+    // blue in both looks and whatever accent is picked (--brand is set once per theme, not per look).
+    [Fact]
+    public async Task AppTitle_TakesTheBrandBlue()
+    {
+        var css = Comment().Replace(await GetAsync("/app/css/app.css"), "");
+        var rule = AppTitleRule().Match(css);
+
+        Assert.True(rule.Success, "css/app.css has no .app-title rule");
+        Assert.Contains("color: var(--brand)", rule.Groups["body"].Value);
+    }
+
     // Under "reduce motion", the start caption ("Preparing…" or "Updating…") pulses in --text down to --pulse-faintest.
     [Theory]
     [MemberData(nameof(Palettes))]
@@ -276,6 +288,10 @@ public sealed partial class ThemeTests(AppFactory factory) : IClassFixture<AppFa
             ("accent", "selected", 4.5),
             ("accent", "soft", 4.5),
             ("accent-hover", "bg", 4.5),
+
+            // The name "RSipe" next to the logo, on the top bar's background, in every look and accent.
+            ("brand", "bg", 4.5),
+
             ("muted", "bg", 4.5),
             ("muted", "panel", 4.5),
             ("muted", "selected", 4.5),
@@ -450,6 +466,9 @@ public sealed partial class ThemeTests(AppFactory factory) : IClassFixture<AppFa
 
     [GeneratedRegex(@"/\*.*?\*/", RegexOptions.Singleline)]
     private static partial Regex Comment();
+
+    [GeneratedRegex(@"\.app-title,\s*\.app-title:hover\s*\{(?<body>[^}]*)\}", RegexOptions.CultureInvariant)]
+    private static partial Regex AppTitleRule();
 
     [GeneratedRegex(@"(?m)^(?<selector>:root[^{]*?)\s*\{(?<body>[^}]*)\}")]
     private static partial Regex RootRule();

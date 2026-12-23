@@ -23,6 +23,7 @@ All palette colours are CSS variables at the top of `css/app.css`. `data-look`, 
 | `--soft`, `--on-soft` | `#2a2f38`, `#eceef2` | `#e3e8ef`, `#15181d` | `#272725`, `#f0f0ec` | `#ebebe7`, `#161616` | buttons and chips that are not the main one |
 | `--accent` | `#8ab6ff` | `#1b5cc8` | `#f5c518` | `#161616` | links, text and icons that stand out, the edge of what is picked, ticked boxes, radio buttons and switches |
 | `--accent-hover` | `#b0ceff` | `#154a9e` | `#ffdc5e` | `#444444` | a link under the mouse |
+| `--brand` | `#5b9dff` | `#1b5cc8` | `#5b9dff` | `#1b5cc8` | the name "RSipe" next to the logo: the blue of before the Ink and yellow style, the same in both looks |
 | `--fill`, `--on-accent` | `#2f6bde`, `#ffffff` | `#1b5cc8`, `#ffffff` | `#f5c518`, `#161616` | `#161616`, `#fdfdfc` | the background of a filled button, badge or banner, and its text |
 | `--selected` | `#1f3153` | `#dde8fb` | `#453a10` | `#fbe08a` | the background of what is picked |
 | `--lift` | none | two soft shadows | none | none | a card's shadow |

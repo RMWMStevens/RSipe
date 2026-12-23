@@ -13,6 +13,7 @@
     --muted: #545b66;
     --accent: #1b5cc8;
     --accent-hover: #154a9e;
+    --brand: #1b5cc8;
     --focus: #15181d;
     --selected: #dde8fb;
     --soft: #e3e8ef;
@@ -34,6 +35,7 @@
         --muted: #a4abb7;
         --accent: #8ab6ff;
         --accent-hover: #b0ceff;
+        --brand: #5b9dff;
         --focus: #eceef2;
         --selected: #1f3153;
         --soft: #2a2f38;
@@ -111,13 +113,13 @@ a:focus-visible,
     border-radius: 22%;
 }
 
-/* On screen the name has the app's top bar look: the text colour, 1.25rem, bold. */
+/* On screen the name has the app's top bar look: the blue of --brand, 1.25rem, bold. Paper keeps the base rule. */
 @media screen {
     .brand {
         font-size: 1.25rem;
         font-weight: 700;
         letter-spacing: -0.01em;
-        color: var(--text);
+        color: var(--brand);
     }
 }
 
