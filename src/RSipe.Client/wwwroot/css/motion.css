@@ -180,6 +180,7 @@ html[data-way="switch"] .app-main {
 .search-field {
     animation: motion-drop-in var(--motion-short) var(--motion-ease);
 }
+
 /* A sheet slides up from the bottom of a phone; from 600 px it is a card that grows from its middle. It closes at once. */
 .sheet[open] {
     animation: motion-sheet-in var(--motion-base) var(--motion-ease);

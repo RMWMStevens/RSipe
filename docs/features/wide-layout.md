@@ -75,22 +75,22 @@ Each admin page has a side column and a main column inside `.admin-columns` (a g
 
 ### The Ingredients page
 
-On a wide window the form leaves its row and shows in the main column, so one form shows at a time, and the list stays in view beside it. The page asks the window size through `WideScreen` (`Services/WideScreen.cs`), which gets it from `rsipe.wide` in `js/app.js`: a `matchMedia` with the query of `wide-layout.css`, answering the current value and each change. Nothing else in the app uses it, and the service reads the size when the page starts.
+A narrow window opens the form in a [sheet](sheets.md). A wide one shows it in the main column, so one form shows at a time, and the list stays in view beside it. The page asks the window size through `WideScreen` (`Services/WideScreen.cs`), which gets it from `rsipe.wide` in `js/app.js`: a `matchMedia` with the query of `wide-layout.css`, answering the current value and each change. Nothing else in the app uses it, and the service reads the size when the page starts.
 
 ```mermaid
 flowchart TD
     Click["Edit on a row"] --> Row["The row opens its form (its own draft)"]
     Row --> Wide{"Wide window?"}
-    Wide -->|no| InRow["The form shows in the row"]
+    Wide -->|no| InSheet["The row opens the form in a sheet"]
     Wide -->|yes| Panel["The row gives the form to the page's right column (SectionContent, one section for each row)"]
     Panel --> Mark["The row is marked: panel fill, accent edge, aria-current"]
     Panel --> Focus["The focus goes to the form's heading"]
-    Resize["The window crosses 840 x 480"] --> Where["The form moves between its row and the column; the draft stays with the row"]
+    Resize["The window crosses 840 x 480"] --> Where["The form moves between a sheet and the column; the draft stays with the row"]
 ```
 
 - The row keeps its state (the form or the question, the draft, the usage answer), so a form that moves keeps what was typed. The four name fields bind on every key (`oninput`), so a value not yet committed is in the draft when the field is replaced.
 - The page keeps the forms that are open in `OpenForms` (`src/RSipe.Client/Services/OpenForms.cs`: a row's id, or -1 for the add form), in the order they were opened, and a form that closes (Close, a saved change, a removal, or because another form opened on a wide window) leaves the list. The active form is the last one still there. A row that is not the active one closes while the window is wide, and drops what was typed, as Close does, except while its save or remove call is running: it closes when the call ends, and a call that ends with a message takes the column back, so the message shows. Going wide with several forms open (possible on a phone) keeps the active one. A search keeps the rows whose form is open, so it does not drop what was typed. One exception: on a wide window, a row whose save or remove call is still running when another form opens leaves the list of open forms, so a search that does not match it can drop it. It comes back to the list only if the call ends with the form still open.
-- **Focus on a wide window:** Edit and "Add ingredient" move the focus to the form's heading (`tabindex="-1"`, no outline), where the form is not in the row already: then they only move the focus and keep the draft. Save and Close move it back to that row's Edit button, and closing the add form to "Add ingredient". After a remove the focus falls to the page: the button that had it is gone. A save that ends after the admin went on to another form leaves the focus alone. On a phone the form is in the row, and the page moves the focus further ([Admin ingredients](admin-ingredients.md#focus-on-a-phone)).
+- **Focus on a wide window:** Edit and "Add ingredient" move the focus to the form's heading (`tabindex="-1"`, no outline), where the form is not open already: then they only move the focus and keep the draft. Save and Close move it back to that row's Edit button, and closing the add form to "Add ingredient". After a remove the focus falls to the page: the button that had it is gone. A save that ends after the admin went on to another form leaves the focus alone. On a phone the form is in a sheet, and the page moves the focus further ([Admin ingredients](admin-ingredients.md#focus-on-a-phone)).
 - The picked row keeps its Edit button, and a faint fill; an accent edge marks it too, so the mark does not rest on a faint fill.
 - The hint in the empty column shows through CSS: it hides when the column holds `.ingredient-edit` or `.remove-ask`.
 - The list is the page's own scroll; a list of 200 rows is long, so the Tab order goes through the list before the form. After Edit the focus is already in the form.

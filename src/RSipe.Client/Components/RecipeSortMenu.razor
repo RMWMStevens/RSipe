@@ -99,10 +99,10 @@
         }
     };
 
-    // From the click and the change event of a radio button, whichever comes first: once the menu
+    // From the click and the change event of a radio button, whichever comes first: once the sheet
     // closes, the radio is gone and its other event never reaches Blazor. A tap, a click or Space
     // picks and closes. The arrow keys move the pick through the radio buttons and each step applies,
-    // so the menu stays open until Enter or Escape.
+    // so the sheet stays open until Enter or Escape.
     private async Task Pick(RecipeSortBy choice)
     {
         if (choice != Value)

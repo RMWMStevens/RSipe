@@ -172,6 +172,8 @@ Source: the features "Search box and basic filters", "Home page filters", "Bug l
 
 **Replaces** [record 2](#2-where-do-the-filters-show-on-the-start-screen).
 
+**Replaced by** [record 2 of Sheets](20261222-sheets.md#2-how-do-filters-sort-and-whos-eating-open-on-a-pc) (2026-12-22): they open in a sheet.
+
 ## 15. What does "New" show on a phone?
 
 **Decision:** only its plus, below 416 px wide, so the title line holds search, Filters, Who's eating and New on one line (Roel, 2026-12-16, from the autopilot question).

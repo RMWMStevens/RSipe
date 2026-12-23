@@ -29,7 +29,7 @@ flowchart LR
 
 ## Focus on a phone
 
-On a phone the form opens inside the row. The focus goes to what took the place of the button that was pressed ([record 15](../decisions/20261218-admin-ingredients.md#15-where-does-the-focus-go-on-a-phone-after-the-admins-actions)). A wide window keeps its own focus ([Wide layout](wide-layout.md)).
+On a phone the form opens in a [sheet](sheets.md). The focus goes to what took the place of the button that was pressed ([record 15](../decisions/20261218-admin-ingredients.md#15-where-does-the-focus-go-on-a-phone-after-the-admins-actions)). A wide window keeps its own focus ([Wide layout](wide-layout.md)).
 
 | Action | Focus goes to |
 |---|---|

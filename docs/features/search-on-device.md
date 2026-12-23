@@ -49,7 +49,7 @@ A new recipe that is [not sent yet](offline-drafts.md), and a save for a recipe 
 - The matches show under the search field, above the results, and count in the title, in "{n} recipes" and in "Show n recipes". With only such a match, the page does not say "No recipes match".
 - With Must have, Leave out or Fits my food rules on, they are left out, because the device can't check these filters. After a failed search they show, under "Searching names only. Some filters are off."
 - "Others" leaves them out, as they are the member's own.
-- The filters popover reads them too: the Status group, the Season group and the ends of the Ready in slider.
+- The filters sheet reads them too: the Status group, the Season group and the ends of the Ready in slider.
 
 ## Files
 
