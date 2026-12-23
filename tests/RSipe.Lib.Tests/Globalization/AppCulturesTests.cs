@@ -1,3 +1,4 @@
+using System.Globalization;
 using RSipe.Lib.Globalization;
 
 namespace RSipe.Lib.Tests.Globalization;
@@ -58,18 +59,34 @@ public sealed class AppCulturesTests
     [Fact]
     public void Money_English_ReadsEuroDirectlyBeforeTheNumber()
     {
-        var culture = AppCultures.English();
+        var previous = CultureInfo.CurrentCulture;
+        try
+        {
+            CultureInfo.CurrentCulture = AppCultures.English();
 
-        Assert.Equal("€2.10", 2.10m.ToString("C2", culture));
-        Assert.Equal("€1,234.50", 1234.5m.ToString("C2", culture));
+            Assert.Equal("€2.10", AppCultures.Money(2.10m));
+            Assert.Equal("€1,234.50", AppCultures.Money(1234.5m));
+        }
+        finally
+        {
+            CultureInfo.CurrentCulture = previous;
+        }
     }
 
     [Fact]
     public void Money_Dutch_ReadsEuroSpaceAndComma()
     {
-        var culture = AppCultures.Dutch();
+        var previous = CultureInfo.CurrentCulture;
+        try
+        {
+            CultureInfo.CurrentCulture = AppCultures.Dutch();
 
-        Assert.Equal("€ 2,10", 2.10m.ToString("C2", culture));
-        Assert.Equal("€ 1.234,50", 1234.5m.ToString("C2", culture));
+            Assert.Equal("€ 2,10", AppCultures.Money(2.10m));
+            Assert.Equal("€ 1.234,50", AppCultures.Money(1234.5m));
+        }
+        finally
+        {
+            CultureInfo.CurrentCulture = previous;
+        }
     }
 }

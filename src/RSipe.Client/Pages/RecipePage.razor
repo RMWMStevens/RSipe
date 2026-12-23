@@ -240,7 +240,7 @@ else
                         {
                             <p class="note" role="alert">@OffersTexts["LoadFailed"]</p>
                         }
-                        else if (ShownOffers(recipe) is { Length: > 0 } offered)
+                        else if (RecipeText.ShownOffers(_offers, recipe) is { Length: > 0 } offered)
                         {
                             <ul class="offer-products">
                                 @foreach (var (line, name) in offered)
@@ -257,7 +257,7 @@ else
                                         <span class="offer-price">
                                             <b>@AppCultures.Money(line.Price)</b>
                                             <span class="note">@OffersTexts["NormallyPrice", AppCultures.Money(line.NormalPrice)]</span>
-                                            @if (DealText(line) is { } deal)
+                                            @if (RecipeText.DealText(OffersTexts, line) is { } deal)
                                             {
                                                 <span class="note">@deal</span>
                                             }

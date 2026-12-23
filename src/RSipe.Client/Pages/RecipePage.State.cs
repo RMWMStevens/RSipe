@@ -3,7 +3,6 @@ using RSipe.Client.Components;
 using RSipe.Client.Services;
 using RSipe.Lib.Cooking;
 using RSipe.Lib.Food;
-using RSipe.Lib.Globalization;
 using RSipe.Lib.Offers;
 using RSipe.Lib.Recipes;
 
@@ -116,32 +115,6 @@ public partial class RecipePage
     // The offer block of this recipe, loaded only when it was opened from the offers page, and how that call ended.
     private RecipeOffersResponse? _offers;
     private ApiOutcome? _offersOutcome;
-
-    // The offer lines of the ingredients the shown recipe has, each named as its ingredients list names it, in the
-    // app's language. A recipe with an edit that still waits can lack an ingredient the server's recipe has.
-    private (RecipeOfferLine Offer, string Name)[] ShownOffers(RecipeDetails recipe) =>
-    [
-        .. from offer in _offers?.Lines ?? []
-           let found = recipe.Ingredients.FirstOrDefault(line => line.Ingredient.Id == offer.IngredientId)
-           where found is not null
-           select (offer, RecipeText.IngredientName(found.Ingredient, found.Amount, found.Unit)),
-    ];
-
-    // The deal of an offer line as words: the loyalty program, or the multi-buy, or none.
-    private string? DealText(RecipeOfferLine line)
-    {
-        if (line.LoyaltyProgram is { } program)
-        {
-            return OffersTexts["DealLoyalty", program];
-        }
-
-        if (line.MultiBuyQuantity is > 1 && line.MultiBuyPrice is { } price)
-        {
-            return OffersTexts["DealMultiBuy", line.MultiBuyQuantity, AppCultures.Money(price)];
-        }
-
-        return null;
-    }
 
     private string TimerName => RecipeText.TimerName(_recipe!.Name, _applied?.VariationName);
 

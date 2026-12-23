@@ -20,14 +20,20 @@ public sealed class OffersState(OffersApi api, ILogger<OffersState> logger)
     public event Action? Changed;
 
     /// <summary>Asks the server once; further calls wait for the same answer.</summary>
-    public Task EnsureAsync()
+    public async Task EnsureAsync()
     {
         if (Available is not null)
         {
-            return Task.CompletedTask;
+            return;
         }
 
-        return _asking ??= AskAsync();
+        await (_asking ??= AskAsync());
+        if (Available is null)
+        {
+            // No answer: the next call asks again. Reset here, not inside the call, so a call that completes
+            // synchronously cannot leave a finished wait in place.
+            _asking = null;
+        }
     }
 
     private async Task AskAsync()
@@ -45,7 +51,6 @@ public sealed class OffersState(OffersApi api, ILogger<OffersState> logger)
         {
             // No answer: ask again next time. The button stays away until then.
             logger.LogWarning("The offers could not be asked about: {Outcome}", result.Outcome);
-            _asking = null;
             return;
         }
 
