@@ -96,4 +96,7 @@
   <data name="Gone" xml:space="preserve">
     <value>This recipe is gone.</value>
   </data>
+  <data name="Clear" xml:space="preserve">
+    <value>Clear</value>
+  </data>
 </root>

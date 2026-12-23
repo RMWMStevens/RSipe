@@ -96,4 +96,7 @@
   <data name="Gone" xml:space="preserve">
     <value>Dit recept is weg.</value>
   </data>
+  <data name="Clear" xml:space="preserve">
+    <value>Wissen</value>
+  </data>
 </root>

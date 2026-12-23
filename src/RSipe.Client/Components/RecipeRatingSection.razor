@@ -70,6 +70,11 @@
                             }
                         </div>
                         <div class="star-ends" aria-hidden="true"><span>@row.Low</span><span>@row.High</span></div>
+                        @if (row.Key != RecipeRatingRules.WouldMakeAgainField && row.Mine is not null)
+                        {
+                            @* An optional row may stay empty: a mis-tap is cleared without removing the whole rating. *@
+                            <button type="button" class="star-clear" @onclick="() => Clear(row.Key)">@Words["Clear"]<span class="visually-hidden">@($" {row.Name}")</span></button>
+                        }
                         @if (row.Key == RecipeRatingRules.WouldMakeAgainField && _rowError is not null)
                         {
                             <FieldError Id="rating-row-error" Message="@_rowError" Announce />
@@ -214,6 +219,9 @@
             _rowError = null;
         }
     }
+
+    // An optional row's pick goes back to empty.
+    private void Clear(string key) => _picked[key] = null;
 
     private async Task SaveAsync()
     {
