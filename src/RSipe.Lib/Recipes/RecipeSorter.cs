@@ -13,9 +13,9 @@ public static class RecipeSorter
     /// the order is about (no ready-in time, no view, no rating, not opened in the last 12 months) come last, and ties
     /// are newest first. With search <paramref name="words"/>, the recipes whose name holds every word come
     /// first, and the order applies inside each group, as the server groups a search. <paramref name="today"/> is the
-    /// day "Suggested" counts the last 4 weeks from; without it no recipe counts as had lately.
+    /// day "Suggested" counts the last 4 weeks from.
     /// </summary>
-    public static List<RecipeSummary> Order(IEnumerable<RecipeSummary> recipes, RecipeSortBy sort, IReadOnlyList<string>? words = null, DateOnly today = default)
+    public static List<RecipeSummary> Order(IEnumerable<RecipeSummary> recipes, RecipeSortBy sort, DateOnly today, IReadOnlyList<string>? words = null)
     {
         var hasWords = words is { Count: > 0 };
         var grouped = recipes.OrderBy(recipe => hasWords && !NameHolds(recipe, words!) ? 1 : 0);
@@ -57,10 +57,9 @@ public static class RecipeSorter
     /// <summary>The days "Suggested" counts as "had in the last 4 weeks".</summary>
     public const int HadLatelyDays = 28;
 
-    // True when someone eating had the recipe on a day inside the last 4 weeks. Without a today no day counts, so a
-    // list without the server's answer keeps its old order.
+    // True when someone eating had the recipe on a day inside the last 4 weeks.
     private static bool HadLately(DateOnly? lastDayEaten, DateOnly today) =>
-        today != default && lastDayEaten is { } day && day >= today.AddDays(-HadLatelyDays);
+        lastDayEaten is { } day && day >= today.AddDays(-HadLatelyDays);
 
     /// <summary>True when the normalized name holds every one of the normalized search <paramref name="words"/>.</summary>
     public static bool HoldsEveryWord(string name, IReadOnlyList<string> words)

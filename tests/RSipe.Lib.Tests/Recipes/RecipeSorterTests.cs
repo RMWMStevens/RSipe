@@ -22,7 +22,7 @@ public sealed class RecipeSorterTests
             Recipe(2, "Chicken satay", minutesOld: 30) with { Language = "en", TranslatedName = "Kippensaté" },
         ];
 
-        Assert.Equal([2, 1], Ids(RecipeSorter.Order(recipes, RecipeSortBy.Newest, ["kippensate"])));
+        Assert.Equal([2, 1], Ids(RecipeSorter.Order(recipes, RecipeSortBy.Newest, Today, ["kippensate"])));
     }
 
     [Fact]
@@ -30,7 +30,7 @@ public sealed class RecipeSorterTests
     {
         RecipeSummary[] recipes = [Recipe(1, "A", minutesOld: 30), Recipe(2, "B", minutesOld: 10), Recipe(3, "C", minutesOld: 20), Recipe(4, "D", minutesOld: 10)];
 
-        Assert.Equal([4, 2, 3, 1], Ids(RecipeSorter.Order(recipes, RecipeSortBy.Newest)));
+        Assert.Equal([4, 2, 3, 1], Ids(RecipeSorter.Order(recipes, RecipeSortBy.Newest, Today)));
     }
 
     [Fact]
@@ -38,7 +38,7 @@ public sealed class RecipeSorterTests
     {
         RecipeSummary[] recipes = [Recipe(1, "A", minutesOld: 30), Recipe(2, "B", minutesOld: 10), Recipe(3, "C", minutesOld: 20), Recipe(4, "D", minutesOld: 10)];
 
-        Assert.Equal(Ids(RecipeSorter.Order(recipes, RecipeSortBy.Newest)).Reverse(), Ids(RecipeSorter.Order(recipes, RecipeSortBy.Oldest)));
+        Assert.Equal(Ids(RecipeSorter.Order(recipes, RecipeSortBy.Newest, Today)).Reverse(), Ids(RecipeSorter.Order(recipes, RecipeSortBy.Oldest, Today)));
     }
 
     [Fact]
@@ -46,7 +46,7 @@ public sealed class RecipeSorterTests
     {
         RecipeSummary[] recipes = [Recipe(1, "A", minutesOld: 10), Recipe(2, "B", minutesOld: 20, views: 3), Recipe(3, "C", minutesOld: 30, views: 7), Recipe(4, "D", minutesOld: 40, views: 3), Recipe(5, "E", minutesOld: 5)];
 
-        Assert.Equal([3, 2, 4, 5, 1], Ids(RecipeSorter.Order(recipes, RecipeSortBy.Popular)));
+        Assert.Equal([3, 2, 4, 5, 1], Ids(RecipeSorter.Order(recipes, RecipeSortBy.Popular, Today)));
     }
 
     [Fact]
@@ -54,7 +54,7 @@ public sealed class RecipeSorterTests
     {
         RecipeSummary[] recipes = [Recipe(1, "A", minutesOld: 10), Recipe(2, "B", minutesOld: 20, openedMinutesAgo: 50), Recipe(3, "C", minutesOld: 30, openedMinutesAgo: 5), Recipe(4, "D", minutesOld: 5)];
 
-        Assert.Equal([3, 2, 4, 1], Ids(RecipeSorter.Order(recipes, RecipeSortBy.Recent)));
+        Assert.Equal([3, 2, 4, 1], Ids(RecipeSorter.Order(recipes, RecipeSortBy.Recent, Today)));
     }
 
     [Fact]
@@ -62,8 +62,8 @@ public sealed class RecipeSorterTests
     {
         RecipeSummary[] recipes = [Recipe(1, "pannenkoeken"), Recipe(2, "Crème brûlée"), Recipe(3, "Zuurkool"), Recipe(4, "ananas taart"), Recipe(5, "Éclair")];
 
-        Assert.Equal([4, 2, 5, 1, 3], Ids(RecipeSorter.Order(recipes, RecipeSortBy.NameAscending)));
-        Assert.Equal([3, 1, 5, 2, 4], Ids(RecipeSorter.Order(recipes, RecipeSortBy.NameDescending)));
+        Assert.Equal([4, 2, 5, 1, 3], Ids(RecipeSorter.Order(recipes, RecipeSortBy.NameAscending, Today)));
+        Assert.Equal([3, 1, 5, 2, 4], Ids(RecipeSorter.Order(recipes, RecipeSortBy.NameDescending, Today)));
     }
 
     [Fact]
@@ -71,8 +71,8 @@ public sealed class RecipeSorterTests
     {
         RecipeSummary[] recipes = [Recipe(1, "Soup", minutesOld: 30), Recipe(2, "SOUP", minutesOld: 10)];
 
-        Assert.Equal([2, 1], Ids(RecipeSorter.Order(recipes, RecipeSortBy.NameAscending)));
-        Assert.Equal([2, 1], Ids(RecipeSorter.Order(recipes, RecipeSortBy.NameDescending)));
+        Assert.Equal([2, 1], Ids(RecipeSorter.Order(recipes, RecipeSortBy.NameAscending, Today)));
+        Assert.Equal([2, 1], Ids(RecipeSorter.Order(recipes, RecipeSortBy.NameDescending, Today)));
     }
 
     [Fact]
@@ -80,8 +80,8 @@ public sealed class RecipeSorterTests
     {
         RecipeSummary[] recipes = [Recipe(1, "A", minutesOld: 10), Recipe(2, "B", minutesOld: 20, readyIn: 30), Recipe(3, "C", minutesOld: 30, readyIn: 90), Recipe(4, "D", minutesOld: 5, readyIn: 30), Recipe(5, "E", minutesOld: 2)];
 
-        Assert.Equal([4, 2, 3, 5, 1], Ids(RecipeSorter.Order(recipes, RecipeSortBy.TimeAscending)));
-        Assert.Equal([3, 4, 2, 5, 1], Ids(RecipeSorter.Order(recipes, RecipeSortBy.TimeDescending)));
+        Assert.Equal([4, 2, 3, 5, 1], Ids(RecipeSorter.Order(recipes, RecipeSortBy.TimeAscending, Today)));
+        Assert.Equal([3, 4, 2, 5, 1], Ids(RecipeSorter.Order(recipes, RecipeSortBy.TimeDescending, Today)));
     }
 
     [Fact]
@@ -90,7 +90,7 @@ public sealed class RecipeSorterTests
         // "kip": ids 1 and 3 hold it in the name; 2 and 4 matched through an ingredient.
         RecipeSummary[] recipes = [Recipe(1, "Kip curry", readyIn: 50), Recipe(2, "Rijstschotel", readyIn: 20), Recipe(3, "Kippensoep", readyIn: 30), Recipe(4, "Salade", readyIn: 10)];
 
-        var ordered = RecipeSorter.Order(recipes, RecipeSortBy.TimeAscending, ["kip"]);
+        var ordered = RecipeSorter.Order(recipes, RecipeSortBy.TimeAscending, Today, ["kip"]);
 
         Assert.Equal([3, 1, 4, 2], Ids(ordered));
     }
@@ -100,8 +100,8 @@ public sealed class RecipeSorterTests
     {
         RecipeSummary[] recipes = [Recipe(1, "Kip", minutesOld: 1), Recipe(2, "Kip curry", minutesOld: 2)];
 
-        Assert.Equal([2, 1], Ids(RecipeSorter.Order(recipes, RecipeSortBy.Newest, ["kip", "curry"])));
-        Assert.Equal([1, 2], Ids(RecipeSorter.Order(recipes, RecipeSortBy.Newest, [])));
+        Assert.Equal([2, 1], Ids(RecipeSorter.Order(recipes, RecipeSortBy.Newest, Today, ["kip", "curry"])));
+        Assert.Equal([1, 2], Ids(RecipeSorter.Order(recipes, RecipeSortBy.Newest, Today, [])));
     }
 
     [Fact]
@@ -109,7 +109,7 @@ public sealed class RecipeSorterTests
     {
         RecipeSummary[] recipes = [Recipe(1, "B", minutesOld: 1), Recipe(2, "A", minutesOld: 2)];
 
-        var ordered = RecipeSorter.Order(recipes, RecipeSortBy.NameAscending);
+        var ordered = RecipeSorter.Order(recipes, RecipeSortBy.NameAscending, Today);
 
         Assert.Equal([1, 2], Ids(recipes));
         Assert.Equal([2, 1], Ids(ordered));
@@ -128,7 +128,7 @@ public sealed class RecipeSorterTests
         ];
 
         // 2 (4.5) first; then 4 and 3 (4.0 with 5 ratings, 4 is the newer); then 1 (4.0 with 2); 5 has no rating and comes last.
-        Assert.Equal([2, 4, 3, 1, 5], Ids(RecipeSorter.Order(recipes, RecipeSortBy.BestRated)));
+        Assert.Equal([2, 4, 3, 1, 5], Ids(RecipeSorter.Order(recipes, RecipeSortBy.BestRated, Today)));
     }
 
     [Fact]
@@ -144,7 +144,7 @@ public sealed class RecipeSorterTests
         ];
 
         // The recipes with no dislikes come first: 5 and 2 (4.0, 5 is the newer), then 4 and 3 (3.0, no rating counts as 3, 4 is the newer).
-        Assert.Equal([5, 2, 4, 3, 1], Ids(RecipeSorter.Order(recipes, RecipeSortBy.Suggested)));
+        Assert.Equal([5, 2, 4, 3, 1], Ids(RecipeSorter.Order(recipes, RecipeSortBy.Suggested, Today)));
     }
 
     // The day "Suggested" counts the last 4 weeks from, and the days the recipes were last eaten.
@@ -164,7 +164,7 @@ public sealed class RecipeSorterTests
         ];
 
         // 3 (never) and 2 (40 days ago) above 1 (10 days ago), whatever the rating.
-        Assert.Equal([3, 2, 1], Ids(RecipeSorter.Order(recipes, RecipeSortBy.Suggested, today: Today)));
+        Assert.Equal([3, 2, 1], Ids(RecipeSorter.Order(recipes, RecipeSortBy.Suggested, Today)));
     }
 
     [Fact]
@@ -173,7 +173,7 @@ public sealed class RecipeSorterTests
         RecipeSummary[] recipes = [Eaten(1, 28), Eaten(2, 29)];
 
         // 28 days ago is still inside the last 4 weeks, so it goes to the bottom; 29 days ago is not.
-        Assert.Equal([2, 1], Ids(RecipeSorter.Order(recipes, RecipeSortBy.Suggested, today: Today)));
+        Assert.Equal([2, 1], Ids(RecipeSorter.Order(recipes, RecipeSortBy.Suggested, Today)));
     }
 
     [Fact]
@@ -187,7 +187,7 @@ public sealed class RecipeSorterTests
         ];
 
         // All outside the last 4 weeks and equal otherwise: never had first, then the longest ago.
-        Assert.Equal([3, 2, 1], Ids(RecipeSorter.Order(recipes, RecipeSortBy.Suggested, today: Today)));
+        Assert.Equal([3, 2, 1], Ids(RecipeSorter.Order(recipes, RecipeSortBy.Suggested, Today)));
     }
 
     [Fact]
@@ -200,20 +200,7 @@ public sealed class RecipeSorterTests
         ];
 
         // The 4-week key decides before the dislikes and the rating do.
-        Assert.Equal([2, 1], Ids(RecipeSorter.Order(recipes, RecipeSortBy.Suggested, today: Today)));
-    }
-
-    [Fact]
-    public void Suggested_WithoutAToday_NothingCountsAsLately()
-    {
-        RecipeSummary[] recipes =
-        [
-            Eaten(1, 10) with { Dislikes = 0, RatingAverage = 5.0 },
-            Eaten(2, 40) with { Dislikes = 3 },
-        ];
-
-        // No today (a list without the server's answer): the 4-week key is out, so the dislikes and rating decide as before.
-        Assert.Equal([1, 2], Ids(RecipeSorter.Order(recipes, RecipeSortBy.Suggested)));
+        Assert.Equal([2, 1], Ids(RecipeSorter.Order(recipes, RecipeSortBy.Suggested, Today)));
     }
 
     [Theory]
