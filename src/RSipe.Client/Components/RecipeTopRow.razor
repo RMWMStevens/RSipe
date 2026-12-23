@@ -20,7 +20,7 @@
             {
                 @EditButton
             }
-            <RecipeMoreMenu ShowShare="@(!Recipe.IsDraft)" ShowPin="@(Recipe.Id > 0 && Device.Find(Recipe.Id)?.Problem != DeviceProblem.Gone)" Pinned="Pinned" OnShare="OnShare" OnPrint="OnPrint" OnPin="OnPin" />
+            <RecipeMoreMenu ShowShare="@(!Recipe.IsDraft)" ShowPin="@(Recipe.Id > 0 && Device.Find(Recipe.Id)?.Problem != DeviceProblem.Gone)" Pinned="Pinned" OnShare="OnShare" OnPrint="OnPrint" OnPin="OnPin" ShowDelete="CanDelete" OnDelete="OnDelete" />
         </div>
     }
     else if (Known is not null)
@@ -65,6 +65,13 @@
 
     [Parameter]
     public EventCallback OnAdded { get; set; }
+
+    // True when the member may delete the recipe from here (the admin, a published recipe).
+    [Parameter]
+    public bool CanDelete { get; set; }
+
+    [Parameter]
+    public EventCallback OnDelete { get; set; }
 
     [Parameter]
     public EventCallback OnShare { get; set; }

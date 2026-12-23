@@ -8,8 +8,8 @@ namespace RSipe.Client.Components;
 /// The "Make it vegan", "Make it vegetarian", "Make it dairy free" and "Make it gluten free" options of the recipe page: which
 /// of them the recipe offers now, which pill leads to which, and where each option goes. The author makes it in the editor, up
 /// to the limit of variations; anyone else adds a variation to a published recipe. Nothing is saved until the member saves.
-/// A code hides once a variation with that code exists, the author's or a contributed one the reader can see
-/// (<see cref="MakeVariation.OfferedToReaders"/>). Docs: docs/features/swaps.md.
+/// A code hides once a variation with that code exists, the author's or a contributed one the reader can see; for the
+/// recipe's author, only one that needs no update (<see cref="MakeVariation.OfferedToReaders"/>). Docs: docs/features/swaps.md.
 /// </summary>
 public sealed class MakeItOffer
 {

@@ -1,7 +1,8 @@
 @inject IStringLocalizer<Strings> Text
 
-@* The question "Delete this recipe?" over page 1 of the editor: a modal dialog, with the Share dialog's look (css/share-dialog-and-recipe-list.css
-   .share-dialog). The native <dialog> keeps the focus inside, closes on Escape and gives the focus back to the bin button.
+@* The question "Delete this recipe?" over page 1 of the editor, and over the recipe page for the admin: a modal dialog,
+   with the Share dialog's look (css/share-dialog-and-recipe-list.css .share-dialog). The native <dialog> keeps the focus
+   inside, closes on Escape and gives the focus back to the button that had it (the editor's bin, the More button).
    The focus starts on "Keep it", so Enter never deletes by accident. A tap on the dimmed page behind it also keeps the
    recipe: the click lands on the dialog element itself, because the content sits in an inner element that stops the click.
    docs/features/recipe-editor.md, "The editor". *@

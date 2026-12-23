@@ -352,7 +352,7 @@
     <value>Use another address</value>
   </data>
   <data name="StaySignedIn" xml:space="preserve">
-    <value>RSipe keeps you signed in on this device for months, until you sign out.</value>
+    <value>RSipe keeps you signed in on this device for up to a year, or until you sign out.</value>
   </data>
   <data name="TooManyTries" xml:space="preserve">
     <value>RSipe can't send or check more codes right now.</value>
@@ -415,7 +415,7 @@
     <value>Sign out on all devices</value>
   </data>
   <data name="SignOutEverywhereHelp" xml:space="preserve">
-    <value>Also signs you out on your other phones, tablets and computers. Use it when you lose a device.</value>
+    <value>Also signs you out on your other phones, tablets and computers. Use it when you lose a device. A device without a connection keeps its recipe copies until it connects again.</value>
   </data>
   <data name="DeleteAccountTitle" xml:space="preserve">
     <value>Delete your account</value>

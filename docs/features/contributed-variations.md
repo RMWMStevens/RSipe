@@ -1,6 +1,6 @@
 # Contributed variations
 
-A member who is not a recipe's author can add a variation to it, such as "Vegan" or "Dairy free". Everyone who opens the recipe sees it in the picker, after the author's own, with "by {name}". Its creator changes or removes it, and so does the admin. When the author edits the recipe in a way that breaks a variation, it is hidden from others until its creator (or the admin) saves it again.
+A member who is not a recipe's author can add a variation to it, such as "Vegan" or "Dairy free". Everyone who opens the recipe sees it in the picker, after the author's own, with "by {name}". Its creator changes or removes it, and so does the admin; the recipe's author can remove it. When the author edits the recipe in a way that breaks a variation, only its creator, the author and the admin see it until its creator (or the admin) saves it again.
 
 A contributed variation is the same thing as an author's [variation](variations.md): a name, a code, changes to the ingredient lines and steps of its own. It follows the same rules, and the recipe page, cooking mode, print and the step timers treat it alike. These parts differ:
 
@@ -10,19 +10,19 @@ A contributed variation is the same thing as an author's [variation](variations.
 
 ## Rights
 
-| Who | Add | Change or remove | Sees one that needs an update |
-|---|---|---|---|
-| A member, not the recipe's author | Yes, on a published recipe | Their own | Their own |
-| The recipe's author | No (403): the author uses the editor | No | No |
-| The admin | Yes, as a member | Any | Yes |
+| Who | Add | Change | Remove | Sees one that needs an update |
+|---|---|---|---|---|
+| A member, not the recipe's author | Yes, on a published recipe | Their own | Their own | Their own |
+| The recipe's author | No (403): the author uses the editor | No (403) | Any on their recipe | Yes |
+| The admin | Yes, as a member | Any | Any | Yes |
 
-Anyone else who tries to change or remove a variation gets 403. A draft is not visible to anyone but its author, so an add to it is 404, as for the recipe. The admin is the user with the role `Admin` (`Members.IsAdmin`).
+Anyone else who tries to change or remove a variation gets 403. The author removes without a message to the maker ([record 11 of Variations](../decisions/20261209-variations.md#11-may-an-author-remove-another-members-variation)). A draft is not visible to anyone but its author, so an add to it is 404, as for the recipe. The admin is the user with the role `Admin` (`Members.IsAdmin`).
 
 ## API
 
 | Call | Does |
 |---|---|
-| `GET /api/v1/recipes/{id}` | Adds `contributedVariations` after `variations`, oldest first: `id`, the variation (`name`, `code`, `changes`, `steps`), `creatorName` (`null` for a member who left: the app shows "former member"), `isMine`, `canManage`, `needsUpdate`, `language` and `problems` (empty unless the variation is marked and the caller may manage it) |
+| `GET /api/v1/recipes/{id}` | Adds `contributedVariations` after `variations`, oldest first: `id`, the variation (`name`, `code`, `changes`, `steps`), `creatorName` (`null` for a member who left: the app shows "former member"), `isMine`, `canManage` (change and remove), `canRemove` (also the recipe's author), `needsUpdate`, `language` and `problems` (empty unless the variation is marked and the caller may manage or remove it) |
 | `POST /api/v1/recipes/{id}/variations` | Adds one. Answers 201 with the variation, or 429 over the [daily limit](recipes.md#daily-limits) |
 | `PUT /api/v1/recipes/{id}/variations/{variationId}` | Replaces the name, code, language, changes and steps, and clears the mark |
 | `DELETE /api/v1/recipes/{id}/variations/{variationId}` | Removes it. Answers 204 |
@@ -34,7 +34,7 @@ Errors name their field under `variations[0]`, such as `variations[0].name` or `
 
 ## Rules
 
-`RecipeRules.CheckContributed` applies the rules of an author's variation (a name of 1 to 60 characters on one line, a code of the list, at most 30 changes, each change names a line of the recipe and a line has at most one change, new lines and steps follow the line and step rules, which refuse a new ingredient's name with a gap, `...` or `…`), and at least one change or one step. Its texts hold no [link, email address or phone number](recipe-api.md#links-contact-details-and-invisible-characters), and invisible characters are taken out. The name must differ from every other variation of the recipe, the author's and the contributed ones, ignoring case and accents. Marked variations of other members count too, though their creator and the admin are the only ones who see them. The coverage check of the author's variations applies too: a save is refused while a step the variation shows leaves an ingredient unnamed (`variations[0].steps.ingredients`). The save body also stays within the [size budget](recipe-api.md#the-size-budget): over 1,000,000 bytes the server answers 400 with `recipe: TooBig`, and the page checks it first and shows the message at the top, as the editor does. A variation cannot reach it today (50 steps at most), so the check only guards a later change of the limits.
+`RecipeRules.CheckContributed` applies the rules of an author's variation (a name of 1 to 60 characters on one line, a code of the list, at most 30 changes, each change names a line of the recipe and a line has at most one change, new lines and steps follow the line and step rules, which refuse a new ingredient's name with a gap, `...` or `…`), and at least one change or one step. Its texts hold no [link, email address or phone number](recipe-api.md#links-contact-details-and-invisible-characters), and invisible characters are taken out. The name must differ from every other variation of the recipe, the author's and the contributed ones, ignoring case and accents. Marked variations of other members count too, though only their creator, the recipe's author and the admin see them. The coverage check of the author's variations applies too: a save is refused while a step the variation shows leaves an ingredient unnamed (`variations[0].steps.ingredients`). The save body also stays within the [size budget](recipe-api.md#the-size-budget): over 1,000,000 bytes the server answers 400 with `recipe: TooBig`, and the page checks it first and shows the message at the top, as the editor does. A variation cannot reach it today (50 steps at most), so the check only guards a later change of the limits.
 
 A new ingredient typed in a contributed variation follows the catalogue rule: others see it once the variation is saved, as for a published recipe's lines (`RecipeOrchestrator.VisibleIngredients`).
 
@@ -89,13 +89,13 @@ sequenceDiagram
     API-->>Creator: 200, the mark is cleared
 ```
 
-A marked variation is in the list only for its creator and the admin. Its `problems` say which changes and steps no longer match, with the copy of the line or step they pointed at. A save by the creator or the admin that passes the rules on the current recipe clears the mark and takes new copies. Nothing else clears it: when the author puts a line back, the variation stays hidden from others until it is saved. Readers and the editor leave out the changes and steps named in `problems` (`ContributedVariation.Fitting`), because each would stand on whatever line or step holds its old position.
+A marked variation is in the list only for its creator, the recipe's author and the admin. Its `problems` say which changes and steps no longer match, with the copy of the line or step they pointed at. A save by the creator or the admin that passes the rules on the current recipe clears the mark and takes new copies. Nothing else clears it: when the author puts a line back, the variation stays hidden from others until it is saved. Readers and the editor leave out the changes and steps named in `problems` (`ContributedVariation.Fitting`), because each would stand on whatever line or step holds its old position.
 
 A contributed variation's edit does not change the recipe's version. So a cook's kept place (version, step) can be one line off after an edit of a variation the cook was in. It is not handled.
 
 ## The app
 
-- **Picker:** after the author's variations, each contributed one has its icon, its name, "by {name}" and, when marked, "Needs an update" (text, not colour). A member who is not the author sees "Add a variation" as a row of the "+" menu in the top row on a published recipe, also when the recipe has no variation yet; it leads to `recipes/{id}/variations/new` and keeps `?from=find`. With a variation of their own picked (any, for the admin): "Edit" and "Remove variation" under the picker. The remove asks first. After a remove the keyboard focus goes to the picked choice, "Original", or to the recipe's title when no variation is left.
+- **Picker:** after the author's variations, each contributed one has its icon, its name, "by {name}" and, when marked, "Needs an update" (text, not colour). A member who is not the author sees "Add a variation" as a row of the "+" menu in the top row on a published recipe, also when the recipe has no variation yet; it leads to `recipes/{id}/variations/new` and keeps `?from=find`. With a variation of their own picked (any, for the admin): "Edit" and "Remove variation" under the picker. The recipe's author has "Remove variation" only, on any contributed one. The remove asks first. After a remove the keyboard focus goes to the picked choice, "Original", or to the recipe's title when no variation is left.
 - **Language:** the first field of the page, "Language of the variation", is the same two-part switch with flags as page 1 of the [editor](recipe-editor.md#the-editor), Dutch or English, with no hint (`LanguageChoice`). It starts with the variation's own language, else the recipe's, else a guess from the recipe's text, else the app's, and it names the language of the variation's new ingredients.
 - **Editor page** (`recipes/{id}/variations/new` and `recipes/{id}/variations/{variationId}/edit`): the variation parts of the author's editor on one page, `VariationsEditor` (name, code, changes) with the single-variation setting, then `VariationSteps`, and above the Save button the [list of missing ingredients](ingredient-coverage.md) (the coverage check; a save is refused while it has a name, and the line says "You can save once every ingredient is in a step."). The top row is the "‹ Back" [back button](navigation.md#the-back-button) and the page's title. The page holds the recipe's lines and steps in the order the server holds them, because the variation points at them by position (`ContributedDraft`). A marked variation opens with a notice and the list of what does not match. A change or a step that does not match is left out of the editor, because its old position may now hold another line or step: the list names what it was made for and what it said, so its creator can add it again. Save, Back and Close go back to the recipe page in that variation, and keep `?from=find` when the recipe was opened from the Find page. Save shows the recipe in place of the form's entry and of the recipe page before it, so the history holds the recipe once and Back leaves it ([History after a save](history-after-a-save.md#a-saved-contributed-variation)). An address that names a variation that is gone, hidden or not the member's says "You cannot change this variation."
 - **Code check:** under the code choice, in the author's editor and here, a notice names the ingredients of the variation's result that the catalogue says do not fit the code, or that have no label for it (`VariationCodeCheck`). Vegan and Vegetarian look at the ingredient's diet, Gluten free and Dairy free at its gluten and milk allergen tags. Spicy and Other are not checked. The save still goes through, because an ingredient typed new has no labels until someone sets them. The notice is in a live region.
@@ -109,7 +109,7 @@ A contributed variation's edit does not change the recipe's version. So a cook's
 - The share page (`/r/{code}`) shows the recipe as the author wrote it. The shopping list sums a contributed variation when it was shown at Add, found by its number; one that is gone or hidden as "Needs an update" falls back to the recipe as written ([Shopping list amounts](shopping-list-amounts.md#variations-and-swaps)).
 - A mail to the creator when a variation needs an update: the Account page and the picker say so.
 - Search and filters on a contributed variation's ingredients.
-- A contributed variation that the author's steps pushed over 50 steps: its creator and the admin can still read it in full, and a timer or kept cooking place on step 51 or later is dropped when it loads again (the stored texts allow at most 50 steps). Saving the variation with fewer added steps clears the mark.
+- A contributed variation that the author's steps pushed over 50 steps: its creator, the recipe's author and the admin can still read it in full, and a timer or kept cooking place on step 51 or later is dropped when it loads again (the stored texts allow at most 50 steps). Saving the variation with fewer added steps clears the mark.
 
 ## Files
 

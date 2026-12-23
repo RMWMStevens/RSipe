@@ -449,6 +449,17 @@ a.edit-button:hover {
     }
 }
 
+/* The admin's "Delete recipe" row, in the danger colour as every delete. */
+.more-row-danger {
+    color: var(--danger);
+}
+
+@media (hover: hover) {
+    .more-row-danger:hover {
+        background: var(--danger-soft);
+    }
+}
+
 /* The mark after the name of a pinned recipe (on paper it is hidden by .no-print). */
 .pinned-mark {
     margin-left: 0.375rem;

@@ -36,6 +36,7 @@ public sealed class SessionEndTests
     private readonly KeptIngredients _ingredients;
     private readonly FakePhotoFiles _photoFiles = new();
     private readonly PendingPhotoStore _photos;
+    private readonly FakeNotifications _notifications = new();
     private readonly AccountStore _account;
 
     public SessionEndTests()
@@ -48,7 +49,7 @@ public sealed class SessionEndTests
         _ingredients = new KeptIngredients(_storage);
         _photos = new PendingPhotoStore(_storage, _photoFiles);
         _account = new AccountStore(_storage, _list, _editor, _timers, _cooking, _search, _find, _food, _shopping, _copies, _memory,
-            new EatingChoice(_storage, _food, _list, _search, _find), RecipeKit.Device(_storage), _ingredients, _photos);
+            new EatingChoice(_storage, _food, _list, _search, _find), RecipeKit.Device(_storage), _ingredients, _photos, _notifications);
     }
 
     [Theory]
@@ -98,6 +99,45 @@ public sealed class SessionEndTests
 
         Assert.Null(_ingredients.InMemory);
         Assert.Null(_ingredients.Ingredients);
+    }
+
+    // Another open tab reads this copy before each of its writes, so it changes before the drafts do.
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public async Task SignedOutAsync_WritesThatNobodyIsSignedInBeforeItTouchesTheDrafts(bool keepUnsent)
+    {
+        _account.SignedIn(new Me(7, "Ann", "ann@example.com", UserRole.Member));
+        RecipeKit.Device(_storage).Put(new DeviceRecipe { Id = -1, Form = StoredForm.Of(new RecipeDraft { Name = "Soup" }) });
+        var writes = new List<string>();
+        _storage.OnSet = (key, value) => writes.Add(key == "rsipe.account" ? value : key);
+
+        await _account.SignedOutAsync(keepUnsent);
+
+        Assert.Equal("out-uncleared", writes[0]);
+        Assert.Equal(1, _notifications.Closed);
+    }
+
+    [Fact]
+    public void SignedIn_AsAnotherMember_WritesWhoItIsBeforeItTouchesTheDrafts_AndClosesTheNotifications()
+    {
+        _account.SignedIn(new Me(7, "Ann", "ann@example.com", UserRole.Member));
+        var writes = new List<string>();
+        _storage.OnSet = (key, value) => writes.Add(key == "rsipe.account" ? value : key);
+
+        _account.SignedIn(new Me(8, "Ben", "ben@example.com", UserRole.Member));
+
+        Assert.Equal("in\nMember\n8\nBen", writes[0]);
+        Assert.Equal(1, _notifications.Closed);
+    }
+
+    [Fact]
+    public void SignedIn_AsTheSameMember_KeepsTheNotifications()
+    {
+        _account.SignedIn(new Me(7, "Ann", "ann@example.com", UserRole.Member));
+        _account.SignedIn(new Me(7, "Annie", "ann@example.com", UserRole.Admin));
+
+        Assert.Equal(0, _notifications.Closed);
     }
 
     private void FillSearch()

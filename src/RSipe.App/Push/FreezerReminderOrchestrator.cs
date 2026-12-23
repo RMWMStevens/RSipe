@@ -37,12 +37,11 @@ public sealed class FreezerReminderOrchestrator(
         var local = TimeZoneInfo.ConvertTime(now, zone);
         var today = DateOnly.FromDateTime(local.DateTime);
         var minutes = (int)local.TimeOfDay.TotalMinutes;
-        var sessionsSince = now.UtcDateTime - Sessions.Lifetime;
 
         // A session that ended of age, or a member who left, gets nothing, also before its row is deleted.
         var due = await database.PushSubscriptions.AsNoTracking()
             .Where(row => row.Minutes <= minutes && (row.CheckedOn == null || row.CheckedOn < today))
-            .Join(database.Sessions.Where(session => session.LastUsedAt > sessionsSince), row => row.SessionId, session => session.Id, (row, session) => new { Row = row, session.UserId })
+            .Join(database.Sessions.Alive(now.UtcDateTime), row => row.SessionId, session => session.Id, (row, session) => new { Row = row, session.UserId })
             .Join(database.Users.Where(user => user.LeftAt == null), pair => pair.UserId, user => user.Id, (pair, _) => pair)
             .ToListAsync(cancellationToken);
         if (due.Count == 0)

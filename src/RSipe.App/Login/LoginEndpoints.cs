@@ -1,4 +1,5 @@
 using System.Diagnostics;
+using Microsoft.Net.Http.Headers;
 using RSipe.App.Hosting;
 using RSipe.App.JoinRequests;
 using RSipe.App.Security;
@@ -70,7 +71,7 @@ public static class LoginEndpoints
         TypedResults.Json(new CodeMailAnswer(failedMails.IsFailed(id)), RSipeJsonContext.Default.CodeMailAnswer);
 
     private static async Task<IResult> VerifyAsync(
-        HttpContext context, SignInOrchestrator signIn, ILoggerFactory loggers, CancellationToken cancellationToken)
+        HttpContext context, SignInOrchestrator signIn, Sessions sessions, ILoggerFactory loggers, CancellationToken cancellationToken)
     {
         var request = await JsonBody.ReadAsync(context.Request, RSipeJsonContext.Default.VerifyRequest, cancellationToken);
         if (request is null || !EmailAddress.IsValid(request.Email?.Trim()) || !SignInRules.IsValidCode(request.Code) || !Enum.IsDefined(request.Language))
@@ -82,6 +83,14 @@ public static class LoginEndpoints
         if (outcome.Me is not { } me)
             return TypedResults.Json(outcome.Failure!, RSipeJsonContext.Default.SignInFailure, statusCode: StatusCodes.Status400BadRequest);
 
+        // The session this browser had ends with the new one, so its old token stops working.
+        if (Members.SessionIdOf(context.User) is { } previous)
+        {
+            await sessions.EndAsync(previous, cancellationToken);
+        }
+
+        // A use of the old session on this call may have set its cookie again: only the new one goes out.
+        context.Response.Headers.Remove(HeaderNames.SetCookie);
         Sessions.SetCookie(context.Response, outcome.Token!);
         return TypedResults.Json(me, RSipeJsonContext.Default.Me);
     }
@@ -93,7 +102,7 @@ public static class LoginEndpoints
             await sessions.EndAsync(sessionId, cancellationToken);
         }
 
-        Sessions.ClearCookie(context.Response);
+        SignedOut(context);
         loggers.CreateLogger(LogCategory).LogInformation("User {UserId} signed out", Members.Id(context.User));
         return TypedResults.NoContent();
     }
@@ -102,7 +111,7 @@ public static class LoginEndpoints
     {
         var userId = Members.Id(context.User);
         var ended = await sessions.EndAllAsync(userId, cancellationToken);
-        Sessions.ClearCookie(context.Response);
+        SignedOut(context);
         loggers.CreateLogger(LogCategory).LogInformation("User {UserId} signed out on all devices: {Sessions} sessions ended", userId, ended);
         return TypedResults.NoContent();
     }
@@ -116,9 +125,17 @@ public static class LoginEndpoints
     {
         var userId = Members.Id(context.User);
         await accounts.RemoveAsync(userId, cancellationToken);
-        Sessions.ClearCookie(context.Response);
+        SignedOut(context);
         loggers.CreateLogger(LogCategory).LogInformation("User {UserId} deleted their account", userId);
         return TypedResults.NoContent();
+    }
+
+    // For the member who signed out or left: the cookie goes, and the browser drops its HTTP cache, which holds the
+    // photos they saw for a year (docs/features/photos.md). It leaves the app's own offline files alone.
+    private static void SignedOut(HttpContext context)
+    {
+        Sessions.ClearCookie(context.Response);
+        context.Response.Headers["Clear-Site-Data"] = "\"cache\"";
     }
 
     private static async Task<IResult> PeopleAsync(AccountOrchestrator accounts, CancellationToken cancellationToken) =>

@@ -111,16 +111,76 @@ public sealed class SessionTests : IAsyncLifetime
         Assert.Equal(signedIn, await LastUsedAsync());
     }
 
-    // A device that never comes back leaves no session row: the next sign-in deletes ended sessions.
     [Fact]
-    public async Task SignIn_DeletesSessionsThatEnded()
+    public async Task Session_EndsAYearAfterItStarted_AlsoWhenUsedRecently()
+    {
+        var client = _app.ClientWithSession(await _app.SignInAsync(Mia));
+
+        foreach (var days in new[] { 179, 179, 6 })
+        {
+            _app.Clock.Advance(TimeSpan.FromDays(days));
+            Assert.Equal(HttpStatusCode.OK, (await client.GetAsync(AccountPaths.Me, Token)).StatusCode);
+        }
+
+        // Day 365, a day after the last use.
+        _app.Clock.Advance(TimeSpan.FromDays(1));
+
+        Assert.Equal(HttpStatusCode.Unauthorized, (await client.GetAsync(AccountPaths.Me, Token)).StatusCode);
+        Assert.Equal(0, await _app.WithDatabaseAsync(database => database.Sessions.CountAsync(Token)));
+    }
+
+    // A device that never comes back leaves no session row: the next sign-in deletes ended sessions.
+    [Theory]
+    [InlineData(181, false)]
+    [InlineData(365, true)]
+    public async Task SignIn_DeletesSessionsThatEnded(int daysLater, bool usedJustNow)
     {
         await _app.SignInAsync(Mia);
-        _app.Clock.Advance(TimeSpan.FromDays(181));
+        _app.Clock.Advance(TimeSpan.FromDays(daysLater));
+        if (usedJustNow)
+        {
+            var now = _app.Clock.GetUtcNow().UtcDateTime;
+            await _app.WithDatabaseAsync(database => database.Sessions.ExecuteUpdateAsync(set => set.SetProperty(session => session.LastUsedAt, now), Token));
+        }
 
         await _app.SignInAsync(AppFactory.AdminEmail);
 
         Assert.Equal(1, await _app.WithDatabaseAsync(database => database.Sessions.CountAsync(Token)));
+    }
+
+    // Two days later, so a use of the old session would set its cookie again: only the new cookie goes out.
+    [Theory]
+    [InlineData(Mia, 2)]
+    [InlineData(AppFactory.AdminEmail, 1)]
+    public async Task SignIn_EndsTheSessionTheBrowserHad(string email, int mailNumber)
+    {
+        var first = await _app.SignInAsync(Mia);
+        var browser = _app.ClientWithSession(first);
+        _app.Clock.Advance(TimeSpan.FromDays(2));
+        var code = await _app.AskAndReadCodeAsync(email, mailNumber);
+
+        var response = await browser.VerifyAsync(email, code);
+
+        Assert.Equal(HttpStatusCode.OK, response.StatusCode);
+        Assert.Single(response.Headers.GetValues(HeaderNames.SetCookie));
+        var second = LoginKit.SessionTokenIn(response);
+        Assert.Equal(HttpStatusCode.Unauthorized, (await _app.ClientWithSession(first).GetAsync(AccountPaths.Me, Token)).StatusCode);
+        Assert.Equal(HttpStatusCode.OK, (await _app.ClientWithSession(second).GetAsync(AccountPaths.Me, Token)).StatusCode);
+    }
+
+    // The browser drops its HTTP cache, which holds the photos the member saw.
+    [Theory]
+    [InlineData("POST", AccountPaths.SignOut)]
+    [InlineData("POST", AccountPaths.SignOutEverywhere)]
+    [InlineData("DELETE", AccountPaths.Me)]
+    public async Task SignOutAndLeaving_ClearTheBrowsersCache(string method, string path)
+    {
+        var client = _app.ClientWithSession(await _app.SignInAsync(Mia));
+
+        var response = await client.SendAsync(new HttpRequestMessage(new HttpMethod(method), path), Token);
+
+        Assert.Equal(HttpStatusCode.NoContent, response.StatusCode);
+        Assert.Equal("\"cache\"", Assert.Single(response.Headers.GetValues("Clear-Site-Data")));
     }
 
     [Fact]

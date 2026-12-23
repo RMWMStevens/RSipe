@@ -1,6 +1,6 @@
 # Login
 
-Invited people sign in with a 6-digit code from their mail, without a password, and stay signed in on that device for months. The admin invites people on the People page, and anyone can delete their own account. The login is off unless the setting `Login:Enabled` is on. `appsettings.Production.json` sets it, so it is on for rsipe.com, after the [go-live steps](#go-live-steps). Requirements: the login feature's R1 to R18.
+Invited people sign in with a 6-digit code from their mail, without a password, and stay signed in on that device for up to a year. The admin invites people on the People page, and anyone can delete their own account. The login is off unless the setting `Login:Enabled` is on. `appsettings.Production.json` sets it, so it is on for rsipe.com, after the [go-live steps](#go-live-steps). Requirements: the login feature's R1 to R18.
 
 The People page, leaving and the app side are in [Accounts](accounts.md); the mails and the mail sender in [Login mail](mail.md).
 
@@ -64,9 +64,10 @@ sequenceDiagram
 
 - A session is 32 random bytes in base64url (43 characters). The browser keeps it in the cookie `__Host-rsipe-session`: `HttpOnly`, `Secure`, `SameSite=Strict`, `Path=/`, `Max-Age` 180 days. The `__Host-` prefix makes the browser refuse the cookie from another subdomain. The table keeps only its SHA-256.
 - The same token works as `Authorization: Bearer`, for a future native app. The app hands out no token outside the cookie yet.
-- A session ends 180 days after its last use. `SessionAuthenticationHandler` writes the last use, and the member's "last active", at most once a day, and then sets the cookie again with 180 new days. Each sign-in also deletes the sessions of anyone that ended, so a device that never comes back leaves no row.
+- A session ends 180 days after its last use, and one year after the sign-in that made it, whichever comes first ([record 20 of Access and accounts](../decisions/20261206-access-and-accounts.md#20-does-a-sign-in-get-a-maximum-age)). The handler, the push senders and the clean-up share that rule (`SessionAge`). `SessionAuthenticationHandler` writes the last use, and the member's "last active", at most once a day, and then sets the cookie again with 180 new days. Each sign-in also deletes the sessions of anyone that ended, so a device that never comes back leaves no row.
+- A sign-in ends the session the browser had, so a shared device leaves no session of the last member behind.
 - The browser sends the cookie with every file too (`Path=/`), but the handler looks the session up only for calls under `/api`.
-- "Sign out" deletes this session; "Sign out on all devices" deletes all of the member's sessions at once. Both clear the cookie.
+- "Sign out" deletes this session; "Sign out on all devices" deletes all of the member's sessions at once. Both clear the cookie and, as leaving does, answer with `Clear-Site-Data: "cache"`, which has the browser drop its own cache of the site, with the viewed photos. A device without a connection keeps its recipe copies until it connects again: its next call gets a 401, and then the app [forgets the member](accounts.md#the-app).
 - The session holds a random token checked against the database, not a ticket the framework encrypts, so the app needs no Data Protection keys.
 
 ## Limits

@@ -23,11 +23,17 @@ namespace RSipe.Client.Services;
 /// server drops the subscription with the session; see docs/features/freezer-reminders.md). A session that ends by itself
 /// keeps the unsent recipes and photos, hidden, for that member (<see cref="DeviceRecipeStore.SetAside"/>).
 /// </para>
+/// <para>
+/// Both changes of member write this copy before they touch anything else: another open tab reads it before each write
+/// and reloads instead (js/app.js), so it can't put the last member's typing back. A session that ends also closes the
+/// app's notifications (<see cref="BrowserNotifications"/>).
+/// </para>
 /// </remarks>
 public sealed class AccountStore(
     BrowserStorage storage, RecipeListStore recipeList, RecipeEditor editor, StepTimerService timers,
     CookingStore cooking, RecipeSearchState search, FindSearchState find, FoodRulesStore foodRules, ShoppingStore shopping,
-    RecipeCopyStore copies, RecipeMemory memory, EatingChoice eating, DeviceRecipeStore device, KeptIngredients ingredients, PendingPhotoStore photos)
+    RecipeCopyStore copies, RecipeMemory memory, EatingChoice eating, DeviceRecipeStore device, KeptIngredients ingredients, PendingPhotoStore photos,
+    BrowserNotifications notifications)
 {
     private const string StorageKey = "rsipe.account";
     private const string OffText = "off";
@@ -139,10 +145,13 @@ public sealed class AccountStore(
 
     public void SignedIn(Me me)
     {
+        var copy = $"{SignedInText}\n{me.Role}\n{me.Id}\n{me.Name}";
         // Another member without a sign-out in between, such as after a sign-in link: the unsent work was not theirs, and the
         // recipes kept in memory and on the device hold their personal notes.
         if (MemberId is { } last && last != me.Id)
         {
+            storage.Set(StorageKey, copy);
+            notifications.CloseAll();
             device.Clear();
             ingredients.Clear();
             memory.Clear();
@@ -158,7 +167,7 @@ public sealed class AccountStore(
         Me = me;
         Name = me.Name;
         Role = me.Role;
-        Set(AccountState.SignedIn, $"{SignedInText}\n{me.Role}\n{me.Id}\n{me.Name}");
+        Set(AccountState.SignedIn, copy);
     }
 
     /// <summary>
@@ -184,6 +193,13 @@ public sealed class AccountStore(
     // signed out, so a start in that state needs no clear, and loads no module and opens no database for it.
     private async Task ForgetAsync(bool keepUnsent)
     {
+        if (IsSignedIn)
+        {
+            // Before anything is cleared, so another tab stops writing. A start that finds this finishes the clear.
+            storage.Set(StorageKey, SignedOutUnclearedText);
+            notifications.CloseAll();
+        }
+
         recipeList.MarkSignedOut();
         editor.Close();
         search.Forget();

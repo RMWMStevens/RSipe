@@ -84,16 +84,17 @@ public sealed class ContributedVariationSaveApiTests : ContributedVariationApiBa
     }
 
     [Fact]
-    public async Task Remove_TheCreatorOrTheAdmin_Returns204_AnyoneElse403()
+    public async Task Remove_TheCreatorTheAdminOrTheRecipesAuthor_Returns204_AnyoneElse403()
     {
         var recipe = await PublishedSatayAsync();
         var first = await AddedAsync(_bo, recipe.Id, Vegan(recipe.Version));
         var second = await AddedAsync(_bo, recipe.Id, Vegan(recipe.Version, "Second"));
+        var third = await AddedAsync(_bo, recipe.Id, Vegan(recipe.Version, "Third"));
 
         Assert.Equal(HttpStatusCode.Forbidden, (await _cy.DeleteAsync(RecipePaths.Variation(recipe.Id, first.Id), Token)).StatusCode);
-        Assert.Equal(HttpStatusCode.Forbidden, (await _ann.DeleteAsync(RecipePaths.Variation(recipe.Id, first.Id), Token)).StatusCode);
         Assert.Equal(HttpStatusCode.NoContent, (await _bo.DeleteAsync(RecipePaths.Variation(recipe.Id, first.Id), Token)).StatusCode);
         Assert.Equal(HttpStatusCode.NoContent, (await _admin.DeleteAsync(RecipePaths.Variation(recipe.Id, second.Id), Token)).StatusCode);
+        Assert.Equal(HttpStatusCode.NoContent, (await _ann.DeleteAsync(RecipePaths.Variation(recipe.Id, third.Id), Token)).StatusCode);
         Assert.Equal(HttpStatusCode.NotFound, (await _bo.DeleteAsync(RecipePaths.Variation(recipe.Id, first.Id), Token)).StatusCode);
 
         Assert.Empty((await GetAsync(_cy, recipe.Id)).ContributedVariations);
@@ -113,6 +114,21 @@ public sealed class ContributedVariationSaveApiTests : ContributedVariationApiBa
 
         var count = await _app.WithDatabaseAsync(database => database.Set<RSipe.DAL.Entities.Contribution>().CountAsync(Token));
         Assert.Equal(0, count);
+    }
+
+    [Fact]
+    public async Task Delete_TheAdmin_RemovesAnotherMembersPublishedRecipe_ButNotTheirDraft()
+    {
+        var recipe = await PublishedSatayAsync();
+        var created = await _ann.PostAsync(RecipePaths.Recipes, JsonContent.Create(Satay(), RSipeJsonContext.Default.RecipeSave), Token);
+        var draft = (await created.Content.ReadFromJsonAsync(RSipeJsonContext.Default.RecipeDetails, Token))!;
+
+        Assert.Equal(HttpStatusCode.Forbidden, (await _bo.DeleteAsync(RecipePaths.Recipe(recipe.Id), Token)).StatusCode);
+        Assert.Equal(HttpStatusCode.NotFound, (await _admin.DeleteAsync(RecipePaths.Recipe(draft.Id), Token)).StatusCode);
+        Assert.Equal(HttpStatusCode.NoContent, (await _admin.DeleteAsync(RecipePaths.Recipe(recipe.Id), Token)).StatusCode);
+
+        Assert.Equal(HttpStatusCode.NotFound, (await _ann.GetAsync(RecipePaths.Recipe(recipe.Id), Token)).StatusCode);
+        Assert.Equal(HttpStatusCode.OK, (await _ann.GetAsync(RecipePaths.Recipe(draft.Id), Token)).StatusCode);
     }
 
     [Fact]
