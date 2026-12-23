@@ -50,7 +50,8 @@ public sealed partial class PageMarkupRulesTests
     }
 
     // On a string parameter, From="From" passes the word "From", not the property: it needs From="@From". It compiles,
-    // and here it sent the recipe page's Back to a page named "From".
+    // and here it sent the recipe page's Back to a page named "From". The value also keeps its space before the next
+    // attribute: From="@From"Recipe= glues the two into one malformed tag, which also compiles.
     [Fact]
     public void FromParameter_PassesTheValue_NotItsName()
     {
@@ -58,6 +59,7 @@ public sealed partial class PageMarkupRulesTests
 
         Assert.Contains(markup, page => page.Contains(" From=\"@From\"", StringComparison.Ordinal));
         Assert.DoesNotContain(markup, page => page.Contains(" From=\"From\"", StringComparison.Ordinal));
+        Assert.DoesNotContain(markup, page => Regex.IsMatch(page, "\"@From\"[^\\s/>]", RegexOptions.CultureInvariant));
     }
 
     // Typed text lives in memory only: the class blocks the pull-to-refresh and the automatic app update.
