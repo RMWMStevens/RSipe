@@ -182,9 +182,10 @@ def generate(repo, slug):
 
 
 def git(wiki, *args):
-    """Run git in the wiki clone and return its stdout."""
+    """Run git in the wiki clone and return its stdout. Stderr is not captured, so a
+    failing command's own error reaches the console (and the CI log)."""
     result = subprocess.run(
-        ["git", "-C", str(wiki), *args], check=True, capture_output=True, text=True
+        ["git", "-C", str(wiki), *args], check=True, stdout=subprocess.PIPE, text=True
     )
     return result.stdout
 
