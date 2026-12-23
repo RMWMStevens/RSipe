@@ -429,36 +429,31 @@ public partial class RecipePage
         }
 
         // The offers come once the recipe is on screen: a slow call must not keep the whole recipe off it.
-        if (offersCall is not null)
+        if (offersCall is not null && !await ShowOffersAsync(id, offersCall))
         {
-            var offers = await offersCall;
-            if (id != Id || _disposed)
-                return;
-
-            _offersOutcome = offers.Outcome;
-            _offers = offers.IsOk ? offers.Value : null;
-            StateHasChanged();
+            return;
         }
 
         await PrepareTimersAsync();
     }
 
     // The connection is back: the offers are asked again.
-    private async Task ReloadOffersAsync()
-    {
-        if (From != "offers" || _recipe is null)
-        {
-            return;
-        }
+    private Task ReloadOffersAsync() =>
+        From == "offers" && _recipe is not null ? ShowOffersAsync(Id, Offers.RecipeOffersAsync(Id)) : Task.CompletedTask;
 
-        var id = Id;
-        var offers = await Offers.RecipeOffersAsync(id);
+    // Applies the answer of an offers call when the recipe it was sent for is still on screen. False when it is not.
+    private async Task<bool> ShowOffersAsync(int id, Task<ApiResult<RecipeOffersResponse>> call)
+    {
+        var offers = await call;
         if (id != Id || _disposed)
-            return;
+        {
+            return false;
+        }
 
         _offersOutcome = offers.Outcome;
         _offers = offers.IsOk ? offers.Value : null;
         StateHasChanged();
+        return true;
     }
 
     // A recipe with a step, in the recipe or in a variation: load the script now, so the tap on a timer's
