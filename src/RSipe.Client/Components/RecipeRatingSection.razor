@@ -14,7 +14,7 @@
    in the member's groups. Saving and removing need the server: off while the app is offline, with the reason.
    Docs: docs/features/ratings.md. *@
 
-<button type="button" class="rating-pill no-print" @onclick="Open">
+<button type="button" class="rating-pill no-print" @ref="_pill" @onclick="Open">
     @if (Ratings is { } rated)
     {
         @* The visible text stays part of the accessible name (WCAG 2.5.3): no aria-label over it. *@
@@ -97,6 +97,9 @@
     private const string WouldMakeAgainKey = "wouldMakeAgain";
 
     private bool _open;
+    // The button that opens the sheet, and true when the focus goes back to it after the sheet closes.
+    private ElementReference _pill;
+    private bool _focusPill;
     private bool _busy;
     private string? _error;
     private string? _rowError;
@@ -163,6 +166,16 @@
 
     protected override void OnInitialized() => Api.Changed += OnApiChanged;
 
+    // The sheet is gone from the page: the focus goes back to the button that opened it (docs/features/sheets.md).
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (_focusPill)
+        {
+            _focusPill = false;
+            await _pill.FocusAsync();
+        }
+    }
+
     private void Open()
     {
         var own = Own;
@@ -178,7 +191,11 @@
         _open = true;
     }
 
-    private void Close() => _open = false;
+    private void Close()
+    {
+        _open = false;
+        _focusPill = true;
+    }
 
     private void Pick(string key, int value) => _picked[key] = value;
 
@@ -205,6 +222,7 @@
                 await Copies.KeepRatingsAsync(RecipeId, result.Value);
                 await OnChanged.InvokeAsync(result.Value);
                 _open = false;
+                _focusPill = true;
                 Messages.Show(Words["SaidSaved"]);
                 break;
             case ApiOutcome.SignedOut:
@@ -237,6 +255,7 @@
                 await Copies.KeepRatingsAsync(RecipeId, result.Value);
                 await OnChanged.InvokeAsync(result.Value);
                 _open = false;
+                _focusPill = true;
                 Messages.Show(Words["SaidRemoved"]);
                 break;
             case ApiOutcome.SignedOut:
