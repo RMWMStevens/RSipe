@@ -7,7 +7,7 @@
 @* The author's list of older versions of a recipe. Docs: docs/features/recipe-history.md. *@
 
 <div class="page-top">
-    <BackLink Href="@($"recipes/{Id}")" Target="@_history?.Name" />
+    <BackLink Href="@($"recipes/{Id}")" Target="@_history?.Name" AnyQuery="true" />
     <h1 tabindex="-1">@Text["History"]</h1>
 </div>
 

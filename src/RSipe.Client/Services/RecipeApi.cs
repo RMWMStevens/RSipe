@@ -18,10 +18,10 @@ namespace RSipe.Client.Services;
 /// </summary>
 /// <remarks>
 /// A call that changes a recipe (a save, a publish, a delete, a pin, an unpin, an add, a removal of an add, a photo, a
-/// contributed variation, a personal note, closing the notes about replaced ingredients) drops the recipe from
-/// <paramref name="memory"/> once it is done, also when it failed: the server may have applied it. A call that can change which
-/// ingredients the member sees (a recipe create, save, publish or delete, a contributed variation) drops the ingredient list
-/// in memory the same way (<see cref="KeptIngredients.DropAfterAsync"/>).
+/// contributed variation, a restore of an older version, a personal note, closing the notes about replaced ingredients) drops
+/// the recipe from <paramref name="memory"/> once it is done, also when it failed: the server may have applied it. A call that
+/// can change which ingredients the member sees (a recipe create, save, publish, delete or restore, a contributed variation)
+/// drops the ingredient list in memory the same way (<see cref="KeptIngredients.DropAfterAsync"/>).
 /// </remarks>
 public sealed class RecipeApi(HttpClient http, ILogger<RecipeApi> logger, RecipeMemory memory, EatingCalls eating, ApiStatus status, KeptIngredients kept)
 {

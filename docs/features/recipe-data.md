@@ -56,6 +56,7 @@ erDiagram
         int OlderViews "views older than 12 months"
         datetime CreatedAt
         datetime UpdatedAt
+        datetime ContentChangedAt "last change of what the recipe says; empty: UpdatedAt counts"
         datetime PublishedAt "empty: draft"
         int Version "concurrency token"
         int ContentStamp "photo and contributed variation changes"

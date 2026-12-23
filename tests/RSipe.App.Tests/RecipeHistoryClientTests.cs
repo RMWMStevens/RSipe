@@ -96,6 +96,23 @@ public sealed class RecipeHistoryClientTests
     }
 
     [Theory]
+    // The recipe page as it was: also with a variation picked, or opened from Find.
+    [InlineData("http://localhost/app/recipes/3", "back")]
+    [InlineData("http://localhost/app/recipes/3?variation=2", "back")]
+    [InlineData("http://localhost/app/recipes/3?from=find", "back")]
+    // Another recipe, or the history opened by its address.
+    [InlineData("http://localhost/app/recipes/31", "push recipes/3")]
+    [InlineData(null, "push recipes/3")]
+    public void HistoryBack_GivenTheEntryBefore_GoesBackToTheRecipeAsItWas(string? previous, string expected)
+    {
+        var moves = new List<string>();
+
+        new FakeNavigation(moves, "recipes/3/history").BackOrToAnyQuery("recipes/3", previous, () => moves.Add("back"));
+
+        Assert.Equal([expected], moves);
+    }
+
+    [Theory]
     // The history, then the recipe page: back past both.
     [InlineData("http://localhost/app/recipes/3/history", "http://localhost/app/recipes/3", "go -1", "back")]
     // The recipe page was open with a variation picked.
