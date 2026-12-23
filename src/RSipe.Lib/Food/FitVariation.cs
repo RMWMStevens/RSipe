@@ -11,8 +11,9 @@ public static class FitVariation
     /// or <see cref="RecipeVariations.Original"/>. Only when the original has a line to leave out. A variation
     /// fits when its code matches the rules (Vegan for a vegan diet; Vegetarian or Vegan for a vegetarian
     /// diet; Gluten free for an avoided gluten; Dairy free for an avoided milk) and shows fewer lines to leave
-    /// out than the original. The first that fits, in the author's order, wins. Contributed variations are never
-    /// picked: the author did not make them.
+    /// out than the original. The author's variations come first, in the author's order; then the contributed
+    /// ones, the member's own first, each in the order the server sent (best rated first). A contributed variation
+    /// that needs an update never opens on its own.
     /// </summary>
     public static int Pick(FoodRules rules, RecipeDetails recipe, string language)
     {
@@ -31,8 +32,22 @@ public static class FitVariation
                 return number;
         }
 
+        foreach (var contributed in OwnFirst(recipe.ContributedVariations))
+        {
+            if (contributed.NeedsUpdate || !codes.Contains(contributed.Variation.Code))
+                continue;
+
+            var shown = FoodRuleReport.Of(rules, RecipeVariations.Apply(recipe, contributed.Number, language).Lines);
+            if (shown.AvoidCount < original.AvoidCount)
+                return contributed.Number;
+        }
+
         return RecipeVariations.Original;
     }
+
+    // The member's own contributed variations first, each group in the order the server sent.
+    private static IEnumerable<ContributedVariation> OwnFirst(IReadOnlyList<ContributedVariation> contributed) =>
+        contributed.Where(variation => variation.IsMine).Concat(contributed.Where(variation => !variation.IsMine));
 
     private static HashSet<VariationCode> CodesFor(FoodRules rules)
     {
