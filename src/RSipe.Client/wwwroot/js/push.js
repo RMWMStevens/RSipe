@@ -1,13 +1,15 @@
 // The push of this device (docs/features/freezer-reminders.md): the browser's push subscription, with the freezer
-// reminder's time and whether to notify of group invitations, sent to the server. One subscription serves both: it is
-// removed only when both are off. An ES module, loaded on demand: by the Settings page (Services/ReminderScript.cs),
-// and by app.js some seconds after a start when either is on. tests/js/push.test.mjs tests it.
+// reminder's time, whether to notify of group invitations and whether to notify the admin of requests to join, sent to
+// the server. One subscription serves all three: it is removed only when all are off. An ES module, loaded on demand: by
+// the Settings page (Services/ReminderScript.cs), and by app.js some seconds after a start when one is on.
+// tests/js/push.test.mjs tests it.
 
 // The names in localStorage. The first holds the minute of the day of the reminder while it is on, else it is empty or
-// absent; the second holds "1" while the invitation notices are on, else it is empty or absent; app.js and AccountStore
-// use both. The third is AccountStore's copy of who is signed in.
+// absent; the second and third hold "1" while the invitation notices or the join request notices are on, else they are
+// empty or absent; app.js and AccountStore use all three. The fourth is AccountStore's copy of who is signed in.
 const storageKey = 'rsipe.reminder'; // secret-ok: the name of a localStorage entry
 const invitesKey = 'rsipe.invites'; // secret-ok: the name of a localStorage entry
+const requestsKey = 'rsipe.requests'; // secret-ok: the name of a localStorage entry
 const accountKey = 'rsipe.account'; // secret-ok: the name of a localStorage entry
 const keyPath = '/api/v1/push/key';
 const subscriptionPath = '/api/v1/push/subscription';
@@ -18,21 +20,32 @@ function supported() {
     return 'serviceWorker' in navigator && 'PushManager' in window && 'Notification' in window;
 }
 
-function storedMinutes() {
-    const text = window.rsipe.storage.get(storageKey);
-    return text ? Number(text) : null;
+// What this device wants: the reminder's minute (null: no reminder), and the two kinds of notices.
+function stored() {
+    const minutes = window.rsipe.storage.get(storageKey);
+    return {
+        minutes: minutes ? Number(minutes) : null,
+        invites: window.rsipe.storage.get(invitesKey) === '1',
+        joinRequests: window.rsipe.storage.get(requestsKey) === '1',
+    };
 }
 
-function store(minutes) {
-    window.rsipe.storage.set(storageKey, minutes === null ? '' : String(minutes));
+// Stores what "changes" holds, and leaves the rest.
+function store(changes) {
+    if ('minutes' in changes) {
+        window.rsipe.storage.set(storageKey, changes.minutes === null ? '' : String(changes.minutes));
+    }
+    if ('invites' in changes) {
+        window.rsipe.storage.set(invitesKey, changes.invites ? '1' : '');
+    }
+    if ('joinRequests' in changes) {
+        window.rsipe.storage.set(requestsKey, changes.joinRequests ? '1' : '');
+    }
 }
 
-function invitesOn() {
-    return window.rsipe.storage.get(invitesKey) === '1';
-}
-
-function storeInvites(on) {
-    window.rsipe.storage.set(invitesKey, on ? '1' : '');
+// A device that wants nothing has no subscription.
+function wantsPush({ minutes, invites, joinRequests }) {
+    return minutes !== null || invites || joinRequests;
 }
 
 async function registration() {
@@ -68,9 +81,8 @@ async function subscribe(publicKey) {
     return subscription ?? await manager.subscribe({ userVisibleOnly: true, applicationServerKey: fromBase64Url(publicKey) });
 }
 
-// Sends the subscription, the reminder's time (null: no reminder), whether the invitation notices are on and the app's
-// language to the server. Returns false when it could not.
-async function save(minutes, invites) {
+// Sends the subscription, what the device wants and the app's language to the server. Returns false when it could not.
+async function save({ minutes, invites, joinRequests }) {
     if (Notification.permission !== 'granted') {
         return false;
     }
@@ -84,7 +96,7 @@ async function save(minutes, invites) {
         const response = await fetch(subscriptionPath, {
             method: 'PUT',
             headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({ endpoint, p256dh: keys.p256dh, auth: keys.auth, minutes, invites, language: window.rsipe.language() }),
+            body: JSON.stringify({ endpoint, p256dh: keys.p256dh, auth: keys.auth, minutes, invites, joinRequests, language: window.rsipe.language() }),
         });
         if (!response.ok) {
             console.warn(`RSipe could not save the push settings: the API answered ${response.status}.`);
@@ -96,7 +108,7 @@ async function save(minutes, invites) {
     }
 }
 
-// Both boxes change the same subscription and each save sends both settings, so one change waits for the other.
+// All switches change the same subscription and each save sends every setting, so one change waits for the other.
 let queue = Promise.resolve();
 
 function inTurn(work) {
@@ -105,18 +117,18 @@ function inTurn(work) {
     return turn;
 }
 
-// The renewal that is on its way: the Settings page asks for the state of both boxes at the same time, and one send
-// serves both.
+// The renewal that is on its way: the Settings page asks for the state of every switch at the same time, and one send
+// serves all.
 let renewal = null;
 
 function renewed() {
-    renewal ??= inTurn(() => save(storedMinutes(), invitesOn())).finally(() => { renewal = null; });
+    renewal ??= inTurn(() => save(stored())).finally(() => { renewal = null; });
     return renewal;
 }
 
-// Removes the subscription at the server and in the browser, for a device that has neither the reminder nor the
-// invitation notices any more. One of the two is enough for the pushes to stop: the server deletes a subscription that
-// the push service dropped. Returns false when both failed.
+// Removes the subscription at the server and in the browser, for a device that wants nothing any more. One of the two
+// is enough for the pushes to stop: the server deletes a subscription that the push service dropped. Returns false when
+// both failed.
 async function removeSubscription() {
     let removed = false;
     try {
@@ -133,6 +145,48 @@ async function removeSubscription() {
     return removed;
 }
 
+// Saves a change that turns something on or sets the reminder's time. Returns 'on', or 'failed' with the old choice kept.
+function change(wanted) {
+    return inTurn(async () => {
+        if (!await save({ ...stored(), ...wanted })) {
+            return 'failed';
+        }
+        store(wanted);
+        return 'on';
+    });
+}
+
+// Called from a tap, and asks for the permission first: a browser asks only while the tap counts.
+// Returns 'on', 'off' (the question was closed), 'denied' or 'failed'.
+async function ask(wanted) {
+    const permission = await Notification.requestPermission();
+    if (permission !== 'granted') {
+        return permission === 'denied' ? 'denied' : 'off';
+    }
+    return change(wanted);
+}
+
+// Turns one thing off. The subscription stays while something else is on. Returns 'off', or 'failed'.
+function switchOff(unwanted) {
+    return inTurn(async () => {
+        const before = stored();
+        const after = { ...before, ...unwanted };
+        if (wantsPush(after)) {
+            if (!await save(after)) {
+                return 'failed';
+            }
+            store(unwanted);
+            return 'off';
+        }
+        store(unwanted);
+        if (!await removeSubscription()) {
+            store(Object.fromEntries(Object.keys(unwanted).map(key => [key, before[key]])));
+            return 'failed';
+        }
+        return 'off';
+    });
+}
+
 // For the Settings page: 'unsupported', 'denied', 'off', 'on:{minutes}', or 'failed:{minutes}' when the reminder is on
 // but could not be renewed. A reminder that is on is renewed, so the server has the current language.
 export async function state() {
@@ -142,111 +196,48 @@ export async function state() {
     if (Notification.permission === 'denied') {
         return 'denied';
     }
-    const minutes = storedMinutes();
+    const { minutes } = stored();
     if (minutes === null || Notification.permission !== 'granted') {
         return 'off';
     }
     return await renewed() ? `on:${minutes}` : `failed:${minutes}`;
 }
 
-// Same for the invitation notices: 'unsupported', 'denied', 'off', 'on' or 'failed'.
-export async function invitesState() {
+// Same for a kind of notices: 'unsupported', 'denied', 'off', 'on' or 'failed'.
+async function noticeState(kind) {
     if (!supported()) {
         return 'unsupported';
     }
     if (Notification.permission === 'denied') {
         return 'denied';
     }
-    if (!invitesOn() || Notification.permission !== 'granted') {
+    if (!stored()[kind] || Notification.permission !== 'granted') {
         return 'off';
     }
     return await renewed() ? 'on' : 'failed';
 }
 
-// Called from a tap, and asks for the permission first: a browser asks only while the tap counts.
-// Returns 'on', 'off' (the question was closed), 'denied' or 'failed'.
-export async function turnOn(minutes) {
-    const permission = await Notification.requestPermission();
-    if (permission !== 'granted') {
-        return permission === 'denied' ? 'denied' : 'off';
-    }
-    return setTime(minutes);
-}
+export const invitesState = () => noticeState('invites');
+export const requestsState = () => noticeState('joinRequests');
 
-// A new time for a reminder that is on: 'on', or 'failed' with the old time kept.
-export function setTime(minutes) {
-    return inTurn(async () => {
-        if (!await save(minutes, invitesOn())) {
-            return 'failed';
-        }
-        store(minutes);
-        return 'on';
-    });
-}
+export const turnOn = minutes => ask({ minutes });
+// A new time for a reminder that is on.
+export const setTime = minutes => change({ minutes });
+export const turnOff = () => switchOff({ minutes: null });
 
-// Turns the reminder off. The subscription stays while the invitation notices are on. Returns 'off', or 'failed'.
-export function turnOff() {
-    return inTurn(async () => {
-        const minutes = storedMinutes();
-        if (invitesOn()) {
-            if (!await save(null, true)) {
-                return 'failed';
-            }
-            store(null);
-            return 'off';
-        }
-        store(null);
-        if (!await removeSubscription()) {
-            store(minutes);
-            return 'failed';
-        }
-        return 'off';
-    });
-}
+export const turnInvitesOn = () => ask({ invites: true });
+export const turnInvitesOff = () => switchOff({ invites: false });
 
-// Like turnOn, for the invitation notices.
-export async function turnInvitesOn() {
-    const permission = await Notification.requestPermission();
-    if (permission !== 'granted') {
-        return permission === 'denied' ? 'denied' : 'off';
-    }
-    return inTurn(async () => {
-        if (!await save(storedMinutes(), true)) {
-            return 'failed';
-        }
-        storeInvites(true);
-        return 'on';
-    });
-}
+export const turnRequestsOn = () => ask({ joinRequests: true });
+export const turnRequestsOff = () => switchOff({ joinRequests: false });
 
-// Turns the invitation notices off. The subscription stays while the reminder is on. Returns 'off', or 'failed'.
-export function turnInvitesOff() {
-    return inTurn(async () => {
-        const minutes = storedMinutes();
-        if (minutes !== null) {
-            if (!await save(minutes, false)) {
-                return 'failed';
-            }
-            storeInvites(false);
-            return 'off';
-        }
-        storeInvites(false);
-        if (!await removeSubscription()) {
-            storeInvites(true);
-            return 'failed';
-        }
-        return 'off';
-    });
-}
-
-// After a start, for a signed-in member with the reminder or the invitation notices on: sends them again, so a
-// subscription the server or the browser lost comes back, and a new session keeps it.
+// After a start, for a signed-in member with something on: sends it again, so a subscription the server or the browser
+// lost comes back, and a new session keeps it.
 export function refresh() {
     return inTurn(async () => {
-        const minutes = storedMinutes();
-        const invites = invitesOn();
-        if ((minutes !== null || invites) && supported() && window.rsipe.storage.get(accountKey)?.startsWith('in\n')) {
-            await save(minutes, invites);
+        const wanted = stored();
+        if (wantsPush(wanted) && supported() && window.rsipe.storage.get(accountKey)?.startsWith('in\n')) {
+            await save(wanted);
         }
     });
 }

@@ -304,7 +304,10 @@
     <value>Send code</value>
   </data>
   <data name="NoInviteYet" xml:space="preserve">
-    <value>No invite yet? Ask the person who runs RSipe for your family to invite you.</value>
+    <value>No invite yet?</value>
+  </data>
+  <data name="AskToJoin" xml:space="preserve">
+    <value>Ask to join</value>
   </data>
   <data name="EmailInvalid" xml:space="preserve">
     <value>Enter an email address, such as name@example.com.</value>
@@ -478,7 +481,7 @@
     <value>Send invite</value>
   </data>
   <data name="InviteHelp" xml:space="preserve">
-    <value>The person gets an email with a link to RSipe, and signs in with this address. Codes and invites share a limit of 10 emails a day.</value>
+    <value>The person gets an email with a link to RSipe, and signs in with this address. Codes, invites and lists of join requests share a limit of 10 emails a day.</value>
   </data>
   <data name="InviteNameInvalid" xml:space="preserve">
     <value>Enter a name of 1 to 80 characters.</value>
@@ -493,7 +496,7 @@
     <value>The email could not be sent. The invite is in the list: send it again later.</value>
   </data>
   <data name="MailLimit" xml:space="preserve">
-    <value>Codes and invites reached today's limit of 10 emails.</value>
+    <value>Codes, invites and lists of join requests reached today's limit of 10 emails.</value>
   </data>
   <data name="OpenInvitesTitle" xml:space="preserve">
     <value>Invited, not signed in yet</value>
@@ -2261,5 +2264,59 @@
   </data>
   <data name="InviteNoticeOffFailed" xml:space="preserve">
     <value>The setting could not be turned off. Try again.</value>
+  </data>
+  <data name="JoinRequestOne" xml:space="preserve">
+    <value>1 request</value>
+  </data>
+  <data name="JoinRequestMany" xml:space="preserve">
+    <value>{0} requests</value>
+  </data>
+  <data name="RequestsTitle" xml:space="preserve">
+    <value>Requests</value>
+  </data>
+  <data name="RequestMember" xml:space="preserve">
+    <value>Already a member</value>
+  </data>
+  <data name="RequestMemberText" xml:space="preserve">
+    <value>This address can sign in already.</value>
+  </data>
+  <data name="RequestInvited" xml:space="preserve">
+    <value>Already invited</value>
+  </data>
+  <data name="AskedOn" xml:space="preserve">
+    <value>asked {0}</value>
+  </data>
+  <data name="ApproveRequest" xml:space="preserve">
+    <value>Approve</value>
+  </data>
+  <data name="ApproveRequestLabel" xml:space="preserve">
+    <value>Approve: {0}</value>
+  </data>
+  <data name="DeclineRequest" xml:space="preserve">
+    <value>Decline</value>
+  </data>
+  <data name="DeclineRequestLabel" xml:space="preserve">
+    <value>Decline: {0}</value>
+  </data>
+  <data name="DeleteRequestLabel" xml:space="preserve">
+    <value>Delete: {0}</value>
+  </data>
+  <data name="RequestsHelp" xml:space="preserve">
+    <value>Approve sends the invite by email. Decline deletes the request, without an email.</value>
+  </data>
+  <data name="RequestDeleted" xml:space="preserve">
+    <value>Request deleted.</value>
+  </data>
+  <data name="JoinNoticeTitle" xml:space="preserve">
+    <value>Join requests</value>
+  </data>
+  <data name="JoinNoticeHelp" xml:space="preserve">
+    <value>A notification on this device when someone asks to join RSipe.</value>
+  </data>
+  <data name="JoinNoticeIsOn" xml:space="preserve">
+    <value>Notifications about join requests are on for this device.</value>
+  </data>
+  <data name="JoinNoticeIsOff" xml:space="preserve">
+    <value>Notifications about join requests are off for this device.</value>
   </data>
 </root>

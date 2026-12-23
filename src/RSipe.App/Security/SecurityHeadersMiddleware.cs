@@ -23,6 +23,9 @@ public sealed class SecurityHeadersMiddleware(RequestDelegate next)
 
     public const string ApiContentSecurityPolicy = "default-src 'none'; frame-ancestors 'none'";
 
+    /// <summary>The landing page's own: <see cref="PageContentSecurityPolicy"/>, and <c>/js/join.js</c> may post the form to the API.</summary>
+    public const string LandingContentSecurityPolicy = PageContentSecurityPolicy + "; connect-src 'self'";
+
     /// <summary>
     /// Microsoft's starting policy for client-side Blazor: the runtime needs
     /// <c>'wasm-unsafe-eval'</c>. <c>connect-src 'self'</c> lets the app call <c>/api</c>. <c>img-src 'self' blob:</c>
@@ -92,7 +95,10 @@ public sealed class SecurityHeadersMiddleware(RequestDelegate next)
         if (ApiPaths.IsApi(requestedPath))
             return ApiContentSecurityPolicy;
 
-        return IsApp(requestedPath) ? AppContentSecurityPolicy : PageContentSecurityPolicy;
+        if (IsApp(requestedPath))
+            return AppContentSecurityPolicy;
+
+        return requestedPath.Value is "/" or "/index.html" or "/index.nl.html" ? LandingContentSecurityPolicy : PageContentSecurityPolicy;
     }
 
     private static bool IsApp(PathString requestedPath) =>

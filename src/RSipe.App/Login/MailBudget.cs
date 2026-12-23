@@ -5,7 +5,7 @@ using RSipe.DAL.Entities;
 namespace RSipe.App.Login;
 
 /// <summary>
-/// The app's limit of <see cref="PerDay"/> mails in any 24 hours, codes and invites together,
+/// The app's limit of <see cref="PerDay"/> mails in any 24 hours, all kinds together,
 /// counted in <c>SentMails</c> so a restart does not reset it. Migadu allows 20 a day for all of
 /// Roel's domains together, so RSipe keeps half. Sign-in codes stop earlier (<see cref="CodeLimit"/>),
 /// so requests from outside can't use up the mails for invites, or one address the mails of the others.

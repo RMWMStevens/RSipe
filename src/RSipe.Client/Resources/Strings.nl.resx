@@ -304,7 +304,10 @@
     <value>Code sturen</value>
   </data>
   <data name="NoInviteYet" xml:space="preserve">
-    <value>Nog geen uitnodiging? Vraag degene die RSipe voor je familie beheert om je uit te nodigen.</value>
+    <value>Nog geen uitnodiging?</value>
+  </data>
+  <data name="AskToJoin" xml:space="preserve">
+    <value>Vraag of je mee mag doen</value>
   </data>
   <data name="EmailInvalid" xml:space="preserve">
     <value>Vul een e-mailadres in, zoals naam@voorbeeld.nl.</value>
@@ -478,7 +481,7 @@
     <value>Uitnodiging sturen</value>
   </data>
   <data name="InviteHelp" xml:space="preserve">
-    <value>Diegene krijgt een mail met een link naar RSipe, en logt in met dit adres. Codes en uitnodigingen delen een grens van 10 mails per dag.</value>
+    <value>Diegene krijgt een mail met een link naar RSipe, en logt in met dit adres. Codes, uitnodigingen en lijsten met aanvragen delen een grens van 10 mails per dag.</value>
   </data>
   <data name="InviteNameInvalid" xml:space="preserve">
     <value>Vul een naam in van 1 tot 80 tekens.</value>
@@ -493,7 +496,7 @@
     <value>De mail kon niet worden verstuurd. De uitnodiging staat in de lijst: stuur hem later opnieuw.</value>
   </data>
   <data name="MailLimit" xml:space="preserve">
-    <value>Codes en uitnodigingen hebben de grens van 10 mails voor vandaag bereikt.</value>
+    <value>Codes, uitnodigingen en lijsten met aanvragen hebben de grens van 10 mails voor vandaag bereikt.</value>
   </data>
   <data name="OpenInvitesTitle" xml:space="preserve">
     <value>Uitgenodigd, nog niet ingelogd</value>
@@ -2261,5 +2264,59 @@
   </data>
   <data name="InviteNoticeOffFailed" xml:space="preserve">
     <value>De instelling kon niet worden uitgezet. Probeer het opnieuw.</value>
+  </data>
+  <data name="JoinRequestOne" xml:space="preserve">
+    <value>1 aanvraag</value>
+  </data>
+  <data name="JoinRequestMany" xml:space="preserve">
+    <value>{0} aanvragen</value>
+  </data>
+  <data name="RequestsTitle" xml:space="preserve">
+    <value>Aanvragen</value>
+  </data>
+  <data name="RequestMember" xml:space="preserve">
+    <value>Al lid</value>
+  </data>
+  <data name="RequestMemberText" xml:space="preserve">
+    <value>Dit adres kan al inloggen.</value>
+  </data>
+  <data name="RequestInvited" xml:space="preserve">
+    <value>Al uitgenodigd</value>
+  </data>
+  <data name="AskedOn" xml:space="preserve">
+    <value>gevraagd {0}</value>
+  </data>
+  <data name="ApproveRequest" xml:space="preserve">
+    <value>Goedkeuren</value>
+  </data>
+  <data name="ApproveRequestLabel" xml:space="preserve">
+    <value>Goedkeuren: {0}</value>
+  </data>
+  <data name="DeclineRequest" xml:space="preserve">
+    <value>Afwijzen</value>
+  </data>
+  <data name="DeclineRequestLabel" xml:space="preserve">
+    <value>Afwijzen: {0}</value>
+  </data>
+  <data name="DeleteRequestLabel" xml:space="preserve">
+    <value>Verwijderen: {0}</value>
+  </data>
+  <data name="RequestsHelp" xml:space="preserve">
+    <value>Goedkeuren stuurt de uitnodiging per mail. Afwijzen verwijdert de aanvraag, zonder mail.</value>
+  </data>
+  <data name="RequestDeleted" xml:space="preserve">
+    <value>Aanvraag verwijderd.</value>
+  </data>
+  <data name="JoinNoticeTitle" xml:space="preserve">
+    <value>Aanvragen</value>
+  </data>
+  <data name="JoinNoticeHelp" xml:space="preserve">
+    <value>Een melding op dit apparaat als iemand mee wil doen met RSipe.</value>
+  </data>
+  <data name="JoinNoticeIsOn" xml:space="preserve">
+    <value>Meldingen over aanvragen staan aan op dit apparaat.</value>
+  </data>
+  <data name="JoinNoticeIsOff" xml:space="preserve">
+    <value>Meldingen over aanvragen staan uit op dit apparaat.</value>
   </data>
 </root>

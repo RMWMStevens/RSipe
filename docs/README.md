@@ -36,6 +36,7 @@ RSipe has a landing page at `/`, the recipe API and the app at `/app`. The app l
 | [Accounts](features/accounts.md) | The sign-in form, account page, People page and invites, leaving, the tables | Login R1 to R18 |
 | [Groups](features/groups.md), [food rules](features/group-food-rules.md), [notices](features/group-invitation-notices.md) | Pages, lists, rules | Groups R1 to R16, group privacy R1 to R13, group invitations R1 to R13 |
 | [Who's eating](features/whos-eating.md) | The pick the checks follow, and "Suggested" | Who's eating R1 to R10 |
+| [Join requests](features/join-requests.md) | The form on the landing page, the admin's answer, the push and the list mail | Join requests R1 to R26 |
 | [Login mail](features/mail.md) | The code and invite mails, the sender's one retry | Login R1 to R18 |
 | [Step timers](features/step-timers.md) | Timers, the bar, chime, screen on, background | Step timers R1 to R11 |
 | [Prep ahead](features/prep-ahead.md) | The "All steps" and "Prep ahead" tabs, and how steps are picked | Prep-ahead view R1 to R11 |
