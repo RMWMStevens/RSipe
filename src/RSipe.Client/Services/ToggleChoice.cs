@@ -30,7 +30,8 @@ public sealed class ToggleChoice<TSet, TItem>(TSet stored, Func<TSet, TItem, TSe
     {
         Shown = toggle(Shown, item);
         Failed = false;
-        if (_running is not null)
+        // A completed loop is no loop: a toggle in the window before its caller clears _running still saves.
+        if (_running is { IsCompleted: false })
         {
             return ApiOutcome.Ok;
         }
@@ -38,7 +39,12 @@ public sealed class ToggleChoice<TSet, TItem>(TSet stored, Func<TSet, TItem, TSe
         var loop = SaveLoopAsync();
         _running = loop;
         var outcome = await loop;
-        _running = null;
+        // A newer toggle may have started its own loop meanwhile; that one clears _running.
+        if (ReferenceEquals(_running, loop))
+        {
+            _running = null;
+        }
+
         return outcome;
     }
 
