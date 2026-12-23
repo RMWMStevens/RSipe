@@ -1,5 +1,6 @@
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Logging;
+using RSipe.App.Hosting;
 using RSipe.App.Recipes;
 using RSipe.DAL;
 using RSipe.Lib.Groups;
