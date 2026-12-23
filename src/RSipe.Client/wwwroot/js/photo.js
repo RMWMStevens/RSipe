@@ -214,7 +214,16 @@ export function create(env) {
             throw new Error('The browser could not encode the photo.');
         }
 
-        return Uint8Array.from(atob(text.slice(comma + 1)), char => char.charCodeAt(0));
+        // A plain loop, not Uint8Array.from with a callback: the callback runs once per byte on the page's own
+        // thread, which on a photo with real detail costs more than the encode itself. push.js:64 uses the short
+        // form, which is fine there for a short key.
+        const binary = atob(text.slice(comma + 1));
+        const bytes = new Uint8Array(binary.length);
+        for (let index = 0; index < binary.length; index++) {
+            bytes[index] = binary.charCodeAt(index);
+        }
+
+        return bytes;
     }
 
     // One version: at most maxEdge on its longer edge, and at most maxBytes after the metadata is stripped.
