@@ -51,7 +51,7 @@ public sealed class AddedRecipesTests
     private Task KeepCopyAsync(RecipeDetails recipe) => _store.PutAsync(recipe, _store.Epoch);
 
     [Fact]
-    public void Summary_KeepsTheRatingOfTheRecipe()
+    public void Summary_WithRatings_KeepsTheAverageAndCount()
     {
         var source = OfCleo() with { Ratings = new RecipeRatingsView(4.0, 2, 3.5, null, null, []) };
 
