@@ -103,7 +103,7 @@ public static class RecipeEndpoints
     private static async Task<IResult> DeleteAsync(
         int id, HttpContext context, RecipeOrchestrator recipes, ILoggerFactory loggers, CancellationToken cancellationToken)
     {
-        var outcome = await recipes.DeleteAsync(id, Members.Id(context.User), cancellationToken);
+        var outcome = await recipes.DeleteAsync(id, Members.Id(context.User), Members.IsAdmin(context.User), cancellationToken);
         return outcome == RecipeOutcome.Ok ? TypedResults.NoContent() : Respond(RecipeResult.Of(outcome), id, "delete", loggers);
     }
 

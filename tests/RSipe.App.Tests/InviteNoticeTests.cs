@@ -236,6 +236,21 @@ public sealed class InviteNoticeTests : IAsyncLifetime
     }
 
     [Fact]
+    public async Task Invite_ForADeviceWhoseSessionStartedAYearAgo_SendsNoPush()
+    {
+        await _bas.SubscribeAsync(InviteSubscription(Endpoint + "-old"));
+        var started = _app.Clock.GetUtcNow().UtcDateTime - RSipe.App.Login.Sessions.MaxAge;
+        await _app.WithDatabaseAsync(database => database.Sessions.Where(session => session.UserId == _basId)
+            .ExecuteUpdateAsync(set => set.SetProperty(session => session.CreatedAt, started), Token));
+        await _cleo.SubscribeAsync(InviteSubscription(Endpoint + "-cleo"));
+
+        await InviteAsync(_mia, _group, _basId, Token);
+        var sent = await SentThroughACleoInviteAsync(Endpoint + "-cleo");
+
+        Assert.Single(sent);
+    }
+
+    [Fact]
     public async Task Invite_AnswersBeforeThePushIsSent()
     {
         await _bas.SubscribeAsync(InviteSubscription());

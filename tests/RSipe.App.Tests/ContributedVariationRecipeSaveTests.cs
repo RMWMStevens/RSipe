@@ -88,7 +88,10 @@ public sealed class ContributedVariationRecipeSaveTests : ContributedVariationAp
         var newVersion = (await saved.Content.ReadFromJsonAsync(RSipeJsonContext.Default.RecipeDetails, Token))!.Version;
 
         Assert.Empty((await GetAsync(_cy, recipe.Id)).ContributedVariations);
-        Assert.Empty((await GetAsync(_ann, recipe.Id)).ContributedVariations);
+        // The recipe's author sees it too, with what is wrong: they may remove it, not edit it.
+        var seenByAnn = Assert.Single((await GetAsync(_ann, recipe.Id)).ContributedVariations);
+        Assert.Equal((true, false, true), (seenByAnn.NeedsUpdate, seenByAnn.CanManage, seenByAnn.CanRemove));
+        Assert.Contains(seenByAnn.Problems, problem => problem.Change == 0);
         var seenByBo = Assert.Single((await GetAsync(_bo, recipe.Id)).ContributedVariations);
         var seenByAdmin = Assert.Single((await GetAsync(_admin, recipe.Id)).ContributedVariations);
         Assert.True(seenByBo.NeedsUpdate);

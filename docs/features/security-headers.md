@@ -16,6 +16,7 @@ Every answer from the app carries headers that limit what a browser lets a page 
 | `Strict-Transport-Security` | `max-age=31536000` | Only on https |
 | `Cache-Control` | `no-store` | Under `/api`, unless the answer sets its own: API answers read or set the session and hold one member's data. A member's photo sets its own, see [Photos](photos-server.md#on-the-server) |
 | `X-Robots-Tag` | `noindex` | Every path except `/` |
+| `Clear-Site-Data` | `"cache"` | On the answers to sign-out, "Sign out on all devices" and leaving (`LoginEndpoints`): the browser drops its cache of the site, with the viewed photos. The offline start stays: the service worker's files and the app's own storage are not the HTTP cache |
 
 The camera is allowed only for the app's own pages, to scan a barcode ([Barcode scan](barcode-scan.md)): the landing page, the share pages and the API keep `camera=()`, and no other feature is allowed. The scan makes no request to another site: the server asks Open Food Facts, and the reader's files come from `/scanner/` on the same site, so `connect-src` and `script-src` stay `'self'`.
 
@@ -59,7 +60,7 @@ When the app is down, Apache serves `deploy/rsipe-fallback.html` and sets its he
 
 - `src/RSipe.App/Security/SecurityHeadersMiddleware.cs`, `src/RSipe.App/Security/SecurityExtensions.cs`
 - `src/RSipe.App/Hosting/ApiPaths.cs`, `src/RSipe.App/Hosting/ErrorHandlingExtensions.cs`
-- `src/RSipe.App/Security/JsonOnlyFilter.cs`, `src/RSipe.App/Login/Sessions.cs` (the session cookie)
+- `src/RSipe.App/Security/JsonOnlyFilter.cs`, `src/RSipe.App/Login/Sessions.cs` (the session cookie), `src/RSipe.App/Login/LoginEndpoints.cs` (`Clear-Site-Data`)
 - `src/RSipe.App/Photos/PhotoEndpoints.cs` (the photo upload's content type), `src/RSipe.App/Import/ImportJobEndpoints.cs` (the photo import's)
 - `src/RSipe.App/Program.cs` (forwarded headers, Kestrel limits)
 - `src/RSipe.App/appsettings.Production.json` (`AllowedHosts`)

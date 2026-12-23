@@ -14,6 +14,12 @@ public sealed class FindSearchState : RecipeSearchState
     /// <summary>The last list of every recipe of members outside the groups, or <see langword="null"/> before the first answer. Not kept on the device.</summary>
     public IReadOnlyList<RecipeSummary>? All { get; set; }
 
+    public override void Remove(int id)
+    {
+        base.Remove(id);
+        All = Dropped(All, id);
+    }
+
     public override void Forget()
     {
         base.Forget();
