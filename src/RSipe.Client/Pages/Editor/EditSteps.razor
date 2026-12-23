@@ -17,7 +17,7 @@
 else
 {
     <EditorNotices IsStale="IsStale" Message="@Message" OtherErrors="OtherErrors().ToList()" OnReload="ReloadAsync"
-                   Kept="Kept" Busy="Busy" PhotoMessage="@PhotoMessage" CanRetryPhoto="PhotoCanRetry" OnRetryPhoto="RetryPhotosAsync" OnPicked="PickedAsync" />
+                   Kept="Kept" Busy="Busy" PhotoBusy="PhotoBusy" PhotoMessage="@PhotoMessage" CanRetryPhoto="PhotoCanRetry" OnRetryPhoto="RetryPhotosAsync" OnPicked="PickedAsync" />
 
     @* The names each tab's steps leave out, made once per render: the tabs' "!" and the list above the buttons read them. *@
     var missing = Draft.MissingByTab(RecipeText.Language);
@@ -115,7 +115,7 @@ else
         <PageProgress Page="3" />
         @if (Editor.IsPublished)
         {
-            <button type="button" class="button button-primary button-wide" aria-disabled="@(Busy ? "true" : null)" @onclick="SaveAndCloseAsync">@Text["Save"]</button>
+            <button type="button" class="button button-primary button-wide" aria-disabled="@(Busy || PhotoBusy ? "true" : null)" @onclick="SaveAndCloseAsync">@Text["Save"]</button>
         }
         else
         {
@@ -123,9 +123,20 @@ else
             {
                 <p class="note" id="publish-offline">@Text["NeedsConnection"]</p>
             }
-            <button type="button" class="button button-primary button-wide" aria-disabled="@(Busy || Api.IsUnreachable ? "true" : null)" aria-describedby="@(Api.IsUnreachable ? "publish-offline" : null)" @onclick="PublishAndCloseAsync">@Text["Publish"]</button>
-            <button type="button" class="button button-outline button-wide" aria-disabled="@(Busy ? "true" : null)" @onclick="SaveAndCloseAsync">@Text["SaveAsDraft"]</button>
+            <button type="button" class="button button-primary button-wide" aria-disabled="@(Busy || Api.IsUnreachable || PhotoBusy ? "true" : null)" aria-describedby="@(Api.IsUnreachable ? "publish-offline" : null)" @onclick="PublishAndCloseAsync">@Text["Publish"]</button>
+            <button type="button" class="button button-outline button-wide" aria-disabled="@(Busy || PhotoBusy ? "true" : null)" @onclick="SaveAndCloseAsync">@Text["SaveAsDraft"]</button>
             <p class="note actions-note">@Text["PublishNote"]</p>
+        }
+    </div>
+    @* Always in the page, so a screen reader announces the line when a wait or a send starts. *@
+    <div role="status">
+        @if (PhotoBusy)
+        {
+            <p class="note photo-line">@Text["PhotoPreparing"]</p>
+        }
+        @if (SendingPhoto)
+        {
+            <p class="note photo-line">@Text["PhotoSending"]</p>
         }
     </div>
 }

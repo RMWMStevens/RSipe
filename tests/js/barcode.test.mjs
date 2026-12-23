@@ -6,7 +6,6 @@
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import test from 'node:test';
-import { pathToFileURL } from 'node:url';
 
 const source = fs.readFileSync(new URL('../../src/RSipe.Client/wwwroot/js/barcode.js', import.meta.url), 'utf8');
 // A data: URL, so the file loads as a module whatever Node's own rule for a .js file is.
@@ -407,7 +406,8 @@ function imageOf(modules, { scale = 3, height = 90, quiet = 12 } = {}) {
 let zxingModule;
 async function realZxing() {
     if (!zxingModule) {
-        zxingModule = await import(pathToFileURL(new URL('es/reader/index.js', scannerFolder).pathname.replace(/^\/([A-Za-z]:)/, '$1')).href);
+        // The href is already encoded. Encoding it again breaks the import in a folder with a space in its name.
+        zxingModule = await import(new URL('es/reader/index.js', scannerFolder).href);
         await zxingModule.prepareZXingModule({
             overrides: { wasmBinary: fs.readFileSync(new URL('zxing_reader.wasm', scannerFolder)).buffer },
             fireImmediately: true,

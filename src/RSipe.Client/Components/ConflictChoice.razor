@@ -49,7 +49,11 @@
     [Parameter, EditorRequired]
     public EventCallback<bool> OnPicked { get; set; }
 
-    private string? Off => _busy || Api.IsUnreachable ? "true" : null;
+    /// <summary>True while a picked photo is being made ready in the editor: no send starts then.</summary>
+    [Parameter]
+    public bool PhotoBusy { get; set; }
+
+    private string? Off => _busy || Api.IsUnreachable || PhotoBusy ? "true" : null;
 
     protected override void OnInitialized() => Api.Changed += OnConnectionChanged;
 

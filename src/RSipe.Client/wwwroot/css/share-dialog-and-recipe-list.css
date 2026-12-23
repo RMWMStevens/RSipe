@@ -737,6 +737,36 @@
     opacity: 0.6;
 }
 
+/* The wait while a picked photo is made ready (Components/PhotoField.razor): the photo's place, grey like the
+   app's loading shapes (.loading-shape gives the fill and the sweep), with the words and a stop button.
+   The ring on the button keeps its edge at 3:1 against the grey block in every palette. */
+.loading-shape.photo-busy {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    aspect-ratio: 16 / 9;
+    border-radius: var(--radius-l);
+    color: var(--text);
+    font-weight: 600;
+    text-align: center;
+}
+
+.photo-busy-words {
+    position: relative;
+    z-index: 1;
+    padding: 0 4rem;
+}
+
+.round-button.photo-busy-stop {
+    position: absolute;
+    z-index: 1;
+    right: 0.75rem;
+    bottom: 0.75rem;
+    color: var(--text);
+    background: var(--over);
+    border-color: var(--muted);
+}
+
 /* The photo picker tile (Components/PhotoTile.razor): the label of a hidden file input, so a click or Enter opens the
    picker and the keyboard and a screen reader reach the input. The import's add tile (Pages/ImportPage.razor) and the
    editor's empty photo field (Components/PhotoField.razor). */

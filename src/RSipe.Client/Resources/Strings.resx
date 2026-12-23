@@ -1893,6 +1893,15 @@
   <data name="PhotoTooMany" xml:space="preserve">
     <value>The recipe is saved. The server takes no more photos for now: try again later.</value>
   </data>
+  <data name="PhotoPreparing" xml:space="preserve">
+    <value>Getting the photo ready…</value>
+  </data>
+  <data name="PhotoSending" xml:space="preserve">
+    <value>Sending the photo…</value>
+  </data>
+  <data name="PhotoStop" xml:space="preserve">
+    <value>Stop</value>
+  </data>
   <data name="ShoppingButtonOne" xml:space="preserve">
     <value>Shopping list, 1 recipe</value>
   </data>

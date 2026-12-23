@@ -30,6 +30,49 @@ public sealed class PhotoSlot(PhotoKind kind)
     /// <summary>True when the photo the server holds goes at the next save.</summary>
     public bool DeletePending { get; private set; }
 
+    /// <summary>True while a picked photo is being made ready in the browser (<see cref="PhotoScript"/>).</summary>
+    public bool Preparing { get; private set; }
+
+    /// <summary>Raised when <see cref="Preparing"/> changes, so the editor's pages can draw again.</summary>
+    public event Action? Changed;
+
+    // The pick that is wanted now. An answer of an older pick is dropped: a newer pick, the stop button or a
+    // reset (the editor closed or loaded another recipe) each raise it.
+    private int _generation;
+
+    /// <summary>Starts the wait for a picked photo. Returns the generation its answer must still have to be applied.</summary>
+    public int BeginPick()
+    {
+        _generation++;
+        if (!Preparing)
+        {
+            Preparing = true;
+            Changed?.Invoke();
+        }
+
+        return _generation;
+    }
+
+    /// <summary>Ends the wait: the answer came, or it failed. The generation stays, so the answer can still be applied.</summary>
+    public void EndPick()
+    {
+        if (Preparing)
+        {
+            Preparing = false;
+            Changed?.Invoke();
+        }
+    }
+
+    /// <summary>The member stops the wait: the answer, when it comes, is dropped as an older pick's.</summary>
+    public void CancelPick()
+    {
+        _generation++;
+        EndPick();
+    }
+
+    /// <summary>True when the answer of the pick that started with this generation may still be applied.</summary>
+    public bool IsCurrentPick(int generation) => generation == _generation;
+
     /// <summary>True when the next save has a photo to send or to delete.</summary>
     public bool HasPending => PickedHandle is not null || DeletePending;
 
@@ -39,6 +82,9 @@ public sealed class PhotoSlot(PhotoKind kind)
     /// <summary>Starts with what the server holds, and drops a change that waits.</summary>
     public void Reset(PhotoInfo? current)
     {
+        // A wait that is still running belongs to what was here before: its answer is dropped.
+        _generation++;
+        EndPick();
         Drop();
         Current = current;
         Waiting = null;
