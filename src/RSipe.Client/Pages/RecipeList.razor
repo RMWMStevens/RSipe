@@ -10,8 +10,10 @@
 @inject FindSearchState Find
 @inject RecipeSortChoice HomeSort
 @inject RecipeOwnerChoice Owner
+@inject OffersState Offers
 @inject IStringLocalizer<Strings> Text
 @inject IStringLocalizer<FoodStrings> Food
+@inject IStringLocalizer<OffersStrings> OffersTexts
 
 @* The start screen: the member's own recipes (drafts too), the ones they pinned or added and the published ones of their groupmates, narrowed by the button "All, Mine, Others" beside the sort button. The title holds the number of cards. Its first render shows the list kept on the device,
    read as plain text (docs/fast-start.md, rules 1 to 6); the fresh list follows after the first render. Signed out,
@@ -165,6 +167,14 @@ else
             @* One line that stays in its place whatever the list shows: whose recipes, and the order. *@
             <div class="list-bar">
                 @OwnerButton
+                @if (Offers.Available == true)
+                {
+                    @* No price or number here: the button only opens the offers page (R10). *@
+                    <a class="sort-button" href="offers">
+                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 4h8l8.5 8.5-8 8L4 12z" /><path d="M8.5 8.5h.01" /></svg>
+                        @OffersTexts["OffersButton"]
+                    </a>
+                }
                 <RecipeSortMenu Value="HomeSort.Value" OnPick="OnSortPicked" />
             </div>
         </RecipeSearchBar>
@@ -247,6 +257,7 @@ else
         Account.Changed += OnAccountChanged;
         Device.Changed += OnDeviceChanged;
         Outbox.Reloaded += OnDeviceChanged;
+        Offers.Changed += OnOffersChanged;
     }
 
     public override void Dispose()
@@ -255,7 +266,20 @@ else
         Account.Changed -= OnAccountChanged;
         Device.Changed -= OnDeviceChanged;
         Outbox.Reloaded -= OnDeviceChanged;
+        Offers.Changed -= OnOffersChanged;
     }
+
+    // The offers button shows once the server has answered whether it has the feature; the ask runs after the first render.
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        await base.OnAfterRenderAsync(firstRender);
+        if (firstRender && !Store.SignedOut)
+        {
+            _ = Offers.EnsureAsync();
+        }
+    }
+
+    private void OnOffersChanged() => _ = InvokeAsync(StateHasChanged);
 
     // Unsent work changed, or the list was fetched again after a reconnect.
     private void OnDeviceChanged() => _ = InvokeAsync(StateHasChanged);

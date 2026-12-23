@@ -1,0 +1,264 @@
+using Microsoft.Extensions.DependencyInjection;
+using RSipe.App.Offers;
+using RSipe.App.Tests.Support;
+using RSipe.Lib.Offers;
+
+namespace RSipe.App.Tests;
+
+// The offer fetch: the schedule, the per-chain validation, the outage log, the retry, and the snapshot file.
+public sealed class OffersFetchServiceTests : IAsyncLifetime
+{
+    private FakeOfferSource _source = null!;
+    private FakeLogoSource _logos = null!;
+    private AppFactory _app = null!;
+    private OffersFetchService _fetch = null!;
+    private (TimeSpan Request, TimeSpan Logo, TimeSpan Retry) _defaults;
+
+    private static CancellationToken Token => TestContext.Current.CancellationToken;
+
+    public async ValueTask InitializeAsync()
+    {
+        _source = new FakeOfferSource();
+        _logos = new FakeLogoSource();
+        _app = new AppFactory
+        {
+            LoginEnabled = true,
+            OfferSource = _source,
+            LogoSource = _logos,
+            Settings = new Dictionary<string, string?> { ["Offers:Enabled"] = "true" },
+        };
+        await _app.MigrateDatabaseAsync(Token);
+        _fetch = _app.Services.GetRequiredService<OffersFetchService>();
+        _defaults = (_fetch.RequestDelay, _fetch.LogoInterval, _fetch.RetryDelay);
+        _fetch.RequestDelay = TimeSpan.Zero;
+        _fetch.LogoInterval = TimeSpan.Zero;
+        _fetch.RetryDelay = TimeSpan.Zero;
+    }
+
+    public async ValueTask DisposeAsync() => await _app.DisposeAsync();
+
+    [Fact]
+    public void NextRun_IsTheNextSixOrEighteenAmsterdam()
+    {
+        // Amsterdam is UTC+1 in December and UTC+2 in July.
+        Assert.Equal(new DateTimeOffset(2026, 12, 8, 5, 0, 0, TimeSpan.Zero), _fetch.NextRun(new DateTimeOffset(2026, 12, 8, 4, 0, 0, TimeSpan.Zero)));
+        Assert.Equal(new DateTimeOffset(2026, 12, 8, 17, 0, 0, TimeSpan.Zero), _fetch.NextRun(new DateTimeOffset(2026, 12, 8, 6, 0, 0, TimeSpan.Zero)));
+        Assert.Equal(new DateTimeOffset(2026, 12, 9, 5, 0, 0, TimeSpan.Zero), _fetch.NextRun(new DateTimeOffset(2026, 12, 8, 17, 30, 0, TimeSpan.Zero)));
+        Assert.Equal(new DateTimeOffset(2026, 7, 1, 16, 0, 0, TimeSpan.Zero), _fetch.NextRun(new DateTimeOffset(2026, 7, 1, 4, 30, 0, TimeSpan.Zero)));
+        Assert.Equal(new DateTimeOffset(2026, 7, 1, 16, 0, 0, TimeSpan.Zero), _fetch.NextRun(new DateTimeOffset(2026, 7, 1, 15, 0, 0, TimeSpan.Zero)));
+    }
+
+    [Fact]
+    public void TheDelaysKeepTheSourceUnderItsLimit()
+    {
+        Assert.Equal(TimeSpan.FromMilliseconds(2100), _defaults.Request);
+        Assert.Equal(TimeSpan.FromMinutes(1), _defaults.Logo);
+        Assert.Equal(TimeSpan.FromMinutes(30), _defaults.Retry);
+    }
+
+    [Fact]
+    public async Task Run_FetchesEveryChain_AndKeepsTheMatchedOffers()
+    {
+        AnswerAllChainsEmpty();
+        _source.Answers[("jumbo", 1)] = FakeOfferSource.Page(FakeOfferSource.Row("jumbo", "Courgette"));
+
+        var failed = await _fetch.RunOnceAsync(null, Token);
+
+        Assert.Empty(failed);
+        Assert.Equal(16, _source.Calls.Select(call => call.Key).Distinct().Count());
+        var snapshot = _app.Services.GetRequiredService<OfferSnapshot>();
+        var jumbo = snapshot.Chain("jumbo");
+        Assert.NotNull(jumbo);
+        Assert.False(jumbo.Down);
+        var offer = Assert.Single(jumbo.Offers);
+        Assert.Equal("Courgette", offer.Deal.ProductName);
+        Assert.Equal(1.50m, offer.Deal.Price);
+        Assert.Equal(2.50m, offer.Deal.NormalPrice);
+        Assert.Equal(250m, offer.Deal.PackAmount);
+        Assert.Equal(OfferPackUnit.Gram, offer.Deal.PackUnit);
+    }
+
+    [Fact]
+    public async Task Run_AnIgnoredFilter_KeepsTheChainsOlderOffers()
+    {
+        AnswerAllChainsEmpty();
+        _source.Answers[("jumbo", 1)] = FakeOfferSource.Page(FakeOfferSource.Row("jumbo", "Courgette"));
+        await _fetch.RunOnceAsync(null, Token);
+        var snapshot = _app.Services.GetRequiredService<OfferSnapshot>();
+        var before = snapshot.Chain("jumbo")!;
+        _app.Clock.Advance(TimeSpan.FromHours(1));
+
+        _source.Answers[("jumbo", 1)] = new OfferPageAnswer(OfferPageStatus.Ok, [FakeOfferSource.Row("jumbo", "Courgette", "p2")], FilterIgnored: true, null);
+        var failed = await _fetch.RunOnceAsync(["jumbo"], Token);
+
+        Assert.Equal(["jumbo"], failed);
+        var after = snapshot.Chain("jumbo")!;
+        Assert.Equal(before.FetchedAt, after.FetchedAt);
+        Assert.Equal("p1", Assert.Single(after.Offers).Deal.ProductId);
+    }
+
+    [Fact]
+    public async Task Run_ARowOfAnotherChain_KeepsTheChainsOlderOffers()
+    {
+        AnswerAllChainsEmpty();
+        _source.Answers[("jumbo", 1)] = FakeOfferSource.Page(FakeOfferSource.Row("jumbo", "Courgette"));
+        await _fetch.RunOnceAsync(null, Token);
+        var snapshot = _app.Services.GetRequiredService<OfferSnapshot>();
+        var before = snapshot.Chain("jumbo")!;
+
+        _source.Answers[("jumbo", 1)] = FakeOfferSource.Page(FakeOfferSource.Row("aldi", "Courgette", "p2"));
+        var failed = await _fetch.RunOnceAsync(["jumbo"], Token);
+
+        Assert.Equal(["jumbo"], failed);
+        Assert.Equal(before.FetchedAt, snapshot.Chain("jumbo")!.FetchedAt);
+    }
+
+    [Fact]
+    public async Task Run_APageThatFailsHalfway_KeepsTheChainsOlderOffers()
+    {
+        AnswerAllChainsEmpty();
+        _source.Answers[("jumbo", 1)] = FakeOfferSource.Page(FakeOfferSource.Row("jumbo", "Courgette"));
+        await _fetch.RunOnceAsync(null, Token);
+        var snapshot = _app.Services.GetRequiredService<OfferSnapshot>();
+        var before = snapshot.Chain("jumbo")!;
+
+        // A full first page means a second one is asked; it fails.
+        _source.Answers[("jumbo", 1)] = FakeOfferSource.Page(FullPage("jumbo"));
+        var failed = await _fetch.RunOnceAsync(["jumbo"], Token);
+
+        Assert.Equal(["jumbo"], failed);
+        Assert.Equal(before.FetchedAt, snapshot.Chain("jumbo")!.FetchedAt);
+        Assert.Single(snapshot.Chain("jumbo")!.Offers);
+    }
+
+    [Fact]
+    public async Task Run_ARetryFetchesOnlyTheFailedChains()
+    {
+        AnswerAllChainsEmpty();
+        _source.Answers.Remove(("jumbo", 1));
+        var failed = await _fetch.RunOnceAsync(null, Token);
+        Assert.Equal(["jumbo"], failed);
+        _source.Calls.Clear();
+
+        _source.Answers[("jumbo", 1)] = FakeOfferSource.Page();
+        var retried = await _fetch.RunOnceAsync(failed, Token);
+
+        Assert.Empty(retried);
+        Assert.Equal([("jumbo", 1)], _source.Calls);
+    }
+
+    [Fact]
+    public async Task Outage_OneErrorPerChainPerOutage_AndRecoveryResets()
+    {
+        var errors = () => _app.Logs.Lines.Count(line => line.StartsWith("Error", StringComparison.Ordinal) && line.Contains("offers of", StringComparison.Ordinal));
+
+        // Every chain fails: each is an outage, one error each.
+        await _fetch.RunOnceAsync(null, Token);
+        Assert.Equal(16, errors());
+
+        // The same outage does not log again.
+        await _fetch.RunOnceAsync(null, Token);
+        Assert.Equal(16, errors());
+
+        // Recovery: every chain answers, no new error.
+        AnswerAllChainsEmpty();
+        await _fetch.RunOnceAsync(null, Token);
+        Assert.Equal(16, errors());
+
+        // A new outage once the offers are 24 hours old: one new error per chain.
+        _app.Clock.Advance(TimeSpan.FromHours(25));
+        foreach (var key in _source.Answers.Keys.ToList())
+        {
+            _source.Answers.Remove(key);
+        }
+
+        await _fetch.RunOnceAsync(null, Token);
+        Assert.Equal(32, errors());
+    }
+
+    [Fact]
+    public async Task Outage_ASingleFailedTryIsAWarning_NotAnError()
+    {
+        AnswerAllChainsEmpty();
+        await _fetch.RunOnceAsync(null, Token);
+        var errors = _app.Logs.Lines.Count(line => line.StartsWith("Error", StringComparison.Ordinal));
+
+        _source.Answers.Remove(("jumbo", 1));
+        await _fetch.RunOnceAsync(["jumbo"], Token);
+
+        Assert.Equal(errors, _app.Logs.Lines.Count(line => line.StartsWith("Error", StringComparison.Ordinal)));
+        Assert.Contains(_app.Logs.Lines, line => line.StartsWith("Warning", StringComparison.Ordinal) && line.Contains("jumbo", StringComparison.Ordinal));
+    }
+
+    [Fact]
+    public async Task Snapshot_TheFileKeepsTheOffers_AndARestartFetchesNothing()
+    {
+        var folder = Path.Combine(Path.GetTempPath(), $"rsipe-test-restart-{Guid.NewGuid():N}");
+        AppFactory? first = null;
+        AppFactory? second = null;
+        try
+        {
+            first = new AppFactory
+            {
+                LoginEnabled = true,
+                OffersFolder = folder,
+                OfferSource = _source,
+                LogoSource = _logos,
+                Settings = new Dictionary<string, string?> { ["Offers:Enabled"] = "true" },
+            };
+            await first.MigrateDatabaseAsync(Token);
+            var fetch = first.Services.GetRequiredService<OffersFetchService>();
+            fetch.RequestDelay = TimeSpan.Zero;
+            fetch.LogoInterval = TimeSpan.Zero;
+            AnswerAllChainsEmpty();
+            _source.Answers[("jumbo", 1)] = FakeOfferSource.Page(FakeOfferSource.Row("jumbo", "Courgette"));
+            await fetch.RunOnceAsync(null, Token);
+            Assert.True(File.Exists(Path.Combine(folder, "offers.json")));
+
+            // A new app over the same folder: the file is read, and no request goes out.
+            var secondSource = new FakeOfferSource();
+            second = new AppFactory
+            {
+                LoginEnabled = true,
+                OffersFolder = folder,
+                OfferSource = secondSource,
+                LogoSource = new FakeLogoSource(),
+                Settings = new Dictionary<string, string?> { ["Offers:Enabled"] = "true" },
+            };
+            await second.MigrateDatabaseAsync(Token);
+            var snapshot = second.Services.GetRequiredService<OfferSnapshot>();
+            var jumbo = snapshot.Chain("jumbo");
+            Assert.NotNull(jumbo);
+            Assert.Single(jumbo.Offers);
+            Assert.Empty(secondSource.Calls);
+        }
+        finally
+        {
+            if (second is not null)
+            {
+                await second.DisposeAsync();
+            }
+
+            if (first is not null)
+            {
+                await first.DisposeAsync();
+            }
+
+            if (Directory.Exists(folder))
+            {
+                Directory.Delete(folder, recursive: true);
+            }
+        }
+    }
+
+    private void AnswerAllChainsEmpty()
+    {
+        foreach (var chain in StoreChainList.All)
+        {
+            _source.Answers[(chain.Key, 1)] = FakeOfferSource.Page();
+        }
+    }
+
+    private static OfferProductRow[] FullPage(string key) =>
+        [.. Enumerable.Range(1, OfferPaths.PageSize).Select(index => FakeOfferSource.Row(key, "Courgette", $"p{index}"))];
+}

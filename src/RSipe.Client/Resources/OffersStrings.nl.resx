@@ -1,0 +1,84 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype">
+    <value>text/microsoft-resx</value>
+  </resheader>
+  <resheader name="version">
+    <value>2.0</value>
+  </resheader>
+  <resheader name="reader">
+    <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <resheader name="writer">
+    <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <data name="OffersButton" xml:space="preserve">
+    <value>Acties</value>
+  </data>
+  <data name="OffersTitle" xml:space="preserve">
+    <value>Acties deze week</value>
+  </data>
+  <data name="LoadingOffers" xml:space="preserve">
+    <value>De acties worden geladen…</value>
+  </data>
+  <data name="LoadFailed" xml:space="preserve">
+    <value>De acties konden niet worden geladen.</value>
+  </data>
+  <data name="Unavailable" xml:space="preserve">
+    <value>De acties zijn niet beschikbaar.</value>
+  </data>
+  <data name="StoreField" xml:space="preserve">
+    <value>Welke supermarkten bezoek je?</value>
+  </data>
+  <data name="FindButton" xml:space="preserve">
+    <value>Zoeken</value>
+  </data>
+  <data name="PickFirst" xml:space="preserve">
+    <value>Kies eerst een winkel.</value>
+  </data>
+  <data name="PickFailed" xml:space="preserve">
+    <value>Je keuze kon niet worden bewaard.</value>
+  </data>
+  <data name="ChangeButton" xml:space="preserve">
+    <value>Wijzigen</value>
+  </data>
+  <data name="YourStores" xml:space="preserve">
+    <value>Jouw supermarkten</value>
+  </data>
+  <data name="NoOffers" xml:space="preserve">
+    <value>Geen van je recepten heeft vandaag een ingrediënt in de aanbieding.</value>
+  </data>
+  <data name="RecipeNoOffers" xml:space="preserve">
+    <value>Geen van de ingrediënten van dit recept is vandaag in de aanbieding.</value>
+  </data>
+  <data name="NotFresh" xml:space="preserve">
+    <value>De acties kunnen nu niet worden getoond: ze zijn misschien ouder dan een dag.</value>
+  </data>
+  <data name="OfferLine" xml:space="preserve">
+    <value>{0} in de aanbieding, {1} korting</value>
+  </data>
+  <data name="RecipeOfferTitle" xml:space="preserve">
+    <value>Acties</value>
+  </data>
+  <data name="NormallyPrice" xml:space="preserve">
+    <value>normaal {0}</value>
+  </data>
+  <data name="DealLoyalty" xml:space="preserve">
+    <value>met {0}</value>
+  </data>
+  <data name="DealMultiBuy" xml:space="preserve">
+    <value>{0} voor {1}</value>
+  </data>
+  <data name="LastDay" xml:space="preserve">
+    <value>tot {0}</value>
+  </data>
+  <data name="CreditNote" xml:space="preserve">
+    <value>Prijzen van vandaag. Controleer ze in de winkel: een match kan fout zijn.</value>
+  </data>
+  <data name="CreditLink" xml:space="preserve">
+    <value>Aanbiedingen via PrijsProfeet</value>
+  </data>
+  <data name="LogoNote" xml:space="preserve">
+    <value>De logo's zijn van de winkels. RSipe heeft geen banden met ze.</value>
+  </data>
+</root>

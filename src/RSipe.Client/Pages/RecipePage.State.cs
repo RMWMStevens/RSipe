@@ -3,6 +3,8 @@ using RSipe.Client.Components;
 using RSipe.Client.Services;
 using RSipe.Lib.Cooking;
 using RSipe.Lib.Food;
+using RSipe.Lib.Globalization;
+using RSipe.Lib.Offers;
 using RSipe.Lib.Recipes;
 
 namespace RSipe.Client.Pages;
@@ -110,6 +112,28 @@ public partial class RecipePage
     public string? FromAddress { get; set; }
 
     private bool FromFind => FromAddress == "find";
+
+    // "offers" in an address from the offers page (?from=offers): the page shows the offer block and Back goes there.
+    private bool FromOffers => FromAddress == "offers";
+
+    // The offer block of this recipe, loaded only when it was opened from the offers page.
+    private RecipeOffersResponse? _offers;
+
+    // The deal of an offer line as words: the loyalty program, or the multi-buy, or none.
+    private string? DealText(RecipeOfferLine line)
+    {
+        if (line.LoyaltyProgram is { } program)
+        {
+            return OffersTexts["DealLoyalty", program];
+        }
+
+        if (line.MultiBuyQuantity is > 1 && line.MultiBuyPrice is { } price)
+        {
+            return OffersTexts["DealMultiBuy", line.MultiBuyQuantity, AppCultures.Money(price)];
+        }
+
+        return null;
+    }
 
     private string TimerName => RecipeText.TimerName(_recipe!.Name, _applied?.VariationName);
 
@@ -320,6 +344,7 @@ public partial class RecipePage
     private async Task LoadAsync()
     {
         _outcome = null;
+        _offers = null;
         var id = Id;
         _loadedId = id;
         // An old link to a recipe that was made on this device and has reached the server since.
@@ -342,6 +367,8 @@ public partial class RecipePage
         // A page that shows a recipe already (a reload) has nothing to add.
         // The call starts first, so reading the copy does not delay it.
         var call = Copies.GetAsync(id);
+        // Beside the recipe: its offers, only on a recipe opened from the offers page.
+        var offersCall = FromOffers && id > 0 ? Offers.RecipeOffersAsync(id) : null;
         var known = _recipe is null ? Copies.Remembered(id) ?? await Copies.CurrentCopyAsync(id) : null;
         if (id != Id || _disposed)
             return;
@@ -358,6 +385,15 @@ public partial class RecipePage
         // closed meanwhile must not set the title of the page that follows it.
         if (id != Id || _disposed)
             return;
+
+        if (offersCall is not null)
+        {
+            var offers = await offersCall;
+            if (id != Id || _disposed)
+                return;
+
+            _offers = offers.IsOk ? offers.Value : null;
+        }
 
         var addedNow = _added;
         var pinnedNow = _pinned;

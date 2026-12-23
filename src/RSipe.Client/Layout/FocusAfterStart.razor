@@ -16,6 +16,7 @@
     private IStringLocalizer<ImportStrings> Import => Localizer<ImportStrings>();
     private IStringLocalizer<IngredientStrings> Ingredients => Localizer<IngredientStrings>();
     private IStringLocalizer<ScanStrings> Scan => Localizer<ScanStrings>();
+    private IStringLocalizer<OffersStrings> Offers => Localizer<OffersStrings>();
 
     private IStringLocalizer<T> Localizer<T>() => Services.GetRequiredService<IStringLocalizer<T>>();
 
@@ -87,6 +88,7 @@
         nameof(Pages.ImportPage) => Import["ImportTitle"],
         nameof(Pages.IngredientsPage) => Ingredients["Title"],
         nameof(Pages.NotFound) => Text["NotFoundTitle"].Value.TrimEnd('.'),
+        nameof(Pages.OffersPage) => Offers["OffersTitle"],
         nameof(Pages.People) => Text["PeopleTitle"],
         nameof(ProductPage) => Text["PageTitleProduct"],
         nameof(Pages.RecipeHistoryPage) => Text["History"],

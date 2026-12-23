@@ -270,7 +270,11 @@ public static class RecipeText
 
     /// <summary>Adds <c>from=find</c> to a recipe address's <paramref name="query"/> when the member came from the Find page, so Back goes there again.</summary>
     public static string WithFromFind(string query, bool fromFind) =>
-        !fromFind ? query : query.Length == 0 ? "?from=find" : query + "&from=find";
+        WithFrom(query, fromFind ? "find" : null);
+
+    /// <summary>Adds <c>from={from}</c> to a recipe address's <paramref name="query"/> when the member came from that page, so Back goes there again.</summary>
+    public static string WithFrom(string query, string? from) =>
+        from is null ? query : query.Length == 0 ? $"?from={from}" : $"{query}&from={from}";
 
     /// <summary>The number in the <c>variation</c> value of a recipe's address, or <see langword="null"/> when there is none or it is not a number.</summary>
     public static int? VariationNumber(string? text) => int.TryParse(text, NumberStyles.AllowLeadingSign, CultureInfo.InvariantCulture, out var number) ? number : null;

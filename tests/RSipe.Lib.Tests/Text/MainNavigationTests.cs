@@ -7,6 +7,7 @@ public class MainNavigationTests
     [Theory]
     [InlineData("", MainTab.Recipes)]
     [InlineData("find", MainTab.Recipes)]
+    [InlineData("offers", MainTab.Recipes)]
     [InlineData("recipes/12", MainTab.Recipes)]
     [InlineData("recipes/-3?v=2#step-1", MainTab.Recipes)]
     [InlineData("not-found", MainTab.Recipes)]

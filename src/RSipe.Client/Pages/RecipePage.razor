@@ -1,10 +1,13 @@
 @page "/recipes/{Id:int}"
 @using RSipe.Lib.Cooking
 @using RSipe.Lib.Food
+@using RSipe.Lib.Globalization
+@using RSipe.Lib.Offers
 @using RSipe.Lib.Photos
 @using RSipe.Lib.Shopping
 @implements IDisposable
 @inject RecipeApi Recipes
+@inject OffersApi Offers
 @inject RecipeCopies Copies
 @inject DeviceRecipeStore Device
 @inject PendingPhotoStore Photos
@@ -28,12 +31,13 @@
 @inject NavigationManager Navigation
 @inject RecipeEditor Editor
 @inject IStringLocalizer<Strings> Text
+@inject IStringLocalizer<OffersStrings> OffersTexts
 @inject IJSRuntime JS
 
 @* The recipe page. Its state and life are in RecipePage.State.cs, the picked variation in RecipePage.Variations.cs and
    what a tap does in RecipePage.Actions.cs, and the admin's delete in RecipePage.Delete.cs. *@
 
-<RecipeTopRow @ref="_topRow" Id="Id" FromFind="FromFind" Recipe="_recipe" TranslationLanguage="@RecipeText.TranslationLanguageOf(_source)" Known="@(ShowsKnown ? _known : null)" Pinned="_pinned" Added="_added" OnAdded="ToggleAddedAsync" OnShare="OpenShareAsync" OnPrint="PrintAsync" OnPin="TogglePinAsync" CanDelete="CanDelete" OnDelete="AskDelete" OnShopping="AddToShopping" OnWeek="OpenWeekAsync" ShowNote="@(_notes?.Any(note => note.By is null) != true)" OnNote="OpenNoteAsync" OnCopy="Copy" />
+<RecipeTopRow @ref="_topRow" Id="Id" FromFind="FromFind" FromOffers="FromOffers" Recipe="_recipe" TranslationLanguage="@RecipeText.TranslationLanguageOf(_source)" Known="@(ShowsKnown ? _known : null)" Pinned="_pinned" Added="_added" OnAdded="ToggleAddedAsync" OnShare="OpenShareAsync" OnPrint="PrintAsync" OnPin="TogglePinAsync" CanDelete="CanDelete" OnDelete="AskDelete" OnShopping="AddToShopping" OnWeek="OpenWeekAsync" ShowNote="@(_notes?.Any(note => note.By is null) != true)" OnNote="OpenNoteAsync" OnCopy="Copy" />
 
 @* Under the top row: what stops the "+" menu (a full shopping list, plans that could not be loaded) and the week plan's form. What
    went well is a short message at the bottom. The regions are always in the page, so a screen reader announces their text. *@
@@ -220,6 +224,54 @@ else
             <NutritionBlock Lines="_applied!.PlainLines" YieldAmount="recipe.YieldAmount" YieldUnit="recipe.YieldUnit" />
             <FoodRulesNotice />
             <FoodRuleBlock Report="_report" Swapped="_applied!.SwapsMade" SwapsAvailable="_swapsAvailable" OnShowWithoutSwaps="ShowWithoutSwaps" OnShowSwaps="ShowSwaps" />
+
+            @* The offer block shows only on a recipe opened from the offers page (?from=offers). *@
+            @if (FromOffers)
+            {
+                <OfflineGate Inline="true">
+                    <section class="recipe-section offer-section" aria-labelledby="offer-title">
+                        <h2 id="offer-title">@OffersTexts["RecipeOfferTitle"]</h2>
+                        @if (_offers is { Lines.Length: > 0 } answer)
+                        {
+                            <ul class="offer-products">
+                                @foreach (var line in answer.Lines)
+                                {
+                                    <li>
+                                        <span class="offer-what">
+                                            <b>@line.IngredientName</b>
+                                            <span class="note">@line.ChainName: @line.ProductName</span>
+                                            @if (line.LastDay is { } lastDay)
+                                            {
+                                                <span class="note">@OffersTexts["LastDay", lastDay.ToString("ddd d MMM", System.Globalization.CultureInfo.CurrentCulture)]</span>
+                                            }
+                                        </span>
+                                        <span class="offer-price">
+                                            <b>@AppCultures.Money(line.Price)</b>
+                                            <span class="note">@OffersTexts["NormallyPrice", AppCultures.Money(line.NormalPrice)]</span>
+                                            @if (DealText(line) is { } deal)
+                                            {
+                                                <span class="note">@deal</span>
+                                            }
+                                        </span>
+                                    </li>
+                                }
+                            </ul>
+                        }
+                        else if (_offers is { Fresh: false })
+                        {
+                            <p class="note">@OffersTexts["NotFresh"]</p>
+                        }
+                        else if (_offers is not null)
+                        {
+                            <p class="note">@OffersTexts["RecipeNoOffers"]</p>
+                        }
+                        <div class="offer-credit">
+                            <p class="note">@OffersTexts["CreditNote"]</p>
+                            <a class="button button-outline" href="https://www.prijsprofeet.nl" target="_blank" rel="noopener">@OffersTexts["CreditLink"]<span class="visually-hidden"> @Text["OpensInNewTab"]</span></a>
+                        </div>
+                    </section>
+                </OfflineGate>
+            }
 
             <section class="recipe-section print-ingredients" aria-labelledby="ingredients-title">
                 <h2 id="ingredients-title">@Text["IngredientsTitle"]</h2>

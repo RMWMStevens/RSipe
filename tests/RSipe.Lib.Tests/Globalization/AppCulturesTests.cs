@@ -54,4 +54,22 @@ public sealed class AppCulturesTests
         Assert.Equal("07/12/2026 16:05", Evening.ToString("g", culture));
         Assert.Equal(DayOfWeek.Monday, culture.DateTimeFormat.FirstDayOfWeek);
     }
+
+    [Fact]
+    public void Money_English_ReadsEuroDirectlyBeforeTheNumber()
+    {
+        var culture = AppCultures.English();
+
+        Assert.Equal("€2.10", 2.10m.ToString("C2", culture));
+        Assert.Equal("€1,234.50", 1234.5m.ToString("C2", culture));
+    }
+
+    [Fact]
+    public void Money_Dutch_ReadsEuroSpaceAndComma()
+    {
+        var culture = AppCultures.Dutch();
+
+        Assert.Equal("€ 2,10", 2.10m.ToString("C2", culture));
+        Assert.Equal("€ 1.234,50", 1234.5m.ToString("C2", culture));
+    }
 }

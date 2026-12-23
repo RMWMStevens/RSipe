@@ -1,0 +1,56 @@
+namespace RSipe.Lib.Offers;
+
+/// <summary>
+/// Reads the offers of a chain, one page at a time. One removable provider implements it
+/// (<c>RSipe.Providers.PrijsProfeet</c>). A failed call does not throw: it returns a status.
+/// </summary>
+public interface IOfferSource
+{
+    /// <summary>
+    /// Asks for one page of the chain's running offers. <see cref="OfferPageAnswer.FilterIgnored"/> is true when the
+    /// source did not apply the chain filter (an unknown key gives every chain back, without an error).
+    /// </summary>
+    Task<OfferPageAnswer> GetPageAsync(string chainKey, int page, CancellationToken cancellationToken);
+}
+
+/// <summary>Downloads a store's logo file from the Wikimedia Commons file name. One provider implements it.</summary>
+public interface ILogoSource
+{
+    /// <summary>
+    /// Downloads the file with this Commons file name. The caller checks the bytes against the hash it keeps;
+    /// the source only brings them in.
+    /// </summary>
+    Task<LogoAnswer> GetLogoAsync(string fileName, CancellationToken cancellationToken);
+}
+
+public enum OfferPageStatus
+{
+    Ok,
+
+    /// <summary>The call failed, timed out or gave an answer that could not be read.</summary>
+    Failed,
+
+    /// <summary>The source asks to wait (a 429 or a 503): <see cref="OfferPageAnswer.RetryAfter"/> says how long.</summary>
+    RetryLater,
+}
+
+public sealed record OfferPageAnswer(OfferPageStatus Status, IReadOnlyList<OfferProductRow> Rows, bool FilterIgnored, TimeSpan? RetryAfter)
+{
+    public static OfferPageAnswer Failed { get; } = new(OfferPageStatus.Failed, [], false, null);
+}
+
+public enum LogoStatus
+{
+    Ok,
+
+    /// <summary>The call failed, timed out or gave an answer that could not be read.</summary>
+    Failed,
+
+    /// <summary>The source asks to wait (a 429): <see cref="LogoAnswer.RetryAfter"/> says how long.</summary>
+    RetryLater,
+}
+
+public sealed record LogoAnswer(LogoStatus Status, byte[]? Bytes, TimeSpan? RetryAfter)
+{
+    public static LogoAnswer Failed { get; } = new(LogoStatus.Failed, null, null);
+}

@@ -658,6 +658,7 @@
           "RSipe.Providers.Email": "[0.1.0, )",
           "RSipe.Providers.Mistral": "[0.1.0, )",
           "RSipe.Providers.OpenFoodFacts": "[0.1.0, )",
+          "RSipe.Providers.PrijsProfeet": "[0.1.0, )",
           "RSipe.Providers.WebPush": "[0.1.0, )"
         }
       },
@@ -693,6 +694,12 @@
         }
       },
       "rsipe.providers.openfoodfacts": {
+        "type": "Project",
+        "dependencies": {
+          "RSipe.Lib": "[0.1.0, )"
+        }
+      },
+      "rsipe.providers.prijsprofeet": {
         "type": "Project",
         "dependencies": {
           "RSipe.Lib": "[0.1.0, )"

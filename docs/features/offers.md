@@ -1,0 +1,45 @@
+# Offers
+
+A member sees which of their recipes have a main ingredient on offer at their supermarkets, with the euros off. The server fetches today's offers of 16 chains from PrijsProfeet twice a day, matches them to the catalogue's ingredients, and keeps the matched offers in memory and in one JSON file beside the database. Requirements: Supermarket offers R1 to R18, R21 and R22; R19 and R20 (the week plan's line) are a later PR.
+
+## The page
+
+- The start screen's list bar shows an "Offers" ("Acties") button once the server has answered that the feature is on. The start screen itself shows no price, number or mark about offers (R10).
+- The page "On offer this week" ("Acties deze week") opens on the store tiles while the member has no pick: 16 chains, largest first, each a toggle with logo and name. "Find" ("Zoeken") without a pick says "Pick a store first." Every tap saves the pick on the account, and leaving the account clears it (R11).
+- With a pick, the top row shows the member's stores as logos on white tiles, also in the dark theme, each with the store's name for screen readers; a store without a logo shows its name (R21). "Change" opens the tiles again.
+- The cards are the start screen's recipes (own, added, group), without drafts and without recipes that break the member's food rules as written (R12). Each card reads "2 on offer, €0.80 off": how many main ingredients are on offer and the euros off, most euros off first, no percentages, no store names (R13).
+- A recipe opened from the page (`?from=offers`) shows an "On offer" ("Acties") block above its ingredients: per ingredient the store and product name, the price, "normally €…", the deal ("2 for €3.50", "with Lidl Plus") and the last day (R14). Opened from anywhere else, the recipe has no block. Back returns to the offers page.
+- Every place with offer data links "Offers from PrijsProfeet" ("Aanbiedingen via PrijsProfeet") and says to check the price in the store (R15). The page has a text for no offers, for data that cannot be shown now, and the offline gate (R16).
+- Prices read €2.10 in English and € 2,10 in Dutch, also in the browser without .NET culture data (R17); see [Languages](languages.md#formats-without-net-culture-data).
+
+---
+
+## Details
+
+### The fetch (R1, R2, R5)
+
+`OffersFetchService` runs twice a day, around 06:00 and 18:00 Europe/Amsterdam over `TimeProvider`, with 2.1 s between requests (under the source's 30 a minute). A failed run retries the failed chains once after 30 minutes. A chain counts as fetched only when all its pages came in, every row is of that chain, and the answer does not say the filter was ignored; otherwise the chain keeps its older offers. One error is logged per outage (a chain whose offers are 24 hours old or more), and the down flag lives in the snapshot file so a restart does not log the same outage again; single failed tries are warnings, without text from the source.
+
+### Matching and prices (R7, R8, R9, R13)
+
+`OfferMatcher` matches an offer to an ingredient only when the Dutch product name says nothing beside the brand and a fixed list of neutral words (size, "biologisch", "vers"), and the store's category fits the ingredient's section; an ingredient without a section never matches. Only offers with a lower price than their normal price count; a lower loyalty price counts with its program named (R8). Only main ingredients count (R9): no staple, no section of herbs and sauces, baking, snacks, spreads, drinks or "other", no line in tablespoons, teaspoons or pinches or without an amount, and no line known to weigh under 50 g.
+
+Per ingredient, the offer that costs least for the packs the recipe needs counts, over all the member's stores. Euros off = packs × (normal price − offer price). Packs: the recipe's amount divided by the pack, rounded up, pieces turned into grams with the catalogue's weight per piece; one pack when the units cannot be compared. A deal such as "2 for €3.50" counts at the price per piece.
+
+### Freshness (R4)
+
+An offer shows only while its dates include today (Amsterdam) and its chain was fetched less than 24 hours ago (`OfferFreshness`).
+
+## Data
+
+- `Users.StoreChains`: the member's chains as flags, added by the migration `AddStoreChains` with default 0, and cleared when the member leaves.
+- The matched offers: in memory (`OfferSnapshot`) and in one JSON file `offers.json` in the offers folder, written to a temporary name and moved into place. The folder is the `Offers:Folder` setting, else `offers` next to the database file. A restart reads the file and fetches nothing (R3). Nothing goes in the database or the backup.
+- The logos: one file per chain in the same folder (`LogoFiles`), fetched once from Wikimedia Commons at most one a minute, and kept only when its SHA-256 matches the hash in the code; a file that does not match is refused and the chain's name shows (R22).
+
+### The API
+
+`GET /api/v1/offers`, `GET` and `PUT /api/v1/offers/stores`, `GET /api/v1/offers/logos/{key}`, `GET /api/v1/recipes/{id}/offers`. Every route needs a signed-in member and answers 404 while the feature is off. No route says who the caller is, and no log line holds a product name or a price from the source.
+
+### The switch and the source's terms
+
+`Offers:Enabled` is false by default in code and true in `appsettings.Development.json` and `appsettings.Production.json`; while it is off, nothing is fetched and every route answers 404 (R6). The client learns this from a 404 of the offers calls (`OffersState`). PrijsProfeet's terms ask for a credit link on every screen with the data, no price older than 24 hours, and no offer data in the public repo; the test data is made up. The logos are trademarks of the stores: RSipe has no ties with them, and the pick screen says so.

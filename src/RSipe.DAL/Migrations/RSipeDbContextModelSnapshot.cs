@@ -1435,6 +1435,9 @@ namespace RSipe.DAL.Migrations
                     b.Property<int>("ShoppingDays")
                         .HasColumnType("INTEGER");
 
+                    b.Property<int>("StoreChains")
+                        .HasColumnType("INTEGER");
+
                     b.HasKey("Id");
 
                     b.HasIndex("Email")

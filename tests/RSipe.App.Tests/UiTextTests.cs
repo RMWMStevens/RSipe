@@ -149,7 +149,7 @@ public sealed class UiTextTests
     {
         HashSet<string> status =
         [
-            "Importing", "ImportReading", "JobReadingOne", "JobReadingMany", "Loading", "LoadingRecipe", "LoadingRecipes", "Searching", "LoadingWeek", "ScanPreparing", "ProductLoading", "UpdateBarUpdating",
+            "Importing", "ImportReading", "JobReadingOne", "JobReadingMany", "Loading", "LoadingRecipe", "LoadingRecipes", "Searching", "LoadingWeek", "LoadingOffers", "ScanPreparing", "ProductLoading", "UpdateBarUpdating",
         ];
         var client = Path.Combine(Repository.Root(), "src", "RSipe.Client");
         var files = Directory.EnumerateFiles(client, "*.resx", SearchOption.AllDirectories).ToList();
