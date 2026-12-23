@@ -36,7 +36,7 @@ COMMIT_EMAIL = "41898282+github-actions[bot]@users.noreply.github.com"
 IMAGE_RE = re.compile(r"!\[([^\]]*)\]\(\s*(<[^>]*>|[^)\s]+)(\s+[^)]*)?\)")
 LINK_RE = re.compile(r"\[((?:[^\[\]]|\[[^\]]*\])*)\]\(\s*(<[^>]*>|[^)\s]+)(\s+[^)]*)?\)")
 HEADING_RE = re.compile(r"^#\s+(.+?)\s*#*\s*$")
-FENCE_RE = re.compile(r"^\s*(`{3,}|~{3,})")
+FENCE_RE = re.compile(r"^\s*(`{3,}|~{3,})(.*)$")
 SCHEME_RE = re.compile(r"^[a-zA-Z][a-zA-Z0-9+.-]*:")
 
 
@@ -103,8 +103,16 @@ def rewrite_links(text, source_rel, name_by_path, slug):
     for line in text.splitlines(keepends=True):
         match = FENCE_RE.match(line)
         if fence is not None:
-            # Close only on the same character, at least as long as the opening fence.
-            if match and match.group(1)[0] == fence[0] and len(match.group(1)) >= len(fence):
+            # Close only on the same character, at least as long as the opening fence,
+            # with nothing but spaces or tabs after it: a fence line with an info
+            # string inside an open fence is content, not a closer (CommonMark 0.31.2,
+            # section 4.5).
+            if (
+                match
+                and match.group(1)[0] == fence[0]
+                and len(match.group(1)) >= len(fence)
+                and not match.group(2).strip(" \t\r\n")
+            ):
                 fence = None
             out.append(line)
             continue

@@ -213,6 +213,24 @@ class LinkTests(unittest.TestCase):
             pages = wiki.generate(repo, SLUG)
             self.assertIn("[keep](docs/README.md)", pages["Home.md"])
 
+    def test_a_tagged_fence_line_inside_a_fence_does_not_close_it(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            repo = Path(tmp)
+            make_repo(repo, {
+                "README.md": (
+                    "# Example\n\n"
+                    "```markdown\n"
+                    "```python\n"
+                    "x = 1\n"
+                    "```\n"
+                    "[real link](docs/other.md)\n"
+                ),
+                "docs/other.md": "# Other\n",
+            })
+            pages = wiki.generate(repo, SLUG)
+            # The tagged line is content; the bare fence closes, so the link is real.
+            self.assertIn("[real link](other)", pages["Home.md"])
+
 
 class PageContentTests(unittest.TestCase):
     def test_home_says_where_the_pages_come_from(self):
