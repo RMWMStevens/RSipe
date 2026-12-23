@@ -467,7 +467,7 @@ public sealed partial class ThemeTests(AppFactory factory) : IClassFixture<AppFa
     [GeneratedRegex(@"/\*.*?\*/", RegexOptions.Singleline)]
     private static partial Regex Comment();
 
-    [GeneratedRegex(@"\.app-title,\s*\.app-title:hover\s*\{(?<body>[^}]*)\}", RegexOptions.CultureInvariant)]
+    [GeneratedRegex(@"\.app-title,\s*\.app-title:hover\s*\{(?<body>[^}]*)\}")]
     private static partial Regex AppTitleRule();
 
     [GeneratedRegex(@"(?m)^(?<selector>:root[^{]*?)\s*\{(?<body>[^}]*)\}")]
