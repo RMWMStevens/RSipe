@@ -30,7 +30,7 @@
                         @(" ")<span class="badge-draft">@Text["NotSentYet"]</span>
                     }
                 </span>
-                @if (Meta(recipe) is { Length: > 0 } meta)
+                @if (RecipeText.CardMeta(Text, recipe) is { Length: > 0 } meta)
                 {
                     <span class="recipe-card-meta">@if (recipe.ReadyInMinutes is not null) { @ClockIcon }@meta</span>
                 }
@@ -72,24 +72,4 @@
     /// <summary>True on the Find page: a recipe opened from a card goes Back to Find, not to the start screen.</summary>
     [Parameter]
     public bool FromFind { get; set; }
-
-    // The time (after its clock icon), the types, and the author of another member's recipe. Your own recipes and drafts have no name.
-    private string Meta(RecipeSummary recipe)
-    {
-        var parts = new List<string>(3);
-        if (recipe.ReadyInMinutes is { } minutes)
-        {
-            parts.Add(RecipeText.Minutes(Text, minutes));
-        }
-        if (recipe.Types != RecipeTypes.None)
-        {
-            parts.Add(RecipeText.Types(Text, recipe.Types));
-        }
-        if (!recipe.IsMine)
-        {
-            parts.Add(RecipeText.Author(Text, recipe.AuthorName));
-        }
-
-        return string.Join(" · ", parts);
-    }
 }

@@ -1,50 +1,62 @@
+@using RSipe.Lib.Photos
 @using RSipe.Lib.Week
 @inject IStringLocalizer<Strings> Text
 @inject IStringLocalizer<WeekStrings> Words
 
-@* One meal on one day of the week page. On its cooking day it has an Edit button, which opens the meal form in a sheet, the
-   freeze note for a long meal, and the freshness warning for an ingredient that would be old by then. On the days it
-   covers it says where it is eaten from: the fridge or the freezer. *@
+@* One meal in a day card of the week page, with the recipe's small photo or a pot. On its cooking day it has a pencil button,
+   which opens the meal form in a sheet, the freeze note for a long meal, and the freshness warning for an ingredient that
+   would be old by then. On the days it covers it says where it is eaten from: the fridge or the freezer. *@
 
 @{
     var meal = Entry.Meal;
-    IReadOnlyList<FreshWarning> fresh = Entry.Kind == WeekEntryKind.Cooked ? WeekFresh.ForMeal(meal, FreshLines(), Shopped, Today, WeekFrom) : [];
+    var cooked = Entry.Kind == WeekEntryKind.Cooked;
+    IReadOnlyList<FreshWarning> fresh = cooked ? WeekFresh.ForMeal(meal, FreshLines(), Shopped, Today, WeekFrom) : [];
 }
-<li class="week-entry">
-    @if (Entry.Kind == WeekEntryKind.Cooked)
+<li class="day-row @(cooked ? "week-meal" : null)">
+    @* As on a recipe card: the box photo of a product recipe, else the dish photo. *@
+    @if ((Recipe?.BoxPhoto ?? Recipe?.DishPhoto)?.Name is { } photo)
     {
-        <div class="week-meal">
-            <span class="week-meal-text">
-                @RecipeName(meal)
-                <span class="note">@WeekText.Amount(Words, Text, meal, Recipe)@(meal.Days > 1 ? " · " + WeekText.Days(Words, meal.Days) : "")</span>
-            </span>
-            @* A meal moved to another day is drawn there anew: its Edit button there takes the focus, else the page's title. *@
-            <button type="button" id="meal-edit-@meal.Id" class="button button-outline" data-focus-next="#meal-edit-@meal.Id, h1" aria-haspopup="dialog" aria-label="@Words["EditMeal", Recipe?.Name ?? Words["NotAvailable"]]" @ref="_editButton" @onclick="() => _editing = true">@Text["Edit"]</button>
-        </div>
-        @if (meal.Days > WeekFreeze.FridgeDays)
+        <img class="day-photo" src="@PhotoPaths.Image(meal.RecipeId, photo, small: true)" width="64" height="64" alt="" loading="lazy" decoding="async" />
+    }
+    else
+    {
+        <span class="day-photo no-photo" aria-hidden="true">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M5 10h14v7a3 3 0 0 1-3 3H8a3 3 0 0 1-3-3zM3 12h2M19 12h2M9 6.5c0-1.5 1-1.5 1-3M14 6.5c0-1.5 1-1.5 1-3" /></svg>
+        </span>
+    }
+    <div class="day-text">
+        @RecipeName(meal)
+        @if (cooked)
         {
-            <p class="week-freeze">@WeekText.FreezeNote(Words, meal, Recipe)</p>
+            <span class="note">@WeekText.Amount(Words, Text, meal, Recipe)@(meal.Days > 1 ? " · " + WeekText.Days(Words, meal.Days) : "")</span>
+            @if (meal.Days > WeekFreeze.FridgeDays)
+            {
+                <p class="week-freeze">@WeekText.FreezeNote(Words, meal, Recipe)</p>
+            }
+            @if (fresh.Count > 0)
+            {
+                <p class="week-fresh">
+                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9" /><path d="M12 7v5l3 2" /></svg>
+                    @WeekText.FreshNote(Words, fresh)
+                </p>
+            }
         }
-        @if (fresh.Count > 0)
+        else
         {
-            <p class="week-fresh">
-                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9" /><path d="M12 7v5l3 2" /></svg>
-                @WeekText.FreshNote(Words, fresh)
-            </p>
+            <span class="note">@Words[Entry.Kind == WeekEntryKind.Leftover ? "LeftoversCooked" : "FreezerCooked", WeekText.Weekday(meal.Day)]</span>
         }
+    </div>
+    @if (cooked)
+    {
+        @* A meal moved to another day is drawn there anew: its pencil there takes the focus, else the page's title. *@
+        <button type="button" id="meal-edit-@meal.Id" class="round-button" data-focus-next="#meal-edit-@meal.Id, h1" aria-haspopup="dialog" aria-label="@Words["EditMeal", Recipe?.Name ?? Words["NotAvailable"]]" @ref="_editButton" @onclick="() => _editing = true">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16v4z" /></svg>
+        </button>
 
         @if (_editing)
         {
             <WeekMealForm Recipe="Recipe" Meal="meal" Today="Today" OnSaved="SavedAsync" OnCancel="Close" OnRemoved="OnRemoved" />
         }
-    }
-    else
-    {
-        <span class="week-meal-text">
-            <span class="week-where">@Words[Entry.Kind == WeekEntryKind.Leftover ? "Leftovers" : "FromFreezer"]</span>
-            @RecipeName(meal)
-            <span class="note">@Words["CookedOn", WeekText.Weekday(meal.Day)]</span>
-        </span>
     }
 </li>
 
@@ -79,9 +91,9 @@
     [Parameter]
     public EventCallback<WeekMeal> OnChanged { get; set; }
 
-    // Raised after the meal is deleted: the row is gone with the next read, so the page moves the focus.
+    // Raised with the meal after it is deleted: the row is gone with the next read, so the page moves the focus.
     [Parameter]
-    public EventCallback OnRemoved { get; set; }
+    public EventCallback<WeekMeal> OnRemoved { get; set; }
 
     private RenderFragment RecipeName(WeekMeal meal) => builder =>
     {

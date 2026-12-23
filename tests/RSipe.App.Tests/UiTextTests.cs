@@ -311,7 +311,6 @@ public sealed class UiTextTests
         { "Pages/Editor/EditIngredients.razor", "@onclick=\"KeepLine\"" },
         { "Pages/SwapsPage.razor", "@onclick=\"() => KeepSwap(swap)\"" },
         { "Components/IngredientAdminRow.razor", "@ref=\"_closeRemove\"" },
-        { "Components/WeekMealForm.razor", "@onclick=\"CloseRemove\"" },
         { "Components/RecipeNoteSection.razor", "@onclick=\"KeepIt\"" },
         { "Pages/GroupPage.razor", "@onclick=\"CloseDelete\"" },
         { "Pages/GroupPage.razor", "@onclick=\"CloseLeave\"" },

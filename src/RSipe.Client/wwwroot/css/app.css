@@ -469,6 +469,7 @@ button,
 .share-switch,
 .swatch,
 .set-switch,
+.day-choice,
 .tab {
     --press-control: 1;
     -webkit-user-select: none;

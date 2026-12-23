@@ -34,6 +34,25 @@ public sealed class WeekApi(HttpClient http, ILogger<WeekApi> logger, ApiStatus 
 
     public Task<ApiResult<bool>> DeleteAsync(int id) => SendAsync<bool>(() => http.DeleteAsync(WeekPaths.Meal(id)), null);
 
+    /// <summary>Raised with the removed meal once <see cref="RestoreAsync"/> has put it back, so an open week page reads again.</summary>
+    public event Action<WeekMeal>? Restored;
+
+    /// <summary>
+    /// Undo of a removed meal: plans it again. Ok also when the plan has the recipe on that day already. Every other outcome
+    /// is the one of <see cref="CreateAsync"/>.
+    /// </summary>
+    public async Task<ApiOutcome> RestoreAsync(WeekMeal meal)
+    {
+        var result = await CreateAsync(new WeekMealRequest(meal.GroupId, meal.RecipeId, meal.Day, meal.Days, meal.People, meal.Servings, meal.FrozenIngredientIds));
+        if (result.Outcome == ApiOutcome.Ok || result is { Outcome: ApiOutcome.Conflict, Value: not null })
+        {
+            Restored?.Invoke(meal);
+            return ApiOutcome.Ok;
+        }
+
+        return result.Outcome;
+    }
+
     /// <summary>The shopping days of a group's plan, or of the member's own with a null <paramref name="groupId"/>.</summary>
     public Task<ApiResult<WeekShoppingDays>> ShoppingDaysAsync(int? groupId) =>
         SendAsync(() => http.GetAsync(WeekPaths.ShoppingDaysOf(groupId)), RSipeJsonContext.Default.WeekShoppingDays);
