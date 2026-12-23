@@ -19,7 +19,7 @@
     {
         @* The limit of versions can drop one that is still linked: the recipe itself may well be there. *@
         <EmptyState MessageIsTitle="true" Icon="@EmptyState.SearchIcon" Message="@Text["HistoryVersionGone"]">
-            <a class="button button-primary" href="recipes/@Id/history">@Text["History"]</a>
+            <a class="button button-primary" href="recipes/@Id/history" @onclick='() => Navigation.BackOrTo($"recipes/{Id}/history")' @onclick:preventDefault>@Text["History"]</a>
         </EmptyState>
     }
     else if (_version is null)

@@ -1,4 +1,3 @@
-using Microsoft.AspNetCore.Components;
 using RSipe.App.Tests.Support;
 using RSipe.Client.Components;
 using RSipe.Client.Services;
@@ -110,7 +109,7 @@ public sealed class RecipeHistoryClientTests
         var moves = new List<string>();
         var previous = first;
 
-        await new FakeNavigation(moves).LeaveVersionAsync(3, () => previous, () => moves.Add("back"), delta =>
+        await new FakeNavigation(moves, "recipes/3/history/1").LeaveVersionAsync(3, () => previous, () => moves.Add("back"), delta =>
         {
             moves.Add($"go {delta}");
             previous = second;
@@ -118,19 +117,5 @@ public sealed class RecipeHistoryClientTests
         });
 
         Assert.Equal(expected, moves);
-    }
-
-    private sealed class FakeNavigation : NavigationManager
-    {
-        private readonly List<string> _moves;
-
-        public FakeNavigation(List<string> moves)
-        {
-            _moves = moves;
-            Initialize("http://localhost/app/", "http://localhost/app/recipes/3/history/1");
-        }
-
-        protected override void NavigateToCore(string uri, NavigationOptions options) =>
-            _moves.Add($"{(options.ReplaceHistoryEntry ? "replace" : "push")} {uri}");
     }
 }

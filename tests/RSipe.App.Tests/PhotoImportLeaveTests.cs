@@ -1,4 +1,4 @@
-using Microsoft.AspNetCore.Components;
+using RSipe.App.Tests.Support;
 using RSipe.Client.Services;
 
 namespace RSipe.App.Tests;
@@ -20,7 +20,7 @@ public sealed class PhotoImportLeaveTests
     public async Task LeavePhotoImport_GivenTheEntryBefore_LeavesNoEmptyNewRecipePageBehind(string? previous, params string[] expected)
     {
         var moves = new List<string>();
-        var navigation = new FakeNavigation(moves);
+        var navigation = new FakeNavigation(moves, "recipes/import");
 
         await navigation.LeavePhotoImportAsync(previous, () => moves.Add("back"), delta =>
         {
@@ -29,19 +29,5 @@ public sealed class PhotoImportLeaveTests
         });
 
         Assert.Equal(expected, moves);
-    }
-
-    private sealed class FakeNavigation : NavigationManager
-    {
-        private readonly List<string> _moves;
-
-        public FakeNavigation(List<string> moves)
-        {
-            _moves = moves;
-            Initialize("http://localhost/app/", "http://localhost/app/recipes/import");
-        }
-
-        protected override void NavigateToCore(string uri, NavigationOptions options) =>
-            _moves.Add($"{(options.ReplaceHistoryEntry ? "replace" : "push")} {uri}");
     }
 }

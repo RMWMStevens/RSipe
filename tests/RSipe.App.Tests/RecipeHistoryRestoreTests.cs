@@ -121,10 +121,10 @@ public sealed class RecipeHistoryRestoreTests : RecipeHistoryApiBase
     public async Task Restore_WithAnIngredientTheAdminReplaced_TakesTheReplacement()
     {
         var admin = _app.ClientWithSession(await _app.SignInAsync(AppFactory.AdminEmail));
-        var typo = await _app.AddIngredientAsync(null, "lovaje");
+        var typo = await _app.AddIngredientAsync(null, "lovaje", pluralEn: "lovajes");
         var lovage = await _app.AddIngredientAsync("lavas", "lovage", verified: true);
         var line = new RecipeIngredientSave(1m, Unit.Piece, null, "lovaje", "en", null, null, false);
-        var first = Satay() with { Ingredients = [line], Steps = [new RecipeStep("Add the lovaje.", null, false)] };
+        var first = Satay() with { Ingredients = [line], Steps = [new RecipeStep("Add the lovajes.", null, false)] };
         var recipe = await CreateAsync(_mia, first);
         NextRound();
         await SaveAsync(recipe.Id, first with { Name = "Soup" });
@@ -140,6 +140,7 @@ public sealed class RecipeHistoryRestoreTests : RecipeHistoryApiBase
         var restored = await RestoreAsync(recipe.Id, version.Id);
 
         Assert.Equal(lovage, Assert.Single(restored.Ingredients).Ingredient.Id);
+        Assert.Equal("Add the lovage.", Assert.Single(restored.Steps).Text);
     }
 
     [Fact]

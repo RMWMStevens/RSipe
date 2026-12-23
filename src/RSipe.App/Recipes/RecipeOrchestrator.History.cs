@@ -1,5 +1,6 @@
 using System.Text.Json;
 using Microsoft.EntityFrameworkCore;
+using RSipe.App.Ingredients;
 using RSipe.DAL.Entities;
 using RSipe.Lib.Recipes;
 
@@ -25,7 +26,7 @@ public sealed partial class RecipeOrchestrator
             .OrderByDescending(revision => revision.Id)
             .ToListAsync(cancellationToken);
         var now = RecipeMapping.ToSave(recipe!);
-        var saves = await WithReplacementsAsync([.. revisions.Select(revision => Read(revision).Recipe)], recipe!, me, cancellationToken);
+        var saves = await WithReplacementsAsync([.. revisions.Select(Read)], recipe!.Language, me, cancellationToken);
         return (RecipeOutcome.Ok, new RecipeRevisionList(
             recipe!.Name,
             [.. revisions.Zip(saves, (revision, save) => new RecipeRevisionSummary(revision.Id, Utc(revision.SavedAt), RecipeDiff.Of(save, now)))]));
@@ -42,7 +43,7 @@ public sealed partial class RecipeOrchestrator
             return (RecipeOutcome.NotFound, null);
 
         var data = Read(revision);
-        var compared = await WithReplacementsAsync([data.Recipe], recipe!, me, cancellationToken);
+        var compared = await WithReplacementsAsync([data], recipe!.Language, me, cancellationToken);
         return (RecipeOutcome.Ok, new RecipeRevisionDetails(
             Utc(revision.SavedAt), recipe!.Version, AsItWas(recipe, data, me), RecipeDiff.Of(compared[0], RecipeMapping.ToSave(recipe))));
     }
@@ -65,49 +66,59 @@ public sealed partial class RecipeOrchestrator
         if (version != recipe!.Version)
             return RecipeResult.Of(RecipeOutcome.Stale);
 
-        var save = await RestorableAsync(Read(revision), me, cancellationToken);
+        var save = await RestorableAsync(Read(revision), recipe.Language, me, cancellationToken);
         return await WriteAsync(recipe, save with { Version = recipe.Version }, me, admin, keepNow: true, transaction, cancellationToken);
     }
 
-    // The versions' saves with what the admin replaced since written as a restore would write it (the replacement's id, and
-    // its word in the steps), so a replacement alone is no difference. The stored recipe was rewritten the same way.
+    // The versions' saves with each ingredient the admin replaced written as the remove writes the stored recipe: the
+    // replacement's id, and its words in the steps, plurals too. So a replacement alone is no difference, and a restore
+    // writes the new words. The old words come from the version's own names: a replaced ingredient is gone from the catalogue.
     private async Task<IReadOnlyList<RecipeSave>> WithReplacementsAsync(
-        IReadOnlyList<RecipeSave> saves, Recipe recipe, int me, CancellationToken cancellationToken)
+        IReadOnlyList<RecipeRevisionData> versions, string? language, int me, CancellationToken cancellationToken)
     {
-        var ids = saves.SelectMany(LinesOf).Select(line => line.IngredientId).OfType<int>().Distinct().ToArray();
+        var ids = versions.SelectMany(version => LinesOf(version.Recipe)).Select(line => line.IngredientId).OfType<int>().Distinct().ToArray();
         var removed = await database.RemovedIngredients.AsNoTracking()
             .Where(row => row.ReplacedById != null && ids.Contains(row.OldId))
+            .OrderBy(row => row.Id)
             .ToListAsync(cancellationToken);
-        if (removed.Count == 0)
-            return saves;
-
         var targetIds = removed.Select(row => row.ReplacedById!.Value).Distinct().ToArray();
-        var targets = await VisibleIngredients(me).Where(ingredient => targetIds.Contains(ingredient.Id))
-            .ToDictionaryAsync(ingredient => ingredient.Id, cancellationToken);
-        var others = recipe.Ingredients.Select(line => line.Ingredient).Concat(targets.Values).ToList();
-        return [.. saves.Select(Replaced)];
+        var targets = removed.Count == 0
+            ? []
+            : await VisibleIngredients(me).Where(ingredient => targetIds.Contains(ingredient.Id))
+                .ToDictionaryAsync(ingredient => ingredient.Id, cancellationToken);
+        return [.. versions.Select(Replaced)];
 
-        RecipeSave Replaced(RecipeSave save)
+        RecipeSave Replaced(RecipeRevisionData version)
         {
-            var used = LinesOf(save).Select(line => line.IngredientId).OfType<int>().ToHashSet();
-            var replaced = new Dictionary<int, int>();
-            var swaps = new List<WordSwap>();
-            foreach (var row in removed.Where(row => used.Contains(row.OldId)))
+            var save = version.Recipe;
+            var ingredients = version.Names.ToDictionary(name => name.Id, IngredientOf);
+            foreach (var row in removed)
             {
-                if (!targets.TryGetValue(row.ReplacedById!.Value, out var target))
+                if (!targets.TryGetValue(row.ReplacedById!.Value, out var target) || !ingredients.Remove(row.OldId, out var old))
                     continue;
 
-                replaced[row.OldId] = target.Id;
-                var to = RecipeMapping.NameIn(target, save.Language ?? recipe.Language);
-                swaps.AddRange(new[] { row.NameNlNormalized, row.NameEnNormalized }.OfType<string>().Select(name => new WordSwap(name, to)));
+                var own = save.Language ?? language;
+                var swaps = IngredientAdminOrchestrator.ReplaceSwaps(old, target).OrderBy(swap => swap.Language == own ? 0 : 1).ToList();
+                var renamed = WithLines(save, line => line.IngredientId == row.OldId ? line with { IngredientId = target.Id } : line);
+                save = RemovedWords.Rewrite(renamed, swaps, ingredients.Values);
+                ingredients[target.Id] = target;
             }
 
-            RecipeIngredientSave Line(RecipeIngredientSave line) =>
-                line.IngredientId is { } id && replaced.TryGetValue(id, out var to) ? line with { IngredientId = to } : line;
-
-            return replaced.Count == 0 ? save : RemovedWords.Rewrite(WithLines(save, Line), swaps, others);
+            return save;
         }
     }
+
+    private static Ingredient IngredientOf(IngredientName name) => new()
+    {
+        Id = name.Id,
+        NameNl = name.NameNl,
+        PluralNl = name.PluralNl,
+        NameEn = name.NameEn,
+        PluralEn = name.PluralEn,
+        Diet = name.Diet,
+        Allergens = name.Allergens,
+        ShortNames = name.ShortNames,
+    };
 
     // Every ingredient line of a save: the recipe's own and those its variations change to.
     private static IEnumerable<RecipeIngredientSave> LinesOf(RecipeSave save) =>
@@ -151,18 +162,13 @@ public sealed partial class RecipeOrchestrator
         });
     }
 
-    // The save that puts a version back. An ingredient the caller can't pick (hidden, as no recipe uses it, or gone)
-    // goes by the name the version kept. One the admin replaced keeps its id: the save maps it to the replacement.
-    private async Task<RecipeSave> RestorableAsync(RecipeRevisionData data, int me, CancellationToken cancellationToken)
+    // The save that puts a version back. One the admin replaced is the replacement. An ingredient the caller can't pick
+    // (hidden, as no recipe uses it, or gone without a replacement) goes by the name the version kept.
+    private async Task<RecipeSave> RestorableAsync(RecipeRevisionData data, string? language, int me, CancellationToken cancellationToken)
     {
-        var save = data.Recipe;
+        var save = (await WithReplacementsAsync([data], language, me, cancellationToken))[0];
         var ids = LinesOf(save).Select(line => line.IngredientId).OfType<int>().Distinct().ToArray();
-        var visible = VisibleIngredients(me);
-        var findable = await visible.Where(ingredient => ids.Contains(ingredient.Id)).Select(ingredient => ingredient.Id).ToListAsync(cancellationToken);
-        findable.AddRange(await database.RemovedIngredients
-            .Where(removed => ids.Contains(removed.OldId) && visible.Any(ingredient => ingredient.Id == removed.ReplacedById))
-            .Select(removed => removed.OldId)
-            .ToListAsync(cancellationToken));
+        var findable = await VisibleIngredients(me).Where(ingredient => ids.Contains(ingredient.Id)).Select(ingredient => ingredient.Id).ToListAsync(cancellationToken);
 
         var names = data.Names.ToDictionary(name => name.Id);
         RecipeIngredientSave Line(RecipeIngredientSave line)
@@ -187,17 +193,7 @@ public sealed partial class RecipeOrchestrator
     // The version as a recipe to read: the stored save copied onto a throwaway recipe, with the ingredients as the version named them.
     private static RecipeDetails AsItWas(Recipe stored, RecipeRevisionData data, int me)
     {
-        var ingredients = data.Names.ToDictionary(name => name.Id, name => new Ingredient
-        {
-            Id = name.Id,
-            NameNl = name.NameNl,
-            PluralNl = name.PluralNl,
-            NameEn = name.NameEn,
-            PluralEn = name.PluralEn,
-            Diet = name.Diet,
-            Allergens = name.Allergens,
-            ShortNames = name.ShortNames,
-        });
+        var ingredients = data.Names.ToDictionary(name => name.Id, IngredientOf);
         RecipeIngredient Line(RecipeIngredientSave line, int position) => new()
         {
             Position = position,
