@@ -317,14 +317,7 @@ public sealed class RecipeCopiesTests : RecipeCopiesBase
 
         _account.SignedIn(new Me(7, "Ann", "ann@example.com", UserRole.Member));
         Assert.NotNull(await _store.GetAsync(1));
-        var calls = _backend.Calls;
         _account.SignedIn(new Me(8, "Bas", "bas@example.com", UserRole.Member));
-
-        // The clear runs in the background; wait for its backend call before reading the store.
-        for (var wait = 0; wait < 200 && _backend.Calls == calls; wait++)
-        {
-            await Task.Delay(10, TestContext.Current.CancellationToken);
-        }
 
         Assert.Null(await _store.GetAsync(1));
         Assert.Null(_copies.Remembered(1));
