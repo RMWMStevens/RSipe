@@ -250,19 +250,6 @@ public sealed class ImportClientTests
     }
 
     [Fact]
-    public async Task Text_OKWithARecipe_IsTheRecipeOfAServerThatStillReadsDuringTheCall()
-    {
-        var recipe = new ImportedRecipe("Soup", null, null, null, null, null, [], ["Boil."]);
-        var body = JsonSerializer.Serialize(new AiImportAnswer(recipe, null), RSipeJsonContext.Default.AiImportAnswer);
-
-        var reading = await ApiAnswering(HttpStatusCode.OK, body).TextAsync("2 eggs", null);
-
-        Assert.Null(reading.JobId);
-        Assert.Equal(ApiOutcome.Ok, reading.Answer!.Outcome);
-        Assert.Equal("Soup", reading.Answer.Value!.Recipe!.Name);
-    }
-
-    [Fact]
     public async Task Text_TooMany_IsTooMany()
     {
         var reading = await ApiAnswering(HttpStatusCode.TooManyRequests, "").TextAsync("2 eggs", null);
@@ -298,7 +285,6 @@ public sealed class ImportClientTests
 
         Assert.Null(reading.JobId);
         Assert.Equal(ApiOutcome.Unavailable, reading.Answer!.Outcome);
-        Assert.Equal(TextImportRouting.Decision.ReadOnDeviceWithNotice, TextImportRouting.Decide(reading.Answer));
     }
 
     private static string AiBody(AiImportAnswer answer) => JsonSerializer.Serialize(answer, RSipeJsonContext.Default.AiImportAnswer);
@@ -418,51 +404,8 @@ public sealed class ImportClientTests
         }
     }
 
-    private static ApiResult<AiImportAnswer> AiAnswer(ApiOutcome outcome, AiImportReason? reason = null, ImportedRecipe? recipe = null) =>
-        new(outcome, new AiImportAnswer(recipe, reason), []);
-
-    [Fact]
-    public void Decide_AnAiRecipe_UsesIt()
-    {
-        var recipe = new ImportedRecipe("Soup", null, null, null, null, null, [], ["Boil."]);
-
-        Assert.Equal(TextImportRouting.Decision.UseAiRecipe, TextImportRouting.Decide(AiAnswer(ApiOutcome.Ok, recipe: recipe)));
-    }
-
     [Theory]
-    [InlineData(AiImportReason.Paused)]
-    [InlineData(AiImportReason.Busy)]
-    [InlineData(AiImportReason.Failed)]
-    public void Decide_TheAiWasNotAvailable_ReadsOnDeviceWithANotice(AiImportReason reason)
-    {
-        Assert.Equal(TextImportRouting.Decision.ReadOnDeviceWithNotice, TextImportRouting.Decide(AiAnswer(ApiOutcome.Invalid, reason)));
-    }
-
-    [Fact]
-    public void Decide_OverTheDailyLimit_ReadsOnDeviceWithANotice()
-    {
-        Assert.Equal(TextImportRouting.Decision.ReadOnDeviceWithNotice, TextImportRouting.Decide(AiAnswer(ApiOutcome.TooMany)));
-    }
-
-    [Fact]
-    public void Decide_AnAnswerThatDidNotArrive_ReadsOnDeviceWithANotice()
-    {
-        Assert.Equal(TextImportRouting.Decision.ReadOnDeviceWithNotice, TextImportRouting.Decide(AiAnswer(ApiOutcome.Failed)));
-    }
-
-    [Fact]
-    public void Decide_NoAiSetUp_ReadsOnDeviceWithoutANotice()
-    {
-        Assert.Equal(TextImportRouting.Decision.ReadOnDevice, TextImportRouting.Decide(AiAnswer(ApiOutcome.Invalid, AiImportReason.NotSetUp)));
-    }
-
-    [Fact]
-    public void Decide_NoRecipe_IsAnError()
-    {
-        Assert.Equal(TextImportRouting.Decision.NoRecipe, TextImportRouting.Decide(AiAnswer(ApiOutcome.Invalid, AiImportReason.NoRecipe)));
-    }
-
-    [Theory]
+    [InlineData(null, true)]
     [InlineData(AiImportReason.NotSetUp, false)]
     [InlineData(AiImportReason.Paused, true)]
     [InlineData(AiImportReason.Busy, true)]
@@ -470,7 +413,7 @@ public sealed class ImportClientTests
     [InlineData(AiImportReason.NoRecipe, true)]
     [InlineData(AiImportReason.TimedOut, true)]
     [InlineData(AiImportReason.Stopped, true)]
-    public void SaysAiNotAvailable_NotSetUpIsTheOnlyReasonWithoutANotice(AiImportReason reason, bool expected)
+    public void SaysAiNotAvailable_NotSetUpIsTheOnlyReasonWithoutANotice(AiImportReason? reason, bool expected)
     {
         Assert.Equal(expected, TextImportRouting.SaysAiNotAvailable(reason));
     }

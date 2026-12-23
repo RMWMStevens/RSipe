@@ -42,7 +42,7 @@ public sealed class ImportApi(HttpClient http, ILogger<ImportApi> logger, ApiSta
     /// <summary>
     /// Asks the server to read pasted text with the AI, with the picked language (null for the automatic choice). The server starts
     /// a job that reads the text in the background (<see cref="ImportJobApi"/>): the answer is the job's id, or the refusal (Invalid
-    /// with the reason, SignedOut, TooMany), or the recipe of a server that still reads during the call. Without a connection it is
+    /// with the reason, SignedOut, TooMany). Without a connection it is
     /// Unavailable at once, with no call, so the text is read on the device.
     /// </summary>
     public async Task<TextReading> TextAsync(string text, string? language)

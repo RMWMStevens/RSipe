@@ -508,10 +508,12 @@ else
             return;
         }
 
-        var recipe = ReadAiText(text, started.Answer!);
+        var recipe = ReadText(text);
         if (recipe is null)
             return;
 
+        // The reason says whether the draft's banner says the AI was not available; NotSetUp gives no line.
+        _aiNotAvailable = TextImportRouting.SaysAiNotAvailable(started.Answer?.Value?.Reason);
         OpenDraft(recipe, catalogue.Value!, grams.Value!);
     }
 
@@ -524,30 +526,6 @@ else
             _error = Words["ErrNoRecipeInText"];
         }
         return _error is null ? recipe : null;
-    }
-
-    // The server started no job for the pasted text. When the AI is not available, the parser reads the text on the
-    // device, and the draft says so, except when no AI is set up at all. A server that still reads during the call
-    // answers with its recipe, which is used at once.
-    private ImportedRecipe? ReadAiText(string text, ApiResult<AiImportAnswer> result)
-    {
-        var decision = TextImportRouting.Decide(result);
-        if (decision == TextImportRouting.Decision.UseAiRecipe)
-            return result.Value!.Recipe;
-
-        if (decision == TextImportRouting.Decision.NoRecipe)
-        {
-            _error = Words["ErrNoRecipeInText"];
-            return null;
-        }
-
-        var parsed = ReadText(text);
-        if (parsed is not null && decision == TextImportRouting.Decision.ReadOnDeviceWithNotice)
-        {
-            _aiNotAvailable = true;
-        }
-
-        return parsed;
     }
 
     // The photos are read in the background, as a job, with the picked language. The member goes to Home, where the job is the first card of the list.
