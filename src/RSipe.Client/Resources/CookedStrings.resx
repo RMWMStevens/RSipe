@@ -36,6 +36,12 @@
   <data name="NotKept" xml:space="preserve">
     <value>{0} does not keep what they ate.</value>
   </data>
+  <data name="NotKeptYou" xml:space="preserve">
+    <value>You don't keep what you ate. You can turn it on in Food rules.</value>
+  </data>
+  <data name="NoneKeep" xml:space="preserve">
+    <value>No one here keeps what they ate.</value>
+  </data>
   <data name="KeptLine" xml:space="preserve">
     <value>Kept for 12 months, only to suggest what nobody has had in a while.</value>
   </data>

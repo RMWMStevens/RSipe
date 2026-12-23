@@ -74,11 +74,13 @@ public sealed class CookedMarkupTests
         // The day buttons show the day of the month, as the meal form does, not the count of days since year 1.
         Assert.Contains("<b aria-hidden=\"true\">@day.Day</b>", button, StringComparison.Ordinal);
         Assert.Contains("@Words[\"KeptLine\"]", button, StringComparison.Ordinal);
-        // A person whose switch is off is named, not offered as a box.
+        // A person whose switch is off is named, not offered as a box; the member reads a "you" text about themselves.
         Assert.Contains("@Words[\"NotKept\", person.Name]", button, StringComparison.Ordinal);
-        // Nobody ticked: Save is off and says why.
+        Assert.Contains("@Words[\"NotKeptYou\"]", button, StringComparison.Ordinal);
+        // Nobody ticked: Save is off and says why; when no one keeps what they ate, the reason says that instead.
         Assert.Contains("_ticked.Count == 0", button, StringComparison.Ordinal);
-        Assert.Contains("@Words[\"NoneTicked\"]", button, StringComparison.Ordinal);
+        Assert.Contains("Words[\"NoneTicked\"]", button, StringComparison.Ordinal);
+        Assert.Contains("Words[\"NoneKeep\"]", button, StringComparison.Ordinal);
         Assert.Contains("aria-describedby=\"@SaveOffNote\"", button, StringComparison.Ordinal);
     }
 

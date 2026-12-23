@@ -36,6 +36,12 @@
   <data name="NotKept" xml:space="preserve">
     <value>{0} bewaart niet wat diegene heeft gegeten.</value>
   </data>
+  <data name="NotKeptYou" xml:space="preserve">
+    <value>Jij bewaart niet wat je hebt gegeten. Je kunt het aanzetten bij Voedselregels.</value>
+  </data>
+  <data name="NoneKeep" xml:space="preserve">
+    <value>Niemand hier bewaart wat diegene heeft gegeten.</value>
+  </data>
   <data name="KeptLine" xml:space="preserve">
     <value>12 maanden bewaard, alleen om te suggereren wat niemand lang heeft gegeten.</value>
   </data>
