@@ -406,8 +406,7 @@ function imageOf(modules, { scale = 3, height = 90, quiet = 12 } = {}) {
 let zxingModule;
 async function realZxing() {
     if (!zxingModule) {
-        // The URL's href is already encoded; going through .pathname and pathToFileURL encodes it a second
-        // time, which breaks the import in a folder with a space in its name (the worktrees under "( local )").
+        // The href is already encoded. Encoding it again breaks the import in a folder with a space in its name.
         zxingModule = await import(new URL('es/reader/index.js', scannerFolder).href);
         await zxingModule.prepareZXingModule({
             overrides: { wasmBinary: fs.readFileSync(new URL('zxing_reader.wasm', scannerFolder)).buffer },

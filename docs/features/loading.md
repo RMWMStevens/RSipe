@@ -74,7 +74,7 @@ While an import runs, `ImportPage` shows `StirringPan`, the start screen's stirr
 
 ## The photo pick wait
 
-While the editor makes a picked photo ready (read, decode and shrink, in `js/photo.js`), the field shows a grey block in the photo's place: `.loading-shape`, with its fill and sweep, plus `.photo-busy`, 16:9 like the preview, the words "Getting the photo ready…" and a round stop button named "Stop". The words reach a screen reader from a `role="status"` region that is in the page before the pick; the visible words in the block are `aria-hidden`, so they are not read twice. Under reduce motion the sweep is off, as for every shape. While the page sends a photo of the saved recipe itself, "Sending the photo…" shows under the buttons of all three editor pages, in a status region. The save buttons stay off meanwhile, and a late answer is dropped. See [Photos](photos.md#while-a-picked-photo-is-made-ready).
+While the editor makes a picked photo ready (read, decode and shrink, in `js/photo.js`), the field shows a grey block in the photo's place: `.loading-shape`, with its fill and sweep, plus `.photo-busy`, 16:9 like the preview, the words "Getting the photo ready…" and a round stop button named "Stop". The words reach a screen reader from a `role="status"` region that is in the page before the pick; the visible words in the block are `aria-hidden`, so they are not read twice. Under reduce motion the sweep is off, as for every shape. What holds the buttons, what happens to a late answer and the "Sending the photo…" line are in [Photos](photos.md#while-a-picked-photo-is-made-ready).
 
 ## Checks
 
