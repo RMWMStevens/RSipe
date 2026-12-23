@@ -259,23 +259,23 @@ public sealed class SmtpMailSenderTests
     {
         using var cancel = CancellationTokenSource.CreateLinkedTokenSource(Token);
         var refusal = new SmtpCommandException(SmtpErrorCode.RecipientNotAccepted, SmtpStatusCode.MailboxUnavailable, $"550 {Address} is unknown");
-        var script = new Script { Addresses = [V4A], SendFault = refusal };
-        var (sender, _) = NewSender(script);
-        await cancel.CancelAsync();
+        // The caller cancels during the connect; the fakes go on, so the refusal still surfaces.
+        var script = new Script { Addresses = [V4A], SendFault = refusal, CancelOnConnect = cancel };
+        var (sender, logs) = NewSender(script);
 
         var exception = await Assert.ThrowsAsync<MailSendException>(() => sender.SendAsync(Mail, cancel.Token));
 
         Assert.DoesNotContain("mia", exception.Message, StringComparison.OrdinalIgnoreCase);
+        Assert.DoesNotContain(logs.Lines, line => line.Contains("mia", StringComparison.OrdinalIgnoreCase));
     }
 
     [Fact]
     public async Task Send_TheCallerCancels_ThrowsTheCancellationAsItIs_WithoutASecondTry()
     {
         using var cancel = CancellationTokenSource.CreateLinkedTokenSource(Token);
-        var script = new Script { Addresses = [V4A] };
+        var script = new Script { Addresses = [V4A], CancelOnConnect = cancel };
         script.ConnectOutcomes.Enqueue(new ConnectOutcome(Fault: new OperationCanceledException(cancel.Token), Silent: false));
         var (sender, _) = NewSender(script);
-        await cancel.CancelAsync();
 
         await Assert.ThrowsAnyAsync<OperationCanceledException>(() => sender.SendAsync(Mail, cancel.Token));
 
@@ -360,12 +360,17 @@ public sealed class SmtpMailSenderTests
 
         public Exception? DisconnectFault { get; set; }
 
+        // Set to cancel a token during the connect call, for the tests that cancel mid-flow.
+        public CancellationTokenSource? CancelOnConnect { get; set; }
+
         public async Task<IPAddress[]> LookupAsync(string host, CancellationToken cancellationToken)
         {
             Calls.Add("lookup");
             if (LookupStalls)
             {
-                await Task.Delay(Timeout.InfiniteTimeSpan, cancellationToken);
+                // Ignores the token, like a DNS lookup that hangs on Linux: only the sender's WaitAsync
+                // ends the wait, so the test fails without it.
+                await Task.Delay(Timeout.InfiniteTimeSpan, CancellationToken.None);
             }
             if (LookupFaults.TryDequeue(out var fault) && fault is not null)
             {
@@ -380,6 +385,10 @@ public sealed class SmtpMailSenderTests
         {
             Calls.Add("connect");
             ConnectCalls.Add(ip);
+            if (CancelOnConnect is not null)
+            {
+                await CancelOnConnect.CancelAsync();
+            }
             var outcome = ConnectOutcomes.Count > 0 ? ConnectOutcomes.Dequeue() : new ConnectOutcome(Fault: null, Silent: false);
             if (outcome.Silent)
             {

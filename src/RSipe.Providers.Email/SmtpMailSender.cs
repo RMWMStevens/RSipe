@@ -174,7 +174,9 @@ public sealed class SmtpMailSender : IMailSender
         IPAddress[] addresses;
         try
         {
-            addresses = await _lookup(settings.Host, tryBudget.Token);
+            // On Linux the token does not stop a lookup that is already running, so WaitAsync ends the
+            // wait when the try's budget ends, whatever the lookup itself does.
+            addresses = await _lookup(settings.Host, tryBudget.Token).WaitAsync(tryBudget.Token);
         }
         catch (OperationCanceledException) when (!cancellationToken.IsCancellationRequested)
         {
