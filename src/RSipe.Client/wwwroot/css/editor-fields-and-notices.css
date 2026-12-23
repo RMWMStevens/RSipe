@@ -759,7 +759,7 @@ textarea.input[readonly] {
     line-height: 1.5;
 }
 
-/* "Sending the photo…" under the editor's buttons, while the page sends a photo itself (EditorPage.SendingPhoto). */
+/* The photo lines under the editor's buttons: the wait (EditorPage.PhotoBusy) and the send (EditorPage.SendingPhoto). */
 .photo-sending {
     margin: 0.5rem 0 0;
     text-align: center;

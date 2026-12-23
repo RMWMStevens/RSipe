@@ -128,8 +128,12 @@ else
             <p class="note actions-note">@Text["PublishNote"]</p>
         }
     </div>
-    @* Always in the page, so a screen reader announces the line when a send starts. *@
+    @* Always in the page, so a screen reader announces the line when a wait or a send starts. *@
     <div role="status">
+        @if (PhotoBusy)
+        {
+            <p class="note photo-sending">@Text["PhotoPreparing"]</p>
+        }
         @if (SendingPhoto)
         {
             <p class="note photo-sending">@Text["PhotoSending"]</p>

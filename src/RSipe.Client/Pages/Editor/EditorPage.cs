@@ -100,8 +100,11 @@ public abstract class EditorPage : ComponentBase, IDisposable
 
     protected bool Busy { get; private set; }
 
-    /// <summary>True while a picked photo is being made ready: the save buttons and the notices' sends stay off.</summary>
-    protected bool PhotoBusy => Editor.Dish.Preparing || Editor.Box.Preparing;
+    /// <summary>
+    /// True while a picked photo is being made ready and its field can show (the box field only for a product):
+    /// the save buttons and the notices' sends stay off.
+    /// </summary>
+    protected bool PhotoBusy => Editor.Dish.Preparing || (Editor.Box.Preparing && Editor.Draft?.Source == SourceKind.Product);
 
     /// <summary>True while the page sends a photo of the saved recipe itself (ApplyPhotosAsync).</summary>
     protected bool SendingPhoto { get; private set; }

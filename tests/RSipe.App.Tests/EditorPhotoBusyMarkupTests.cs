@@ -80,5 +80,28 @@ public sealed class EditorPhotoBusyMarkupTests
         Assert.Contains("SendingPhoto = Editor.Dish.PickedHandle is not null || Editor.Box.PickedHandle is not null;", page, StringComparison.Ordinal);
     }
 
+    // The package photo field shows only for a product: its wait holds the buttons only then.
+    [Fact]
+    public void PhotoBusy_WithABoxWaitForAnotherSource_StaysOff()
+    {
+        var page = Text("Pages", "Editor", "EditorPage.cs");
+        Assert.Contains("Editor.Dish.Preparing || (Editor.Box.Preparing && Editor.Draft?.Source == SourceKind.Product)", page, StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public void EditorPages_WhileAPhotoIsMadeReady_ShowTheLineUnderTheButtons()
+    {
+        // Pages 2 and 3 show no photo field, so the wait's words show under the buttons.
+        foreach (var page in new[] { "EditIngredients.razor", "EditSteps.razor" })
+        {
+            var text = Text("Pages", "Editor", page);
+            var preparing = text.IndexOf("<p class=\"note photo-sending\">@Text[\"PhotoPreparing\"]</p>", StringComparison.Ordinal);
+            Assert.True(preparing >= 0, $"{page}: the preparing line is there");
+            var region = text[..preparing].LastIndexOf("<div role=\"status\">", StringComparison.Ordinal);
+            var actions = text.IndexOf("<div class=\"actions\">", StringComparison.Ordinal);
+            Assert.True(actions >= 0 && region > actions && region < preparing, $"{page}: the status region holds the line, after the buttons");
+        }
+    }
+
     private static int Count(string text, string value) => text.Split(value, StringSplitOptions.None).Length - 1;
 }
