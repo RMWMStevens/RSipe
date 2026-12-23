@@ -54,4 +54,10 @@
   <data name="DeleteFailed" xml:space="preserve">
     <value>De notitie kon niet worden verwijderd. Probeer het opnieuw.</value>
   </data>
+  <data name="SaidSaved" xml:space="preserve">
+    <value>Notitie opgeslagen.</value>
+  </data>
+  <data name="SaidDeleted" xml:space="preserve">
+    <value>Notitie verwijderd.</value>
+  </data>
 </root>

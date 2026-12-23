@@ -345,6 +345,11 @@ html[data-look="ink"] .loading-thumb {
     cursor: pointer;
 }
 
+/* The space of a paragraph, under the servings stepper (Components/RecipeServings.razor). */
+.scaled-line {
+    margin: 1em 0;
+}
+
 /* The links that stand apart from a text show in the accent, without a line. In light Ink the accent is the text
    colour, so they keep theirs there. */
 .timer-row-link,

@@ -1,6 +1,6 @@
 # Step timers
 
-Source: the feature "Step timers", on 2026-12-08. Only Roel's decisions are here.
+Source: the feature "Step timers", on 2026-12-08, and "Accessibility fixes" (record 3), on 2026-12-22. Only Roel's decisions are here.
 
 ## 1. What does a step timer do on a locked phone?
 
@@ -23,3 +23,13 @@ Source: the feature "Step timers", on 2026-12-08. Only Roel's decisions are here
 - Until Stop, no limit: like an alarm clock. Keeps ringing when the cook left the room.
 
 **Why:** kitchen-timer behaviour without the empty-kitchen problem. **Undo:** cheap: one number.
+
+## 3. Is the time left part of a timer link's name?
+
+**Decision:** no, the link is named after the recipe and the step, and the time stands beside it (Roel, 2026-12-22, from the autopilot question).
+
+**Alternatives**
+- **Take it out (chosen, recommended):** small, and the bar looks the same.
+- Leave it: no work, but NVDA, a Windows screen reader, may read the time every second.
+
+**Why:** NVDA's code speaks a name that changes under the focus. **Undo:** easy, client only.

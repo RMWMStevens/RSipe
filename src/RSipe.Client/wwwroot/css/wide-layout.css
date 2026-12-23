@@ -131,14 +131,14 @@
     .admin-sticky {
         position: sticky;
         top: 4rem;
-        max-height: calc(100dvh - 5rem);
+        max-height: calc(100dvh - 5rem - var(--error-bar, 0px));
         overflow-y: auto;
     }
 
     /* The timers bar sticks to the bottom: the column ends above its tallest size. */
     #app:has(.timer-bar) .recipe-side > .print-ingredients,
     #app:has(.timer-bar) .admin-sticky {
-        max-height: calc(100dvh - 5rem - var(--timer-bar-max));
+        max-height: calc(100dvh - 5rem - var(--timer-bar-max) - var(--error-bar, 0px));
     }
 
     /* Home and Find: the cards in a grid of at least 18rem a card; the button under it stays a button, not a bar. */

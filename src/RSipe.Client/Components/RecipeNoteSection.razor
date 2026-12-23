@@ -89,7 +89,11 @@ else if (Own is { } own)
 
 <NoteList Notes="Others" />
 
+@* The form closes on a save or a delete: this says which. Always in the page, so a screen reader announces it. *@
+<span class="visually-hidden" role="status">@_said</span>
+
 @code {
+    private string _said = "";
     private ElementReference _field;
     private ElementReference _pencil;
     // The question and the Delete button replace each other. The question takes the focus on its safe choice, Keep it: a
@@ -139,6 +143,8 @@ else if (Own is { } own)
             return;
         }
 
+        // The last message goes, so the same one is read again after the next save.
+        _said = "";
         var own = Own;
         _text = own?.Text ?? "";
         // A new note starts at "Only me": nothing is shared by accident.
@@ -254,7 +260,7 @@ else if (Own is { } own)
         _busy = true;
         _error = null;
         var result = await Recipes.SaveNoteAsync(RecipeId, note);
-        await TakeAsync(result, Words["SaveFailed"]);
+        await TakeAsync(result, Words["SaidSaved"], Words["SaveFailed"]);
     }
 
     private async Task DeleteAsync()
@@ -268,10 +274,10 @@ else if (Own is { } own)
         _confirmDelete = false;
         // A failed delete puts the Delete button back where the question was: it takes the focus.
         _focusDelete = result.Outcome is not (ApiOutcome.Ok or ApiOutcome.SignedOut);
-        await TakeAsync(result, Words["DeleteFailed"]);
+        await TakeAsync(result, Words["SaidDeleted"], Words["DeleteFailed"]);
     }
 
-    private async Task TakeAsync(ApiResult<PersonalNote[]> result, string failed)
+    private async Task TakeAsync(ApiResult<PersonalNote[]> result, string done, string failed)
     {
         _busy = false;
         switch (result.Outcome)
@@ -285,6 +291,7 @@ else if (Own is { } own)
                     return;
 
                 _open = false;
+                _said = done;
                 if (notes.Any(note => note.By is null))
                 {
                     _focusPencil = true;

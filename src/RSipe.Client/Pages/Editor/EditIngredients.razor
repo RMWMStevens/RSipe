@@ -32,6 +32,8 @@ else
             <p class="notice notice-warning">@Text["CatalogueFailed"]</p>
         }
     </div>
+    @* Where an arrow put the line: the list only shows it. *@
+    <span class="visually-hidden" role="status">@_said</span>
     <FieldError Id="ingredients-error" Message="@ErrorFor("ingredients")" />
 
     @foreach (var group in Groups())
@@ -152,6 +154,7 @@ else
     private VariationsEditor? _variations;
     // What takes the keyboard focus after the next render, as a selector.
     private string? _focus;
+    private string _said = "";
 
     private sealed record Group(string? Section, int Start, int End);
 
@@ -324,6 +327,7 @@ else
         _adding = false;
         _newSection = false;
         _renaming = -1;
+        _said = "";
     }
 
     // A line moves past its neighbour in the same section, or else joins the neighbouring section.
@@ -335,11 +339,12 @@ else
 
         var line = Draft.Lines[index];
         var neighbour = Draft.Lines[target];
+        var at = index;
         if (neighbour.Section == line.Section)
         {
             Draft.Lines[index] = neighbour;
             Draft.Lines[target] = line;
-            _editing = target;
+            _editing = at = target;
         }
         else
         {
@@ -347,6 +352,11 @@ else
         }
 
         _form!.Section = line.Section;
+        var group = Groups().First(found => at >= found.Start && at < found.End);
+        var name = RecipeText.IngredientName(line.Name, line.Amount, line.Unit);
+        _said = group.Section is { } section
+            ? Text["LineMovedSection", name, at - group.Start + 1, group.End - group.Start, section]
+            : Text["LineMoved", name, at - group.Start + 1, group.End - group.Start];
         // The moved line, and its form with it, was taken off the page and put back: the pressed arrow takes the focus again.
         var up = direction < 0;
         _focus = ListFocus.UpArrow(up, _editing > 0, _editing < Draft.Lines.Count - 1) ? "#line-up" : "#line-down";

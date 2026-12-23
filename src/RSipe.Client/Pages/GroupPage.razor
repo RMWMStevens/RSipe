@@ -152,11 +152,14 @@ else
                 <label class="field-label" for="group-search">@Text["GroupAddSearch"]</label>
                 <input id="group-search" class="input" type="search" autocomplete="off" @bind="_search" @bind:event="oninput" @ref="_searchInput" />
             </div>
-            @if (Candidates.Count == 0)
-            {
-                <p class="note">@Text["GroupNoOneFound"]</p>
-            }
-            else
+            @* Always in the page while you search, so a screen reader announces it. *@
+            <div role="status">
+                @if (Candidates.Count == 0)
+                {
+                    <p class="note">@Text["GroupNoOneFound"]</p>
+                }
+            </div>
+            @if (Candidates.Count > 0)
             {
                 <ul class="group-rows">
                     @foreach (var person in Candidates)
@@ -585,9 +588,11 @@ else
     {
         _status = null;
         _error = null;
+        var name = _group!.Name;
         var result = await RunAsync(() => Groups.LeaveAsync(Id));
         if (result?.IsOk == true)
         {
+            Groups.SaidNext = Text["SaidLeft", name];
             Navigation.BackOrTo("account/groups");
         }
         else if (result is not null && !_confirmDelete)
@@ -603,9 +608,11 @@ else
     {
         _status = null;
         _error = null;
+        var name = _group!.Name;
         var result = await RunAsync(() => Groups.DeleteAsync(Id));
         if (result?.IsOk == true)
         {
+            Groups.SaidNext = Text["SaidRemoved", name];
             Navigation.BackOrTo("account/groups");
         }
         else if (result is not null && _confirmDelete)

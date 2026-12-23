@@ -70,6 +70,9 @@ public partial class RecipePage
     // The line under the top row that says what the last tap on the add row did, after the API took it.
     private string? _addStatus;
 
+    // What a screen reader hears after a pin or a removed variation, which the page only shows.
+    private string _said = "";
+
     // Count the starts and the ends of taps on the add row and on the pin. A load that ran during a tap, or ends while one runs, does not undo it.
     private int _addTaps;
     private int _pinTaps;
@@ -254,6 +257,7 @@ public partial class RecipePage
             _pinFailed = false;
             _deleteFailed = false;
             _addStatus = null;
+            _said = "";
             _addFailed = false;
             _shoppingStatus = null;
             SetKnown();

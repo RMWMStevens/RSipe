@@ -24,7 +24,7 @@ public sealed class ImportJobCardsSourceTests
         var reading = cards[cards.IndexOf("else", cards.IndexOf("ImportJobStatus.Done", StringComparison.Ordinal), StringComparison.Ordinal)..];
 
         // One status region per card, before the link-or-card branch, so it stays in the page when the state changes.
-        const string StatusSpan = "<span class=\"visually-hidden\" role=\"status\">@StateText(job)</span>";
+        const string StatusSpan = "<span class=\"visually-hidden\" role=\"status\">@NameOf(job): @StateText(job)</span>";
         Assert.Contains(StatusSpan, cards, StringComparison.Ordinal);
         Assert.True(cards.IndexOf(StatusSpan, StringComparison.Ordinal) < cards.IndexOf("@if (job.Status == ImportJobStatus.Done)", StringComparison.Ordinal));
 

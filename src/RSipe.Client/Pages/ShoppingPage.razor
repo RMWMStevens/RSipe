@@ -25,6 +25,9 @@
     <h1 tabindex="-1" @ref="_title">@Text["ShoppingTitle"]</h1>
 </div>
 
+@* A recipe or a staple that was moved or taken off: the list only shows it. *@
+<span class="visually-hidden" role="status">@_said</span>
+
 @* Always in the page, so a screen reader announces the text when it appears. *@
 <div role="status">
     @if (_fromCopy)
@@ -80,7 +83,7 @@ else
                         <span class="shopping-servings">
                             <button type="button" class="round-button" aria-label="@Text["ShoppingFewer", RecipeText.UnitNameMany(Text, recipe.YieldUnit), recipe.Name]"
                                     disabled="@(!ServingRules.CanStep(recipe.YieldUnit, recipe.YieldAmount, servings, -1))" @onclick="() => SetServings(id, ServingRules.Step(recipe.YieldUnit, recipe.YieldAmount, servings, -1))">−</button>
-                            <span class="shopping-amount" aria-live="polite">@RecipeText.ServingsWithPieces(Text, recipe.YieldUnit, recipe.YieldAmount, servings)</span>
+                            <span class="shopping-amount" role="status">@RecipeText.ServingsWithPieces(Text, recipe.YieldUnit, recipe.YieldAmount, servings)</span>
                             <button type="button" class="round-button" aria-label="@Text["ShoppingMore", RecipeText.UnitNameMany(Text, recipe.YieldUnit), recipe.Name]"
                                     disabled="@(!ServingRules.CanStep(recipe.YieldUnit, recipe.YieldAmount, servings, 1))" @onclick="() => SetServings(id, ServingRules.Step(recipe.YieldUnit, recipe.YieldAmount, servings, 1))">+</button>
                         </span>
@@ -438,14 +441,19 @@ else
     private static string ReplacedText(ShoppingPart part) =>
         string.Join(", ", part.Replaced.Select(ingredient => RecipeText.IngredientName(ingredient, null, Unit.None)));
 
+    // What the last press did, for a screen reader; empty while nothing did.
+    private string _said = "";
+
     private void SetServings(int recipeId, decimal servings)
     {
+        _said = "";
         Shopping.Set(recipeId, servings);
         ListChanged();
     }
 
     private void RemoveRecipe(int recipeId)
     {
+        _said = Text["SaidRemoved", _recipes![recipeId].Name];
         Shopping.Remove(recipeId);
         _recipes!.Remove(recipeId);
         _focusNext = Shopping.Picks.Count == 0 ? FocusTarget.Title : FocusTarget.Recipes;
@@ -454,6 +462,7 @@ else
 
     private void MoveStaple(int ingredientId)
     {
+        _said = _result!.Staples.FirstOrDefault(staple => staple.Ingredient.Id == ingredientId) is { } moved ? Text["SaidAdded", StapleName(moved)] : "";
         Shopping.MoveStaple(ingredientId);
         ListChanged();
         _focusNext = _result is { Staples.Count: > 0 } ? FocusTarget.Staples : FocusTarget.ToBuy;
@@ -473,6 +482,7 @@ else
 
     private void ClearList()
     {
+        _said = Text["SaidListCleared"];
         Shopping.Clear();
         _recipes!.Clear();
         _confirmClear = false;

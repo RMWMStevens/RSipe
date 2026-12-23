@@ -72,7 +72,7 @@
 
 /* A focused element scrolls clear of the bar, not under it (WCAG 2.4.11, technique C43). */
 html:has(.timer-bar) {
-    scroll-padding-bottom: var(--timer-bar-max);
+    scroll-padding-bottom: calc(var(--timer-bar-max) + var(--error-bar, 0px));
 }
 
 /* It sits at the bottom of the window with the tab bar (.bottom-bars, css/navigation.css). */
@@ -92,19 +92,31 @@ html:has(.timer-bar) {
 }
 
 .timer-row {
+    position: relative;
     display: flex;
     align-items: center;
     gap: 0.5rem;
     min-height: 48px;
 }
 
-.timer-row-link {
-    display: flex;
+/* The link's name leaves out the time left, which would change every second; a tap on the time still follows the link. */
+.timer-row-link::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+}
+
+.timer-row .timer-stop {
+    position: relative;
+    z-index: 1;
+}
+
+/* The link and the time read as one line of text, in the link's colour. */
+.timer-row-text {
     flex: 1;
-    align-items: center;
     min-width: 0;
-    min-height: 44px;
     overflow-wrap: anywhere;
+    color: var(--accent);
 }
 
 /*

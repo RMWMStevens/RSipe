@@ -92,6 +92,8 @@ How they are applied is in [Theme](theme.md#choosing-the-theme), and what each g
 
 `InviteSettings.razor` draws the row under it, "Group invitations", off by default, per device and apart from the reminder. It needs the browser's permission, like the reminder. What it does is in [Group invitation notices](group-invitation-notices.md#settings-and-the-subscription).
 
+A warning under either switch is an alert (`role="alert"`) only after a press. One that a row finds by itself, as the page opens, is not read out.
+
 ## Checks
 
 - `tests/js/app-language.test.mjs`: the language per stored value and browser list, the invalid value, a blocked `localStorage`, and `rsipe.languageChoice` (`choice`, `device`, `choose`). `tests/js/app-theme.test.mjs`: the theme, look, accent and text size. `tests/js/app-navigation.test.mjs`: the navigation. `node --test tests/js/*.test.mjs`, in the `build` job.

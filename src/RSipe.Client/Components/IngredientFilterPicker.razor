@@ -1,4 +1,5 @@
 @inject IStringLocalizer<Strings> Text
+@inject IStringLocalizer<IngredientStrings> Words
 
 @* Picks catalogue ingredients for a filter ("Must have" or "Leave out") or for the food rules, as the
    recipe editor's ingredient field does, but without "new ingredient". A picked ingredient becomes a
@@ -24,6 +25,8 @@
             }
         </ul>
     }
+    @* A word without a match shows; a pick and a removal are only said. *@
+    <p class="@(NoMatch ? "note" : "visually-hidden")" role="status">@(NoMatch ? Words["NoMatch"].Value : _said)</p>
     @if (Full)
     {
         <p class="note">@(FullText ?? Text["IngredientsMax", Max])</p>
@@ -85,6 +88,12 @@
 
     private bool Full => Picked.Count >= Max;
 
+    // The whole catalogue has no match: a name left out because it is picked already is not "no ingredient".
+    private bool NoMatch => _open && _options.Count == 0 && !Full && Catalogue.Count > 0 && Matches(Catalogue, _query).Count == 0;
+
+    // What the last pick or removal did, for a screen reader.
+    private string _said = "";
+
     protected override async Task OnAfterRenderAsync(bool firstRender)
     {
         if (!_focusInput)
@@ -110,6 +119,7 @@
     private void OnQuery(ChangeEventArgs change)
     {
         _query = change.Value?.ToString() ?? "";
+        _said = "";
         _options = Suggest(_query);
         _active = 0;
         _open = _query.Trim().Length > 0;
@@ -151,21 +161,33 @@
         var free = Catalogue
             .Where(ingredient => !Picked.Any(picked => picked.Id == ingredient.Id) && !PickedElsewhere.Any(picked => picked.Id == ingredient.Id))
             .ToList();
-        return IngredientMatch.Find(free, query, ingredient => RecipeText.IngredientName(ingredient, null, Unit.None), out _);
+        return Matches(free, query);
     }
+
+    private static IReadOnlyList<IngredientName> Matches(IReadOnlyList<IngredientName> ingredients, string query) =>
+        IngredientMatch.Find(ingredients, query, ingredient => RecipeText.IngredientName(ingredient, null, Unit.None), out _);
 
     private async Task PickAsync(int index)
     {
-        Picked.Add(_options[index]);
+        var picked = _options[index];
+        Picked.Add(picked);
         _query = "";
         _options = [];
         _open = false;
+        _said = Text["SaidPicked", RecipeText.IngredientName(picked, null, Unit.None)];
+        // The list is full from here: the reason no more is offered is said with the pick.
+        if (Full)
+        {
+            _said = $"{_said} {FullText ?? Text["IngredientsMax", Max]}";
+        }
+
         await OnChanged.InvokeAsync();
     }
 
     private async Task RemoveAsync(IngredientName ingredient)
     {
         Picked.Remove(ingredient);
+        _said = Text["SaidRemoved", RecipeText.IngredientName(ingredient, null, Unit.None)];
         _focusInput = true;
         await OnChanged.InvokeAsync();
     }

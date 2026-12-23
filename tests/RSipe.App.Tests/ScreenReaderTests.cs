@@ -1,0 +1,80 @@
+using RSipe.App.Tests.Support;
+
+namespace RSipe.App.Tests;
+
+// What a screen reader hears for a change that only shows on screen. The markup is read as text: each page must keep its
+// region and give it a text. That no region starts inside an @if is UiTextTests.StatusRegion_NeverStartsInsideAnIf.
+public sealed class ScreenReaderTests
+{
+    [Theory]
+    [InlineData("Components/RecipeServings.razor", "Text[\"ScaledServings\"")]
+    [InlineData("Components/IngredientFilterPicker.razor", "role=\"status\">@(NoMatch")]
+    [InlineData("Components/IngredientFilterPicker.razor", "Text[\"SaidPicked\"")]
+    [InlineData("Components/IngredientFilterPicker.razor", "Text[\"SaidRemoved\"")]
+    [InlineData("Components/IngredientPick.razor", "role=\"status\">@(NoMatch")]
+    [InlineData("Components/IngredientPick.razor", "Text[\"SaidPicked\"")]
+    [InlineData("Components/IngredientAdminFields.razor", "Words[\"NevoFound\", count]")]
+    [InlineData("Components/ImportJobCards.razor", "Text[\"SaidRemoved\"")]
+    [InlineData("Components/RecipeNoteSection.razor", "Words[\"SaidSaved\"]")]
+    [InlineData("Components/RecipeNoteSection.razor", "Words[\"SaidDeleted\"]")]
+    [InlineData("Components/VariationPicker.razor", "OnRemoved.InvokeAsync(variation.Variation.Name)")]
+    [InlineData("Pages/RecipePage.Variations.cs", "Text[\"SaidRemoved\"")]
+    [InlineData("Pages/RecipePage.Actions.cs", "Text[pin ? \"SaidPinned\" : \"SaidUnpinned\"")]
+    [InlineData("Pages/Editor/EditIngredients.razor", "Text[\"LineMovedSection\"")]
+    [InlineData("Pages/Editor/EditIngredients.razor", "Text[\"LineMoved\", name")]
+    [InlineData("Pages/Editor/EditSteps.razor", "Text[\"StepMoved\"")]
+    [InlineData("Pages/Editor/EditSteps.razor", "Text[\"StepMovedList\"")]
+    [InlineData("Pages/WeekPage.razor", "Text[\"SaidSaved\"")]
+    [InlineData("Pages/WeekPage.razor", "Text[\"SaidRemoved\"")]
+    [InlineData("Pages/ShoppingPage.razor", "Text[\"SaidListCleared\"]")]
+    [InlineData("Pages/ShoppingPage.razor", "Text[\"SaidRemoved\"")]
+    [InlineData("Pages/SwapsPage.razor", "Food[\"SwapsSaidAdded\"")]
+    [InlineData("Pages/SwapsPage.razor", "Food[\"SwapsSaidSaved\"")]
+    [InlineData("Pages/SwapsPage.razor", "Food[\"SwapsSaidRemoved\"")]
+    [InlineData("Pages/SwapsPage.razor", "Food[\"SwapsSaidMoved\"")]
+    [InlineData("Pages/People.razor", "Text[\"SaidRemoved\"")]
+    [InlineData("Pages/People.razor", "Text[\"GroupInviteBackStatus\"")]
+    [InlineData("Pages/IngredientsPage.razor", "Text[\"SaidAdded\"")]
+    [InlineData("Pages/IngredientsPage.razor", "Text[\"SaidSaved\"")]
+    [InlineData("Pages/IngredientsPage.razor", "Text[\"SaidRemoved\"")]
+    [InlineData("Pages/GroupPage.razor", "Groups.SaidNext = Text[\"SaidLeft\"")]
+    [InlineData("Pages/GroupPage.razor", "Groups.SaidNext = Text[\"SaidRemoved\"")]
+    [InlineData("Pages/GroupsPage.razor", "_gone = said;")]
+    [InlineData("Scanning/ProductPage.razor", "role=\"status\">@Arrived<")]
+    [InlineData("Components/WeekMealForm.razor", "class=\"shopping-amount\" role=\"status\"")]
+    [InlineData("Pages/ShoppingPage.razor", "class=\"shopping-amount\" role=\"status\"")]
+    public void Change_ThatOnlyShows_IsSaid(string file, string expected) =>
+        Assert.Contains(expected, Source(file), StringComparison.Ordinal);
+
+    [Theory]
+    [InlineData("Components/ReminderSettings.razor")]
+    [InlineData("Components/InviteSettings.razor")]
+    public void Settings_ProblemFoundOnOpening_IsNoAlert(string file)
+    {
+        var source = Source(file);
+        Assert.Contains("role=\"@(_pressed ? \"alert\" : null)\"", source, StringComparison.Ordinal);
+        Assert.DoesNotContain("role=\"alert\"", source, StringComparison.Ordinal);
+    }
+
+    // The time changes each second, so it stands beside the link and outside the button's name.
+    [Theory]
+    [InlineData("Layout/StepTimerBar.razor", "Text[\"TimerBarRow\", timer.RecipeName, key.Step]</a>")]
+    [InlineData("Scanning/ProductTimerRow.razor", "@Timer.RecipeName</a>")]
+    [InlineData("Components/CookingOverview.razor", "<span class=\"cook-row-state\" aria-hidden=\"true\">@state</span>")]
+    public void Timer_NameOfItsControl_LeavesOutTheTime(string file, string expected) =>
+        Assert.Contains(expected, Source(file), StringComparison.Ordinal);
+
+    [Fact]
+    public void SignIn_CodeField_IsDescribedByWhereTheCodeWent()
+    {
+        var form = Source("Components/SignInForm.razor");
+        Assert.Contains("id=\"sign-in-sent\">@CodeSentSentence()", form, StringComparison.Ordinal);
+        Assert.Contains("(null, null) => \"sign-in-sent\"", form, StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public void ErrorBar_IsAnAlert() =>
+        Assert.Contains("<div id=\"blazor-error-ui\" role=\"alert\">", Source("wwwroot/index.html"), StringComparison.Ordinal);
+
+    private static string Source(string file) => File.ReadAllText(Path.Combine(Repository.Root(), "src", "RSipe.Client", file));
+}

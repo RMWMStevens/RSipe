@@ -990,6 +990,16 @@ main > .offline-gate > .button-outline {
     box-shadow: 0 -1px 2px var(--shadow);
 }
 
+/* While the bar shows, the page gets its height as room (js/app.js sets --error-bar) and focus scrolls clear of it, so it
+   covers no control that has the focus. */
+body {
+    padding-bottom: var(--error-bar, 0px);
+}
+
+html {
+    scroll-padding-bottom: var(--error-bar, 0px);
+}
+
 /* The text in the page's language only (index.html holds both, as "Preparing…" does). */
 #blazor-error-ui span {
     display: none;

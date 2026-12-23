@@ -216,6 +216,15 @@
   <data name="NevoNoResults" xml:space="preserve">
     <value>Geen voedingsmiddel gevonden.</value>
   </data>
+  <data name="NevoFoundOne" xml:space="preserve">
+    <value>1 voedingsmiddel gevonden.</value>
+  </data>
+  <data name="NevoFound" xml:space="preserve">
+    <value>{0} voedingsmiddelen gevonden.</value>
+  </data>
+  <data name="NevoFoundFirst" xml:space="preserve">
+    <value>De eerste {0} voedingsmiddelen staan hier.</value>
+  </data>
   <data name="NevoSearchFailed" xml:space="preserve">
     <value>Zoeken is mislukt. Probeer het opnieuw.</value>
   </data>

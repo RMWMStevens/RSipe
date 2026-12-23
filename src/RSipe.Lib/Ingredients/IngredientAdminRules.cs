@@ -15,6 +15,9 @@ public static class IngredientAdminRules
     /// <summary>The fewest characters a NEVO search needs; a shorter query finds none.</summary>
     public const int NevoSearchMinLength = 2;
 
+    /// <summary>The most foods a NEVO search answers with.</summary>
+    public const int NevoSearchMax = 20;
+
     /// <summary>Returns the text trimmed, or <see langword="null"/> when it holds only white space.</summary>
     public static string? Clean(string? text) => string.IsNullOrWhiteSpace(text) ? null : text.Trim();
 

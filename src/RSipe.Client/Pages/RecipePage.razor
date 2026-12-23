@@ -64,6 +64,9 @@
     <DeleteRecipeDialog @ref="_deleteDialog" RecipeName="@_recipe!.Name" OnDelete="DeleteAsync" />
 }
 
+@* A pin, or a variation that was removed: the page only shows it. *@
+<span class="visually-hidden" role="status">@_said</span>
+
 @* Always in the page, so a screen reader announces the text when it appears. *@
 <div class="no-print" role="status">
     @if (_deleteFailed)
@@ -220,7 +223,7 @@ else
 
             <section class="recipe-section print-ingredients" aria-labelledby="ingredients-title">
                 <h2 id="ingredients-title">@Text["IngredientsTitle"]</h2>
-                <RecipeServings Recipe="recipe" Servings="_servings" ServingsChanged="SetServings" />
+                <RecipeServings @key="recipe.Id" Recipe="recipe" Servings="_servings" ServingsChanged="SetServings" />
                 <RecipeIngredientList Recipe="recipe" Applied="_applied" Report="_report" Servings="_servings" Lang="@TextLang" />
             </section>
         </div>

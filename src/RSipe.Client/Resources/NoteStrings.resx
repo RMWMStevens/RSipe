@@ -54,4 +54,10 @@
   <data name="DeleteFailed" xml:space="preserve">
     <value>The note could not be deleted. Try again.</value>
   </data>
+  <data name="SaidSaved" xml:space="preserve">
+    <value>Note saved.</value>
+  </data>
+  <data name="SaidDeleted" xml:space="preserve">
+    <value>Note deleted.</value>
+  </data>
 </root>
