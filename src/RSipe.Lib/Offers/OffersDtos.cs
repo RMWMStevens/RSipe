@@ -2,8 +2,8 @@ using RSipe.Lib.Recipes;
 
 namespace RSipe.Lib.Offers;
 
-/// <summary>A chain as the offers page shows it: its key, its name, and whether the server has a logo file for it.</summary>
-public sealed record OfferChainInfo(string Key, string Name, bool HasLogo);
+/// <summary>A chain as the offers page shows it: its key, its name, whether the server has a logo file for it, and its flag, so an older client never looks a new key up in its own list.</summary>
+public sealed record OfferChainInfo(string Key, string Name, bool HasLogo, StoreChains Flag);
 
 /// <summary>The offers of one recipe on the page: how many ingredients are on offer and the euros off together.</summary>
 public sealed record RecipeOfferSum(int RecipeId, int Count, decimal EurosOff);

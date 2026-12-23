@@ -30,7 +30,7 @@ public sealed class OffersOrchestrator(
     public async Task<OffersPageResponse> PageAsync(int me, EatingPick? pick, CancellationToken cancellationToken)
     {
         var picked = await PickedAsync(me, cancellationToken);
-        var chains = StoreChainList.All.Select(chain => new OfferChainInfo(chain.Key, chain.Name, logos.IsAvailable(chain.Key))).ToArray();
+        var chains = StoreChainList.All.Select(chain => new OfferChainInfo(chain.Key, chain.Name, logos.IsAvailable(chain.Key), chain.Flag)).ToArray();
         if (picked == StoreChains.None)
         {
             return new OffersPageResponse(picked, chains, [], [], Fresh(picked));
