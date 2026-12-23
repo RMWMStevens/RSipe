@@ -2,7 +2,8 @@
  * The shared recipe page at /r/ (Sharing/SharePageRenderer.cs): no script, no app, and the colours of
  * the device's light or dark setting. The palettes repeat Calm's in the client's css/app.css, and
  * tests/RSipe.App.Tests/ShareStyleTests.cs checks that, so the contrast calculated for the app holds
- * here (docs/features/palettes.md).
+ * here (docs/features/palettes.md). On screen the tiles, chips, pills and (i) repeat the app's soft
+ * style; on paper the thin edges of the base rules stay, because a print drops fills.
  */
 :root {
     --bg: #f2f4f7;
@@ -12,9 +13,12 @@
     --muted: #545b66;
     --accent: #1b5cc8;
     --accent-hover: #154a9e;
+    --brand: #1b5cc8;
     --focus: #15181d;
-    --edge: #78808c;
     --selected: #dde8fb;
+    --soft: #e3e8ef;
+    --on-soft: #15181d;
+    --lift: 0 1px 2px rgba(20, 30, 50, 0.06), 0 2px 8px rgba(20, 30, 50, 0.05);
 
     color-scheme: light dark;
     font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
@@ -31,9 +35,12 @@
         --muted: #a4abb7;
         --accent: #8ab6ff;
         --accent-hover: #b0ceff;
+        --brand: #5b9dff;
         --focus: #eceef2;
-        --edge: #7f8794;
         --selected: #1f3153;
+        --soft: #2a2f38;
+        --on-soft: #eceef2;
+        --lift: none;
     }
 }
 
@@ -57,8 +64,11 @@ a {
     color: var(--accent);
 }
 
-a:hover {
-    color: var(--accent-hover);
+/* Only for a mouse: after a tap a finger's hover colour would stay. */
+@media (hover: hover) {
+    a:hover {
+        color: var(--accent-hover);
+    }
 }
 
 a:focus-visible,
@@ -76,11 +86,14 @@ a:focus-visible,
 /*
  * On a window wider than the content (42rem with its padding, without a classic scrollbar), the logo
  * lines up with the left edge of the 40rem of text, like the app's top bar does with the wide pages.
- * Below that width, and on paper, the padding stays 1rem.
+ * Below that width the padding stays 1rem. On screen the bar also takes the page's background and loses
+ * its bottom line, as the app's top bar does.
  */
 @media screen {
     .site-header {
         padding-inline: max(1rem, calc((100% - 40rem) / 2));
+        background: var(--bg);
+        border-bottom-color: transparent;
     }
 }
 
@@ -98,6 +111,16 @@ a:focus-visible,
     width: 1.75rem;
     height: 1.75rem;
     border-radius: 22%;
+}
+
+/* On screen the name has the app's top bar look: the blue of --brand, 1.25rem, bold. Paper keeps the base rule. */
+@media screen {
+    .brand {
+        font-size: 1.25rem;
+        font-weight: 700;
+        letter-spacing: -0.01em;
+        color: var(--brand);
+    }
 }
 
 main {
@@ -171,6 +194,26 @@ span.source-badge {
     color: var(--text);
 }
 
+/* On screen the pills are soft, without an edge and without the link's blue and underline, as in the app. */
+@media screen {
+    .source-badge,
+    span.source-badge {
+        gap: 0.5rem;
+        border: 2px solid transparent;
+        border-radius: 999px;
+        color: var(--on-soft);
+        text-decoration: none;
+        background: var(--soft);
+    }
+}
+
+@media screen and (hover: hover) {
+    a.source-badge:hover {
+        color: var(--on-soft);
+        background: var(--selected);
+    }
+}
+
 /* "Based on": the original's name may wrap. */
 .based-on {
     padding-block: 0.25rem;
@@ -190,6 +233,12 @@ span.source-badge {
     border-radius: 14px;
     object-fit: contain;
     background: var(--panel);
+}
+
+@media screen {
+    .share-photo {
+        border-radius: 16px;
+    }
 }
 
 .photo-credit {
@@ -235,7 +284,49 @@ span.source-badge {
     font-weight: 600;
 }
 
-/* The diet and allergen row: an icon and its word in the text colour; the edge uses --muted, which is 3:1 or more on the page. */
+/* On screen the tiles are one card; each tile draws a line left of and above itself, and the card clips the outer ones. */
+@media screen {
+    .tiles {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 0.125rem;
+        overflow: hidden;
+        border: 1px solid transparent;
+        border-radius: 16px;
+        background: var(--panel);
+        box-shadow: var(--lift);
+    }
+
+    /* The body's overflow-wrap: anywhere would let a tile shrink to one letter. */
+    .tile {
+        position: relative;
+        flex: 1;
+        min-width: min-content;
+        padding: 0.75rem 1rem;
+        border: 0;
+        overflow-wrap: break-word;
+        background: none;
+    }
+
+    .tile::before {
+        content: "";
+        position: absolute;
+        inset: -1px 0 0 -1px;
+        border-top: 1px solid var(--border);
+        border-left: 1px solid var(--border);
+        pointer-events: none;
+    }
+
+    .tile dt {
+        font-size: 0.8125rem;
+    }
+
+    .tile dd {
+        margin: 0.125rem 0 0;
+    }
+}
+
+/* The diet and allergen row: an icon and its word. On paper the chip's edge uses --muted, which is 3:1 or more on the page. */
 .label-row {
     display: flex;
     flex-direction: column;
@@ -272,6 +363,22 @@ span.source-badge {
 
 .label-unknown {
     margin: 0;
+}
+
+/* On screen the chips are soft pills without an edge, as in the app. */
+@media screen {
+    .label-row,
+    .label-chips {
+        gap: 0.5rem;
+    }
+
+    .label-chip {
+        gap: 0.25rem;
+        min-height: 2rem;
+        border-color: transparent;
+        color: var(--on-soft);
+        background: var(--soft);
+    }
 }
 
 /* The nutrition of one portion (Sharing/SharePageRenderer.cs): the values open, the note and the source behind the (i). */
@@ -318,10 +425,10 @@ span.source-badge {
     justify-content: center;
     width: 44px;
     height: 44px;
-    border: 1px solid var(--edge);
+    border: 2px solid transparent;
     border-radius: 50%;
-    color: var(--text);
-    background: transparent;
+    color: var(--on-soft);
+    background: var(--soft);
     cursor: pointer;
     list-style: none;
 }
@@ -331,6 +438,8 @@ span.source-badge {
 }
 
 .nutrition-info[open] > summary {
+    border-color: var(--accent);
+    color: var(--text);
     background: var(--selected);
 }
 

@@ -82,7 +82,7 @@ The old record keeps its text. A record that only builds on another has no mark.
 | [20261218-wide-layout.md](20261218-wide-layout.md) | Wide layout: which screens and window sizes, foldables, the top bar and its width, the tablet check, admin pages, banners, the column of the app pages |
 | [20261220-photo-import-jobs.md](20261220-photo-import-jobs.md) | Photo import in the background: the wait, up to 3 photos, the Home cards, the job table, no stop, how long a job stays, the push |
 | [20261221-offline-use.md](20261221-offline-use.md) | Offline use: adding and editing, the notice and icon, drafts, conflicts, device-first saves, kept photos, the 30 s call timeout |
-| [20261222-app-style.md](20261222-app-style.md) | Looks, accent, text size, buttons, pull, audit points, which places are blue |
+| [20261222-app-style.md](20261222-app-style.md) | Looks, accent, text size, buttons, pull, audit points, the shared recipe page, which places turn blue, the colour of the name "RSipe" |
 | [20261222-ci-runs.md](20261222-ci-runs.md) | What a CI run checks, the deploy runner |
 | [20261222-copy-a-recipe.md](20261222-copy-a-recipe.md) | Copying another member's recipe: which recipes, the variations, the photo, the "Based on" line |
 | [20261222-join-requests.md](20261222-join-requests.md) | Join requests: where the form stands, the check question on it, the list email, the admin's switch, how long a request is kept, the notification's words |
