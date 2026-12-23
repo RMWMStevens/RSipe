@@ -21,6 +21,9 @@ public sealed class LandingStyleTests(AppFactory factory) : IClassFixture<AppFac
             pairs.Add(dark, "text", "panel");
             pairs.Add(dark, "text", "selected");
             pairs.Add(dark, "muted", "bg");
+            pairs.Add(dark, "muted", "panel");
+            pairs.Add(dark, "error", "panel");
+            pairs.Add(dark, "error", "bg");
             pairs.Add(dark, "accent", "bg");
             pairs.Add(dark, "accent", "panel");
             pairs.Add(dark, "accent", "selected");

@@ -34,15 +34,22 @@
             var current = step == Current;
             var state = RowState(step, now);
             <li @key="step">
+                @* A timer's time changes each second, and a screen reader may read the focused button again when its name or
+                   description changes: the time in the button only shows, and the one read out stands beside it. *@
                 <button type="button" class="@(current ? "cook-row cook-current" : "cook-row")" aria-current="@(current ? "step" : null)"
+                        aria-labelledby="cook-number-@step cook-text-@step"
                         @onclick="() => OnGo.InvokeAsync(CookingScreen.ForStep(step))">
-                    <span class="step-number">@step</span>
-                    <span class="cook-row-text" lang="@Lang">@FirstLine(Steps[step].Text)</span>
+                    <span class="step-number" id="cook-number-@step">@step</span>
+                    <span class="cook-row-text" id="cook-text-@step" lang="@Lang">@FirstLine(Steps[step].Text)</span>
                     @if (state is not null)
                     {
-                        <span class="cook-row-state">@state</span>
+                        <span class="cook-row-state" aria-hidden="true">@state</span>
                     }
                 </button>
+                @if (state is not null)
+                {
+                    <span class="visually-hidden">@state</span>
+                }
             </li>
         }
     </ul>

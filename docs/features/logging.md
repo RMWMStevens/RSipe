@@ -9,7 +9,7 @@ flowchart LR
     end
     subgraph Server["VPS"]
         App["RSipe.App"]
-        OO[("OpenObserve on 127.0.0.1:5090")]
+        OO[("OpenObserve on 127.0.0.1:590")]
         Journal[("systemd journal")]
     end
     subgraph Home["Home server"]
@@ -52,7 +52,7 @@ The OpenTelemetry packages stay on 1.20 (`Directory.Packages.props`, and an igno
 
 | Setting | Where | Value |
 |---|---|---|
-| `OTEL_EXPORTER_OTLP_ENDPOINT` | `deploy/rsipe-com.service` | `http://127.0.0.1:5090/api/default`. The exporter adds `/v1/traces`, `/v1/logs` and `/v1/metrics`, over HTTP with protobuf |
+| `OTEL_EXPORTER_OTLP_ENDPOINT` | `deploy/rsipe-com.service` | `http://127.0.0.1:590/api/default`. The exporter adds `/v1/traces`, `/v1/logs` and `/v1/metrics`, over HTTP with protobuf |
 | `OTEL_EXPORTER_OTLP_HEADERS` | `/etc/rsipe-com/app.env`, root only | `Authorization=Basic%20{base64 of email:token}`, with OpenObserve's ingestion token, which can only send data |
 
 A value of `OTEL_EXPORTER_OTLP_ENDPOINT` that is not an `http` or `https` URL stops the app at start, with a message that names the setting.
@@ -94,12 +94,12 @@ A deploy restarts the app in a few seconds, so it gives no "down". Uptime Kuma r
 
 OpenObserve runs as its own service, `deploy/openobserve.service`, next to the app:
 
-- It listens on `127.0.0.1` only: HTTP on 5090 and gRPC on 5091. Its default ports are 5080 and 5081. On the server 5080 is taken, so it does not use the defaults.
+- It listens on `127.0.0.1` only: HTTP on 590 and gRPC on 591. Ports under 1024 can only be taken with the right `CAP_NET_BIND_SERVICE`, which its unit gives it and no other one, so no other user on the server can take them while it is down.
 - `MemoryMax=768M`. OpenObserve sizes its memory budgets from that limit, so the two biggest are fixed at their size under a 512M limit: 128 MiB for data waiting to be written (`ZO_MEM_TABLE_MAX_SIZE`) and 192 MiB for searches (`ZO_MEMORY_CACHE_DATAFUSION_MAX_SIZE`). The rest is headroom for its own memory, which grew about 6 MiB a day at 512M (2026-12-11 to 2026-12-18).
 - It keeps 30 days of data.
 - It sends nothing out: no heartbeat to its makers (`ZO_TELEMETRY=false`), no GeoIP download and no AI model prices from GitHub. Its Synthetics and Profiling modules are off.
 - systemd makes its user (`DynamicUser`) and its data folder, `/var/lib/openobserve`. The admin login sits in `/etc/openobserve/root.env`, readable by root only.
-- It is a single binary that Ubuntu doesn't update. Updates are a step by hand.
+- It is a single binary that Ubuntu doesn't update. Updates are a step by hand. After an update, change the `OpenObserve version:` line in `deploy/openobserve.service`: the [monthly advisory check](deployment.md#around-the-app) reads it.
 
 `deploy/openobserve/` holds what is made in OpenObserve after the install: the two alerts (`error-alert.json`, `no-data-alert.json`), their messages (`ntfy-template.json`, `ntfy-no-data-template.json`) and the dashboard (`dashboard.json`). The destination, with the ntfy topic, is made on the server only, so the topic stays out of the repo. Name it `ntfy` and give it the template `rsipe-ntfy`: the error alert names no template, so it uses the destination's, and the no-data alert sets its own (`rsipe-ntfy-no-data`).
 
@@ -108,7 +108,7 @@ OpenObserve runs as its own service, `deploy/openobserve.service`, next to the a
 Open an SSH tunnel to the server, then `http://localhost:5090` in a browser:
 
 ```sh
-ssh -N -L 5090:127.0.0.1:5090 {user}@{server}
+ssh -N -L 5090:127.0.0.1:590 {user}@{server}
 ```
 
 ### The dashboard
@@ -127,5 +127,5 @@ ssh -N -L 5090:127.0.0.1:5090 {user}@{server}
 - The client error reports have their own files, listed in [Client error reports](client-errors.md#files).
 - `src/RSipe.App/Health/HealthEndpoints.cs` (its `Version` is the version `StartLog` logs and the telemetry reports)
 - `src/RSipe.App/Program.cs`, `Directory.Packages.props`, `.github/dependabot.yml` (the OpenTelemetry hold)
-- `deploy/rsipe-com.service`, `deploy/openobserve.service`, `deploy/openobserve/`, `deploy/tests/test-units.sh`
+- `deploy/rsipe-com.service`, `deploy/openobserve.service`, `deploy/openobserve/`, `deploy/tests/test-units.sh`, `deploy/tests/test-service.sh`
 - `tests/RSipe.App.Tests/TelemetryTests.cs`, `tests/RSipe.App.Tests/SecretPathsTests.cs`, `tests/RSipe.App.Tests/ShareLogTests.cs`, `tests/RSipe.App.Tests/Support/TelemetryCapture.cs`, `tests/RSipe.App.Tests/Support/LockedList.cs`

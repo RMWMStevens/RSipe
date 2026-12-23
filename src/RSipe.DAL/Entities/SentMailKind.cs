@@ -5,4 +5,5 @@ public enum SentMailKind
 {
     SignInCode = 0,
     Invite = 1,
+    JoinRequestList = 2,
 }

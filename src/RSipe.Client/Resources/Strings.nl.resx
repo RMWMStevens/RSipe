@@ -304,7 +304,10 @@
     <value>Code sturen</value>
   </data>
   <data name="NoInviteYet" xml:space="preserve">
-    <value>Nog geen uitnodiging? Vraag degene die RSipe voor je familie beheert om je uit te nodigen.</value>
+    <value>Nog geen uitnodiging?</value>
+  </data>
+  <data name="AskToJoin" xml:space="preserve">
+    <value>Vraag of je mee mag doen</value>
   </data>
   <data name="EmailInvalid" xml:space="preserve">
     <value>Vul een e-mailadres in, zoals naam@voorbeeld.nl.</value>
@@ -444,6 +447,9 @@
   <data name="DeleteFactNotes" xml:space="preserve">
     <value>Je notities bij recepten worden verwijderd.</value>
   </data>
+  <data name="DeleteFactTranslations" xml:space="preserve">
+    <value>Vertalingen die je verbeterde, blijven staan, zonder je naam.</value>
+  </data>
   <data name="DeleteFactGroups" xml:space="preserve">
     <value>Je verlaat al je groepen. Een groep waar niemand anders in zit, wordt verwijderd.</value>
   </data>
@@ -478,7 +484,7 @@
     <value>Uitnodiging sturen</value>
   </data>
   <data name="InviteHelp" xml:space="preserve">
-    <value>Diegene krijgt een mail met een link naar RSipe, en logt in met dit adres. Codes en uitnodigingen delen een grens van 10 mails per dag.</value>
+    <value>Diegene krijgt een mail met een link naar RSipe, en logt in met dit adres. Codes, uitnodigingen en lijsten met aanvragen delen een grens van 10 mails per dag.</value>
   </data>
   <data name="InviteNameInvalid" xml:space="preserve">
     <value>Vul een naam in van 1 tot 80 tekens.</value>
@@ -493,7 +499,7 @@
     <value>De mail kon niet worden verstuurd. De uitnodiging staat in de lijst: stuur hem later opnieuw.</value>
   </data>
   <data name="MailLimit" xml:space="preserve">
-    <value>Codes en uitnodigingen hebben de grens van 10 mails voor vandaag bereikt.</value>
+    <value>Codes, uitnodigingen en lijsten met aanvragen hebben de grens van 10 mails voor vandaag bereikt.</value>
   </data>
   <data name="OpenInvitesTitle" xml:space="preserve">
     <value>Uitgenodigd, nog niet ingelogd</value>
@@ -919,7 +925,7 @@
     <value>Klaar, {0} u geleden</value>
   </data>
   <data name="TimerBarRow" xml:space="preserve">
-    <value>{0} · stap {1} · {2}</value>
+    <value>{0} · stap {1}</value>
   </data>
   <data name="TimerDoneAnnounce" xml:space="preserve">
     <value>De timer van stap {0} van {1} is klaar.</value>
@@ -1171,16 +1177,19 @@
     <value>Voor</value>
   </data>
   <data name="Fewer" xml:space="preserve">
-    <value>Minder</value>
+    <value>Minder {0}</value>
   </data>
   <data name="More" xml:space="preserve">
-    <value>Meer</value>
+    <value>Meer {0}</value>
   </data>
   <data name="ServingsAmount" xml:space="preserve">
     <value>Aantal {0}</value>
   </data>
   <data name="ScaledFrom" xml:space="preserve">
     <value>Omgerekend van {0}.</value>
+  </data>
+  <data name="ScaledServings" xml:space="preserve">
+    <value>{0}, omgerekend van {1}.</value>
   </data>
   <data name="BackTo" xml:space="preserve">
     <value>Terug naar {0}</value>
@@ -1365,6 +1374,18 @@
   <data name="MoveLineUp" xml:space="preserve">
     <value>Omhoog</value>
   </data>
+  <data name="LineMoved" xml:space="preserve">
+    <value>{0} staat nu op plek {1} van {2}.</value>
+  </data>
+  <data name="LineMovedSection" xml:space="preserve">
+    <value>{0} staat nu op plek {1} van {2} bij {3}.</value>
+  </data>
+  <data name="StepMoved" xml:space="preserve">
+    <value>De stap is nu stap {0} van {1}.</value>
+  </data>
+  <data name="StepMovedList" xml:space="preserve">
+    <value>Stap {0} staat nu bij {1}.</value>
+  </data>
   <data name="MoveLineDown" xml:space="preserve">
     <value>Omlaag</value>
   </data>
@@ -1431,6 +1452,12 @@
   <data name="StepLabel" xml:space="preserve">
     <value>Stap {0}</value>
   </data>
+  <data name="Named" xml:space="preserve">
+    <value>{0}: {1}</value>
+  </data>
+  <data name="Numbered" xml:space="preserve">
+    <value>{0} ({1})</value>
+  </data>
   <data name="MinutesField" xml:space="preserve">
     <value>Minuten</value>
   </data>
@@ -1469,6 +1496,30 @@
   </data>
   <data name="Saved" xml:space="preserve">
     <value>Opgeslagen</value>
+  </data>
+  <data name="SaidAdded" xml:space="preserve">
+    <value>{0} toegevoegd.</value>
+  </data>
+  <data name="SaidSaved" xml:space="preserve">
+    <value>{0} opgeslagen.</value>
+  </data>
+  <data name="SaidRemoved" xml:space="preserve">
+    <value>{0} verwijderd.</value>
+  </data>
+  <data name="SaidPinned" xml:space="preserve">
+    <value>{0} vastgemaakt.</value>
+  </data>
+  <data name="SaidUnpinned" xml:space="preserve">
+    <value>{0} losgemaakt.</value>
+  </data>
+  <data name="SaidPicked" xml:space="preserve">
+    <value>{0} gekozen.</value>
+  </data>
+  <data name="SaidLeft" xml:space="preserve">
+    <value>Je hebt {0} verlaten.</value>
+  </data>
+  <data name="SaidListCleared" xml:space="preserve">
+    <value>Boodschappenlijst leeggemaakt.</value>
   </data>
   <data name="Publish" xml:space="preserve">
     <value>Publiceren</value>
@@ -1872,6 +1923,12 @@
   <data name="ShoppingOpen" xml:space="preserve">
     <value>Lijst openen</value>
   </data>
+  <data name="Open" xml:space="preserve">
+    <value>Openen</value>
+  </data>
+  <data name="Undo" xml:space="preserve">
+    <value>Herstellen</value>
+  </data>
   <data name="ShoppingTitle" xml:space="preserve">
     <value>Boodschappenlijst</value>
   </data>
@@ -2015,6 +2072,48 @@
   </data>
   <data name="ShowTranslation" xml:space="preserve">
     <value>Vertaling tonen</value>
+  </data>
+  <data name="Improve" xml:space="preserve">
+    <value>Verbeteren</value>
+  </data>
+  <data name="TranslationTitle" xml:space="preserve">
+    <value>Vertaling</value>
+  </data>
+  <data name="TranslationDirection" xml:space="preserve">
+    <value>{0} naar {1}. Wat je verandert, ziet iedereen meteen, met je naam.</value>
+  </data>
+  <data name="TranslationKeepNames" xml:space="preserve">
+    <value>Laat de namen van de ingrediënten staan.</value>
+  </data>
+  <data name="TranslationImprovedBy" xml:space="preserve">
+    <value>Verbeterd door {0}</value>
+  </data>
+  <data name="TranslationUseMachine" xml:space="preserve">
+    <value>Gebruik de tekst van de machine</value>
+  </data>
+  <data name="TranslationImprovedByOne" xml:space="preserve">
+    <value>verbeterd door {0}</value>
+  </data>
+  <data name="TranslationImprovedByTwo" xml:space="preserve">
+    <value>verbeterd door {0} en {1}</value>
+  </data>
+  <data name="TranslationImprovedByOneMore" xml:space="preserve">
+    <value>verbeterd door {0}, {1} en 1 ander</value>
+  </data>
+  <data name="TranslationImprovedByMore" xml:space="preserve">
+    <value>verbeterd door {0}, {1} en {2} anderen</value>
+  </data>
+  <data name="TranslationNone" xml:space="preserve">
+    <value>Er is geen vertaling in deze taal.</value>
+  </data>
+  <data name="TranslationChanged" xml:space="preserve">
+    <value>De vertaling is veranderd sinds je deze pagina opende. Wat je typte voor een tekst die nog hetzelfde is, blijft staan.</value>
+  </data>
+  <data name="TranslationLoadFailed" xml:space="preserve">
+    <value>De nieuwste versie laden lukte niet. Wat je typte staat er nog.</value>
+  </data>
+  <data name="TooManyCorrections" xml:space="preserve">
+    <value>Je hebt vandaag veel verbeteringen opgeslagen.</value>
   </data>
   <data name="PageTitleCooking" xml:space="preserve">
     <value>Kookmodus</value>
@@ -2327,5 +2426,59 @@
   </data>
   <data name="VersionStepFirst" xml:space="preserve">
     <value>vóór stap 1</value>
+  </data>
+  <data name="JoinRequestOne" xml:space="preserve">
+    <value>1 aanvraag</value>
+  </data>
+  <data name="JoinRequestMany" xml:space="preserve">
+    <value>{0} aanvragen</value>
+  </data>
+  <data name="RequestsTitle" xml:space="preserve">
+    <value>Aanvragen</value>
+  </data>
+  <data name="RequestMember" xml:space="preserve">
+    <value>Al lid</value>
+  </data>
+  <data name="RequestMemberText" xml:space="preserve">
+    <value>Dit adres kan al inloggen.</value>
+  </data>
+  <data name="RequestInvited" xml:space="preserve">
+    <value>Al uitgenodigd</value>
+  </data>
+  <data name="AskedOn" xml:space="preserve">
+    <value>gevraagd {0}</value>
+  </data>
+  <data name="ApproveRequest" xml:space="preserve">
+    <value>Goedkeuren</value>
+  </data>
+  <data name="ApproveRequestLabel" xml:space="preserve">
+    <value>Goedkeuren: {0}</value>
+  </data>
+  <data name="DeclineRequest" xml:space="preserve">
+    <value>Afwijzen</value>
+  </data>
+  <data name="DeclineRequestLabel" xml:space="preserve">
+    <value>Afwijzen: {0}</value>
+  </data>
+  <data name="DeleteRequestLabel" xml:space="preserve">
+    <value>Verwijderen: {0}</value>
+  </data>
+  <data name="RequestsHelp" xml:space="preserve">
+    <value>Goedkeuren stuurt de uitnodiging per mail. Afwijzen verwijdert de aanvraag, zonder mail.</value>
+  </data>
+  <data name="RequestDeleted" xml:space="preserve">
+    <value>Aanvraag verwijderd.</value>
+  </data>
+  <data name="JoinNoticeTitle" xml:space="preserve">
+    <value>Aanvragen</value>
+  </data>
+  <data name="JoinNoticeHelp" xml:space="preserve">
+    <value>Een melding op dit apparaat als iemand mee wil doen met RSipe.</value>
+  </data>
+  <data name="JoinNoticeIsOn" xml:space="preserve">
+    <value>Meldingen over aanvragen staan aan op dit apparaat.</value>
+  </data>
+  <data name="JoinNoticeIsOff" xml:space="preserve">
+    <value>Meldingen over aanvragen staan uit op dit apparaat.</value>
   </data>
 </root>

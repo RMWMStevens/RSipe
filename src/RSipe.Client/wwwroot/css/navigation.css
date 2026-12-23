@@ -24,8 +24,74 @@
     /* The timers bar and the tab bar under it, together at the bottom of the window. */
     .bottom-bars {
         position: sticky;
-        bottom: 0;
+        bottom: var(--error-bar, 0px);
         z-index: 1;
+    }
+
+    /* The short message (Layout/ShortMessageBar.razor) lies over the page, just above those bars, so the page does not move. */
+    .message-place {
+        position: absolute;
+        right: 0;
+        bottom: 100%;
+        left: 0;
+        display: flex;
+        justify-content: center;
+        pointer-events: none;
+    }
+
+    /* Dark on a light page, light on a dark page. */
+    .message {
+        display: flex;
+        align-items: center;
+        gap: 0.75rem;
+        box-sizing: border-box;
+        width: calc(100% - 1.5rem);
+        max-width: 30rem;
+        min-height: 56px;
+        margin-bottom: 0.75rem;
+        padding: 0.5rem 0.5rem 0.5rem 1rem;
+        border-radius: var(--radius-m);
+        color: var(--bg);
+        background: var(--text);
+        box-shadow: 0 4px 16px var(--shadow);
+        line-height: 1.35;
+        overflow-wrap: anywhere;
+        pointer-events: auto;
+    }
+
+    .message p {
+        flex: 1;
+        margin: 0;
+    }
+
+    .message .button {
+        flex: none;
+        border-color: currentColor;
+        color: inherit;
+        background: transparent;
+    }
+
+    /* The ring lies on the message, where the page's own focus colour would not show. */
+    .message .button:focus-visible {
+        outline-color: var(--bg);
+    }
+
+    /* content-box, also with a timers bar: with border-box the padding would come out of the max width, and the content would
+       narrow when the message or the bar comes. */
+    #app:has(.message, .timer-bar) .app-main:not(:has(> .cook)) {
+        flex: 1 0 auto;
+        box-sizing: content-box;
+        width: calc(100% - 2rem);
+    }
+
+    /* Cooking mode: the message takes its own room, so it covers no button. */
+    #app:has(.cook) .message-place {
+        position: static;
+    }
+
+    /* A focused element scrolls clear of the message (WCAG 2.4.11), on top of the room the bars ask for. */
+    html:has(.message) .app-main :focus-visible {
+        scroll-margin-bottom: 5rem;
     }
 
     /* Cooking mode has no top bar, also while its recipe loads. */
@@ -152,11 +218,11 @@
     }
 
     html[data-nav="bottom"]:has(.tab-bar:not([hidden])) {
-        scroll-padding-bottom: 4rem;
+        scroll-padding-bottom: calc(4rem + var(--error-bar, 0px));
     }
 
     html[data-nav="bottom"]:has(.tab-bar:not([hidden])):has(.timer-bar) {
-        scroll-padding-bottom: calc(var(--timer-bar-max) + 4rem);
+        scroll-padding-bottom: calc(var(--timer-bar-max) + 4rem + var(--error-bar, 0px));
     }
 
     /* The top bar is away. While the app is offline it shows as a slim row that holds only the offline icon. */

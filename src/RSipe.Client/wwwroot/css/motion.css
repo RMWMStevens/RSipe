@@ -96,6 +96,18 @@
     }
 }
 
+/* The short message rises into place. It stays inside the space under it, so the page does not get longer. */
+@keyframes motion-rise-in {
+    from {
+        opacity: 0;
+        transform: translateY(var(--motion-rise));
+    }
+}
+
+.message {
+    animation: motion-rise-in var(--motion-base) var(--motion-ease);
+}
+
 /* The timers bar grows up from its bottom edge. A slide from below the window would make the page scroll for 200 ms (a transform adds to the scroll height). */
 @keyframes motion-grow-up {
     from {

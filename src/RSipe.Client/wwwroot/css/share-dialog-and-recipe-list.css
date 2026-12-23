@@ -98,6 +98,8 @@
 }
 
 .share-switch {
+    /* The dialog scrolls; its rows keep their height, also with large text. */
+    flex: none;
     display: flex;
     align-items: center;
     gap: 0.75rem;

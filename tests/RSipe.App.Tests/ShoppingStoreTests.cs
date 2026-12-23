@@ -27,6 +27,25 @@ public sealed class ShoppingStoreTests
     }
 
     [Fact]
+    public void Restore_PutsARemovedRecipeBack_KeepsItAndRaisesBothEvents()
+    {
+        var store = new ShoppingStore(_storage);
+        store.Set(3, 4);
+        store.MoveStaple(9);
+        var removed = store.Remove(3);
+        var events = new List<string>();
+        store.Changed += () => events.Add("changed");
+        store.Restored += () => events.Add("restored");
+
+        store.Restore(removed!);
+
+        Assert.Equal(["changed", "restored"], events);
+        var restarted = new ShoppingStore(_storage);
+        Assert.Equal([new ShoppingPick(3, 4)], restarted.Picks);
+        Assert.Equal([9], restarted.MovedStaples);
+    }
+
+    [Fact]
     public void Set_APick_KeepsItsVariationAndSwapsStateAcrossARestart()
     {
         var first = new ShoppingStore(_storage);

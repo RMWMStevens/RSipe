@@ -8,6 +8,7 @@ public static class DailyLimits
     public const int NewGroups = 20;
     public const int Invitations = 50;
     public const int Photos = 60;
+    public const int TranslationCorrections = 100;
 
     /// <summary>
     /// Counts one <paramref name="what"/> of <paramref name="member"/> and returns <see langword="null"/>, or how long

@@ -412,7 +412,8 @@ a {
 }
 
 a:focus-visible,
-button:focus-visible {
+button:focus-visible,
+summary:focus-visible {
     outline: 3px solid var(--focus);
     outline-offset: 3px;
 }
@@ -450,6 +451,7 @@ button,
 .pin-card,
 .recipe-card,
 .round-button,
+.link-button,
 .more-row,
 .app-title,
 .account-button,

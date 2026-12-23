@@ -11,7 +11,7 @@ using RSipe.DAL;
 namespace RSipe.DAL.Migrations
 {
     [DbContext(typeof(RSipeDbContext))]
-    [Migration("20261223012625_AddRecipeHistory")]
+    [Migration("20261223092538_AddRecipeHistory")]
     partial class AddRecipeHistory
     {
         /// <inheritdoc />
@@ -545,6 +545,44 @@ namespace RSipe.DAL.Migrations
                     b.ToTable("Invites");
                 });
 
+            modelBuilder.Entity("RSipe.DAL.Entities.JoinRequest", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("INTEGER");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("Email")
+                        .IsRequired()
+                        .HasMaxLength(254)
+                        .HasColumnType("TEXT");
+
+                    b.Property<int>("Language")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<string>("Name")
+                        .IsRequired()
+                        .HasMaxLength(80)
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("Note")
+                        .IsRequired()
+                        .HasMaxLength(300)
+                        .HasColumnType("TEXT");
+
+                    b.Property<DateTime?>("ToldAt")
+                        .HasColumnType("TEXT");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("Email")
+                        .IsUnique();
+
+                    b.ToTable("JoinRequests");
+                });
+
             modelBuilder.Entity("RSipe.DAL.Entities.NevoFood", b =>
                 {
                     b.Property<int>("Code")
@@ -713,6 +751,9 @@ namespace RSipe.DAL.Migrations
                         .HasColumnType("TEXT");
 
                     b.Property<bool>("Invites")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<bool>("JoinRequests")
                         .HasColumnType("INTEGER");
 
                     b.Property<string>("Language")
@@ -1307,9 +1348,18 @@ namespace RSipe.DAL.Migrations
                     b.Property<int?>("ContributionId")
                         .HasColumnType("INTEGER");
 
+                    b.Property<DateTime?>("CorrectedAt")
+                        .HasColumnType("TEXT");
+
+                    b.Property<int?>("CorrectedById")
+                        .HasColumnType("INTEGER");
+
                     b.Property<string>("Key")
                         .IsRequired()
                         .HasMaxLength(40)
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("MachineText")
                         .HasColumnType("TEXT");
 
                     b.Property<int>("RecipeId")

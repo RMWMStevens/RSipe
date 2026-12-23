@@ -66,13 +66,13 @@ An in-app move is a button or a card, never a link inside a sentence ([record 3 
 | Where | Button says | Goes to |
 |---|---|---|
 | The "Who's eating" panel, with no group | Your groups | the Groups page |
-| The status line of "Add to shopping list" (recipe page) and of the week page's shopping button | Open the list | the shopping list |
-| The status line of "Add to week plan", and the form's "Already planned" notice | Open the week plan | the week page, on the plan of the meal |
+| The full shopping list (recipe page) and the week page's "Not added" line | Open the list | the shopping list |
+| The week form's "Already planned" notice | Open the week plan | the week page, on the plan of the meal |
 | An editor error on another page | the page's name | that page of the editor |
 | About this version | Start times | the start times page |
 | The bottom of the account page | About this version | the About page |
 
-Left as they are: links to a page that look like a button or a card (`BackLink`, "RSipe", the rows of the account page, the cards of the Groups page, the recipe cards), the recipe names in the shopping list, the week plan and on the product page, the variation names under "Your variations" on the account page, the rows of the timer bar (the whole row is the target), the links to outside sites (the recipe's source, the Open Food Facts credit and the licence of the nutrition data, which open a new tab, [record 5 of Long press and links](../decisions/20261214-long-press.md#5-what-does-a-tap-on-the-recipes-source-link-do)), and "Licenses and sources" on About, a server page outside the app that opens in a new tab ([Licence notices](licence-notices.md)). A new in-app move in a sentence uses `GoButton`.
+Left as they are: links to a page that look like a button or a card (`BackLink`, "RSipe", the rows of the account page, the cards of the Groups page, the recipe cards), the recipe names in the shopping list, the week plan and on the product page, the variation names under "Your variations" on the account page, the rows of the timer bar (the whole row is the target), the links to outside sites (the recipe's source, the Open Food Facts credit and the licence of the nutrition data, which open a new tab, [record 5 of Long press and links](../decisions/20261214-long-press.md#5-what-does-a-tap-on-the-recipes-source-link-do)), and "Licenses and sources" on About, a server page outside the app that opens in a new tab ([Licence notices](licence-notices.md)). A new in-app move in a sentence uses `GoButton`. The "Open" of a [short message](short-messages.md) is its own button.
 
 The links that stand apart from a text (a meal's and the shopping list's recipe name, a timer row's name, a `.link-button`) show in the accent colour without a line. In light Ink the accent is the text colour, so there they are underlined ([record 7 of App style](../decisions/20261222-app-style.md#7-how-many-small-audit-points-go-in)).
 
@@ -82,7 +82,7 @@ The links that stand apart from a text (a meal's and the shopping list's recipe 
 
 ## Status regions
 
-A text that appears after the page has rendered (a failed load, "Scaled from 4 people", a result) is announced by a screen reader only when its `role="status"` region was in the page first (WCAG 4.1.3). So the region is always rendered and the `@if` sits inside it: `<div role="status">@if (failed) { <p>…</p> }</div>`. A region that renders in the same pass as the controls or text it belongs to, so it is in the page before its text changes, stays inside its `@if`: the import summary, the "needs an update" notice of a contributed variation and the summary of the variation picker. `UiTextTests.StatusRegion_NeverStartsInsideAnIf` reads the `.razor` files and fails on any other region inside an `@if` or `else if` block, or that is the only content of an `else` block (a loaded page's content), unless its text depends on a condition on the same line (`?`). It does not see a region inside another element of the block: check that by hand.
+A text that appears after the page has rendered (a failed load, "6 people, scaled from 4 people", a result) is announced by a screen reader only when its `role="status"` region was in the page first (WCAG 4.1.3). So the region is always rendered and the `@if` sits inside it: `<div role="status">@if (failed) { <p>…</p> }</div>`. A region that renders in the same pass as the controls or text it belongs to, so it is in the page before its text changes, stays inside its `@if`: the import summary, the "needs an update" notice of a contributed variation and the summary of the variation picker. `UiTextTests.StatusRegion_NeverStartsInsideAnIf` reads the `.razor` files and fails on any other region inside an `@if` or `else if` block, or that is the only content of an `else` block (a loaded page's content), unless its text depends on a condition on the same line (`?`). It does not see a region inside another element of the block: check that by hand.
 
 ## Pull-to-refresh
 

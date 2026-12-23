@@ -1,9 +1,11 @@
 using Microsoft.AspNetCore.Http.HttpResults;
 using RSipe.App.Hosting;
 using RSipe.App.Security;
+using RSipe.App.Translations;
 using RSipe.Lib;
 using RSipe.Lib.Groups;
 using RSipe.Lib.Recipes;
+using RSipe.Lib.Translation;
 
 namespace RSipe.App.Recipes;
 
@@ -42,6 +44,8 @@ public static class RecipeEndpoints
         recipes.MapPost("{id:int}/variations", AddVariationAsync);
         recipes.MapPut("{id:int}/variations/{variationId:int}", SaveVariationAsync);
         recipes.MapDelete("{id:int}/variations/{variationId:int}", RemoveVariationAsync);
+        recipes.MapGet("{id:int}/translation/{language}", GetTranslationAsync);
+        recipes.MapPut("{id:int}/translation/{language}", PutTranslationAsync);
 
         endpoints.MapGroup(RecipePaths.Ingredients).AddEndpointFilter<RequireMemberFilter>()
             .MapGet("", ListIngredientsAsync);
@@ -241,6 +245,48 @@ public static class RecipeEndpoints
     {
         var outcome = await contributions.RemoveAsync(id, variationId, Members.Id(context.User), Members.IsAdmin(context.User), cancellationToken);
         return outcome == RecipeOutcome.Ok ? TypedResults.NoContent() : Refuse(outcome, [], id, $"remove variation {variationId}", loggers);
+    }
+
+    // The translated texts of the recipe that read in the language of the address, for the correction page.
+    private static async Task<IResult> GetTranslationAsync(
+        int id, string language, HttpContext context, CorrectionOrchestrator corrections, ILoggerFactory loggers, CancellationToken cancellationToken)
+    {
+        if (TextLanguages.Parse(language) is not { } target)
+            return TypedResults.Problem(statusCode: StatusCodes.Status400BadRequest, title: "The language is not nl or en.");
+        var result = await corrections.GetAsync(id, target, Members.Id(context.User), cancellationToken);
+        return result.Outcome == RecipeOutcome.Ok
+            ? TypedResults.Json(result.Page, RSipeJsonContext.Default.TranslationCorrectionPage)
+            : Refuse(result.Outcome, [], id, "read translation", loggers);
+    }
+
+    // A member's corrections: only the changed texts, each with the fingerprint of its original and the translation the member saw.
+    private static async Task<IResult> PutTranslationAsync(
+        int id, string language, HttpContext context, CorrectionOrchestrator corrections, ILoggerFactory loggers, CancellationToken cancellationToken)
+    {
+        if (TextLanguages.Parse(language) is not { } target)
+            return TypedResults.Problem(statusCode: StatusCodes.Status400BadRequest, title: "The language is not nl or en.");
+        var save = await JsonBody.ReadAsync(context.Request, RSipeJsonContext.Default.TranslationCorrectionSave, cancellationToken);
+        if (save is null || !save.IsComplete())
+        {
+            loggers.CreateLogger(LogCategory).LogWarning("Recipe {RecipeId}: body rejected, it is not a translation correction in JSON", id);
+            return TypedResults.Problem(statusCode: StatusCodes.Status400BadRequest, title: "The body is not a translation correction in JSON.");
+        }
+
+        var result = await corrections.SaveAsync(id, target, save, Members.Id(context.User), cancellationToken);
+        return result.Outcome switch
+        {
+            RecipeOutcome.Ok => TypedResults.Json(result.Page, RSipeJsonContext.Default.TranslationCorrectionPage),
+            RecipeOutcome.TooMany => Limited(context, result.Wait, id, "correct translation", loggers),
+            RecipeOutcome.Stale => StaleTranslation(loggers, id),
+            _ => Refuse(result.Outcome, result.Errors ?? [], id, "correct translation", loggers),
+        };
+    }
+
+    // The original or the shown translation changed since the page loaded: 409, and the page offers to load the newest version.
+    private static IResult StaleTranslation(ILoggerFactory loggers, int id)
+    {
+        loggers.CreateLogger(LogCategory).LogInformation("Recipe {RecipeId}: correct translation refused, the translation changed since the page loaded", id);
+        return TypedResults.Problem(statusCode: StatusCodes.Status409Conflict, title: "The translation changed since this page loaded.");
     }
 
     private static IResult Respond(RecipeResult result, int? id, string action, ILoggerFactory loggers) => result.Outcome switch

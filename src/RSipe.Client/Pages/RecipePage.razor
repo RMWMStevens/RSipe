@@ -18,11 +18,11 @@
 @inject SwapApi SwapCalls
 @inject IStringLocalizer<FoodStrings> Food
 @inject StartTimeStore StartTimes
-@inject RestoredNotice Restored
 @inject StepTimerService Timers
 @inject CookingStore Cooking
 @inject TranslationChoice Translations
 @inject ShoppingStore Shopping
+@inject ShortMessages Messages
 @inject RecipeListStore ListStore
 @inject FindSearchState FindSearch
 @inject NavigationManager Navigation
@@ -33,24 +33,18 @@
 @* The recipe page. Its state and life are in RecipePage.State.cs, the picked variation in RecipePage.Variations.cs and
    what a tap does in RecipePage.Actions.cs, and the admin's delete in RecipePage.Delete.cs. *@
 
-<RecipeTopRow @ref="_topRow" Id="Id" FromFind="FromFind" Recipe="_recipe" Known="@(ShowsKnown ? _known : null)" Pinned="_pinned" Added="_added" OnAdded="ToggleAddedAsync" OnShare="OpenShareAsync" OnPrint="PrintAsync" OnPin="TogglePinAsync" CanDelete="CanDelete" OnDelete="AskDelete" OnShopping="AddToShopping" OnWeek="OpenWeekAsync" ShowNote="@(_notes?.Any(note => note.By is null) != true)" OnNote="OpenNoteAsync" OnCopy="Copy" />
+<RecipeTopRow @ref="_topRow" Id="Id" FromFind="FromFind" Recipe="_recipe" TranslationLanguage="@RecipeText.TranslationLanguageOf(_source)" Known="@(ShowsKnown ? _known : null)" Pinned="_pinned" Added="_added" OnAdded="ToggleAddedAsync" OnShare="OpenShareAsync" OnPrint="PrintAsync" OnPin="TogglePinAsync" CanDelete="CanDelete" OnDelete="AskDelete" OnShopping="AddToShopping" OnWeek="OpenWeekAsync" ShowNote="@(_notes?.Any(note => note.By is null) != true)" OnNote="OpenNoteAsync" OnCopy="Copy" />
 
-@* What the "+" menu did, under the top row: the status lines of the shopping list, of "Add to my recipes" and of the week plan, and the week plan's form. Always
-   in the page, so a screen reader announces the text when it appears. *@
+@* Under the top row: what stops the "+" menu (a full shopping list, plans that could not be loaded) and the week plan's form. What
+   went well is a short message at the bottom. The regions are always in the page, so a screen reader announces their text. *@
 @if (_recipe is { } listed && (!listed.IsDraft || listed.Id < 0))
 {
     <div class="shopping-add no-print">
         <div class="status-row" role="status">
-            @if (_shoppingStatus is not null)
+            @if (_shoppingFull)
             {
-                <p class="note">@_shoppingStatus</p>
+                <p class="note">@Text["ShoppingFull", ShoppingList.Max]</p>
                 <GoButton Href="shopping">@Text["ShoppingOpen"]</GoButton>
-            }
-        </div>
-        <div class="status-row" role="status">
-            @if (_addStatus is not null)
-            {
-                <p class="note">@_addStatus</p>
             }
         </div>
     </div>
@@ -65,12 +59,16 @@
     <DeleteRecipeDialog @ref="_deleteDialog" RecipeName="@_recipe!.Name" OnDelete="DeleteAsync" />
 }
 
+@* A pin, or a variation that was removed: the page only shows it. *@
+<span class="visually-hidden" role="status">
+    @if (_said is { } said)
+    {
+        <NameInSentence Sentence="@said.Sentence" Name="@said.Name" Lang="@said.Lang" />
+    }
+</span>
+
 @* Always in the page, so a screen reader announces the text when it appears. *@
 <div class="no-print" role="status">
-    @if (_restored is not null)
-    {
-        <p class="note">@_restored</p>
-    }
     @if (_deleteFailed)
     {
         <p class="notice notice-warning">@Text["DeleteFailed"]</p>
@@ -225,7 +223,7 @@ else
 
             <section class="recipe-section print-ingredients" aria-labelledby="ingredients-title">
                 <h2 id="ingredients-title">@Text["IngredientsTitle"]</h2>
-                <RecipeServings Recipe="recipe" Servings="_servings" ServingsChanged="SetServings" />
+                <RecipeServings @key="recipe.Id" Recipe="recipe" Servings="_servings" ServingsChanged="SetServings" />
                 <RecipeIngredientList Recipe="recipe" Applied="_applied" Report="_report" Servings="_servings" Lang="@TextLang" />
             </section>
         </div>

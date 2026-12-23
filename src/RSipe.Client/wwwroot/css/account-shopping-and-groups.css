@@ -73,7 +73,7 @@
     line-height: 1.125rem;
 }
 
-/* The status lines of the recipe page's "+" menu ("Add to shopping list", "Add to my recipes", "Add to week plan"), under the top row. */
+/* Under the recipe page's top row: the full shopping list line, the "plans could not be loaded" line and the week plan's form. */
 .shopping-add {
     margin: 0.75rem 0;
 }
@@ -220,6 +220,12 @@
 .sign-in-text {
     margin: 0 0 1.25rem;
     line-height: 1.5;
+}
+
+/* At least 44 px high, also inside a sentence. */
+.sign-in-text a {
+    display: inline-block;
+    padding: 0.625rem 0.25rem;
 }
 
 .sign-in-address {
@@ -476,6 +482,17 @@
     overflow-wrap: anywhere;
 }
 
+/* A request to join's message, with its line breaks. */
+.join-note {
+    margin: 0;
+    white-space: pre-line;
+    overflow-wrap: anywhere;
+}
+
+.join-requests {
+    margin-bottom: 1.75rem;
+}
+
 .person-confirm {
     display: flex;
     flex-direction: column;
@@ -607,6 +624,7 @@
 
 .week-nav {
     display: flex;
+    flex-wrap: wrap;
     align-items: center;
     justify-content: space-between;
     gap: 0.75rem;

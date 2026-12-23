@@ -43,4 +43,7 @@ public static class RecipePaths
 
     /// <summary>Puts an older version back (POST).</summary>
     public static string Restore(int id, int revisionId) => $"{Recipes}/{id}/history/{revisionId}/restore";
+
+    /// <summary>The translated texts of the recipe that read in <paramref name="language"/> (<c>nl</c> or <c>en</c>): read (GET) or correct (PUT).</summary>
+    public static string Translation(int id, string language) => $"{Recipes}/{id}/translation/{language}";
 }

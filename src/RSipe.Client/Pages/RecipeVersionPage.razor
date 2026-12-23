@@ -2,7 +2,7 @@
 @using RSipe.Lib.Recipes
 @inject RecipeApi Recipes
 @inject RecipeCopies Copies
-@inject RestoredNotice Restored
+@inject ShortMessages Messages
 @inject StartTimeStore StartTimes
 @inject NavigationManager Navigation
 @inject IStringLocalizer<Strings> Text
@@ -102,8 +102,8 @@
         {
             case ApiOutcome.Ok:
                 _ = Copies.RefreshAsync(result.Value!, epoch);
-                Restored.Set(Id, version.SavedAt);
                 await Navigation.LeaveVersionAsync(Id);
+                Messages.Show(Text["HistoryRestored", HistoryText.When(version.SavedAt)]);
                 return;
             case ApiOutcome.Invalid:
                 _message = "HistoryRestoreRefused";

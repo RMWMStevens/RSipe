@@ -74,6 +74,7 @@ html[data-text] {
 .app-header,
 .banner,
 .timer-bar,
+.message-place,
 #blazor-error-ui,
 button,
 .button,
@@ -108,9 +109,10 @@ textarea,
     display: revert;
 }
 
-/* With a timers bar, and in cooking mode, the page is a column as high as the window (step-timers-and-cooking-mode.css); on paper it is a plain page.
+/* With a timers bar or a short message, and in cooking mode, the page is a column as high as the window (step-timers-and-cooking-mode.css); on paper it is a plain page.
    The second selector of the .app-main rule outranks .app-main:has(> .cook) of step-timers-and-cooking-mode.css, which sets display: flex. */
 #app:has(.timer-bar),
+#app:has(.message),
 #app:has(.cook) {
     display: block;
     min-height: 0;
@@ -230,10 +232,6 @@ legend.field-label {
 
 .recipe-head h1 {
     font-size: 1.625rem;
-}
-
-.badge-draft {
-    margin-left: 0.5rem;
 }
 
 .recipe-description {

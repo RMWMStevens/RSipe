@@ -26,6 +26,7 @@ public partial class RecipePage
         _pinBusy = true;
         _pinTaps++;
         _pinFailed = false;
+        _said = null;
         // This recipe, kept before the await: a tap on the timers bar can open another one while the call runs.
         var recipe = _recipe;
         var source = SourceWithNotes;
@@ -39,6 +40,12 @@ public partial class RecipePage
         if (result.Outcome == ApiOutcome.Ok)
         {
             KeepListInStep(recipe, source, pin);
+            // Not after a tap on the timers bar opened another recipe.
+            if (_loadedId == id)
+            {
+                _said = (Text[pin ? "SaidPinned" : "SaidUnpinned", NameInSentence.Mark], recipe.Name, TextLang);
+            }
+
             return;
         }
 
@@ -74,7 +81,6 @@ public partial class RecipePage
         _addBusy = true;
         _addTaps++;
         _addFailed = false;
-        _addStatus = null;
         var source = SourceWithNotes!;
         _addTapId = source.Id;
         var add = !_added;
@@ -84,10 +90,10 @@ public partial class RecipePage
         _addTaps++;
         if (result.Outcome == ApiOutcome.Ok)
         {
-            // Another recipe may have opened meanwhile (a tap on the timers bar): the line is not for that one.
+            // Another recipe may have opened meanwhile (a tap on the timers bar): the message is not for that one.
             if (_loadedId == source.Id)
             {
-                _addStatus = Text[add ? "AddedToMyRecipes" : "RemovedFromMyRecipes"];
+                Messages.Show(Text[add ? "AddedToMyRecipes" : "RemovedFromMyRecipes"]);
             }
             return;
         }
@@ -258,24 +264,47 @@ public partial class RecipePage
     private void SetServings(decimal servings) => _servings = ServingRules.Fit(_recipe!.YieldUnit, _recipe.YieldAmount, servings);
 
     // Puts the recipe on the shopping list at the servings shown, with the variation shown and whether the swaps are on: the list
-    // sums the lines as this page shows them. The status line names the variation and "with swaps" when a swap was made.
+    // sums the lines as this page shows them. The message names the variation and "with swaps" when a swap was made.
     private void AddToShopping()
     {
         var recipe = _recipe!;
         var pick = ShoppingVariation.PickOf(_source ?? recipe, _servings, _variation, SwapView.IsOff(recipe.Id, FoodStore));
         var what = RecipeText.ServingsText(Text, recipe.YieldUnit, recipe.YieldAmount, _servings);
-        if (_applied is { } applied && RecipeText.VariationAndSwaps(Text, applied) is { } extra)
+        (string Name, string? Lang)? variation = null;
+        if (_applied is { } applied)
         {
-            what += ", " + extra;
+            // The variation's name has its own language, so the sentence holds its place (NameInSentence).
+            if (applied.VariationName is { } name)
+            {
+                variation = (name, RecipeText.VariationNameLang(_source ?? recipe, recipe, _variation));
+                applied = applied with { VariationName = NameInSentence.Mark.ToString() };
+            }
+            if (RecipeText.VariationAndSwaps(Text, applied) is { } extra)
+            {
+                what += ", " + extra;
+            }
         }
 
         var set = Shopping.Set(pick);
-        _shoppingStatus = set switch
+        _shoppingFull = set == ShoppingSet.Full;
+        if (_shoppingFull)
         {
-            ShoppingSet.Added => Text["ShoppingAdded", what].Value,
-            ShoppingSet.Changed => Text["ShoppingChanged", what].Value,
-            ShoppingSet.Same => Text["ShoppingSame", what].Value,
-            _ => Text["ShoppingFull", ShoppingList.Max].Value,
-        };
+            // An older message would say the opposite of the line in the page.
+            Messages.Clear();
+            return;
+        }
+
+        Messages.Show(new ShortMessage(Text[set switch
+        {
+            ShoppingSet.Added => "ShoppingAdded",
+            ShoppingSet.Changed => "ShoppingChanged",
+            _ => "ShoppingSame",
+        }, what])
+        {
+            Name = variation?.Name,
+            Lang = variation?.Lang,
+            Button = Text["Open"],
+            Pressed = () => Navigation.NavigateTo("shopping"),
+        });
     }
 }

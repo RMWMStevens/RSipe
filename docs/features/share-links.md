@@ -91,7 +91,7 @@ A `ShareLinks` table (migration `20261209214042_AddShareLinks`, additive): `Id`,
 
 ### Translated recipes
 
-A visitor whose browser prefers the other language than the recipe's gets the machine translation, with a line "Machine translated" and a link "Show original" (`?original=1`); the original view says "Original text" with a link "Show translation". `ShareEndpoints` reads the browser's language and `?original=1`, and `ShareOrchestrator` adds the translated copies (`RecipeDetails.Translated`) to the recipe `SharePageRenderer` draws. The page stays free of script. See [Translations](translations.md).
+A visitor whose browser prefers the other language than the recipe's gets the machine translation, with a line "Machine translated" ("Machine translated, improved by a member" when a member [corrected a text](translation-corrections.md), with no name) and a link "Show original" (`?original=1`); the original view says "Original text" with a link "Show translation". `ShareEndpoints` reads the browser's language and `?original=1`, and `ShareOrchestrator` adds the translated copies (`RecipeDetails.Translated`) to the recipe `SharePageRenderer` draws. The page stays free of script. See [Translations](translations.md).
 
 ### Limits
 
@@ -110,7 +110,7 @@ The client key is the address that Apache passes on. Apache takes the visitor's 
 
 The code is the secret, so it is kept out of telemetry (see [Logging](logging.md#what-is-never-sent)): the share logs name the recipe id and the action, never the code or the address, and the public page logs only that a code was unknown or a limit was reached. The span of a request to `/r/{code}` gets the tag `url.path` set to `/r/{code}`, and one for a photo of the page to `/r/{code}/photo/{name}` (with `/small` for the small file), by `EnrichWithHttpRequest` in `TelemetryExtensions` (the paths are in `SecretPaths`). `ShareLogTests` checks the logs and the span.
 
-The app's access log is not in this: Apache's own log holds the path of every request, code included.
+The app's access log is not in this: Apache's own log holds the path of every request, code included. That is accepted while only root and the site's user can read that log ([record 11 of Logging and monitoring](../decisions/20261207-logging-and-monitoring.md#11-do-share-codes-stay-in-apaches-access-log)).
 
 ### Page policy
 

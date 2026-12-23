@@ -13,7 +13,7 @@
 <div class="name-pair">
     <div class="field">
         <label class="field-label" for="@(Id)-name-en">@Words["NameEn"]</label>
-        <input id="@(Id)-name-en" class="input" autocomplete="off" maxlength="@RecipeRules.IngredientNameMax" @bind="Draft.NameEn" @bind:event="oninput"
+        <input id="@(Id)-name-en" class="input" lang="en" autocomplete="off" maxlength="@RecipeRules.IngredientNameMax" @bind="Draft.NameEn" @bind:event="oninput"
                aria-invalid="@(Error("nameEn") is null && Error("name") is null ? null : "true")" aria-describedby="@Describe("nameEn", MachineLanguage == "en" ? "-en-made" : null, Error("name") is null ? null : "-name-error")" />
         @if (MachineLanguage == "en")
         {
@@ -23,7 +23,7 @@
     </div>
     <div class="field">
         <label class="field-label" for="@(Id)-plural-en">@Words["PluralEn"]</label>
-        <input id="@(Id)-plural-en" class="input" autocomplete="off" maxlength="@RecipeRules.IngredientNameMax" @bind="Draft.PluralEn" @bind:event="oninput"
+        <input id="@(Id)-plural-en" class="input" lang="en" autocomplete="off" maxlength="@RecipeRules.IngredientNameMax" @bind="Draft.PluralEn" @bind:event="oninput"
                aria-invalid="@(Error("pluralEn") is null ? null : "true")" aria-describedby="@Describe("pluralEn", null)" />
         <FieldError Id="@($"{Id}-pluralEn-error")" Message="@Error("pluralEn")" Announce="true" />
     </div>
@@ -108,6 +108,11 @@
         @if (_found is { Length: 0 })
         {
             <p class="note">@Words["NevoNoResults"]</p>
+        }
+        @* The results show below as buttons: how many there are is only said. *@
+        @if (_found is { Length: > 0 and var count })
+        {
+            <p class="visually-hidden">@(count >= IngredientAdminRules.NevoSearchMax ? Words["NevoFoundFirst", count] : count == 1 ? Words["NevoFoundOne"] : Words["NevoFound", count])</p>
         }
         @if (_searchFailed)
         {
@@ -208,6 +213,8 @@
 
         _searching = true;
         _searchFailed = false;
+        // The last results go, so the same number is read again for the next search.
+        _found = null;
         try
         {
             var result = await Ingredients.SearchNevoAsync(_query.Trim());

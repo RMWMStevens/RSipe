@@ -21,7 +21,7 @@
             {
                 @EditButton
             }
-            <RecipeMoreMenu ShowShare="@(!Recipe.IsDraft)" ShowPin="@(Recipe.Id > 0 && Device.Find(Recipe.Id)?.Problem != DeviceProblem.Gone)" Pinned="Pinned" HistoryAddress="@HistoryAddress" OnShare="OnShare" OnPrint="OnPrint" OnPin="OnPin" ShowDelete="CanDelete" OnDelete="OnDelete" />
+            <RecipeMoreMenu ShowShare="@(!Recipe.IsDraft)" ShowPin="@(Recipe.Id > 0 && Device.Find(Recipe.Id)?.Problem != DeviceProblem.Gone)" Pinned="Pinned" HistoryAddress="@HistoryAddress" OnShare="OnShare" OnPrint="OnPrint" OnPin="OnPin" ShowDelete="CanDelete" OnDelete="OnDelete" TranslationLanguage="@TranslationLanguage" Id="Id" />
         </div>
     }
     else if (Known is not null)
@@ -53,6 +53,10 @@
     // The recipe, once it is loaded.
     [Parameter]
     public RecipeDetails? Recipe { get; set; }
+
+    // For the menu's row "Translation" (RecipeText.TranslationLanguageOf), from the recipe as the API sent it.
+    [Parameter]
+    public string? TranslationLanguage { get; set; }
 
     // The recipe's card, while the recipe loads.
     [Parameter]

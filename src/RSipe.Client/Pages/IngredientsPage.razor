@@ -34,6 +34,8 @@ else if (!Account.IsAdmin)
 else
 {
     <p class="note">@Words["Intro"]</p>
+    @* An ingredient added, saved or removed: the list only shows it. *@
+    <span class="visually-hidden" role="status">@_said</span>
     @* Always in the page, so a screen reader announces the text when it appears. *@
     <div role="status">
         @if (_loadFailed)
@@ -160,6 +162,10 @@ else
     private string _search = "";
     private bool _busy;
     private bool _addFailed;
+    private string _said = "";
+    // What a row's save or remove says once the list is loaded again: a saved name is the new one then, and a row that
+    // turns out to be gone says that instead.
+    private Func<string>? _pending;
     // Set after a refused add: the focus goes to the wrong field.
     private bool _focusInvalid;
     private bool _focusAdd;
@@ -210,7 +216,16 @@ else
     }
 
     // The rules (the other rows leave the list, the add form gives way unless its own call runs) sit in OpenForms.RowOpened.
-    private void RowOpened(int id) => _forms.RowOpened(id, Wide.IsWide, _busy);
+    private void RowOpened(int id)
+    {
+        // The last message goes, so the same one is read again after the next save.
+        _said = "";
+        _forms.RowOpened(id, Wide.IsWide, _busy);
+    }
+
+    // The name a row shows: English, else Dutch.
+    private string NameOf(int id) =>
+        _all?.FirstOrDefault(ingredient => ingredient.Id == id) is { } found ? found.NameEn ?? found.NameNl ?? "" : "";
 
     private void RowClosed(int id) => _forms.RowClosed(id);
 
@@ -278,6 +293,7 @@ else
     // A row's call found its ingredient gone: the list loads again, then the page says so (the row has left with the reload).
     private async Task RowGoneAsync()
     {
+        _pending = null;
         await LoadAsync();
         _gone = true;
         StateHasChanged();
@@ -290,6 +306,11 @@ else
         if (result.IsOk)
         {
             _all = result.Value;
+        }
+        if (_pending is not null)
+        {
+            _said = _pending();
+            _pending = null;
         }
         _loadFailed = !result.IsOk;
         if (result.Outcome == ApiOutcome.SignedOut)
@@ -307,6 +328,8 @@ else
     // A wide window keeps its own focus (the row's).
     private void RowSaved(int id)
     {
+        _said = "";
+        _pending = () => Text["SaidSaved", NameOf(id)];
         if (!Wide.IsWide && _forms.Count == 0)
         {
             _focusRow = id;
@@ -318,6 +341,9 @@ else
     // (the not-checked ones, then the checked ones), else the one before it, else the search field.
     private void RowRemoved(int id)
     {
+        _said = "";
+        var said = Text["SaidRemoved", NameOf(id)];
+        _pending = () => said;
         if (Wide.IsWide || _forms.Count != 0 || _all is null)
             return;
 
@@ -366,9 +392,11 @@ else
         _busy = true;
         _addFailed = false;
         _errors = [];
+        _said = "";
         try
         {
-            var result = await Ingredients.AddAsync(_draft.ToSave());
+            var added = _draft.ToSave();
+            var result = await Ingredients.AddAsync(added);
             if (result.Outcome == ApiOutcome.SignedOut)
             {
                 await Account.SessionEndedAsync();
@@ -393,6 +421,7 @@ else
             _focusAdd = _forms.ActiveId(RowIsListed) == OpenForms.AddFormId;
             _forms.CloseAdd();
             _search = "";
+            _said = Text["SaidAdded", added.NameEn ?? added.NameNl ?? ""];
             await LoadAsync();
         }
         finally

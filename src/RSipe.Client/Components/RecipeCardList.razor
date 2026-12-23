@@ -23,11 +23,11 @@
                     <span class="recipe-card-name" lang="@RecipeText.NameLang(recipe.NameIn(RecipeText.Language), recipe.Name, recipe.Language)">@recipe.NameIn(RecipeText.Language)</span>
                     @if (recipe.IsDraft)
                     {
-                        <span class="badge-draft">@Text["Draft"]</span>
+                        @(" ")<span class="badge-draft">@Text["Draft"]</span>
                     }
                     @if (Unsent?.Contains(recipe.Id) == true)
                     {
-                        <span class="badge-draft">@Text["NotSentYet"]</span>
+                        @(" ")<span class="badge-draft">@Text["NotSentYet"]</span>
                     }
                 </span>
                 @if (Meta(recipe) is { Length: > 0 } meta)

@@ -59,7 +59,7 @@ erDiagram
         datetime ContentChangedAt "last change of what the recipe says; empty: UpdatedAt counts"
         datetime PublishedAt "empty: draft"
         int Version "concurrency token"
-        int ContentStamp "photo and contributed variation changes"
+        int ContentStamp "photo, contributed variation and translation correction changes"
         string Language "nl or en; empty: not set yet"
     }
     RecipeIngredients {

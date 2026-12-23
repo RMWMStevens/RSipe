@@ -58,8 +58,6 @@ public partial class RecipePage
     private int _countedId;
     private string? _scrollToStep;
     private bool _printFailed;
-    // Which version a restore just put back, said once.
-    private string? _restored;
     private bool _pinned;
     private bool _pinBusy;
     private bool _pinFailed;
@@ -69,8 +67,8 @@ public partial class RecipePage
     private bool _addBusy;
     private bool _addFailed;
 
-    // The line under the top row that says what the last tap on the add row did, after the API took it.
-    private string? _addStatus;
+    // What a screen reader hears after a pin or a removed variation, which the page only shows.
+    private (string Sentence, string Name, string? Lang)? _said;
 
     // Count the starts and the ends of taps on the add row and on the pin. A load that ran during a tap, or ends while one runs, does not undo it.
     private int _addTaps;
@@ -87,7 +85,8 @@ public partial class RecipePage
     private bool _reloading;
     private ShareDialog? _share;
     private CopyVariationsDialog? _copySheet;
-    private string? _shoppingStatus;
+    // True after a tap on "shopping list" found it full.
+    private bool _shoppingFull;
     private RecipeTopRow? _topRow;
     private RecipeTitle? _title;
     private RecipeWeekAdd? _weekAdd;
@@ -255,18 +254,17 @@ public partial class RecipePage
             _printFailed = false;
             _pinFailed = false;
             _deleteFailed = false;
-            _addStatus = null;
+            _said = null;
             _addFailed = false;
-            _shoppingStatus = null;
-            _restored = null;
+            _shoppingFull = false;
             SetKnown();
             await LoadAsync();
         }
         else if (_recipe is not null && _appliedFor != VariationNumber)
         {
-            // The same recipe at another variation, for example after a tap on the timers bar. The shopping
-            // message named the old pick, so it goes.
-            _shoppingStatus = null;
+            // The same recipe at another variation, for example after a tap on the timers bar. The full list's
+            // line was for the old one, so it goes.
+            _shoppingFull = false;
             ApplyVariation();
             _scrollToStep = StepIdInAddress();
             // The step is looked up on "All steps": the prep list has only the steps that count as prep.
@@ -284,12 +282,6 @@ public partial class RecipePage
             // The app can start on this page: then this is Blazor's first render.
             StartTimes.RecordOnce();
             await Task.Yield();
-            // After the first render, so the status region is there and a screen reader announces the text.
-            if (Restored.Take(Id) is { } version)
-            {
-                _restored = Text["HistoryRestored", HistoryText.When(version)];
-                StateHasChanged();
-            }
             await LoadAsync();
             return;
         }

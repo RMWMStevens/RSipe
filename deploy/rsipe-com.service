@@ -20,14 +20,20 @@ TimeoutStopSec=30
 SyslogIdentifier=rsipe-com
 
 Environment=ASPNETCORE_ENVIRONMENT=Production
-Environment=ASPNETCORE_URLS=http://127.0.0.1:5082
+# A socket file, not a port: any user on the server may listen on a free port above 1023, and
+# would then get the visitors while the app is down. systemd makes /run/rsipe-com for this
+# service and removes it when the service stops. Only __USER__ and its group, which holds
+# Apache's user www-data, can get in.
+RuntimeDirectory=rsipe-com
+RuntimeDirectoryMode=0750
+Environment=ASPNETCORE_URLS=http://unix:/run/rsipe-com/app.sock
 # No debugger, profiler or dump attach on the production process.
 Environment=DOTNET_EnableDiagnostics=0
 # Same value as in rsipe-com-migrate.service, which runs the migration bundle against this file.
 Environment="ConnectionStrings__RSipe=Data Source=/home/__USER__/app/data/rsipe.db"
 # OpenObserve (openobserve.service), which keeps the traces, logs and metrics. Without the token
 # line in app.env, OpenObserve refuses the data and the app drops it; requests go on as normal.
-Environment=OTEL_EXPORTER_OTLP_ENDPOINT=http://127.0.0.1:5090/api/default
+Environment=OTEL_EXPORTER_OTLP_ENDPOINT=http://127.0.0.1:590/api/default
 # Settings that never go in git: OTEL_EXPORTER_OTLP_HEADERS with OpenObserve's ingestion token, and
 # with the login on the Mail__* and Login__Admin* settings (docs/features/login.md). Owned by root
 # with mode 600; systemd reads it before it drops to __USER__.
@@ -41,6 +47,10 @@ PrivateDevices=true
 ProtectSystem=strict
 ProtectHome=read-only
 ReadWritePaths=/home/__USER__/app/data
+# The app sees neither the database copies from before a migration nor the SSH files. The "-" lets
+# it start when a folder is not there. No ProtectProc=invisible here: with it, .NET 10 does not see
+# that systemd runs the app and never reports ready (dotnet/runtime issue 125368, fixed in .NET 11).
+InaccessiblePaths=-/home/__USER__/app/backups -/home/__USER__/.ssh
 ProtectKernelTunables=true
 ProtectKernelModules=true
 ProtectKernelLogs=true
@@ -55,7 +65,15 @@ LockPersonality=true
 CapabilityBoundingSet=
 AmbientCapabilities=
 SystemCallArchitectures=native
-UMask=0077
+# The group may write, because connecting to a socket needs write access.
+UMask=0007
+# The server also runs other sites, so the app may not use it all: at most 768 MB without swap,
+# 2 of the 4 cores, and 256 processes and threads. systemd stops the app above the memory limit,
+# and Restart=always starts it again.
+MemoryMax=768M
+MemorySwapMax=0
+CPUQuota=200%
+TasksMax=256
 # Left out on purpose: MemoryDenyWriteExecute=true breaks the .NET JIT compiler.
 
 [Install]

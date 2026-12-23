@@ -304,7 +304,10 @@
     <value>Send code</value>
   </data>
   <data name="NoInviteYet" xml:space="preserve">
-    <value>No invite yet? Ask the person who runs RSipe for your family to invite you.</value>
+    <value>No invite yet?</value>
+  </data>
+  <data name="AskToJoin" xml:space="preserve">
+    <value>Ask to join</value>
   </data>
   <data name="EmailInvalid" xml:space="preserve">
     <value>Enter an email address, such as name@example.com.</value>
@@ -444,6 +447,9 @@
   <data name="DeleteFactNotes" xml:space="preserve">
     <value>Your notes on recipes are deleted.</value>
   </data>
+  <data name="DeleteFactTranslations" xml:space="preserve">
+    <value>Translations you improved stay, without your name.</value>
+  </data>
   <data name="DeleteFactGroups" xml:space="preserve">
     <value>You leave all your groups. A group with no one else in it is deleted.</value>
   </data>
@@ -478,7 +484,7 @@
     <value>Send invite</value>
   </data>
   <data name="InviteHelp" xml:space="preserve">
-    <value>The person gets an email with a link to RSipe, and signs in with this address. Codes and invites share a limit of 10 emails a day.</value>
+    <value>The person gets an email with a link to RSipe, and signs in with this address. Codes, invites and lists of join requests share a limit of 10 emails a day.</value>
   </data>
   <data name="InviteNameInvalid" xml:space="preserve">
     <value>Enter a name of 1 to 80 characters.</value>
@@ -493,7 +499,7 @@
     <value>The email could not be sent. The invite is in the list: send it again later.</value>
   </data>
   <data name="MailLimit" xml:space="preserve">
-    <value>Codes and invites reached today's limit of 10 emails.</value>
+    <value>Codes, invites and lists of join requests reached today's limit of 10 emails.</value>
   </data>
   <data name="OpenInvitesTitle" xml:space="preserve">
     <value>Invited, not signed in yet</value>
@@ -919,7 +925,7 @@
     <value>Done, {0} h ago</value>
   </data>
   <data name="TimerBarRow" xml:space="preserve">
-    <value>{0} · step {1} · {2}</value>
+    <value>{0} · step {1}</value>
   </data>
   <data name="TimerDoneAnnounce" xml:space="preserve">
     <value>Timer for step {0} of {1} is done.</value>
@@ -1171,16 +1177,19 @@
     <value>Makes</value>
   </data>
   <data name="Fewer" xml:space="preserve">
-    <value>Fewer</value>
+    <value>Fewer {0}</value>
   </data>
   <data name="More" xml:space="preserve">
-    <value>More</value>
+    <value>More {0}</value>
   </data>
   <data name="ServingsAmount" xml:space="preserve">
     <value>Number of {0}</value>
   </data>
   <data name="ScaledFrom" xml:space="preserve">
     <value>Scaled from {0}.</value>
+  </data>
+  <data name="ScaledServings" xml:space="preserve">
+    <value>{0}, scaled from {1}.</value>
   </data>
   <data name="BackTo" xml:space="preserve">
     <value>Back to {0}</value>
@@ -1365,6 +1374,18 @@
   <data name="MoveLineUp" xml:space="preserve">
     <value>Move up</value>
   </data>
+  <data name="LineMoved" xml:space="preserve">
+    <value>{0} is now number {1} of {2}.</value>
+  </data>
+  <data name="LineMovedSection" xml:space="preserve">
+    <value>{0} is now number {1} of {2} in {3}.</value>
+  </data>
+  <data name="StepMoved" xml:space="preserve">
+    <value>The step is now step {0} of {1}.</value>
+  </data>
+  <data name="StepMovedList" xml:space="preserve">
+    <value>Step {0} is now under {1}.</value>
+  </data>
   <data name="MoveLineDown" xml:space="preserve">
     <value>Move down</value>
   </data>
@@ -1431,6 +1452,12 @@
   <data name="StepLabel" xml:space="preserve">
     <value>Step {0}</value>
   </data>
+  <data name="Named" xml:space="preserve">
+    <value>{0}: {1}</value>
+  </data>
+  <data name="Numbered" xml:space="preserve">
+    <value>{0} ({1})</value>
+  </data>
   <data name="MinutesField" xml:space="preserve">
     <value>Minutes</value>
   </data>
@@ -1469,6 +1496,30 @@
   </data>
   <data name="Saved" xml:space="preserve">
     <value>Saved</value>
+  </data>
+  <data name="SaidAdded" xml:space="preserve">
+    <value>{0} added.</value>
+  </data>
+  <data name="SaidSaved" xml:space="preserve">
+    <value>{0} saved.</value>
+  </data>
+  <data name="SaidRemoved" xml:space="preserve">
+    <value>{0} removed.</value>
+  </data>
+  <data name="SaidPinned" xml:space="preserve">
+    <value>{0} pinned.</value>
+  </data>
+  <data name="SaidUnpinned" xml:space="preserve">
+    <value>{0} unpinned.</value>
+  </data>
+  <data name="SaidPicked" xml:space="preserve">
+    <value>{0} picked.</value>
+  </data>
+  <data name="SaidLeft" xml:space="preserve">
+    <value>You left {0}.</value>
+  </data>
+  <data name="SaidListCleared" xml:space="preserve">
+    <value>Shopping list cleared.</value>
   </data>
   <data name="Publish" xml:space="preserve">
     <value>Publish</value>
@@ -1872,6 +1923,12 @@
   <data name="ShoppingOpen" xml:space="preserve">
     <value>Open the list</value>
   </data>
+  <data name="Open" xml:space="preserve">
+    <value>Open</value>
+  </data>
+  <data name="Undo" xml:space="preserve">
+    <value>Undo</value>
+  </data>
   <data name="ShoppingTitle" xml:space="preserve">
     <value>Shopping list</value>
   </data>
@@ -2015,6 +2072,48 @@
   </data>
   <data name="ShowTranslation" xml:space="preserve">
     <value>Show translation</value>
+  </data>
+  <data name="Improve" xml:space="preserve">
+    <value>Improve</value>
+  </data>
+  <data name="TranslationTitle" xml:space="preserve">
+    <value>Translation</value>
+  </data>
+  <data name="TranslationDirection" xml:space="preserve">
+    <value>{0} to {1}. What you change shows to everyone at once, with your name.</value>
+  </data>
+  <data name="TranslationKeepNames" xml:space="preserve">
+    <value>Keep the ingredient names as they are.</value>
+  </data>
+  <data name="TranslationImprovedBy" xml:space="preserve">
+    <value>Improved by {0}</value>
+  </data>
+  <data name="TranslationUseMachine" xml:space="preserve">
+    <value>Use the machine's text</value>
+  </data>
+  <data name="TranslationImprovedByOne" xml:space="preserve">
+    <value>improved by {0}</value>
+  </data>
+  <data name="TranslationImprovedByTwo" xml:space="preserve">
+    <value>improved by {0} and {1}</value>
+  </data>
+  <data name="TranslationImprovedByOneMore" xml:space="preserve">
+    <value>improved by {0}, {1} and 1 other</value>
+  </data>
+  <data name="TranslationImprovedByMore" xml:space="preserve">
+    <value>improved by {0}, {1} and {2} others</value>
+  </data>
+  <data name="TranslationNone" xml:space="preserve">
+    <value>There is no translation in this language.</value>
+  </data>
+  <data name="TranslationChanged" xml:space="preserve">
+    <value>The translation changed since you opened this page. What you typed for a text that is still the same stays.</value>
+  </data>
+  <data name="TranslationLoadFailed" xml:space="preserve">
+    <value>Couldn't load the newest version. What you typed is still here.</value>
+  </data>
+  <data name="TooManyCorrections" xml:space="preserve">
+    <value>You saved many corrections today.</value>
   </data>
   <data name="PageTitleCooking" xml:space="preserve">
     <value>Cooking mode</value>
@@ -2327,5 +2426,59 @@
   </data>
   <data name="VersionStepFirst" xml:space="preserve">
     <value>before step 1</value>
+  </data>
+  <data name="JoinRequestOne" xml:space="preserve">
+    <value>1 request</value>
+  </data>
+  <data name="JoinRequestMany" xml:space="preserve">
+    <value>{0} requests</value>
+  </data>
+  <data name="RequestsTitle" xml:space="preserve">
+    <value>Requests</value>
+  </data>
+  <data name="RequestMember" xml:space="preserve">
+    <value>Already a member</value>
+  </data>
+  <data name="RequestMemberText" xml:space="preserve">
+    <value>This address can sign in already.</value>
+  </data>
+  <data name="RequestInvited" xml:space="preserve">
+    <value>Already invited</value>
+  </data>
+  <data name="AskedOn" xml:space="preserve">
+    <value>asked {0}</value>
+  </data>
+  <data name="ApproveRequest" xml:space="preserve">
+    <value>Approve</value>
+  </data>
+  <data name="ApproveRequestLabel" xml:space="preserve">
+    <value>Approve: {0}</value>
+  </data>
+  <data name="DeclineRequest" xml:space="preserve">
+    <value>Decline</value>
+  </data>
+  <data name="DeclineRequestLabel" xml:space="preserve">
+    <value>Decline: {0}</value>
+  </data>
+  <data name="DeleteRequestLabel" xml:space="preserve">
+    <value>Delete: {0}</value>
+  </data>
+  <data name="RequestsHelp" xml:space="preserve">
+    <value>Approve sends the invite by email. Decline deletes the request, without an email.</value>
+  </data>
+  <data name="RequestDeleted" xml:space="preserve">
+    <value>Request deleted.</value>
+  </data>
+  <data name="JoinNoticeTitle" xml:space="preserve">
+    <value>Join requests</value>
+  </data>
+  <data name="JoinNoticeHelp" xml:space="preserve">
+    <value>A notification on this device when someone asks to join RSipe.</value>
+  </data>
+  <data name="JoinNoticeIsOn" xml:space="preserve">
+    <value>Notifications about join requests are on for this device.</value>
+  </data>
+  <data name="JoinNoticeIsOff" xml:space="preserve">
+    <value>Notifications about join requests are off for this device.</value>
   </data>
 </root>

@@ -37,6 +37,7 @@ public sealed class SessionEndTests
     private readonly FakePhotoFiles _photoFiles = new();
     private readonly PendingPhotoStore _photos;
     private readonly FakeNotifications _notifications = new();
+    private readonly ShortMessages _messages = new();
     private readonly AccountStore _account;
 
     public SessionEndTests()
@@ -49,7 +50,7 @@ public sealed class SessionEndTests
         _ingredients = new KeptIngredients(_storage);
         _photos = new PendingPhotoStore(_storage, _photoFiles);
         _account = new AccountStore(_storage, _list, _editor, _timers, _cooking, _search, _find, _food, _shopping, _copies, _memory,
-            new EatingChoice(_storage, _food, _list, _search, _find), RecipeKit.Device(_storage), _ingredients, _photos, _notifications);
+            new EatingChoice(_storage, _food, _list, _search, _find), RecipeKit.Device(_storage), _ingredients, _photos, _notifications, _messages);
     }
 
     [Theory]
@@ -223,6 +224,37 @@ public sealed class SessionEndTests
         Assert.Empty(kept.MovedStaples);
     }
 
+    [Theory]
+    [InlineData(true)]
+    [InlineData(false)]
+    public async Task SignedOutAsync_ForgetsTheShortMessage_BeforeTheShoppingList(bool keepUnsent)
+    {
+        _account.SignedIn(new Me(7, "Ann", "ann@example.com", UserRole.Member));
+        _shopping.Set(3, 4);
+        _messages.Show(new ShortMessage("Soup removed.") { Button = "Undo" });
+        var atClear = _messages.Current;
+        _shopping.Changed += () => atClear = _messages.Current;
+
+        await _account.SignedOutAsync(keepUnsent);
+
+        // An Undo still in view while the rest is forgotten would put a recipe back on the cleared list.
+        Assert.Null(atClear);
+        Assert.Null(_messages.Current);
+    }
+
+    [Theory]
+    [InlineData(7, true)]
+    [InlineData(8, false)]
+    public void SignedIn_WithAShortMessage_KeepsItOnlyForTheSameMember(int memberId, bool kept)
+    {
+        _account.SignedIn(new Me(7, "Ann", "ann@example.com", UserRole.Member));
+        _messages.Show("Added.");
+
+        _account.SignedIn(new Me(memberId, "Ben", "ben@example.com", UserRole.Member));
+
+        Assert.Equal(kept, _messages.Current is not null);
+    }
+
     [Fact]
     public async Task SignedOutAsync_ForgetsTheOfflineCopiesOfRecipes()
     {
@@ -257,9 +289,10 @@ public sealed class SessionEndTests
         Assert.Null(_list.Recipes);
         Assert.True(_list.SignedOut);
         Assert.Equal(RecipeListText.SignedOut, _storage.Get(ListKey));
-        // The freezer reminder and the invitation notices of this device are off for the next member.
+        // The freezer reminder and the notices about invitations and requests of this device are off for the next member.
         Assert.Equal("", _storage.Get("rsipe.reminder"));
         Assert.Equal("", _storage.Get("rsipe.invites"));
+        Assert.Equal("", _storage.Get("rsipe.requests"));
         Assert.Null(_editor.Draft);
         Assert.False(_editor.Holds(null));
         Assert.Empty(_timers.Timers);

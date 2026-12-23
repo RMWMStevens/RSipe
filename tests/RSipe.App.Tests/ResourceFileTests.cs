@@ -129,14 +129,17 @@ public sealed partial class ResourceFileTests
         Assert.Contains(saved, text);
     }
 
-    // Each key of a `NameInSentence.Mark` call in a .razor file, with its resource file, in both languages.
+    // Each key of a `NameInSentence.Mark` call in a .razor or .cs file, with its resource file, in both languages.
     public static TheoryData<string, string> NameInSentenceKeys()
     {
         var data = new TheoryData<string, string>();
         var client = Path.Combine(Repository.Root(), "src", "RSipe.Client");
-        var calls = Directory.EnumerateFiles(client, "*.razor", SearchOption.AllDirectories)
+        var calls = Directory.EnumerateFiles(client, "*.*", SearchOption.AllDirectories)
+            .Where(file => Path.GetExtension(file) is ".razor" or ".cs")
             .SelectMany(file => NameInSentenceCall().Matches(File.ReadAllText(file)))
-            .Select(call => (File: call.Groups[1].Value == "Food" ? "FoodStrings" : "Strings", Key: call.Groups[2].Value))
+            .SelectMany(call => new[] { call.Groups[2].Value, call.Groups[3].Value }
+                .Where(key => key.Length > 0)
+                .Select(key => (File: ResourceOf(call.Groups[1].Value), Key: key)))
             .Distinct();
 
         foreach (var (file, key) in calls)
@@ -148,7 +151,16 @@ public sealed partial class ResourceFileTests
         return data;
     }
 
-    [GeneratedRegex(@"(Text|Food)\[""(\w+)"", NameInSentence\.Mark\]")]
+    // `Words` is the page's own localizer: of the pages that have one, only the week page marks a name with it.
+    private static string ResourceOf(string localizer) => localizer switch
+    {
+        "Food" => "FoodStrings",
+        "Words" => "WeekStrings",
+        _ => "Strings",
+    };
+
+    // The second key is the other side of a `condition ? "A" : "B"`; other values may follow the mark.
+    [GeneratedRegex(@"(Text|Food|Words)\[(?:[^\[\]""]*\?\s*)?""(\w+)""(?:\s*:\s*""(\w+)"")?, NameInSentence\.Mark[\],]")]
     private static partial Regex NameInSentenceCall();
 
     // Each file reports the keys its partner lacks, so a key missing from either side shows once.

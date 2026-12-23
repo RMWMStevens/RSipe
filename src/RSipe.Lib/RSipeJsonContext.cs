@@ -12,6 +12,7 @@ using RSipe.Lib.Push;
 using RSipe.Lib.Recipes;
 using RSipe.Lib.Sharing;
 using RSipe.Lib.Swaps;
+using RSipe.Lib.Translation;
 using RSipe.Lib.Week;
 
 namespace RSipe.Lib;
@@ -37,6 +38,8 @@ namespace RSipe.Lib;
 [JsonSerializable(typeof(MyVariation[]))]
 [JsonSerializable(typeof(PersonalNote[]))]
 [JsonSerializable(typeof(PersonalNoteSave), GenerationMode = JsonSourceGenerationMode.Default)]
+[JsonSerializable(typeof(TranslationCorrectionPage))]
+[JsonSerializable(typeof(TranslationCorrectionSave), GenerationMode = JsonSourceGenerationMode.Default)]
 [JsonSerializable(typeof(IngredientName[]))]
 [JsonSerializable(typeof(LinkImportRequest))]
 [JsonSerializable(typeof(LinkImportAnswer))]
@@ -56,6 +59,8 @@ namespace RSipe.Lib;
 [JsonSerializable(typeof(PeopleList))]
 [JsonSerializable(typeof(InviteRequest))]
 [JsonSerializable(typeof(InviteSummary))]
+[JsonSerializable(typeof(JoinRequestRequest))]
+[JsonSerializable(typeof(JoinRefusal))]
 [JsonSerializable(typeof(ShareLinkInfo))]
 [JsonSerializable(typeof(ShareLinkRequest))]
 [JsonSerializable(typeof(PhotoInfo))]

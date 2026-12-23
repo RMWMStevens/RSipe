@@ -2,7 +2,7 @@
  * The sort menu (Components/RecipeSortMenu.razor), the More menu (Components/RecipeMoreMenu.razor), the "+" menu
  * (Components/RecipeAddMenu.razor), the Make it popup of a pill (Components/MakeItPill.razor) and the filters popover
  * (Components/RecipeFiltersMenu.razor) use .menu-backdrop and .popup-menu (it opens under its button, at the right; the
- * filters popover, the "+" menu and the pill popup are placed under their row, see .filters-menu, .page-top:has(.add-wrap) in css/page-top-and-buttons.css, and .make-menu). The sort menu also uses .choice-option with its -checked variant and input rule.
+ * filters popover, the "+" and More menus and the pill popup are placed under their row, see .filters-menu, .page-top:has(.more) in css/page-top-and-buttons.css, and .make-menu). The sort menu also uses .choice-option with its -checked variant and input rule.
  * The Settings page's groups, rows and accent swatches are at the end of this file.
  */
 
@@ -346,6 +346,17 @@ dialog[open] {
 
 .swatch:has(input:checked) .swatch-dot {
     box-shadow: 0 0 0 3px var(--panel), 0 0 0 5px var(--text);
+}
+
+/* High contrast takes away backgrounds: the samples keep their own colour, and the ring takes the system's. */
+@media (forced-colors: active) {
+    .swatch-dot {
+        forced-color-adjust: none;
+    }
+
+    .swatch:has(input:checked) .swatch-dot {
+        box-shadow: 0 0 0 3px Canvas, 0 0 0 5px CanvasText;
+    }
 }
 
 /*

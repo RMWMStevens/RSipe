@@ -2,6 +2,10 @@
 # (docs/features/logging.md). Install the binary as /usr/local/bin/openobserve, put the admin login
 # in /etc/openobserve/root.env (owned by root, mode 600), then install this file as
 # /etc/systemd/system/openobserve.service.
+#
+# The release that runs on the server. The monthly check looks for security advisories that cover it
+# (deploy/tests/check-advisories.sh), so keep this line right after an update there.
+# OpenObserve version: 1.2.0
 
 [Unit]
 Description=OpenObserve, the store for RSipe's telemetry
@@ -20,12 +24,14 @@ RestartSec=10
 TimeoutStopSec=60
 SyslogIdentifier=openobserve
 
-# Only this server reaches it: open the UI through an SSH tunnel. Its default ports are 5080 and
-# 5081; on the server 5080 is taken, so it does not use the defaults.
+# Only this server reaches it: open the UI through an SSH tunnel. Its ports are under 1024, which
+# only a program with CAP_NET_BIND_SERVICE can take: on a port above 1023, any user on the server
+# could listen while OpenObserve is down, and would get the telemetry. The browser address of the
+# tunnel stays localhost:5090 (ZO_WEB_URL).
 Environment=ZO_HTTP_ADDR=127.0.0.1
-Environment=ZO_HTTP_PORT=5090
+Environment=ZO_HTTP_PORT=590
 Environment=ZO_GRPC_ADDR=127.0.0.1
-Environment=ZO_GRPC_PORT=5091
+Environment=ZO_GRPC_PORT=591
 Environment=ZO_WEB_URL=http://localhost:5090
 Environment=ZO_DATA_DIR=/var/lib/openobserve/
 Environment=ZO_COMPACT_DATA_RETENTION_DAYS=30
@@ -47,7 +53,7 @@ Environment=ZO_MEM_TABLE_MAX_SIZE=128
 Environment=ZO_MEMORY_CACHE_DATAFUSION_MAX_SIZE=192
 MemoryMax=768M
 
-# Sandbox: the same as rsipe-com.service.
+# Sandbox: like rsipe-com.service, with no home folder at all and one capability.
 NoNewPrivileges=true
 PrivateTmp=true
 PrivateDevices=true
@@ -64,8 +70,9 @@ RestrictNamespaces=true
 RestrictRealtime=true
 RestrictSUIDSGID=true
 LockPersonality=true
-CapabilityBoundingSet=
-AmbientCapabilities=
+# The one capability it gets: to listen on the ports under 1024 above.
+CapabilityBoundingSet=CAP_NET_BIND_SERVICE
+AmbientCapabilities=CAP_NET_BIND_SERVICE
 SystemCallArchitectures=native
 UMask=0077
 

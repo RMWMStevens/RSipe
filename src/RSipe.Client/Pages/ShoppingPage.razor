@@ -13,6 +13,7 @@
 @inject StartTimeStore StartTimes
 @inject DeviceRecipeStore Device
 @inject Outbox Outbox
+@inject ShortMessages Messages
 @inject IStringLocalizer<Strings> Text
 
 @* The shopping list: the recipes the cook picked with their servings and the variation added, the summed ingredients (as the
@@ -25,6 +26,9 @@
     <h1 tabindex="-1" @ref="_title">@Text["ShoppingTitle"]</h1>
 </div>
 
+@* A staple that was moved, or the cleared list: the page only shows it. A removed recipe gets the short message. *@
+<span class="visually-hidden" role="status">@_said</span>
+
 @* Always in the page, so a screen reader announces the text when it appears. *@
 <div role="status">
     @if (_fromCopy)
@@ -35,9 +39,9 @@
     {
         <p class="notice notice-warning">@Text[_gone == 1 ? "ShoppingGoneOne" : "ShoppingGoneMany", _gone]</p>
     }
-    @foreach (var name in _variationGone)
+    @foreach (var (name, lang) in _variationGone)
     {
-        <p class="notice notice-warning">@Text["ShoppingVariationGone", name]</p>
+        <p class="notice notice-warning"><NameInSentence Sentence="@Text["ShoppingVariationGone", NameInSentence.Mark]" Name="@name" Lang="@lang" /></p>
     }
 </div>
 
@@ -69,18 +73,25 @@ else
                     var recipe = _recipes[pick.RecipeId];
                     var id = pick.RecipeId;
                     var what = RecipeText.VariationAndSwaps(Text, _shown[id].Applied);
+                    // The text starts with the variation's name, which may be in another language than the words after it.
+                    var variation = _shown[id].Applied.VariationName;
                     // A value kept before batches shows as the nearest batch value, and is kept so at the next change.
                     var servings = ServingRules.Fit(recipe.YieldUnit, recipe.YieldAmount, pick.Servings);
                     <li class="shopping-recipe">
-                        <a class="shopping-recipe-name" href="recipes/@id">@recipe.Name</a>
+                        <a class="shopping-recipe-name" href="recipes/@id" lang="@NameLang(id)">@recipe.Name</a>
                         @if (what is not null)
                         {
-                            <span class="note shopping-recipe-what">@what</span>
+                            <span class="note shopping-recipe-what">
+                                @if (variation is not null)
+                                {
+                                    <span lang="@VariationNameLang(id)">@variation</span>
+                                }@what[(variation?.Length ?? 0)..]
+                            </span>
                         }
                         <span class="shopping-servings">
                             <button type="button" class="round-button" aria-label="@Text["ShoppingFewer", RecipeText.UnitNameMany(Text, recipe.YieldUnit), recipe.Name]"
                                     disabled="@(!ServingRules.CanStep(recipe.YieldUnit, recipe.YieldAmount, servings, -1))" @onclick="() => SetServings(id, ServingRules.Step(recipe.YieldUnit, recipe.YieldAmount, servings, -1))">−</button>
-                            <span class="shopping-amount" aria-live="polite">@RecipeText.ServingsWithPieces(Text, recipe.YieldUnit, recipe.YieldAmount, servings)</span>
+                            <span class="shopping-amount" role="status">@RecipeText.ServingsWithPieces(Text, recipe.YieldUnit, recipe.YieldAmount, servings)</span>
                             <button type="button" class="round-button" aria-label="@Text["ShoppingMore", RecipeText.UnitNameMany(Text, recipe.YieldUnit), recipe.Name]"
                                     disabled="@(!ServingRules.CanStep(recipe.YieldUnit, recipe.YieldAmount, servings, 1))" @onclick="() => SetServings(id, ServingRules.Step(recipe.YieldUnit, recipe.YieldAmount, servings, 1))">+</button>
                         </span>
@@ -136,7 +147,7 @@ else
                                     <ul class="shopping-parts">
                                         @foreach (var part in line.Parts)
                                         {
-                                            <li>@Text[part.Replaced.Count == 0 ? "ShoppingPart" : "ShoppingPartInstead", part.RecipeName, RecipeText.ServingsText(Text, part.YieldUnit, part.RecipeYield, part.Servings), LineText(line.Ingredient, part.Amounts), ReplacedText(part)]</li>
+                                            <li><NameInSentence Sentence="@PartSentence(line, part)" Name="@part.RecipeName" Lang="@NameLang(part.RecipeId)" /></li>
                                         }
                                     </ul>
                                 </details>
@@ -197,8 +208,8 @@ else
     private ApiOutcome? _outcome;
     private int _gone;
 
-    // The names of the recipes whose picked variation is gone.
-    private List<string> _variationGone = [];
+    // The names of the recipes whose picked variation is gone, each with its language.
+    private List<(string Name, string? Lang)> _variationGone = [];
 
     // True when a recipe on the list is the copy kept on the device, because the API could not be reached.
     private bool _fromCopy;
@@ -222,6 +233,7 @@ else
         FoodStore.Changed += OnRulesChanged;
         Swaps.Changed += OnRulesChanged;
         Outbox.Created += OnCreated;
+        Shopping.Restored += OnRestored;
     }
 
     public void Dispose()
@@ -230,6 +242,7 @@ else
         FoodStore.Changed -= OnRulesChanged;
         Swaps.Changed -= OnRulesChanged;
         Outbox.Created -= OnCreated;
+        Shopping.Restored -= OnRestored;
     }
 
     private void OnAccountChanged() => InvokeAsync(StateHasChanged);
@@ -247,6 +260,24 @@ else
         }
 
         Recompute();
+    });
+
+    // The message's Undo put a recipe back. This page has it still, or loads it when the member left and came back.
+    private void OnRestored() => _ = InvokeAsync(async () =>
+    {
+        // A load that runs now checks the list when it ends.
+        if (_recipes is null)
+            return;
+
+        Shopping.FollowSent(Device.SentAs);
+        if (Shopping.Picks.All(pick => _recipes.ContainsKey(pick.RecipeId)))
+        {
+            ListChanged();
+            return;
+        }
+
+        _recipes = null;
+        await LoadAsync();
     });
 
     // The rules or the swaps arrived, failed, changed or were forgotten (a "who's eating" change, a late load): sum again.
@@ -399,6 +430,13 @@ else
             }
         }
 
+        // An Undo may have put a recipe back while this loaded.
+        if (Shopping.Picks.Any(pick => !loaded.ContainsKey(pick.RecipeId)))
+        {
+            await LoadAsync();
+            return;
+        }
+
         _recipes = loaded;
         _canShare = BrowserShare.CanShare();
         Recompute();
@@ -429,7 +467,7 @@ else
         var swaps = Swaps.Loaded ? Swaps.Swaps : null;
         _shown = Shopping.Picks.ToDictionary(
             pick => pick.RecipeId, pick => ShoppingVariation.Apply(pick, _sources[pick.RecipeId], _recipes![pick.RecipeId], rules, swaps, RecipeText.Language));
-        _variationGone = [.. Shopping.Picks.Where(pick => _shown[pick.RecipeId].VariationGone).Select(pick => _recipes![pick.RecipeId].Name)];
+        _variationGone = [.. Shopping.Picks.Where(pick => _shown[pick.RecipeId].VariationGone).Select(pick => (_recipes![pick.RecipeId].Name, NameLang(pick.RecipeId)))];
         _result = ShoppingSum.Of(Shopping.Picks.Select(pick => _shown[pick.RecipeId]), Shopping.MovedStaples, RecipeText.Language);
         StateHasChanged();
     }
@@ -438,22 +476,54 @@ else
     private static string ReplacedText(ShoppingPart part) =>
         string.Join(", ", part.Replaced.Select(ingredient => RecipeText.IngredientName(ingredient, null, Unit.None)));
 
+    // The lang value of a listed recipe's name; null when it is the app's language.
+    private string? NameLang(int recipeId) => _sources.TryGetValue(recipeId, out var source)
+        ? RecipeText.NameLang(_recipes![recipeId].Name, source.Name, source.Language)
+        : null;
+
+    // The `lang` of the name of the variation a listed recipe reads.
+    private string? VariationNameLang(int recipeId) => _sources.TryGetValue(recipeId, out var source)
+        ? RecipeText.VariationNameLang(source, _recipes![recipeId], _shown[recipeId].Number)
+        : null;
+
+    // One recipe's part of a shopping line, with the recipe's name left out for NameInSentence.
+    private string PartSentence(ShoppingLine line, ShoppingPart part) =>
+        Text[part.Replaced.Count == 0 ? "ShoppingPart" : "ShoppingPartInstead", NameInSentence.Mark, RecipeText.ServingsText(Text, part.YieldUnit, part.RecipeYield, part.Servings), LineText(line.Ingredient, part.Amounts), ReplacedText(part)];
+
+    // What the last press did, for a screen reader; empty while nothing did.
+    private string _said = "";
+
     private void SetServings(int recipeId, decimal servings)
     {
+        _said = "";
         Shopping.Set(recipeId, servings);
         ListChanged();
     }
 
     private void RemoveRecipe(int recipeId)
     {
-        Shopping.Remove(recipeId);
-        _recipes!.Remove(recipeId);
+        _said = "";
+        var (name, lang) = (_recipes![recipeId].Name, NameLang(recipeId));
+        // The recipe stays loaded, so an Undo shows it at once.
+        if (Shopping.Remove(recipeId) is { } removed)
+        {
+            Messages.Show(new ShortMessage(Text["SaidRemoved", NameInSentence.Mark])
+            {
+                Name = name,
+                Lang = lang,
+                Button = Text["Undo"],
+                Pressed = () => Shopping.Restore(removed),
+                FocusNext = "#shopping-recipes-title, main h1",
+            });
+        }
+
         _focusNext = Shopping.Picks.Count == 0 ? FocusTarget.Title : FocusTarget.Recipes;
         ListChanged();
     }
 
     private void MoveStaple(int ingredientId)
     {
+        _said = _result!.Staples.FirstOrDefault(staple => staple.Ingredient.Id == ingredientId) is { } moved ? Text["SaidAdded", StapleName(moved)] : "";
         Shopping.MoveStaple(ingredientId);
         ListChanged();
         _focusNext = _result is { Staples.Count: > 0 } ? FocusTarget.Staples : FocusTarget.ToBuy;
@@ -473,6 +543,9 @@ else
 
     private void ClearList()
     {
+        _said = Text["SaidListCleared"];
+        // An Undo of a recipe from before would put it back on the empty list.
+        Messages.Clear();
         Shopping.Clear();
         _recipes!.Clear();
         _confirmClear = false;
@@ -486,7 +559,12 @@ else
     private async Task CopyAsync()
     {
         var copied = await BrowserShare.CopyAsync(ExportText(), "shopping-text");
-        _status = copied ? Text["ShoppingCopied"] : Text["ShoppingCopyFailed"];
+        _status = copied ? null : Text["ShoppingCopyFailed"].Value;
+        if (copied)
+        {
+            Messages.Show(Text["ShoppingCopied"]);
+        }
+
         _showText = !copied;
         _focusNext = copied ? FocusTarget.None : FocusTarget.Text;
     }

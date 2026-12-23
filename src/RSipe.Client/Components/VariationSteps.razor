@@ -31,7 +31,7 @@
                     <span class="step-number" aria-hidden="true">@number</span>
                     <div class="base-step-body">
                         <p class="base-step-text">
-                            <span class="visually-hidden">@Text["StepLabel", number]: </span><StepText Pieces="One(read?.Step.Text ?? step.Text)" Swaps="read?.Swaps ?? NoSwaps" RecipeYield="1" YieldUnit="YieldUnit.People" Servings="1" />
+                            <span class="visually-hidden">@Text["StepLabel", number]: </span><StepText Pieces="One(read?.Step.Text ?? step.Text)" Swaps="read?.Swaps ?? NoSwaps" RecipeYield="1" YieldUnit="YieldUnit.People" Servings="1" Lang="@RecipeText.LangFor(Language ?? Draft.Language)" />
                         </p>
                         @if (read is null)
                         {
@@ -62,6 +62,10 @@
 
     [Parameter, EditorRequired]
     public VariationDraft Variation { get; set; } = default!;
+
+    /// <summary>The language of the recipe's own steps, when <see cref="Draft"/> holds another one (a contributed variation).</summary>
+    [Parameter]
+    public string? Language { get; set; }
 
     /// <summary>The variation's position in the recipe's list: the errors name it.</summary>
     [Parameter]
@@ -102,9 +106,12 @@
             here = here.OrderBy(own => !own.Step.IsPrep);
         }
 
-        foreach (var own in here.ToList())
+        // Two extra steps in one place are numbered, so their fields and buttons differ.
+        var added = here.ToList();
+        for (var index = 0; index < added.Count; index++)
         {
-            <div @key="own">@Card(own, label, replaced: false)</div>
+            var own = added[index];
+            <div @key="own">@Card(own, added.Count > 1 ? Text["Numbered", label, index + 1] : label, replaced: false)</div>
         }
     };
 
@@ -124,15 +131,16 @@
                 <div class="field-row">
                     <label class="minutes-label" for="vminutes-@step.Key">@Text["MinutesField"]</label>
                     <input id="vminutes-@step.Key" class="input input-minutes" inputmode="numeric" autocomplete="off" @bind="step.MinutesText" @bind:event="oninput"
+                           aria-label="@Text["Named", Text["MinutesField"], label]"
                            aria-invalid="@(minutesError is null ? null : "true")" aria-describedby="@(minutesError is null ? null : $"vminutes-{step.Key}-error")" />
                     <span class="field-grow"></span>
                     @if (replaced)
                     {
-                        <button type="button" class="button button-outline" @onclick="() => Remove(own)">@Text["VariationUseOriginal"]</button>
+                        <button type="button" class="button button-outline" aria-label="@Text["Named", Text["VariationUseOriginal"], label]" @onclick="() => Remove(own)">@Text["VariationUseOriginal"]</button>
                     }
                     else
                     {
-                        <button type="button" class="round-button" aria-label="@Text["VariationRemoveStep"]" @onclick="() => Remove(own)">
+                        <button type="button" class="round-button" aria-label="@Text["Named", Text["VariationRemoveStep"], label]" @onclick="() => Remove(own)">
                             <BinIcon />
                         </button>
                     }

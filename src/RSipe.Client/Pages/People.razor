@@ -6,6 +6,7 @@
 @inject AccountApi Accounts
 @inject ApiStatus Api
 @inject StartTimeStore StartTimes
+@inject ShortMessages Messages
 @inject IStringLocalizer<Strings> Text
 
 <div class="page-top no-pull-refresh">
@@ -27,6 +28,50 @@ else if (!Account.IsAdmin || _notAdmin)
 }
 else
 {
+    <FieldError Id="request-error" Message="@_requestError" Announce />
+
+    @* Requests to join, oldest first, while any wait. Docs: docs/features/join-requests.md. *@
+    @if (_people is { Requests.Length: > 0 })
+    {
+        <section class="account-section join-requests">
+            <h2>@Text["RequestsTitle"]</h2>
+            <ul class="people-list">
+                @foreach (var request in _people.Requests)
+                {
+                    <li @key="request.Id" class="person-card">
+                        <span class="person-name">
+                            @request.Name
+                            @if (request.Member || request.Invited)
+                            {
+                                @(" ")<span class="badge-draft">@Text[request.Member ? "RequestMember" : "RequestInvited"]</span>
+                            }
+                        </span>
+                        <span class="person-meta">@request.Email · @Text["AskedOn", AccountText.ShortDate(request.CreatedAt)]</span>
+                        @if (request.Note.Length > 0)
+                        {
+                            <p class="join-note">@request.Note</p>
+                        }
+                        @if (request.Member)
+                        {
+                            <p class="note">@Text["RequestMemberText"]</p>
+                            <span class="person-actions">
+                                <button @ref="_requestButtons[request.Id]" type="button" class="button button-outline" aria-disabled="@(_busy ? "true" : null)" aria-label="@Text["DeleteRequestLabel", request.Name]" @onclick="() => DeclineAsync(request)">@Text["Delete"]</button>
+                            </span>
+                        }
+                        else
+                        {
+                            <span class="person-actions">
+                                <button @ref="_requestButtons[request.Id]" type="button" class="button button-primary" aria-disabled="@(_busy ? "true" : null)" aria-label="@Text["ApproveRequestLabel", request.Name]" @onclick="() => ApproveAsync(request)">@Text["ApproveRequest"]</button>
+                                <button type="button" class="button button-outline" aria-disabled="@(_busy ? "true" : null)" aria-label="@Text["DeclineRequestLabel", request.Name]" @onclick="() => DeclineAsync(request)">@Text["DeclineRequest"]</button>
+                            </span>
+                        }
+                    </li>
+                }
+            </ul>
+            <p class="note">@Text["RequestsHelp"]</p>
+        </section>
+    }
+
     @* On a wide window the invite form is the side column and the two lists the main column (css/wide-layout.css); below that
        the two wrappers are plain blocks, so the page is the one column it was. Docs: docs/features/wide-layout.md. *@
     <div class="admin-columns">
@@ -48,20 +93,15 @@ else
                     </div>
                     <fieldset class="field">
                         <legend class="field-label">@Text["MailLanguageField"]</legend>
-                        <label class="radio"><input type="radio" name="invite-language" value="nl" checked="@_dutch" @onchange="() => _dutch = true" />@Text["LanguageDutch"]</label>
-                        <label class="radio"><input type="radio" name="invite-language" value="en" checked="@(!_dutch)" @onchange="() => _dutch = false" />@Text["LanguageEnglish"]</label>
+                        <label class="radio"><input type="radio" name="invite-language" value="nl" checked="@_dutch" @onchange="() => _dutch = true" /><span lang="nl">@Text["LanguageDutch"]</span></label>
+                        <label class="radio"><input type="radio" name="invite-language" value="en" checked="@(!_dutch)" @onchange="() => _dutch = false" /><span lang="en">@Text["LanguageEnglish"]</span></label>
                     </fieldset>
                     <button type="submit" class="button button-primary button-wide" aria-disabled="@(_busy ? "true" : null)">@Text["SendInvite"]</button>
                 </form>
                 <p class="note">@Text["InviteHelp"]</p>
-                @* The region is always in the page: a screen reader may not announce a region that arrives with its text. *@
-                <div role="status">
-                    @if (_status is not null)
-                    {
-                        <p class="notice">@_status</p>
-                    }
-                </div>
                 <FieldError Id="invite-error" Message="@_error" Announce />
+                @* A member removed or an invite withdrawn: the lists only show it. *@
+                <span class="visually-hidden" role="status">@_said</span>
             </section>
         </div>
 
@@ -92,8 +132,7 @@ else
                             {
                                 <li @key="invite.Id" class="person-card">
                                     <span class="person-name">
-                                        @invite.Name
-                                        <span class="badge-draft">@Text[invite.Expired ? "Expired" : "Waiting"]</span>
+                                        @invite.Name@(" ")<span class="badge-draft">@Text[invite.Expired ? "Expired" : "Waiting"]</span>
                                     </span>
                                     <span class="person-meta">@invite.Email · @Text["InvitedOn", AccountText.ShortDate(invite.CreatedAt)]</span>
                                     <span class="person-actions">
@@ -156,7 +195,7 @@ else
     private string? _nameError;
     private string? _emailError;
     private string? _error;
-    private string? _status;
+    private string _said = "";
     private int? _removing;
 
     // The button that had the focus can leave the page with its row or its question: these say where the focus goes.
@@ -168,6 +207,10 @@ else
     private int _focusSend;
     private bool _focusKeep;
     private bool _focusTitle;
+    private string? _requestError;
+    // The first button of each request's row, for the focus after an answer.
+    private readonly Dictionary<int, ElementReference> _requestButtons = [];
+    private int _focusRequest;
     // Set after a refused invite: the focus goes to the wrong field.
     private bool _focusInvalid;
 
@@ -203,8 +246,8 @@ else
 
     private async Task MoveFocusAsync()
     {
-        var (remove, send, keep, title) = (_focusRemove, _focusSend, _focusKeep, _focusTitle);
-        (_focusRemove, _focusSend, _focusKeep, _focusTitle) = (0, 0, false, false);
+        var (remove, send, keep, title, request) = (_focusRemove, _focusSend, _focusKeep, _focusTitle, _focusRequest);
+        (_focusRemove, _focusSend, _focusKeep, _focusTitle, _focusRequest) = (0, 0, false, false, 0);
 
         if (keep)
         {
@@ -217,6 +260,10 @@ else
         else if (send != 0 && _sendButtons.TryGetValue(send, out var sendButton))
         {
             await sendButton.FocusAsync();
+        }
+        else if (request != 0 && _requestButtons.TryGetValue(request, out var requestButton))
+        {
+            await requestButton.FocusAsync();
         }
         else if (title)
         {
@@ -251,6 +298,7 @@ else
         {
             case ApiOutcome.Ok:
                 _people = result.Value;
+                Account.SetJoinRequests(_people!.Requests.Length);
                 break;
             case ApiOutcome.Forbidden:
                 _notAdmin = true;
@@ -268,7 +316,6 @@ else
 
     private async Task InviteAsync()
     {
-        _status = null;
         _error = null;
         var name = _name.Trim();
         var email = _email.Trim();
@@ -285,7 +332,7 @@ else
         _busy = false;
         if (result.IsOk)
         {
-            _status = Text["InviteSent", email];
+            Messages.Show(Text["InviteSent", email]);
             _name = "";
             _email = "";
         }
@@ -306,14 +353,13 @@ else
 
     private async Task SendAgainAsync(InviteSummary invite)
     {
-        _status = null;
         _error = null;
         _busy = true;
         var result = await Accounts.SendAgainAsync(invite.Id);
         _busy = false;
         if (result.IsOk)
         {
-            _status = Text["InviteSent", invite.Email];
+            Messages.Show(Text["InviteSent", invite.Email]);
             // The mail starts the invite's days anew, so an "Expired" row is "Waiting" again.
             await LoadAsync();
         }
@@ -329,8 +375,8 @@ else
 
     private async Task WithdrawAsync(InviteSummary invite)
     {
-        _status = null;
         _error = null;
+        _said = "";
         var invites = _people!.Invites;
         var neighbour = ListFocus.Neighbour(invites, Array.FindIndex(invites, other => other.Id == invite.Id));
         _busy = true;
@@ -345,6 +391,7 @@ else
         // While the row is there, its button keeps the focus.
         if (_people.Invites.All(other => other.Id != invite.Id))
         {
+            _said = Text["GroupInviteBackStatus", invite.Name];
             _focusSend = _people.Invites.Any(other => other.Id == neighbour?.Id) ? neighbour!.Id : 0;
             _focusTitle = _focusSend == 0;
         }
@@ -352,8 +399,8 @@ else
 
     private async Task RemoveAsync(PersonSummary member)
     {
-        _status = null;
         _error = null;
+        _said = "";
         // Only the other members have a Remove button.
         var others = _people!.Members.Where(other => other.Id != Account.MemberId).ToList();
         var neighbour = ListFocus.Neighbour(others, others.FindIndex(other => other.Id == member.Id));
@@ -370,8 +417,70 @@ else
         // After a failed remove the row's Remove button is back; a removed row hands the focus on.
         _focusRemove = Listed(member.Id) ? member.Id : neighbour is not null && Listed(neighbour.Id) ? neighbour.Id : 0;
         _focusTitle = _focusRemove == 0;
+        if (!Listed(member.Id))
+        {
+            _said = Text["SaidRemoved", member.Name];
+        }
 
         bool Listed(int id) => _people.Members.Any(other => other.Id == id);
+    }
+
+    private async Task ApproveAsync(JoinRequestSummary request)
+    {
+        var (result, neighbour) = await AnswerAsync(request, () => Accounts.ApproveJoinRequestAsync(request.Id));
+        if (result.IsOk)
+        {
+            Messages.Show(Text["InviteSent", request.Email]);
+        }
+        else if (result.Outcome is not (ApiOutcome.NotFound or ApiOutcome.SignedOut))
+        {
+            _requestError = ErrorFor(result.Outcome, result.RetryAfter);
+        }
+        await AfterAnswerAsync(request, neighbour, result.Outcome);
+    }
+
+    private async Task DeclineAsync(JoinRequestSummary request)
+    {
+        var (result, neighbour) = await AnswerAsync(request, () => Accounts.DeclineJoinRequestAsync(request.Id));
+        if (result.IsOk)
+        {
+            Messages.Show(Text["RequestDeleted"]);
+        }
+        else if (result.Outcome is not (ApiOutcome.NotFound or ApiOutcome.SignedOut))
+        {
+            _requestError = ErrorFor(result.Outcome, null);
+        }
+        await AfterAnswerAsync(request, neighbour, result.Outcome);
+    }
+
+    // Sends an answer to a request, and says which row is next to it, for the focus.
+    private async Task<(ApiResult<T> Result, JoinRequestSummary? Neighbour)> AnswerAsync<T>(JoinRequestSummary request, Func<Task<ApiResult<T>>> send)
+    {
+        _requestError = null;
+        var requests = _people!.Requests;
+        var neighbour = ListFocus.Neighbour(requests, Array.FindIndex(requests, other => other.Id == request.Id));
+        _busy = true;
+        var result = await send();
+        _busy = false;
+        return (result, neighbour);
+    }
+
+    private async Task AfterAnswerAsync(JoinRequestSummary request, JoinRequestSummary? neighbour, ApiOutcome outcome)
+    {
+        if (outcome == ApiOutcome.SignedOut)
+        {
+            await Account.SessionEndedAsync();
+            return;
+        }
+
+        await LoadAsync();
+
+        // While the row is there, its button keeps the focus.
+        if (_people!.Requests.All(other => other.Id != request.Id))
+        {
+            _focusRequest = _people.Requests.Any(other => other.Id == neighbour?.Id) ? neighbour!.Id : 0;
+            _focusTitle = _focusRequest == 0;
+        }
     }
 
     private string ErrorFor(ApiOutcome outcome, TimeSpan? retryAfter) => outcome switch

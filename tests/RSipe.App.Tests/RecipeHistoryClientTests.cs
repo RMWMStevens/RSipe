@@ -80,21 +80,6 @@ public sealed class RecipeHistoryClientTests
         Assert.False(HistoryText.IsSame(same with { Variations = 1 }));
     }
 
-    [Fact]
-    public void RestoredNotice_IsReadOnce_AndOnlyByItsRecipe()
-    {
-        var notice = new RestoredNotice();
-        var saved = new DateTime(2026, 12, 20, 21, 14, 0, DateTimeKind.Utc);
-
-        notice.Set(3, saved);
-        Assert.Equal(saved, notice.Take(3));
-        Assert.Null(notice.Take(3));
-
-        notice.Set(3, saved);
-        Assert.Null(notice.Take(4));
-        Assert.Null(notice.Take(3));
-    }
-
     [Theory]
     // The recipe page as it was: also with a variation picked, or opened from Find.
     [InlineData("http://localhost/app/recipes/3", "back")]

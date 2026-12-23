@@ -1,6 +1,6 @@
 # Settings
 
-The Settings page holds the choices a device keeps, in four groups. **Look:** the theme (Device, Light or Dark), the look (Calm or Ink and yellow), the accent colour, the text size and the navigation (Bottom bar or Top bar). **Language:** Device, Nederlands or English. **Recipes:** the switch "Show recipe history" for the [recipe history](recipe-history.md) (`rsipe.history`, off by default; a sign-out keeps it). **Notifications on this device:** the [freezer reminder](freezer-reminders.md) (off, or on with a time) and the [group invitation notices](group-invitation-notices.md) (off or on). "Device" is the automatic choice: it follows what the device gives. It is at `/app/settings`, and the only way in is the "Settings" row on the [account page](accounts.md#the-app), after Food rules. All are per device, not per member: they live in the browser's `localStorage`, and the reminder and the invitation notices also on the server. The page belongs to the account pages, so signed-out people see the sign-in form there, as on Food rules.
+The Settings page holds the choices a device keeps, in four groups. **Look:** the theme (Device, Light or Dark), the look (Calm or Ink and yellow), the accent colour, the text size and the navigation (Bottom bar or Top bar). **Language:** Device, Nederlands or English. **Recipes:** the switch "Show recipe history" for the [recipe history](recipe-history.md) (`rsipe.history`, off by default; a sign-out keeps it). **Notifications on this device:** the [freezer reminder](freezer-reminders.md) (off, or on with a time), the [group invitation notices](group-invitation-notices.md) (off or on) and, for the admin, the [join request notices](join-requests.md#telling-the-admin) (off or on). "Device" is the automatic choice: it follows what the device gives. It is at `/app/settings`, and the only way in is the "Settings" row on the [account page](accounts.md#the-app), after Food rules. All are per device, not per member: they live in the browser's `localStorage`, and the reminder and the notices also on the server. The page belongs to the account pages, so signed-out people see the sign-in form there, as on Food rules.
 
 ```mermaid
 block-beta
@@ -39,6 +39,7 @@ block-beta
         notesH["Notifications on this device"]
         remind["Freezer reminders (switch)"]
         invites["Group invitations (switch)"]
+        requests["Join requests (switch, admin only)"]
     end
 ```
 
@@ -46,7 +47,7 @@ The wireframe shows the top bar. With the bottom bar, the arrow and the title ar
 
 ## The page
 
-- **Layout:** the back button ("Back", to Account) and the title "Settings" in one row (as Food rules and People, see [Navigation](navigation.md#the-back-button)), then four groups, each a heading and a card of rows (`.set-card`, `.set-row`). Theme, look, text size and navigation are pills (`.lang-switch`, real radio buttons). The accent colour is a row of swatches: real radio buttons, each a round sample with its colour's name, and a tick on the picked one. The reminder and the invitation notices are rows with a switch (a checkbox with `role="switch"`), and the reminder shows its time pick while on. While offline, "This needs a connection." takes the place of the two notification rows. A pill part, a swatch and a switch row are at least 44 px high; the picked part is filled and bold, so the pick is not shown by colour alone. The theme and language pills have the automatic choice in the middle, as on the [Import page](import.md#what-the-user-sees) and page 1 of the editor. The language pill keeps the flags on Nederlands and English; Device has none. While Device is picked, a note under the pill says what the device gives now ("Now English", "Now dark"). While a switch's or the time pick's call runs, the control keeps the focus and looks dimmed (`aria-disabled`, not `disabled`); a second press or pick does nothing until the call ends ([record 9 of Buttons and focus](../decisions/20261213-buttons-and-focus.md#9-how-do-the-settings-tick-boxes-and-the-time-pick-behave-while-their-call-runs), [Focus rings and long press](focus-and-long-press.md#a-control-that-is-off-during-its-call)). Palette variables only, so the contrast is the one in [Looks and palettes](palettes.md).
+- **Layout:** the back button ("Back", to Account) and the title "Settings" in one row (as Food rules and People, see [Navigation](navigation.md#the-back-button)), then four groups, each a heading and a card of rows (`.set-card`, `.set-row`). Theme, look, text size and navigation are pills (`.lang-switch`, real radio buttons). The accent colour is a row of swatches: real radio buttons, each a round sample with its colour's name, and a tick on the picked one. The reminder and the notices are rows with a switch (a checkbox with `role="switch"`), and the reminder shows its time pick while on. While offline, "This needs a connection." takes the place of the notification rows. A pill part, a swatch and a switch row are at least 44 px high; the picked part is filled and bold, so the pick is not shown by colour alone. The theme and language pills have the automatic choice in the middle, as on the [Import page](import.md#what-the-user-sees) and page 1 of the editor. The language pill keeps the flags on Nederlands and English; Device has none. While Device is picked, a note under the pill says what the device gives now ("Now English", "Now dark"). While a switch's or the time pick's call runs, the control keeps the focus and looks dimmed (`aria-disabled`, not `disabled`); a second press or pick does nothing until the call ends ([record 9 of Buttons and focus](../decisions/20261213-buttons-and-focus.md#9-how-do-the-settings-tick-boxes-and-the-time-pick-behave-while-their-call-runs), [Focus rings and long press](focus-and-long-press.md#a-control-that-is-off-during-its-call)). Palette variables only, so the contrast is the one in [Looks and palettes](palettes.md).
 - **After the first render:** the page reads the choices after Blazor's first render, behind `Task.Yield()`, so a start on `/app/settings` runs no JS call before the first screen ([Fast start](../fast-start.md), rules 2 and 5). The groups show after that read.
 - **The top bar** has no theme or language control: it holds the logo and "RSipe" at the left of the bar's contents and the buttons at the right of them.
 - **Short words:** "Settings" ("Instellingen"), "Language" ("Taal"), "Theme" ("Thema"), "Look" ("Uiterlijk" for the group, "Stijl" for the pill), the back button "Back".
@@ -96,6 +97,12 @@ How they are applied is in [Theme](theme.md#choosing-the-theme), and what each g
 ## Group invitations
 
 `InviteSettings.razor` draws the row under it, "Group invitations", off by default, per device and apart from the reminder. It needs the browser's permission, like the reminder. What it does is in [Group invitation notices](group-invitation-notices.md#settings-and-the-subscription).
+
+## Join requests
+
+For the admin, the same component draws a third row, "Join requests", off by default and per device. What it does is in [Join requests](join-requests.md#telling-the-admin).
+
+A warning under any of these switches is an alert (`role="alert"`) only after a press. One that a row finds by itself, as the page opens, is not read out.
 
 ## Checks
 

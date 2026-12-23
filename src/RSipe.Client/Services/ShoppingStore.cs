@@ -23,6 +23,9 @@ public sealed class ShoppingStore(BrowserStorage storage)
     /// <summary>Raised when the list changes, so the header's count follows.</summary>
     public event Action? Changed;
 
+    /// <summary>Raised after <see cref="Restore"/> put a recipe back, so an open shopping page shows it.</summary>
+    public event Action? Restored;
+
     public IReadOnlyList<ShoppingPick> Picks => Load().Picks;
 
     /// <summary>The catalogue ids of the staples the cook moved onto the list.</summary>
@@ -40,11 +43,21 @@ public sealed class ShoppingStore(BrowserStorage storage)
     /// <summary>Puts a recipe on the list as <paramref name="pick"/> says, replacing the pick it had (<see cref="ShoppingList.Set(ShoppingPick)"/>).</summary>
     public ShoppingSet Set(ShoppingPick pick) => Saved(Load().Set(pick));
 
-    /// <summary>Takes a recipe off the list.</summary>
-    public void Remove(int recipeId)
+    /// <summary>Takes a recipe off the list, and returns what went (<see cref="ShoppingList.Remove"/>).</summary>
+    public ShoppingRemoved? Remove(int recipeId)
     {
-        Load().Remove(recipeId);
+        var removed = Load().Remove(recipeId);
         Persist();
+        return removed;
+    }
+
+    /// <summary>Puts a removed recipe back (<see cref="ShoppingList.Restore"/>): the message's Undo.</summary>
+    public void Restore(ShoppingRemoved removed)
+    {
+        if (Saved(Load().Restore(removed)) == ShoppingSet.Added)
+        {
+            Restored?.Invoke();
+        }
     }
 
     /// <summary>A recipe made on this device got its id on the server: its pick goes on under that id.</summary>

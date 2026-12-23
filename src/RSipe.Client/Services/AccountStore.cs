@@ -18,8 +18,9 @@ namespace RSipe.Client.Services;
 /// so the next member on it sees nothing of the last one's: the recipe list (it holds drafts), the
 /// editor's working copy, the step timers (they hold recipe names), the places kept by cooking mode
 /// (they hold recipe ids), the search text and filters, the food rules (they can hold health data), who's eating (a
-/// group's name or member ids) and the shopping list (it holds recipe ids), the recipes kept in memory for this session,
-/// the offline copies of recipes (they hold drafts), the unsent recipes and the kept ingredient list, and the freezer reminder's time and the invitation notices' switch (the
+/// group's name or member ids) and the shopping list (it holds recipe ids), the short message (it can name a recipe or a
+/// person, and its Undo would put a recipe back), the recipes kept in memory for this session,
+/// the offline copies of recipes (they hold drafts), the unsent recipes and the kept ingredient list, and the freezer reminder's time and the switches of the notices (the
 /// server drops the subscription with the session; see docs/features/freezer-reminders.md). A session that ends by itself
 /// keeps the unsent recipes and photos, hidden, for that member (<see cref="DeviceRecipeStore.SetAside"/>).
 /// </para>
@@ -33,18 +34,22 @@ public sealed class AccountStore(
     BrowserStorage storage, RecipeListStore recipeList, RecipeEditor editor, StepTimerService timers,
     CookingStore cooking, RecipeSearchState search, FindSearchState find, FoodRulesStore foodRules, ShoppingStore shopping,
     RecipeCopyStore copies, RecipeMemory memory, EatingChoice eating, DeviceRecipeStore device, KeptIngredients ingredients, PendingPhotoStore photos,
-    BrowserNotifications notifications)
+    BrowserNotifications notifications, ShortMessages messages)
 {
     private const string StorageKey = "rsipe.account";
     private const string OffText = "off";
     private const string SignedOutText = "out";
     private const string SignedOutUnclearedText = "out-uncleared";
     private const string SignedInText = "in";
-    // js/push.js keeps the freezer reminder's time here, and whether the invitation notices are on; empty is off.
+    // js/push.js keeps the freezer reminder's time here, and whether the invitation and join request notices are on; empty is off.
     private const string ReminderEntry = "rsipe.reminder"; // secret-ok: the name of a localStorage entry
     private const string InvitesEntry = "rsipe.invites"; // secret-ok: the name of a localStorage entry
+    private const string RequestsEntry = "rsipe.requests"; // secret-ok: the name of a localStorage entry
 
     private bool _read;
+
+    // How many requests to join wait, as the People page last saw them. Null until it did: then Me has the number.
+    private int? _joinRequests;
 
     // True when the offline copies are known to be clear: the device says "out" (stored only after a clean clear), or this
     // session's clear was clean. A new sign-in resets it.
@@ -84,6 +89,22 @@ public sealed class AccountStore(
 
     /// <summary>The fresh answer of <c>/api/v1/me</c> in this app session, with the email address.</summary>
     public Me? Me { get; private set; }
+
+    /// <summary>The requests to join that wait, for the admin; 0 for everyone else.</summary>
+    public int JoinRequests => IsAdmin ? _joinRequests ?? Me?.JoinRequests ?? 0 : 0;
+
+    /// <summary>
+    /// Takes over the number the People page loaded, so the badge follows an answer at once. <see cref="Me"/> stays the
+    /// same object: a new one would make <see cref="InvitationStore"/> read its list again.
+    /// </summary>
+    public void SetJoinRequests(int count)
+    {
+        if (count == JoinRequests)
+            return;
+
+        _joinRequests = count;
+        Changed?.Invoke();
+    }
 
     /// <summary>Reads the copy kept on the device, once per app session.</summary>
     public void ReadCache()
@@ -132,6 +153,7 @@ public sealed class AccountStore(
         {
             storage.Set(StorageKey, copy);
             notifications.CloseAll();
+            messages.Clear();
             device.Clear();
             ingredients.Clear();
             memory.Clear();
@@ -143,6 +165,7 @@ public sealed class AccountStore(
         // Not awaited: a kept photo names its member, so one that is not deleted yet is neither shown nor sent.
         _ = photos.KeepOnlyAsync(me.Id);
         _copiesCleared = false;
+        _joinRequests = null;
         Me = me;
         Name = me.Name;
         Role = me.Role;
@@ -186,6 +209,8 @@ public sealed class AccountStore(
         foodRules.Forget();
         eating.Forget();
         cooking.Clear();
+        // Before the list: a press on Undo after this would put a recipe back on the cleared list.
+        messages.Clear();
         shopping.Clear();
         memory.Clear();
         if (!keepUnsent)
@@ -211,6 +236,8 @@ public sealed class AccountStore(
         // So the next member on this device does not renew the last one's reminder and notices as their own.
         storage.Set(ReminderEntry, "");
         storage.Set(InvitesEntry, "");
+        storage.Set(RequestsEntry, "");
+        _joinRequests = null;
         storage.Set(InvitationStore.CountEntry, "");
         await timers.ClearAsync();
         if (!_copiesCleared)

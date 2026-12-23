@@ -51,6 +51,7 @@ What one member may add in any 24 hours (`DailyLimits`, counted in memory by `Re
 | Groups | 20 | A new group with a valid name |
 | Group invitations | 50 | A new one, not for a person invited or in the group already |
 | Photos | 60, next to 30 an hour | An upload or a box photo download ([Photos on the server](photos-server.md#on-the-server)) |
+| Translation corrections | 100 | A save that changes a text and breaks no rule ([Translation corrections](translation-corrections.md)) |
 
 Over a limit the server answers 429 with `Retry-After`. For recipes, variations, groups and invitations the app says there were too many and when to try again. A new recipe stays on the device and is sent later ([Offline drafts](offline-drafts.md#a-save)).
 

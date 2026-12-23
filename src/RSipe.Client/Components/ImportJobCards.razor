@@ -14,19 +14,21 @@
    is offline, with the reason. The text of each card's state is in a status region outside the link-or-card branch, so it stays
    in the page when the state changes and a screen reader announces the change. *@
 
+@* A removed card is gone from the list: always in the page, so a screen reader announces it. *@
+<span class="visually-hidden" role="status">@_said</span>
 @if (_jobs is { Length: > 0 })
 {
     <ul class="recipe-list import-jobs">
         @foreach (var job in _jobs)
         {
             <li @key="job.Id" class="import-job">
-                <span class="visually-hidden" role="status">@StateText(job)</span>
+                <span class="visually-hidden" role="status">@NameOf(job): @StateText(job)</span>
                 @if (job.Status == ImportJobStatus.Done)
                 {
                     <a class="recipe-card" href="@($"recipes/import/{job.Id}")">
                         <span class="recipe-card-title">
                             <span class="recipe-card-name">@NameOf(job)</span>
-                            <span class="badge-draft">@Text["Draft"]</span>
+                            @(" ")<span class="badge-draft">@Text["Draft"]</span>
                         </span>
                         <span class="recipe-card-meta" aria-hidden="true">@StateText(job)</span>
                     </a>
@@ -49,10 +51,10 @@
                     <div class="import-job-actions">
                         @if (job.Status == ImportJobStatus.Failed)
                         {
-                            <a class="button button-outline" href="recipes/import">@Words["JobTryAgain"]</a>
+                            <a class="button button-outline" href="recipes/import" aria-label="@Text["Named", Words["JobTryAgain"], NameOf(job)]">@Words["JobTryAgain"]</a>
                         }
                         <button type="button" class="button button-outline" id="job-remove-@job.Id" aria-label="@Words["JobRemoveLabel", NameOf(job)]"
-                                aria-disabled="@(Api.IsUnreachable ? "true" : null)" @onclick="() => RemoveAsync(job.Id)">@Words["JobRemove"]</button>
+                                aria-disabled="@(Api.IsUnreachable ? "true" : null)" aria-describedby="@(Api.IsUnreachable ? "import-jobs-offline" : null)" @onclick="() => RemoveAsync(job.Id)">@Words["JobRemove"]</button>
                     </div>
                 }
             </li>
@@ -60,7 +62,7 @@
     </ul>
     @if (Api.IsUnreachable && _jobs.Any(Finished))
     {
-        <p class="note">@Text["NeedsConnection"]</p>
+        <p class="note" id="import-jobs-offline">@Text["NeedsConnection"]</p>
     }
 }
 <p class="note import-jobs-error" role="alert">@(_removeFailed ? Words["JobRemoveFailed"].Value : "")</p>
@@ -69,6 +71,7 @@
     private readonly CancellationTokenSource _stop = new();
     private ImportJobSummary[]? _jobs;
     private bool _removeFailed;
+    private string _said = "";
     // True while the list was never read and the last call for it failed: it is asked again.
     private bool _failed;
     private Task _retry = Task.CompletedTask;
@@ -184,6 +187,7 @@
         if (Api.IsUnreachable)
             return;
 
+        _said = "";
         var result = await Jobs.RemoveAsync(id);
         if (result.Outcome == ApiOutcome.SignedOut)
         {
@@ -196,6 +200,11 @@
             return;
 
         var at = Array.FindIndex(_jobs, job => job.Id == id);
+        if (at >= 0)
+        {
+            _said = Text["SaidRemoved", NameOf(_jobs[at])];
+        }
+
         _jobs = _jobs.Where(job => job.Id != id).ToArray();
         // The button that had the focus is gone: the next card's Remove takes it, else the last one, else the page title.
         var next = _jobs.Skip(at).FirstOrDefault(Finished) ?? _jobs.LastOrDefault(Finished);

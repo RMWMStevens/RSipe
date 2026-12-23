@@ -58,7 +58,7 @@
     <value>{0} recipes are on your shopping list.</value>
   </data>
   <data name="ShopNotAdded" xml:space="preserve">
-    <value>The list holds {0} recipes at most. Not added: {1}.</value>
+    <value>The list holds {1} recipes at most. Not added: {0}.</value>
   </data>
   <data name="ShoppingDays" xml:space="preserve">
     <value>Shopping days</value>

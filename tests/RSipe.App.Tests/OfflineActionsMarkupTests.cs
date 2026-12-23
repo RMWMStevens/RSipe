@@ -26,6 +26,7 @@ public sealed class OfflineActionsMarkupTests
     [InlineData("Pages/IngredientsPage.razor")]
     [InlineData("Pages/ImportJobPage.razor")]
     [InlineData("Scanning/ProductPage.razor")]
+    [InlineData("Pages/TranslationPage.razor")]
     public void ServerPage_IsInTheGate_AndLoadsAgain(string file)
     {
         var page = Read(file);
@@ -51,9 +52,9 @@ public sealed class OfflineActionsMarkupTests
         var photo = page.IndexOf("id=\"panel-photo\"", StringComparison.Ordinal);
         var submit = page.IndexOf("type=\"submit\"", StringComparison.Ordinal);
 
-        Assert.Contains("<OfflineGate Inline=\"true\">", page[link..text], StringComparison.Ordinal);
+        Assert.Contains("<OfflineGate Inline=\"true\" ReasonId=\"import-link-offline\">", page[link..text], StringComparison.Ordinal);
         Assert.DoesNotContain("OfflineGate", page[text..photo], StringComparison.Ordinal);
-        Assert.Contains("<OfflineGate Inline=\"true\">", page[photo..submit], StringComparison.Ordinal);
+        Assert.Contains("<OfflineGate Inline=\"true\" ReasonId=\"import-photo-offline\">", page[photo..submit], StringComparison.Ordinal);
         Assert.DoesNotContain("OfflineGate", page[..link], StringComparison.Ordinal);
         Assert.Contains("aria-disabled=\"@(_busy || TabIsOff ? \"true\" : null)\"", page, StringComparison.Ordinal);
         Assert.Contains("if (_busy || TabIsOff)", page, StringComparison.Ordinal);
@@ -112,6 +113,19 @@ public sealed class OfflineActionsMarkupTests
         // Removed, not hidden: the scanner holds the camera.
         Assert.Contains("<OfflineGate Remove=\"true\">", page, StringComparison.Ordinal);
         Assert.Contains("BarcodeScanner", page, StringComparison.Ordinal);
+    }
+
+    // The two ways to the correction page: the author's menu row, off while offline, and "Improve" under a translated recipe.
+    [Fact]
+    public void TranslationLinks_KeepThePagesQuery_AndTheMenuRowIsOffOffline()
+    {
+        var menu = Read("Components/RecipeMoreMenu.razor");
+        Assert.Contains("<a class=\"more-row\" href=\"@TranslationAddress\" aria-disabled=\"@(Api.IsUnreachable ? \"true\" : null)\"", menu, StringComparison.Ordinal);
+        Assert.Matches(@"void GoTranslation\(\)\s*\{\s*if \(!Api\.IsUnreachable\)", menu);
+        Assert.Contains("$\"recipes/{Id}/translation/{TranslationLanguage}{new Uri(Navigation.Uri).Query}\"", menu, StringComparison.Ordinal);
+
+        var notice = Read("Components/TranslationNotice.razor");
+        Assert.Contains("$\"recipes/{Source.Id}/translation/{RecipeText.Language}{new Uri(Navigation.Uri).Query}\"", notice, StringComparison.Ordinal);
     }
 
     // A server-only action on a mixed page: the control is aria-disabled while offline and its handler guards.

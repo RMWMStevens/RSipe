@@ -59,6 +59,10 @@
     [Parameter]
     public RecipeDetails? Recipe { get; set; }
 
+    /// <summary>The <c>lang</c> value of the recipe's name; null when it is the app's language.</summary>
+    [Parameter]
+    public string? NameLang { get; set; }
+
     [Parameter]
     public DateOnly Today { get; set; }
 
@@ -85,7 +89,8 @@
             builder.OpenElement(0, "a");
             builder.AddAttribute(1, "class", "week-recipe");
             builder.AddAttribute(2, "href", $"recipes/{meal.RecipeId}");
-            builder.AddContent(3, recipe.Name);
+            builder.AddAttribute(3, "lang", NameLang);
+            builder.AddContent(4, recipe.Name);
             builder.CloseElement();
         }
         else

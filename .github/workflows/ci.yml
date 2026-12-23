@@ -13,7 +13,8 @@ name: CI
 #
 #   gh workflow run ci.yml --ref <branch>                  build: every step but .NET tests and format
 #   gh workflow run ci.yml --ref <branch> -f checks=full   full: every step
-#   gh workflow run ci.yml --ref <branch> -f checks=linux  linux: only shellcheck and the deploy/ tests
+#   gh workflow run ci.yml --ref <branch> -f checks=linux  linux: only shellcheck and the tests of
+#                                                          deploy/ that need no build
 #
 # In the fast profile a push runs what a build run does, but skips shellcheck and the tests of
 # deploy/ when deploy/ and .github/ are the same as in the last green run on main. linux is for a
@@ -41,7 +42,7 @@ on:
   workflow_dispatch:
     inputs:
       checks:
-        description: "build: no .NET tests or format check (default). full: every step. linux: only shellcheck and the tests of deploy/ (build on main)."
+        description: "build: no .NET tests or format check (default). full: every step. linux: only shellcheck and the tests of deploy/ that need no build (build on main)."
         type: choice
         options: [build, full, linux]
         default: build
@@ -68,9 +69,10 @@ jobs:
   # profile (see the header; an unknown visibility counts as public), or checks=full. Also runs
   # shellcheck on every shell script, and tests the server files in deploy/: the deploy script
   # against fake releases, the backup scripts, the Apache directives in a local Apache, the check of
-  # Cloudflare's IP ranges, and the systemd units. A push of the fast profile skips those when
-  # nothing they test changed (.github/scripts/linux-checks-needed.sh). A light run (checks=linux)
-  # does only those, and skips the other steps. On main it also packs the release for the deploy job.
+  # Cloudflare's IP ranges, the systemd units and, after the publish, the services with the release.
+  # A push of the fast profile skips those when deploy/ and .github/ are the same as in the last
+  # green run on main (.github/scripts/linux-checks-needed.sh). A light run (checks=linux) does only those that need
+  # no build, and skips the other steps. On main it also packs the release for the deploy job.
   # Has no access to any secret of the repository. One job, because GitHub rounds each job up to a
   # whole minute. A pull request in the fast profile skips it, which a required check counts as passed.
   build:
@@ -145,6 +147,10 @@ jobs:
       - name: Test the Cloudflare range check
         if: steps.linux.outputs.needed == 'true'
         run: bash deploy/tests/test-check-cloudflare-ips.sh
+
+      - name: Test the advisory check
+        if: steps.linux.outputs.needed == 'true'
+        run: bash deploy/tests/test-check-advisories.sh
 
       - name: Check the systemd units
         if: steps.linux.outputs.needed == 'true'
@@ -257,6 +263,11 @@ jobs:
         run: |
           mkdir -p "$RUNNER_TEMP/bundle-test"
           ConnectionStrings__RSipe="Data Source=$RUNNER_TEMP/bundle-test/rsipe.db" ./efbundle
+
+      # Here, and not with the other deploy tests: it runs the units with the release in out/.
+      - name: Test the services with the release
+        if: env.LIGHT_RUN != 'true' && steps.linux.outputs.needed == 'true'
+        run: bash deploy/tests/test-service.sh
 
       # A tarball keeps the executable bits, which an artifact zip loses.
       - name: Pack the release

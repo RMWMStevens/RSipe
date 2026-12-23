@@ -1,6 +1,6 @@
 # Logging and monitoring
 
-Source: project notes and chats, 2026-12-07 to 2026-12-22. Only Roel's decisions are here.
+Source: project notes and chats, 2026-12-07 to 2026-12-23. Only Roel's decisions are here.
 
 ## 1. Where do the app's logs and traces go?
 
@@ -111,3 +111,24 @@ Source: project notes and chats, 2026-12-07 to 2026-12-22. Only Roel's decisions
 **Why:** the app reads the visitor's address, and the shared limit still caps a flood from many addresses. **Undo:** easy, one number.
 
 **Replaces** [record 4](#4-who-may-send-an-error-report-to-the-server), in part.
+
+## 11. Do share codes stay in Apache's access log?
+
+**Decision:** yes, while only root and the site's user can read the log; if others can, the codes are masked after all (Roel, 2026-12-22, from the autopilot question).
+
+**Alternatives**
+- **Accept if only root and the site's user read it (chosen):** no server change. Both can read the database anyway, and a link opens only a recipe someone chose to share.
+- Mask the codes in the log: the log lines of the site are changed by hand in Apache, and the server's control panel may drop the change when it rewrites the site's settings.
+
+**Why:** nobody gains from the log what they can't already read. **Undo:** easy: a log format that cuts `/r/…`, used by both `CustomLog` lines, and an Apache reload.
+
+## 12. Does OpenObserve get a port that other users can't take?
+
+**Decision:** yes: ports 590 and 591, which need a right that only its service has (Roel, 2026-12-23, recommendation picked, from the autopilot question).
+
+**Alternatives**
+- **Ports under 1024 now (chosen):** one sitting on the server, but the SSH tunnel command changes and CI must prove the ports first.
+- Its own bug later: a smaller change, but a second sitting and restart.
+- Leave it: another user could take the port while OpenObserve is down, after a break-in on another site.
+
+**Why:** not asked. **Undo:** easy: the old files.

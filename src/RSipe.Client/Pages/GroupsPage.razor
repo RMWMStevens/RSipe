@@ -8,6 +8,7 @@
 @inject EatingChoice Eating
 @inject StartTimeStore StartTimes
 @inject NavigationManager Navigation
+@inject ShortMessages Messages
 @inject IStringLocalizer<Strings> Text
 
 @* The member's groups: a list with "New group", and the choice of the group their recipe checks use next to their own
@@ -52,13 +53,8 @@ else
 
     <FieldError Id="groups-error" Message="@_error" Announce />
 
-    @* The region is always in the page: a screen reader may not announce a region that arrives with its text. *@
-    <div role="status">
-        @if (_inviteStatus is not null)
-        {
-            <p class="notice">@_inviteStatus</p>
-        }
-    </div>
+    @* A group that was left or deleted on its own page: said here, where the member lands. *@
+    <span class="visually-hidden" role="status">@_gone</span>
 
     @if (_invitations is { Length: > 0 })
     {
@@ -126,14 +122,6 @@ else
                 <p class="note">@Text["GroupsDefaultHelp"]</p>
             </fieldset>
         }
-
-        @* The region is always in the page: a screen reader may not announce a region that arrives with its text. *@
-        <div role="status">
-            @if (_defaultStatus is not null)
-            {
-                <p class="notice">@_defaultStatus</p>
-            }
-        </div>
     }
 }
 </OfflineGate>
@@ -143,11 +131,10 @@ else
 
     // The groups the member is invited to; none while the list is not loaded.
     private GroupInvitation[]? _invitations;
-    private string? _inviteStatus;
+    private string? _gone;
 
     // The group the member's checks use next to their own rules; null while it is not loaded, and its GroupId null for "only my rules".
     private DefaultGroup? _default;
-    private string? _defaultStatus;
     private bool _loadFailed;
     private bool _creating;
     private bool _focusName;
@@ -212,6 +199,13 @@ else
 
         _loadStarted = true;
         await Task.Yield();
+        // Set after the browser drew the page, so the region is in it before its text.
+        if (Groups.SaidNext is { } said)
+        {
+            Groups.SaidNext = null;
+            _gone = said;
+            StateHasChanged();
+        }
         await LoadAsync();
     }
 
@@ -251,7 +245,6 @@ else
     private async Task AcceptAsync(GroupInvitation invitation)
     {
         _error = null;
-        _inviteStatus = null;
         _busy = true;
         var result = await Groups.AcceptAsync(invitation.GroupId);
         _busy = false;
@@ -265,7 +258,7 @@ else
         {
             // A first group becomes the member's default, and the group's rules join the checks: they are read again.
             FoodStore.Invalidate();
-            _inviteStatus = Text["GroupAccepted", invitation.Name];
+            Messages.Show(Text["GroupAccepted", invitation.Name]);
         }
         else if (result.Outcome != ApiOutcome.NotFound)
         {
@@ -280,7 +273,6 @@ else
     private async Task DeclineAsync(GroupInvitation invitation)
     {
         _error = null;
-        _inviteStatus = null;
         _busy = true;
         var result = await Groups.LeaveAsync(invitation.GroupId);
         _busy = false;
@@ -292,7 +284,7 @@ else
 
         if (result.IsOk)
         {
-            _inviteStatus = Text["GroupDeclined"];
+            Messages.Show(Text["GroupDeclined"]);
         }
         else if (result.Outcome != ApiOutcome.NotFound)
         {
@@ -338,7 +330,6 @@ else
     private async Task<bool> SaveDefaultAsync(int? id)
     {
         _error = null;
-        _defaultStatus = null;
         var result = await Groups.SetDefaultAsync(id);
         switch (result.Outcome)
         {
@@ -349,9 +340,9 @@ else
                 _default = result.Value;
                 // The default is the newer choice: a pick of who's eating goes, and the checks follow the default again.
                 Eating.Set(null);
-                _defaultStatus = id is { } group && _groups?.FirstOrDefault(row => row.Id == group) is { } picked
+                Messages.Show(id is { } group && _groups?.FirstOrDefault(row => row.Id == group) is { } picked
                     ? Text["GroupsDefaultSetGroup", picked.Name]
-                    : Text["GroupsDefaultSetMine"];
+                    : Text["GroupsDefaultSetMine"]);
                 break;
             default:
                 // A group that is gone: show the lists as they are now.

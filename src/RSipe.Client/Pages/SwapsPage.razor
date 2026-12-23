@@ -34,6 +34,8 @@ else if (!Account.IsAdmin)
 else
 {
     <p class="note">@Food["SwapsIntro"]</p>
+    @* A swap added, saved, removed or moved: the list only shows it. *@
+    <span class="visually-hidden" role="status">@_said</span>
     @* Always in the page, so a screen reader announces the text when it appears. *@
     <div role="status">
         @if (_loadFailed || _listFailed)
@@ -102,11 +104,11 @@ else
                                     </p>
                                     @if (!string.IsNullOrEmpty(swap.TipNl))
                                     {
-                                        <p class="note">NL: @swap.TipNl</p>
+                                        <p class="note">NL: <span lang="nl">@swap.TipNl</span></p>
                                     }
                                     @if (!string.IsNullOrEmpty(swap.TipEn))
                                     {
-                                        <p class="note">EN: @swap.TipEn</p>
+                                        <p class="note">EN: <span lang="en">@swap.TipEn</span></p>
                                     }
                                 </div>
                                 @if (_editing == swap.Id)
@@ -162,6 +164,7 @@ else
     // The list could not be read again after a change: the list shown is old. Cleared by the next read that works.
     private bool _listFailed;
     private bool _busy;
+    private string _said = "";
     private string? _message;
     // The swap the message is about; 0 for the add form (its message shows under it, above the list).
     private int _messageAt;
@@ -290,6 +293,8 @@ else
 
     private static string Label(IngredientName ingredient) => RecipeText.IngredientName(ingredient, null, Unit.None);
 
+    private string Named(int ingredientId) => _catalogue.FirstOrDefault(ingredient => ingredient.Id == ingredientId) is { } found ? Label(found) : "";
+
     private async Task AddAsync()
     {
         if (_from == 0 || _to == 0)
@@ -312,6 +317,7 @@ else
         var result = await RunAsync(() => SwapCalls.AddAsync(new SwapSave(_from, _to, factor, _unit, _tipNl, _tipEn)));
         if (result is { IsOk: true })
         {
+            _said = Food["SwapsSaidAdded", Named(_to), Named(_from)];
             _to = 0;
             _factor = "1";
             _unit = null;
@@ -361,6 +367,11 @@ else
         }
 
         var result = await RunAsync(() => SwapCalls.ChangeAsync(swap.Id, change), swap.Id);
+        if (result is { IsOk: true })
+        {
+            _said = Food["SwapsSaidSaved", Label(swap.To), Label(swap.From)];
+        }
+
         // Not when the admin went on to another swap's form while the call ran: that form stays open.
         if (result is { IsOk: true } && _editing == swap.Id)
         {
@@ -411,6 +422,11 @@ else
         var before = _editing;
         var result = await RunAsync(() => SwapCalls.RemoveAsync(swap.Id), swap.Id);
 
+        if (result.IsOk)
+        {
+            _said = Food["SwapsSaidRemoved", Label(swap.To), Label(swap.From)];
+        }
+
         // The removed swap's own form, opened during the call, leaves with its row.
         if (result.IsOk && _editing == swap.Id)
         {
@@ -446,6 +462,11 @@ else
         _askRemove = 0;
         var before = _editing;
         var result = await RunAsync(() => SwapCalls.MoveAsync(swap.Id, up), swap.Id);
+        if (result.IsOk && Groups().FirstOrDefault(swaps => swaps.Any(other => other.Id == swap.Id)) is { } group)
+        {
+            _said = Food["SwapsSaidMoved", Label(swap.To), group.FindIndex(other => other.Id == swap.Id) + 1, group.Count, Label(swap.From)];
+        }
+
         if (result.Outcome != ApiOutcome.SignedOut && !OpenedSince(before))
         {
             _focusArrow = (swap.Id, up);
@@ -457,6 +478,7 @@ else
     private async Task<ApiResult<T>> RunAsync<T>(Func<Task<ApiResult<T>>> call, int at = 0)
     {
         _busy = true;
+        _said = "";
         _message = null;
         _messageAt = at;
         _wrong = null;
