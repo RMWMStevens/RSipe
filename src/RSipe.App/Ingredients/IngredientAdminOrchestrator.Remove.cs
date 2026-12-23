@@ -129,7 +129,7 @@ public sealed partial class IngredientAdminOrchestrator
     }
 
     // The words of the old ingredient and the words the replacement has in the same language, else in the other one.
-    private static IReadOnlyList<WordSwap> ReplaceSwaps(Ingredient old, Ingredient replacement)
+    internal static IReadOnlyList<WordSwap> ReplaceSwaps(Ingredient old, Ingredient replacement)
     {
         var pairs = new (string? Was, string? Now, string Language)[]
         {

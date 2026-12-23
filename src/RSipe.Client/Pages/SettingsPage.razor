@@ -2,12 +2,14 @@
 @implements IDisposable
 @inject AccountStore Account
 @inject StartTimeStore StartTimes
+@inject HistoryChoice History
 @inject NavigationManager Navigation
 @inject IStringLocalizer<Strings> Text
 
-@* The device's settings, per device and not per member, in three groups. Look: the theme, the look, the accent colour,
-   the text size and the navigation. Language. Notifications: the freezer reminder (ReminderSettings.razor) and the notices about group
-   invitations and join requests (InviteSettings.razor), which the server knows too; the rest is kept on the device (localStorage) only. The
+@* The device's settings, per device and not per member, in four groups. Look: the theme, the look, the accent colour,
+   the text size and the navigation. Language. Recipes: the switch "Show recipe history". Notifications: the freezer reminder
+   (ReminderSettings.razor) and the notices about group invitations and join requests (InviteSettings.razor), which the
+   server knows too; the rest is kept on the device (localStorage) only. The
    theme and the language are three-part pills with the automatic choice in the middle, as on the Import page.
    Docs: docs/features/settings.md. *@
 
@@ -103,6 +105,19 @@ else if (_started)
                 <p class="notice notice-warning" role="alert">@_languageError</p>
             }
         </fieldset>
+    </div>
+
+    <h2 class="set-head">@Text["RecipesTitle"]</h2>
+    <div class="set-card">
+        <div class="set-row">
+            <label class="set-switch">
+                <span>
+                    <span id="history-title" class="set-title">@Text["HistorySetting"]</span>
+                    <span id="history-help" class="note">@Text["HistorySettingHelp"]</span>
+                </span>
+                <input type="checkbox" role="switch" aria-labelledby="history-title" aria-describedby="history-help" checked="@History.Shown" @onchange="args => History.Shown = args.Value is true" />
+            </label>
+        </div>
     </div>
 
     <h2 class="set-head">@Text["NotificationsTitle"]</h2>

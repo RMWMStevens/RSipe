@@ -94,4 +94,7 @@ namespace RSipe.Lib;
 [JsonSerializable(typeof(IngredientUsage))]
 [JsonSerializable(typeof(NevoFoodInfo[]))]
 [JsonSerializable(typeof(IngredientNutrition))]
+[JsonSerializable(typeof(RecipeRevisionList))]
+[JsonSerializable(typeof(RecipeRevisionDetails))]
+[JsonSerializable(typeof(RecipeRestore))]
 public sealed partial class RSipeJsonContext : JsonSerializerContext;

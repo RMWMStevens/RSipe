@@ -29,6 +29,7 @@ flowchart LR
 | Week page: add to the shopping list | How many recipes, and the days | Open |
 | Shopping list: remove a recipe | "{name} removed." | Undo |
 | Shopping list: "Copy" | "List copied." | |
+| [Recipe history](recipe-history.md): "Restore" (shows on the recipe page) | Which version is back | |
 | Group, Groups and People pages | Added, removed, invited, accepted, declined, default group, request deleted | |
 
 **Stays in the page:** an error, a full shopping list, "Not added: …", "Nothing is planned for …", and any other text the member must act on. Texts that only a screen reader gets ("Name saved.", a person removed) stay where they were.

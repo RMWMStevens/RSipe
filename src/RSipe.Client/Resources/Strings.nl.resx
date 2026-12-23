@@ -421,7 +421,7 @@
     <value>Je account verwijderen</value>
   </data>
   <data name="DeleteAccountText" xml:space="preserve">
-    <value>Dit haalt je naam en e-mailadres uit RSipe en logt je overal uit. Je gepubliceerde recepten en de varianten die je toevoegde blijven, met "oud-lid" als maker. Je concepten, voedselregels, wat je vastmaakte, je notities, je weekplanning, de lijst van recepten die je opende en je groepslidmaatschappen worden verwijderd.</value>
+    <value>Dit haalt je naam en e-mailadres uit RSipe en logt je overal uit. Je gepubliceerde recepten en de varianten die je toevoegde blijven, met "oud-lid" als maker. Je concepten, voedselregels, wat je vastmaakte, je notities, je weekplanning, de lijst van recepten die je opende, de oudere versies van je recepten en je groepslidmaatschappen worden verwijderd.</value>
   </data>
   <data name="DeleteAccountLink" xml:space="preserve">
     <value>Mijn account verwijderen</value>
@@ -2321,6 +2321,111 @@
   </data>
   <data name="InviteNoticeOffFailed" xml:space="preserve">
     <value>De instelling kon niet worden uitgezet. Probeer het opnieuw.</value>
+  </data>
+  <data name="History" xml:space="preserve">
+    <value>Geschiedenis</value>
+  </data>
+  <data name="HistorySetting" xml:space="preserve">
+    <value>Toon receptgeschiedenis</value>
+  </data>
+  <data name="DeleteFactHistory" xml:space="preserve">
+    <value>De oudere versies van je recepten worden verwijderd, ook van de gepubliceerde.</value>
+  </data>
+  <data name="HistoryVersionGone" xml:space="preserve">
+    <value>Deze versie wordt niet meer bewaard.</value>
+  </data>
+  <data name="HistorySettingHelp" xml:space="preserve">
+    <value>Bij je eigen recepten staat dan Geschiedenis in het menu Meer. De nieuwste 20 versies van een recept worden bewaard, ook als dit uit staat.</value>
+  </data>
+  <data name="HistoryIntro" xml:space="preserve">
+    <value>Elke rij is het recept zoals het was na een middag of avond bewerken.</value>
+  </data>
+  <data name="HistoryEmpty" xml:space="preserve">
+    <value>Nog geen oudere versies. Er komt er een bij als je het recept weer bewerkt, een paar uur na de vorige keer.</value>
+  </data>
+  <data name="HistoryVersionOf" xml:space="preserve">
+    <value>Versie van {0}</value>
+  </data>
+  <data name="HistoryDiffers" xml:space="preserve">
+    <value>Anders dan nu: {0}</value>
+  </data>
+  <data name="HistorySame" xml:space="preserve">
+    <value>Gelijk aan nu</value>
+  </data>
+  <data name="HistoryDiffersNow" xml:space="preserve">
+    <value>(nu anders)</value>
+  </data>
+  <data name="HistoryRestore" xml:space="preserve">
+    <value>Terugzetten</value>
+  </data>
+  <data name="HistoryRestored" xml:space="preserve">
+    <value>De versie van {0} is teruggezet. De vorige staat in Geschiedenis.</value>
+  </data>
+  <data name="HistoryRestoreStale" xml:space="preserve">
+    <value>Het recept is intussen gewijzigd. Bekijk de versie en tik opnieuw op Terugzetten.</value>
+  </data>
+  <data name="HistoryRestoreRefused" xml:space="preserve">
+    <value>Deze versie kan niet worden teruggezet.</value>
+  </data>
+  <data name="HistoryRestoreFailed" xml:space="preserve">
+    <value>Terugzetten is niet gelukt. Probeer het opnieuw.</value>
+  </data>
+  <data name="DiffName" xml:space="preserve">
+    <value>naam</value>
+  </data>
+  <data name="DiffDescription" xml:space="preserve">
+    <value>beschrijving</value>
+  </data>
+  <data name="DiffTypes" xml:space="preserve">
+    <value>soort</value>
+  </data>
+  <data name="DiffSeasons" xml:space="preserve">
+    <value>seizoen</value>
+  </data>
+  <data name="DiffYield" xml:space="preserve">
+    <value>porties</value>
+  </data>
+  <data name="DiffReadyIn" xml:space="preserve">
+    <value>klaar-in-tijd</value>
+  </data>
+  <data name="DiffLayout" xml:space="preserve">
+    <value>indeling van de stappen</value>
+  </data>
+  <data name="DiffLanguage" xml:space="preserve">
+    <value>taal</value>
+  </data>
+  <data name="DiffSource" xml:space="preserve">
+    <value>bron</value>
+  </data>
+  <data name="DiffIngredients" xml:space="preserve">
+    <value>{0} ingrediënten</value>
+  </data>
+  <data name="DiffIngredientsOne" xml:space="preserve">
+    <value>1 ingrediënt</value>
+  </data>
+  <data name="DiffSteps" xml:space="preserve">
+    <value>{0} stappen</value>
+  </data>
+  <data name="DiffStepsOne" xml:space="preserve">
+    <value>1 stap</value>
+  </data>
+  <data name="DiffVariations" xml:space="preserve">
+    <value>{0} varianten</value>
+  </data>
+  <data name="DiffVariationsOne" xml:space="preserve">
+    <value>1 variant</value>
+  </data>
+  <data name="DiffIngredientOrder" xml:space="preserve">
+    <value>volgorde van de ingrediënten</value>
+  </data>
+  <data name="DiffStepOrder" xml:space="preserve">
+    <value>volgorde van de stappen</value>
+  </data>
+  <data name="VersionStepAfter" xml:space="preserve">
+    <value>na stap {0}</value>
+  </data>
+  <data name="VersionStepFirst" xml:space="preserve">
+    <value>vóór stap 1</value>
   </data>
   <data name="JoinRequestOne" xml:space="preserve">
     <value>1 aanvraag</value>

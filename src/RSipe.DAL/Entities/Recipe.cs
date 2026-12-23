@@ -52,6 +52,12 @@ public sealed class Recipe
 
     public DateTime UpdatedAt { get; set; }
 
+    /// <summary>
+    /// When the author last changed what the recipe says. A publish and a save without a change move <see cref="UpdatedAt"/>
+    /// and leave this alone. Empty for a recipe not saved since the history existed: <see cref="UpdatedAt"/> then counts. UTC.
+    /// </summary>
+    public DateTime? ContentChangedAt { get; set; }
+
     /// <summary>Empty while the recipe is a draft.</summary>
     public DateTime? PublishedAt { get; set; }
 

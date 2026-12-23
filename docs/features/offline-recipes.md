@@ -39,7 +39,7 @@ flowchart TD
 Other moments that change a copy:
 
 - **Opening a recipe online** (`RecipeCopies.GetAsync`) saves the answer as the copy when the recipe is on the list.
-- **A save or a publish** writes the server's answer to the copy, so a connection that drops right after leaves the saved version. Then it, or a photo change, fetches the recipe again (`RefreshAsync`), which adds the photo's name.
+- **A save, a publish or a [restore](recipe-history.md)** writes the server's answer to the copy, so a connection that drops right after leaves the saved version. Then it, or a photo change, fetches the recipe again (`RefreshAsync`), which adds the photo's name.
 - **A late answer** with a lower version than one already written since the app started is not kept (`RecipeCopyStore.PutAsync`), so a slow sync can't undo a save.
 - **A pin or an add** runs a sync: the recipe is on the list now and gets its copy. An unpin of another member's recipe takes it off the list at the next fresh list, unless it is an added one or a groupmate's, and the sync then deletes the copy.
 - **Deleting a recipe** deletes its copy.
