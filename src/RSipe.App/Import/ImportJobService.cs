@@ -6,9 +6,10 @@ namespace RSipe.App.Import;
 /// <summary>
 /// Reads the imports that wait in the <see cref="ImportJobQueue"/>: up to <see cref="Workers"/> at the same time, so
 /// one slow read does not hold up the others. A read ends its job as done or failed, and then sends the member a push
-/// (<see cref="ImportNoticeOrchestrator"/>). A read that fails is logged and ends its job as failed; the next one still goes.
-/// A text job whose read fails ends as done with the parser's recipe from its start (<see cref="ImportJobOrchestrator.EndTextReadAsync"/>).
-/// A read that is still waiting or running when the app stops is lost: the job is then reported as stopped.
+/// (<see cref="ImportNoticeOrchestrator"/>). A read that fails is logged and ends its job through
+/// <see cref="ImportJobOrchestrator.EndFailedReadAsync"/>: a photo job as failed, a text job as done with the parser's recipe
+/// from its start; the next one still goes. A read that is still waiting or running when the app stops is lost: the job is then
+/// reported as stopped.
 /// </summary>
 public sealed class ImportJobService(ImportJobQueue queue, IServiceScopeFactory scopes, ILogger<ImportJobService> logger) : BackgroundService
 {
@@ -53,7 +54,6 @@ public sealed class ImportJobService(ImportJobQueue queue, IServiceScopeFactory 
         string? name = null;
         AiImportReason? failure = null;
         var done = false;
-        var ended = false;
         try
         {
             // The endpoint refuses an import when there is no reader, so a queued job always has one; a missing registration ends the job failed here.
@@ -78,38 +78,22 @@ public sealed class ImportJobService(ImportJobQueue queue, IServiceScopeFactory 
         }
         catch (RecipeReadException exception)
         {
-            var reason = AiImportEndpoints.ReasonOf(logger, "job " + work.JobId, exception);
-            if (work.Text is not null)
-            {
-                // A text job keeps the parser's recipe from its start: a failed read ends done with it, or failed when the parser found nothing.
-                (ended, done, name) = await jobs.EndTextReadAsync(work.JobId, reason, cancellationToken);
-            }
-            else
-            {
-                failure = reason;
-            }
+            failure = AiImportEndpoints.ReasonOf(logger, "job " + work.JobId, exception);
         }
         catch (Exception exception) when (exception is not OperationCanceledException)
         {
             logger.LogError(exception, "Import job {JobId}: the read failed", work.JobId);
-            if (work.Text is not null)
-            {
-                (ended, done, name) = await jobs.EndTextReadAsync(work.JobId, AiImportReason.Failed, cancellationToken);
-            }
-            else
-            {
-                failure = AiImportReason.Failed;
-            }
+            failure = AiImportReason.Failed;
         }
 
-        if (!ended && failure is { } failedWith)
+        if (failure is { } reason)
         {
-            await jobs.FailedAsync(work.JobId, failedWith, cancellationToken);
+            // One ending for both kinds: a text job ends done with the parser's recipe from its start, a photo job as failed.
+            var (_, endedDone, endedName) = await jobs.EndFailedReadAsync(work.JobId, reason, cancellationToken);
+            done = endedDone;
+            name = endedName;
         }
 
-        if (done || ended || failure is not null)
-        {
-            await jobs.TellAsync(work.UserId, work.JobId, done, name, cancellationToken);
-        }
+        await jobs.TellAsync(work.UserId, work.JobId, done, name, cancellationToken);
     }
 }

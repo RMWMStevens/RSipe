@@ -43,7 +43,7 @@ public sealed class ImportJobOrchestrator(
     /// <summary>
     /// Makes a job that reads a pasted text, queues it with the picked language, and returns the job's id. The parser reads the text
     /// now and its recipe, with the picked language, goes in the job row, so a restart loses nothing, a failed read keeps the pick,
-    /// and the pasted text itself is never stored; a read that fails ends as done with that recipe (<see cref="EndTextReadAsync"/>).
+    /// and the pasted text itself is never stored; a read that fails ends as done with that recipe (<see cref="EndFailedReadAsync"/>).
     /// </summary>
     public async Task<int> StartTextAsync(int userId, string text, string? language, CancellationToken cancellationToken)
     {
@@ -140,17 +140,26 @@ public sealed class ImportJobOrchestrator(
     }
 
     /// <summary>
-    /// Ends a text job whose AI read failed with <paramref name="reason"/>. The parser's recipe, in the row since the job was made,
-    /// has content: the job ends as done with that recipe and the reason (the draft's banner says the AI was not available). The
-    /// parser found nothing: the job ends as failed with <see cref="AiImportReason.NoRecipe"/>. A job that is not reading any more,
-    /// or that is not a text job, is left alone. Returns whether the job was ended, whether it ended as done, and the recipe's name.
+    /// Ends a job whose read failed with <paramref name="reason"/>, for both kinds. A text job (<see cref="ImportJob.PhotoCount"/> 0)
+    /// whose reason is not <see cref="AiImportReason.NoRecipe"/> and whose parser recipe, in the row since the job was made, has an
+    /// ingredient or a step ends as done with that recipe and the reason (the draft's banner says the AI was not available), and the
+    /// recipe's name goes in the row for the card and the push. Every other case ends as failed: a photo job with the reason, a text
+    /// job whose parser found nothing as <see cref="AiImportReason.NoRecipe"/>, and an empty answer from the AI as NoRecipe too. A job
+    /// that is not reading any more is left alone. Returns whether the job was ended, whether it ended as done, and the recipe's name.
     /// </summary>
-    public async Task<(bool Ended, bool Done, string? Name)> EndTextReadAsync(int jobId, AiImportReason reason, CancellationToken cancellationToken)
+    public async Task<(bool Ended, bool Done, string? Name)> EndFailedReadAsync(int jobId, AiImportReason reason, CancellationToken cancellationToken)
     {
         var job = await database.ImportJobs.AsNoTracking()
-            .FirstOrDefaultAsync(row => row.Id == jobId && row.Status == ImportJobStatus.Reading && row.PhotoCount == 0, cancellationToken);
+            .FirstOrDefaultAsync(row => row.Id == jobId && row.Status == ImportJobStatus.Reading, cancellationToken);
         if (job is null)
             return (false, false, null);
+
+        if (job.PhotoCount != 0 || reason == AiImportReason.NoRecipe)
+        {
+            return await FailedAsync(jobId, reason, cancellationToken)
+                ? (true, false, null)
+                : (false, false, null);
+        }
 
         var parsed = JsonSerializer.Deserialize(job.ResultJson!, RSipeJsonContext.Default.ImportedRecipe)!;
         if (parsed.Ingredients.Count == 0 && parsed.Steps.Count == 0)
@@ -177,22 +186,15 @@ public sealed class ImportJobOrchestrator(
         var cutoff = Now - StopAfter;
         var reading = await database.ImportJobs.AsNoTracking()
             .Where(row => row.Status == ImportJobStatus.Reading && row.CreatedAt < cutoff && (userId == null || row.UserId == userId))
-            .Select(row => new { row.Id, row.UserId, row.PhotoCount })
+            .Select(row => new { row.Id, row.UserId })
             .ToListAsync(cancellationToken);
         foreach (var job in reading.Where(job => !queue.Holds(job.Id)))
         {
-            if (job.PhotoCount == 0)
+            // One ending for both kinds: a text job keeps the parser's recipe, a photo job ends failed.
+            var (ended, done, name) = await EndFailedReadAsync(job.Id, AiImportReason.Stopped, cancellationToken);
+            if (ended)
             {
-                // A text job keeps the parser's recipe: a stopped read ends as done with it, or as failed when the parser found nothing.
-                var (ended, done, name) = await EndTextReadAsync(job.Id, AiImportReason.Stopped, cancellationToken);
-                if (ended)
-                {
-                    await TellAsync(job.UserId, job.Id, done, name, cancellationToken);
-                }
-            }
-            else if (await FailedAsync(job.Id, AiImportReason.Stopped, cancellationToken))
-            {
-                await TellAsync(job.UserId, job.Id, false, null, cancellationToken);
+                await TellAsync(job.UserId, job.Id, done, name, cancellationToken);
             }
         }
     }
