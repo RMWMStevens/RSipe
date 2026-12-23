@@ -213,7 +213,11 @@ public sealed class SmtpMailSender : IMailSender
             }
         }
 
-        // No address connected: the try's own timeout wins, else the last address's failure, as MailKit does.
+        // No address connected: the caller's cancellation wins, then the try's own timeout, else the
+        // last address's failure, as MailKit does. The linked budget cannot tell the caller's
+        // cancellation from the try's own, so the caller's token is checked on its own.
+        if (cancellationToken.IsCancellationRequested)
+            throw new OperationCanceledException(cancellationToken);
         if (tryBudget.IsCancellationRequested)
             throw new TimeoutException();
         throw lastFailure ?? new TimeoutException();

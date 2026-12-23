@@ -286,6 +286,24 @@ public sealed class SmtpMailSenderTests
         Assert.Equal(["lookup", "connect"], script.Calls);
     }
 
+    [Fact]
+    public async Task Send_TheCallerCancelsBetweenAddressesOnTheLastTry_ThrowsTheCancellationAsItIs()
+    {
+        using var cancel = CancellationTokenSource.CreateLinkedTokenSource(Token);
+        // Attempt 1 fails at the lookup, so there is a second try. The caller cancels during the
+        // first connect of that try, which then fails at once: the cancellation lands between two
+        // addresses, where the linked try budget cannot tell it from the try's own timeout.
+        var script = new Script { Addresses = [V4A, V4B], CancelOnConnect = cancel };
+        script.LookupFaults.Add(new SocketException((int)SocketError.HostNotFound));
+        script.LookupFaults.Add(null);
+        script.ConnectOutcomes.Enqueue(new ConnectOutcome(Fault: new SocketException((int)SocketError.ConnectionRefused), Silent: false));
+        var (sender, _) = NewSender(script);
+
+        await Assert.ThrowsAnyAsync<OperationCanceledException>(() => sender.SendAsync(Mail, cancel.Token));
+
+        Assert.Equal([V4A], script.ConnectCalls);
+    }
+
     // A server that accepts the connection and never answers: the real MailKit client must give up
     // after the socket's timeout on each of the two tries, so a mail fails after about two times the timeout.
     [Fact]
