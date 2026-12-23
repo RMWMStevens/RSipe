@@ -1,6 +1,6 @@
 # Access and accounts
 
-Source: the features "Email-code login, invite-only, long sessions", "Every member sees every recipe", "Read-only share links", "Login mail retry", "Bug list 2026-12-13", "Signed-in name missing for the whole session" and "Security review fixes", 2026-12-07 to 2026-12-22. Only Roel's decisions are here.
+Source: the features "Email-code login, invite-only, long sessions", "Every member sees every recipe", "Read-only share links", "Login mail retry", "Bug list 2026-12-13", "Signed-in name missing for the whole session", "Security review fixes" and "Slow first mail after an app start", 2026-12-07 to 2026-12-23. Only Roel's decisions are here.
 
 ## 1. Is the login switched on while it is built?
 
@@ -218,3 +218,24 @@ Source: the features "Email-code login, invite-only, long sessions", "Every memb
 - Only the author deletes: a recipe that must go waits for its author, or a change by hand in the database.
 
 **Why:** the admin runs the app and had no way to remove a recipe. **Undo:** easy, a code change; a deleted recipe returns only from a backup.
+
+## 22. How does the sender skip a silent address of the mail server?
+
+**Decision:** the next address after 2 s, taking turns between IPv6 and IPv4 (Roel, 2026-12-23, from the autopilot question).
+
+**Alternatives**
+- **Next one after 2 s (chosen):** a dead IPv6 route costs about 2 s, little code.
+- Side by side, a next address every 250 ms and the first answer wins: about 0.25 s, but longer code that must close the losing connections.
+- IPv4 only: the least code, but it helps only when IPv6 is the cause, and a silent IPv4 address still uses up the 12 s.
+
+**Why:** the addresses normally answer in 30 to 45 ms, and MailKit gives the first one all 12 s. **Undo:** cheap, one class.
+
+## 23. Does the app also connect to the mail server at its start?
+
+**Decision:** no, log first, and decide after the next slow mail (Roel, 2026-12-23, from the autopilot question).
+
+**Alternatives**
+- **No, log first (chosen):** no code that may turn out not to help.
+- Yes, one connection without a login or mail after each start: also gives connect times in the log at every deploy.
+
+**Why:** the failure of 23 Dec came 8 minutes after a start, so a connect at the start may not have helped. **Undo:** cheap, add the connect later.
