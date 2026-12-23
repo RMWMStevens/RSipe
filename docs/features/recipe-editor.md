@@ -70,7 +70,7 @@ A published recipe names every ingredient in at least one step: page 3 of the ed
 - The progress bar and the link fields: `src/RSipe.Client/Components/PageProgress.razor`, `LinkField.razor`, `src/RSipe.Client/Services/BrowserShare.cs` (`PasteAsync`), `src/RSipe.Client/wwwroot/js/app.js` (`rsipe.share.paste`)
 - `src/RSipe.Client/wwwroot/css/editor-fields-and-notices.css` (the editor rules)
 - `src/RSipe.Client/Services/TypeRowScript.cs`, `src/RSipe.Client/wwwroot/js/type-row.js`, `src/RSipe.Client/Components/TypePicker.razor` (the types row)
-- The delete dialog: `src/RSipe.Client/Components/DeleteRecipeDialog.razor`, `src/RSipe.Client/Pages/Editor/EditBasics.razor`, `src/RSipe.Client/Services/BrowserDialog.cs`, `src/RSipe.Client/wwwroot/js/app.js`
+- The delete dialog: `src/RSipe.Client/Components/DeleteRecipeDialog.razor`, `src/RSipe.Client/Pages/Editor/EditBasics.razor`, `src/RSipe.Client/Pages/RecipePage.Delete.cs`, `src/RSipe.Client/Services/DeletedRecipes.cs`, `src/RSipe.Client/Services/BrowserDialog.cs`, `src/RSipe.Client/wwwroot/js/app.js`
 - The keyboard focus: `src/RSipe.Client/Pages/Editor/EditIngredients.razor`, `EditSteps.razor`, `src/RSipe.Client/Components/IngredientForm.razor`, `VariationsEditor.razor`, `VariationSteps.razor`, `StepCard.razor`, `src/RSipe.Client/Services/ListFocus.cs`, `tests/RSipe.App.Tests/EditorFocusTests.cs`, `ListFocusTests.cs`
 - The files of the coverage check are in [Ingredient coverage](ingredient-coverage.md#files)
 - The size message: `src/RSipe.Client/Pages/Editor/EditorPage.cs` (`TakeTooBig`), `src/RSipe.Client/Components/RecipeText.cs`, `EditorNotices.razor`

@@ -99,6 +99,7 @@ public sealed class ContributedVariationApiTests : ContributedVariationApiBase
         Assert.Equal(("Bo", false, false), (seenByCy.CreatorName, seenByCy.IsMine, seenByCy.CanManage));
         Assert.Equal(("Bo", false, true), (seenByAdmin.CreatorName, seenByAdmin.IsMine, seenByAdmin.CanManage));
         Assert.Equal((false, false), (seenByAuthor.IsMine, seenByAuthor.CanManage));
+        Assert.Equal((false, true, true), (seenByCy.CanRemove, seenByAdmin.CanRemove, seenByAuthor.CanRemove));
     }
 
     [Fact]

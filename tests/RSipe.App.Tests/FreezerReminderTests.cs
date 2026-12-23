@@ -220,14 +220,20 @@ public sealed class FreezerReminderTests : IAsyncLifetime
         Assert.Equal(Endpoint + "-other", Assert.Single(_app.Push.Sent).Target.Endpoint);
     }
 
-    [Fact]
-    public async Task ASessionThatEndedOfAge_GetsNothing()
+    // Not used for too long, or started too long ago though used just now.
+    [Theory]
+    [InlineData(181, 181)]
+    [InlineData(365, 0)]
+    public async Task ASessionThatEndedOfAge_GetsNothing(int startedDaysAgo, int usedDaysAgo)
     {
         await _client.SubscribeAsync();
         await AddMealAsync(Tomorrow, frozenIngredient: Ingredient(0));
         await MoveToAsync("2026-12-08T19:00:00Z");
-        var old = _app.Clock.GetUtcNow().UtcDateTime.AddDays(-181);
-        await _app.WithDatabaseAsync(database => database.Sessions.ExecuteUpdateAsync(set => set.SetProperty(session => session.LastUsedAt, old), Token));
+        var now = _app.Clock.GetUtcNow().UtcDateTime;
+        var (started, used) = (now.AddDays(-startedDaysAgo), now.AddDays(-usedDaysAgo));
+        await _app.WithDatabaseAsync(database => database.Sessions.ExecuteUpdateAsync(set => set
+            .SetProperty(session => session.CreatedAt, started)
+            .SetProperty(session => session.LastUsedAt, used), Token));
 
         await RunAsync();
 

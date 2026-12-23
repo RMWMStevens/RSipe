@@ -349,7 +349,7 @@
     <value>Ander e-mailadres gebruiken</value>
   </data>
   <data name="StaySignedIn" xml:space="preserve">
-    <value>RSipe houdt je maanden ingelogd op dit apparaat, tot je uitlogt.</value>
+    <value>RSipe houdt je tot een jaar ingelogd op dit apparaat, of tot je uitlogt.</value>
   </data>
   <data name="TooManyTries" xml:space="preserve">
     <value>RSipe kan nu geen codes meer sturen of controleren.</value>
@@ -412,7 +412,7 @@
     <value>Uitloggen op alle apparaten</value>
   </data>
   <data name="SignOutEverywhereHelp" xml:space="preserve">
-    <value>Logt je ook uit op je andere telefoons, tablets en computers. Gebruik dit als je een apparaat kwijt bent.</value>
+    <value>Logt je ook uit op je andere telefoons, tablets en computers. Gebruik dit als je een apparaat kwijt bent. Een apparaat zonder verbinding houdt zijn kopieën van recepten tot het weer verbinding heeft.</value>
   </data>
   <data name="DeleteAccountTitle" xml:space="preserve">
     <value>Je account verwijderen</value>

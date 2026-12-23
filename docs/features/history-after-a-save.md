@@ -15,6 +15,8 @@ flowchart TD
     home -->|no| push["Push the address, as a link does"]
 ```
 
+The admin's Delete on a recipe page replaces the entry also when the target is Find (`BackOrReplace`), so Back never opens the deleted recipe.
+
 - **The trail:** `js/app.js` wraps `history.pushState` and `replaceState`. Each entry the page pushes keeps the address of the entry before it in its state (`rsipePrevious`, next to Blazor's own fields), without a `#fragment`. The browser keeps the state across a reload, so the trail survives one. `rsipe.history.previous()` reads it, and is null for the first entry of a window and for an entry the script did not make. A replace keeps what the entry knows. In a browser tab, Back, a replace, then Forward leaves the old address in the entry ahead; the installed app has no Forward button. `tests/js/app-history.test.mjs` runs the trail in a fake browser.
 - **After a save or an import:** Publish, Save and Save as draft in the editor, a saved contributed variation and a finished import take their own entries out of the history, so Back from the result leaves it: see [the editor's entries](#the-editors-entries) and the sections after it.
 - **No dead end:** a page opened with no entry before it (a link, a restart) and its back button to Recipes replace the page with the start screen, so Back there leaves the app.

@@ -2,8 +2,8 @@
 @inject ApiStatus Api
 @inject IStringLocalizer<Strings> Text
 
-@* The More button of the recipe page's top row, and the menu it opens: Share (a published recipe only), Print, and Pin
-   or Unpin. A disclosure, not an ARIA menu: a button with aria-expanded and a list of buttons, so Tab moves through the
+@* The More button of the recipe page's top row, and the menu it opens: Share (a published recipe only), Print, Pin
+   or Unpin, and, for the admin, Delete recipe. A disclosure, not an ARIA menu: a button with aria-expanded and a list of buttons, so Tab moves through the
    rows. The menu is the sort menu's popover (.popup-menu, .menu-backdrop). The open, close, focus and Back code is in
    PopupMenuBase: while the menu is open it has its own history entry, so the phone's Back button closes it. *@
 
@@ -18,7 +18,7 @@
         @* Covers the page while the menu is open: a tap outside the menu lands here and closes it. *@
         <div class="menu-backdrop" @onclick="Close"></div>
         <div id="@MenuId" class="popup-menu more-menu">
-            @if (Api.IsUnreachable && (ShowShare || ShowPin))
+            @if (Api.IsUnreachable && (ShowShare || ShowPin || ShowDelete))
             {
                 <p class="note">@Text["NeedsConnection"]</p>
             }
@@ -39,6 +39,13 @@
                 <button type="button" class="more-row" aria-disabled="@(Api.IsUnreachable ? "true" : null)" @onclick="PinAsync">
                     <svg width="20" height="20" viewBox="0 0 24 24" fill="@(Pinned ? "currentColor" : "none")" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 3h6l-1 7 4 3v2H6v-2l4-3z" /><path d="M12 15v6" /></svg>
                     @Text[Pinned ? "Unpin" : "Pin"]
+                </button>
+            }
+            @if (ShowDelete)
+            {
+                <button type="button" class="more-row more-row-danger" aria-haspopup="dialog" aria-disabled="@(Api.IsUnreachable ? "true" : null)" @onclick="DeleteAsync">
+                    <BinIcon Size="20" />
+                    @Text["DeleteRecipe"]
                 </button>
             }
         </div>
@@ -62,6 +69,13 @@
     /// <summary>True while the recipe is pinned: the row says Unpin and shows a filled pin.</summary>
     [Parameter]
     public bool Pinned { get; set; }
+
+    /// <summary>True for the admin on a published recipe.</summary>
+    [Parameter]
+    public bool ShowDelete { get; set; }
+
+    [Parameter]
+    public EventCallback OnDelete { get; set; }
 
     [Parameter]
     public EventCallback OnShare { get; set; }
@@ -88,7 +102,9 @@
 
     private void OnConnectionChanged() => _ = InvokeAsync(StateHasChanged);
 
-    // Share and Pin need the server: off while the app is offline, with the reason above the rows.
+    // Share, Pin and Delete need the server: off while the app is offline, with the reason above the rows.
+    private Task DeleteAsync() => Api.IsUnreachable ? Task.CompletedTask : PickAsync(OnDelete);
+
     private Task ShareAsync() => Api.IsUnreachable ? Task.CompletedTask : PickAsync(OnShare);
 
     private Task PinAsync() => Api.IsUnreachable ? Task.CompletedTask : PickAsync(OnPin);

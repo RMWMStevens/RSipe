@@ -8,7 +8,7 @@
    variation another member contributed ("by Bo"), as radio buttons in a group with a legend, and a line that
    says what the picked variation changes. Each choice has the icon of its code; "Original" has the vegan or
    vegetarian icon when all the recipe's ingredients are. One who made the picked variation (or the admin) sees
-   Edit and Remove (after a question). Adding a variation is a row of the (+) menu in the top row
+   Edit and Remove (after a question); the recipe's author sees Remove only. Adding a variation is a row of the (+) menu in the top row
    (RecipeAddMenu), not here. A recipe with no variations shows nothing of it. The pick is the page's: cooking
    mode, print and the timers follow it. Remove needs the server: off while the app is offline, with the reason.
    Docs: docs/features/variations.md and docs/features/contributed-variations.md. *@
@@ -57,10 +57,13 @@
             }
         </div>
         <p class="note variation-summary" role="status">@Summary()</p>
-        @if (Chosen is { CanManage: true } picked)
+        @if (Chosen is { CanRemove: true } picked)
         {
             <div class="field-row field-wrap">
-                <a class="button button-outline" href="recipes/@Recipe.Id/variations/@picked.Id/edit@(RecipeText.WithFromFind("", FromFind))">@Text["Edit"]</a>
+                @if (picked.CanManage)
+                {
+                    <a class="button button-outline" href="recipes/@Recipe.Id/variations/@picked.Id/edit@(RecipeText.WithFromFind("", FromFind))">@Text["Edit"]</a>
+                }
                 <button type="button" class="button button-danger-outline" @ref="_removeButton" aria-disabled="@(Api.IsUnreachable ? "true" : null)" @onclick="AskRemove">@Text["VariationRemove"]</button>
             </div>
             @if (Api.IsUnreachable)
@@ -68,7 +71,7 @@
                 <p class="note">@Text["NeedsConnection"]</p>
             }
         }
-        @if (_askRemove && Chosen is { CanManage: true } asked)
+        @if (_askRemove && Chosen is { CanRemove: true } asked)
         {
             <div class="notice notice-warning" role="alert">
                 <p>@Text["VariationRemoveAsk", asked.Variation.Name]</p>
