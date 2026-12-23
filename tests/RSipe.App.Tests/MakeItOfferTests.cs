@@ -25,20 +25,20 @@ public sealed class MakeItOfferTests
     {
         var variations = Enumerable.Range(1, RecipeRules.VariationsMax).Select(number => new RecipeVariation($"Variation {number}", [], [])).ToList();
 
-        Assert.Empty(new MakeItOffer(WithButter(mine: true, variations: variations), fromFind: false).Codes);
-        Assert.NotEmpty(new MakeItOffer(WithButter(mine: true, variations: variations[1..]), fromFind: false).Codes);
+        Assert.Empty(new MakeItOffer(WithButter(mine: true, variations: variations), from: null).Codes);
+        Assert.NotEmpty(new MakeItOffer(WithButter(mine: true, variations: variations[1..]), from: null).Codes);
     }
 
     [Fact]
     public void Codes_ReaderOfADraft_GetsNone()
     {
-        Assert.Empty(new MakeItOffer(WithButter(mine: false, draft: true), fromFind: false).Codes);
+        Assert.Empty(new MakeItOffer(WithButter(mine: false, draft: true), from: null).Codes);
     }
 
     [Fact]
     public void Codes_ReaderOfAPublishedRecipe_GetsTheCodesTheLabelsBreak_AndThePillsLeadToThem()
     {
-        var offer = new MakeItOffer(WithButter(mine: false), fromFind: false);
+        var offer = new MakeItOffer(WithButter(mine: false), from: null);
 
         Assert.Equal([VariationCode.Vegan, VariationCode.DairyFree], offer.Codes);
         Assert.Equal([VariationCode.Vegan], offer.ForDiet(DietLevel.Vegetarian));
@@ -56,18 +56,19 @@ public sealed class MakeItOfferTests
     {
         var vegan = new ContributedVariation(1, "Ben", false, false, needsUpdate, new RecipeVariation("Vegan", [], [], VariationCode.Vegan), []);
 
-        var offer = new MakeItOffer(WithButter(mine) with { ContributedVariations = [vegan] }, fromFind: false);
+        var offer = new MakeItOffer(WithButter(mine) with { ContributedVariations = [vegan] }, from: null);
 
         Assert.Equal(offered, offer.Codes.Contains(VariationCode.Vegan));
     }
 
     [Theory]
-    [InlineData(true, false, "recipes/5/edit/ingredients?make=vegan")]
-    [InlineData(true, true, "recipes/5/edit/ingredients?make=vegan&from=find")]
-    [InlineData(false, false, "recipes/5/variations/new?make=vegan")]
-    [InlineData(false, true, "recipes/5/variations/new?make=vegan&from=find")]
-    public void Address_AuthorGoesToTheEditor_ReaderToTheNewVariationPage(bool mine, bool fromFind, string expected)
+    [InlineData(true, null, "recipes/5/edit/ingredients?make=vegan")]
+    [InlineData(true, "find", "recipes/5/edit/ingredients?make=vegan&from=find")]
+    [InlineData(true, "offers", "recipes/5/edit/ingredients?make=vegan&from=offers")]
+    [InlineData(false, null, "recipes/5/variations/new?make=vegan")]
+    [InlineData(false, "find", "recipes/5/variations/new?make=vegan&from=find")]
+    public void Address_AuthorGoesToTheEditor_ReaderToTheNewVariationPage(bool mine, string? from, string expected)
     {
-        Assert.Equal(expected, new MakeItOffer(WithButter(mine), fromFind).Address(VariationCode.Vegan));
+        Assert.Equal(expected, new MakeItOffer(WithButter(mine), from).Address(VariationCode.Vegan));
     }
 }

@@ -107,14 +107,11 @@ public partial class RecipePage
     [SupplyParameterFromQuery(Name = "variation")]
     public string? VariationInAddress { get; set; }
 
-    // "find" in an address from a card of the Find page (?from=find): the Back button goes there.
+    // "find" or "offers" in an address (?from=find, ?from=offers): where Back goes, and for "offers" the offer block shows.
     [SupplyParameterFromQuery(Name = "from")]
     public string? FromAddress { get; set; }
 
-    private bool FromFind => FromAddress == "find";
-
-    // "offers" in an address from the offers page (?from=offers): the page shows the offer block and Back goes there.
-    private bool FromOffers => FromAddress == "offers";
+    private string? From => FromAddress is "find" or "offers" ? FromAddress : null;
 
     // The offer block of this recipe, loaded only when it was opened from the offers page.
     private RecipeOffersResponse? _offers;
@@ -368,7 +365,7 @@ public partial class RecipePage
         // The call starts first, so reading the copy does not delay it.
         var call = Copies.GetAsync(id);
         // Beside the recipe: its offers, only on a recipe opened from the offers page.
-        var offersCall = FromOffers && id > 0 ? Offers.RecipeOffersAsync(id) : null;
+        var offersCall = From == "offers" && id > 0 ? Offers.RecipeOffersAsync(id) : null;
         var known = _recipe is null ? Copies.Remembered(id) ?? await Copies.CurrentCopyAsync(id) : null;
         if (id != Id || _disposed)
             return;

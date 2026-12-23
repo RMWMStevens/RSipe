@@ -11,7 +11,7 @@
     @foreach (var recipe in Started ? Recipes : Recipes.Take(FirstRender))
     {
         <li @key="recipe.Id">
-            <a class="recipe-card" href="@($"recipes/{recipe.Id}{RecipeText.WithFrom("", FromOffers ? "offers" : FromFind ? "find" : null)}")">
+            <a class="recipe-card" href="@($"recipes/{recipe.Id}{RecipeText.WithFrom("", From)}")">
                 @if (recipe.PhotoName is { } photo)
                 {
                     <img class="recipe-card-photo" src="@PhotoPaths.Image(recipe.Id, photo, small: true)" width="80" height="80" alt="" loading="lazy" decoding="async" />
@@ -84,13 +84,9 @@
     [Parameter]
     public int FirstRender { get; set; }
 
-    /// <summary>True on the Find page: a recipe opened from a card goes Back to Find, not to the start screen.</summary>
+    /// <summary>"find" or "offers" on the page the cards are on: a recipe opened from a card goes Back there, and from the offers page shows its offer block.</summary>
     [Parameter]
-    public bool FromFind { get; set; }
-
-    /// <summary>True on the offers page: a recipe opened from a card goes Back to the offers page and shows its offer block.</summary>
-    [Parameter]
-    public bool FromOffers { get; set; }
+    public string? From { get; set; }
 
     /// <summary>The offers of the cards, from the offers page: how many ingredients are on offer and the euros off. Null on the other pages.</summary>
     [Parameter]

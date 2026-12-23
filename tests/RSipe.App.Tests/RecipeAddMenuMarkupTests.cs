@@ -34,12 +34,12 @@ public sealed class RecipeAddMenuMarkupTests
     }
 
     [Fact]
-    public void TheVariationRow_LinksToTheVariationEditor_WithFromFindKept()
+    public void TheVariationRow_LinksToTheVariationEditor_WithFromKept()
     {
         var menu = Text("Components", "RecipeAddMenu.razor");
 
         Assert.Contains("href=\"@VariationAddress\"", menu, StringComparison.Ordinal);
-        Assert.Contains("private string VariationAddress => $\"recipes/{Id}/variations/new{RecipeText.WithFromFind(\"\", FromFind)}\";", menu, StringComparison.Ordinal);
+        Assert.Contains("private string VariationAddress => $\"recipes/{Id}/variations/new{RecipeText.WithFrom(\"\", From)}\";", menu, StringComparison.Ordinal);
     }
 
     [Fact]
