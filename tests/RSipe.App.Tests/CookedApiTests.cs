@@ -154,6 +154,17 @@ public sealed class CookedApiTests : IAsyncLifetime
     }
 
     [Fact]
+    public async Task Save_ABodyWithoutPeople_IsRefused()
+    {
+        // The JSON reader does not enforce the non-nullable People: a body without it answers 400, not a 500.
+        var content = new StringContent($"{{\"day\":\"{Today:yyyy-MM-dd}\"}}", System.Text.Encoding.UTF8, "application/json");
+        var response = await _mia.PutAsync(RecipePaths.Cooked(_recipe), content, Token);
+
+        Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
+        Assert.Empty(await StoredAsync());
+    }
+
+    [Fact]
     public async Task Save_OneRowPerPersonRecipeAndDay_TheSameAgainAddsNothing()
     {
         var first = await SaveAsync(_mia, Today, [_miaId, _robinId]);

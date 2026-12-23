@@ -32,11 +32,15 @@ public sealed class CookedOrchestrator(RSipeDbContext database, TimeProvider clo
     /// stays and is not counted as added. Ok gives the ids of the rows this save added, so Undo removes exactly those.
     /// NotFound for a recipe the caller may not see, a person who is not the caller or an accepted groupmate, a member
     /// who left, or a person whose switch is off: an unknown id, and nothing is saved. Invalid for a day outside the
-    /// window of <see cref="CookedRules"/> or nobody ticked.
+    /// window of <see cref="CookedRules"/>, nobody ticked, or a body without its people.
     /// </summary>
     public async Task<(RecipeOutcome Outcome, CookedSaved? Saved)> SaveAsync(int id, CookedSave save, int me, CancellationToken cancellationToken)
     {
         var today = DateOnly.FromDateTime(clock.GetUtcNow().UtcDateTime);
+        // A body without its people gives null here: the JSON reader does not enforce the non-nullable parameter,
+        // as FoodRulesRules.Check says for its own lists.
+        if (save.People is null)
+            return (RecipeOutcome.Invalid, null);
         var people = save.People.Distinct().ToArray();
         if (people.Length == 0 || !CookedRules.Allows(save.Day, today))
             return (RecipeOutcome.Invalid, null);
