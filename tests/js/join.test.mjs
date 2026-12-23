@@ -157,6 +157,18 @@ test('a link the server refuses in the known name is named at that field', async
     assert.deepEqual(focused, ['join-knows']);
 });
 
+test('a link the server refuses in the known name is named at that field, in Dutch', async () => {
+    const answer = { status: 400, body: { field: 'knows', kind: 'link', bit: 'bit.ly/x' } };
+    const { at, fill, submit, errorOf, focused } = runJoin({ lang: 'nl', answer });
+    fill('Sanne', 'sanne@example.com', '', 'bit.ly/x');
+
+    await submit();
+
+    assert.equal(errorOf('join-knows-error'), 'Haal de link "bit.ly/x" uit de naam van wie je kent.');
+    assert.equal(at('join-knows').value, 'bit.ly/x');
+    assert.deepEqual(focused, ['join-knows']);
+});
+
 for (const [name, answer, message] of [
     ['over the limit', { status: 429 }, 'Your request is not sent: there were too many requests today. Try again tomorrow.'],
     ['a server error', { status: 500 }, 'Your request is not sent. Check your internet connection, or try again later.'],
