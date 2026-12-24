@@ -74,6 +74,26 @@ test('a stop ends that request only', async () => {
     assert.deepEqual(requests.map(request => request.signal.aborted), [true, false]);
 });
 
+test('a stop also ends a call whose headers came and whose body stalls', async () => {
+    let bodyAskedFor;
+    const reading = new Promise(resolve => { bodyAskedFor = resolve; });
+    const { api, requests } = runPage(options => Promise.resolve({
+        status: 200,
+        headers: { get: () => null },
+        text: () => {
+            bodyAskedFor();
+            return silent(options);
+        },
+    }));
+    const call = api.send(1, 'GET', '/first', null);
+    await reading;
+
+    api.stop(1);
+
+    assert.equal(requests[0].signal.aborted, true);
+    await assert.rejects(call, /aborted/);
+});
+
 test('a call that is over, or failed, leaves nothing that a stop could reach', async () => {
     const answered = runPage(() => reply(200));
     await answered.api.send(1, 'GET', '/first', null);

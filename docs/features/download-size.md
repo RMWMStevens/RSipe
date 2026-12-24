@@ -8,7 +8,7 @@ The client's API calls go over its [own client on the browser's `fetch`](connect
 
 The client ships without .NET's culture and time zone data ([Languages](languages.md#days-without-time-zone-data)); without the time zone data the download is 71.5 KiB smaller (local `linux-x64` publishes on 2026-12-22: 3094.8 against 3023.3 KiB). The server's assemblies are [precompiled](../architecture.md#build-settings): the publish folder goes from 48.9 to 70.3 MB and its `tar.gz` from 21.3 to 30.3 MiB (same publishes).
 
-A publish on a Windows PC counts about 5 KiB less than the same commit in CI on Linux (measured 5.1 to 5.7 KiB on 2026-12-21, almost all of it in `dotnet.native.wasm`). The budget fails on the CI number, so a local pass close to the budget can still fail there.
+A publish on a Windows PC counts 4 to 7 KiB less than the same commit in CI on Linux (measured 5.1 to 5.7 KiB on 2026-12-21, almost all of it in `dotnet.native.wasm`, and 4.1 and 6.6 KiB on 2026-12-24). The budget fails on the CI number, so a local pass close to the budget can still fail there.
 
 ## Files
 

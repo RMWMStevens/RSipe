@@ -107,7 +107,7 @@ A deploy does not install the page. After a change, copy it by hand to `/home/rs
 ## Files
 
 - `src/RSipe.Client/Services/ApiStatus.cs`, `src/RSipe.Client/Services/ApiCall.cs`
-- The client: `src/RSipe.Client/Services/ApiClient.cs`, `ApiAnswer.cs`, `IBrowserFetch.cs`, `BrowserFetch.cs`, `NoAnswerException.cs`, `src/RSipe.Client/wwwroot/js/app.js` (`rsipe.api`); the tests: `tests/RSipe.App.Tests/ApiClientTests.cs`, `ClientTimeoutTests.cs`, `Support/FakeFetch.cs`, `tests/js/app-api.test.mjs`
+- The client: `src/RSipe.Client/Services/ApiClient.cs`, `ApiAnswer.cs`, `IBrowserFetch.cs`, `BrowserFetch.cs`, `NoAnswerException.cs`, `src/RSipe.Client/wwwroot/js/app.js` (`rsipe.api`); the tests: `tests/RSipe.App.Tests/ApiClientTests.cs`, `Support/FakeFetch.cs`, `tests/js/app-api.test.mjs`
 - `src/RSipe.Client/Layout/ConnectionNotice.razor`, `src/RSipe.Client/Layout/ConnectionIcon.razor`, `src/RSipe.Client/Layout/AppTitle.razor`, `src/RSipe.Client/Layout/MainLayout.razor`
 - `src/RSipe.Client/Components/OfflineGate.razor`, `src/RSipe.Client/Components/EmptyState.razor`, `src/RSipe.Client/Components/EatingButton.razor`, `src/RSipe.Client/Components/PopupMenuBase.cs`
 - `src/RSipe.Client/wwwroot/css/app.css` (`.connection-region`, `.offline-gate`), `src/RSipe.Client/wwwroot/css/menus-and-settings.css` (`.connection-menu`), `src/RSipe.Client/wwwroot/css/motion.css`

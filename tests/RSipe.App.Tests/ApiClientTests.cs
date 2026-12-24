@@ -82,6 +82,13 @@ public sealed class ApiClientTests
         Assert.Equal(seconds is { } wait ? TimeSpan.FromSeconds(wait) : null, answer.RetryAfter);
     }
 
+    // Apache cuts a request at 30 s.
+    [Fact]
+    public void ACall_GivesUpAfter30SecondsByDefault()
+    {
+        Assert.Equal(TimeSpan.FromSeconds(30), new ApiClient(new Browser()).Timeout);
+    }
+
     [Fact]
     public async Task ACallWithoutAnAnswer_IsStoppedAtTheTimeLimit()
     {
@@ -122,11 +129,12 @@ public sealed class ApiClientTests
     public async Task AnAnsweredCall_LeavesNoTimerAndNoLinkBehind()
     {
         var browser = new Browser();
-        var client = new ApiClient(browser) { Timeout = TimeSpan.FromMilliseconds(20) };
+        // Wide enough that a slow first run of the call stays under it.
+        var client = new ApiClient(browser) { Timeout = TimeSpan.FromMilliseconds(500) };
         using var cancel = new CancellationTokenSource();
 
         await client.GetAsync("/a", cancel.Token);
-        await Task.Delay(TimeSpan.FromMilliseconds(200), TestContext.Current.CancellationToken);
+        await Task.Delay(TimeSpan.FromSeconds(1), TestContext.Current.CancellationToken);
         await cancel.CancelAsync();
 
         Assert.False(browser.Cancel.IsCancellationRequested);

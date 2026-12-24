@@ -1,6 +1,6 @@
 # Download size
 
-Source: the feature "Small size cuts". Date: 2026-12-24. Only Roel's decisions are here. Earlier records on the download budget are on [Start speed and the start animation](20261207-start-speed.md).
+Source: the features "Small size cuts" and "Fetch client and SIMD". Date: 2026-12-24. Only Roel's decisions are here. Earlier records on the download budget are on [Start speed and the start animation](20261207-start-speed.md).
 
 ## 1. What else is cut from the first download?
 
@@ -28,7 +28,7 @@ Source: the feature "Small size cuts". Date: 2026-12-24. Only Roel's decisions a
 
 **Replaces** [record 22 of Start speed](20261207-start-speed.md#22-may-the-download-budget-stay-up-until-the-size-investigation-has-run).
 
-**Replaced by** [record 3](#3-do-our-own-fetch-client-and-simd-off-go-in-too) (2026-12-24): the number is 3010 KiB, in part.
+**Replaced by** [record 3](#3-do-our-own-fetch-client-and-simd-off-go-in-too) (2026-12-24), in part: the number is 3010 KiB.
 
 ## 3. Do our own fetch client and SIMD off go in too?
 
