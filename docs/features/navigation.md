@@ -34,11 +34,13 @@ block-beta
 | Import | New recipe | Import |
 | Scan a product (`/app/scan`) | Import | Scan a product |
 | A scanned box (`/app/products/{barcode}`) | Scan a product (the scan page) | the box's name, or "Scan a product" while it loads |
-| Contributed variation | the recipe page, in that variation (with `?from=find` or `?from=offers` when the recipe was opened from the Find or the offers page) | the page's title |
+| Contributed variation | the recipe page, in that variation (with `?from=find`, `?from=offers` or `?from=statistics` when the recipe was opened from the Find, offers or Statistics page) | the page's title |
 | Find recipes | Recipes (the start screen) | Find recipes, and at the end the Filters and search buttons ([search](find.md)); the two buttons stay together, see "The title in the middle" below |
 | Recipe page, opened from a card of the Find page (`?from=find`) | Find recipes (the Find page, as it was left) | none, as the recipe page below |
 | The offers page | Recipes (the start screen) | the page's title |
 | Recipe page, opened from a card of the offers page (`?from=offers`) | the offers page | none, as the recipe page below |
+| [Statistics](statistics.md) | the offers page | the page's title |
+| Recipe page, opened from a row of the Statistics page (`?from=statistics`) | the Statistics page | none, as the recipe page below |
 | Recipe page | Recipes (the start screen) | none: the title stays under the photo; the row keeps the round "+" button (a published recipe), Edit (author only) and the round More button; "+" opens the rows that add something, such as Add to shopping list ([recipe page](recipe-page.md#the-plus-menu)), More opens Share, Print, Pin, History (for the author, with the switch on), Translation (for the author) and Delete recipe (for the admin) ([recipe page](recipe-page.md#the-more-menu)). It fits one line at 320 px, also in Dutch for the author of a recipe opened from Find ([record 15](../decisions/20261210-navigation.md#15-where-do-add-to-shopping-list-and-add-to-week-plan-go-on-the-recipe-page), [record 17](../decisions/20261210-navigation.md#17-what-do-the-back-buttons-say)) |
 | Cooking mode, while the recipe loads | the recipe page | none |
 

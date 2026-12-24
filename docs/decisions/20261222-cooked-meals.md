@@ -69,8 +69,6 @@ Decisions about marking a meal as cooked. The feature: [Cooked meals](../feature
 
 **Replaces** [record 8 of Food rules](20261210-food-rules.md#8-what-do-suggestions-do-while-ratings-and-eaten-history-dont-exist), in part.
 
-**Replaced by** [record 3 of Cooking statistics](20261223-cooking-statistics.md#3-whose-meals-count) (2026-12-23), in part: what was cooked also counts in the group's Statistics.
-
 ## 6. Does a marked meal keep the Cooked button?
 
 **Decision:** a marked meal of the last 7 days keeps the Cooked button next to its tick (Roel, 2026-12-24, from the autopilot question).

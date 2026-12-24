@@ -28,6 +28,7 @@ public sealed class OfflineActionsMarkupTests
     [InlineData("Scanning/ProductPage.razor")]
     [InlineData("Pages/TranslationPage.razor")]
     [InlineData("Pages/OffersPage.razor")]
+    [InlineData("Pages/StatisticsPage.razor")]
     public void ServerPage_IsInTheGate_AndLoadsAgain(string file)
     {
         var page = Read(file);

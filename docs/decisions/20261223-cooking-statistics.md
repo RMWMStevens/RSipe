@@ -37,8 +37,6 @@ Decisions about the Statistics page: what was saved with offers, how often the h
 
 **Undo:** easy in code, but the numbers were seen.
 
-**Replaces** [record 5 of Cooked meals](20261222-cooked-meals.md#5-how-does-suggested-use-both), in part.
-
 ## 4. Which day's offers count for a cooked meal?
 
 **Decision:** those of the last shopping day up to the cooked day (Roel, 2026-12-23, from the autopilot question).

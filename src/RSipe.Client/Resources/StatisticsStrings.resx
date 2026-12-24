@@ -69,7 +69,10 @@
   <data name="BestRated" xml:space="preserve">
     <value>Your best rated</value>
   </data>
-  <data name="TimesSpoken" xml:space="preserve">
+  <data name="TimesSpokenOne" xml:space="preserve">
+    <value>cooked once</value>
+  </data>
+  <data name="TimesSpokenMany" xml:space="preserve">
     <value>cooked {0} times</value>
   </data>
   <data name="StarsSpoken" xml:space="preserve">

@@ -1,4 +1,5 @@
 using System.Globalization;
+using RSipe.Lib.Recipes;
 
 namespace RSipe.Lib.Statistics;
 
@@ -32,7 +33,11 @@ public sealed record StatisticsRecipe(
     string? TranslatedName,
     string? PhotoName,
     int Times,
-    int Stars);
+    int Stars)
+{
+    /// <summary>Returns the name a reader in <paramref name="language"/> sees, as <see cref="RecipeSummary.NameIn"/> does.</summary>
+    public string NameIn(string language) => RecipeSummary.NameFor(Name, Language, TranslatedName, language);
+}
 
 /// <summary>The path of the statistics API, for the server and the client.</summary>
 public static class StatisticsPaths

@@ -1,8 +1,8 @@
 namespace RSipe.Lib.Offers;
 
 /// <summary>
-/// The offers a chain keeps for days gone by. A meal can be marked as cooked up to 7 days back, with 1 for time
-/// zones, and its shopping day lies at most 6 days before that: 15 days together.
+/// The offers a chain keeps for days gone by. A meal can be marked as cooked up to 6 days back, with 1 for time
+/// zones, and its shopping day lies at most 6 days before that: 13 days together, so 15 leaves 2 to spare.
 /// </summary>
 public static class OfferHistory
 {
@@ -23,7 +23,8 @@ public static class OfferHistory
     {
         var current = now.ToHashSet();
         var left = before.Where(offer => !current.Contains(offer))
-            .Select(offer => offer with { Deal = offer.Deal with { ValidUntil = RanUntil(offer.Deal.ValidUntil, lastSeen, today) } });
+            // Its own end date when that has passed, else the day of the last fetch that had it.
+            .Select(offer => offer with { Deal = offer.Deal with { ValidUntil = offer.Deal.ValidUntil is { } end && end < today ? end : lastSeen } });
         return
         [
             .. past.Concat(left)
@@ -31,8 +32,4 @@ public static class OfferHistory
                 .Distinct(),
         ];
     }
-
-    // Its own end date when that has passed or comes before the last fetch that had it; else that fetch's day.
-    private static DateOnly RanUntil(DateOnly? validUntil, DateOnly lastSeen, DateOnly today) =>
-        validUntil is { } end && (end < today || end < lastSeen) ? end : lastSeen;
 }

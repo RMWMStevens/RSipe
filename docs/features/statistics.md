@@ -36,7 +36,7 @@ sequenceDiagram
 
 - The sum is the offers page's ([matching and prices](offers.md#matching-and-prices-r7-r8-r9-r13)), over the supermarkets of the saver and the people ticked, together.
 - The offers that count ran on the last shopping day on or before the cooked day; without shopping days, on the cooked day. The shopping days are those of the saver's default group, else the saver's own.
-- The offers file keeps offers that ended or left the source for 15 days (`OfferHistory`): 7 days back to mark a meal, 1 for time zones and 6 back to the shopping day, with one to spare. They never show as an offer.
+- The offers file keeps offers that ended or left the source for 15 days (`OfferHistory`): up to 6 days back to mark a meal, 1 for time zones and at most 6 back to the shopping day is 13 days, so 2 to spare. They never show as an offer.
 - Every row the save adds holds the whole amount (`CookedMeals.SavedCents`). A meal counts once; when its rows differ, the highest counts.
 - A failure never stops the save: the amount is then 0, and the log holds the error's type only.
 - Undo, the switch off, leaving and the 12-month sweep remove the amounts with the rows.

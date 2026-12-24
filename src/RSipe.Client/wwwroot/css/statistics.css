@@ -85,16 +85,9 @@
     text-decoration: none;
 }
 
-.stat-recipes img,
-.stat-recipes .no-photo {
-    display: flex;
-    flex: none;
-    align-items: center;
-    justify-content: center;
+.stat-recipes .day-photo {
     width: 44px;
     height: 44px;
-    border-radius: var(--radius-s);
-    object-fit: cover;
 }
 
 .stat-name {
