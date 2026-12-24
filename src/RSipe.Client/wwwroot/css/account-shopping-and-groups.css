@@ -251,6 +251,14 @@ button.at-home-name {
     cursor: pointer;
 }
 
+/* The count buttons and the cross wrap as one, so the cross never stands alone on a line of a phone. */
+.at-home-controls {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    margin-left: auto;
+}
+
 /* The pack size and freezer tick of one item: a row, with fields that are not full width. */
 .at-home-pack {
     display: inline-flex;

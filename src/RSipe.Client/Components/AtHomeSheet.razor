@@ -46,33 +46,37 @@
                                                   AmountChanged="amount => row.Amount = amount"
                                                   PackUnitChanged="unit => row.PackUnit = unit"
                                                   InFreezerChanged="tick => row.InFreezer = tick" />
-                                <span class="shopping-servings">
-                                    <button type="button" class="round-button" aria-label="@Words["Fewer", name]"
-                                            aria-disabled="@(row.Count <= 1 ? "true" : null)" @onclick="() => Step(row, -1)">−</button>
-                                    <span class="shopping-amount" role="status">@row.Count</span>
-                                    <button type="button" class="round-button" aria-label="@Words["More", name]"
-                                            aria-disabled="@(row.Count >= AtHomeRules.CountMax ? "true" : null)" @onclick="() => Step(row, 1)">+</button>
+                                <span class="at-home-controls">
+                                    <span class="shopping-servings">
+                                        <button type="button" class="round-button" aria-label="@Words["Fewer", name]"
+                                                aria-disabled="@(row.Count <= 1 ? "true" : null)" @onclick="() => Step(row, -1)">−</button>
+                                        <span class="shopping-amount" role="status">@row.Count</span>
+                                        <button type="button" class="round-button" aria-label="@Words["More", name]"
+                                                aria-disabled="@(row.Count >= AtHomeRules.CountMax ? "true" : null)" @onclick="() => Step(row, 1)">+</button>
+                                    </span>
+                                    <button type="button" class="round-button" aria-label="@Text["RemoveIngredient", name]"
+                                            @onclick="() => Unpick(row)">
+                                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" /></svg>
+                                    </button>
                                 </span>
-                                <button type="button" class="round-button" aria-label="@Text["RemoveIngredient", name]"
-                                        @onclick="() => Unpick(row)">
-                                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" /></svg>
-                                </button>
                             </li>
                         }
                         @foreach (var row in _ready)
                         {
                             <li @key="row.Name">
                                 <span class="at-home-name">@row.Name</span>
-                                <span class="shopping-servings">
-                                    <button type="button" class="round-button" aria-label="@Words["Fewer", row.Name]"
-                                            aria-disabled="@(row.Count <= 1 ? "true" : null)" @onclick="() => Step(row, -1)">−</button>
-                                    <span class="shopping-amount" role="status">@row.Count</span>
-                                    <button type="button" class="round-button" aria-label="@Words["More", row.Name]"
-                                            aria-disabled="@(row.Count >= AtHomeRules.CountMax ? "true" : null)" @onclick="() => Step(row, 1)">+</button>
+                                <span class="at-home-controls">
+                                    <span class="shopping-servings">
+                                        <button type="button" class="round-button" aria-label="@Words["Fewer", row.Name]"
+                                                aria-disabled="@(row.Count <= 1 ? "true" : null)" @onclick="() => Step(row, -1)">−</button>
+                                        <span class="shopping-amount" role="status">@row.Count</span>
+                                        <button type="button" class="round-button" aria-label="@Words["More", row.Name]"
+                                                aria-disabled="@(row.Count >= AtHomeRules.CountMax ? "true" : null)" @onclick="() => Step(row, 1)">+</button>
+                                    </span>
+                                    <button type="button" class="round-button" aria-label="@Text["RemoveIngredient", row.Name]" @onclick="() => Unpick(row)">
+                                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" /></svg>
+                                    </button>
                                 </span>
-                                <button type="button" class="round-button" aria-label="@Text["RemoveIngredient", row.Name]" @onclick="() => Unpick(row)">
-                                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" /></svg>
-                                </button>
                             </li>
                         }
                     </ul>

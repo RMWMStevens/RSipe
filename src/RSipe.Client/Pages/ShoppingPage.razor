@@ -183,7 +183,9 @@ else
                     {
                         var ingredientId = atHome.Ingredient.Id;
                         var name = RecipeText.IngredientName(atHome.Ingredient, null, Unit.None);
-                        <li><button type="button" class="chip" aria-label="@Home["BuyAnyway", name]" @onclick="() => MoveAtHome(ingredientId, name)">@LineText(atHome.Ingredient, atHome.AtHome)</button></li>
+                        var chip = LineText(atHome.Ingredient, atHome.AtHome);
+                        @* The accessible name holds the chip's text, so voice control finds it (WCAG 2.5.3). *@
+                        <li><button type="button" class="chip" aria-label="@Home["BuyAnyway", chip]" @onclick="() => MoveAtHome(ingredientId, name)">@chip</button></li>
                     }
                 </ul>
             </section>

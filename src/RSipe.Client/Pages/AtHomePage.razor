@@ -52,14 +52,16 @@
                         {
                             <span class="note">@Words["FreezerTick"]</span>
                         }
-                        <span class="shopping-servings">
-                            <button @ref="_fewerButtons[item.Id]" type="button" class="round-button" aria-label="@Words["Fewer", RecipeText.Name(item)]" @onclick="() => StepAsync(item, -1)">−</button>
-                            <span class="shopping-amount" role="status">@item.Count</span>
-                            <button type="button" class="round-button" aria-label="@Words["More", RecipeText.Name(item)]" @onclick="() => StepAsync(item, 1)">+</button>
+                        <span class="at-home-controls">
+                            <span class="shopping-servings">
+                                <button @ref="_fewerButtons[item.Id]" type="button" class="round-button" aria-label="@Words["Fewer", RecipeText.Name(item)]" @onclick="() => StepAsync(item, -1)">−</button>
+                                <span class="shopping-amount" role="status">@item.Count</span>
+                                <button type="button" class="round-button" aria-label="@Words["More", RecipeText.Name(item)]" @onclick="() => StepAsync(item, 1)">+</button>
+                            </span>
+                            <button @ref="_crossButtons[item.Id]" type="button" class="round-button" aria-label="@Text["RemoveIngredient", RecipeText.Name(item)]" @onclick="() => RemoveAsync(item)">
+                                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" /></svg>
+                            </button>
                         </span>
-                        <button @ref="_crossButtons[item.Id]" type="button" class="round-button" aria-label="@Text["RemoveIngredient", RecipeText.Name(item)]" @onclick="() => RemoveAsync(item)">
-                            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" /></svg>
-                        </button>
                     </li>
                 }
             </ul>
@@ -72,14 +74,16 @@
                         {
                             <li class="shopping-line" @key="item.Id">
                                 <span class="at-home-name">@RecipeText.Name(item)</span>
-                                <span class="shopping-servings">
-                                    <button @ref="_fewerButtons[item.Id]" type="button" class="round-button" aria-label="@Words["Fewer", RecipeText.Name(item)]" @onclick="() => StepAsync(item, -1)">−</button>
-                                    <span class="shopping-amount" role="status">@item.Count</span>
-                                    <button type="button" class="round-button" aria-label="@Words["More", RecipeText.Name(item)]" @onclick="() => StepAsync(item, 1)">+</button>
+                                <span class="at-home-controls">
+                                    <span class="shopping-servings">
+                                        <button @ref="_fewerButtons[item.Id]" type="button" class="round-button" aria-label="@Words["Fewer", RecipeText.Name(item)]" @onclick="() => StepAsync(item, -1)">−</button>
+                                        <span class="shopping-amount" role="status">@item.Count</span>
+                                        <button type="button" class="round-button" aria-label="@Words["More", RecipeText.Name(item)]" @onclick="() => StepAsync(item, 1)">+</button>
+                                    </span>
+                                    <button @ref="_crossButtons[item.Id]" type="button" class="round-button" aria-label="@Text["RemoveIngredient", RecipeText.Name(item)]" @onclick="() => RemoveAsync(item)">
+                                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" /></svg>
+                                    </button>
                                 </span>
-                                <button @ref="_crossButtons[item.Id]" type="button" class="round-button" aria-label="@Text["RemoveIngredient", RecipeText.Name(item)]" @onclick="() => RemoveAsync(item)">
-                                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" /></svg>
-                                </button>
                             </li>
                         }
                     </ul>
