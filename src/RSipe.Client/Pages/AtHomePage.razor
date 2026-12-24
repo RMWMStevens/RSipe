@@ -1,4 +1,5 @@
 @page "/week/at-home"
+@implements IDisposable
 @using RSipe.Lib.AtHome
 @inject AccountStore Account
 @inject AtHomeApi AtHome
@@ -52,11 +53,11 @@
                             <span class="note">@Words["FreezerTick"]</span>
                         }
                         <span class="shopping-servings">
-                            <button type="button" class="round-button" aria-label="@Words["Fewer", RecipeText.Name(item)]" @onclick="() => StepAsync(item, -1)">−</button>
+                            <button @ref="_fewerButtons[item.Id]" type="button" class="round-button" aria-label="@Words["Fewer", RecipeText.Name(item)]" @onclick="() => StepAsync(item, -1)">−</button>
                             <span class="shopping-amount" role="status">@item.Count</span>
                             <button type="button" class="round-button" aria-label="@Words["More", RecipeText.Name(item)]" @onclick="() => StepAsync(item, 1)">+</button>
                         </span>
-                        <button type="button" class="round-button" aria-label="@Text["RemoveIngredient", RecipeText.Name(item)]" @onclick="() => RemoveAsync(item)">
+                        <button @ref="_crossButtons[item.Id]" type="button" class="round-button" aria-label="@Text["RemoveIngredient", RecipeText.Name(item)]" @onclick="() => RemoveAsync(item)">
                             <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" /></svg>
                         </button>
                     </li>
@@ -65,18 +66,18 @@
             @if (Ready.Length > 0)
             {
                 <section aria-labelledby="at-home-ready-title">
-                    <h2 id="at-home-ready-title" class="shopping-heading" tabindex="-1" @ref="_readyHeading">@Words["ReadyHeading"]</h2>
+                    <h2 id="at-home-ready-title" class="shopping-heading">@Words["ReadyHeading"]</h2>
                     <ul class="shopping-lines at-home-lines">
                         @foreach (var item in Ready)
                         {
                             <li class="shopping-line" @key="item.Id">
                                 <span class="at-home-name">@RecipeText.Name(item)</span>
                                 <span class="shopping-servings">
-                                    <button type="button" class="round-button" aria-label="@Words["Fewer", RecipeText.Name(item)]" @onclick="() => StepAsync(item, -1)">−</button>
+                                    <button @ref="_fewerButtons[item.Id]" type="button" class="round-button" aria-label="@Words["Fewer", RecipeText.Name(item)]" @onclick="() => StepAsync(item, -1)">−</button>
                                     <span class="shopping-amount" role="status">@item.Count</span>
                                     <button type="button" class="round-button" aria-label="@Words["More", RecipeText.Name(item)]" @onclick="() => StepAsync(item, 1)">+</button>
                                 </span>
-                                <button type="button" class="round-button" aria-label="@Text["RemoveIngredient", RecipeText.Name(item)]" @onclick="() => RemoveAsync(item)">
+                                <button @ref="_crossButtons[item.Id]" type="button" class="round-button" aria-label="@Text["RemoveIngredient", RecipeText.Name(item)]" @onclick="() => RemoveAsync(item)">
                                     <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" /></svg>
                                 </button>
                             </li>
@@ -104,14 +105,40 @@
     private AtHomeItem? _editItem;
     private string _said = "";
     private ElementReference _title;
-    private ElementReference _readyHeading;
+    // The buttons of each row, for the focus after a removal, as People.razor keeps them.
+    private readonly Dictionary<int, ElementReference> _crossButtons = [];
+    private readonly Dictionary<int, ElementReference> _fewerButtons = [];
+    private int _focusCross;
+    private int _focusFewer;
     private bool _focusTitle;
-    private bool _focusReady;
 
     // The ingredient rows and the ready-to-eat rows, each by name.
     private AtHomeItem[] Ingredients => [.. _list!.Items.Where(item => item.Ingredient is not null).OrderBy(RecipeText.Name, StringComparer.OrdinalIgnoreCase)];
 
     private AtHomeItem[] Ready => [.. _list!.Items.Where(item => item.Ingredient is null).OrderBy(RecipeText.Name, StringComparer.OrdinalIgnoreCase)];
+
+    // The page follows the account: a session that ends while it is open shows the sign-in notice.
+    protected override void OnInitialized()
+    {
+        Account.Changed += OnAccountChanged;
+    }
+
+    public void Dispose()
+    {
+        Account.Changed -= OnAccountChanged;
+    }
+
+    // A session that ended while the sheet was open: close it through the browser, so the focus goes back to
+    // what opened it and the close event takes the sheet out of the markup, then re-render for the notice.
+    private void OnAccountChanged()
+    {
+        if (_sheet && !Account.IsSignedIn)
+        {
+            BrowserDialog.Close(AtHomeSheet.SheetId);
+        }
+
+        _ = InvokeAsync(StateHasChanged);
+    }
 
     protected override async Task OnAfterRenderAsync(bool firstRender)
     {
@@ -123,17 +150,26 @@
             return;
         }
 
-        // A removed row's button is gone: the focus moves to the heading of what is left, else the title.
-        if (_focusTitle)
+        // A removed row's button is gone: the focus moves to the same button of the next row, else of the one
+        // before, else the title.
+        var (cross, fewer, title) = (_focusCross, _focusFewer, _focusTitle);
+        (_focusCross, _focusFewer, _focusTitle) = (0, 0, false);
+        if (cross == 0 && fewer == 0 && !title)
         {
-            _focusTitle = false;
-            await _title.FocusAsync();
+            return;
         }
 
-        if (_focusReady)
+        if (cross != 0 && _crossButtons.TryGetValue(cross, out var crossButton))
         {
-            _focusReady = false;
-            await _readyHeading.FocusAsync();
+            await crossButton.FocusAsync();
+        }
+        else if (fewer != 0 && _fewerButtons.TryGetValue(fewer, out var fewerButton))
+        {
+            await fewerButton.FocusAsync();
+        }
+        else
+        {
+            await _title.FocusAsync();
         }
     }
 
@@ -210,7 +246,7 @@
                 break;
             case ApiOutcome.Ok:
                 // The step took the last pack: the row is off the list, with an Undo.
-                TakeOff(item, generation);
+                TakeOff(item, generation, cross: false);
                 break;
             case ApiOutcome.Invalid when result.Errors.Any(error => error.Field == "count" && error.Rule == RecipeRule.TooMany):
                 Messages.Show(Words["CountMax"]);
@@ -235,7 +271,7 @@
         switch (result.Outcome)
         {
             case ApiOutcome.Ok:
-                TakeOff(item, generation);
+                TakeOff(item, generation, cross: true);
                 break;
             case ApiOutcome.SignedOut:
                 await Account.SessionEndedAsync();
@@ -249,9 +285,12 @@
         }
     }
 
-    // Takes the row off the page and offers an Undo that puts it back.
-    private void TakeOff(AtHomeItem item, int generation)
+    // Takes the row off the page and offers an Undo that puts it back. The focus goes to the same button of
+    // the next row, else of the one before, else the title, as People.razor does for a removed member.
+    private void TakeOff(AtHomeItem item, int generation, bool cross)
     {
+        var shown = Ingredients.Concat(Ready).ToArray();
+        var index = Array.FindIndex(shown, row => row.Id == item.Id);
         _list = _list! with { Items = [.. _list.Items.Where(row => row.Id != item.Id)] };
         KeepIfCurrent(generation);
         var name = RecipeText.Name(item);
@@ -263,9 +302,32 @@
             Pressed = () => _ = UndoAsync(item),
             FocusNext = "main h1",
         });
-        // The removed row's button held the focus: move it to the ready heading when that section stays, else the title.
-        _focusReady = item.Ingredient is null && Ready.Length > 0;
-        _focusTitle = !_focusReady;
+        // The removed row's button held the focus: the same button of the next row, else of the one before,
+        // else the title.
+        var left = Ingredients.Concat(Ready).ToArray();
+        AtHomeItem? next = null;
+        if (index >= 0 && index < left.Length)
+        {
+            next = left[index];
+        }
+        else if (index > 0)
+        {
+            next = left[index - 1];
+        }
+
+        if (next is null)
+        {
+            _focusTitle = true;
+        }
+        else if (cross)
+        {
+            _focusCross = next.Id;
+        }
+        else
+        {
+            _focusFewer = next.Id;
+        }
+
         StateHasChanged();
     }
 
