@@ -143,7 +143,7 @@ Source: project notes, the maintenance pass of 2026-12-14, "Bug list 2026-12-15 
 - **A fake clock (chosen):** the test drives every wait, so load cannot fail it and the app's own times are what it proves.
 - Longer times and wider limits, only the test changed: a loaded PC still fails it, and the run where both timers were late (the server saw 1 connection instead of 2) stays unfixed.
 
-**Why:** the test failed whenever the PC was loaded (0.95 to 3.98 s against a 0.95 s bound) and sometimes in CI, while the code was right. **Undo:** cheap, one constructor parameter and the tests.
+**Why:** the test failed whenever the PC was loaded (0.95 to 3.98 s against a 0.95 s bound) and once in CI, while the code was right. **Undo:** cheap, one constructor parameter and the tests.
 
 ## 14. Which other tests that can fail on a busy PC are fixed in the same PR?
 

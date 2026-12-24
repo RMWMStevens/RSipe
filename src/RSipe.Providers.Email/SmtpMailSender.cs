@@ -17,9 +17,9 @@ namespace RSipe.Providers.Email;
 /// a second. A refusal by the server is not tried again: a second try gets the same answer. Nor is any
 /// failure from the send on: the mail may have gone already. Every failure it knows (a timeout, a
 /// network or TLS error, a refusal) leaves as a <see cref="MailSendException"/> without the server's
-/// text; any other exception, such as the caller's own cancellation, goes on unchanged. Every wait and
-/// every measured time comes from the injected <see cref="TimeProvider"/>, so a test moves them with its
-/// own clock.
+/// text; any other exception, such as the caller's own cancellation, goes on unchanged. The sender's own waits
+/// and measured times come from the injected <see cref="TimeProvider"/>, so a test moves them with its own clock.
+/// The timeouts it sets on the socket and on MailKit run in real time.
 /// </summary>
 public sealed class SmtpMailSender : IMailSender
 {
