@@ -103,6 +103,8 @@ async function startApp(folder) {
             // Production switches the login on, which needs mail settings. These runs have none,
             // so they switch it off.
             Login__Enabled: 'false',
+            // Production also fetches the offers at a start; this run switches that off.
+            Offers__FetchAtStart: 'false',
             // The app needs a database setting to start. The page answers the health check itself,
             // so the database is never opened.
             ConnectionStrings__RSipe: `Data Source=${path.join(work, 'unused.db')}`,

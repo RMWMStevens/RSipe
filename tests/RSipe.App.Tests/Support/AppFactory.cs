@@ -87,6 +87,9 @@ public sealed class AppFactory : WebApplicationFactory<Program>
     /// <summary>A logo source for the app to use. Without one a logo call throws, so no test reaches the real Wikimedia Commons by mistake.</summary>
     public ILogoSource? LogoSource { get; init; }
 
+    /// <summary>The logos the offers keep, with the hash of the test's own bytes. Without one the app's own list is used, whose hashes no test bytes match.</summary>
+    public IReadOnlyList<LogoFiles.Logo>? OfferLogos { get; init; }
+
     /// <summary>More settings, as <c>Section:Key</c>.</summary>
     public IReadOnlyDictionary<string, string?> Settings { get; init; } = new Dictionary<string, string?>();
 
@@ -209,6 +212,12 @@ public sealed class AppFactory : WebApplicationFactory<Program>
             services.AddSingleton(OfferSource ?? new NoNetworkOfferSource());
             services.RemoveAll<ILogoSource>();
             services.AddSingleton(LogoSource ?? new NoNetworkLogoSource());
+            if (OfferLogos is not null)
+            {
+                services.RemoveAll<LogoFiles>();
+                services.AddSingleton(serviceProvider =>
+                    new LogoFiles(OffersFolder, serviceProvider.GetRequiredService<ILogger<LogoFiles>>(), OfferLogos));
+            }
             services.RemoveAll<IPushSender>();
             services.AddSingleton<IPushSender>(Push);
             services.AddSingleton(Check ?? new NoOpTranslationCheck());
