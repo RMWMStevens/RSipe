@@ -10,22 +10,19 @@ using RSipe.Lib.Offers;
 namespace RSipe.App.Offers;
 
 /// <summary>
-/// Fetches the offers of every chain twice a day, around 06:00 and 18:00 Amsterdam time, and keeps the matched
-/// ones in the snapshot. With <c>Offers:FetchAtStart</c> on, a start also runs one fetch a minute in, for what is
-/// missing then: the chains without fresh offers and the logos without a file; with nothing missing it sends no
-/// request, so a restart with a fresh copy does not call the source again. A chain counts as fetched only when all
-/// its pages came in, every row is of that chain, the
-/// answer does not say the filter was ignored, the rows collected match the answer's total, and the answer names at
-/// least one row; otherwise the chain keeps its older offers. An empty answer never marks a chain fresh, so a source
-/// that keeps answering empty trips the outage check for every chain. The requests stay under the source's limit of
-/// 30 a minute. A failed run retries the
-/// failed chains once after <see cref="RetryDelay"/>. A run that throws is logged and the next scheduled run still
-/// happens, also when a scheduled time passed during the startup run. When a chain has no offers younger than 24
-/// hours, one error is logged per outage, which reaches the
-/// error alert; single failed tries are warnings. The outage check runs at the end of a run, never at the start
-/// itself: a start with <c>FetchAtStart</c> fetches a minute in, and an error before that fetch would alert on
-/// offers the fetch repairs. While the feature is off (<c>Offers:Enabled</c>), the service
-/// does nothing. Every wait runs on the injected <see cref="TimeProvider"/>, so a test moves them with its clock.
+/// Fetches the offers of every chain twice a day, around 06:00 and 18:00 Amsterdam time, and keeps the matched ones
+/// in the snapshot. With <c>Offers:FetchAtStart</c> on, a start also runs one fetch a minute in, for what is missing
+/// then: the chains without fresh offers and the logos without a file; with nothing missing it sends no request, so
+/// a restart with a fresh copy does not call the source again. A chain counts as fetched only when all its pages came
+/// in, every row is of that chain, the answer does not say the filter was ignored, the rows collected match the
+/// answer's total, and the answer names at least one row; otherwise the chain keeps its older offers. An empty answer
+/// never marks a chain fresh, so a source that keeps answering empty trips the outage check for every chain. The
+/// requests stay under the source's limit of 30 a minute. A failed run retries the failed chains once after
+/// <see cref="RetryDelay"/>. A run that throws is logged and the next scheduled run still happens, also when a
+/// scheduled time passed during the startup run. When a chain has no offers younger than 24 hours, one error is
+/// logged per outage, which reaches the error alert; single failed tries are warnings. While the feature is off
+/// (<c>Offers:Enabled</c>), the service does nothing. Every wait runs on the injected <see cref="TimeProvider"/>, so
+/// a test moves them with its clock.
 /// </summary>
 public sealed class OffersFetchService(
     IServiceProvider services,
@@ -110,8 +107,7 @@ public sealed class OffersFetchService(
         }
     }
 
-    // One run at a start, for what is missing then: the chains without fresh offers and the logos without a
-    // file. With nothing missing it does nothing, so a restart over a fresh copy calls the source no more.
+    // One run at a start, for what is missing then: the chains without fresh offers and the logos without a file.
     private async Task RunAtStartAsync(CancellationToken stoppingToken)
     {
         var now = clock.GetUtcNow().UtcDateTime;
