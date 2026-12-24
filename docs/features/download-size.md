@@ -10,6 +10,7 @@ A publish on a Windows PC counts about 5 KiB less than the same commit in CI on 
 
 ## Files
 
-- [`.github/scripts/check-download-size.sh`](../../.github/scripts/check-download-size.sh), [`.github/scripts/strip-comments.mjs`](../../.github/scripts/strip-comments.mjs), [`.github/scripts/join-stylesheets.mjs`](../../.github/scripts/join-stylesheets.mjs), [`.github/scripts/publish-app.sh`](../../.github/scripts/publish-app.sh)
+- [`.github/scripts/check-download-size.sh`](../../.github/scripts/check-download-size.sh), [`.github/scripts/strip-comments.mjs`](../../.github/scripts/strip-comments.mjs), [`.github/scripts/join-stylesheets.mjs`](../../.github/scripts/join-stylesheets.mjs), [`tests/js/join-stylesheets.test.mjs`](../../tests/js/join-stylesheets.test.mjs), [`.github/scripts/publish-app.sh`](../../.github/scripts/publish-app.sh)
 - The publish target that strips: [`src/RSipe.Client/RSipe.Client.csproj`](../../src/RSipe.Client/RSipe.Client.csproj)
+- The JSON cut: [`src/RSipe.Lib/RSipeJsonContext.cs`](../../src/RSipe.Lib/RSipeJsonContext.cs), [`tests/RSipe.Lib.Tests/RSipeJsonContextTests.cs`](../../tests/RSipe.Lib.Tests/RSipeJsonContextTests.cs)
 - The [build job](deployment.md#on-github-actions) that runs them: [`.github/workflows/ci.yml`](../../.github/workflows/ci.yml)
