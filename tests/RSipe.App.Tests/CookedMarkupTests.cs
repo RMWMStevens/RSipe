@@ -139,8 +139,8 @@ public sealed class CookedMarkupTests
         Assert.Contains("AfterUndo => $\"#{Key}-button, .cooked-button, main h1\"", button, StringComparison.Ordinal);
         // An answer from an earlier open must not fill this one: the generation counts the opens.
         Assert.Contains("generation != _openGeneration", button, StringComparison.Ordinal);
-        // A save answer from before a newer open must not close that open's sheet or put its error above it.
-        Assert.Contains("var stillCurrent = generation == _openGeneration;", button, StringComparison.Ordinal);
+        // A save answer from before a newer open, or after a close, must not close a sheet or put its error above it.
+        Assert.Contains("var stillCurrent = _open && generation == _openGeneration;", button, StringComparison.Ordinal);
     }
 
     [Fact]

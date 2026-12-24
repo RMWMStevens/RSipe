@@ -256,11 +256,13 @@
         _error = null;
         // The message says for how many people the save marked: the ticked count, which the answer no longer carries.
         var count = _ticked.Count;
-        // As in OpenAsync: an answer from before a newer open must not close that open's sheet or put its error above it.
+        // As in OpenAsync: an answer from before a newer open must not close that open's sheet or put its error above
+        // it, and an answer after a close touches nothing of the page; a failure then says so in a message, as the
+        // failed Undo does.
         var generation = _openGeneration;
         var result = await Cooked.SaveAsync(RecipeId, new CookedSave(_day, [.. _ticked.Order()]));
         _busy = false;
-        var stillCurrent = generation == _openGeneration;
+        var stillCurrent = _open && generation == _openGeneration;
         switch (result.Outcome)
         {
             case ApiOutcome.Ok:
@@ -286,11 +288,19 @@
                 {
                     _error = Words["Gone"];
                 }
+                else if (Account.IsSignedIn)
+                {
+                    Messages.Show(new ShortMessage(Words["Gone"]));
+                }
                 break;
             default:
                 if (stillCurrent)
                 {
                     _error = Text["SaveFailed"];
+                }
+                else if (Account.IsSignedIn)
+                {
+                    Messages.Show(new ShortMessage(Text["SaveFailed"]));
                 }
                 break;
         }
