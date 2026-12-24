@@ -41,7 +41,7 @@ namespace RSipe.Lib.Recipes;
 /// </param>
 /// <param name="LastDayEaten">
 /// The last day someone eating (the caller included, as the <c>eating</c> pick gives them) has this recipe cooked,
-/// over all members' rows in the last 12 months, or null when nobody eating has. One day for all the people eating
+/// over the rows of the people eating in the last 12 months, or null when nobody eating has. One day for all the people eating
 /// together. The "Suggested" order sorts on it. Not in the copy of the list kept on the device, like
 /// <paramref name="BreaksRules"/>: what someone ate stays on the server.
 /// </param>
