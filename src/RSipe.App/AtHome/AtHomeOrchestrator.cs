@@ -70,27 +70,34 @@ public sealed class AtHomeOrchestrator(RSipeDbContext database, TimeProvider clo
         AtHomeRow? existing;
         if (ingredientId is { } ingredient)
         {
-            existing = await list.FirstOrDefaultAsync(row => row.IngredientId == ingredient
+            existing = await list.AsNoTracking().FirstOrDefaultAsync(row => row.IngredientId == ingredient
                 && row.PackAmount == request.PackAmount && row.PackUnit == request.PackUnit && row.InFreezer == inFreezer, cancellationToken);
         }
         else
         {
             // Capitals aside: a list holds at most RowsMax rows, so the comparison runs in memory.
-            var ready = await list.Where(row => row.IngredientId == null).ToListAsync(cancellationToken);
+            var ready = await list.AsNoTracking().Where(row => row.IngredientId == null).ToListAsync(cancellationToken);
             existing = ready.FirstOrDefault(row => string.Equals(row.Name, name, StringComparison.OrdinalIgnoreCase));
         }
 
         if (existing is not null)
         {
-            if (existing.Count + request.Count > AtHomeRules.CountMax)
+            // The raise in one statement, so a step by another member in between cannot lose a count.
+            var raised = await list.Where(row => row.Id == existing.Id && row.Count <= AtHomeRules.CountMax - request.Count)
+                .ExecuteUpdateAsync(set => set.SetProperty(row => row.Count, row => row.Count + request.Count), cancellationToken);
+            if (raised == 1)
+            {
+                var raisedRow = await list.AsNoTracking().SingleAsync(row => row.Id == existing.Id, cancellationToken);
+                logger.LogInformation("At home item {ItemId} raised by user {UserId}", existing.Id, me);
+                return new AtHomeResult(AtHomeOutcome.Ok, await ToItemAsync(raisedRow, cancellationToken));
+            }
+
+            if (await list.AsNoTracking().AnyAsync(row => row.Id == existing.Id, cancellationToken))
             {
                 return AtHomeResult.Invalid(new RuleError("count", RecipeRule.TooMany));
             }
 
-            existing.Count += request.Count;
-            await database.SaveChangesAsync(cancellationToken);
-            logger.LogInformation("At home item {ItemId} raised by user {UserId}", existing.Id, me);
-            return new AtHomeResult(AtHomeOutcome.Ok, await ToItemAsync(existing, cancellationToken));
+            // The row was taken off meanwhile: the add goes on as a new row below.
         }
 
         if (await list.CountAsync(cancellationToken) >= AtHomeRules.RowsMax)
@@ -173,7 +180,7 @@ public sealed class AtHomeOrchestrator(RSipeDbContext database, TimeProvider clo
         }
 
         var list = ListOf(me, group);
-        var row = await list.FirstOrDefaultAsync(candidate => candidate.Id == id, cancellationToken);
+        var row = await list.AsNoTracking().FirstOrDefaultAsync(candidate => candidate.Id == id, cancellationToken);
         if (row is null)
         {
             return AtHomeResult.NotFound;
@@ -184,7 +191,7 @@ public sealed class AtHomeOrchestrator(RSipeDbContext database, TimeProvider clo
             return AtHomeResult.Invalid(new RuleError("name", RecipeRule.UnknownValue));
         }
 
-        var twin = await list.FirstOrDefaultAsync(candidate => candidate.Id != id && candidate.IngredientId == row.IngredientId
+        var twin = await list.AsNoTracking().FirstOrDefaultAsync(candidate => candidate.Id != id && candidate.IngredientId == row.IngredientId
             && candidate.PackAmount == request.PackAmount && candidate.PackUnit == request.PackUnit && candidate.InFreezer == request.InFreezer, cancellationToken);
         if (twin is not null)
         {
@@ -193,19 +200,41 @@ public sealed class AtHomeOrchestrator(RSipeDbContext database, TimeProvider clo
                 return AtHomeResult.Invalid(new RuleError("count", RecipeRule.TooMany));
             }
 
-            twin.Count += row.Count;
-            database.AtHomeItems.Remove(row);
-            await database.SaveChangesAsync(cancellationToken);
-            logger.LogInformation("At home item {ItemId} merged into {TwinId} by user {UserId}", id, twin.Id, me);
-            return new AtHomeResult(AtHomeOutcome.Ok, await ToItemAsync(twin, cancellationToken));
+            // The raise and the delete in one transaction, so a change by another member in between loses nothing.
+            await using var transaction = await database.Database.BeginTransactionAsync(cancellationToken);
+            var raised = await list.Where(candidate => candidate.Id == twin.Id && candidate.Count <= AtHomeRules.CountMax - row.Count)
+                .ExecuteUpdateAsync(set => set.SetProperty(candidate => candidate.Count, candidate => candidate.Count + row.Count), cancellationToken);
+            var removed = raised == 1
+                ? await list.Where(candidate => candidate.Id == id && candidate.Count == row.Count).ExecuteDeleteAsync(cancellationToken)
+                : 0;
+            if (raised == 1 && removed == 1)
+            {
+                await transaction.CommitAsync(cancellationToken);
+                logger.LogInformation("At home item {ItemId} merged into {TwinId} by user {UserId}", id, twin.Id, me);
+                var merged = await list.AsNoTracking().SingleAsync(candidate => candidate.Id == twin.Id, cancellationToken);
+                return new AtHomeResult(AtHomeOutcome.Ok, await ToItemAsync(merged, cancellationToken));
+            }
+
+            // Another member changed one of the rows in between: the transaction rolls back, and the member tries again.
+            return await list.AsNoTracking().AnyAsync(candidate => candidate.Id == id, cancellationToken)
+                ? AtHomeResult.Invalid(new RuleError("count", RecipeRule.TooMany))
+                : AtHomeResult.NotFound;
         }
 
-        row.PackAmount = request.PackAmount;
-        row.PackUnit = request.PackUnit;
-        row.InFreezer = request.InFreezer;
-        await database.SaveChangesAsync(cancellationToken);
+        // The change in one statement, so a step by another member in between is not overwritten.
+        var changed = await list.Where(candidate => candidate.Id == id)
+            .ExecuteUpdateAsync(set => set
+                .SetProperty(candidate => candidate.PackAmount, request.PackAmount)
+                .SetProperty(candidate => candidate.PackUnit, request.PackUnit)
+                .SetProperty(candidate => candidate.InFreezer, request.InFreezer), cancellationToken);
+        if (changed == 0)
+        {
+            return AtHomeResult.NotFound;
+        }
+
         logger.LogInformation("At home item {ItemId} changed by user {UserId}", id, me);
-        return new AtHomeResult(AtHomeOutcome.Ok, await ToItemAsync(row, cancellationToken));
+        var updated = await list.AsNoTracking().SingleAsync(candidate => candidate.Id == id, cancellationToken);
+        return new AtHomeResult(AtHomeOutcome.Ok, await ToItemAsync(updated, cancellationToken));
     }
 
     public async Task<AtHomeOutcome> DeleteAsync(int me, int? groupId, int id, CancellationToken cancellationToken)

@@ -291,6 +291,19 @@ public sealed class AtHomeApiTests : IAsyncLifetime
     }
 
     [Fact]
+    public async Task Add_TwoMembersAtOnce_BothCount()
+    {
+        await AddIngredientAsync(_mia, _group);
+
+        var adds = await Task.WhenAll(
+            AddAsync(_mia, _group, new AtHomeAddRequest(_salmon, null, 250, Unit.Gram, true)),
+            AddAsync(_bas, _group, new AtHomeAddRequest(_salmon, null, 250, Unit.Gram, true)));
+
+        Assert.All(adds, add => Assert.Equal(HttpStatusCode.OK, add.StatusCode));
+        Assert.Equal(3, Assert.Single((await ListAsync(_mia, _group)).Items).Count);
+    }
+
+    [Fact]
     public async Task Step_AtTheCountMax_IsRejected()
     {
         var item = await AddIngredientAsync(_mia, _group);
