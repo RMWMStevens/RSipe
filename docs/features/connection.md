@@ -59,6 +59,28 @@ sequenceDiagram
     Note over Icon: The icon goes away
 ```
 
+## Calls to the API
+
+The client's calls go through `ApiClient`, its own small client over the browser's `fetch`, so the first download holds no .NET `HttpClient` ([record 3 of Download size](../decisions/20261224-download-size.md#3-do-our-own-fetch-client-and-simd-off-go-in-too)). Photo sends, the device's copies and push go through their own scripts.
+
+```mermaid
+sequenceDiagram
+    participant Api as An API class
+    participant Client as ApiClient
+    participant Script as rsipe.api in app.js
+    Api->>Client: PostAsync(path, body)
+    Client->>Script: send(call number, method, path, JSON)
+    Script-->>Client: status, Content-Type, Retry-After, body
+    Client-->>Api: ApiAnswer
+    Note over Client,Script: At 30 s or a cancel: stop(call number)
+```
+
+- **The request:** the method, the address with its query and, only with a body, `Content-Type: application/json; charset=utf-8`. The browser adds the session cookie.
+- **Time limit:** `ApiClient.Timeout`, 30 s, the whole call including the body: Apache cuts a request at 30 s. The health check, the recipe lists and the Me call cancel after 10 s. C# decides when a call stops; the script only stops it (`AbortController`).
+- **No answer** (a network error) is a `NoAnswerException`; a time limit or a cancel is an `OperationCanceledException`. `ApiCall` turns both into `Failed` and starts a health check.
+- **The reply** is one string: the status, the `Content-Type`, the `Retry-After` and the body, each on its own line. A wait is read from `Retry-After` only when it is a number of seconds.
+- **In the tests,** `FakeFetch` puts a fake `HttpMessageHandler` behind `ApiClient`.
+
 ## Server-only pages
 
 Find, the [offers page](offers.md), the week plan, the [At home page](at-home.md), groups, swaps, food rules, the admin pages, the product page, contributed variations, a photo read's draft, People, sign-in, the Link and Photo panels of [Import](import.md) and the offer block of a [recipe opened from the offers page](offers.md) wrap their content in `OfflineGate` ([record 13](../decisions/20261221-offline-use.md#13-what-happens-to-a-server-only-pages-content-when-the-connection-drops)).
@@ -85,6 +107,7 @@ A deploy does not install the page. After a change, copy it by hand to `/home/rs
 ## Files
 
 - `src/RSipe.Client/Services/ApiStatus.cs`, `src/RSipe.Client/Services/ApiCall.cs`
+- The client: `src/RSipe.Client/Services/ApiClient.cs`, `ApiAnswer.cs`, `IBrowserFetch.cs`, `BrowserFetch.cs`, `NoAnswerException.cs`, `src/RSipe.Client/wwwroot/js/app.js` (`rsipe.api`); the tests: `tests/RSipe.App.Tests/ApiClientTests.cs`, `Support/FakeFetch.cs`, `tests/js/app-api.test.mjs`
 - `src/RSipe.Client/Layout/ConnectionNotice.razor`, `src/RSipe.Client/Layout/ConnectionIcon.razor`, `src/RSipe.Client/Layout/AppTitle.razor`, `src/RSipe.Client/Layout/MainLayout.razor`
 - `src/RSipe.Client/Components/OfflineGate.razor`, `src/RSipe.Client/Components/EmptyState.razor`, `src/RSipe.Client/Components/EatingButton.razor`, `src/RSipe.Client/Components/PopupMenuBase.cs`
 - `src/RSipe.Client/wwwroot/css/app.css` (`.connection-region`, `.offline-gate`), `src/RSipe.Client/wwwroot/css/menus-and-settings.css` (`.connection-menu`), `src/RSipe.Client/wwwroot/css/motion.css`

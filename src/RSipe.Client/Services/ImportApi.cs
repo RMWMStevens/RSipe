@@ -1,5 +1,4 @@
 using System.Globalization;
-using System.Net.Http.Json;
 using System.Runtime.InteropServices.JavaScript;
 using System.Text.Json;
 using System.Text.Json.Serialization.Metadata;
@@ -10,9 +9,9 @@ using RSipe.Lib.Import;
 namespace RSipe.Client.Services;
 
 /// <summary>
-/// Calls the import API. Scoped like the HttpClient it uses. Photos and pasted text go to the AI.
+/// Calls the import API. Scoped like the ApiClient it uses. Photos and pasted text go to the AI.
 /// </summary>
-public sealed class ImportApi(HttpClient http, ILogger<ImportApi> logger, ApiStatus status, KeptIngredients kept)
+public sealed class ImportApi(ApiClient http, ILogger<ImportApi> logger, ApiStatus status, KeptIngredients kept)
 {
     /// <summary>
     /// Asks the server to read the recipe of the page at <paramref name="url"/>. The outcome is Ok with
@@ -20,9 +19,9 @@ public sealed class ImportApi(HttpClient http, ILogger<ImportApi> logger, ApiSta
     /// </summary>
     public Task<ApiResult<LinkImportAnswer>> LinkAsync(string url) =>
         ApiCall.SendAsync(
-            () => http.PostAsync(ImportPaths.Link, JsonContent.Create(new LinkImportRequest(url), RSipeJsonContext.Default.LinkImportRequest)),
+            () => http.PostAsync(ImportPaths.Link, new LinkImportRequest(url), RSipeJsonContext.Default.LinkImportRequest),
             RSipeJsonContext.Default.LinkImportAnswer,
-            response => ReadReasonAsync(response, RSipeJsonContext.Default.LinkImportAnswer, answer => answer.Reason is not null),
+            response => ReadReason(response, RSipeJsonContext.Default.LinkImportAnswer, answer => answer.Reason is not null),
             logger, status);
 
     /// <summary>
@@ -34,7 +33,7 @@ public sealed class ImportApi(HttpClient http, ILogger<ImportApi> logger, ApiSta
         () => ApiCall.SendAsync(
             () => http.GetAsync(ImportPaths.GramsPerCup),
             RSipeJsonContext.Default.GramsPerCupArray,
-            _ => Task.FromResult(ApiCall.Failed<GramsPerCup[]>()),
+            _ => ApiCall.Failed<GramsPerCup[]>(),
             logger, status),
         () => kept.Grams,
         kept.Keep);
@@ -52,13 +51,13 @@ public sealed class ImportApi(HttpClient http, ILogger<ImportApi> logger, ApiSta
 
         int? jobId = null;
         var answer = await ApiCall.SendAsync(
-            () => http.PostAsync(ImportPaths.Text, JsonContent.Create(new TextImportRequest(text, language), RSipeJsonContext.Default.TextImportRequest)),
+            () => http.PostAsync(ImportPaths.Text, new TextImportRequest(text, language), RSipeJsonContext.Default.TextImportRequest),
             RSipeJsonContext.Default.AiImportAnswer,
-            response => ReadReasonAsync(response, RSipeJsonContext.Default.AiImportAnswer, value => value.Reason is not null),
+            response => ReadReason(response, RSipeJsonContext.Default.AiImportAnswer, value => value.Reason is not null),
             logger, status,
-            readAccepted: async response =>
+            readAccepted: response =>
             {
-                jobId = (await response.Content.ReadFromJsonAsync(RSipeJsonContext.Default.ImportJobStarted))?.Id;
+                jobId = response.Read(RSipeJsonContext.Default.ImportJobStarted)?.Id;
                 return ApiCall.Failed<AiImportAnswer>();
             });
         return new TextReading(jobId, jobId is null ? answer : null);
@@ -155,12 +154,12 @@ public sealed class ImportApi(HttpClient http, ILogger<ImportApi> logger, ApiSta
     }
 
     // A 400 from an import call holds the reason; a 400 without one is a failure.
-    internal static async Task<ApiResult<T>> ReadReasonAsync<T>(HttpResponseMessage response, JsonTypeInfo<T> type, Func<T, bool> hasReason)
+    internal static ApiResult<T> ReadReason<T>(ApiAnswer response, JsonTypeInfo<T> type, Func<T, bool> hasReason)
         where T : class
     {
         try
         {
-            var answer = await response.Content.ReadFromJsonAsync(type);
+            var answer = response.Read(type);
             return answer is null || !hasReason(answer) ? ApiCall.Failed<T>() : new ApiResult<T>(ApiOutcome.Invalid, answer, []);
         }
         catch (JsonException)

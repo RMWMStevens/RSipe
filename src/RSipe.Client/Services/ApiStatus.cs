@@ -20,7 +20,7 @@ namespace RSipe.Client.Services;
 /// When the app is down, Apache answers with an HTML page and 503, or Cloudflare with its own 502
 /// page, so only a 200 with the health JSON counts as reachable.
 /// </remarks>
-public class ApiStatus(HttpClient http, BrowserStorage storage, IJSRuntime js, ILogger<ApiStatus> logger, TimeProvider? time = null) : IDisposable
+public class ApiStatus(ApiClient http, BrowserStorage storage, IJSRuntime js, ILogger<ApiStatus> logger, TimeProvider? time = null) : IDisposable
 {
     public static readonly TimeSpan RequestTimeout = TimeSpan.FromSeconds(10);
     private static readonly TimeSpan RetryInterval = TimeSpan.FromSeconds(5);
@@ -222,15 +222,11 @@ public class ApiStatus(HttpClient http, BrowserStorage storage, IJSRuntime js, I
         using var timeout = new CancellationTokenSource(RequestTimeout);
         try
         {
-            using var response = await http.GetAsync(HealthResponse.Path, timeout.Token);
-            if (response.StatusCode != HttpStatusCode.OK)
-                return null;
-
-            // Read as a stream, so a 200 with any other body ends in a JsonException, whatever its charset.
-            await using var body = await response.Content.ReadAsStreamAsync(timeout.Token);
-            return await JsonSerializer.DeserializeAsync(body, RSipeJsonContext.Default.HealthResponse, timeout.Token);
+            var answer = await http.GetAsync(HealthResponse.Path, timeout.Token);
+            // A 200 with any other body ends in a JsonException.
+            return answer.Status == HttpStatusCode.OK ? answer.Read(RSipeJsonContext.Default.HealthResponse) : null;
         }
-        catch (Exception exception) when (exception is HttpRequestException or JsonException or OperationCanceledException)
+        catch (Exception exception) when (exception is NoAnswerException or JsonException or OperationCanceledException)
         {
             return null;
         }

@@ -19,7 +19,7 @@ public sealed class WeekApiClientTests
     private static WeekApi Api(HttpResponseMessage answer) => Api(new FixedHandler(answer));
 
     private static WeekApi Api(FixedHandler handler) =>
-        new(new HttpClient(handler) { BaseAddress = new Uri("http://localhost") }, NullLogger<WeekApi>.Instance, Support.RecipeKit.Status());
+        new(Support.FakeFetch.Client(handler), NullLogger<WeekApi>.Instance, Support.RecipeKit.Status());
 
     [Fact]
     public async Task CreateAsync_A409WithAMealAsJson_IsConflictWithTheMeal()

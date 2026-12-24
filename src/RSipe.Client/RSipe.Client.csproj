@@ -26,6 +26,8 @@
     <InvariantTimezone>true</InvariantTimezone>
     <!-- [JSImport] needs it: the code it generates uses pointers. -->
     <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+    <!-- No SIMD code (processor instructions for several values at once), which makes the first download smaller. -->
+    <WasmEnableSIMD>false</WasmEnableSIMD>
   </PropertyGroup>
 
   <!--
