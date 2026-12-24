@@ -61,7 +61,7 @@ sequenceDiagram
 
 ## Server-only pages
 
-Find, the week plan, groups, swaps, food rules, the admin pages, the product page, contributed variations, a photo read's draft, People, sign-in and the Link and Photo panels of [Import](import.md) wrap their content in `OfflineGate` ([record 13](../decisions/20261221-offline-use.md#13-what-happens-to-a-server-only-pages-content-when-the-connection-drops)).
+Find, the week plan, the [At home page](at-home.md), groups, swaps, food rules, the admin pages, the product page, contributed variations, a photo read's draft, People, sign-in and the Link and Photo panels of [Import](import.md) wrap their content in `OfflineGate` ([record 13](../decisions/20261221-offline-use.md#13-what-happens-to-a-server-only-pages-content-when-the-connection-drops)).
 
 - **While offline** it shows the reason and hides the content (`hidden`: no focus, no screen reader, no click). The content stays in the page, so what was typed is there when the connection returns. Where the gate hides a whole page, the reason is the page's empty state (`EmptyState`: an icon, the sentence and "Try again", which asks the health at once). Where it hides a part of a page (sign-in, Find, the Import panels, Settings), it is one line (`Inline`).
 - **"Try again"** asks through `ApiStatus.TryAgainAsync`, which ends at the next health answer, also a failed one, so up to 10 s. While it runs, the button is `aria-disabled`: it keeps the focus, and a second press does nothing. After a failed answer a line under it says "Still no connection." ("Nog geen verbinding."), in a `role="status"` region, so a screen reader announces it. The next press takes the line away until its own answer.

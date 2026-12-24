@@ -2,7 +2,7 @@
 
 A member picks recipes and the app adds up what to buy. "Add to shopping list" on a recipe puts it on the list at the servings shown, with the variation shown and the member's [swaps](swaps.md): the list sums the lines as the recipe page shows them. The shopping page, `/app/shopping`, shows the recipes and one list of lines, grouped by the part of the supermarket they are in. The list can be shared as text or copied.
 
-The list lives on the device, in `localStorage`. It has no API of its own, no table and no migration. The page reads each picked recipe through the existing `GET` call, and the member's food rules and the swaps through the calls the recipe page uses. How the amounts are added, the packs and the variations and swaps are in [Shopping list amounts](shopping-list-amounts.md).
+The list lives on the device, in `localStorage`. It has no API of its own, no table and no migration. The page reads each picked recipe through the existing `GET` call, the member's food rules and the swaps through the calls the recipe page uses, and the [At home list](at-home.md) through `GET /api/v1/at-home`, whose items the sum takes off. How the amounts are added, the packs and the variations and swaps are in [Shopping list amounts](shopping-list-amounts.md).
 
 ## What the user sees
 

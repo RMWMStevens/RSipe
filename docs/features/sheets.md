@@ -35,6 +35,7 @@ block-beta
 | Start and Find | Filters, Sort, Who's eating. A filter applies at once; "Show n recipes" and "Clear all" stay in view |
 | Recipe page | Share, Delete recipe (admin), Copy variations, Keep the other, Add to week plan, Ratings |
 | Week page | Plan and shopping days, "+" on a day (pick a recipe), Add or edit a meal, "Which days?" |
+| [At home](at-home.md) | Add to the list (search, picks with their count), edit an item's pack and tick |
 | Editor | Add or change an ingredient, new and renamed section, variation changes, Delete recipe, Keep the other |
 | Contributed variation | Variation changes |
 | Swaps, Groups | Edit a swap, New group |

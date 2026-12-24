@@ -21,8 +21,8 @@
 
 @* The shopping list: the recipes the cook picked with their servings and the variation added, the summed ingredients (as the
    recipe page shows them, with the member's swaps) by supermarket section (each line opens to show which recipe needs how
-   much), the staples to check, and Share or Copy as plain text for a Keep checklist. Nothing is summed until the food rules and
-   the swaps are in or failed, so a line never shows unswapped first. Docs: docs/features/shopping-list.md. *@
+   much), the staples to check, and Share or Copy as plain text for a Keep checklist. Nothing is summed until the food rules,
+   the swaps and the At home list are in or failed, so a line never shows unswapped or unsubtracted first. Docs: docs/features/shopping-list.md. *@
 
 <div class="page-top">
     <BackLink Href="" Target="@Text["Recipes"]" />
@@ -234,7 +234,7 @@ else
     // Each recipe on the list as the list reads it: its variation, with the member's swaps on top.
     private Dictionary<int, ShoppingRecipe> _shown = [];
 
-    // Null while the food rules and the swaps are still on their way: the page shows no lines until they are in or failed.
+    // Null while the food rules, the swaps and the At home list are still on their way: the page shows no lines until they are in or failed.
     private ShoppingResult? _result;
     private ApiOutcome? _outcome;
     private int _gone;
@@ -541,7 +541,7 @@ else
     {
         if (Shopping.Picks.Count > 0 && !Ready)
         {
-            // No lines until the rules and the swaps are in or failed: unswapped lines would show first and then change.
+            // No lines until the rules, the swaps and the At home list are in or failed: unswapped lines would show first and then change.
             _result = null;
             _shown = [];
             _variationGone = [];
