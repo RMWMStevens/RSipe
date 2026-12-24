@@ -14,4 +14,9 @@ public static class OfferPaths
     public const string RecipeOffersRoute = "/api/v1/recipes/{id:int}/offers";
 
     public static string RecipeOffers(int id) => $"/api/v1/recipes/{id}/offers";
+
+    /// <summary>The week plan's offer line. No <c>groupId</c> is the caller's "Only me" plan.</summary>
+    public const string WeekLine = Base + "/week";
+
+    public static string WeekLineOf(int? groupId) => groupId is { } id ? $"{WeekLine}?groupId={id}" : WeekLine;
 }

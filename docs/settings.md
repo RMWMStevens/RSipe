@@ -16,7 +16,7 @@ Every setting of the app, with its value and what it does.
 | `Mistral:ApiKey` | Server: `/etc/rsipe-com/app.env`, never in git | Turns on the translations and the AI import; see [Translations details](features/translations-details.md#the-provider) |
 | `Translation:DailyCap`, `Translation:SweepMinutes`, `Translation:WakeDelaySeconds` | Unset: 200, 10, 30 | The translation sweep: provider calls per UTC day, minutes between sweeps, the wait in seconds after a save; see [Translations details](features/translations-details.md) |
 | `OpenFoodFacts:BaseAddress`, `OpenFoodFacts:ImageHost`, `OpenFoodFacts:TimeoutSeconds` | Unset: `https://world.openfoodfacts.org`, `images.openfoodfacts.org`, 10 | Where the [barcode scan](features/barcode-scan.md#the-server) looks up a box and its photo, and the limit in seconds for one call |
-| `Offers:Enabled`, `Offers:Folder` | Off unless set; Development and Production: on. Folder unset: `offers` next to the SQLite file | The [offers](features/offers.md): the fetch and the routes; the folder holds the snapshot and the logos |
+| `Offers:Enabled`, `Offers:FetchAtStart`, `Offers:Folder` | Off unless set; Development and Production: on. FetchAtStart: false unless set, Production: on. Folder unset: `offers` next to the SQLite file; Development: `offers.dev`, ignored by git | The [offers](features/offers.md): the fetch and the routes; FetchAtStart runs one fetch at a start for what is missing; the folder holds the snapshot and the logos |
 | `PrijsProfeet:BaseAddress`, `PrijsProfeet:TimeoutSeconds` | Unset: `https://www.prijsprofeet.nl`, 40 | The [offers](features/offers.md)' source, and seconds per call |
 
 ## Files

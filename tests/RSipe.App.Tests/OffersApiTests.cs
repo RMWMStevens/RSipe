@@ -11,6 +11,7 @@ using RSipe.Lib.Groups;
 using RSipe.Lib.Ingredients;
 using RSipe.Lib.Offers;
 using RSipe.Lib.Recipes;
+using RSipe.Lib.Week;
 
 namespace RSipe.App.Tests;
 
@@ -59,6 +60,7 @@ public sealed class OffersApiTests : IAsyncLifetime
         Assert.Equal(HttpStatusCode.NotFound, (await client.PutAsJsonAsync(OfferPaths.Stores, new StorePick(StoreChains.Jumbo), Token)).StatusCode);
         Assert.Equal(HttpStatusCode.NotFound, (await client.GetAsync(OfferPaths.Logo("jumbo"), Token)).StatusCode);
         Assert.Equal(HttpStatusCode.NotFound, (await client.GetAsync(OfferPaths.RecipeOffers(1), Token)).StatusCode);
+        Assert.Equal(HttpStatusCode.NotFound, (await client.GetAsync(OfferPaths.WeekLine, Token)).StatusCode);
 
         var fetch = app.Services.GetRequiredService<OffersFetchService>();
         fetch.RequestDelay = TimeSpan.Zero;
@@ -73,6 +75,7 @@ public sealed class OffersApiTests : IAsyncLifetime
         using var anonymous = _app.CreateClient();
         Assert.Equal(HttpStatusCode.Unauthorized, (await anonymous.GetAsync(OfferPaths.Base, Token)).StatusCode);
         Assert.Equal(HttpStatusCode.Unauthorized, (await anonymous.GetAsync(OfferPaths.Logo("jumbo"), Token)).StatusCode);
+        Assert.Equal(HttpStatusCode.Unauthorized, (await anonymous.GetAsync(OfferPaths.WeekLine, Token)).StatusCode);
     }
 
     [Fact]
@@ -215,6 +218,197 @@ public sealed class OffersApiTests : IAsyncLifetime
         Assert.Equal(HttpStatusCode.NotFound, (await _mia.GetAsync(OfferPaths.Logo("jumbo"), Token)).StatusCode);
     }
 
+    [Fact]
+    public async Task WeekLine_WithoutAPick_NoLine()
+    {
+        var pasta = await CreateRecipeAsync("Courgette pasta", published: true, ("courgette", 300m, Unit.Gram));
+        await WeekKit.AddAsync(_mia, WeekKit.Request(null, pasta.Id));
+        await FetchOffersAsync(FakeOfferSource.Row("jumbo", "Courgette"));
+
+        var line = await ReadWeekLineAsync();
+
+        Assert.Null(line.EndsOn);
+    }
+
+    [Fact]
+    public async Task WeekLine_WithoutMeals_NoLine()
+    {
+        await FetchOffersAsync(FakeOfferSource.Row("jumbo", "Courgette"));
+        await PutPickAsync(StoreChains.Jumbo);
+
+        var line = await ReadWeekLineAsync();
+
+        Assert.Null(line.EndsOn);
+    }
+
+    [Fact]
+    public async Task WeekLine_APlannedRecipeOnOffer_GivesTheEndDate()
+    {
+        var pasta = await CreateRecipeAsync("Courgette pasta", published: true, ("courgette", 300m, Unit.Gram));
+        await WeekKit.AddAsync(_mia, WeekKit.Request(null, pasta.Id));
+        await FetchOffersAsync(FakeOfferSource.Row("jumbo", "Courgette"));
+        await PutPickAsync(StoreChains.Jumbo);
+
+        var line = await ReadWeekLineAsync();
+
+        Assert.Equal(new DateOnly(2026, 12, 14), line.EndsOn);
+    }
+
+    [Fact]
+    public async Task WeekLine_AMealCookedEarlierThatCoversToday_DoesNotCount()
+    {
+        var pasta = await CreateRecipeAsync("Courgette pasta", published: true, ("courgette", 300m, Unit.Gram));
+        // Cooked 3 days before today, covering 5 days: today is day 4 of the meal. Its ingredients are already
+        // bought, as the page's own shopping logic leaves the meal out too.
+        await WeekKit.AddAsync(_mia, WeekKit.Request(null, pasta.Id, WeekKit.Today.AddDays(-3), days: 5));
+        await FetchOffersAsync(FakeOfferSource.Row("jumbo", "Courgette"));
+        await PutPickAsync(StoreChains.Jumbo);
+
+        var line = await ReadWeekLineAsync();
+
+        Assert.Null(line.EndsOn);
+    }
+
+    [Fact]
+    public async Task WeekLine_AMealThatEndedBeforeToday_DoesNotCount()
+    {
+        var pasta = await CreateRecipeAsync("Courgette pasta", published: true, ("courgette", 300m, Unit.Gram));
+        // Cooked 7 days before today, covering 3 days: it ended 5 days before today.
+        await WeekKit.AddAsync(_mia, WeekKit.Request(null, pasta.Id, WeekKit.Today.AddDays(-7), days: 3));
+        await FetchOffersAsync(FakeOfferSource.Row("jumbo", "Courgette"));
+        await PutPickAsync(StoreChains.Jumbo);
+
+        var line = await ReadWeekLineAsync();
+
+        Assert.Null(line.EndsOn);
+    }
+
+    [Fact]
+    public async Task WeekLine_TheLastDayOfTheRange_CountsAndTheDayAfterDoesNot()
+    {
+        var pasta = await CreateRecipeAsync("Courgette pasta", published: true, ("courgette", 300m, Unit.Gram));
+        var broccoli = await CreateRecipeAsync("Broccoli dish", published: true, ("broccoli", 300m, Unit.Gram));
+        // The range is today to today + 6: the meal on day 6 counts, the one on day 7 does not.
+        await WeekKit.AddAsync(_mia, WeekKit.Request(null, pasta.Id, WeekKit.Today.AddDays(6)));
+        await WeekKit.AddAsync(_mia, WeekKit.Request(null, broccoli.Id, WeekKit.Today.AddDays(7)));
+        await FetchOffersAsync(
+            FakeOfferSource.Row("jumbo", "Courgette", "p1") with { ValidUntil = new DateOnly(2026, 12, 14) },
+            FakeOfferSource.Row("jumbo", "Broccoli", "p2") with { ValidUntil = new DateOnly(2026, 12, 10) });
+        await PutPickAsync(StoreChains.Jumbo);
+
+        var line = await ReadWeekLineAsync();
+
+        // Only the day-6 meal counts: the day-7 meal's earlier end date must not pull the line back.
+        Assert.Equal(new DateOnly(2026, 12, 14), line.EndsOn);
+    }
+
+    [Fact]
+    public async Task WeekLine_ARecipeThatWentBackToDraft_DoesNotCount()
+    {
+        var pasta = await CreateRecipeAsync("Courgette pasta", published: true, ("courgette", 300m, Unit.Gram));
+        await WeekKit.AddAsync(_mia, WeekKit.Request(null, pasta.Id));
+        await FetchOffersAsync(FakeOfferSource.Row("jumbo", "Courgette"));
+        await PutPickAsync(StoreChains.Jumbo);
+        // No route takes a published recipe back to draft; the database does, as FreezerReminderTests does.
+        await _app.WithDatabaseAsync(database => database.Recipes
+            .ExecuteUpdateAsync(set => set.SetProperty(recipe => recipe.PublishedAt, (DateTime?)null), Token));
+
+        var line = await ReadWeekLineAsync();
+
+        Assert.Null(line.EndsOn);
+    }
+
+    [Fact]
+    public async Task WeekLine_TheChosenOffersEndDate_IsUsed()
+    {
+        var pasta = await CreateRecipeAsync("Courgette pasta", published: true, ("courgette", 300m, Unit.Gram));
+        var salad = await CreateRecipeAsync("Courgette salad", published: true, ("courgette", 150m, Unit.Gram));
+        await WeekKit.AddAsync(_mia, WeekKit.Request(null, pasta.Id));
+        await WeekKit.AddAsync(_mia, WeekKit.Request(null, salad.Id, WeekKit.Today.AddDays(1)));
+        // Two chains with courgette offers: jumbo's is cheaper (it wins per recipe), lidl's ends earlier.
+        // The line names the end date of the offers the app would show: jumbo's.
+        await FetchOffersAsync(FakeOfferSource.Row("jumbo", "Courgette") with { ValidUntil = new DateOnly(2026, 12, 14) });
+        _source.Answers[("lidl", 1)] = FakeOfferSource.Page(FakeOfferSource.Row("lidl", "Courgette") with { ValidUntil = new DateOnly(2026, 12, 11), Price = 2.00m });
+        var fetch = _app.Services.GetRequiredService<OffersFetchService>();
+        fetch.RequestDelay = TimeSpan.Zero;
+        fetch.LogoInterval = TimeSpan.Zero;
+        Assert.Empty(await fetch.RunOnceAsync(null, Token));
+        await PutPickAsync(StoreChains.Jumbo | StoreChains.Lidl);
+
+        var line = await ReadWeekLineAsync();
+
+        Assert.Equal(new DateOnly(2026, 12, 14), line.EndsOn);
+    }
+
+    [Fact]
+    public async Task WeekLine_TwoIngredientsOnOffer_TheEarliestEndDateWins()
+    {
+        var dish = await CreateRecipeAsync("Courgette with broccoli", published: true, ("courgette", 300m, Unit.Gram), ("broccoli", 300m, Unit.Gram));
+        await WeekKit.AddAsync(_mia, WeekKit.Request(null, dish.Id));
+        await FetchOffersAsync(
+            FakeOfferSource.Row("jumbo", "Courgette", "p1") with { ValidUntil = new DateOnly(2026, 12, 14) },
+            FakeOfferSource.Row("jumbo", "Broccoli", "p2") with { ValidUntil = new DateOnly(2026, 12, 11) });
+        await PutPickAsync(StoreChains.Jumbo);
+
+        var line = await ReadWeekLineAsync();
+
+        Assert.Equal(new DateOnly(2026, 12, 11), line.EndsOn);
+    }
+
+    [Fact]
+    public async Task WeekLine_AnOfferWithoutAnEndDate_GivesNoLine()
+    {
+        var pasta = await CreateRecipeAsync("Courgette pasta", published: true, ("courgette", 300m, Unit.Gram));
+        await WeekKit.AddAsync(_mia, WeekKit.Request(null, pasta.Id));
+        await FetchOffersAsync(FakeOfferSource.Row("jumbo", "Courgette") with { ValidUntil = null });
+        await PutPickAsync(StoreChains.Jumbo);
+
+        var line = await ReadWeekLineAsync();
+
+        Assert.Null(line.EndsOn);
+    }
+
+    [Fact]
+    public async Task WeekLine_StaleOffers_NoLine()
+    {
+        var pasta = await CreateRecipeAsync("Courgette pasta", published: true, ("courgette", 300m, Unit.Gram));
+        // Planned two days out: after the clock moves, the meal still lies in the read range and the offer still
+        // runs (until 14 Dec), so only the offer's age can remove the line.
+        await WeekKit.AddAsync(_mia, WeekKit.Request(null, pasta.Id, WeekKit.Today.AddDays(2)));
+        await FetchOffersAsync(FakeOfferSource.Row("jumbo", "Courgette"));
+        await PutPickAsync(StoreChains.Jumbo);
+        _app.Clock.Advance(TimeSpan.FromHours(25));
+
+        var line = await ReadWeekLineAsync();
+
+        Assert.Null(line.EndsOn);
+    }
+
+    [Fact]
+    public async Task WeekLine_AGroupTheCallerIsNotIn_Gets404()
+    {
+        var group = await WeekKit.CreateGroupAsync(_bas, "Bas and friends");
+        await PutPickAsync(StoreChains.Jumbo);
+
+        var answer = await _mia.GetAsync(OfferPaths.WeekLineOf(group), Token);
+
+        Assert.Equal(HttpStatusCode.NotFound, answer.StatusCode);
+    }
+
+    [Fact]
+    public async Task WeekLine_AGroupTheCallerIsIn_GivesTheLine()
+    {
+        var pasta = await CreateRecipeAsync("Courgette pasta", published: true, ("courgette", 300m, Unit.Gram));
+        var group = await WeekKit.CreateGroupAsync(_mia, "Mia and friends");
+        await WeekKit.AddAsync(_mia, WeekKit.Request(group, pasta.Id));
+        await FetchOffersAsync(FakeOfferSource.Row("jumbo", "Courgette"));
+        await PutPickAsync(StoreChains.Jumbo);
+
+        var line = await ReadWeekLineAsync(group);
+
+        Assert.Equal(new DateOnly(2026, 12, 14), line.EndsOn);
+    }
+
     private async Task<RecipeDetails> CreateRecipeAsync(string name, bool published, params (string Ingredient, decimal Amount, Unit Unit)[] lines)
     {
         var save = new RecipeSave(
@@ -231,7 +425,8 @@ public sealed class OffersApiTests : IAsyncLifetime
             null,
             0,
             [.. lines.Select(line => new RecipeIngredientSave(line.Amount, line.Unit, null, line.Ingredient, "nl", null, null, false))],
-            [new RecipeStep("Cook the courgette with the knoflook.", 10, false)]);
+            // The step names every line: a publish refuses an ingredient no step covers.
+            [new RecipeStep($"Cook the {string.Join(" with ", lines.Select(line => line.Ingredient))}.", 10, false)]);
         var recipe = await RecipeApiKit.CreateAsync(_mia, save);
         if (published)
         {
@@ -258,6 +453,9 @@ public sealed class OffersApiTests : IAsyncLifetime
 
     private async Task<OffersPageResponse> ReadPageAsync() =>
         (await _mia.GetFromJsonAsync(OfferPaths.Base, RSipeJsonContext.Default.OffersPageResponse, Token))!;
+
+    private async Task<WeekOfferLineResponse> ReadWeekLineAsync(int? groupId = null) =>
+        (await _mia.GetFromJsonAsync(OfferPaths.WeekLineOf(groupId), RSipeJsonContext.Default.WeekOfferLineResponse, Token))!;
 
     private async Task<StorePick> ReadPickAsync() =>
         (await _mia.GetFromJsonAsync(OfferPaths.Stores, RSipeJsonContext.Default.StorePick, Token))!;

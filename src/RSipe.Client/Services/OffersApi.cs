@@ -9,7 +9,8 @@ namespace RSipe.Client.Services;
 
 /// <summary>
 /// Calls the offers API. Every call answers with an <see cref="ApiResult{T}"/> instead of throwing. A 404 is
-/// <see cref="ApiOutcome.NotFound"/>: the feature is off on the server, or the recipe is not visible to the member.
+/// <see cref="ApiOutcome.NotFound"/>: the feature is off on the server, the recipe is not visible to the member, or
+/// the member is not in the group.
 /// Scoped like the HttpClient it uses.
 /// </summary>
 public sealed class OffersApi(HttpClient http, ILogger<OffersApi> logger, EatingCalls eating, ApiStatus status)
@@ -28,6 +29,10 @@ public sealed class OffersApi(HttpClient http, ILogger<OffersApi> logger, Eating
     /// <summary>The offer block of one recipe, for a recipe opened from the offers page.</summary>
     public Task<ApiResult<RecipeOffersResponse>> RecipeOffersAsync(int id) =>
         SendAsync(() => http.GetAsync(OfferPaths.RecipeOffers(id)), RSipeJsonContext.Default.RecipeOffersResponse);
+
+    /// <summary>The week plan's offer line: the day the plan's offers end.</summary>
+    public Task<ApiResult<WeekOfferLineResponse>> WeekLineAsync(int? groupId) =>
+        SendAsync(() => http.GetAsync(OfferPaths.WeekLineOf(groupId)), RSipeJsonContext.Default.WeekOfferLineResponse);
 
     // typeInfo null: the answer has no body that matters, and Ok carries true.
     private Task<ApiResult<T>> SendAsync<T>(
