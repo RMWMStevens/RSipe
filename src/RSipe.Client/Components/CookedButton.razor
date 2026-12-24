@@ -124,6 +124,11 @@
     [Parameter]
     public DateOnly Day { get; set; }
 
+    /// <summary>The meal on the week page, when the button sits in a meal row: two rows can share the recipe and
+    /// the day, and the meal id keeps this button's ids unique then.</summary>
+    [Parameter]
+    public int? MealId { get; set; }
+
     /// <summary>The blue button, as at the end of cooking mode; else the outline one.</summary>
     [Parameter]
     public bool Primary { get; set; }
@@ -143,8 +148,9 @@
 
     private string ButtonClass => Primary ? "button button-primary cooked-button" : "button button-outline cooked-button";
 
-    // The ids are per button: the week page has one per meal row.
-    private string Key => $"cooked-{RecipeId}-{Day.DayNumber}";
+    // The ids are per button: on the week page the meal id keys them, as the row's pencil does, so two rows of the
+    // same recipe and day still differ.
+    private string Key => MealId is { } mealId ? $"cooked-meal-{mealId}" : $"cooked-{RecipeId}-{Day.DayNumber}";
     private string SheetId => $"{Key}-sheet";
     private string RadioName => $"{Key}-day";
     private string ErrorId => $"{Key}-error";
