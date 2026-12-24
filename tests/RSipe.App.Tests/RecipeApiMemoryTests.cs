@@ -16,7 +16,7 @@ public sealed class RecipeApiMemoryTests
 
     public RecipeApiMemoryTests()
     {
-        var http = new HttpClient(_answer) { BaseAddress = new Uri("http://localhost") };
+        var http = FakeFetch.Client(_answer);
         _api = new RecipeApi(http, NullLogger<RecipeApi>.Instance, _memory, RecipeKit.Eating(http), RecipeKit.Status(), RecipeKit.Kept());
     }
 

@@ -1,4 +1,3 @@
-using System.Net.Http.Json;
 using Microsoft.Extensions.Logging;
 using RSipe.Client.Services;
 using RSipe.Lib;
@@ -9,9 +8,9 @@ namespace RSipe.Client.Scanning;
 
 /// <summary>
 /// Calls the product API: the box and its shared cooking time, and the box photo of a recipe. The browser never calls
-/// Open Food Facts: the server does. Scoped like the HttpClient it uses.
+/// Open Food Facts: the server does. Scoped like the ApiClient it uses.
 /// </summary>
-public sealed class ProductApi(HttpClient http, ILogger<ProductApi> logger, RecipeMemory memory, ApiStatus status)
+public sealed class ProductApi(ApiClient http, ILogger<ProductApi> logger, RecipeMemory memory, ApiStatus status)
 {
     /// <summary>
     /// Asks for the box with this barcode (the stored form, digits only). Ok holds the details, which can say the box is unknown
@@ -21,15 +20,15 @@ public sealed class ProductApi(HttpClient http, ILogger<ProductApi> logger, Reci
         ApiCall.SendAsync(
             () => http.GetAsync(ProductPaths.Product(barcode)),
             RSipeJsonContext.Default.ProductDetails,
-            _ => Task.FromResult(new ApiResult<ProductDetails>(ApiOutcome.Invalid, default, [])),
+            _ => new ApiResult<ProductDetails>(ApiOutcome.Invalid, default, []),
             logger, status);
 
     /// <summary>Sets or changes the box's shared cooking time. <paramref name="name"/> is kept for a box that Open Food Facts does not know.</summary>
     public Task<ApiResult<bool>> SetTimeAsync(string barcode, int minutes, string? name) =>
         ApiCall.SendAsync<bool>(
-            () => http.PutAsync(ProductPaths.CookingTime(barcode), JsonContent.Create(new ProductTimeSave(minutes, name), RSipeJsonContext.Default.ProductTimeSave)),
+            () => http.PutAsync(ProductPaths.CookingTime(barcode), new ProductTimeSave(minutes, name), RSipeJsonContext.Default.ProductTimeSave),
             typeInfo: null,
-            _ => Task.FromResult(new ApiResult<bool>(ApiOutcome.Invalid, default, [])),
+            _ => new ApiResult<bool>(ApiOutcome.Invalid, default, []),
             logger, status);
 
     /// <summary>
@@ -41,9 +40,9 @@ public sealed class ProductApi(HttpClient http, ILogger<ProductApi> logger, Reci
         try
         {
             return await ApiCall.SendAsync(
-                () => http.PostAsync(PhotoPaths.BoxFromProduct(recipeId), content: null),
+                () => http.PostAsync(PhotoPaths.BoxFromProduct(recipeId)),
                 RSipeJsonContext.Default.PhotoInfo,
-                _ => Task.FromResult(new ApiResult<PhotoInfo>(ApiOutcome.Invalid, default, [])),
+                _ => new ApiResult<PhotoInfo>(ApiOutcome.Invalid, default, []),
                 logger, status);
         }
         finally

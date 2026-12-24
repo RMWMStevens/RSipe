@@ -19,7 +19,7 @@ public sealed class AtHomeApiClientTests
     {
         var item = new AtHomeItem(3, null, "soup", 2, null, false);
         var answer = new HttpResponseMessage(status) { Content = status == HttpStatusCode.Created ? JsonContent.Create(item, RSipeJsonContext.Default.AtHomeItem) : null };
-        var api = new AtHomeApi(new HttpClient(new FixedHandler(answer)) { BaseAddress = new Uri("http://localhost") },
+        var api = new AtHomeApi(FakeFetch.Client(new FixedHandler(answer)),
             NullLogger<AtHomeApi>.Instance, RecipeKit.Status(), new KeptAtHome(new FakeStorage()));
         var count = 0;
         api.Restored += () => count++;

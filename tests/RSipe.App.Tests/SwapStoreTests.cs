@@ -112,7 +112,7 @@ public sealed class SwapStoreTests
     }
 
     private static SwapApi Api(Handler handler) =>
-        new(new HttpClient(handler) { BaseAddress = new Uri("http://localhost") }, NullLogger<SwapApi>.Instance, Support.RecipeKit.Status(), Support.RecipeKit.Kept());
+        new(Support.FakeFetch.Client(handler), NullLogger<SwapApi>.Instance, Support.RecipeKit.Status(), Support.RecipeKit.Kept());
 
     private sealed class Handler(HttpStatusCode status) : HttpMessageHandler
     {

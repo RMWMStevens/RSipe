@@ -1,6 +1,6 @@
 # Download size
 
-Source: the feature "Small size cuts". Date: 2026-12-24. Only Roel's decisions are here. Earlier records on the download budget are on [Start speed and the start animation](20261207-start-speed.md).
+Source: the features "Small size cuts" and "Fetch client and SIMD". Date: 2026-12-24. Only Roel's decisions are here. Earlier records on the download budget are on [Start speed and the start animation](20261207-start-speed.md).
 
 ## 1. What else is cut from the first download?
 
@@ -27,3 +27,18 @@ Source: the feature "Small size cuts". Date: 2026-12-24. Only Roel's decisions a
 **Why:** the cuts make room again. **Undo:** one number, its test and the docs.
 
 **Replaces** [record 22 of Start speed](20261207-start-speed.md#22-may-the-download-budget-stay-up-until-the-size-investigation-has-run).
+
+**Replaced by** [record 3](#3-do-our-own-fetch-client-and-simd-off-go-in-too) (2026-12-24), in part: the number is 3010 KiB.
+
+## 3. Do our own fetch client and SIMD off go in too?
+
+**Decision:** both, in a PR of their own after the small cuts (Roel, 2026-12-24, from a note line). The budget comes down with them, to 3010 KiB by the rule of record 2.
+
+**Alternatives**
+- **Both (chosen):** 166.6 KiB less, no feature lost; our own code is in the path of every call.
+- Only the small cuts: no new code there, 166.6 KiB more to load.
+- A shorter list of code compiled ahead of time, or none: 101 to 745 KiB less, but a slower start or a later list.
+
+**Why:** room for new features without a slower start. **Undo:** SIMD is one setting; the client can go back in one PR, no data involved.
+
+**Replaces** [record 2](#2-how-far-does-the-download-budget-come-down), in part.

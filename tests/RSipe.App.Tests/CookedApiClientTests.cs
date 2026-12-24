@@ -15,7 +15,7 @@ public sealed class CookedApiClientTests
     public async Task UndoAsync_RaisesUndoneOnlyWhenTheRowsAreGone(HttpStatusCode status, ApiOutcome expected, int raised)
     {
         // Undo reads no "Who's eating" pick, so the eating calls are not needed.
-        var api = new CookedApi(new HttpClient(new FixedHandler(status)) { BaseAddress = new Uri("http://localhost") }, NullLogger<CookedApi>.Instance, null!, Support.RecipeKit.Status());
+        var api = new CookedApi(Support.FakeFetch.Client(new FixedHandler(status)), NullLogger<CookedApi>.Instance, null!, Support.RecipeKit.Status());
         var count = 0;
         api.Undone += () => count++;
 

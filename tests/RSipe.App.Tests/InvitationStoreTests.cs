@@ -29,7 +29,7 @@ public sealed class InvitationStoreTests
 
     private InvitationStore Store(AccountStore account)
     {
-        var http = new HttpClient(_api) { BaseAddress = new Uri("http://localhost") };
+        var http = FakeFetch.Client(_api);
         return new InvitationStore(account, new GroupApi(http, NullLogger<GroupApi>.Instance, RecipeKit.Status(), RecipeKit.Kept()), _storage);
     }
 

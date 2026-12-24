@@ -1,4 +1,3 @@
-using System.Net.Http.Json;
 using System.Text.Json.Serialization.Metadata;
 using Microsoft.Extensions.Logging;
 using RSipe.Lib;
@@ -11,9 +10,9 @@ namespace RSipe.Client.Services;
 /// <see cref="ApiOutcome.NotFound"/>: no such meal, or a plan the member is not in. A 400 is <see cref="ApiOutcome.Invalid"/>:
 /// a field that breaks a rule, or a recipe that is not published. A 409 is <see cref="ApiOutcome.Conflict"/>: the plan is
 /// full, or (a new meal, with the meal that is there as the value) the recipe is on the plan on that day already. Scoped like
-/// the HttpClient it uses.
+/// the ApiClient it uses.
 /// </summary>
-public sealed class WeekApi(HttpClient http, ILogger<WeekApi> logger, ApiStatus status)
+public sealed class WeekApi(ApiClient http, ILogger<WeekApi> logger, ApiStatus status)
 {
     /// <summary>The meals of a group's plan, or of the member's own with a null <paramref name="groupId"/>, that cover a day from <paramref name="from"/> to <paramref name="to"/>.</summary>
     public Task<ApiResult<WeekMeal[]>> ListAsync(int? groupId, DateOnly from, DateOnly to) =>
@@ -25,12 +24,12 @@ public sealed class WeekApi(HttpClient http, ILogger<WeekApi> logger, ApiStatus 
     /// </summary>
     public Task<ApiResult<WeekMeal>> CreateAsync(WeekMealRequest request) =>
         SendAsync(
-            () => http.PostAsync(WeekPaths.Meals, JsonContent.Create(request, RSipeJsonContext.Default.WeekMealRequest)),
+            () => http.PostAsync(WeekPaths.Meals, request, RSipeJsonContext.Default.WeekMealRequest),
             RSipeJsonContext.Default.WeekMeal,
-            ReadPlannedAsync);
+            ReadPlanned);
 
     public Task<ApiResult<WeekMeal>> UpdateAsync(int id, WeekMealRequest request) =>
-        SendAsync(() => http.PutAsync(WeekPaths.Meal(id), JsonContent.Create(request, RSipeJsonContext.Default.WeekMealRequest)), RSipeJsonContext.Default.WeekMeal);
+        SendAsync(() => http.PutAsync(WeekPaths.Meal(id), request, RSipeJsonContext.Default.WeekMealRequest), RSipeJsonContext.Default.WeekMeal);
 
     public Task<ApiResult<bool>> DeleteAsync(int id) => SendAsync<bool>(() => http.DeleteAsync(WeekPaths.Meal(id)), null);
 
@@ -58,24 +57,24 @@ public sealed class WeekApi(HttpClient http, ILogger<WeekApi> logger, ApiStatus 
         SendAsync(() => http.GetAsync(WeekPaths.ShoppingDaysOf(groupId)), RSipeJsonContext.Default.WeekShoppingDays);
 
     public Task<ApiResult<bool>> SetShoppingDaysAsync(WeekShoppingDays days) =>
-        SendAsync<bool>(() => http.PutAsync(WeekPaths.ShoppingDays, JsonContent.Create(days, RSipeJsonContext.Default.WeekShoppingDays)), null);
+        SendAsync<bool>(() => http.PutAsync(WeekPaths.ShoppingDays, days, RSipeJsonContext.Default.WeekShoppingDays), null);
 
     // The meal of a "planned already" 409 is JSON; the full plan's 409 is a problem body (application/problem+json).
-    private static async Task<ApiResult<WeekMeal>> ReadPlannedAsync(HttpResponseMessage response)
+    private static ApiResult<WeekMeal> ReadPlanned(ApiAnswer answer)
     {
-        if (response.Content.Headers.ContentType?.MediaType != "application/json")
+        if (answer.MediaType != "application/json")
         {
             return new(ApiOutcome.Conflict, default, []);
         }
 
         // A body that does not read throws a JsonException, which ApiCall.SendAsync logs and turns into Failed.
-        return new(ApiOutcome.Conflict, await response.Content.ReadFromJsonAsync(RSipeJsonContext.Default.WeekMeal), []);
+        return new(ApiOutcome.Conflict, answer.Read(RSipeJsonContext.Default.WeekMeal), []);
     }
 
     // typeInfo null: the answer has no body that matters, and Ok carries true.
     private Task<ApiResult<T>> SendAsync<T>(
-        Func<Task<HttpResponseMessage>> send,
+        Func<Task<ApiAnswer>> send,
         JsonTypeInfo<T>? typeInfo,
-        Func<HttpResponseMessage, Task<ApiResult<T>>>? readConflict = null) =>
-        ApiCall.SendAsync(send, typeInfo, _ => Task.FromResult(new ApiResult<T>(ApiOutcome.Invalid, default, [])), logger, status, readConflict);
+        Func<ApiAnswer, ApiResult<T>>? readConflict = null) =>
+        ApiCall.SendAsync(send, typeInfo, _ => new ApiResult<T>(ApiOutcome.Invalid, default, []), logger, status, readConflict);
 }

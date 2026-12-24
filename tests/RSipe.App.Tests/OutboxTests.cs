@@ -566,7 +566,7 @@ public sealed class OutboxTests
         var kept = RecipeKit.Kept();
         kept.Keep([new GramsPerCup(1, 200)]);
         var server = new OutboxKit.FakeServer { ReadStatus = HttpStatusCode.InternalServerError };
-        var http = new HttpClient(server) { BaseAddress = new Uri("http://localhost") };
+        var http = FakeFetch.Client(server);
         var api = new ImportApi(http, NullLogger<ImportApi>.Instance, new OutboxKit.FakeStatus(), kept);
 
         var result = await api.GramsPerCupAsync();
