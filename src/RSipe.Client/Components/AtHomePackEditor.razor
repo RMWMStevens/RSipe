@@ -3,7 +3,8 @@
 @* The pack size and freezer tick of one At home item: an amount (empty for no amount), its unit, and the tick. *@
 
 <span class="at-home-pack">
-    <input type="number" min="1" class="input" aria-label="@Words["PackLabel"]" value="@Amount" @onchange="OnAmount" />
+    @* A text field: a number field reports what it cannot read as empty, which would mean no amount. *@
+    <input type="text" inputmode="numeric" autocomplete="off" class="input" aria-label="@Words["PackLabel"]" value="@Amount" @onchange="OnAmount" />
     <select class="input" aria-label="@Words["UnitLabel"]" value="@PackUnit" @onchange="OnUnit">
         <option value="@Unit.Gram">@Words["UnitGram"]</option>
         <option value="@Unit.Millilitre">@Words["UnitMillilitre"]</option>

@@ -289,6 +289,20 @@ public sealed class AtHomeApiTests : IAsyncLifetime
         Assert.Equal(HttpStatusCode.BadRequest, refused.StatusCode);
         Assert.Equal(HttpStatusCode.Created, byTheAuthor.StatusCode);
         Assert.Equal(HttpStatusCode.OK, onTheList.StatusCode);
+
+        // Mia's cross takes the row that showed it to her: her Undo still puts it back.
+        var item = (await onTheList.Content.ReadFromJsonAsync(RSipeJsonContext.Default.AtHomeItem, Token))!;
+        var removed = await _mia.DeleteAsync(AtHomePaths.Of(AtHomePaths.Item(item.Id), _group), Token);
+        var undone = await AddAsync(_mia, _group, request);
+
+        Assert.Equal(HttpStatusCode.NoContent, removed.StatusCode);
+        Assert.Equal(HttpStatusCode.Created, undone.StatusCode);
+
+        // The same after a step takes off the last pack.
+        var again = (await undone.Content.ReadFromJsonAsync(RSipeJsonContext.Default.AtHomeItem, Token))!;
+        await StepAsync(_mia, _group, again.Id, -1);
+
+        Assert.Equal(HttpStatusCode.Created, (await AddAsync(_mia, _group, request)).StatusCode);
     }
 
     // The admin's replace can add counts past the maximum: such a row can still go down.

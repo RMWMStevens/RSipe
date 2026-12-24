@@ -72,6 +72,7 @@ builder.Services.AddScoped<IngredientAdminOrchestrator>();
 builder.Services.AddScoped<WeekOrchestrator>();
 builder.Services.AddSingleton<WeekMealSweepService>();
 builder.Services.AddScoped<AtHomeOrchestrator>();
+builder.Services.AddSingleton<AtHomeRemovals>();
 builder.Services.AddHostedService(services => services.GetRequiredService<WeekMealSweepService>());
 builder.AddRSipeImport();
 builder.AddRSipeProducts();

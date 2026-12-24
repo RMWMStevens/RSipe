@@ -44,7 +44,7 @@ flowchart LR
 
 **Shopping list.** `ShoppingList.Remove` returns what it took: the pick, its place and, after the last recipe, the moved staples. `Restore` puts them back. It does nothing when the recipe was added again meanwhile, and nothing when the list holds 20 recipes by then ([record 2](../decisions/20261222-short-messages.md#2-does-a-message-offer-undo-after-a-removal)). `ShoppingStore.Restored` makes an open list page show the recipe.
 
-**At home.** Undo adds the item back through `AtHomeApi.AddAsync` with the count it had, so a cross on "3 × 250 g" puts 3 packs back, and a − on the last pack puts 1 back. When the call fails, the page shows "That did not save."
+**At home.** `AtHomeApi.RestoreAsync` adds the item back with what was taken: a cross on "3 × 250 g" puts 3 packs back, and a − on the last pack puts 1 back. One add holds at most 99 packs; a row that held more comes back with 99 and the message "At most 99 packs.". `AtHomeApi.Restored` makes an open At home, week or shopping page read the list again. When the call fails, the message says "That did not save."
 
 **Ratings.** Undo saves the removed stars again ([Ratings](ratings.md#what-the-user-sees)). When the call fails, the message says "Your rating was not put back." with "Try again".
 

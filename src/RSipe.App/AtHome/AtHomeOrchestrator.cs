@@ -15,7 +15,7 @@ namespace RSipe.App.AtHome;
 /// <see cref="AtHomeOutcome.NotFound"/>, as for a group. Any accepted member may change the group's list.
 /// A log line names ids only, never what someone has at home. See docs/features/at-home.md.
 /// </summary>
-public sealed class AtHomeOrchestrator(RSipeDbContext database, TimeProvider clock, ILogger<AtHomeOrchestrator> logger)
+public sealed class AtHomeOrchestrator(RSipeDbContext database, TimeProvider clock, AtHomeRemovals removals, ILogger<AtHomeOrchestrator> logger)
 {
     /// <summary>
     /// The list the caller gets: the supplied group's when they accepted it, else their default group's, else
@@ -62,10 +62,12 @@ public sealed class AtHomeOrchestrator(RSipeDbContext database, TimeProvider clo
         var name = ingredientId is null ? GroupRules.Clean(request.Name) : null;
         var inFreezer = ingredientId is not null && request.InFreezer;
         var list = ListOf(me, group);
-        // The answer holds the ingredient's names, so the caller must see it, or the list must hold it already.
+        // The answer holds the ingredient's names, so the caller must see it, or the list must hold it already, or
+        // have held it just now: an Undo after the cross.
         if (ingredientId is { } id
             && !await RecipeOrchestrator.VisibleIngredients(database, me).AnyAsync(ingredient => ingredient.Id == id, cancellationToken)
-            && !await list.AnyAsync(row => row.IngredientId == id, cancellationToken))
+            && !await list.AnyAsync(row => row.IngredientId == id, cancellationToken)
+            && !(removals.Holds(group, me, id) && await database.Ingredients.AnyAsync(ingredient => ingredient.Id == id, cancellationToken)))
         {
             return AtHomeResult.Invalid(new RuleError("ingredientId", RecipeRule.UnknownValue));
         }
@@ -162,7 +164,7 @@ public sealed class AtHomeOrchestrator(RSipeDbContext database, TimeProvider clo
             return await ReadBackAsync(owned, cancellationToken);
         }
 
-        if (request.Delta < 0 && await owned.Where(row => row.Count == 1).ExecuteDeleteAsync(cancellationToken) == 1)
+        if (request.Delta < 0 && await TakeOffAsync(owned.Where(row => row.Count == 1), me, group, cancellationToken))
         {
             logger.LogInformation("At home item {ItemId} taken off by a step of user {UserId}", id, me);
             return new AtHomeResult(AtHomeOutcome.Ok);
@@ -257,8 +259,7 @@ public sealed class AtHomeOrchestrator(RSipeDbContext database, TimeProvider clo
             return AtHomeOutcome.NotFound;
         }
 
-        var removed = await ListOf(me, group).Where(row => row.Id == id).ExecuteDeleteAsync(cancellationToken);
-        if (removed == 0)
+        if (!await TakeOffAsync(ListOf(me, group).Where(row => row.Id == id), me, group, cancellationToken))
         {
             return AtHomeOutcome.NotFound;
         }
@@ -283,6 +284,23 @@ public sealed class AtHomeOrchestrator(RSipeDbContext database, TimeProvider clo
         return own is { } defaultGroup && await GroupOrchestrator.IsMemberAsync(database, defaultGroup, me, cancellationToken)
             ? (true, defaultGroup)
             : (true, null);
+    }
+
+    // Takes the one row off its list and records its ingredient for the Undo. False when it was gone.
+    private async Task<bool> TakeOffAsync(IQueryable<AtHomeRow> row, int me, int? group, CancellationToken cancellationToken)
+    {
+        var ingredient = await row.Select(taken => taken.IngredientId).FirstOrDefaultAsync(cancellationToken);
+        if (await row.ExecuteDeleteAsync(cancellationToken) != 1)
+        {
+            return false;
+        }
+
+        if (ingredient is { } id)
+        {
+            removals.Add(group, me, id);
+        }
+
+        return true;
     }
 
     // The rows of one list: a group's, or the member's own with a null group.

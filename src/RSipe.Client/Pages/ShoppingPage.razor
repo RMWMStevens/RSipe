@@ -276,6 +276,7 @@ else
         Swaps.Changed += OnRulesChanged;
         Outbox.Created += OnCreated;
         Shopping.Restored += OnRestored;
+        AtHome.Restored += OnAtHomeRestored;
     }
 
     public void Dispose()
@@ -285,7 +286,11 @@ else
         Swaps.Changed -= OnRulesChanged;
         Outbox.Created -= OnCreated;
         Shopping.Restored -= OnRestored;
+        AtHome.Restored -= OnAtHomeRestored;
     }
+
+    // The At home page's Undo can run after the member came here: the list takes the item off again.
+    private void OnAtHomeRestored() => _ = InvokeAsync(SettleAtHomeAsync);
 
     private void OnAccountChanged() => InvokeAsync(StateHasChanged);
 

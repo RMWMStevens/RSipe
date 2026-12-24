@@ -271,7 +271,7 @@ button.at-home-name {
     width: auto;
 }
 
-.at-home-pack input[type="number"] {
+.at-home-pack input[inputmode="numeric"] {
     width: 6rem;
 }
 

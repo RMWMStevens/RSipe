@@ -112,6 +112,22 @@ public sealed class AtHomeMarkupTests
         Assert.Contains("_focusFewer = next.Id", page, StringComparison.Ordinal);
     }
 
+    [Theory]
+    [InlineData("Pages/AtHomePage.razor")]
+    [InlineData("Pages/WeekPage.razor")]
+    [InlineData("Pages/ShoppingPage.razor")]
+    public void Page_ReadsTheListAgainAfterAnUndo(string relative)
+    {
+        var page = Read(relative);
+
+        Assert.Contains("AtHome.Restored += ", page, StringComparison.Ordinal);
+        Assert.Contains("AtHome.Restored -= ", page, StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public void AtHomePage_UndoOfTheLastPackPutsOneBack() =>
+        Assert.Contains("TakeOff(item with { Count = 1 }", Read("Pages/AtHomePage.razor"), StringComparison.Ordinal);
+
     [Fact]
     public void AtHomeApi_KeepsAnAnswerOnlyWhenTheGenerationHasNotMoved()
     {

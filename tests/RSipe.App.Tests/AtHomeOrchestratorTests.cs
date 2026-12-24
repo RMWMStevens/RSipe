@@ -126,7 +126,7 @@ public sealed class AtHomeOrchestratorTests : IAsyncLifetime
     private RSipeDbContext NewContext(params IInterceptor[] interceptors) => _app.NewContext(interceptors);
 
     private AtHomeOrchestrator Orchestrator(RSipeDbContext database) =>
-        new(database, TimeProvider.System, NullLogger<AtHomeOrchestrator>.Instance);
+        new(database, TimeProvider.System, new AtHomeRemovals(TimeProvider.System), NullLogger<AtHomeOrchestrator>.Instance);
 
     private Task<AtHomeResult> AddAsync(RSipeDbContext database, int count) =>
         Orchestrator(database)
