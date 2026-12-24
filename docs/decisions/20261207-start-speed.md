@@ -285,3 +285,17 @@ Source: project notes and the features "Small whole-app fixes", "Seen nearby: CI
 **Why:** the growth is a feature Roel asked for. The budget still fails the build above 3200 KiB. **Undo:** one number, its test and the docs.
 
 **Replaces** [record 21](#21-may-the-download-budget-go-up-for-the-offers-page).
+
+**Replaced by** [record 23](#23-may-the-download-budget-go-up-for-the-at-home-list) (2026-12-24): 3210 KiB.
+
+## 23. May the download budget go up for the At home list?
+
+**Decision:** yes, to 3210 KiB, still temporary (Claude's pick on 2026-12-24 under Roel's rule not to ask about the size budget). CI measured 3201.0 KiB (run 51668038287).
+
+**Alternatives**
+- **3210 KiB (chosen):** 9 KiB of room.
+- Cut client code now: that waits for the size investigation.
+
+**Why:** the growth is a feature Roel asked for. **Undo:** one number, its test and the docs.
+
+**Replaces** [record 22](#22-may-the-download-budget-stay-up-until-the-size-investigation-has-run).
