@@ -51,6 +51,18 @@ test('fails when a screen stylesheet link written differently stays linked after
     assert.throws(() => joinStylesheets(html, () => 'A\n'), /still links a screen stylesheet the join did not take:.*css\/b\.css/);
 });
 
+test('fails when a screen stylesheet link carries a media attribute that is not print', () => {
+    // Only media="print" is exempt; media="screen" stays linked after the join and would win
+    // over the joined file in the cascade.
+    const html = head(screen('app.css') + '    <link rel="stylesheet" href="css/b.css" media="screen">\n' + screen('c.css') + print);
+    assert.throws(() => joinStylesheets(html, () => 'A\n'), /still links a screen stylesheet the join did not take:.*css\/b\.css/);
+});
+
+test('fails when a screen stylesheet link uses unquoted attributes', () => {
+    const html = head(screen('app.css') + '    <link rel=stylesheet href=css/b.css>\n' + screen('c.css') + print);
+    assert.throws(() => joinStylesheets(html, () => 'A\n'), /still links a screen stylesheet the join did not take:.*css\/b\.css/);
+});
+
 test('the command line writes the joined file and index.html, and removes the joined-away files', () => {
     const folder = fs.mkdtempSync(path.join(os.tmpdir(), 'join-stylesheets-test-'));
     try {

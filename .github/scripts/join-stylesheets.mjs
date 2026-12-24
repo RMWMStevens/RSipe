@@ -33,13 +33,15 @@ export function joinStylesheets(html, read) {
     // Keep the first link (the joined file takes its address), drop the rest.
     let first = true;
     const joinedHtml = html.replace(LINK, link => (first ? ((first = false), link) : ''));
-    // A screen stylesheet link written slightly differently (an extra attribute, other spacing)
-    // stays linked after the join and changes the cascade order: fail instead of shipping that.
+    // A screen stylesheet link written slightly differently (an extra attribute, other spacing,
+    // unquoted values) stays linked after the join and changes the cascade order: fail instead of
+    // shipping that. Only the print link is exempt; a media attribute with any other value fails.
     const leftover = [...joinedHtml.matchAll(/<link\b[^>]*>/g)]
         .map(match => match[0])
         .filter(tag => {
-            if (!/rel=["']stylesheet["']/.test(tag) || /\bmedia\s*=/.test(tag)) return false;
-            return tag.match(/href=["']([^"']+)["']/)?.[1] !== JOINED;
+            if (!/\brel\s*=\s*["']?stylesheet["']?[\s/>]/.test(tag)) return false;
+            if (/media\s*=\s*["']print["']/.test(tag)) return false;
+            return tag.match(/\bhref\s*=\s*["']?([^"'\s>]+)["']?/)?.[1] !== JOINED;
         });
     if (leftover.length > 0) {
         throw new Error(`index.html still links a screen stylesheet the join did not take: ${leftover.join('; ')}`);
