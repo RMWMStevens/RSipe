@@ -76,4 +76,11 @@ public sealed class WeekPageMarkupTests
         Assert.Contains("_offersEndOn = null;", loadMeals, StringComparison.Ordinal);
         Assert.DoesNotContain("_offersEndOn = null;", readMeals, StringComparison.Ordinal);
     }
+
+    // A quiet re-read past midnight keeps the old end date until the new answer: no line while that date is before today.
+    [Fact]
+    public void OfferLine_EndDateBeforeToday_NoLine()
+    {
+        Assert.Contains("endsOn < _today", Page, StringComparison.Ordinal);
+    }
 }

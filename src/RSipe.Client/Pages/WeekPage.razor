@@ -391,10 +391,11 @@ else
     }
 
     // The offer line's text, worked out at each render from the shopping days and today, so a toggle of the days
-    // updates it at once. Null on another week or without an end date: there is no line then.
+    // updates it at once. Null on another week, without an end date, or with an end date before today: there is no
+    // line then. A quiet re-read past midnight keeps the old end date until the new answer arrives.
     private string? OfferLineText()
     {
-        if (_shift != 0 || _offersEndOn is not { } endsOn)
+        if (_shift != 0 || _offersEndOn is not { } endsOn || endsOn < _today)
             return null;
 
         var firstShop = WeekOfferLine.FirstShoppingDay(Shopped, _today);
