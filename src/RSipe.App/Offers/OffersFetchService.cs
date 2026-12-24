@@ -153,9 +153,9 @@ public sealed class OffersFetchService(
     }
 
     // All pages of one chain, or null when the chain keeps its older offers: a page that fails, a filter the source
-    // ignored, a row of another chain, or a row count that differs from the answer's total. The total says how many
-    // pages there are, so a short page in the middle is not the end, and a source that ignores the page number
-    // stops after the pages the total names.
+    // ignored, a row of another chain, a row count that differs from the answer's total, or an answer that names no
+    // offers. The total says how many pages there are, so a short page in the middle is not the end, and a source
+    // that ignores the page number stops after the pages the total names.
     private async Task<List<OfferProductRow>?> FetchChainAsync(string key, CancellationToken cancellationToken)
     {
         var first = await GetPageAsync(key, 1, cancellationToken);
