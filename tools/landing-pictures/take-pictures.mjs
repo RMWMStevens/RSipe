@@ -230,8 +230,8 @@ async function take(language) {
 // --- The run: a new database in a temp folder, the app on a free port, then the pictures. ---
 
 const scratch = fs.mkdtempSync(path.join(os.tmpdir(), 'rsipe-pictures-'));
-// The photo folder follows the database file, so both live in the temp folder and go with it.
-const env = { ...process.env, ConnectionStrings__RSipe: `Data Source=${path.join(scratch, 'rsipe.db')}`, ASPNETCORE_ENVIRONMENT: 'Development' };
+// The database and the offers folder live in the temp folder, so both go with it.
+const env = { ...process.env, ConnectionStrings__RSipe: `Data Source=${path.join(scratch, 'rsipe.db')}`, Offers__Folder: path.join(scratch, 'offers'), ASPNETCORE_ENVIRONMENT: 'Development' };
 
 function run(command, args) {
     const result = spawnSync(command, args, { cwd: repo, env, stdio: 'inherit' });
