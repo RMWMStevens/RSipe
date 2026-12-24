@@ -8,9 +8,10 @@ namespace RSipe.App.Offers;
 
 /// <summary>
 /// The matched offers of every chain, in memory and in one JSON file beside the database, so a restart or a deploy
-/// shows them at once without a new fetch. Nothing goes in the database or the backup. A chain is replaced as a
-/// whole: a fetch that fails halfway leaves the chain's older offers in place. The file is written to a temporary
-/// name and moved into place, so a reader never sees half a file.
+/// shows them at once without a new fetch. The offers stay out of the database and the backup: only the euros off
+/// per cooked meal are kept there. A chain is replaced as a whole: a fetch that fails halfway leaves the chain's
+/// older offers in place. The file is written to a temporary name and moved into place, so a reader never sees half
+/// a file.
 /// </summary>
 public sealed class OfferSnapshot
 {
