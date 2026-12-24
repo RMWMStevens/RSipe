@@ -28,6 +28,17 @@ public sealed class WeekPageMarkupTests
     }
 
     [Fact]
+    public void OfferLine_HasNoPriceAndNoProduct()
+    {
+        var start = Page.IndexOf("class=\"notice offer-week\"", StringComparison.Ordinal);
+        var end = Page.IndexOf("</div>", start, StringComparison.Ordinal);
+        var block = Page.Substring(start, end - start);
+        Assert.DoesNotContain("€", block, StringComparison.Ordinal);
+        Assert.DoesNotContain("Price", block, StringComparison.Ordinal);
+        Assert.DoesNotContain("Product", block, StringComparison.Ordinal);
+    }
+
+    [Fact]
     public void OfferLine_OnlyOnTheWeekThatHoldsToday()
     {
         Assert.Contains("if (_shift == 0)", Page, StringComparison.Ordinal);
