@@ -1,8 +1,8 @@
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Logging;
-using RSipe.App.Groups;
 using RSipe.App.Hosting;
 using RSipe.App.Recipes;
+using RSipe.App.Week;
 using RSipe.DAL;
 using RSipe.Lib.Groups;
 using RSipe.Lib.Offers;
@@ -23,6 +23,7 @@ public sealed class OffersOrchestrator(
     OfferSnapshot snapshot,
     LogoFiles logos,
     RecipeOrchestrator recipes,
+    WeekOrchestrator week,
     TimeProvider clock,
     ILogger<OffersOrchestrator> logger)
 {
@@ -89,13 +90,16 @@ public sealed class OffersOrchestrator(
         new(await PickedAsync(me, cancellationToken));
 
     /// <summary>
-    /// The week plan's offer line: the first day one of the plan's offers ends.
-    /// The meals are those of the plan that cover a day from today (Amsterdam) to 6 days on. Null for a group the
-    /// caller is not in: the endpoint answers 404, as the week plan's own calls do.
+    /// The week plan's offer line: the first day one of the plan's offers ends. The meals are those of the plan that
+    /// cover a day from today (Amsterdam) to 6 days on and are cooked from today on: an earlier meal's ingredients are
+    /// already bought, as the page's own shopping logic leaves it out too. A recipe that is a draft again counts no
+    /// more. Null for a group the caller is not in: the endpoint answers 404, as the week plan's own calls do.
     /// </summary>
     public async Task<WeekOfferLineResponse?> WeekLineAsync(int me, int? groupId, CancellationToken cancellationToken)
     {
-        if (groupId is { } group && !await GroupOrchestrator.IsMemberAsync(database, group, me, cancellationToken))
+        var today = AmsterdamTime.Today(clock);
+        var meals = await week.ListAsync(me, groupId, today, today.AddDays(WeekRules.DaysMax - 1), cancellationToken);
+        if (meals is null)
         {
             return null;
         }
@@ -106,27 +110,17 @@ public sealed class OffersOrchestrator(
             return new WeekOfferLineResponse(null);
         }
 
-        var today = AmsterdamTime.Today(clock);
-        var from = today;
-        var to = today.AddDays(WeekRules.DaysMax - 1);
-        // A meal that started up to DaysMax - 1 days before today can still cover one of the days.
-        var earliest = from.AddDays(1 - WeekRules.DaysMax);
-        var meals = await database.PlannedMeals.AsNoTracking()
-            .Where(meal => groupId == null ? meal.OwnerId == me : meal.GroupId == groupId)
-            .Where(meal => meal.Day >= earliest && meal.Day <= to)
-            .Select(meal => new { meal.RecipeId, meal.Day, meal.Days })
+        var recipeIds = meals.Where(meal => meal.Day >= today).Select(meal => meal.RecipeId).Distinct().ToArray();
+        var published = await database.Recipes.AsNoTracking()
+            .Where(recipe => recipeIds.Contains(recipe.Id) && recipe.PublishedAt != null)
+            .Select(recipe => recipe.Id)
             .ToArrayAsync(cancellationToken);
-        var recipeIds = meals
-            .Where(meal => meal.Day.AddDays(meal.Days - 1) >= from)
-            .Select(meal => meal.RecipeId)
-            .Distinct()
-            .ToArray();
-        if (recipeIds.Length == 0)
+        if (published.Length == 0)
         {
             return new WeekOfferLineResponse(null);
         }
 
-        var choices = await ChoicesAsync(recipeIds, picked, cancellationToken);
+        var choices = await ChoicesAsync(published, picked, cancellationToken);
         DateOnly? endsOn = null;
         foreach (var perIngredient in choices.Values)
         {

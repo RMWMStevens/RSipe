@@ -251,17 +251,18 @@ public sealed class OffersApiTests : IAsyncLifetime
     }
 
     [Fact]
-    public async Task WeekLine_AMealCookedEarlierThatCoversToday_Counts()
+    public async Task WeekLine_AMealCookedEarlierThatCoversToday_DoesNotCount()
     {
         var pasta = await CreateRecipeAsync("Courgette pasta", published: true, ("courgette", 300m, Unit.Gram));
-        // Cooked 3 days before today, covering 5 days: today is day 4 of the meal.
+        // Cooked 3 days before today, covering 5 days: today is day 4 of the meal. Its ingredients are already
+        // bought, as the page's own shopping logic leaves the meal out too.
         await WeekKit.AddAsync(_mia, WeekKit.Request(null, pasta.Id, WeekKit.Today.AddDays(-3), days: 5));
         await FetchOffersAsync(FakeOfferSource.Row("jumbo", "Courgette"));
         await PutPickAsync(StoreChains.Jumbo);
 
         var line = await ReadWeekLineAsync();
 
-        Assert.Equal(new DateOnly(2026, 12, 14), line.EndsOn);
+        Assert.Null(line.EndsOn);
     }
 
     [Fact]
@@ -272,6 +273,22 @@ public sealed class OffersApiTests : IAsyncLifetime
         await WeekKit.AddAsync(_mia, WeekKit.Request(null, pasta.Id, WeekKit.Today.AddDays(-7), days: 3));
         await FetchOffersAsync(FakeOfferSource.Row("jumbo", "Courgette"));
         await PutPickAsync(StoreChains.Jumbo);
+
+        var line = await ReadWeekLineAsync();
+
+        Assert.Null(line.EndsOn);
+    }
+
+    [Fact]
+    public async Task WeekLine_ARecipeThatWentBackToDraft_DoesNotCount()
+    {
+        var pasta = await CreateRecipeAsync("Courgette pasta", published: true, ("courgette", 300m, Unit.Gram));
+        await WeekKit.AddAsync(_mia, WeekKit.Request(null, pasta.Id));
+        await FetchOffersAsync(FakeOfferSource.Row("jumbo", "Courgette"));
+        await PutPickAsync(StoreChains.Jumbo);
+        // No route takes a published recipe back to draft; the database does, as FreezerReminderTests does.
+        await _app.WithDatabaseAsync(database => database.Recipes
+            .ExecuteUpdateAsync(set => set.SetProperty(recipe => recipe.PublishedAt, (DateTime?)null), Token));
 
         var line = await ReadWeekLineAsync();
 
