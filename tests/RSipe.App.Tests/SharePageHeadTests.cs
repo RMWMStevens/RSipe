@@ -15,7 +15,7 @@ public sealed class SharePageHeadTests : SharePageBase
         Assert.Equal("Sweet and spicy chicken with a quick peanut sauce.", ShareKit.Meta(html, "description"));
         Assert.Equal("Chicken satay with rice", ShareKit.Meta(html, "og:title"));
         Assert.Equal("Sweet and spicy chicken with a quick peanut sauce.", ShareKit.Meta(html, "og:description"));
-        Assert.Equal("http://localhost/app/icons/rsipe-logo-512.png", ShareKit.Meta(html, "og:image"));
+        Assert.Equal("http://localhost/img/rsipe-logo-512.png", ShareKit.Meta(html, "og:image"));
         Assert.Equal(_link.Url, ShareKit.Meta(html, "og:url"));
         Assert.Equal("article", ShareKit.Meta(html, "og:type"));
         Assert.Equal("RSipe", ShareKit.Meta(html, "og:site_name"));

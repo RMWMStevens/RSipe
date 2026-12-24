@@ -256,10 +256,12 @@ jobs:
         if: env.LIGHT_RUN != 'true'
         run: bash .github/scripts/check-download-size.sh out
 
-      # The strip hook uses internal names of the SDK: an SDK update could switch it off unseen.
+      # The strip hooks use internal names of the SDK: an SDK update could switch one off unseen.
+      # _framework is skipped, except the published dotnet.native.*.js, which the publish strips
+      # itself (RSipe.Client.csproj, StripNativeScriptAtPublish).
       - name: Check the publish holds no comments
         if: env.LIGHT_RUN != 'true'
-        run: node .github/scripts/strip-comments.mjs --check out/wwwroot/app _framework
+        run: node .github/scripts/strip-comments.mjs --check out/wwwroot/app _framework dotnet.native.
 
       # Framework-dependent, as the app. The bundle runs the app's startup, which stops without a
       # connection string. rsipe-com-migrate.service sets the real one on the server. --no-build:

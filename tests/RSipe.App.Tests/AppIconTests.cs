@@ -17,14 +17,16 @@ public sealed partial class AppIconTests(AppFactory factory) : IClassFixture<App
     public async Task Manifest_ListsPngsOfTheSizeItSays_AndOneMaskable()
     {
         var client = factory.CreateClient();
-        using var manifest = JsonDocument.Parse(await client.GetStringAsync(new Uri("/app/manifest.webmanifest", UriKind.Relative), Token));
+        // Each src resolves against the manifest's own address: a relative one under /app/, an absolute one as it is.
+        var manifestAddress = new Uri(factory.Server.BaseAddress, "/app/manifest.webmanifest");
+        using var manifest = JsonDocument.Parse(await client.GetStringAsync(manifestAddress, Token));
         var icons = manifest.RootElement.GetProperty("icons").EnumerateArray().ToList();
 
         Assert.NotEmpty(icons);
         foreach (var icon in icons)
         {
             var source = icon.GetProperty("src").GetString()!;
-            var (width, height) = await PngSizeAsync(client, new Uri($"/app/{source}", UriKind.Relative));
+            var (width, height) = await PngSizeAsync(client, new Uri(manifestAddress, source));
 
             Assert.Equal($"{width}x{height}", icon.GetProperty("sizes").GetString());
             Assert.Equal("image/png", icon.GetProperty("type").GetString());
@@ -67,6 +69,6 @@ public sealed partial class AppIconTests(AppFactory factory) : IClassFixture<App
         return (BinaryPrimitives.ReadInt32BigEndian(bytes.AsSpan(16)), BinaryPrimitives.ReadInt32BigEndian(bytes.AsSpan(20)));
     }
 
-    [GeneratedRegex(@"(?:src|href)=""(?<url>[^""]*icons/rsipe-[^""]*\.png)""")]
+    [GeneratedRegex(@"(?:src|href)=""(?<url>[^""]*(?:icons|img)/rsipe-[^""]*\.png)""")]
     private static partial Regex IconLink();
 }

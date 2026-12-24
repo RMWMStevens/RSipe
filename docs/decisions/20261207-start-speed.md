@@ -184,6 +184,8 @@ Source: project notes and the features "Small whole-app fixes", "Seen nearby: CI
 
 **Why:** CI on `main` measured 3051.0 KiB against the 3050 KiB budget, so the deploy was skipped; a local publish counts about 5 KiB less than CI, so the branch had passed locally. **Undo:** the mode attributes in `RSipeJsonContext.cs`.
 
+**Replaced by** [record 1 of Download size](20261224-download-size.md#1-what-else-is-cut-from-the-first-download) (2026-12-24), in part: no type keeps `Default`.
+
 ## 15. How do the client's CSS and JS ship without their comments?
 
 **Decision:** strip the comments at publish with a small Node script, hooked into the client's build (Roel, 2026-12-21, from his note).
@@ -194,6 +196,8 @@ Source: project notes and the features "Small whole-app fixes", "Seen nearby: CI
 - Raise the budget: rejected, the budget should keep failing on growth ([record 12](#12-may-the-download-budget-go-up-for-the-nutrition-block)).
 
 **Why:** the first download sat at the 3050 KiB budget edge and the offline and top-bar work add more. **Undo:** remove the target from `RSipe.Client.csproj`; nothing stored changes.
+
+**Replaced by** [record 1 of Download size](20261224-download-size.md#1-what-else-is-cut-from-the-first-download) (2026-12-24), in part: `dotnet.native.js` loses its comments too.
 
 ## 16. Is the run-to-run drift of the publish size looked into?
 
@@ -285,3 +289,5 @@ Source: project notes and the features "Small whole-app fixes", "Seen nearby: CI
 **Why:** the growth is a feature Roel asked for. The budget still fails the build above 3200 KiB. **Undo:** one number, its test and the docs.
 
 **Replaces** [record 21](#21-may-the-download-budget-go-up-for-the-offers-page).
+
+**Replaced by** [record 2 of Download size](20261224-download-size.md#2-how-far-does-the-download-budget-come-down) (2026-12-24): 3160 KiB.
