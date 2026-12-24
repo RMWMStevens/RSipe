@@ -72,10 +72,10 @@ else
     }
     else
     {
-        @if (_offerLine is not null)
+        @if (OfferLineText() is { } offerLine)
         {
             <div class="notice offer-week">
-                <p>@_offerLine</p>
+                <p>@offerLine</p>
                 <a class="offer-source" href="https://www.prijsprofeet.nl" target="_blank" rel="noopener">@OfferText["CreditLink"]<span class="visually-hidden"> @Text["OpensInNewTab"]</span></a>
             </div>
         }
@@ -196,8 +196,8 @@ else
     private Dictionary<int, WeekRecipe> _weekRecipes = [];
     private IReadOnlyList<ThawItem> _thaw = [];
 
-    // The offer line above the days, on the week that holds today only; null when there is no line.
-    private string? _offerLine;
+    // The day the plan's offers end, read on the week that holds today only; null when there is no line.
+    private DateOnly? _offersEndOn;
 
     // The meals cooked from the first day shown, except those whose recipe is known to be unavailable. They run 6 days past the
     // days shown, because a shopping trip can go that far.
@@ -307,7 +307,7 @@ else
     {
         // The day is read again each time, so a page that stays open past midnight moves on.
         _today = BrowserToday.Get();
-        _offerLine = null;
+        _offersEndOn = null;
         var plan = _plan;
         var from = From;
         var choice = _shoppingDays;
@@ -315,6 +315,12 @@ else
         var saving = choice is { Saving: true };
         var reading = Week.ListAsync(plan.GroupId, from, To.AddDays(WeekRules.DaysMax - 1));
         var shopping = Week.ShoppingDaysAsync(plan.GroupId);
+        Task<ApiResult<WeekOfferLineResponse>>? offers = null;
+        if (_shift == 0)
+        {
+            // The line needs only the plan, so its call runs next to these reads and the days draw without waiting for it.
+            offers = Offers.WeekLineAsync(plan.GroupId);
+        }
         await Task.WhenAll(reading, shopping);
         var (meals, days) = (reading.Result, shopping.Result);
         if (meals.Outcome == ApiOutcome.SignedOut || days.Outcome == ApiOutcome.SignedOut)
@@ -355,30 +361,43 @@ else
             _shoppingDays = new ShoppingDaysChoice(plan.GroupId, days.Value.Days, async set => (await Week.SetShoppingDaysAsync(set)).Outcome);
         }
 
-        if (_shift == 0)
-        {
-            await ReadOfferLineAsync(plan.GroupId);
-        }
-
         ClearShopLines();
+        StateHasChanged();
+
+        if (offers is not null)
+        {
+            await ReadOfferLineAsync(plan, from, offers);
+        }
+    }
+
+    // The offer line's end date, on the week that holds today only. A failed call or the feature off shows no line.
+    private async Task ReadOfferLineAsync(WeekPlan plan, DateOnly from, Task<ApiResult<WeekOfferLineResponse>> call)
+    {
+        var result = await call;
+        // The user changed the plan or the days while the call ran: the later read shows.
+        if (plan != _plan || from != From)
+            return;
+
+        _offersEndOn = result is { IsOk: true, Value: { EndsOn: { } endsOn } } ? endsOn : null;
         StateHasChanged();
     }
 
-    // The offer line above the days, on the week that holds today only. A failed call or the feature off shows no line.
-    private async Task ReadOfferLineAsync(int? groupId)
+    // The offer line's text, worked out at each render from the shopping days and today, so a toggle of the days
+    // updates it at once. Null on another week or without an end date: there is no line then.
+    private string? OfferLineText()
     {
-        var result = await Offers.WeekLineAsync(groupId);
-        if (result is { IsOk: true, Value: { Fresh: true, EndsOn: { } endsOn } })
+        if (_shift != 0 || _offersEndOn is not { } endsOn)
+            return null;
+
+        var firstShop = WeekOfferLine.FirstShoppingDay(Shopped, _today);
+        return WeekOfferLine.Case(endsOn, firstShop) switch
         {
-            var firstShop = WeekOfferLine.FirstShoppingDay(Shopped, _today);
-            _offerLine = WeekOfferLine.Case(endsOn, firstShop) switch
-            {
-                WeekOfferLineCase.BestDay => OfferText["WeekLineBestDay", WeekText.ShortDay(firstShop!.Value), WeekText.ShortDay(endsOn)].Value,
-                WeekOfferLineCase.TooLate => OfferText["WeekLineTooLate", WeekText.ShortDay(endsOn), WeekText.ShortDay(firstShop!.Value)].Value,
-                WeekOfferLineCase.NoDays => OfferText["WeekLineNoDays", WeekText.ShortDay(endsOn)].Value,
-                _ => null,
-            };
-        }
+            // Case answers NoDays exactly when firstShop is null, so the other two arms have a day.
+            WeekOfferLineCase.BestDay => OfferText["WeekLineBestDay", WeekText.ShortDay(firstShop!.Value), WeekText.ShortDay(endsOn)].Value,
+            WeekOfferLineCase.TooLate => OfferText["WeekLineTooLate", WeekText.ShortDay(endsOn), WeekText.ShortDay(firstShop!.Value)].Value,
+            WeekOfferLineCase.NoDays => OfferText["WeekLineNoDays", WeekText.ShortDay(endsOn)].Value,
+            _ => throw new InvalidOperationException($"Unknown {nameof(WeekOfferLineCase)}."),
+        };
     }
 
     private void ClearShopLines()
