@@ -37,7 +37,7 @@ Per ingredient, the offer that costs least for the packs the recipe needs counts
 
 ### Freshness (R4)
 
-An offer shows only while its dates include today (Amsterdam) and its chain was fetched less than 24 hours ago (`OfferFreshness`).
+An offer shows only while its dates include today (Amsterdam) and its chain was fetched less than 24 hours ago (`OfferFreshness`). An end date the source marks as its own estimate is left out (`PrijsProfeetSource`), so an offer can show no last day.
 
 ## Data
 
