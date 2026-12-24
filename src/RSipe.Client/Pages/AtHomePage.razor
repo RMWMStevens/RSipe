@@ -253,9 +253,10 @@
 
     private async Task UndoAsync(AtHomeItem item)
     {
+        // The cross took the whole row, a − on the last pack took one: put back what was taken.
         var request = item.Ingredient is { } ingredient
-            ? new AtHomeAddRequest(ingredient.Id, null, item.Pack?.Amount, item.Pack?.Unit, item.InFreezer)
-            : new AtHomeAddRequest(null, item.Name, null, null, false);
+            ? new AtHomeAddRequest(ingredient.Id, null, item.Pack?.Amount, item.Pack?.Unit, item.InFreezer, item.Count)
+            : new AtHomeAddRequest(null, item.Name, null, null, false, item.Count);
         var result = await AtHome.AddAsync(_list!.GroupId, request);
         if (result.IsOk)
         {

@@ -68,6 +68,20 @@ public sealed class AtHomeRulesTests
         Assert.Equal(new RuleError("inFreezer", RecipeRule.UnknownValue), AtHomeRules.Problem(new AtHomeAddRequest(null, "pizza", null, null, true)));
 
     [Theory]
+    [InlineData(0)]
+    [InlineData(-1)]
+    public void Problem_Add_WithACountUnderOne_ReturnsTheError(int count) =>
+        Assert.Equal(new RuleError("count", RecipeRule.OutOfRange), AtHomeRules.Problem(new AtHomeAddRequest(1, null, 250, Unit.Gram, true, count)));
+
+    [Fact]
+    public void Problem_Add_WithACountOverTheMax_ReturnsTheError() =>
+        Assert.Equal(new RuleError("count", RecipeRule.TooMany), AtHomeRules.Problem(new AtHomeAddRequest(1, null, 250, Unit.Gram, true, 100)));
+
+    [Fact]
+    public void Problem_Add_WithACountAtTheMax_ReturnsNull() =>
+        Assert.Null(AtHomeRules.Problem(new AtHomeAddRequest(1, null, 250, Unit.Gram, true, 99)));
+
+    [Theory]
     [InlineData(1)]
     [InlineData(-1)]
     public void Problem_Step_WithOnePack_ReturnsNull(int delta) =>

@@ -188,6 +188,55 @@ public sealed class AtHomeApiTests : IAsyncLifetime
     }
 
     [Fact]
+    public async Task Add_WithACount_AddsThatManyPacks()
+    {
+        var response = await AddAsync(_mia, _group, new AtHomeAddRequest(_salmon, null, 250, Unit.Gram, true, 3));
+        Assert.Equal(HttpStatusCode.Created, response.StatusCode);
+        Assert.Equal(3, (await response.Content.ReadFromJsonAsync(RSipeJsonContext.Default.AtHomeItem, Token))!.Count);
+
+        var merged = await AddAsync(_mia, _group, new AtHomeAddRequest(_salmon, null, 250, Unit.Gram, true, 2));
+        Assert.Equal(HttpStatusCode.OK, merged.StatusCode);
+        Assert.Equal(5, (await merged.Content.ReadFromJsonAsync(RSipeJsonContext.Default.AtHomeItem, Token))!.Count);
+        Assert.Single((await ListAsync(_mia, _group)).Items);
+    }
+
+    [Fact]
+    public async Task Add_WithACountThatWouldPassTheMax_IsRejected()
+    {
+        var item = await AddIngredientAsync(_mia, _group);
+        await _app.WithDatabaseAsync(async database =>
+        {
+            await database.AtHomeItems.Where(row => row.Id == item.Id).ExecuteUpdateAsync(set => set.SetProperty(row => row.Count, 98), Token);
+            return 0;
+        });
+
+        var response = await AddAsync(_mia, _group, new AtHomeAddRequest(_salmon, null, 250, Unit.Gram, true, 3));
+
+        Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
+        var problem = await response.Content.ReadFromJsonAsync(RSipeJsonContext.Default.ValidationProblemBody, Token);
+        Assert.Contains("TooMany", problem!.Errors!["count"]);
+    }
+
+    [Theory]
+    [InlineData(0)]
+    [InlineData(100)]
+    public async Task Add_WithACountOutsideTheLimits_IsRejected(int count)
+    {
+        var response = await AddAsync(_mia, _group, new AtHomeAddRequest(_salmon, null, 250, Unit.Gram, true, count));
+
+        Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
+    }
+
+    [Fact]
+    public async Task Add_AReadyItemWithACount_AddsThatMany()
+    {
+        var response = await AddAsync(_mia, _group, new AtHomeAddRequest(null, "Frozen pizza", null, null, false, 2));
+
+        Assert.Equal(HttpStatusCode.Created, response.StatusCode);
+        Assert.Equal(2, (await response.Content.ReadFromJsonAsync(RSipeJsonContext.Default.AtHomeItem, Token))!.Count);
+    }
+
+    [Fact]
     public async Task Add_TheHundredthRowOnward_IsConflict()
     {
         await SeedRowsAsync(99, readyToo: true);

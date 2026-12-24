@@ -19,12 +19,18 @@ public static class AtHomeRules
     public static bool IsPackUnit(Unit unit) => unit is Unit.Gram or Unit.Millilitre or Unit.Piece;
 
     /// <summary>
-    /// Returns the rule an add breaks, or <see langword="null"/>: an ingredient from the catalogue, or a typed name
-    /// for a ready-to-eat item (<see cref="GroupRules.CheckName"/>), never both; a pack size in g, ml or pieces,
-    /// both halves set or both empty; a ready-to-eat item has no pack and no freezer tick.
+    /// Returns the rule an add breaks, or <see langword="null"/>. An add holds an ingredient from the catalogue
+    /// or a typed name for a ready-to-eat item (<see cref="GroupRules.CheckName"/>), not both. The count stays
+    /// within 1 to <see cref="CountMax"/>. A pack size uses g, ml or pieces, with both halves set or both empty.
+    /// A ready-to-eat item has no pack and no freezer tick.
     /// </summary>
     public static RuleError? Problem(AtHomeAddRequest request)
     {
+        if (request.Count is < 1 or > CountMax)
+        {
+            return new("count", request.Count > CountMax ? RecipeRule.TooMany : RecipeRule.OutOfRange);
+        }
+
         if (request.IngredientId is > 0)
         {
             return string.IsNullOrEmpty(GroupRules.Clean(request.Name))

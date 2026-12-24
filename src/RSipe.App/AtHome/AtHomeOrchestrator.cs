@@ -40,9 +40,10 @@ public sealed class AtHomeOrchestrator(RSipeDbContext database, TimeProvider clo
     }
 
     /// <summary>
-    /// Adds an item to the list. The same ingredient with the same pack size and freezer tick raises the count
-    /// of the row that is there, and so does the same ready-to-eat name, capitals aside; another size or tick is
-    /// a row of its own. A full list or a count at its maximum is refused.
+    /// Adds an item to the list, <see cref="AtHomeAddRequest.Count"/> packs at once. The same ingredient with the
+    /// same pack size and freezer tick raises the count of the row that is there by that many, and so does the same
+    /// ready-to-eat name, capitals aside; another size or tick is a row of its own. A full list or a count at its
+    /// maximum is refused.
     /// </summary>
     public async Task<AtHomeResult> AddAsync(int me, int? groupId, AtHomeAddRequest request, CancellationToken cancellationToken)
     {
@@ -81,12 +82,12 @@ public sealed class AtHomeOrchestrator(RSipeDbContext database, TimeProvider clo
 
         if (existing is not null)
         {
-            if (existing.Count >= AtHomeRules.CountMax)
+            if (existing.Count + request.Count > AtHomeRules.CountMax)
             {
                 return AtHomeResult.Invalid(new RuleError("count", RecipeRule.TooMany));
             }
 
-            existing.Count++;
+            existing.Count += request.Count;
             await database.SaveChangesAsync(cancellationToken);
             logger.LogInformation("At home item {ItemId} raised by user {UserId}", existing.Id, me);
             return new AtHomeResult(AtHomeOutcome.Ok, await ToItemAsync(existing, cancellationToken));
@@ -103,7 +104,7 @@ public sealed class AtHomeOrchestrator(RSipeDbContext database, TimeProvider clo
             OwnerId = group is null ? me : null,
             IngredientId = ingredientId,
             Name = name,
-            Count = 1,
+            Count = request.Count,
             PackAmount = request.PackAmount,
             PackUnit = request.PackUnit,
             InFreezer = inFreezer,
