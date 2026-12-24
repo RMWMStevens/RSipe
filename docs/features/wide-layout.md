@@ -103,7 +103,7 @@ The account (`/account`), groups (`/account/groups`), one group (`/account/group
 |---|---|
 | Account | Two equal columns (`.page-halves`, gap 2.5rem): name card, links left; contributed variations, signing out, deleting, About right |
 | Settings | Two equal columns: Look left, Language, Recipes, Notifications right |
-| Food rules | The form is the grid (`.food-form.food-wide`): diet, avoid left; dislikes, sharing, notes, Save right; intro above at 40rem (`.wide-text`) |
+| Food rules | The form is the grid (`.food-wide`): diet, avoid left; dislikes, sharing, notes, Save right; intro above at 40rem (`.wide-text`) |
 | Groups | Two equal columns: New group, errors, invitations, groups left; Check recipes against right; intro above at 40rem |
 | One group | Two equal columns: name, people, Add people, others' rules left; extra rules, Leave, Delete right. Add people stands right after the people on every size ([Groups](groups.md)) |
 | Week plan | Day cards in a grid of at least 15rem (four across at 1152 px, three at 840 px), gap 0.75rem, equally high in a row; arrows and "Add these days to the shopping list" centred at 24rem; "For tomorrow" above |
