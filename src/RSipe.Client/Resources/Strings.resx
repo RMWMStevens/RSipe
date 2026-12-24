@@ -2493,4 +2493,82 @@
   <data name="JoinNoticeIsOff" xml:space="preserve">
     <value>Notifications about join requests are off for this device.</value>
   </data>
+  <data name="StyleField" xml:space="preserve">
+    <value>Easy or fancy</value>
+  </data>
+  <data name="SpiceField" xml:space="preserve">
+    <value>Spice</value>
+  </data>
+  <data name="SpiceMaxField" xml:space="preserve">
+    <value>Spice, at most</value>
+  </data>
+  <data name="StyleLabel" xml:space="preserve">
+    <value>Style</value>
+  </data>
+  <data name="SpiceLabel" xml:space="preserve">
+    <value>Spice</value>
+  </data>
+  <data name="StyleEasy" xml:space="preserve">
+    <value>Easy</value>
+  </data>
+  <data name="StyleFancy" xml:space="preserve">
+    <value>Fancy</value>
+  </data>
+  <data name="SpiceNotSpicy" xml:space="preserve">
+    <value>Not spicy</value>
+  </data>
+  <data name="SpiceMild" xml:space="preserve">
+    <value>Mild</value>
+  </data>
+  <data name="SpiceMedium" xml:space="preserve">
+    <value>Medium</value>
+  </data>
+  <data name="SpiceHot" xml:space="preserve">
+    <value>Hot</value>
+  </data>
+  <data name="RatingField" xml:space="preserve">
+    <value>Rating</value>
+  </data>
+  <data name="Rating3Plus" xml:space="preserve">
+    <value>3 stars or more</value>
+  </data>
+  <data name="Rating4Plus" xml:space="preserve">
+    <value>4 stars or more</value>
+  </data>
+  <data name="FilterSourceOwn" xml:space="preserve">
+    <value>Own recipe</value>
+  </data>
+  <data name="FilterSourceWebsite" xml:space="preserve">
+    <value>Website</value>
+  </data>
+  <data name="FilterSourceProduct" xml:space="preserve">
+    <value>Product</value>
+  </data>
+  <data name="MoreFilters" xml:space="preserve">
+    <value>More filters</value>
+  </data>
+  <data name="MoreFiltersOn" xml:space="preserve">
+    <value>{0} on</value>
+  </data>
+  <data name="Quick" xml:space="preserve">
+    <value>Quick</value>
+  </data>
+  <data name="FilterSpice" xml:space="preserve">
+    <value>Spice: {0}</value>
+  </data>
+  <data name="TypoLine" xml:space="preserve">
+    <value>Nothing found for “{0}”. These have {1}.</value>
+  </data>
+  <data name="ListAnd" xml:space="preserve">
+    <value>and</value>
+  </data>
+  <data name="SpiceHint" xml:space="preserve">
+    <value>This recipe has {0}. How spicy is it?</value>
+  </data>
+  <data name="DiffStyle" xml:space="preserve">
+    <value>style</value>
+  </data>
+  <data name="DiffSpice" xml:space="preserve">
+    <value>spice level</value>
+  </data>
 </root>

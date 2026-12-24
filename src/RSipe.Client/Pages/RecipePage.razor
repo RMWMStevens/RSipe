@@ -194,7 +194,7 @@ else
     <div class="recipe-body">
         @* The tiles and the servings line sit in one row on paper (css/print.css). *@
         <div class="@(_afterKnown ? "recipe-facts no-enter" : "recipe-facts")">
-            <RecipeTiles Types="recipe.Types" ReadyInMinutes="recipe.ReadyInMinutes" Seasons="recipe.Seasons" />
+            <RecipeTiles Types="recipe.Types" ReadyInMinutes="recipe.ReadyInMinutes" Seasons="recipe.Seasons" Style="recipe.Style" Spice="recipe.Spice" />
             <p class="print-only print-servings">
                 @if (scaled)
                 {

@@ -21,6 +21,12 @@ public sealed class Recipe
 
     public RecipeSeasons Seasons { get; set; }
 
+    /// <summary>The author's pick of how much work the recipe is; <see cref="RecipeStyle.None"/> means not picked.</summary>
+    public RecipeStyle Style { get; set; }
+
+    /// <summary>The author's pick of how spicy the recipe is; <see cref="RecipeSpice.None"/> means not picked.</summary>
+    public RecipeSpice Spice { get; set; }
+
     public int YieldAmount { get; set; }
 
     public YieldUnit YieldUnit { get; set; }

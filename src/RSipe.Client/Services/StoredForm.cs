@@ -30,7 +30,9 @@ public sealed record StoredForm(
     IReadOnlyList<StoredForm.Step> Steps,
     IReadOnlyList<StoredForm.Variation> Variations,
     RecipeSeasons? Seasons = null,
-    RecipeBasedOn? BasedOn = null)
+    RecipeBasedOn? BasedOn = null,
+    RecipeStyle? Style = null,
+    RecipeSpice? Spice = null)
 {
     // A change or a variation step that points at nothing.
     private const int None = -1;
@@ -78,7 +80,9 @@ public sealed record StoredForm(
                 step.Replaces is null ? None : draft.Steps.IndexOf(step.Replaces),
                 step.After is null ? None : draft.Steps.IndexOf(step.After)))]))],
         draft.Seasons,
-        draft.BasedOn);
+        draft.BasedOn,
+        draft.Style,
+        draft.Spice);
 
     public RecipeDraft ToDraft()
     {
@@ -88,6 +92,8 @@ public sealed record StoredForm(
             Description = Description,
             Types = Types,
             Seasons = Seasons,
+            Style = Style,
+            Spice = Spice,
             BasedOn = BasedOn,
             YieldText = YieldText,
             YieldUnit = YieldUnit,

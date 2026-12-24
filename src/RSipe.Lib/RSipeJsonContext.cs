@@ -31,6 +31,7 @@ namespace RSipe.Lib;
 [JsonSerializable(typeof(HealthResponse))]
 [JsonSerializable(typeof(double[]))]
 [JsonSerializable(typeof(RecipeSummary[]))]
+[JsonSerializable(typeof(SearchCorrection[]))]
 [JsonSerializable(typeof(RecipeDetails))]
 [JsonSerializable(typeof(Cook[]))]
 [JsonSerializable(typeof(RecipeSave))]

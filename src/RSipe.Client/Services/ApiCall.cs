@@ -23,6 +23,7 @@ internal static class ApiCall
     /// given, reads a 409's body into the result, for a call whose 409 can carry a value. <paramref name="readAccepted"/>, when
     /// given, reads a 202's body into the result, for a call whose 202 starts something (an import job). <paramref name="noContentIsOk"/>:
     /// a 204 (no body) is Ok with no value, for a call whose Ok can be empty.
+    /// <paramref name="onAnswer"/> runs on a successful answer before its body is read, for a call that also reads a header.
     /// </summary>
     public static async Task<ApiResult<T>> SendAsync<T>(
         Func<Task<HttpResponseMessage>> send,
@@ -32,7 +33,8 @@ internal static class ApiCall
         ApiStatus status,
         Func<HttpResponseMessage, Task<ApiResult<T>>>? readConflict = null,
         Func<HttpResponseMessage, Task<ApiResult<T>>>? readAccepted = null,
-        bool noContentIsOk = false)
+        bool noContentIsOk = false,
+        Action<HttpResponseMessage>? onAnswer = null)
     {
         try
         {
@@ -42,6 +44,7 @@ internal static class ApiCall
                 case HttpStatusCode.Accepted when readAccepted is not null:
                     return await readAccepted(response);
                 case HttpStatusCode.OK or HttpStatusCode.Created or HttpStatusCode.Accepted or HttpStatusCode.NoContent:
+                    onAnswer?.Invoke(response);
                     if (typeInfo is null)
                         return new(ApiOutcome.Ok, (T)(object)true, []);
                     // A 204 has no body to read.

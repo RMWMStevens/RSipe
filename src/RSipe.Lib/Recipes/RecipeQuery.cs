@@ -21,6 +21,10 @@ namespace RSipe.Lib.Recipes;
 /// <param name="Scope">Which recipes the query starts from: every visible one, the start screen's (<see cref="RecipeScope.Home"/>) or those of members outside the caller's groups (<see cref="RecipeScope.Others"/>). Not a filter: it is not counted.</param>
 /// <param name="Status">Only drafts or only published recipes (<see cref="RecipeStatus"/>).</param>
 /// <param name="Seasons">A recipe matches when it has any of these seasons; none means no season filter.</param>
+/// <param name="SpiceMax">A recipe matches when its spice level is this one or lower; <see cref="RecipeSpice.None"/> means no spice filter, and a recipe without a level never matches.</param>
+/// <param name="Style">A recipe matches when its style is this one; <see cref="RecipeStyle.None"/> means no style filter, and a recipe without a style never matches.</param>
+/// <param name="RatingMin">A recipe matches when the average the card shows is at least this many stars; null means no rating filter, and a recipe without ratings never matches.</param>
+/// <param name="Sources">A recipe matches when its source is one of these; null or empty means no source filter.</param>
 public sealed record RecipeQuery(
     string Text,
     bool Mine,
@@ -33,7 +37,11 @@ public sealed record RecipeQuery(
     int? ReadyMin = null,
     RecipeScope Scope = RecipeScope.All,
     RecipeStatus Status = RecipeStatus.Any,
-    RecipeSeasons Seasons = RecipeSeasons.None)
+    RecipeSeasons Seasons = RecipeSeasons.None,
+    RecipeSpice SpiceMax = RecipeSpice.None,
+    RecipeStyle Style = RecipeStyle.None,
+    int? RatingMin = null,
+    IReadOnlyList<SourceKind>? Sources = null)
 {
     public const int TextMax = 100;
 
@@ -73,7 +81,7 @@ public sealed record RecipeQuery(
         }
     }
 
-    /// <summary>The number of filters that are on, as the chips show them: the ready-in range is one. The search text is not a filter.</summary>
+    /// <summary>The number of filters that are on, as the chips show them: the ready-in range is one, each picked source is one. The search text is not a filter.</summary>
     public int FilterCount =>
         (Mine || CookId is not null ? 1 : 0)
         + RecipeTypeOrder.Split(Types).Count()
@@ -82,7 +90,11 @@ public sealed record RecipeQuery(
         + With.Count
         + Without.Count
         + (Fits ? 1 : 0)
-        + (Status == RecipeStatus.Any ? 0 : 1);
+        + (Status == RecipeStatus.Any ? 0 : 1)
+        + (SpiceMax == RecipeSpice.None ? 0 : 1)
+        + (Style == RecipeStyle.None ? 0 : 1)
+        + (RatingMin is null ? 0 : 1)
+        + (Sources?.Count ?? 0);
 
     /// <summary>True when the query changes the list: a search text with at least <see cref="TextMin"/> letters and digits, or any filter.</summary>
     public bool IsActive => Words.Count > 0 || FilterCount > 0;
@@ -94,11 +106,13 @@ public sealed record RecipeQuery(
     /// <paramref name="readyMin"/> the shortest ready-in time, and the shortest is not more than the longest.
     /// Returns false, with a short reason, for a value that is too long, too many, out of range or malformed.
     /// The same for a <paramref name="status"/> other than <c>draft</c> or <c>published</c>.
-    /// <paramref name="seasons"/> are flags as one number, like the types.
+    /// <paramref name="seasons"/> are flags as one number, like the types. <paramref name="spice"/> is the highest level
+    /// that still matches, <paramref name="style"/> the one style, <paramref name="rating"/> the least stars (3 or 4) and
+    /// <paramref name="source"/> a list of source numbers, like the ingredient lists.
     /// </summary>
     public static bool TryParse(
         string? text, string? by, string? types, string? ready, string? with, string? without, string? fits, string? readyMin,
-        string? status, string? seasons, out RecipeQuery query, out string? error)
+        string? status, string? seasons, string? spice, string? style, string? rating, string? source, out RecipeQuery query, out string? error)
     {
         query = Empty;
         error = null;
@@ -203,7 +217,16 @@ public sealed record RecipeQuery(
             }
         }
 
-        query = new RecipeQuery(text, mine, cook, typeFlags, readyMax, withIds, withoutIds, fits == "1", readyMinimum, scope, picked, seasonFlags);
+        if (!TryParseLevel(spice, "spice", RecipeSpice.NotSpicy, RecipeSpice.Hot, out var spiceMax, out error)
+            || !TryParseLevel(style, "style", RecipeStyle.Easy, RecipeStyle.Fancy, out var stylePick, out error)
+            || !TryParseRating(rating, out var ratingMin, out error)
+            || !TryParseSources(source, out var sources, out error))
+        {
+            return false;
+        }
+
+        query = new RecipeQuery(text, mine, cook, typeFlags, readyMax, withIds, withoutIds, fits == "1", readyMinimum, scope, picked, seasonFlags,
+            spiceMax, stylePick, ratingMin, sources);
         return true;
     }
 
@@ -263,6 +286,22 @@ public sealed record RecipeQuery(
         {
             parts.Add(Status == RecipeStatus.Draft ? "status=draft" : "status=published");
         }
+        if (SpiceMax != RecipeSpice.None)
+        {
+            parts.Add("spice=" + ((int)SpiceMax).ToString(CultureInfo.InvariantCulture));
+        }
+        if (Style != RecipeStyle.None)
+        {
+            parts.Add("style=" + ((int)Style).ToString(CultureInfo.InvariantCulture));
+        }
+        if (RatingMin is { } stars)
+        {
+            parts.Add("rating=" + stars.ToString(CultureInfo.InvariantCulture));
+        }
+        if (Sources is { Count: > 0 } sources)
+        {
+            parts.Add("source=" + string.Join(',', sources.Select(source => ((int)source).ToString(CultureInfo.InvariantCulture))));
+        }
         return parts.Count == 0 ? "" : "?" + string.Join('&', parts);
     }
 
@@ -271,6 +310,80 @@ public sealed record RecipeQuery(
 
     private static bool TryParseId(string text, out int id) =>
         int.TryParse(text, NumberStyles.None, CultureInfo.InvariantCulture, out id) && id > 0;
+
+    // A single pick as its number, from the lowest to the highest value that counts; empty means no filter.
+    private static bool TryParseLevel<T>(string? text, string name, T lowest, T highest, out T value, out string? error)
+        where T : struct, Enum
+    {
+        value = default;
+        error = null;
+        if (string.IsNullOrEmpty(text))
+        {
+            return true;
+        }
+
+        var min = Convert.ToInt32(lowest, CultureInfo.InvariantCulture);
+        var max = Convert.ToInt32(highest, CultureInfo.InvariantCulture);
+        if (!int.TryParse(text, NumberStyles.None, CultureInfo.InvariantCulture, out var number) || number < min || number > max)
+        {
+            error = name + " is not a number from " + min.ToString(CultureInfo.InvariantCulture) + " to " + max.ToString(CultureInfo.InvariantCulture);
+            return false;
+        }
+
+        value = (T)Enum.ToObject(typeof(T), number);
+        return true;
+    }
+
+    // The least stars of the rating filter: 3 or 4, the picks the sheet offers.
+    private static bool TryParseRating(string? text, out int? rating, out string? error)
+    {
+        rating = null;
+        error = null;
+        if (string.IsNullOrEmpty(text))
+        {
+            return true;
+        }
+
+        if (text is not ("3" or "4"))
+        {
+            error = "rating is not 3 or 4";
+            return false;
+        }
+
+        rating = text == "3" ? 3 : 4;
+        return true;
+    }
+
+    // The picked sources as their numbers, each once. A recipe is never Copied: a copy keeps the original's source.
+    private static bool TryParseSources(string? text, out IReadOnlyList<SourceKind> sources, out string? error)
+    {
+        sources = [];
+        error = null;
+        if (string.IsNullOrEmpty(text))
+        {
+            return true;
+        }
+
+        var picked = new List<SourceKind>();
+        foreach (var part in text.Split(','))
+        {
+            if (!int.TryParse(part, NumberStyles.None, CultureInfo.InvariantCulture, out var number)
+                || number < (int)SourceKind.Own || number > (int)SourceKind.Product)
+            {
+                error = "source is not a list of known sources";
+                return false;
+            }
+
+            var kind = (SourceKind)number;
+            if (!picked.Contains(kind))
+            {
+                picked.Add(kind);
+            }
+        }
+
+        sources = picked;
+        return true;
+    }
 
     private static bool TryParseMinutes(string? text, string name, out int? minutes, out string? error)
     {

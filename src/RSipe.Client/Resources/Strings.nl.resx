@@ -2493,4 +2493,82 @@
   <data name="JoinNoticeIsOff" xml:space="preserve">
     <value>Meldingen over aanvragen staan uit op dit apparaat.</value>
   </data>
+  <data name="StyleField" xml:space="preserve">
+    <value>Makkelijk of uitgebreid</value>
+  </data>
+  <data name="SpiceField" xml:space="preserve">
+    <value>Pittig</value>
+  </data>
+  <data name="SpiceMaxField" xml:space="preserve">
+    <value>Pittig, hoogstens</value>
+  </data>
+  <data name="StyleLabel" xml:space="preserve">
+    <value>Stijl</value>
+  </data>
+  <data name="SpiceLabel" xml:space="preserve">
+    <value>Pittigheid</value>
+  </data>
+  <data name="StyleEasy" xml:space="preserve">
+    <value>Makkelijk</value>
+  </data>
+  <data name="StyleFancy" xml:space="preserve">
+    <value>Uitgebreid</value>
+  </data>
+  <data name="SpiceNotSpicy" xml:space="preserve">
+    <value>Niet pittig</value>
+  </data>
+  <data name="SpiceMild" xml:space="preserve">
+    <value>Mild</value>
+  </data>
+  <data name="SpiceMedium" xml:space="preserve">
+    <value>Pittig</value>
+  </data>
+  <data name="SpiceHot" xml:space="preserve">
+    <value>Heet</value>
+  </data>
+  <data name="RatingField" xml:space="preserve">
+    <value>Beoordeling</value>
+  </data>
+  <data name="Rating3Plus" xml:space="preserve">
+    <value>3 sterren of meer</value>
+  </data>
+  <data name="Rating4Plus" xml:space="preserve">
+    <value>4 sterren of meer</value>
+  </data>
+  <data name="FilterSourceOwn" xml:space="preserve">
+    <value>Eigen recept</value>
+  </data>
+  <data name="FilterSourceWebsite" xml:space="preserve">
+    <value>Website</value>
+  </data>
+  <data name="FilterSourceProduct" xml:space="preserve">
+    <value>Product</value>
+  </data>
+  <data name="MoreFilters" xml:space="preserve">
+    <value>Meer filters</value>
+  </data>
+  <data name="MoreFiltersOn" xml:space="preserve">
+    <value>{0} aan</value>
+  </data>
+  <data name="Quick" xml:space="preserve">
+    <value>Snel</value>
+  </data>
+  <data name="FilterSpice" xml:space="preserve">
+    <value>Pittigheid: {0}</value>
+  </data>
+  <data name="TypoLine" xml:space="preserve">
+    <value>Niets gevonden voor “{0}”. Deze hebben {1}.</value>
+  </data>
+  <data name="ListAnd" xml:space="preserve">
+    <value>en</value>
+  </data>
+  <data name="SpiceHint" xml:space="preserve">
+    <value>Dit recept heeft {0}. Hoe pittig is het?</value>
+  </data>
+  <data name="DiffStyle" xml:space="preserve">
+    <value>stijl</value>
+  </data>
+  <data name="DiffSpice" xml:space="preserve">
+    <value>pittigheid</value>
+  </data>
 </root>

@@ -10,7 +10,9 @@ namespace RSipe.Lib.Recipes;
 /// of a product recipe's box, in any form <c>Barcode.TryNormalize</c> reads; the server keeps its stored form, and no barcode for another source. A save without it keeps the stored barcode (a client from before the scan), and an empty one removes it.
 /// <see cref="CreateKey"/> is made by the device for a new recipe: a create that is sent again with the same key makes no
 /// second recipe. A save ignores it. A save without <see cref="Seasons"/> keeps the stored ones (a client from before
-/// the field), and <see cref="RecipeSeasons.None"/> removes them. <see cref="BasedOn"/> is the id of the recipe a copy is made from: only a
+/// the field), and <see cref="RecipeSeasons.None"/> removes them. The same holds for <see cref="Style"/> and <see cref="Spice"/>:
+/// a save without them keeps the stored ones, and <see cref="RecipeStyle.None"/> or <see cref="RecipeSpice.None"/> removes one.
+/// <see cref="BasedOn"/> is the id of the recipe a copy is made from: only a
 /// create reads it, and drops an id that is no published recipe of another member.
 /// </summary>
 public sealed record RecipeSave(
@@ -33,4 +35,6 @@ public sealed record RecipeSave(
     string? SourceBarcode = null,
     Guid? CreateKey = null,
     RecipeSeasons? Seasons = null,
-    int? BasedOn = null);
+    int? BasedOn = null,
+    RecipeStyle? Style = null,
+    RecipeSpice? Spice = null);

@@ -1,0 +1,54 @@
+@typeparam T where T : struct, Enum
+@inject IStringLocalizer<Strings> Text
+
+@* One optional pick as toggle chips: a second tap on the picked chip clears it. The editor uses it for the
+   style and the spice level, the filters panel for the single-pick filters. *@
+
+<div class="field" role="group" aria-labelledby="@_labelId">
+    <span id="@_labelId" class="field-label">@Label @if (HintKey is not null) { <span class="field-hint">@Text[HintKey]</span> }</span>
+    <div class="chips">
+        @foreach (var option in Options)
+        {
+            var on = EqualityComparer<T>.Default.Equals(Value, option.Value);
+            var picked = option.Value;
+            <button type="button" class="chip chip-type" aria-pressed="@(on ? "true" : "false")" @onclick="() => PickAsync(picked)">
+                @if (on)
+                {
+                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l5 5 9-10" /></svg>
+                }
+                <span class="chip-type-text" data-text="@option.Label">@option.Label</span>
+            </button>
+        }
+    </div>
+    @ChildContent
+</div>
+
+@code {
+    private readonly string _labelId = $"pick-{Guid.NewGuid():N}";
+
+    /// <summary>The group's label.</summary>
+    [Parameter, EditorRequired]
+    public string Label { get; set; } = "";
+
+    /// <summary>The resource key of the hint next to the label, or null for no hint.</summary>
+    [Parameter]
+    public string? HintKey { get; set; } = "Optional";
+
+    /// <summary>The choices, each with the word its chip shows.</summary>
+    [Parameter, EditorRequired]
+    public IReadOnlyList<(T Value, string Label)> Options { get; set; } = [];
+
+    [Parameter, EditorRequired]
+    public T Value { get; set; }
+
+    [Parameter]
+    public EventCallback<T> ValueChanged { get; set; }
+
+    /// <summary>What shows under the chips, such as the editor's question about a hot ingredient.</summary>
+    [Parameter]
+    public RenderFragment? ChildContent { get; set; }
+
+    // A second tap on the picked chip clears the pick: the default of an enum is its None value.
+    private Task PickAsync(T picked) =>
+        ValueChanged.InvokeAsync(EqualityComparer<T>.Default.Equals(Value, picked) ? default : picked);
+}

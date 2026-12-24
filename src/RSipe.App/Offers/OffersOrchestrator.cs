@@ -45,7 +45,7 @@ public sealed class OffersOrchestrator(
             return null;
         }
 
-        var candidates = list.Where(recipe => !recipe.IsDraft && !recipe.BreaksRules).ToArray();
+        var candidates = list.Recipes.Where(recipe => !recipe.IsDraft && !recipe.BreaksRules).ToArray();
         var sums = await SumsAsync(candidates.Select(recipe => recipe.Id).ToArray(), picked, cancellationToken);
         var cards = candidates
             .Where(recipe => sums.ContainsKey(recipe.Id))

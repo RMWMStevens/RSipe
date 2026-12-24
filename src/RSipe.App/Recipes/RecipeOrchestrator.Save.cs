@@ -226,7 +226,7 @@ public sealed partial class RecipeOrchestrator
         if (lines.Concat(targets.SelectMany(row => row).OfType<RecipeIngredient>()).Any(line => line.Ingredient.Id == 0))
             return false;
 
-        var copy = new Recipe { Language = stored.Language, SourceBarcode = stored.SourceBarcode, Seasons = stored.Seasons, Version = stored.Version };
+        var copy = new Recipe { Language = stored.Language, SourceBarcode = stored.SourceBarcode, Seasons = stored.Seasons, Style = stored.Style, Spice = stored.Spice, Version = stored.Version };
         Apply(copy, save, lines, targets);
         foreach (var line in copy.Ingredients)
         {
@@ -267,6 +267,8 @@ public sealed partial class RecipeOrchestrator
         recipe.Description = Blank(save.Description);
         recipe.Types = save.Types;
         recipe.Seasons = save.Seasons ?? recipe.Seasons;
+        recipe.Style = save.Style ?? recipe.Style;
+        recipe.Spice = save.Spice ?? recipe.Spice;
         recipe.YieldAmount = save.YieldAmount;
         recipe.YieldUnit = save.YieldUnit;
         recipe.ReadyInMinutes = save.ReadyInMinutes;

@@ -6,10 +6,11 @@
 @inject IStringLocalizer<FoodStrings> Food
 
 @* The filters in the sheet of the Filters button (RecipeFiltersMenu): the cook (the Find page only: its Cook list holds
-   the members outside the member's groups), type, season, ready-in time, the status (the start screen only), the ingredients a recipe must have or leave out, and the switch "Fits my
-   food rules". It exists only while the sheet is open, and loads the cooks (Find only), the catalogue and the food rules
-   then, so a start that never opens it runs none of that (docs/fast-start.md). A change applies at once: the page searches
-   after a short pause. *@
+   the members outside the member's groups), type, ready in with "Quick", the spice level and the style, the switch
+   "Fits my food rules", the ingredients a recipe must have or leave out, and under one folded row "More filters" the
+   rating, the season, the source and the status (the start screen only). It exists only while the sheet is open, and
+   loads the cooks (Find only), the catalogue and the food rules then, so a start that never opens it runs none of that
+   (docs/fast-start.md). A change applies at once: the page searches after a short pause. *@
 
 <div class="sheet-body filter-panel">
     @if (State.Scope == RecipeScope.Others)
@@ -37,29 +38,14 @@
 
     <TypePicker Value="State.Types" ValueChanged="PickTypesAsync" HintKey="AnyOfThese" />
 
-    @* Only with a recipe that has a season on the page's list, or while the filter is on. *@
-    @if (State.Seasons != RecipeSeasons.None || (PageRecipes?.Any(recipe => recipe.Seasons != RecipeSeasons.None) ?? false))
-    {
-        <SeasonPicker Value="State.Seasons" ValueChanged="PickSeasonsAsync" HintKey="AnyOfThese" />
-    }
-
     @if (SliderSteps() is { } steps)
     {
         <ReadySlider Steps="steps" Min="State.ReadyMin" Max="State.ReadyMax" Changed="PickReadyAsync" />
     }
 
-    @* The start screen only (the Find page lists published recipes), and only with a draft to tell apart, or while the filter is on. *@
-    @if (State.Scope == RecipeScope.Home && (State.Status != RecipeStatus.Any || (PageRecipes?.Any(recipe => recipe.IsDraft) ?? false)))
-    {
-        <fieldset class="field">
-            <legend class="field-label">@Text["StatusGroup"]</legend>
-            <div class="chips">
-                @StatusChip(RecipeStatus.Any, Text["StatusAll"])
-                @StatusChip(RecipeStatus.Published, Text["StatusPublished"])
-                @StatusChip(RecipeStatus.Draft, Text["Draft"])
-            </div>
-        </fieldset>
-    }
+    <PickOne T="RecipeSpice" Label="@Text["SpiceMaxField"]" HintKey="@null" Options="SpiceOptions" Value="State.SpiceMax" ValueChanged="PickSpiceAsync" />
+
+    <PickOne T="RecipeStyle" Label="@Text["StyleField"]" HintKey="@null" Options="StyleOptions" Value="State.Style" ValueChanged="PickStyleAsync" />
 
     @* Only for a member who has an avoid rule or a diet, their own or of someone eating: the filter has nothing to do without one. *@
     @if (FoodStore.Checked.Merged.HasAvoidRules || State.Fits)
@@ -83,6 +69,66 @@
                                 PickedElsewhere="State.With" OnChanged="OnChanged" />
     }
 
+    @* The filters that are on less often, under one folded row. It opens by itself while one of them is on. *@
+    <div class="field">
+        <button type="button" class="season-toggle" aria-expanded="@(_moreOpen ? "true" : "false")" aria-controls="more-filters" @onclick="() => _moreOpen = !_moreOpen">
+            <span>
+                <span class="field-label">@Text["MoreFilters"]</span>
+                @if (MoreCount > 0)
+                {
+                    <span class="field-hint">@Text["MoreFiltersOn", MoreCount]</span>
+                }
+            </span>
+            <svg class="fold-chevron" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6" /></svg>
+        </button>
+        <div id="more-filters" hidden="@(!_moreOpen)">
+            <div class="field" role="group" aria-labelledby="rating-label">
+                <span id="rating-label" class="field-label">@Text["RatingField"]</span>
+                <div class="chips">
+                    @RatingChip(3)
+                    @RatingChip(4)
+                </div>
+            </div>
+
+            @* Only with a recipe that has a season on the page's list, or while the filter is on. *@
+            @if (State.Seasons != RecipeSeasons.None || (PageRecipes?.Any(recipe => recipe.Seasons != RecipeSeasons.None) ?? false))
+            {
+                <SeasonPicker Value="State.Seasons" ValueChanged="PickSeasonsAsync" HintKey="AnyOfThese" />
+            }
+
+            <div class="field" role="group" aria-labelledby="source-label">
+                <span id="source-label" class="field-label">@Text["SourceField"] <span class="field-hint">@Text["AnyOfThese"]</span></span>
+                <div class="chips">
+                    @foreach (var kind in SourceKinds)
+                    {
+                        var picked = kind;
+                        var on = State.Sources.Contains(picked);
+                        <button type="button" class="chip chip-type" aria-pressed="@(on ? "true" : "false")" @onclick="() => PickSourceAsync(picked)">
+                            @if (on)
+                            {
+                                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l5 5 9-10" /></svg>
+                            }
+                            <span class="chip-type-text" data-text="@Text[$"FilterSource{picked}"]">@Text[$"FilterSource{picked}"]</span>
+                        </button>
+                    }
+                </div>
+            </div>
+
+            @* The start screen only (the Find page lists published recipes), and only with a draft to tell apart, or while the filter is on. *@
+            @if (State.Scope == RecipeScope.Home && (State.Status != RecipeStatus.Any || (PageRecipes?.Any(recipe => recipe.IsDraft) ?? false)))
+            {
+                <fieldset class="field">
+                    <legend class="field-label">@Text["StatusGroup"]</legend>
+                    <div class="chips">
+                        @StatusChip(RecipeStatus.Any, Text["StatusAll"])
+                        @StatusChip(RecipeStatus.Published, Text["StatusPublished"])
+                        @StatusChip(RecipeStatus.Draft, Text["Draft"])
+                    </div>
+                </fieldset>
+            }
+        </div>
+    </div>
+
     @* Always in the page, so a screen reader announces the text when it appears. *@
     <div role="status">
         @if (_failed)
@@ -103,9 +149,23 @@
 @code {
     private enum WhoseKind { Everyone, Cook }
 
+    private static readonly SourceKind[] SourceKinds = [SourceKind.Own, SourceKind.Website, SourceKind.Product];
+
+    private IReadOnlyList<(RecipeSpice Value, string Label)> SpiceOptions =>
+        [
+            (RecipeSpice.NotSpicy, RecipeText.Spice(Text, RecipeSpice.NotSpicy)),
+            (RecipeSpice.Mild, RecipeText.Spice(Text, RecipeSpice.Mild)),
+            (RecipeSpice.Medium, RecipeText.Spice(Text, RecipeSpice.Medium)),
+        ];
+
+    private IReadOnlyList<(RecipeStyle Value, string Label)> StyleOptions =>
+        [(RecipeStyle.Easy, RecipeText.Style(Text, RecipeStyle.Easy)), (RecipeStyle.Fancy, RecipeText.Style(Text, RecipeStyle.Fancy))];
+
     private IReadOnlyList<IngredientName>? _catalogue;
     private IReadOnlyList<Cook> _cooks = [];
     private bool _failed;
+    private bool _moreOpen;
+    private int _shownMore;
 
     /// <summary>The search text and filters of the page this panel belongs to: the start screen's or the Find page's.</summary>
     [Parameter, EditorRequired]
@@ -157,6 +217,13 @@
         var count => Text["ShowRecipes", count],
     };
 
+    // How many of the folded filters are on, counted as the badge counts them: each pick one.
+    private int MoreCount =>
+        (State.RatingMin is null ? 0 : 1)
+        + RecipeSeasonOrder.Split(State.Seasons).Count()
+        + State.Sources.Count
+        + (State.Status == RecipeStatus.Any ? 0 : 1);
+
     protected override async Task OnInitializedAsync()
     {
         // Only Find has a cook filter.
@@ -184,6 +251,17 @@
         }
     }
 
+    // Opens the folded row for a pick that comes from outside too, such as a newer answer.
+    protected override void OnParametersSet()
+    {
+        if (MoreCount != _shownMore && MoreCount > 0)
+        {
+            _moreOpen = true;
+        }
+
+        _shownMore = MoreCount;
+    }
+
     private async Task PickWhoseAsync(WhoseKind kind)
     {
         // "One cook" starts with the first cook, so the choice filters at once.
@@ -204,6 +282,18 @@
             return OnChanged.InvokeAsync();
         });
 
+    private RenderFragment RatingChip(int stars) => __builder =>
+    {
+        var on = State.RatingMin == stars;
+        <button type="button" class="chip chip-type" aria-pressed="@(on ? "true" : "false")" @onclick="() => PickRatingAsync(on ? null : stars)">
+            @if (on)
+            {
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l5 5 9-10" /></svg>
+            }
+            <span class="chip-type-text" data-text="@Text[$"Rating{stars}Plus"]">@Text[$"Rating{stars}Plus"]</span>
+        </button>
+    };
+
     private async Task PickTypesAsync(RecipeTypes types)
     {
         State.Types = types;
@@ -213,6 +303,33 @@
     private async Task PickSeasonsAsync(RecipeSeasons seasons)
     {
         State.Seasons = seasons;
+        await OnChanged.InvokeAsync();
+    }
+
+    private async Task PickSpiceAsync(RecipeSpice spice)
+    {
+        State.SpiceMax = spice;
+        await OnChanged.InvokeAsync();
+    }
+
+    private async Task PickStyleAsync(RecipeStyle style)
+    {
+        State.Style = style;
+        await OnChanged.InvokeAsync();
+    }
+
+    private async Task PickRatingAsync(int? stars)
+    {
+        State.RatingMin = stars;
+        await OnChanged.InvokeAsync();
+    }
+
+    private async Task PickSourceAsync(SourceKind kind)
+    {
+        if (!State.Sources.Remove(kind))
+        {
+            State.Sources.Add(kind);
+        }
         await OnChanged.InvokeAsync();
     }
 

@@ -38,6 +38,8 @@ internal static class DeviceView
             Language: draft.Language,
             SourceBarcode: NullWhenEmpty(draft.SourceBarcode),
             Seasons: draft.Seasons ?? RecipeSeasons.None,
+            Style: draft.Style ?? RecipeStyle.None,
+            Spice: draft.Spice ?? RecipeSpice.None,
             BasedOn: draft.BasedOn);
     }
 
@@ -62,6 +64,8 @@ internal static class DeviceView
             Types = edit.Types,
             // A form of an app without the field keeps the server's, as its save does.
             Seasons = kept.Form.Seasons ?? recipe.Seasons,
+            Style = kept.Form.Style ?? recipe.Style,
+            Spice = kept.Form.Spice ?? recipe.Spice,
             YieldAmount = edit.YieldAmount,
             YieldUnit = edit.YieldUnit,
             ReadyInMinutes = edit.ReadyInMinutes,
@@ -92,7 +96,8 @@ internal static class DeviceView
     public static RecipeSummary Summary(DeviceRecipe kept)
     {
         var recipe = Of(kept, null);
-        return new RecipeSummary(recipe.Id, recipe.Name, recipe.Types, recipe.ReadyInMinutes, null, IsDraft: true, IsMine: true, Language: recipe.Language, Seasons: recipe.Seasons);
+        return new RecipeSummary(recipe.Id, recipe.Name, recipe.Types, recipe.ReadyInMinutes, null, IsDraft: true, IsMine: true,
+            Language: recipe.Language, Seasons: recipe.Seasons, Style: recipe.Style, Spice: recipe.Spice, SourceKind: recipe.SourceKind);
     }
 
     private static RecipeVariation Variation(RecipeDraft draft, VariationDraft variation) => new(

@@ -124,7 +124,7 @@
         switch (result.Outcome)
         {
             case ApiOutcome.Ok:
-                FindSearch.All = result.Value!;
+                FindSearch.All = result.Value!.Recipes;
                 break;
             case ApiOutcome.SignedOut:
                 await OnSessionEndedAsync();

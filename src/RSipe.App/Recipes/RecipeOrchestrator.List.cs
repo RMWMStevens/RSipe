@@ -1,6 +1,9 @@
+using System.Linq.Expressions;
+using System.Reflection;
 using Microsoft.EntityFrameworkCore;
 using RSipe.App.Food;
 using RSipe.App.Groups;
+using RSipe.DAL;
 using RSipe.DAL.Entities;
 using RSipe.Lib.Food;
 using RSipe.Lib.Groups;
@@ -19,7 +22,8 @@ public sealed partial class RecipeOrchestrator
     /// drafts: all of them for an empty query, or, by <see cref="RecipeQuery.Scope"/>, the start screen's
     /// (own, pinned, added and the published ones of members who share a group with the caller) or the published ones of
     /// members in none of the caller's groups. Newest first: by publish time, and by creation time for
-    /// a draft. With a search text, the recipes whose name holds every word come first.
+    /// a draft. With a search text, the recipes whose name holds every word come first. The answer also holds the words
+    /// the typo rule corrected, as the reader sees them.
     /// </summary>
     /// <remarks>
     /// A word matches as part of a word of the recipe's name, or of a name or plural of one of its
@@ -33,9 +37,11 @@ public sealed partial class RecipeOrchestrator
     /// the result is <see langword="null"/>. <see cref="RecipeSummary.Dislikes"/> counts the people who dislike an
     /// ingredient; the list query reads each recipe's disliked lines with it. <see cref="RecipeSummary.LastDayEaten"/>
     /// is the last day someone eating has the recipe cooked, one day for all the people eating together, over the rows
-    /// inside the 12 months of <see cref="ViewRetention"/>.
+    /// inside the 12 months of <see cref="ViewRetention"/>. The typo rule (<see cref="SearchWordCorrection"/>) corrects
+    /// a search word of 4 letters or more that no visible name and no catalogue name holds to the nearest known words;
+    /// the match takes any of them, and the answer names each correction as the reader sees it.
     /// </remarks>
-    public async Task<RecipeSummary[]?> ListAsync(int me, RecipeQuery query, EatingPick? pick, CancellationToken cancellationToken)
+    public async Task<RecipeListAnswer?> ListAsync(int me, RecipeQuery query, EatingPick? pick, CancellationToken cancellationToken)
     {
         var words = query.Words;
         if (await RuleLookup.ReadAsync(database, me, pick, cancellationToken) is not { } rules)
@@ -53,16 +59,22 @@ public sealed partial class RecipeOrchestrator
         {
             found = found.Where(r => !r.Ingredients.AsQueryable().Any(stuck));
         }
+        // The typo rule runs only when a word is long enough to correct; it reads the known words then.
+        var fixes = words.Count > 0 && words.Any(word => word.Length >= SearchWordCorrection.MinLetters)
+            ? await WordFixesAsync(me, words, cancellationToken)
+            : [];
         if (words.Count > 0)
         {
-            var matching = await IngredientIdsPerWordAsync(words, cancellationToken);
+            // Each word matches as itself, or as any of the nearest words its correction gives.
+            var groups = words.Select(word => fixes.FirstOrDefault(fix => fix.Word == word) is { } fix ? fix.Nearest : (IReadOnlyList<string>)new[] { word }).ToArray();
+            var matchWords = groups.SelectMany(group => group).Distinct().ToArray();
+            var matching = await IngredientIdsPerWordAsync(matchWords, cancellationToken);
+            var idsByWord = matchWords.Select((word, index) => (word, Ids: matching[index])).ToDictionary(pair => pair.word, pair => pair.Ids);
             for (var index = 0; index < words.Count; index++)
             {
-                var word = words[index];
-                var ids = matching[index];
-                found = found.Where(r => r.NameNormalized.Contains(word)
-                    || r.Ingredients.Any(line => EF.Parameter(ids).Contains(line.IngredientId))
-                    || database.TextTranslations.Any(t => t.RecipeId == r.Id && t.ContributionId == null && t.Key == "name" && t.TextNormalized != null && t.TextNormalized.Contains(word)));
+                var group = groups[index];
+                var ids = group.SelectMany(word => idsByWord[word]).Distinct().ToArray();
+                found = found.Where(WordPredicate(group, ids));
             }
         }
 
@@ -112,7 +124,10 @@ public sealed partial class RecipeOrchestrator
                 r.RatingCount,
                 0,
                 // One last day eaten for all the people eating together; rows outside the 12 months count for nothing.
-                database.CookedMeals.Where(c => c.RecipeId == r.Id && audience.Contains(c.UserId) && c.Day >= since).Max(c => (DateOnly?)c.Day)),
+                database.CookedMeals.Where(c => c.RecipeId == r.Id && audience.Contains(c.UserId) && c.Day >= since).Max(c => (DateOnly?)c.Day),
+                r.Style,
+                r.Spice,
+                r.SourceKind),
             }).ToArrayAsync(cancellationToken);
         RecipeSummary[] list =
         [
@@ -125,12 +140,15 @@ public sealed partial class RecipeOrchestrator
         }
 
         list = await WithTranslatedNamesAsync(list, cancellationToken);
+        var read = fixes.Select(fix => fix.Read).ToArray();
         if (words.Count == 0)
-            return list;
+            return new RecipeListAnswer(list, read);
 
         // The recipes whose name holds every word come first. A stable sort keeps each group newest
         // first. The check also covers the translated name, as the query's `TextNormalized` match does.
-        return list.OrderBy(recipe => RecipeSorter.NameHolds(recipe, words) ? 0 : 1).ToArray();
+        // A corrected word holds no name (that is why it was corrected), so its recipes sort below, as the
+        // device's own order puts them.
+        return new RecipeListAnswer(list.OrderBy(recipe => RecipeSorter.NameHolds(recipe, words) ? 0 : 1).ToArray(), read);
     }
 
     // The machine translation of each name, where one is stored and made from the name as it is now (the fingerprint is not in SQL).
@@ -226,6 +244,29 @@ public sealed partial class RecipeOrchestrator
             found = found.Where(r => !r.Ingredients.Any(line => without.Contains(line.IngredientId)));
         }
 
+        if (query.SpiceMax != RecipeSpice.None)
+        {
+            var max = query.SpiceMax;
+            found = found.Where(r => r.Spice != RecipeSpice.None && r.Spice <= max);
+        }
+
+        if (query.Style != RecipeStyle.None)
+        {
+            var style = query.Style;
+            found = found.Where(r => r.Style == style);
+        }
+
+        if (query.RatingMin is { } stars)
+        {
+            // The card shows the average rounded to one decimal, half up, so a raw average of stars - 0.05 rounds up to it.
+            found = found.Where(r => r.RatingCount > 0 && (double)r.RatingSum / r.RatingCount >= stars - 0.05);
+        }
+
+        if (query.Sources is { Count: > 0 } sources)
+        {
+            found = found.Where(r => sources.Contains(r.SourceKind));
+        }
+
         return found;
     }
 
@@ -252,5 +293,132 @@ public sealed partial class RecipeOrchestrator
                 .Select(ingredient => ingredient.Id)
                 .ToList())
             .ToArray();
+    }
+
+    // One corrected word: the normalized word and its nearest known words for the match, and the correction as the reader sees it.
+    private sealed record WordFix(string Word, IReadOnlyList<string> Nearest, SearchCorrection Read);
+
+    private static readonly MethodInfo StringContains = typeof(string).GetMethod(nameof(string.Contains), [typeof(string)])!;
+
+    /// <summary>
+    /// The match of one search word: the name or a machine translation of it holds any of the words (one word,
+    /// or the nearest words of a corrected word), or an ingredient of the recipe holds any of them (the ids of
+    /// all the words together). Built as an expression tree because the number of words varies; EF reads it as
+    /// the lambda the search used before the typo rule.
+    /// </summary>
+    private Expression<Func<Recipe, bool>> WordPredicate(IReadOnlyList<string> words, int[] ids)
+    {
+        var recipe = Expression.Parameter(typeof(Recipe), "r");
+        var name = Expression.Property(recipe, nameof(Recipe.NameNormalized));
+
+        Expression? holds = null;
+        foreach (var word in words)
+        {
+            var contains = Expression.Call(name, StringContains, Expression.Constant(word));
+            holds = holds is null ? contains : Expression.OrElse(holds, contains);
+        }
+
+        var line = Expression.Parameter(typeof(RecipeIngredient), "line");
+        var inList = Expression.Call(
+            typeof(Enumerable), nameof(Enumerable.Contains), [typeof(int)],
+            Expression.Call(typeof(EF), nameof(EF.Parameter), [typeof(int[])], Expression.Constant(ids)),
+            Expression.Property(line, nameof(RecipeIngredient.IngredientId)));
+        var anyLine = Expression.Call(
+            typeof(Enumerable), nameof(Enumerable.Any), [typeof(RecipeIngredient)],
+            Expression.Property(recipe, nameof(Recipe.Ingredients)),
+            Expression.Lambda<Func<RecipeIngredient, bool>>(inList, line));
+
+        var translation = Expression.Parameter(typeof(TextTranslation), "t");
+        var normalized = Expression.Property(translation, nameof(TextTranslation.TextNormalized));
+        Expression? translated = null;
+        foreach (var word in words)
+        {
+            var contains = Expression.Call(normalized, StringContains, Expression.Constant(word));
+            translated = translated is null ? contains : Expression.OrElse(translated, contains);
+        }
+
+        var translationPredicate = Expression.Lambda<Func<TextTranslation, bool>>(
+            Expression.AndAlso(
+                Expression.AndAlso(
+                    Expression.AndAlso(
+                        Expression.Equal(Expression.Property(translation, nameof(TextTranslation.RecipeId)), Expression.Property(recipe, nameof(Recipe.Id))),
+                        Expression.Equal(Expression.Property(translation, nameof(TextTranslation.ContributionId)), Expression.Constant(null, typeof(int?)))),
+                    Expression.Equal(Expression.Property(translation, nameof(TextTranslation.Key)), Expression.Constant("name"))),
+                Expression.AndAlso(Expression.NotEqual(normalized, Expression.Constant(null, typeof(string))), translated!)),
+            translation);
+        var anyTranslation = Expression.Call(
+            typeof(Queryable), nameof(Queryable.Any), [typeof(TextTranslation)],
+            Expression.Property(Expression.Constant(database), nameof(RSipeDbContext.TextTranslations)),
+            Expression.Quote(translationPredicate));
+
+        return Expression.Lambda<Func<Recipe, bool>>(Expression.OrElse(holds!, Expression.OrElse(anyLine, anyTranslation)), recipe);
+    }
+
+    /// <summary>The corrections of the typo rule for the search words, each with the forms the reader sees.</summary>
+    private async Task<List<WordFix>> WordFixesAsync(int me, IReadOnlyList<string> words, CancellationToken cancellationToken)
+    {
+        var known = await KnownWordsAsync(me, cancellationToken);
+        var display = known.ToDictionary(pair => pair.Normalized, pair => pair.Display);
+        return
+        [
+            .. SearchWordCorrection.Of(words, known.Select(pair => pair.Normalized).ToArray())
+                .Select(fix => new WordFix(fix.Typed, fix.Words,
+                    new SearchCorrection(fix.Typed, fix.Words.Select(word => display.GetValueOrDefault(word, word)).ToArray()))),
+        ];
+    }
+
+    /// <summary>
+    /// The known words for the typo rule: the words of the names and machine name-translations of the recipes the
+    /// caller may see, and of the catalogue's names and plurals. Each comes back as its normalized form, for the
+    /// comparison, and as the reader sees it (the word itself, lower case), for the line that names a correction.
+    /// A draft of another member is not visible, so its words are never known.
+    /// </summary>
+    private async Task<List<(string Normalized, string Display)>> KnownWordsAsync(int me, CancellationToken cancellationToken)
+    {
+        var known = new Dictionary<string, string>(StringComparer.Ordinal);
+        void Add(string? text)
+        {
+            if (string.IsNullOrEmpty(text))
+            {
+                return;
+            }
+
+            foreach (var word in WordSplit.SplitWords(text))
+            {
+                var normalized = TextNormalizer.Normalize(word);
+                if (normalized.Length > 0)
+                {
+                    known.TryAdd(normalized, word.ToLowerInvariant());
+                }
+            }
+        }
+
+        var visible = RecipeVisibility.Visible(database.Recipes, me);
+        foreach (var name in await visible.AsNoTracking().Select(r => r.Name).ToListAsync(cancellationToken))
+        {
+            Add(name);
+        }
+
+        var translations = await database.TextTranslations.AsNoTracking()
+            .Where(t => t.ContributionId == null && t.Key == "name" && visible.Any(r => r.Id == t.RecipeId))
+            .Select(t => t.Text)
+            .ToListAsync(cancellationToken);
+        foreach (var text in translations)
+        {
+            Add(text);
+        }
+
+        var catalogue = await database.Ingredients.AsNoTracking()
+            .Select(i => new { i.NameNl, i.NameEn, i.PluralNl, i.PluralEn })
+            .ToListAsync(cancellationToken);
+        foreach (var ingredient in catalogue)
+        {
+            Add(ingredient.NameNl);
+            Add(ingredient.NameEn);
+            Add(ingredient.PluralNl);
+            Add(ingredient.PluralEn);
+        }
+
+        return known.Select(pair => (pair.Key, pair.Value)).ToList();
     }
 }

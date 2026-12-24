@@ -29,6 +29,8 @@ public sealed record RecipeDiff(
         Differs(then.Description != now.Description, RecipeDiffFields.Description);
         Differs(then.Types != now.Types, RecipeDiffFields.Types);
         Differs(then.Seasons != now.Seasons, RecipeDiffFields.Seasons);
+        Differs(then.Style != now.Style, RecipeDiffFields.Style);
+        Differs(then.Spice != now.Spice, RecipeDiffFields.Spice);
         Differs(then.YieldAmount != now.YieldAmount || then.YieldUnit != now.YieldUnit, RecipeDiffFields.Yield);
         Differs(then.ReadyInMinutes != now.ReadyInMinutes, RecipeDiffFields.ReadyIn);
         Differs(then.StepLayout != now.StepLayout, RecipeDiffFields.Layout);

@@ -885,7 +885,13 @@ namespace RSipe.DAL.Migrations
                         .HasMaxLength(120)
                         .HasColumnType("TEXT");
 
+                    b.Property<int>("Spice")
+                        .HasColumnType("INTEGER");
+
                     b.Property<int>("StepLayout")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<int>("Style")
                         .HasColumnType("INTEGER");
 
                     b.Property<int?>("TranslatedVersion")

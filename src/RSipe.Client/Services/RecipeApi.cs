@@ -33,15 +33,38 @@ public sealed class RecipeApi(HttpClient http, ILogger<RecipeApi> logger, Recipe
     /// <summary>
     /// The recipes <paramref name="query"/> asks for: a search, and the start screen's and the Find page's lists, marked for
     /// who's eating. With no answer within <see cref="ListTimeout"/> the result is <see cref="ApiOutcome.Failed"/>, so the
-    /// screen shows its usual failure instead of waiting.
+    /// screen shows its usual failure instead of waiting. The answer also holds the words the typo rule corrected, read
+    /// from the answer's header; a server without the rule sends no header and the list is empty.
     /// </summary>
-    public async Task<ApiResult<RecipeSummary[]>> ListAsync(RecipeQuery query)
+    public async Task<ApiResult<RecipeListAnswer>> ListAsync(RecipeQuery query)
     {
+        IReadOnlyList<SearchCorrection> corrections = [];
+        void ReadCorrections(HttpResponseMessage response)
+        {
+            if (response.Headers.TryGetValues(CorrectedHeader, out var values) && values.FirstOrDefault() is { } header)
+            {
+                try
+                {
+                    corrections = JsonSerializer.Deserialize(Uri.UnescapeDataString(header), RSipeJsonContext.Default.SearchCorrectionArray) ?? [];
+                }
+                catch (JsonException)
+                {
+                    corrections = [];
+                }
+            }
+        }
+
         using var timeout = new CancellationTokenSource(ListTimeout);
         Task<ApiResult<RecipeSummary[]>> Call(EatingPick? pick) =>
-            SendAsync(() => http.GetAsync(RecipePaths.Recipes + EatingPick.AddTo(query.ToQueryString(), pick), timeout.Token), RSipeJsonContext.Default.RecipeSummaryArray);
-        return await eating.SendAsync(Call);
+            SendAsync(() => http.GetAsync(RecipePaths.Recipes + EatingPick.AddTo(query.ToQueryString(), pick), timeout.Token), RSipeJsonContext.Default.RecipeSummaryArray, ReadCorrections);
+        var result = await eating.SendAsync(Call);
+        return new ApiResult<RecipeListAnswer>(result.Outcome,
+            result.Value is { } recipes ? new RecipeListAnswer(recipes, corrections) : null,
+            result.Errors, result.RetryAfter, result.Failure, result.FromCopy);
     }
+
+    // The header the list answer carries its corrected words in; the body stays the plain list.
+    private const string CorrectedHeader = "X-RSipe-Corrected";
 
     /// <summary>The members the Find page's Cook filter offers.</summary>
     public Task<ApiResult<Cook[]>> CooksAsync() =>
@@ -235,6 +258,6 @@ public sealed class RecipeApi(HttpClient http, ILogger<RecipeApi> logger, Recipe
     }
 
     // typeInfo null: the answer has no body, and Ok carries true. noContentIsOk: a 204 is Ok with no value.
-    private Task<ApiResult<T>> SendAsync<T>(Func<Task<HttpResponseMessage>> send, JsonTypeInfo<T>? typeInfo, bool noContentIsOk = false) =>
-        ApiCall.SendAsync(send, typeInfo, async response => new ApiResult<T>(ApiOutcome.Invalid, default, await ApiCall.ReadErrorsAsync(response)), logger, status, noContentIsOk: noContentIsOk);
+    private Task<ApiResult<T>> SendAsync<T>(Func<Task<HttpResponseMessage>> send, JsonTypeInfo<T>? typeInfo, Action<HttpResponseMessage>? onAnswer = null, bool noContentIsOk = false) =>
+        ApiCall.SendAsync(send, typeInfo, async response => new ApiResult<T>(ApiOutcome.Invalid, default, await ApiCall.ReadErrorsAsync(response)), logger, status, noContentIsOk: noContentIsOk, onAnswer: onAnswer);
 }

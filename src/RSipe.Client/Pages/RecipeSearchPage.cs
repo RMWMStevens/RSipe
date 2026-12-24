@@ -217,6 +217,7 @@ public abstract class RecipeSearchPage : ComponentBase, IDisposable
         // Drops an answer that is still on its way for the older query.
         Search.NextRequest();
         Search.Failed = false;
+        Search.Corrections = [];
         Search.Waiting = Searching;
         if (!Searching)
         {
@@ -259,7 +260,8 @@ public abstract class RecipeSearchPage : ComponentBase, IDisposable
         switch (result.Outcome)
         {
             case ApiOutcome.Ok:
-                Search.Results = result.Value;
+                Search.Results = result.Value!.Recipes;
+                Search.Corrections = result.Value.Corrections;
                 Search.Failed = false;
                 break;
             case ApiOutcome.SignedOut:
@@ -275,6 +277,7 @@ public abstract class RecipeSearchPage : ComponentBase, IDisposable
             default:
                 // No cards of an older query under the new chips.
                 Search.Results = null;
+                Search.Corrections = [];
                 Search.Failed = true;
                 break;
         }

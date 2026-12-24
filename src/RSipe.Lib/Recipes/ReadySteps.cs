@@ -7,6 +7,9 @@ namespace RSipe.Lib.Recipes;
 /// </summary>
 public static class ReadySteps
 {
+    /// <summary>The longest ready-in time the "Quick" pick sets: 30 minutes.</summary>
+    public const int QuickMinutes = 30;
+
     /// <summary>Every step, in minutes: 5 minutes up to 1 hour, 15 up to 2 hours, 30 up to 4 hours, whole hours up to 24 hours, whole days up to 7 days.</summary>
     public static IReadOnlyList<int> All => Steps;
 

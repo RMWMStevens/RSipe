@@ -101,9 +101,9 @@ public sealed class RecipeListTextTests
     }
 
     [Fact]
-    public void Decode_ARecord_ReadsTheTimesTheViewsTheSeasonsAndTheRating()
+    public void Decode_ARecord_ReadsTheTimesTheViewsTheSeasonsTheRatingTheStyleTheSpiceAndTheSource()
     {
-        var text = $"v8\u001E4\u001FSoup\u001F1\u001F\u001F\u001F0\u001F1\u001F\u001F{ListedTicks}\u001F5\u001F{ListedTicks}\u001F\u001F\u001F\u001F\u001F0\u001F0\u001F66\u001F4.3\u001F7";
+        var text = $"v9\u001E4\u001FSoup\u001F1\u001F\u001F\u001F0\u001F1\u001F\u001F{ListedTicks}\u001F5\u001F{ListedTicks}\u001F\u001F\u001F\u001F\u001F0\u001F0\u001F66\u001F4.3\u001F7\u001F1\u001F2\u001F1";
 
         var recipe = Assert.Single(RecipeListText.Decode(text)!);
 
@@ -115,6 +115,9 @@ public sealed class RecipeListTextTests
         Assert.Equal(RecipeSeasons.Summer | RecipeSeasons.Christmas, recipe.Seasons);
         Assert.Equal(4.3, recipe.RatingAverage);
         Assert.Equal(7, recipe.RatingCount);
+        Assert.Equal(RecipeStyle.Easy, recipe.Style);
+        Assert.Equal(RecipeSpice.Mild, recipe.Spice);
+        Assert.Equal(SourceKind.Website, recipe.SourceKind);
     }
 
     [Fact]

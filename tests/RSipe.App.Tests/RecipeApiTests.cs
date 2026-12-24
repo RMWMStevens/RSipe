@@ -141,7 +141,7 @@ public sealed class RecipeApiTests : IAsyncLifetime
         Assert.All(list, recipe => Assert.True(recipe.ListedAt > DateTime.UtcNow.AddMinutes(-10)));
         // The version is the one the offline copies compare: 1 for a new draft, 2 after the publish.
         Assert.Equal(new RecipeSummary(myDraft.Id, "My draft", RecipeTypes.None, null, Cook, true, true, ListedAt: list[1].ListedAt, Version: 1), list[1]);
-        Assert.Equal(new RecipeSummary(otherPublished.Id, "Banana bread", RecipeTypes.Baking, 40, OtherCook, false, false, ListedAt: list[0].ListedAt, Version: 2), list[0]);
+        Assert.Equal(new RecipeSummary(otherPublished.Id, "Banana bread", RecipeTypes.Baking, 40, OtherCook, false, false, ListedAt: list[0].ListedAt, Version: 2, SourceKind: SourceKind.Website), list[0]);
     }
 
     [Fact]

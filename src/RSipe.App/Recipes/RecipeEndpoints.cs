@@ -1,3 +1,4 @@
+using System.Text.Json;
 using Microsoft.AspNetCore.Http.HttpResults;
 using RSipe.App.Hosting;
 using RSipe.App.Security;
@@ -63,10 +64,11 @@ public static class RecipeEndpoints
     private static async Task<IResult> ListAsync(
         HttpContext context, RecipeOrchestrator recipes, ILoggerFactory loggers, CancellationToken cancellationToken,
         string? q = null, string? by = null, string? types = null, string? ready = null, string? with = null, string? without = null, string? fits = null,
-        string? readymin = null, string? eating = null, string? status = null, string? seasons = null)
+        string? readymin = null, string? eating = null, string? status = null, string? seasons = null,
+        string? spice = null, string? style = null, string? rating = null, string? source = null)
     {
         EatingPick? pick = null;
-        if (!RecipeQuery.TryParse(q, by, types, ready, with, without, fits, readymin, status, seasons, out var query, out var error)
+        if (!RecipeQuery.TryParse(q, by, types, ready, with, without, fits, readymin, status, seasons, spice, style, rating, source, out var query, out var error)
             || !EatingPick.TryParse(eating, out pick))
         {
             error ??= "eating is not me, a group or people";
@@ -75,9 +77,21 @@ public static class RecipeEndpoints
         }
 
         // A pick the caller may not make answers as an unknown id, and nothing of it is logged.
-        return await recipes.ListAsync(Members.Id(context.User), query, pick, cancellationToken) is { } list
-            ? TypedResults.Json(list, RSipeJsonContext.Default.RecipeSummaryArray)
+        return await recipes.ListAsync(Members.Id(context.User), query, pick, cancellationToken) is { } answer
+            ? ListAnswer(context, answer)
             : TypedResults.NotFound();
+    }
+
+    // The corrections ride in a header, so the body stays the plain list an app from before the typo rule reads.
+    private static IResult ListAnswer(HttpContext context, RecipeListAnswer answer)
+    {
+        if (answer.Corrections.Count > 0)
+        {
+            var json = JsonSerializer.Serialize(answer.Corrections.ToArray(), RSipeJsonContext.Default.SearchCorrectionArray);
+            context.Response.Headers["X-RSipe-Corrected"] = Uri.EscapeDataString(json);
+        }
+
+        return TypedResults.Json(answer.Recipes, RSipeJsonContext.Default.RecipeSummaryArray);
     }
 
     private static async Task<JsonHttpResult<Cook[]>> CooksAsync(

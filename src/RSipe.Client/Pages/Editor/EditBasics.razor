@@ -87,6 +87,11 @@ else
         <SeasonHint Lines="Draft.Lines" Value="Draft.Seasons.GetValueOrDefault()" OnUse="season => _seasons!.PickAsync(season)" />
     </SeasonPicker>
 
+    <PickOne T="RecipeStyle" Label="@Text["StyleField"]" Options="StyleOptions" Value="Draft.Style.GetValueOrDefault()" ValueChanged="style => Draft.Style = style" />
+    <PickOne T="RecipeSpice" Label="@Text["SpiceField"]" Options="SpiceOptions" Value="Draft.Spice.GetValueOrDefault()" ValueChanged="spice => Draft.Spice = spice">
+        <SpiceHint Lines="Draft.Lines" Value="Draft.Spice.GetValueOrDefault()" />
+    </PickOne>
+
     <div class="field" role="group" aria-labelledby="yield-label">
         <span id="yield-label" class="field-label">@Text["YieldField"]</span>
         <div class="field-row">
@@ -173,6 +178,17 @@ else
 
 @code {
     private static readonly SourceKind[] Kinds = [SourceKind.Own, SourceKind.Product, SourceKind.Website];
+
+    private IReadOnlyList<(RecipeStyle Value, string Label)> StyleOptions =>
+        [(RecipeStyle.Easy, RecipeText.Style(Text, RecipeStyle.Easy)), (RecipeStyle.Fancy, RecipeText.Style(Text, RecipeStyle.Fancy))];
+
+    private IReadOnlyList<(RecipeSpice Value, string Label)> SpiceOptions =>
+        [
+            (RecipeSpice.NotSpicy, RecipeText.Spice(Text, RecipeSpice.NotSpicy)),
+            (RecipeSpice.Mild, RecipeText.Spice(Text, RecipeSpice.Mild)),
+            (RecipeSpice.Medium, RecipeText.Spice(Text, RecipeSpice.Medium)),
+            (RecipeSpice.Hot, RecipeText.Spice(Text, RecipeSpice.Hot)),
+        ];
 
     // True from the dialog's Delete until the answer.
     private bool _deleting;
