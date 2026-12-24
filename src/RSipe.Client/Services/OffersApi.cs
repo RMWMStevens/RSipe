@@ -9,7 +9,8 @@ namespace RSipe.Client.Services;
 
 /// <summary>
 /// Calls the offers API. Every call answers with an <see cref="ApiResult{T}"/> instead of throwing. A 404 is
-/// <see cref="ApiOutcome.NotFound"/>: the feature is off on the server, or the recipe is not visible to the member.
+/// <see cref="ApiOutcome.NotFound"/>: the feature is off on the server, the recipe is not visible to the member, or
+/// the member is not in the group.
 /// Scoped like the HttpClient it uses.
 /// </summary>
 public sealed class OffersApi(HttpClient http, ILogger<OffersApi> logger, EatingCalls eating, ApiStatus status)
