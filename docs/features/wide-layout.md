@@ -18,6 +18,7 @@ flowchart TD
 The rules sit in `@media screen and (min-width: 840px) and (min-height: 480px)`. `screen` keeps paper as it is ([Printing](printing.md)): `print.css` gives the recipe page's wrappers `display: contents`, so floats work as before.
 
 The pages that change are marked in markup: `.app-main:has(> .recipe-top)` (the recipe page's top row, also while the recipe loads, so the page does not jump when it arrives), `.app-main:has(> .recipes)` (Home, Find and the offers page; the sign-in form on Home has no `.recipes`, so it keeps its column), `.app-main:has(> .admin-columns)`, also inside the [offline gate](connection.md#server-only-pages) while it shows its content (an admin page; only the admin's view renders it, so a member or a signed-out visitor keeps the column), and `.app-main:has(> .page-top.wide-page)` (the seven pages of [The other pages](#the-other-pages)). They get `max-width: 72rem`. The [timers bar](step-timers.md) lines up with them. The top bar keeps its contents, but on a window wider than 74rem (1184 px without a classic scrollbar) its logo and buttons keep to the same 72rem, one width on every page, with the phone's offsets: the logo at the column's left edge, the last button 8 px past its right edge. The update, install and "Not connected" banners keep their text and buttons to that width too; their coloured background stays the full width.
+
 ## Recipe page
 
 ```mermaid
@@ -31,7 +32,8 @@ block-beta
 - The head sits across the top. Under it one row holds the tiles (a third), the Variation picker, "Start" (about 12rem) and "Cooked" (at the right end); under that row the left column (the diet and allergen pills, the nutrition, the food rule notices, the ingredients) sits beside the steps. The description keeps 48rem, and the tiles fill their third, side by side.
 - `.recipe-body` is the grid (1fr and 2fr, a column gap of 2.5rem, areas "facts actions" and "side steps"). The page order is tiles, Variation, Start, Cooked, pills, nutrition, notices, ingredients, steps at every size, so the reading and Tab order is the screen order; on a phone this moves Variation, Start and Cooked above the pills and the nutrition, and nothing else changes. A recipe with no steps keeps one column (the grid applies only with steps), and a recipe with no variations shows no Variation block, so the row holds the rest.
 - `.recipe-actions` is a flex row on a wide screen: the picker at the left, Start and Cooked at the right end, the "shown as" line under them (its `order` puts Start on the picker's row although the status line sits between them in the page). `.recipe-side` stretches to the row's height for the sticky ingredients.
-- The ingredients column is sticky (`top: 4rem`, below the row with Back): it stays in view while the steps scroll. When the list is taller than the window it is `100dvh - 5rem` high and scrolls inside; while the timers bar shows, it is 145 px shorter. It is also shorter by the [error bar](client-errors.md)'s height while that bar shows.- The loading shapes use the same wrappers (`RecipeLoading.razor`, `Loading.razor`), so the grid places them and the page does not jump when the recipe arrives; the tiles of the loading page sit in `.recipe-facts` there too.
+- The ingredients column is sticky (`top: 4rem`, below the row with Back): it stays in view while the steps scroll. When the list is taller than the window it is `100dvh - 5rem` high and scrolls inside; while the timers bar shows, it is 145 px shorter. It is also shorter by the [error bar](client-errors.md)'s height while that bar shows.
+- The loading shapes use the same wrappers (`RecipeLoading.razor`, `Loading.razor`), so the grid places them and the page does not jump when the recipe arrives; the tiles of the loading page sit in `.recipe-facts` there too.
 
 ## Cooking mode
 
@@ -53,7 +55,7 @@ block-beta
 
 ## Home, Find and offers
 
-Recipe cards are a grid of at least 18rem a card (`repeat(auto-fill, minmax(18rem, 1fr))`, 3 across at 1152 px) with a gap of 0.75rem. The Pinned row, buttons and top row are unchanged. "Find recipes" is a button of 24rem in the middle under the grid. The loading shapes keep their phone layout.
+Recipe cards are a grid of at least 18rem a card (`repeat(auto-fill, minmax(18rem, 1fr))`, 3 across at 1152 px) with a gap of 0.75rem. "Find recipes" is a button of 24rem in the middle under the grid. The loading shapes keep their phone layout.
 
 ## Admin pages
 
@@ -91,7 +93,7 @@ flowchart TD
 - **Focus on a wide window:** Edit and "Add ingredient" move the focus to the form's heading (`tabindex="-1"`, no outline), where the form is not open already: then they only move the focus and keep the draft. Save and Close move it back to that row's Edit button, and closing the add form to "Add ingredient". After a remove the focus falls to the page: the button that had it is gone. A save that ends after the admin went on to another form leaves the focus alone. On a phone the form is in a sheet, and the page moves the focus further ([Admin ingredients](admin-ingredients.md#focus-on-a-phone)).
 - The picked row keeps its Edit button, and a faint fill; an accent edge marks it too, so the mark does not rest on a faint fill.
 - The hint in the empty column shows through CSS: it hides when the column holds `.ingredient-edit` or `.remove-ask`.
-- The list is the page's own scroll; a list of 200 rows is long, so the Tab order goes through the list before the form. After Edit the focus is already in the form.
+- The list is the page's own scroll; a list of 200 rows is long, so the Tab order goes through the list before the form.
 
 ## The other pages
 
@@ -101,10 +103,10 @@ The account (`/account`), groups (`/account/groups`), one group (`/account/group
 |---|---|
 | Account | Two equal columns (`.page-halves`, gap 2.5rem): name card, links left; contributed variations, signing out, deleting, About right |
 | Settings | Two equal columns: Look left, Language, Recipes, Notifications right |
-| Food rules | The form is the grid (`.food-wide`): diet, avoid left; dislikes, sharing, notes, Save right; intro above at 40rem (`.wide-text`) |
+| Food rules | The form is the grid (`.food-wide`): diet, avoid left; dislikes, sharing, remember, notes, Save right; intro above at 40rem (`.wide-text`) |
 | Groups | Two equal columns: New group, errors, invitations, groups left; Check recipes against right; intro above at 40rem |
 | One group | Two equal columns: name, people, Add people, others' rules left; extra rules, Leave, Delete right. Add people right after the people on every size ([Groups](groups.md)) |
-| Week plan | Day cards in a grid of at least 15rem (four across at 1152 px, three at 840 px), gap 0.75rem, equally high in a row; arrows and "Add these days to the shopping list" centred, at most 24rem; "For tomorrow" above |
+| Week plan | Day cards in a grid of at least 15rem (four across at 1152 px, three at 840 px), gap 0.75rem, equally high in a row; arrows and "Add these days to the shopping list" centred, at most 24rem; offer line and "For tomorrow" above; "Cooked" has no icon |
 | Shopping list | Recipes with Share, Copy, status line, text field in a side column (a third, `.shopping-side`) that scrolls with the page; To buy, staples, Clear list in the main column (two thirds, `.shopping-main`); shop sections a grid of at least 18rem (`.shopping-groups`); notices above both |
 
 The reading and Tab order is the screen order: down the first column, then the second (day cards and shop sections row by row).

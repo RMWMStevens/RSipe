@@ -374,6 +374,15 @@
         gap: 0.75rem;
     }
 
+    /* A card can be 15rem wide here: without the icon the "Cooked" button's word stays on one line. */
+    .day-cards .cooked-button {
+        padding-inline: 0.5rem;
+    }
+
+    .day-cards .cooked-button > svg {
+        display: none;
+    }
+
     .week-shopping {
         display: flex;
         max-width: 24rem;
