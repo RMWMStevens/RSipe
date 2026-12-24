@@ -272,13 +272,15 @@
                     _open = false;
                     _focusButton = true;
                 }
-                await OnSaved.InvokeAsync();
+                // The message shows before the parent rereads the page: on a slow connection the confirmation would
+                // come late otherwise, and a session end in the reread clears it, so it never shows signed out.
                 var said = new ShortMessage(count == 1 ? Words["SaidSavedOne"] : Words["SaidSavedMany", count]);
                 if (saved.Added.Count > 0)
                 {
                     said = said with { Button = Text["Undo"], Pressed = () => _ = UndoAsync(saved.Added), FocusNext = AfterUndo };
                 }
                 Messages.Show(said);
+                await OnSaved.InvokeAsync();
                 break;
             case ApiOutcome.SignedOut:
                 await Account.SessionEndedAsync();
