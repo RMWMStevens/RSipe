@@ -12,8 +12,8 @@ using RSipe.Lib.Recipes;
 namespace RSipe.App.Tests;
 
 /// <summary>
-/// The At home add when another member's edit lands between the read and the raise (R5): the count must not
-/// land on a row that does not match the request.
+/// At home writes when another member's edit lands in the middle (R5): a count must not land on a row that
+/// does not match the request, and a row removed before it is read back is no failure.
 /// </summary>
 public sealed class AtHomeOrchestratorTests : IAsyncLifetime
 {
@@ -83,10 +83,53 @@ public sealed class AtHomeOrchestratorTests : IAsyncLifetime
         Assert.Single(await RowsAsync());
     }
 
+    // R5: a change merges a row into the row it now equals, and that row changes packs between the read and the
+    // merge. Nothing is merged: the count does not land on a row with another pack.
+    [Fact]
+    public async Task Update_TheTwinChangedPacksInBetween_MergesNothing()
+    {
+        var changed = await SeedRowAsync(count: 2, packAmount: 250);
+        var twin = await SeedRowAsync(count: 1, packAmount: 500);
+        await using var database = NewContext(new EditBeforeTransaction(() => ChangePackAsync(twin.Id, 750)));
+
+        var result = await Orchestrator(database).UpdateAsync(_mia, null, changed.Id, new AtHomeUpdateRequest(500, Unit.Gram, true), Token);
+
+        Assert.Equal(AtHomeOutcome.Invalid, result.Outcome);
+        var rows = await RowsAsync();
+        Assert.Equal(["2 of 250", "1 of 750"], rows.Select(row => $"{row.Count} of {row.PackAmount}"));
+    }
+
+    // Another member removes the row right after the write and before it is read back: no such item, not a failure.
+    [Theory]
+    [InlineData("add")]
+    [InlineData("step")]
+    [InlineData("change")]
+    [InlineData("merge")]
+    public async Task Write_TheRowRemovedBeforeItIsReadBack_IsNotFound(string action)
+    {
+        var seeded = await SeedRowAsync(count: 2, packAmount: 250);
+        var twin = action == "merge" ? await SeedRowAsync(count: 1, packAmount: 500) : null;
+        var written = twin?.Id ?? seeded.Id;
+        await using var database = NewContext(new RemoveBeforeReadBack(() => RemoveRowAsync(written)));
+        var orchestrator = Orchestrator(database);
+
+        var result = action switch
+        {
+            "add" => await AddAsync(database, count: 1),
+            "step" => await orchestrator.StepAsync(_mia, null, seeded.Id, new AtHomeStepRequest(1), Token),
+            _ => await orchestrator.UpdateAsync(_mia, null, seeded.Id, new AtHomeUpdateRequest(500, Unit.Gram, true), Token),
+        };
+
+        Assert.Equal(AtHomeOutcome.NotFound, result.Outcome);
+    }
+
     private RSipeDbContext NewContext(params IInterceptor[] interceptors) => _app.NewContext(interceptors);
 
+    private AtHomeOrchestrator Orchestrator(RSipeDbContext database) =>
+        new(database, TimeProvider.System, NullLogger<AtHomeOrchestrator>.Instance);
+
     private Task<AtHomeResult> AddAsync(RSipeDbContext database, int count) =>
-        new AtHomeOrchestrator(database, TimeProvider.System, NullLogger<AtHomeOrchestrator>.Instance)
+        Orchestrator(database)
             .AddAsync(_mia, null, new AtHomeAddRequest(_salmon, null, 250, Unit.Gram, true, count), Token);
 
     private Task<AtHomeRow> SeedRowAsync(int count, int packAmount) =>
@@ -118,6 +161,52 @@ public sealed class AtHomeOrchestratorTests : IAsyncLifetime
                 .ExecuteUpdateAsync(set => set.SetProperty(row => row.PackAmount, packAmount), Token);
             return 0;
         });
+
+    private Task RemoveRowAsync(int rowId) =>
+        _app.WithDatabaseAsync(async database =>
+        {
+            await database.AtHomeItems.Where(row => row.Id == rowId).ExecuteDeleteAsync(Token);
+            return 0;
+        });
+
+    // Runs the other member's edit right before the merge's transaction starts: once it holds the write lock,
+    // nothing else can write.
+    private sealed class EditBeforeTransaction(Func<Task> edit) : DbTransactionInterceptor
+    {
+        public override async ValueTask<InterceptionResult<DbTransaction>> TransactionStartingAsync(
+            DbConnection connection, TransactionStartingEventData eventData, InterceptionResult<DbTransaction> result, CancellationToken cancellationToken = default)
+        {
+            await edit();
+            return result;
+        }
+    }
+
+    // Runs the other member's removal after the write, right before the first SELECT that follows it.
+    private sealed class RemoveBeforeReadBack(Func<Task> remove) : DbCommandInterceptor
+    {
+        private bool _wrote;
+        private bool _done;
+
+        public override ValueTask<int> NonQueryExecutedAsync(
+            DbCommand command, CommandExecutedEventData eventData, int result, CancellationToken cancellationToken = default)
+        {
+            _wrote |= command.CommandText.StartsWith("UPDATE", StringComparison.Ordinal);
+            return ValueTask.FromResult(result);
+        }
+
+        public override async ValueTask<InterceptionResult<DbDataReader>> ReaderExecutingAsync(
+            DbCommand command, CommandEventData eventData, InterceptionResult<DbDataReader> result, CancellationToken cancellationToken = default)
+        {
+            // Not inside the merge's transaction, which holds the write lock.
+            if (_wrote && !_done && command.Transaction is null)
+            {
+                _done = true;
+                await remove();
+            }
+
+            return result;
+        }
+    }
 
     // Runs the other member's edit right before the raise's UPDATE reaches the database, so the row changes
     // between the add's read and its raise.

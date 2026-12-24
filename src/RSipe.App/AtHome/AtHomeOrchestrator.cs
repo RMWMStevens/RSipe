@@ -94,9 +94,8 @@ public sealed class AtHomeOrchestrator(RSipeDbContext database, TimeProvider clo
             var raised = await raise.ExecuteUpdateAsync(set => set.SetProperty(row => row.Count, row => row.Count + request.Count), cancellationToken);
             if (raised == 1)
             {
-                var raisedRow = await list.AsNoTracking().SingleAsync(row => row.Id == existing.Id, cancellationToken);
                 logger.LogInformation("At home item {ItemId} raised by user {UserId}", existing.Id, me);
-                return new AtHomeResult(AtHomeOutcome.Ok, await ToItemAsync(raisedRow, cancellationToken));
+                return await ReadBackAsync(list.Where(row => row.Id == existing.Id), cancellationToken);
             }
 
             // Re-read the row: with the requested pack and tick, only the count stood in the way; with another
@@ -155,9 +154,8 @@ public sealed class AtHomeOrchestrator(RSipeDbContext database, TimeProvider clo
             .ExecuteUpdateAsync(set => set.SetProperty(row => row.Count, row => row.Count + request.Delta), cancellationToken);
         if (stepped == 1)
         {
-            var row = await owned.AsNoTracking().SingleAsync(cancellationToken);
             logger.LogInformation("At home item {ItemId} stepped by user {UserId}", id, me);
-            return new AtHomeResult(AtHomeOutcome.Ok, await ToItemAsync(row, cancellationToken));
+            return await ReadBackAsync(owned, cancellationToken);
         }
 
         if (request.Delta < 0 && await owned.Where(row => row.Count == 1).ExecuteDeleteAsync(cancellationToken) == 1)
@@ -211,7 +209,10 @@ public sealed class AtHomeOrchestrator(RSipeDbContext database, TimeProvider clo
 
             // The raise and the delete in one transaction, so a change by another member in between loses nothing.
             await using var transaction = await database.Database.BeginTransactionAsync(cancellationToken);
-            var raised = await list.Where(candidate => candidate.Id == twin.Id && candidate.Count <= AtHomeRules.CountMax - row.Count)
+            // As for an add, the pack size and tick stand in the WHERE, so the counts add up only on a row that
+            // still is the one the change asks for.
+            var raised = await list.Where(candidate => candidate.Id == twin.Id && candidate.Count <= AtHomeRules.CountMax - row.Count
+                    && candidate.PackAmount == request.PackAmount && candidate.PackUnit == request.PackUnit && candidate.InFreezer == request.InFreezer)
                 .ExecuteUpdateAsync(set => set.SetProperty(candidate => candidate.Count, candidate => candidate.Count + row.Count), cancellationToken);
             var removed = raised == 1
                 ? await list.Where(candidate => candidate.Id == id && candidate.Count == row.Count).ExecuteDeleteAsync(cancellationToken)
@@ -220,8 +221,7 @@ public sealed class AtHomeOrchestrator(RSipeDbContext database, TimeProvider clo
             {
                 await transaction.CommitAsync(cancellationToken);
                 logger.LogInformation("At home item {ItemId} merged into {TwinId} by user {UserId}", id, twin.Id, me);
-                var merged = await list.AsNoTracking().SingleAsync(candidate => candidate.Id == twin.Id, cancellationToken);
-                return new AtHomeResult(AtHomeOutcome.Ok, await ToItemAsync(merged, cancellationToken));
+                return await ReadBackAsync(list.Where(candidate => candidate.Id == twin.Id), cancellationToken);
             }
 
             // Another member changed one of the rows in between: the transaction rolls back, and the member tries again.
@@ -242,8 +242,7 @@ public sealed class AtHomeOrchestrator(RSipeDbContext database, TimeProvider clo
         }
 
         logger.LogInformation("At home item {ItemId} changed by user {UserId}", id, me);
-        var updated = await list.AsNoTracking().SingleAsync(candidate => candidate.Id == id, cancellationToken);
-        return new AtHomeResult(AtHomeOutcome.Ok, await ToItemAsync(updated, cancellationToken));
+        return await ReadBackAsync(list.Where(candidate => candidate.Id == id), cancellationToken);
     }
 
     public async Task<AtHomeOutcome> DeleteAsync(int me, int? groupId, int id, CancellationToken cancellationToken)
@@ -285,6 +284,12 @@ public sealed class AtHomeOrchestrator(RSipeDbContext database, TimeProvider clo
     // The rows of one list: a group's, or the member's own with a null group.
     private IQueryable<AtHomeRow> ListOf(int me, int? group) =>
         database.AtHomeItems.Where(row => group == null ? row.OwnerId == me : row.GroupId == group);
+
+    // The answer after a write: the row as it now is, or NotFound when it is gone by then (another member's cross).
+    private async Task<AtHomeResult> ReadBackAsync(IQueryable<AtHomeRow> written, CancellationToken cancellationToken) =>
+        await written.AsNoTracking().SingleOrDefaultAsync(cancellationToken) is { } row
+            ? new AtHomeResult(AtHomeOutcome.Ok, await ToItemAsync(row, cancellationToken))
+            : AtHomeResult.NotFound;
 
     private async Task<AtHomeItem> ToItemAsync(AtHomeRow row, CancellationToken cancellationToken)
     {
