@@ -13,7 +13,7 @@ block-beta
     badge["(globe) Satay Corner ↗"]:2 adapted["adapted by Test cook"]:2
     type["Type: Dinner"]:2 ready["Ready in: 40 min"]:2
     variation["Variation: (•) Original   ( ) Vegan"]:4
-    start["(play) Start"]:4
+    start["(play) Start   (check) Cooked"]:4
     labels["(steak) Not vegetarian ⌄   (wheat) Gluten ⌄   (bean) Soybeans"]:4
     nutrition["Nutrition per person · about 540 kcal ⌄"]:4
     serves["Serves"] minus["−"] amount["6"] plus2["+ people"]

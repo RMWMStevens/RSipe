@@ -18,8 +18,10 @@ flowchart LR
     Choice --> Calls["eating=me, g5 or u2,3"]
     Calls --> List["GET /api/v1/recipes"]
     Calls --> Rules["GET /api/v1/me/checked-food-rules"]
+    Calls --> Cooked["GET /api/v1/recipes/{id}/cooked"]
     List --> Cards["Marks, Fits filter, Suggested"]
     Rules --> Pages["Recipe page and cooking mode"]
+    Cooked --> Sheet["Cooked sheet"]
 ```
 
 - **Kept on the device,** in `localStorage` under `rsipe.eating`: the pick, and the name of a picked group, so the button reads right before any call. The server stores no pick. A sign-out forgets it.

@@ -10,7 +10,7 @@ A member rates a published recipe with four rows of 1 to 5 stars: Would make aga
 - **The cards** of Recipes, Find and the [offers page](offers.md) show the number before the time, the pinned cards too; a recipe without a rating shows nothing.
 - **Best rated** is a sort on both pages: the highest number, then the most ratings, then newest; a recipe without a rating comes last. See [Sorting](sorting.md).
 - **The picker order:** the ratings given with a [contributed variation](contributed-variations.md) set its place among the contributed ones, best rated first: the average of Would make again, one decimal, no rating counts as 3, then the most ratings, then the oldest. A rating on the original or an author's variation counts for none.
-- **Suggested** takes the best rated key between the dislikes and newest; no rating counts as 3 ([Who's eating](whos-eating.md#suggested)).
+- **Suggested** takes the best rated key between the dislikes and the last day eaten; no rating counts as 3 ([Who's eating](whos-eating.md#suggested)).
 - **Offline:** the line and the sheet show what the device holds; Save and Remove are off with the reason ([Connection state](connection.md)).
 
 ## Data and calls
