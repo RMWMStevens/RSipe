@@ -19,7 +19,7 @@ block-beta
     footer["Still being built, invite-only. The recipes and names in the pictures are made up."]
 ```
 
-On a window of 56 rem or wider, the two pictures sit beside the text above them, and the reasons and cards form columns. The logo is decorative (`alt=""`) and is the 512 icon of the app, which the page's CSP allows as `img-src 'self'`.
+On a window of 56 rem or wider, the two pictures sit beside the text above them, and the reasons and cards form columns. The logo is decorative (`alt=""`) and is the 512 icon of the app (`/img/rsipe-logo-512.png`, outside the first download of `/app`), which the page's CSP allows as `img-src 'self'`.
 
 The form is [join requests](join-requests.md#the-form). The top points down to it in words, not with a link, and no text link is left on the page: every anchor is a button. `js/join.js` shows the form, so without JavaScript it stays hidden and the top says to ask the person who runs RSipe.
 

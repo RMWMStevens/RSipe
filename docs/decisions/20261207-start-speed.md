@@ -184,6 +184,8 @@ Source: project notes and the features "Small whole-app fixes", "Seen nearby: CI
 
 **Why:** CI on `main` measured 3051.0 KiB against the 3050 KiB budget, so the deploy was skipped; a local publish counts about 5 KiB less than CI, so the branch had passed locally. **Undo:** the mode attributes in `RSipeJsonContext.cs`.
 
+**Replaced by** [record 1 of Download size](20261224-download-size.md#1-what-else-is-cut-from-the-first-download) (2026-12-24), in part: no type keeps `Default`.
+
 ## 15. How do the client's CSS and JS ship without their comments?
 
 **Decision:** strip the comments at publish with a small Node script, hooked into the client's build (Roel, 2026-12-21, from his note).
@@ -194,6 +196,8 @@ Source: project notes and the features "Small whole-app fixes", "Seen nearby: CI
 - Raise the budget: rejected, the budget should keep failing on growth ([record 12](#12-may-the-download-budget-go-up-for-the-nutrition-block)).
 
 **Why:** the first download sat at the 3050 KiB budget edge and the offline and top-bar work add more. **Undo:** remove the target from `RSipe.Client.csproj`; nothing stored changes.
+
+**Replaced by** [record 1 of Download size](20261224-download-size.md#1-what-else-is-cut-from-the-first-download) (2026-12-24), in part: `dotnet.native.js` loses its comments too.
 
 ## 16. Is the run-to-run drift of the publish size looked into?
 
@@ -286,16 +290,4 @@ Source: project notes and the features "Small whole-app fixes", "Seen nearby: CI
 
 **Replaces** [record 21](#21-may-the-download-budget-go-up-for-the-offers-page).
 
-**Replaced by** [record 23](#23-may-the-download-budget-go-up-for-the-at-home-list) (2026-12-24): 3210 KiB.
-
-## 23. May the download budget go up for the At home list?
-
-**Decision:** yes, to 3210 KiB, still temporary (Claude's pick on 2026-12-24 under Roel's rule not to ask about the size budget). CI measured 3201.0 KiB (run 51668038287).
-
-**Alternatives**
-- **3210 KiB (chosen):** 9 KiB of room.
-- Cut client code now: that waits for the size investigation.
-
-**Why:** the growth is a feature Roel asked for. **Undo:** one number, its test and the docs.
-
-**Replaces** [record 22](#22-may-the-download-budget-stay-up-until-the-size-investigation-has-run).
+**Replaced by** [record 2 of Download size](20261224-download-size.md#2-how-far-does-the-download-budget-come-down) (2026-12-24): 3160 KiB.

@@ -3,8 +3,10 @@
 //   npm ci
 //   node render-icons.mjs [--svg <logo.svg>] [--out <folder>]
 //
-// It writes rsipe-logo-192.png, rsipe-logo-512.png and rsipe-logo-maskable-512.png into
-// src/RSipe.Client/wwwroot/icons/ (or --out). The logo is a square SVG that fills the whole icon
+// It writes each icon to the folder it is served from: rsipe-logo-192.png into
+// src/RSipe.Client/wwwroot/icons/ (the app shows it offline), the two 512 px icons into
+// src/RSipe.App/wwwroot/img/ (served at /img/, outside the first download of /app). --out <folder>
+// writes them all into one folder instead. The logo is a square SVG that fills the whole icon
 // with its background colour. Android may cut the maskable icon to a circle of 80% of its width,
 // so the script fails when anything but the background lies outside that circle (check-maskable.mjs).
 //
@@ -19,9 +21,9 @@ import { findOutsidePixel } from './check-maskable.mjs';
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 const ICONS = [
-    { file: 'rsipe-logo-192.png', size: 192 },
-    { file: 'rsipe-logo-512.png', size: 512 },
-    { file: 'rsipe-logo-maskable-512.png', size: 512, maskable: true },
+    { file: 'rsipe-logo-192.png', size: 192, folder: 'src/RSipe.Client/wwwroot/icons' },
+    { file: 'rsipe-logo-512.png', size: 512, folder: 'src/RSipe.App/wwwroot/img' },
+    { file: 'rsipe-logo-maskable-512.png', size: 512, maskable: true, folder: 'src/RSipe.App/wwwroot/img' },
 ];
 
 class RenderError extends Error {}
@@ -29,7 +31,7 @@ class RenderError extends Error {}
 function readArguments(args) {
     const options = {
         svg: path.join(here, 'logo.svg'),
-        out: path.join(here, '..', '..', 'src', 'RSipe.Client', 'wwwroot', 'icons'),
+        out: null,
     };
     for (let i = 0; i < args.length; i += 2) {
         const name = args[i];
@@ -104,8 +106,12 @@ async function main() {
     if (!fs.existsSync(svgPath)) {
         throw new RenderError(`The logo ${svgPath} is missing. Fix: put the logo SVG there, or pass --svg <file>.`);
     }
-    if (!fs.existsSync(out)) {
-        throw new RenderError(`The output folder ${out} is missing. Fix: create it, or pass --out <folder>.`);
+    // Each icon goes to the folder it is served from, unless --out puts them all in one.
+    const folderOf = icon => out ?? path.join(here, '..', '..', ...icon.folder.split('/'));
+    for (const folder of new Set(ICONS.map(folderOf))) {
+        if (!fs.existsSync(folder)) {
+            throw new RenderError(`The output folder ${folder} is missing. Fix: create it, or pass --out <folder>.`);
+        }
     }
     const svg = fs.readFileSync(svgPath);
     let context;
@@ -118,8 +124,9 @@ async function main() {
             rendered.push({ ...icon, png });
         }
         for (const icon of rendered) {
-            fs.writeFileSync(path.join(out, icon.file), icon.png);
-            console.log(`wrote ${path.join(out, icon.file)} (${icon.size} x ${icon.size}, ${icon.png.length} bytes)`);
+            const target = path.join(folderOf(icon), icon.file);
+            fs.writeFileSync(target, icon.png);
+            console.log(`wrote ${target} (${icon.size} x ${icon.size}, ${icon.png.length} bytes)`);
         }
     } finally {
         // The helper removes the profile folder when the context closes.
