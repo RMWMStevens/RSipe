@@ -1,8 +1,8 @@
 # Wide layout
 
-On a window of at least 840 px wide and 480 px tall (a tablet, an unfolded foldable, a browser on a PC) fourteen screens use the width; the sections below name them. Below that size nothing changes. The decisions are in [Wide layout](../decisions/20261218-wide-layout.md).
+On a window of at least 840 px wide and 480 px tall (a tablet or PC) fourteen screens use the width; the sections below name them. Below that size nothing changes. The decisions are in [Wide layout](../decisions/20261218-wide-layout.md).
 
-It is CSS in `css/wide-layout.css`, so it adds nothing to the start, and it follows the window live (resize, rotate, fold, unfold) without a reload. Small pieces of markup carry it: a class on the recipe page's top row, wrappers around the recipe page's parts, a side column and two wrappers in cooking mode's step screen, and two wrappers on each admin page. One page also needs a script: the admin Ingredients page moves its form out of its row, so it asks the window size ([Admin pages](#admin-pages)).
+It is CSS in `css/wide-layout.css`, so it adds nothing to the start, and it follows the window live (resize, rotate) without a reload. Small pieces of markup carry it: a class on the recipe page's top row, wrappers around the recipe page's parts, a side column and two wrappers in cooking mode's step screen, and two wrappers on each admin page. One page also needs a script: the admin Ingredients page moves its form out of its row, so it asks the window size ([Admin pages](#admin-pages)).
 
 ## When it applies
 
@@ -15,7 +15,7 @@ flowchart TD
     Pages -->|"every other page"| Column["The 40rem (640 px) column"]
 ```
 
-The rules sit in `@media screen and (min-width: 840px) and (min-height: 480px)`. `screen` keeps paper as it is ([Printing](printing.md)): `print.css` gives the recipe page's wrappers `display: contents`, so the floats work as before. A window under 480 px tall, such as a phone in landscape, keeps the phone layout.
+The rules sit in `@media screen and (min-width: 840px) and (min-height: 480px)`. `screen` keeps paper as it is ([Printing](printing.md)): `print.css` gives the recipe page's wrappers `display: contents`, so the floats work as before. A window under 480 px tall keeps the phone layout.
 
 The pages that change are marked in markup: `.app-main:has(> .recipe-top)` (the recipe page's top row, also while the recipe loads, so the page does not jump when it arrives), `.app-main:has(> .recipes)` (Home and Find; the sign-in form on Home has no `.recipes`, so it keeps its column), `.app-main:has(> .admin-columns)`, also inside the [offline gate](connection.md#server-only-pages) while it shows its content (an admin page; only the admin's view renders it, so a member or a signed-out visitor keeps the column), and `.app-main:has(> .page-top.wide-page)` (the seven pages of [The other pages](#the-other-pages)). They get `max-width: 72rem`. The [timers bar](step-timers.md) lines up with them. The top bar keeps its contents, but on a window wider than 74rem (1184 px without a classic scrollbar) its logo and buttons keep to the same 72rem, one width on every page, with the phone's offsets: the logo at the column's left edge, the last button 8 px past its right edge. The update, install and "Not connected" banners keep their text and buttons to that width too; their coloured background stays the full width.
 
@@ -55,7 +55,7 @@ block-beta
 
 ## Home and Find
 
-The recipe cards are a grid of at least 18rem a card (`repeat(auto-fill, minmax(18rem, 1fr))`, 3 across at 1152 px) with a gap of 0.75rem. The Pinned row, buttons and top row stay as they are. "Find recipes" is a button of 24rem in the middle under the grid. The loading shapes keep their phone layout.
+The recipe cards are a grid of at least 18rem a card (`repeat(auto-fill, minmax(18rem, 1fr))`, 3 across at 1152 px) with a gap of 0.75rem. The Pinned row, buttons and top row are unchanged. "Find recipes" is a button of 24rem in the middle under the grid. The loading shapes keep their phone layout.
 
 ## Admin pages
 
@@ -65,7 +65,7 @@ block-beta
     side["Side column (a third)"]:1 main["Main column (two thirds)"]:2
 ```
 
-Each admin page has a side column and a main column inside `.admin-columns` (a grid of 1fr and 2fr, a gap of 2.5rem), in this order in the page, so the reading and Tab order is the screen order. Below the breakpoint `.admin-side` and `.admin-main` are plain blocks, so the page is the one column it was. The column marked `admin-sticky` stays in view (`top: 4rem`, below the row with Back) while the other scrolls; one taller than the window scrolls inside, and while the [timers bar](step-timers.md) or the [error bar](client-errors.md) shows it is shorter by that bar's height. The column has 0.5rem of padding, taken back by a negative margin, so a focus ring is not cut off. The pages differ in what goes where:
+Each admin page has a side column and a main column inside `.admin-columns` (a grid of 1fr and 2fr, a gap of 2.5rem), in page order, so the reading and Tab order is the screen order. Below the breakpoint `.admin-side` and `.admin-main` are plain blocks, so the page stays one column. The column marked `admin-sticky` stays in view (`top: 4rem`, below the row with Back) while the other scrolls; one taller than the window scrolls inside, and while the [timers bar](step-timers.md) or the [error bar](client-errors.md) shows it is shorter by that bar's height. The column has 0.5rem of padding, taken back by a negative margin, so a focus ring is not cut off. The pages differ in what goes where:
 
 | Page | Side column | Main column |
 |---|---|---|
@@ -97,7 +97,7 @@ flowchart TD
 
 ## The other pages
 
-The account (`/account`), groups (`/account/groups`), one group (`/account/groups/{id}`), food rules (`/account/food-rules`), settings (`/settings`), week plan (`/week`) and shopping list (`/shopping`) pages go from the 40rem column to 72rem. Their `.page-top` carries `wide-page` while a member is signed in, so the width holds from the first render through loading, offline and empty states; a signed-out visitor keeps the 40rem column. Below the breakpoint the wrappers are plain blocks; food rules' `.food-col` wrappers take no box (`display: contents`). The page-change animation skips the wrappers ([Motion](motion.md)).
+The account (`/account`), groups (`/account/groups`), one group (`/account/groups/{id}`), food rules (`/account/food-rules`), settings (`/settings`), week plan (`/week`) and shopping list (`/shopping`) pages go from the 40rem column to 72rem. Their `.page-top` carries `wide-page` while signed in, so the width holds from the first render through loading, offline and empty states; a signed-out visitor keeps the 40rem column. Below the breakpoint the wrappers are plain blocks; food rules' `.food-col` wrappers are `display: contents`. The page-change animation skips the wrappers ([Motion](motion.md)).
 
 | Page | Wide layout |
 |---|---|
@@ -105,9 +105,11 @@ The account (`/account`), groups (`/account/groups`), one group (`/account/group
 | Settings | Two equal columns: Look left, Language, Recipes, Notifications right |
 | Food rules | The form is the grid (`.food-wide`): diet, avoid left; dislikes, sharing, notes, Save right; intro above at 40rem (`.wide-text`) |
 | Groups | Two equal columns: New group, errors, invitations, groups left; Check recipes against right; intro above at 40rem |
-| One group | Two equal columns: name, people, Add people, others' rules left; extra rules, Leave, Delete right. Add people stands right after the people on every size ([Groups](groups.md)) |
+| One group | Two equal columns: name, people, Add people, others' rules left; extra rules, Leave, Delete right. Add people right after the people on every size ([Groups](groups.md)) |
 | Week plan | Day cards in a grid of at least 15rem (four across at 1152 px, three at 840 px), gap 0.75rem, equally high in a row; arrows and "Add these days to the shopping list" centred, at most 24rem; "For tomorrow" above |
 | Shopping list | Recipes with Share, Copy, status line, text field in a side column (a third, `.shopping-side`) that scrolls with the page; To buy, staples, Clear list in the main column (two thirds, `.shopping-main`); shop sections a grid of at least 18rem (`.shopping-groups`); notices above both |
+
+The reading and Tab order is the screen order: down the first column, then the second (day cards and shop sections row by row).
 
 ## Files
 
