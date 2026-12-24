@@ -444,7 +444,7 @@ public sealed class SmtpMailSenderTests
         var logs = new LogCapture();
         var settings = new SmtpMailOptions { Host = "127.0.0.1", Port = server.Port, User = "u", Password = "p", From = "noreply@example.com" };
         var stepTimeout = TimeSpan.FromMilliseconds(300);
-        var sender = new SmtpMailSender(Options.Create(settings), NewLogger(logs), () => new SmtpClient(),
+        var sender = new SmtpMailSender(Options.Create(settings), NewLogger(logs), () => new NoSocketTimeoutClient(),
             Dns.GetHostAddressesAsync, SmtpMailSender.ConnectAddressAsync,
             stepTimeout, TimeSpan.FromMilliseconds(200), TimeSpan.Zero, clock);
 
@@ -460,7 +460,9 @@ public sealed class SmtpMailSenderTests
 
         Assert.Equal("The mail could not be sent: the connection timed out (step connect, attempt 2 of 2).", exception.Message);
         Assert.Equal(2, server.Accepted);
-        Assert.Contains(logs.Lines, line => line.Contains("(SslHandshakeException, innermost TaskCanceledException, socket error none)", StringComparison.Ordinal));
+        Assert.Equal(2, logs.Lines.Count(line => line.Contains("failed at the connect step after 300 ms", StringComparison.Ordinal)));
+        // The clock moves right after the first handshake byte, so a try can end with either cancel type.
+        Assert.Contains(logs.Lines, line => line.Contains("(SslHandshakeException, innermost ", StringComparison.Ordinal) && line.Contains("CanceledException, socket error none)", StringComparison.Ordinal));
         Assert.DoesNotContain(logs.Lines, line => line.Contains("mia", StringComparison.OrdinalIgnoreCase));
     }
 
@@ -476,7 +478,7 @@ public sealed class SmtpMailSenderTests
         var logs = new LogCapture();
         var settings = new SmtpMailOptions { Host = "localhost", Port = server.Port, User = "u", Password = "p", From = "noreply@example.com" };
         var silentAddress = new SemaphoreSlim(0);
-        var sender = new SmtpMailSender(Options.Create(settings), NewLogger(logs), () => new SmtpClient(),
+        var sender = new SmtpMailSender(Options.Create(settings), NewLogger(logs), () => new NoSocketTimeoutClient(),
             (host, cancellationToken) => Task.FromResult<IPAddress[]>([V6A, IPAddress.Loopback]),
             async (ip, port, cancellationToken) =>
             {
@@ -503,9 +505,8 @@ public sealed class SmtpMailSenderTests
             clock.Advance(SmtpMailSender.StepTimeout - SmtpMailSender.AddressTimeout);
             if (attempt == 1)
             {
-                // The failure is logged and the retry pause starts; only then may the clock move on.
-                await WaitForLogAsync(logs, "failed at the connect step");
-                await WaitForTimerAsync(clock);
+                // The retry pause starts; only then may the clock move on.
+                await ImportJobKit.WaitUntilAsync(() => clock.PendingTimers > 0, "the retry pause");
                 clock.Advance(SmtpMailSender.RetryDelay);
             }
         }
@@ -520,13 +521,13 @@ public sealed class SmtpMailSenderTests
         Assert.DoesNotContain(logs.Lines, line => line.Contains("mia", StringComparison.OrdinalIgnoreCase));
     }
 
-    private static (SmtpMailSender Sender, LogCapture Logs) NewSender(Script script, TestClock? clock = null, TimeSpan? stepTimeout = null, TimeSpan? addressTimeout = null, TimeSpan? retryDelay = null)
+    private static (SmtpMailSender Sender, LogCapture Logs) NewSender(Script script, TestClock? clock = null, TimeSpan? stepTimeout = null, TimeSpan? addressTimeout = null)
     {
         var logs = new LogCapture();
         var settings = new SmtpMailOptions { Host = "smtp.example.com", Port = 465, User = "u", Password = "p", From = "noreply@example.com" };
         var sender = new SmtpMailSender(Options.Create(settings), NewLogger(logs), () => new ScriptedClient(script),
             script.LookupAsync, script.ConnectAsync,
-            stepTimeout ?? StepTimeout, addressTimeout ?? AddressTimeout, retryDelay ?? TimeSpan.Zero, clock ?? new TestClock());
+            stepTimeout ?? StepTimeout, addressTimeout ?? AddressTimeout, TimeSpan.Zero, clock ?? new TestClock());
         return (sender, logs);
     }
 
@@ -537,22 +538,6 @@ public sealed class SmtpMailSenderTests
     // moving the clock. Real time only limits the wait against hanging.
     private static async Task WaitForSignalAsync(SemaphoreSlim signal) =>
         Assert.True(await signal.WaitAsync(HangLimit, Token), "A wait of the sender did not start within a minute.");
-
-    private static Task WaitForLogAsync(LogCapture logs, string text) =>
-        WaitForAsync(() => logs.Lines.Any(line => line.Contains(text, StringComparison.Ordinal)), $"the log line with '{text}'");
-
-    private static Task WaitForTimerAsync(TestClock clock) =>
-        WaitForAsync(() => clock.PendingTimers > 0, "a timer of the sender");
-
-    private static async Task WaitForAsync(Func<bool> condition, string what)
-    {
-        using var timeout = new CancellationTokenSource(HangLimit);
-        while (!condition())
-        {
-            Assert.False(timeout.IsCancellationRequested, $"Timed out waiting for {what}.");
-            await Task.Delay(10, Token);
-        }
-    }
 
     // A local server that accepts every connection and never answers. Reading one byte says the TLS
     // handshake has started; only a timer of the sender ends it.
@@ -721,6 +706,17 @@ public sealed class SmtpMailSenderTests
         public void Add(Exception? fault) => Enqueue(fault);
     }
 
+    // The socket's own timeouts run in real time; without them only the try's budget ends the handshake.
+    private sealed class NoSocketTimeoutClient : SmtpClient
+    {
+        public override Task ConnectAsync(Socket socket, string host, int port, SecureSocketOptions options, CancellationToken cancellationToken = default)
+        {
+            socket.ReceiveTimeout = 0;
+            socket.SendTimeout = 0;
+            return base.ConnectAsync(socket, host, port, options, cancellationToken);
+        }
+    }
+
     private sealed class ScriptedClient : SmtpClient
     {
         private readonly Script _script;
@@ -745,14 +741,12 @@ public sealed class SmtpMailSenderTests
             return Step("tls", _script.TlsFaults.TryDequeue(out var fault) ? fault : null);
         }
 
-        // Never answers; only the token the sender passes ends the wait. The fallback keeps a sender
-        // that passes no try budget from hanging the test run: the mail then goes out and the test
-        // fails on its assertion.
+        // Never answers; only the token the sender passes ends the wait.
         private async Task Stall(string name, CancellationToken cancellationToken)
         {
             _script.Calls.Add(name);
             _script.WaitStarted.Release();
-            await Task.Delay(TimeSpan.FromSeconds(10), cancellationToken);
+            await Task.Delay(System.Threading.Timeout.InfiniteTimeSpan, cancellationToken);
         }
 
         public override Task AuthenticateAsync(Encoding encoding, ICredentials credentials, CancellationToken cancellationToken = default) =>
