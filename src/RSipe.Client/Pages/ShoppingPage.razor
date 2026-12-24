@@ -174,12 +174,12 @@ else
             </section>
         }
 
-        @if (_result.Covered.Count > 0)
+        @if (_result.AtHome.Count > 0)
         {
             <section class="shopping-staples" aria-labelledby="shopping-covered-title">
                 <h2 id="shopping-covered-title" class="shopping-heading" tabindex="-1" @ref="_coveredHeading">@Home["YouHaveAtHome"]</h2>
                 <ul class="chips">
-                    @foreach (var covered in _result.Covered)
+                    @foreach (var covered in _result.AtHome)
                     {
                         var ingredientId = covered.Ingredient.Id;
                         var name = RecipeText.IngredientName(covered.Ingredient, null, Unit.None);
@@ -223,7 +223,7 @@ else
 }
 
 @code {
-    private enum FocusTarget { None, Title, Recipes, ToBuy, Staples, Covered, Clear, Confirm, Text }
+    private enum FocusTarget { None, Title, Recipes, ToBuy, Staples, AtHome, Clear, Confirm, Text }
 
     // The loaded recipes by id as shown (the reader's translation); null until the first load has finished.
     private Dictionary<int, RecipeDetails>? _recipes;
@@ -443,7 +443,7 @@ else
             FocusTarget.Recipes => _recipesHeading,
             FocusTarget.ToBuy => _buyHeading,
             FocusTarget.Staples => _staplesHeading,
-            FocusTarget.Covered => _coveredHeading,
+            FocusTarget.AtHome => _coveredHeading,
             FocusTarget.Clear => _clearButton,
             FocusTarget.Confirm => _confirmText,
             FocusTarget.Text => _textField,
@@ -614,7 +614,7 @@ else
         _said = Text["SaidAdded", name];
         Shopping.MoveStaple(ingredientId);
         ListChanged();
-        _focusNext = _result is { Covered.Count: > 0 } ? FocusTarget.Covered : FocusTarget.ToBuy;
+        _focusNext = _result is { AtHome.Count: > 0 } ? FocusTarget.AtHome : FocusTarget.ToBuy;
     }
 
     private void MoveStaple(int ingredientId)

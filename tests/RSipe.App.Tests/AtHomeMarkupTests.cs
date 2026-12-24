@@ -32,7 +32,7 @@ public sealed class AtHomeMarkupTests
         Assert.Contains("GoButton Href=\"week/at-home\"", page, StringComparison.Ordinal);
         // No lines before the At home list is read or failed.
         Assert.Contains("_rulesSettled && _atHomeSettled", page, StringComparison.Ordinal);
-        Assert.Contains("_result.Covered.Count > 0", page, StringComparison.Ordinal);
+        Assert.Contains("_result.AtHome.Count > 0", page, StringComparison.Ordinal);
         Assert.Contains("shopping-covered-title", page, StringComparison.Ordinal);
         // The sum takes the list off.
         Assert.Contains("RecipeText.Language, _atHome?.Items)", page, StringComparison.Ordinal);
