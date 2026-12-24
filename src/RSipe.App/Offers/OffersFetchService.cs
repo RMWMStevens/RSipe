@@ -46,9 +46,9 @@ public sealed class OffersFetchService(
     /// <summary>The wait before a failed run retries its failed chains.</summary>
     internal TimeSpan RetryDelay { get; set; } = TimeSpan.FromMinutes(30);
 
-    /// <summary>The wait after the start before the startup run decides what is missing. An app that stops inside
-    /// it sends nothing.</summary>
-    internal TimeSpan StartupDelay { get; set; } = TimeSpan.FromMinutes(1);
+    // The wait after the start before the startup run decides what is missing. An app that stops inside it sends
+    // nothing.
+    private static readonly TimeSpan StartupDelay = TimeSpan.FromMinutes(1);
 
     private DateTimeOffset _lastRequest = DateTimeOffset.MinValue;
     private DateTimeOffset _lastLogo = DateTimeOffset.MinValue;
