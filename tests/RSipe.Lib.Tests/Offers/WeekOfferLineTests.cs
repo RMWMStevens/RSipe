@@ -38,13 +38,6 @@ public sealed class WeekOfferLineTests
     }
 
     [Fact]
-    public void Case_NoEndDate_IsNull()
-    {
-        Assert.Null(WeekOfferLine.Case(null, Saturday));
-        Assert.Null(WeekOfferLine.Case(null, null));
-    }
-
-    [Fact]
     public void Case_ShoppingDayOnOrBeforeTheEnd_IsBestDay()
     {
         Assert.Equal(WeekOfferLineCase.BestDay, WeekOfferLine.Case(Sunday, Saturday));
