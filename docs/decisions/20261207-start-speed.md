@@ -275,7 +275,7 @@ Source: project notes and the features "Small whole-app fixes", "Seen nearby: CI
 
 **Replaces** [record 19](#19-may-the-download-budget-go-up-for-offline-edits).
 
-**Replaced by** [record 23](#23-does-the-download-budget-go-back-to-3150-kib) (2026-12-24): 3150 KiB.
+**Replaced by** [record 23](#23-how-far-does-the-download-budget-come-down) (2026-12-24): 3160 KiB.
 
 ## 22. What else is cut from the first download?
 
@@ -286,17 +286,18 @@ Source: project notes and the features "Small whole-app fixes", "Seen nearby: CI
 - Own fetch client (−109.4) and SIMD off (−36.9): PR 2 of size cuts; needs tests and a phone check.
 - Minify, admin pages on demand, link for size: smaller gains, harder debugging or a large job.
 
-**Why:** pays for the offers page's growth, so the budget returns to 3150. **Undo:** each cut on its own.
+**Why:** pays for the offers page's growth, so the budget comes down. **Undo:** each cut on its own.
 
 **Replaces** [record 15](#15-how-do-the-clients-css-and-js-ship-without-their-comments) and [record 14](#14-how-does-main-get-back-under-the-download-budget), and [record 2 of Big file splits](20261214-big-file-splits.md#2-how-is-appcss-split), all in part.
 
-## 23. Does the download budget go back to 3150 KiB?
+## 23. How far does the download budget come down?
 
-**Decision:** yes, to 3150 KiB (Roel, 2026-12-24), while the sum with the open PRs stays under it. CI sizes on 2026-12-24 at 21:30: main 3168.1, the cuts branch 3117.1, the open PRs +8.5, +0.7 and +22.3: 3148.6 together, a sum, not one build.
+**Decision:** to 3160 KiB (2026-12-24). Roel: 3150 while CI's size with the open PRs counted stays under it, and raise the number when the open PRs need it. CI at 21:47: the cuts branch 3118.8, the open PRs +8.5, +0.7 and +25.8: 3153.8 together, a sum, not one build.
 
 **Alternatives**
-- **3150 KiB (chosen):** fails on growth again.
-- 3200 KiB: hides about 50 KiB of new growth.
+- **3160 KiB (chosen, Claude's number):** fits the sum, fails on growth again.
+- 3150 KiB: the open PRs together would fail it and stop the deploy.
+- 3200 KiB: hides about 40 KiB of new growth.
 
 **Why:** the cuts pay for the offers page. **Undo:** one number, its test and the docs.
 
