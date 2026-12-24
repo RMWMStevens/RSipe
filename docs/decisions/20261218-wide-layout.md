@@ -206,3 +206,14 @@ Source: the features "Browser and tablet view" (records 1 to 5) and "Wide layout
 **Why:** the left column keeps enough room for the settings and the allergen lists. **Undo:** easy, CSS and wrappers.
 
 **Replaces** [record 1](#1-which-screens-get-a-wide-layout), in part, [record 9](#9-do-the-other-pages-get-the-wide-layout-now), in part, and [record 14](#14-how-are-the-app-pages-laid-out-on-a-wide-screen), in part: these pages get the wide layout now.
+
+## 18. What is the test of the group page's order named?
+
+**Decision:** `GroupPage_PutsAddPeopleRightAfterThePeople` stays (Roel, 2026-12-24, from the autopilot question).
+
+**Alternatives**
+- **Keep it (chosen):** plain words, no requirement number, names the move of "Add people".
+- `GroupPage_PutsAddPeopleBeforeTheOthersFoodRules`: names the one assert that changed, in markup wording.
+- A longer name with the whole section order.
+
+**Why:** it says what changed in the page's own words. **Undo:** easy, one rename.
