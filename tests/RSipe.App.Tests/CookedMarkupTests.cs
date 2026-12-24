@@ -64,6 +64,8 @@ public sealed class CookedMarkupTests
         Assert.Contains("meal.GroupId is { } group ? EatingPick.Group(group) : EatingPick.OnlyMe", row, StringComparison.Ordinal);
         // A save or undo reads the plan again through the row's own callback, with no wrapper in between.
         Assert.Contains("OnSaved=\"OnCookedChanged\" OnUndone=\"OnCookedChanged\"", row, StringComparison.Ordinal);
+        // The meal id keys the button's ids, so two rows of one recipe on one day still differ.
+        Assert.Contains("MealId=\"@meal.Id\"", row, StringComparison.Ordinal);
     }
 
     [Fact]
@@ -120,8 +122,23 @@ public sealed class CookedMarkupTests
 
         Assert.Contains("aria-disabled=\"@(Api.IsUnreachable ? \"true\" : null)\"", button, StringComparison.Ordinal);
         Assert.Contains("@Text[\"NeedsConnection\"]", button, StringComparison.Ordinal);
+        // The note stays off paper in every usage: print.css hides .no-print, not .note.
+        Assert.Contains("class=\"note no-print\" id=\"@OfflineId\"", button, StringComparison.Ordinal);
         Assert.Contains("if (Api.IsUnreachable)\n            return;", button, StringComparison.Ordinal);
         Assert.Contains("if (SaveOff)\n            return;", button, StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public void Button_ItsOwnId_TheFocusAfterUndo_AndTheOpenGuard()
+    {
+        var button = Text("Components", "CookedButton.razor");
+
+        // The button's own id, so the focus can go back to it when the sheet closes (docs/features/sheets.md).
+        Assert.Contains("id=\"@($\"", button, StringComparison.Ordinal);
+        // After Undo the focus goes to this button, else the last one, else the page's title (app.js).
+        Assert.Contains("AfterUndo => $\"#{Key}-button, .cooked-button, main h1\"", button, StringComparison.Ordinal);
+        // An answer from an earlier open must not fill this one: the generation counts the opens.
+        Assert.Contains("generation != _openGeneration", button, StringComparison.Ordinal);
     }
 
     [Fact]
