@@ -17,7 +17,7 @@ An entry has no recipe, so it never reaches the shopping list, "For tomorrow", t
 ## The rules
 
 - A note has the rule of a ready item's name: 1 to 60 characters on one line, without a link, mail address or phone number (`GroupRules.CheckName`).
-- **Left to plan** is the number on At home, less the entries of that name from that list that are planned from today on and not eaten, on any plan. A higher number than that is refused.
+- **Left to plan** is the number on At home, less the entries of that name from that list that are planned from today on and not eaten, on any plan. A higher number than that is refused, also when an entry moves from a past day to today or later.
 - A day within 400 days of today, as for a meal. A plan holds at most 2000 entries, past ones included.
 - An entry keeps the item's name and which list it came from, not the row of At home: a row can go and come back. Eaten takes from the rows of that name, oldest first. Its Undo ignores the list's limits of 100 rows and 99 packs.
 

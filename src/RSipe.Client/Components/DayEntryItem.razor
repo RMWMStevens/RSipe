@@ -51,9 +51,13 @@
     [Parameter]
     public DateOnly Today { get; set; }
 
-    // Raised with the saved entry after an edit, or with the entry when it turns out to be gone.
+    // Raised with the saved entry after an edit.
     [Parameter]
     public EventCallback<DayEntry> OnChanged { get; set; }
+
+    // Raised when "Eaten" finds that the entry is gone.
+    [Parameter]
+    public EventCallback OnGone { get; set; }
 
     // Raised with the entry after "Eaten" saved.
     [Parameter]
@@ -92,7 +96,7 @@
         else if (result.Outcome == ApiOutcome.NotFound)
         {
             Messages.Show(new ShortMessage(Words["EntryGone"]));
-            await OnChanged.InvokeAsync(Entry);
+            await OnGone.InvokeAsync();
         }
         else
         {

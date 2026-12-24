@@ -42,14 +42,26 @@ public sealed class DayEntryApi(HttpClient http, ILogger<DayEntryApi> logger, Ap
     public Task<ApiResult<DayEntry>> RestoreAsync(int id) =>
         UndoAsync(() => http.PostAsync(DayEntryPaths.Restore(id), null));
 
-    /// <summary>Undo of a new note: deletes it, and raises <see cref="Undone"/> when that saved.</summary>
-    public Task<ApiResult<bool>> UndoAddAsync(int id) => UndoAsync<bool>(() => http.DeleteAsync(DayEntryPaths.Entry(id)), null);
-
-    private Task<ApiResult<DayEntry>> UndoAsync(Func<Task<HttpResponseMessage>> send) => UndoAsync(send, RSipeJsonContext.Default.DayEntry);
-
-    private async Task<ApiResult<T>> UndoAsync<T>(Func<Task<HttpResponseMessage>> send, JsonTypeInfo<T>? typeInfo)
+    /// <summary>Undo of a new note: deletes it, and raises <see cref="Undone"/> when that saved. A note that is gone already counts as deleted.</summary>
+    public async Task<ApiResult<bool>> UndoAddAsync(int id)
     {
-        var result = await SendAsync(send, typeInfo);
+        var result = await DeleteAsync(id);
+        if (result.Outcome == ApiOutcome.NotFound)
+        {
+            result = new ApiResult<bool>(ApiOutcome.Ok, true, []);
+        }
+
+        if (result.IsOk)
+        {
+            Undone?.Invoke();
+        }
+
+        return result;
+    }
+
+    private async Task<ApiResult<DayEntry>> UndoAsync(Func<Task<HttpResponseMessage>> send)
+    {
+        var result = await SendAsync(send, RSipeJsonContext.Default.DayEntry);
         if (result.IsOk)
         {
             Undone?.Invoke();

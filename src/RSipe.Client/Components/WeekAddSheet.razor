@@ -29,7 +29,8 @@ else if (_item is { } item)
 else
 {
     <Sheet Id="week-add-sheet" Title="@Words["AddToDay"]" Note="@Words["AddNote", WeekText.ShortDay(Day), Plan.Name]" Cross OnClose="OnClose">
-        <div class="sheet-body">
+        @* no-pull-refresh: a typed note lives only in memory (docs/features/app-updates.md, "Pull-to-refresh"). *@
+        <div class="sheet-body no-pull-refresh">
             <input class="input" type="search" autocomplete="off" enterkeyhint="search" aria-label="@Words["SearchRecipes"]" placeholder="@Words["SearchRecipes"]"
                    value="@_query" @oninput="Search" />
             @* Always in the page, so a screen reader hears each line. *@
@@ -129,8 +130,14 @@ else
     public EventCallback OnClose { get; set; }
 
     // The ready-to-eat items that hold every word typed.
-    private ReadyItem[] ShownReady =>
-        [.. _ready.Where(item => _query.Split(' ', StringSplitOptions.RemoveEmptyEntries).All(word => item.Name.Contains(word, StringComparison.CurrentCultureIgnoreCase)))];
+    private ReadyItem[] ShownReady
+    {
+        get
+        {
+            var words = (RecipeQuery.Empty with { Text = _query }).Words;
+            return [.. _ready.Where(item => RecipeSorter.HoldsEveryWord(item.Name, words))];
+        }
+    }
 
     // The member's recipes without drafts, narrowed to the names that hold every word typed.
     private IReadOnlyList<RecipeSummary> Shown =>

@@ -291,9 +291,6 @@
   <data name="MarkedEaten" xml:space="preserve">
     <value>{0} staat als opgegeten.</value>
   </data>
-  <data name="RemoveEntry" xml:space="preserve">
-    <value>Verwijderen</value>
-  </data>
   <data name="NotThatMany" xml:space="preserve">
     <value>Zoveel heb je niet meer in huis.</value>
   </data>

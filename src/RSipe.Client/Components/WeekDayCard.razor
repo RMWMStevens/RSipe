@@ -39,7 +39,7 @@
             }
             @foreach (var item in Items)
             {
-                <DayEntryItem @key="item.Id" Entry="item" Today="Today" OnChanged="OnEntryChanged" OnEaten="OnEntryEaten" OnRemoved="OnEntryRemoved" />
+                <DayEntryItem @key="item.Id" Entry="item" Today="Today" OnChanged="OnEntryChanged" OnEaten="OnEntryEaten" OnRemoved="OnEntryRemoved" OnGone="OnEntryGone" />
             }
         </ul>
     }
@@ -94,6 +94,9 @@
 
     [Parameter]
     public EventCallback<DayEntry> OnEntryRemoved { get; set; }
+
+    [Parameter]
+    public EventCallback OnEntryGone { get; set; }
 
     private string Id => Day.DayNumber.ToString(System.Globalization.CultureInfo.InvariantCulture);
 

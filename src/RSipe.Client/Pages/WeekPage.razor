@@ -131,7 +131,7 @@ else
                 var day = From.AddDays(offset);
                 <WeekDayCard @key="day" Day="day" Today="_today" Entries="WeekDays.On(_meals, day)" Recipes="_recipes" NameLangs="_nameLangs"
                              Shopped="Shopped" WeekFrom="From" OnAdd="picked => _adding = picked" OnChanged="ReloadAsync" OnRemoved="RemovedAsync" OnCookedChanged="CookedChangedAsync"
-                             Items="[.. _entries.Where(entry => entry.Day == day)]" OnEntryChanged="EntryChangedAsync" OnEntryEaten="EntryEatenAsync" OnEntryRemoved="EntryRemovedAsync" />
+                             Items="[.. _entries.Where(entry => entry.Day == day)]" OnEntryChanged="EntryChangedAsync" OnEntryEaten="EntryEatenAsync" OnEntryRemoved="EntryRemovedAsync" OnEntryGone="ReadEntriesAsync" />
             }
         </div>
 
@@ -740,7 +740,8 @@ else
             : message with
             {
                 Button = Text["Undo"],
-                Pressed = () => _ = UndoEntryAsync(async () => (await DayEntries.UndoAddAsync(entry.Id)).Outcome, entry.Text),
+                // This Undo takes the note away, so "could not be put back" would not fit.
+                Pressed = () => _ = UndoEntryAsync(async () => (await DayEntries.UndoAddAsync(entry.Id)).Outcome, new ShortMessage(Words["EntryFailed"])),
             });
         StateHasChanged();
     }
@@ -768,7 +769,7 @@ else
         {
             Name = entry.Text,
             Button = Text["Undo"],
-            Pressed = () => _ = UndoEntryAsync(async () => (await DayEntries.UneatAsync(entry.Id)).Outcome, entry.Text),
+            Pressed = () => _ = UndoEntryAsync(async () => (await DayEntries.UneatAsync(entry.Id)).Outcome, NotPutBack(entry.Text)),
         });
     }
 
@@ -784,13 +785,13 @@ else
         {
             Name = entry.Text,
             Button = Text["Undo"],
-            Pressed = () => _ = UndoEntryAsync(async () => (await DayEntries.RestoreAsync(entry.Id)).Outcome, entry.Text),
+            Pressed = () => _ = UndoEntryAsync(async () => (await DayEntries.RestoreAsync(entry.Id)).Outcome, NotPutBack(entry.Text)),
         });
         StateHasChanged();
     }
 
     // Also runs after the member left the page, so it uses services only; an open week page reads again on Undone.
-    private async Task UndoEntryAsync(Func<Task<ApiOutcome>> undo, string name)
+    private async Task UndoEntryAsync(Func<Task<ApiOutcome>> undo, ShortMessage failed)
     {
         var outcome = await undo();
         if (outcome == ApiOutcome.SignedOut)
@@ -799,14 +800,11 @@ else
         }
         else if (outcome != ApiOutcome.Ok && Account.IsSignedIn)
         {
-            Messages.Show(new ShortMessage(Words["MealNotBack", NameInSentence.Mark])
-            {
-                Name = name,
-                Button = Text["TryAgain"],
-                Pressed = () => _ = UndoEntryAsync(undo, name),
-            });
+            Messages.Show(failed with { Button = Text["TryAgain"], Pressed = () => _ = UndoEntryAsync(undo, failed) });
         }
     }
+
+    private ShortMessage NotPutBack(string name) => new(Words["MealNotBack", NameInSentence.Mark]) { Name = name };
 
     private void CloseAdd()
     {

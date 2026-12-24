@@ -151,6 +151,45 @@ public sealed class DayEntryApiTests : IAsyncLifetime
     }
 
     [Fact]
+    public async Task Edit_APastEntryMovedToTodayOn_TakesAtMostWhatIsLeft()
+    {
+        await SeedAsync(2);
+        var past = await AddReadyAsync(2, Today.AddDays(-1));
+        await AddReadyAsync(2);
+
+        Assert.Equal(HttpStatusCode.BadRequest, (await UpdateAsync(_mia, past.Id, new DayEntryChange(Today.AddDays(1), null, 2))).StatusCode);
+        Assert.Equal(HttpStatusCode.OK, (await UpdateAsync(_mia, past.Id, new DayEntryChange(Today.AddDays(-2), null, 2))).StatusCode);
+    }
+
+    [Fact]
+    public async Task AnInvitedMember_GetsNoEntries()
+    {
+        var note = await AddNoteAsync(_mia, _group);
+        var ina = await _app.AddMemberAsync("Ina", "ina@example.com");
+        await _app.WithDatabaseAsync(async database =>
+        {
+            database.GroupMembers.Add(new GroupMember { GroupId = _group, UserId = ina, AddedAt = DateTime.UtcNow });
+            await database.SaveChangesAsync(Token);
+            return 0;
+        });
+        var invited = _app.ClientWithSession(await _app.SignInAsync("ina@example.com"));
+
+        Assert.Equal(HttpStatusCode.NotFound, (await invited.GetAsync(DayEntryPaths.Range(_group, Today, Today), Token)).StatusCode);
+        Assert.Equal(HttpStatusCode.NotFound, (await PostAsync(invited, new DayEntryRequest(_group, Today, "Hi", null, null))).StatusCode);
+        Assert.Equal(HttpStatusCode.NotFound, (await invited.DeleteAsync(DayEntryPaths.Entry(note.Id), Token)).StatusCode);
+    }
+
+    [Fact]
+    public async Task WithoutASignIn_TheCallsAreRefused()
+    {
+        var anonymous = _app.CreateClient();
+
+        Assert.Equal(HttpStatusCode.Unauthorized, (await anonymous.GetAsync(DayEntryPaths.Ready, Token)).StatusCode);
+        Assert.Equal(HttpStatusCode.Unauthorized, (await anonymous.GetAsync(DayEntryPaths.Range(null, Today, Today), Token)).StatusCode);
+        Assert.Equal(HttpStatusCode.Unauthorized, (await PostAsync(anonymous, new DayEntryRequest(null, Today, "Hi", null, null))).StatusCode);
+    }
+
+    [Fact]
     public async Task Entries_ForAPlanThatIsNotTheCallers_Are404()
     {
         var note = await AddNoteAsync(_mia, _group);

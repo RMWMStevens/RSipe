@@ -44,7 +44,7 @@ flowchart LR
 
 **Week plan.** `WeekApi.RestoreAsync` adds the removed meal again with the same call as a new meal, so it gets a new id. A 409 "already planned" counts as done: a meal is there. When the call fails, the message says "{name} could not be put back." with "Try again". `WeekApi.Restored` makes an open week page read its days again.
 
-**Ready items and notes.** Undo deletes a new note, takes back "Eaten" or puts back a removed entry (`DayEntryApi`; [the calls](day-entries.md#the-api)). `DayEntryApi.Undone` makes an open week page read the entries and the At home card again. When the call fails, the message says "{name} could not be put back." with "Try again".
+**Ready items and notes.** Undo deletes a new note, takes back "Eaten" or puts back a removed entry (`DayEntryApi`; [the calls](day-entries.md#the-api)). `DayEntryApi.Undone` makes an open week page read the entries and the At home card again. When the call fails, the message says "{name} could not be put back.", or "That did not save." for a new note, with "Try again". A note that is gone already counts as deleted.
 
 **Shopping list.** `ShoppingList.Remove` returns what it took: the pick, its place and, after the last recipe, the moved staples. `Restore` puts them back. It does nothing when the recipe was added again meanwhile, and nothing when the list holds 20 recipes by then ([record 2](../decisions/20261222-short-messages.md#2-does-a-message-offer-undo-after-a-removal)). `ShoppingStore.Restored` makes an open list page show the recipe.
 

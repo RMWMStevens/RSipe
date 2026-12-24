@@ -1,15 +1,13 @@
 @using RSipe.Lib.AtHome
 @using RSipe.Lib.Week
-@implements IDisposable
-@inject ApiStatus Api
 @inject DayEntryApi Entries
 @inject AccountStore Account
 @inject IStringLocalizer<Strings> Text
 @inject IStringLocalizer<WeekStrings> Words
 
 @* The form, in a sheet, of a ready-to-eat item or a note on a day: it puts a ready-to-eat item on a plan (Item is set) or
-   edits an entry of the week page (Entry is set), with "Remove". The number of an eaten item stays as it is. Save needs the
-   server: off while the app is offline, with the reason. Docs: docs/features/day-entries.md. *@
+   edits an entry of the week page (Entry is set), with "Remove". The number of an eaten item stays as it is.
+   Docs: docs/features/day-entries.md. *@
 
 @* no-pull-refresh: what is typed here lives only in memory, so a pull and an automatic app update wait while the form is open
    (docs/features/app-updates.md, "Pull-to-refresh"). *@
@@ -41,17 +39,13 @@
     }
     @if (Entry is not null)
     {
-        <button type="button" class="button button-danger-outline" aria-disabled="@(_busy ? "true" : null)" @onclick="RemoveAsync">@Words["RemoveEntry"]</button>
+        <button type="button" class="button button-danger-outline" aria-disabled="@(_busy ? "true" : null)" @onclick="RemoveAsync">@Text["Remove"]</button>
     }
 </div>
 <div class="sheet-foot">
     <FieldError Id="@FieldId("entry-error")" Message="@_error" Announce />
-    @if (Api.IsUnreachable)
-    {
-        <p class="note" id="@FieldId("entry-offline")">@Text["NeedsConnection"]</p>
-    }
     <button type="button" class="button button-outline" @onclick="() => OnCancel.InvokeAsync()">@Text["Close"]</button>
-    <button type="submit" class="button button-primary" aria-disabled="@(_busy || Api.IsUnreachable ? "true" : null)" aria-describedby="@(Api.IsUnreachable ? FieldId("entry-offline") : null)">@Text["Save"]</button>
+    <button type="submit" class="button button-primary" aria-disabled="@(_busy ? "true" : null)">@Text["Save"]</button>
 </div>
 </form>
 </Sheet>
@@ -104,13 +98,8 @@
     // The ids of an edit form carry the entry's: each row of the week page has its own.
     private string FieldId(string name) => Entry is null ? name : $"{name}-{Entry.Id}";
 
-    public void Dispose() => Api.Changed -= OnApiChanged;
-
-    private void OnApiChanged() => _ = InvokeAsync(StateHasChanged);
-
     protected override void OnInitialized()
     {
-        Api.Changed += OnApiChanged;
         _day = Entry?.Day ?? Day;
         _count = Entry?.Count ?? 1;
         _text = Entry?.Text ?? "";
@@ -118,7 +107,7 @@
 
     private async Task SaveAsync()
     {
-        if (_busy || Api.IsUnreachable)
+        if (_busy)
             return;
 
         _error = null;

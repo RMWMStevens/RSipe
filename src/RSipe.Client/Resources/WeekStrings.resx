@@ -291,9 +291,6 @@
   <data name="MarkedEaten" xml:space="preserve">
     <value>{0} marked as eaten.</value>
   </data>
-  <data name="RemoveEntry" xml:space="preserve">
-    <value>Remove</value>
-  </data>
   <data name="NotThatMany" xml:space="preserve">
     <value>There are not that many left at home.</value>
   </data>

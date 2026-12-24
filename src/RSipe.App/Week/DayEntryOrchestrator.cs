@@ -110,8 +110,8 @@ public sealed class DayEntryOrchestrator(RSipeDbContext database, TimeProvider c
     }
 
     /// <summary>
-    /// Changes the day and a note's text, or the day and the number of a ready-to-eat item. A higher number needs that many
-    /// to be left; the number of an eaten item stays.
+    /// Changes the day and a note's text, or the day and the number of a ready-to-eat item. A higher number, or a move
+    /// from a past day to today or later, needs that many to be left; the number of an eaten item stays.
     /// </summary>
     public async Task<DayEntryResult> UpdateAsync(int id, int me, DayEntryChange change, CancellationToken cancellationToken)
     {
@@ -128,7 +128,10 @@ public sealed class DayEntryOrchestrator(RSipeDbContext database, TimeProvider c
             if (change.Count is not { } count || count < 1 || count != current && row.Taken is not null)
                 return DayEntryResult.Invalid("count");
 
-            if (count > current && count > await LeftAsync(row.ListGroupId, row.ListOwnerId, row.Text, row.Id, cancellationToken))
+            // A past day's entry counts for nothing, so a move to today or later takes from what is left, as a higher number does.
+            var today = Today();
+            var takesMore = count > current || row.Taken is null && row.Day < today && change.Day >= today;
+            if (takesMore && count > await LeftAsync(row.ListGroupId, row.ListOwnerId, row.Text, row.Id, cancellationToken))
                 return DayEntryResult.Invalid("count");
 
             row.Count = count;
@@ -151,12 +154,14 @@ public sealed class DayEntryOrchestrator(RSipeDbContext database, TimeProvider c
     /// <summary>Removes an entry. What "Eaten" took stays off At home.</summary>
     public async Task<WeekOutcome> DeleteAsync(int id, int me, CancellationToken cancellationToken)
     {
+        await using var transaction = await database.Database.BeginTransactionAsync(cancellationToken);
         var row = await FindAsync(id, me, cancellationToken);
         if (row is null)
             return WeekOutcome.NotFound;
 
         database.DayEntries.Remove(row);
         await database.SaveChangesAsync(cancellationToken);
+        await transaction.CommitAsync(cancellationToken);
         removals.Add(row);
         logger.LogInformation("Day entry {EntryId} deleted by user {UserId}", id, me);
         return WeekOutcome.Ok;
@@ -168,25 +173,34 @@ public sealed class DayEntryOrchestrator(RSipeDbContext database, TimeProvider c
         if (removals.Find(id) is not { } held || !await ReachesAsync(held, me, cancellationToken) || !removals.Take(id))
             return DayEntryResult.NotFound;
 
-        // The list it came from may be gone by now.
-        var listGroup = held.ListGroupId is { } group && await database.Groups.AnyAsync(row => row.Id == group, cancellationToken) ? group : (int?)null;
-        var listOwner = held.ListOwnerId is { } owner && await database.Users.AnyAsync(user => user.Id == owner && user.LeftAt == null, cancellationToken) ? owner : (int?)null;
-        var row = new DayEntryRow
+        // A save that fails holds the entry again, so a next try finds it.
+        try
         {
-            GroupId = held.GroupId,
-            OwnerId = held.OwnerId,
-            Day = held.Day,
-            Text = held.Text,
-            Count = held.Count,
-            ListGroupId = listGroup,
-            ListOwnerId = listOwner,
-            Taken = held.Taken,
-            CreatedAt = held.CreatedAt,
-        };
-        database.DayEntries.Add(row);
-        await database.SaveChangesAsync(cancellationToken);
-        logger.LogInformation("Day entry {EntryId} put back as {NewId} by user {UserId}", id, row.Id, me);
-        return new DayEntryResult(WeekOutcome.Ok, ToEntry(row));
+            // The list it came from may be gone by now.
+            var listGroup = held.ListGroupId is { } group && await database.Groups.AnyAsync(row => row.Id == group, cancellationToken) ? group : (int?)null;
+            var listOwner = held.ListOwnerId is { } owner && await database.Users.AnyAsync(user => user.Id == owner && user.LeftAt == null, cancellationToken) ? owner : (int?)null;
+            var row = new DayEntryRow
+            {
+                GroupId = held.GroupId,
+                OwnerId = held.OwnerId,
+                Day = held.Day,
+                Text = held.Text,
+                Count = held.Count,
+                ListGroupId = listGroup,
+                ListOwnerId = listOwner,
+                Taken = held.Taken,
+                CreatedAt = held.CreatedAt,
+            };
+            database.DayEntries.Add(row);
+            await database.SaveChangesAsync(cancellationToken);
+            logger.LogInformation("Day entry {EntryId} put back as {NewId} by user {UserId}", id, row.Id, me);
+            return new DayEntryResult(WeekOutcome.Ok, ToEntry(row));
+        }
+        catch
+        {
+            removals.Add(held);
+            throw;
+        }
     }
 
     /// <summary>
