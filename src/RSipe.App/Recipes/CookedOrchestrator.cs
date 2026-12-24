@@ -84,8 +84,6 @@ public sealed class CookedOrchestrator(RSipeDbContext database, TimeProvider clo
     /// </summary>
     public async Task UndoAsync(int id, int me, IReadOnlyList<int> rows, CancellationToken cancellationToken)
     {
-        if (rows.Count == 0)
-            return;
         var groupmates = (await GroupmateIds.Of(database, me).ToListAsync(cancellationToken)).ToHashSet();
         groupmates.Add(me);
         await database.CookedMeals

@@ -62,9 +62,8 @@ internal static class CookedAudience
             .Where(user => ids.Contains(user.Id))
             .Select(user => new CookedPerson(user.Id, user.DisplayName, user.RememberWhatIAte))
             .ToListAsync(cancellationToken);
-        var mine = people.FirstOrDefault(person => person.Id == me);
-        if (mine is null)
-            return null;
+        // A signed-in caller always has a user row, also after leaving: a miss here is a bug, not an unknown pick.
+        var mine = people.Single(person => person.Id == me);
         return [mine, .. people.Where(person => person.Id != me).OrderByName(person => person.Name, person => person.Id)];
     }
 

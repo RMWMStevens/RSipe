@@ -201,13 +201,12 @@
         var result = PlanPick is { } plan
             ? await Cooked.PeopleForPlanAsync(RecipeId, plan)
             : await Cooked.PeopleAsync(RecipeId);
-        if (!_open || _people is not null || generation != _openGeneration)
+        if (!_open || generation != _openGeneration)
             return;
 
         switch (result.Outcome)
         {
             case ApiOutcome.Ok:
-                _error = null;
                 _people = result.Value!;
                 foreach (var person in _people.Where(person => person.Keeps))
                 {

@@ -288,14 +288,23 @@ public static class RecipeEndpoints
         int id, HttpContext context, CookedOrchestrator cooked, ILoggerFactory loggers, CancellationToken cancellationToken,
         string? rows = null)
     {
-        var parts = (rows ?? "").Split(',', StringSplitOptions.RemoveEmptyEntries);
-        if (parts.Length == 0 || parts.Any(text => !int.TryParse(text, out var row) || row <= 0))
+        IResult Rejected()
         {
             loggers.CreateLogger(LogCategory).LogWarning("Recipe {RecipeId}: cooked undo rejected, the rows are not positive numbers", id);
             return TypedResults.Problem(statusCode: StatusCodes.Status400BadRequest, title: "The rows are not positive numbers.");
         }
 
-        var ids = parts.Select(text => int.Parse(text)).ToArray();
+        // One loop checks and collects the ids, so no number is parsed a second time after the check.
+        var ids = new List<int>();
+        foreach (var text in (rows ?? "").Split(',', StringSplitOptions.RemoveEmptyEntries))
+        {
+            if (!int.TryParse(text, out var row) || row <= 0)
+                return Rejected();
+            ids.Add(row);
+        }
+        if (ids.Count == 0)
+            return Rejected();
+
         await cooked.UndoAsync(id, Members.Id(context.User), ids, cancellationToken);
         return TypedResults.NoContent();
     }
