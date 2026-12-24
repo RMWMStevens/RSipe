@@ -34,13 +34,15 @@ export function joinStylesheets(html, read) {
     let first = true;
     const joinedHtml = html.replace(LINK, link => (first ? ((first = false), link) : ''));
     // A screen stylesheet link written slightly differently (an extra attribute, other spacing,
-    // unquoted values) stays linked after the join and changes the cascade order: fail instead of
-    // shipping that. Only the print link is exempt; a media attribute with any other value fails.
-    const leftover = [...joinedHtml.matchAll(/<link\b[^>]*>/g)]
+    // unquoted values, another letter case) stays linked after the join and changes the cascade
+    // order: fail instead of shipping that. Browsers match the rel keyword and media values
+    // case-insensitively, so these tests do too; the href value compare stays case-sensitive.
+    // Only the print link is exempt; a media attribute with any other value fails.
+    const leftover = [...joinedHtml.matchAll(/<link\b[^>]*>/gi)]
         .map(match => match[0])
         .filter(tag => {
-            if (!/\brel\s*=\s*["']?stylesheet["']?[\s/>]/.test(tag)) return false;
-            if (/media\s*=\s*["']print["']/.test(tag)) return false;
+            if (!/\brel\s*=\s*["']?stylesheet["']?[\s/>]/i.test(tag)) return false;
+            if (/media\s*=\s*["']print["']/i.test(tag)) return false;
             return tag.match(/\bhref\s*=\s*["']?([^"'\s>]+)["']?/)?.[1] !== JOINED;
         });
     if (leftover.length > 0) {

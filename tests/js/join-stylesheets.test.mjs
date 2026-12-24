@@ -63,6 +63,13 @@ test('fails when a screen stylesheet link uses unquoted attributes', () => {
     assert.throws(() => joinStylesheets(html, () => 'A\n'), /still links a screen stylesheet the join did not take:.*css\/b\.css/);
 });
 
+test('fails when a screen stylesheet link writes the rel keyword with a capital', () => {
+    // Browsers match the rel keyword case-insensitively, so the leftover check must too: the
+    // strict join pattern takes only the lowercase spelling, and the link would win the cascade.
+    const html = head(screen('app.css') + '    <link rel="StyleSheet" href="css/b.css">\n' + screen('c.css') + print);
+    assert.throws(() => joinStylesheets(html, () => 'A\n'), /still links a screen stylesheet the join did not take:.*css\/b\.css/);
+});
+
 test('the command line writes the joined file and index.html, and removes the joined-away files', () => {
     const folder = fs.mkdtempSync(path.join(os.tmpdir(), 'join-stylesheets-test-'));
     try {
