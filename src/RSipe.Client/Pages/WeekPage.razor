@@ -199,6 +199,9 @@ else
     // The day the plan's offers end, read on the week that holds today only; null when there is no line.
     private DateOnly? _offersEndOn;
 
+    // The offers call of the last read; the answer of an older call is dropped, so a slow call cannot overwrite a newer read.
+    private Task<ApiResult<WeekOfferLineResponse>>? _offersCall;
+
     // The meals cooked from the first day shown, except those whose recipe is known to be unavailable. They run 6 days past the
     // days shown, because a shopping trip can go that far.
     private IReadOnlyList<WeekMeal> _cooked = [];
@@ -321,6 +324,7 @@ else
             // The line needs only the plan, so its call runs next to these reads and the days draw without waiting for it.
             offers = Offers.WeekLineAsync(plan.GroupId);
         }
+        _offersCall = offers;
         await Task.WhenAll(reading, shopping);
         var (meals, days) = (reading.Result, shopping.Result);
         if (meals.Outcome == ApiOutcome.SignedOut || days.Outcome == ApiOutcome.SignedOut)
@@ -374,8 +378,8 @@ else
     private async Task ReadOfferLineAsync(WeekPlan plan, DateOnly from, Task<ApiResult<WeekOfferLineResponse>> call)
     {
         var result = await call;
-        // The user changed the plan or the days while the call ran: the later read shows.
-        if (plan != _plan || from != From)
+        // The user changed the plan or the days while the call ran, or a newer read started its own call: the later read shows.
+        if (plan != _plan || from != From || call != _offersCall)
             return;
 
         _offersEndOn = result is { IsOk: true, Value: { EndsOn: { } endsOn } } ? endsOn : null;
