@@ -40,10 +40,9 @@ public sealed partial class RecipeOrchestrator
         var words = query.Words;
         if (await RuleLookup.ReadAsync(database, me, pick, cancellationToken) is not { } rules)
             return null;
-        // Who ate follows the same pick as the rules, but not food-rule sharing: see CookedAudience. A pick the
-        // caller may not make was refused above already; this answers the same.
-        if (await CookedAudience.ReadIdsAsync(database, me, pick, cancellationToken) is not { } audience)
-            return null;
+        // Who ate follows the same pick as the rules, but not food-rule sharing: the accepted people come with the
+        // rules read, whether or not they share (CookedAudience reads the same pick for the sheet).
+        var audience = rules.AudienceIds;
 
         var breaks = rules.Breaks();
         var stuck = rules.BreaksWithoutSwap();

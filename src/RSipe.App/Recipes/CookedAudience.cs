@@ -15,7 +15,8 @@ namespace RSipe.App.Recipes;
 /// </summary>
 internal static class CookedAudience
 {
-    /// <summary>The ids of the people of the pick, the caller first. No names are read: the list call needs only the ids.</summary>
+    /// <summary>The ids of the people of the pick, the caller first, for the sheet's people read below. The recipe
+    /// list takes the same ids from RuleLookup, which reads them with the rules.</summary>
     public static async Task<int[]?> ReadIdsAsync(RSipeDbContext database, int me, EatingPick? pick, CancellationToken cancellationToken)
     {
         int[] others;
