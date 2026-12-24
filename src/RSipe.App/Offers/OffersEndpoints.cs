@@ -26,6 +26,7 @@ public static class OffersEndpoints
         group.MapGet("", PageAsync);
         group.MapGet("/stores", ReadPickAsync);
         group.MapPut("/stores", SetPickAsync);
+        group.MapGet("/week", WeekLineAsync);
         group.MapGet("/logos/{key}", Logo);
         endpoints.MapGet(OfferPaths.RecipeOffersRoute, RecipeOffersAsync)
             .AddEndpointFilter<RequireMemberFilter>()
@@ -82,6 +83,13 @@ public static class OffersEndpoints
     {
         return await offers.RecipeOffersAsync(Members.Id(context.User), id, cancellationToken) is { } answer
             ? TypedResults.Json(answer, RSipeJsonContext.Default.RecipeOffersResponse)
+            : TypedResults.NotFound();
+    }
+
+    private static async Task<IResult> WeekLineAsync(int? groupId, HttpContext context, OffersOrchestrator offers, CancellationToken cancellationToken)
+    {
+        return await offers.WeekLineAsync(Members.Id(context.User), groupId, cancellationToken) is { } answer
+            ? TypedResults.Json(answer, RSipeJsonContext.Default.WeekOfferLineResponse)
             : TypedResults.NotFound();
     }
 

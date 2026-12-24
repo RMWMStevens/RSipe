@@ -1,10 +1,12 @@
 @page "/week"
+@using RSipe.Lib.Offers
 @using RSipe.Lib.Shopping
 @using RSipe.Lib.Week
 @implements IDisposable
 @inject AccountStore Account
 @inject GroupApi Groups
 @inject WeekApi Week
+@inject OffersApi Offers
 @inject RecipeCopies Copies
 @inject ShoppingStore Shopping
 @inject ShortMessages Messages
@@ -15,10 +17,12 @@
 @inject IJSRuntime JS
 @inject IStringLocalizer<Strings> Text
 @inject IStringLocalizer<WeekStrings> Words
+@inject IStringLocalizer<OffersStrings> OfferText
 
 @* The week plan: 7 day cards of the plan of a group or "Only me", a "For tomorrow" list of what to move from the freezer to the
    fridge, and "Add to shopping list" per trip or for the days shown. The button with the plan's name opens the plan and its
-   shopping days; "+" on a day plans a recipe on it. Docs: docs/features/week-plan.md. *@
+   shopping days; "+" on a day plans a recipe on it. A line above the days says when to shop for the plan's offers
+   (docs/features/offers.md). Docs: docs/features/week-plan.md. *@
 
 <div class="page-top">
     <BackLink Href="" Target="@Text["Recipes"]" />
@@ -69,6 +73,14 @@ else
     }
     else
     {
+        @if (OfferLineText() is { } offerLine)
+        {
+            <div class="notice offer-week">
+                <p>@offerLine</p>
+                <a class="offer-source" href="https://www.prijsprofeet.nl" target="_blank" rel="noopener">@OfferText["CreditLink"]<span class="visually-hidden"> @Text["OpensInNewTab"]</span></a>
+            </div>
+        }
+
         @if (_thaw.Count > 0)
         {
             <section class="notice week-thaw" aria-labelledby="week-thaw-title">
@@ -185,6 +197,12 @@ else
     private Dictionary<int, WeekRecipe> _weekRecipes = [];
     private IReadOnlyList<ThawItem> _thaw = [];
 
+    // The day the plan's offers end, read on the week that holds today only; null until an answer names one.
+    private DateOnly? _offersEndOn;
+
+    // The offers call of the last read; the answer of an older call is dropped, so a slow call cannot overwrite a newer read.
+    private Task<ApiResult<WeekOfferLineResponse>>? _offersCall;
+
     // The meals cooked from the first day shown, except those whose recipe is known to be unavailable. They run 6 days past the
     // days shown, because a shopping trip can go that far.
     private IReadOnlyList<WeekMeal> _cooked = [];
@@ -285,6 +303,9 @@ else
     {
         _mealsOutcome = null;
         _meals = null;
+        // A new plan or week drops the line with the days. A re-read after an edit keeps the old end date until the new
+        // answer arrives, so the day cards do not jump.
+        _offersEndOn = null;
         StateHasChanged();
         await ReadMealsAsync();
     }
@@ -300,6 +321,13 @@ else
         var saving = choice is { Saving: true };
         var reading = Week.ListAsync(plan.GroupId, from, To.AddDays(WeekRules.DaysMax - 1));
         var shopping = Week.ShoppingDaysAsync(plan.GroupId);
+        Task<ApiResult<WeekOfferLineResponse>>? offers = null;
+        if (_shift == 0)
+        {
+            // The line needs only the plan, so its call runs next to these reads and the days draw without waiting for it.
+            offers = Offers.WeekLineAsync(plan.GroupId);
+        }
+        _offersCall = offers;
         await Task.WhenAll(reading, shopping);
         var (meals, days) = (reading.Result, shopping.Result);
         if (meals.Outcome == ApiOutcome.SignedOut || days.Outcome == ApiOutcome.SignedOut)
@@ -342,6 +370,44 @@ else
 
         ClearShopLines();
         StateHasChanged();
+
+        if (offers is not null)
+        {
+            // Not awaited: a caller's message and focus must not wait for the offers answer (up to the 30 s time-out).
+            // ApiCall.SendAsync turns its errors into a result, and the method calls StateHasChanged itself.
+            _ = ReadOfferLineAsync(plan, from, offers);
+        }
+    }
+
+    // The offer line's end date, on the week that holds today only. A failed call or the feature off shows no line.
+    private async Task ReadOfferLineAsync(WeekPlan plan, DateOnly from, Task<ApiResult<WeekOfferLineResponse>> call)
+    {
+        var result = await call;
+        // The user changed the plan or the days while the call ran, or a newer read started its own call: the later read shows.
+        if (plan != _plan || from != From || call != _offersCall)
+            return;
+
+        _offersEndOn = result is { IsOk: true, Value: { EndsOn: { } endsOn } } ? endsOn : null;
+        StateHasChanged();
+    }
+
+    // The offer line's text, worked out at each render from the shopping days and today, so a toggle of the days
+    // updates it at once. Null on another week, without an end date, or with an end date before today: there is no
+    // line then. A quiet re-read past midnight keeps the old end date until the new answer arrives.
+    private string? OfferLineText()
+    {
+        if (_shift != 0 || _offersEndOn is not { } endsOn || endsOn < _today)
+            return null;
+
+        var firstShop = WeekOfferLine.FirstShoppingDay(Shopped, _today);
+        return WeekOfferLine.Case(endsOn, firstShop) switch
+        {
+            // Case answers NoDays exactly when firstShop is null, so the other two arms have a day.
+            WeekOfferLineCase.BestDay => OfferText["WeekLineBestDay", WeekText.ShortDay(firstShop!.Value), WeekText.ShortDay(endsOn)].Value,
+            WeekOfferLineCase.TooLate => OfferText["WeekLineTooLate", WeekText.ShortDay(endsOn), WeekText.ShortDay(firstShop!.Value)].Value,
+            WeekOfferLineCase.NoDays => OfferText["WeekLineNoDays", WeekText.ShortDay(endsOn)].Value,
+            _ => throw new InvalidOperationException($"Unknown {nameof(WeekOfferLineCase)}."),
+        };
     }
 
     private void ClearShopLines()
