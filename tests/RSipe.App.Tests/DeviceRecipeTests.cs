@@ -49,6 +49,20 @@ public sealed class DeviceRecipeTests
         Assert.Equal(draft.Seasons, RecipeKit.Device(storage).Find(-1)!.Form.ToDraft().Seasons);
     }
 
+    [Fact]
+    public void StoredForm_AfterAReload_KeepsThePickedStyleAndSpice()
+    {
+        var store = RecipeKit.Device(out var storage);
+        var draft = Draft();
+        draft.Style = RecipeStyle.Fancy;
+        draft.Spice = RecipeSpice.Hot;
+        store.Put(new DeviceRecipe { Id = -1, Form = StoredForm.Of(draft) });
+
+        var kept = RecipeKit.Device(storage).Find(-1)!.Form.ToDraft();
+        Assert.Equal(RecipeStyle.Fancy, kept.Style);
+        Assert.Equal(RecipeSpice.Hot, kept.Spice);
+    }
+
     // A form that an older app kept has no season at all: the recipe's own stay.
     [Theory]
     [InlineData(null, RecipeSeasons.Winter)]
