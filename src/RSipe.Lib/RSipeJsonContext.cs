@@ -22,9 +22,10 @@ namespace RSipe.Lib;
 /// JSON code generated at build time for the types the server and the client exchange. It works
 /// with trimming, and the client starts faster than with reflection. Enums are written as their
 /// names, so a body stays readable and a renumbered enum can't change its meaning.
-/// No type sets <see cref="JsonSourceGenerationMode.Default"/> (metadata plus the fast write
-/// path): its generated code costs more in the first download than the metadata path costs in
-/// write time (docs/features/download-size.md). RSipeJsonContextTests fails when a type sets it.
+/// No type sets a <see cref="JsonSourceGenerationMode"/> other than
+/// <see cref="JsonSourceGenerationMode.Metadata"/> (Default and Serialization add the fast write
+/// path): its generated code makes the first download larger; the metadata path writes slower
+/// (docs/features/download-size.md). RSipeJsonContextTests fails when a type sets a mode.
 /// </summary>
 [JsonSourceGenerationOptions(JsonSerializerDefaults.Web, UseStringEnumConverter = true, GenerationMode = JsonSourceGenerationMode.Metadata)]
 [JsonSerializable(typeof(HealthResponse))]
