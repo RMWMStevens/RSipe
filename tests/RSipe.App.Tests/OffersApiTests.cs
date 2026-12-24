@@ -221,6 +221,10 @@ public sealed class OffersApiTests : IAsyncLifetime
     [Fact]
     public async Task WeekLine_WithoutAPick_NoLine()
     {
+        var pasta = await CreateRecipeAsync("Courgette pasta", published: true, ("courgette", 300m, Unit.Gram));
+        await WeekKit.AddAsync(_mia, WeekKit.Request(null, pasta.Id));
+        await FetchOffersAsync(FakeOfferSource.Row("jumbo", "Courgette"));
+
         var line = await ReadWeekLineAsync();
 
         Assert.Null(line.EndsOn);
@@ -280,6 +284,25 @@ public sealed class OffersApiTests : IAsyncLifetime
     }
 
     [Fact]
+    public async Task WeekLine_TheLastDayOfTheRange_CountsAndTheDayAfterDoesNot()
+    {
+        var pasta = await CreateRecipeAsync("Courgette pasta", published: true, ("courgette", 300m, Unit.Gram));
+        var broccoli = await CreateRecipeAsync("Broccoli dish", published: true, ("broccoli", 300m, Unit.Gram));
+        // The range is today to today + 6: the meal on day 6 counts, the one on day 7 does not.
+        await WeekKit.AddAsync(_mia, WeekKit.Request(null, pasta.Id, WeekKit.Today.AddDays(6)));
+        await WeekKit.AddAsync(_mia, WeekKit.Request(null, broccoli.Id, WeekKit.Today.AddDays(7)));
+        await FetchOffersAsync(
+            FakeOfferSource.Row("jumbo", "Courgette", "p1") with { ValidUntil = new DateOnly(2026, 12, 14) },
+            FakeOfferSource.Row("jumbo", "Broccoli", "p2") with { ValidUntil = new DateOnly(2026, 12, 10) });
+        await PutPickAsync(StoreChains.Jumbo);
+
+        var line = await ReadWeekLineAsync();
+
+        // Only the day-6 meal counts: the day-7 meal's earlier end date must not pull the line back.
+        Assert.Equal(new DateOnly(2026, 12, 14), line.EndsOn);
+    }
+
+    [Fact]
     public async Task WeekLine_ARecipeThatWentBackToDraft_DoesNotCount()
     {
         var pasta = await CreateRecipeAsync("Courgette pasta", published: true, ("courgette", 300m, Unit.Gram));
@@ -315,6 +338,21 @@ public sealed class OffersApiTests : IAsyncLifetime
         var line = await ReadWeekLineAsync();
 
         Assert.Equal(new DateOnly(2026, 12, 14), line.EndsOn);
+    }
+
+    [Fact]
+    public async Task WeekLine_TwoIngredientsOnOffer_TheEarliestEndDateWins()
+    {
+        var dish = await CreateRecipeAsync("Courgette with broccoli", published: true, ("courgette", 300m, Unit.Gram), ("broccoli", 300m, Unit.Gram));
+        await WeekKit.AddAsync(_mia, WeekKit.Request(null, dish.Id));
+        await FetchOffersAsync(
+            FakeOfferSource.Row("jumbo", "Courgette", "p1") with { ValidUntil = new DateOnly(2026, 12, 14) },
+            FakeOfferSource.Row("jumbo", "Broccoli", "p2") with { ValidUntil = new DateOnly(2026, 12, 11) });
+        await PutPickAsync(StoreChains.Jumbo);
+
+        var line = await ReadWeekLineAsync();
+
+        Assert.Equal(new DateOnly(2026, 12, 11), line.EndsOn);
     }
 
     [Fact]
@@ -356,14 +394,17 @@ public sealed class OffersApiTests : IAsyncLifetime
     }
 
     [Fact]
-    public async Task WeekLine_Disabled_Gets404()
+    public async Task WeekLine_AGroupTheCallerIsIn_GivesTheLine()
     {
-        await using var app = new AppFactory { LoginEnabled = true, OfferSource = new FakeOfferSource(), LogoSource = new FakeLogoSource() };
-        await app.MigrateDatabaseAsync(Token);
-        await app.AddMemberAsync("Mia", Mia);
-        var client = app.ClientWithSession(await app.SignInAsync(Mia));
+        var pasta = await CreateRecipeAsync("Courgette pasta", published: true, ("courgette", 300m, Unit.Gram));
+        var group = await WeekKit.CreateGroupAsync(_mia, "Mia and friends");
+        await WeekKit.AddAsync(_mia, WeekKit.Request(group, pasta.Id));
+        await FetchOffersAsync(FakeOfferSource.Row("jumbo", "Courgette"));
+        await PutPickAsync(StoreChains.Jumbo);
 
-        Assert.Equal(HttpStatusCode.NotFound, (await client.GetAsync(OfferPaths.WeekLine, Token)).StatusCode);
+        var line = await ReadWeekLineAsync(group);
+
+        Assert.Equal(new DateOnly(2026, 12, 14), line.EndsOn);
     }
 
     private async Task<RecipeDetails> CreateRecipeAsync(string name, bool published, params (string Ingredient, decimal Amount, Unit Unit)[] lines)
@@ -382,7 +423,8 @@ public sealed class OffersApiTests : IAsyncLifetime
             null,
             0,
             [.. lines.Select(line => new RecipeIngredientSave(line.Amount, line.Unit, null, line.Ingredient, "nl", null, null, false))],
-            [new RecipeStep("Cook the courgette with the knoflook.", 10, false)]);
+            // The step names every line: a publish refuses an ingredient no step covers.
+            [new RecipeStep($"Cook the {string.Join(" with ", lines.Select(line => line.Ingredient))}.", 10, false)]);
         var recipe = await RecipeApiKit.CreateAsync(_mia, save);
         if (published)
         {
