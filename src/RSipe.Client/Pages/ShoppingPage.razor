@@ -176,14 +176,14 @@ else
 
         @if (_result.AtHome.Count > 0)
         {
-            <section class="shopping-staples" aria-labelledby="shopping-covered-title">
-                <h2 id="shopping-covered-title" class="shopping-heading" tabindex="-1" @ref="_coveredHeading">@Home["YouHaveAtHome"]</h2>
+            <section class="shopping-staples" aria-labelledby="shopping-at-home-title">
+                <h2 id="shopping-at-home-title" class="shopping-heading" tabindex="-1" @ref="_atHomeHeading">@Home["YouHaveAtHome"]</h2>
                 <ul class="chips">
-                    @foreach (var covered in _result.AtHome)
+                    @foreach (var atHome in _result.AtHome)
                     {
-                        var ingredientId = covered.Ingredient.Id;
-                        var name = RecipeText.IngredientName(covered.Ingredient, null, Unit.None);
-                        <li><button type="button" class="chip" aria-label="@Home["BuyAnyway", name]" @onclick="() => MoveCovered(ingredientId, name)">@LineText(covered.Ingredient, covered.AtHome)</button></li>
+                        var ingredientId = atHome.Ingredient.Id;
+                        var name = RecipeText.IngredientName(atHome.Ingredient, null, Unit.None);
+                        <li><button type="button" class="chip" aria-label="@Home["BuyAnyway", name]" @onclick="() => MoveAtHome(ingredientId, name)">@LineText(atHome.Ingredient, atHome.AtHome)</button></li>
                     }
                 </ul>
             </section>
@@ -260,7 +260,7 @@ else
     private ElementReference _recipesHeading;
     private ElementReference _buyHeading;
     private ElementReference _staplesHeading;
-    private ElementReference _coveredHeading;
+    private ElementReference _atHomeHeading;
     private ElementReference _clearButton;
     private ElementReference _confirmText;
     private ElementReference _textField;
@@ -443,7 +443,7 @@ else
             FocusTarget.Recipes => _recipesHeading,
             FocusTarget.ToBuy => _buyHeading,
             FocusTarget.Staples => _staplesHeading,
-            FocusTarget.AtHome => _coveredHeading,
+            FocusTarget.AtHome => _atHomeHeading,
             FocusTarget.Clear => _clearButton,
             FocusTarget.Confirm => _confirmText,
             FocusTarget.Text => _textField,
@@ -609,7 +609,7 @@ else
     }
 
     // A tap on an ingredient at home puts its full amount on the list, as moving a staple does.
-    private void MoveCovered(int ingredientId, string name)
+    private void MoveAtHome(int ingredientId, string name)
     {
         _said = Text["SaidAdded", name];
         Shopping.MoveStaple(ingredientId);
