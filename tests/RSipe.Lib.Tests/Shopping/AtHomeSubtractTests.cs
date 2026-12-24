@@ -90,6 +90,21 @@ public sealed class AtHomeSubtractTests
     }
 
     [Fact]
+    public void Of_ANoAmountRowBesideOthers_GivesTheSameAmountInAnyOrder()
+    {
+        var withAmount = Row(Salmon, 3, 250, Unit.Gram);
+        var withoutAmount = Row(Salmon, 1, null, null);
+
+        foreach (var rows in new[] { new[] { withoutAmount, withAmount }, new[] { withAmount, withoutAmount } })
+        {
+            var result = AtHomeSubtract.Of(Need(1000, Unit.Gram), Salmon, rows);
+
+            Assert.True(result.Covered);
+            Assert.Equal([new ShoppingAmount(750, Unit.Gram)], result.AtHome);
+        }
+    }
+
+    [Fact]
     public void Of_TheRecipeGivesNoAmount_CountsAsEnough()
     {
         var result = AtHomeSubtract.Of(new Dictionary<Unit, decimal>(), Salmon, [Row(Salmon, 1, 250, Unit.Gram)]);

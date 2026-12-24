@@ -33,20 +33,28 @@ public static class AtHomeSubtract
     /// </summary>
     public static AtHomeSubtraction Of(IReadOnlyDictionary<Unit, decimal> need, IngredientName ingredient, IReadOnlyList<AtHomeItem> rows)
     {
-        // What is at home, per pack unit, before anything is taken off.
+        // What is at home, per pack unit, before anything is taken off. All rows add up first, so the order
+        // of the rows does not change the amount shown; an item without an amount counts as enough afterwards.
         var have = new Dictionary<Unit, decimal>();
+        var withoutAmount = false;
         foreach (var row in rows)
         {
             if (row.Pack is not { Amount: > 0 } pack)
             {
-                // An item without an amount counts as enough.
-                return AtHomeSubtraction.Enough(Amounts(have));
+                withoutAmount = true;
+                continue;
             }
 
             have[pack.Unit] = have.GetValueOrDefault(pack.Unit) + pack.Amount * row.Count;
         }
 
         var atHome = Amounts(have);
+        if (withoutAmount)
+        {
+            // An item without an amount counts as enough.
+            return AtHomeSubtraction.Enough(atHome);
+        }
+
         if (need.Count == 0)
         {
             // The recipes give no amount: what is at home counts as enough.
