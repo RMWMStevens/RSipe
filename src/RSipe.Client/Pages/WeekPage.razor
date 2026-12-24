@@ -196,7 +196,7 @@ else
     private Dictionary<int, WeekRecipe> _weekRecipes = [];
     private IReadOnlyList<ThawItem> _thaw = [];
 
-    // The day the plan's offers end, read on the week that holds today only; null when there is no line.
+    // The day the plan's offers end, read on the week that holds today only; null until an answer names one.
     private DateOnly? _offersEndOn;
 
     // The offers call of the last read; the answer of an older call is dropped, so a slow call cannot overwrite a newer read.
