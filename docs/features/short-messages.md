@@ -32,6 +32,7 @@ flowchart LR
 | Week page: "+" on a day | What was added | |
 | Week page: "Remove meal" | "{name} removed." | Undo (not when the recipe is not available) |
 | Shopping list: remove a recipe | "{name} removed." | Undo |
+| [At home](at-home.md): remove an item | "{name} removed." | Undo |
 | Shopping list: "Copy" | "List copied." | |
 | [Recipe history](recipe-history.md): "Restore" (shows on the recipe page) | Which version is back | |
 | Group, Groups and People pages | Added, removed, invited, accepted, declined, default group, request deleted | |
@@ -43,6 +44,8 @@ flowchart LR
 **Week plan.** `WeekApi.RestoreAsync` adds the removed meal again with the same call as a new meal, so it gets a new id. A 409 "already planned" counts as done: a meal is there. When the call fails, the message says "{name} could not be put back." with "Try again". `WeekApi.Restored` makes an open week page read its days again.
 
 **Shopping list.** `ShoppingList.Remove` returns what it took: the pick, its place and, after the last recipe, the moved staples. `Restore` puts them back. It does nothing when the recipe was added again meanwhile, and nothing when the list holds 20 recipes by then ([record 2](../decisions/20261222-short-messages.md#2-does-a-message-offer-undo-after-a-removal)). `ShoppingStore.Restored` makes an open list page show the recipe.
+
+**At home.** `AtHomeApi.RestoreAsync` adds the item back with what was taken: a cross on "3 × 250 g" puts 3 packs back, and a − on the last pack puts 1 back. One add holds at most 99 packs; a row that held more comes back with 99 and the message "At most 99 packs.". `AtHomeApi.Restored` makes an open At home, week or shopping page read the list again. When the call fails, the message says "That did not save."
 
 **Ratings.** Undo saves the removed stars again ([Ratings](ratings.md#what-the-user-sees)). When the call fails, the message says "Your rating was not put back." with "Try again".
 
@@ -56,4 +59,5 @@ flowchart LR
 - `src/RSipe.Client/wwwroot/css/navigation.css` (place and colours), `motion.css` (it rises in), `print.css`
 - `src/RSipe.Lib/Shopping/ShoppingList.cs`, `ShoppingRemoved.cs`, `src/RSipe.Client/Services/ShoppingStore.cs`
 - `src/RSipe.Client/Pages/WeekPage.razor`, `src/RSipe.Client/Services/WeekApi.cs`, `CookedApi.cs`
-- Tests: `tests/RSipe.App.Tests/ShortMessagesTests.cs`, `ShoppingStoreTests.cs`, `tests/RSipe.Lib.Tests/Shopping/ShoppingListTests.cs`
+- `src/RSipe.Client/Pages/AtHomePage.razor`, `ShoppingPage.razor`, `src/RSipe.Client/Services/AtHomeApi.cs`
+- Tests: `tests/RSipe.App.Tests/ShortMessagesTests.cs`, `ShoppingStoreTests.cs`, `AtHomeApiClientTests.cs`, `tests/RSipe.Lib.Tests/Shopping/ShoppingListTests.cs`

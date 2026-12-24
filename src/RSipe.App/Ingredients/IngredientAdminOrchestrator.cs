@@ -48,14 +48,15 @@ public sealed partial class IngredientAdminOrchestrator(RSipeDbContext database,
         return new IngredientUsage(recipes.Length, former, variations, rules, swaps, await NeedsReplacementAsync(id, uses.Count, cancellationToken));
     }
 
-    // True when a remove needs a replacement: a line, a change, a rule, a frozen tick, a swap or the record of an earlier
-    // removal points at the ingredient.
+    // True when a remove needs a replacement: a line, a change, a rule, a frozen tick, a swap, an At home row
+    // or the record of an earlier removal points at the ingredient.
     private async Task<bool> NeedsReplacementAsync(int id, int uses, CancellationToken cancellationToken) =>
         uses > 0
         || await database.FoodRules.AnyAsync(rule => rule.IngredientId == id, cancellationToken)
         || await database.GroupFoodRules.AnyAsync(rule => rule.IngredientId == id, cancellationToken)
         || await database.PlannedMealFrozen.AnyAsync(tick => tick.IngredientId == id, cancellationToken)
         || await database.IngredientSwaps.AnyAsync(swap => swap.FromIngredientId == id || swap.ToIngredientId == id, cancellationToken)
+        || await database.AtHomeItems.AnyAsync(row => row.IngredientId == id, cancellationToken)
         || await database.RemovedIngredients.AnyAsync(removed => removed.ReplacedById == id, cancellationToken);
 
     /// <summary>
