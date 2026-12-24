@@ -126,10 +126,6 @@ html:has(.timer-bar) {
  * ingredient lines), 56px (the overview rows and the timer buttons) and 64px (Back and Next).
  */
 
-.cook-start {
-    margin: 0 0 1.25rem;
-}
-
 /* A sideways swipe changes the screen (CookingPage.razor): a desktop browser must not take it as its Back swipe. Panning a zoomed page still works. */
 html:has(.cook) {
     overscroll-behavior-x: none;
