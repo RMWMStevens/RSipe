@@ -29,7 +29,7 @@
             @if (RecipeId > 0)
             {
                 <button type="button" class="button button-outline" @onclick="OnFinish">@Text["CookingFinish"]</button>
-                <CookedButton RecipeId="@RecipeId" RecipeName="@RecipeName" Primary OnSaved="OnCookedSaved" />
+                <CookedButton RecipeId="@RecipeId" RecipeName="@RecipeName" Primary KeepNewerSheet OnSaved="OnCookedSaved" />
             }
             else
             {
@@ -60,7 +60,7 @@
     [Parameter]
     public string RecipeName { get; set; } = "";
 
-    /// <summary>Raised when the server took a Cooked save: cooking mode then finishes too.</summary>
+    /// <summary>Raised when the server took a Cooked save and no newer sheet is open.</summary>
     [Parameter]
     public EventCallback OnCookedSaved { get; set; }
 }

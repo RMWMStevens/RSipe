@@ -46,7 +46,7 @@ flowchart LR
 
 **Ratings.** Undo saves the removed stars again ([Ratings](ratings.md#what-the-user-sees)). When the call fails, the message says "Your rating was not put back." with "Try again".
 
-**Cooked.** Undo removes exactly the rows the save added (`DELETE /api/v1/recipes/{id}/cooked?rows=...`); rows already gone change nothing, and only rows of the recipe that belong to the caller or an accepted groupmate go ([Cooked meals](cooked-meals.md)). When the call fails, the message says "Undoing did not work." with "Try again".
+**Cooked.** Undo removes exactly the rows the save added (`DELETE /api/v1/recipes/{id}/cooked?rows=...`); rows already gone change nothing, and only rows of the recipe that belong to the caller or an accepted groupmate go ([Cooked meals](cooked-meals.md)). `CookedApi.Undone` makes an open week page read its days again. When the call fails, the message says "Undoing did not work." with "Try again".
 
 ## Files
 
@@ -55,5 +55,5 @@ flowchart LR
 - `src/RSipe.Client/Services/AccountStore.cs` (clears it), `tests/RSipe.App.Tests/SessionEndTests.cs`
 - `src/RSipe.Client/wwwroot/css/navigation.css` (place and colours), `motion.css` (it rises in), `print.css`
 - `src/RSipe.Lib/Shopping/ShoppingList.cs`, `ShoppingRemoved.cs`, `src/RSipe.Client/Services/ShoppingStore.cs`
-- `src/RSipe.Client/Pages/WeekPage.razor`, `src/RSipe.Client/Services/WeekApi.cs`
+- `src/RSipe.Client/Pages/WeekPage.razor`, `src/RSipe.Client/Services/WeekApi.cs`, `CookedApi.cs`
 - Tests: `tests/RSipe.App.Tests/ShortMessagesTests.cs`, `ShoppingStoreTests.cs`, `tests/RSipe.Lib.Tests/Shopping/ShoppingListTests.cs`

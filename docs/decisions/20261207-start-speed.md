@@ -275,7 +275,7 @@ Source: project notes and the features "Small whole-app fixes", "Seen nearby: CI
 
 ## 22. May the download budget stay up until the size investigation has run?
 
-**Decision:** yes, the 3200 KiB of [record 21](#21-may-the-download-budget-go-up-for-the-offers-page) stays, now as temporary (Roel, 2026-12-24, from the autopilot change request). CI measured the first download of /app at 3154.9 KiB on PR 24, when the budget was still 3150 KiB.
+**Decision:** yes, the 3200 KiB of [record 21](#21-may-the-download-budget-go-up-for-the-offers-page) stays, now as temporary (Roel, 2026-12-24, from the autopilot change request). CI measured the first download of /app at 3154.9 KiB on PR 24 (run 51513722611), when the budget was still 3150 KiB.
 
 **Alternatives**
 - **3200 KiB, temporary (chosen):** no client code is cut; the queued size investigation decides the final budget.

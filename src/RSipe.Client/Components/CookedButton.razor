@@ -143,6 +143,11 @@
     [Parameter]
     public EventCallback OnSaved { get; set; }
 
+    /// <summary>For a caller whose page moves on after a save, as cooking mode does: no <see cref="OnSaved"/> while the
+    /// member has the sheet open again.</summary>
+    [Parameter]
+    public bool KeepNewerSheet { get; set; }
+
     private string ButtonClass => Primary ? "button button-primary cooked-button" : "button button-outline cooked-button";
 
     // The ids are per button: on the week page the meal id keys them, as the row's pencil does, so two rows of the
@@ -270,7 +275,12 @@
                     said = said with { Button = Text["Undo"], Pressed = () => _ = UndoAsync(saved.Added), FocusNext = AfterUndo };
                 }
                 Messages.Show(said);
-                await OnSaved.InvokeAsync();
+                // A sheet still open here is a newer one.
+                if (!(KeepNewerSheet && _open))
+                {
+                    await OnSaved.InvokeAsync();
+                }
+
                 break;
             case ApiOutcome.SignedOut:
                 await Account.SessionEndedAsync();
