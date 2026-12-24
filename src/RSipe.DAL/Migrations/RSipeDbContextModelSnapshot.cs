@@ -175,6 +175,11 @@ namespace RSipe.DAL.Migrations
                     b.Property<int>("RecipeId")
                         .HasColumnType("INTEGER");
 
+                    b.Property<int>("SavedCents")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("INTEGER")
+                        .HasDefaultValue(0);
+
                     b.Property<int>("UserId")
                         .HasColumnType("INTEGER");
 

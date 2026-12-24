@@ -97,4 +97,5 @@ The old record keeps its text. A record that only builds on another has no mark.
 | [20261222-short-messages.md](20261222-short-messages.md) | The short message at the bottom of the window: its look, Undo after a removal |
 | [20261223-wiki-from-docs.md](20261223-wiki-from-docs.md) | The wiki generated from the docs, on each push to main that changes them |
 | [20261223-supermarket-offers.md](20261223-supermarket-offers.md) | Supermarket offers: the ranking, where they show, the name, the stores, the logos, the button, deals, which recipes and ingredients, the week plan's line, when the server fetches, where the fetch at startup runs |
+| [20261223-cooking-statistics.md](20261223-cooking-statistics.md) | The Statistics page: what it shows, its look, whose meals and which offers count, a shared meal, best rated |
 | [20261224-download-size.md](20261224-download-size.md) | What is cut from the first download, and its budget from 2026-12-24 on |

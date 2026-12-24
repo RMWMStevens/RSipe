@@ -17,6 +17,7 @@ flowchart LR
 - The page "On offer this week" ("Acties deze week") opens on the store tiles while the member has no pick: 16 chains, largest first, each a toggle with logo and name. "Find" ("Zoeken") without a pick says "Pick a store first." Every tap saves the pick on the account, and leaving the account clears it (R11).
 - With a pick, the top row shows the member's stores as logos on white tiles, also in the dark theme, each with the store's name for screen readers; a store without a logo shows its name (R21). "Change" opens the tiles again.
 - The cards are the start screen's recipes (own, added, group), without drafts and without recipes that break the member's food rules as written (R12). Each card reads "2 on offer, €0.80 off": how many main ingredients are on offer and the euros off, most euros off first, no percentages, no store names (R13).
+- The round button at the right end of the top row, on the store tiles too, opens [Statistics](statistics.md).
 - A recipe opened from the page (`?from=offers`) shows an "On offer" ("Acties") block above its ingredients: per ingredient the store and product name, the price, "normally €…", the deal ("2 for €3.50", "with Lidl Plus") and the last day (R14). Opened from anywhere else, the recipe has no block. Back returns to the offers page.
 - Every place with offer data links "Offers from PrijsProfeet" ("Aanbiedingen via PrijsProfeet"); the page and the recipe's block also say to check the price in the store (R15). The page has a text for no offers, for data that cannot be shown now, and the offline gate (R16).
 - Prices read €2.10 in English and € 2,10 in Dutch, also in the browser without .NET culture data (R17); see [Languages](languages.md#formats-without-net-culture-data).
@@ -48,6 +49,8 @@ Per ingredient, the offer that costs least for the packs the recipe needs counts
 ### Freshness (R4)
 
 An offer shows only while its dates include today (Amsterdam) and its chain was fetched less than 24 hours ago (`OfferFreshness`). An end date the source marks as its own estimate is left out (`PrijsProfeetSource`), so an offer can show no last day.
+
+A chain also keeps its past offers, those that ended or left the source, for 15 days (`OfferHistory`). They never show as an offer: only the amount a Cooked save keeps reads them ([Statistics](statistics.md#the-amount-saved)). An offer that left while its dates still ran ends on the day of the last fetch that had it.
 
 ## Data
 

@@ -141,4 +141,14 @@ public sealed class WeekFreshTests
 
         Assert.Single(WeekFresh.ForMeal(meal, [Line(1, "salmon", 1)], WedSat, Monday, Monday.AddDays(7)));
     }
+
+    [Fact]
+    public void BuyingDay_IsTheLastShoppingDayUpToTheDay_AndTheDayItselfWithoutShoppingDays()
+    {
+        // Shop on Saturday, cook on the Wednesday after.
+        Assert.Equal(Saturday, WeekFresh.BuyingDay(Wednesday.AddDays(7), ShoppingDays.Saturday));
+        // Cooked on the shopping day.
+        Assert.Equal(Saturday, WeekFresh.BuyingDay(Saturday, ShoppingDays.Saturday));
+        Assert.Equal(Wednesday, WeekFresh.BuyingDay(Wednesday, ShoppingDays.None));
+    }
 }

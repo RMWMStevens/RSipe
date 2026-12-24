@@ -1,13 +1,14 @@
 @inject IStringLocalizer<Strings> Text
 @inject IStringLocalizer<OffersStrings> OffersTexts
+@inject IStringLocalizer<StatisticsStrings> StatisticsTexts
 @inject DeviceRecipeStore Device
 @inject HistoryChoice History
 
 @* recipe-top marks the recipe page for css/wide-layout.css (.app-main:has(> .recipe-top)). *@
 <div class="page-top page-top-tight no-print recipe-top">
     @* A recipe opened from a card of the Find page goes Back to Find (its search and filters stay, see FindSearchState);
-       one opened from the offers page goes Back there. *@
-    <BackLink Href="@(From ?? "")" Target="@(From == "find" ? Text["FindRecipes"] : From == "offers" ? OffersTexts["OffersTitle"] : Text["Recipes"])" />
+       one opened from the offers or the Statistics page goes Back there. *@
+    <BackLink Href="@(From ?? "")" Target="@(From == "find" ? Text["FindRecipes"] : From == "offers" ? OffersTexts["OffersTitle"] : From == "statistics" ? StatisticsTexts["Statistics"] : Text["Recipes"])" />
     @if (Recipe is not null)
     {
         @* With the bottom bar, the name again, shown once the large title is under this row (js/app.js). *@
@@ -49,7 +50,7 @@
     [Parameter]
     public int Id { get; set; }
 
-    /// <summary>"find" or "offers" when the recipe was opened from that page: Back goes there.</summary>
+    /// <summary>"find", "offers" or "statistics" when the recipe was opened from that page: Back goes there.</summary>
     [Parameter]
     public string? From { get; set; }
 

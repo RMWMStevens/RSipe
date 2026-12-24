@@ -1,0 +1,190 @@
+@page "/statistics"
+@using System.Globalization
+@using RSipe.Lib.Photos
+@using RSipe.Lib.Statistics
+@inject StatisticsApi Api
+@inject AccountStore Account
+@inject StartTimeStore StartTimes
+@inject IStringLocalizer<StatisticsStrings> Text
+@inject IStringLocalizer<OffersStrings> OffersTexts
+@inject IStringLocalizer<Strings> Strings
+@implements IDisposable
+
+@* The Statistics page, opened from the offers page: what was saved with offers per month, the meals cooked per week
+   or month, and the most cooked and best rated recipes. The recipes open with ?from=statistics, so Back returns
+   here. Docs: docs/features/statistics.md. *@
+
+<div class="page-top">
+    <BackLink Href="offers" Target="@OffersTexts["OffersTitle"]" />
+    <h1 tabindex="-1">@Text["Statistics"]</h1>
+</div>
+
+<OfflineGate OnBack="OnBackAsync">
+        @if (_outcome != ApiOutcome.Ok || _numbers is not { } numbers)
+        {
+            <LoadState Outcome="_outcome" OnRetry="LoadAsync" LoadingLabel="@Text["LoadingStatistics"]" FailedText="@Text["LoadFailed"]" />
+        }
+        else
+        {
+            var months = StatisticsPeriods.Months(_today);
+            var weeks = StatisticsPeriods.Weeks(_today);
+            // The weeks lie inside the months, so no meal in the months is no meal at all.
+            var meals = numbers.MealsPerMonth.Sum() > 0;
+
+            <p class="note stat-who">@(numbers.GroupName is { } group ? Text["Everyone", group, numbers.People] : Text["OnlyYou"])</p>
+
+            @if (!meals)
+            {
+                if (!numbers.RememberOn)
+                {
+                    <p>@Text["RememberOff"]</p>
+                    <a class="button button-outline" href="account/food-rules">@Text["FoodRules"]</a>
+                }
+                else
+                {
+                    <p>@Text["NoMeals"]</p>
+                }
+            }
+            else
+            {
+                if (numbers.SavedCentsPerMonth is { } saved)
+                {
+                    <section class="recipe-section">
+                        <h2>@Text["Saved"]</h2>
+                        @if (!numbers.HasStores && saved.All(cents => cents == 0))
+                        {
+                            <p>@Text["PickFirst"]</p>
+                            <a class="button button-outline" href="offers">@Text["PickStores"]</a>
+                        }
+                        else
+                        {
+                            <p class="stat-now">@StatisticsText.SavedNow(Text, saved[^1])<small>@Text["ThisMonth"]</small></p>
+                            <p class="note">@Text["PerMonth"]</p>
+                            <StatColumns Items="SavedColumns(months, saved)" />
+                            <p class="note">@Text["Estimate"]</p>
+                            <a class="button button-outline" href="https://www.prijsprofeet.nl" target="_blank" rel="noopener">@OffersTexts["CreditLink"]<span class="visually-hidden"> @Strings["OpensInNewTab"]</span></a>
+                        }
+                    </section>
+                }
+
+                <section class="recipe-section">
+                    <h2>@Text["Meals"]</h2>
+                    <Tabs Label="@Text["Period"]" IdPrefix="stat-" Items="Periods" @bind-Selected="_period" />
+                    <div role="tabpanel" id="stat-panel-week" aria-labelledby="stat-tab-week" hidden="@(_period != "week")">
+                        <StatColumns Items="WeekColumns(weeks, numbers.MealsPerWeek)" />
+                    </div>
+                    <div role="tabpanel" id="stat-panel-month" aria-labelledby="stat-tab-month" hidden="@(_period != "month")">
+                        <StatColumns Items="MonthColumns(months, numbers.MealsPerMonth)" />
+                    </div>
+                </section>
+
+                @if (numbers.MostCooked.Length > 0)
+                {
+                    <section class="recipe-section">
+                        <h2>@Text["MostCooked"]</h2>
+                        <ol class="stat-recipes">
+                            @foreach (var recipe in numbers.MostCooked)
+                            {
+                                <li @key="recipe.Id">
+                                    @Row(recipe, @<span class="stat-end"><span aria-hidden="true">@recipe.Times×</span><span class="visually-hidden">@Text["TimesSpoken", recipe.Times]</span></span>)
+                                </li>
+                            }
+                        </ol>
+                    </section>
+                }
+            }
+
+            @if (numbers.BestRated.Length > 0)
+            {
+                <section class="recipe-section">
+                    <h2>@Text["BestRated"]</h2>
+                    <ol class="stat-recipes">
+                        @foreach (var recipe in numbers.BestRated)
+                        {
+                            <li @key="recipe.Id">
+                                @Row(recipe, @<span class="stat-end"><StarIcon Size="16" Filled="true" /><span aria-hidden="true">@recipe.Stars</span><span class="visually-hidden">@Text["StarsSpoken", recipe.Stars]</span></span>)
+                            </li>
+                        }
+                    </ol>
+                </section>
+            }
+        }
+</OfflineGate>
+
+@code {
+    private CookingStatistics? _numbers;
+    private ApiOutcome? _outcome;
+    private DateOnly _today;
+    private string _period = "month";
+
+    private (string Key, string Text)[] Periods => [("week", Text["Week"]), ("month", Text["Month"])];
+
+    private RenderFragment Row(StatisticsRecipe recipe, RenderFragment end)
+    {
+        var name = recipe.TranslatedName is { } translated && recipe.Language is { } written && written != RecipeText.Language
+            ? translated
+            : recipe.Name;
+        return @<a href="@($"recipes/{recipe.Id}{RecipeText.WithFrom("", "statistics")}")">
+            @if (recipe.PhotoName is { } photo)
+            {
+                <img src="@PhotoPaths.Image(recipe.Id, photo, small: true)" width="44" height="44" alt="" loading="lazy" decoding="async" />
+            }
+            else
+            {
+                <span class="no-photo" aria-hidden="true">@RecipeCardList.PotIcon(22)</span>
+            }
+            <span class="stat-name" lang="@RecipeText.NameLang(name, recipe.Name, recipe.Language)">@name</span>
+            @end
+        </a>;
+    }
+
+    private static (string, int, string, string?)[] SavedColumns(DateOnly[] months, int[] cents) =>
+        [.. months.Select((month, index) => (StatisticsText.SavedColumn(cents[index]), StatisticsText.Whole(cents[index]), StatisticsText.Month(month), (string?)null))];
+
+    private static (string, int, string, string?)[] MonthColumns(DateOnly[] months, int[] counts) =>
+        [.. months.Select((month, index) => (counts[index].ToString(CultureInfo.CurrentCulture), counts[index], StatisticsText.Month(month), (string?)null))];
+
+    private static (string, int, string, string?)[] WeekColumns(DateOnly[] weeks, int[] counts) =>
+        [.. weeks.Select((monday, index) => (counts[index].ToString(CultureInfo.CurrentCulture), counts[index], monday.Day.ToString(CultureInfo.CurrentCulture), (string?)StatisticsText.Month(monday)))];
+
+    protected override void OnInitialized()
+    {
+        Account.Changed += OnAccountChanged;
+    }
+
+    public void Dispose()
+    {
+        Account.Changed -= OnAccountChanged;
+    }
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (firstRender)
+        {
+            // Loading waits until after Blazor's first render (docs/fast-start.md, rules 4 and 5).
+            StartTimes.RecordOnce();
+            await Task.Yield();
+            await LoadAsync();
+        }
+    }
+
+    // The connection is back: what failed to load runs again.
+    private Task OnBackAsync() => _outcome is not null and not ApiOutcome.Ok ? LoadAsync() : Task.CompletedTask;
+
+    private async Task LoadAsync()
+    {
+        _outcome = null;
+        _today = BrowserToday.Get();
+        var result = await Api.ReadAsync(_today);
+        if (result.Outcome == ApiOutcome.SignedOut)
+        {
+            await Account.SessionEndedAsync();
+        }
+
+        _outcome = result.Outcome;
+        _numbers = result.IsOk ? result.Value : null;
+        StateHasChanged();
+    }
+
+    private void OnAccountChanged() => InvokeAsync(StateHasChanged);
+}

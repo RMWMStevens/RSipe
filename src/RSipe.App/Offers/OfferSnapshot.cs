@@ -1,6 +1,7 @@
 using System.Text.Json;
 using System.Threading;
 using Microsoft.Extensions.Logging;
+using RSipe.App.Hosting;
 using RSipe.Lib.Offers;
 
 namespace RSipe.App.Offers;
@@ -39,11 +40,21 @@ public sealed class OfferSnapshot
 
     public ChainSnapshot? Chain(string key) => Chains.FirstOrDefault(chain => chain.Key == key);
 
-    /// <summary>Replaces one chain in memory and in the file.</summary>
+    /// <summary>
+    /// Replaces one chain in memory and in the file. The offers that are missing from the new chain go to its
+    /// <see cref="ChainSnapshot.Past"/> for a while (<see cref="OfferHistory"/>).
+    /// </summary>
     public void Replace(ChainSnapshot chain)
     {
         lock (_gate)
         {
+            if (_chains.FirstOrDefault(known => known.Key == chain.Key) is { } old)
+            {
+                var past = OfferHistory.Keep(old.Offers, old.Past ?? [], chain.Offers,
+                    AmsterdamTime.DateOf(old.FetchedAt), AmsterdamTime.DateOf(chain.FetchedAt));
+                chain = chain with { Past = past };
+            }
+
             _chains = [.. _chains.Where(known => known.Key != chain.Key), chain];
             Save();
         }

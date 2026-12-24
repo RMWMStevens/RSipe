@@ -70,7 +70,11 @@ public sealed record OfferDeal(
 public sealed record MatchedOffer(int IngredientId, OfferDeal Deal);
 
 /// <summary>One chain in the snapshot file: when it was fetched, whether its offers are too old, and its matched offers.</summary>
-public sealed record ChainSnapshot(string Key, DateTime FetchedAt, bool Down, List<MatchedOffer> Offers);
+/// <param name="Past">
+/// Offers that ended or left the source (<see cref="OfferHistory"/>), for the euros off of a meal cooked on an earlier
+/// day. They never show as an offer. Null in a file of an earlier release, which also leaves it unread.
+/// </param>
+public sealed record ChainSnapshot(string Key, DateTime FetchedAt, bool Down, List<MatchedOffer> Offers, List<MatchedOffer>? Past = null);
 
 /// <summary>The snapshot file beside the database: the matched offers of every chain, so a restart shows them without a fetch.</summary>
 public sealed record OfferSnapshotFile(int Version, List<ChainSnapshot> Chains)

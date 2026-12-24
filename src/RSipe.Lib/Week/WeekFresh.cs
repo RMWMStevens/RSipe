@@ -64,8 +64,11 @@ public static class WeekFresh
         return warnings;
     }
 
-    // The last shopping day on or before the day. Weekdays repeat every week, so one is always within 6 days back.
-    private static DateOnly BuyingDay(DateOnly day, ShoppingDays shopping)
+    /// <summary>
+    /// Returns the last shopping day on or before <paramref name="day"/>, and the day itself without shopping days.
+    /// Weekdays repeat every week, so one is always within 6 days back.
+    /// </summary>
+    public static DateOnly BuyingDay(DateOnly day, ShoppingDays shopping)
     {
         for (var offset = 0; offset < 7; offset++)
         {
@@ -76,6 +79,6 @@ public static class WeekFresh
             }
         }
 
-        throw new InvalidOperationException($"No shopping day in the 7 days up to {day:yyyy-MM-dd}.");
+        return day;
     }
 }

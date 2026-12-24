@@ -133,6 +133,36 @@ public sealed partial class RecipeOrchestrator
         return list.OrderBy(recipe => RecipeSorter.NameHolds(recipe, words) ? 0 : 1).ToArray();
     }
 
+    /// <summary>
+    /// The recipes of <paramref name="ids"/> the caller may see, with what a short list shows of them: the name, its
+    /// translation and the card's photo. The other fields of the summary stay empty. For the Statistics page.
+    /// </summary>
+    internal async Task<RecipeSummary[]> NamesAndPhotosAsync(int me, int[] ids, CancellationToken cancellationToken)
+    {
+        var rows = await RecipeVisibility.Visible(database.Recipes, me).AsNoTracking()
+            .Where(recipe => ids.Contains(recipe.Id))
+            .Select(recipe => new RecipeSummary(
+                recipe.Id,
+                recipe.Name,
+                recipe.Types,
+                null,
+                null,
+                recipe.PublishedAt == null,
+                recipe.AuthorId == me)
+            {
+                Language = recipe.Language,
+                // The card's rule: the box photo of a product recipe that has one, else the dish photo.
+                PhotoName = database.RecipePhotos
+                    .Where(photo => photo.RecipeId == recipe.Id
+                        && (photo.Kind == PhotoKind.Dish || photo.Kind == PhotoKind.Box && recipe.SourceKind == SourceKind.Product))
+                    .OrderByDescending(photo => photo.Kind == PhotoKind.Box)
+                    .Select(photo => photo.FileName)
+                    .FirstOrDefault(),
+            })
+            .ToArrayAsync(cancellationToken);
+        return await WithTranslatedNamesAsync(rows, cancellationToken);
+    }
+
     // The machine translation of each name, where one is stored and made from the name as it is now (the fingerprint is not in SQL).
     private async Task<RecipeSummary[]> WithTranslatedNamesAsync(RecipeSummary[] list, CancellationToken cancellationToken)
     {

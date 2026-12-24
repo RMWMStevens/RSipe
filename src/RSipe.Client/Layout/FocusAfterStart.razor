@@ -17,6 +17,7 @@
     private IStringLocalizer<IngredientStrings> Ingredients => Localizer<IngredientStrings>();
     private IStringLocalizer<ScanStrings> Scan => Localizer<ScanStrings>();
     private IStringLocalizer<OffersStrings> Offers => Localizer<OffersStrings>();
+    private IStringLocalizer<StatisticsStrings> Statistics => Localizer<StatisticsStrings>();
 
     private IStringLocalizer<T> Localizer<T>() => Services.GetRequiredService<IStringLocalizer<T>>();
 
@@ -98,6 +99,7 @@
         nameof(Pages.SettingsPage) => Text["Settings"],
         nameof(Pages.ShoppingPage) => Text["ShoppingTitle"],
         nameof(Pages.StartTimes) => Text["StartTimesTitle", StartTimeStore.Kept],
+        nameof(Pages.StatisticsPage) => Statistics["Statistics"],
         nameof(Pages.SwapsPage) => Food["SwapsTitle"],
         nameof(Pages.TranslationPage) => Text["TranslationTitle"],
         nameof(Pages.WeekPage) => Text["WeekTitle"],

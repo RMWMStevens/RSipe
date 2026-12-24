@@ -121,11 +121,11 @@ public partial class RecipePage
     [SupplyParameterFromQuery(Name = "variation")]
     public string? VariationInAddress { get; set; }
 
-    // "find" or "offers" in an address (?from=find, ?from=offers): where Back goes, and for "offers" the offer block shows.
+    // "find", "offers" or "statistics" in an address (?from=find): where Back goes, and for "offers" the offer block shows.
     [SupplyParameterFromQuery(Name = "from")]
     public string? FromAddress { get; set; }
 
-    private string? From => FromAddress is "find" or "offers" ? FromAddress : null;
+    private string? From => FromAddress is "find" or "offers" or "statistics" ? FromAddress : null;
 
     // The offer block of this recipe, loaded only when it was opened from the offers page, and how that call ended.
     private RecipeOffersResponse? _offers;

@@ -162,24 +162,38 @@ public sealed class OffersOrchestrator(
         return sums;
     }
 
-    // Per recipe, per ingredient: the chosen offer and the position of the ingredient's first line.
-    private async Task<Dictionary<int, List<(int IngredientId, OfferPricing.OfferChoice Choice, int Position)>>> ChoicesAsync(
+    // The choices of the offers that show today: of the picked chains, fetched less than 24 hours ago.
+    private Task<Dictionary<int, List<(int IngredientId, OfferPricing.OfferChoice Choice, int Position)>>> ChoicesAsync(
         int[] recipeIds,
         StoreChains picked,
         CancellationToken cancellationToken)
     {
+        var now = clock.GetUtcNow().UtcDateTime;
+        var offers = snapshot.Chains
+            .Where(chain => StoreChainList.OfKey(chain.Key) is { } info && picked.HasFlag(info.Flag) && OfferFreshness.IsYoung(chain.FetchedAt, now))
+            .SelectMany(chain => chain.Offers);
+        return ChoicesAsync(database, recipeIds, offers, AmsterdamTime.Today(clock), cancellationToken);
+    }
+
+    /// <summary>
+    /// Returns per recipe, per ingredient, the offer chosen from the <paramref name="offers"/> that run on
+    /// <paramref name="day"/>, and the position of the ingredient's first line. A recipe with none has no entry.
+    /// </summary>
+    internal static async Task<Dictionary<int, List<(int IngredientId, OfferPricing.OfferChoice Choice, int Position)>>> ChoicesAsync(
+        RSipeDbContext database,
+        int[] recipeIds,
+        IEnumerable<MatchedOffer> offers,
+        DateOnly day,
+        CancellationToken cancellationToken)
+    {
         var result = new Dictionary<int, List<(int, OfferPricing.OfferChoice, int)>>();
-        if (recipeIds.Length == 0 || picked == StoreChains.None)
+        if (recipeIds.Length == 0)
         {
             return result;
         }
 
-        var today = AmsterdamTime.Today(clock);
-        var now = clock.GetUtcNow().UtcDateTime;
-        var deals = snapshot.Chains
-            .Where(chain => StoreChainList.OfKey(chain.Key) is { } info && picked.HasFlag(info.Flag) && OfferFreshness.IsYoung(chain.FetchedAt, now))
-            .SelectMany(chain => chain.Offers)
-            .Where(offer => OfferFreshness.RunsOn(offer.Deal.ValidFrom, offer.Deal.ValidUntil, today))
+        var deals = offers
+            .Where(offer => OfferFreshness.RunsOn(offer.Deal.ValidFrom, offer.Deal.ValidUntil, day))
             .GroupBy(offer => offer.IngredientId)
             .ToDictionary(group => group.Key, group => group.Select(offer => offer.Deal).ToList());
         if (deals.Count == 0)

@@ -1,0 +1,116 @@
+/* The Statistics page (docs/features/statistics.md). */
+.stat-who {
+    margin: 0 0 1rem;
+}
+
+.stat-now {
+    font-size: var(--text-2xl);
+    font-weight: 700;
+}
+
+.stat-now small {
+    display: block;
+    font-size: var(--text-s);
+    font-weight: 400;
+    color: var(--muted);
+}
+
+/* A column per period, oldest first: the number, a bar and the period. */
+.stat-chart {
+    container-type: inline-size;
+}
+
+.stat-columns {
+    display: grid;
+    grid-auto-columns: 1fr;
+    grid-auto-flow: column;
+    gap: 0.125rem;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.stat-columns li {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    min-width: 0;
+    font-size: var(--text-xs);
+    line-height: 1.3;
+}
+
+.stat-columns svg {
+    width: 70%;
+    height: 7rem;
+    fill: var(--accent);
+}
+
+.stat-columns span {
+    text-align: center;
+}
+
+/* Too narrow for 12 columns, which happens on a small phone with larger text: a plain line per period, no bars. */
+@container (max-width: 17.5rem) {
+    .stat-columns {
+        grid-auto-flow: row;
+        gap: 0.25rem;
+    }
+
+    .stat-columns li {
+        flex-direction: row-reverse;
+        justify-content: space-between;
+        font-size: 1rem;
+    }
+
+    .stat-columns svg,
+    .stat-columns br {
+        display: none;
+    }
+}
+
+/* The most cooked and the best rated recipes: a row that opens the recipe. */
+.stat-recipes {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.stat-recipes a {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    min-height: 56px;
+    border-top: 1px solid var(--border);
+    color: var(--text);
+    text-decoration: none;
+}
+
+.stat-recipes img,
+.stat-recipes .no-photo {
+    display: flex;
+    flex: none;
+    align-items: center;
+    justify-content: center;
+    width: 44px;
+    height: 44px;
+    border-radius: var(--radius-s);
+    object-fit: cover;
+}
+
+.stat-name {
+    flex: 1;
+    min-width: 0;
+    overflow-wrap: anywhere;
+}
+
+.stat-end {
+    display: inline-flex;
+    flex: none;
+    align-items: center;
+    gap: 0.25rem;
+    font-weight: 600;
+}
+
+.stat-end svg {
+    color: var(--accent);
+}

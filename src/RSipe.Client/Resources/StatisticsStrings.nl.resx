@@ -1,0 +1,87 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype">
+    <value>text/microsoft-resx</value>
+  </resheader>
+  <resheader name="version">
+    <value>2.0</value>
+  </resheader>
+  <resheader name="reader">
+    <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <resheader name="writer">
+    <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <data name="Statistics" xml:space="preserve">
+    <value>Statistieken</value>
+  </data>
+  <data name="LoadingStatistics" xml:space="preserve">
+    <value>Statistieken laden…</value>
+  </data>
+  <data name="LoadFailed" xml:space="preserve">
+    <value>De statistieken konden niet worden geladen.</value>
+  </data>
+  <data name="Everyone" xml:space="preserve">
+    <value>Iedereen in {0}, {1} personen</value>
+  </data>
+  <data name="OnlyYou" xml:space="preserve">
+    <value>Alleen jij</value>
+  </data>
+  <data name="Saved" xml:space="preserve">
+    <value>Bespaard met acties</value>
+  </data>
+  <data name="About" xml:space="preserve">
+    <value>Ongeveer {0}</value>
+  </data>
+  <data name="ThisMonth" xml:space="preserve">
+    <value>deze maand</value>
+  </data>
+  <data name="PerMonth" xml:space="preserve">
+    <value>Euro's per maand</value>
+  </data>
+  <data name="LessThanOne" xml:space="preserve">
+    <value>Minder dan {0}</value>
+  </data>
+  <data name="Estimate" xml:space="preserve">
+    <value>Een schatting: RSipe weet niet wat je kocht. Het telt de acties in jullie supermarkten voor elk recept dat als gekookt is gemarkeerd.</value>
+  </data>
+  <data name="PickFirst" xml:space="preserve">
+    <value>Kies eerst je supermarkten. Daarna tellen de recepten die je kookt hier mee.</value>
+  </data>
+  <data name="PickStores" xml:space="preserve">
+    <value>Winkels kiezen</value>
+  </data>
+  <data name="Meals" xml:space="preserve">
+    <value>Maaltijden gekookt</value>
+  </data>
+  <data name="Period" xml:space="preserve">
+    <value>Periode</value>
+  </data>
+  <data name="Week" xml:space="preserve">
+    <value>Week</value>
+  </data>
+  <data name="Month" xml:space="preserve">
+    <value>Maand</value>
+  </data>
+  <data name="MostCooked" xml:space="preserve">
+    <value>Meest gekookt</value>
+  </data>
+  <data name="BestRated" xml:space="preserve">
+    <value>Jouw best beoordeelde</value>
+  </data>
+  <data name="TimesSpoken" xml:space="preserve">
+    <value>{0} keer gekookt</value>
+  </data>
+  <data name="StarsSpoken" xml:space="preserve">
+    <value>jouw sterren: {0}</value>
+  </data>
+  <data name="NoMeals" xml:space="preserve">
+    <value>Nog geen maaltijden. Tik op "Gekookt" bij een recept nadat je het hebt gemaakt, dan telt het hier mee.</value>
+  </data>
+  <data name="RememberOff" xml:space="preserve">
+    <value>"Onthoud wat ik heb gegeten" staat uit, dus RSipe bewaart geen maaltijden van jou.</value>
+  </data>
+  <data name="FoodRules" xml:space="preserve">
+    <value>Eetregels</value>
+  </data>
+</root>

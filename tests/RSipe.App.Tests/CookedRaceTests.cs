@@ -2,6 +2,10 @@ using System.Net;
 using System.Net.Http.Json;
 using Microsoft.Data.Sqlite;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.Logging.Abstractions;
+using Microsoft.Extensions.Options;
+using RSipe.App.Offers;
 using RSipe.App.Recipes;
 using RSipe.App.Tests.Support;
 using RSipe.DAL;
@@ -78,7 +82,9 @@ public sealed class CookedRaceTests : IAsyncLifetime
         });
         await using var database = _app.NewContext(switchOff);
 
-        var (outcome, _) = await new CookedOrchestrator(database, TimeProvider.System)
+        var savings = new OfferSavings(database,
+            _app.Services.GetRequiredService<OfferSnapshot>(), _app.Services.GetRequiredService<IOptions<OffersOptions>>());
+        var (outcome, _) = await new CookedOrchestrator(database, TimeProvider.System, savings, NullLogger<CookedOrchestrator>.Instance)
             .SaveAsync(_recipe, new CookedSave(day, [_miaId, _robinId]), _miaId, Token);
 
         Assert.True(lockedOut);

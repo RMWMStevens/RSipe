@@ -346,6 +346,8 @@ public sealed class RSipeDbContext(DbContextOptions<RSipeDbContext> options) : D
             // One row per member, recipe and day. The recipe comes first, so the index also serves a recipe's read.
             cooked.HasIndex(c => new { c.RecipeId, c.UserId, c.Day }).IsUnique();
             cooked.HasIndex(c => c.UserId);
+            // The release before inserts without this column.
+            cooked.Property(c => c.SavedCents).HasDefaultValue(0);
             cooked.HasOne<Recipe>().WithMany().HasForeignKey(c => c.RecipeId).OnDelete(DeleteBehavior.Cascade);
             cooked.HasOne<User>().WithMany().HasForeignKey(c => c.UserId).OnDelete(DeleteBehavior.Cascade);
         });
