@@ -13,7 +13,7 @@
 @inject IStringLocalizer<FoodStrings> Food
 @inject IStringLocalizer<IngredientStrings> IngredientWords
 
-<div class="page-top">
+<div class="page-top@(Account.IsSignedIn ? " wide-page" : null)">
     <BackLink Href="" Target="@Text["Recipes"]" />
     @if (Account.IsSignedIn)
     {
@@ -27,100 +27,108 @@
 }
 else
 {
-    <div class="account-card">
-        <p class="account-name">@Account.Name</p>
-        <p>@(Account.Me?.Email ?? "…")</p>
-        <p>@(Account.IsAdmin ? Text["RoleAdmin"] : Text["RoleMember"])</p>
-    </div>
+    @* On a wide window the name card and the links are the left column and the rest the right one (css/wide-layout.css);
+       below that the two wrappers are plain blocks. Docs: docs/features/wide-layout.md. *@
+    <div class="page-halves">
+        <div class="page-half">
+            <div class="account-card">
+                <p class="account-name">@Account.Name</p>
+                <p>@(Account.Me?.Email ?? "…")</p>
+                <p>@(Account.IsAdmin ? Text["RoleAdmin"] : Text["RoleMember"])</p>
+            </div>
 
-    <div class="nav-group">
-        <a class="nav-card" href="account/groups">
-            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="8" r="3.5" /><path d="M2.5 20a6.5 6.5 0 0 1 13 0" /><path d="M16 5a3.5 3.5 0 0 1 0 6.5M18 14.5a6.5 6.5 0 0 1 3.5 5.5" /></svg>
-            <span>@Text["GroupsTitle"]@if (Invitations.Count > 0)
-            {
-                <span class="group-count"> · @(Invitations.Count == 1 ? Text["GroupInvitationOne"] : Text["GroupInvitationMany", Invitations.Count])</span>
-            }</span>
-            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" aria-hidden="true"><path d="M9 5l7 7-7 7" /></svg>
-        </a>
+            <div class="nav-group">
+                <a class="nav-card" href="account/groups">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="8" r="3.5" /><path d="M2.5 20a6.5 6.5 0 0 1 13 0" /><path d="M16 5a3.5 3.5 0 0 1 0 6.5M18 14.5a6.5 6.5 0 0 1 3.5 5.5" /></svg>
+                    <span>@Text["GroupsTitle"]@if (Invitations.Count > 0)
+                    {
+                        <span class="group-count"> · @(Invitations.Count == 1 ? Text["GroupInvitationOne"] : Text["GroupInvitationMany", Invitations.Count])</span>
+                    }</span>
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" aria-hidden="true"><path d="M9 5l7 7-7 7" /></svg>
+                </a>
 
-        <a class="nav-card" href="account/food-rules">
-            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l10 18H2z" /><path d="M12 10v5M12 18h.01" /></svg>
-            <span>@Food["FoodRulesTitle"]</span>
-            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" aria-hidden="true"><path d="M9 5l7 7-7 7" /></svg>
-        </a>
+                <a class="nav-card" href="account/food-rules">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l10 18H2z" /><path d="M12 10v5M12 18h.01" /></svg>
+                    <span>@Food["FoodRulesTitle"]</span>
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" aria-hidden="true"><path d="M9 5l7 7-7 7" /></svg>
+                </a>
 
-        <a class="nav-card" href="settings">
-            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 6h9M17 6h3M4 12h3M11 12h9M4 18h11M19 18h1" /><circle cx="15" cy="6" r="2" /><circle cx="9" cy="12" r="2" /><circle cx="17" cy="18" r="2" /></svg>
-            <span>@Text["Settings"]</span>
-            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" aria-hidden="true"><path d="M9 5l7 7-7 7" /></svg>
-        </a>
+                <a class="nav-card" href="settings">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 6h9M17 6h3M4 12h3M11 12h9M4 18h11M19 18h1" /><circle cx="15" cy="6" r="2" /><circle cx="9" cy="12" r="2" /><circle cx="17" cy="18" r="2" /></svg>
+                    <span>@Text["Settings"]</span>
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" aria-hidden="true"><path d="M9 5l7 7-7 7" /></svg>
+                </a>
 
-        @if (Account.IsAdmin)
-        {
-            <a class="nav-card" href="people">
-                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="3.5" /><path d="M5.5 20a6.5 6.5 0 0 1 13 0" /></svg>
-                <span>@Text["PeopleLink"]@if (Account.JoinRequests > 0)
+                @if (Account.IsAdmin)
                 {
-                    <span class="group-count"> · @AccountText.JoinRequests(Text, Account.JoinRequests)</span>
-                }</span>
-                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" aria-hidden="true"><path d="M9 5l7 7-7 7" /></svg>
-            </a>
-            <a class="nav-card" href="swaps">
-                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8h15l-4-4M20 16H5l4 4" /></svg>
-                <span>@Food["SwapsLink"]</span>
-                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" aria-hidden="true"><path d="M9 5l7 7-7 7" /></svg>
-            </a>
-            <a class="nav-card" href="ingredients">
-                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 6h.01M4 12h.01M4 18h.01M9 6h12M9 12h12M9 18h12" /></svg>
-                <span>@IngredientWords["Link"]</span>
-                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" aria-hidden="true"><path d="M9 5l7 7-7 7" /></svg>
-            </a>
-        }
-    </div>
-
-    @if (_variations is { Length: > 0 })
-    {
-        <section class="account-section" aria-labelledby="account-variations-title">
-            <h2 id="account-variations-title">@Text["AccountVariationsTitle"]</h2>
-            <ul class="account-variations">
-                @foreach (var variation in _variations)
-                {
-                    <li>
-                        <a href="@Address(variation)">
-                            <VariationCodeIcon Code="variation.Code" />@variation.Name
-                        </a>
-                        <span class="note">· @variation.RecipeName@(variation.NeedsUpdate ? $" · {Text["VariationNeedsUpdate"]}" : "")</span>
-                    </li>
+                    <a class="nav-card" href="people">
+                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="3.5" /><path d="M5.5 20a6.5 6.5 0 0 1 13 0" /></svg>
+                        <span>@Text["PeopleLink"]@if (Account.JoinRequests > 0)
+                        {
+                            <span class="group-count"> · @AccountText.JoinRequests(Text, Account.JoinRequests)</span>
+                        }</span>
+                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" aria-hidden="true"><path d="M9 5l7 7-7 7" /></svg>
+                    </a>
+                    <a class="nav-card" href="swaps">
+                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8h15l-4-4M20 16H5l4 4" /></svg>
+                        <span>@Food["SwapsLink"]</span>
+                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" aria-hidden="true"><path d="M9 5l7 7-7 7" /></svg>
+                    </a>
+                    <a class="nav-card" href="ingredients">
+                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 6h.01M4 12h.01M4 18h.01M9 6h12M9 12h12M9 18h12" /></svg>
+                        <span>@IngredientWords["Link"]</span>
+                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" aria-hidden="true"><path d="M9 5l7 7-7 7" /></svg>
+                    </a>
                 }
-            </ul>
-        </section>
-    }
+            </div>
+        </div>
 
-    <section class="account-section">
-        <h2>@Text["SigningOutTitle"]</h2>
-        @if (Api.IsUnreachable)
-        {
-            <p class="note" id="sign-out-offline">@Text["NeedsConnection"]</p>
-        }
-        <button type="button" class="button button-outline button-wide" aria-disabled="@(_busy || Api.IsUnreachable ? "true" : null)" aria-describedby="@(Api.IsUnreachable ? "sign-out-offline" : null)" @onclick="SignOutAsync">@Text["SignOut"]</button>
-        <button type="button" class="button button-outline button-wide" aria-disabled="@(_busy || Api.IsUnreachable ? "true" : null)" aria-describedby="@(Api.IsUnreachable ? "sign-out-offline sign-out-all-help" : "sign-out-all-help")" @onclick="SignOutEverywhereAsync">@Text["SignOutEverywhere"]</button>
-        <p id="sign-out-all-help" class="note">@Text["SignOutEverywhereHelp"]</p>
-        @* What was not sent goes with the session, so a sign-out asks first. *@
-        @if (_confirm is not null && Unsent > 0)
-        {
-            <p class="notice notice-warning" role="alert">@(Unsent == 1 ? Text["SignOutUnsentOne"] : Text["SignOutUnsent", Unsent])</p>
-            <button type="button" class="button button-danger-outline button-wide" aria-disabled="@(_busy || Api.IsUnreachable ? "true" : null)" aria-describedby="@(Api.IsUnreachable ? "sign-out-offline" : null)" @onclick="ConfirmSignOutAsync">@Text["SignOutAnyway"]</button>
-        }
-        <FieldError Id="sign-out-error" Message="@_error" Announce />
-    </section>
+        <div class="page-half">
+            @if (_variations is { Length: > 0 })
+            {
+                <section class="account-section" aria-labelledby="account-variations-title">
+                    <h2 id="account-variations-title">@Text["AccountVariationsTitle"]</h2>
+                    <ul class="account-variations">
+                        @foreach (var variation in _variations)
+                        {
+                            <li>
+                                <a href="@Address(variation)">
+                                    <VariationCodeIcon Code="variation.Code" />@variation.Name
+                                </a>
+                                <span class="note">· @variation.RecipeName@(variation.NeedsUpdate ? $" · {Text["VariationNeedsUpdate"]}" : "")</span>
+                            </li>
+                        }
+                    </ul>
+                </section>
+            }
 
-    <section class="account-section danger-zone">
-        <h2>@Text["DeleteAccountTitle"]</h2>
-        <p>@Text["DeleteAccountText"]</p>
-        <a class="button button-danger-outline button-wide" href="account/delete">@Text["DeleteAccountLink"]</a>
-    </section>
+            <section class="account-section">
+                <h2>@Text["SigningOutTitle"]</h2>
+                @if (Api.IsUnreachable)
+                {
+                    <p class="note" id="sign-out-offline">@Text["NeedsConnection"]</p>
+                }
+                <button type="button" class="button button-outline button-wide" aria-disabled="@(_busy || Api.IsUnreachable ? "true" : null)" aria-describedby="@(Api.IsUnreachable ? "sign-out-offline" : null)" @onclick="SignOutAsync">@Text["SignOut"]</button>
+                <button type="button" class="button button-outline button-wide" aria-disabled="@(_busy || Api.IsUnreachable ? "true" : null)" aria-describedby="@(Api.IsUnreachable ? "sign-out-offline sign-out-all-help" : "sign-out-all-help")" @onclick="SignOutEverywhereAsync">@Text["SignOutEverywhere"]</button>
+                <p id="sign-out-all-help" class="note">@Text["SignOutEverywhereHelp"]</p>
+                @* What was not sent goes with the session, so a sign-out asks first. *@
+                @if (_confirm is not null && Unsent > 0)
+                {
+                    <p class="notice notice-warning" role="alert">@(Unsent == 1 ? Text["SignOutUnsentOne"] : Text["SignOutUnsent", Unsent])</p>
+                    <button type="button" class="button button-danger-outline button-wide" aria-disabled="@(_busy || Api.IsUnreachable ? "true" : null)" aria-describedby="@(Api.IsUnreachable ? "sign-out-offline" : null)" @onclick="ConfirmSignOutAsync">@Text["SignOutAnyway"]</button>
+                }
+                <FieldError Id="sign-out-error" Message="@_error" Announce />
+            </section>
 
-    <p class="about-link"><GoButton Href="about">@Text["AboutTitle"]</GoButton></p>
+            <section class="account-section danger-zone">
+                <h2>@Text["DeleteAccountTitle"]</h2>
+                <p>@Text["DeleteAccountText"]</p>
+                <a class="button button-danger-outline button-wide" href="account/delete">@Text["DeleteAccountLink"]</a>
+            </section>
+
+            <p class="about-link"><GoButton Href="about">@Text["AboutTitle"]</GoButton></p>
+        </div>
+    </div>
 }
 
 @code {

@@ -15,10 +15,10 @@
 @inject IStringLocalizer<Strings> Text
 @inject IStringLocalizer<FoodStrings> Food
 
-@* One group: rename it, see and remove its people, set its extra food rules, add people from the names of all members, leave
+@* One group: rename it, see and remove its people, add people from the names of all members, set its extra food rules, leave
    it, delete it. Any member of the group may do all of it. Docs: docs/features/groups.md. *@
 
-<div class="page-top no-pull-refresh">
+<div class="page-top no-pull-refresh@(Account.IsSignedIn ? " wide-page" : null)">
     <BackLink Href="account/groups" Target="@Text["GroupsTitle"]" />
     @if (Account.IsSignedIn && _group is not null && !_notFound)
     {
@@ -51,157 +51,166 @@ else if (_group is null)
 }
 else
 {
-    <form class="group-form" @onsubmit="RenameAsync" novalidate>
-        <div class="field">
-            <label class="field-label" for="group-name">@Text["GroupNameLabel"]</label>
-            <input id="group-name" class="input" autocomplete="off" maxlength="@GroupRules.NameMax" @bind="_name" @bind:event="oninput" @bind:after="NameTyped"
-                   aria-invalid="@(_nameError is null ? null : "true")" aria-describedby="@(_nameError is null ? null : "group-name-error")" />
-            <FieldError Id="group-name-error" Message="@_nameError" Announce />
-        </div>
-        <SaveButton Type="submit" Class="button-outline" Disabled="_busy" Saved="@(_nameSaved is not null)">@Text["Save"]<span class="visually-hidden">@(": " + Text["GroupNameLabel"])</span></SaveButton>
-        @* The button shows the result; "Name saved." is for screen readers. The region is always in the page: a screen reader may not announce a region that arrives with its text. *@
-        <div class="visually-hidden" role="status">@_nameSaved</div>
-    </form>
-
-    <FieldError Id="group-error" Message="@_error" Announce />
-
-    <section class="account-section" aria-labelledby="group-people-title">
-        <h2 id="group-people-title">@Text["GroupPeopleTitle"]</h2>
-        <ul class="group-rows">
-            @foreach (var member in _group.Members)
-            {
-                <GroupMemberRow @key="member.Id" Name="@member.Name" IsMe="@(member.Id == Account.MemberId)" CanRemove="@(Account.MemberId is not null)" Invited="@(!member.Accepted)" Busy="_busy" Focus="@(member.Id == _focusId)"
-                                OnRemove="() => RemoveAsync(member)" />
-            }
-        </ul>
-    </section>
-
-    <section class="account-section" aria-labelledby="group-people-rules-title">
-        <h2 id="group-people-rules-title">@Text["GroupPeopleRulesTitle"]</h2>
-        <p class="note">@Text["GroupPeopleRulesHelp"]</p>
-        @* Always in the page, so a screen reader announces the text when it appears. *@
-        <div role="status">
-            @if (_peopleFailed)
-            {
-                <p class="notice notice-warning">@Food["GroupPeopleRulesLoadFailed"]</p>
-            }
-        </div>
-        @if (_peopleFailed)
-        {
-            <button type="button" class="button button-outline retry" data-focus-next="#group-people-rules-title, .retry" aria-label="@Text["Named", Text["TryAgain"], Text["GroupPeopleRulesTitle"]]" @onclick="RetryPeopleAsync">@Text["TryAgain"]</button>
-        }
-        else if (_people is not null)
-        {
-            <GroupPeopleRules Part="_people" />
-        }
-    </section>
-
-    <section class="account-section" aria-labelledby="group-rules-title">
-        <h2 id="group-rules-title">@Text["GroupFoodRulesTitle"]</h2>
-        <p class="note">@Text["GroupFoodRulesHelp"]</p>
-        @* Always in the page, so a screen reader announces the text when it appears. *@
-        <div role="status">
-            @if (_extraFailed)
-            {
-                <p class="notice notice-warning">@Food["GroupFoodRulesLoadFailed"]</p>
-            }
-        </div>
-        @if (_extraFailed)
-        {
-            <button type="button" class="button button-outline retry" data-focus-next="#group-rules-title, .retry" aria-label="@Text["Named", Text["TryAgain"], Text["GroupFoodRulesTitle"]]" @onclick="LoadAsync">@Text["TryAgain"]</button>
-        }
-        else
-        {
-            @* Not a <form>: Enter in a picker's field would submit it, and Enter there only picks the suggestion. *@
-            <div class="food-form">
-                <FoodRuleFields IdPrefix="group-" Nested @bind-Diet="_extraDiet" @bind-Allergens="_extraAllergens" Avoid="_extraAvoid"
-                                Catalogue="_catalogue ?? []" OnEdited="ExtraEdited" />
-                <div role="status">
-                    @if (_catalogue is null)
-                    {
-                        <p class="notice notice-warning">@Food["FoodRulesIngredientsFailed"]</p>
-                    }
+    @* On a wide window the name, the people, "Add people" and the others' rules are the left column and the extra rules,
+       Leave and Delete the right one (css/wide-layout.css); below that the two wrappers are plain blocks. "Add people"
+       stands right after the people on every size. Docs: docs/features/wide-layout.md. *@
+    <div class="page-halves">
+        <div class="page-half">
+            <form class="group-form" @onsubmit="RenameAsync" novalidate>
+                <div class="field">
+                    <label class="field-label" for="group-name">@Text["GroupNameLabel"]</label>
+                    <input id="group-name" class="input" autocomplete="off" maxlength="@GroupRules.NameMax" @bind="_name" @bind:event="oninput" @bind:after="NameTyped"
+                           aria-invalid="@(_nameError is null ? null : "true")" aria-describedby="@(_nameError is null ? null : "group-name-error")" />
+                    <FieldError Id="group-name-error" Message="@_nameError" Announce />
                 </div>
+                <SaveButton Type="submit" Class="button-outline" Disabled="_busy" Saved="@(_nameSaved is not null)">@Text["Save"]<span class="visually-hidden">@(": " + Text["GroupNameLabel"])</span></SaveButton>
+                @* The button shows the result; "Name saved." is for screen readers. The region is always in the page: a screen reader may not announce a region that arrives with its text. *@
+                <div class="visually-hidden" role="status">@_nameSaved</div>
+            </form>
 
-                <SaveButton Class="button-primary button-wide" Disabled="_busy" OnClick="SaveExtraAsync" Saved="@(_extraSaved is not null)">@Text["Save"]<span class="visually-hidden">@(": " + Text["GroupFoodRulesTitle"])</span></SaveButton>
-                @* Always in the page, so a screen reader announces the result (WCAG 4.1.3). A failure shows as a line; a save shows on the button, and its sentence is hidden. *@
-                <p class="@(_extraError is null ? "visually-hidden" : "notice notice-warning")" role="status">@(_extraError ?? _extraSaved)</p>
-            </div>
-        }
-    </section>
+            <FieldError Id="group-error" Message="@_error" Announce />
 
-    <section class="account-section" aria-labelledby="group-add-title">
-        <h2 id="group-add-title" tabindex="-1" @ref="_addTitle">@Text["GroupAddTitle"]</h2>
-        @if (_names is null)
-        {
-            <Loading Shape="LoadingShape.Lines" />
-        }
-        else if (Candidates.Count == 0 && _search.Length == 0)
-        {
-            <p class="note">@Text["GroupNoOneToAdd"]</p>
-        }
-        else
-        {
-            <div class="field">
-                <label class="field-label" for="group-search">@Text["GroupAddSearch"]</label>
-                <input id="group-search" class="input" type="search" autocomplete="off" @bind="_search" @bind:event="oninput" @ref="_searchInput" />
-            </div>
-            @* Always in the page while you search, so a screen reader announces it. *@
-            <div role="status">
-                @if (Candidates.Count == 0)
-                {
-                    <p class="note">@Text["GroupNoOneFound"]</p>
-                }
-            </div>
-            @if (Candidates.Count > 0)
-            {
+            <section class="account-section" aria-labelledby="group-people-title">
+                <h2 id="group-people-title">@Text["GroupPeopleTitle"]</h2>
                 <ul class="group-rows">
-                    @foreach (var person in Candidates)
+                    @foreach (var member in _group.Members)
                     {
-                        <li @key="person.Id" class="group-row">
-                            <span class="group-row-name">@person.Name</span>
-                            <button type="button" class="button button-outline" aria-disabled="@(_busy ? "true" : null)" aria-label="@Text["GroupAddLabel", person.Name]" @ref="_addButtons[person.Id]" @onclick="() => AddAsync(person)">@Text["Add"]</button>
-                        </li>
+                        <GroupMemberRow @key="member.Id" Name="@member.Name" IsMe="@(member.Id == Account.MemberId)" CanRemove="@(Account.MemberId is not null)" Invited="@(!member.Accepted)" Busy="_busy" Focus="@(member.Id == _focusId)"
+                                        OnRemove="() => RemoveAsync(member)" />
                     }
                 </ul>
-            }
-        }
-    </section>
+            </section>
 
-    <section class="account-section">
-        @if (_confirmLeave)
-        {
-            <div class="person-confirm" role="group" aria-label="@Text["LeaveGroup"]">
-                <span id="leave-group-question">@Text["LeaveGroupConfirm", _group.Name]</span>
-                <span class="person-actions">
-                    <button type="button" class="button button-danger" aria-disabled="@(_busy ? "true" : null)" @onclick="LeaveAsync">@Text["LeaveGroup"]</button>
-                    <button type="button" class="button button-outline" aria-describedby="leave-group-question" @ref="_closeLeaveButton" @onclick="CloseLeave">@Text["KeepIt"]</button>
-                </span>
-            </div>
-        }
-        else
-        {
-            @if (LastMember)
-            {
-                <p class="note">@Text["LeaveGroupLast"]</p>
-            }
-            <button type="button" class="button button-outline button-wide" aria-disabled="@(_busy ? "true" : null)" @ref="_leaveButton" @onclick="AskOrLeaveAsync">@Text["LeaveGroup"]</button>
-        }
-        @if (_confirmDelete)
-        {
-            <div class="person-confirm" role="group" aria-label="@Text["DeleteGroup"]">
-                <span id="delete-group-question">@Text["DeleteGroupConfirm", _group.Name]</span>
-                <span class="person-actions">
-                    <button type="button" class="button button-danger" aria-disabled="@(_busy ? "true" : null)" @onclick="DeleteAsync">@Text["Delete"]</button>
-                    <button type="button" class="button button-outline" aria-describedby="delete-group-question" @ref="_closeDeleteButton" @onclick="CloseDelete">@Text["KeepIt"]</button>
-                </span>
-            </div>
-        }
-        else
-        {
-            <button type="button" class="button button-danger-outline button-wide" @ref="_deleteButton" @onclick="AskDelete">@Text["DeleteGroup"]</button>
-        }
-    </section>
+            <section class="account-section" aria-labelledby="group-add-title">
+                <h2 id="group-add-title" tabindex="-1" @ref="_addTitle">@Text["GroupAddTitle"]</h2>
+                @if (_names is null)
+                {
+                    <Loading Shape="LoadingShape.Lines" />
+                }
+                else if (Candidates.Count == 0 && _search.Length == 0)
+                {
+                    <p class="note">@Text["GroupNoOneToAdd"]</p>
+                }
+                else
+                {
+                    <div class="field">
+                        <label class="field-label" for="group-search">@Text["GroupAddSearch"]</label>
+                        <input id="group-search" class="input" type="search" autocomplete="off" @bind="_search" @bind:event="oninput" @ref="_searchInput" />
+                    </div>
+                    @* Always in the page while you search, so a screen reader announces it. *@
+                    <div role="status">
+                        @if (Candidates.Count == 0)
+                        {
+                            <p class="note">@Text["GroupNoOneFound"]</p>
+                        }
+                    </div>
+                    @if (Candidates.Count > 0)
+                    {
+                        <ul class="group-rows">
+                            @foreach (var person in Candidates)
+                            {
+                                <li @key="person.Id" class="group-row">
+                                    <span class="group-row-name">@person.Name</span>
+                                    <button type="button" class="button button-outline" aria-disabled="@(_busy ? "true" : null)" aria-label="@Text["GroupAddLabel", person.Name]" @ref="_addButtons[person.Id]" @onclick="() => AddAsync(person)">@Text["Add"]</button>
+                                </li>
+                            }
+                        </ul>
+                    }
+                }
+            </section>
+
+            <section class="account-section" aria-labelledby="group-people-rules-title">
+                <h2 id="group-people-rules-title">@Text["GroupPeopleRulesTitle"]</h2>
+                <p class="note">@Text["GroupPeopleRulesHelp"]</p>
+                @* Always in the page, so a screen reader announces the text when it appears. *@
+                <div role="status">
+                    @if (_peopleFailed)
+                    {
+                        <p class="notice notice-warning">@Food["GroupPeopleRulesLoadFailed"]</p>
+                    }
+                </div>
+                @if (_peopleFailed)
+                {
+                    <button type="button" class="button button-outline retry" data-focus-next="#group-people-rules-title, .retry" aria-label="@Text["Named", Text["TryAgain"], Text["GroupPeopleRulesTitle"]]" @onclick="RetryPeopleAsync">@Text["TryAgain"]</button>
+                }
+                else if (_people is not null)
+                {
+                    <GroupPeopleRules Part="_people" />
+                }
+            </section>
+        </div>
+
+        <div class="page-half">
+            <section class="account-section" aria-labelledby="group-rules-title">
+                <h2 id="group-rules-title">@Text["GroupFoodRulesTitle"]</h2>
+                <p class="note">@Text["GroupFoodRulesHelp"]</p>
+                @* Always in the page, so a screen reader announces the text when it appears. *@
+                <div role="status">
+                    @if (_extraFailed)
+                    {
+                        <p class="notice notice-warning">@Food["GroupFoodRulesLoadFailed"]</p>
+                    }
+                </div>
+                @if (_extraFailed)
+                {
+                    <button type="button" class="button button-outline retry" data-focus-next="#group-rules-title, .retry" aria-label="@Text["Named", Text["TryAgain"], Text["GroupFoodRulesTitle"]]" @onclick="LoadAsync">@Text["TryAgain"]</button>
+                }
+                else
+                {
+                    @* Not a <form>: Enter in a picker's field would submit it, and Enter there only picks the suggestion. *@
+                    <div class="food-form">
+                        <FoodRuleFields IdPrefix="group-" Nested @bind-Diet="_extraDiet" @bind-Allergens="_extraAllergens" Avoid="_extraAvoid"
+                                        Catalogue="_catalogue ?? []" OnEdited="ExtraEdited" />
+                        <div role="status">
+                            @if (_catalogue is null)
+                            {
+                                <p class="notice notice-warning">@Food["FoodRulesIngredientsFailed"]</p>
+                            }
+                        </div>
+
+                        <SaveButton Class="button-primary button-wide" Disabled="_busy" OnClick="SaveExtraAsync" Saved="@(_extraSaved is not null)">@Text["Save"]<span class="visually-hidden">@(": " + Text["GroupFoodRulesTitle"])</span></SaveButton>
+                        @* Always in the page, so a screen reader announces the result (WCAG 4.1.3). A failure shows as a line; a save shows on the button, and its sentence is hidden. *@
+                        <p class="@(_extraError is null ? "visually-hidden" : "notice notice-warning")" role="status">@(_extraError ?? _extraSaved)</p>
+                    </div>
+                }
+            </section>
+
+            <section class="account-section">
+                @if (_confirmLeave)
+                {
+                    <div class="person-confirm" role="group" aria-label="@Text["LeaveGroup"]">
+                        <span id="leave-group-question">@Text["LeaveGroupConfirm", _group.Name]</span>
+                        <span class="person-actions">
+                            <button type="button" class="button button-danger" aria-disabled="@(_busy ? "true" : null)" @onclick="LeaveAsync">@Text["LeaveGroup"]</button>
+                            <button type="button" class="button button-outline" aria-describedby="leave-group-question" @ref="_closeLeaveButton" @onclick="CloseLeave">@Text["KeepIt"]</button>
+                        </span>
+                    </div>
+                }
+                else
+                {
+                    @if (LastMember)
+                    {
+                        <p class="note">@Text["LeaveGroupLast"]</p>
+                    }
+                    <button type="button" class="button button-outline button-wide" aria-disabled="@(_busy ? "true" : null)" @ref="_leaveButton" @onclick="AskOrLeaveAsync">@Text["LeaveGroup"]</button>
+                }
+                @if (_confirmDelete)
+                {
+                    <div class="person-confirm" role="group" aria-label="@Text["DeleteGroup"]">
+                        <span id="delete-group-question">@Text["DeleteGroupConfirm", _group.Name]</span>
+                        <span class="person-actions">
+                            <button type="button" class="button button-danger" aria-disabled="@(_busy ? "true" : null)" @onclick="DeleteAsync">@Text["Delete"]</button>
+                            <button type="button" class="button button-outline" aria-describedby="delete-group-question" @ref="_closeDeleteButton" @onclick="CloseDelete">@Text["KeepIt"]</button>
+                        </span>
+                    </div>
+                }
+                else
+                {
+                    <button type="button" class="button button-danger-outline button-wide" @ref="_deleteButton" @onclick="AskDelete">@Text["DeleteGroup"]</button>
+                }
+            </section>
+        </div>
+    </div>
 }
 </OfflineGate>
 

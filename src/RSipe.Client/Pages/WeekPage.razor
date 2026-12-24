@@ -25,7 +25,7 @@
    shopping days; "+" on a day plans a recipe on it. A line above the days says when to shop for the plan's offers
    (docs/features/offers.md). Docs: docs/features/week-plan.md. *@
 
-<div class="page-top">
+<div class="page-top@(Account.IsSignedIn ? " wide-page" : null)">
     <BackLink Href="" Target="@Text["Recipes"]" />
     <h1 tabindex="-1" @ref="_title">@Text["WeekTitle"]</h1>
     @if (Account.IsSignedIn && _plans is not null && !Api.IsUnreachable)

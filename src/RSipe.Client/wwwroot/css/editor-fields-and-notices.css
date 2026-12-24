@@ -1018,7 +1018,8 @@ main > .offline-gate > h2 {
 }
 
 main > .button-outline,
-main > .offline-gate > .button-outline {
+main > .offline-gate > .button-outline,
+main > .offline-gate > .page-halves > .page-half > .button-outline {
     margin-bottom: 1.25rem;
 }
 

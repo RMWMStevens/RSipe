@@ -133,7 +133,10 @@ dialog[open] {
     color: var(--muted);
 }
 
-.set-head:first-of-type {
+/* The first heading of the page sits flush under the title row; on a wide window each column's first heading
+   does too (css/wide-layout.css). A class, not :first-of-type: the column wrappers would make every column's
+   first heading match it. */
+.set-head-first {
     margin-top: 0;
 }
 
