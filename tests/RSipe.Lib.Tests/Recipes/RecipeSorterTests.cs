@@ -170,7 +170,9 @@ public sealed class RecipeSorterTests
     [Fact]
     public void Suggested_The4WeeksBoundary_AnExactly28DaysOldMealStillCountsAsLately()
     {
-        RecipeSummary[] recipes = [Eaten(1, 28), Eaten(2, 29)];
+        // The dislike on 2 makes the dislikes key put 1 above 2 when both count as not lately, so only the 4-week
+        // key can give [2, 1].
+        RecipeSummary[] recipes = [Eaten(1, 28), Eaten(2, 29) with { Dislikes = 1 }];
 
         // 28 days ago is still inside the last 4 weeks, so it goes to the bottom; 29 days ago is not.
         Assert.Equal([2, 1], Ids(RecipeSorter.Order(recipes, RecipeSortBy.Suggested, Today)));
