@@ -47,7 +47,7 @@ public sealed class CookedMarkupTests
         Assert.Contains("@if (RecipeId > 0)", end, StringComparison.Ordinal);
         Assert.Contains("class=\"button button-primary\" @onclick=\"OnFinish\"", end, StringComparison.Ordinal);
 
-        // Nor while the member has the sheet open again: the first answer would take the new sheet with it.
+        // No finish while the member has the sheet open again: the first answer would take the new sheet with it.
         Assert.Contains("KeepNewerSheet OnSaved=\"OnCookedSaved\"", end, StringComparison.Ordinal);
         Assert.Contains("if (!(KeepNewerSheet && _open))", Text("Components", "CookedButton.razor"), StringComparison.Ordinal);
 
