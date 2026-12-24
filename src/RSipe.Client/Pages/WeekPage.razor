@@ -66,12 +66,20 @@ else
         </button>
     </div>
 
-    @* The At home card: what the member has at home, on every plan and week, and the way to its page. *@
-    @if (_atHome is { } atHome)
+    @* The At home card: what the member has at home, on every plan and week, and the way to its page.
+       After a failed read it shows without names, until the next read succeeds. *@
+    @if (_atHome is not null || _atHomeFailed)
     {
         <section class="notice week-thaw" aria-labelledby="week-at-home-title">
             <h2 id="week-at-home-title">@Home["Title"]</h2>
-            <p>@CardText(atHome)</p>
+            @if (_atHome is { } atHome)
+            {
+                <p>@CardText(atHome)</p>
+            }
+            else
+            {
+                <p class="note">@Home["LoadFailed"]</p>
+            }
             <GoButton Href="week/at-home">@Home["OpenList"]</GoButton>
         </section>
     }
@@ -201,6 +209,10 @@ else
     // The member's At home list, for the card above the days; null while it is not read or it failed.
     private AtHomeList? _atHome;
 
+    // True when the At home read failed and no copy is kept: the card shows without names, and the next
+    // time the connection returns reads the list again.
+    private bool _atHomeFailed;
+
     // The meals cooked from the first day shown, except those whose recipe is known to be unavailable. They run 6 days past the
     // days shown, because a shopping trip can go that far.
     private IReadOnlyList<WeekMeal> _cooked = [];
@@ -239,9 +251,27 @@ else
     private void OnRestored(WeekMeal meal) => _ = InvokeAsync(() => RestoredAsync(meal));
 
     // The connection is back: what failed to load runs again.
-    private Task OnBackAsync() => _plans is null
-        ? _outcome is null ? Task.CompletedTask : LoadAsync()
-        : _mealsOutcome is null ? Task.CompletedTask : LoadMealsAsync();
+    private async Task OnBackAsync()
+    {
+        if (_plans is null)
+        {
+            if (_outcome is not null)
+            {
+                // The whole load runs again, the At home read with it.
+                await LoadAsync();
+                return;
+            }
+        }
+        else if (_mealsOutcome is not null)
+        {
+            await LoadMealsAsync();
+        }
+
+        if (_atHomeFailed)
+        {
+            await ReadAtHomeAsync();
+        }
+    }
 
     protected override async Task OnAfterRenderAsync(bool firstRender)
     {
@@ -267,18 +297,19 @@ else
         }
     }
 
-    // Reads the plans the member can pick, then the first plan's days.
+    // Reads the plans the member can pick, then the first plan's days. The At home list is read in its own
+    // task beside this one, so the days do not wait for it.
     private async Task LoadAsync()
     {
         _outcome = null;
         StateHasChanged();
         _today = BrowserToday.Get();
+        _ = ReadAtHomeAsync();
         var listing = Groups.ListAsync();
         var defaulting = Groups.DefaultAsync();
-        var atHome = AtHome.ListAsync(null);
-        await Task.WhenAll(listing, defaulting, atHome);
+        await Task.WhenAll(listing, defaulting);
         var (groups, current) = (listing.Result, defaulting.Result);
-        if (groups.Outcome == ApiOutcome.SignedOut || current.Outcome == ApiOutcome.SignedOut || atHome.Result.Outcome == ApiOutcome.SignedOut)
+        if (groups.Outcome == ApiOutcome.SignedOut || current.Outcome == ApiOutcome.SignedOut)
         {
             await Account.SessionEndedAsync();
             return;
@@ -291,15 +322,33 @@ else
             return;
         }
 
-        if (atHome.Result.IsOk)
-        {
-            _atHome = atHome.Result.Value;
-        }
-
         var plans = WeekPlan.Of(groups.Value, Words["OnlyMe"]);
         _plan = WeekPlan.Initial(plans, current.Value.GroupId, PlanQuery);
         _plans = plans;
         await LoadMealsAsync();
+    }
+
+    // The At home list for the card, in its own task. A failure shows the card without names.
+    private async Task ReadAtHomeAsync()
+    {
+        var result = await AtHome.ListAsync(null);
+        if (result.IsOk)
+        {
+            _atHome = result.Value;
+            _atHomeFailed = false;
+        }
+        else if (result.Outcome == ApiOutcome.SignedOut)
+        {
+            await Account.SessionEndedAsync();
+            return;
+        }
+        else
+        {
+            _atHome = null;
+            _atHomeFailed = true;
+        }
+
+        StateHasChanged();
     }
 
     // Reads the meals and shopping days of the plan, then the recipes of the days shown.
