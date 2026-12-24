@@ -358,7 +358,7 @@ public sealed class SmtpMailSenderTests
         var logs = new LogCapture();
         var settings = new SmtpMailOptions { Host = "127.0.0.1", Port = ((IPEndPoint)listener.LocalEndpoint).Port, User = "u", Password = "p", From = "noreply@example.com" };
         var sender = new SmtpMailSender(Options.Create(settings), NewLogger(logs), () => new SmtpClient(),
-            SmtpMailSender.LookupAsync, SmtpMailSender.ConnectAddressAsync,
+            Dns.GetHostAddressesAsync, SmtpMailSender.ConnectAddressAsync,
             TimeSpan.FromMilliseconds(300), TimeSpan.FromMilliseconds(200), TimeSpan.FromMilliseconds(50));
         var watch = System.Diagnostics.Stopwatch.StartNew();
 

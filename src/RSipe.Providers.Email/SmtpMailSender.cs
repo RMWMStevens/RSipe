@@ -55,7 +55,7 @@ public sealed class SmtpMailSender : IMailSender
     private readonly TimeSpan _retryDelay;
 
     public SmtpMailSender(IOptions<SmtpMailOptions> options, ILogger<SmtpMailSender> logger)
-        : this(options, logger, () => new SmtpClient(), LookupAsync, ConnectAddressAsync, StepTimeout, AddressTimeout, RetryDelay)
+        : this(options, logger, () => new SmtpClient(), Dns.GetHostAddressesAsync, ConnectAddressAsync, StepTimeout, AddressTimeout, RetryDelay)
     {
     }
 
@@ -74,9 +74,6 @@ public sealed class SmtpMailSender : IMailSender
         _addressTimeout = addressTimeout;
         _retryDelay = retryDelay;
     }
-
-    internal static Task<IPAddress[]> LookupAsync(string host, CancellationToken cancellationToken) =>
-        Dns.GetHostAddressesAsync(host, cancellationToken);
 
     internal static async Task<Socket> ConnectAddressAsync(IPAddress address, int port, CancellationToken cancellationToken)
     {
