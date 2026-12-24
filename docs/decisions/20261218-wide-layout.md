@@ -4,17 +4,17 @@ Source: the features "Browser and tablet view" (records 1 to 5) and "Wide layout
 
 ## 1. Which screens get a wide layout?
 
-**Decision:** the recipe page, cooking mode, and Home with Find (Roel, 2026-12-18).
+**Decision:** the recipe page, cooking mode, Home and Find (Roel, 2026-12-18).
 
 **Alternatives**
-- **Recipe page, cooking mode, Home and Find (chosen):** the recipe page has the ingredients left and the steps right, cooking mode has the ingredients beside the current step, and Home and Find show the recipe cards in a grid. Every other page keeps the 640 px column.
-- Also the week plan and the shopping list: they read well as lists, so they wait for a later change.
+- **Recipe page, cooking mode, Home and Find (chosen):** the ingredients left and the steps right, the ingredients beside the step in cooking mode, the cards in a grid on Home and Find. Every other page keeps the 640 px column.
+- Also the week plan and shopping list: they read well as lists, so they wait.
 
-**Why:** these screens waste most of a wide screen, and cooking mode makes the cook swipe between ingredients and steps. **Undo:** easy: CSS and a few markup hooks.
+**Why:** these screens waste a wide screen, and cooking mode makes the cook swipe between ingredients and steps. **Undo:** easy: CSS and markup hooks.
 
-**Replaces** [record 14](#14-how-are-the-app-pages-laid-out-on-a-wide-screen) for these pages.
+**Replaces** [record 14](#14-how-are-the-app-pages-laid-out-on-a-wide-screen), in part.
 
-**Replaced by** [records 6 to 8](#6-how-does-the-admin-ingredients-page-use-a-wide-screen) (2026-12-18), in part: the admin pages too; and [records 15](#15-how-does-the-week-plan-use-a-wide-screen) to [17](#17-how-do-account-settings-food-rules-and-groups-use-a-wide-screen) (2026-12-23), in part: the account, groups, food rules, settings, week plan and shopping list pages too.
+**Replaced by** [records 6 to 8](#6-how-does-the-admin-ingredients-page-use-a-wide-screen) (2026-12-18), in part: the admin pages, and [records 15](#15-how-does-the-week-plan-use-a-wide-screen) to [17](#17-how-do-account-settings-food-rules-and-groups-use-a-wide-screen) (2026-12-23), in part: seven more pages.
 
 ## 2. From what screen size does the wide layout start?
 
@@ -169,7 +169,7 @@ Source: the features "Browser and tablet view" (records 1 to 5) and "Wide layout
 
 **Why:** one readable width for all pages. **Undo:** easy.
 
-**Replaced by** [record 1](#1-which-screens-get-a-wide-layout) (2026-12-18) and [records 6](#6-how-does-the-admin-ingredients-page-use-a-wide-screen) to [8](#8-how-does-the-admin-people-page-use-a-wide-screen): the recipe page, cooking mode, Home, Find and the admin pages are up to 72rem wide from 840 x 480 px; and [records 15](#15-how-does-the-week-plan-use-a-wide-screen) to [17](#17-how-do-account-settings-food-rules-and-groups-use-a-wide-screen) (2026-12-23): the account, groups, one group, food rules, settings, week plan and shopping list pages too. The other pages keep the 640 px column.
+**Replaced by** [record 1](#1-which-screens-get-a-wide-layout) and [records 6](#6-how-does-the-admin-ingredients-page-use-a-wide-screen) to [8](#8-how-does-the-admin-people-page-use-a-wide-screen) (2026-12-18), in part, and [records 15](#15-how-does-the-week-plan-use-a-wide-screen) to [17](#17-how-do-account-settings-food-rules-and-groups-use-a-wide-screen) (2026-12-23), in part: those pages go to 72rem from 840 x 480 px. The others keep the 640 px column.
 
 ## 15. How does the week plan use a wide screen?
 
@@ -181,7 +181,7 @@ Source: the features "Browser and tablet view" (records 1 to 5) and "Wide layout
 
 **Why:** more of the plan on one screen without losing what a card shows. **Undo:** easy, CSS only.
 
-**Replaces** [record 9](#9-do-the-other-pages-get-the-wide-layout-now), in part: the week plan gets the wide layout now.
+**Replaces** [record 1](#1-which-screens-get-a-wide-layout), in part, [record 9](#9-do-the-other-pages-get-the-wide-layout-now), in part, and [record 14](#14-how-are-the-app-pages-laid-out-on-a-wide-screen), in part: the week plan gets the wide layout now.
 
 ## 16. How do the shop sections stand on a wide shopping list?
 
@@ -193,7 +193,7 @@ Source: the features "Browser and tablet view" (records 1 to 5) and "Wide layout
 
 **Why:** more of the list on one screen. **Undo:** easy, CSS only.
 
-**Replaces** [record 9](#9-do-the-other-pages-get-the-wide-layout-now), in part: the shopping list gets the wide layout now.
+**Replaces** [record 1](#1-which-screens-get-a-wide-layout), in part, [record 9](#9-do-the-other-pages-get-the-wide-layout-now), in part, and [record 14](#14-how-are-the-app-pages-laid-out-on-a-wide-screen), in part: the shopping list gets the wide layout now.
 
 ## 17. How do Account, Settings, Food rules and Groups use a wide screen?
 
@@ -205,4 +205,4 @@ Source: the features "Browser and tablet view" (records 1 to 5) and "Wide layout
 
 **Why:** the left column keeps enough room for the settings and the allergen lists. **Undo:** easy, CSS and wrappers.
 
-**Replaces** [record 9](#9-do-the-other-pages-get-the-wide-layout-now), in part: these pages get the wide layout now.
+**Replaces** [record 1](#1-which-screens-get-a-wide-layout), in part, [record 9](#9-do-the-other-pages-get-the-wide-layout-now), in part, and [record 14](#14-how-are-the-app-pages-laid-out-on-a-wide-screen), in part: these pages get the wide layout now.
