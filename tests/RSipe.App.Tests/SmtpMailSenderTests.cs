@@ -65,6 +65,25 @@ public sealed class SmtpMailSenderTests
     }
 
     [Fact]
+    public async Task Send_EveryAddressFails_TriesAgainAndThrowsTheConnectionFailure()
+    {
+        // Every connect is refused, on both addresses of both tries: the failure that leaves is the
+        // last address's socket error, not a timeout, and the log line names it.
+        var script = new Script { Addresses = [V4A, V4B] };
+        for (var i = 0; i < 4; i++)
+        {
+            script.ConnectOutcomes.Enqueue(new ConnectOutcome(Fault: new SocketException((int)SocketError.ConnectionRefused), Silent: false));
+        }
+        var (sender, logs) = NewSender(script);
+
+        var exception = await Assert.ThrowsAsync<MailSendException>(() => sender.SendAsync(Mail, Token));
+
+        Assert.Equal([V4A, V4B, V4A, V4B], script.ConnectCalls);
+        Assert.Equal("The mail could not be sent: the connection failed (step connect, attempt 2 of 2).", exception.Message);
+        Assert.Contains(logs.Lines, line => line.Contains("failed at the connect step", StringComparison.Ordinal) && line.Contains("socket error ConnectionRefused", StringComparison.Ordinal));
+    }
+
+    [Fact]
     public async Task Send_NoAddressAnswers_TheAddressesShareTheTryBudget()
     {
         // Four silent addresses at 200 ms each would take 800 ms per try on their own budgets. The
