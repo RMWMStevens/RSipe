@@ -129,7 +129,7 @@ public sealed class CookedMarkupTests
     }
 
     [Fact]
-    public void Button_ItsOwnId_TheFocusAfterUndo_AndTheOpenGuard()
+    public void Button_ItsOwnId_TheFocusAfterUndo_AndTheAnswerGuards()
     {
         var button = Text("Components", "CookedButton.razor");
 
@@ -139,6 +139,8 @@ public sealed class CookedMarkupTests
         Assert.Contains("AfterUndo => $\"#{Key}-button, .cooked-button, main h1\"", button, StringComparison.Ordinal);
         // An answer from an earlier open must not fill this one: the generation counts the opens.
         Assert.Contains("generation != _openGeneration", button, StringComparison.Ordinal);
+        // A save answer from before a newer open must not close that open's sheet or put its error above it.
+        Assert.Contains("var stillCurrent = generation == _openGeneration;", button, StringComparison.Ordinal);
     }
 
     [Fact]
