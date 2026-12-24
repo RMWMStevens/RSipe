@@ -3,6 +3,8 @@ using Microsoft.Extensions.Localization;
 using RSipe.Client.Resources;
 using RSipe.Client.Services;
 using RSipe.Lib.AtHome;
+using RSipe.Lib.Globalization;
+using RSipe.Lib.Offers;
 using RSipe.Lib.Recipes;
 using RSipe.Lib.Text;
 using RSipe.Lib.Timers;
@@ -292,9 +294,9 @@ public static class RecipeText
     public static string VariationQuery(int variation) =>
         variation == RecipeVariations.Original ? "" : $"?variation={variation.ToString(CultureInfo.InvariantCulture)}";
 
-    /// <summary>Adds <c>from=find</c> to a recipe address's <paramref name="query"/> when the member came from the Find page, so Back goes there again.</summary>
-    public static string WithFromFind(string query, bool fromFind) =>
-        !fromFind ? query : query.Length == 0 ? "?from=find" : query + "&from=find";
+    /// <summary>Adds <c>from={from}</c> to a recipe address's <paramref name="query"/> when the member came from that page, so Back goes there again.</summary>
+    public static string WithFrom(string query, string? from) =>
+        from is null ? query : query.Length == 0 ? $"?from={from}" : $"{query}&from={from}";
 
     /// <summary>The number in the <c>variation</c> value of a recipe's address, or <see langword="null"/> when there is none or it is not a number.</summary>
     public static int? VariationNumber(string? text) => int.TryParse(text, NumberStyles.AllowLeadingSign, CultureInfo.InvariantCulture, out var number) ? number : null;
@@ -314,6 +316,34 @@ public static class RecipeText
     /// <summary>The name of an At home item: the ingredient's name in the app's language, or the typed ready-to-eat name.</summary>
     public static string Name(AtHomeItem item) =>
         item.Ingredient is { } ingredient ? IngredientName(ingredient, null, Unit.None) : item.Name ?? "";
+
+    /// <summary>
+    /// The offer lines of the ingredients the shown recipe has, each named as its ingredients list names it, in the
+    /// app's language. A recipe with an edit that still waits can lack an ingredient the server's recipe has.
+    /// </summary>
+    public static (RecipeOfferLine Offer, string Name)[] ShownOffers(RecipeOffersResponse? offers, RecipeDetails recipe) =>
+    [
+        .. from offer in offers?.Lines ?? []
+           let found = recipe.Ingredients.FirstOrDefault(line => line.Ingredient.Id == offer.IngredientId)
+           where found is not null
+           select (offer, IngredientName(found.Ingredient, found.Amount, found.Unit)),
+    ];
+
+    /// <summary>The deal of an offer line as words: the loyalty program, or the multi-buy, or none.</summary>
+    public static string? DealText(IStringLocalizer<OffersStrings> text, RecipeOfferLine line)
+    {
+        if (line.LoyaltyProgram is { } program)
+        {
+            return text["DealLoyalty", program];
+        }
+
+        if (line.MultiBuyQuantity is > 1 && line.MultiBuyPrice is { } price)
+        {
+            return text["DealMultiBuy", line.MultiBuyQuantity, AppCultures.Money(price)];
+        }
+
+        return null;
+    }
 
     /// <summary>
     /// Why the server did not take the save that <paramref name="kept"/> holds, or <see langword="null"/> when nothing was

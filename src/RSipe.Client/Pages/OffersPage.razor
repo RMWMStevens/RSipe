@@ -1,0 +1,245 @@
+@page "/offers"
+@using RSipe.Lib.Globalization
+@using RSipe.Lib.Offers
+@inject OffersApi Api
+@inject AccountStore Account
+@inject StartTimeStore StartTimes
+@inject IStringLocalizer<OffersStrings> Text
+@inject IStringLocalizer<Strings> Strings
+@implements IDisposable
+
+@* The offers page: the member's supermarkets and the start screen's recipes with a main ingredient on offer.
+   Without a pick it opens on the toggles; "Change" opens them again. Every tap saves the pick. The recipes open
+   with ?from=offers, so their page shows the offer block and Back returns here. *@
+
+<div class="recipes">
+    <div class="page-top">
+        <BackLink Href="" Target="@Strings["Recipes"]" />
+        <h1 id="offers-title" tabindex="-1" @ref="_title">@Text["OffersTitle"]</h1>
+    </div>
+
+    <OfflineGate OnBack="OnBackAsync">
+        @if (_outcome is null)
+        {
+            <Loading Label="@Text["LoadingOffers"]" />
+        }
+        else if (_outcome == ApiOutcome.NotFound)
+        {
+            @* The feature is off on the server. *@
+            <p class="note">@Text["Unavailable"]</p>
+        }
+        else if (_outcome == ApiOutcome.SignedOut)
+        {
+            <SignedOutNotice />
+        }
+        else if (_outcome != ApiOutcome.Ok || _page is null)
+        {
+            <p class="note" role="alert">@Text["LoadFailed"]</p>
+            <button type="button" class="button button-outline retry" data-focus-next="h1, .retry" @onclick="LoadAsync">@Strings["TryAgain"]</button>
+        }
+        else if (_picking)
+        {
+            <fieldset class="field">
+                <legend class="field-label">@Text["StoreField"]</legend>
+                <div class="store-tiles">
+                    @foreach (var chain in _page.Chains)
+                    {
+                        <button type="button" class="store-tile" aria-pressed="@(_choice?.Shown.HasFlag(chain.Flag) == true ? "true" : "false")" @onclick="() => ToggleAsync(chain.Flag)">
+                            @if (chain.HasLogo)
+                            {
+                                <span class="store-logo"><img src="@OfferPaths.Logo(chain.Key)" alt="" width="52" height="36" /></span>
+                            }
+                            else
+                            {
+                                @* The name follows in the tile's own line; here it would be read twice. *@
+                                <span class="store-logo store-name" aria-hidden="true">@chain.Name</span>
+                            }
+                            <span class="store-tile-name">@if (_choice?.Shown.HasFlag(chain.Flag) == true)
+                            {<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l5 5 9-10" /></svg>}@chain.Name</span>
+                        </button>
+                    }
+                </div>
+            </fieldset>
+            <button type="button" class="button button-primary button-wide" @onclick="FindAsync">@Text["FindButton"]</button>
+            <p class="note">@Text["LogoNote"]</p>
+        }
+        else
+        {
+            <div class="offer-stores">
+                <ul class="store-logos" aria-label="@Text["YourStores"]">
+                    @foreach (var chain in _page.Chains.Where(chain => _page.Picked.HasFlag(chain.Flag)))
+                    {
+                        <li>
+                            @if (chain.HasLogo)
+                            {
+                                <span class="store-logo"><img src="@OfferPaths.Logo(chain.Key)" alt="@chain.Name" width="52" height="36" /></span>
+                            }
+                            else
+                            {
+                                <span class="store-logo store-name">@chain.Name</span>
+                            }
+                        </li>
+                    }
+                </ul>
+                <button type="button" class="button button-outline" @onclick="StartPicking">@Text["ChangeButton"]</button>
+            </div>
+
+            @if (!_page.Fresh)
+            {
+                <p class="note">@Text["NotFresh"]</p>
+            }
+            else if (_page.Recipes.Length == 0)
+            {
+                <p>@Text["NoOffers"]</p>
+            }
+            else
+            {
+                <RecipeCardList Recipes="_page.Recipes" OfferSums="_page.Sums" From="offers" Started="true" />
+            }
+
+            <div class="offer-credit">
+                <p class="note">@Text["CreditNote"]</p>
+                <a class="button button-outline" href="https://www.prijsprofeet.nl" target="_blank" rel="noopener">@Text["CreditLink"]<span class="visually-hidden"> @Strings["OpensInNewTab"]</span></a>
+            </div>
+        }
+
+        @* The pick's messages. The region stays in the page while its text changes, so a screen reader reads it.
+           The messages render only after a good load: a signed-out session or a failed load replaces the tiles and
+           their messages with its own notice, and an empty region announces nothing. *@
+        <div role="status">
+            @if (_outcome == ApiOutcome.Ok)
+            {
+                @* "Pick a store first." goes first: it answers the last tap, on Find, also after a failed save. *@
+                @if (_picking && _pickFirst)
+                {
+                    <p class="note">@Text["PickFirst"]</p>
+                }
+                else if (_picking && _choice?.Failed == true)
+                {
+                    <p class="note">@Text["PickFailed"]</p>
+                }
+            }
+        </div>
+    </OfflineGate>
+</div>
+
+@code {
+    private ElementReference _title;
+    private OffersPageResponse? _page;
+    private ApiOutcome? _outcome;
+    // A tap adds or takes out one chain, and saves the set.
+    private ToggleChoice<StoreChains, StoreChains>? _choice;
+    private bool _picking;
+    private bool _pickFirst;
+    // Set when the button that was pressed is gone after the render: the focus goes to the title.
+    private bool _focusTitle;
+
+    protected override void OnInitialized()
+    {
+        Account.Changed += OnAccountChanged;
+    }
+
+    public void Dispose()
+    {
+        Account.Changed -= OnAccountChanged;
+    }
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (firstRender)
+        {
+            // Loading waits until after Blazor's first render (docs/fast-start.md, rules 4 and 5).
+            StartTimes.RecordOnce();
+            await Task.Yield();
+            await LoadAsync();
+            return;
+        }
+
+        if (_focusTitle)
+        {
+            _focusTitle = false;
+            await _title.FocusAsync();
+        }
+    }
+
+    // The connection is back: what failed to load runs again.
+    private Task OnBackAsync() => _outcome is not null and not ApiOutcome.Ok ? LoadAsync() : Task.CompletedTask;
+
+    private async Task LoadAsync()
+    {
+        _outcome = null;
+        var result = await Api.PageAsync();
+        if (result.Outcome == ApiOutcome.SignedOut)
+        {
+            await Account.SessionEndedAsync();
+        }
+
+        _outcome = result.Outcome;
+        _page = result.IsOk ? result.Value : null;
+        if (_page is not null)
+        {
+            _choice = new(_page.Picked, (picked, chain) => picked ^ chain, SavePickAsync);
+            _picking = _page.Picked == StoreChains.None;
+            _pickFirst = false;
+        }
+
+        StateHasChanged();
+    }
+
+    private async Task<ApiOutcome> SavePickAsync(StoreChains picked) => (await Api.SetPickAsync(picked)).Outcome;
+
+    private async Task ToggleAsync(StoreChains chain)
+    {
+        if (_choice is null)
+        {
+            return;
+        }
+
+        _pickFirst = false;
+        var outcome = await _choice.ToggleAsync(chain);
+        if (outcome == ApiOutcome.SignedOut)
+        {
+            // The session ended: the notice replaces the tiles and their messages, as on the week and food rules pages.
+            _outcome = ApiOutcome.SignedOut;
+            await Account.SessionEndedAsync();
+        }
+    }
+
+    private async Task FindAsync()
+    {
+        if (_choice is null)
+        {
+            return;
+        }
+
+        // A save that still runs finishes first, so the page asks for the pick the taps showed. When it fails,
+        // stay on the toggles, with the message under them. A save that failed earlier does not stop Find: the
+        // tiles show the stored pick again.
+        if (_choice.Running is { } running && await running != ApiOutcome.Ok)
+        {
+            return;
+        }
+
+        if (_choice.Shown == StoreChains.None)
+        {
+            _pickFirst = true;
+            return;
+        }
+
+        await LoadAsync();
+        if (_outcome == ApiOutcome.Ok)
+        {
+            // The Find button is gone: the focus goes to the page's title.
+            _focusTitle = true;
+        }
+    }
+
+    private void StartPicking()
+    {
+        _picking = true;
+        // The Change button is gone: the focus goes to the page's title.
+        _focusTitle = true;
+    }
+
+    private void OnAccountChanged() => InvokeAsync(StateHasChanged);
+}

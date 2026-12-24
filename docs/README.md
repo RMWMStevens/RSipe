@@ -10,7 +10,7 @@ RSipe has a landing page at `/`, the recipe API and the app at `/app`. The app l
 
 | Page | What it covers | Requirements |
 |---|---|---|
-| [Architecture](architecture.md), [.NET SDK](dotnet-sdk.md) | The projects, calls, paths, pipeline; the pinned SDK | R1 |
+| [Architecture](architecture.md), [settings](settings.md), [.NET SDK](dotnet-sdk.md) | The projects, calls, paths, pipeline; every setting; the pinned SDK | R1 |
 | [Fast start](fast-start.md) | Rules for a fast cached start, partial AOT, measuring a start | R6, R7 |
 | [Migrations](migrations.md) | The rules, the copy before each migration, how to put it back, each migration so far | Backups R1 to R7 |
 | [Landing page](features/landing-page.md) | `/`: install steps, reasons, pictures, Dutch or English, pre-download | R2, install page R1 to R9, landing page R1 to R11, Browser toolbars R6 |
@@ -39,7 +39,7 @@ RSipe has a landing page at `/`, the recipe API and the app at `/app`. The app l
 | [Groups](features/groups.md), [food rules](features/group-food-rules.md), [notices](features/group-invitation-notices.md) | Pages, lists, rules | Groups R1 to R16, group privacy R1 to R13, group invitations R1 to R13 |
 | [Who's eating](features/whos-eating.md) | The pick the checks follow, and "Suggested" | Who's eating R1 to R10 |
 | [Join requests](features/join-requests.md) | The form on the landing page, the admin's answer, the push and the list mail | Join requests R1 to R26 |
-| [Login mail](features/mail.md) | The code and invite mails, the sender's one retry | Login R1 to R18 |
+| [Login mail](features/mail.md) | The code and invite mails, the sender trying the addresses in turn and one retry | Login R1 to R18 |
 | [Step timers](features/step-timers.md) | Timers, the bar, chime, screen on, background | Step timers R1 to R11 |
 | [Prep ahead](features/prep-ahead.md) | The "All steps" and "Prep ahead" tabs, and how steps are picked | Prep-ahead view R1 to R11 |
 | [Cooking mode](features/cooking-mode.md), [gestures](features/cooking-mode-gestures.md) | "Start": ingredients to tick off, a step per screen, swipe, Back | Cooking mode R1 to R15, full-screen change R1 to R5, Browser toolbars R4 |
@@ -61,6 +61,7 @@ RSipe has a landing page at `/`, the recipe API and the app at `/app`. The app l
 | [Search and filters](features/search.md), [matching and API](features/search-api.md), [on the device](features/search-on-device.md), [seasons](features/seasons.md) | Filters, matching, API parameters, device matches | Search R1 to R15, Seasons R1 to R14 |
 | [Search speed](features/search-speed.md) | Timings, query plans | Search |
 | [Find recipes](features/find.md) | The Find page: recipes outside the groups, Cook filter and sort | My recipes and Find recipes R1 to R9 |
+| [Offers](features/offers.md) | The offers page: the store pick, cards with the euros off, a recipe's offer block, the week plan's line | Supermarket offers R1 to R22 |
 | [Offline recipes](features/offline-recipes.md), [drafts](features/offline-drafts.md) | Device copies, offline reading and writing | Offline recipes R10 to R18, offline use R4 to R12 |
 | [Pins and views](features/pins-and-views.md), [sorting](features/sorting.md), [added](features/added-recipes.md) | Sort orders, pins, views; Add to my recipes | Sorting and pins R1 to R12 |
 | [Languages](features/languages.md) | Dutch and English text and formats, how each part picks one | R2, R3, R7, and the settings page's R4 to R7 |

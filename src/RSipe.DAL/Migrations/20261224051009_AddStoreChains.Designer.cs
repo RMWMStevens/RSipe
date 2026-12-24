@@ -11,64 +11,14 @@ using RSipe.DAL;
 namespace RSipe.DAL.Migrations
 {
     [DbContext(typeof(RSipeDbContext))]
-    [Migration("20261224044525_AddAtHomeItems")]
-    partial class AddAtHomeItems
+    [Migration("20261224051009_AddStoreChains")]
+    partial class AddStoreChains
     {
         /// <inheritdoc />
         protected override void BuildTargetModel(ModelBuilder modelBuilder)
         {
 #pragma warning disable 612, 618
             modelBuilder.HasAnnotation("ProductVersion", "10.0.16");
-
-            modelBuilder.Entity("RSipe.DAL.Entities.AtHomeRow", b =>
-                {
-                    b.Property<int>("Id")
-                        .ValueGeneratedOnAdd()
-                        .HasColumnType("INTEGER");
-
-                    b.Property<int>("Count")
-                        .HasColumnType("INTEGER");
-
-                    b.Property<DateTime>("CreatedAt")
-                        .HasColumnType("TEXT");
-
-                    b.Property<int?>("GroupId")
-                        .HasColumnType("INTEGER");
-
-                    b.Property<bool>("InFreezer")
-                        .HasColumnType("INTEGER");
-
-                    b.Property<int?>("IngredientId")
-                        .HasColumnType("INTEGER");
-
-                    b.Property<string>("Name")
-                        .HasMaxLength(60)
-                        .HasColumnType("TEXT");
-
-                    b.Property<int?>("OwnerId")
-                        .HasColumnType("INTEGER");
-
-                    b.Property<int?>("PackAmount")
-                        .HasColumnType("INTEGER");
-
-                    b.Property<int?>("PackUnit")
-                        .HasColumnType("INTEGER");
-
-                    b.HasKey("Id");
-
-                    b.HasIndex("GroupId");
-
-                    b.HasIndex("IngredientId");
-
-                    b.HasIndex("OwnerId");
-
-                    b.ToTable("AtHomeItems", t =>
-                        {
-                            t.HasCheckConstraint("CK_AtHomeItems_Kind", "(\"IngredientId\" IS NOT NULL AND \"Name\" IS NULL) OR (\"IngredientId\" IS NULL AND \"Name\" IS NOT NULL)");
-
-                            t.HasCheckConstraint("CK_AtHomeItems_List", "(\"GroupId\" IS NOT NULL AND \"OwnerId\" IS NULL) OR (\"GroupId\" IS NULL AND \"OwnerId\" IS NOT NULL)");
-                        });
-                });
 
             modelBuilder.Entity("RSipe.DAL.Entities.Contribution", b =>
                 {
@@ -1541,6 +1491,9 @@ namespace RSipe.DAL.Migrations
                     b.Property<int>("ShoppingDays")
                         .HasColumnType("INTEGER");
 
+                    b.Property<int>("StoreChains")
+                        .HasColumnType("INTEGER");
+
                     b.HasKey("Id");
 
                     b.HasIndex("Email")
@@ -1658,24 +1611,6 @@ namespace RSipe.DAL.Migrations
                     b.HasIndex("VariationId");
 
                     b.ToTable("VariationSteps", (string)null);
-                });
-
-            modelBuilder.Entity("RSipe.DAL.Entities.AtHomeRow", b =>
-                {
-                    b.HasOne("RSipe.DAL.Entities.Group", null)
-                        .WithMany()
-                        .HasForeignKey("GroupId")
-                        .OnDelete(DeleteBehavior.Cascade);
-
-                    b.HasOne("RSipe.DAL.Entities.Ingredient", null)
-                        .WithMany()
-                        .HasForeignKey("IngredientId")
-                        .OnDelete(DeleteBehavior.Restrict);
-
-                    b.HasOne("RSipe.DAL.Entities.User", null)
-                        .WithMany()
-                        .HasForeignKey("OwnerId")
-                        .OnDelete(DeleteBehavior.Cascade);
                 });
 
             modelBuilder.Entity("RSipe.DAL.Entities.Contribution", b =>

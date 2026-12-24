@@ -92,6 +92,8 @@ async function startApp(publishFolder, db, appLog) {
             // Production switches the login on, which needs mail settings. These runs have none,
             // so they switch it off.
             Login__Enabled: 'false',
+            // Production also fetches the offers at a start; this run switches that off.
+            Offers__FetchAtStart: 'false',
             ConnectionStrings__RSipe: `Data Source=${path.resolve(db)}`,
         },
     });

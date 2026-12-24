@@ -33,6 +33,7 @@ builder.Services.AddSingleton<RecipeSortChoice>();
 builder.Services.AddSingleton<FindSortChoice>();
 builder.Services.AddSingleton<RecipeOwnerChoice>();
 builder.Services.AddSingleton<HistoryChoice>();
+builder.Services.AddScoped<OffersState>();
 builder.Services.AddSingleton<FoodRulesStore>();
 builder.Services.AddSingleton<EatingChoice>();
 builder.Services.AddScoped<EatingCalls>();
@@ -63,5 +64,6 @@ builder.Services.AddScoped<SwapApi>();
 builder.Services.AddScoped<IngredientAdminApi>();
 builder.Services.AddScoped<WeekApi>();
 builder.Services.AddScoped<AtHomeApi>();
+builder.Services.AddScoped<OffersApi>();
 
 await builder.Build().RunAsync();

@@ -6,7 +6,7 @@ The repository names neither machine. In the steps below, `{server}` is the serv
 
 ## What is copied, when and where
 
-- **What:** `~/app/data/rsipe.db` on the server, and the recipe photos in `~/app/data/photos`: together all the data RSipe has. The photos are not in the database, so they have their own fetch: [The photos](#the-photos).
+- **What:** `~/app/data/rsipe.db` on the server, and the recipe photos in `~/app/data/photos`: together all the data RSipe has, except the offers folder, which is left out on purpose ([Offers](offers.md#data)). The photos are not in the database, so they have their own fetch: [The photos](#the-photos).
 - **How:** with the [copy step](../migrations.md#a-copy-before-each-migration) that the deploy also uses: `VACUUM INTO` a temporary file, `PRAGMA quick_check`, then a rename. It reads one consistent state while the app keeps working, and only reads the live database.
 - **When:** cron on the home server runs the pull script every hour. From the script's start hour (`FIRST_HOUR`), when today's copy is missing, it fetches one, and then, once a day, the [photos](#the-photos). So a night when the home server or the server was off is caught up later that day, and the copy goes back to its usual hour by itself.
 - **Where:** `/var/lib/rsipe-backup/copies/rsipe-{yyyy-MM-dd}.db` on the home server, owned by the user `rsipe-backup`, mode 600, in a folder with mode 700. The date is the home server's own, in local time.

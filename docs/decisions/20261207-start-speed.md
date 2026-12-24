@@ -1,6 +1,6 @@
 # Start speed and the start animation
 
-Source: project notes and the features "Small whole-app fixes", "Seen nearby: CI, tools and tests", "Week plan, freezer reminders, add to shopping list", "Admin page for ingredients", "Nutrition per portion on recipes", "Bug list 2026-12-19", "Fix the download size check on main after the photo import merge", "Strip comments from the wwwroot CSS and JS at publish", "Seen nearby 2026-12-21", "Speed review: fewer round trips and faster queries", "Speed review: smaller download and precompiled server" and "At home: use what you have". Dates: 2026-12-07 to 2026-12-24. Roel's decisions and the build picks under his standing rules are here.
+Source: project notes and the features "Small whole-app fixes", "Seen nearby: CI, tools and tests", "Week plan, freezer reminders, add to shopping list", "Admin page for ingredients", "Nutrition per portion on recipes", "Bug list 2026-12-19", "Fix the download size check on main after the photo import merge", "Strip comments from the wwwroot CSS and JS at publish", "Seen nearby 2026-12-21", "Speed review: fewer round trips and faster queries" and "Speed review: smaller download and precompiled server". Dates: 2026-12-07 to 2026-12-22. Only Roel's decisions are here.
 
 ## 1. What should the start animation do when the system asks for less motion?
 
@@ -244,7 +244,7 @@ Source: project notes and the features "Small whole-app fixes", "Seen nearby: CI
 
 **Replaces** [record 17](#17-may-the-download-budget-go-up-for-new-recipes-offline).
 
-**Replaced by** [record 21](#21-may-the-download-budget-go-up-for-the-at-home-list) (2026-12-24): 3200 KiB.
+**Replaced by** [record 21](#21-may-the-download-budget-go-up-for-the-offers-page) (2026-12-24): 3200 KiB.
 
 ## 20. Is .NET's time zone data dropped from the client?
 
@@ -258,14 +258,14 @@ Source: project notes and the features "Small whole-app fixes", "Seen nearby: CI
 
 **Replaces** [record 2](#2-how-big-may-the-first-download-be), in part.
 
-## 21. May the download budget go up for the At home list?
+## 21. May the download budget go up for the offers page?
 
-**Decision:** yes, to 3200 KiB (the build's pick under Roel's rule of 2026-12-22 not to ask about the size budget). The At home list, its page and the shopping-list subtraction add 19.4 KiB: local publishes on 2026-12-24 gave 3142.6 KiB for `main` and 3162.0 KiB for the branch, and CI counts about 5 KiB more.
+**Decision:** yes, to 3200 KiB (Claude's pick on 2026-12-24 under Roel's rule of 2026-12-22 not to ask about the size budget). A local publish of the offers page on `main` gave 3158.0 KiB; CI measured 3146.6 KiB on `main` alone and counts about 5 KiB more than a local publish.
 
 **Alternatives**
-- **3200 KiB (chosen):** about 33 KiB of room over the branch's CI size.
-- 3180 KiB: about 13 KiB of room, as record 11 gave; tight with several features in flight.
-- Keep 3150 KiB and cut size: no cut of about 20 KiB is known, and the growth is a feature Roel asked for.
+- **3200 KiB (chosen):** about 37 KiB of room over CI, so the next changes don't fail at once.
+- 3175 KiB: about 12 KiB of room, a stricter check.
+- Cut size first: the gain is not known.
 
 **Why:** the growth is a feature Roel asked for. The budget still fails the build on growth. **Undo:** one number, its test and the docs.
 

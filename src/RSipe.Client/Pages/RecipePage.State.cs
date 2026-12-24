@@ -3,6 +3,7 @@ using RSipe.Client.Components;
 using RSipe.Client.Services;
 using RSipe.Lib.Cooking;
 using RSipe.Lib.Food;
+using RSipe.Lib.Offers;
 using RSipe.Lib.Recipes;
 
 namespace RSipe.Client.Pages;
@@ -120,11 +121,15 @@ public partial class RecipePage
     [SupplyParameterFromQuery(Name = "variation")]
     public string? VariationInAddress { get; set; }
 
-    // "find" in an address from a card of the Find page (?from=find): the Back button goes there.
+    // "find" or "offers" in an address (?from=find, ?from=offers): where Back goes, and for "offers" the offer block shows.
     [SupplyParameterFromQuery(Name = "from")]
     public string? FromAddress { get; set; }
 
-    private bool FromFind => FromAddress == "find";
+    private string? From => FromAddress is "find" or "offers" ? FromAddress : null;
+
+    // The offer block of this recipe, loaded only when it was opened from the offers page, and how that call ended.
+    private RecipeOffersResponse? _offers;
+    private ApiOutcome? _offersOutcome;
 
     private string TimerName => RecipeText.TimerName(_recipe!.Name, _applied?.VariationName);
 
@@ -342,6 +347,8 @@ public partial class RecipePage
     private async Task LoadAsync()
     {
         _outcome = null;
+        _offers = null;
+        _offersOutcome = null;
         var id = Id;
         _loadedId = id;
         // An old link to a recipe that was made on this device and has reached the server since.
@@ -365,6 +372,8 @@ public partial class RecipePage
         // A page that shows a recipe already (a reload) has nothing to add.
         // The call starts first, so reading the copy does not delay it.
         var call = Copies.GetAsync(id);
+        // Beside the recipe: its offers, only on a recipe opened from the offers page.
+        var offersCall = From == "offers" && id > 0 ? Offers.RecipeOffersAsync(id) : null;
         var known = _recipe is null ? Copies.Remembered(id) ?? await Copies.CurrentCopyAsync(id) : null;
         if (id != Id || _disposed)
             return;
@@ -448,7 +457,32 @@ public partial class RecipePage
             }
         }
 
+        // The offers come once the recipe is on screen: a slow call must not keep the whole recipe off it.
+        if (offersCall is not null && !await ShowOffersAsync(id, offersCall))
+        {
+            return;
+        }
+
         await PrepareTimersAsync();
+    }
+
+    // The connection is back: the offers are asked again.
+    private Task ReloadOffersAsync() =>
+        From == "offers" && _recipe is not null ? ShowOffersAsync(Id, Offers.RecipeOffersAsync(Id)) : Task.CompletedTask;
+
+    // Applies the answer of an offers call when the recipe it was sent for is still on screen. False when it is not.
+    private async Task<bool> ShowOffersAsync(int id, Task<ApiResult<RecipeOffersResponse>> call)
+    {
+        var offers = await call;
+        if (id != Id || _disposed)
+        {
+            return false;
+        }
+
+        _offersOutcome = offers.Outcome;
+        _offers = offers.IsOk ? offers.Value : null;
+        StateHasChanged();
+        return true;
     }
 
     // A recipe with a step, in the recipe or in a variation: load the script now, so the tap on a timer's

@@ -95,7 +95,8 @@ test('packBundle writes the large length, the large version, then the small one'
 });
 
 // A fake browser. The encoder's size follows the quality: sizes maps a quality to the bytes it makes.
-function fakeBrowser({ image = { width: 2400, height: 1200 }, sizes = () => 50, withExif = false, files = ['a-file'], decodeFails = false } = {}) {
+// encodeFails holds the text toDataURL gives instead of a JPEG, for the failure test.
+function fakeBrowser({ image = { width: 2400, height: 1200 }, sizes = () => 50, withExif = false, files = ['a-file'], decodeFails = false, encodeFails = null } = {}) {
     const calls = { canvases: [], qualities: [], created: [], revoked: [], fetches: [] };
     const input = { files, value: 'C:\\fakepath\\a.jpg' };
     const env = {
@@ -128,10 +129,13 @@ function fakeBrowser({ image = { width: 2400, height: 1200 }, sizes = () => 50, 
                 width,
                 height,
                 getContext: () => ({}),
-                toBlob(callback, type, quality) {
+                toDataURL(type, quality) {
                     calls.qualities.push({ width, height, quality, type });
+                    if (encodeFails !== null) {
+                        return encodeFails;
+                    }
                     const bytes = jpeg({ width, height, scanBytes: sizes(quality, width, height), extra: withExif ? exif : [] });
-                    callback(new Blob([bytes], { type }));
+                    return `data:${type};base64,${Buffer.from(bytes).toString('base64')}`;
                 },
             };
             calls.canvases.push(canvas);
@@ -206,6 +210,19 @@ test('prepare clears the input also when the file cannot be read', async () => {
     await create(env).prepare('photo-input');
 
     assert.equal(input.value, '');
+});
+
+test('prepare and sendImportPhotos answer "!" when the browser gives no JPEG', async () => {
+    // "data:," when the canvas has no pixels, another type when the browser falls back from JPEG.
+    for (const bad of ['data:,', 'data:image/png;base64,iVBORw0KGgo=']) {
+        assert.equal(await create(fakeBrowser({ encodeFails: bad }).env).prepare('photo-input'), '!');
+
+        const { env, calls } = fakeBrowser({ files: ['a'], encodeFails: bad });
+        const script = create(env);
+        await script.addImportPhotos('photo-input', 3);
+        assert.equal(await script.sendImportPhotos('/x', null, '1'), '!');
+        assert.equal(calls.fetches.length, 0, 'nothing is sent');
+    }
 });
 
 test('upload sends the bundle with PUT and the bundle content type, and returns the status and the answer', async () => {

@@ -34,7 +34,7 @@ public partial class RecipePage
             // The page closes as its back button does, unless another recipe opened meanwhile.
             if (_loadedId == id)
             {
-                Navigation.BackOrReplace(FromFind ? "find" : "");
+                Navigation.BackOrReplace(From ?? "");
             }
             return;
         }

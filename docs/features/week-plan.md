@@ -16,6 +16,7 @@ Decisions: [Week plan, freezer reminders and shopping days](../decisions/2026121
 - **Remove meal** removes at once, with [Undo](short-messages.md#undo): the same day, days, people, servings and freezer ticks.
 - **For tomorrow** stands above the days when the plan shown has something to thaw tomorrow. It shows only on the week that holds today (not after "Earlier" or "Later").
 - **"At home"**: a card above the days on every plan and week, naming what is on the member's [At home list](at-home.md); empty, it says what the page is for.
+- **The offer line** stands above the days, on the week that holds today only, when a planned recipe has a main ingredient on offer in the member's stores: the best day to shop, or a warning that the offers end before the first shopping day. It has the credit link, no price and no product. See [Offers](offers.md#the-week-plans-line-r19-r20).
 - **Add these days to the shopping list** puts each recipe cooked on the days shown on the list at its servings. A recipe cooked twice gets the sum (at most 1,000). A recipe already on the list takes these servings and keeps its variation and swaps state. A new one is added as the recipe opens: a variation that fits the member's food rules if there is one (the author's first, else a contributed one), with the swaps on ([record 11](../decisions/20261210-shopping-list.md#11-what-does-the-list-use-for-a-recipe-added-from-the-week-plan-which-has-no-variation)). A full list (20 recipes) names the recipes it had no room for. With shopping days set, the button first asks which days (below). With no meal cooked on the days it can add, there is no button.
 
 ## Shopping days and trips
@@ -55,6 +56,7 @@ sequenceDiagram
     participant Page as Week page
     participant Groups as /api/v1/groups
     participant Week as /api/v1/week
+    participant Offers as /api/v1/offers
     participant Recipes as /api/v1/recipes
     Page->>Groups: the member's groups and default group
     par at the same time
@@ -63,9 +65,13 @@ sequenceDiagram
     and
         Page->>Week: GET shopping-days, groupId
         Week-->>Page: the plan's shopping days
+    and
+        Page->>Offers: GET week, groupId (the week that holds today)
+        Offers-->>Page: the day the plan's offers end
     end
     Page->>Recipes: each recipe of the days shown
     Page->>Page: WeekDays, WeekThaw, WeekShopping
+    Page->>Page: the offer line when the offers answer arrives
 ```
 
 The page reads after its first render (`docs/fast-start.md`, rules 4 and 5). "Today" comes from the device through `rsipe.today()` in `js/app.js`: the client has [no time zone data](languages.md#days-without-time-zone-data).
@@ -100,7 +106,7 @@ The migration `AddWeekMeals` only adds the two tables, and `AddShoppingDays` onl
 
 ## Words and access
 
-All text is in Dutch and English (`WeekStrings.resx`, `WeekStrings.nl.resx`; the label of the top bar button is `WeekTitle` in `Strings`). Controls follow the shared palette variables, 44 px targets and visible focus; status lines are `role="status"` regions that are in the page before their text.
+All text is in Dutch and English (`WeekStrings.resx`, `WeekStrings.nl.resx`; the label of the top bar button is `WeekTitle` in `Strings`, and the offer line's words are in `OffersStrings`). Controls follow the shared palette variables, 44 px targets and visible focus; status lines are `role="status"` regions that are in the page before their text.
 
 ## Files
 
@@ -108,5 +114,5 @@ All text is in Dutch and English (`WeekStrings.resx`, `WeekStrings.nl.resx`; the
 - `src/RSipe.DAL/Entities/PlannedMeal.cs`, `src/RSipe.DAL/Entities/PlannedMealFrozen.cs`, `src/RSipe.DAL/Entities/Group.cs`, `src/RSipe.DAL/Entities/User.cs`, `src/RSipe.DAL/RSipeDbContext.cs`, `src/RSipe.DAL/Migrations/20261215223412_AddWeekMeals.cs`, `src/RSipe.DAL/Migrations/20261216052648_AddShoppingDays.cs`
 - `src/RSipe.App/Week/` (`WeekEndpoints`, `WeekOrchestrator`, `WeekOutcome`, `WeekMealSweepService`), `src/RSipe.App/Hosting/DailySweepService.cs`, `src/RSipe.App/Login/AccountOrchestrator.cs` (leaving)
 - `src/RSipe.Client/Pages/WeekPage.razor`, `src/RSipe.Client/Components/WeekMealRow.razor`, `src/RSipe.Client/Components/WeekDayCard.razor`, `src/RSipe.Client/Components/WeekAddSheet.razor`, `src/RSipe.Client/Components/DayPhoto.razor`, `src/RSipe.Client/Components/WeekMealForm.razor`, `src/RSipe.Client/Components/RecipeWeekAdd.razor`, `src/RSipe.Client/Components/WeekText.cs`, `src/RSipe.Client/Components/ShoppingDaysPick.razor`, `src/RSipe.Client/Components/WeekShopButton.razor`, `src/RSipe.Client/Layout/WeekButton.razor`
-- `src/RSipe.Client/Services/ShoppingDaysChoice.cs`, `src/RSipe.Client/Services/WeekApi.cs`, `src/RSipe.Client/Services/WeekPlan.cs`, `src/RSipe.Client/Services/BrowserToday.cs`, `src/RSipe.Client/wwwroot/js/app.js` (`today`)
+- `src/RSipe.Client/Services/ShoppingDaysChoice.cs`, `src/RSipe.Client/Services/ToggleChoice.cs` (its save loop), `src/RSipe.Client/Services/WeekApi.cs`, `src/RSipe.Client/Services/WeekPlan.cs`, `src/RSipe.Client/Services/OffersApi.cs` (the week line), `src/RSipe.Client/Services/BrowserToday.cs`, `src/RSipe.Client/wwwroot/js/app.js` (`today`)
 - `src/RSipe.Client/Resources/WeekStrings.resx`, `src/RSipe.Client/Resources/WeekStrings.nl.resx`, `src/RSipe.Client/wwwroot/css/account-shopping-and-groups.css`

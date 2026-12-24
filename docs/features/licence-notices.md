@@ -24,6 +24,7 @@ flowchart LR
 
 - **Nutrition:** behind the (i), on the recipe page, in cooking mode and on the share page, the source line names NEVO and Portie-online with their references ([Nutrition](nutrition.md)).
 - **Open Food Facts:** each screen that shows its data credits it, and a box photo's credit links to CC BY-SA ([Barcode scan](barcode-scan.md)).
+- **PrijsProfeet:** every screen with offer data links "Offers from PrijsProfeet" ("Aanbiedingen via PrijsProfeet") ([Offers](offers.md)).
 - **Seed data:** `src/RSipe.DAL/Seed/README.md` names each source, with its licence where it has one.
 
 ## Files

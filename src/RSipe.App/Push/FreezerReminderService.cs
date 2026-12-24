@@ -9,11 +9,9 @@ namespace RSipe.App.Push;
 public sealed class FreezerReminderService(IServiceScopeFactory scopes, ILogger<FreezerReminderService> logger)
     : PeriodicService(TimeSpan.FromMinutes(1), TimeSpan.FromMinutes(5))
 {
-    private const string ZoneId = "Europe/Amsterdam";
-
     // Reminder times and days are Amsterdam's. Found when the app starts, so a server without time-zone data fails its
     // health check and the deploy switches back.
-    private readonly TimeZoneInfo _zone = TimeZoneInfo.FindSystemTimeZoneById(ZoneId);
+    private readonly TimeZoneInfo _zone = AmsterdamTime.Zone;
 
     protected override Task RunOnceAsync(CancellationToken cancellationToken) => SendOnceAsync(cancellationToken);
 
