@@ -38,6 +38,20 @@ public sealed class WeekPageMarkupTests
         Assert.DoesNotContain("Product", block, StringComparison.Ordinal);
     }
 
+    // The line's text comes from the resources, not the markup, so the texts themselves are read here.
+    [Fact]
+    public void OfferLineTexts_HoldNoPriceInEitherLanguage()
+    {
+        foreach (var file in new[] { "OffersStrings.resx", "OffersStrings.nl.resx" })
+        {
+            var texts = ResourceTexts.Read(file);
+            foreach (var key in new[] { "WeekLineBestDay", "WeekLineTooLate", "WeekLineNoDays" })
+            {
+                Assert.DoesNotContain("€", texts[key], StringComparison.Ordinal);
+            }
+        }
+    }
+
     [Fact]
     public void OfferLine_OnlyOnTheWeekThatHoldsToday()
     {
