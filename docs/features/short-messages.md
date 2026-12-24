@@ -50,7 +50,7 @@ flowchart LR
 
 ## Files
 
-- `src/RSipe.Client/Components/RecipeRatingSection.razor`
+- `src/RSipe.Client/Components/RecipeRatingSection.razor`, `src/RSipe.Client/Components/CookedButton.razor`
 - `src/RSipe.Client/Services/ShortMessages.cs`, `src/RSipe.Client/Layout/ShortMessageBar.razor`, `src/RSipe.Client/Layout/MainLayout.razor`
 - `src/RSipe.Client/Services/AccountStore.cs` (clears it), `tests/RSipe.App.Tests/SessionEndTests.cs`
 - `src/RSipe.Client/wwwroot/css/navigation.css` (place and colours), `motion.css` (it rises in), `print.css`
