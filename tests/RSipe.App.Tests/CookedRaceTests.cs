@@ -77,7 +77,15 @@ public sealed class CookedRaceTests : IAsyncLifetime
         var (outcome, _) = await new CookedOrchestrator(database, TimeProvider.System)
             .SaveAsync(_recipe, new CookedSave(day, [_miaId, _robinId]), _miaId, Token);
 
-        if (!lockedOut)
+        if (lockedOut)
+        {
+            // The save held the write lock, so the switch-off could not store in between: the save read the switch
+            // as on and stored both rows. Assert that now, so the final assert proves the switch-off removed what
+            // the save stored, not only what the test's own TurnOff deletes.
+            Assert.Equal(RecipeOutcome.Ok, outcome);
+            Assert.Equal(2, await _app.WithDatabaseAsync(d => d.CookedMeals.CountAsync(c => c.RecipeId == _recipe, Token)));
+        }
+        else
         {
             // The switch-off stored first: the save must have seen the switch off and refused.
             Assert.Equal(RecipeOutcome.NotFound, outcome);
