@@ -10,7 +10,7 @@ RSipe has a landing page at `/`, the recipe API and the app at `/app`. The app l
 
 | Page | What it covers | Requirements |
 |---|---|---|
-| [Architecture](architecture.md), [.NET SDK](dotnet-sdk.md) | The projects, calls, paths, pipeline; the pinned SDK | R1 |
+| [Architecture](architecture.md), [settings](settings.md), [.NET SDK](dotnet-sdk.md) | The projects, calls, paths, pipeline; every setting; the pinned SDK | R1 |
 | [Fast start](fast-start.md) | Rules for a fast cached start, partial AOT, measuring a start | R6, R7 |
 | [Migrations](migrations.md) | The rules, the copy before each migration, how to put it back, each migration so far | Backups R1 to R7 |
 | [Landing page](features/landing-page.md) | `/`: install steps, reasons, pictures, Dutch or English, pre-download | R2, install page R1 to R9, landing page R1 to R11, Browser toolbars R6 |
