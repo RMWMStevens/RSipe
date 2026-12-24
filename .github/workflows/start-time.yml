@@ -19,6 +19,7 @@ on:
       - ".config/**"
       - ".github/scripts/publish-app.sh"
       - ".github/scripts/strip-comments.mjs"
+      - ".github/scripts/join-stylesheets.mjs"
       - ".github/workflows/start-time.yml"
 
 permissions:

@@ -10,7 +10,7 @@ npm ci
 node render-icons.mjs
 ```
 
-It writes `rsipe-logo-192.png`, `rsipe-logo-512.png` and `rsipe-logo-maskable-512.png` into `src/RSipe.Client/wwwroot/icons/`. Options: `--svg <file>` and `--out <folder>`.
+It writes each icon to the folder it is served from: `rsipe-logo-192.png` into `src/RSipe.Client/wwwroot/icons/` (under `/app/`, cached for offline use), `rsipe-logo-512.png` and `rsipe-logo-maskable-512.png` into `src/RSipe.App/wwwroot/img/` (served at `/img/`, outside the first download of `/app`). Options: `--svg <file>` and `--out <folder>` (writes all three into one folder instead).
 
 `deploy/rsipe-fallback.html`, the page shown when the app is down, holds a copy of the logo's shapes: change it too (`FallbackPageTests` compares them), and install it on the server by hand ([Connection](../../docs/features/connection.md#on-the-server)).
 

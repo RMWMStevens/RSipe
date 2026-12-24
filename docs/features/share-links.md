@@ -44,7 +44,7 @@ A light page of the recipe: the name, the dish photo (else the box photo) under 
 
 ### What a chat app shows
 
-The page has `og:title`, `og:description` (the recipe's description cut to 200 characters, or without one the type, time and yield), `og:image` (the dish photo, else the box photo, else the app icon, `/app/icons/rsipe-logo-512.png`), `og:url`, `og:type`, `og:site_name` and `twitter:card` (`summary_large_image` when the recipe has a photo, else `summary`). Without a photo the preview shows RSipe's name and icon, with the recipe's name.
+The page has `og:title`, `og:description` (the recipe's description cut to 200 characters, or without one the type, time and yield), `og:image` (the dish photo, else the box photo, else the app icon, `/img/rsipe-logo-512.png`), `og:url`, `og:type`, `og:site_name` and `twitter:card` (`summary_large_image` when the recipe has a photo, else `summary`). Without a photo the preview shows RSipe's name and icon, with the recipe's name.
 
 ```mermaid
 sequenceDiagram
@@ -56,7 +56,7 @@ sequenceDiagram
     Chat->>Bot: Asks for a preview
     Bot->>App: HEAD or GET /r/{code}
     App-->>Bot: HTML with og: tags, Cache-Control no-store
-    Bot->>App: GET the og:image: the photo, else /app/icons/rsipe-logo-512.png
+    Bot->>App: GET the og:image: the photo, else /img/rsipe-logo-512.png
     App-->>Bot: The image
     Bot-->>Chat: Title, description, image
     Chat-->>Cook: Preview card

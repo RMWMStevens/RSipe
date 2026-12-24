@@ -8,10 +8,16 @@
 //   node strip-comments.mjs <source dir> <output dir>   strip every .css and .js file, mirroring
 //                                                       the folder structure, and check that each
 //                                                       stripped .js still parses (node --check)
-//   node strip-comments.mjs --check <dir> [skip]       report every .css and .js file that still
+//   node strip-comments.mjs --file <file>               strip one .css or .js file in place, and
+//                                                       check that a stripped .js still parses
+//   node strip-comments.mjs --check <dir> [skip] [except]
+//                                                     report every .css and .js file that still
 //                                                       holds a removable comment; exit 1 if any.
 //                                                       Files whose path holds <skip> are left out
-//                                                       (the SDK's own _framework scripts).
+//                                                       (the SDK's own _framework scripts), unless
+//                                                       their path also holds <except> (the
+//                                                       published dotnet.native.*.js, which the
+//                                                       publish strips itself).
 //
 // No packages: Node's own modules only. CI's runner has Node for the tests in tests/js/.
 
@@ -341,13 +347,14 @@ export function main(args) {
     if (args[0] === '--check') {
         const dir = args[1];
         const skip = args[2] || '';
+        const except = args[3] || '';
         if (!dir || !existsSync(dir)) {
             console.error(`strip-comments: --check needs a folder that exists, not '${dir || ''}'`);
             process.exit(2);
         }
         let found = 0;
         for (const file of listFiles(dir)) {
-            if (skip && file.includes(skip)) continue;
+            if (skip && file.includes(skip) && !(except && file.includes(except))) continue;
             let source = readFileSync(file, 'utf8');
             // The SDK's own version stamp on the published service worker is not a source comment.
             if (file.endsWith('service-worker.js')) source = source.replace(SDK_VERSION_STAMP, '');
@@ -362,10 +369,30 @@ export function main(args) {
             process.exit(1);
         }
         console.log('strip-comments: no comments found');
+    } else if (args[0] === '--file') {
+        // One file in place: the SDK's dotnet.native.js, which the publish strips after the link
+        // (RSipe.Client.csproj). The same strip and parse check as the folder mode.
+        const file = args[1];
+        if (!file || !existsSync(file)) {
+            console.error(`strip-comments: --file needs a file that exists, not '${file || ''}'`);
+            process.exit(2);
+        }
+        const source = readFileSync(file, 'utf8');
+        const stripped = file.endsWith('.css') ? stripCss(source) : stripJs(source);
+        writeFileSync(file, stripped);
+        if (file.endsWith('.js')) {
+            const check = spawnSync(process.execPath, ['--check', file], { encoding: 'utf8' });
+            if (check.status !== 0) {
+                console.error(`strip-comments: ${file} does not parse after stripping:`);
+                console.error(check.stderr || check.stdout);
+                process.exit(1);
+            }
+        }
+        console.log(`strip-comments: stripped ${file}`);
     } else {
         const [sourceDir, outDir] = args;
         if (!sourceDir || !outDir || !existsSync(sourceDir)) {
-            console.error('strip-comments: usage: node strip-comments.mjs <source dir> <output dir> | --check <dir> [skip]');
+            console.error('strip-comments: usage: node strip-comments.mjs <source dir> <output dir> | --file <file> | --check <dir> [skip] [except]');
             process.exit(2);
         }
         const files = listFiles(sourceDir);

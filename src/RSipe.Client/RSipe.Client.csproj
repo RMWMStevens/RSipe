@@ -56,7 +56,7 @@
 
   <ItemGroup>
     <PackageReference Include="Microsoft.AspNetCore.Components.WebAssembly" />
-    <PackageReference Include="Microsoft.Extensions.Localization" />
+    <PackageReference Include="Microsoft.Extensions.Localization.Abstractions" />
   </ItemGroup>
 
   <ItemGroup>
@@ -69,15 +69,17 @@
 
   <!--
     Strips the comments from the CSS and JS under wwwroot at publish, so the shipped files shrink
-    (docs/features/download-size.md). Runs only in a Release publish: a build, a
+    (docs/features/download-size.md), joins the screen stylesheets into css/app.css, and strips
+    the comments from the SDK's dotnet.native.js. Runs only in a Release publish: a build, a
     test run and Development keep the readable source files and need no Node. The source files
     stay untouched; the publish reads the stripped copies from obj/strip-comments, so the .br and
     .gz copies, the fingerprints and the service worker's file list all come from the stripped
-    files. The script is .github/scripts/strip-comments.mjs.
+    files. The scripts are .github/scripts/strip-comments.mjs and join-stylesheets.mjs.
   -->
   <PropertyGroup>
     <StripCommentsDir>$(MSBuildProjectDirectory)/obj/strip-comments</StripCommentsDir>
     <StripCommentsScript>$(MSBuildThisFileDirectory)../../.github/scripts/strip-comments.mjs</StripCommentsScript>
+    <JoinStylesheetsScript>$(MSBuildThisFileDirectory)../../.github/scripts/join-stylesheets.mjs</JoinStylesheetsScript>
     <!-- A publish reaches this project through several MSBuild calls, and not all of them pass
          _IsPublishing on; the Blazor publish calls all pass _PublishingBlazorWasmProject. -->
     <_StripCommentsAtPublish Condition="'$(Configuration)' == 'Release' and ('$(_IsPublishing)' == 'true' or '$(_PublishingBlazorWasmProject)' == 'true')">true</_StripCommentsAtPublish>
@@ -92,19 +94,23 @@
     <!-- Forward slashes, not backslashes: MSBuild does not rewrite the backslashes of an Exec
          command on Unix, so the shell and node would see a path that does not exist there. -->
     <Exec Command="node &quot;$(StripCommentsScript)&quot; &quot;$(MSBuildProjectDirectory)/wwwroot&quot; &quot;$(StripCommentsDir)&quot;" />
+    <Exec Command="node &quot;$(JoinStylesheetsScript)&quot; &quot;$(MSBuildProjectDirectory)/wwwroot&quot; &quot;$(StripCommentsDir)&quot;" />
 
     <ItemGroup>
-      <!-- The wwwroot CSS and JS that are content, without the service worker files: the SDK
-           publishes those through the ServiceWorker item, updated below. The identity compare
+      <!-- The wwwroot CSS and JS that are content, without the service worker files, and
+           index.html, whose published copy the join writes. The SDK publishes the service worker
+           files through the ServiceWorker item, updated below. The identity compare
            normalizes the slashes first, as the SDK's own targets do: on Unix MSBuild writes
            forward slashes in item specs, so a raw compare against wwwroot\ never matches there. -->
       <_StripCommentsSwap Include="@(Content)"
-                          Condition="$([System.String]::Copy('%(Content.Identity)').Replace('\', '/').StartsWith('wwwroot/')) and ('%(Content.Extension)' == '.css' or '%(Content.Extension)' == '.js')" />
+                          Condition="$([System.String]::Copy('%(Content.Identity)').Replace('\', '/').StartsWith('wwwroot/')) and ('%(Content.Extension)' == '.css' or '%(Content.Extension)' == '.js' or '%(Content.Filename)%(Content.Extension)' == 'index.html')" />
       <_StripCommentsSwap Remove="@(ServiceWorker)" />
       <_StripCommentsSwap Remove="@(ServiceWorker->'%(PublishedContent)')" />
       <Content Remove="@(_StripCommentsSwap)" />
-      <!-- The stripped copy takes the URL of the file it replaces. -->
-      <Content Include="$(StripCommentsDir)/%(_StripCommentsSwap.RecursiveDir)%(_StripCommentsSwap.Filename)%(_StripCommentsSwap.Extension)"
+      <!-- The stripped copy takes the URL of the file it replaces. The joined-away stylesheets
+           have no copy in the strip folder, so they are not published at all. -->
+      <Content Condition="Exists('$(StripCommentsDir)/%(_StripCommentsSwap.RecursiveDir)%(_StripCommentsSwap.Filename)%(_StripCommentsSwap.Extension)')"
+               Include="$(StripCommentsDir)/%(_StripCommentsSwap.RecursiveDir)%(_StripCommentsSwap.Filename)%(_StripCommentsSwap.Extension)"
                Link="%(_StripCommentsSwap.Identity)"
                CopyToPublishDirectory="PreserveNewest"
                ExcludeFromSingleFile="true" />
@@ -124,6 +130,18 @@
     <ItemGroup>
       <ServiceWorker Update="@(ServiceWorker)" PublishedContent="$(StripCommentsDir)/service-worker.published.js" />
     </ItemGroup>
+  </Target>
+
+  <!--
+    Strips the comments from the SDK's dotnet.native.js, in place in the intermediate folder,
+    after the link that writes it and before the SDK copies it to the publish output. The target
+    hangs on _CompleteWasmBuildNative, an internal name of the SDK: MSBuild skips an AfterTargets
+    on a missing target without an error, so an SDK update could switch this off unseen. ci.yml
+    therefore checks the published dotnet.native.*.js for comments itself ("Check the publish
+    holds no comments").
+  -->
+  <Target Name="StripNativeScriptAtPublish" AfterTargets="_CompleteWasmBuildNative" Condition="'$(_StripCommentsAtPublish)' == 'true'">
+    <Exec Command="node &quot;$(StripCommentsScript)&quot; --file &quot;$(_WasmIntermediateOutputPath)dotnet.native.js&quot;" />
   </Target>
 
 </Project>

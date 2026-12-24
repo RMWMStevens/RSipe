@@ -22,30 +22,30 @@ namespace RSipe.Lib;
 /// JSON code generated at build time for the types the server and the client exchange. It works
 /// with trimming, and the client starts faster than with reflection. Enums are written as their
 /// names, so a body stays readable and a renumbered enum can't change its meaning.
-/// The context default is <see cref="JsonSourceGenerationMode.Metadata"/>, so the generated
-/// fast-path code of a type stays out of the first download unless the type needs it. The types
-/// the client writes often keep <see cref="JsonSourceGenerationMode.Default"/> (metadata plus the
-/// fast path), because the metadata path writes them slower.
+/// No type sets a <see cref="JsonSourceGenerationMode"/> other than
+/// <see cref="JsonSourceGenerationMode.Metadata"/> (Default and Serialization add the fast write
+/// path): its generated code makes the first download larger; the metadata path writes slower
+/// (docs/features/download-size.md). RSipeJsonContextTests fails when the default or a type sets another mode.
 /// </summary>
 [JsonSourceGenerationOptions(JsonSerializerDefaults.Web, UseStringEnumConverter = true, GenerationMode = JsonSourceGenerationMode.Metadata)]
 [JsonSerializable(typeof(HealthResponse))]
-[JsonSerializable(typeof(double[]), GenerationMode = JsonSourceGenerationMode.Default)]
+[JsonSerializable(typeof(double[]))]
 [JsonSerializable(typeof(RecipeSummary[]))]
-[JsonSerializable(typeof(RecipeDetails), GenerationMode = JsonSourceGenerationMode.Default)]
+[JsonSerializable(typeof(RecipeDetails))]
 [JsonSerializable(typeof(Cook[]))]
-[JsonSerializable(typeof(RecipeSave), GenerationMode = JsonSourceGenerationMode.Default)]
+[JsonSerializable(typeof(RecipeSave))]
 [JsonSerializable(typeof(ContributedVariation))]
-[JsonSerializable(typeof(ContributedVariationSave), GenerationMode = JsonSourceGenerationMode.Default)]
+[JsonSerializable(typeof(ContributedVariationSave))]
 [JsonSerializable(typeof(MyVariation[]))]
 [JsonSerializable(typeof(PersonalNote[]))]
-[JsonSerializable(typeof(PersonalNoteSave), GenerationMode = JsonSourceGenerationMode.Default)]
+[JsonSerializable(typeof(PersonalNoteSave))]
 [JsonSerializable(typeof(RecipeRatingsView))]
-[JsonSerializable(typeof(RecipeRatingSave), GenerationMode = JsonSourceGenerationMode.Default)]
+[JsonSerializable(typeof(RecipeRatingSave))]
 [JsonSerializable(typeof(CookedPerson[]))]
-[JsonSerializable(typeof(CookedSave), GenerationMode = JsonSourceGenerationMode.Default)]
+[JsonSerializable(typeof(CookedSave))]
 [JsonSerializable(typeof(CookedSaved))]
 [JsonSerializable(typeof(TranslationCorrectionPage))]
-[JsonSerializable(typeof(TranslationCorrectionSave), GenerationMode = JsonSourceGenerationMode.Default)]
+[JsonSerializable(typeof(TranslationCorrectionSave))]
 [JsonSerializable(typeof(IngredientName[]))]
 [JsonSerializable(typeof(LinkImportRequest))]
 [JsonSerializable(typeof(LinkImportAnswer))]
@@ -104,7 +104,7 @@ namespace RSipe.Lib;
 [JsonSerializable(typeof(RecipeRevisionDetails))]
 [JsonSerializable(typeof(RecipeRestore))]
 [JsonSerializable(typeof(OffersPageResponse))]
-[JsonSerializable(typeof(StorePick), GenerationMode = JsonSourceGenerationMode.Default)]
+[JsonSerializable(typeof(StorePick))]
 [JsonSerializable(typeof(RecipeOffersResponse))]
 [JsonSerializable(typeof(WeekOfferLineResponse))]
 public sealed partial class RSipeJsonContext : JsonSerializerContext;

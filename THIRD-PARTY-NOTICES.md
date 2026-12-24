@@ -62,7 +62,6 @@ SOFTWARE.
 | `Microsoft.Extensions.FileProviders.Abstractions` | MIT | © Microsoft Corporation. All rights reserved. |
 | `Microsoft.Extensions.FileProviders.Physical` | MIT | © Microsoft Corporation. All rights reserved. |
 | `Microsoft.Extensions.FileSystemGlobbing` | MIT | © Microsoft Corporation. All rights reserved. |
-| `Microsoft.Extensions.Localization` | MIT | © Microsoft Corporation. All rights reserved. |
 | `Microsoft.Extensions.Localization.Abstractions` | MIT | © Microsoft Corporation. All rights reserved. |
 | `Microsoft.Extensions.Logging` | MIT | © Microsoft Corporation. All rights reserved. |
 | `Microsoft.Extensions.Logging.Abstractions` | MIT | © Microsoft Corporation. All rights reserved. |
