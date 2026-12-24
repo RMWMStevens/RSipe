@@ -43,12 +43,7 @@ public sealed class WeekOrchestrator(RSipeDbContext database, TimeProvider clock
     {
         if (meals.Length == 0)
             return meals;
-        int[] audience = groupId is { } group
-            ? await database.GroupMembers.AsNoTracking()
-                .Where(member => member.GroupId == group && member.AcceptedAt != null)
-                .Select(member => member.UserId)
-                .ToArrayAsync(cancellationToken)
-            : [me];
+        int[] audience = groupId is { } group ? [me, .. await CookedAudience.AcceptedMembersAsync(database, group, me, cancellationToken)] : [me];
         var cutoff = ViewRetention.Cutoff(clock);
         var recipeIds = meals.Select(meal => meal.RecipeId).Distinct().ToArray();
         var days = meals.Select(meal => meal.Day).Distinct().ToArray();

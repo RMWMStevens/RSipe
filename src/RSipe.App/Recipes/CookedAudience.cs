@@ -42,12 +42,8 @@ internal static class CookedAudience
         else
         {
             // A pick of people: each must share an accepted group with the caller, or the whole pick is an unknown id.
-            var groupmates = await GroupmateIds.Of(database, me).ToListAsync(cancellationToken);
             var wanted = pick.People.ToList();
-            others = await database.Users.AsNoTracking()
-                .Where(user => wanted.Contains(user.Id) && user.Id != me && groupmates.Contains(user.Id))
-                .Select(user => user.Id)
-                .ToArrayAsync(cancellationToken);
+            others = await GroupmateIds.Of(database, me).Where(id => wanted.Contains(id)).Distinct().ToArrayAsync(cancellationToken);
             if (others.Length != wanted.Count)
                 return null;
         }
@@ -73,7 +69,7 @@ internal static class CookedAudience
     }
 
     // The accepted members of a group, without the caller.
-    private static Task<int[]> AcceptedMembersAsync(RSipeDbContext database, int groupId, int me, CancellationToken cancellationToken) =>
+    internal static Task<int[]> AcceptedMembersAsync(RSipeDbContext database, int groupId, int me, CancellationToken cancellationToken) =>
         database.GroupMembers.AsNoTracking()
             .Where(member => member.GroupId == groupId && member.UserId != me && member.AcceptedAt != null)
             .Select(member => member.UserId)
