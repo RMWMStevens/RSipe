@@ -17,6 +17,7 @@ const notControls = new Map([
     ['source-badge', 'a text link to the recipe source: selectable with a mouse, no browser menu'],
     ['shopping-recipe-name', 'a text link in the shopping list'],
     ['week-recipe', 'a text link to the recipe in a day of the week page'],
+    ['offer-source', 'a text link to the offers\' source in the week plan'],
     ['cook-line', 'an ingredient or step line in cooking mode: content text'],
     ['field-label', 'the label of a text field'],
     ['minutes-label', 'the label of a minutes field'],
