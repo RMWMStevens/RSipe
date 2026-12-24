@@ -118,6 +118,18 @@ public sealed class SessionEndTests
         Assert.Equal("", _storage.Get(KeptAtHome.Key));
     }
 
+    [Fact]
+    public async Task SessionEndedAsync_RaisesTheKeptAtHomeGeneration()
+    {
+        // An answer to a list read that started before the clear is not kept: the generation has moved on.
+        _account.SignedIn(new Me(7, "Ann", "ann@example.com", UserRole.Member));
+        var before = _atHome.Generation;
+
+        await _account.SessionEndedAsync();
+
+        Assert.Equal(before + 1, _atHome.Generation);
+    }
+
     // Another open tab reads this copy before each of its writes, so it changes before the drafts do.
     [Theory]
     [InlineData(false)]

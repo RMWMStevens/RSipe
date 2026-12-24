@@ -19,12 +19,22 @@ public sealed class AtHomeApi(HttpClient http, ILogger<AtHomeApi> logger, ApiSta
     /// The list of the supplied group, or of the member's default group (their own without one). Without a connection,
     /// or with no answer, it is the copy kept on this device, when there is one.
     /// </summary>
-    public Task<ApiResult<AtHomeList>> ListAsync(int? groupId) =>
-        KeptIngredients.ThroughAsync(
+    public Task<ApiResult<AtHomeList>> ListAsync(int? groupId)
+    {
+        // A sign-out while the list is on its way makes the answer out of date: it is not kept.
+        var generation = kept.Generation;
+        return KeptIngredients.ThroughAsync(
             status,
             () => SendAsync(() => http.GetAsync(AtHomePaths.Of(AtHomePaths.List, groupId)), RSipeJsonContext.Default.AtHomeList),
             () => kept.List,
-            answer => kept.Keep(answer));
+            answer =>
+            {
+                if (generation == kept.Generation)
+                {
+                    kept.Keep(answer);
+                }
+            });
+    }
 
     public Task<ApiResult<AtHomeItem>> AddAsync(int? groupId, AtHomeAddRequest request) =>
         SendAsync(

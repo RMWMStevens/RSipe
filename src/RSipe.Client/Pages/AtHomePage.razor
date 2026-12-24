@@ -188,15 +188,16 @@
     private async Task StepAsync(AtHomeItem item, int delta)
     {
         _said = "";
+        var generation = Kept.Generation;
         var result = await AtHome.StepAsync(_list!.GroupId, item.Id, new AtHomeStepRequest(delta));
         switch (result.Outcome)
         {
             case ApiOutcome.Ok when result.Value is { } updated:
-                Replace(updated);
+                Replace(updated, generation);
                 break;
             case ApiOutcome.Ok:
                 // The step took the last pack: the row is off the list, with an Undo.
-                TakeOff(item);
+                TakeOff(item, generation);
                 break;
             case ApiOutcome.Invalid when result.Errors.Any(error => error.Field == "count" && error.Rule == RecipeRule.TooMany):
                 Messages.Show(Words["CountMax"]);
@@ -216,11 +217,12 @@
     private async Task RemoveAsync(AtHomeItem item)
     {
         _said = "";
+        var generation = Kept.Generation;
         var result = await AtHome.DeleteAsync(_list!.GroupId, item.Id);
         switch (result.Outcome)
         {
             case ApiOutcome.Ok:
-                TakeOff(item);
+                TakeOff(item, generation);
                 break;
             case ApiOutcome.SignedOut:
                 await Account.SessionEndedAsync();
@@ -235,10 +237,10 @@
     }
 
     // Takes the row off the page and offers an Undo that puts it back.
-    private void TakeOff(AtHomeItem item)
+    private void TakeOff(AtHomeItem item, int generation)
     {
         _list = _list! with { Items = [.. _list.Items.Where(row => row.Id != item.Id)] };
-        Kept.Keep(_list);
+        KeepIfCurrent(generation);
         var name = Name(item);
         _said = Text["SaidRemoved", name];
         Messages.Show(new ShortMessage(Text["SaidRemoved", NameInSentence.Mark])
@@ -272,10 +274,19 @@
         }
     }
 
-    private void Replace(AtHomeItem updated)
+    private void Replace(AtHomeItem updated, int generation)
     {
         _list = _list! with { Items = [.. _list.Items.Select(row => row.Id == updated.Id ? updated : row)] };
-        Kept.Keep(_list);
+        KeepIfCurrent(generation);
         StateHasChanged();
+    }
+
+    // Keeps the list on the device only when no session end cleared it while the call was on its way.
+    private void KeepIfCurrent(int generation)
+    {
+        if (generation == Kept.Generation)
+        {
+            Kept.Keep(_list!);
+        }
     }
 }

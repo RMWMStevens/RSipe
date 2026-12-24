@@ -12,13 +12,23 @@ public sealed class KeptAtHome(BrowserStorage storage)
 {
     public const string Key = "rsipe.at-home";
 
+    /// <summary>
+    /// Counts the clears. An answer to a call that started at another number may hold a signed-out member's
+    /// list, so <see cref="AtHomeApi.ListAsync"/> and the At home page keep it only when the number is unchanged.
+    /// </summary>
+    public int Generation { get; private set; }
+
     /// <summary>The kept list, or <see langword="null"/> when there is none or it does not read.</summary>
     public AtHomeList? List => Read();
 
     public void Keep(AtHomeList list) =>
         storage.Set(Key, JsonSerializer.Serialize(list, RSipeJsonContext.Default.AtHomeList));
 
-    public void Clear() => storage.Set(Key, "");
+    public void Clear()
+    {
+        Generation++;
+        storage.Set(Key, "");
+    }
 
     private AtHomeList? Read()
     {
