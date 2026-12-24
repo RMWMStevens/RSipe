@@ -12,8 +12,9 @@ using RSipe.Lib.Week;
 namespace RSipe.App.Offers;
 
 /// <summary>
-/// The offers page and a recipe's offer block. The recipes are the start screen's (own, pinned, added and the
-/// groupmates' published ones), without drafts and without recipes that break the caller's food rules as written.
+/// The offers page, a recipe's offer block and the week plan's offer line. The recipes are the start screen's (own,
+/// pinned, added and the groupmates' published ones), without drafts and without recipes that break the caller's
+/// food rules as written.
 /// Per ingredient the offer that costs least for the packs the recipe needs counts, over the member's chains; the
 /// euros off are the packs times the difference between the normal price and the offer price. An offer counts only
 /// while its dates include today (Amsterdam) and its chain was fetched less than 24 hours ago.

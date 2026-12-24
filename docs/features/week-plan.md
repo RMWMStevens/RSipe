@@ -55,6 +55,7 @@ sequenceDiagram
     participant Page as Week page
     participant Groups as /api/v1/groups
     participant Week as /api/v1/week
+    participant Offers as /api/v1/offers
     participant Recipes as /api/v1/recipes
     Page->>Groups: the member's groups and default group
     par at the same time
@@ -63,9 +64,13 @@ sequenceDiagram
     and
         Page->>Week: GET shopping-days, groupId
         Week-->>Page: the plan's shopping days
+    and
+        Page->>Offers: GET week, groupId (the week that holds today)
+        Offers-->>Page: the day the plan's offers end
     end
     Page->>Recipes: each recipe of the days shown
     Page->>Page: WeekDays, WeekThaw, WeekShopping
+    Page->>Page: the offer line when the offers answer arrives
 ```
 
 The page reads after its first render (`docs/fast-start.md`, rules 4 and 5). "Today" comes from the device through `rsipe.today()` in `js/app.js`: the client has [no time zone data](languages.md#days-without-time-zone-data).
@@ -108,5 +113,5 @@ All text is in Dutch and English (`WeekStrings.resx`, `WeekStrings.nl.resx`; the
 - `src/RSipe.DAL/Entities/PlannedMeal.cs`, `src/RSipe.DAL/Entities/PlannedMealFrozen.cs`, `src/RSipe.DAL/Entities/Group.cs`, `src/RSipe.DAL/Entities/User.cs`, `src/RSipe.DAL/RSipeDbContext.cs`, `src/RSipe.DAL/Migrations/20261215223412_AddWeekMeals.cs`, `src/RSipe.DAL/Migrations/20261216052648_AddShoppingDays.cs`
 - `src/RSipe.App/Week/` (`WeekEndpoints`, `WeekOrchestrator`, `WeekOutcome`, `WeekMealSweepService`), `src/RSipe.App/Hosting/DailySweepService.cs`, `src/RSipe.App/Login/AccountOrchestrator.cs` (leaving)
 - `src/RSipe.Client/Pages/WeekPage.razor`, `src/RSipe.Client/Components/WeekMealRow.razor`, `src/RSipe.Client/Components/WeekDayCard.razor`, `src/RSipe.Client/Components/WeekAddSheet.razor`, `src/RSipe.Client/Components/DayPhoto.razor`, `src/RSipe.Client/Components/WeekMealForm.razor`, `src/RSipe.Client/Components/RecipeWeekAdd.razor`, `src/RSipe.Client/Components/WeekText.cs`, `src/RSipe.Client/Components/ShoppingDaysPick.razor`, `src/RSipe.Client/Components/WeekShopButton.razor`, `src/RSipe.Client/Layout/WeekButton.razor`
-- `src/RSipe.Client/Services/ShoppingDaysChoice.cs`, `src/RSipe.Client/Services/ToggleChoice.cs` (its save loop), `src/RSipe.Client/Services/WeekApi.cs`, `src/RSipe.Client/Services/WeekPlan.cs`, `src/RSipe.Client/Services/BrowserToday.cs`, `src/RSipe.Client/wwwroot/js/app.js` (`today`)
+- `src/RSipe.Client/Services/ShoppingDaysChoice.cs`, `src/RSipe.Client/Services/ToggleChoice.cs` (its save loop), `src/RSipe.Client/Services/WeekApi.cs`, `src/RSipe.Client/Services/WeekPlan.cs`, `src/RSipe.Client/Services/OffersApi.cs` (the week line), `src/RSipe.Client/Services/BrowserToday.cs`, `src/RSipe.Client/wwwroot/js/app.js` (`today`)
 - `src/RSipe.Client/Resources/WeekStrings.resx`, `src/RSipe.Client/Resources/WeekStrings.nl.resx`, `src/RSipe.Client/wwwroot/css/account-shopping-and-groups.css`

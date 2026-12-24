@@ -7,8 +7,8 @@ flowchart LR
     PP[PrijsProfeet] -->|today's offers, twice a day| Fetch[OffersFetchService]
     WC[Wikimedia Commons] -->|the store logos| Fetch
     Fetch -->|the matched offers| Snap[("offers.json, beside the database")]
-    Snap --> API["/api/v1/offers, /api/v1/recipes/{id}/offers"]
-    API --> Page[the offers page and a recipe's offer block]
+    Snap --> API["/api/v1/offers, /api/v1/recipes/{id}/offers, /api/v1/offers/week"]
+    API --> Page[the offers page, a recipe's offer block and the week plan's line]
 ```
 
 ## The page
@@ -18,7 +18,7 @@ flowchart LR
 - With a pick, the top row shows the member's stores as logos on white tiles, also in the dark theme, each with the store's name for screen readers; a store without a logo shows its name (R21). "Change" opens the tiles again.
 - The cards are the start screen's recipes (own, added, group), without drafts and without recipes that break the member's food rules as written (R12). Each card reads "2 on offer, €0.80 off": how many main ingredients are on offer and the euros off, most euros off first, no percentages, no store names (R13).
 - A recipe opened from the page (`?from=offers`) shows an "On offer" ("Acties") block above its ingredients: per ingredient the store and product name, the price, "normally €…", the deal ("2 for €3.50", "with Lidl Plus") and the last day (R14). Opened from anywhere else, the recipe has no block. Back returns to the offers page.
-- Every place with offer data links "Offers from PrijsProfeet" ("Aanbiedingen via PrijsProfeet") and says to check the price in the store (R15). The page has a text for no offers, for data that cannot be shown now, and the offline gate (R16).
+- Every place with offer data links "Offers from PrijsProfeet" ("Aanbiedingen via PrijsProfeet"); the page and the recipe's block also say to check the price in the store (R15). The page has a text for no offers, for data that cannot be shown now, and the offline gate (R16).
 - Prices read €2.10 in English and € 2,10 in Dutch, also in the browser without .NET culture data (R17); see [Languages](languages.md#formats-without-net-culture-data).
 
 ## The week plan's line (R19, R20)
