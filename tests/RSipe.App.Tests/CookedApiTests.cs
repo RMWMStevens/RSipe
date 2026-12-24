@@ -312,6 +312,7 @@ public sealed class CookedApiTests : IAsyncLifetime
 
         // Food-rule sharing off changes nothing about the tick: Robin is still an accepted member of the plan.
         Assert.Equal(HttpStatusCode.OK, (await _robin.PutRulesAsync(new FoodRulesSave(null, Allergens.None, [], [], ShareWithGroups: false))).StatusCode);
+        Assert.False((await _robin.GetRulesAsync()).ShareWithGroups);
         Assert.True((await WeekKit.ListAsync(_mia, _home)).Single(row => row.Id == meal.Id).MarkedCooked);
     }
 
