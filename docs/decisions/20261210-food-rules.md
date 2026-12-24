@@ -96,7 +96,7 @@ Source: the features "Food rules per user", "Bug list 2026-12-13" and "Who's eat
 
 **Why:** it works with the data there is. **Undo:** easy: a sort can change or go.
 
-**Replaced by** [record 5 of Cooked meals](20261222-cooked-meals.md#5-how-does-suggested-use-both) (2026-12-23), in part: ratings and the cooked history now rank suggestions too; fits-everyone and dislikes remain.
+**Replaced by** [record 5 of Cooked meals](20261222-cooked-meals.md#5-how-does-suggested-use-both) (2026-12-22), in part: ratings and the cooked history now rank suggestions too; fits-everyone and dislikes remain.
 
 ## 9. How do other people's dislikes count?
 
