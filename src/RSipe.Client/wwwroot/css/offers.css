@@ -183,6 +183,9 @@
 }
 
 .offer-source {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
     font-size: var(--text-s);
-    color: var(--on-soft);
+    color: var(--muted);
 }
