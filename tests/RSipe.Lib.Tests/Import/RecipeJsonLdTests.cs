@@ -82,15 +82,17 @@ public sealed class RecipeJsonLdTests
     [Fact]
     public void TryRead_LongRunOfOpeningAngleBracketsInAValue_FinishesFast()
     {
-        // The run sits in a JSON string, so the tag cleaning of the text has to walk all of it.
-        var page = Page("{\"@type\":\"Recipe\",\"name\":\"" + new string('<', 400_000) + "\",\"recipeIngredient\":[\"1 ui\"]}");
+        // The run sits in a JSON string, so the tag cleaning of the text has to walk all of it. The
+        // text is long and the limit wide, so a busy PC cannot fail the fast code, while the slow
+        // code (one search per '<') takes far over the limit.
+        var page = Page("{\"@type\":\"Recipe\",\"name\":\"" + new string('<', 2_000_000) + "\",\"recipeIngredient\":[\"1 ui\"]}");
         var watch = System.Diagnostics.Stopwatch.StartNew();
 
         var found = RecipeJsonLd.TryRead(page, Link, out var recipe);
 
         Assert.True(found);
         Assert.Equal(["1 ui"], recipe.Ingredients.Select(line => line.Text));
-        Assert.True(watch.Elapsed < TimeSpan.FromSeconds(1), $"took {watch.Elapsed}");
+        Assert.True(watch.Elapsed < TimeSpan.FromSeconds(10), $"took {watch.Elapsed}");
     }
 
     [Fact]

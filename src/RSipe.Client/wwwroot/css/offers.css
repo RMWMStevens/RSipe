@@ -1,4 +1,4 @@
-/* The offers page and the offer blocks (docs/features/offers.md). Sizes follow css/app.css:
+/* The offers page, the offer blocks and the week plan's offer line (docs/features/offers.md). Sizes follow css/app.css:
    the text sizes, the corner sizes and quarter-rem gaps, as SizeCssTests checks. */
 
 /* The price line under a recipe card on the offers page. */
@@ -171,4 +171,21 @@
 
 .offer-credit .button {
     gap: 0.5rem;
+}
+
+/* The offer line above the week plan's days: the text, then the credit link. */
+.offer-week p {
+    margin: 0 0 0.25rem;
+}
+
+/* The credit link under the week line: muted text, 44 px high to tap, no underline in any theme, as the mockup's
+   rule has. It stays out of the text-link lists in page-top-and-buttons.css: those hold accent links, and their
+   light Ink underline exists because the accent is the text colour there, which the muted colour is not. */
+.offer-source {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+    font-size: var(--text-s);
+    color: var(--muted);
+    text-decoration: none;
 }

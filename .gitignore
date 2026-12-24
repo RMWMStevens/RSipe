@@ -429,3 +429,7 @@ FodyWeavers.xsd
 *.db
 *.db-shm
 *.db-wal
+
+# Local offer data: the snapshot and the logos of a local run (Development uses `offers.dev`).
+# PrijsProfeet's terms allow no offer data in the public repo.
+offers.dev/

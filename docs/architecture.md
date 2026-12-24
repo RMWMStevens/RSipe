@@ -97,7 +97,7 @@ The only call from the server to a site a member names is the [recipe import](fe
 | `/api/v1/admin/ingredients` and below | The admin's ingredient catalogue; 401 without a member, 403 for a member | [Admin ingredients](features/admin-ingredients.md#api) |
 | `/api/v1/groups` and below, `/api/v1/members` | The groups, their members and invitations, a group's food rules, the default group, and every member's name; 401 without a member | [Groups](features/groups.md#api) |
 | `/api/v1/week/meals`, `/api/v1/week/shopping-days` | The week plan's meals and the shopping days; 401 without a member | [Week plan](features/week-plan.md#pages-and-calls) |
-| `/api/v1/offers` and below, `/api/v1/recipes/{id}/offers` | The offers page, the store pick, the logos, a recipe's offer block; 401 without a member, 404 while off | [Offers](features/offers.md#the-api) |
+| `/api/v1/offers` and below, `/api/v1/recipes/{id}/offers` | The offers page, the store pick, the logos, the week plan's line, a recipe's offer block; 401 without a member, 404 while off | [Offers](features/offers.md#the-api) |
 | `/api/v1/products/{barcode}` and `…/cooking-time` | A scanned box and its shared cooking time; 401 without a member | [Barcode scan](features/barcode-scan.md#the-server) |
 | `/api/v1/auth/code`, `/api/v1/auth/code/{id}`, `/api/v1/auth/verify` | Login on only: ask for a code, ask whether its mail failed, and sign in with it | [Login](features/login.md#api) |
 | `/api/v1/auth/sign-out`, `/api/v1/auth/sign-out-everywhere`, `/api/v1/me` | Login on only: the signed-in member; 401 without one | [Login](features/login.md#api) |

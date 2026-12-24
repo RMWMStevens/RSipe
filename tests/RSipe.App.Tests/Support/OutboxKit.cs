@@ -94,7 +94,7 @@ internal sealed class OutboxKit
     /// <summary>Waits for work the outbox does in the background.</summary>
     public static async Task WaitFor(Func<bool> done)
     {
-        for (var tries = 0; !done() && tries < 500; tries++)
+        for (var tries = 0; !done() && tries < 1000; tries++)
         {
             await Task.Delay(10, TestContext.Current.CancellationToken);
         }

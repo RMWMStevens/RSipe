@@ -91,5 +91,5 @@ A deploy does not install the page. After a change, copy it by hand to `/home/rs
 - `src/RSipe.Client/wwwroot/js/app.js` (`rsipe.visibility`, the browser's online and offline events, `rsipe.gate`, `rsipe.storage`, `rsipe.focus`), `tests/js/app-offline-gate.test.mjs`, `tests/js/app-connection.test.mjs`
 - `src/RSipe.Client/Services/BrowserStorage.cs`
 - `src/RSipe.Client/Resources/Strings.resx`, `src/RSipe.Client/Resources/Strings.nl.resx` (`NotConnected`, `NeedsConnection`, `StillNoConnection`, `OfflineWorks`, `OfflineWaiting*`)
-- `tests/RSipe.App.Tests/ApiStatusConnectionTests.cs`, `tests/RSipe.App.Tests/OfflineActionsMarkupTests.cs`
+- `tests/RSipe.App.Tests/ApiStatusConnectionTests.cs` (the two tests of the wait between checks run on a clock that stands still, so only the early check ends it), `tests/RSipe.App.Tests/OfflineActionsMarkupTests.cs`
 - `deploy/rsipe-fallback.html`, `deploy/rsipe-com-ssl.conf`, `tests/RSipe.App.Tests/FallbackPageTests.cs`

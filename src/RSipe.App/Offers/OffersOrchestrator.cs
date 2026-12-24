@@ -2,16 +2,19 @@ using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Logging;
 using RSipe.App.Hosting;
 using RSipe.App.Recipes;
+using RSipe.App.Week;
 using RSipe.DAL;
 using RSipe.Lib.Groups;
 using RSipe.Lib.Offers;
 using RSipe.Lib.Recipes;
+using RSipe.Lib.Week;
 
 namespace RSipe.App.Offers;
 
 /// <summary>
-/// The offers page and a recipe's offer block. The recipes are the start screen's (own, pinned, added and the
-/// groupmates' published ones), without drafts and without recipes that break the caller's food rules as written.
+/// The offers page, a recipe's offer block and the week plan's offer line. The page's recipes are the start screen's
+/// (own, pinned, added and the groupmates' published ones), without drafts and without recipes that break the caller's
+/// food rules as written. The week plan's line takes the plan's published recipes.
 /// Per ingredient the offer that costs least for the packs the recipe needs counts, over the member's chains; the
 /// euros off are the packs times the difference between the normal price and the offer price. An offer counts only
 /// while its dates include today (Amsterdam) and its chain was fetched less than 24 hours ago.
@@ -21,6 +24,7 @@ public sealed class OffersOrchestrator(
     OfferSnapshot snapshot,
     LogoFiles logos,
     RecipeOrchestrator recipes,
+    WeekOrchestrator week,
     TimeProvider clock,
     ILogger<OffersOrchestrator> logger)
 {
@@ -85,6 +89,36 @@ public sealed class OffersOrchestrator(
 
     public async Task<StorePick> ReadPickAsync(int me, CancellationToken cancellationToken) =>
         new(await PickedAsync(me, cancellationToken));
+
+    /// <summary>
+    /// The week plan's offer line: the first day one of the plan's offers ends. The meals are those of the plan that
+    /// cover a day from today (Amsterdam) to 6 days on and are cooked from today on: an earlier meal's ingredients are
+    /// already bought, as the page's own shopping logic leaves it out too. A recipe that is a draft again counts no
+    /// more. Null for a group the caller is not in: the endpoint answers 404, as the week plan's own calls do.
+    /// </summary>
+    public async Task<WeekOfferLineResponse?> WeekLineAsync(int me, int? groupId, CancellationToken cancellationToken)
+    {
+        var today = AmsterdamTime.Today(clock);
+        var meals = await week.ListAsync(me, groupId, today, today.AddDays(WeekRules.DaysMax - 1), cancellationToken);
+        if (meals is null)
+        {
+            return null;
+        }
+
+        var picked = await PickedAsync(me, cancellationToken);
+        if (picked == StoreChains.None)
+        {
+            return new WeekOfferLineResponse(null);
+        }
+
+        var recipeIds = meals.Where(meal => meal.Day >= today).Select(meal => meal.RecipeId).Distinct().ToArray();
+        var published = await database.Recipes.AsNoTracking()
+            .Where(recipe => recipeIds.Contains(recipe.Id) && recipe.PublishedAt != null)
+            .Select(recipe => recipe.Id)
+            .ToArrayAsync(cancellationToken);
+        var choices = await ChoicesAsync(published, picked, cancellationToken);
+        return new WeekOfferLineResponse(choices.Values.SelectMany(entries => entries).Min(entry => entry.Choice.Deal.ValidUntil));
+    }
 
     /// <summary>Saves the pick; false when it holds a bit that is not a chain.</summary>
     public async Task<bool> SetPickAsync(int me, StoreChains picked, CancellationToken cancellationToken)
