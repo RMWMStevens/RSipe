@@ -157,8 +157,9 @@ public sealed class OffersFetchService(
     }
 
     /// <summary>
-    /// Runs one fetch over every chain, or over <paramref name="onlyChains"/> when a retry names them. Returns the
-    /// keys of the chains that failed. Tests call this directly, with the delays set to zero.
+    /// Runs one fetch over every chain, or only over <paramref name="onlyChains"/> (a retry, or the startup run); an
+    /// empty list asks no chain and still fetches the missing logos. Returns the keys of the chains that failed.
+    /// Tests call this directly, with the delays set to zero.
     /// </summary>
     public async Task<IReadOnlyList<string>> RunOnceAsync(IReadOnlyList<string>? onlyChains, CancellationToken cancellationToken)
     {
