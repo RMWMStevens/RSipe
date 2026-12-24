@@ -59,7 +59,7 @@ public sealed partial class RecipeOrchestrator(RSipeDbContext database, Translat
     }
 
     /// <summary>
-    /// The catalogue for the ingredient picker: id, names, diet and allergens. An ingredient shows when its labels
+    /// The catalogue for the ingredient picker: id, names, diet, allergens and pack size. An ingredient shows when its labels
     /// are checked (the seed list counts as checked), a published recipe uses it, or a recipe of
     /// the caller uses it. So a new ingredient typed in someone else's draft stays hidden until a
     /// published recipe uses it.
@@ -85,7 +85,10 @@ public sealed partial class RecipeOrchestrator(RSipeDbContext database, Translat
 
     // The catalogue rule: the picker and the lookup by id share it, so a hidden ingredient's names
     // can't be read by guessing its id.
-    internal IQueryable<Ingredient> VisibleIngredients(int me)
+    internal IQueryable<Ingredient> VisibleIngredients(int me) => VisibleIngredients(database, me);
+
+    /// <summary>The same, for another orchestrator with its own context.</summary>
+    internal static IQueryable<Ingredient> VisibleIngredients(RSipeDbContext database, int me)
     {
         var recipes = RecipeVisibility.Visible(database.Recipes, me);
         return database.Ingredients.Where(i => i.LabelsVerified

@@ -115,7 +115,7 @@
     <value>Het wordt gebruikt in:</value>
   </data>
   <data name="RemoveNeedsReplacement" xml:space="preserve">
-    <value>Geen recept gebruikt het, maar een weekplanning of een eerdere verwijdering wijst er nog naar. Kies een vervanger.</value>
+    <value>Geen recept gebruikt het, maar een weekplanning, een In huis-lijst of een eerdere verwijdering wijst er nog naar. Kies een vervanger.</value>
   </data>
   <data name="RemoveUnused" xml:space="preserve">
     <value>Niets gebruikt het.</value>

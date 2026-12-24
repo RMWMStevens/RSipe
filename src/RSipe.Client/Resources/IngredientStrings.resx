@@ -115,7 +115,7 @@
     <value>It is used in:</value>
   </data>
   <data name="RemoveNeedsReplacement" xml:space="preserve">
-    <value>No recipe uses it, but a week plan or an earlier removal still points to it. Pick a replacement.</value>
+    <value>No recipe uses it, but a week plan, an At home list or an earlier removal still points to it. Pick a replacement.</value>
   </data>
   <data name="RemoveUnused" xml:space="preserve">
     <value>Nothing uses it.</value>

@@ -149,7 +149,7 @@ public sealed class UiTextTests
     {
         HashSet<string> status =
         [
-            "Importing", "ImportReading", "JobReadingOne", "JobReadingMany", "JobReadingText", "Loading", "LoadingRecipe", "LoadingRecipes", "Searching", "LoadingWeek", "LoadingOffers", "ScanPreparing", "ProductLoading", "UpdateBarUpdating",
+            "Importing", "ImportReading", "JobReadingOne", "JobReadingMany", "JobReadingText", "Loading", "LoadingRecipe", "LoadingRecipes", "Searching", "LoadingWeek", "LoadingList", "LoadingOffers", "ScanPreparing", "ProductLoading", "UpdateBarUpdating",
             "PhotoPreparing", "PhotoSending",
         ];
         var client = Path.Combine(Repository.Root(), "src", "RSipe.Client");

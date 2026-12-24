@@ -23,12 +23,24 @@ public static class LineWeight
     /// Grams and kilograms are as they are; millilitres, litres, tablespoons and teaspoons go through the density (the grams
     /// per cup over <see cref="CupMl"/>, else 1 g/ml); a pinch is <see cref="PinchGrams"/>.
     /// </summary>
-    public static decimal? Grams(RecipeIngredientLine line)
+    public static decimal? Grams(RecipeIngredientLine line) =>
+        line.Amount is { } amount ? Grams(line.Unit, amount, line.Ingredient.Nutrition) : null;
+
+    private static decimal Density(IngredientNutrition nutrition) =>
+        nutrition.GramsPerCup is { } cup ? cup / CupMl : 1m;
+
+    /// <summary>
+    /// Returns the grams of <paramref name="amount"/> in <paramref name="unit"/>, or <see langword="null"/> when they
+    /// are not known: the amount is zero or less, the ingredient has no nutrition data, or it is counted in pieces
+    /// (or has no unit) and has no grams per piece. The At home list compares amounts through this overload
+    /// (docs/features/at-home.md).
+    /// </summary>
+    public static decimal? Grams(Unit unit, decimal amount, IngredientNutrition? nutrition)
     {
-        if (line.Amount is not { } amount || amount <= 0 || line.Ingredient.Nutrition is not { } nutrition)
+        if (amount <= 0 || nutrition is null)
             return null;
 
-        return line.Unit switch
+        return unit switch
         {
             Unit.Gram => amount,
             Unit.Kilogram => amount * 1000m,
@@ -41,7 +53,4 @@ public static class LineWeight
             _ => null,
         };
     }
-
-    private static decimal Density(IngredientNutrition nutrition) =>
-        nutrition.GramsPerCup is { } cup ? cup / CupMl : 1m;
 }

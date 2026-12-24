@@ -37,9 +37,9 @@ public sealed class KeptIngredients(BrowserStorage storage, TimeProvider? time =
     /// <summary>The list in memory, or <see langword="null"/> when there is none or it is <see cref="MemoryAge"/> old.</summary>
     public IngredientName[]? InMemory => _time.GetUtcNow() - _inMemorySince < MemoryAge ? _inMemory : null;
 
-    public IngredientName[]? Ingredients => Read(IngredientsKey, RSipeJsonContext.Default.IngredientNameArray);
+    public IngredientName[]? Ingredients => Read(storage, IngredientsKey, RSipeJsonContext.Default.IngredientNameArray);
 
-    public GramsPerCup[]? Grams => Read(GramsKey, RSipeJsonContext.Default.GramsPerCupArray);
+    public GramsPerCup[]? Grams => Read(storage, GramsKey, RSipeJsonContext.Default.GramsPerCupArray);
 
     /// <summary>
     /// True when the background fetch is due: the list is <see cref="MaxAge"/> old, or no grams per cup are kept, which a
@@ -113,7 +113,8 @@ public sealed class KeptIngredients(BrowserStorage storage, TimeProvider? time =
         return result;
     }
 
-    private T? Read<T>(string key, JsonTypeInfo<T> type) where T : class
+    // One read of a kept JSON value, shared with the other kept copies: null when the key is empty or the text does not read.
+    internal static T? Read<T>(BrowserStorage storage, string key, JsonTypeInfo<T> type) where T : class
     {
         var raw = storage.Get(key);
         if (string.IsNullOrEmpty(raw))
