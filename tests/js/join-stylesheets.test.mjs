@@ -70,6 +70,21 @@ test('fails when a screen stylesheet link writes the rel keyword with a capital'
     assert.throws(() => joinStylesheets(html, () => 'A\n'), /still links a screen stylesheet the join did not take:.*css\/b\.css/);
 });
 
+// The check after the join allows two links as they are written and nothing else that says
+// stylesheet, so a spelling no one thought of fails too.
+for (const [spelling, link] of [
+    ['with a data-media="print" attribute', '<link rel="stylesheet" href="css/b.css" data-media="print">'],
+    ['as an alternate stylesheet', '<link rel="alternate stylesheet" href="css/b.css" title="b">'],
+    ['after a ">" in an attribute value', '<link title="a>b" rel="stylesheet" href="css/b.css">'],
+    ['for print only with another file', '<link rel="stylesheet" href="css/b.css" media="print">'],
+    ['over two lines', '<link\n        rel="stylesheet" href="css/b.css">'],
+]) {
+    test(`fails when a stylesheet link is written ${spelling}`, () => {
+        const html = head(screen('app.css') + `    ${link}\n` + screen('c.css') + print);
+        assert.throws(() => joinStylesheets(html, () => 'A\n'), /still links a screen stylesheet the join did not take:.*b\.css/s);
+    });
+}
+
 test('the command line writes the joined file and index.html, and removes the joined-away files', () => {
     const folder = fs.mkdtempSync(path.join(os.tmpdir(), 'join-stylesheets-test-'));
     try {

@@ -18,6 +18,8 @@ const JOINED = 'css/app.css';
 // A screen stylesheet link: rel="stylesheet", an href under css/, and no other attribute (the
 // print stylesheet's media="print" keeps it out).
 const LINK = /^[ \t]*<link rel="stylesheet" href="(css\/[^"]+\.css)">\r?\n/gm;
+// The stylesheet links of the published page: the joined file and the print stylesheet.
+const KEPT = [`<link rel="stylesheet" href="${JOINED}">`, '<link rel="stylesheet" href="css/print.css" media="print">'];
 
 export function joinStylesheets(html, read) {
     const links = [...html.matchAll(LINK)];
@@ -33,18 +35,13 @@ export function joinStylesheets(html, read) {
     // Keep the first link (the joined file takes its address), drop the rest.
     let first = true;
     const joinedHtml = html.replace(LINK, link => (first ? ((first = false), link) : ''));
-    // A screen stylesheet link written slightly differently (an extra attribute, other spacing,
-    // unquoted values, another letter case) stays linked after the join and changes the cascade
-    // order: fail instead of shipping that. Browsers match the rel keyword and media values
-    // case-insensitively, so these tests do too; the href value compare stays case-sensitive.
-    // Only the print link is exempt; a media attribute with any other value fails.
-    const leftover = [...joinedHtml.matchAll(/<link\b[^>]*>/gi)]
-        .map(match => match[0])
-        .filter(tag => {
-            if (!/\brel\s*=\s*["']?stylesheet["']?[\s/>]/i.test(tag)) return false;
-            if (/media\s*=\s*["']print["']/i.test(tag)) return false;
-            return tag.match(/\bhref\s*=\s*["']?([^"'\s>]+)["']?/)?.[1] !== JOINED;
-        });
+    // A screen stylesheet link written any other way stays linked after the join and changes the
+    // cascade order: fail instead of shipping that. So the page may say stylesheet in two link
+    // tags only, exactly as KEPT has them. A tag is read up to the next "<", so a ">" in an
+    // attribute value does not end it early.
+    const leftover = [...joinedHtml.matchAll(/<link\b[^<]*/gi)]
+        .map(match => match[0].trim())
+        .filter(tag => /stylesheet/i.test(tag) && !KEPT.includes(tag));
     if (leftover.length > 0) {
         throw new Error(`index.html still links a screen stylesheet the join did not take: ${leftover.join('; ')}`);
     }
