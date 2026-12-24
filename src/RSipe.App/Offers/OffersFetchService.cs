@@ -11,14 +11,20 @@ namespace RSipe.App.Offers;
 
 /// <summary>
 /// Fetches the offers of every chain twice a day, around 06:00 and 18:00 Amsterdam time, and keeps the matched
-/// ones in the snapshot. A chain counts as fetched only when all its pages came in, every row is of that chain, the
+/// ones in the snapshot. With <c>Offers:FetchAtStart</c> on, a start also runs one fetch a minute in, for what is
+/// missing then: the chains without fresh offers and the logos without a file; with nothing missing it sends no
+/// request, so a restart with a fresh copy does not call the source again. A chain counts as fetched only when all
+/// its pages came in, every row is of that chain, the
 /// answer does not say the filter was ignored, the rows collected match the answer's total, and the answer names at
 /// least one row; otherwise the chain keeps its older offers. An empty answer never marks a chain fresh, so a source
 /// that keeps answering empty trips the outage check for every chain. The requests stay under the source's limit of
 /// 30 a minute. A failed run retries the
 /// failed chains once after <see cref="RetryDelay"/>. A run that throws is logged and the next scheduled run still
-/// happens. When a chain has no offers younger than 24 hours, one error is logged per outage, which reaches the
-/// error alert; single failed tries are warnings. While the feature is off (<c>Offers:Enabled</c>), the service
+/// happens, also when a scheduled time passed during the startup run. When a chain has no offers younger than 24
+/// hours, one error is logged per outage, which reaches the
+/// error alert; single failed tries are warnings. The outage check runs at the end of a run, never at the start
+/// itself: a start with <c>FetchAtStart</c> fetches a minute in, and an error before that fetch would alert on
+/// offers the fetch repairs. While the feature is off (<c>Offers:Enabled</c>), the service
 /// does nothing. Every wait runs on the injected <see cref="TimeProvider"/>, so a test moves them with its clock.
 /// </summary>
 public sealed class OffersFetchService(
@@ -39,6 +45,10 @@ public sealed class OffersFetchService(
 
     /// <summary>The wait before a failed run retries its failed chains.</summary>
     internal TimeSpan RetryDelay { get; set; } = TimeSpan.FromMinutes(30);
+
+    /// <summary>The wait after the start before the startup run decides what is missing. An app that stops inside
+    /// it sends nothing.</summary>
+    internal TimeSpan StartupDelay { get; set; } = TimeSpan.FromMinutes(1);
 
     private DateTimeOffset _lastRequest = DateTimeOffset.MinValue;
     private DateTimeOffset _lastLogo = DateTimeOffset.MinValue;
@@ -72,20 +82,26 @@ public sealed class OffersFetchService(
             return;
         }
 
-        // A restart reads the file the snapshot loaded; no request goes out for it. Only the outage check runs,
-        // and only for chains that were fetched before: a chain that never was is not an outage yet.
-        EvaluateOutages(atStartup: true);
         try
         {
+            // Taken before the startup run, so a scheduled time that passes during it still runs right after.
+            var nextScheduled = NextRun(clock.GetUtcNow());
+            if (options.Value.FetchAtStart)
+            {
+                await Task.Delay(StartupDelay, clock, stoppingToken);
+                await RunAtStartAsync(stoppingToken);
+            }
+
             while (true)
             {
-                var wait = NextRun(clock.GetUtcNow()) - clock.GetUtcNow();
+                var wait = nextScheduled - clock.GetUtcNow();
                 if (wait > TimeSpan.Zero)
                 {
                     await Task.Delay(wait, clock, stoppingToken);
                 }
 
-                await RunWithRetryAsync(stoppingToken);
+                await RunWithRetryAsync(null, stoppingToken);
+                nextScheduled = NextRun(clock.GetUtcNow());
             }
         }
         catch (OperationCanceledException) when (stoppingToken.IsCancellationRequested)
@@ -94,10 +110,30 @@ public sealed class OffersFetchService(
         }
     }
 
-    /// <summary>One scheduled run, and one retry of its failed chains after <see cref="RetryDelay"/>.</summary>
-    internal async Task RunWithRetryAsync(CancellationToken stoppingToken)
+    // One run at a start, for what is missing then: the chains without fresh offers and the logos without a
+    // file. With nothing missing it does nothing, so a restart over a fresh copy calls the source no more.
+    private async Task RunAtStartAsync(CancellationToken stoppingToken)
     {
-        var failed = await RunCatchingAsync(null, stoppingToken);
+        var now = clock.GetUtcNow().UtcDateTime;
+        var chains = StoreChainList.All
+            .Where(chain => snapshot.Chain(chain.Key) is not { } state || !OfferFreshness.IsYoung(state.FetchedAt, now))
+            .Select(chain => chain.Key)
+            .ToList();
+        var missingLogos = logos.Logos.Count(logo => logos.NeedsFetch(logo.ChainKey));
+        if (chains.Count == 0 && missingLogos == 0)
+        {
+            return;
+        }
+
+        logger.LogInformation("The startup fetch runs for {Chains} chains and {Logos} logos that are missing", chains.Count, missingLogos);
+        await RunWithRetryAsync(chains, stoppingToken);
+    }
+
+    /// <summary>One run, over every chain or over <paramref name="onlyChains"/>, and one retry of its failed chains
+    /// after <see cref="RetryDelay"/>.</summary>
+    internal async Task RunWithRetryAsync(IReadOnlyList<string>? onlyChains, CancellationToken stoppingToken)
+    {
+        var failed = await RunCatchingAsync(onlyChains, stoppingToken);
         if (failed.Count > 0)
         {
             await Task.Delay(RetryDelay, clock, stoppingToken);
@@ -307,9 +343,9 @@ public sealed class OffersFetchService(
     }
 
     // One error per outage: a chain whose offers are 24 hours old or more. The down flag lives in the snapshot
-    // file, so a restart does not log the same outage again. At startup a chain that was never fetched is left
-    // alone: the first run decides whether it is an outage.
-    private void EvaluateOutages(bool atStartup = false)
+    // file, so a restart does not log the same outage again. This runs at the end of a run, never at the start
+    // itself: with FetchAtStart a run a minute in decides, and an error before it would alert on old offers.
+    private void EvaluateOutages()
     {
         var now = clock.GetUtcNow().UtcDateTime;
         foreach (var chain in StoreChainList.All)
@@ -317,11 +353,6 @@ public sealed class OffersFetchService(
             var state = snapshot.Chain(chain.Key);
             if (state is null)
             {
-                if (atStartup)
-                {
-                    continue;
-                }
-
                 logger.LogError("The offers of {Chain} were never fetched", chain.Key);
                 snapshot.Replace(new ChainSnapshot(chain.Key, DateTime.MinValue, Down: true, []));
                 continue;

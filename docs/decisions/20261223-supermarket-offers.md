@@ -1,6 +1,6 @@
 # Supermarket offers
 
-Source: the feature "Supermarket offers in RSipe" (the note's decision lines), 2026-12-23. Only Roel's decisions are here.
+Source: the features "Supermarket offers in RSipe" and "Fetch offers at startup when none are saved" (the notes' decision lines), 2026-12-23 and 2026-12-24. Only Roel's decisions are here.
 
 ## 1. What does the page rank on?
 
@@ -126,3 +126,24 @@ Source: the feature "Supermarket offers in RSipe" (the note's decision lines), 2
 - The prices of your next shopping day: often a nearly empty page.
 
 **Why:** Roel's choice. **Undo:** cheap, the week plan's line is its own PR.
+
+## 13. When does the server fetch the offers?
+
+**Decision:** around 06:00 and 18:00, and at a start for what is missing: stores without fresh offers and missing logos (Roel, 2026-12-24, from a note line and the autopilot question).
+
+**Alternatives**
+- **Finish the rest at a start (chosen):** a second deploy or a crash halfway still ends with all stores, but a store that keeps failing is asked again at each restart.
+- Fetch at a start only when no store is fresh: fewest calls, but after half a fetch the other stores and logos wait until 06:00 or 18:00.
+- Only 06:00 and 18:00, as before: a first deploy shows no offers until then.
+
+**Why:** offers must be there right after a deploy, for testing, and a restart with everything there must not call the source again. **Undo:** cheap, one setting.
+
+## 14. Where does the fetch at startup run?
+
+**Decision:** only on the server (Roel, 2026-12-24, from the autopilot question).
+
+**Alternatives**
+- **Only on the server (chosen):** local runs, tools and CI keep 06:00 and 18:00; a setting turns it on for a local run.
+- Local runs too: offers on the PC within minutes, but each new worktree asks for everything (about 95 requests) and two runs at once go over the source's 30 a minute.
+
+**Why:** the wish is about a deploy. **Undo:** cheap, one setting.

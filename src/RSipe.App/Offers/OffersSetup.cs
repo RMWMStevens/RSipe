@@ -10,7 +10,8 @@ public static class OffersSetup
     /// <summary>
     /// Registers the offers: the source, the snapshot file and the logo files in the data folder, the fetch service
     /// and the orchestrator. The folder is the <c>Offers:Folder</c> setting, else <c>offers</c> next to the database
-    /// file: inside the data folder on the server, so the app's sandbox needs no change. While
+    /// file: inside the data folder on the server, so the app's sandbox needs no change. Development sets the setting
+    /// to <c>offers.dev</c>, which git ignores, so a local run puts no offer data in the repo. While
     /// <c>Offers:Enabled</c> is off, the fetch service does nothing and every route answers 404.
     /// </summary>
     public static WebApplicationBuilder AddRSipeOffers(this WebApplicationBuilder builder, string connectionString)

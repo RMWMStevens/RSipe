@@ -343,7 +343,7 @@ public sealed class OffersFetchServiceTests : IAsyncLifetime
     {
         _fetch.RetryDelay = TimeSpan.FromMinutes(30);
         // No chain answers: the run fails them all.
-        var running = _fetch.RunWithRetryAsync(Token);
+        var running = _fetch.RunWithRetryAsync(null, Token);
         await WaitForAsync(() => _app.Clock.PendingTimers == 1, "the retry wait");
         Assert.Equal(16, _source.Calls.Count);
 
@@ -410,8 +410,8 @@ public sealed class OffersFetchServiceTests : IAsyncLifetime
         var source = new ThrowingOfferSource();
         var fetch = ManualFetch(source, clock, out var logs);
 
-        await fetch.RunWithRetryAsync(Token);
-        await fetch.RunWithRetryAsync(Token);
+        await fetch.RunWithRetryAsync(null, Token);
+        await fetch.RunWithRetryAsync(null, Token);
 
         Assert.Equal(2, source.Calls);
         Assert.Equal(2, logs.Lines.Count(line => line.StartsWith("Error", StringComparison.Ordinal) && line.Contains("The offers fetch failed", StringComparison.Ordinal)));

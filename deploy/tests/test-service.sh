@@ -98,9 +98,10 @@ for dir in current staging; do
     sudo cp -r "${release_dir}/." "${APP}/${dir}/"
 done
 sudo chown -R "${APP_USER}:${APP_USER}" "${APP}/current" "${APP}/staging"
-# The mail settings the app needs to start in Production; nothing is sent.
+# The mail settings the app needs to start in Production; nothing is sent. Production also fetches the
+# offers at a start; this run must not call the source, so it switches that off.
 sudo install -d -m 700 "$SETTINGS"
-printf 'Mail__Host=smtp.example.com\nMail__User=rsipe@example.com\nMail__Password=not-a-real-password\nMail__From=rsipe@example.com\n' \
+printf 'Mail__Host=smtp.example.com\nMail__User=rsipe@example.com\nMail__Password=not-a-real-password\nMail__From=rsipe@example.com\nOffers__FetchAtStart=false\n' \
     | sudo tee "${SETTINGS}/app.env" > /dev/null
 install_unit "$MIGRATE_SERVICE"
 install_unit "$SERVICE"
