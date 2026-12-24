@@ -43,7 +43,7 @@ public sealed class AtHomeOrchestrator(RSipeDbContext database, TimeProvider clo
     /// Adds an item to the list, <see cref="AtHomeAddRequest.Count"/> packs at once. The same ingredient with the
     /// same pack size and freezer tick raises the count of the row that is there by that many, and so does the same
     /// ready-to-eat name, capitals aside; another size or tick is a row of its own. A full list or a count at its
-    /// maximum is refused.
+    /// maximum is refused. An edit by another member between the read and the raise puts the add on a row of its own.
     /// </summary>
     public async Task<AtHomeResult> AddAsync(int me, int? groupId, AtHomeAddRequest request, CancellationToken cancellationToken)
     {
@@ -82,9 +82,16 @@ public sealed class AtHomeOrchestrator(RSipeDbContext database, TimeProvider clo
 
         if (existing is not null)
         {
-            // The raise in one statement, so a step by another member in between cannot lose a count.
-            var raised = await list.Where(row => row.Id == existing.Id && row.Count <= AtHomeRules.CountMax - request.Count)
-                .ExecuteUpdateAsync(set => set.SetProperty(row => row.Count, row => row.Count + request.Count), cancellationToken);
+            // The raise in one statement, so a step by another member in between cannot lose a count. The pack
+            // size and tick stand in the WHERE too, as in the match above, so the count lands only on a row
+            // that matches the request.
+            var raise = list.Where(row => row.Id == existing.Id && row.Count <= AtHomeRules.CountMax - request.Count);
+            if (ingredientId is not null)
+            {
+                raise = raise.Where(row => row.PackAmount == request.PackAmount && row.PackUnit == request.PackUnit && row.InFreezer == inFreezer);
+            }
+
+            var raised = await raise.ExecuteUpdateAsync(set => set.SetProperty(row => row.Count, row => row.Count + request.Count), cancellationToken);
             if (raised == 1)
             {
                 var raisedRow = await list.AsNoTracking().SingleAsync(row => row.Id == existing.Id, cancellationToken);
@@ -92,12 +99,14 @@ public sealed class AtHomeOrchestrator(RSipeDbContext database, TimeProvider clo
                 return new AtHomeResult(AtHomeOutcome.Ok, await ToItemAsync(raisedRow, cancellationToken));
             }
 
-            if (await list.AsNoTracking().AnyAsync(row => row.Id == existing.Id, cancellationToken))
+            // Re-read the row: with the requested pack and tick, only the count stood in the way; with another
+            // pack or tick, or gone, the add goes on as a new row below.
+            var current = await list.AsNoTracking().FirstOrDefaultAsync(row => row.Id == existing.Id, cancellationToken);
+            if (current is not null && (ingredientId is null ||
+                current.PackAmount == request.PackAmount && current.PackUnit == request.PackUnit && current.InFreezer == inFreezer))
             {
                 return AtHomeResult.Invalid(new RuleError("count", RecipeRule.TooMany));
             }
-
-            // The row was taken off meanwhile: the add goes on as a new row below.
         }
 
         if (await list.CountAsync(cancellationToken) >= AtHomeRules.RowsMax)
