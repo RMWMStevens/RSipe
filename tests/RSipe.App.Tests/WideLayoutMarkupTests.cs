@@ -29,7 +29,7 @@ public sealed class WideLayoutMarkupTests
     }
 
     [Fact]
-    public void GroupPage_PutsLeaveAndDeleteAfterTheExtraRules()
+    public void GroupPage_PutsAddPeopleRightAfterThePeople()
     {
         var page = Page("GroupPage.razor");
 
