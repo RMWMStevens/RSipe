@@ -224,7 +224,6 @@ public sealed class OffersApiTests : IAsyncLifetime
         var line = await ReadWeekLineAsync();
 
         Assert.Null(line.EndsOn);
-        Assert.False(line.Fresh);
     }
 
     [Fact]
@@ -236,7 +235,6 @@ public sealed class OffersApiTests : IAsyncLifetime
         var line = await ReadWeekLineAsync();
 
         Assert.Null(line.EndsOn);
-        Assert.True(line.Fresh);
     }
 
     [Fact]
@@ -250,7 +248,6 @@ public sealed class OffersApiTests : IAsyncLifetime
         var line = await ReadWeekLineAsync();
 
         Assert.Equal(new DateOnly(2026, 12, 14), line.EndsOn);
-        Assert.True(line.Fresh);
     }
 
     [Fact]
@@ -317,7 +314,7 @@ public sealed class OffersApiTests : IAsyncLifetime
     }
 
     [Fact]
-    public async Task WeekLine_StaleOffers_NotFresh()
+    public async Task WeekLine_StaleOffers_NoLine()
     {
         var pasta = await CreateRecipeAsync("Courgette pasta", published: true, ("courgette", 300m, Unit.Gram));
         await WeekKit.AddAsync(_mia, WeekKit.Request(null, pasta.Id));
@@ -327,7 +324,7 @@ public sealed class OffersApiTests : IAsyncLifetime
 
         var line = await ReadWeekLineAsync();
 
-        Assert.False(line.Fresh);
+        Assert.Null(line.EndsOn);
     }
 
     [Fact]

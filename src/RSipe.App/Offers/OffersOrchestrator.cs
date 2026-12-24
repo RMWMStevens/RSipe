@@ -89,7 +89,7 @@ public sealed class OffersOrchestrator(
         new(await PickedAsync(me, cancellationToken));
 
     /// <summary>
-    /// The week plan's offer line: the first day one of the plan's offers ends, and whether the data is fresh.
+    /// The week plan's offer line: the first day one of the plan's offers ends.
     /// The meals are those of the plan that cover a day from today (Amsterdam) to 6 days on. Null for a group the
     /// caller is not in: the endpoint answers 404, as the week plan's own calls do.
     /// </summary>
@@ -103,7 +103,7 @@ public sealed class OffersOrchestrator(
         var picked = await PickedAsync(me, cancellationToken);
         if (picked == StoreChains.None)
         {
-            return new WeekOfferLineResponse(null, false);
+            return new WeekOfferLineResponse(null);
         }
 
         var today = AmsterdamTime.Today(clock);
@@ -123,7 +123,7 @@ public sealed class OffersOrchestrator(
             .ToArray();
         if (recipeIds.Length == 0)
         {
-            return new WeekOfferLineResponse(null, Fresh(picked));
+            return new WeekOfferLineResponse(null);
         }
 
         var choices = await ChoicesAsync(recipeIds, picked, cancellationToken);
@@ -139,7 +139,7 @@ public sealed class OffersOrchestrator(
             }
         }
 
-        return new WeekOfferLineResponse(endsOn, Fresh(picked));
+        return new WeekOfferLineResponse(endsOn);
     }
 
     /// <summary>Saves the pick; false when it holds a bit that is not a chain.</summary>

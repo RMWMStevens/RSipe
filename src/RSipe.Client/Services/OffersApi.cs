@@ -29,7 +29,7 @@ public sealed class OffersApi(HttpClient http, ILogger<OffersApi> logger, Eating
     public Task<ApiResult<RecipeOffersResponse>> RecipeOffersAsync(int id) =>
         SendAsync(() => http.GetAsync(OfferPaths.RecipeOffers(id)), RSipeJsonContext.Default.RecipeOffersResponse);
 
-    /// <summary>The week plan's offer line: the day the plan's offers end, and whether the data is fresh.</summary>
+    /// <summary>The week plan's offer line: the day the plan's offers end.</summary>
     public Task<ApiResult<WeekOfferLineResponse>> WeekLineAsync(int? groupId) =>
         SendAsync(() => http.GetAsync(OfferPaths.WeekLineOf(groupId)), RSipeJsonContext.Default.WeekOfferLineResponse);
 

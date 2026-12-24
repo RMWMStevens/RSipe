@@ -43,8 +43,9 @@ public sealed record RecipeOfferLine(
 public sealed record RecipeOffersResponse(RecipeOfferLine[] Lines, bool Fresh);
 
 /// <summary>
-/// The week plan's offer line: the first day one of the plan's offers ends (<see cref="EndsOn"/>), and whether the
-/// data is fresh. <see cref="EndsOn"/> is null when no planned recipe has a main ingredient on offer, or when none
-/// of the matching offers names an end date: the line then stays away, as all its texts name the day.
+/// The week plan's offer line: the first day one of the plan's offers ends (<see cref="EndsOn"/>). <see cref="EndsOn"/>
+/// is null when no planned recipe has a main ingredient on offer, or when none of the matching offers names an end
+/// date: the line then stays away, as all its texts name the day. An end date always comes from fresh data, because
+/// a chain fetched 24 hours ago or more is left out.
 /// </summary>
-public sealed record WeekOfferLineResponse(DateOnly? EndsOn, bool Fresh);
+public sealed record WeekOfferLineResponse(DateOnly? EndsOn);

@@ -23,7 +23,7 @@ flowchart LR
 
 ## The week plan's line (R19, R20)
 
-On the week page, on the week that holds today only, a line stands above the days when a planned recipe has a main ingredient on offer in the member's stores. The server answers `GET /api/v1/offers/week?groupId=` with the first day one of the plan's chosen offers ends (E) and whether the data is fresh; the client adds the plan's first shopping day from today (D) and picks the text:
+On the week page, on the week that holds today only, a line stands above the days when a planned recipe has a main ingredient on offer in the member's stores. The server answers `GET /api/v1/offers/week?groupId=` with the first day one of the plan's chosen offers ends (E); the client adds the plan's first shopping day from today (D) and picks the text:
 
 - D on or before E: "Best day to shop: Sat 26 Dec. The offers for this plan change after Sun 27 Dec."
 - D after E: "The offers for this plan end on Sun 27 Dec, before you shop on Mon 28 Dec. They may change."
