@@ -29,7 +29,7 @@ On the week page, on the week that holds today only, a line stands above the day
 - D after E: "The offers for this plan end on Sun 27 Dec, before you shop on Mon 28 Dec. They may change."
 - No shopping days set: "Shop by Sun 27 Dec: the offers for this plan change after that."
 
-The line has the credit link, no price and no product (R20). Without an offer, a picked store, fresh data or an end date there is no line: all three texts name the day the offers end. The rule is `WeekOfferLine` in `src/RSipe.Lib/Offers/`; the words are `WeekLineBestDay`, `WeekLineTooLate` and `WeekLineNoDays` in `OffersStrings`.
+The line has the credit link, no price and no product (R20). The credit link (`.offer-source` in `wwwroot/css/offers.css`) is muted text, 44 px high to tap, without an underline in any theme, as the design mockup has; it stays out of the text-link lists in `page-top-and-buttons.css`, which hold the accent links ([No text links](navigation.md#no-text-links)). Without an offer, a picked store, fresh data or an end date there is no line: all three texts name the day the offers end. The rule is `WeekOfferLine` in `src/RSipe.Lib/Offers/`; the words are `WeekLineBestDay`, `WeekLineTooLate` and `WeekLineNoDays` in `OffersStrings`.
 
 ---
 

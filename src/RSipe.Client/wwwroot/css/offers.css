@@ -182,10 +182,14 @@
     margin: 0 0 0.25rem;
 }
 
+/* The credit link under the week line: muted text, 44 px high to tap, no underline in any theme, as the mockup's
+   rule has. It stays out of the text-link lists in page-top-and-buttons.css: those hold accent links, and their
+   light Ink underline exists because the accent is the text colour there, which the muted colour is not. */
 .offer-source {
     display: inline-flex;
     align-items: center;
     min-height: 44px;
     font-size: var(--text-s);
     color: var(--muted);
+    text-decoration: none;
 }

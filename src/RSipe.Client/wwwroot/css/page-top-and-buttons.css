@@ -356,18 +356,17 @@ a.link-button {
     margin: 1em 0;
 }
 
-/* The links that stand apart from a text have no line under them. In light Ink the accent is the text colour, so they
-   keep their underline there. */
+/* The links that stand apart from a text show in the accent, without a line. In light Ink the accent is the text
+   colour, so they keep theirs there. */
 .timer-row-link,
 .week-recipe,
 .shopping-recipe-name,
-.link-button,
-.offer-source {
+.link-button {
     text-decoration: none;
 }
 
 @media screen {
-    html[data-look="ink"][data-theme="light"] :is(.timer-row-link, .week-recipe, .shopping-recipe-name, .link-button:not(:disabled, [aria-disabled="true"]), .offer-source) {
+    html[data-look="ink"][data-theme="light"] :is(.timer-row-link, .week-recipe, .shopping-recipe-name, .link-button:not(:disabled, [aria-disabled="true"])) {
         text-decoration: underline;
     }
 }
