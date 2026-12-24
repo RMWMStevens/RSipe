@@ -5,7 +5,7 @@ namespace RSipe.App.Tests;
 /// <summary>
 /// The wide layout's marks in the pages' markup (docs/features/wide-layout.md): the seven pages mark their title
 /// row `wide-page` while a member is signed in, so the width is there from the first render and a signed-out
-/// visitor keeps the 40rem column, and one group's page puts its parts in the order of R6 on every size: name,
+/// visitor keeps the 40rem column, and one group's page puts its parts in this order on every size: name,
 /// people, Add people, the others' rules, the extra rules, Leave, Delete. The client has no component tests, so
 /// the markup is read as text.
 /// </summary>
@@ -29,7 +29,7 @@ public sealed class WideLayoutMarkupTests
     }
 
     [Fact]
-    public void GroupPage_PutsTheSectionsInTheOrderOfR6()
+    public void GroupPage_PutsLeaveAndDeleteAfterTheExtraRules()
     {
         var page = Page("GroupPage.razor");
 
