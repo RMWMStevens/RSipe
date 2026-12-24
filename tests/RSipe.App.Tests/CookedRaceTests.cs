@@ -1,3 +1,4 @@
+using System.Net;
 using System.Net.Http.Json;
 using Microsoft.Data.Sqlite;
 using Microsoft.EntityFrameworkCore;
@@ -5,7 +6,9 @@ using RSipe.App.Recipes;
 using RSipe.App.Tests.Support;
 using RSipe.DAL;
 using RSipe.Lib;
+using RSipe.Lib.Food;
 using RSipe.Lib.Groups;
+using RSipe.Lib.Ingredients;
 using RSipe.Lib.Recipes;
 
 namespace RSipe.App.Tests;
@@ -25,6 +28,7 @@ public sealed class CookedRaceTests : IAsyncLifetime
     private int _miaId;
     private int _robinId;
     private int _recipe;
+    private HttpClient _robin = null!;
 
     private static CancellationToken Token => TestContext.Current.CancellationToken;
 
@@ -34,10 +38,10 @@ public sealed class CookedRaceTests : IAsyncLifetime
         _miaId = await _app.AddMemberAsync("Mia", Mia);
         _robinId = await _app.AddMemberAsync("Robin", Robin);
         var mia = _app.ClientWithSession(await _app.SignInAsync(Mia));
-        var robin = _app.ClientWithSession(await _app.SignInAsync(Robin));
+        _robin = _app.ClientWithSession(await _app.SignInAsync(Robin));
         var home = (await (await mia.PostAsJsonAsync(GroupPaths.Groups, new GroupRequest("Home"), RSipeJsonContext.Default.GroupRequest, Token))
             .Content.ReadFromJsonAsync(RSipeJsonContext.Default.GroupSummary, Token))!.Id;
-        await GroupKit.JoinAsync(mia, robin, home, _robinId, Token);
+        await GroupKit.JoinAsync(mia, _robin, home, _robinId, Token);
         _recipe = await _app.AddPlainRecipeAsync(_miaId, "Mia soup");
     }
 
@@ -77,26 +81,15 @@ public sealed class CookedRaceTests : IAsyncLifetime
         var (outcome, _) = await new CookedOrchestrator(database, TimeProvider.System)
             .SaveAsync(_recipe, new CookedSave(day, [_miaId, _robinId]), _miaId, Token);
 
-        if (lockedOut)
-        {
-            // The save held the write lock, so the switch-off could not store in between: the save read the switch
-            // as on and stored both rows. Assert that now, so the final assert proves the switch-off removed what
-            // the save stored, not only what the test's own TurnOff deletes.
-            Assert.Equal(RecipeOutcome.Ok, outcome);
-            Assert.Equal(2, await _app.WithDatabaseAsync(d => d.CookedMeals.CountAsync(c => c.RecipeId == _recipe, Token)));
-        }
-        else
-        {
-            // The switch-off stored first: the save must have seen the switch off and refused.
-            Assert.Equal(RecipeOutcome.NotFound, outcome);
-        }
+        Assert.True(lockedOut);
+        // The save held the write lock, so the switch-off could not store in between: the save read the switch
+        // as on and stored both rows.
+        Assert.Equal(RecipeOutcome.Ok, outcome);
+        Assert.Equal(2, await _app.WithDatabaseAsync(d => d.CookedMeals.CountAsync(c => c.RecipeId == _recipe, Token)));
 
-        // The switch-off now runs for real, after the save: it deletes what the save stored.
-        await _app.WithDatabaseAsync(after =>
-        {
-            TurnOff(after);
-            return Task.FromResult(0);
-        });
+        // The switch-off now runs for real through the API, after the save: it deletes what the save stored.
+        var response = await _robin.PutRulesAsync(new FoodRulesSave(null, Allergens.None, [], [], RememberWhatIAte: false));
+        Assert.Equal(HttpStatusCode.OK, response.StatusCode);
         Assert.Empty(await _app.WithDatabaseAsync(verify => verify.CookedMeals.Where(row => row.UserId == _robinId).ToListAsync(Token)));
     }
 }
