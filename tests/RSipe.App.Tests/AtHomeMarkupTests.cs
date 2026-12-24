@@ -4,7 +4,7 @@ namespace RSipe.App.Tests;
 
 /// <summary>
 /// The markup of the At home feature (R1, R11, R12, R25): the card on the week plan, the button on the shopping
-/// list, the gate of the page, the ready-to-eat heading and the covered section. The client has no component
+/// list, the gate of the page, the ready-to-eat heading and the at-home section. The client has no component
 /// tests, so the markup is read as text.
 /// </summary>
 public sealed class AtHomeMarkupTests
@@ -25,7 +25,7 @@ public sealed class AtHomeMarkupTests
     }
 
     [Fact]
-    public void ShoppingPage_HasTheButtonTheGateAndTheCoveredSection()
+    public void ShoppingPage_HasTheButtonTheGateAndTheAtHomeSection()
     {
         var page = Read("Pages/ShoppingPage.razor");
 
@@ -33,7 +33,7 @@ public sealed class AtHomeMarkupTests
         // No lines before the At home list is read or failed.
         Assert.Contains("_rulesSettled && _atHomeSettled", page, StringComparison.Ordinal);
         Assert.Contains("_result.AtHome.Count > 0", page, StringComparison.Ordinal);
-        Assert.Contains("shopping-covered-title", page, StringComparison.Ordinal);
+        Assert.Contains("shopping-at-home-title", page, StringComparison.Ordinal);
         // The sum takes the list off.
         Assert.Contains("RecipeText.Language, _atHome?.Items)", page, StringComparison.Ordinal);
     }
@@ -47,6 +47,18 @@ public sealed class AtHomeMarkupTests
         Assert.Contains("ReadyHeading", page, StringComparison.Ordinal);
         Assert.Contains("<AtHomeSheet", page, StringComparison.Ordinal);
         Assert.Contains("<OfflineGate OnBack=\"OnBackAsync\">", page, StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public void AtHomePage_FollowsTheAccountAndClosesTheSheetOnSignOut()
+    {
+        var page = Read("Pages/AtHomePage.razor");
+
+        // A session that ends while the page is open re-renders it to the sign-in notice.
+        Assert.Contains("Account.Changed += OnAccountChanged", page, StringComparison.Ordinal);
+        Assert.Contains("Account.Changed -= OnAccountChanged", page, StringComparison.Ordinal);
+        // The open sheet closes through the browser, not by leaving the markup without a close.
+        Assert.Contains("BrowserDialog.Close(AtHomeSheet.SheetId)", page, StringComparison.Ordinal);
     }
 
     [Fact]
@@ -77,6 +89,9 @@ public sealed class AtHomeMarkupTests
         var save = sheet.IndexOf("<SaveButton", StringComparison.Ordinal);
         Assert.True(close > 0 && save > close, "The Close button stands before Save.");
         Assert.Contains("sheet-form no-pull-refresh", sheet, StringComparison.Ordinal);
+        // The Close button closes through the browser, so the focus returns to what opened the sheet.
+        Assert.Contains("@onclick=\"Close\"", sheet, StringComparison.Ordinal);
+        Assert.Contains("BrowserDialog.Close(SheetId)", sheet, StringComparison.Ordinal);
         // A pick and a removed pick are said in a status region.
         Assert.Contains("visually-hidden\" role=\"status\">@_said", sheet, StringComparison.Ordinal);
     }
@@ -89,7 +104,11 @@ public sealed class AtHomeMarkupTests
         Assert.Contains("item.InFreezer, item.Count)", page, StringComparison.Ordinal);
         Assert.Contains("false, item.Count)", page, StringComparison.Ordinal);
         Assert.Contains("_title.FocusAsync()", page, StringComparison.Ordinal);
-        Assert.Contains("_readyHeading.FocusAsync()", page, StringComparison.Ordinal);
+        // Each row keeps its cross and its −, so the focus can move to the next row's button.
+        Assert.Contains("@ref=\"_crossButtons[item.Id]\"", page, StringComparison.Ordinal);
+        Assert.Contains("@ref=\"_fewerButtons[item.Id]\"", page, StringComparison.Ordinal);
+        Assert.Contains("_focusCross = next.Id", page, StringComparison.Ordinal);
+        Assert.Contains("_focusFewer = next.Id", page, StringComparison.Ordinal);
     }
 
     [Fact]
