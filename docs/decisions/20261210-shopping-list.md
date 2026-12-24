@@ -124,6 +124,8 @@ Source: the features "Shopping list summed across recipes", "Small whole-app fix
 
 **Why:** the list matches what the member sees on opening the recipe. **Undo:** cheap.
 
+**Replaced by** [record 10 of Food rules](20261210-food-rules.md#10-how-much-must-another-members-variation-fix-before-it-opens-by-itself) (2026-12-23, in part): a contributed variation that fits counts too, after the author's.
+
 ## 12. Does the shopping page show what was changed?
 
 **Decision:** yes: the variation and "with swaps" on the recipe's row, and "instead of …" in the recipes behind a tapped line. Share and Copy stay plain (Roel, 2026-12-18, from the autopilot question).

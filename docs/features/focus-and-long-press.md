@@ -40,7 +40,7 @@ A question that deletes or removes puts the focus on its safe button ("Keep it")
 
 ## Focus when a control is replaced
 
-The photo field's empty tile and preview replace each other. After the first pick the focus goes to the input of "Change photo", and after "Remove photo" to the input of the "Add photo" tile ([record 11 of Buttons and focus](../decisions/20261213-buttons-and-focus.md#11-is-the-photo-fields-focus-fixed-too-also-after-a-pick-and-a-remove)). `rsipe.focusIfLost` in `app.js` does it without a scroll, and only when nothing has the focus: a user who typed on in another field while the photo was prepared stays there.
+The photo field's empty tile, preview and busy block replace each other. After a pick the focus goes to the stop button of the wait, and when the wait ends (an answer, an error or the stop button) back to the field's file input; after "Remove photo" to the input of the "Add photo" tile ([record 11 of Buttons and focus](../decisions/20261213-buttons-and-focus.md#11-is-the-photo-fields-focus-fixed-too-also-after-a-pick-and-a-remove)). `rsipe.focusIfLost` in `app.js` does it without a scroll, and only when nothing has the focus: a user who typed on in another field while the photo was prepared stays there.
 
 The buttons of the editor's pages 2 and 3 that go away hand the focus on too: see [Recipe editor](recipe-editor.md#keyboard-focus).
 

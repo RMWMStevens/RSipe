@@ -1,0 +1,108 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype">
+    <value>text/microsoft-resx</value>
+  </resheader>
+  <resheader name="version">
+    <value>2.0</value>
+  </resheader>
+  <resheader name="reader">
+    <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <resheader name="writer">
+    <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <data name="Rate" xml:space="preserve">
+    <value>Beoordelen</value>
+  </data>
+  <data name="Ratings" xml:space="preserve">
+    <value>Beoordelingen</value>
+  </data>
+  <data name="RatingCountOne" xml:space="preserve">
+    <value>1 beoordeling</value>
+  </data>
+  <data name="RatingCountMany" xml:space="preserve">
+    <value>{0} beoordelingen</value>
+  </data>
+  <data name="LineNew" xml:space="preserve">
+    <value>van dit recept. Open de beoordelingen</value>
+  </data>
+  <data name="OpenRatings" xml:space="preserve">
+    <value>Open de beoordelingen</value>
+  </data>
+  <data name="WouldMakeAgain" xml:space="preserve">
+    <value>Opnieuw maken</value>
+  </data>
+  <data name="Taste" xml:space="preserve">
+    <value>Smaak</value>
+  </data>
+  <data name="TimeRight" xml:space="preserve">
+    <value>Tijd klopt</value>
+  </data>
+  <data name="Ease" xml:space="preserve">
+    <value>Gemak</value>
+  </data>
+  <data name="Never" xml:space="preserve">
+    <value>Nooit</value>
+  </data>
+  <data name="Surely" xml:space="preserve">
+    <value>Zeker</value>
+  </data>
+  <data name="Bad" xml:space="preserve">
+    <value>Slecht</value>
+  </data>
+  <data name="Great" xml:space="preserve">
+    <value>Geweldig</value>
+  </data>
+  <data name="WayOff" xml:space="preserve">
+    <value>Ernaast</value>
+  </data>
+  <data name="SpotOn" xml:space="preserve">
+    <value>Precies goed</value>
+  </data>
+  <data name="Hard" xml:space="preserve">
+    <value>Moeilijk</value>
+  </data>
+  <data name="Easy" xml:space="preserve">
+    <value>Makkelijk</value>
+  </data>
+  <data name="StarLabel" xml:space="preserve">
+    <value>{0} van 5</value>
+  </data>
+  <data name="Average" xml:space="preserve">
+    <value>Gemiddeld {0}</value>
+  </data>
+  <data name="GroupsSee" xml:space="preserve">
+    <value>De mensen in je groepen zien je sterren met je naam.</value>
+  </data>
+  <data name="RowNeeded" xml:space="preserve">
+    <value>Kies de sterren van deze rij.</value>
+  </data>
+  <data name="RemoveMine" xml:space="preserve">
+    <value>Mijn beoordeling verwijderen</value>
+  </data>
+  <data name="SaidSaved" xml:space="preserve">
+    <value>Je beoordeling is opgeslagen.</value>
+  </data>
+  <data name="SaidRemoved" xml:space="preserve">
+    <value>Je beoordeling is verwijderd.</value>
+  </data>
+  <data name="NotBack" xml:space="preserve">
+    <value>Je beoordeling is niet teruggezet.</value>
+  </data>
+  <data name="RecipeChanged" xml:space="preserve">
+    <value>Het recept is veranderd. Open het opnieuw en beoordeel het dan.</value>
+  </data>
+  <data name="SaveFailed" xml:space="preserve">
+    <value>De beoordeling is niet opgeslagen. Probeer het opnieuw.</value>
+  </data>
+  <data name="RemoveFailed" xml:space="preserve">
+    <value>De beoordeling is niet verwijderd. Probeer het opnieuw.</value>
+  </data>
+  <data name="Gone" xml:space="preserve">
+    <value>Dit recept is weg.</value>
+  </data>
+  <data name="Clear" xml:space="preserve">
+    <value>Wissen</value>
+  </data>
+</root>

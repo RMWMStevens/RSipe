@@ -150,6 +150,7 @@ public sealed class UiTextTests
         HashSet<string> status =
         [
             "Importing", "ImportReading", "JobReadingOne", "JobReadingMany", "JobReadingText", "Loading", "LoadingRecipe", "LoadingRecipes", "Searching", "LoadingWeek", "LoadingOffers", "ScanPreparing", "ProductLoading", "UpdateBarUpdating",
+            "PhotoPreparing", "PhotoSending",
         ];
         var client = Path.Combine(Repository.Root(), "src", "RSipe.Client");
         var files = Directory.EnumerateFiles(client, "*.resx", SearchOption.AllDirectories).ToList();
@@ -370,7 +371,7 @@ public sealed class UiTextTests
     [Fact]
     public void Controls_DoNotSetDisabledFromTheBusyFlagAlone()
     {
-        var busyFlags = new[] { "_busy", "Busy", "_saving", "_deleting", "_searching", "_preparing", "Disabled", "Api.IsUnreachable", "_meals is null" };
+        var busyFlags = new[] { "_busy", "Busy", "_saving", "_deleting", "_searching", "_preparing", "Disabled", "Api.IsUnreachable", "_meals is null", "PhotoBusy" };
         var client = Path.Combine(Repository.Root(), "src", "RSipe.Client");
         var offenders = new List<string>();
         foreach (var file in Directory.EnumerateFiles(client, "*.razor", SearchOption.AllDirectories))

@@ -244,6 +244,8 @@ Source: project notes and the features "Small whole-app fixes", "Seen nearby: CI
 
 **Replaces** [record 17](#17-may-the-download-budget-go-up-for-new-recipes-offline).
 
+**Replaced by** [record 21](#21-may-the-download-budget-go-up-for-the-offers-page) (2026-12-24): 3200 KiB.
+
 ## 20. Is .NET's time zone data dropped from the client?
 
 **Decision:** yes, and the browser names the local day (Roel, 2026-12-22, from the autopilot question).
@@ -255,3 +257,16 @@ Source: project notes and the features "Small whole-app fixes", "Seen nearby: CI
 **Why:** [record 2](#2-how-big-may-the-first-download-be) turned this down because local time would show UTC; asking the browser solves that. **Undo:** one setting.
 
 **Replaces** [record 2](#2-how-big-may-the-first-download-be), in part.
+
+## 21. May the download budget go up for the offers page?
+
+**Decision:** yes, to 3200 KiB (Claude's pick on 2026-12-24 under Roel's rule of 2026-12-22 not to ask about the size budget). A local publish of the offers page on `main` gave 3158.0 KiB; CI measured 3146.6 KiB on `main` alone and counts about 5 KiB more than a local publish.
+
+**Alternatives**
+- **3200 KiB (chosen):** about 37 KiB of room over CI, so the next changes don't fail at once.
+- 3175 KiB: about 12 KiB of room, a stricter check.
+- Cut size first: the gain is not known.
+
+**Why:** the growth is a feature Roel asked for. The budget still fails the build on growth. **Undo:** one number, its test and the docs.
+
+**Replaces** [record 19](#19-may-the-download-budget-go-up-for-offline-edits).

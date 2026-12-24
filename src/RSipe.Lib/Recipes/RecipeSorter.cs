@@ -10,7 +10,7 @@ public static class RecipeSorter
 {
     /// <summary>
     /// Returns <paramref name="recipes"/> in the order of <paramref name="sort"/>. Recipes without the value
-    /// the order is about (no ready-in time, no view, not opened in the last 12 months) come last, and ties
+    /// the order is about (no ready-in time, no view, no rating, not opened in the last 12 months) come last, and ties
     /// are newest first. With search <paramref name="words"/>, the recipes whose name holds every word come
     /// first, and the order applies inside each group, as the server groups a search.
     /// </summary>
@@ -27,8 +27,12 @@ public static class RecipeSorter
             RecipeSortBy.NameDescending => grouped.ThenByDescending(recipe => TextNormalizer.Normalize(recipe.Name), StringComparer.Ordinal),
             RecipeSortBy.TimeAscending => grouped.ThenBy(recipe => recipe.ReadyInMinutes is null).ThenBy(recipe => recipe.ReadyInMinutes),
             RecipeSortBy.TimeDescending => grouped.ThenBy(recipe => recipe.ReadyInMinutes is null).ThenByDescending(recipe => recipe.ReadyInMinutes),
-            // Ratings and "last had" can become further keys here, between the dislikes and "newest".
-            RecipeSortBy.Suggested => grouped.ThenBy(recipe => recipe.Dislikes),
+            // The best rated key sits between the dislikes and "newest"; a recipe without a rating counts as 3 stars.
+            RecipeSortBy.Suggested => grouped.ThenBy(recipe => recipe.Dislikes).ThenByDescending(recipe => recipe.RatingAverage ?? 3.0),
+            RecipeSortBy.BestRated => grouped
+                .ThenBy(recipe => recipe.RatingAverage is null)
+                .ThenByDescending(recipe => recipe.RatingAverage)
+                .ThenByDescending(recipe => recipe.RatingCount),
             _ => grouped,
         };
 

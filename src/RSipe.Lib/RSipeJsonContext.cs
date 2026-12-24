@@ -39,6 +39,8 @@ namespace RSipe.Lib;
 [JsonSerializable(typeof(MyVariation[]))]
 [JsonSerializable(typeof(PersonalNote[]))]
 [JsonSerializable(typeof(PersonalNoteSave), GenerationMode = JsonSourceGenerationMode.Default)]
+[JsonSerializable(typeof(RecipeRatingsView))]
+[JsonSerializable(typeof(RecipeRatingSave), GenerationMode = JsonSourceGenerationMode.Default)]
 [JsonSerializable(typeof(TranslationCorrectionPage))]
 [JsonSerializable(typeof(TranslationCorrectionSave), GenerationMode = JsonSourceGenerationMode.Default)]
 [JsonSerializable(typeof(IngredientName[]))]

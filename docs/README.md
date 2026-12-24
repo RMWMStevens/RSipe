@@ -28,6 +28,7 @@ RSipe has a landing page at `/`, the recipe API and the app at `/app`. The app l
 | [Copy a recipe](features/copy-a-recipe.md) | "Make my own version" of another's recipe, and its "Based on" line | Copy a recipe R1 to R15 |
 | [Recipe history](features/recipe-history.md) | Older versions of a recipe: read one and put it back | Recipe version history R1 to R20 |
 | [Personal notes](features/personal-notes.md) | A note on a recipe, for the writer or their groups: page, cooking mode, paper, offline | Personal notes R1 to R20 |
+| [Ratings](features/ratings.md) | Four rows of stars per member and recipe, the average on the page and the cards, "Best rated" | Ratings R1 to R9 |
 | [Diet and allergen icons](features/diet-and-allergen-icons.md) | The diet and allergen row under the tiles | Diet and allergen icons R1 to R12 |
 | [Swaps](features/swaps.md), [admin ingredients](features/admin-ingredients.md) | Catalogue swaps, Make it, Fits with swaps; admin ingredient page | Swaps R1 to R16, Admin ingredients R1 to R15 |
 | [Nutrition](features/nutrition.md) | One portion's nutrition, under the label row | Nutrition R1 to R12 |
@@ -38,7 +39,7 @@ RSipe has a landing page at `/`, the recipe API and the app at `/app`. The app l
 | [Groups](features/groups.md), [food rules](features/group-food-rules.md), [notices](features/group-invitation-notices.md) | Pages, lists, rules | Groups R1 to R16, group privacy R1 to R13, group invitations R1 to R13 |
 | [Who's eating](features/whos-eating.md) | The pick the checks follow, and "Suggested" | Who's eating R1 to R10 |
 | [Join requests](features/join-requests.md) | The form on the landing page, the admin's answer, the push and the list mail | Join requests R1 to R26 |
-| [Login mail](features/mail.md) | The code and invite mails, the sender's one retry | Login R1 to R18 |
+| [Login mail](features/mail.md) | The code and invite mails, the sender trying the addresses in turn and one retry | Login R1 to R18 |
 | [Step timers](features/step-timers.md) | Timers, the bar, chime, screen on, background | Step timers R1 to R11 |
 | [Prep ahead](features/prep-ahead.md) | The "All steps" and "Prep ahead" tabs, and how steps are picked | Prep-ahead view R1 to R11 |
 | [Cooking mode](features/cooking-mode.md), [gestures](features/cooking-mode-gestures.md) | "Start": ingredients to tick off, a step per screen, swipe, Back | Cooking mode R1 to R15, full-screen change R1 to R5, Browser toolbars R4 |
@@ -61,7 +62,7 @@ RSipe has a landing page at `/`, the recipe API and the app at `/app`. The app l
 | [Find recipes](features/find.md) | The Find page: recipes outside the groups, Cook filter and sort | My recipes and Find recipes R1 to R9 |
 | [Offers](features/offers.md) | The offers page: the store pick, cards with the euros off, a recipe's offer block | Supermarket offers R1 to R18, R21, R22 |
 | [Offline recipes](features/offline-recipes.md), [drafts](features/offline-drafts.md) | Device copies, offline reading and writing | Offline recipes R10 to R18, offline use R4 to R12 |
-| [Pins and views](features/pins-and-views.md), [added](features/added-recipes.md) | Sort orders, pins, views; Add to my recipes | Sorting and pins R1 to R12 |
+| [Pins and views](features/pins-and-views.md), [sorting](features/sorting.md), [added](features/added-recipes.md) | Sort orders, pins, views; Add to my recipes | Sorting and pins R1 to R12 |
 | [Languages](features/languages.md) | Dutch and English text and formats, how each part picks one | R2, R3, R7, and the settings page's R4 to R7 |
 | [Translations](features/translations.md), [details](features/translations-details.md), [corrections](features/translation-corrections.md) | Machine translation, Dutch and English; a member's corrections | Translations R1 to R13, corrections R14 to R30 |
 | [Theme](features/theme.md), [looks and palettes](features/palettes.md), [focus and long press](features/focus-and-long-press.md), [Save button](features/save-button.md) | Looks, theme pick; focus, long press; Saved state | The install page's R10, light mode's R1 to R10, Browser toolbars R1 to R3 |

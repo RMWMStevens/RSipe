@@ -76,8 +76,7 @@ test('rsipe.focus puts the focus on the first match that shows, and ignores a mi
     assert.deepEqual(focused, ['title', 'tab', 'only']);
 });
 
-// The editor's photo field uses rsipe.focusIfLost after its empty tile and preview replace each other
-// (Components/PhotoField.razor).
+// The editor's photo field uses rsipe.focusIfLost when its empty tile, preview and busy block replace each other
 test('rsipe.focusIfLost moves the focus without a scroll, and only when nothing has it', () => {
     const focused = [];
     const input = { focus: options => focused.push(options) };

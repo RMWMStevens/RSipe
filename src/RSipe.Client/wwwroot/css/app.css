@@ -474,6 +474,7 @@ button,
 .set-switch,
 .day-choice,
 .sort-button,
+.star-pick,
 .tab {
     --press-control: 1;
     -webkit-user-select: none;

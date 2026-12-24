@@ -51,20 +51,20 @@ The loaded head and facts replace the known parts as new elements. They carry `n
 
 Measured on the published build in Edge with the recipe call held (2026-12-15), at 390 px and 1280 px: for a recipe without a description the tiles stayed in place (±1 px) and the head's lowest opacity was 1 with the answer after 300 ms; the photo place kept its height (269 px and 480 px); the layout shift entries were 0.0000.
 
-The list text carries `DishPhotoName`, `DishPhotoWidth` and `DishPhotoHeight` of the recipe's dish photo (`RecipeSummary`, version `v7` of `RecipeListText`), which `RecipeOrchestrator.ListAsync` reads from the photo rows. A recipe with no dish photo has no place, as on the loaded page. For a recipe whose card shows the box photo of a product, the small dish photo may not be in the cache yet, and the place is a plain panel until the full photo arrives.
+The list text carries `DishPhotoName`, `DishPhotoWidth` and `DishPhotoHeight` of the recipe's dish photo (`RecipeSummary`, version `v8` of `RecipeListText`), which `RecipeOrchestrator.ListAsync` reads from the photo rows. A recipe with no dish photo has no place, as on the loaded page. For a recipe whose card shows the box photo of a product, the small dish photo may not be in the cache yet, and the place is a plain panel until the full photo arrives.
 
 ## Recipes kept for the session
 
 `RecipeMemory` holds the last 20 recipes the app got in this session, as `RecipeDetails`, in memory only. It is empty at the start of the app, so it adds no work to a start ([Fast start](../fast-start.md)).
 
 - `RecipeCopies.GetAsync` puts each answer in it, with the generation it read before the call: a call that started before a change cannot put the old recipe back.
-- `RecipeApi` drops a recipe's entry after each change to it (save, publish, delete, restore, pin, unpin, a photo, a variation, a [note](personal-notes.md)), `RecipeCopies.RemoveAsync` when the recipe leaves the device, `GetAsync` when the API says not found or forbidden, and `AccountStore.ForgetAsync` empties it at sign-out.
+- `RecipeApi` drops a recipe's entry after each change to it (save, publish, delete, restore, pin, unpin, a photo, a variation, a [note](personal-notes.md), a [rating](ratings.md)), `RecipeCopies.RemoveAsync` when the recipe leaves the device, `GetAsync` when the API says not found or forbidden, and `AccountStore.ForgetAsync` empties it at sign-out.
 - `RecipePage` (`RecipePage.State.cs`) and `CookingPage` read it in `OnInitialized`, so the first render already has the recipe. Back from cooking mode, and Back from the editor, show the recipe page complete at once.
-- Next to it, `RecipeCopies.CurrentCopyAsync` gives the offline copy ([Offline recipes](offline-recipes.md)) when the fresh list's version, content stamp and [notes stamp](personal-notes.md#how-the-device-keeps-up) match the copy's, so a recipe the app has kept shows at once in a new session.
+- Next to it, `RecipeCopies.CurrentCopyAsync` gives the offline copy ([Offline recipes](offline-recipes.md)) when the fresh list's version, content stamp, [notes stamp](personal-notes.md#how-the-device-keeps-up) and rating average and count match the copy's, so a recipe the app has kept shows at once in a new session.
 
 The recipe call goes out first, before the copy is read (`RecipeCopies.GetAsync`), but not while the API is marked unreachable and there is a copy, nor for a recipe that only the device has.
 
-A page keeps what it shows when the answer has the same version, content stamp, translation, number of replaced-ingredient notes and ["Based on" line](copy-a-recipe.md), or when the call failed (`RecipeCopies.KeepsShown`), so a second draw never flickers; a different answer replaces it. A kept page takes the answer's [personal notes](personal-notes.md) all the same. A translation text that the sweep changes without a new version shows at the next visit, not at this one.
+A page keeps what it shows when the answer has the same version, content stamp, translation, number of replaced-ingredient notes and ["Based on" line](copy-a-recipe.md), or when the call failed (`RecipeCopies.KeepsShown`), so a second draw never flickers; a different answer replaces it. A kept page takes the answer's [personal notes](personal-notes.md) and [ratings](ratings.md) all the same. A translation text that the sweep changes without a new version shows at the next visit, not at this one.
 
 The recipe page loads the timer script as soon as it shows a recipe, so a tap on Start works before the answer.
 
@@ -72,15 +72,19 @@ The recipe page loads the timer script as soon as it shows a recipe, so a tap on
 
 While an import runs, `ImportPage` shows `StirringPan`, the start screen's stirring pan, with the words "Reading the recipe…" in a `role="status"` region that is always in the page. A test compares the pan's markup with `index.html`. Under reduce motion the pan's spoon stands still, as on the start screen.
 
+## The photo pick wait
+
+While the editor makes a picked photo ready (read, decode and shrink, in `js/photo.js`), the field shows a grey block in the photo's place: `.loading-shape`, with its fill and sweep, plus `.photo-busy`, 16:9 like the preview, the words "Getting the photo ready…" and a round stop button named "Stop". The words reach a screen reader from a `role="status"` region that is in the page before the pick; the visible words in the block are `aria-hidden`, so they are not read twice. Under reduce motion the sweep is off, as for every shape. What holds the buttons, what happens to a late answer and the "Sending the photo…" line are in [Photos](photos.md#while-a-picked-photo-is-made-ready).
+
 ## Checks
 
-`LoadingTests`, `UiTextTests`, `MotionCssTests`, `RecipeMemoryTests`, `RecipeApiMemoryTests`, `RecipeCopiesTests` and `SessionEndTests` run these rules. The Edge check of 2026-12-15 (Development sign-in, the recipe call held for 2 s) showed, at 390 px and 1280 px: title, tiles and Edit at 100 ms, shapes for the rest, no "Loading" text, `aria-busy` and one status text; cooking mode, Close and Back from the editor complete from memory; a kept copy that matches the list complete at 250 ms; no frame of a recipe page without title or shapes.
+`LoadingTests`, `UiTextTests`, `MotionCssTests`, `RecipeMemoryTests`, `RecipeApiMemoryTests`, `RecipeCopiesTests`, `SessionEndTests`, `PhotoFieldMarkupTests`, `EditorPhotoBusyMarkupTests` and `PhotoSlotTests` run these rules. The Edge check of 2026-12-15 (Development sign-in, the recipe call held for 2 s) showed, at 390 px and 1280 px: title, tiles and Edit at 100 ms, shapes for the rest, no "Loading" text, `aria-busy` and one status text; cooking mode, Close and Back from the editor complete from memory; a kept copy that matches the list complete at 250 ms; no frame of a recipe page without title or shapes.
 
 ## Files
 
-- `src/RSipe.Client/Components/Loading.razor`, `LoadingShape.cs`, `LoadState.razor`, `RecipeLoading.razor`, `RecipeTitle.razor`, `RecipeTiles.razor`, `RecipePhoto.razor`, `StirringPan.razor`
+- `src/RSipe.Client/Components/Loading.razor`, `LoadingShape.cs`, `LoadState.razor`, `RecipeLoading.razor`, `RecipeTitle.razor`, `RecipeTiles.razor`, `RecipePhoto.razor`, `StirringPan.razor`, `PhotoField.razor` (the pick wait)
 - `src/RSipe.Client/Pages/RecipePage.razor`, `RecipePage.State.cs` (the load), `CookingPage.razor`, `CookingPage.Loading.cs` (the load), `ImportPage.razor`, `RecipeList.razor`, `FindPage.razor`
 - `src/RSipe.Client/Services/RecipeMemory.cs`, `RecipeCopies.cs`, `RecipeApi.cs`, `AccountStore.cs`
-- `src/RSipe.Client/wwwroot/css/page-top-and-buttons.css` (the loading look, `.recipe-photo-frame`, `.import-wait`)
+- `src/RSipe.Client/wwwroot/css/page-top-and-buttons.css` (the loading look, `.recipe-photo-frame`, `.import-wait`), `share-dialog-and-recipe-list.css` (`.photo-busy`), `editor-fields-and-notices.css` (`.photo-line`)
 - `src/RSipe.Lib/Recipes/RecipeSummary.cs`, `RecipeListText.cs`, `src/RSipe.App/Recipes/RecipeOrchestrator.List.cs` (`ListAsync`)
 - `tests/RSipe.App.Tests/LoadingTests.cs`, `RecipeMemoryTests.cs`, `RecipeApiMemoryTests.cs`, `RecipeCopiesTests.cs`, `MotionCssTests.cs`, `SessionEndTests.cs`

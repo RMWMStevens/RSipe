@@ -18,8 +18,20 @@ public partial class RecipePage
     // The notes on the recipe shown. Apart from _source: newer notes must not replace that object, because the page knows that
     // the original is on screen by _source and _recipe being the same one (RecipeText.LangOf, RecipeEditor.StartCopy).
     private IReadOnlyList<PersonalNote>? _notes;
-    // _source with those notes, for what builds a list entry from the recipe: the entry holds their stamp.
-    private RecipeDetails? SourceWithNotes => _source is null ? null : _source with { Notes = _notes };
+    // _source with those notes and ratings, for what builds a list entry from the recipe: the entry holds their stamp,
+    // and the average and count of the ratings.
+    private RecipeDetails? SourceWithNotesAndRatings => _source is null ? null : _source with { Notes = _notes, Ratings = _ratings };
+    // The ratings on the recipe shown. Apart from _source, like the notes: a newer rating must not replace that object.
+    private RecipeRatingsView? _ratings;
+
+    // The contributed variation the page shows, when one is picked.
+    private ContributedVariation? ShownContributed =>
+        _variation < 0 ? _source?.ContributedVariations.FirstOrDefault(contributed => contributed.Number == _variation) : null;
+
+    // The picked variation as a rating keeps it: a contributed one by its id, an author's one by its name; both null for the original.
+    private int? RatingContributedVariationId => ShownContributed?.Id;
+
+    private string? RatingAuthorVariationName => _variation >= 1 && _source is { } recipe && _variation <= recipe.Variations.Count ? recipe.Variations[_variation - 1].Name : null;
     private AppliedRecipe? _applied;
     private CookingSteps? _steps;
     private PrepAhead? _prepAhead;
@@ -96,6 +108,9 @@ public partial class RecipePage
     // The last notes the server took from this page: a load that ran meanwhile does not undo them.
     private (int Id, IReadOnlyList<PersonalNote> Notes)? _savedNotes;
 
+    // The last ratings the server took from this page: a load that ran meanwhile does not undo them.
+    private (int Id, RecipeRatingsView? Ratings)? _savedRatings;
+
     [Parameter]
     public int Id { get; set; }
 
@@ -122,6 +137,12 @@ public partial class RecipePage
     private string? TextLang => RecipeText.LangOf(_source, _recipe);
 
     private string? VariationLang => RecipeText.VariationLang(_source, _recipe, _variation);
+
+    // The "Shown as" line under the picker. A contributed variation credits its maker, as plain text in the second
+    // placeholder, so the name keeps its own language span; an author's variation keeps the plain line.
+    private string ShownAsSentence => ShownContributed is { } contributed
+        ? Food["ShownAsBy", NameInSentence.Mark, RecipeText.Author(Text, contributed.CreatorName)]
+        : Food["ShownAs", NameInSentence.Mark];
 
     // A recipe opened earlier in this session shows complete in the first render; the server is asked after it (LoadAsync).
     // The memory is empty when the app starts on this page, so a start shows nothing from it (docs/fast-start.md).
@@ -309,6 +330,7 @@ public partial class RecipePage
         }
         _source = source;
         _notes = source?.Notes;
+        _ratings = source?.Ratings;
         _recipe = source is null ? null : Translations.View(source);
         _pinned = _recipe?.IsPinned ?? false;
         _pinFailed = false;
@@ -342,6 +364,7 @@ public partial class RecipePage
         var addTaps = _addTaps;
         var pinTaps = _pinTaps;
         var savedNotes = _savedNotes;
+        var savedRatings = _savedRatings;
         // The page does not wait for the rules: the marks come when they arrive (OnFoodRulesChanged).
         LoadFoodRules();
 
@@ -381,8 +404,9 @@ public partial class RecipePage
             {
                 _added = answer.IsAdded;
                 _pinned = answer.IsPinned;
-                // The same for the notes: a groupmate's note may be newer than the kept recipe.
+                // The same for the notes and the ratings: a groupmate's may be newer than the kept recipe.
                 _notes = answer.Notes;
+                _ratings = answer.Ratings;
             }
         }
         else
@@ -394,6 +418,11 @@ public partial class RecipePage
         if (_savedNotes != savedNotes && _savedNotes is (var savedId, var notes) && savedId == id)
         {
             NotesChanged(savedId, notes);
+        }
+
+        if (_savedRatings != savedRatings && _savedRatings is (var ratedId, var ratings) && ratedId == id)
+        {
+            RatingsChanged(ratedId, ratings);
         }
 
         // A tap on the add row or the pin started or ended since this load began, or one is still running: the server may have read the

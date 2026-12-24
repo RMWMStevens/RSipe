@@ -6,7 +6,7 @@
 
 @if (Kept is { Problem: DeviceProblem.Changed } changed)
 {
-    <ConflictChoice Id="changed.Id" OnPicked="OnPicked" />
+    <ConflictChoice Id="changed.Id" PhotoBusy="PhotoBusy" OnPicked="OnPicked" />
 }
 else if (IsStale)
 {
@@ -37,7 +37,7 @@ else if (OtherErrors.Count == 0 && Kept?.Problem != DeviceProblem.Changed && Rec
         <p>@PhotoMessage</p>
         @if (CanRetryPhoto)
         {
-            <button type="button" class="button button-outline retry" data-focus-next="h1, .retry" @onclick="OnRetryPhoto">@Text["TryAgain"]</button>
+            <button type="button" class="button button-outline retry" data-focus-next="h1, .retry" aria-disabled="@(PhotoBusy ? "true" : null)" @onclick="OnRetryPhoto">@Text["TryAgain"]</button>
         }
     </div>
 }
@@ -78,6 +78,10 @@ else if (OtherErrors.Count == 0 && Kept?.Problem != DeviceProblem.Changed && Rec
     /// <summary>True while a save is on its way.</summary>
     [Parameter]
     public bool Busy { get; set; }
+
+    /// <summary>True while a picked photo is being made ready: no send starts then.</summary>
+    [Parameter]
+    public bool PhotoBusy { get; set; }
 
     /// <summary>The message about a photo that was not sent after the recipe saved.</summary>
     [Parameter]

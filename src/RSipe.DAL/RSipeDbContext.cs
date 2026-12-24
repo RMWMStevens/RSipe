@@ -49,6 +49,8 @@ public sealed class RSipeDbContext(DbContextOptions<RSipeDbContext> options) : D
 
     public DbSet<RecipeNote> RecipeNotes => Set<RecipeNote>();
 
+    public DbSet<RecipeRating> RecipeRatings => Set<RecipeRating>();
+
     public DbSet<RecipeRevision> RecipeRevisions => Set<RecipeRevision>();
 
     public DbSet<Group> Groups => Set<Group>();
@@ -318,6 +320,23 @@ public sealed class RSipeDbContext(DbContextOptions<RSipeDbContext> options) : D
             note.HasIndex(n => n.UserId);
             note.HasOne<Recipe>().WithMany().HasForeignKey(n => n.RecipeId).OnDelete(DeleteBehavior.Cascade);
             note.HasOne<User>().WithMany().HasForeignKey(n => n.UserId).OnDelete(DeleteBehavior.Cascade);
+        });
+
+        modelBuilder.Entity<RecipeRating>(rating =>
+        {
+            rating.Property(r => r.AuthorVariationName).HasMaxLength(RecipeRules.VariationNameMax);
+            // One rating per member and recipe. The recipe comes first, so the index also serves a recipe's average.
+            rating.HasIndex(r => new { r.RecipeId, r.UserId }).IsUnique();
+            rating.HasIndex(r => r.UserId);
+            // Every star is 1 to 5, and the optional ones may be empty.
+            rating.ToTable(table => table.HasCheckConstraint(
+                "CK_RecipeRatings_Stars",
+                "\"WouldMakeAgain\" BETWEEN 1 AND 5" +
+                " AND (\"Taste\" IS NULL OR \"Taste\" BETWEEN 1 AND 5)" +
+                " AND (\"TimeRight\" IS NULL OR \"TimeRight\" BETWEEN 1 AND 5)" +
+                " AND (\"Ease\" IS NULL OR \"Ease\" BETWEEN 1 AND 5)"));
+            rating.HasOne<Recipe>().WithMany().HasForeignKey(r => r.RecipeId).OnDelete(DeleteBehavior.Cascade);
+            rating.HasOne<User>().WithMany().HasForeignKey(r => r.UserId).OnDelete(DeleteBehavior.Cascade);
         });
 
         modelBuilder.Entity<RecipeRevision>(revision =>

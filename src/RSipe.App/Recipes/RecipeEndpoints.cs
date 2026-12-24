@@ -37,6 +37,8 @@ public static class RecipeEndpoints
         recipes.MapDelete("{id:int}/add", RemoveAddAsync);
         recipes.MapPut("{id:int}/note", SaveNoteAsync);
         recipes.MapDelete("{id:int}/note", DeleteNoteAsync);
+        recipes.MapPut("{id:int}/rating", SaveRatingAsync);
+        recipes.MapDelete("{id:int}/rating", DeleteRatingAsync);
         recipes.MapGet("{id:int}/history", HistoryAsync);
         recipes.MapGet("{id:int}/history/{revisionId:int}", RevisionAsync);
         recipes.MapPost("{id:int}/history/{revisionId:int}/restore", RestoreAsync);
@@ -209,6 +211,31 @@ public static class RecipeEndpoints
     private static async Task<JsonHttpResult<PersonalNote[]>> DeleteNoteAsync(
         int id, HttpContext context, PersonalNoteOrchestrator notes, CancellationToken cancellationToken) =>
         TypedResults.Json(await notes.DeleteAsync(id, Members.Id(context.User), cancellationToken), RSipeJsonContext.Default.PersonalNoteArray);
+
+    // Both answer the ratings the caller reads on the recipe now. The log never gets the stars, only the rules they break.
+    private static async Task<IResult> SaveRatingAsync(
+        int id, HttpContext context, RecipeRatingOrchestrator ratings, ILoggerFactory loggers, CancellationToken cancellationToken)
+    {
+        var save = await JsonBody.ReadAsync(context.Request, RSipeJsonContext.Default.RecipeRatingSave, cancellationToken);
+        if (save is null)
+        {
+            loggers.CreateLogger(LogCategory).LogWarning("Recipe {RecipeId}: body rejected, it is not a rating in JSON", id);
+            return TypedResults.Problem(statusCode: StatusCodes.Status400BadRequest, title: "The body is not a rating in JSON.");
+        }
+
+        var (outcome, errors, read) = await ratings.SaveAsync(id, save, Members.Id(context.User), cancellationToken);
+        return outcome == RecipeOutcome.Ok
+            ? TypedResults.Json(read, RSipeJsonContext.Default.RecipeRatingsView)
+            : Refuse(outcome, errors, id, "save rating", loggers);
+    }
+
+    // 204 when no rating is left: an answer without a body, which the client reads as Ok with no ratings.
+    private static async Task<IResult> DeleteRatingAsync(
+        int id, HttpContext context, RecipeRatingOrchestrator ratings, CancellationToken cancellationToken)
+    {
+        var read = await ratings.DeleteAsync(id, Members.Id(context.User), cancellationToken);
+        return read is null ? TypedResults.NoContent() : TypedResults.Json(read, RSipeJsonContext.Default.RecipeRatingsView);
+    }
 
     private static async Task<JsonHttpResult<IngredientName[]>> ListIngredientsAsync(
         HttpContext context, RecipeOrchestrator recipes, CancellationToken cancellationToken) =>

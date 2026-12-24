@@ -1,6 +1,6 @@
 # Food rules
 
-Source: the features "Food rules per user", "Bug list 2026-12-13" and "Who's eating", 2026-12-10 to 2026-12-15. Only Roel's decisions are here.
+Source: the features "Food rules per user", "Bug list 2026-12-13" and "Who's eating", 2026-12-10 to 2026-12-15, and "Variations applied by diet" (records 10 to 12), 2026-12-23. Only Roel's decisions are here.
 
 ## 1. What does a diet setting do in food rules?
 
@@ -106,3 +106,36 @@ Source: the features "Food rules per user", "Bug list 2026-12-13" and "Who's eat
 - Only my own dislikes: nothing of others is shared.
 
 **Why:** the cook knows who does not like what. Sharing follows the same switch as avoid rules. **Undo:** easy in code, but what was shown has been seen.
+
+## 10. How much must another member's variation fix before it opens by itself?
+
+**Decision:** the same as the author's: its code matches your rules and it leaves fewer avoided ingredients than the original (Roel, 2026-12-23, from the autopilot question).
+
+**Alternatives**
+- **Same as the author's (chosen):** one rule for all, but a partly fitting one can open; what is left stays marked or is swapped.
+- Only a full fit, nothing avoided left: safer for allergies, but a partly fitting one stays closed, and one who avoids gluten and milk rarely gets one.
+
+**Why:** one rule, and the marks stay on what is left. **Undo:** easy, client only.
+
+**Replaces** [record 5 of Variations](20261209-variations.md#5-what-do-contributed-variations-build-now), [record 2 of Swaps](20261215-swaps.md#2-how-do-automatic-swaps-meet-variations) and [record 11 of Shopping list](20261210-shopping-list.md#11-what-does-the-list-use-for-a-recipe-added-from-the-week-plan-which-has-no-variation), in part.
+
+## 11. Which one opens when you added one yourself?
+
+**Decision:** yours, before better rated ones of others; the author's still goes before both (Roel, 2026-12-23, from the autopilot question).
+
+**Alternatives**
+- **Mine first (chosen):** you made it because you cook it that way; one extra rule.
+- Always the best rated: the same for everyone, but you pick your own by hand at each visit.
+
+**Why:** you cook it that way. **Undo:** easy, client only.
+
+## 12. Do the list's mark and filter count a fitting variation?
+
+**Decision:** not in this build: a row of its own in the plan (Roel, 2026-12-23, from the autopilot question).
+
+**Alternatives**
+- **Later (chosen):** this build stays small; until then the list warns too often, never too little.
+- In this build: the server reads the variations of each recipe that breaks a rule on every list call; effect on speed not measured.
+- Leave it as it is: the list keeps judging the recipe as written.
+
+**Why:** a small build first. **Undo:** not applicable.

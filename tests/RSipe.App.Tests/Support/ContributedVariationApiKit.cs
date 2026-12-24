@@ -61,6 +61,11 @@ internal static class ContributedVariationApiKit
     public static Task<HttpResponseMessage> SaveAsync(HttpClient client, int recipeId, int variationId, ContributedVariationSave save) =>
         client.PutAsync(RecipePaths.Variation(recipeId, variationId), JsonContent.Create(save, RSipeJsonContext.Default.ContributedVariationSave), Token);
 
+    public static Task<HttpResponseMessage> RateAsync(HttpClient client, int recipeId, int wouldMakeAgain, int? contributedVariationId = null, string? authorVariationName = null) =>
+        client.PutAsync(RecipePaths.Rating(recipeId), JsonContent.Create(
+            new RecipeRatingSave(wouldMakeAgain, ContributedVariationId: contributedVariationId, AuthorVariationName: authorVariationName),
+            RSipeJsonContext.Default.RecipeRatingSave), Token);
+
     public static async Task<ContributedVariation> AddedAsync(HttpClient client, int recipeId, ContributedVariationSave save)
     {
         var response = await AddAsync(client, recipeId, save);
