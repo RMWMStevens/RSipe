@@ -3,7 +3,8 @@ namespace RSipe.App.Tests.Support;
 /// <summary>
 /// A clock that stands still until a test moves it. A timer made on it (a <see cref="Task.Delay"/> with this clock)
 /// fires when a move passes its due time, so a test drives the waits of the code under test. One-shot timers only,
-/// which is what <see cref="Task.Delay"/> uses.
+/// which is what <see cref="Task.Delay"/> uses. It also gives the elapsed time (<see cref="GetTimestamp"/>), so the
+/// code under test measures on this clock too.
 /// </summary>
 public sealed class TestClock : TimeProvider
 {
@@ -16,6 +17,11 @@ public sealed class TestClock : TimeProvider
         lock (_lock)
             return _now;
     }
+
+    // Ticks as the timestamp unit, so GetElapsedTime gives the moved time exactly.
+    public override long TimestampFrequency => TimeSpan.TicksPerSecond;
+
+    public override long GetTimestamp() => GetUtcNow().Ticks;
 
     /// <summary>The timers waiting to fire. A test waits for one before it moves the clock, so a wait is never missed.</summary>
     public int PendingTimers
