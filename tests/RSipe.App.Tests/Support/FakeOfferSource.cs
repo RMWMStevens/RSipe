@@ -28,4 +28,13 @@ public sealed class FakeOfferSource : IOfferSource
     /// <summary>A row of the chain, with a lower price and dates around the test clock (2026-12-08).</summary>
     public static OfferProductRow Row(string chainKey, string name, string productId = "p1", decimal price = 1.50m, decimal normal = 2.50m) =>
         new(productId, chainKey, name, null, price, normal, null, null, null, null, "250 g", "groente-fruit", new DateOnly(2026, 12, 7), new DateOnly(2026, 12, 14));
+
+    /// <summary>Answers every chain with one row of its own, so a full run succeeds for all of them.</summary>
+    public void AnswerAllChains()
+    {
+        foreach (var chain in StoreChainList.All)
+        {
+            Answers[(chain.Key, 1)] = Page(Row(chain.Key, "Courgette"));
+        }
+    }
 }
