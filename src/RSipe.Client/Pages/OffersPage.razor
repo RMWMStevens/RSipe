@@ -103,18 +103,23 @@
             </div>
         }
 
-        @* The pick's messages. The region stays in the page while its text changes, so a screen reader reads it. *@
-        <div role="status">
-            @* "Pick a store first." goes first: it answers the last tap, on Find, also after a failed save. *@
-            @if (_picking && _pickFirst)
-            {
-                <p class="note">@Text["PickFirst"]</p>
-            }
-            else if (_picking && _choice?.Failed == true)
-            {
-                <p class="note">@Text["PickFailed"]</p>
-            }
-        </div>
+        @* The pick's messages. The region stays in the page while its text changes, so a screen reader reads it.
+           It renders only after a good load: a signed-out session or a failed load replaces the tiles and their
+           messages with its own notice. *@
+        @if (_outcome == ApiOutcome.Ok)
+        {
+            <div role="status">
+                @* "Pick a store first." goes first: it answers the last tap, on Find, also after a failed save. *@
+                @if (_picking && _pickFirst)
+                {
+                    <p class="note">@Text["PickFirst"]</p>
+                }
+                else if (_picking && _choice?.Failed == true)
+                {
+                    <p class="note">@Text["PickFailed"]</p>
+                }
+            </div>
+        }
     </OfflineGate>
 </div>
 
@@ -194,7 +199,7 @@
         var outcome = await _choice.ToggleAsync(chain);
         if (outcome == ApiOutcome.SignedOut)
         {
-            // The session ended: the notice replaces the tiles, as on the week and food rules pages.
+            // The session ended: the notice replaces the tiles and their messages, as on the week and food rules pages.
             _outcome = ApiOutcome.SignedOut;
             await Account.SessionEndedAsync();
         }
