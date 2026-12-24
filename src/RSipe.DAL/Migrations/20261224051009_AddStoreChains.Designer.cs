@@ -11,8 +11,8 @@ using RSipe.DAL;
 namespace RSipe.DAL.Migrations
 {
     [DbContext(typeof(RSipeDbContext))]
-    [Migration("20261223203718_AddCookedMeals")]
-    partial class AddCookedMeals
+    [Migration("20261224051009_AddStoreChains")]
+    partial class AddStoreChains
     {
         /// <inheritdoc />
         protected override void BuildTargetModel(ModelBuilder modelBuilder)
@@ -164,31 +164,6 @@ namespace RSipe.DAL.Migrations
                     b.HasIndex("ContributionId");
 
                     b.ToTable("ContributedVariationSteps", (string)null);
-                });
-
-            modelBuilder.Entity("RSipe.DAL.Entities.CookedMeal", b =>
-                {
-                    b.Property<int>("Id")
-                        .ValueGeneratedOnAdd()
-                        .HasColumnType("INTEGER");
-
-                    b.Property<DateOnly>("Day")
-                        .HasColumnType("TEXT");
-
-                    b.Property<int>("RecipeId")
-                        .HasColumnType("INTEGER");
-
-                    b.Property<int>("UserId")
-                        .HasColumnType("INTEGER");
-
-                    b.HasKey("Id");
-
-                    b.HasIndex("UserId");
-
-                    b.HasIndex("RecipeId", "UserId", "Day")
-                        .IsUnique();
-
-                    b.ToTable("CookedMeals");
                 });
 
             modelBuilder.Entity("RSipe.DAL.Entities.FoodRule", b =>
@@ -1507,9 +1482,6 @@ namespace RSipe.DAL.Migrations
                     b.Property<int>("MailLanguage")
                         .HasColumnType("INTEGER");
 
-                    b.Property<bool>("RememberWhatIAte")
-                        .HasColumnType("INTEGER");
-
                     b.Property<int>("Role")
                         .HasColumnType("INTEGER");
 
@@ -1517,6 +1489,9 @@ namespace RSipe.DAL.Migrations
                         .HasColumnType("INTEGER");
 
                     b.Property<int>("ShoppingDays")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<int>("StoreChains")
                         .HasColumnType("INTEGER");
 
                     b.HasKey("Id");
@@ -1683,21 +1658,6 @@ namespace RSipe.DAL.Migrations
                     b.HasOne("RSipe.DAL.Entities.Contribution", null)
                         .WithMany("Steps")
                         .HasForeignKey("ContributionId")
-                        .OnDelete(DeleteBehavior.Cascade)
-                        .IsRequired();
-                });
-
-            modelBuilder.Entity("RSipe.DAL.Entities.CookedMeal", b =>
-                {
-                    b.HasOne("RSipe.DAL.Entities.Recipe", null)
-                        .WithMany()
-                        .HasForeignKey("RecipeId")
-                        .OnDelete(DeleteBehavior.Cascade)
-                        .IsRequired();
-
-                    b.HasOne("RSipe.DAL.Entities.User", null)
-                        .WithMany()
-                        .HasForeignKey("UserId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
                 });

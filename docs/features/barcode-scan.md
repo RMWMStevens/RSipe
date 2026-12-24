@@ -84,7 +84,7 @@ The code is in its own places: `src/RSipe.Client/Scanning/`, `js/barcode.js`, `c
 
 ## Files
 
-- `src/RSipe.Lib/Products/` (`Barcode.cs`, `ProductRules.cs`, `ProductPaths.cs`, `ProductDetails.cs`, `IProductSource.cs`, `OpenFoodFactsLinks.cs`), `src/RSipe.Lib/Photos/JpegStrip.cs`
+- `src/RSipe.Lib/Products/` (`Barcode.cs`, `ProductRules.cs`, `ProductPaths.cs`, `ProductDetails.cs`, `IProductSource.cs`, `OpenFoodFactsLinks.cs`), `src/RSipe.Lib/Photos/JpegStrip.cs`, `src/RSipe.Lib/Http/LimitedRead.cs`
 - `src/RSipe.Providers.OpenFoodFacts/`
 - `src/RSipe.App/Products/`, `src/RSipe.App/Photos/PhotoOrchestrator.cs`, `src/RSipe.App/Sharing/SharePageRenderer.cs`, `src/RSipe.App/Security/SecurityHeadersMiddleware.cs`, `src/RSipe.App/Telemetry/SecretPaths.cs`
 - `src/RSipe.DAL/Entities/ProductTime.cs`, `src/RSipe.DAL/Migrations/20261215230135_AddProductBarcodes.cs`

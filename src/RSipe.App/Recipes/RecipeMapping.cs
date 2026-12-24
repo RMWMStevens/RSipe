@@ -48,7 +48,9 @@ internal static class RecipeMapping
             .Select(step => new RecipeVariationStep(step.Text, step.DurationMinutes, step.IsPrep, step.ReplacesStep, step.AfterStep))];
 
     // The recipe as the API sends it. The shared page reads it with a caller that is nobody (id 0).
-    internal static RecipeDetails ToDetails(Recipe recipe, int me, bool admin = false) => new(
+    // contributionRatings holds the average and the count of the ratings of each contributed variation, by its id;
+    // without it they go out oldest first.
+    internal static RecipeDetails ToDetails(Recipe recipe, int me, bool admin = false, IReadOnlyDictionary<int, (double Average, int Count)>? contributionRatings = null) => new(
         recipe.Id,
         recipe.Name,
         recipe.Description,
@@ -81,7 +83,7 @@ internal static class RecipeMapping
                 StepsOf(variation),
                 variation.Code))
             .ToArray(),
-        ContributionMapper.Of(recipe, me, admin),
+        ContributionMapper.Of(recipe, me, admin, contributionRatings),
         PhotoOf(recipe, PhotoKind.Dish),
         recipe.SourceKind == SourceKind.Product ? PhotoOf(recipe, PhotoKind.Box) : null,
         Language: recipe.Language,

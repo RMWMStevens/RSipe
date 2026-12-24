@@ -327,8 +327,8 @@
     flex: none;
 }
 
-/* The line above the cards: whose recipes at the left, the sort button at the right (.sort's margin). It wraps on a
-   very narrow screen. */
+/* The line above the cards: whose recipes at the left, the sort button at the right (.sort's margin), and between
+   them the Offers button while the server has the feature on. It wraps on a very narrow screen. */
 .list-bar {
     display: flex;
     flex-wrap: wrap;

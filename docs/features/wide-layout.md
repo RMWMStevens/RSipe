@@ -1,6 +1,6 @@
 # Wide layout
 
-On a window of at least 840 px wide and 480 px tall (a tablet, an unfolded foldable, a browser on a PC) seven screens use the width: the recipe page puts the ingredients beside the steps, cooking mode puts the ingredients beside the current step, Home and Find show the recipe cards in a grid, and the three admin pages (Ingredients, Swaps, People) put a side column beside a main column. Below that size nothing changes. The decisions are in [Wide layout](../decisions/20261218-wide-layout.md).
+On a window of at least 840 px wide and 480 px tall (a tablet, an unfolded foldable, a browser on a PC) eight screens use the width: the recipe page puts the ingredients beside the steps, cooking mode puts the ingredients beside the current step, Home, Find and the [offers page](offers.md) show the recipe cards in a grid, and the three admin pages (Ingredients, Swaps, People) put a side column beside a main column. Below that size nothing changes. The decisions are in [Wide layout](../decisions/20261218-wide-layout.md).
 
 It is CSS in `css/wide-layout.css`, so it adds nothing to the start, and it follows the window live (resize, rotate, fold, unfold) without a reload. Small pieces of markup carry it: a class on the recipe page's top row, the wrappers around the recipe page's parts (`.recipe-body`, `.recipe-actions`, `.recipe-side`), a side column and two wrappers (`.cook-body`, `.cook-step`) in cooking mode's step screen, and two wrappers on each admin page. One page also needs a script: the admin Ingredients page moves its form out of its row, so it asks the window size ([Admin pages](#admin-pages)).
 
@@ -11,13 +11,13 @@ flowchart TD
     Window["Window size"] --> Wide{"At least 840 px wide<br/>and 480 px tall,<br/>on a screen?"}
     Wide -->|yes| Pages{"Which page?"}
     Wide -->|"no: a phone, a phone turned sideways,<br/>a portrait tablet, paper"| Phone["The phone layout, unchanged"]
-    Pages -->|"recipe page, Home, Find, cooking mode,<br/>admin Ingredients, Swaps, People"| Layout["Wide layout, up to 72rem (1152 px), centred"]
+    Pages -->|"recipe page, Home, Find, offers, cooking mode,<br/>admin Ingredients, Swaps, People"| Layout["Wide layout, up to 72rem (1152 px), centred"]
     Pages -->|"every other page"| Column["The 40rem (640 px) column"]
 ```
 
 The rules sit in `@media screen and (min-width: 840px) and (min-height: 480px)`. `screen` keeps paper as it is ([Printing](printing.md)): `print.css` gives the recipe page's wrappers (`.recipe-body`, `.recipe-actions`, `.recipe-side`) `display: contents`, so the floats work as before. A window under 480 px tall, such as a phone in landscape, keeps the phone layout. A folded foldable gets the phone layout and an unfolded one gets what its size gets.
 
-The pages that change are marked in markup: `.app-main:has(> .recipe-top)` (the recipe page's top row, also while the recipe loads, so the page does not jump when it arrives), `.app-main:has(> .recipes)` (Home and Find; the sign-in form on Home has no `.recipes`, so it keeps its column) and `.app-main:has(> .admin-columns)`, also inside the [offline gate](connection.md#server-only-pages) while it shows its content (an admin page; only the admin's view renders it, so a member or a signed-out visitor keeps the column). They get `max-width: 72rem`. The [timers bar](step-timers.md) lines up with them. The top bar keeps its contents, but on a window wider than 74rem (1184 px without a classic scrollbar) its logo and buttons keep to the same 72rem, one width on every page, with the phone's offsets: the logo at the column's left edge, the last button 8 px past its right edge. Below that width nothing changes. The update, install and "Not connected" banners keep their text and buttons to that width too; their coloured background stays the full width.
+The pages that change are marked in markup: `.app-main:has(> .recipe-top)` (the recipe page's top row, also while the recipe loads, so the page does not jump when it arrives), `.app-main:has(> .recipes)` (Home, Find and the offers page; the sign-in form on Home has no `.recipes`, so it keeps its column) and `.app-main:has(> .admin-columns)`, also inside the [offline gate](connection.md#server-only-pages) while it shows its content (an admin page; only the admin's view renders it, so a member or a signed-out visitor keeps the column). They get `max-width: 72rem`. The [timers bar](step-timers.md) lines up with them. The top bar keeps its contents, but on a window wider than 74rem (1184 px without a classic scrollbar) its logo and buttons keep to the same 72rem, one width on every page, with the phone's offsets: the logo at the column's left edge, the last button 8 px past its right edge. Below that width nothing changes. The update, install and "Not connected" banners keep their text and buttons to that width too; their coloured background stays the full width.
 
 ## Recipe page
 
@@ -53,7 +53,7 @@ block-beta
 - Swipe, the buttons, the timers bar and Full screen work as before; the swipe listener is still on `.cook`. The swipe hint's arrows show for 4 s on a device with touch and can sit over the ingredients column.
 - The amount in cooking mode's ingredient lines keeps 0.5rem from the name also when its text is wider than the 4.5rem minimum (`.cook-lines .amount`, on every size).
 
-## Home and Find
+## Home, Find and offers
 
 The recipe cards are a grid of at least 18rem a card (`repeat(auto-fill, minmax(18rem, 1fr))`, 3 across at 1152 px) with a gap of 0.75rem. The Pinned row, the line of buttons and the top row stay as they are. "Find recipes" is a button of 24rem in the middle under the grid. The loading shapes keep their phone layout.
 

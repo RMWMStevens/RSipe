@@ -6,6 +6,7 @@ using RSipe.DAL;
 using RSipe.DAL.Entities;
 using RSipe.Lib.Accounts;
 using RSipe.Lib.Mail;
+using RSipe.Lib.Offers;
 using RSipe.Lib.Week;
 
 namespace RSipe.App.Login;
@@ -52,6 +53,7 @@ public sealed class AccountOrchestrator(
         user.Diet = null;
         user.DefaultGroupId = null;
         user.ShoppingDays = ShoppingDays.None;
+        user.StoreChains = StoreChains.None;
         user.LeftAt = clock.GetUtcNow().UtcDateTime;
         await database.SaveChangesAsync(cancellationToken);
 

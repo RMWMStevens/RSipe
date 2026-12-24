@@ -14,14 +14,14 @@ namespace RSipe.Client.Components;
 public sealed class MakeItOffer
 {
     private readonly RecipeDetails _recipe;
-    private readonly bool _fromFind;
+    private readonly string? _from;
 
     /// <param name="recipe">The recipe as the API sent it: the labels of its ingredients and its variations decide.</param>
-    /// <param name="fromFind">True when the recipe page was opened from the Find page: the links carry it, so Back there still goes to Find.</param>
-    public MakeItOffer(RecipeDetails recipe, bool fromFind)
+    /// <param name="from">"find" or "offers" when the recipe page was opened from that page: the links carry it, so Back there still goes there.</param>
+    public MakeItOffer(RecipeDetails recipe, string? from)
     {
         _recipe = recipe;
-        _fromFind = fromFind;
+        _from = from;
         Codes = CanMake(recipe) ? [.. MakeVariation.Codes.Where(code => MakeVariation.OfferedToReaders(recipe, code))] : [];
     }
 
@@ -38,7 +38,7 @@ public sealed class MakeItOffer
     public string Address(VariationCode code)
     {
         var make = $"make={code.ToString().ToLowerInvariant()}";
-        var query = RecipeText.WithFromFind("?" + make, _fromFind);
+        var query = RecipeText.WithFrom("?" + make, _from);
         return _recipe.IsMine ? $"recipes/{_recipe.Id}/edit/ingredients{query}" : $"recipes/{_recipe.Id}/variations/new{query}";
     }
 

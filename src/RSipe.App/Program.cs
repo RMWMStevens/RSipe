@@ -7,6 +7,7 @@ using RSipe.App.Hosting;
 using RSipe.App.Import;
 using RSipe.App.Ingredients;
 using RSipe.App.Login;
+using RSipe.App.Offers;
 using RSipe.App.Photos;
 using RSipe.App.Products;
 using RSipe.App.Push;
@@ -75,6 +76,7 @@ builder.Services.AddSingleton<WeekMealSweepService>();
 builder.Services.AddHostedService(services => services.GetRequiredService<WeekMealSweepService>());
 builder.AddRSipeImport();
 builder.AddRSipeProducts();
+builder.AddRSipeOffers(connectionString);
 builder.AddRSipeTranslation();
 builder.AddRSipePush();
 
@@ -108,6 +110,7 @@ app.MapShareEndpoints();
 app.MapPhotoEndpoints();
 app.MapImportEndpoints();
 app.MapProductEndpoints();
+app.MapOffersEndpoints();
 app.MapLoginEndpoints();
 #if DEVELOPMENT_TOOLS
 app.MapDevelopmentSignIn();

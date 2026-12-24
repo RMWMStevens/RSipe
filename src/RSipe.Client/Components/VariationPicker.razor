@@ -62,7 +62,7 @@
             <div class="field-row field-wrap">
                 @if (picked.CanManage)
                 {
-                    <a class="button button-outline" href="recipes/@Recipe.Id/variations/@picked.Id/edit@(RecipeText.WithFromFind("", FromFind))" aria-label="@Text["Named", Text["Edit"], picked.Variation.Name]">@Text["Edit"]</a>
+                    <a class="button button-outline" href="recipes/@Recipe.Id/variations/@picked.Id/edit@(RecipeText.WithFrom("", From))" aria-label="@Text["Named", Text["Edit"], picked.Variation.Name]">@Text["Edit"]</a>
                 }
                 <button type="button" class="button button-danger-outline" @ref="_removeButton" aria-disabled="@(Api.IsUnreachable ? "true" : null)" aria-describedby="@(Api.IsUnreachable ? "variation-offline" : null)" @onclick="AskRemove">@Text["VariationRemove"]</button>
             </div>
@@ -100,9 +100,9 @@
     [Parameter]
     public EventCallback<int> OnPick { get; set; }
 
-    /// <summary>True when the recipe page was opened from the Find page: the links to the variation editor carry it, so Back there still goes to Find.</summary>
+    /// <summary>"find" or "offers" when the recipe page was opened from that page: the links to the variation editor carry it, so Back there still goes there.</summary>
     [Parameter]
-    public bool FromFind { get; set; }
+    public string? From { get; set; }
 
     /// <summary>
     /// Called with the variation's name and its <c>lang</c> after the picked contributed variation was removed, so the page

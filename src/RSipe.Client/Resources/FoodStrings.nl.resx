@@ -159,6 +159,9 @@
   <data name="ShownAs" xml:space="preserve">
     <value>Getoond als {0} voor je voedselregels</value>
   </data>
+  <data name="ShownAsBy" xml:space="preserve">
+    <value>Getoond als {0} (door {1}) voor je voedselregels</value>
+  </data>
   <data name="BreaksRules" xml:space="preserve">
     <value>Past niet bij je voedselregels</value>
   </data>

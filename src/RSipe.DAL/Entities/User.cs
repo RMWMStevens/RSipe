@@ -1,5 +1,6 @@
 using RSipe.Lib.Accounts;
 using RSipe.Lib.Ingredients;
+using RSipe.Lib.Offers;
 using RSipe.Lib.Week;
 
 namespace RSipe.DAL.Entities;
@@ -61,4 +62,7 @@ public sealed class User
 
     /// <summary>The days the member shops, for the trips of their own "Only me" week plan.</summary>
     public ShoppingDays ShoppingDays { get; set; }
+
+    /// <summary>The supermarket chains the member wants the offers of; empty for none picked.</summary>
+    public StoreChains StoreChains { get; set; }
 }
