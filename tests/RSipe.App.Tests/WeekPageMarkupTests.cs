@@ -20,6 +20,22 @@ public sealed class WeekPageMarkupTests
         Assert.True(line < cards, "The offer line must stand above the day cards.");
     }
 
+    // Notes and ready-to-eat items stay out of everything that reads the meals: the shopping button, "For tomorrow" and
+    // the freshness warnings.
+    [Fact]
+    public void DayEntries_ReachTheDayCardsAlone_AndAFailedReadHasALineAndTryAgain()
+    {
+        Assert.Contains("if (_cooked.Any(meal => meal.Day <= lastDay))", Page, StringComparison.Ordinal);
+        Assert.Contains("WeekThaw.ForDay(_meals, _weekRecipes", Page, StringComparison.Ordinal);
+        Assert.Contains("WeekShopping.AddTo(Shopping.Set, _cooked", Page, StringComparison.Ordinal);
+        var start = Page.IndexOf("@if (_entriesFailed)", StringComparison.Ordinal);
+        var block = Page.Substring(start, Page.IndexOf("class=\"day-cards\"", StringComparison.Ordinal) - start);
+        Assert.Contains("Words[\"EntriesFailed\"]", block, StringComparison.Ordinal);
+        Assert.Contains("@onclick=\"ReadEntriesAsync\"", block, StringComparison.Ordinal);
+        // The meals show without the entries: only their own read decides that.
+        Assert.Contains("if (meals.Value is null || days.Value is null)", Page, StringComparison.Ordinal);
+    }
+
     [Fact]
     public void OfferLine_HasTheCreditLink()
     {

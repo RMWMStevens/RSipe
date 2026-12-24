@@ -111,6 +111,23 @@ public sealed class FreezerReminderTests : IAsyncLifetime
     }
 
     [Fact]
+    public async Task NotesAndReadyToEatItems_GiveNoReminder()
+    {
+        await _client.SubscribeAsync();
+        await _app.WithDatabaseAsync(async database =>
+        {
+            database.DayEntries.Add(new DayEntryRow { OwnerId = _mia, Day = Tomorrow, Text = "Takeaway", CreatedAt = DateTime.UtcNow });
+            database.DayEntries.Add(new DayEntryRow { OwnerId = _mia, Day = Tomorrow, Text = "Frozen pizza", Count = 1, CreatedAt = DateTime.UtcNow });
+            return await database.SaveChangesAsync(Token);
+        });
+
+        await MoveToAsync("2026-12-08T19:00:00Z");
+        await RunAsync();
+
+        Assert.Empty(_app.Push.Sent);
+    }
+
+    [Fact]
     public async Task NothingToMove_SendsNothing_AndTheDayIsDone()
     {
         await _client.SubscribeAsync();

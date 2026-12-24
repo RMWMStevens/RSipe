@@ -114,8 +114,8 @@ public sealed class ScreenReaderTests
 
     // The first field of the week form (the picked day), and ids that differ between two week forms.
     [Theory]
-    [InlineData("Components/WeekMealForm.razor", "data-sheet-focus=\"@(day == _day ? \"\" : null)\"")]
-    [InlineData("Components/WeekMealForm.razor", "id=\"@FieldId(\"week-day\")\"")]
+    [InlineData("Components/WeekDayPick.razor", "data-sheet-focus=\"@(day == Day ? \"\" : null)\"")]
+    [InlineData("Components/WeekDayPick.razor", "id=\"week-day@(IdSuffix)\"")]
     public void Form_HoldsItsFocusAndIds(string file, string expected) =>
         Assert.Contains(expected, Source(file), StringComparison.Ordinal);
 
