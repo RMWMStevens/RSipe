@@ -1,6 +1,6 @@
 # Start speed and the start animation
 
-Source: project notes and the features "Small whole-app fixes", "Seen nearby: CI, tools and tests", "Week plan, freezer reminders, add to shopping list", "Admin page for ingredients", "Nutrition per portion on recipes", "Bug list 2026-12-19", "Fix the download size check on main after the photo import merge", "Strip comments from the wwwroot CSS and JS at publish", "Seen nearby 2026-12-21", "Speed review: fewer round trips and faster queries" and "Speed review: smaller download and precompiled server". Dates: 2026-12-07 to 2026-12-22. Only Roel's decisions are here.
+Source: project notes and the features "Small whole-app fixes", "Seen nearby: CI, tools and tests", "Week plan, freezer reminders, add to shopping list", "Admin page for ingredients", "Nutrition per portion on recipes", "Bug list 2026-12-19", "Fix the download size check on main after the photo import merge", "Strip comments from the wwwroot CSS and JS at publish", "Seen nearby 2026-12-21", "Speed review: fewer round trips and faster queries", "Speed review: smaller download and precompiled server" and "PR 2 of Ratings: the Cooked button". Dates: 2026-12-07 to 2026-12-24. Only Roel's decisions are here.
 
 ## 1. What should the start animation do when the system asks for less motion?
 
@@ -244,6 +244,8 @@ Source: project notes and the features "Small whole-app fixes", "Seen nearby: CI
 
 **Replaces** [record 17](#17-may-the-download-budget-go-up-for-new-recipes-offline).
 
+**Replaced by** [record 21](#21-may-the-download-budget-go-up-until-the-size-investigation-has-run) (2026-12-24): 3200 KiB, temporary.
+
 ## 20. Is .NET's time zone data dropped from the client?
 
 **Decision:** yes, and the browser names the local day (Roel, 2026-12-22, from the autopilot question).
@@ -255,3 +257,16 @@ Source: project notes and the features "Small whole-app fixes", "Seen nearby: CI
 **Why:** [record 2](#2-how-big-may-the-first-download-be) turned this down because local time would show UTC; asking the browser solves that. **Undo:** one setting.
 
 **Replaces** [record 2](#2-how-big-may-the-first-download-be), in part.
+
+## 21. May the download budget go up until the size investigation has run?
+
+**Decision:** yes, to 3200 KiB, temporary (Roel, 2026-12-24, from the autopilot change request). CI measured the first download of /app at 3154.9 KiB on PR 24 (run 51513722611), above the budget of 3150 KiB.
+
+**Alternatives**
+- **3200 KiB, temporary (chosen):** no client code is cut; the queued investigation into what to cut from the download decides the final budget.
+- Cut client code now: Roel ruled that out until the investigation has run.
+- Keep 3150 KiB: CI stays red and blocks the Cooked button PR.
+
+**Why:** the growth comes from a feature Roel asked for, and the investigation into cuts is queued but has not run. The budget still fails the build above 3200 KiB. **Undo:** one number, its test and the docs.
+
+**Replaces** [record 19](#19-may-the-download-budget-go-up-for-offline-edits).

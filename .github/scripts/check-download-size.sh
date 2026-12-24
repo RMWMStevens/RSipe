@@ -10,7 +10,9 @@
 
 set -euo pipefail
 
-readonly DEFAULT_BUDGET_KIB=3150
+# Temporary: raised from 3150 on 2026-12-24 (record 21 of docs/decisions/20261207-start-speed.md),
+# until the queued investigation into what to cut from the download has run.
+readonly DEFAULT_BUDGET_KIB=3200
 readonly LARGEST_FILES=10
 # Measured 15 Dec 2026 on a local publish: 332.8 KiB (zxing-wasm 3.1.9).
 readonly SCANNER_LIMIT_KIB=400
