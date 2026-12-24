@@ -66,7 +66,7 @@ namespace RSipe.DAL.Migrations
                         {
                             t.HasCheckConstraint("CK_AtHomeItems_Kind", "(\"IngredientId\" IS NOT NULL AND \"Name\" IS NULL) OR (\"IngredientId\" IS NULL AND \"Name\" IS NOT NULL)");
 
-                            t.HasCheckConstraint("CK_AtHomeItems_Plan", "(\"GroupId\" IS NOT NULL AND \"OwnerId\" IS NULL) OR (\"GroupId\" IS NULL AND \"OwnerId\" IS NOT NULL)");
+                            t.HasCheckConstraint("CK_AtHomeItems_List", "(\"GroupId\" IS NOT NULL AND \"OwnerId\" IS NULL) OR (\"GroupId\" IS NULL AND \"OwnerId\" IS NOT NULL)");
                         });
                 });
 

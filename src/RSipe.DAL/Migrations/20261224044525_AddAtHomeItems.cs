@@ -31,7 +31,7 @@ namespace RSipe.DAL.Migrations
                 {
                     table.PrimaryKey("PK_AtHomeItems", x => x.Id);
                     table.CheckConstraint("CK_AtHomeItems_Kind", "(\"IngredientId\" IS NOT NULL AND \"Name\" IS NULL) OR (\"IngredientId\" IS NULL AND \"Name\" IS NOT NULL)");
-                    table.CheckConstraint("CK_AtHomeItems_Plan", "(\"GroupId\" IS NOT NULL AND \"OwnerId\" IS NULL) OR (\"GroupId\" IS NULL AND \"OwnerId\" IS NOT NULL)");
+                    table.CheckConstraint("CK_AtHomeItems_List", "(\"GroupId\" IS NOT NULL AND \"OwnerId\" IS NULL) OR (\"GroupId\" IS NULL AND \"OwnerId\" IS NOT NULL)");
                     table.ForeignKey(
                         name: "FK_AtHomeItems_Groups_GroupId",
                         column: x => x.GroupId,

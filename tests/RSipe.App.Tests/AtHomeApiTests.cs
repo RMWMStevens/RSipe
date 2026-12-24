@@ -237,7 +237,7 @@ public sealed class AtHomeApiTests : IAsyncLifetime
     }
 
     [Fact]
-    public async Task Add_TheHundredthRowOnward_IsConflict()
+    public async Task Add_ToAFullList_IsConflict()
     {
         await SeedRowsAsync(99, readyToo: true);
 

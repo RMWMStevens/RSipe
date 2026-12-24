@@ -416,7 +416,7 @@ public sealed class RSipeDbContext(DbContextOptions<RSipeDbContext> options) : D
             item.Property(i => i.Name).HasMaxLength(AtHomeRules.NameMax);
             // A row belongs to a group's list or to one member's own, never both and never neither.
             item.ToTable(table => table.HasCheckConstraint(
-                "CK_AtHomeItems_Plan",
+                "CK_AtHomeItems_List",
                 "(\"GroupId\" IS NOT NULL AND \"OwnerId\" IS NULL) OR (\"GroupId\" IS NULL AND \"OwnerId\" IS NOT NULL)"));
             // A row is a catalogue ingredient or a ready-to-eat item with a typed name, never both and never neither.
             item.ToTable(table => table.HasCheckConstraint(
