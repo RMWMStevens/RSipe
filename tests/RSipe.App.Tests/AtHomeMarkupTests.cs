@@ -1,0 +1,147 @@
+using RSipe.App.Tests.Support;
+
+namespace RSipe.App.Tests;
+
+/// <summary>
+/// The markup of the At home feature (R1, R11, R12, R25): the card on the week plan, the button on the shopping
+/// list, the gate of the page, the ready-to-eat heading and the at-home section. The client has no component
+/// tests, so the markup is read as text.
+/// </summary>
+public sealed class AtHomeMarkupTests
+{
+    private static readonly string Client = Path.Combine(Repository.Root(), "src", "RSipe.Client");
+
+    private static string Read(string relative) => File.ReadAllText(Path.Combine(Client, relative.Replace('/', Path.DirectorySeparatorChar)));
+
+    [Fact]
+    public void WeekPage_HasTheAtHomeCardAboveTheDays()
+    {
+        var page = Read("Pages/WeekPage.razor");
+
+        var card = page.IndexOf("week-at-home-title", StringComparison.Ordinal);
+        var days = page.IndexOf("class=\"day-cards\"", StringComparison.Ordinal);
+        Assert.True(card > 0 && days > 0 && card < days, "The At home card stands above the day cards.");
+        Assert.Contains("GoButton Href=\"week/at-home\"", page, StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public void ShoppingPage_HasTheButtonTheGateAndTheAtHomeSection()
+    {
+        var page = Read("Pages/ShoppingPage.razor");
+
+        Assert.Contains("GoButton Href=\"week/at-home\"", page, StringComparison.Ordinal);
+        // No lines before the At home list is read or failed.
+        Assert.Contains("_rulesSettled && _atHomeSettled", page, StringComparison.Ordinal);
+        Assert.Contains("_result.AtHome.Count > 0", page, StringComparison.Ordinal);
+        Assert.Contains("shopping-at-home-title", page, StringComparison.Ordinal);
+        // The sum takes the list off.
+        Assert.Contains("RecipeText.Language, _atHome?.Items)", page, StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public void AtHomePage_HasItsRouteTheReadyHeadingAndTheAddSheet()
+    {
+        var page = Read("Pages/AtHomePage.razor");
+
+        Assert.Contains("@page \"/week/at-home\"", page, StringComparison.Ordinal);
+        Assert.Contains("ReadyHeading", page, StringComparison.Ordinal);
+        Assert.Contains("<AtHomeSheet", page, StringComparison.Ordinal);
+        Assert.Contains("<OfflineGate OnBack=\"OnBackAsync\">", page, StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public void AtHomePage_FollowsTheAccountAndClosesTheSheetOnSignOut()
+    {
+        var page = Read("Pages/AtHomePage.razor");
+
+        // A session that ends while the page is open re-renders it to the sign-in notice.
+        Assert.Contains("Account.Changed += OnAccountChanged", page, StringComparison.Ordinal);
+        Assert.Contains("Account.Changed -= OnAccountChanged", page, StringComparison.Ordinal);
+        // The open sheet closes through the browser, not by leaving the markup without a close.
+        Assert.Contains("BrowserDialog.Close(AtHomeSheet.SheetId)", page, StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public void AtHomeSheet_OffersTheReadyOptionBelowTheFindings()
+    {
+        var sheet = Read("Components/AtHomeSheet.razor");
+
+        var options = sheet.IndexOf("at-home-options", StringComparison.Ordinal);
+        var ready = sheet.IndexOf("ReadyOption", StringComparison.Ordinal);
+        Assert.True(options > 0 && ready > options, "The ready-to-eat option comes after the ingredient options.");
+        Assert.Contains("IngredientMatch.Find", sheet, StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public void AtHomeSheet_GuardsTheSaveCountsEachPickAndClosesWithAButton()
+    {
+        var sheet = Read("Components/AtHomeSheet.razor");
+
+        // A second tap while the save runs does nothing, and each saved pick leaves the picks.
+        Assert.Contains("if (_busy || !CanSave)", sheet, StringComparison.Ordinal);
+        Assert.Contains("_picked.Remove(row)", sheet, StringComparison.Ordinal);
+        // Each pick has its count with − and +, sent with the add.
+        Assert.Contains("OnStep=\"delta => Step(row, delta)\"", sheet, StringComparison.Ordinal);
+        Assert.Contains("row.InFreezer, row.Count)", sheet, StringComparison.Ordinal);
+        // A visible way to close, before Save, and no pull-to-refresh over the picks.
+        var close = sheet.IndexOf("button-outline", StringComparison.Ordinal);
+        var save = sheet.IndexOf("<SaveButton", StringComparison.Ordinal);
+        Assert.True(close > 0 && save > close, "The Close button stands before Save.");
+        Assert.Contains("sheet-form no-pull-refresh", sheet, StringComparison.Ordinal);
+        // The Close button closes through the browser, so the focus returns to what opened the sheet.
+        Assert.Contains("@onclick=\"Close\"", sheet, StringComparison.Ordinal);
+        Assert.Contains("BrowserDialog.Close(SheetId)", sheet, StringComparison.Ordinal);
+        // A pick and a removed pick are said in a status region.
+        Assert.Contains("visually-hidden\" role=\"status\">@_said", sheet, StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public void AtHomePage_KeepsTheCountOnUndoAndMovesTheFocusAfterARemoval()
+    {
+        var page = Read("Pages/AtHomePage.razor");
+
+        Assert.Contains("item.InFreezer, count)", page, StringComparison.Ordinal);
+        Assert.Contains("false, count)", page, StringComparison.Ordinal);
+        Assert.Contains("_title.FocusAsync()", page, StringComparison.Ordinal);
+        // Each row keeps its cross and its −, so the focus can move to the next row's button.
+        Assert.Contains("@ref=\"_counts[item.Id]\"", page, StringComparison.Ordinal);
+        var controls = Read("Components/AtHomeCount.razor");
+        Assert.Contains("@ref=\"_cross\"", controls, StringComparison.Ordinal);
+        Assert.Contains("@ref=\"_fewer\"", controls, StringComparison.Ordinal);
+        Assert.Contains("_focusCross = next.Id", page, StringComparison.Ordinal);
+        Assert.Contains("_focusFewer = next.Id", page, StringComparison.Ordinal);
+    }
+
+    [Theory]
+    [InlineData("Pages/AtHomePage.razor")]
+    [InlineData("Pages/WeekPage.razor")]
+    [InlineData("Pages/ShoppingPage.razor")]
+    public void Page_ReadsTheListAgainAfterAnUndo(string relative)
+    {
+        var page = Read(relative);
+
+        Assert.Contains("AtHome.Restored += ", page, StringComparison.Ordinal);
+        Assert.Contains("AtHome.Restored -= ", page, StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public void AtHomePage_UndoOfTheLastPackPutsOneBack() =>
+        Assert.Contains("TakeOff(item with { Count = 1 }", Read("Pages/AtHomePage.razor"), StringComparison.Ordinal);
+
+    [Fact]
+    public void AtHomeApi_KeepsAnAnswerOnlyWhenTheGenerationHasNotMoved()
+    {
+        var api = Read("Services/AtHomeApi.cs");
+
+        Assert.Contains("generation == kept.Generation", api, StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public void WeekPage_ShowsTheCardAfterAFailedAtHomeReadAndReadsAgain()
+    {
+        var page = Read("Pages/WeekPage.razor");
+
+        Assert.Contains("_atHome is not null || _atHomeFailed", page, StringComparison.Ordinal);
+        Assert.Contains("await ReadAtHomeAsync()", page, StringComparison.Ordinal);
+    }
+}

@@ -102,6 +102,7 @@ public sealed class LeaveTests : IAsyncLifetime
                 new ImportJob { UserId = _miaId, PhotoCount = 1, CreatedAt = now },
                 new GroupMember { GroupId = group.Id, UserId = _miaId, AddedAt = now, AcceptedAt = now },
                 new PlannedMeal { OwnerId = _miaId, RecipeId = recipe, Day = new DateOnly(2026, 12, 3), Days = 1, People = 1, Servings = 1, CreatedAt = now },
+                new AtHomeRow { OwnerId = _miaId, IngredientId = milk, Count = 2, PackAmount = 250, PackUnit = Unit.Gram, InFreezer = true, CreatedAt = now },
                 new IngredientReplacement { RecipeId = recipe, UserId = _miaId, Was = "lovaje", Now = "lovage", CreatedAt = now });
             await database.SaveChangesAsync(Token);
             return 0;

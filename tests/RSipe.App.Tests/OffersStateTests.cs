@@ -69,7 +69,7 @@ public sealed class OffersStateTests
 
     private static OffersState State(Func<HttpRequestMessage, HttpResponseMessage> answer)
     {
-        var http = new HttpClient(new Handler(answer)) { BaseAddress = new Uri("http://localhost") };
+        var http = FakeFetch.Client(new Handler(answer));
         var api = new OffersApi(http, NullLogger<OffersApi>.Instance, RecipeKit.Eating(http), RecipeKit.Status());
         return new OffersState(api, NullLogger<OffersState>.Instance);
     }

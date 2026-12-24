@@ -1,4 +1,3 @@
-using System.Net.Http.Json;
 using System.Text.Json.Serialization.Metadata;
 using Microsoft.Extensions.Logging;
 using RSipe.Lib;
@@ -9,10 +8,10 @@ namespace RSipe.Client.Services;
 
 /// <summary>
 /// Calls the cooked API: the people a member can mark on a recipe, a save of who ate it on which day, and the undo
-/// of a save. Every call answers with an <see cref="ApiResult{T}"/> instead of throwing. Scoped like the HttpClient
+/// of a save. Every call answers with an <see cref="ApiResult{T}"/> instead of throwing. Scoped like the ApiClient
 /// it uses. Docs: docs/features/cooked-meals.md.
 /// </summary>
-public sealed class CookedApi(HttpClient http, ILogger<CookedApi> logger, EatingCalls eating, ApiStatus status)
+public sealed class CookedApi(ApiClient http, ILogger<CookedApi> logger, EatingCalls eating, ApiStatus status)
 {
     /// <summary>The people the caller can mark on the recipe, for the member's own "Who's eating" pick (null is the
     /// default group). A pick the server does not know any more is fitted to the member's groups and tried once more,
@@ -27,7 +26,7 @@ public sealed class CookedApi(HttpClient http, ILogger<CookedApi> logger, Eating
 
     /// <summary>Marks the recipe as cooked for the people of <paramref name="save"/>, on its day.</summary>
     public Task<ApiResult<CookedSaved>> SaveAsync(int id, CookedSave save) =>
-        SendAsync(() => http.PutAsync(RecipePaths.Cooked(id), JsonContent.Create(save, RSipeJsonContext.Default.CookedSave)), RSipeJsonContext.Default.CookedSaved);
+        SendAsync(() => http.PutAsync(RecipePaths.Cooked(id), save, RSipeJsonContext.Default.CookedSave), RSipeJsonContext.Default.CookedSaved);
 
     /// <summary>Raised once <see cref="UndoAsync"/> has removed rows, so an open week page reads again: the message
     /// with Undo stays across pages.</summary>
@@ -45,6 +44,6 @@ public sealed class CookedApi(HttpClient http, ILogger<CookedApi> logger, Eating
         return result;
     }
 
-    private Task<ApiResult<T>> SendAsync<T>(Func<Task<HttpResponseMessage>> send, JsonTypeInfo<T>? typeInfo) =>
-        ApiCall.SendAsync(send, typeInfo, async response => new ApiResult<T>(ApiOutcome.Invalid, default, await ApiCall.ReadErrorsAsync(response)), logger, status);
+    private Task<ApiResult<T>> SendAsync<T>(Func<Task<ApiAnswer>> send, JsonTypeInfo<T>? typeInfo) =>
+        ApiCall.SendAsync(send, typeInfo, answer => new ApiResult<T>(ApiOutcome.Invalid, default, ApiCall.ReadErrors(answer)), logger, status);
 }

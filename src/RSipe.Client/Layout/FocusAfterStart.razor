@@ -15,6 +15,7 @@
     private IStringLocalizer<FoodStrings> Food => Localizer<FoodStrings>();
     private IStringLocalizer<ImportStrings> Import => Localizer<ImportStrings>();
     private IStringLocalizer<IngredientStrings> Ingredients => Localizer<IngredientStrings>();
+    private IStringLocalizer<AtHomeStrings> Home => Localizer<AtHomeStrings>();
     private IStringLocalizer<ScanStrings> Scan => Localizer<ScanStrings>();
     private IStringLocalizer<OffersStrings> Offers => Localizer<OffersStrings>();
 
@@ -74,6 +75,7 @@
     {
         nameof(Pages.About) => Text["AboutTitle"],
         nameof(Pages.AccountPage) => Text["YourAccount"],
+        nameof(Pages.AtHomePage) => Home["Title"],
         nameof(Pages.ContributedVariationPage) => Text[Has("VariationId") ? "ContributedChangeTitle" : "ContributedAddTitle"],
         nameof(Pages.CookingPage) => Text["PageTitleCooking"],
         nameof(Pages.DeleteAccount) => Text["DeleteAccountQuestion"],

@@ -2,6 +2,7 @@ using System.Globalization;
 using Microsoft.Extensions.Localization;
 using RSipe.Client.Resources;
 using RSipe.Client.Services;
+using RSipe.Lib.AtHome;
 using RSipe.Lib.Globalization;
 using RSipe.Lib.Offers;
 using RSipe.Lib.Recipes;
@@ -328,6 +329,10 @@ public static class RecipeText
     public static string IngredientName(IngredientName ingredient, decimal? amount, Unit unit) =>
         IngredientText.Name(ingredient, amount, unit, Language);
 
+    /// <summary>The name of an At home item: the ingredient's name in the app's language, or the typed ready-to-eat name.</summary>
+    public static string Name(AtHomeItem item) =>
+        item.Ingredient is { } ingredient ? IngredientName(ingredient, null, Unit.None) : item.Name ?? "";
+
     /// <summary>
     /// The offer lines of the ingredients the shown recipe has, each named as its ingredients list names it, in the
     /// app's language. A recipe with an edit that still waits can lack an ingredient the server's recipe has.
@@ -399,7 +404,7 @@ public static class RecipeText
             (RecipeRule.PhoneInText, _) => Contact(text, "RulePhoneInText", error.Bit),
             (RecipeRule.NotANumber, "amount") => text["RuleAmountNotANumber"],
             (RecipeRule.NotANumber, _) => text["RuleWholeNumber"],
-            (RecipeRule.OutOfRange, "amount") => text["RuleAmountRange", RecipeRules.AmountMax.ToString(CultureInfo.CurrentCulture)],
+            (RecipeRule.OutOfRange, "amount" or "packAmount") => text["RuleAmountRange", RecipeRules.AmountMax.ToString(CultureInfo.CurrentCulture)],
             (RecipeRule.OutOfRange, "yieldAmount") => text["RuleRange", RecipeRules.YieldMin, RecipeRules.YieldMax],
             (RecipeRule.OutOfRange, "durationMinutes") => text["RuleMinutesRange", RecipeRules.StepMinutesMax],
             (RecipeRule.OutOfRange, "readyInMinutes") => text["RuleMinutesRange", RecipeRules.ReadyInMax],

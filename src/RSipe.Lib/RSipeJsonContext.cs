@@ -1,6 +1,7 @@
 using System.Text.Json;
 using System.Text.Json.Serialization;
 using RSipe.Lib.Accounts;
+using RSipe.Lib.AtHome;
 using RSipe.Lib.Food;
 using RSipe.Lib.Groups;
 using RSipe.Lib.Health;
@@ -95,6 +96,11 @@ namespace RSipe.Lib;
 [JsonSerializable(typeof(PushSubscriptionRequest))]
 [JsonSerializable(typeof(PushKeyAnswer))]
 [JsonSerializable(typeof(WeekShoppingDays))]
+[JsonSerializable(typeof(AtHomeList))]
+[JsonSerializable(typeof(AtHomeItem))]
+[JsonSerializable(typeof(AtHomeAddRequest))]
+[JsonSerializable(typeof(AtHomeStepRequest))]
+[JsonSerializable(typeof(AtHomeUpdateRequest))]
 [JsonSerializable(typeof(AdminIngredient))]
 [JsonSerializable(typeof(AdminIngredient[]))]
 [JsonSerializable(typeof(IngredientAdminSave))]

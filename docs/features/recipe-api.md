@@ -13,7 +13,7 @@ Every call needs a signed-in member: without one it answers 401. Errors are JSON
 | `PUT /api/v1/recipes/{id}` | Saves the whole recipe: 200 with it, its `version` one higher |
 | `POST /api/v1/recipes/{id}/publish` | Publishes: 200 with the recipe; again on a published recipe changes nothing |
 | `DELETE /api/v1/recipes/{id}` | Deletes: 204 |
-| `GET /api/v1/ingredients` | The catalogue for the ingredient picker: id, names, short words, diet and allergens (`null` when not known; no nutrition values), as [Who sees and changes what](recipe-data.md#who-sees-and-changes-what) says |
+| `GET /api/v1/ingredients` | The catalogue for the ingredient picker: id, names, short words, pack size, diet and allergens (`null` when not known; no nutrition values), as [Who sees and changes what](recipe-data.md#who-sees-and-changes-what) says |
 | `POST /api/v1/recipes/{id}/views`, `PUT` and `DELETE /api/v1/recipes/{id}/pin`, `PUT` and `DELETE /api/v1/recipes/{id}/add` | Count a view, pin and unpin, add to and remove from the caller's own recipes, see [Pins and views](pins-and-views.md#api). `GET /api/v1/recipes/{id}` has `isPinned` and `isAdded` |
 | `DELETE /api/v1/recipes/{id}/replaced` | Closes the caller's notes about ingredients the admin replaced in the recipe (`replacedIngredients` in the answer of `GET`), see [Admin ingredients](admin-ingredients.md#the-note-for-the-author) |
 | `PUT` and `DELETE /api/v1/recipes/{id}/note` | The caller's note on the recipe, see [Personal notes](personal-notes.md#data-and-calls). `GET /api/v1/recipes/{id}` has `notes` |

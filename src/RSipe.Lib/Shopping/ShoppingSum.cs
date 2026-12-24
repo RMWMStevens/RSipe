@@ -1,3 +1,4 @@
+using RSipe.Lib.AtHome;
 using RSipe.Lib.Ingredients;
 using RSipe.Lib.Recipes;
 
@@ -29,9 +30,13 @@ public static class ShoppingSum
     /// Returns the lines for <paramref name="recipes"/>. A staple (<see cref="RecipeIngredientLine.IsStaple"/>) is a line
     /// only when its id is in <paramref name="movedStaples"/>; the others come back in
     /// <see cref="ShoppingResult.Staples"/>, in alphabetical order. <paramref name="language"/> ("nl" or "en") picks the
-    /// names the order uses.
+    /// names the order uses. What is at home (<paramref name="atHome"/>) is taken off each line, as
+    /// <see cref="AtHomeSubtract"/> does; an ingredient with rows at home comes back in <see cref="ShoppingResult.AtHome"/>,
+    /// with what is there, also when part of the need is left to buy. An id in <paramref name="movedStaples"/> puts the
+    /// full amount on the list after all. A staple with rows at home keeps its rest on the list as a normal line,
+    /// not under "You'll also need".
     /// </summary>
-    public static ShoppingResult Of(IEnumerable<ShoppingRecipe> recipes, IReadOnlySet<int> movedStaples, string language)
+    public static ShoppingResult Of(IEnumerable<ShoppingRecipe> recipes, IReadOnlySet<int> movedStaples, string language, IReadOnlyList<AtHomeItem>? atHome = null)
     {
         var entries = new Dictionary<int, Entry>();
         foreach (var (recipe, picked, applied, _, _) in recipes)
@@ -52,12 +57,30 @@ public static class ShoppingSum
 
         // Ordinal: the client has no culture data (InvariantGlobalization), so a culture comparer would compare the same way.
         var comparer = StringComparer.OrdinalIgnoreCase;
-        var lines = entries.Values.Select(entry => entry.ToLine()).ToList();
-        var shown = lines.Where(line => !line.IsStaple || movedStaples.Contains(line.Ingredient.Id));
+        var lines = new List<ShoppingLine>();
+        var atHomeLines = new List<ShoppingAtHome>();
+        foreach (var entry in entries.Values)
+        {
+            var (line, atHomeLine) = entry.ToLine(atHome, movedStaples);
+            if (line is not null)
+            {
+                lines.Add(line);
+            }
+
+            if (atHomeLine is not null)
+            {
+                atHomeLines.Add(atHomeLine);
+            }
+        }
+
+        // An ingredient with rows at home is named under "You have at home", so its rest is not a staple to check.
+        var atHomeIds = atHomeLines.Select(line => line.Ingredient.Id).ToHashSet();
+        var shown = lines.Where(line => !line.IsStaple || movedStaples.Contains(line.Ingredient.Id) || atHomeIds.Contains(line.Ingredient.Id));
         return new ShoppingResult(
             [.. shown.OrderBy(line => line.Section).ThenBy(line => Name(line, language), comparer).ThenBy(line => line.Ingredient.Id)],
-            [.. lines.Where(line => line.IsStaple && !movedStaples.Contains(line.Ingredient.Id))
-                .OrderBy(line => Name(line, language), comparer).ThenBy(line => line.Ingredient.Id)]);
+            [.. lines.Where(line => line.IsStaple && !movedStaples.Contains(line.Ingredient.Id) && !atHomeIds.Contains(line.Ingredient.Id))
+                .OrderBy(line => Name(line, language), comparer).ThenBy(line => line.Ingredient.Id)],
+            [.. atHomeLines.OrderBy(line => IngredientText.Name(line.Ingredient, null, Unit.None, language), comparer).ThenBy(line => line.Ingredient.Id)]);
     }
 
     // What the line stands in place of: the swap's old ingredient, else the one the variation replaced.
@@ -100,7 +123,24 @@ public static class ShoppingSum
             }
         }
 
-        public ShoppingLine ToLine()
+        // The line with what is at home taken off, and what is at home. An id in moved puts the full amount
+        // on the list after all, with nothing under "You have at home".
+        public (ShoppingLine? Line, ShoppingAtHome? AtHome) ToLine(IReadOnlyList<AtHomeItem>? atHome, IReadOnlySet<int> moved)
+        {
+            var sum = Sum();
+            var rows = atHome?.Where(row => row.Ingredient?.Id == first.Ingredient.Id).ToList();
+            if (rows is { Count: > 0 } && !moved.Contains(first.Ingredient.Id))
+            {
+                var subtraction = AtHomeSubtract.Of(sum, first.Ingredient, rows);
+                // What is at home shows under "You have at home" also when part of the need is left to buy,
+                // so the member sees why the amount is lower and can tap for the full amount.
+                return (subtraction.Covered ? null : Line(subtraction.Net), new ShoppingAtHome(first.Ingredient, subtraction.AtHome));
+            }
+
+            return (Line(sum), null);
+        }
+
+        private Dictionary<Unit, decimal> Sum()
         {
             var sum = new Dictionary<Unit, decimal>();
             foreach (var part in _parts)
@@ -111,16 +151,19 @@ public static class ShoppingSum
                 }
             }
 
-            return new ShoppingLine(
+            return sum;
+        }
+
+        private ShoppingLine Line(IReadOnlyDictionary<Unit, decimal> sum) =>
+            new(
                 first.Ingredient,
                 first.ShopSection ?? SupermarketSection.Other,
                 first.IsStaple,
                 Amounts(sum),
                 [.. _parts.Select(part => new ShoppingPart(part.Recipe.Id, part.Recipe.Name, part.Servings, part.Recipe.YieldAmount, part.Recipe.YieldUnit, Amounts(part.Totals), part.Replaced))],
                 Packs(sum));
-        }
 
-        private ShoppingPacks? Packs(Dictionary<Unit, decimal> sum)
+        private ShoppingPacks? Packs(IReadOnlyDictionary<Unit, decimal> sum)
         {
             if (first.Pack is not { Amount: > 0 } pack || !sum.TryGetValue(pack.Unit, out var total))
                 return null;
@@ -130,7 +173,7 @@ public static class ShoppingSum
             return count > 0 ? new ShoppingPacks(count, pack) : null;
         }
 
-        private static ShoppingAmount[] Amounts(Dictionary<Unit, decimal> totals) =>
+        private static ShoppingAmount[] Amounts(IReadOnlyDictionary<Unit, decimal> totals) =>
             [.. UnitOrder.Where(totals.ContainsKey).Select(unit => new ShoppingAmount(totals[unit], unit))];
     }
 

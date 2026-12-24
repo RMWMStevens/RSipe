@@ -305,7 +305,7 @@ public sealed class FoodRulesStoreTests
     // Nobody is picked as eating, so the call goes out as it is.
     private static AccountApi Api(Handler handler)
     {
-        var http = new HttpClient(handler) { BaseAddress = new Uri("http://localhost") };
+        var http = FakeFetch.Client(handler);
         return new AccountApi(http, NullLogger<AccountApi>.Instance, RecipeKit.Eating(http), RecipeKit.Status(), RecipeKit.Kept());
     }
 

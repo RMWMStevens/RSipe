@@ -17,7 +17,7 @@ internal static class RecipeKit
     /// </summary>
     public static ApiStatus Status()
     {
-        var http = new HttpClient(new HealthHandler()) { BaseAddress = new Uri("http://localhost") };
+        var http = FakeFetch.Client(new HealthHandler());
         return new ApiStatus(http, new FakeStorage(), null!, NullLogger<ApiStatus>.Instance);
     }
 
@@ -32,7 +32,7 @@ internal static class RecipeKit
     }
 
     /// <summary>Returns the who's eating calls of a device where nobody is picked: a call goes out once, as it is.</summary>
-    public static EatingCalls Eating(HttpClient http)
+    public static EatingCalls Eating(ApiClient http)
     {
         var storage = new FakeStorage();
         var choice = new EatingChoice(storage, new FoodRulesStore(), new RecipeListStore(storage), new RecipeSearchState(), new FindSearchState());
@@ -60,6 +60,7 @@ internal static class RecipeKit
         return new AccountStore(storage, list, new RecipeEditor(), new StepTimerService(storage, NullLogger<StepTimerService>.Instance),
             new CookingStore(storage), search, find, food, new ShoppingStore(storage), copies, memory,
             new EatingChoice(storage, food, list, search, find), Device(storage), kept ?? new KeptIngredients(storage),
+            new KeptAtHome(storage),
             photos ?? new PendingPhotoStore(storage, new FakePhotoFiles()), new FakeNotifications(), new ShortMessages());
     }
 

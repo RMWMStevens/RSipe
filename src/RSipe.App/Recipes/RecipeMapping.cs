@@ -110,8 +110,10 @@ internal static class RecipeMapping
         ingredient is { PackAmount: { } packAmount, PackUnit: { } packUnit } ? new PackSize(packAmount, packUnit) : null;
 
     // The names of an ingredient as the app sends them: one expression for the query and for a loaded row.
+    // The pack size comes along for the At home list, which fills a new item's pack from it.
     internal static readonly Expression<Func<Ingredient, IngredientName>> NameExpression = ingredient =>
-        new IngredientName(ingredient.Id, ingredient.NameNl, ingredient.PluralNl, ingredient.NameEn, ingredient.PluralEn, ingredient.Diet, ingredient.Allergens, ingredient.ShortNames);
+        new IngredientName(ingredient.Id, ingredient.NameNl, ingredient.PluralNl, ingredient.NameEn, ingredient.PluralEn, ingredient.Diet, ingredient.Allergens, ingredient.ShortNames,
+            null, ingredient.PackAmount != null && ingredient.PackUnit != null ? new PackSize(ingredient.PackAmount.Value, ingredient.PackUnit.Value) : null);
 
     private static readonly Func<Ingredient, IngredientName> NameFunction = NameExpression.Compile();
 
