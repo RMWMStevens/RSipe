@@ -75,12 +75,12 @@ Some text shows outside the Blazor app: before it runs, when it has failed, or w
 ## Files
 
 - `src/RSipe.Client/Resources/`, `src/RSipe.Client/Scanning/ScanStrings.cs`, `ScanStrings.resx`, `ScanStrings.nl.resx`
-- `src/RSipe.Client/Program.cs`, `src/RSipe.Client/AppCulture.cs`, `src/RSipe.Client/RSipe.Client.csproj`
+- `src/RSipe.Client/Program.cs`, `src/RSipe.Client/AppCulture.cs`, `src/RSipe.Client/RSipe.Client.csproj`, `src/RSipe.Client/Services/ResxLocalizer.cs`
 - `src/RSipe.Client/Pages/SettingsPage.razor`, `src/RSipe.Client/Services/BrowserLanguage.cs`
 - `src/RSipe.Lib/Globalization/AppCultures.cs`, `tests/RSipe.Lib.Tests/Globalization/AppCulturesTests.cs`
 - `src/RSipe.Client/wwwroot/js/app.js`, `src/RSipe.Client/wwwroot/index.html`, `src/RSipe.Client/wwwroot/css/app.css` (the start caption)
 - `src/RSipe.App/Sharing/SharePageText.cs`
 - `src/RSipe.App/Hosting/LandingPageExtensions.cs`
-- `tests/RSipe.App.Tests/ResourceFileTests.cs`, `tests/js/app-language.test.mjs`, `tests/RSipe.App.Tests/LandingPageTests.cs`
+- `tests/RSipe.App.Tests/ResourceFileTests.cs`, `tests/RSipe.App.Tests/ResxLocalizerTests.cs`, `tests/js/app-language.test.mjs`, `tests/RSipe.App.Tests/LandingPageTests.cs`
 - `src/RSipe.Client/Services/BrowserToday.cs`, `tests/RSipe.App.Tests/ClientLocalTimeTests.cs`, `tests/js/app-today.test.mjs`
 - `deploy/rsipe-fallback.html`

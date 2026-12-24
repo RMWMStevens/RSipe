@@ -66,6 +66,6 @@ On paper the theme does not apply. `css/print.css`, loaded with `media="print"`,
 - `src/RSipe.Client/Services/BrowserTheme.cs`
 - `src/RSipe.Client/Resources/Strings.resx`, `src/RSipe.Client/Resources/Strings.nl.resx`
 - `src/RSipe.Client/wwwroot/manifest.webmanifest`
-- `src/RSipe.Client/wwwroot/icons/`, `tools/render-icons/`
+- `src/RSipe.Client/wwwroot/icons/`, `src/RSipe.App/wwwroot/img/`, `tools/render-icons/`
 - `tests/RSipe.App.Tests/AppIconTests.cs`, `tests/RSipe.App.Tests/ThemeTests.cs`, `tests/js/app-theme.test.mjs`
 - `deploy/rsipe-fallback.html`, `tests/RSipe.App.Tests/FallbackPageTests.cs`
