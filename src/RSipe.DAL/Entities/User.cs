@@ -47,9 +47,9 @@ public sealed class User
     public bool ShareFoodRules { get; set; } = true;
 
     /// <summary>
-    /// Whether "Cooked" keeps what the member ate (the recipe and the day, 12 months, only to suggest what they have
-    /// not had in a while). On by default; off deletes the member's <see cref="CookedMeal"/> rows at once, and nobody
-    /// can mark them.
+    /// Whether "Cooked" keeps what the member ate (the recipe and the day, 12 months, for the week plan's tick and to
+    /// suggest what they have not had in a while). On by default; off deletes the member's <see cref="CookedMeal"/> rows
+    /// at once, and nobody can mark them.
     /// </summary>
     public bool RememberWhatIAte { get; set; } = true;
 

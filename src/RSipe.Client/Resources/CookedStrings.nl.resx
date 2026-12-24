@@ -46,7 +46,7 @@
     <value>Niemand hier bewaart wat diegene heeft gegeten.</value>
   </data>
   <data name="KeptLine" xml:space="preserve">
-    <value>12 maanden bewaard, alleen om te suggereren wat niemand lang heeft gegeten.</value>
+    <value>12 maanden bewaard, alleen voor het vinkje in de weekplanning en om te suggereren wat al een tijd niemand heeft gegeten.</value>
   </data>
   <data name="SaidSavedOne" xml:space="preserve">
     <value>Voor 1 persoon als gekookt gemarkeerd.</value>
@@ -67,6 +67,6 @@
     <value>Onthoud wat ik heb gegeten</value>
   </data>
   <data name="RememberHelp" xml:space="preserve">
-    <value>Aan: "Gekookt" bewaart het recept en de dag 12 maanden, alleen om te suggereren wat je al lang niet hebt gegeten. Uit: wat over je bewaard werd, is verwijderd, en niemand kan jou markeren.</value>
+    <value>Aan: "Gekookt" bewaart het recept en de dag 12 maanden, voor het vinkje in de weekplanning en om te suggereren wat je al een tijd niet hebt gegeten. Uit: wat over je bewaard werd, is verwijderd, en niemand kan jou markeren.</value>
   </data>
 </root>
