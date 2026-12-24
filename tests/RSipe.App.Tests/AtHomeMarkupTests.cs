@@ -59,4 +59,53 @@ public sealed class AtHomeMarkupTests
         Assert.True(options > 0 && ready > options, "The ready-to-eat option comes after the ingredient options.");
         Assert.Contains("IngredientMatch.Find", sheet, StringComparison.Ordinal);
     }
+
+    [Fact]
+    public void AtHomeSheet_GuardsTheSaveCountsEachPickAndClosesWithAButton()
+    {
+        var sheet = Read("Components/AtHomeSheet.razor");
+
+        // A second tap while the save runs does nothing, and each saved pick leaves the picks.
+        Assert.Contains("if (_busy || !CanSave)", sheet, StringComparison.Ordinal);
+        Assert.Contains("_picked.Remove(row)", sheet, StringComparison.Ordinal);
+        Assert.Contains("_ready.Remove(row)", sheet, StringComparison.Ordinal);
+        // Each pick has its count with − and +, sent with the add.
+        Assert.Contains("Step(row, -1)", sheet, StringComparison.Ordinal);
+        Assert.Contains("row.InFreezer, row.Count)", sheet, StringComparison.Ordinal);
+        // A visible way to close, before Save, and no pull-to-refresh over the picks.
+        var close = sheet.IndexOf("button-outline", StringComparison.Ordinal);
+        var save = sheet.IndexOf("<SaveButton", StringComparison.Ordinal);
+        Assert.True(close > 0 && save > close, "The Close button stands before Save.");
+        Assert.Contains("sheet-form no-pull-refresh", sheet, StringComparison.Ordinal);
+        // A pick and a removed pick are said in a status region.
+        Assert.Contains("visually-hidden\" role=\"status\">@_said", sheet, StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public void AtHomePage_KeepsTheCountOnUndoAndMovesTheFocusAfterARemoval()
+    {
+        var page = Read("Pages/AtHomePage.razor");
+
+        Assert.Contains("item.InFreezer, item.Count)", page, StringComparison.Ordinal);
+        Assert.Contains("false, item.Count)", page, StringComparison.Ordinal);
+        Assert.Contains("_title.FocusAsync()", page, StringComparison.Ordinal);
+        Assert.Contains("_readyHeading.FocusAsync()", page, StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public void AtHomeApi_KeepsAnAnswerOnlyWhenTheGenerationHasNotMoved()
+    {
+        var api = Read("Services/AtHomeApi.cs");
+
+        Assert.Contains("generation == kept.Generation", api, StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public void WeekPage_ShowsTheCardAfterAFailedAtHomeReadAndReadsAgain()
+    {
+        var page = Read("Pages/WeekPage.razor");
+
+        Assert.Contains("_atHome is not null || _atHomeFailed", page, StringComparison.Ordinal);
+        Assert.Contains("await ReadAtHomeAsync()", page, StringComparison.Ordinal);
+    }
 }
