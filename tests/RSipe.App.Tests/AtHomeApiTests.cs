@@ -171,6 +171,18 @@ public sealed class AtHomeApiTests : IAsyncLifetime
     }
 
     [Fact]
+    public async Task Add_WithoutAnAmount_TheSameIngredientRaisesTheCount()
+    {
+        await AddIngredientAsync(_mia, _group, packAmount: null, packUnit: null);
+
+        var merged = await AddAsync(_mia, _group, new AtHomeAddRequest(_salmon, null, null, null, true));
+
+        Assert.Equal(HttpStatusCode.OK, merged.StatusCode);
+        Assert.Equal(2, (await merged.Content.ReadFromJsonAsync(RSipeJsonContext.Default.AtHomeItem, Token))!.Count);
+        Assert.Single((await ListAsync(_mia, _group)).Items);
+    }
+
+    [Fact]
     public async Task Add_AtTheCountMax_IsRejected()
     {
         var item = await AddIngredientAsync(_mia, _group);
