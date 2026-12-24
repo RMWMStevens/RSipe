@@ -1,6 +1,6 @@
 # Wide layout
 
-Source: the features "Browser and tablet view" (records 1 to 5) and "Wide layout for the admin pages" (records 6 to 9), on 2026-12-18, and "Recipe page: info icon, wide-screen steps, Add a variation, Make it popup width" (records 10 and 11), on 2026-12-20, and "Top bar: logo and icons limited to the page width on big screens" (records 12 and 13), on 2026-12-21, and the project notes of 2026-12-07 (record 14), and "Wide layout for the other pages" (records 15 to 17), on 2026-12-23. Only Roel's decisions are here. The page that describes the result is [Wide layout](../features/wide-layout.md).
+Source: the features "Browser and tablet view" (records 1 to 5) and "Wide layout for the admin pages" (records 6 to 9), on 2026-12-18, and "Recipe page: info icon, wide-screen steps, Add a variation, Make it popup width" (records 10 and 11), on 2026-12-20, and "Top bar: logo and icons limited to the page width on big screens" (records 12 and 13), on 2026-12-21, and the project notes of 2026-12-07 (record 14), and "Wide layout for the other pages" (records 15 to 18), on 2026-12-23 and 2026-12-24. Only Roel's decisions are here. The page that describes the result is [Wide layout](../features/wide-layout.md).
 
 ## 1. Which screens get a wide layout?
 
@@ -213,7 +213,7 @@ Source: the features "Browser and tablet view" (records 1 to 5) and "Wide layout
 
 **Alternatives**
 - **Keep it (chosen):** plain words, no requirement number, names the move of "Add people".
-- `GroupPage_PutsAddPeopleBeforeTheOthersFoodRules`: names the one assert that changed, in markup wording.
-- A longer name with the whole section order.
+- `GroupPage_PutsAddPeopleBeforeTheOthersFoodRules`: names the check that fails on the old order, in markup wording.
+- `GroupPage_PutsTheSectionsInOrder_AddPeopleRightAfterThePeople`: names all the test checks, but it is long.
 
 **Why:** it says what changed in the page's own words. **Undo:** easy, one rename.
