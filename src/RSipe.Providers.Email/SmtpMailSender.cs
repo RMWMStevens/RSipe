@@ -203,6 +203,9 @@ public sealed class SmtpMailSender : IMailSender
             }
             catch (OperationCanceledException) when (!cancellationToken.IsCancellationRequested)
             {
+                // A silent address is the last failure too, so the summary line names a timeout when
+                // the last address stayed silent, not an earlier address's socket error.
+                lastFailure = new TimeoutException();
                 _logger.LogWarning("Mail attempt {Attempt} of {Attempts}: the address {Ip} did not answer within {Milliseconds} ms",
                     attempt, Attempts, ip, (long)Stopwatch.GetElapsedTime(ipStarted).TotalMilliseconds);
             }
@@ -215,7 +218,7 @@ public sealed class SmtpMailSender : IMailSender
         }
 
         // No address connected: the caller's cancellation wins, then the try's own timeout, else the
-        // last address's failure, as MailKit does. The linked budget cannot tell the caller's
+        // last address's failure (a silent address counts as a timeout), as MailKit does. The linked budget cannot tell the caller's
         // cancellation from the try's own, so the caller's token is checked on its own.
         if (cancellationToken.IsCancellationRequested)
             throw new OperationCanceledException(cancellationToken);

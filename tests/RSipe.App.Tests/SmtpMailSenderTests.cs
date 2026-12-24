@@ -84,6 +84,26 @@ public sealed class SmtpMailSenderTests
     }
 
     [Fact]
+    public async Task Send_AnAddressFailsThenTheNextStaysSilent_TheSummaryNamesTheTimeout()
+    {
+        // The first address is refused, the second stays silent: the summary line names what hung
+        // last, a timeout, while the per-address line keeps the refusal's socket error.
+        var script = new Script { Addresses = [V4A, V4B] };
+        script.ConnectOutcomes.Enqueue(new ConnectOutcome(Fault: new SocketException((int)SocketError.ConnectionRefused), Silent: false));
+        script.ConnectOutcomes.Enqueue(new ConnectOutcome(Fault: null, Silent: true));
+        script.ConnectOutcomes.Enqueue(new ConnectOutcome(Fault: new SocketException((int)SocketError.ConnectionRefused), Silent: false));
+        script.ConnectOutcomes.Enqueue(new ConnectOutcome(Fault: null, Silent: true));
+        var (sender, logs) = NewSender(script);
+
+        var exception = await Assert.ThrowsAsync<MailSendException>(() => sender.SendAsync(Mail, Token));
+
+        Assert.Equal([V4A, V4B, V4A, V4B], script.ConnectCalls);
+        Assert.Equal("The mail could not be sent: the connection timed out (step connect, attempt 2 of 2).", exception.Message);
+        Assert.Contains(logs.Lines, line => line.Contains("failed at the connect step", StringComparison.Ordinal) && line.Contains("the connection timed out", StringComparison.Ordinal) && line.Contains("socket error none", StringComparison.Ordinal));
+        Assert.Contains(logs.Lines, line => line.Contains($"the address {V4A} failed after", StringComparison.Ordinal) && line.Contains("socket error ConnectionRefused", StringComparison.Ordinal));
+    }
+
+    [Fact]
     public async Task Send_NoAddressAnswers_TheAddressesShareTheTryBudget()
     {
         // Four silent addresses at 200 ms each would take 800 ms per try on their own budgets. The
