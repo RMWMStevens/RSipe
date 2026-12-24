@@ -1,0 +1,280 @@
+@page "/week/at-home"
+@using RSipe.Lib.AtHome
+@inject AccountStore Account
+@inject AtHomeApi AtHome
+@inject KeptAtHome Kept
+@inject RecipeApi Recipes
+@inject ShortMessages Messages
+@inject StartTimeStore StartTimes
+@inject IStringLocalizer<Strings> Text
+@inject IStringLocalizer<AtHomeStrings> Words
+
+@* The At home list: what the member (or the default group) has at home and wants to use soon, in counted packs,
+   with the ready-to-eat items under their own heading. The shopping list leaves out what is here. The page needs
+   a connection, as the week plan does. Docs: docs/features/at-home.md. *@
+
+<div class="page-top">
+    <BackLink Href="week" Target="@Text["WeekTitle"]" />
+    <h1 tabindex="-1" @ref="_title">@Words["Title"]</h1>
+</div>
+
+<span class="visually-hidden" role="status">@_said</span>
+
+<OfflineGate OnBack="OnBackAsync">
+    @if (!Account.IsSignedIn)
+    {
+        <SignedOutNotice />
+    }
+    else if (_list is null)
+    {
+        <LoadState Outcome="_outcome" OnRetry="LoadAsync" LoadingLabel="@Words["LoadingList"]" FailedText="@Words["LoadFailed"]" />
+    }
+    else
+    {
+        <p class="note">@(_list.GroupName is { } group ? Words["ListOf", group] : Words["OwnList"])</p>
+        @if (_list.Items.Length == 0)
+        {
+            <p class="note">@Words["Empty"]</p>
+        }
+        else
+        {
+            <ul class="shopping-lines">
+                @foreach (var item in Ingredients)
+                {
+                    <li class="shopping-line" @key="item.Id">
+                        <button type="button" class="at-home-name" @onclick="() => OpenEditAsync(item)">@Name(item)</button>
+                        @if (item.Pack is { } pack)
+                        {
+                            <span class="note">@RecipeText.Amount(Text, pack.Amount, pack.Unit)</span>
+                        }
+                        @if (item.InFreezer)
+                        {
+                            <span class="note">@Words["FreezerTick"]</span>
+                        }
+                        <span class="shopping-servings">
+                            <button type="button" class="round-button" aria-label="@Words["Fewer", Name(item)]" @onclick="() => StepAsync(item, -1)">−</button>
+                            <span class="shopping-amount" role="status">@item.Count</span>
+                            <button type="button" class="round-button" aria-label="@Words["More", Name(item)]" @onclick="() => StepAsync(item, 1)">+</button>
+                        </span>
+                        <button type="button" class="round-button" aria-label="@Text["RemoveIngredient", Name(item)]" @onclick="() => RemoveAsync(item)">
+                            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" /></svg>
+                        </button>
+                    </li>
+                }
+            </ul>
+            @if (Ready.Length > 0)
+            {
+                <section aria-labelledby="at-home-ready-title">
+                    <h2 id="at-home-ready-title" class="shopping-heading" tabindex="-1" @ref="_readyHeading">@Words["ReadyHeading"]</h2>
+                    <ul class="shopping-lines">
+                        @foreach (var item in Ready)
+                        {
+                            <li class="shopping-line" @key="item.Id">
+                                <span>@Name(item)</span>
+                                <span class="shopping-servings">
+                                    <button type="button" class="round-button" aria-label="@Words["Fewer", Name(item)]" @onclick="() => StepAsync(item, -1)">−</button>
+                                    <span class="shopping-amount" role="status">@item.Count</span>
+                                    <button type="button" class="round-button" aria-label="@Words["More", Name(item)]" @onclick="() => StepAsync(item, 1)">+</button>
+                                </span>
+                                <button type="button" class="round-button" aria-label="@Text["RemoveIngredient", Name(item)]" @onclick="() => RemoveAsync(item)">
+                                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" /></svg>
+                                </button>
+                            </li>
+                        }
+                    </ul>
+                </section>
+            }
+        }
+        <p>
+            <button type="button" class="button button-primary" @onclick="OpenAddAsync">@Words["Add"]</button>
+        </p>
+    }
+</OfflineGate>
+
+@if (_sheet && _catalogue is not null)
+{
+    <AtHomeSheet Item="_editItem" GroupId="_list?.GroupId" Catalogue="_catalogue" OnClose="CloseSheet" OnSaved="SavedAsync" />
+}
+
+@code {
+    private AtHomeList? _list;
+    private ApiOutcome? _outcome;
+    private IngredientName[]? _catalogue;
+    private bool _sheet;
+    private AtHomeItem? _editItem;
+    private string _said = "";
+    private ElementReference _title;
+    private ElementReference _readyHeading;
+
+    // The ingredient rows and the ready-to-eat rows, each by name.
+    private AtHomeItem[] Ingredients => [.. _list!.Items.Where(item => item.Ingredient is not null).OrderBy(Name, StringComparer.OrdinalIgnoreCase)];
+
+    private AtHomeItem[] Ready => [.. _list!.Items.Where(item => item.Ingredient is null).OrderBy(Name, StringComparer.OrdinalIgnoreCase)];
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (firstRender)
+        {
+            StartTimes.RecordOnce();
+            await Task.Yield();
+            await LoadAsync();
+        }
+    }
+
+    private Task OnBackAsync() => LoadAsync();
+
+    private async Task LoadAsync()
+    {
+        _outcome = null;
+        var result = await AtHome.ListAsync(null);
+        if (result.IsOk)
+        {
+            _list = result.Value;
+        }
+        else if (result.Outcome == ApiOutcome.SignedOut)
+        {
+            await Account.SessionEndedAsync();
+            return;
+        }
+        else
+        {
+            _outcome = result.Outcome;
+        }
+
+        StateHasChanged();
+    }
+
+    private static string Name(AtHomeItem item) =>
+        item.Ingredient is { } ingredient ? RecipeText.IngredientName(ingredient, null, Unit.None) : item.Name ?? "";
+
+    private async Task OpenAddAsync()
+    {
+        _editItem = null;
+        await OpenSheetAsync();
+    }
+
+    // Only an ingredient item has a pack and a tick to change.
+    private async Task OpenEditAsync(AtHomeItem item)
+    {
+        _editItem = item;
+        await OpenSheetAsync();
+    }
+
+    private async Task OpenSheetAsync()
+    {
+        if (_catalogue is null)
+        {
+            var catalogue = await Recipes.IngredientsAsync();
+            if (!catalogue.IsOk)
+            {
+                Messages.Show(Words["SaveError"]);
+                return;
+            }
+
+            _catalogue = catalogue.Value;
+        }
+
+        _sheet = true;
+    }
+
+    private void CloseSheet() => _sheet = false;
+
+    private async Task SavedAsync()
+    {
+        _sheet = false;
+        await LoadAsync();
+    }
+
+    private async Task StepAsync(AtHomeItem item, int delta)
+    {
+        _said = "";
+        var result = await AtHome.StepAsync(_list!.GroupId, item.Id, new AtHomeStepRequest(delta));
+        switch (result.Outcome)
+        {
+            case ApiOutcome.Ok when result.Value is { } updated:
+                Replace(updated);
+                break;
+            case ApiOutcome.Ok:
+                // The step took the last pack: the row is off the list, with an Undo.
+                TakeOff(item);
+                break;
+            case ApiOutcome.Invalid when result.Errors.Any(error => error.Field == "count" && error.Rule == RecipeRule.TooMany):
+                Messages.Show(Words["CountMax"]);
+                break;
+            case ApiOutcome.SignedOut:
+                await Account.SessionEndedAsync();
+                break;
+            case ApiOutcome.NotFound:
+                await LoadAsync();
+                break;
+            default:
+                Messages.Show(Words["SaveError"]);
+                break;
+        }
+    }
+
+    private async Task RemoveAsync(AtHomeItem item)
+    {
+        _said = "";
+        var result = await AtHome.DeleteAsync(_list!.GroupId, item.Id);
+        switch (result.Outcome)
+        {
+            case ApiOutcome.Ok:
+                TakeOff(item);
+                break;
+            case ApiOutcome.SignedOut:
+                await Account.SessionEndedAsync();
+                break;
+            case ApiOutcome.NotFound:
+                await LoadAsync();
+                break;
+            default:
+                Messages.Show(Words["SaveError"]);
+                break;
+        }
+    }
+
+    // Takes the row off the page and offers an Undo that puts it back.
+    private void TakeOff(AtHomeItem item)
+    {
+        _list = _list! with { Items = [.. _list.Items.Where(row => row.Id != item.Id)] };
+        Kept.Keep(_list);
+        var name = Name(item);
+        _said = Text["SaidRemoved", name];
+        Messages.Show(new ShortMessage(Text["SaidRemoved", NameInSentence.Mark])
+        {
+            Name = name,
+            Button = Text["Undo"],
+            Pressed = () => _ = UndoAsync(item),
+            FocusNext = "main h1",
+        });
+        StateHasChanged();
+    }
+
+    private async Task UndoAsync(AtHomeItem item)
+    {
+        var request = item.Ingredient is { } ingredient
+            ? new AtHomeAddRequest(ingredient.Id, null, item.Pack?.Amount, item.Pack?.Unit, item.InFreezer)
+            : new AtHomeAddRequest(null, item.Name, null, null, false);
+        var result = await AtHome.AddAsync(_list!.GroupId, request);
+        if (result.IsOk)
+        {
+            await LoadAsync();
+        }
+        else if (result.Outcome == ApiOutcome.SignedOut)
+        {
+            await Account.SessionEndedAsync();
+        }
+        else
+        {
+            Messages.Show(Words["SaveError"]);
+        }
+    }
+
+    private void Replace(AtHomeItem updated)
+    {
+        _list = _list! with { Items = [.. _list.Items.Select(row => row.Id == updated.Id ? updated : row)] };
+        Kept.Keep(_list);
+        StateHasChanged();
+    }
+}

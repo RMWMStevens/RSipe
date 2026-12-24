@@ -1,0 +1,93 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype">
+    <value>text/microsoft-resx</value>
+  </resheader>
+  <resheader name="version">
+    <value>2.0</value>
+  </resheader>
+  <resheader name="reader">
+    <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <resheader name="writer">
+    <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <data name="Title" xml:space="preserve">
+    <value>In huis</value>
+  </data>
+  <data name="OwnList" xml:space="preserve">
+    <value>Alleen jij</value>
+  </data>
+  <data name="ListOf" xml:space="preserve">
+    <value>Lijst van {0}</value>
+  </data>
+  <data name="Empty" xml:space="preserve">
+    <value>Nog niets. Voeg toe wat je in huis hebt en binnenkort wilt gebruiken; de boodschappenlijst rekent erop.</value>
+  </data>
+  <data name="CardEmpty" xml:space="preserve">
+    <value>Wat je in huis hebt en binnenkort wilt gebruiken.</value>
+  </data>
+  <data name="Add" xml:space="preserve">
+    <value>Toevoegen</value>
+  </data>
+  <data name="AddTitle" xml:space="preserve">
+    <value>Aan de lijst toevoegen</value>
+  </data>
+  <data name="SearchLabel" xml:space="preserve">
+    <value>Ingrediënt</value>
+  </data>
+  <data name="ReadyOption" xml:space="preserve">
+    <value>'{0}' toevoegen als klaar om te eten</value>
+  </data>
+  <data name="ReadyHeading" xml:space="preserve">
+    <value>Klaar om te eten</value>
+  </data>
+  <data name="FreezerTick" xml:space="preserve">
+    <value>In de vriezer</value>
+  </data>
+  <data name="PackLabel" xml:space="preserve">
+    <value>Verpakking</value>
+  </data>
+  <data name="UnitGram" xml:space="preserve">
+    <value>g</value>
+  </data>
+  <data name="UnitMillilitre" xml:space="preserve">
+    <value>ml</value>
+  </data>
+  <data name="UnitPieces" xml:space="preserve">
+    <value>stuks</value>
+  </data>
+  <data name="Full" xml:space="preserve">
+    <value>De lijst is vol (100 rijen).</value>
+  </data>
+  <data name="CountMax" xml:space="preserve">
+    <value>Niet meer dan 99 verpakkingen.</value>
+  </data>
+  <data name="LoadingList" xml:space="preserve">
+    <value>De lijst laden…</value>
+  </data>
+  <data name="LoadFailed" xml:space="preserve">
+    <value>De lijst kon niet worden geladen.</value>
+  </data>
+  <data name="SaveError" xml:space="preserve">
+    <value>Dat is niet opgeslagen.</value>
+  </data>
+  <data name="NothingLeftOut" xml:space="preserve">
+    <value>Er is niets weggelaten: de lijst In huis kon niet worden gelezen.</value>
+  </data>
+  <data name="YouHaveAtHome" xml:space="preserve">
+    <value>Je hebt in huis</value>
+  </data>
+  <data name="Fewer" xml:space="preserve">
+    <value>Een verpakking minder van {0}</value>
+  </data>
+  <data name="More" xml:space="preserve">
+    <value>Een verpakking meer van {0}</value>
+  </data>
+  <data name="BuyAnyway" xml:space="preserve">
+    <value>Zet {0} op de lijst</value>
+  </data>
+  <data name="OpenList" xml:space="preserve">
+    <value>De lijst openen</value>
+  </data>
+</root>

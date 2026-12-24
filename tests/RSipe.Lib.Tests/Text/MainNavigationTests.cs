@@ -11,6 +11,7 @@ public class MainNavigationTests
     [InlineData("recipes/-3?v=2#step-1", MainTab.Recipes)]
     [InlineData("not-found", MainTab.Recipes)]
     [InlineData("week", MainTab.Week)]
+    [InlineData("week/at-home", MainTab.Week)]
     [InlineData("shopping", MainTab.Shopping)]
     [InlineData("recipes/import", MainTab.New)]
     [InlineData("recipes/import/4", MainTab.New)]

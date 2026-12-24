@@ -44,4 +44,29 @@ public static class LineWeight
 
     private static decimal Density(IngredientNutrition nutrition) =>
         nutrition.GramsPerCup is { } cup ? cup / CupMl : 1m;
+
+    /// <summary>
+    /// Returns the grams of <paramref name="amount"/> in <paramref name="unit"/>, or <see langword="null"/> when they
+    /// are not known: the amount is zero or less, the ingredient has no nutrition data, or it is counted in pieces
+    /// (or has no unit) and has no grams per piece. The At home list compares amounts through this overload
+    /// (docs/features/at-home.md).
+    /// </summary>
+    public static decimal? Grams(Unit unit, decimal amount, IngredientNutrition? nutrition)
+    {
+        if (amount <= 0 || nutrition is null)
+            return null;
+
+        return unit switch
+        {
+            Unit.Gram => amount,
+            Unit.Kilogram => amount * 1000m,
+            Unit.Millilitre => amount * Density(nutrition),
+            Unit.Litre => amount * 1000m * Density(nutrition),
+            Unit.Tablespoon => amount * TablespoonMl * Density(nutrition),
+            Unit.Teaspoon => amount * TeaspoonMl * Density(nutrition),
+            Unit.Pinch => amount * PinchGrams,
+            Unit.Piece or Unit.None => nutrition.GramsPerPiece is { } piece ? amount * piece : null,
+            _ => null,
+        };
+    }
 }

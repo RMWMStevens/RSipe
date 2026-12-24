@@ -42,6 +42,7 @@ builder.Services.AddSingleton<DeviceRecipeStore>();
 builder.Services.AddSingleton<IPhotoFiles, BrowserPhotoFiles>();
 builder.Services.AddSingleton<PendingPhotoStore>();
 builder.Services.AddSingleton<KeptIngredients>();
+builder.Services.AddSingleton<KeptAtHome>();
 builder.Services.AddSingleton<AccountStore>();
 builder.Services.AddSingleton<WideScreen>();
 // Scoped like the HttpClient they use. In WebAssembly there is one scope, so one per app.
@@ -61,5 +62,6 @@ builder.Services.AddScoped<ProductApi>();
 builder.Services.AddScoped<SwapApi>();
 builder.Services.AddScoped<IngredientAdminApi>();
 builder.Services.AddScoped<WeekApi>();
+builder.Services.AddScoped<AtHomeApi>();
 
 await builder.Build().RunAsync();

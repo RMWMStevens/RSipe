@@ -1,0 +1,93 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype">
+    <value>text/microsoft-resx</value>
+  </resheader>
+  <resheader name="version">
+    <value>2.0</value>
+  </resheader>
+  <resheader name="reader">
+    <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <resheader name="writer">
+    <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <data name="Title" xml:space="preserve">
+    <value>At home</value>
+  </data>
+  <data name="OwnList" xml:space="preserve">
+    <value>Only you</value>
+  </data>
+  <data name="ListOf" xml:space="preserve">
+    <value>List of {0}</value>
+  </data>
+  <data name="Empty" xml:space="preserve">
+    <value>Nothing yet. Add what you have at home and want to use soon; the shopping list counts on it.</value>
+  </data>
+  <data name="CardEmpty" xml:space="preserve">
+    <value>What you have at home and want to use soon.</value>
+  </data>
+  <data name="Add" xml:space="preserve">
+    <value>Add</value>
+  </data>
+  <data name="AddTitle" xml:space="preserve">
+    <value>Add to the list</value>
+  </data>
+  <data name="SearchLabel" xml:space="preserve">
+    <value>Ingredient</value>
+  </data>
+  <data name="ReadyOption" xml:space="preserve">
+    <value>Add '{0}' as ready to eat</value>
+  </data>
+  <data name="ReadyHeading" xml:space="preserve">
+    <value>Ready to eat</value>
+  </data>
+  <data name="FreezerTick" xml:space="preserve">
+    <value>In the freezer</value>
+  </data>
+  <data name="PackLabel" xml:space="preserve">
+    <value>Pack size</value>
+  </data>
+  <data name="UnitGram" xml:space="preserve">
+    <value>g</value>
+  </data>
+  <data name="UnitMillilitre" xml:space="preserve">
+    <value>ml</value>
+  </data>
+  <data name="UnitPieces" xml:space="preserve">
+    <value>pieces</value>
+  </data>
+  <data name="Full" xml:space="preserve">
+    <value>The list is full (100 rows).</value>
+  </data>
+  <data name="CountMax" xml:space="preserve">
+    <value>At most 99 packs.</value>
+  </data>
+  <data name="LoadingList" xml:space="preserve">
+    <value>Loading the list…</value>
+  </data>
+  <data name="LoadFailed" xml:space="preserve">
+    <value>The list could not be loaded.</value>
+  </data>
+  <data name="SaveError" xml:space="preserve">
+    <value>That did not save.</value>
+  </data>
+  <data name="NothingLeftOut" xml:space="preserve">
+    <value>Nothing was left out: the At home list could not be read.</value>
+  </data>
+  <data name="YouHaveAtHome" xml:space="preserve">
+    <value>You have at home</value>
+  </data>
+  <data name="Fewer" xml:space="preserve">
+    <value>One pack less of {0}</value>
+  </data>
+  <data name="More" xml:space="preserve">
+    <value>One pack more of {0}</value>
+  </data>
+  <data name="BuyAnyway" xml:space="preserve">
+    <value>Put {0} on the list</value>
+  </data>
+  <data name="OpenList" xml:space="preserve">
+    <value>Open the list</value>
+  </data>
+</root>

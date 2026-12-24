@@ -1,0 +1,46 @@
+@inject IStringLocalizer<AtHomeStrings> Words
+
+@* The pack size and freezer tick of one At home item: an amount (empty for no amount), its unit, and the tick. *@
+
+<span class="at-home-pack">
+    <input type="number" min="1" class="input" aria-label="@Words["PackLabel"]" value="@Amount" @oninput="OnAmount" />
+    <select class="input" aria-label="@Words["PackLabel"]" value="@PackUnit" @onchange="OnUnit">
+        <option value="@Unit.Gram">@Words["UnitGram"]</option>
+        <option value="@Unit.Millilitre">@Words["UnitMillilitre"]</option>
+        <option value="@Unit.Piece">@Words["UnitPieces"]</option>
+    </select>
+    <label class="note">
+        <input type="checkbox" checked="@InFreezer" @onchange="OnFreezer" />
+        @Words["FreezerTick"]
+    </label>
+</span>
+
+@code {
+    /// <summary>The amount in one pack; null for an item without an amount.</summary>
+    [Parameter]
+    public int? Amount { get; set; }
+
+    [Parameter]
+    public Unit PackUnit { get; set; } = Unit.Gram;
+
+    [Parameter]
+    public bool InFreezer { get; set; }
+
+    [Parameter]
+    public EventCallback<int?> AmountChanged { get; set; }
+
+    [Parameter]
+    public EventCallback<Unit> PackUnitChanged { get; set; }
+
+    [Parameter]
+    public EventCallback<bool> InFreezerChanged { get; set; }
+
+    private Task OnAmount(ChangeEventArgs change) =>
+        AmountChanged.InvokeAsync(int.TryParse(change.Value?.ToString(), out var amount) && amount > 0 ? amount : null);
+
+    private Task OnUnit(ChangeEventArgs change) =>
+        PackUnitChanged.InvokeAsync(Enum.TryParse(change.Value?.ToString(), out Unit unit) ? unit : Unit.Gram);
+
+    private Task OnFreezer(ChangeEventArgs change) =>
+        InFreezerChanged.InvokeAsync(change.Value is true);
+}

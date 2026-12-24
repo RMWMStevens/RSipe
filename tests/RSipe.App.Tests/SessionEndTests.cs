@@ -2,6 +2,7 @@ using Microsoft.Extensions.Logging.Abstractions;
 using RSipe.App.Tests.Support;
 using RSipe.Client.Services;
 using RSipe.Lib.Accounts;
+using RSipe.Lib.AtHome;
 using RSipe.Lib.Cooking;
 using RSipe.Lib.Food;
 using RSipe.Lib.Ingredients;
@@ -34,6 +35,7 @@ public sealed class SessionEndTests
     private readonly RecipeCopyStore _copies;
     private readonly RecipeMemory _memory = new();
     private readonly KeptIngredients _ingredients;
+    private readonly KeptAtHome _atHome;
     private readonly FakePhotoFiles _photoFiles = new();
     private readonly PendingPhotoStore _photos;
     private readonly FakeNotifications _notifications = new();
@@ -48,9 +50,10 @@ public sealed class SessionEndTests
         _shopping = new ShoppingStore(_storage);
         _copies = new RecipeCopyStore(_copyBackend, NullLogger<RecipeCopyStore>.Instance);
         _ingredients = new KeptIngredients(_storage);
+        _atHome = new KeptAtHome(_storage);
         _photos = new PendingPhotoStore(_storage, _photoFiles);
         _account = new AccountStore(_storage, _list, _editor, _timers, _cooking, _search, _find, _food, _shopping, _copies, _memory,
-            new EatingChoice(_storage, _food, _list, _search, _find), RecipeKit.Device(_storage), _ingredients, _photos, _notifications, _messages);
+            new EatingChoice(_storage, _food, _list, _search, _find), RecipeKit.Device(_storage), _ingredients, _atHome, _photos, _notifications, _messages);
     }
 
     [Theory]
@@ -100,6 +103,19 @@ public sealed class SessionEndTests
 
         Assert.Null(_ingredients.InMemory);
         Assert.Null(_ingredients.Ingredients);
+    }
+
+    [Fact]
+    public async Task SessionEndedAsync_ForgetsTheKeptAtHomeList()
+    {
+        _account.SignedIn(new Me(7, "Ann", "ann@example.com", UserRole.Member));
+        _atHome.Keep(new AtHomeList(null, null,
+            [new AtHomeItem(1, new IngredientName(1, "zalm", null, null, null), null, 2, new PackSize(250, Unit.Gram), true)]));
+
+        await _account.SessionEndedAsync();
+
+        Assert.Null(_atHome.List);
+        Assert.Equal("", _storage.Get(KeptAtHome.Key));
     }
 
     // Another open tab reads this copy before each of its writes, so it changes before the drafts do.

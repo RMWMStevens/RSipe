@@ -1,10 +1,12 @@
 @page "/week"
+@using RSipe.Lib.AtHome
 @using RSipe.Lib.Shopping
 @using RSipe.Lib.Week
 @implements IDisposable
 @inject AccountStore Account
 @inject GroupApi Groups
 @inject WeekApi Week
+@inject AtHomeApi AtHome
 @inject RecipeCopies Copies
 @inject ShoppingStore Shopping
 @inject ShortMessages Messages
@@ -15,6 +17,7 @@
 @inject IJSRuntime JS
 @inject IStringLocalizer<Strings> Text
 @inject IStringLocalizer<WeekStrings> Words
+@inject IStringLocalizer<AtHomeStrings> Home
 
 @* The week plan: 7 day cards of the plan of a group or "Only me", a "For tomorrow" list of what to move from the freezer to the
    fridge, and "Add to shopping list" per trip or for the days shown. The button with the plan's name opens the plan and its
@@ -62,6 +65,16 @@ else
             <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7" /></svg>
         </button>
     </div>
+
+    @* The At home card: what the member has at home, on every plan and week, and the way to its page. *@
+    @if (_atHome is { } atHome)
+    {
+        <section class="notice week-thaw" aria-labelledby="week-at-home-title">
+            <h2 id="week-at-home-title">@Home["Title"]</h2>
+            <p>@CardText(atHome)</p>
+            <GoButton Href="week/at-home">@Home["OpenList"]</GoButton>
+        </section>
+    }
 
     @if (_meals is null)
     {
@@ -185,6 +198,9 @@ else
     private Dictionary<int, WeekRecipe> _weekRecipes = [];
     private IReadOnlyList<ThawItem> _thaw = [];
 
+    // The member's At home list, for the card above the days; null while it is not read or it failed.
+    private AtHomeList? _atHome;
+
     // The meals cooked from the first day shown, except those whose recipe is known to be unavailable. They run 6 days past the
     // days shown, because a shopping trip can go that far.
     private IReadOnlyList<WeekMeal> _cooked = [];
@@ -259,9 +275,10 @@ else
         _today = BrowserToday.Get();
         var listing = Groups.ListAsync();
         var defaulting = Groups.DefaultAsync();
-        await Task.WhenAll(listing, defaulting);
+        var atHome = AtHome.ListAsync(null);
+        await Task.WhenAll(listing, defaulting, atHome);
         var (groups, current) = (listing.Result, defaulting.Result);
-        if (groups.Outcome == ApiOutcome.SignedOut || current.Outcome == ApiOutcome.SignedOut)
+        if (groups.Outcome == ApiOutcome.SignedOut || current.Outcome == ApiOutcome.SignedOut || atHome.Result.Outcome == ApiOutcome.SignedOut)
         {
             await Account.SessionEndedAsync();
             return;
@@ -272,6 +289,11 @@ else
             _outcome = ApiOutcome.Failed;
             StateHasChanged();
             return;
+        }
+
+        if (atHome.Result.IsOk)
+        {
+            _atHome = atHome.Result.Value;
         }
 
         var plans = WeekPlan.Of(groups.Value, Words["OnlyMe"]);
@@ -509,6 +531,14 @@ else
 
         _adding = null;
     }
+
+    // The card's line: the names of what is there, or what the page is for when the list is empty.
+    private string CardText(AtHomeList list) => list.Items.Length == 0
+        ? Home["CardEmpty"].Value
+        : string.Join(", ", list.Items.Select(Name));
+
+    private static string Name(AtHomeItem item) =>
+        item.Ingredient is { } ingredient ? RecipeText.IngredientName(ingredient, null, Unit.None) : item.Name ?? "";
 
     private (string Name, string? Lang) MealName(int recipeId) => _recipes.GetValueOrDefault(recipeId) is { } recipe
         ? (recipe.Name, _nameLangs.GetValueOrDefault(recipeId))

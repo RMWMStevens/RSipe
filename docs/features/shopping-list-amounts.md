@@ -69,8 +69,13 @@ flowchart TD
 - **A swapped line** has the new ingredient's shop section, staple flag and pack size, which `GET /api/v1/swaps` sends (`toSection`, `toIsStaple`, `toPack` of `CatalogueSwap`; older clients ignore them). A swapped staple goes under "You'll also need".
 - **Not covered:** picking or changing a variation on the shopping page (change it on the recipe page and Add again), a variation stored with a week plan meal, food rule marks on the list, the Print row and the [share page](share-links.md) (as written, on purpose; the browser's own print keeps the swaps), and notes in the exported text.
 
+## What is at home
+
+The sum takes off what is on the [At home list](at-home.md) (`AtHomeSubtract`, called from `ShoppingSum.Of` with the list's items). Per ingredient, over all recipes together and after variations and swaps: the same units subtract as they are (1000 g needed, 750 g at home leaves 250 g, and the packs follow the rest); different units compare through the grams of `LineWeight.Grams` (the grams per piece or per cup), and a remainder keeps the need's units, scaled by the part that is left. When the comparison cannot be made, when an item has no amount, or when the recipes give none, what is at home counts as enough. A covered ingredient comes back in `ShoppingResult.Covered` and shows under "You have at home"; a tap (an id in the moved set) puts its full amount on the list. The per-recipe parts keep the full need. Ready-to-eat items never reach the sum.
+
 ## Files
 
 - The sums: `src/RSipe.Lib/Shopping/ShoppingSum.cs` (with its records `ShoppingRecipe`, `ShoppingAmount`, `ShoppingPart`, `ShoppingPacks`, `ShoppingLine` and `ShoppingResult`), `src/RSipe.Lib/Recipes/Scaling.cs`, `src/RSipe.Lib/Recipes/ServingRules.cs` (`Fit`), `src/RSipe.Lib/Shopping/ShoppingLineText.cs` (`Export`), `tests/RSipe.Lib.Tests/Shopping/ShoppingSumTests.cs`
+- What is at home: `src/RSipe.Lib/Shopping/AtHomeSubtract.cs`, `src/RSipe.Lib/Shopping/ShoppingCovered.cs`, `src/RSipe.Lib/Recipes/LineWeight.cs` (the `Grams` overload), `src/RSipe.Lib/AtHome/`, `tests/RSipe.Lib.Tests/Shopping/AtHomeSubtractTests.cs` and `ShoppingSumAtHomeTests.cs`
 - Packs: `src/RSipe.Lib/Recipes/PackSize.cs`, `src/RSipe.Lib/Recipes/RecipeIngredientLine.cs` (`Pack`), `tests/RSipe.Lib.Tests/Shopping/ShoppingPacksTests.cs`
 - Variations and swaps: `src/RSipe.Lib/Shopping/ShoppingVariation.cs`, `src/RSipe.Lib/Swaps/RecipeSwaps.cs`, `src/RSipe.Lib/Swaps/CatalogueSwap.cs`, `src/RSipe.Lib/Food/FitVariation.cs`, `src/RSipe.App/Swaps/SwapOrchestrator.cs`, `tests/RSipe.Lib.Tests/Shopping/ShoppingVariationTests.cs` and `ShoppingSwapSumTests.cs`

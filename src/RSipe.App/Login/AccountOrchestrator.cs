@@ -1,4 +1,5 @@
 using Microsoft.EntityFrameworkCore;
+using RSipe.App.AtHome;
 using RSipe.App.Groups;
 using RSipe.App.Recipes;
 using RSipe.App.Week;
@@ -35,7 +36,7 @@ public sealed class AccountOrchestrator(
     /// Clears the member's name and email address and keeps the row, so their published recipes
     /// and the variations they added show "former member". Ends their sessions, and deletes their codes, invites, drafts,
     /// food rules, the history of their recipes, pins, adds, personal notes, ratings, views, import jobs, notes about replaced ingredients, their own week plan
-    /// and group memberships (so the view counts of other recipes drop a little, and a group they were the last member of is
+    /// and At home list and group memberships (so the view counts of other recipes drop a little, and a group they were the last member of is
     /// gone), and clears their diet, default group and shopping days. A waiting request to join with their address goes too.
     /// Returns <see langword="false"/> when there is no such member.
     /// </summary>
@@ -57,7 +58,7 @@ public sealed class AccountOrchestrator(
 
         // The published recipes stay, so their history goes by hand: only the author could read it.
         await database.RecipeRevisions.Where(row => database.Recipes.Any(recipe => recipe.Id == row.RecipeId && recipe.AuthorId == userId)).ExecuteDeleteAsync(cancellationToken);
-        // The user row stays, so the database's cascade from the user never fires: the rules, pins, adds, notes, ratings, views, import jobs, ingredient notes, own week plan and group memberships go by hand.
+        // The user row stays, so the database's cascade from the user never fires: the rules, pins, adds, notes, ratings, views, import jobs, ingredient notes, own week plan, own At home list and group memberships go by hand.
         await database.FoodRules.Where(row => row.UserId == userId).ExecuteDeleteAsync(cancellationToken);
         await database.RecipePins.Where(row => row.UserId == userId).ExecuteDeleteAsync(cancellationToken);
         await database.RecipeAdds.Where(row => row.UserId == userId).ExecuteDeleteAsync(cancellationToken);
@@ -70,6 +71,7 @@ public sealed class AccountOrchestrator(
         await database.IngredientReplacements.Where(row => row.UserId == userId).ExecuteDeleteAsync(cancellationToken);
         await GroupOrchestrator.RemoveMemberFromAllAsync(database, userId, cancellationToken);
         await WeekOrchestrator.DeleteOwnPlanAsync(database, userId, cancellationToken);
+        await AtHomeOrchestrator.DeleteOwnListAsync(database, userId, cancellationToken);
         var sessions = await database.Sessions.Where(row => row.UserId == userId).ExecuteDeleteAsync(cancellationToken);
         // The database deletes a draft's ingredient lines, steps and variations with it.
         var drafts = await database.Recipes.Where(row => row.AuthorId == userId && row.PublishedAt == null).ExecuteDeleteAsync(cancellationToken);

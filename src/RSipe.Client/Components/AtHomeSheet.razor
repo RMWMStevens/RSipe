@@ -1,0 +1,281 @@
+@using RSipe.Lib.AtHome
+@inject AccountStore Account
+@inject AtHomeApi AtHome
+@inject IStringLocalizer<Strings> Text
+@inject IStringLocalizer<AtHomeStrings> Words
+
+@* The sheet for the At home list. Adding: a search over the catalogue in both languages, with the typed name
+   below the findings as a ready-to-eat item; each picked ingredient gets its pack size (from the catalogue where
+   it has one) and freezer tick before one Save. Changing: the pack size and tick of one item. *@
+
+<Sheet Id="at-home-sheet" Title="@Title" Form="true" OnClose="OnClose">
+    <div class="sheet-body">
+        @if (Item is null)
+        {
+            <div class="field">
+                <label id="at-home-search-label" class="field-label" for="at-home-search">@Words["SearchLabel"]</label>
+                <input id="at-home-search" class="input" role="combobox" autocomplete="off" aria-autocomplete="list"
+                       aria-expanded="@(Open ? "true" : "false")" aria-controls="at-home-options"
+                       aria-activedescendant="@(Open ? $"at-home-option-{_active}" : null)"
+                       maxlength="@AtHomeRules.NameMax" placeholder="@Words["SearchLabel"]"
+                       value="@_query" @oninput="OnQuery" @onkeydown="OnKey" />
+                @if (Open)
+                {
+                    <ul id="at-home-options" class="options" role="listbox" aria-label="@Words["SearchLabel"]">
+                        @for (var index = 0; index < _options.Count; index++)
+                        {
+                            var number = index;
+                            <li id="at-home-option-@number" role="option" aria-selected="@(number == _active ? "true" : "false")"
+                                class="option" @onclick="() => PickAsync(number)">
+                                @OptionText(_options[number])
+                            </li>
+                        }
+                    </ul>
+                }
+            </div>
+            @if (_picked.Count > 0 || _ready.Count > 0)
+            {
+                <ul class="at-home-picks">
+                    @foreach (var row in _picked)
+                    {
+                        <li @key="row.Ingredient!.Id">
+                            <span>@RecipeText.IngredientName(row.Ingredient, null, Unit.None)</span>
+                            <AtHomePackEditor Amount="row.Amount" PackUnit="row.PackUnit" InFreezer="row.InFreezer"
+                                              AmountChanged="amount => row.Amount = amount"
+                                              PackUnitChanged="unit => row.PackUnit = unit"
+                                              InFreezerChanged="tick => row.InFreezer = tick" />
+                            <button type="button" class="round-button" aria-label="@Text["RemoveIngredient", RecipeText.IngredientName(row.Ingredient, null, Unit.None)]"
+                                    @onclick="() => _picked.Remove(row)">
+                                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" /></svg>
+                            </button>
+                        </li>
+                    }
+                    @foreach (var name in _ready)
+                    {
+                        <li @key="name">
+                            <span>@name</span>
+                            <button type="button" class="round-button" aria-label="@Text["RemoveIngredient", name]" @onclick="() => _ready.Remove(name)">
+                                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" /></svg>
+                            </button>
+                        </li>
+                    }
+                </ul>
+            }
+        }
+        else
+        {
+            <AtHomePackEditor Amount="_edit.Amount" PackUnit="_edit.PackUnit" InFreezer="_edit.InFreezer"
+                              AmountChanged="amount => _edit.Amount = amount"
+                              PackUnitChanged="unit => _edit.PackUnit = unit"
+                              InFreezerChanged="tick => _edit.InFreezer = tick" />
+        }
+        <p class="note" role="status">@_error</p>
+    </div>
+    <div class="sheet-foot">
+        <SaveButton Class="button-primary button-wide" Disabled="@(!CanSave)" OnClick="SaveAsync">@Text["Save"]</SaveButton>
+    </div>
+</Sheet>
+
+@code {
+    // One row of the options list: a catalogue ingredient, or the typed name as a ready-to-eat item.
+    private sealed record OptionRow(IngredientName? Ingredient, string? Ready);
+
+    // One picked ingredient with its pack and tick, or the edited item's pack and tick.
+    private sealed class PickRow
+    {
+        public IngredientName? Ingredient { get; init; }
+
+        public int? Amount { get; set; }
+
+        public Unit PackUnit { get; set; } = Unit.Gram;
+
+        public bool InFreezer { get; set; } = true;
+    }
+
+    private string _query = "";
+    private bool _open;
+    private int _active;
+    private List<OptionRow> _options = [];
+    private readonly List<PickRow> _picked = [];
+    private readonly List<string> _ready = [];
+    private readonly PickRow _edit = new();
+    private string? _error;
+
+    /// <summary>The item to change; null for an add.</summary>
+    [Parameter]
+    public AtHomeItem? Item { get; set; }
+
+    /// <summary>The group whose list this is; null for the member's own.</summary>
+    [Parameter]
+    public int? GroupId { get; set; }
+
+    [Parameter, EditorRequired]
+    public IReadOnlyList<IngredientName> Catalogue { get; set; } = default!;
+
+    [Parameter, EditorRequired]
+    public EventCallback OnClose { get; set; }
+
+    /// <summary>Runs after a save: the page reads the list again and closes the sheet.</summary>
+    [Parameter, EditorRequired]
+    public EventCallback OnSaved { get; set; }
+
+    private string Title => Item is null ? Words["AddTitle"] : Name(Item);
+
+    private bool Open => _open && _options.Count > 0;
+
+    private bool CanSave => Item is not null || _picked.Count + _ready.Count > 0;
+
+    protected override void OnInitialized()
+    {
+        if (Item is { } item)
+        {
+            _edit.Amount = item.Pack?.Amount;
+            _edit.PackUnit = item.Pack?.Unit ?? Unit.Gram;
+            _edit.InFreezer = item.InFreezer;
+        }
+    }
+
+    private static string Name(AtHomeItem item) =>
+        item.Ingredient is { } ingredient ? RecipeText.IngredientName(ingredient, null, Unit.None) : item.Name ?? "";
+
+    private string OptionText(OptionRow option) =>
+        option.Ingredient is { } ingredient
+            ? RecipeText.IngredientName(ingredient, null, Unit.None)
+            : Words["ReadyOption", option.Ready ?? ""];
+
+    private void OnQuery(ChangeEventArgs change)
+    {
+        _query = change.Value?.ToString() ?? "";
+        _error = null;
+        _options = Suggest(_query);
+        _active = 0;
+        _open = _query.Trim().Length > 0;
+    }
+
+    private void OnKey(KeyboardEventArgs key)
+    {
+        if (key.Key == "Tab")
+        {
+            _open = false;
+            return;
+        }
+
+        if (!Open)
+        {
+            return;
+        }
+
+        switch (key.Key)
+        {
+            case "ArrowDown":
+                _active = (_active + 1) % _options.Count;
+                break;
+            case "ArrowUp":
+                _active = (_active - 1 + _options.Count) % _options.Count;
+                break;
+            case "Enter":
+                _ = PickAsync(_active);
+                break;
+            case "Escape":
+                _open = false;
+                break;
+        }
+    }
+
+    // The catalogue ingredients that match and are not picked yet, and under them the typed name as ready to eat.
+    private List<OptionRow> Suggest(string query)
+    {
+        var free = Catalogue.Where(ingredient => _picked.All(row => row.Ingredient?.Id != ingredient.Id)).ToList();
+        var rows = IngredientMatch.Find(free, query, ingredient => RecipeText.IngredientName(ingredient, null, Unit.None), out _)
+            .Select(ingredient => new OptionRow(ingredient, null)).ToList();
+        var typed = query.Trim();
+        if (typed.Length > 0 && _ready.All(name => !string.Equals(name, typed, StringComparison.OrdinalIgnoreCase)))
+        {
+            rows.Add(new OptionRow(null, typed));
+        }
+
+        return rows;
+    }
+
+    private Task PickAsync(int index)
+    {
+        var option = _options[index];
+        if (option.Ingredient is { } ingredient)
+        {
+            _picked.Add(new PickRow
+            {
+                Ingredient = ingredient,
+                Amount = ingredient.Pack?.Amount,
+                PackUnit = ingredient.Pack?.Unit ?? Unit.Gram,
+                InFreezer = true,
+            });
+        }
+        else if (option.Ready is { } name)
+        {
+            _ready.Add(name);
+        }
+
+        _query = "";
+        _options = [];
+        _open = false;
+        return Task.CompletedTask;
+    }
+
+    private async Task SaveAsync()
+    {
+        _error = null;
+        if (Item is { } item)
+        {
+            var updated = await AtHome.UpdateAsync(GroupId, item.Id, new AtHomeUpdateRequest(_edit.Amount, _edit.Amount is null ? null : _edit.PackUnit, _edit.InFreezer));
+            await EndAsync(updated, updated.IsOk);
+            return;
+        }
+
+        var failed = false;
+        foreach (var row in _picked)
+        {
+            var added = await AtHome.AddAsync(GroupId, new AtHomeAddRequest(row.Ingredient!.Id, null, row.Amount, row.Amount is null ? null : row.PackUnit, row.InFreezer));
+            failed |= await EndAsync(added, false);
+        }
+
+        foreach (var name in _ready)
+        {
+            var added = await AtHome.AddAsync(GroupId, new AtHomeAddRequest(null, name, null, null, false));
+            failed |= await EndAsync(added, false);
+        }
+
+        if (!failed)
+        {
+            await OnSaved.InvokeAsync();
+        }
+    }
+
+    // Handles the outcome of one call: true when it failed. A signed-out member ends the session.
+    private async Task<bool> EndAsync<T>(ApiResult<T> result, bool saved)
+    {
+        if (result.IsOk)
+        {
+            if (saved)
+            {
+                await OnSaved.InvokeAsync();
+            }
+
+            return false;
+        }
+
+        if (result.Outcome == ApiOutcome.SignedOut)
+        {
+            await Account.SessionEndedAsync();
+            return true;
+        }
+
+        _error = result.Outcome switch
+        {
+            ApiOutcome.Conflict => Words["Full"],
+            ApiOutcome.Invalid when result.Errors.Any(error => error.Field == "count" && error.Rule == RecipeRule.TooMany) => Words["CountMax"],
+            ApiOutcome.Invalid when result.Errors.Count > 0 => RecipeText.Rule(Text, result.Errors[0]),
+            _ => Words["SaveError"],
+        };
+        return true;
+    }
+}

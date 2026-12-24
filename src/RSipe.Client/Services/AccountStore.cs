@@ -20,7 +20,7 @@ namespace RSipe.Client.Services;
 /// (they hold recipe ids), the search text and filters, the food rules (they can hold health data), who's eating (a
 /// group's name or member ids) and the shopping list (it holds recipe ids), the short message (it can name a recipe or a
 /// person, and its Undo would put a recipe back), the recipes kept in memory for this session,
-/// the offline copies of recipes (they hold drafts), the unsent recipes and the kept ingredient list, and the freezer reminder's time and the switches of the notices (the
+/// the offline copies of recipes (they hold drafts), the unsent recipes and the kept ingredient list, the kept At home list (it holds what a member has at home), and the freezer reminder's time and the switches of the notices (the
 /// server drops the subscription with the session; see docs/features/freezer-reminders.md). A session that ends by itself
 /// keeps the unsent recipes and photos, hidden, for that member (<see cref="DeviceRecipeStore.SetAside"/>).
 /// </para>
@@ -33,7 +33,7 @@ namespace RSipe.Client.Services;
 public sealed class AccountStore(
     BrowserStorage storage, RecipeListStore recipeList, RecipeEditor editor, StepTimerService timers,
     CookingStore cooking, RecipeSearchState search, FindSearchState find, FoodRulesStore foodRules, ShoppingStore shopping,
-    RecipeCopyStore copies, RecipeMemory memory, EatingChoice eating, DeviceRecipeStore device, KeptIngredients ingredients, PendingPhotoStore photos,
+    RecipeCopyStore copies, RecipeMemory memory, EatingChoice eating, DeviceRecipeStore device, KeptIngredients ingredients, KeptAtHome atHome, PendingPhotoStore photos,
     BrowserNotifications notifications, ShortMessages messages)
 {
     private const string StorageKey = "rsipe.account";
@@ -156,6 +156,7 @@ public sealed class AccountStore(
             messages.Clear();
             device.Clear();
             ingredients.Clear();
+            atHome.Clear();
             memory.Clear();
             // Not awaited: the copies refuse a write from before this call at once (RecipeCopyStore.Epoch).
             _ = copies.ClearAsync();
@@ -228,6 +229,7 @@ public sealed class AccountStore(
         }
 
         ingredients.Clear();
+        atHome.Clear();
         if (!keepUnsent)
         {
             await photos.ClearAsync();

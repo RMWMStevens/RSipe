@@ -1,4 +1,5 @@
 @page "/shopping"
+@using RSipe.Lib.AtHome
 @using RSipe.Lib.Shopping
 @implements IDisposable
 @inject AccountStore Account
@@ -9,12 +10,14 @@
 @inject NavigationManager Navigation
 @inject RecipeCopies Copies
 @inject ShoppingStore Shopping
+@inject AtHomeApi AtHome
 @inject TranslationChoice Translations
 @inject StartTimeStore StartTimes
 @inject DeviceRecipeStore Device
 @inject Outbox Outbox
 @inject ShortMessages Messages
 @inject IStringLocalizer<Strings> Text
+@inject IStringLocalizer<AtHomeStrings> Home
 
 @* The shopping list: the recipes the cook picked with their servings and the variation added, the summed ingredients (as the
    recipe page shows them, with the member's swaps) by supermarket section (each line opens to show which recipe needs how
@@ -26,6 +29,12 @@
     <h1 tabindex="-1" @ref="_title">@Text["ShoppingTitle"]</h1>
 </div>
 
+@* The button to the At home list, whose items this list leaves out. *@
+@if (Account.IsSignedIn)
+{
+    <p><GoButton Href="week/at-home">@Home["Title"]</GoButton></p>
+}
+
 @* A staple that was moved, or the cleared list: the page only shows it. A removed recipe gets the short message. *@
 <span class="visually-hidden" role="status">@_said</span>
 
@@ -34,6 +43,13 @@
     @if (_fromCopy)
     {
         <OfflineCopyNotice />
+    }
+    @if (_atHomeNotice)
+    {
+        <p class="notice notice-warning">
+            @Home["NothingLeftOut"]
+            <button type="button" class="button button-outline" @onclick="RetryAtHomeAsync">@Text["TryAgain"]</button>
+        </p>
     }
     @if (_gone > 0)
     {
@@ -158,6 +174,21 @@ else
             </section>
         }
 
+        @if (_result.Covered.Count > 0)
+        {
+            <section class="shopping-staples" aria-labelledby="shopping-covered-title">
+                <h2 id="shopping-covered-title" class="shopping-heading" tabindex="-1" @ref="_coveredHeading">@Home["YouHaveAtHome"]</h2>
+                <ul class="chips">
+                    @foreach (var covered in _result.Covered)
+                    {
+                        var ingredientId = covered.Ingredient.Id;
+                        var name = RecipeText.IngredientName(covered.Ingredient, null, Unit.None);
+                        <li><button type="button" class="chip" aria-label="@Home["BuyAnyway", name]" @onclick="() => MoveCovered(ingredientId, name)">@LineText(covered.Ingredient, covered.AtHome)</button></li>
+                    }
+                </ul>
+            </section>
+        }
+
         @if (_result.Staples.Count > 0)
         {
             <section class="shopping-staples" aria-labelledby="shopping-staples-title">
@@ -192,7 +223,7 @@ else
 }
 
 @code {
-    private enum FocusTarget { None, Title, Recipes, ToBuy, Staples, Clear, Confirm, Text }
+    private enum FocusTarget { None, Title, Recipes, ToBuy, Staples, Covered, Clear, Confirm, Text }
 
     // The loaded recipes by id as shown (the reader's translation); null until the first load has finished.
     private Dictionary<int, RecipeDetails>? _recipes;
@@ -213,6 +244,13 @@ else
 
     // True when a recipe on the list is the copy kept on the device, because the API could not be reached.
     private bool _fromCopy;
+
+    // The At home list the sum takes off, and whether its read ended (in or failed): no lines before it has.
+    private AtHomeList? _atHome;
+    private bool _atHomeSettled;
+
+    // True when the read failed and no copy is kept: the list shows everything, with a notice and Try again.
+    private bool _atHomeNotice;
     private string? _status;
     private bool _showText;
     private bool _confirmClear;
@@ -222,6 +260,7 @@ else
     private ElementReference _recipesHeading;
     private ElementReference _buyHeading;
     private ElementReference _staplesHeading;
+    private ElementReference _coveredHeading;
     private ElementReference _clearButton;
     private ElementReference _confirmText;
     private ElementReference _textField;
@@ -303,7 +342,7 @@ else
 
     // The rules in memory count whether or not they are marked old (Invalidate): they stay in use until a reload replaces them.
     // A "Try again" on the rules while the swaps still load waits for the swaps too.
-    private bool Ready => _rulesSettled && (!FoodStore.Checked.Merged.HasAvoidRules || Swaps.Loaded || Swaps.LoadFailed);
+    private bool Ready => _rulesSettled && _atHomeSettled && (!FoodStore.Checked.Merged.HasAvoidRules || Swaps.Loaded || Swaps.LoadFailed);
 
     // Loads the rules and the swaps, side by side, and sums when both are in or failed. A newer run takes over from an older one.
     private async Task SettleRulesAsync()
@@ -338,6 +377,52 @@ else
         }
     }
 
+    // Reads the At home list for the sum. Without a connection the API answers the copy kept on the device; with no
+    // copy the read fails and the list shows everything, with a notice.
+    private async Task SettleAtHomeAsync()
+    {
+        try
+        {
+            var result = await AtHome.ListAsync(null);
+            if (result.Outcome == ApiOutcome.SignedOut)
+            {
+                await Account.SessionEndedAsync();
+                return;
+            }
+
+            _atHomeSettled = true;
+            if (result.IsOk)
+            {
+                _atHome = result.Value;
+                _atHomeNotice = false;
+            }
+            else
+            {
+                _atHome = null;
+                _atHomeNotice = true;
+            }
+        }
+        catch (Exception exception)
+        {
+            ClientErrorLogger.ReportHandled($"Loading the At home list for the shopping list failed unexpectedly: {exception.Message}", exception.ToString());
+            _atHomeSettled = true;
+            _atHomeNotice = true;
+        }
+
+        if (_recipes is not null)
+        {
+            await InvokeAsync(Recompute);
+        }
+    }
+
+    private async Task RetryAtHomeAsync()
+    {
+        _atHomeSettled = false;
+        _atHomeNotice = false;
+        Recompute();
+        await SettleAtHomeAsync();
+    }
+
     protected override async Task OnAfterRenderAsync(bool firstRender)
     {
         if (firstRender)
@@ -358,6 +443,7 @@ else
             FocusTarget.Recipes => _recipesHeading,
             FocusTarget.ToBuy => _buyHeading,
             FocusTarget.Staples => _staplesHeading,
+            FocusTarget.Covered => _coveredHeading,
             FocusTarget.Clear => _clearButton,
             FocusTarget.Confirm => _confirmText,
             FocusTarget.Text => _textField,
@@ -386,8 +472,9 @@ else
         var picks = Shopping.Picks.ToArray();
         if (picks.Length > 0 && Account.IsSignedIn)
         {
-            // Next to the recipes: the lines are summed once all three are in or failed.
+            // Next to the recipes: the lines are summed once the rules, the swaps and the At home list are in or failed.
             _ = SettleRulesAsync();
+            _ = SettleAtHomeAsync();
         }
 
         var results = await Task.WhenAll(picks.Select(pick => Copies.GetAsync(pick.RecipeId)));
@@ -468,7 +555,7 @@ else
         _shown = Shopping.Picks.ToDictionary(
             pick => pick.RecipeId, pick => ShoppingVariation.Apply(pick, _sources[pick.RecipeId], _recipes![pick.RecipeId], rules, swaps, RecipeText.Language));
         _variationGone = [.. Shopping.Picks.Where(pick => _shown[pick.RecipeId].VariationGone).Select(pick => (_recipes![pick.RecipeId].Name, NameLang(pick.RecipeId)))];
-        _result = ShoppingSum.Of(Shopping.Picks.Select(pick => _shown[pick.RecipeId]), Shopping.MovedStaples, RecipeText.Language);
+        _result = ShoppingSum.Of(Shopping.Picks.Select(pick => _shown[pick.RecipeId]), Shopping.MovedStaples, RecipeText.Language, _atHome?.Items);
         StateHasChanged();
     }
 
@@ -519,6 +606,15 @@ else
 
         _focusNext = Shopping.Picks.Count == 0 ? FocusTarget.Title : FocusTarget.Recipes;
         ListChanged();
+    }
+
+    // A tap on an ingredient at home puts its full amount on the list, as moving a staple does.
+    private void MoveCovered(int ingredientId, string name)
+    {
+        _said = Text["SaidAdded", name];
+        Shopping.MoveStaple(ingredientId);
+        ListChanged();
+        _focusNext = _result is { Covered.Count: > 0 } ? FocusTarget.Covered : FocusTarget.ToBuy;
     }
 
     private void MoveStaple(int ingredientId)

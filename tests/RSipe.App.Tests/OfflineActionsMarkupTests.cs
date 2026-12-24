@@ -17,6 +17,7 @@ public sealed class OfflineActionsMarkupTests
     // A whole server-only page: the gate hides its content while offline, and the page loads again what failed.
     [Theory]
     [InlineData("Pages/WeekPage.razor")]
+    [InlineData("Pages/AtHomePage.razor")]
     [InlineData("Pages/GroupsPage.razor")]
     [InlineData("Pages/GroupPage.razor")]
     [InlineData("Pages/SwapsPage.razor")]

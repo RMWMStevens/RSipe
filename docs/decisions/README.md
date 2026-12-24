@@ -94,4 +94,5 @@ The old record keeps its text. A record that only builds on another has no mark.
 | [20261222-seasons.md](20261222-seasons.md) | Seasons on recipes |
 | [20261222-sheets.md](20261222-sheets.md) | Sheets: which forms open in one, Filters and Sort on a PC, no swipe down |
 | [20261222-short-messages.md](20261222-short-messages.md) | The short message at the bottom of the window: its look, Undo after a removal |
+| [20261223-at-home.md](20261223-at-home.md) | The At home list: what it replaces, how an amount is kept, whose list it is, planning, the freezer tick, ready items and notes |
 | [20261223-wiki-from-docs.md](20261223-wiki-from-docs.md) | The wiki generated from the docs, on each push to main that changes them |
