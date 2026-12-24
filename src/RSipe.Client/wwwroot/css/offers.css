@@ -86,6 +86,14 @@
     min-width: 3.25rem;
 }
 
+/* In pick mode the tile grows the same way, up to the button's width; a name wider still wraps inside the
+   white ground. */
+.store-tiles .store-name {
+    width: auto;
+    min-width: 4rem;
+    max-width: 100%;
+}
+
 /* The pick mode: one tile per store. */
 .store-tiles {
     display: grid;
