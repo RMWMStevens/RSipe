@@ -361,7 +361,7 @@ public sealed class SmtpMailSenderTests
     }
 
     // A server that accepts the connection and never answers: the real MailKit client must give up
-    // after the socket's timeout on each of the two tries, so a mail fails after about two times the timeout.
+    // when the try's budget ends, on each of the two tries, so a mail fails after about two times that budget.
     [Fact]
     public async Task Send_ServerNeverAnswers_FailsAfterTwoTimeouts_WithTheStepAndNoAddress()
     {
