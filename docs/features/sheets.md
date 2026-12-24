@@ -23,7 +23,7 @@ block-beta
 - **One component,** `Components/Sheet.razor`, on a native `<dialog>`. It exists only while open. The title and the buttons stay, the body scrolls, also with Larger text.
 - **It slides up** on a phone and grows from its middle from 600 px; with reduce motion it fades. It closes at once ([motion](motion.md)).
 - **It closes** with its button (Close, or the cross), Escape, the phone's Back, and stays on the page. A sheet with nothing to type also closes with a tap beside it; a form does not, so typed text is not lost.
-- **Focus** goes with a mouse to the field marked `data-sheet-focus`, else to the sheet, so no keyboard opens by itself. A button marked `autofocus` keeps it: "Keep it" in Delete recipe, "Close" in Keep the other. Changing a line or a swap, and adding or changing an admin ingredient, mark no field. It goes back to the button that opened the sheet, or to the page title when that button is gone.
+- **Focus** goes with a mouse to the field marked `data-sheet-focus`, else to the sheet, so no keyboard opens by itself. A button marked `autofocus` keeps it: "Keep it" in Delete recipe, "Close" in Keep the other. Changing a line or a swap, adding or changing an admin ingredient, and the Cooked sheet mark no field. It goes back to the button that opened the sheet, or to the page title when that button is gone.
 - **On-screen keyboard.** The sheet stands above it, so the typed field and the buttons both show. A field with suggestions goes to the top of the body, its list under it. The bottom bar hides while a field has the focus. There is no `interactive-widget` in the viewport tag: it would flip the [wide layout](wide-layout.md) while typing on a tablet.
 - **Offline.** What holds for a form holds in a sheet: the offline reason at Save, the messages at a refused field, no pull-to-refresh or update while it is open ([app updates](app-updates.md)). When a part goes offline, its sheet closes and opens again with what was typed once the connection is back.
 - **A save** closes the sheet or shows its message, as the form did before.
@@ -33,9 +33,10 @@ block-beta
 | Where | Sheet |
 |---|---|
 | Start and Find | Filters, Sort, Who's eating. A filter applies at once; "Show n recipes" and "Clear all" stay in view |
-| Recipe page | Share, Delete recipe (admin), Copy variations, Keep the other, Add to week plan, Ratings |
-| Week page | Plan and shopping days, "+" on a day (pick a recipe), Add or edit a meal, "Which days?" |
+| Recipe page | Share, Delete recipe (admin), Copy variations, Keep the other, Add to week plan, Ratings, Cooked |
+| Week page | Plan and shopping days, "+" on a day (pick a recipe), Add or edit a meal, "Which days?", Cooked |
 | [At home](at-home.md) | Add to the list (search, picks with their count), edit an item's pack and tick |
+| Cooking mode | Cooked, at "All steps" |
 | Editor | Add or change an ingredient, new and renamed section, variation changes, Delete recipe, Keep the other |
 | Contributed variation | Variation changes |
 | Swaps, Groups | Edit a swap, New group |

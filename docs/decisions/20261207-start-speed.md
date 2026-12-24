@@ -1,6 +1,6 @@
 # Start speed and the start animation
 
-Source: project notes and the features "Small whole-app fixes", "Seen nearby: CI, tools and tests", "Week plan, freezer reminders, add to shopping list", "Admin page for ingredients", "Nutrition per portion on recipes", "Bug list 2026-12-19", "Fix the download size check on main after the photo import merge", "Strip comments from the wwwroot CSS and JS at publish", "Seen nearby 2026-12-21", "Speed review: fewer round trips and faster queries" and "Speed review: smaller download and precompiled server". Dates: 2026-12-07 to 2026-12-22. Only Roel's decisions are here.
+Source: project notes and the features "Small whole-app fixes", "Seen nearby: CI, tools and tests", "Week plan, freezer reminders, add to shopping list", "Admin page for ingredients", "Nutrition per portion on recipes", "Bug list 2026-12-19", "Fix the download size check on main after the photo import merge", "Strip comments from the wwwroot CSS and JS at publish", "Seen nearby 2026-12-21", "Speed review: fewer round trips and faster queries", "Speed review: smaller download and precompiled server" and "PR 2 of Ratings: the Cooked button". Dates: 2026-12-07 to 2026-12-24. Only Roel's decisions are here.
 
 ## 1. What should the start animation do when the system asks for less motion?
 
@@ -270,3 +270,18 @@ Source: project notes and the features "Small whole-app fixes", "Seen nearby: CI
 **Why:** the growth is a feature Roel asked for. The budget still fails the build on growth. **Undo:** one number, its test and the docs.
 
 **Replaces** [record 19](#19-may-the-download-budget-go-up-for-offline-edits).
+
+**Replaced by** [record 22](#22-may-the-download-budget-stay-up-until-the-size-investigation-has-run) (2026-12-24): 3200 KiB, temporary.
+
+## 22. May the download budget stay up until the size investigation has run?
+
+**Decision:** yes, the 3200 KiB of [record 21](#21-may-the-download-budget-go-up-for-the-offers-page) stays, now as temporary (Roel, 2026-12-24, from the autopilot change request). CI measured the first download of /app at 3154.9 KiB on PR 24 (run 51513722611), when the budget was still 3150 KiB.
+
+**Alternatives**
+- **3200 KiB, temporary (chosen):** no client code is cut; the queued size investigation decides the final budget.
+- Cut client code now: Roel ruled that out until the investigation has run.
+- Back to 3150 KiB: CI stays red and blocks the Cooked button PR.
+
+**Why:** the growth is a feature Roel asked for. The budget still fails the build above 3200 KiB. **Undo:** one number, its test and the docs.
+
+**Replaces** [record 21](#21-may-the-download-budget-go-up-for-the-offers-page).

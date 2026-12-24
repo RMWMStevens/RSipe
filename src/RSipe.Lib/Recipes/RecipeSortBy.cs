@@ -27,8 +27,9 @@ public enum RecipeSortBy
     TimeDescending,
 
     /// <summary>
-    /// Only the recipes that fit everyone eating (<see cref="RecipeSorter.Fitting"/>), the ones fewest of them don't
-    /// like first, then the best rated (no rating counts as 3), then newest.
+    /// Only the recipes that fit everyone eating (<see cref="RecipeSorter.Fitting"/>). What someone eating had in the
+    /// last 4 weeks goes to the bottom; above it the ones fewest of them don't like first, then the best rated (no
+    /// rating counts as 3), then what nobody eating has had, or had longest ago, then newest.
     /// </summary>
     Suggested,
 

@@ -35,7 +35,7 @@
             {
                 <WeekMealRow @key="(entry.Meal.Id, entry.Kind)" Entry="entry" Recipe="@Recipes.GetValueOrDefault(entry.Meal.RecipeId)" Today="Today"
                              NameLang="@NameLangs.GetValueOrDefault(entry.Meal.RecipeId)"
-                             Shopped="Shopped" WeekFrom="WeekFrom" OnChanged="OnChanged" OnRemoved="OnRemoved" />
+                             Shopped="Shopped" WeekFrom="WeekFrom" OnChanged="OnChanged" OnRemoved="OnRemoved" OnCookedChanged="OnCookedChanged" />
             }
         </ul>
     }
@@ -73,6 +73,10 @@
 
     [Parameter]
     public EventCallback<WeekMeal> OnRemoved { get; set; }
+
+    // Raised after a Cooked save or undo on one of the rows, so the page reads the plan again.
+    [Parameter]
+    public EventCallback OnCookedChanged { get; set; }
 
     private string Id => Day.DayNumber.ToString(System.Globalization.CultureInfo.InvariantCulture);
 

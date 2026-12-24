@@ -859,6 +859,23 @@ a.week-recipe::after {
     align-self: center;
 }
 
+/* The "Cooked" mark of a meal somebody of the plan marked on its cooking day (Components/WeekMealRow.razor). */
+.cooked-mark {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.25rem;
+    font-size: var(--text-s);
+    font-weight: 600;
+}
+
+/* The button that marks a meal as cooked stays clickable above the recipe link's row-wide overlay, like the
+   pencil (.day-row > .round-button). */
+.day-text > .cooked-button {
+    position: relative;
+    z-index: 1;
+    margin-top: 0.25rem;
+}
+
 .week-shopping {
     justify-content: center;
     width: 100%;

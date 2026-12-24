@@ -8,6 +8,7 @@
 @inject GroupApi Groups
 @inject WeekApi Week
 @inject AtHomeApi AtHome
+@inject CookedApi Cooked
 @inject OffersApi Offers
 @inject RecipeCopies Copies
 @inject ShoppingStore Shopping
@@ -120,7 +121,7 @@ else
             {
                 var day = From.AddDays(offset);
                 <WeekDayCard @key="day" Day="day" Today="_today" Entries="WeekDays.On(_meals, day)" Recipes="_recipes" NameLangs="_nameLangs"
-                             Shopped="Shopped" WeekFrom="From" OnAdd="picked => _adding = picked" OnChanged="ReloadAsync" OnRemoved="RemovedAsync" />
+                             Shopped="Shopped" WeekFrom="From" OnAdd="picked => _adding = picked" OnChanged="ReloadAsync" OnRemoved="RemovedAsync" OnCookedChanged="CookedChangedAsync" />
             }
         </div>
 
@@ -249,13 +250,14 @@ else
     private ShoppingDays Shopped => DaysChoice?.Days ?? ShoppingDays.None;
 
     // The page follows the account (a session that ends while it is open shows the sign-in notice), the connection (the plan
-    // button shows only online) and a meal that an Undo put back.
+    // button shows only online), a meal that an Undo put back and cooked marks that an Undo removed.
     protected override void OnInitialized()
     {
         Account.Changed += OnOutsideChanged;
         Api.Changed += OnOutsideChanged;
         Week.Restored += OnRestored;
         AtHome.Restored += OnAtHomeRestored;
+        Cooked.Undone += OnCookedUndone;
     }
 
     public void Dispose()
@@ -264,12 +266,23 @@ else
         Api.Changed -= OnOutsideChanged;
         Week.Restored -= OnRestored;
         AtHome.Restored -= OnAtHomeRestored;
+        Cooked.Undone -= OnCookedUndone;
     }
 
     // The At home page's Undo can run after the member went back here: the card reads the list again.
     private void OnAtHomeRestored() => _ = InvokeAsync(ReadAtHomeAsync);
 
     private void OnOutsideChanged() => _ = InvokeAsync(StateHasChanged);
+
+    // Before the first load there is no plan to read again; the load itself then shows the marks as they are.
+    private void OnCookedUndone() => _ = InvokeAsync(async () =>
+    {
+        if (_plans is null)
+            return;
+
+        await CookedChangedAsync();
+        StateHasChanged();
+    });
 
     private void OnRestored(WeekMeal meal) => _ = InvokeAsync(() => RestoredAsync(meal));
 
@@ -553,6 +566,14 @@ else
             ? Words["MealMoved", NameInSentence.Mark, WeekText.ShortDay(saved.Day)]
             : Text["SaidSaved", NameInSentence.Mark];
         _moved = (sentence, name, lang);
+    }
+
+    // A Cooked save or undo changed the tick: read the plan again, without the loading shapes. The save itself is said
+    // by the button's own message.
+    private async Task CookedChangedAsync()
+    {
+        _moved = null;
+        await ReadMealsAsync();
     }
 
     private async Task RemovedAsync(WeekMeal meal)

@@ -9,6 +9,7 @@ namespace RSipe.Lib.Tests.Food;
 public sealed class EatingTests
 {
     private static readonly DateTime Day = new(2026, 12, 1, 12, 0, 0, DateTimeKind.Utc);
+    private static readonly DateOnly Today = new(2026, 12, 8);
 
     private static readonly GroupSummary[] Groups =
     [
@@ -109,7 +110,7 @@ public sealed class EatingTests
     {
         RecipeSummary[] recipes = [Summary(1, 10, 2), Summary(2, 30, 0), Summary(3, 20, 0), Summary(4, 5, 1), Summary(5, 20, 0)];
 
-        Assert.Equal([5, 3, 2, 4, 1], RecipeSorter.Order(recipes, RecipeSortBy.Suggested).Select(recipe => recipe.Id));
+        Assert.Equal([5, 3, 2, 4, 1], RecipeSorter.Order(recipes, RecipeSortBy.Suggested, Today).Select(recipe => recipe.Id));
     }
 
     [Fact]

@@ -188,7 +188,7 @@ svg[viewBox="0 0 24 24"] {
     height: 1.15rem;
 }
 
-/* The shape of the recipe page's row of the Variation picker and Start (Loading.razor). */
+/* The shape of the recipe page's row of the Variation picker, Start and Cooked (Loading.razor). */
 .loading-actions {
     width: 40%;
     height: 2.75rem;

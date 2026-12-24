@@ -1,15 +1,23 @@
+@using RSipe.Lib.Groups
+@using RSipe.Lib.Recipes
 @using RSipe.Lib.Week
 @inject IStringLocalizer<Strings> Text
 @inject IStringLocalizer<WeekStrings> Words
+@inject IStringLocalizer<CookedStrings> CookedWords
 
 @* One meal in a day card of the week page, with the recipe's small photo or a pot. On its cooking day it has a pencil button,
    which opens the meal form in a sheet, the freeze note for a long meal, and the freshness warning for an ingredient that
-   would be old by then. On the days it covers it says where it is eaten from: the fridge or the freezer. *@
+   would be old by then. On the days it covers it says where it is eaten from: the fridge or the freezer. When someone of the
+   plan has the recipe marked as cooked on its cooking day, the row shows a "Cooked" mark; on a cooking day of the last 7
+   days it has the "Cooked" button that opens the marking sheet. *@
 
 @{
     var meal = Entry.Meal;
     var cooked = Entry.Kind == WeekEntryKind.Cooked;
     IReadOnlyList<FreshWarning> fresh = cooked ? WeekFresh.ForMeal(meal, FreshLines(), Shopped, Today, WeekFrom) : [];
+    // The button marks the meal on its cooking day, and only of the last 7 days (R10); the mark says it was marked (R14).
+    var canMark = cooked && Recipe is not null && meal.Day <= Today && meal.Day >= CookedRules.EarliestPick(Today);
+    var planPick = meal.GroupId is { } group ? EatingPick.Group(group) : EatingPick.OnlyMe;
 }
 <li class="day-row">
     @* As on a recipe card: the box photo of a product recipe, else the dish photo. *@
@@ -22,6 +30,14 @@
         else
         {
             <span class="note">@Words["NotAvailable"]</span>
+        }
+        @if (meal.MarkedCooked)
+        {
+            @* Somebody of the plan marked the recipe as cooked on this day, wherever it was marked. *@
+            <span class="cooked-mark">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l5 5 9-10" /></svg>
+                @CookedWords["Cooked"]
+            </span>
         }
         @if (cooked)
         {
@@ -41,6 +57,10 @@
         else
         {
             <span class="note">@Words[Entry.Kind == WeekEntryKind.Leftover ? "LeftoversCooked" : "FreezerCooked", WeekText.Weekday(meal.Day)]</span>
+        }
+        @if (canMark)
+        {
+            <CookedButton RecipeId="@meal.RecipeId" RecipeName="@Recipe!.Name" MealId="@meal.Id" PlanPick="@planPick" Day="@meal.Day" AccessibleName="@CookedWords["CookedNamed", Recipe!.Name]" OnSaved="OnCookedChanged" />
         }
     </div>
     @if (cooked)
@@ -91,6 +111,11 @@
     // Raised with the meal after it is deleted: the row is gone with the next read, so the page moves the focus.
     [Parameter]
     public EventCallback<WeekMeal> OnRemoved { get; set; }
+
+    // Raised after a Cooked save, so the page reads the plan again for the tick. An Undo reaches the page through
+    // CookedApi.Undone.
+    [Parameter]
+    public EventCallback OnCookedChanged { get; set; }
 
     // The recipe's lines as the freshness rule reads them, or null when the recipe is not available.
     private FreshLine[]? FreshLines() => Recipe is null

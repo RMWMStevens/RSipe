@@ -64,6 +64,7 @@ builder.Services.AddScoped<SwapApi>();
 builder.Services.AddScoped<IngredientAdminApi>();
 builder.Services.AddScoped<WeekApi>();
 builder.Services.AddScoped<AtHomeApi>();
+builder.Services.AddScoped<CookedApi>();
 builder.Services.AddScoped<OffersApi>();
 
 await builder.Build().RunAsync();

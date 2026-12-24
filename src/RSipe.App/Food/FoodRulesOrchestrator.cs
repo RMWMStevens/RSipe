@@ -17,7 +17,7 @@ public sealed class FoodRulesOrchestrator(RSipeDbContext database, RecipeOrchest
     /// <summary>Returns the caller's rules, with the ingredients as their catalogue names.</summary>
     public async Task<FoodRules> GetAsync(int me, CancellationToken cancellationToken)
     {
-        var user = await database.Users.AsNoTracking().Where(row => row.Id == me).Select(row => new { row.Diet, row.ShareFoodRules }).FirstOrDefaultAsync(cancellationToken);
+        var user = await database.Users.AsNoTracking().Where(row => row.Id == me).Select(row => new { row.Diet, row.ShareFoodRules, row.RememberWhatIAte }).FirstOrDefaultAsync(cancellationToken);
         var rules = await database.FoodRules.AsNoTracking().Where(rule => rule.UserId == me).OrderBy(rule => rule.Id).ToListAsync(cancellationToken);
 
         var ids = rules.Where(rule => rule.IngredientId is not null).Select(rule => rule.IngredientId!.Value).ToList();
@@ -29,7 +29,8 @@ public sealed class FoodRulesOrchestrator(RSipeDbContext database, RecipeOrchest
             FoodRules.UnionOf(rules.Where(rule => rule.Kind == FoodRuleKind.AvoidAllergen).Select(rule => rule.Allergen)),
             [.. rules.Where(rule => rule.Kind == FoodRuleKind.AvoidIngredient).Select(rule => names[rule.IngredientId!.Value])],
             [.. rules.Where(rule => rule.Kind == FoodRuleKind.DislikeIngredient).Select(rule => names[rule.IngredientId!.Value])],
-            user?.ShareFoodRules ?? true);
+            user?.ShareFoodRules ?? true,
+            user?.RememberWhatIAte ?? true);
     }
 
     /// <summary>
@@ -84,6 +85,7 @@ public sealed class FoodRulesOrchestrator(RSipeDbContext database, RecipeOrchest
     /// Replaces the caller's rules with <paramref name="save"/>. Returns the first rule the save breaks, or
     /// <see langword="null"/> when it is saved. An ingredient counts when the caller may see it in the
     /// catalogue, or has it in their rules already: someone whose ingredient became hidden can still save.
+    /// <see cref="FoodRulesSave.RememberWhatIAte"/> off deletes the member's cooked rows in the same transaction.
     /// </summary>
     public async Task<FoodRuleProblem?> SaveAsync(int me, FoodRulesSave save, CancellationToken cancellationToken)
     {
@@ -105,6 +107,16 @@ public sealed class FoodRulesOrchestrator(RSipeDbContext database, RecipeOrchest
         if (save.ShareWithGroups is { } share)
         {
             user.ShareFoodRules = share;
+        }
+        if (save.RememberWhatIAte is { } remember)
+        {
+            user.RememberWhatIAte = remember;
+            // Off deletes what was kept about the member at once, in the same transaction as the switch, so a cooked
+            // save that runs while it goes off either stores before this delete or sees the switch off and refuses.
+            if (!remember)
+            {
+                await database.CookedMeals.Where(row => row.UserId == me).ExecuteDeleteAsync(cancellationToken);
+            }
         }
         await database.FoodRules.Where(rule => rule.UserId == me).ExecuteDeleteAsync(cancellationToken);
         database.FoodRules.AddRange(save.AvoidIngredients.Select(id => new FoodRule { UserId = me, Kind = FoodRuleKind.AvoidIngredient, IngredientId = id }));
