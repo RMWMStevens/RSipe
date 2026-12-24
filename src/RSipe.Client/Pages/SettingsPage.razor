@@ -13,7 +13,7 @@
    theme and the language are three-part pills with the automatic choice in the middle, as on the Import page.
    Docs: docs/features/settings.md. *@
 
-<div class="page-top">
+<div class="page-top@(Account.IsSignedIn ? " wide-page" : null)">
     <BackLink Href="account" Target="@Text["Account"]" />
     @if (Account.IsSignedIn)
     {
@@ -27,110 +27,118 @@
 }
 else if (_started)
 {
-    <h2 class="set-head">@Text["AppearanceTitle"]</h2>
-    <div class="set-card">
-        <fieldset class="set-row">
-            <legend class="set-title">@Text["ThemeTitle"]</legend>
-            <div class="lang-switch">
-                @Pill("theme", BrowserTheme.Light, _theme, Text["ThemeLight"], null, PickTheme)
-                @Pill("theme", BrowserTheme.SameAsDevice, _theme, Text["DeviceOption"], null, PickTheme)
-                @Pill("theme", BrowserTheme.Dark, _theme, Text["ThemeDark"], null, PickTheme)
+    @* On a wide window Look is the left column and Language, Recipes and Notifications the right one
+       (css/wide-layout.css); below that the two wrappers are plain blocks. Docs: docs/features/wide-layout.md. *@
+    <div class="page-halves">
+        <div class="page-half">
+            <h2 class="set-head set-head-first">@Text["AppearanceTitle"]</h2>
+            <div class="set-card">
+                <fieldset class="set-row">
+                    <legend class="set-title">@Text["ThemeTitle"]</legend>
+                    <div class="lang-switch">
+                        @Pill("theme", BrowserTheme.Light, _theme, Text["ThemeLight"], null, PickTheme)
+                        @Pill("theme", BrowserTheme.SameAsDevice, _theme, Text["DeviceOption"], null, PickTheme)
+                        @Pill("theme", BrowserTheme.Dark, _theme, Text["ThemeDark"], null, PickTheme)
+                    </div>
+                    @if (_theme == BrowserTheme.SameAsDevice)
+                    {
+                        <p class="note">@NowTheme()</p>
+                    }
+                </fieldset>
+                <fieldset class="set-row">
+                    <legend class="set-title">@Text["LookTitle"]</legend>
+                    <div class="lang-switch">
+                        @Pill("look", BrowserTheme.Calm, _look, Text["LookCalm"], null, PickLook)
+                        @Pill("look", BrowserTheme.Ink, _look, Text["LookInk"], null, PickLook)
+                    </div>
+                </fieldset>
+                <fieldset class="set-row">
+                    <legend class="set-title">@Text["AccentTitle"]</legend>
+                    @* @key: each look has its own accents, so another look draws new buttons. *@
+                    <div class="swatches" @key="_look">
+                        @foreach (var accent in BrowserTheme.Accents(_look))
+                        {
+                            <label class="swatch swatch-@(accent)">
+                                <input type="radio" name="accent" value="@accent" checked="@(accent == _accent)" @onchange="() => PickAccent(accent)" />
+                                <span class="swatch-dot" aria-hidden="true">
+                                    @if (accent == _accent)
+                                    {
+                                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12l5 5 9-10" /></svg>
+                                    }
+                                </span>
+                                @AccentName(accent)
+                            </label>
+                        }
+                    </div>
+                </fieldset>
+                <fieldset class="set-row">
+                    <legend class="set-title">@Text["TextSizeTitle"]</legend>
+                    <div class="lang-switch">
+                        @Pill("text-size", BrowserTheme.NormalText, _textSize, Text["TextSizeNormal"], null, PickTextSize)
+                        @Pill("text-size", BrowserTheme.LargeText, _textSize, Text["TextSizeLarge"], null, PickTextSize)
+                        @Pill("text-size", BrowserTheme.LargerText, _textSize, Text["TextSizeLarger"], null, PickTextSize)
+                    </div>
+                </fieldset>
+                <fieldset class="set-row">
+                    <legend class="set-title">@Text["NavigationTitle"]</legend>
+                    <div class="lang-switch">
+                        @Pill("navigation", BrowserTheme.BottomBar, _navigation, Text["NavigationBottom"], null, PickNavigation)
+                        @Pill("navigation", BrowserTheme.TopBar, _navigation, Text["NavigationTop"], null, PickNavigation)
+                    </div>
+                    <p class="note">@Text["NavigationWide"]</p>
+                </fieldset>
             </div>
-            @if (_theme == BrowserTheme.SameAsDevice)
-            {
-                <p class="note">@NowTheme()</p>
-            }
-        </fieldset>
-        <fieldset class="set-row">
-            <legend class="set-title">@Text["LookTitle"]</legend>
-            <div class="lang-switch">
-                @Pill("look", BrowserTheme.Calm, _look, Text["LookCalm"], null, PickLook)
-                @Pill("look", BrowserTheme.Ink, _look, Text["LookInk"], null, PickLook)
-            </div>
-        </fieldset>
-        <fieldset class="set-row">
-            <legend class="set-title">@Text["AccentTitle"]</legend>
-            @* @key: each look has its own accents, so another look draws new buttons. *@
-            <div class="swatches" @key="_look">
-                @foreach (var accent in BrowserTheme.Accents(_look))
-                {
-                    <label class="swatch swatch-@(accent)">
-                        <input type="radio" name="accent" value="@accent" checked="@(accent == _accent)" @onchange="() => PickAccent(accent)" />
-                        <span class="swatch-dot" aria-hidden="true">
-                            @if (accent == _accent)
-                            {
-                                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12l5 5 9-10" /></svg>
-                            }
-                        </span>
-                        @AccentName(accent)
-                    </label>
-                }
-            </div>
-        </fieldset>
-        <fieldset class="set-row">
-            <legend class="set-title">@Text["TextSizeTitle"]</legend>
-            <div class="lang-switch">
-                @Pill("text-size", BrowserTheme.NormalText, _textSize, Text["TextSizeNormal"], null, PickTextSize)
-                @Pill("text-size", BrowserTheme.LargeText, _textSize, Text["TextSizeLarge"], null, PickTextSize)
-                @Pill("text-size", BrowserTheme.LargerText, _textSize, Text["TextSizeLarger"], null, PickTextSize)
-            </div>
-        </fieldset>
-        <fieldset class="set-row">
-            <legend class="set-title">@Text["NavigationTitle"]</legend>
-            <div class="lang-switch">
-                @Pill("navigation", BrowserTheme.BottomBar, _navigation, Text["NavigationBottom"], null, PickNavigation)
-                @Pill("navigation", BrowserTheme.TopBar, _navigation, Text["NavigationTop"], null, PickNavigation)
-            </div>
-            <p class="note">@Text["NavigationWide"]</p>
-        </fieldset>
-    </div>
-
-    <h2 class="set-head">@Text["LanguageTitle"]</h2>
-    <div class="set-card">
-        @* @key: after a pick that could not be kept, a new fieldset puts the checked button back on the stored choice. *@
-        <fieldset class="set-row" aria-describedby="language-help" @key="_languageVersion">
-            <legend class="set-title">@Text["AppLanguageTitle"]</legend>
-            <div class="lang-switch">
-                @Pill("language", BrowserLanguage.Dutch, _language, LanguageName(BrowserLanguage.Dutch), BrowserLanguage.Dutch, PickLanguage)
-                @Pill("language", BrowserLanguage.SameAsDevice, _language, Text["DeviceOption"], null, PickLanguage)
-                @Pill("language", BrowserLanguage.English, _language, LanguageName(BrowserLanguage.English), BrowserLanguage.English, PickLanguage)
-            </div>
-            @if (_language == BrowserLanguage.SameAsDevice)
-            {
-                <p class="note">@NowLanguage()</p>
-            }
-            <p id="language-help" class="note">@Text["LanguageHelp"]</p>
-            @if (_languageError is not null)
-            {
-                <p class="notice notice-warning" role="alert">@_languageError</p>
-            }
-        </fieldset>
-    </div>
-
-    <h2 class="set-head">@Text["RecipesTitle"]</h2>
-    <div class="set-card">
-        <div class="set-row">
-            <label class="set-switch">
-                <span>
-                    <span id="history-title" class="set-title">@Text["HistorySetting"]</span>
-                    <span id="history-help" class="note">@Text["HistorySettingHelp"]</span>
-                </span>
-                <input type="checkbox" role="switch" aria-labelledby="history-title" aria-describedby="history-help" checked="@History.Shown" @onchange="args => History.Shown = args.Value is true" />
-            </label>
         </div>
-    </div>
 
-    <h2 class="set-head">@Text["NotificationsTitle"]</h2>
-    <div class="set-card">
-        @* Removed while offline, not hidden: the parts read their state again when they come back. *@
-        <OfflineGate Remove="true" Inline="true">
-            <ReminderSettings />
-            <InviteSettings />
-            @if (Account.IsAdmin)
-            {
-                <InviteSettings JoinRequests="true" />
-            }
-        </OfflineGate>
+        <div class="page-half">
+            <h2 class="set-head">@Text["LanguageTitle"]</h2>
+            <div class="set-card">
+                @* @key: after a pick that could not be kept, a new fieldset puts the checked button back on the stored choice. *@
+                <fieldset class="set-row" aria-describedby="language-help" @key="_languageVersion">
+                    <legend class="set-title">@Text["AppLanguageTitle"]</legend>
+                    <div class="lang-switch">
+                        @Pill("language", BrowserLanguage.Dutch, _language, LanguageName(BrowserLanguage.Dutch), BrowserLanguage.Dutch, PickLanguage)
+                        @Pill("language", BrowserLanguage.SameAsDevice, _language, Text["DeviceOption"], null, PickLanguage)
+                        @Pill("language", BrowserLanguage.English, _language, LanguageName(BrowserLanguage.English), BrowserLanguage.English, PickLanguage)
+                    </div>
+                    @if (_language == BrowserLanguage.SameAsDevice)
+                    {
+                        <p class="note">@NowLanguage()</p>
+                    }
+                    <p id="language-help" class="note">@Text["LanguageHelp"]</p>
+                    @if (_languageError is not null)
+                    {
+                        <p class="notice notice-warning" role="alert">@_languageError</p>
+                    }
+                </fieldset>
+            </div>
+
+            <h2 class="set-head">@Text["RecipesTitle"]</h2>
+            <div class="set-card">
+                <div class="set-row">
+                    <label class="set-switch">
+                        <span>
+                            <span id="history-title" class="set-title">@Text["HistorySetting"]</span>
+                            <span id="history-help" class="note">@Text["HistorySettingHelp"]</span>
+                        </span>
+                        <input type="checkbox" role="switch" aria-labelledby="history-title" aria-describedby="history-help" checked="@History.Shown" @onchange="args => History.Shown = args.Value is true" />
+                    </label>
+                </div>
+            </div>
+
+            <h2 class="set-head">@Text["NotificationsTitle"]</h2>
+            <div class="set-card">
+                @* Removed while offline, not hidden: the parts read their state again when they come back. *@
+                <OfflineGate Remove="true" Inline="true">
+                    <ReminderSettings />
+                    <InviteSettings />
+                    @if (Account.IsAdmin)
+                    {
+                        <InviteSettings JoinRequests="true" />
+                    }
+                </OfflineGate>
+            </div>
+        </div>
     </div>
 }
 

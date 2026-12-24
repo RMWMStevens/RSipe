@@ -24,7 +24,7 @@
    much), the staples to check, and Share or Copy as plain text for a Keep checklist. Nothing is summed until the food rules,
    the swaps and the At home list are in or failed, so a line never shows unswapped or unsubtracted first. Docs: docs/features/shopping-list.md. *@
 
-<div class="page-top">
+<div class="page-top@(Account.IsSignedIn ? " wide-page" : null)">
     <BackLink Href="" Target="@Text["Recipes"]" />
     <h1 tabindex="-1" @ref="_title">@Text["ShoppingTitle"]</h1>
 </div>
@@ -81,146 +81,161 @@ else
     {
         @* The food rules or the swaps could not be loaded: the lines are summed without swaps, and the notice says so. *@
         <FoodRulesNotice ForShopping="true" />
-        <section aria-labelledby="shopping-recipes-title">
-            <h2 id="shopping-recipes-title" class="shopping-heading" tabindex="-1" @ref="_recipesHeading">@Text["ShoppingRecipes", Shopping.Picks.Count]</h2>
-            <ul class="shopping-recipes">
-                @foreach (var pick in Shopping.Picks)
-                {
-                    var recipe = _recipes[pick.RecipeId];
-                    var id = pick.RecipeId;
-                    var what = RecipeText.VariationAndSwaps(Text, _shown[id].Applied);
-                    // The text starts with the variation's name, which may be in another language than the words after it.
-                    var variation = _shown[id].Applied.VariationName;
-                    // A value kept before batches shows as the nearest batch value, and is kept so at the next change.
-                    var servings = ServingRules.Fit(recipe.YieldUnit, recipe.YieldAmount, pick.Servings);
-                    <li class="shopping-recipe">
-                        <a class="shopping-recipe-name" href="recipes/@id" lang="@NameLang(id)">@recipe.Name</a>
-                        @if (what is not null)
+
+        @* On a wide window the recipes with Share and Copy are the side column (a third) and what to buy, the staples
+           and Clear list the main column (css/wide-layout.css); below that the wrappers are plain blocks.
+           Docs: docs/features/wide-layout.md. *@
+        <div class="shopping-columns">
+            <div class="shopping-side">
+                <section aria-labelledby="shopping-recipes-title">
+                    <h2 id="shopping-recipes-title" class="shopping-heading" tabindex="-1" @ref="_recipesHeading">@Text["ShoppingRecipes", Shopping.Picks.Count]</h2>
+                    <ul class="shopping-recipes">
+                        @foreach (var pick in Shopping.Picks)
                         {
-                            <span class="note shopping-recipe-what">
-                                @if (variation is not null)
+                            var recipe = _recipes[pick.RecipeId];
+                            var id = pick.RecipeId;
+                            var what = RecipeText.VariationAndSwaps(Text, _shown[id].Applied);
+                            // The text starts with the variation's name, which may be in another language than the words after it.
+                            var variation = _shown[id].Applied.VariationName;
+                            // A value kept before batches shows as the nearest batch value, and is kept so at the next change.
+                            var servings = ServingRules.Fit(recipe.YieldUnit, recipe.YieldAmount, pick.Servings);
+                            <li class="shopping-recipe">
+                                <a class="shopping-recipe-name" href="recipes/@id" lang="@NameLang(id)">@recipe.Name</a>
+                                @if (what is not null)
                                 {
-                                    <span lang="@VariationNameLang(id)">@variation</span>
-                                }@what[(variation?.Length ?? 0)..]
-                            </span>
-                        }
-                        <span class="shopping-servings">
-                            <button type="button" class="round-button" aria-label="@Text["ShoppingFewer", RecipeText.UnitNameMany(Text, recipe.YieldUnit), recipe.Name]"
-                                    disabled="@(!ServingRules.CanStep(recipe.YieldUnit, recipe.YieldAmount, servings, -1))" @onclick="() => SetServings(id, ServingRules.Step(recipe.YieldUnit, recipe.YieldAmount, servings, -1))">−</button>
-                            <span class="shopping-amount" role="status">@RecipeText.ServingsWithPieces(Text, recipe.YieldUnit, recipe.YieldAmount, servings)</span>
-                            <button type="button" class="round-button" aria-label="@Text["ShoppingMore", RecipeText.UnitNameMany(Text, recipe.YieldUnit), recipe.Name]"
-                                    disabled="@(!ServingRules.CanStep(recipe.YieldUnit, recipe.YieldAmount, servings, 1))" @onclick="() => SetServings(id, ServingRules.Step(recipe.YieldUnit, recipe.YieldAmount, servings, 1))">+</button>
-                        </span>
-                        <button type="button" class="round-button" aria-label="@Text["ShoppingRemove", recipe.Name]" @onclick="() => RemoveRecipe(id)">
-                            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" /></svg>
-                        </button>
-                    </li>
-                }
-            </ul>
-        </section>
-
-        @if (_result!.Lines.Count > 0)
-        {
-            <div class="share-buttons shopping-export">
-                @if (_canShare)
-                {
-                    <button type="button" class="button button-primary" @onclick="SendAsync">
-                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="18" cy="5" r="3" /><circle cx="6" cy="12" r="3" /><circle cx="18" cy="19" r="3" /><path d="M8.6 13.5l6.8 4M15.4 6.5l-6.8 4" /></svg>
-                        @Text["ShoppingShare"]
-                    </button>
-                }
-                <button type="button" class="button @(_canShare ? "button-outline" : "button-primary")" @onclick="CopyAsync">
-                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2" /><path d="M5 15V5a2 2 0 0 1 2-2h8" /></svg>
-                    @Text["ShoppingCopy"]
-                </button>
-            </div>
-        }
-        <p class="note shopping-export-status" role="status">@_status</p>
-        @if (_showText)
-        {
-            <div class="share-field">
-                <label for="shopping-text" class="note">@Text["ShoppingTextLabel"]</label>
-                <textarea id="shopping-text" class="input" readonly @ref="_textField" rows="@Math.Min(_result.Lines.Count + 1, 12)">@ExportText()</textarea>
-            </div>
-        }
-
-        @if (_result.Lines.Count > 0)
-        {
-            <section aria-labelledby="shopping-buy-title">
-                <h2 id="shopping-buy-title" class="shopping-heading" tabindex="-1" @ref="_buyHeading">@Text["ShoppingToBuy"]</h2>
-                @foreach (var group in _result.Lines.GroupBy(line => line.Section))
-                {
-                    <h3 class="shopping-section">@Text[$"ShopSection{group.Key}"]</h3>
-                    <ul class="shopping-lines">
-                        @foreach (var line in group)
-                        {
-                            <li class="shopping-line">
-                                <details>
-                                    <summary>
-                                        <span>@LineText(line.Ingredient, line.Amounts, line.Packs)</span>
-                                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6" /></svg>
-                                    </summary>
-                                    <ul class="shopping-parts">
-                                        @foreach (var part in line.Parts)
+                                    <span class="note shopping-recipe-what">
+                                        @if (variation is not null)
                                         {
-                                            <li><NameInSentence Sentence="@PartSentence(line, part)" Name="@part.RecipeName" Lang="@NameLang(part.RecipeId)" /></li>
-                                        }
-                                    </ul>
-                                </details>
+                                            <span lang="@VariationNameLang(id)">@variation</span>
+                                        }@what[(variation?.Length ?? 0)..]
+                                    </span>
+                                }
+                                <span class="shopping-servings">
+                                    <button type="button" class="round-button" aria-label="@Text["ShoppingFewer", RecipeText.UnitNameMany(Text, recipe.YieldUnit), recipe.Name]"
+                                            disabled="@(!ServingRules.CanStep(recipe.YieldUnit, recipe.YieldAmount, servings, -1))" @onclick="() => SetServings(id, ServingRules.Step(recipe.YieldUnit, recipe.YieldAmount, servings, -1))">−</button>
+                                    <span class="shopping-amount" role="status">@RecipeText.ServingsWithPieces(Text, recipe.YieldUnit, recipe.YieldAmount, servings)</span>
+                                    <button type="button" class="round-button" aria-label="@Text["ShoppingMore", RecipeText.UnitNameMany(Text, recipe.YieldUnit), recipe.Name]"
+                                            disabled="@(!ServingRules.CanStep(recipe.YieldUnit, recipe.YieldAmount, servings, 1))" @onclick="() => SetServings(id, ServingRules.Step(recipe.YieldUnit, recipe.YieldAmount, servings, 1))">+</button>
+                                </span>
+                                <button type="button" class="round-button" aria-label="@Text["ShoppingRemove", recipe.Name]" @onclick="() => RemoveRecipe(id)">
+                                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" /></svg>
+                                </button>
                             </li>
                         }
                     </ul>
+                </section>
+
+                @if (_result!.Lines.Count > 0)
+                {
+                    <div class="share-buttons shopping-export">
+                        @if (_canShare)
+                        {
+                            <button type="button" class="button button-primary" @onclick="SendAsync">
+                                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="18" cy="5" r="3" /><circle cx="6" cy="12" r="3" /><circle cx="18" cy="19" r="3" /><path d="M8.6 13.5l6.8 4M15.4 6.5l-6.8 4" /></svg>
+                                @Text["ShoppingShare"]
+                            </button>
+                        }
+                        <button type="button" class="button @(_canShare ? "button-outline" : "button-primary")" @onclick="CopyAsync">
+                            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2" /><path d="M5 15V5a2 2 0 0 1 2-2h8" /></svg>
+                            @Text["ShoppingCopy"]
+                        </button>
+                    </div>
                 }
-            </section>
-        }
+                <p class="note shopping-export-status" role="status">@_status</p>
+                @if (_showText)
+                {
+                    <div class="share-field">
+                        <label for="shopping-text" class="note">@Text["ShoppingTextLabel"]</label>
+                        <textarea id="shopping-text" class="input" readonly @ref="_textField" rows="@Math.Min(_result.Lines.Count + 1, 12)">@ExportText()</textarea>
+                    </div>
+                }
+            </div>
 
-        @if (_result.AtHome.Count > 0)
-        {
-            <section class="shopping-staples" aria-labelledby="shopping-at-home-title">
-                <h2 id="shopping-at-home-title" class="shopping-heading" tabindex="-1" @ref="_atHomeHeading">@Home["YouHaveAtHome"]</h2>
-                <p class="note">@Home["BuyAnywayHint"]</p>
-                <ul class="chips">
-                    @foreach (var atHome in _result.AtHome)
+            <div class="shopping-main">
+
+                @if (_result.Lines.Count > 0)
+                {
+                    <section aria-labelledby="shopping-buy-title">
+                        <h2 id="shopping-buy-title" class="shopping-heading" tabindex="-1" @ref="_buyHeading">@Text["ShoppingToBuy"]</h2>
+                        <div class="shopping-groups">
+                            @foreach (var group in _result.Lines.GroupBy(line => line.Section))
+                            {
+                                <div class="shopping-group">
+                                    <h3 class="shopping-section">@Text[$"ShopSection{group.Key}"]</h3>
+                                    <ul class="shopping-lines">
+                                        @foreach (var line in group)
+                                        {
+                                            <li class="shopping-line">
+                                                <details>
+                                                    <summary>
+                                                        <span>@LineText(line.Ingredient, line.Amounts, line.Packs)</span>
+                                                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6" /></svg>
+                                                    </summary>
+                                                    <ul class="shopping-parts">
+                                                        @foreach (var part in line.Parts)
+                                                        {
+                                                            <li><NameInSentence Sentence="@PartSentence(line, part)" Name="@part.RecipeName" Lang="@NameLang(part.RecipeId)" /></li>
+                                                        }
+                                                    </ul>
+                                                </details>
+                                            </li>
+                                        }
+                                    </ul>
+                                </div>
+                            }
+                        </div>
+                    </section>
+                }
+
+                @if (_result.AtHome.Count > 0)
+                {
+                    <section class="shopping-staples" aria-labelledby="shopping-at-home-title">
+                        <h2 id="shopping-at-home-title" class="shopping-heading" tabindex="-1" @ref="_atHomeHeading">@Home["YouHaveAtHome"]</h2>
+                        <p class="note">@Home["BuyAnywayHint"]</p>
+                        <ul class="chips">
+                            @foreach (var atHome in _result.AtHome)
+                            {
+                                var ingredientId = atHome.Ingredient.Id;
+                                var name = RecipeText.IngredientName(atHome.Ingredient, null, Unit.None);
+                                var chip = LineText(atHome.Ingredient, atHome.AtHome);
+                                @* The accessible name holds the chip's text, so voice control finds it (WCAG 2.5.3). *@
+                                <li><button type="button" class="chip" aria-label="@Home["BuyAnyway", chip]" @onclick="() => MoveAtHome(ingredientId, name)">@chip</button></li>
+                            }
+                        </ul>
+                    </section>
+                }
+
+                @if (_result.Staples.Count > 0)
+                {
+                    <section class="shopping-staples" aria-labelledby="shopping-staples-title">
+                        <h2 id="shopping-staples-title" class="shopping-heading" tabindex="-1" @ref="_staplesHeading">@Text["ShoppingStaplesTitle"]</h2>
+                        <p class="note">@Text["ShoppingStaplesHint"]</p>
+                        <ul class="chips">
+                            @foreach (var staple in _result.Staples)
+                            {
+                                var ingredientId = staple.Ingredient.Id;
+                                var name = StapleName(staple);
+                                <li><button type="button" class="chip" aria-label="@Text["ShoppingStapleAdd", name]" @onclick="() => MoveStaple(ingredientId)">@name</button></li>
+                            }
+                        </ul>
+                    </section>
+                }
+
+                <div class="shopping-clear">
+                    @if (_confirmClear)
                     {
-                        var ingredientId = atHome.Ingredient.Id;
-                        var name = RecipeText.IngredientName(atHome.Ingredient, null, Unit.None);
-                        var chip = LineText(atHome.Ingredient, atHome.AtHome);
-                        @* The accessible name holds the chip's text, so voice control finds it (WCAG 2.5.3). *@
-                        <li><button type="button" class="chip" aria-label="@Home["BuyAnyway", chip]" @onclick="() => MoveAtHome(ingredientId, name)">@chip</button></li>
+                        <p role="alert" tabindex="-1" @ref="_confirmText">@Text["ShoppingClearConfirm"]</p>
+                        <div class="actions">
+                            <button type="button" class="button button-danger button-wide" @onclick="ClearList">@Text["ShoppingClearYes"]</button>
+                            <button type="button" class="button button-outline button-wide" @onclick="CloseClear">@Text["KeepIt"]</button>
+                        </div>
                     }
-                </ul>
-            </section>
-        }
-
-        @if (_result.Staples.Count > 0)
-        {
-            <section class="shopping-staples" aria-labelledby="shopping-staples-title">
-                <h2 id="shopping-staples-title" class="shopping-heading" tabindex="-1" @ref="_staplesHeading">@Text["ShoppingStaplesTitle"]</h2>
-                <p class="note">@Text["ShoppingStaplesHint"]</p>
-                <ul class="chips">
-                    @foreach (var staple in _result.Staples)
+                    else
                     {
-                        var ingredientId = staple.Ingredient.Id;
-                        var name = StapleName(staple);
-                        <li><button type="button" class="chip" aria-label="@Text["ShoppingStapleAdd", name]" @onclick="() => MoveStaple(ingredientId)">@name</button></li>
+                        <button type="button" class="button button-danger-outline" @ref="_clearButton" @onclick="AskClear">@Text["ShoppingClear"]</button>
                     }
-                </ul>
-            </section>
-        }
-
-        <div class="shopping-clear">
-            @if (_confirmClear)
-            {
-                <p role="alert" tabindex="-1" @ref="_confirmText">@Text["ShoppingClearConfirm"]</p>
-                <div class="actions">
-                    <button type="button" class="button button-danger button-wide" @onclick="ClearList">@Text["ShoppingClearYes"]</button>
-                    <button type="button" class="button button-outline button-wide" @onclick="CloseClear">@Text["KeepIt"]</button>
                 </div>
-            }
-            else
-            {
-                <button type="button" class="button button-danger-outline" @ref="_clearButton" @onclick="AskClear">@Text["ShoppingClear"]</button>
-            }
+            </div>
         </div>
     }
 }
