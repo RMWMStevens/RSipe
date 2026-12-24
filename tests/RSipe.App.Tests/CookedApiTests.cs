@@ -309,11 +309,6 @@ public sealed class CookedApiTests : IAsyncLifetime
         Assert.False((await WeekKit.ListAsync(_mia, null)).Single(row => row.Id == ownMeal.Id).MarkedCooked);
         await SaveAsync(_mia, Today, [_miaId], other);
         Assert.True((await WeekKit.ListAsync(_mia, null)).Single(row => row.Id == ownMeal.Id).MarkedCooked);
-
-        // Food-rule sharing off changes nothing about the tick: Robin is still an accepted member of the plan.
-        Assert.Equal(HttpStatusCode.OK, (await _robin.PutRulesAsync(new FoodRulesSave(null, Allergens.None, [], [], ShareWithGroups: false))).StatusCode);
-        Assert.False((await _robin.GetRulesAsync()).ShareWithGroups);
-        Assert.True((await WeekKit.ListAsync(_mia, _home)).Single(row => row.Id == meal.Id).MarkedCooked);
     }
 
     [Fact]
@@ -348,12 +343,28 @@ public sealed class CookedApiTests : IAsyncLifetime
         var picked = await _robin.ListAsync("?eating=u" + _miaId);
         Assert.Equal(Today, picked.Single(row => row.Id == _recipe).LastDayEaten);
         Assert.Equal(Today.AddDays(-1), picked.Single(row => row.Id == other).LastDayEaten);
+    }
 
-        // Food-rule sharing off changes nothing about who counts as eating: Robin's row still counts for the group.
+    // Food-rule sharing says whose rules count, not who ate: a member with it off counts in every cooked path.
+    [Fact]
+    public async Task FoodRuleSharingOff_TheMemberStillCountsForTheCookedMarks()
+    {
         Assert.Equal(HttpStatusCode.OK, (await _robin.PutRulesAsync(new FoodRulesSave(null, Allergens.None, [], [], ShareWithGroups: false))).StatusCode);
         Assert.False((await _robin.GetRulesAsync()).ShareWithGroups);
-        var groupAgain = await _mia.ListAsync("?eating=g" + _home);
-        Assert.Equal(Today, groupAgain.Single(row => row.Id == _recipe).LastDayEaten);
-        Assert.Equal(Today.AddDays(-1), groupAgain.Single(row => row.Id == other).LastDayEaten);
+        var meal = await WeekKit.AddAsync(_mia, WeekKit.Request(_home, _recipe, Today));
+
+        // The sheet names him, by the group and by a pick of him.
+        Assert.Contains(await PeopleAsync(_mia, "g" + _home), person => person.Id == _robinId);
+        Assert.Contains(await PeopleAsync(_mia, "u" + _robinId), person => person.Id == _robinId);
+
+        // Another member marks him, and his row alone counts for the list and the week tick.
+        var row = Assert.Single((await SaveAsync(_mia, Today, [_robinId])).Added);
+        Assert.Equal(Today, (await _mia.ListAsync("?eating=g" + _home)).Single(recipe => recipe.Id == _recipe).LastDayEaten);
+        Assert.Equal(Today, (await _mia.ListAsync("?eating=u" + _robinId)).Single(recipe => recipe.Id == _recipe).LastDayEaten);
+        Assert.True((await WeekKit.ListAsync(_mia, _home)).Single(planned => planned.Id == meal.Id).MarkedCooked);
+
+        // Another member undoes it.
+        Assert.Equal(HttpStatusCode.NoContent, (await UndoAsync(_mia, row)).StatusCode);
+        Assert.Empty(await StoredAsync());
     }
 }
