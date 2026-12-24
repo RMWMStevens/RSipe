@@ -309,6 +309,10 @@ public sealed class CookedApiTests : IAsyncLifetime
         Assert.False((await WeekKit.ListAsync(_mia, null)).Single(row => row.Id == ownMeal.Id).MarkedCooked);
         await SaveAsync(_mia, Today, [_miaId], other);
         Assert.True((await WeekKit.ListAsync(_mia, null)).Single(row => row.Id == ownMeal.Id).MarkedCooked);
+
+        // Food-rule sharing off changes nothing about the tick: Robin is still an accepted member of the plan.
+        Assert.Equal(HttpStatusCode.OK, (await _robin.PutRulesAsync(new FoodRulesSave(null, Allergens.None, [], [], ShareWithGroups: false))).StatusCode);
+        Assert.True((await WeekKit.ListAsync(_mia, _home)).Single(row => row.Id == meal.Id).MarkedCooked);
     }
 
     [Fact]
@@ -343,5 +347,12 @@ public sealed class CookedApiTests : IAsyncLifetime
         var picked = await _robin.ListAsync("?eating=u" + _miaId);
         Assert.Equal(Today, picked.Single(row => row.Id == _recipe).LastDayEaten);
         Assert.Equal(Today.AddDays(-1), picked.Single(row => row.Id == other).LastDayEaten);
+
+        // Food-rule sharing off changes nothing about who counts as eating: Robin's row still counts for the group.
+        Assert.Equal(HttpStatusCode.OK, (await _robin.PutRulesAsync(new FoodRulesSave(null, Allergens.None, [], [], ShareWithGroups: false))).StatusCode);
+        Assert.False((await _robin.GetRulesAsync()).ShareWithGroups);
+        var groupAgain = await _mia.ListAsync("?eating=g" + _home);
+        Assert.Equal(Today, groupAgain.Single(row => row.Id == _recipe).LastDayEaten);
+        Assert.Equal(Today.AddDays(-1), groupAgain.Single(row => row.Id == other).LastDayEaten);
     }
 }
