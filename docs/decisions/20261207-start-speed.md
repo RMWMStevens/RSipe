@@ -1,6 +1,6 @@
 # Start speed and the start animation
 
-Source: project notes and the features "Small whole-app fixes", "Seen nearby: CI, tools and tests", "Week plan, freezer reminders, add to shopping list", "Admin page for ingredients", "Nutrition per portion on recipes", "Bug list 2026-12-19", "Fix the download size check on main after the photo import merge", "Strip comments from the wwwroot CSS and JS at publish", "Seen nearby 2026-12-21", "Speed review: fewer round trips and faster queries" and "Speed review: smaller download and precompiled server". Dates: 2026-12-07 to 2026-12-22. Only Roel's decisions are here.
+Source: project notes and the features "Small whole-app fixes", "Seen nearby: CI, tools and tests", "Week plan, freezer reminders, add to shopping list", "Admin page for ingredients", "Nutrition per portion on recipes", "Bug list 2026-12-19", "Fix the download size check on main after the photo import merge", "Strip comments from the wwwroot CSS and JS at publish", "Seen nearby 2026-12-21", "Speed review: fewer round trips and faster queries", "Speed review: smaller download and precompiled server" and "Small size cuts". Dates: 2026-12-07 to 2026-12-24. Only Roel's decisions are here.
 
 ## 1. What should the start animation do when the system asks for less motion?
 
@@ -195,6 +195,8 @@ Source: project notes and the features "Small whole-app fixes", "Seen nearby: CI
 
 **Why:** the first download sat at the 3050 KiB budget edge and the offline and top-bar work add more. **Undo:** remove the target from `RSipe.Client.csproj`; nothing stored changes.
 
+**Replaced by** [record 22](#22-what-else-is-cut-from-the-first-download) (2026-12-24), in part: `dotnet.native.js` loses its comments too.
+
 ## 16. Is the run-to-run drift of the publish size looked into?
 
 **Decision:** yes, as research in an ask item (Roel, 2026-12-21, from the autopilot question).
@@ -270,3 +272,30 @@ Source: project notes and the features "Small whole-app fixes", "Seen nearby: CI
 **Why:** the growth is a feature Roel asked for. The budget still fails the build on growth. **Undo:** one number, its test and the docs.
 
 **Replaces** [record 19](#19-may-the-download-budget-go-up-for-offline-edits).
+
+**Replaced by** [record 23](#23-does-the-download-budget-go-back-to-3150-kib) (2026-12-24): 3150 KiB.
+
+## 22. What else is cut from the first download?
+
+**Decision:** five cuts, −50.7 KiB measured together locally (Roel, 2026-12-24, points 3 to 7 of the measured list): strip the comments from the SDK's `dotnet.native.js` at publish, read the texts through the app's own `ResxLocalizer<T>` instead of the package `Microsoft.Extensions.Localization`, serve the two 512 px icons from `/img/` outside `/app`, no fast-write JSON code in `RSipeJsonContext`, and join the fourteen screen stylesheets into `css/app.css` at publish.
+
+**Alternatives**
+- **These five (chosen):** no feature lost, each cut undoes on its own.
+- Own fetch client (−109.4) and SIMD off (−36.9): PR 2 of size cuts, more tests and a phone check needed.
+- Minify, admin pages on demand, link for size: smaller gains, harder debugging or a large job.
+
+**Why:** pays for the offers page's growth, so the budget goes back to 3150. **Undo:** each cut on its own; nothing stored changes.
+
+**Replaces** [record 15](#15-how-do-the-clients-css-and-js-ship-without-their-comments), in part.
+
+## 23. Does the download budget go back to 3150 KiB?
+
+**Decision:** yes, to 3150 KiB (Roel, 2026-12-24), while the sum with the open PRs stays under it. CI sizes read 2026-12-24 08:52: main 3164.9, the cuts branch about 3114, the open PRs +8.1, +0.2, −2.6, +1.6 and +19.9: about 3141 together, a sum, not one build.
+
+**Alternatives**
+- **3150 KiB (chosen):** fails on growth again.
+- 3200 KiB: hides about 50 KiB of new growth.
+
+**Why:** the cuts pay for the offers page. **Undo:** one number, its test and the docs.
+
+**Replaces** [record 21](#21-may-the-download-budget-go-up-for-the-offers-page).
