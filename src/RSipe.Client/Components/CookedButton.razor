@@ -98,6 +98,7 @@
 
 @code {
     private bool _open;
+    private int _openGeneration;
     private ElementReference _button;
     private bool _focusButton;
     private CookedPerson[]? _people;
@@ -181,6 +182,8 @@
         if (Api.IsUnreachable)
             return;
 
+        // An answer from an earlier open must not fill this one: only the latest open's answer counts.
+        var generation = ++_openGeneration;
         _error = null;
         _people = null;
         _ticked.Clear();
@@ -192,7 +195,7 @@
         var result = PlanPick is { } plan
             ? await Cooked.PeopleForPlanAsync(RecipeId, plan)
             : await Cooked.PeopleAsync(RecipeId);
-        if (!_open || _people is not null)
+        if (!_open || _people is not null || generation != _openGeneration)
             return;
 
         switch (result.Outcome)
