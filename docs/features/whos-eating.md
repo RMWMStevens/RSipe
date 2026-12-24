@@ -18,8 +18,10 @@ flowchart LR
     Choice --> Calls["eating=me, g5 or u2,3"]
     Calls --> List["GET /api/v1/recipes"]
     Calls --> Rules["GET /api/v1/me/checked-food-rules"]
+    Calls --> Cooked["GET /api/v1/recipes/{id}/cooked"]
     List --> Cards["Marks, Fits filter, Suggested"]
     Rules --> Pages["Recipe page and cooking mode"]
+    Cooked --> Sheet["Cooked sheet"]
 ```
 
 - **Kept on the device,** in `localStorage` under `rsipe.eating`: the pick, and the name of a picked group, so the button reads right before any call. The server stores no pick. A sign-out forgets it.
@@ -31,7 +33,8 @@ flowchart LR
 ## Suggested
 
 - It shows only the recipes that fit everyone eating: no avoided line, or [fits with swaps](swaps.md#the-recipe-list), the same test as the "Fits" filter.
-- They are ordered by the number of people eating, the member included, who don't like an ingredient of the recipe: fewest first, then the best rated (no rating counts as 3 stars, [Ratings](ratings.md)), then newest (`RecipeSorter`). The count looks at the lines of the recipe as written, not at swaps or variations.
+- What someone eating had in the last 4 weeks goes to the bottom ([Cooked meals](cooked-meals.md)). Above it they are ordered by the number of people eating, the member included, who don't like an ingredient of the recipe: fewest first, then the best rated (no rating counts as 3 stars, [Ratings](ratings.md)), then what nobody eating has had, or had longest ago, then newest (`RecipeSorter`). The dislike count looks at the lines of the recipe as written, not at swaps or variations.
+- The last day eaten is one day for all the people eating together: the latest of their rows. Who counts follows this pick, the member included, and not food-rule sharing: a person who does not share their rules still counts as having eaten. A person whose "Remember what I ate" switch is off has no rows and counts for nothing.
 - When nothing fits, it says "No recipe fits everyone who is eating."
 - The Pinned row is not filtered.
 - When the food rules can't be loaded, or the list is only the copy on the device, nothing is hidden and the newest come first. When the rules fail to load, the food rules notice shows with "Try again"; when the list or the search fails, a warning says that suggestions could not be worked out.
@@ -40,11 +43,12 @@ flowchart LR
 
 - Dislikes are shared like avoid rules: by name, with the people in a group both accepted, while the member has "Share my food rules with my groups" on ([Food rules](food-rules.md#what-the-member-sees)). That switch and the privacy line say so.
 - A person who does not share, or has only been invited, shows by name under "Not checked", with no rule and no dislike.
-- No pick, rule or dislike is logged.
+- The cooked rows follow this pick too, but not the sharing switch: the list answers one last day eaten for all the people eating together, and no page shows who ate or when ([Cooked meals](cooked-meals.md)). A groupmate who reads the network traffic can see that day.
+- No pick, rule, dislike or cooked day is logged.
 
 ## Files
 
 - `src/RSipe.Lib/Groups/EatingPick.cs`, `src/RSipe.Lib/Food/DislikeCount.cs`, `src/RSipe.Lib/Recipes/RecipeSorter.cs`, `RecipeSortBy.cs`
-- `src/RSipe.App/Food/GroupRuleSource.cs`, `RuleLookup.cs`, `FoodRulesEndpoints.cs`, `src/RSipe.App/Recipes/RecipeEndpoints.cs`, `RecipeOrchestrator.List.cs`
+- `src/RSipe.App/Food/GroupRuleSource.cs`, `RuleLookup.cs`, `FoodRulesEndpoints.cs`, `src/RSipe.App/Recipes/RecipeEndpoints.cs`, `RecipeOrchestrator.List.cs`, `CookedAudience.cs`, `CookedOrchestrator.cs`
 - `src/RSipe.Client/Components/EatingButton.razor`, `src/RSipe.Client/Services/EatingChoice.cs`, `EatingCalls.cs`, `src/RSipe.Client/Pages/RecipeList.razor`, `FindPage.razor`, `RecipeSearchPage.cs`, `src/RSipe.Client/wwwroot/css/menus-and-settings.css`
 - `tests/RSipe.Lib.Tests/Food/EatingTests.cs`, `tests/RSipe.App.Tests/EatingApiTests.cs`
