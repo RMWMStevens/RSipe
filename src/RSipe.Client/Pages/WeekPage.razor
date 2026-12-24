@@ -1,10 +1,12 @@
 @page "/week"
+@using RSipe.Lib.Offers
 @using RSipe.Lib.Shopping
 @using RSipe.Lib.Week
 @implements IDisposable
 @inject AccountStore Account
 @inject GroupApi Groups
 @inject WeekApi Week
+@inject OffersApi Offers
 @inject RecipeCopies Copies
 @inject ShoppingStore Shopping
 @inject ShortMessages Messages
@@ -15,6 +17,7 @@
 @inject IJSRuntime JS
 @inject IStringLocalizer<Strings> Text
 @inject IStringLocalizer<WeekStrings> Words
+@inject IStringLocalizer<OffersStrings> OfferText
 
 @* The week plan: 7 day cards of the plan of a group or "Only me", a "For tomorrow" list of what to move from the freezer to the
    fridge, and "Add to shopping list" per trip or for the days shown. The button with the plan's name opens the plan and its
@@ -69,6 +72,14 @@ else
     }
     else
     {
+        @if (_offerLine is not null)
+        {
+            <div class="notice offer-week">
+                <p>@_offerLine</p>
+                <a class="offer-source" href="https://www.prijsprofeet.nl" target="_blank" rel="noopener">@OfferText["CreditLink"]<span class="visually-hidden"> @Text["OpensInNewTab"]</span></a>
+            </div>
+        }
+
         @if (_thaw.Count > 0)
         {
             <section class="notice week-thaw" aria-labelledby="week-thaw-title">
@@ -185,6 +196,9 @@ else
     private Dictionary<int, WeekRecipe> _weekRecipes = [];
     private IReadOnlyList<ThawItem> _thaw = [];
 
+    // The offer line above the days, on the week that holds today only; null when there is no line.
+    private string? _offerLine;
+
     // The meals cooked from the first day shown, except those whose recipe is known to be unavailable. They run 6 days past the
     // days shown, because a shopping trip can go that far.
     private IReadOnlyList<WeekMeal> _cooked = [];
@@ -293,6 +307,7 @@ else
     {
         // The day is read again each time, so a page that stays open past midnight moves on.
         _today = BrowserToday.Get();
+        _offerLine = null;
         var plan = _plan;
         var from = From;
         var choice = _shoppingDays;
@@ -340,8 +355,30 @@ else
             _shoppingDays = new ShoppingDaysChoice(plan.GroupId, days.Value.Days, async set => (await Week.SetShoppingDaysAsync(set)).Outcome);
         }
 
+        if (_shift == 0)
+        {
+            await ReadOfferLineAsync(plan.GroupId);
+        }
+
         ClearShopLines();
         StateHasChanged();
+    }
+
+    // The offer line above the days, on the week that holds today only. A failed call or the feature off shows no line.
+    private async Task ReadOfferLineAsync(int? groupId)
+    {
+        var result = await Offers.WeekLineAsync(groupId);
+        if (result is { IsOk: true, Value: { Fresh: true, EndsOn: { } endsOn } })
+        {
+            var firstShop = WeekOfferLine.FirstShoppingDay(Shopped, _today);
+            _offerLine = WeekOfferLine.Case(endsOn, firstShop) switch
+            {
+                WeekOfferLineCase.BestDay => OfferText["WeekLineBestDay", WeekText.ShortDay(firstShop!.Value), WeekText.ShortDay(endsOn)].Value,
+                WeekOfferLineCase.TooLate => OfferText["WeekLineTooLate", WeekText.ShortDay(endsOn), WeekText.ShortDay(firstShop!.Value)].Value,
+                WeekOfferLineCase.NoDays => OfferText["WeekLineNoDays", WeekText.ShortDay(endsOn)].Value,
+                _ => null,
+            };
+        }
     }
 
     private void ClearShopLines()

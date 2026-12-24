@@ -1,11 +1,13 @@
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Logging;
+using RSipe.App.Groups;
 using RSipe.App.Hosting;
 using RSipe.App.Recipes;
 using RSipe.DAL;
 using RSipe.Lib.Groups;
 using RSipe.Lib.Offers;
 using RSipe.Lib.Recipes;
+using RSipe.Lib.Week;
 
 namespace RSipe.App.Offers;
 
@@ -85,6 +87,60 @@ public sealed class OffersOrchestrator(
 
     public async Task<StorePick> ReadPickAsync(int me, CancellationToken cancellationToken) =>
         new(await PickedAsync(me, cancellationToken));
+
+    /// <summary>
+    /// The week plan's offer line: the first day one of the plan's offers ends, and whether the data is fresh.
+    /// The meals are those of the plan that cover a day from today (Amsterdam) to 6 days on. Null for a group the
+    /// caller is not in: the endpoint answers 404, as the week plan's own calls do.
+    /// </summary>
+    public async Task<WeekOfferLineResponse?> WeekLineAsync(int me, int? groupId, CancellationToken cancellationToken)
+    {
+        if (groupId is { } group && !await GroupOrchestrator.IsMemberAsync(database, group, me, cancellationToken))
+        {
+            return null;
+        }
+
+        var picked = await PickedAsync(me, cancellationToken);
+        if (picked == StoreChains.None)
+        {
+            return new WeekOfferLineResponse(null, false);
+        }
+
+        var today = AmsterdamTime.Today(clock);
+        var from = today;
+        var to = today.AddDays(WeekRules.DaysMax - 1);
+        // A meal that started up to DaysMax - 1 days before today can still cover one of the days.
+        var earliest = from.AddDays(1 - WeekRules.DaysMax);
+        var meals = await database.PlannedMeals.AsNoTracking()
+            .Where(meal => groupId == null ? meal.OwnerId == me : meal.GroupId == groupId)
+            .Where(meal => meal.Day >= earliest && meal.Day <= to)
+            .Select(meal => new { meal.RecipeId, meal.Day, meal.Days })
+            .ToArrayAsync(cancellationToken);
+        var recipeIds = meals
+            .Where(meal => meal.Day.AddDays(meal.Days - 1) >= from)
+            .Select(meal => meal.RecipeId)
+            .Distinct()
+            .ToArray();
+        if (recipeIds.Length == 0)
+        {
+            return new WeekOfferLineResponse(null, Fresh(picked));
+        }
+
+        var choices = await ChoicesAsync(recipeIds, picked, cancellationToken);
+        DateOnly? endsOn = null;
+        foreach (var perIngredient in choices.Values)
+        {
+            foreach (var (_, choice, _) in perIngredient)
+            {
+                if (choice.Deal.ValidUntil is { } until && (endsOn is null || until < endsOn))
+                {
+                    endsOn = until;
+                }
+            }
+        }
+
+        return new WeekOfferLineResponse(endsOn, Fresh(picked));
+    }
 
     /// <summary>Saves the pick; false when it holds a bit that is not a chain.</summary>
     public async Task<bool> SetPickAsync(int me, StoreChains picked, CancellationToken cancellationToken)

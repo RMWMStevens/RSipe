@@ -78,6 +78,15 @@
   <data name="CreditLink" xml:space="preserve">
     <value>Aanbiedingen via PrijsProfeet</value>
   </data>
+  <data name="WeekLineBestDay" xml:space="preserve">
+    <value>Beste dag om te winkelen: {0}. De aanbiedingen voor dit plan veranderen na {1}.</value>
+  </data>
+  <data name="WeekLineTooLate" xml:space="preserve">
+    <value>De aanbiedingen voor dit plan lopen af op {0}, voordat je winkelt op {1}. Ze kunnen veranderen.</value>
+  </data>
+  <data name="WeekLineNoDays" xml:space="preserve">
+    <value>Winkelen voor {0}: de aanbiedingen voor dit plan veranderen daarna.</value>
+  </data>
   <data name="LogoNote" xml:space="preserve">
     <value>De logo's zijn van de winkels. RSipe heeft geen banden met ze.</value>
   </data>

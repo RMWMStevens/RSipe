@@ -172,3 +172,17 @@
 .offer-credit .button {
     gap: 0.5rem;
 }
+
+/* The offer line above the week plan's days: the text, then the credit link. */
+.offer-week {
+    margin-bottom: 0.75rem;
+}
+
+.offer-week p {
+    margin: 0 0 0.25rem;
+}
+
+.offer-source {
+    font-size: var(--text-s);
+    color: var(--on-soft);
+}

@@ -41,3 +41,10 @@ public sealed record RecipeOfferLine(
 
 /// <summary>The offer block of a recipe opened from the offers page. <see cref="Fresh"/> is as on the page.</summary>
 public sealed record RecipeOffersResponse(RecipeOfferLine[] Lines, bool Fresh);
+
+/// <summary>
+/// The week plan's offer line: the first day one of the plan's offers ends (<see cref="EndsOn"/>), and whether the
+/// data is fresh. <see cref="EndsOn"/> is null when no planned recipe has a main ingredient on offer, or when none
+/// of the matching offers names an end date: the line then stays away, as all its texts name the day.
+/// </summary>
+public sealed record WeekOfferLineResponse(DateOnly? EndsOn, bool Fresh);
