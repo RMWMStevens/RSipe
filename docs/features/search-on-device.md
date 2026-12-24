@@ -2,7 +2,7 @@
 
 While the server has not answered a [search](search.md), and when it can't, the start screen shows the recipes of the list kept on the device that match. The rest of the search is in [Search and filters](search.md).
 
-`RecipeLocalSearch` (`RSipe.Lib`) matches a search against the list kept on the device (`RecipeListStore.Recipes`, the start screen's list as the last `GET /api/v1/recipes?by=home` answered it, see [Recipes](recipes.md#the-start-screen-and-fast-start)). The Find page keeps no list on the device. A summary (`RecipeSummary`) holds the name, the types, the seasons, the ready-in time, the draft flag and the mine flag, but no ingredients and no author id, so the device matches names only, with the server's own name rule (`RecipeQuery.Words` and `RecipeSorter.NameHolds`, which also checks the translated name the list carries). The page orders the matches in the member's sort order, name matches first as for a server answer.
+`RecipeLocalSearch` (`RSipe.Lib`) matches a search against the list kept on the device (`RecipeListStore.Recipes`, the start screen's list as the last `GET /api/v1/recipes?by=home` answered it, see [Recipes](recipes.md#the-start-screen-and-fast-start)). The Find page keeps no list on the device. A summary (`RecipeSummary`) holds the name, the types, the seasons, the ready-in time, the style, the spice level, the source, the rating average, the draft flag and the mine flag, but no ingredients and no author id, so the device matches names only, with the server's own name rule (`RecipeQuery.Words` and `RecipeSorter.NameHolds`, which also checks the translated name the list carries). The page orders the matches in the member's sort order, name matches first as for a server answer.
 
 ```mermaid
 sequenceDiagram
@@ -21,7 +21,7 @@ sequenceDiagram
         Page-->>Member: cards of the list are exactly the server's, counted in the title
     else the call fails (no network, server down)
         Page->>Local: Offline(list on the device, query)
-        Local-->>Page: name matches narrowed by Type, Season, Ready in and Status
+        Local-->>Page: name matches narrowed by Type, Season, Ready in, Spice, Style, Rating, Source and Status
         Page-->>Member: those cards, "Searching names only"
         Note over Page,API: the health check reaches the API again, or the retry wait is over: the search runs again
     end
@@ -36,6 +36,10 @@ sequenceDiagram
 | Type | any of the picked types |
 | Season | any of the picked seasons |
 | Ready in | the shortest and the longest time; a recipe without a time drops out when a limit is on, as on the server |
+| Spice at most | the picked level or lower; a recipe without a level drops out |
+| Easy or fancy | the picked style; a recipe without a style drops out |
+| Rating | the average the summary carries is at least the picked stars; a recipe without ratings drops out |
+| Source | one of the picked sources |
 | Status | only drafts, or only published recipes |
 | Must have, Leave out, Fits my food rules | not applied: a summary has no ingredients, and the food rule flag is not kept on the device |
 

@@ -9,10 +9,11 @@ How the server matches a search against the recipes, and the parameters of `GET 
 - The filters and the words all have to match. "Must have" needs every listed ingredient, "Leave out" none of them.
 - A search lists the recipes that hold every word in their name first, then the others. Inside each group, the order the member picked with the sort button (newest first by default), see [Sorting](sorting.md). The server answers newest first, and the device sorts. The server also moves the name matches to the front in memory, with the same word check (`RecipeSorter.NameHolds`) as the device; it checks the name, and the machine translation of it, after normalizing. The Pinned row is hidden while a search or filter is on.
 - A search starts from the page's recipes (`by=home` or `by=others`), both inside the recipes the member may see: published recipes and the member's own drafts. A draft of someone else never matches, whatever the search.
+- **A typo is corrected when the word finds nothing.** A word of 4 letters or more that is in no known word is replaced by the nearest known words (`SearchWordCorrection`): the known words are the words of the names and machine name-translations of the recipes the caller may see, plus the catalogue's names and plurals, and a word is known when a known word holds it. The comparison is with the start of the known words, with Damerau slips (a wrong, missing, extra or swapped letter): one slip from 4 letters, two from 8. Only the nearest words stay, at most 3, in alphabetical order, and the search matches any of them. A word that is known is never changed, so a search never gains recipes for a word that already matched. What the member sees is in [More filters](more-filters.md#typo-tolerance).
 
 ## API
 
-`GET /api/v1/recipes` answers the whole list without parameters (see [Recipe API](recipe-api.md)). All parameters are optional and are combined with AND. The answer is the same list of summaries.
+`GET /api/v1/recipes` answers the whole list without parameters (see [Recipe API](recipe-api.md)). All parameters are optional and are combined with AND. The answer is the same list of summaries. When the typo rule corrected a word, the corrections ride in a response header `X-RSipe-Corrected`, URL-escaped JSON of the shape `[{"typed":"spagetti","words":["spaghetti"]}]`; the body stays the plain list, so an app from before the rule reads the results without the line.
 
 | Parameter | Value | Meaning |
 |---|---|---|
@@ -27,6 +28,10 @@ How the server matches a search against the recipes, and the parameters of `GET 
 | `status` | `draft` or `published` | Only drafts (so only the caller's own), or only published recipes. Any other value gives 400 |
 | `eating` | `me`, `g{id}` or `u{id},{id}` | Whose [food rules](whos-eating.md#how-the-pick-reaches-the-checks) mark, filter and count dislikes. Without it, the default group. 400 for another shape, 404 for a group or person that is not the caller's |
 | `fits` | `1` (or `0`, which is the same as leaving it out) | The recipe does not break the caller's [food rules](food-rules.md): the list leaves out the recipes with `breaksRules`, except those with `fitsWithSwaps` ([Swaps](swaps.md#the-recipe-list)). Without rules it changes nothing. Any other value gives 400 |
+| `spice` | a level number, 1 to 4 | The recipe's spice level is this one or lower (1 not spicy, 2 mild, 3 medium, 4 hot). A recipe without a level never matches. Another value gives 400 |
+| `style` | a style number, 1 or 2 | The recipe's style is this one (1 easy, 2 fancy). A recipe without a style never matches. Another value gives 400 |
+| `rating` | `3` or `4` | The average the card shows is at least this many stars (the raw average counts, so 2.95 matches `rating=3`). A recipe without ratings never matches. Another value gives 400 |
+| `source` | source numbers, comma separated | The recipe's source is one of them (0 own, 1 website, 2 product). A repeated number counts once. Another value gives 400 |
 
 `GET /api/v1/recipes/cooks` lists the members of the cook filter: `[{"id":3,"name":"Bas"}]`, by name.
 
@@ -51,6 +56,6 @@ sequenceDiagram
 
 ## Files
 
-- `src/RSipe.Lib/Recipes/RecipeQuery.cs`, `RecipeScope.cs`, `RecipeSorter.cs`, `Cook.cs`, `IngredientMatch.cs`, `RecipeStatus.cs`, `RecipePaths.cs` and `src/RSipe.Lib/Text/TextNormalizer.cs`
+- `src/RSipe.Lib/Recipes/RecipeQuery.cs`, `RecipeScope.cs`, `RecipeSorter.cs`, `Cook.cs`, `IngredientMatch.cs`, `RecipeStatus.cs`, `RecipePaths.cs`, `SearchWordCorrection.cs`, `SearchCorrection.cs` and `src/RSipe.Lib/Text/TextNormalizer.cs`
 - `src/RSipe.App/Recipes/RecipeEndpoints.cs`, `RecipeOrchestrator.cs`, `RecipeOrchestrator.List.cs`
-- `tests/RSipe.Lib.Tests/Recipes/RecipeQueryTests.cs`, `IngredientMatchTests.cs`, `tests/RSipe.App.Tests/SearchApiTests.cs`, `SearchFilterApiTests.cs`, `Support/SearchApiBase.cs`
+- `tests/RSipe.Lib.Tests/Recipes/RecipeQueryTests.cs`, `IngredientMatchTests.cs`, `SearchWordCorrectionTests.cs`, `tests/RSipe.App.Tests/SearchApiTests.cs`, `SearchFilterApiTests.cs`, `TagFilterApiTests.cs`, `TypoSearchApiTests.cs`, `Support/SearchApiBase.cs`
