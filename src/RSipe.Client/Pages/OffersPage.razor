@@ -104,11 +104,11 @@
         }
 
         @* The pick's messages. The region stays in the page while its text changes, so a screen reader reads it.
-           It renders only after a good load: a signed-out session or a failed load replaces the tiles and their
-           messages with its own notice. *@
-        @if (_outcome == ApiOutcome.Ok)
-        {
-            <div role="status">
+           The messages render only after a good load: a signed-out session or a failed load replaces the tiles and
+           their messages with its own notice, and an empty region announces nothing. *@
+        <div role="status">
+            @if (_outcome == ApiOutcome.Ok)
+            {
                 @* "Pick a store first." goes first: it answers the last tap, on Find, also after a failed save. *@
                 @if (_picking && _pickFirst)
                 {
@@ -118,8 +118,8 @@
                 {
                     <p class="note">@Text["PickFailed"]</p>
                 }
-            </div>
-        }
+            }
+        </div>
     </OfflineGate>
 </div>
 
