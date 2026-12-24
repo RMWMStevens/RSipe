@@ -16,6 +16,7 @@ public sealed class OffersFetchServiceTests : IAsyncLifetime
     private AppFactory _app = null!;
     private OffersFetchService _fetch = null!;
     private (TimeSpan Request, TimeSpan Logo, TimeSpan Retry) _defaults;
+    private readonly List<string> _manualFolders = [];
 
     private static CancellationToken Token => TestContext.Current.CancellationToken;
 
@@ -38,7 +39,14 @@ public sealed class OffersFetchServiceTests : IAsyncLifetime
         _fetch.RetryDelay = TimeSpan.Zero;
     }
 
-    public async ValueTask DisposeAsync() => await _app.DisposeAsync();
+    public async ValueTask DisposeAsync()
+    {
+        await _app.DisposeAsync();
+        foreach (var folder in _manualFolders.Where(Directory.Exists))
+        {
+            Directory.Delete(folder, recursive: true);
+        }
+    }
 
     [Fact]
     public void NextRun_IsTheNextSixOrEighteenAmsterdam()
@@ -477,10 +485,11 @@ public sealed class OffersFetchServiceTests : IAsyncLifetime
 
     // A fetch service over a source the test drives, with no database and no logos: every chain fails, so no
     // catalogue is read.
-    private static OffersFetchService ManualFetch(IOfferSource source, TestClock clock, out LogCapture logs)
+    private OffersFetchService ManualFetch(IOfferSource source, TestClock clock, out LogCapture logs)
     {
         logs = new LogCapture();
         var folder = Path.Combine(Path.GetTempPath(), $"rsipe-test-fetch-{Guid.NewGuid():N}");
+        _manualFolders.Add(folder);
         var fetch = new OffersFetchService(
             new ServiceCollection().BuildServiceProvider(),
             new OfferSnapshot(Path.Combine(folder, "offers.json"), NullLogger<OfferSnapshot>.Instance),

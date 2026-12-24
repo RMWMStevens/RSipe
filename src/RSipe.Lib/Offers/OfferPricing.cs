@@ -4,8 +4,8 @@ using RSipe.Lib.Recipes;
 namespace RSipe.Lib.Offers;
 
 /// <summary>
-/// The prices of an offer and the packs a recipe needs: which price counts (R8), the pack the offer is sold in,
-/// how many packs the lines of an ingredient need, and the offer that costs least for it over the member's chains (R13).
+/// The prices of an offer and the packs a recipe needs: which price counts, the pack the offer is sold in,
+/// how many packs the lines of an ingredient need, and the offer that costs least for it over the member's chains.
 /// </summary>
 public static partial class OfferPricing
 {

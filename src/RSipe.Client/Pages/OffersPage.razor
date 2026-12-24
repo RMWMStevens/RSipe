@@ -25,7 +25,7 @@
         }
         else if (_outcome == ApiOutcome.NotFound)
         {
-            @* The feature is off on the server (R6). *@
+            @* The feature is off on the server. *@
             <p class="note">@Text["Unavailable"]</p>
         }
         else if (_outcome == ApiOutcome.SignedOut)
@@ -163,7 +163,7 @@
     }
 
     // The connection is back: what failed to load runs again.
-    private Task OnBackAsync() => LoadAsync();
+    private Task OnBackAsync() => _outcome is not null and not ApiOutcome.Ok ? LoadAsync() : Task.CompletedTask;
 
     private async Task LoadAsync()
     {

@@ -1,6 +1,6 @@
 # Settings
 
-Every setting of the app, with its value and what it does. The [architecture](architecture.md) names where each is read.
+Every setting of the app, with its value and what it does.
 
 | Setting | Value | What it does |
 |---|---|---|
@@ -18,3 +18,8 @@ Every setting of the app, with its value and what it does. The [architecture](ar
 | `OpenFoodFacts:BaseAddress`, `OpenFoodFacts:ImageHost`, `OpenFoodFacts:TimeoutSeconds` | Unset: `https://world.openfoodfacts.org`, `images.openfoodfacts.org`, 10 | Where the [barcode scan](features/barcode-scan.md#the-server) looks up a box and its photo, and the limit in seconds for one call |
 | `Offers:Enabled`, `Offers:Folder` | Off unless set; Development and Production: on. Folder unset: `offers` next to the SQLite file | The [offers](features/offers.md): the fetch and the routes; the folder holds the snapshot and the logos |
 | `PrijsProfeet:BaseAddress`, `PrijsProfeet:TimeoutSeconds` | Unset: `https://www.prijsprofeet.nl`, 40 | The [offers](features/offers.md)' source, and seconds per call |
+
+## Files
+
+- `src/RSipe.App/appsettings.json`, `appsettings.Development.json`, `appsettings.Production.json`
+- `src/RSipe.App/Offers/OffersSetup.cs`, `OffersOptions.cs`, `src/RSipe.Providers.PrijsProfeet/PrijsProfeetOptions.cs`; the options and setup files of the other settings are in the pages the table links to

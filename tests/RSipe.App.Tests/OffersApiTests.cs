@@ -106,6 +106,8 @@ public sealed class OffersApiTests : IAsyncLifetime
         Assert.Equal(StoreChains.None, page.Picked);
         Assert.Empty(page.Recipes);
         Assert.Equal(16, page.Chains.Length);
+        // A screen reader says the name: of the tile, and of the logo in the top row.
+        Assert.All(page.Chains, chain => Assert.False(string.IsNullOrWhiteSpace(chain.Name)));
         Assert.False(page.Fresh);
     }
 
