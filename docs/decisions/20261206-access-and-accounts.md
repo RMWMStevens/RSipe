@@ -228,7 +228,7 @@ Source: the features "Email-code login, invite-only, long sessions", "Every memb
 - Side by side, a next address every 250 ms and the first answer wins: about 0.25 s, but longer code that must close the losing connections.
 - IPv4 only: the least code, but it helps only when IPv6 is the cause, and a silent IPv4 address still uses up the 12 s.
 
-**Why:** the addresses normally answer in 30 to 45 ms, and MailKit gives the first one all 12 s. **Undo:** cheap, one class.
+**Why:** the addresses normally answer in 30 to 63 ms, and MailKit gives the first one all 12 s. **Undo:** cheap, one class.
 
 ## 23. Does the app also connect to the mail server at its start?
 

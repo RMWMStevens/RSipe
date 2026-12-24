@@ -39,7 +39,7 @@ public sealed class SmtpMailSender : IMailSender
     private static readonly TimeSpan StepTimeout = TimeSpan.FromSeconds(12);
 
     // One address gets this long to answer before the sender goes on to the next. The addresses answer
-    // in 30 to 45 ms when they answer at all; a silent one costs 2 s at most, and the next family is
+    // in 30 to 63 ms when they answer at all; a silent one costs 2 s at most, and the next family is
     // tried in turn, where MailKit would give the first address the whole step timeout.
     private static readonly TimeSpan AddressTimeout = TimeSpan.FromSeconds(2);
 
