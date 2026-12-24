@@ -246,6 +246,6 @@ Source: the features "Email-code login, invite-only, long sessions", "Every memb
 
 **Alternatives**
 - **One shared 12 s per try (chosen):** a try ends after 12 s whatever hangs in its connect step, and two tries with the 1 s pause take about 25 s.
-- The handshake keeps its own 12 s on top, as the first build of the feature had it: a slow connect plus a silent handshake takes up to 24 s a try, about 49 s over two tries, over Apache's `ProxyTimeout` of 30 s.
+- The handshake keeps its own 12 s on top: a slow connect plus a silent handshake takes up to 24 s a try, about 49 s over two tries, over Apache's `ProxyTimeout` of 30 s.
 
 **Why:** an invite is mailed inside the admin's request, and Apache cuts a request that runs longer than 30 s before the app answers. **Undo:** cheap, one budget in `SmtpMailSender`.
