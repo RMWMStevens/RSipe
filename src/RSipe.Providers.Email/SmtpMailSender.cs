@@ -1,4 +1,3 @@
-using System.Diagnostics;
 using System.Net;
 using System.Net.Sockets;
 using MailKit.Net.Smtp;
@@ -18,7 +17,9 @@ namespace RSipe.Providers.Email;
 /// a second. A refusal by the server is not tried again: a second try gets the same answer. Nor is any
 /// failure from the send on: the mail may have gone already. Every failure it knows (a timeout, a
 /// network or TLS error, a refusal) leaves as a <see cref="MailSendException"/> without the server's
-/// text; any other exception, such as the caller's own cancellation, goes on unchanged.
+/// text; any other exception, such as the caller's own cancellation, goes on unchanged. The sender's own waits
+/// and measured times come from the injected <see cref="TimeProvider"/>, so a test moves them with its own clock.
+/// The timeouts it sets on the socket and on MailKit run in real time.
 /// </summary>
 public sealed class SmtpMailSender : IMailSender
 {
@@ -36,14 +37,14 @@ public sealed class SmtpMailSender : IMailSender
     // Two tries that time out then take 25 s with the pause, under Apache's ProxyTimeout of 30 s
     // (deploy/rsipe-com-ssl.conf): an invite is mailed inside the admin's request, and Apache would
     // cut a longer one before the app answers.
-    private static readonly TimeSpan StepTimeout = TimeSpan.FromSeconds(12);
+    internal static readonly TimeSpan StepTimeout = TimeSpan.FromSeconds(12);
 
     // One address gets this long to answer before the sender goes on to the next. The addresses answer
     // in 30 to 63 ms when they answer at all; a silent one costs 2 s at most, and the next family is
     // tried in turn, where MailKit would give the first address the whole step timeout.
-    private static readonly TimeSpan AddressTimeout = TimeSpan.FromSeconds(2);
+    internal static readonly TimeSpan AddressTimeout = TimeSpan.FromSeconds(2);
 
-    private static readonly TimeSpan RetryDelay = TimeSpan.FromSeconds(1);
+    internal static readonly TimeSpan RetryDelay = TimeSpan.FromSeconds(1);
 
     private readonly IOptions<SmtpMailOptions> _options;
     private readonly ILogger<SmtpMailSender> _logger;
@@ -53,17 +54,18 @@ public sealed class SmtpMailSender : IMailSender
     private readonly TimeSpan _stepTimeout;
     private readonly TimeSpan _addressTimeout;
     private readonly TimeSpan _retryDelay;
+    private readonly TimeProvider _clock;
 
     public SmtpMailSender(IOptions<SmtpMailOptions> options, ILogger<SmtpMailSender> logger)
-        : this(options, logger, () => new SmtpClient(), Dns.GetHostAddressesAsync, ConnectAddressAsync, StepTimeout, AddressTimeout, RetryDelay)
+        : this(options, logger, () => new SmtpClient(), Dns.GetHostAddressesAsync, ConnectAddressAsync, StepTimeout, AddressTimeout, RetryDelay, TimeProvider.System)
     {
     }
 
-    /// <summary>For the tests: a client and network steps of their own, and shorter times.</summary>
+    /// <summary>For the tests: a client and network steps of their own, shorter times and a clock of their own.</summary>
     internal SmtpMailSender(
         IOptions<SmtpMailOptions> options, ILogger<SmtpMailSender> logger, Func<SmtpClient> newClient,
         Func<string, CancellationToken, Task<IPAddress[]>> lookup, Func<IPAddress, int, CancellationToken, Task<Socket>> connectAddress,
-        TimeSpan stepTimeout, TimeSpan addressTimeout, TimeSpan retryDelay)
+        TimeSpan stepTimeout, TimeSpan addressTimeout, TimeSpan retryDelay, TimeProvider clock)
     {
         _options = options;
         _logger = logger;
@@ -73,6 +75,7 @@ public sealed class SmtpMailSender : IMailSender
         _stepTimeout = stepTimeout;
         _addressTimeout = addressTimeout;
         _retryDelay = retryDelay;
+        _clock = clock;
     }
 
     internal static async Task<Socket> ConnectAddressAsync(IPAddress address, int port, CancellationToken cancellationToken)
@@ -101,20 +104,20 @@ public sealed class SmtpMailSender : IMailSender
 
         var opened = await OpenAsync(settings, cancellationToken);
         await using var client = opened.Client;
-        var started = Stopwatch.GetTimestamp();
+        var started = _clock.GetTimestamp();
         try
         {
             await client.SendAsync(new SmtpSendRequest(message), cancellationToken);
         }
         catch (Exception exception) when (Describe(exception, cancellationToken) is { } failure)
         {
-            throw Failed(SendStep, opened.Attempt, failure, Stopwatch.GetElapsedTime(started), exception);
+            throw Failed(SendStep, opened.Attempt, failure, _clock.GetElapsedTime(started), exception);
         }
 
         _logger.LogInformation(
             "Mail sent on attempt {Attempt} of {Attempts}: lookup {LookupMilliseconds} ms, connect to {Ip} in {ConnectMilliseconds} ms, TLS and greeting {TlsMilliseconds} ms, login {LoginMilliseconds} ms, send {SendMilliseconds} ms",
             opened.Attempt, Attempts, (long)opened.Lookup.TotalMilliseconds, opened.Ip, (long)opened.Connect.TotalMilliseconds,
-            (long)opened.Tls.TotalMilliseconds, (long)opened.Login.TotalMilliseconds, (long)Stopwatch.GetElapsedTime(started).TotalMilliseconds);
+            (long)opened.Tls.TotalMilliseconds, (long)opened.Login.TotalMilliseconds, (long)_clock.GetElapsedTime(started).TotalMilliseconds);
         await CloseAsync(client, cancellationToken);
     }
 
@@ -125,11 +128,11 @@ public sealed class SmtpMailSender : IMailSender
         {
             var client = _newClient();
             client.Timeout = (int)_stepTimeout.TotalMilliseconds;
-            var started = Stopwatch.GetTimestamp();
+            var started = _clock.GetTimestamp();
             var step = ConnectStep;
             // One try's lookup, connects and TLS handshake with the greeting share this budget.
-            using var tryBudget = CancellationTokenSource.CreateLinkedTokenSource(cancellationToken);
-            tryBudget.CancelAfter(_stepTimeout);
+            using var tryTimer = new CancellationTokenSource(_stepTimeout, _clock);
+            using var tryBudget = CancellationTokenSource.CreateLinkedTokenSource(cancellationToken, tryTimer.Token);
             try
             {
                 var connected = await ConnectSocketAsync(settings, attempt, tryBudget, cancellationToken);
@@ -137,25 +140,25 @@ public sealed class SmtpMailSender : IMailSender
                 // MailKit sets its own timeouts only after the TLS handshake, so the socket carries the
                 // rest of the try's time into it, and the try's token ends a handshake or greeting that
                 // stays silent when the try's time ends.
-                var remaining = _stepTimeout - Stopwatch.GetElapsedTime(started);
+                var remaining = _stepTimeout - _clock.GetElapsedTime(started);
                 socket.ReceiveTimeout = (int)Math.Max(remaining.TotalMilliseconds, 1);
                 socket.SendTimeout = (int)Math.Max(remaining.TotalMilliseconds, 1);
-                var tlsStarted = Stopwatch.GetTimestamp();
+                var tlsStarted = _clock.GetTimestamp();
                 await client.ConnectAsync(socket, settings.Host, settings.Port, SecureSocketOptions.SslOnConnect, tryBudget.Token);
-                var tls = Stopwatch.GetElapsedTime(tlsStarted);
+                var tls = _clock.GetElapsedTime(tlsStarted);
                 step = LoginStep;
-                var loginStarted = Stopwatch.GetTimestamp();
+                var loginStarted = _clock.GetTimestamp();
                 await client.AuthenticateAsync(settings.User, settings.Password, cancellationToken);
-                return new Opened(client, attempt, connected.Lookup, connected.Ip, connected.Connect, tls, Stopwatch.GetElapsedTime(loginStarted));
+                return new Opened(client, attempt, connected.Lookup, connected.Ip, connected.Connect, tls, _clock.GetElapsedTime(loginStarted));
             }
             catch (Exception exception) when (Describe(exception, cancellationToken) is { } failure)
             {
                 await client.DisposeAsync();
-                var failed = Failed(step, attempt, failure, Stopwatch.GetElapsedTime(started), exception);
+                var failed = Failed(step, attempt, failure, _clock.GetElapsedTime(started), exception);
                 if (!failure.CanTryAgain || attempt == Attempts)
                     throw failed;
 
-                await Task.Delay(_retryDelay, cancellationToken);
+                await Task.Delay(_retryDelay, _clock, cancellationToken);
             }
             catch
             {
@@ -170,7 +173,7 @@ public sealed class SmtpMailSender : IMailSender
     // handshake, so a try ends after the step timeout even when every address stays silent.
     private async Task<Connected> ConnectSocketAsync(SmtpMailOptions settings, int attempt, CancellationTokenSource tryBudget, CancellationToken cancellationToken)
     {
-        var started = Stopwatch.GetTimestamp();
+        var started = _clock.GetTimestamp();
         IPAddress[] addresses;
         try
         {
@@ -183,7 +186,7 @@ public sealed class SmtpMailSender : IMailSender
             throw new TimeoutException();
         }
 
-        var lookup = Stopwatch.GetElapsedTime(started);
+        var lookup = _clock.GetElapsedTime(started);
         Exception? lastFailure = null;
         // One line per address that failed or stayed silent: its IP, the milliseconds and the socket
         // error. The mail server's addresses are public and belong to no person; a member's address
@@ -193,13 +196,13 @@ public sealed class SmtpMailSender : IMailSender
             if (tryBudget.IsCancellationRequested)
                 break;
 
-            using var ipBudget = CancellationTokenSource.CreateLinkedTokenSource(tryBudget.Token);
-            ipBudget.CancelAfter(_addressTimeout);
-            var ipStarted = Stopwatch.GetTimestamp();
+            using var ipTimer = new CancellationTokenSource(_addressTimeout, _clock);
+            using var ipBudget = CancellationTokenSource.CreateLinkedTokenSource(tryBudget.Token, ipTimer.Token);
+            var ipStarted = _clock.GetTimestamp();
             try
             {
                 var socket = await _connectAddress(ip, settings.Port, ipBudget.Token);
-                return new Connected(socket, ip, lookup, Stopwatch.GetElapsedTime(ipStarted));
+                return new Connected(socket, ip, lookup, _clock.GetElapsedTime(ipStarted));
             }
             catch (OperationCanceledException) when (!cancellationToken.IsCancellationRequested)
             {
@@ -207,13 +210,13 @@ public sealed class SmtpMailSender : IMailSender
                 // the last address stayed silent, not an earlier address's socket error.
                 lastFailure = new TimeoutException();
                 _logger.LogWarning("Mail attempt {Attempt} of {Attempts}: the address {Ip} did not answer within {Milliseconds} ms",
-                    attempt, Attempts, ip, (long)Stopwatch.GetElapsedTime(ipStarted).TotalMilliseconds);
+                    attempt, Attempts, ip, (long)_clock.GetElapsedTime(ipStarted).TotalMilliseconds);
             }
             catch (SocketException exception)
             {
                 lastFailure = exception;
                 _logger.LogWarning("Mail attempt {Attempt} of {Attempts}: the address {Ip} failed after {Milliseconds} ms (socket error {SocketError})",
-                    attempt, Attempts, ip, (long)Stopwatch.GetElapsedTime(ipStarted).TotalMilliseconds, exception.SocketErrorCode);
+                    attempt, Attempts, ip, (long)_clock.GetElapsedTime(ipStarted).TotalMilliseconds, exception.SocketErrorCode);
             }
         }
 
