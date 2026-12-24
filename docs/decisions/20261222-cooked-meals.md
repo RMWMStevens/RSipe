@@ -68,3 +68,27 @@ Decisions about marking a meal as cooked. The feature: [Cooked meals](../feature
 **Undo:** easy, one sort rule.
 
 **Replaces** [record 8 of Food rules](20261210-food-rules.md#8-what-do-suggestions-do-while-ratings-and-eaten-history-dont-exist), in part.
+
+## 6. Does a marked meal keep the Cooked button?
+
+**Decision:** a marked meal of the last 7 days keeps the Cooked button next to its tick (Roel, 2026-12-24, from the autopilot question).
+
+**Alternatives:**
+- Keep the button (chosen, recommended): R10 gives the button to every meal of those days, and a member can still add a person later.
+- Hide the button when marked: matches the mockup, but a person can no longer be added to an already marked meal from the week page.
+
+**Why:** the tick says it was marked, and the button still allows a correction.
+
+**Undo:** easy, client only: hide the button when the meal is marked.
+
+## 7. May Apache's access log hold the cooked pick?
+
+**Decision:** yes, as the named exception: the app's own logs, spans and metrics stay clean, and the access log keeps the people call's query string next to the recipe id (Roel, 2026-12-24, from the autopilot question).
+
+**Alternatives:**
+- Name the exception (chosen, recommended): as [record 8 of Logging and monitoring](20261207-logging-and-monitoring.md#8-may-apaches-access-log-for-rsipecom-keep-the-query-string) allows and food-rules does for `fits=1`; no code change.
+- Move the pick out of the URL: the access log would hold no user ids next to a recipe id, but the call needs a body or the stored pick, and the week page's plan pick needs a route too.
+
+**Why:** record 8 already allows Apache to keep the query string; the app's own logs, spans and metrics are tested clean (`CookedPrivacyTests`).
+
+**Undo:** moving the pick into a body later is a client and server change.
