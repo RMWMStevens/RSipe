@@ -186,14 +186,14 @@ Source: project notes and the features "Small whole-app fixes", "Seen nearby: CI
 
 ## 15. How do the client's CSS and JS ship without their comments?
 
-**Decision:** strip the comments at publish with a small Node script, hooked into the client's build (Roel, 2026-12-21, from his note).
+**Decision:** strip the comments at publish with a Node script in the client's build (Roel, 2026-12-21).
 
 **Alternatives**
-- **Strip at publish (chosen):** `.github/scripts/strip-comments.mjs` removes only comments, never code or strings; the publish ships the stripped copies from `obj/strip-comments`, so the `.br` copies and the service worker's hashes come from them. Development keeps the readable files.
-- Minify fully (whitespace, names): smaller still, but the shipped code differs from the source, which makes debugging harder.
-- Raise the budget: rejected, the budget should keep failing on growth ([record 12](#12-may-the-download-budget-go-up-for-the-nutrition-block)).
+- **Strip at publish (chosen):** `.github/scripts/strip-comments.mjs` removes only comments, never code or strings; the publish ships the stripped copies from `obj/strip-comments`, so `.br` copies and hashes come from them. Development keeps the readable files.
+- Minify fully: smaller still, but the shipped code differs from the source, which makes debugging harder.
+- Raise the budget: rejected, it should keep failing on growth ([record 12](#12-may-the-download-budget-go-up-for-the-nutrition-block)).
 
-**Why:** the first download sat at the 3050 KiB budget edge and the offline and top-bar work add more. **Undo:** remove the target from `RSipe.Client.csproj`; nothing stored changes.
+**Why:** the first download sat at the 3050 KiB budget edge and the offline and top-bar work add more. **Undo:** remove the target from `RSipe.Client.csproj`.
 
 **Replaced by** [record 22](#22-what-else-is-cut-from-the-first-download) (2026-12-24), in part: `dotnet.native.js` loses its comments too.
 
@@ -277,14 +277,14 @@ Source: project notes and the features "Small whole-app fixes", "Seen nearby: CI
 
 ## 22. What else is cut from the first download?
 
-**Decision:** five cuts, −50.7 KiB measured together locally (Roel, 2026-12-24, points 3 to 7 of the measured list): strip the comments from the SDK's `dotnet.native.js` at publish, read the texts through the app's own `ResxLocalizer<T>` instead of the package `Microsoft.Extensions.Localization`, serve the two 512 px icons from `/img/` outside `/app`, no fast-write JSON code in `RSipeJsonContext`, and join the fourteen screen stylesheets into `css/app.css` at publish.
+**Decision:** five cuts, −50.7 KiB measured locally (Roel, 2026-12-24): strip the comments from the SDK's `dotnet.native.js`, read the texts through our own `ResxLocalizer<T>`, not the package `Microsoft.Extensions.Localization`, the two 512 px icons move to `/img/` outside `/app`, no fast-write JSON code in `RSipeJsonContext`, and join the screen stylesheets into `css/app.css`.
 
 **Alternatives**
 - **These five (chosen):** no feature lost, each cut undoes on its own.
-- Own fetch client (−109.4) and SIMD off (−36.9): PR 2 of size cuts, more tests and a phone check needed.
+- Own fetch client (−109.4) and SIMD off (−36.9): PR 2 of size cuts; needs tests and a phone check.
 - Minify, admin pages on demand, link for size: smaller gains, harder debugging or a large job.
 
-**Why:** pays for the offers page's growth, so the budget goes back to 3150. **Undo:** each cut on its own; nothing stored changes.
+**Why:** pays for the offers page's growth, so the budget returns to 3150. **Undo:** each cut on its own.
 
 **Replaces** [record 15](#15-how-do-the-clients-css-and-js-ship-without-their-comments), in part.
 
