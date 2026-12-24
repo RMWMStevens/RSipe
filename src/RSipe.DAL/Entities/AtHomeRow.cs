@@ -7,9 +7,9 @@ namespace RSipe.DAL.Entities;
 /// One row of the At home list: a catalogue ingredient in counted packs
 /// (<see cref="IngredientId"/>), or a ready-to-eat item with a typed <see cref="Name"/> and no pack.
 /// It belongs to a group's list (<see cref="GroupId"/>) or to a member's own list (<see cref="OwnerId"/>):
-/// exactly one of the two is set. The database deletes the row with its group and with its ingredient
-/// (the admin moves the rows first). A member's row stays when they leave, so leaving deletes their own
-/// list by hand. See docs/features/at-home.md.
+/// exactly one of the two is set. The database deletes the row with its group. It refuses to delete an
+/// ingredient that has rows, so the admin's remove moves them first. A member's row stays when they leave,
+/// so leaving deletes their own list by hand. See docs/features/at-home.md.
 /// </summary>
 public sealed class AtHomeRow
 {
