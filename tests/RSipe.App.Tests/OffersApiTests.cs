@@ -372,7 +372,9 @@ public sealed class OffersApiTests : IAsyncLifetime
     public async Task WeekLine_StaleOffers_NoLine()
     {
         var pasta = await CreateRecipeAsync("Courgette pasta", published: true, ("courgette", 300m, Unit.Gram));
-        await WeekKit.AddAsync(_mia, WeekKit.Request(null, pasta.Id));
+        // Planned two days out: after the clock moves, the meal still lies in the read range and the offer still
+        // runs (until 14 Dec), so only the offer's age can remove the line.
+        await WeekKit.AddAsync(_mia, WeekKit.Request(null, pasta.Id, WeekKit.Today.AddDays(2)));
         await FetchOffersAsync(FakeOfferSource.Row("jumbo", "Courgette"));
         await PutPickAsync(StoreChains.Jumbo);
         _app.Clock.Advance(TimeSpan.FromHours(25));
