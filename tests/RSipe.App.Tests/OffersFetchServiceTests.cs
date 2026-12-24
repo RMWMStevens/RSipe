@@ -70,7 +70,7 @@ public sealed class OffersFetchServiceTests : IAsyncLifetime
     [Fact]
     public async Task Run_FetchesEveryChain_AndKeepsTheMatchedOffers()
     {
-        AnswerAllChainsWithOffers();
+        _source.AnswerAllChains();
 
         var failed = await _fetch.RunOnceAsync(null, Token);
 
@@ -91,7 +91,7 @@ public sealed class OffersFetchServiceTests : IAsyncLifetime
     [Fact]
     public async Task Run_AnIgnoredFilter_KeepsTheChainsOlderOffers()
     {
-        AnswerAllChainsWithOffers();
+        _source.AnswerAllChains();
         await _fetch.RunOnceAsync(null, Token);
         var snapshot = _app.Services.GetRequiredService<OfferSnapshot>();
         var before = snapshot.Chain("jumbo")!;
@@ -109,7 +109,7 @@ public sealed class OffersFetchServiceTests : IAsyncLifetime
     [Fact]
     public async Task Run_ARowOfAnotherChain_KeepsTheChainsOlderOffers()
     {
-        AnswerAllChainsWithOffers();
+        _source.AnswerAllChains();
         await _fetch.RunOnceAsync(null, Token);
         var snapshot = _app.Services.GetRequiredService<OfferSnapshot>();
         var before = snapshot.Chain("jumbo")!;
@@ -124,7 +124,7 @@ public sealed class OffersFetchServiceTests : IAsyncLifetime
     [Fact]
     public async Task Run_AnEmptyAnswer_KeepsTheChainsOlderOffers()
     {
-        AnswerAllChainsWithOffers();
+        _source.AnswerAllChains();
         await _fetch.RunOnceAsync(null, Token);
         var snapshot = _app.Services.GetRequiredService<OfferSnapshot>();
         var before = snapshot.Chain("jumbo")!;
@@ -169,7 +169,7 @@ public sealed class OffersFetchServiceTests : IAsyncLifetime
     [Fact]
     public async Task Run_APageThatFailsHalfway_KeepsTheChainsOlderOffers()
     {
-        AnswerAllChainsWithOffers();
+        _source.AnswerAllChains();
         await _fetch.RunOnceAsync(null, Token);
         var snapshot = _app.Services.GetRequiredService<OfferSnapshot>();
         var before = snapshot.Chain("jumbo")!;
@@ -187,7 +187,7 @@ public sealed class OffersFetchServiceTests : IAsyncLifetime
     [Fact]
     public async Task Run_AShortPageInTheMiddle_KeepsTheChainsOlderOffers()
     {
-        AnswerAllChainsWithOffers();
+        _source.AnswerAllChains();
         await _fetch.RunOnceAsync(null, Token);
         var snapshot = _app.Services.GetRequiredService<OfferSnapshot>();
         var before = snapshot.Chain("jumbo")!;
@@ -222,7 +222,7 @@ public sealed class OffersFetchServiceTests : IAsyncLifetime
     [Fact]
     public async Task Run_ARetryFetchesOnlyTheFailedChains()
     {
-        AnswerAllChainsWithOffers();
+        _source.AnswerAllChains();
         _source.Answers.Remove(("jumbo", 1));
         var failed = await _fetch.RunOnceAsync(null, Token);
         Assert.Equal(["jumbo"], failed);
@@ -249,7 +249,7 @@ public sealed class OffersFetchServiceTests : IAsyncLifetime
         Assert.Equal(16, errors());
 
         // Recovery: every chain answers, no new error.
-        AnswerAllChainsWithOffers();
+        _source.AnswerAllChains();
         await _fetch.RunOnceAsync(null, Token);
         Assert.Equal(16, errors());
 
@@ -267,7 +267,7 @@ public sealed class OffersFetchServiceTests : IAsyncLifetime
     [Fact]
     public async Task Outage_ASingleFailedTryIsAWarning_NotAnError()
     {
-        AnswerAllChainsWithOffers();
+        _source.AnswerAllChains();
         await _fetch.RunOnceAsync(null, Token);
         var errors = _app.Logs.Lines.Count(line => line.StartsWith("Error", StringComparison.Ordinal));
 
@@ -298,7 +298,7 @@ public sealed class OffersFetchServiceTests : IAsyncLifetime
             var fetch = first.Services.GetRequiredService<OffersFetchService>();
             fetch.RequestDelay = TimeSpan.Zero;
             fetch.LogoInterval = TimeSpan.Zero;
-            AnswerAllChainsWithOffers();
+            _source.AnswerAllChains();
             await fetch.RunOnceAsync(null, Token);
             Assert.True(File.Exists(Path.Combine(folder, "offers.json")));
 
@@ -344,14 +344,14 @@ public sealed class OffersFetchServiceTests : IAsyncLifetime
         _fetch.RetryDelay = TimeSpan.FromMinutes(30);
         // No chain answers: the run fails them all.
         var running = _fetch.RunWithRetryAsync(null, Token);
-        await WaitForAsync(() => _app.Clock.PendingTimers == 1, "the retry wait");
+        await WaitFor.Async(() => _app.Clock.PendingTimers == 1, "the retry wait");
         Assert.Equal(16, _source.Calls.Count);
 
         // The retry waits on the clock, not on a real timer.
         _app.Clock.Advance(TimeSpan.FromMinutes(29));
         Assert.Equal(16, _source.Calls.Count);
         _app.Clock.Advance(TimeSpan.FromMinutes(1));
-        await WaitForAsync(() => _source.Calls.Count == 32, "the retry run");
+        await WaitFor.Async(() => _source.Calls.Count == 32, "the retry run");
         await running;
     }
 
@@ -362,17 +362,17 @@ public sealed class OffersFetchServiceTests : IAsyncLifetime
         AnswerAllChainsEmpty();
 
         var running = _fetch.RunOnceAsync(null, Token);
-        await WaitForAsync(() => _app.Clock.PendingTimers == 1, "the wait between requests");
+        await WaitFor.Async(() => _app.Clock.PendingTimers == 1, "the wait between requests");
         Assert.Single(_source.Calls);
 
         // Each minute on the clock sends one more request; no real time passes in between.
         for (var sent = 2; sent <= 16; sent++)
         {
             _app.Clock.Advance(TimeSpan.FromMinutes(1));
-            await WaitForAsync(() => _source.Calls.Count == sent, $"request {sent}");
+            await WaitFor.Async(() => _source.Calls.Count == sent, $"request {sent}");
             if (sent < 16)
             {
-                await WaitForAsync(() => _app.Clock.PendingTimers == 1, $"the wait before request {sent + 1}");
+                await WaitFor.Async(() => _app.Clock.PendingTimers == 1, $"the wait before request {sent + 1}");
             }
         }
 
@@ -387,15 +387,15 @@ public sealed class OffersFetchServiceTests : IAsyncLifetime
         try
         {
             // The first wait is until the next 06:00 or 18:00 Amsterdam time; no request goes out before it.
-            await WaitForAsync(() => _app.Clock.PendingTimers == 1, "the wait for the scheduled time");
+            await WaitFor.Async(() => _app.Clock.PendingTimers == 1, "the wait for the scheduled time");
             Assert.Empty(_source.Calls);
             _app.Clock.Advance(_fetch.NextRun(_app.Clock.GetUtcNow()) - _app.Clock.GetUtcNow());
-            await WaitForAsync(() => _source.Calls.Count == 16, "the scheduled run");
+            await WaitFor.Async(() => _source.Calls.Count == 16, "the scheduled run");
 
             // Every chain failed: the retry waits 30 minutes on the clock, then runs.
-            await WaitForAsync(() => _app.Clock.PendingTimers == 1, "the retry wait");
+            await WaitFor.Async(() => _app.Clock.PendingTimers == 1, "the retry wait");
             _app.Clock.Advance(TimeSpan.FromMinutes(30));
-            await WaitForAsync(() => _source.Calls.Count == 32, "the retry run");
+            await WaitFor.Async(() => _source.Calls.Count == 32, "the retry run");
         }
         finally
         {
@@ -443,7 +443,7 @@ public sealed class OffersFetchServiceTests : IAsyncLifetime
         fetch.RetryDelay = TimeSpan.FromMinutes(30);
 
         var running = fetch.RunOnceAsync(["jumbo"], Token);
-        await WaitForAsync(() => clock.PendingTimers == 1, "the wait the source asks for");
+        await WaitFor.Async(() => clock.PendingTimers == 1, "the wait the source asks for");
         Assert.Equal(1, source.Calls);
 
         clock.Advance(TimeSpan.FromMinutes(10));
@@ -451,15 +451,6 @@ public sealed class OffersFetchServiceTests : IAsyncLifetime
 
         Assert.Equal(2, source.Calls);
         Assert.Equal(["jumbo"], failed);
-    }
-
-    // Every chain answers one row of its own, so a full run succeeds for all of them.
-    private void AnswerAllChainsWithOffers()
-    {
-        foreach (var chain in StoreChainList.All)
-        {
-            _source.Answers[(chain.Key, 1)] = FakeOfferSource.Page(FakeOfferSource.Row(chain.Key, "Courgette"));
-        }
     }
 
     private void AnswerAllChainsEmpty()
@@ -472,16 +463,6 @@ public sealed class OffersFetchServiceTests : IAsyncLifetime
 
     private static OfferProductRow[] FullPage(string key) =>
         [.. Enumerable.Range(1, IOfferSource.PageSize).Select(index => FakeOfferSource.Row(key, "Courgette", $"p{index}"))];
-
-    // Waits until the condition holds, polling in real time; the code under test runs on the test clock.
-    private static async Task WaitForAsync(Func<bool> condition, string what)
-    {
-        using var timeout = new CancellationTokenSource(TimeSpan.FromSeconds(15));
-        while (!condition())
-        {
-            await Task.Delay(10, timeout.Token);
-        }
-    }
 
     // A fetch service over a source the test drives, with no database and no logos: every chain fails, so no
     // catalogue is read.

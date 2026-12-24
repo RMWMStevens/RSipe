@@ -46,15 +46,15 @@ public sealed class OffersFetchAtStartTests : IAsyncLifetime
     [Fact]
     public async Task StartAsync_NoSavedCopy_FetchesEveryChainAndTheMissingLogos()
     {
-        AnswerAllChains(_source);
+        _source.AnswerAllChains();
 
         await _fetch.StartAsync(Token);
         try
         {
-            await WaitForAsync(() => _app.Clock.PendingTimers == 1, "the startup wait");
+            await WaitFor.Async(() => _app.Clock.PendingTimers == 1, "the startup wait");
             Assert.Empty(_source.Calls);
             _app.Clock.Advance(TimeSpan.FromMinutes(1));
-            await WaitForAsync(() => _app.Clock.PendingTimers == 1, "the startup run");
+            await WaitFor.Async(() => _app.Clock.PendingTimers == 1, "the startup run");
 
             Assert.Equal(16, _source.Calls.Select(call => call.Key).Distinct().Count());
             Assert.Equal(LogosCount, _logoSource.Calls.Count);
@@ -91,9 +91,9 @@ public sealed class OffersFetchAtStartTests : IAsyncLifetime
             await fetch.StartAsync(Token);
             try
             {
-                await WaitForAsync(() => second.Clock.PendingTimers == 1, "the startup wait");
+                await WaitFor.Async(() => second.Clock.PendingTimers == 1, "the startup wait");
                 second.Clock.Advance(TimeSpan.FromMinutes(1));
-                await WaitForAsync(() => second.Clock.PendingTimers == 1, "the startup run");
+                await WaitFor.Async(() => second.Clock.PendingTimers == 1, "the startup run");
 
                 var asked = source.Calls.Select(call => call.Key).Distinct().ToList();
                 Assert.Equal(14, asked.Count);
@@ -131,9 +131,9 @@ public sealed class OffersFetchAtStartTests : IAsyncLifetime
             await fetch.StartAsync(Token);
             try
             {
-                await WaitForAsync(() => second.Clock.PendingTimers == 1, "the startup wait");
+                await WaitFor.Async(() => second.Clock.PendingTimers == 1, "the startup wait");
                 second.Clock.Advance(TimeSpan.FromMinutes(1));
-                await WaitForAsync(() => second.Clock.PendingTimers == 1, "the startup run");
+                await WaitFor.Async(() => second.Clock.PendingTimers == 1, "the startup run");
 
                 Assert.Empty(source.Calls);
                 Assert.Equal(LogosCount, logoSource.Calls.Count);
@@ -168,10 +168,10 @@ public sealed class OffersFetchAtStartTests : IAsyncLifetime
             await fetch.StartAsync(Token);
             try
             {
-                await WaitForAsync(() => second.Clock.PendingTimers == 1, "the startup wait");
+                await WaitFor.Async(() => second.Clock.PendingTimers == 1, "the startup wait");
                 second.Clock.Advance(TimeSpan.FromMinutes(1));
                 // The decision runs and finds nothing missing; the loop then waits for the scheduled time.
-                await WaitForAsync(() => second.Clock.PendingTimers == 1, "the decision and the scheduled wait");
+                await WaitFor.Async(() => second.Clock.PendingTimers == 1, "the decision and the scheduled wait");
 
                 Assert.Empty(source.Calls);
                 Assert.Empty(logoSource.Calls);
@@ -203,7 +203,7 @@ public sealed class OffersFetchAtStartTests : IAsyncLifetime
 
         // StartAsync runs ExecuteAsync on a thread pool thread, so wait for its line before asserting.
         await fetch.StartAsync(Token);
-        await WaitForAsync(() => app.Logs.Lines.Any(line => line.Contains("offers are off", StringComparison.Ordinal)), "the off line");
+        await WaitFor.Async(() => app.Logs.Lines.Any(line => line.Contains("offers are off", StringComparison.Ordinal)), "the off line");
         app.Clock.Advance(TimeSpan.FromHours(26));
 
         Assert.Empty(_source.Calls);
@@ -214,16 +214,16 @@ public sealed class OffersFetchAtStartTests : IAsyncLifetime
     [Fact]
     public async Task StartAsync_WaitsAMinuteBeforeFetching()
     {
-        AnswerAllChains(_source);
+        _source.AnswerAllChains();
 
         await _fetch.StartAsync(Token);
         try
         {
-            await WaitForAsync(() => _app.Clock.PendingTimers == 1, "the startup wait");
+            await WaitFor.Async(() => _app.Clock.PendingTimers == 1, "the startup wait");
             _app.Clock.Advance(TimeSpan.FromSeconds(59));
             Assert.Empty(_source.Calls);
             _app.Clock.Advance(TimeSpan.FromSeconds(1));
-            await WaitForAsync(() => _source.Calls.Count == 16, "the startup run at 60 seconds");
+            await WaitFor.Async(() => _source.Calls.Count == 16, "the startup run at 60 seconds");
         }
         finally
         {
@@ -234,10 +234,10 @@ public sealed class OffersFetchAtStartTests : IAsyncLifetime
     [Fact]
     public async Task StartAsync_StoppedWithinTheMinute_SendsNothing()
     {
-        AnswerAllChains(_source);
+        _source.AnswerAllChains();
 
         await _fetch.StartAsync(Token);
-        await WaitForAsync(() => _app.Clock.PendingTimers == 1, "the startup wait");
+        await WaitFor.Async(() => _app.Clock.PendingTimers == 1, "the startup wait");
         await _fetch.StopAsync(CancellationToken.None);
 
         _app.Clock.Advance(TimeSpan.FromMinutes(5));
@@ -264,10 +264,10 @@ public sealed class OffersFetchAtStartTests : IAsyncLifetime
             await fetch.StartAsync(Token);
             try
             {
-                await WaitForAsync(() => second.Clock.PendingTimers == 1, "the startup wait");
+                await WaitFor.Async(() => second.Clock.PendingTimers == 1, "the startup wait");
                 // The startup minute ends 30 seconds after the scheduled time; the scheduled run follows at once.
                 second.Clock.Advance(TimeSpan.FromMinutes(1));
-                await WaitForAsync(() => source.Calls.Count == 16, "the scheduled run");
+                await WaitFor.Async(() => source.Calls.Count == 16, "the scheduled run");
 
                 Assert.Equal(16, source.Calls.Select(call => call.Key).Distinct().Count());
                 Assert.Empty(logoSource.Calls);
@@ -301,10 +301,10 @@ public sealed class OffersFetchAtStartTests : IAsyncLifetime
             await fetch.StartAsync(Token);
             try
             {
-                await WaitForAsync(() => second.Clock.PendingTimers == 1, "the startup wait");
+                await WaitFor.Async(() => second.Clock.PendingTimers == 1, "the startup wait");
                 Assert.Equal(0, OutageErrors(second));
                 second.Clock.Advance(TimeSpan.FromMinutes(1));
-                await WaitForAsync(() => second.Clock.PendingTimers == 1, "the startup run");
+                await WaitFor.Async(() => second.Clock.PendingTimers == 1, "the startup run");
 
                 Assert.Equal(16, source.Calls.Select(call => call.Key).Distinct().Count());
                 Assert.Equal(0, OutageErrors(second));
@@ -335,11 +335,11 @@ public sealed class OffersFetchAtStartTests : IAsyncLifetime
             second.Clock.Advance(TimeSpan.FromHours(25));
             var fetch = second.Services.GetRequiredService<OffersFetchService>();
             await fetch.StartAsync(Token);
-            await WaitForAsync(() => second.Clock.PendingTimers == 1, "the startup wait");
+            await WaitFor.Async(() => second.Clock.PendingTimers == 1, "the startup wait");
             Assert.Equal(0, OutageErrors(second));
             second.Clock.Advance(TimeSpan.FromMinutes(1));
             // The run fails every chain: one error each, then the retry wait.
-            await WaitForAsync(() => OutageErrors(second) == 16 && second.Clock.PendingTimers == 1, "the failed startup run");
+            await WaitFor.Async(() => OutageErrors(second) == 16 && second.Clock.PendingTimers == 1, "the failed startup run");
             Assert.Equal(16, OutageErrors(second));
             await fetch.StopAsync(CancellationToken.None);
 
@@ -348,10 +348,10 @@ public sealed class OffersFetchAtStartTests : IAsyncLifetime
             third.Clock.Advance(TimeSpan.FromHours(25));
             var thirdFetch = third.Services.GetRequiredService<OffersFetchService>();
             await thirdFetch.StartAsync(Token);
-            await WaitForAsync(() => third.Clock.PendingTimers == 1, "the startup wait");
+            await WaitFor.Async(() => third.Clock.PendingTimers == 1, "the startup wait");
             Assert.Equal(0, OutageErrors(third));
             third.Clock.Advance(TimeSpan.FromMinutes(1));
-            await WaitForAsync(() => third.Logs.Lines.Any(line => line.Contains("startup fetch", StringComparison.Ordinal)) && third.Clock.PendingTimers == 1, "the failed startup run");
+            await WaitFor.Async(() => third.Logs.Lines.Any(line => line.Contains("startup fetch", StringComparison.Ordinal)) && third.Clock.PendingTimers == 1, "the failed startup run");
             Assert.Equal(0, OutageErrors(third));
             await thirdFetch.StopAsync(CancellationToken.None);
         }
@@ -365,19 +365,19 @@ public sealed class OffersFetchAtStartTests : IAsyncLifetime
     public async Task StartAsync_TheStartupRunKeepsTheRequestPace()
     {
         _fetch.RequestDelay = TimeSpan.FromMinutes(1);
-        AnswerAllChains(_source);
+        _source.AnswerAllChains();
 
         await _fetch.StartAsync(Token);
         try
         {
-            await WaitForAsync(() => _app.Clock.PendingTimers == 1, "the startup wait");
+            await WaitFor.Async(() => _app.Clock.PendingTimers == 1, "the startup wait");
             _app.Clock.Advance(TimeSpan.FromMinutes(1));
-            await WaitForAsync(() => _source.Calls.Count == 1, "the first request");
-            await WaitForAsync(() => _app.Clock.PendingTimers == 1, "the wait between requests");
+            await WaitFor.Async(() => _source.Calls.Count == 1, "the first request");
+            await WaitFor.Async(() => _app.Clock.PendingTimers == 1, "the wait between requests");
             _app.Clock.Advance(TimeSpan.FromMinutes(1));
-            await WaitForAsync(() => _source.Calls.Count == 2, "the second request");
+            await WaitFor.Async(() => _source.Calls.Count == 2, "the second request");
             _app.Clock.Advance(TimeSpan.FromMinutes(1));
-            await WaitForAsync(() => _source.Calls.Count == 3, "the third request");
+            await WaitFor.Async(() => _source.Calls.Count == 3, "the third request");
         }
         finally
         {
@@ -416,14 +416,6 @@ public sealed class OffersFetchAtStartTests : IAsyncLifetime
 
     private static string NewFolder() => Path.Combine(Path.GetTempPath(), $"rsipe-test-start-{Guid.NewGuid():N}");
 
-    private static void AnswerAllChains(FakeOfferSource source)
-    {
-        foreach (var chain in StoreChainList.All)
-        {
-            source.Answers[(chain.Key, 1)] = FakeOfferSource.Page(FakeOfferSource.Row(chain.Key, "Courgette"));
-        }
-    }
-
     private static void AnswerAllLogos(FakeLogoSource source)
     {
         foreach (var logo in TestLogos)
@@ -441,7 +433,7 @@ public sealed class OffersFetchAtStartTests : IAsyncLifetime
     {
         var source = new FakeOfferSource();
         var logos = new FakeLogoSource();
-        AnswerAllChains(source);
+        source.AnswerAllChains();
         if (storeLogos)
         {
             AnswerAllLogos(logos);
@@ -461,9 +453,9 @@ public sealed class OffersFetchAtStartTests : IAsyncLifetime
         fetch.RequestDelay = TimeSpan.Zero;
         fetch.LogoInterval = TimeSpan.Zero;
         await fetch.StartAsync(Token);
-        await WaitForAsync(() => app.Clock.PendingTimers == 1, "the startup wait");
+        await WaitFor.Async(() => app.Clock.PendingTimers == 1, "the startup wait");
         app.Clock.Advance(TimeSpan.FromMinutes(1));
-        await WaitForAsync(() => app.Clock.PendingTimers == 1, "the startup run");
+        await WaitFor.Async(() => app.Clock.PendingTimers == 1, "the startup run");
         await fetch.StopAsync(CancellationToken.None);
         return app;
     }
@@ -475,7 +467,7 @@ public sealed class OffersFetchAtStartTests : IAsyncLifetime
         var logoSource = new FakeLogoSource();
         if (answerChains)
         {
-            AnswerAllChains(source);
+            source.AnswerAllChains();
         }
 
         var app = new AppFactory
@@ -508,16 +500,6 @@ public sealed class OffersFetchAtStartTests : IAsyncLifetime
         if (Directory.Exists(folder))
         {
             Directory.Delete(folder, recursive: true);
-        }
-    }
-
-    // Waits until the condition holds, polling in real time; the code under test runs on the test clock.
-    private static async Task WaitForAsync(Func<bool> condition, string what)
-    {
-        using var timeout = new CancellationTokenSource(TimeSpan.FromSeconds(15));
-        while (!condition())
-        {
-            await Task.Delay(10, timeout.Token);
         }
     }
 }
