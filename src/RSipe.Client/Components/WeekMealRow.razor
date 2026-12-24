@@ -60,7 +60,7 @@
         }
         @if (canMark)
         {
-            <CookedButton RecipeId="@meal.RecipeId" RecipeName="@Recipe!.Name" MealId="@meal.Id" PlanPick="@planPick" Day="@meal.Day" AccessibleName="@CookedWords["CookedNamed", Recipe!.Name]" OnSaved="OnCookedChanged" OnUndone="OnCookedChanged" />
+            <CookedButton RecipeId="@meal.RecipeId" RecipeName="@Recipe!.Name" MealId="@meal.Id" PlanPick="@planPick" Day="@meal.Day" AccessibleName="@CookedWords["CookedNamed", Recipe!.Name]" OnSaved="OnCookedChanged" />
         }
     </div>
     @if (cooked)
@@ -112,7 +112,8 @@
     [Parameter]
     public EventCallback<WeekMeal> OnRemoved { get; set; }
 
-    // Raised after a Cooked save or undo, so the page reads the plan again for the tick.
+    // Raised after a Cooked save, so the page reads the plan again for the tick. An Undo reaches the page through
+    // CookedApi.Undone.
     [Parameter]
     public EventCallback OnCookedChanged { get; set; }
 

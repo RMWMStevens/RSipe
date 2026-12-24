@@ -723,6 +723,11 @@ a.more-row:hover {
     margin: 0 0 1.25rem;
 }
 
+/* A recipe only on this device and without steps has neither button: the row takes no room. */
+.cook-actions:not(:has(> *)) {
+    display: none;
+}
+
 .cook-actions > .cook-start {
     flex: 2 1 9rem;
     width: auto;

@@ -27,12 +27,6 @@
   <data name="Day" xml:space="preserve">
     <value>Dag</value>
   </data>
-  <data name="Today" xml:space="preserve">
-    <value>Vandaag</value>
-  </data>
-  <data name="Yesterday" xml:space="preserve">
-    <value>Gisteren</value>
-  </data>
   <data name="NoneTicked" xml:space="preserve">
     <value>Vink minstens één persoon aan.</value>
   </data>

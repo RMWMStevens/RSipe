@@ -378,7 +378,14 @@ else
     }
 
     // "Cooked" at the end of cooking mode also does what Finish does, once the server took the save.
-    private void CookedSaved() => Finish();
+    private void CookedSaved()
+    {
+        // The answer can come after the cook closed the sheet and moved on: then only the message shows.
+        if (_disposed || _screen.Kind != CookingScreenKind.Overview)
+            return;
+
+        Finish();
+    }
 
     // The rules or the swaps arrived, or the rules were forgotten: swap and check the lines shown again.
     private void OnFoodRulesChanged() => _ = InvokeAsync(() =>

@@ -29,9 +29,21 @@ public sealed class CookedApi(HttpClient http, ILogger<CookedApi> logger, Eating
     public Task<ApiResult<CookedSaved>> SaveAsync(int id, CookedSave save) =>
         SendAsync(() => http.PutAsync(RecipePaths.Cooked(id), JsonContent.Create(save, RSipeJsonContext.Default.CookedSave)), RSipeJsonContext.Default.CookedSaved);
 
+    /// <summary>Raised once <see cref="UndoAsync"/> has removed rows, so an open week page reads again: the message
+    /// with Undo stays across pages.</summary>
+    public event Action? Undone;
+
     /// <summary>Removes the rows of an earlier save, for Undo.</summary>
-    public Task<ApiResult<bool>> UndoAsync(int id, IReadOnlyList<int> rows) =>
-        SendAsync<bool>(() => http.DeleteAsync(RecipePaths.Cooked(id) + "?rows=" + string.Join(',', rows)), typeInfo: null);
+    public async Task<ApiResult<bool>> UndoAsync(int id, IReadOnlyList<int> rows)
+    {
+        var result = await SendAsync<bool>(() => http.DeleteAsync(RecipePaths.Cooked(id) + "?rows=" + string.Join(',', rows)), typeInfo: null);
+        if (result.Outcome == ApiOutcome.Ok)
+        {
+            Undone?.Invoke();
+        }
+
+        return result;
+    }
 
     private Task<ApiResult<T>> SendAsync<T>(Func<Task<HttpResponseMessage>> send, JsonTypeInfo<T>? typeInfo) =>
         ApiCall.SendAsync(send, typeInfo, async response => new ApiResult<T>(ApiOutcome.Invalid, default, await ApiCall.ReadErrorsAsync(response)), logger, status);

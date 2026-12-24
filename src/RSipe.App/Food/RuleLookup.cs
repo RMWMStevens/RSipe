@@ -51,7 +51,7 @@ internal sealed class RuleLookup(DietLevel? diet, Allergens allergens, int[] avo
         }
 
         // Who counts as eating for the cooked marks: the caller and the accepted people of the pick, whether or not
-        // they share their rules. No pick, or no accepted default group, is the caller alone.
+        // they share their rules. "Only me", or no pick without an accepted default group, is the caller alone.
         int[] audience = eating.Group is { } others ? [me, .. others.AcceptedIds] : [me];
         return new RuleLookup(diet, allergens, [.. ingredients], await SwappableAsync(database, diet, allergens, [.. ingredients], cancellationToken),
             [.. disliked.Where(person => person.Count > 0)], audience);

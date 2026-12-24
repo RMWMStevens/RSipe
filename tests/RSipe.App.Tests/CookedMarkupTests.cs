@@ -48,7 +48,8 @@ public sealed class CookedMarkupTests
         Assert.Contains("class=\"button button-primary\" @onclick=\"OnFinish\"", end, StringComparison.Ordinal);
 
         var page = Text("Pages", "CookingPage.razor");
-        Assert.Contains("private void CookedSaved() => Finish();", page, StringComparison.Ordinal);
+        // The save finishes only while the cook is still on the page's "All steps": a late answer moves nobody.
+        Assert.Contains("if (_disposed || _screen.Kind != CookingScreenKind.Overview)\n            return;\n\n        Finish();", page, StringComparison.Ordinal);
     }
 
     [Fact]
@@ -62,8 +63,12 @@ public sealed class CookedMarkupTests
         Assert.Contains("Day=\"@meal.Day\"", row, StringComparison.Ordinal);
         // The plan's people: the group of the meal, or only the member for an own plan.
         Assert.Contains("meal.GroupId is { } group ? EatingPick.Group(group) : EatingPick.OnlyMe", row, StringComparison.Ordinal);
-        // A save or undo reads the plan again through the row's own callback, with no wrapper in between.
-        Assert.Contains("OnSaved=\"OnCookedChanged\" OnUndone=\"OnCookedChanged\"", row, StringComparison.Ordinal);
+        // A save reads the plan again through the row's own callback, with no wrapper in between. An Undo reaches the
+        // page from the API, also when the save was made on another page.
+        Assert.Contains("OnSaved=\"OnCookedChanged\"", row, StringComparison.Ordinal);
+        var week = Text("Pages", "WeekPage.razor");
+        Assert.Contains("Cooked.Undone += OnCookedUndone;", week, StringComparison.Ordinal);
+        Assert.Contains("Cooked.Undone -= OnCookedUndone;", week, StringComparison.Ordinal);
         // The meal id keys the button's ids, so two rows of one recipe on one day still differ.
         Assert.Contains("MealId=\"@meal.Id\"", row, StringComparison.Ordinal);
     }

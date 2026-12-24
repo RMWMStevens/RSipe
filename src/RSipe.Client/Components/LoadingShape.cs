@@ -6,7 +6,7 @@ public enum LoadingShape
     /// <summary>A title and a few lines: a page that has no known layout.</summary>
     Page,
 
-    /// <summary>The row of the Variation picker and Start, the left column and the steps: the rest of the recipe page under its tiles.</summary>
+    /// <summary>The row of the Variation picker, Start and Cooked, the left column and the steps: the rest of the recipe page under its tiles.</summary>
     Recipe,
 
     /// <summary>Recipe cards: the start screen and the Find page.</summary>

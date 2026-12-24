@@ -6,6 +6,7 @@
 @inject AccountStore Account
 @inject GroupApi Groups
 @inject WeekApi Week
+@inject CookedApi Cooked
 @inject OffersApi Offers
 @inject RecipeCopies Copies
 @inject ShoppingStore Shopping
@@ -221,12 +222,13 @@ else
     private ShoppingDays Shopped => DaysChoice?.Days ?? ShoppingDays.None;
 
     // The page follows the account (a session that ends while it is open shows the sign-in notice), the connection (the plan
-    // button shows only online) and a meal that an Undo put back.
+    // button shows only online), a meal that an Undo put back and cooked marks that an Undo removed.
     protected override void OnInitialized()
     {
         Account.Changed += OnOutsideChanged;
         Api.Changed += OnOutsideChanged;
         Week.Restored += OnRestored;
+        Cooked.Undone += OnCookedUndone;
     }
 
     public void Dispose()
@@ -234,9 +236,20 @@ else
         Account.Changed -= OnOutsideChanged;
         Api.Changed -= OnOutsideChanged;
         Week.Restored -= OnRestored;
+        Cooked.Undone -= OnCookedUndone;
     }
 
     private void OnOutsideChanged() => _ = InvokeAsync(StateHasChanged);
+
+    // Before the first load there is no plan to read again; the load itself then shows the marks as they are.
+    private void OnCookedUndone() => _ = InvokeAsync(async () =>
+    {
+        if (_plans is null)
+            return;
+
+        await CookedChangedAsync();
+        StateHasChanged();
+    });
 
     private void OnRestored(WeekMeal meal) => _ = InvokeAsync(() => RestoredAsync(meal));
 

@@ -6,6 +6,7 @@
 @inject ShortMessages Messages
 @inject IStringLocalizer<Strings> Text
 @inject IStringLocalizer<CookedStrings> Words
+@inject IStringLocalizer<WeekStrings> DayWords
 
 @* The "Cooked" button and the sheet it opens (Components/Sheet.razor): who ate the recipe, and on which day of the
    last 7. The people are the member and the people of the pick (the member's "Who's eating" pick on the recipe page
@@ -67,8 +68,8 @@
                             @foreach (var day in _days)
                             {
                                 <label class="day-choice">
-                                    <input type="radio" name="@RadioName" checked="@(day == _day)" aria-label="@DayLabel(day)"
-                                           data-sheet-focus="@(day == _day ? "" : null)" @onchange="() => _day = day" />
+                                    <input type="radio" name="@RadioName" checked="@(day == _day)" aria-label="@WeekText.DayChoice(DayWords, day, _days[^1])"
+                                           @onchange="() => _day = day" />
                                     <span aria-hidden="true">@WeekText.Weekday(day)</span>
                                     <b aria-hidden="true">@day.Day</b>
                                 </label>
@@ -141,10 +142,6 @@
     /// <summary>Raised after the server took the save.</summary>
     [Parameter]
     public EventCallback OnSaved { get; set; }
-
-    /// <summary>Raised after an Undo removed the rows.</summary>
-    [Parameter]
-    public EventCallback OnUndone { get; set; }
 
     private string ButtonClass => Primary ? "button button-primary cooked-button" : "button button-outline cooked-button";
 
@@ -240,12 +237,6 @@
         }
     }
 
-    // The name of a day button, as the meal form names them: the date first, then "Today" or "Yesterday".
-    private string DayLabel(DateOnly day) =>
-        day == _days[^1] ? $"{WeekText.ShortDay(day)}, {Words["Today"]}"
-        : day == _days[^2] ? $"{WeekText.ShortDay(day)}, {Words["Yesterday"]}"
-        : WeekText.ShortDay(day);
-
     private async Task SaveAsync()
     {
         if (SaveOff)
@@ -311,15 +302,11 @@
     private async Task UndoAsync(IReadOnlyList<int> rows)
     {
         var result = await Cooked.UndoAsync(RecipeId, rows);
-        if (result.Outcome == ApiOutcome.Ok)
-        {
-            await OnUndone.InvokeAsync();
-        }
-        else if (result.Outcome == ApiOutcome.SignedOut)
+        if (result.Outcome == ApiOutcome.SignedOut)
         {
             await Account.SessionEndedAsync();
         }
-        else if (Account.IsSignedIn)
+        else if (result.Outcome != ApiOutcome.Ok && Account.IsSignedIn)
         {
             Messages.Show(new ShortMessage(Words["NotBack"]) { Button = Text["TryAgain"], Pressed = () => _ = UndoAsync(rows), FocusNext = AfterUndo });
         }

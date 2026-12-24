@@ -275,13 +275,13 @@ Source: project notes and the features "Small whole-app fixes", "Seen nearby: CI
 
 ## 22. May the download budget stay up until the size investigation has run?
 
-**Decision:** yes, the 3200 KiB of [record 21](#21-may-the-download-budget-go-up-for-the-offers-page) stays, now as temporary (Roel, 2026-12-24, from the autopilot change request). CI measured the first download of /app at 3154.9 KiB on PR 24 (run 51513722611), when the budget was still 3150 KiB; record 21 raised it to 3200 KiB the same day. After the merge of `main` (offers), a local publish of offers and Cooked together gave 3167.6 KiB (2026-12-24).
+**Decision:** yes, the 3200 KiB of [record 21](#21-may-the-download-budget-go-up-for-the-offers-page) stays, now as temporary (Roel, 2026-12-24, from the autopilot change request). CI measured the first download of /app at 3154.9 KiB on PR 24, when the budget was still 3150 KiB.
 
 **Alternatives**
-- **3200 KiB, temporary (chosen):** no client code is cut; the queued investigation into what to cut from the download decides the final budget.
+- **3200 KiB, temporary (chosen):** no client code is cut; the queued size investigation decides the final budget.
 - Cut client code now: Roel ruled that out until the investigation has run.
-- Back to 3150 KiB: CI stays red at the measured 3154.9 KiB and blocks the Cooked button PR.
+- Back to 3150 KiB: CI stays red and blocks the Cooked button PR.
 
-**Why:** the growth comes from a feature Roel asked for, and the investigation into cuts is queued but has not run. The budget still fails the build above 3200 KiB. **Undo:** one number, its test and the docs.
+**Why:** the growth is a feature Roel asked for. The budget still fails the build above 3200 KiB. **Undo:** one number, its test and the docs.
 
 **Replaces** [record 21](#21-may-the-download-budget-go-up-for-the-offers-page).

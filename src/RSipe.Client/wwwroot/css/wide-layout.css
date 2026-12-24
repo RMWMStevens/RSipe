@@ -33,7 +33,7 @@
         max-width: 72rem;
     }
 
-    /* Recipe page: the head across the top, then one row of the tiles, the Variation picker and Start, then the left
+    /* Recipe page: the head across the top, then one row of the tiles, the Variation picker, Start and Cooked, then the left
        column (a third) beside the steps (two thirds). */
     .recipe-description {
         max-width: 48rem;
@@ -50,7 +50,7 @@
         max-width: none;
     }
 
-    /* One row of the tiles, the Variation picker and Start; under it the left column beside the steps. A recipe with no
+    /* One row of the tiles, the Variation picker, Start and Cooked; under it the left column beside the steps. A recipe with no
        steps keeps one column, as on a phone, so the grid applies only with steps. The loading page (RecipeLoading.razor,
        Loading.razor) has the same wrappers, so the grid places its shapes too; its .loading wrappers are flat here. */
     .recipe-body:has(.print-steps) {

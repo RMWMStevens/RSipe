@@ -1,5 +1,5 @@
 using Microsoft.EntityFrameworkCore;
-using RSipe.App.Groups;
+using RSipe.App.Food;
 using RSipe.DAL;
 using RSipe.Lib.Groups;
 using RSipe.Lib.Recipes;
@@ -15,49 +15,13 @@ namespace RSipe.App.Recipes;
 /// </summary>
 internal static class CookedAudience
 {
-    /// <summary>The ids of the people of the pick, the caller first, for the sheet's people read below. The recipe
-    /// list takes the same ids from RuleLookup, which reads them with the rules.</summary>
-    public static async Task<int[]?> ReadIdsAsync(RSipeDbContext database, int me, EatingPick? pick, CancellationToken cancellationToken)
-    {
-        int[] others;
-        if (pick is null)
-        {
-            // No pick: the default group, when the caller accepted it; else only the caller. One query, as GroupRuleSource reads it.
-            var group = await database.Groups.AsNoTracking()
-                .Where(row => database.Users.Any(user => user.Id == me && user.DefaultGroupId == row.Id)
-                    && database.GroupMembers.Any(member => member.GroupId == row.Id && member.UserId == me && member.AcceptedAt != null))
-                .Select(row => (int?)row.Id)
-                .FirstOrDefaultAsync(cancellationToken);
-            others = group is null ? [] : await AcceptedMembersAsync(database, group.Value, me, cancellationToken);
-        }
-        else if (pick.IsOnlyMe)
-        {
-            others = [];
-        }
-        else if (pick.GroupId is { } id)
-        {
-            if (!await database.GroupMembers.AsNoTracking().AnyAsync(member => member.GroupId == id && member.UserId == me && member.AcceptedAt != null, cancellationToken))
-                return null;
-            others = await AcceptedMembersAsync(database, id, me, cancellationToken);
-        }
-        else
-        {
-            // A pick of people: each must share an accepted group with the caller, or the whole pick is an unknown id.
-            var wanted = pick.People.ToList();
-            others = await GroupmateIds.Of(database, me).Where(id => wanted.Contains(id)).Distinct().ToArrayAsync(cancellationToken);
-            if (others.Length != wanted.Count)
-                return null;
-        }
-
-        return [me, .. others];
-    }
-
-    /// <summary>The people of the pick, the caller first, with the name and the "Remember what I ate" switch of each.</summary>
+    /// <summary>The people of the pick, the caller first, with the name and the "Remember what I ate" switch of each.
+    /// Who is in the pick comes from <see cref="GroupRuleSource"/>, as for the recipe list.</summary>
     public static async Task<CookedPerson[]?> ReadPeopleAsync(RSipeDbContext database, int me, EatingPick? pick, CancellationToken cancellationToken)
     {
-        var ids = await ReadIdsAsync(database, me, pick, cancellationToken);
-        if (ids is null)
+        if (await GroupRuleSource.ReadAsync(database, me, pick, cancellationToken) is not { } eating)
             return null;
+        int[] ids = eating.Group is { } others ? [me, .. others.AcceptedIds] : [me];
 
         var people = await database.Users.AsNoTracking()
             .Where(user => ids.Contains(user.Id))
