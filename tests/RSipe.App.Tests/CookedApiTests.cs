@@ -211,6 +211,20 @@ public sealed class CookedApiTests : IAsyncLifetime
     }
 
     [Fact]
+    public async Task Undo_WithoutRows_OrWithABadRow_Answers400()
+    {
+        var saved = await SaveAsync(_mia, Today, [_miaId]);
+
+        // No rows at all, a part that is not a number, and a part that is not positive: all 400, and the row stays.
+        Assert.Equal(HttpStatusCode.BadRequest, (await _mia.DeleteAsync(RecipePaths.Cooked(_recipe), Token)).StatusCode);
+        Assert.Equal(HttpStatusCode.BadRequest, (await _mia.DeleteAsync(RecipePaths.Cooked(_recipe) + "?rows=abc", Token)).StatusCode);
+        Assert.Equal(HttpStatusCode.BadRequest, (await _mia.DeleteAsync(RecipePaths.Cooked(_recipe) + "?rows=-1", Token)).StatusCode);
+        Assert.Equal(HttpStatusCode.BadRequest, (await _mia.DeleteAsync(RecipePaths.Cooked(_recipe) + "?rows=" + saved.Added[0] + ",abc", Token)).StatusCode);
+
+        Assert.Single(await StoredAsync());
+    }
+
+    [Fact]
     public async Task Save_OwnDraft_CanBeMarked_AndAnotherMembersDraft_Cannot()
     {
         var draft = await _app.AddPlainRecipeAsync(_miaId, "Mia draft", published: false);

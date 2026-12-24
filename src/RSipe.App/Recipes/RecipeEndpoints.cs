@@ -283,14 +283,19 @@ public static class RecipeEndpoints
     }
 
     // Undo removes the rows of an earlier save; the answer is 204 also when they are gone already.
+    // A rows value that is missing or not a positive number answers 400, so a client bug does not look like a successful Undo.
     private static async Task<IResult> UndoCookedAsync(
-        int id, HttpContext context, CookedOrchestrator cooked, CancellationToken cancellationToken,
+        int id, HttpContext context, CookedOrchestrator cooked, ILoggerFactory loggers, CancellationToken cancellationToken,
         string? rows = null)
     {
-        var ids = (rows ?? "").Split(',', StringSplitOptions.RemoveEmptyEntries)
-            .Select(text => int.TryParse(text, out var row) ? row : 0)
-            .Where(row => row > 0)
-            .ToArray();
+        var parts = (rows ?? "").Split(',', StringSplitOptions.RemoveEmptyEntries);
+        if (parts.Length == 0 || parts.Any(text => !int.TryParse(text, out var row) || row <= 0))
+        {
+            loggers.CreateLogger(LogCategory).LogWarning("Recipe {RecipeId}: cooked undo rejected, the rows are not positive numbers", id);
+            return TypedResults.Problem(statusCode: StatusCodes.Status400BadRequest, title: "The rows are not positive numbers.");
+        }
+
+        var ids = parts.Select(text => int.Parse(text)).ToArray();
         await cooked.UndoAsync(id, Members.Id(context.User), ids, cancellationToken);
         return TypedResults.NoContent();
     }
