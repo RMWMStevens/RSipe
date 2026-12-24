@@ -62,8 +62,7 @@ public sealed class OffersFetchServiceTests : IAsyncLifetime
     [Fact]
     public async Task Run_FetchesEveryChain_AndKeepsTheMatchedOffers()
     {
-        AnswerAllChainsEmpty();
-        _source.Answers[("jumbo", 1)] = FakeOfferSource.Page(FakeOfferSource.Row("jumbo", "Courgette"));
+        AnswerAllChainsWithOffers();
 
         var failed = await _fetch.RunOnceAsync(null, Token);
 
@@ -84,8 +83,7 @@ public sealed class OffersFetchServiceTests : IAsyncLifetime
     [Fact]
     public async Task Run_AnIgnoredFilter_KeepsTheChainsOlderOffers()
     {
-        AnswerAllChainsEmpty();
-        _source.Answers[("jumbo", 1)] = FakeOfferSource.Page(FakeOfferSource.Row("jumbo", "Courgette"));
+        AnswerAllChainsWithOffers();
         await _fetch.RunOnceAsync(null, Token);
         var snapshot = _app.Services.GetRequiredService<OfferSnapshot>();
         var before = snapshot.Chain("jumbo")!;
@@ -103,8 +101,7 @@ public sealed class OffersFetchServiceTests : IAsyncLifetime
     [Fact]
     public async Task Run_ARowOfAnotherChain_KeepsTheChainsOlderOffers()
     {
-        AnswerAllChainsEmpty();
-        _source.Answers[("jumbo", 1)] = FakeOfferSource.Page(FakeOfferSource.Row("jumbo", "Courgette"));
+        AnswerAllChainsWithOffers();
         await _fetch.RunOnceAsync(null, Token);
         var snapshot = _app.Services.GetRequiredService<OfferSnapshot>();
         var before = snapshot.Chain("jumbo")!;
@@ -119,14 +116,13 @@ public sealed class OffersFetchServiceTests : IAsyncLifetime
     [Fact]
     public async Task Run_AnEmptyAnswer_KeepsTheChainsOlderOffers()
     {
-        AnswerAllChainsEmpty();
-        _source.Answers[("jumbo", 1)] = FakeOfferSource.Page(FakeOfferSource.Row("jumbo", "Courgette"));
+        AnswerAllChainsWithOffers();
         await _fetch.RunOnceAsync(null, Token);
         var snapshot = _app.Services.GetRequiredService<OfferSnapshot>();
         var before = snapshot.Chain("jumbo")!;
 
-        // The source answers no rows at all: not a good fetch while the snapshot holds offers, so the chain
-        // keeps them and counts as failed, and the 24-hour outage check can do its work.
+        // The source answers no rows at all: never a good fetch, so the chain keeps its older offers, counts as
+        // failed, and the 24-hour outage check can do its work.
         _source.Answers[("jumbo", 1)] = FakeOfferSource.Page();
         var failed = await _fetch.RunOnceAsync(["jumbo"], Token);
 
@@ -137,10 +133,35 @@ public sealed class OffersFetchServiceTests : IAsyncLifetime
     }
 
     [Fact]
+    public async Task Run_AnEmptyAnswer_ForANeverFetchedChain_CountsAsFailed_AndAlertsOnce()
+    {
+        // No chain was ever fetched, and every chain answers no rows at all.
+        AnswerAllChainsEmpty();
+
+        var failed = await _fetch.RunOnceAsync(null, Token);
+
+        Assert.Equal(16, failed.Count);
+        var snapshot = _app.Services.GetRequiredService<OfferSnapshot>();
+        foreach (var chain in StoreChainList.All)
+        {
+            var state = snapshot.Chain(chain.Key);
+            Assert.NotNull(state);
+            Assert.True(state.Down);
+            Assert.Empty(state.Offers);
+            Assert.Equal(DateTime.MinValue, state.FetchedAt);
+        }
+
+        // One error per chain, and the same empty answers do not log it again.
+        var errors = () => _app.Logs.Lines.Count(line => line.StartsWith("Error", StringComparison.Ordinal) && line.Contains("never fetched", StringComparison.Ordinal));
+        Assert.Equal(16, errors());
+        await _fetch.RunOnceAsync(null, Token);
+        Assert.Equal(16, errors());
+    }
+
+    [Fact]
     public async Task Run_APageThatFailsHalfway_KeepsTheChainsOlderOffers()
     {
-        AnswerAllChainsEmpty();
-        _source.Answers[("jumbo", 1)] = FakeOfferSource.Page(FakeOfferSource.Row("jumbo", "Courgette"));
+        AnswerAllChainsWithOffers();
         await _fetch.RunOnceAsync(null, Token);
         var snapshot = _app.Services.GetRequiredService<OfferSnapshot>();
         var before = snapshot.Chain("jumbo")!;
@@ -158,8 +179,7 @@ public sealed class OffersFetchServiceTests : IAsyncLifetime
     [Fact]
     public async Task Run_AShortPageInTheMiddle_KeepsTheChainsOlderOffers()
     {
-        AnswerAllChainsEmpty();
-        _source.Answers[("jumbo", 1)] = FakeOfferSource.Page(FakeOfferSource.Row("jumbo", "Courgette"));
+        AnswerAllChainsWithOffers();
         await _fetch.RunOnceAsync(null, Token);
         var snapshot = _app.Services.GetRequiredService<OfferSnapshot>();
         var before = snapshot.Chain("jumbo")!;
@@ -194,13 +214,13 @@ public sealed class OffersFetchServiceTests : IAsyncLifetime
     [Fact]
     public async Task Run_ARetryFetchesOnlyTheFailedChains()
     {
-        AnswerAllChainsEmpty();
+        AnswerAllChainsWithOffers();
         _source.Answers.Remove(("jumbo", 1));
         var failed = await _fetch.RunOnceAsync(null, Token);
         Assert.Equal(["jumbo"], failed);
         _source.Calls.Clear();
 
-        _source.Answers[("jumbo", 1)] = FakeOfferSource.Page();
+        _source.Answers[("jumbo", 1)] = FakeOfferSource.Page(FakeOfferSource.Row("jumbo", "Courgette"));
         var retried = await _fetch.RunOnceAsync(failed, Token);
 
         Assert.Empty(retried);
@@ -221,7 +241,7 @@ public sealed class OffersFetchServiceTests : IAsyncLifetime
         Assert.Equal(16, errors());
 
         // Recovery: every chain answers, no new error.
-        AnswerAllChainsEmpty();
+        AnswerAllChainsWithOffers();
         await _fetch.RunOnceAsync(null, Token);
         Assert.Equal(16, errors());
 
@@ -239,7 +259,7 @@ public sealed class OffersFetchServiceTests : IAsyncLifetime
     [Fact]
     public async Task Outage_ASingleFailedTryIsAWarning_NotAnError()
     {
-        AnswerAllChainsEmpty();
+        AnswerAllChainsWithOffers();
         await _fetch.RunOnceAsync(null, Token);
         var errors = _app.Logs.Lines.Count(line => line.StartsWith("Error", StringComparison.Ordinal));
 
@@ -270,8 +290,7 @@ public sealed class OffersFetchServiceTests : IAsyncLifetime
             var fetch = first.Services.GetRequiredService<OffersFetchService>();
             fetch.RequestDelay = TimeSpan.Zero;
             fetch.LogoInterval = TimeSpan.Zero;
-            AnswerAllChainsEmpty();
-            _source.Answers[("jumbo", 1)] = FakeOfferSource.Page(FakeOfferSource.Row("jumbo", "Courgette"));
+            AnswerAllChainsWithOffers();
             await fetch.RunOnceAsync(null, Token);
             Assert.True(File.Exists(Path.Combine(folder, "offers.json")));
 
@@ -424,6 +443,15 @@ public sealed class OffersFetchServiceTests : IAsyncLifetime
 
         Assert.Equal(2, source.Calls);
         Assert.Equal(["jumbo"], failed);
+    }
+
+    // Every chain answers one row of its own, so a full run succeeds for all of them.
+    private void AnswerAllChainsWithOffers()
+    {
+        foreach (var chain in StoreChainList.All)
+        {
+            _source.Answers[(chain.Key, 1)] = FakeOfferSource.Page(FakeOfferSource.Row(chain.Key, "Courgette"));
+        }
     }
 
     private void AnswerAllChainsEmpty()

@@ -12,9 +12,10 @@ namespace RSipe.App.Offers;
 /// <summary>
 /// Fetches the offers of every chain twice a day, around 06:00 and 18:00 Amsterdam time, and keeps the matched
 /// ones in the snapshot. A chain counts as fetched only when all its pages came in, every row is of that chain, the
-/// answer does not say the filter was ignored and the rows collected match the answer's total; an answer that names
-/// no offers is also refused while the snapshot still holds the chain's offers. Otherwise the chain keeps its older
-/// offers. The requests stay under the source's limit of 30 a minute. A failed run retries the
+/// answer does not say the filter was ignored, the rows collected match the answer's total, and the answer names at
+/// least one row; otherwise the chain keeps its older offers. An empty answer never marks a chain fresh, so a source
+/// that keeps answering empty trips the outage check for every chain. The requests stay under the source's limit of
+/// 30 a minute. A failed run retries the
 /// failed chains once after <see cref="RetryDelay"/>. A run that throws is logged and the next scheduled run still
 /// happens. When a chain has no offers younger than 24 hours, one error is logged per outage, which reaches the
 /// error alert; single failed tries are warnings. While the feature is off (<c>Offers:Enabled</c>), the service
@@ -208,11 +209,12 @@ public sealed class OffersFetchService(
             return null;
         }
 
-        // An answer with no rows at all is not a good fetch while the snapshot still holds offers: it would wipe
-        // them and mark the chain fresh. The chain keeps its older offers, and the 24-hour outage check does its work.
-        if (first.Total == 0 && snapshot.Chain(key) is { Offers: { Count: > 0 } })
+        // An answer with no rows at all is never a good fetch: a source that keeps answering empty would keep every
+        // chain fresh, and the 24-hour outage check would never fire. The chain keeps its older offers (or none),
+        // counts as failed, and the outage check alerts once per empty period.
+        if (first.Total == 0)
         {
-            logger.LogWarning("The offers of {Chain} were not fetched: the answer names no offers, and the snapshot still holds them", key);
+            logger.LogWarning("The offers of {Chain} were not fetched: the answer names no offers", key);
             return null;
         }
 

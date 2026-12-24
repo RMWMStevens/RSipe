@@ -243,7 +243,8 @@ public sealed class OffersApiTests : IAsyncLifetime
     {
         foreach (var chain in StoreChainList.All)
         {
-            _source.Answers[(chain.Key, 1)] = FakeOfferSource.Page();
+            // A row that matches no ingredient ("soep" makes it another product), so only jumbo's rows count.
+            _source.Answers[(chain.Key, 1)] = FakeOfferSource.Page(FakeOfferSource.Row(chain.Key, "Courgette soep"));
         }
 
         _source.Answers[("jumbo", 1)] = FakeOfferSource.Page(rows);
