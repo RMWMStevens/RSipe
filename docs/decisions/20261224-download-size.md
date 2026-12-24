@@ -7,13 +7,13 @@ Source: the feature "Small size cuts". Date: 2026-12-24. Only Roel's decisions a
 **Decision:** five cuts, −50.7 KiB measured locally (Roel, 2026-12-24): strip `dotnet.native.js`'s comments, our own `ResxLocalizer<T>` instead of the localization package, the two 512 px icons move to `/img/`, no fast-write JSON code, and join the screen stylesheets.
 
 **Alternatives**
-- **These five (chosen):** no feature lost, each cut undoes on its own.
-- Own fetch client (−109.4) and SIMD off (−36.9): PR 2 of size cuts; needs tests and a phone check.
+- **These five (chosen):** no feature lost.
+- Own fetch client (−109.4), SIMD off (−36.9): PR 2 of size cuts, needs tests and a phone check.
 - Minify, admin pages on demand, link for size: smaller gains, harder debugging or a large job.
 
-**Why:** they pay for the growth of new features, so the budget comes down. **Undo:** each cut on its own.
+**Why:** pays for new features' growth. **Undo:** each cut on its own.
 
-**Replaces** [record 15 of Start speed](20261207-start-speed.md#15-how-do-the-clients-css-and-js-ship-without-their-comments), [record 14 of Start speed](20261207-start-speed.md#14-how-does-main-get-back-under-the-download-budget) and [record 2 of Big file splits](20261214-big-file-splits.md#2-how-is-appcss-split), all in part.
+**Replaces** [record 14](20261207-start-speed.md#14-how-does-main-get-back-under-the-download-budget) and [record 15](20261207-start-speed.md#15-how-do-the-clients-css-and-js-ship-without-their-comments) of Start speed and [record 2 of Big file splits](20261214-big-file-splits.md#2-how-is-appcss-split), in part.
 
 ## 2. How far does the download budget come down?
 
