@@ -2,7 +2,7 @@
 
 A member says what they avoid or don't like: a diet, allergens and single ingredients. RSipe then warns on a recipe, in cooking mode and on the recipe list, and can pick a fitting variation. Only the member can change their rules. They are private until the member accepts a group: then the others in it see them with the member's name, in their warnings and on the group page, unless the member switches sharing off (the checkbox below). The warnings are an aid, not a guarantee: they are only as good as the labels of the catalogue ingredients.
 
-On a wide window (840 x 480 px or more) the form itself is two equal columns: the diet and what to avoid left, the dislikes, sharing, the notes and Save right, with the intro line above them at most 40rem ([Wide layout](wide-layout.md#the-other-pages)). Below that size the form is the one column it was.
+On a wide window the form itself is two equal columns ([Wide layout](wide-layout.md#the-other-pages)).
 
 ## What the member sees
 

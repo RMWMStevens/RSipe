@@ -4,7 +4,7 @@ A member plans meals over days for a group, or for themselves ("Only me"). A mea
 
 Decisions: [Week plan, freezer reminders and shopping days](../decisions/20261215-week-plan.md).
 
-On a wide window (840 x 480 px or more) the seven day cards stand in a grid of at least 15rem a card (four across at 1152 px, three at 840 px), with a gap of 0.75rem and the cards in a row equally high; the arrows with the dates and "Add these days to the shopping list" are centred, at most 24rem, and "For tomorrow" stays above the days ([Wide layout](wide-layout.md#the-other-pages)). Below that size the cards are the one column they were.
+On a wide window the seven day cards stand in a grid ([Wide layout](wide-layout.md#the-other-pages)).
 
 ## What a member sees
 
