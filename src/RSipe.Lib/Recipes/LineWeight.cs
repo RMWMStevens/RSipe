@@ -23,24 +23,8 @@ public static class LineWeight
     /// Grams and kilograms are as they are; millilitres, litres, tablespoons and teaspoons go through the density (the grams
     /// per cup over <see cref="CupMl"/>, else 1 g/ml); a pinch is <see cref="PinchGrams"/>.
     /// </summary>
-    public static decimal? Grams(RecipeIngredientLine line)
-    {
-        if (line.Amount is not { } amount || amount <= 0 || line.Ingredient.Nutrition is not { } nutrition)
-            return null;
-
-        return line.Unit switch
-        {
-            Unit.Gram => amount,
-            Unit.Kilogram => amount * 1000m,
-            Unit.Millilitre => amount * Density(nutrition),
-            Unit.Litre => amount * 1000m * Density(nutrition),
-            Unit.Tablespoon => amount * TablespoonMl * Density(nutrition),
-            Unit.Teaspoon => amount * TeaspoonMl * Density(nutrition),
-            Unit.Pinch => amount * PinchGrams,
-            Unit.Piece or Unit.None => nutrition.GramsPerPiece is { } piece ? amount * piece : null,
-            _ => null,
-        };
-    }
+    public static decimal? Grams(RecipeIngredientLine line) =>
+        line.Amount is { } amount ? Grams(line.Unit, amount, line.Ingredient.Nutrition) : null;
 
     private static decimal Density(IngredientNutrition nutrition) =>
         nutrition.GramsPerCup is { } cup ? cup / CupMl : 1m;
