@@ -38,7 +38,7 @@
         }
         else
         {
-            <ul class="shopping-lines">
+            <ul class="shopping-lines at-home-lines">
                 @foreach (var item in Ingredients)
                 {
                     <li class="shopping-line" @key="item.Id">
@@ -66,11 +66,11 @@
             {
                 <section aria-labelledby="at-home-ready-title">
                     <h2 id="at-home-ready-title" class="shopping-heading" tabindex="-1" @ref="_readyHeading">@Words["ReadyHeading"]</h2>
-                    <ul class="shopping-lines">
+                    <ul class="shopping-lines at-home-lines">
                         @foreach (var item in Ready)
                         {
                             <li class="shopping-line" @key="item.Id">
-                                <span>@RecipeText.Name(item)</span>
+                                <span class="at-home-name">@RecipeText.Name(item)</span>
                                 <span class="shopping-servings">
                                     <button type="button" class="round-button" aria-label="@Words["Fewer", RecipeText.Name(item)]" @onclick="() => StepAsync(item, -1)">−</button>
                                     <span class="shopping-amount" role="status">@item.Count</span>

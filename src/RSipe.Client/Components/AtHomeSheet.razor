@@ -41,7 +41,7 @@
                         {
                             var name = RecipeText.IngredientName(row.Ingredient!, null, Unit.None);
                             <li @key="row.Ingredient!.Id">
-                                <span>@name</span>
+                                <span class="at-home-name">@name</span>
                                 <AtHomePackEditor Amount="row.Amount" PackUnit="row.PackUnit" InFreezer="row.InFreezer"
                                                   AmountChanged="amount => row.Amount = amount"
                                                   PackUnitChanged="unit => row.PackUnit = unit"
@@ -62,7 +62,7 @@
                         @foreach (var row in _ready)
                         {
                             <li @key="row.Name">
-                                <span>@row.Name</span>
+                                <span class="at-home-name">@row.Name</span>
                                 <span class="shopping-servings">
                                     <button type="button" class="round-button" aria-label="@Words["Fewer", row.Name]"
                                             aria-disabled="@(row.Count <= 1 ? "true" : null)" @onclick="() => Step(row, -1)">−</button>
