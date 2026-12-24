@@ -8,7 +8,7 @@
    below the findings as a ready-to-eat item; each picked ingredient gets its pack size (from the catalogue where
    it has one), a count and a freezer tick before one Save. Changing: the pack size and tick of one item. *@
 
-<Sheet Id="at-home-sheet" Title="@Title" Form="true" OnClose="OnClose">
+<Sheet Id="@SheetId" Title="@Title" Form="true" OnClose="OnClose">
     <div class="sheet-form no-pull-refresh">
         <div class="sheet-body">
             @if (Item is null)
@@ -89,13 +89,16 @@
             <span class="visually-hidden" role="status">@_said</span>
         </div>
         <div class="sheet-foot">
-            <button type="button" class="button button-outline" @onclick="OnClose">@Text["Close"]</button>
+            <button type="button" class="button button-outline" @onclick="Close">@Text["Close"]</button>
             <SaveButton Class="button-primary button-wide" Disabled="@(_busy || !CanSave)" OnClick="SaveAsync">@Text["Save"]</SaveButton>
         </div>
     </div>
 </Sheet>
 
 @code {
+    /// <summary>The id of the sheet's dialog, also for the page that closes the sheet when the session ends.</summary>
+    public const string SheetId = "at-home-sheet";
+
     // One row of the options list: a catalogue ingredient, or the typed name as a ready-to-eat item.
     private sealed record OptionRow(IngredientName? Ingredient, string? Ready);
 
@@ -157,6 +160,9 @@
     private bool Open => _open && _options.Count > 0;
 
     private bool CanSave => Item is not null || _picked.Count + _ready.Count > 0;
+
+    // The browser's close puts the focus back on the button that opened the sheet; the dialog's close event runs OnClose.
+    private void Close() => BrowserDialog.Close(SheetId);
 
     protected override void OnInitialized()
     {
