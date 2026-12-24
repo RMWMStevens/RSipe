@@ -302,6 +302,9 @@ else
     {
         _mealsOutcome = null;
         _meals = null;
+        // A new plan or week drops the line with the days. A re-read after an edit keeps the old line until the new
+        // answer arrives, so the day cards do not jump.
+        _offersEndOn = null;
         StateHasChanged();
         await ReadMealsAsync();
     }
@@ -310,7 +313,6 @@ else
     {
         // The day is read again each time, so a page that stays open past midnight moves on.
         _today = BrowserToday.Get();
-        _offersEndOn = null;
         var plan = _plan;
         var from = From;
         var choice = _shoppingDays;
