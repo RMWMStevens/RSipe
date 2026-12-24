@@ -105,7 +105,7 @@ The migration `AddWeekMeals` only adds the two tables, and `AddShoppingDays` onl
 
 ## Words and access
 
-All text is in Dutch and English (`WeekStrings.resx`, `WeekStrings.nl.resx`; the label of the top bar button is `WeekTitle` in `Strings`). Controls follow the shared palette variables, 44 px targets and visible focus; status lines are `role="status"` regions that are in the page before their text.
+All text is in Dutch and English (`WeekStrings.resx`, `WeekStrings.nl.resx`; the label of the top bar button is `WeekTitle` in `Strings`, and the offer line's words are in `OffersStrings`). Controls follow the shared palette variables, 44 px targets and visible focus; status lines are `role="status"` regions that are in the page before their text.
 
 ## Files
 

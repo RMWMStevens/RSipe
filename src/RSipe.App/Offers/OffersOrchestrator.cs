@@ -116,25 +116,8 @@ public sealed class OffersOrchestrator(
             .Where(recipe => recipeIds.Contains(recipe.Id) && recipe.PublishedAt != null)
             .Select(recipe => recipe.Id)
             .ToArrayAsync(cancellationToken);
-        if (published.Length == 0)
-        {
-            return new WeekOfferLineResponse(null);
-        }
-
         var choices = await ChoicesAsync(published, picked, cancellationToken);
-        DateOnly? endsOn = null;
-        foreach (var perIngredient in choices.Values)
-        {
-            foreach (var (_, choice, _) in perIngredient)
-            {
-                if (choice.Deal.ValidUntil is { } until && (endsOn is null || until < endsOn))
-                {
-                    endsOn = until;
-                }
-            }
-        }
-
-        return new WeekOfferLineResponse(endsOn);
+        return new WeekOfferLineResponse(choices.Values.SelectMany(entries => entries).Min(entry => entry.Choice.Deal.ValidUntil));
     }
 
     /// <summary>Saves the pick; false when it holds a bit that is not a chain.</summary>

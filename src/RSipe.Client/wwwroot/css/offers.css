@@ -1,4 +1,4 @@
-/* The offers page and the offer blocks (docs/features/offers.md). Sizes follow css/app.css:
+/* The offers page, the offer blocks and the week plan's offer line (docs/features/offers.md). Sizes follow css/app.css:
    the text sizes, the corner sizes and quarter-rem gaps, as SizeCssTests checks. */
 
 /* The price line under a recipe card on the offers page. */
@@ -174,10 +174,6 @@
 }
 
 /* The offer line above the week plan's days: the text, then the credit link. */
-.offer-week {
-    margin-bottom: 0.75rem;
-}
-
 .offer-week p {
     margin: 0 0 0.25rem;
 }

@@ -16,7 +16,7 @@ public enum WeekOfferLineCase
 }
 
 /// <summary>
-/// The week plan's offer line (R19): the first shopping day from today, and which of the three texts applies.
+/// The week plan's offer line: the first shopping day from today, and which of the three texts applies.
 /// The server gives the day the offers end (E); the client adds the plan's shopping days and today's date.
 /// </summary>
 public static class WeekOfferLine
