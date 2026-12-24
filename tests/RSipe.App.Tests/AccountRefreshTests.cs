@@ -253,10 +253,10 @@ public sealed class AccountRefreshTests
 
     private static async Task Until(Func<bool> condition)
     {
-        var until = DateTime.UtcNow.AddSeconds(5);
+        var until = DateTime.UtcNow.AddSeconds(10);
         while (!condition())
         {
-            Assert.True(DateTime.UtcNow < until, "The condition did not come true in 5 seconds.");
+            Assert.True(DateTime.UtcNow < until, "The condition did not come true in 10 seconds.");
             await Task.Delay(5);
         }
     }

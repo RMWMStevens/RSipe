@@ -1,6 +1,6 @@
 # Code standards and tests
 
-Source: project notes, the maintenance pass of 2026-12-14, "Bug list 2026-12-15 B", "Tests: in-memory SQLite database", "Seen nearby 2026-12-21", "Speed review: faster tests and format check" and the maintenance pass of 2026-12-22 (record 12). Dates: 2026-12-07 to 2026-12-22. Only Roel's decisions are here.
+Source: project notes, the maintenance pass of 2026-12-14, "Bug list 2026-12-15 B", "Tests: in-memory SQLite database", "Seen nearby 2026-12-21", "Speed review: faster tests and format check", the maintenance pass of 2026-12-22 (record 12) and "Load-proof the SMTP silent handshake test" (records 13 and 14). Dates: 2026-12-07 to 2026-12-24. Only Roel's decisions are here.
 
 ## 1. Braces after an if: change the rule or the code?
 
@@ -134,3 +134,23 @@ Source: project notes, the maintenance pass of 2026-12-14, "Bug list 2026-12-15 
 - No, keep them out: the pick of 2026-12-21 stands, and the files stay without them.
 
 **Why:** the publish now strips comments by itself ([record 15 of Start speed and the start animation](20261207-start-speed.md#15-how-do-the-clients-css-and-js-ship-without-their-comments)), so the shipped size no longer depends on them. **Undo:** easy, remove the comments again.
+
+## 13. How does the mail sender's test with a silent server stay green on a busy PC?
+
+**Decision:** a fake clock: `SmtpMailSender` takes its `TimeProvider` from outside and the test moves it by hand, so the test proves the real times (2 s per address, 12 s per try, 25 s per mail) instead of measuring the wall clock (Roel, 2026-12-24, from the autopilot question).
+
+**Alternatives**
+- **A fake clock (chosen):** the test drives every wait, so load cannot fail it and the app's own times are what it proves.
+- Longer times and wider limits, only the test changed: a loaded PC still fails it, and the run where both timers were late (the server saw 1 connection instead of 2) stays unfixed.
+
+**Why:** the test failed whenever the PC was loaded (0.95 to 3.98 s against a 0.95 s bound) and sometimes in CI, while the code was right. **Undo:** cheap, one constructor parameter and the tests.
+
+## 14. Which other tests that can fail on a busy PC are fixed in the same PR?
+
+**Decision:** all three groups offered: the import speed test gets a longer text (2,000,000 characters) with a 10 s limit, `ApiStatus` gets an optional clock for the two retry-wait tests, and the short waiting limits of 2 to 5 s become 10 s (Roel, 2026-12-24, from the autopilot question).
+
+**Alternatives**
+- **All three groups (chosen):** the same flaw, though no failure of these is recorded; each group is cheap on its own.
+- Only the mail sender's tests: leaves the same flaw in the other tests.
+
+**Why:** Roel's pick; the connection check costs a start-time comparison on the Zenfone before the PR leaves draft. **Undo:** cheap, each group on its own.

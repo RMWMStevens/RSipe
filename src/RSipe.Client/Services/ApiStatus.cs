@@ -20,10 +20,12 @@ namespace RSipe.Client.Services;
 /// When the app is down, Apache answers with an HTML page and 503, or Cloudflare with its own 502
 /// page, so only a 200 with the health JSON counts as reachable.
 /// </remarks>
-public class ApiStatus(HttpClient http, BrowserStorage storage, IJSRuntime js, ILogger<ApiStatus> logger) : IDisposable
+public class ApiStatus(HttpClient http, BrowserStorage storage, IJSRuntime js, ILogger<ApiStatus> logger, TimeProvider? time = null) : IDisposable
 {
     public static readonly TimeSpan RequestTimeout = TimeSpan.FromSeconds(10);
     private static readonly TimeSpan RetryInterval = TimeSpan.FromSeconds(5);
+
+    private readonly TimeProvider _time = time ?? TimeProvider.System;
 
     // Only the version: the first screen shows nothing else of the answer. As plain text it needs no
     // JSON before the first render; building the JSON metadata of a type takes tens of ms on a phone.
@@ -194,7 +196,7 @@ public class ApiStatus(HttpClient http, BrowserStorage storage, IJSRuntime js, I
                 MarkUnreachable();
                 Answered();
                 using var wait = _wait = new CancellationTokenSource();
-                await Task.Delay(RetryInterval, wait.Token)
+                await Task.Delay(RetryInterval, _time, wait.Token)
                     .ConfigureAwait(ConfigureAwaitOptions.SuppressThrowing | ConfigureAwaitOptions.ContinueOnCapturedContext);
                 _wait = null;
             }
