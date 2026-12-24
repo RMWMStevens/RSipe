@@ -370,7 +370,9 @@ else
 
         if (offers is not null)
         {
-            await ReadOfferLineAsync(plan, from, offers);
+            // Not awaited: a caller's message and focus must not wait for the offers answer (up to the 30 s time-out).
+            // ApiCall.SendAsync turns its errors into a result, and the method calls StateHasChanged itself.
+            _ = ReadOfferLineAsync(plan, from, offers);
         }
     }
 
