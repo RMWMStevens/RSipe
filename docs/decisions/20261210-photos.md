@@ -1,6 +1,6 @@
 # Photos
 
-Source: the features "Dish photo and box photo", "Import page: short title, photo picker, info icon, language pill" and "Photo pick loading state", 2026-12-10 to 2026-12-23. Only Roel's decisions are here.
+Source: the features "Dish photo and box photo", "Import page: short title, photo picker, info icon, language pill", "Photo pick loading state" and "Check Photo pick loading state after the merge", 2026-12-10 to 2026-12-23. Only Roel's decisions are here.
 
 ## 1. Where does the server keep the photos?
 
@@ -85,3 +85,14 @@ Source: the features "Dish photo and box photo", "Import page: short title, phot
 - Leave it: only the faded button.
 
 **Why:** the same silence as at the pick. **Undo:** easy, the app only.
+
+## 9. How does the browser encode the JPEG?
+
+**Decision:** with `canvas.toDataURL`, which encodes at once; the script turns the text into bytes itself (Roel, 2026-12-23, from the autopilot question).
+
+**Alternatives**
+- **`toDataURL` (chosen):** a few lines in one file, and it fixes the photo import too. The page stops for 34 to 51 ms per try on the Zenfone (first quality step, 1600 px photo with real detail, measured 2026-12-24).
+- A worker with `OffscreenCanvas`: the page would never stop, but it needs an extra script file, messages and a second way for browsers that can't do it.
+- Leave `toBlob`: a photo would still take seconds too long now and then, with the save buttons off.
+
+**Why:** Chromium runs `toBlob` for a JPEG only when the page is idle and forces it after a time-out (6.7 s on Windows), so the grey block could stay for seconds with nothing to wait for. **Undo:** easy, app only.

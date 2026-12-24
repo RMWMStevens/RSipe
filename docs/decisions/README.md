@@ -36,7 +36,7 @@ The old record keeps its text. A record that only builds on another has no mark.
 
 | Page | Topic |
 |---|---|
-| [20261206-access-and-accounts.md](20261206-access-and-accounts.md) | Email-code login, who invites, the mail service, who sees which recipe, read-only share links, the words the share page and the app share, asking again who is signed in |
+| [20261206-access-and-accounts.md](20261206-access-and-accounts.md) | Email-code login, who invites, the mail service and the mail sender's connect, who sees which recipe, read-only share links, the words the share page and the app share, asking again who is signed in |
 | [20261206-delivery-and-ci.md](20261206-delivery-and-ci.md) | How a release reaches the server, CI, build minutes, the .NET SDK |
 | [20261206-hosting.md](20261206-hosting.md) | Where the app runs, Cloudflare, Apache, the domain, the landing and down page, the socket, what the app's service may see and use, request and release size |
 | [20261207-install-page.md](20261207-install-page.md) | The install page and the landing page: what they show, colours, iPad steps, device test, the app's install banner, the landing page's words, list of features and pictures |
