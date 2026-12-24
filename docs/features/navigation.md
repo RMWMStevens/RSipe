@@ -34,9 +34,11 @@ block-beta
 | Import | New recipe | Import |
 | Scan a product (`/app/scan`) | Import | Scan a product |
 | A scanned box (`/app/products/{barcode}`) | Scan a product (the scan page) | the box's name, or "Scan a product" while it loads |
-| Contributed variation | the recipe page, in that variation (with `?from=find` when the recipe was opened from the Find page) | the page's title |
+| Contributed variation | the recipe page, in that variation (with `?from=find` or `?from=offers` when the recipe was opened from the Find or the offers page) | the page's title |
 | Find recipes | Recipes (the start screen) | Find recipes, and at the end the Filters and search buttons ([search](find.md)); the two buttons stay together, see "The title in the middle" below |
 | Recipe page, opened from a card of the Find page (`?from=find`) | Find recipes (the Find page, as it was left) | none, as the recipe page below |
+| The offers page | Recipes (the start screen) | the page's title |
+| Recipe page, opened from a card of the offers page (`?from=offers`) | the offers page | none, as the recipe page below |
 | Recipe page | Recipes (the start screen) | none: the title stays under the photo; the row keeps the round "+" button (a published recipe), Edit (author only) and the round More button; "+" opens the rows that add something, such as Add to shopping list ([recipe page](recipe-page.md#the-plus-menu)), More opens Share, Print, Pin, History (for the author, with the switch on), Translation (for the author) and Delete recipe (for the admin) ([recipe page](recipe-page.md#the-more-menu)). It fits one line at 320 px, also in Dutch for the author of a recipe opened from Find ([record 15](../decisions/20261210-navigation.md#15-where-do-add-to-shopping-list-and-add-to-week-plan-go-on-the-recipe-page), [record 17](../decisions/20261210-navigation.md#17-what-do-the-back-buttons-say)) |
 | Cooking mode, while the recipe loads | the recipe page | none |
 
@@ -74,7 +76,7 @@ An in-app move is a button or a card, never a link inside a sentence ([record 3 
 
 Left as they are: links to a page that look like a button or a card (`BackLink`, "RSipe", the rows of the account page, the cards of the Groups page, the recipe cards), the recipe names in the shopping list, the week plan and on the product page, the variation names under "Your variations" on the account page, the rows of the timer bar (the whole row is the target), the links to outside sites (the recipe's source, the Open Food Facts credit and the licence of the nutrition data, which open a new tab, [record 5 of Long press and links](../decisions/20261214-long-press.md#5-what-does-a-tap-on-the-recipes-source-link-do)), and "Licenses and sources" on About, a server page outside the app that opens in a new tab ([Licence notices](licence-notices.md)). A new in-app move in a sentence uses `GoButton`. The "Open" of a [short message](short-messages.md) is its own button.
 
-The links that stand apart from a text (a meal's and the shopping list's recipe name, a timer row's name, a `.link-button`) show in the accent colour without a line. In light Ink the accent is the text colour, so there they are underlined ([record 7 of App style](../decisions/20261222-app-style.md#7-how-many-small-audit-points-go-in)).
+The links that stand apart from a text (a meal's and the shopping list's recipe name, a timer row's name, a `.link-button`) show in the accent colour without a line. In light Ink the accent is the text colour, so there they are underlined ([record 7 of App style](../decisions/20261222-app-style.md#7-how-many-small-audit-points-go-in)). The week plan's offer line keeps its credit link (`.offer-source`) in the muted colour, without an underline in any theme ([Offers](offers.md#the-week-plans-line-r19-r20)).
 
 ## A page that is loading
 

@@ -17,10 +17,10 @@ namespace RSipe.App.Tests;
 /// </summary>
 public sealed class ApiStatusConnectionTests
 {
-    private static ApiStatus Status(HttpMessageHandler health)
+    private static ApiStatus Status(HttpMessageHandler health, TestClock? clock = null)
     {
         var http = new HttpClient(health) { BaseAddress = new Uri("http://localhost") };
-        return new ApiStatus(http, new FakeStorage(), null!, NullLogger<ApiStatus>.Instance);
+        return new ApiStatus(http, new FakeStorage(), null!, NullLogger<ApiStatus>.Instance, clock);
     }
 
     // The health check never answers.
@@ -184,14 +184,15 @@ public sealed class ApiStatusConnectionTests
     [Fact]
     public async Task OnBrowserOnlineAsync_DuringTheRetryWait_AsksAtOnce()
     {
-        var status = Status(new HealthyAfterOneHandler());
+        // The clock stands still, so the 5 s wait between two checks never ends by itself: only the
+        // online event ends it early.
+        var status = Status(new HealthyAfterOneHandler(), new TestClock());
         status.ReportFailedCall();
         Assert.True(status.IsUnreachable);
 
         await status.OnBrowserOnlineAsync();
 
-        // Well under the 5 s wait between two checks.
-        for (var waited = 0; waited < 2000 && status.IsUnreachable; waited += 10)
+        for (var waited = 0; waited < 10_000 && status.IsUnreachable; waited += 10)
         {
             await Task.Delay(10, TestContext.Current.CancellationToken);
         }
@@ -209,7 +210,7 @@ public sealed class ApiStatusConnectionTests
         var again = status.TryAgainAsync();
         Assert.False(again.IsCompleted);
         health.Answer.SetException(new HttpRequestException("No connection"));
-        await again.WaitAsync(TimeSpan.FromSeconds(2), TestContext.Current.CancellationToken);
+        await again.WaitAsync(TimeSpan.FromSeconds(10), TestContext.Current.CancellationToken);
 
         Assert.True(status.IsUnreachable);
     }
@@ -217,11 +218,11 @@ public sealed class ApiStatusConnectionTests
     [Fact]
     public async Task TryAgainAsync_DuringTheRetryWait_EndsOnline()
     {
-        var status = Status(new HealthyAfterOneHandler());
+        // The clock stands still, so only the early check ends the 5 s wait.
+        var status = Status(new HealthyAfterOneHandler(), new TestClock());
         status.ReportFailedCall();
 
-        // Well under the 5 s wait between two checks.
-        await status.TryAgainAsync().WaitAsync(TimeSpan.FromSeconds(2), TestContext.Current.CancellationToken);
+        await status.TryAgainAsync().WaitAsync(TimeSpan.FromSeconds(10), TestContext.Current.CancellationToken);
 
         Assert.False(status.IsUnreachable);
     }

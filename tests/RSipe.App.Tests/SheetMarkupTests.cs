@@ -41,6 +41,7 @@ public sealed class SheetMarkupTests
     [InlineData("WeekShopButton.razor", "_button")]
     [InlineData("RecipeWeekAdd.razor", "OnClosed")]
     [InlineData("RecipeRatingSection.razor", "_pill")]
+    [InlineData("CookedButton.razor", "_button")]
     public void AClosedSheet_GivesTheFocusBackAfterTheRender(string component, string target)
     {
         var text = Text("Components", component);

@@ -7,6 +7,7 @@
     <Project Path="src/RSipe.Providers.Email/RSipe.Providers.Email.csproj" />
     <Project Path="src/RSipe.Providers.Mistral/RSipe.Providers.Mistral.csproj" />
     <Project Path="src/RSipe.Providers.OpenFoodFacts/RSipe.Providers.OpenFoodFacts.csproj" />
+    <Project Path="src/RSipe.Providers.PrijsProfeet/RSipe.Providers.PrijsProfeet.csproj" />
     <Project Path="src/RSipe.Providers.WebPush/RSipe.Providers.WebPush.csproj" />
   </Folder>
   <Folder Name="/tests/">

@@ -1,5 +1,6 @@
 using RSipe.Lib.Accounts;
 using RSipe.Lib.Ingredients;
+using RSipe.Lib.Offers;
 using RSipe.Lib.Week;
 
 namespace RSipe.DAL.Entities;
@@ -46,6 +47,13 @@ public sealed class User
     public bool ShareFoodRules { get; set; } = true;
 
     /// <summary>
+    /// Whether "Cooked" keeps what the member ate (the recipe and the day, 12 months, for the week plan's tick and to
+    /// suggest what they have not had in a while). On by default; off deletes the member's <see cref="CookedMeal"/> rows
+    /// at once, and nobody can mark them.
+    /// </summary>
+    public bool RememberWhatIAte { get; set; } = true;
+
+    /// <summary>
     /// The group whose food rules the member's checks count next to their own; empty for "only my rules". No foreign
     /// key: the code clears it when the member leaves that group or it is deleted, and a leftover id points to nothing,
     /// because ids are never reused and the checks also require the membership.
@@ -54,4 +62,7 @@ public sealed class User
 
     /// <summary>The days the member shops, for the trips of their own "Only me" week plan.</summary>
     public ShoppingDays ShoppingDays { get; set; }
+
+    /// <summary>The supermarket chains the member wants the offers of; empty for none picked.</summary>
+    public StoreChains StoreChains { get; set; }
 }

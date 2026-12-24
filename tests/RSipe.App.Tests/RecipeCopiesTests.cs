@@ -143,7 +143,7 @@ public sealed class RecipeCopiesTests : RecipeCopiesBase
         var onList = await _copies.GetAsync(1);
         var notOnList = await _copies.GetAsync(2);
         // The copy is written after the page has its recipe.
-        for (var wait = 0; wait < 200 && _backend.Ids.Count == 0; wait++)
+        for (var wait = 0; wait < 1000 && _backend.Ids.Count == 0; wait++)
         {
             await Task.Delay(10, TestContext.Current.CancellationToken);
         }

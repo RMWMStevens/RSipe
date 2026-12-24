@@ -10,7 +10,7 @@ RSipe has a landing page at `/`, the recipe API and the app at `/app`. The app l
 
 | Page | What it covers | Requirements |
 |---|---|---|
-| [Architecture](architecture.md), [.NET SDK](dotnet-sdk.md) | The projects, calls, paths, pipeline; the pinned SDK | R1 |
+| [Architecture](architecture.md), [settings](settings.md), [.NET SDK](dotnet-sdk.md) | The projects, calls, paths, pipeline; every setting; the pinned SDK | R1 |
 | [Fast start](fast-start.md) | Rules for a fast cached start, partial AOT, measuring a start | R6, R7 |
 | [Migrations](migrations.md) | The rules, the copy before each migration, how to put it back, each migration so far | Backups R1 to R7 |
 | [Landing page](features/landing-page.md) | `/`: install steps, reasons, pictures, Dutch or English, pre-download | R2, install page R1 to R9, landing page R1 to R11, Browser toolbars R6 |
@@ -29,6 +29,7 @@ RSipe has a landing page at `/`, the recipe API and the app at `/app`. The app l
 | [Recipe history](features/recipe-history.md) | Older versions of a recipe: read one and put it back | Recipe version history R1 to R20 |
 | [Personal notes](features/personal-notes.md) | A note on a recipe, for the writer or their groups: page, cooking mode, paper, offline | Personal notes R1 to R20 |
 | [Ratings](features/ratings.md) | Four rows of stars per member and recipe, the average on the page and the cards, "Best rated" | Ratings R1 to R9 |
+| [Cooked meals](features/cooked-meals.md) | The Cooked button and its sheet, the week plan's tick, the Remember-what-I-ate switch, the last day eaten in "Suggested" | Cooked button R10 to R20 |
 | [Diet and allergen icons](features/diet-and-allergen-icons.md) | The diet and allergen row under the tiles | Diet and allergen icons R1 to R12 |
 | [Swaps](features/swaps.md), [admin ingredients](features/admin-ingredients.md) | Catalogue swaps, Make it, Fits with swaps; admin ingredient page | Swaps R1 to R16, Admin ingredients R1 to R15 |
 | [Nutrition](features/nutrition.md) | One portion's nutrition, under the label row | Nutrition R1 to R12 |
@@ -60,6 +61,7 @@ RSipe has a landing page at `/`, the recipe API and the app at `/app`. The app l
 | [Search and filters](features/search.md), [matching and API](features/search-api.md), [on the device](features/search-on-device.md), [seasons](features/seasons.md) | Filters, matching, API parameters, device matches | Search R1 to R15, Seasons R1 to R14 |
 | [Search speed](features/search-speed.md) | Timings, query plans | Search |
 | [Find recipes](features/find.md) | The Find page: recipes outside the groups, Cook filter and sort | My recipes and Find recipes R1 to R9 |
+| [Offers](features/offers.md) | The offers page: the store pick, cards with the euros off, a recipe's offer block, the week plan's line | Supermarket offers R1 to R22 |
 | [Offline recipes](features/offline-recipes.md), [drafts](features/offline-drafts.md) | Device copies, offline reading and writing | Offline recipes R10 to R18, offline use R4 to R12 |
 | [Pins and views](features/pins-and-views.md), [sorting](features/sorting.md), [added](features/added-recipes.md) | Sort orders, pins, views; Add to my recipes | Sorting and pins R1 to R12 |
 | [Languages](features/languages.md) | Dutch and English text and formats, how each part picks one | R2, R3, R7, and the settings page's R4 to R7 |

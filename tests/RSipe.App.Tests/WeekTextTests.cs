@@ -6,7 +6,7 @@ using RSipe.Client.Resources;
 
 namespace RSipe.App.Tests;
 
-/// <summary>The name of a day button in the meal form.</summary>
+/// <summary>The name of a day button in the meal form and the Cooked sheet.</summary>
 public sealed class WeekTextTests
 {
     private static readonly DateOnly Today = new(2026, 12, 15);
@@ -15,8 +15,9 @@ public sealed class WeekTextTests
     [InlineData(0, ", Today")]
     [InlineData(1, ", Tomorrow")]
     [InlineData(2, "")]
-    [InlineData(-1, "")]
-    public void DayChoice_StartsWithTheDate_AndSaysTodayAndTomorrow(int daysAfterToday, string suffix)
+    [InlineData(-1, ", Yesterday")]
+    [InlineData(-2, "")]
+    public void DayChoice_StartsWithTheDate_AndNamesTheDaysAroundToday(int daysAfterToday, string suffix)
     {
         var day = Today.AddDays(daysAfterToday);
 

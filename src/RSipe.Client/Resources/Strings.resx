@@ -445,7 +445,7 @@
     <value>Your pins, the recipes you added to your own recipes, and the record of which recipes you opened are deleted. The recipes themselves stay.</value>
   </data>
   <data name="DeleteFactNotes" xml:space="preserve">
-    <value>Your notes on recipes and your ratings are deleted.</value>
+    <value>Your notes on recipes, your ratings and the record of what you ate are deleted.</value>
   </data>
   <data name="DeleteFactTranslations" xml:space="preserve">
     <value>Translations you improved stay, without your name.</value>

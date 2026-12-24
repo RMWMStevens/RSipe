@@ -1,6 +1,6 @@
 namespace RSipe.Lib.Food;
 
-/// <summary>How many of the people eating don't like a recipe: what the "Suggested" order sorts on first.</summary>
+/// <summary>How many of the people eating don't like a recipe: a key of the "Suggested" order, after what was eaten in the last 4 weeks.</summary>
 public static class DislikeCount
 {
     /// <summary>

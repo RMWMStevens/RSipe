@@ -1,0 +1,93 @@
+using Microsoft.EntityFrameworkCore;
+using RSipe.App.Groups;
+using RSipe.DAL;
+using RSipe.DAL.Entities;
+using RSipe.Lib.Groups;
+using RSipe.Lib.Recipes;
+
+namespace RSipe.App.Recipes;
+
+/// <summary>
+/// The cooked marks of recipes (docs/features/cooked-meals.md): who ate a recipe on which day, one row per person,
+/// recipe and day. A member marks themselves and the people who share an accepted group with them, and only while
+/// those people's "Remember what I ate" switch is on. The rows serve the week plan's tick and the "Suggested" order
+/// only; no read here gives them to a page. See <see cref="CookedAudience"/> for who counts as eating.
+/// </summary>
+public sealed class CookedOrchestrator(RSipeDbContext database, TimeProvider clock)
+{
+    /// <summary>
+    /// The people the caller can mark on the recipe, for the Cooked sheet: the caller and the people of the
+    /// <c>eating</c> pick, each with their "Remember what I ate" switch. Null for a recipe the caller may not see or
+    /// a pick the caller may not make.
+    /// </summary>
+    public async Task<CookedPerson[]?> PeopleAsync(int id, int me, EatingPick? pick, CancellationToken cancellationToken)
+    {
+        if (!await RecipeVisibility.Visible(database.Recipes, me).AnyAsync(recipe => recipe.Id == id, cancellationToken))
+            return null;
+        return await CookedAudience.ReadPeopleAsync(database, me, pick, cancellationToken);
+    }
+
+    /// <summary>
+    /// Marks the recipe as cooked for the people of <paramref name="save"/>, on its day. A row that is already there
+    /// stays and is not counted as added. Ok gives the ids of the rows this save added, so Undo removes exactly those.
+    /// NotFound for a recipe the caller may not see, a person who is not the caller or an accepted groupmate, or a
+    /// person whose switch is off: an unknown id, and nothing is saved. Invalid for a day outside the
+    /// window of <see cref="CookedRules"/>, nobody ticked, or a body without its people.
+    /// </summary>
+    public async Task<(RecipeOutcome Outcome, CookedSaved? Saved)> SaveAsync(int id, CookedSave save, int me, CancellationToken cancellationToken)
+    {
+        var today = DateOnly.FromDateTime(clock.GetUtcNow().UtcDateTime);
+        // A body without its people gives null here: the JSON reader does not enforce the non-nullable parameter,
+        // as FoodRulesRules.Check says for its own lists.
+        if (save.People is null)
+            return (RecipeOutcome.Invalid, null);
+        var people = save.People.Distinct().ToArray();
+        if (people.Length == 0 || !CookedRules.Allows(save.Day, today))
+            return (RecipeOutcome.Invalid, null);
+
+        // BEGIN IMMEDIATE, as the ratings save: of two saves the second waits and finds the first one's rows, and a
+        // save that runs while the "Remember what I ate" switch goes off either stores before the delete or sees the
+        // switch off and refuses.
+        await using var transaction = await database.Database.BeginTransactionAsync(cancellationToken);
+        if (!await RecipeVisibility.Visible(database.Recipes, me).AnyAsync(recipe => recipe.Id == id, cancellationToken))
+            return (RecipeOutcome.NotFound, null);
+
+        var groupmates = (await GroupmateIds.Of(database, me).ToListAsync(cancellationToken)).ToHashSet();
+        var found = await database.Users.AsNoTracking()
+            .Where(user => people.Contains(user.Id))
+            .Select(user => new { user.Id, user.RememberWhatIAte })
+            .ToListAsync(cancellationToken);
+        if (found.Count != people.Length
+            || found.Any(person => !person.RememberWhatIAte || person.Id != me && !groupmates.Contains(person.Id)))
+        {
+            return (RecipeOutcome.NotFound, null);
+        }
+
+        var existing = (await database.CookedMeals.AsNoTracking()
+                .Where(row => row.RecipeId == id && row.Day == save.Day && people.Contains(row.UserId))
+                .Select(row => row.UserId)
+                .ToListAsync(cancellationToken))
+            .ToHashSet();
+        var rows = people.Where(person => !existing.Contains(person))
+            .Select(person => new CookedMeal { RecipeId = id, UserId = person, Day = save.Day })
+            .ToArray();
+        database.CookedMeals.AddRange(rows);
+        await database.SaveChangesAsync(cancellationToken);
+        await transaction.CommitAsync(cancellationToken);
+        return (RecipeOutcome.Ok, new CookedSaved([.. rows.Select(row => row.Id)]));
+    }
+
+    /// <summary>
+    /// Removes the rows of an earlier save, for Undo. Only rows of the recipe that belong to the caller or to an
+    /// accepted groupmate go: anyone in the group may undo, as any member may change a group's planned meal. Rows already
+    /// gone, or of someone else, change nothing, and the answer is the same.
+    /// </summary>
+    public async Task UndoAsync(int id, int me, IReadOnlyList<int> rows, CancellationToken cancellationToken)
+    {
+        var groupmates = (await GroupmateIds.Of(database, me).ToListAsync(cancellationToken)).ToHashSet();
+        groupmates.Add(me);
+        await database.CookedMeals
+            .Where(row => rows.Contains(row.Id) && row.RecipeId == id && groupmates.Contains(row.UserId))
+            .ExecuteDeleteAsync(cancellationToken);
+    }
+}

@@ -6,6 +6,7 @@ using RSipe.Lib.Groups;
 using RSipe.Lib.Health;
 using RSipe.Lib.Import;
 using RSipe.Lib.Ingredients;
+using RSipe.Lib.Offers;
 using RSipe.Lib.Photos;
 using RSipe.Lib.Products;
 using RSipe.Lib.Push;
@@ -40,6 +41,9 @@ namespace RSipe.Lib;
 [JsonSerializable(typeof(PersonalNoteSave), GenerationMode = JsonSourceGenerationMode.Default)]
 [JsonSerializable(typeof(RecipeRatingsView))]
 [JsonSerializable(typeof(RecipeRatingSave), GenerationMode = JsonSourceGenerationMode.Default)]
+[JsonSerializable(typeof(CookedPerson[]))]
+[JsonSerializable(typeof(CookedSave), GenerationMode = JsonSourceGenerationMode.Default)]
+[JsonSerializable(typeof(CookedSaved))]
 [JsonSerializable(typeof(TranslationCorrectionPage))]
 [JsonSerializable(typeof(TranslationCorrectionSave), GenerationMode = JsonSourceGenerationMode.Default)]
 [JsonSerializable(typeof(IngredientName[]))]
@@ -99,4 +103,8 @@ namespace RSipe.Lib;
 [JsonSerializable(typeof(RecipeRevisionList))]
 [JsonSerializable(typeof(RecipeRevisionDetails))]
 [JsonSerializable(typeof(RecipeRestore))]
+[JsonSerializable(typeof(OffersPageResponse))]
+[JsonSerializable(typeof(StorePick), GenerationMode = JsonSourceGenerationMode.Default)]
+[JsonSerializable(typeof(RecipeOffersResponse))]
+[JsonSerializable(typeof(WeekOfferLineResponse))]
 public sealed partial class RSipeJsonContext : JsonSerializerContext;

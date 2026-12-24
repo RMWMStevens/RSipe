@@ -85,7 +85,7 @@ The document scrolls, so a pull down from the top of a page makes Chrome on Andr
 
 | Page | Pull-to-refresh | Why |
 |---|---|---|
-| Start screen, Find, recipe page, shopping list, week page | kept | read pages: a pull shows the newest data |
+| Start screen, Find, offers page, recipe page, shopping list, week page | kept | read pages: a pull shows the newest data |
 | Account, Settings, About, Delete account, Start times, Not found | kept | nothing unsaved; picks save at once |
 | Scan a product, a scanned box | blocked | a typed barcode; a typed cooking time ([record 10 of App updates](../decisions/20261214-app-updates.md#10-does-the-page-of-a-scanned-box-block-the-pull-and-the-automatic-update)) |
 | People | blocked | the invite form is lost |
@@ -100,6 +100,7 @@ The document scrolls, so a pull down from the top of a page makes Chrome on Andr
 | Recipe page and week page, while a meal form is open | blocked | the typed days, people and servings are in memory |
 | Recipe page, while the [note](personal-notes.md) form is open | blocked | the typed text is in memory |
 | Recipe page, while the [rating](ratings.md) sheet is open | blocked | the picked stars are in memory |
+| Recipe page and week page, while the [Cooked](cooked-meals.md) sheet is open | blocked | the ticked people and the day are in memory |
 | Any page while the sign-in form shows | blocked | the code step is lost, and a new code costs one of the app's 10 mails a day |
 
 One rule in `css/step-timers-and-cooking-mode.css`, `html:has(.cook, .sign-in-form, .no-pull-refresh) { overscroll-behavior-y: contain; }`, with the class `no-pull-refresh` on the `.page-top` of every other blocked page and on the meal form (`WeekMealForm`) while it is open in its [sheet](sheets.md). `contain` stops the refresh and keeps the overscroll glow. A new page keeps the browser's pull until it gets the class. The same classes keep an automatic app update from reloading the page: a page with a form in memory needs the class for both. Chrome on Android takes the value from `html` (checked on a Zenfone 9 with a real pull, 2026-12-14).

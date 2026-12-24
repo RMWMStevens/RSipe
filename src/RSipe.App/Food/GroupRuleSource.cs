@@ -12,7 +12,8 @@ internal sealed record GroupPersonIds(int UserId, string Name, DietLevel? Diet, 
 
 /// <summary>
 /// What the others eating add to the checks of a member, by ingredient id: a group's own extra rules, the rules of each
-/// person who shares their rules, and the names of those who do not count. See <see cref="GroupRuleSource"/>.
+/// person who shares their rules, and the names of those who do not count. <see cref="AcceptedIds"/> are the accepted
+/// people, whether or not they share their rules: who counts as eating. See <see cref="GroupRuleSource"/>.
 /// A pick of people is not a group: its <paramref name="GroupId"/> is 0, its name is empty and it has no extra rules.
 /// </summary>
 internal sealed record GroupRuleIds(
@@ -22,6 +23,7 @@ internal sealed record GroupRuleIds(
     Allergens ExtraAllergens,
     int[] ExtraIngredients,
     GroupPersonIds[] People,
+    int[] AcceptedIds,
     string[] NotSharing,
     string[] Invited)
 {
@@ -118,6 +120,7 @@ internal static class GroupRuleSource
             FoodRules.UnionOf(extraRules.Where(rule => rule.Kind == FoodRuleKind.AvoidAllergen).Select(rule => rule.Allergen)),
             [.. extraRules.Where(rule => rule.Kind == FoodRuleKind.AvoidIngredient).Select(rule => rule.IngredientId!.Value)],
             people,
+            [.. others.Where(person => person.Accepted).Select(person => person.Id)],
             notSharing,
             invited);
     }
@@ -138,7 +141,7 @@ internal static class GroupRuleSource
             return null;
 
         var (people, notSharing, invited) = await RulesOfAsync(database, others, cancellationToken);
-        return new GroupRuleIds(0, "", null, Allergens.None, [], people, notSharing, invited);
+        return new GroupRuleIds(0, "", null, Allergens.None, [], people, [.. others.Select(person => person.Id)], notSharing, invited);
     }
 
     // The rules and dislikes of the accepted people who share, and the names of the others.

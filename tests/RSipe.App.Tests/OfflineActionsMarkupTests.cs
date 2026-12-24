@@ -27,6 +27,7 @@ public sealed class OfflineActionsMarkupTests
     [InlineData("Pages/ImportJobPage.razor")]
     [InlineData("Scanning/ProductPage.razor")]
     [InlineData("Pages/TranslationPage.razor")]
+    [InlineData("Pages/OffersPage.razor")]
     public void ServerPage_IsInTheGate_AndLoadsAgain(string file)
     {
         var page = Read(file);
@@ -145,6 +146,8 @@ public sealed class OfflineActionsMarkupTests
     [InlineData("Components/ReplacedNotice.razor", "CloseAsync")]
     [InlineData("Components/RecipeRatingSection.razor", "SaveAsync")]
     [InlineData("Components/RecipeRatingSection.razor", "RemoveAsync")]
+    [InlineData("Components/CookedButton.razor", "OpenAsync")]
+    [InlineData("Components/CookedButton.razor", "SaveAsync")]
     public void ServerAction_IsOffWithTheReason(string file, string handler)
     {
         var page = Read(file);

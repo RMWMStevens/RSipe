@@ -38,6 +38,12 @@ public static class RecipePaths
     /// <summary>The caller's rating of the recipe: save it (PUT) or delete it (DELETE). Both answer the ratings the caller reads.</summary>
     public static string Rating(int id) => $"{Recipes}/{id}/rating";
 
+    /// <summary>
+    /// The cooked marks of the recipe: the people the caller can mark (GET, with the <c>eating</c> pick), a save (PUT)
+    /// or an undo of a save's rows (DELETE, with the row ids as <c>rows</c>).
+    /// </summary>
+    public static string Cooked(int id) => $"{Recipes}/{id}/cooked";
+
     /// <summary>The recipe's history: its older versions, for the author.</summary>
     public static string History(int id) => $"{Recipes}/{id}/history";
 

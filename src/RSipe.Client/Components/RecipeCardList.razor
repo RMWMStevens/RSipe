@@ -1,14 +1,17 @@
+@using RSipe.Lib.Globalization
+@using RSipe.Lib.Offers
 @using RSipe.Lib.Photos
 @inject IStringLocalizer<Strings> Text
 @inject IStringLocalizer<FoodStrings> Food
+@inject IStringLocalizer<OffersStrings> OffersTexts
 
-@* The recipe cards of the start screen and the Find page. *@
+@* The recipe cards of the start screen, the Find page and the offers page. *@
 
 <ul class="recipe-list">
     @foreach (var recipe in Started ? Recipes : Recipes.Take(FirstRender))
     {
         <li @key="recipe.Id">
-            <a class="recipe-card" href="@($"recipes/{recipe.Id}{RecipeText.WithFromFind("", FromFind)}")">
+            <a class="recipe-card" href="@($"recipes/{recipe.Id}{RecipeText.WithFrom("", From)}")">
                 @if (recipe.PhotoName is { } photo)
                 {
                     <img class="recipe-card-photo" src="@PhotoPaths.Image(recipe.Id, photo, small: true)" width="80" height="80" alt="" loading="lazy" decoding="async" />
@@ -47,6 +50,14 @@
                             @ClockIcon
                         }
                         @meta
+                    </span>
+                }
+                @if (SumOf(recipe.Id) is { } sum)
+                {
+                    @* The offers page's own line: the start screen and Find never pass sums, so they show no price. *@
+                    <span class="offer-line">
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 4h8l8.5 8.5-8 8L4 12z" /><path d="M8.5 8.5h.01" /></svg>
+                        <span>@OffersTexts["OfferLine", sum.Count, AppCultures.Money(sum.EurosOff)]</span>
                     </span>
                 }
                 @if (recipe.BreaksRules)
@@ -90,7 +101,13 @@
     [Parameter]
     public int FirstRender { get; set; }
 
-    /// <summary>True on the Find page: a recipe opened from a card goes Back to Find, not to the start screen.</summary>
+    /// <summary>"find" or "offers" on the page the cards are on: a recipe opened from a card goes Back there, and from the offers page shows its offer block.</summary>
     [Parameter]
-    public bool FromFind { get; set; }
+    public string? From { get; set; }
+
+    /// <summary>The offers of the cards, from the offers page: how many ingredients are on offer and the euros off. Null on the other pages.</summary>
+    [Parameter]
+    public IReadOnlyList<RecipeOfferSum>? OfferSums { get; set; }
+
+    private RecipeOfferSum? SumOf(int id) => OfferSums?.FirstOrDefault(sum => sum.RecipeId == id);
 }

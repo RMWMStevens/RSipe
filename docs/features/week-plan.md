@@ -11,12 +11,13 @@ On a wide window the seven day cards stand in a grid ([Wide layout](wide-layout.
 - **Add to week plan** is a row of the recipe page's [plus menu](recipe-page.md#the-plus-menu), under "Add to shopping list" (not on a draft). It opens the meal form in a [sheet](sheets.md), with the focus, with a mouse or keyboard, on the picked day. The form has the cooking day (a button for each of 14 days from today, today picked; "Another day" shows a date field, also shown for a day outside them), the days it covers (1 to 7), the people (the group's accepted members, 1 for "Only me"; 1 to 50) and, with more than one plan, the plan (the default group is picked). A recipe counted in people gets servings = people × days, one in pieces or tins has the servings stepper of the shopping list. A [short message](short-messages.md) says what was added, with "Open". **Once a day:** the same recipe on the same start day of the same plan is added once: a second add gets 409 ([calls](#pages-and-calls)) and the form says "Already planned for Thu 17 Dec.". The check reads, then adds: two adds at the same moment (two tabs, or two members of a group) can both go through ([record 12](../decisions/20261215-week-plan.md#12-what-does-a-repeat-add-of-a-recipe-mean-for-the-week-plan)).
 - **The calendar button** in the top bar, left of the shopping list button, opens `/app/week`; with the [bottom bar](main-navigation.md) it is the Week tab. It shows for a signed-in member only and reads nothing before the first render (the label is in `Strings`, which the first render loads).
 - **The week page** opens on the plan its `plan` query names (a group id, or `me`; the button in the message after an add sets it), else on the default group, or "Only me" when there is none. It reads the device's day each time it loads days, so a page left open past midnight moves on. It shows 7 days from today as a card each, and the arrow buttons "Earlier" and "Later" move by 7 days; while the days load they keep the focus, look dimmed (`aria-disabled`), and a second press does nothing. When the days can't be read again after a meal changed or went, "Try again" takes the place of the days, as for the first load.
-- **A day card** has the day ("Today" and "Tomorrow" in words), "Shopping day" with a bag on a shopping day, and "+". Under them are the meals cooked that day and the meals eaten from earlier ones, each with the recipe's small photo or a pot. A cooked meal shows the people or servings, the days, and a pencil button; the others say "Leftovers, cooked Mon" or "From the freezer, cooked Mon". An empty day is the head alone. A tap anywhere on a row opens the recipe: the link on the name covers the row, and the pencil stays on top. A meal whose recipe is a draft again, or gone, says "This recipe is not available" and can still be moved or removed.
+- **A day card** has the day ("Today" and "Tomorrow" in words), "Shopping day" with a bag on a shopping day, and "+". Under them are the meals cooked that day and the meals eaten from earlier ones, each with the recipe's small photo or a pot. A cooked meal shows the people or servings, the days, and a pencil button; the others say "Leftovers, cooked Mon" or "From the freezer, cooked Mon". An empty day is the head alone. A tap anywhere on a row opens the recipe: the link on the name covers the row, and the pencil stays on top. A meal whose recipe is a draft again, or gone, says "This recipe is not available" and can still be moved or removed. When someone of the plan has the recipe marked as cooked on its cooking day, the row shows a tick and "Cooked"; on a cooking day of the last 7 days the row also has the "Cooked" button that opens the marking sheet ([Cooked meals](cooked-meals.md)).
 - **The plan's name** in the title row opens a sheet with the plan (when the member has a group) and the shopping days, a toggle per weekday, Monday first, off (`aria-disabled`) until the plan's days are read. The button hides while the app is offline. See [Shopping days and trips](#shopping-days-and-trips).
 - **"+" on a day** opens a sheet with the member's recipes of the start screen, drafts left out, and a search by name. A pick opens the meal form with that day and the plan filled in. After Save the page shows the plan and week of the meal, a short message says what was added, and the focus goes to the "+" of its day.
 - **The pencil** opens the meal form in a sheet: the day, the days, the people or the servings, a tick per ingredient "Take from the freezer", and "Remove meal". A screen reader hears the form's name ("Add to week plan" or "Edit {recipe}"), and an edit form's field ids carry the meal's. After a move, the focus goes to the meal's pencil on its new day. A hidden status region says what was saved.
 - **Remove meal** removes at once, with [Undo](short-messages.md#undo): the same day, days, people, servings and freezer ticks.
 - **For tomorrow** stands above the days when the plan shown has something to thaw tomorrow. It shows only on the week that holds today (not after "Earlier" or "Later").
+- **The offer line** stands above the days, on the week that holds today only, when a planned recipe has a main ingredient on offer in the member's stores: the best day to shop, or a warning that the offers end before the first shopping day. It has the credit link, no price and no product. See [Offers](offers.md#the-week-plans-line-r19-r20).
 - **Add these days to the shopping list** puts each recipe cooked on the days shown on the list at its servings. A recipe cooked twice gets the sum (at most 1,000). A recipe already on the list takes these servings and keeps its variation and swaps state. A new one is added as the recipe opens: a variation that fits the member's food rules if there is one (the author's first, else a contributed one), with the swaps on ([record 11](../decisions/20261210-shopping-list.md#11-what-does-the-list-use-for-a-recipe-added-from-the-week-plan-which-has-no-variation)). A full list (20 recipes) names the recipes it had no room for. With shopping days set, the button first asks which days (below). With no meal cooked on the days it can add, there is no button.
 
 ## Shopping days and trips
@@ -56,6 +57,7 @@ sequenceDiagram
     participant Page as Week page
     participant Groups as /api/v1/groups
     participant Week as /api/v1/week
+    participant Offers as /api/v1/offers
     participant Recipes as /api/v1/recipes
     Page->>Groups: the member's groups and default group
     par at the same time
@@ -64,9 +66,13 @@ sequenceDiagram
     and
         Page->>Week: GET shopping-days, groupId
         Week-->>Page: the plan's shopping days
+    and
+        Page->>Offers: GET week, groupId (the week that holds today)
+        Offers-->>Page: the day the plan's offers end
     end
     Page->>Recipes: each recipe of the days shown
     Page->>Page: WeekDays, WeekThaw, WeekShopping
+    Page->>Page: the offer line when the offers answer arrives
 ```
 
 The page reads after its first render (`docs/fast-start.md`, rules 4 and 5). "Today" comes from the device through `rsipe.today()` in `js/app.js`: the client has [no time zone data](languages.md#days-without-time-zone-data).
@@ -97,11 +103,11 @@ Limits (`WeekRules`): 1 to 7 days, 1 to 50 people, servings from 0.5 to 1,000, a
 | `PlannedMealFrozen` | `MealId`, `IngredientId`: the ingredients ticked "from the freezer", unique per meal |
 | `Groups.ShoppingDays`, `Users.ShoppingDays` | The weekdays as bits (`ShoppingDays`: Monday 1 to Sunday 64), 0 for none |
 
-The migration `AddWeekMeals` only adds the two tables, and `AddShoppingDays` only the two columns with a default of 0, so the release before each still runs ([migrations](../migrations.md)). The daily `WeekMealSweepService` (a `DailySweepService`, like the [photo sweep](photos-server.md#storage-and-the-sweep); first run 5 minutes after the start) deletes the meals whose last day is more than 12 months back.
+The migration `AddWeekMeals` only adds the two tables, and `AddShoppingDays` only the two columns with a default of 0, so the release before each still runs ([migrations](../migrations.md)). The daily `WeekMealSweepService` (a `DailySweepService`, like the [photo sweep](photos-server.md#storage-and-the-sweep); first run 5 minutes after the start) deletes the meals whose last day is more than 12 months back. The tick and the Cooked button come from the cooked rows, which are their own table with their own sweep: see [Cooked meals](cooked-meals.md).
 
 ## Words and access
 
-All text is in Dutch and English (`WeekStrings.resx`, `WeekStrings.nl.resx`; the label of the top bar button is `WeekTitle` in `Strings`). Controls follow the shared palette variables, 44 px targets and visible focus; status lines are `role="status"` regions that are in the page before their text.
+All text is in Dutch and English (`WeekStrings.resx`, `WeekStrings.nl.resx`; the label of the top bar button is `WeekTitle` in `Strings`, and the offer line's words are in `OffersStrings`). Controls follow the shared palette variables, 44 px targets and visible focus; status lines are `role="status"` regions that are in the page before their text.
 
 ## Files
 
@@ -109,5 +115,5 @@ All text is in Dutch and English (`WeekStrings.resx`, `WeekStrings.nl.resx`; the
 - `src/RSipe.DAL/Entities/PlannedMeal.cs`, `src/RSipe.DAL/Entities/PlannedMealFrozen.cs`, `src/RSipe.DAL/Entities/Group.cs`, `src/RSipe.DAL/Entities/User.cs`, `src/RSipe.DAL/RSipeDbContext.cs`, `src/RSipe.DAL/Migrations/20261215223412_AddWeekMeals.cs`, `src/RSipe.DAL/Migrations/20261216052648_AddShoppingDays.cs`
 - `src/RSipe.App/Week/` (`WeekEndpoints`, `WeekOrchestrator`, `WeekOutcome`, `WeekMealSweepService`), `src/RSipe.App/Hosting/DailySweepService.cs`, `src/RSipe.App/Login/AccountOrchestrator.cs` (leaving)
 - `src/RSipe.Client/Pages/WeekPage.razor`, `src/RSipe.Client/Components/WeekMealRow.razor`, `src/RSipe.Client/Components/WeekDayCard.razor`, `src/RSipe.Client/Components/WeekAddSheet.razor`, `src/RSipe.Client/Components/DayPhoto.razor`, `src/RSipe.Client/Components/WeekMealForm.razor`, `src/RSipe.Client/Components/RecipeWeekAdd.razor`, `src/RSipe.Client/Components/WeekText.cs`, `src/RSipe.Client/Components/ShoppingDaysPick.razor`, `src/RSipe.Client/Components/WeekShopButton.razor`, `src/RSipe.Client/Layout/WeekButton.razor`
-- `src/RSipe.Client/Services/ShoppingDaysChoice.cs`, `src/RSipe.Client/Services/WeekApi.cs`, `src/RSipe.Client/Services/WeekPlan.cs`, `src/RSipe.Client/Services/BrowserToday.cs`, `src/RSipe.Client/wwwroot/js/app.js` (`today`)
+- `src/RSipe.Client/Services/ShoppingDaysChoice.cs`, `src/RSipe.Client/Services/ToggleChoice.cs` (its save loop), `src/RSipe.Client/Services/WeekApi.cs`, `src/RSipe.Client/Services/WeekPlan.cs`, `src/RSipe.Client/Services/OffersApi.cs` (the week line), `src/RSipe.Client/Services/BrowserToday.cs`, `src/RSipe.Client/wwwroot/js/app.js` (`today`)
 - `src/RSipe.Client/Resources/WeekStrings.resx`, `src/RSipe.Client/Resources/WeekStrings.nl.resx`, `src/RSipe.Client/wwwroot/css/account-shopping-and-groups.css`

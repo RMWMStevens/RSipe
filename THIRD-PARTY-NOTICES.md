@@ -3906,6 +3906,7 @@ obstacle to adoption, that text has been removed.
 - **Products, labels and box photos:** © [Open Food Facts](https://world.openfoodfacts.org) contributors. The database is under the [Open Database License](https://opendatacommons.org/licenses/odbl/1-0/) (ODbL), the product photos under [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0/).
 - **How long food stays fresh:** U.S. Department of Agriculture, Food Safety and Inspection Service, [FoodKeeper data](https://catalog.data.gov/dataset/fsis-foodkeeper-data). Public domain, [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/).
 - **Allergens:** [Voedingscentrum](https://www.voedingscentrum.nl).
+- **Supermarket offers:** data from [PrijsProfeet](https://www.prijsprofeet.nl), used under its API terms: a credit link on every screen that shows the data, and no price older than 24 hours. The app keeps no offer data in this repository; the offers page links PrijsProfeet.
 - **Weights of cups:** U.S. Department of Agriculture, Agricultural Research Service, [FoodData Central](https://fdc.nal.usda.gov/) (SR Legacy and FNDDS). Public domain, [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/).
 - **Pack sizes:** shop products, mostly through [checkjebon](https://github.com/supermarkt/checkjebon):
 
@@ -4471,6 +4472,8 @@ special lists in order to help improve the overall quality of ESDB.
 ## 4. Pictures
 
 The screenshots on the landing page show four food photos from Wikimedia Commons: three under CC0 and one in the public domain.
+
+The supermarket logos on the offers page come from Wikimedia Commons, one file per chain. The server fetches each once and keeps it only when its SHA-256 matches the hash in the code. The logos are trademarks of the stores; RSipe has no ties with them, and the offers page says so.
 
 ## 5. Packages on the server
 

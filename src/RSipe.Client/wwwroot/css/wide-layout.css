@@ -1,11 +1,12 @@
 /*
  * The wide layout: a window at least 840px wide and 480px tall (a tablet, a foldable unfolded, a browser on a
  * PC). Below that the phone layout stays as it is, so a phone turned sideways (under 480px tall) keeps it. The
- * rules follow the window live. The recipe page, cooking mode, Home, Find and the admin pages (Ingredients, Swaps,
- * People) change, and so do the account, groups, one group, food rules, settings, week and shopping pages; every
- * other page keeps its 40rem column. Those seven carry a `wide-page` class on their .page-top while a member is
- * signed in, so their width is there from the first render (loading, a failed load, offline and an empty page keep
- * it); a signed-out visitor has no mark and keeps the 40rem column. `screen` keeps paper as it is (css/print.css).
+ * rules follow the window live. The recipe page, cooking mode, Home, Find, the offers page and the admin pages
+ * (Ingredients, Swaps, People) change, and so do the account, groups, one group, food rules, settings, week and
+ * shopping pages; every other page keeps its 40rem column. Those seven carry a `wide-page` class on their .page-top
+ * while a member is signed in, so their width is there from the first render (loading, a failed load, offline and an
+ * empty page keep it); a signed-out visitor has no mark and keeps the 40rem column. `screen` keeps paper as it is
+ * (css/print.css).
  * The query is also in js/app.js (wideWindow): for the Ingredients page, whose form moves out of its row, and for the
  * bottom bar, which a wide window never has.
  * Docs: docs/features/wide-layout.md.
@@ -41,7 +42,7 @@
         max-width: 72rem;
     }
 
-    /* Recipe page: the head across the top, then one row of the tiles, the Variation picker and Start, then the left
+    /* Recipe page: the head across the top, then one row of the tiles, the Variation picker, Start and Cooked, then the left
        column (a third) beside the steps (two thirds). */
     .recipe-description {
         max-width: 48rem;
@@ -58,7 +59,7 @@
         max-width: none;
     }
 
-    /* One row of the tiles, the Variation picker and Start; under it the left column beside the steps. A recipe with no
+    /* One row of the tiles, the Variation picker, Start and Cooked; under it the left column beside the steps. A recipe with no
        steps keeps one column, as on a phone, so the grid applies only with steps. The loading page (RecipeLoading.razor,
        Loading.razor) has the same wrappers, so the grid places its shapes too; its .loading wrappers are flat here. */
     .recipe-body:has(.print-steps) {
@@ -80,8 +81,8 @@
         grid-area: facts;
     }
 
-    /* The Variation picker at the left, Start (about 12rem) at the right end, the "shown as" line under them. The order
-       puts Start on the picker's row although the status line sits between them in the page. */
+    /* The Variation picker at the left, Start and Cooked (about 12rem for Start) at the right end, the "shown as" line
+       under them. The order puts the buttons on the picker's row although the status line sits between them in the page. */
     .recipe-body:has(.print-steps) .recipe-actions {
         grid-area: actions;
         display: flex;
@@ -94,14 +95,17 @@
         order: 1;
     }
 
-    .recipe-actions > .cook-start {
+    .recipe-actions > .cook-actions {
         order: 2;
-        width: 12rem;
         margin: 1.6rem 0 0 auto;
     }
 
-    .recipe-actions:not(:has(> .variation-picker)) > .cook-start {
+    .recipe-actions:not(:has(> .variation-picker)) > .cook-actions {
         margin-top: 0;
+    }
+
+    .cook-actions > .cook-start {
+        flex: 0 1 12rem;
     }
 
     .recipe-actions > [role="status"] {
@@ -149,7 +153,7 @@
         max-height: calc(100dvh - 5rem - var(--timer-bar-max) - var(--error-bar, 0px));
     }
 
-    /* Home and Find: the cards in a grid of at least 18rem a card; the button under it stays a button, not a bar. */
+    /* Home, Find and the offers page: the cards in a grid of at least 18rem a card; the button under it stays a button, not a bar. */
     .recipes .recipe-list {
         display: grid;
         grid-template-columns: repeat(auto-fill, minmax(18rem, 1fr));

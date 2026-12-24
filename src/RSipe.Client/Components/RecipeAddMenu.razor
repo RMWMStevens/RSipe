@@ -87,9 +87,9 @@
     [Parameter]
     public int Id { get; set; }
 
-    /// <summary>True when the recipe page was opened from the Find page: the variation editor's address carries it, so Back there still goes to Find.</summary>
+    /// <summary>"find" or "offers" when the recipe page was opened from that page: the variation editor's address carries it, so Back there still goes there.</summary>
     [Parameter]
-    public bool FromFind { get; set; }
+    public string? From { get; set; }
 
     /// <summary>True while the recipe is in the member's own recipes: the row says "Remove from my recipes" and shows a filled bookmark.</summary>
     [Parameter]
@@ -145,7 +145,7 @@
     // would go Back while the page navigates.
     private Task CopyAsync() => CopyAsks ? PickAsync(OnCopy) : OnCopy.InvokeAsync();
 
-    private string VariationAddress => $"recipes/{Id}/variations/new{RecipeText.WithFromFind("", FromFind)}";
+    private string VariationAddress => $"recipes/{Id}/variations/new{RecipeText.WithFrom("", From)}";
 
     // Opens the variation editor. The menu's history entry is replaced, not kept under the new page.
     private void GoVariation() => Navigation.NavigateTo(VariationAddress, new NavigationOptions { ReplaceHistoryEntry = true });

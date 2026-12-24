@@ -1,6 +1,6 @@
 # Recipe page
 
-A recipe opens at `/app/recipes/{id}`: its tiles, ingredients and steps, scaled to the servings picked on the page, with a top row that holds Back and the round "+", Edit and More buttons. The start screen that lists the recipes is on [Recipes](recipes.md). On a window of 840 x 480 px or more the page is up to 72rem wide, with one row of the tiles, the Variation picker and Start, and then the pills, nutrition and ingredients in a column beside the steps ([Wide layout](wide-layout.md)); the rest of this page describes the phone layout, which is also the reading and Tab order: tiles, Variation, Start, pills, nutrition, ingredients, steps.
+A recipe opens at `/app/recipes/{id}`: its tiles, ingredients and steps, scaled to the servings picked on the page, with a top row that holds Back and the round "+", Edit and More buttons. The start screen that lists the recipes is on [Recipes](recipes.md). On a window of 840 x 480 px or more the page is up to 72rem wide, with one row of the tiles, the Variation picker, Start and Cooked, and then the pills, nutrition and ingredients in a column beside the steps ([Wide layout](wide-layout.md)); the rest of this page describes the phone layout, which is also the reading and Tab order: tiles, Variation, Start, Cooked, pills, nutrition, ingredients, steps.
 
 ## What the page shows
 
@@ -13,7 +13,7 @@ block-beta
     badge["(globe) Satay Corner ↗"]:2 adapted["adapted by Test cook"]:2
     type["Type: Dinner"]:2 ready["Ready in: 40 min"]:2
     variation["Variation: (•) Original   ( ) Vegan"]:4
-    start["(play) Start"]:4
+    start["(play) Start   (check) Cooked"]:4
     labels["(steak) Not vegetarian ⌄   (wheat) Gluten ⌄   (bean) Soybeans"]:4
     nutrition["Nutrition per person · about 540 kcal ⌄"]:4
     serves["Serves"] minus["−"] amount["6"] plus2["+ people"]
@@ -28,7 +28,8 @@ block-beta
     step3["③ Cook the rice. (play) 12 min"]:4
 ```
 
-- **Back** says "Back" (accessible name "Back to Recipes") and goes to the start screen. A recipe opened from a card of the [Find page](find.md) has `?from=find` in its address, and its Back (accessible name "Back to Find recipes") goes to the Find page: see [Navigation](navigation.md#the-back-button).
+- **Back** says "Back" (accessible name "Back to Recipes") and goes to the start screen. A recipe opened from a card of the [Find page](find.md) has `?from=find` in its address, and its Back (accessible name "Back to Find recipes") goes to the Find page: see [Navigation](navigation.md#the-back-button). One opened from the [offers page](offers.md) has `?from=offers`, goes Back there, and shows the offer block below.
+- **The offer block** ("On offer", "Acties") shows only on a recipe opened from the offers page, above the ingredients: per main ingredient on offer the store and product name, the price, "normally €…", the deal ("2 for €3.50", "with Lidl Plus") and the last day, with the credit link and the note to check the price in the store. While the offers load it says so, on a failure it says they could not be loaded, and when the feature is off there is no block. It is not printed ([Printing](printing.md)). See [Offers](offers.md).
 - **Tiles:** the type and "Ready in", under the title. A recipe with a [season](seasons.md) also has a tile "Season" ("Seasons" with more than one), after "Ready in".
 - **Source:** a website or a product shows a badge with a generic icon (a globe or a box) and the site's name or the brand, and "adapted by" the author. With a link, the badge opens it in a new tab, with `rel="noopener noreferrer"`. RSipe stores no logo and fetches no favicon. An own recipe shows "By" the author.
 - **Based on:** a [copy](copy-a-recipe.md) shows "Based on {name} by {author}" under the source line, as a pill that opens the original. It is printed as text.
@@ -50,7 +51,8 @@ block-beta
 - **Share** is the first row of the More menu, for every member, on a published recipe only. It opens the panel that makes a read-only link to the recipe, see [Share links](share-links.md). It is not printed.
 - **Diet and allergens:** a row under Start with one diet icon and word (Vegan, Vegetarian, Pescatarian, Not vegetarian), one chip per allergen, and a line naming the ingredients whose labels are not known. It follows the picked variation, is the same for every reader and is printed. See [Diet and allergen icons](diet-and-allergen-icons.md).
 - **Food rules:** a member with food rules sees a collapsible warning block above the ingredients, a word and a strike-through on avoided lines and names in steps, and a quiet note on lines they don't like. The page opens a variation that fits the rules on its own. The block, the words and the strikes are not printed. See [Food rules](food-rules.md).
-- **Start:** a wide button under the tiles and the Variation picker (when the recipe has one), for a recipe with at least one step in the picked variation (on a wide screen it sits at the right end of the row with the tiles and the picker, about 12rem wide). It reads "Start" for every recipe, so it also fits a cake. It opens [Cooking mode](cooking-mode.md) at the servings picked on the page. It is not printed.
+- **Start:** a wide button under the tiles and the Variation picker (when the recipe has one), for a recipe with at least one step in the picked variation (on a wide screen it and Cooked sit at the right end of the row with the tiles and the picker, Start about 12rem wide). It reads "Start" for every recipe, so it also fits a cake. It opens [Cooking mode](cooking-mode.md) at the servings picked on the page. It is not printed.
+- **Cooked:** beside Start, also on a recipe without steps, and not on a recipe that is only on this device. It opens the sheet that marks the recipe as cooked: who ate, and on which day of the last 7. See [Cooked meals](cooked-meals.md). It is not printed.
 - **Scaling:** the stepper starts at the recipe's yield each time the page opens. A recipe in pieces counts [batches](scaling.md#batches). More in [Scaling](scaling.md#scaling).
 
 ## The admin's note
@@ -65,7 +67,7 @@ Under the description (after the translation notice) a member sees "The admin re
 - **Add to week plan** opens the meal form in a [sheet](sheets.md) ([Week plan](week-plan.md)). What it added shows as a [short message](short-messages.md). After the form closes, the focus goes back to the "+" button.
 - **Add a note** opens the form under the description: see [Personal notes](personal-notes.md). It needs a connection.
 - **Add to my recipes** (or "Remove from my recipes" while the recipe is added) puts the recipe of another member on the member's own recipes, or takes it off: see [Added recipes](added-recipes.md#in-the-app). The row changes at once. When the API took the tap, a [short message](short-messages.md) says "Added to your recipes." or "Removed from your recipes."; a failed call puts the row back and shows a warning line instead.
-- **Add a variation** (a published recipe of another member only) is a link to `recipes/{id}/variations/new`, keeping `?from=find`: see [Contributed variations](contributed-variations.md#the-app). Like the Make it links it replaces the menu's own history entry, so Back from the editor comes back to the recipe.
+- **Add a variation** (a published recipe of another member only) is a link to `recipes/{id}/variations/new`, keeping `?from=find` or `?from=offers`: see [Contributed variations](contributed-variations.md#the-app). Like the Make it links it replaces the menu's own history entry, so Back from the editor comes back to the recipe.
 - **Make my own version** (a published recipe of another member only) opens the editor with this recipe filled in, after a dialog about its variations when it has any: see [Copy a recipe](copy-a-recipe.md). It works without a connection.
 
 ## The More menu

@@ -1,6 +1,6 @@
 # Wide layout
 
-On a window of at least 840 px wide and 480 px tall (a tablet or PC) fourteen screens use the width; the sections below name them. Below that size nothing changes. The decisions are in [Wide layout](../decisions/20261218-wide-layout.md).
+On a window of at least 840 px wide and 480 px tall (a tablet or PC) fifteen screens use the width; the sections below name them. Below that size nothing changes. The decisions are in [Wide layout](../decisions/20261218-wide-layout.md).
 
 It is CSS in `css/wide-layout.css`, so it adds nothing to the start, and it follows the window live (resize, rotate) without a reload. Small pieces of markup carry it: a class on the recipe page's top row, wrappers around the recipe page's parts, a side column and two wrappers in cooking mode's step screen, and two wrappers on each admin page. One page also needs a script: the admin Ingredients page moves its form out of its row, so it asks the window size ([Admin pages](#admin-pages)).
 
@@ -15,25 +15,23 @@ flowchart TD
     Pages -->|"every other page"| Column["The 40rem (640 px) column"]
 ```
 
-The rules sit in `@media screen and (min-width: 840px) and (min-height: 480px)`. `screen` keeps paper as it is ([Printing](printing.md)): `print.css` gives the recipe page's wrappers `display: contents`, so the floats work as before. A window under 480 px tall keeps the phone layout.
+The rules sit in `@media screen and (min-width: 840px) and (min-height: 480px)`. `screen` keeps paper as it is ([Printing](printing.md)): `print.css` gives the recipe page's wrappers `display: contents`, so the floats work as before.
 
-The pages that change are marked in markup: `.app-main:has(> .recipe-top)` (the recipe page's top row, also while the recipe loads, so the page does not jump when it arrives), `.app-main:has(> .recipes)` (Home and Find; the sign-in form on Home has no `.recipes`, so it keeps its column), `.app-main:has(> .admin-columns)`, also inside the [offline gate](connection.md#server-only-pages) while it shows its content (an admin page; only the admin's view renders it, so a member or a signed-out visitor keeps the column), and `.app-main:has(> .page-top.wide-page)` (the seven pages of [The other pages](#the-other-pages)). They get `max-width: 72rem`. The [timers bar](step-timers.md) lines up with them. The top bar keeps its contents, but on a window wider than 74rem (1184 px without a classic scrollbar) its logo and buttons keep to the same 72rem, one width on every page, with the phone's offsets: the logo at the column's left edge, the last button 8 px past its right edge. The update, install and "Not connected" banners keep their text and buttons to that width too; their coloured background stays the full width.
-
+The pages that change are marked in markup: `.app-main:has(> .recipe-top)` (the recipe page's top row, also while the recipe loads, so the page does not jump when it arrives), `.app-main:has(> .recipes)` (Home, Find and the offers page; the sign-in form on Home has no `.recipes`, so it keeps its column), `.app-main:has(> .admin-columns)`, also inside the [offline gate](connection.md#server-only-pages) while it shows its content (an admin page; only the admin's view renders it, so a member or a signed-out visitor keeps the column), and `.app-main:has(> .page-top.wide-page)` (the seven pages of [The other pages](#the-other-pages)). They get `max-width: 72rem`. The [timers bar](step-timers.md) lines up with them. The top bar keeps its contents, but on a window wider than 74rem (1184 px without a classic scrollbar) its logo and buttons keep to the same 72rem, one width on every page, with the phone's offsets: the logo at the column's left edge, the last button 8 px past its right edge. The update, install and "Not connected" banners keep their text and buttons to that width too; their coloured background stays the full width.
 ## Recipe page
 
 ```mermaid
 block-beta
     columns 3
     head["Name, photo, description"]:3
-    facts["Tiles (a third)"]:1 actions["Variation picker, Start (12rem, at the right)"]:2
+    facts["Tiles (a third)"]:1 actions["Variation picker, Start (about 12rem) and Cooked, at the right"]:2
     side["Pills, nutrition, notices, ingredients (a third, stays in view)"]:1 steps["Steps (two thirds)"]:2
 ```
 
-- The head sits across the top. Under it one row holds the tiles (a third), the Variation picker and "Start" (about 12rem, at the right end); under that row the left column (the diet and allergen pills, the nutrition, the food rule notices, the ingredients) sits beside the steps. The description keeps 48rem, and the tiles fill their third, side by side.
-- `.recipe-body` is the grid (1fr and 2fr, a column gap of 2.5rem, areas "facts actions" and "side steps"). The page order is tiles, Variation, Start, pills, nutrition, notices, ingredients, steps at every size, so the reading and Tab order is the screen order; on a phone this moves Variation and Start above the pills and the nutrition, and nothing else changes. A recipe with no steps keeps one column (the grid applies only with steps), and a recipe with no variations shows no Variation block, so the row holds the tiles and Start.
-- `.recipe-actions` is a flex row on a wide screen: the picker at the left, Start at the right end, the "shown as" line under them (its `order` puts Start on the picker's row although the status line sits between them in the page). `.recipe-side` stretches to the row's height for the sticky ingredients.
-- The ingredients column is sticky (`top: 4rem`, below the row with Back): it stays in view while the steps scroll. When the list is taller than the window it is `100dvh - 5rem` high and scrolls inside; while the timers bar shows, it is 145 px shorter. It is also shorter by the [error bar](client-errors.md)'s height while that bar shows.
-- The loading shapes use the same wrappers (`RecipeLoading.razor`, `Loading.razor`), so the grid places them and the page does not jump when the recipe arrives; the tiles of the loading page sit in `.recipe-facts` there too.
+- The head sits across the top. Under it one row holds the tiles (a third), the Variation picker, "Start" (about 12rem) and "Cooked" (at the right end); under that row the left column (the diet and allergen pills, the nutrition, the food rule notices, the ingredients) sits beside the steps. The description keeps 48rem, and the tiles fill their third, side by side.
+- `.recipe-body` is the grid (1fr and 2fr, a column gap of 2.5rem, areas "facts actions" and "side steps"). The page order is tiles, Variation, Start, Cooked, pills, nutrition, notices, ingredients, steps at every size, so the reading and Tab order is the screen order; on a phone this moves Variation, Start and Cooked above the pills and the nutrition, and nothing else changes. A recipe with no steps keeps one column (the grid applies only with steps), and a recipe with no variations shows no Variation block, so the row holds only the rest.
+- `.recipe-actions` is a flex row on a wide screen: the picker at the left, Start and Cooked at the right end, the "shown as" line under them (its `order` puts Start on the picker's row although the status line sits between them in the page). `.recipe-side` stretches to the row's height for the sticky ingredients.
+- The ingredients column is sticky (`top: 4rem`, below the row with Back): it stays in view while the steps scroll. When the list is taller than the window it is `100dvh - 5rem` high and scrolls inside; while the timers bar shows, it is 145 px shorter. It is also shorter by the [error bar](client-errors.md)'s height while that bar shows.- The loading shapes use the same wrappers (`RecipeLoading.razor`, `Loading.razor`), so the grid places them and the page does not jump when the recipe arrives; the tiles of the loading page sit in `.recipe-facts` there too.
 
 ## Cooking mode
 
@@ -53,7 +51,7 @@ block-beta
 - Swipe, the buttons, the timers bar and Full screen work as before; the swipe listener is still on `.cook`. The swipe hint's arrows show for 4 s on a device with touch and can sit over the ingredients column.
 - The amount in cooking mode's ingredient lines keeps 0.5rem from the name also when its text is wider than the 4.5rem minimum.
 
-## Home and Find
+## Home, Find and offers
 
 The recipe cards are a grid of at least 18rem a card (`repeat(auto-fill, minmax(18rem, 1fr))`, 3 across at 1152 px) with a gap of 0.75rem. The Pinned row, buttons and top row are unchanged. "Find recipes" is a button of 24rem in the middle under the grid. The loading shapes keep their phone layout.
 

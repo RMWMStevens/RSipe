@@ -27,6 +27,7 @@ flowchart LR
 | Recipe page: "Add to week plan" | What was added | Open |
 | Recipe page: "Add to my recipes" | Added or removed | |
 | Recipe page: the [rating](ratings.md) sheet | "Your rating is saved." or "Your rating is removed." | Undo after a removal |
+| Recipe page, cooking mode and week page: "Cooked" | "Marked as cooked for 1 person." or "for {n} people." | Undo, when the save added rows |
 | Week page: add to the shopping list | How many recipes, and the days | Open |
 | Week page: "+" on a day | What was added | |
 | Week page: "Remove meal" | "{name} removed." | Undo (not when the recipe is not available) |
@@ -45,12 +46,14 @@ flowchart LR
 
 **Ratings.** Undo saves the removed stars again ([Ratings](ratings.md#what-the-user-sees)). When the call fails, the message says "Your rating was not put back." with "Try again".
 
+**Cooked.** Undo removes exactly the rows the save added (`DELETE /api/v1/recipes/{id}/cooked?rows=...`); rows already gone change nothing, and only rows of the recipe that belong to the caller or an accepted groupmate go ([Cooked meals](cooked-meals.md)). `CookedApi.Undone` makes an open week page read its days again. When the call fails, the message says "Undoing did not work." with "Try again".
+
 ## Files
 
-- `src/RSipe.Client/Components/RecipeRatingSection.razor`
+- `src/RSipe.Client/Components/RecipeRatingSection.razor`, `src/RSipe.Client/Components/CookedButton.razor`
 - `src/RSipe.Client/Services/ShortMessages.cs`, `src/RSipe.Client/Layout/ShortMessageBar.razor`, `src/RSipe.Client/Layout/MainLayout.razor`
 - `src/RSipe.Client/Services/AccountStore.cs` (clears it), `tests/RSipe.App.Tests/SessionEndTests.cs`
 - `src/RSipe.Client/wwwroot/css/navigation.css` (place and colours), `motion.css` (it rises in), `print.css`
 - `src/RSipe.Lib/Shopping/ShoppingList.cs`, `ShoppingRemoved.cs`, `src/RSipe.Client/Services/ShoppingStore.cs`
-- `src/RSipe.Client/Pages/WeekPage.razor`, `src/RSipe.Client/Services/WeekApi.cs`
+- `src/RSipe.Client/Pages/WeekPage.razor`, `src/RSipe.Client/Services/WeekApi.cs`, `CookedApi.cs`
 - Tests: `tests/RSipe.App.Tests/ShortMessagesTests.cs`, `ShoppingStoreTests.cs`, `tests/RSipe.Lib.Tests/Shopping/ShoppingListTests.cs`

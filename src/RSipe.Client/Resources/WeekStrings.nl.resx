@@ -96,6 +96,9 @@
   <data name="Today" xml:space="preserve">
     <value>Vandaag</value>
   </data>
+  <data name="Yesterday" xml:space="preserve">
+    <value>Gisteren</value>
+  </data>
   <data name="ShopRangeOne" xml:space="preserve">
     <value>1 recept toegevoegd voor {0}.</value>
   </data>
