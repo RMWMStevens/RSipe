@@ -56,7 +56,7 @@ public sealed class CookedMarkupTests
     {
         var row = Text("Components", "WeekMealRow.razor");
 
-        Assert.Contains("@if (meal.Cooked)", row, StringComparison.Ordinal);
+        Assert.Contains("@if (meal.MarkedCooked)", row, StringComparison.Ordinal);
         Assert.Contains("class=\"cooked-mark\"", row, StringComparison.Ordinal);
         Assert.Contains("CookedRules.EarliestPick", row, StringComparison.Ordinal);
         Assert.Contains("Day=\"@meal.Day\"", row, StringComparison.Ordinal);

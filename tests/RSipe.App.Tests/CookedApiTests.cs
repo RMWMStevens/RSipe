@@ -291,24 +291,24 @@ public sealed class CookedApiTests : IAsyncLifetime
     public async Task WeekTick_ShowsWhenSomeoneOfThePlanMarkedTheRecipeOnItsCookingDay()
     {
         var meal = await WeekKit.AddAsync(_mia, WeekKit.Request(_home, _recipe, Today));
-        Assert.False((await WeekKit.ListAsync(_mia, _home)).Single(row => row.Id == meal.Id).Cooked);
+        Assert.False((await WeekKit.ListAsync(_mia, _home)).Single(row => row.Id == meal.Id).MarkedCooked);
 
         // Marked on another day than the cooking day: no tick.
         await SaveAsync(_mia, Today.AddDays(-1), [_miaId]);
-        Assert.False((await WeekKit.ListAsync(_mia, _home)).Single(row => row.Id == meal.Id).Cooked);
+        Assert.False((await WeekKit.ListAsync(_mia, _home)).Single(row => row.Id == meal.Id).MarkedCooked);
 
         // Marked on the cooking day by a member of the plan: the tick shows for the whole plan.
         await SaveAsync(_robin, Today, [_robinId]);
-        Assert.True((await WeekKit.ListAsync(_mia, _home)).Single(row => row.Id == meal.Id).Cooked);
-        Assert.True((await WeekKit.ListAsync(_robin, _home)).Single(row => row.Id == meal.Id).Cooked);
+        Assert.True((await WeekKit.ListAsync(_mia, _home)).Single(row => row.Id == meal.Id).MarkedCooked);
+        Assert.True((await WeekKit.ListAsync(_robin, _home)).Single(row => row.Id == meal.Id).MarkedCooked);
 
         // A stranger's mark counts for no plan.
         var other = await _app.AddPlainRecipeAsync(_dirkId, "Other soup");
         var ownMeal = await WeekKit.AddAsync(_mia, WeekKit.Request(null, other, Today));
         await SaveAsync(_dirk, Today, [_dirkId], other);
-        Assert.False((await WeekKit.ListAsync(_mia, null)).Single(row => row.Id == ownMeal.Id).Cooked);
+        Assert.False((await WeekKit.ListAsync(_mia, null)).Single(row => row.Id == ownMeal.Id).MarkedCooked);
         await SaveAsync(_mia, Today, [_miaId], other);
-        Assert.True((await WeekKit.ListAsync(_mia, null)).Single(row => row.Id == ownMeal.Id).Cooked);
+        Assert.True((await WeekKit.ListAsync(_mia, null)).Single(row => row.Id == ownMeal.Id).MarkedCooked);
     }
 
     [Fact]

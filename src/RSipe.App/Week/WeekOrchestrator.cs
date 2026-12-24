@@ -17,7 +17,7 @@ public sealed class WeekOrchestrator(RSipeDbContext database, TimeProvider clock
 {
     /// <summary>
     /// The meals of one plan that cover a day from <paramref name="from"/> to <paramref name="to"/>, oldest first, or
-    /// <see langword="null"/> when <paramref name="groupId"/> is a group the caller is not in. <see cref="WeekMeal.Cooked"/>
+    /// <see langword="null"/> when <paramref name="groupId"/> is a group the caller is not in. <see cref="WeekMeal.MarkedCooked"/>
     /// tells whether someone of the plan has the recipe marked as cooked on its cooking day.
     /// </summary>
     public async Task<WeekMeal[]?> ListAsync(int me, int? groupId, DateOnly from, DateOnly to, CancellationToken cancellationToken)
@@ -53,7 +53,7 @@ public sealed class WeekOrchestrator(RSipeDbContext database, TimeProvider clock
                 .ToListAsync(cancellationToken))
             .Select(row => (row.RecipeId, row.Day))
             .ToHashSet();
-        return [.. meals.Select(meal => cooked.Contains((meal.RecipeId, meal.Day)) ? meal with { Cooked = true } : meal)];
+        return [.. meals.Select(meal => cooked.Contains((meal.RecipeId, meal.Day)) ? meal with { MarkedCooked = true } : meal)];
     }
 
     /// <summary>
