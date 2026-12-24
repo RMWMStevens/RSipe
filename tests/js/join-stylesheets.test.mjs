@@ -44,6 +44,13 @@ test('fails when a stylesheet holds @import or @charset', () => {
     assert.throws(() => joinStylesheets(html, name => (name === 'css/b.css' ? '@charset "utf-8";\n' : 'A\n')), /css\/b\.css holds @import or @charset/);
 });
 
+test('fails when a screen stylesheet link written differently stays linked after the join', () => {
+    // Written with " />" the strict pattern does not take the link, and it would win over the
+    // joined file in the published app only.
+    const html = head(screen('app.css') + '    <link rel="stylesheet" href="css/b.css" />\n' + screen('c.css') + print);
+    assert.throws(() => joinStylesheets(html, () => 'A\n'), /still links a screen stylesheet the join did not take:.*css\/b\.css/);
+});
+
 test('the command line writes the joined file and index.html, and removes the joined-away files', () => {
     const folder = fs.mkdtempSync(path.join(os.tmpdir(), 'join-stylesheets-test-'));
     try {
