@@ -19,7 +19,7 @@ public sealed class OffersPageMarkupTests
     [Fact]
     public void ConnectionBack_LoadsAgainOnlyAfterAFailedLoad()
     {
-        // A load makes the tiles' choice anew: after a good load that would drop a save's message and leave the tiles.
+        // A load makes the tiles' choice anew: after a good load it would drop a save's message and close the tiles.
         Assert.Contains("OnBackAsync() => _outcome is not null and not ApiOutcome.Ok ? LoadAsync() : Task.CompletedTask;", Page, StringComparison.Ordinal);
     }
 }

@@ -85,7 +85,7 @@ The document scrolls, so a pull down from the top of a page makes Chrome on Andr
 
 | Page | Pull-to-refresh | Why |
 |---|---|---|
-| Start screen, Find, recipe page, shopping list, week page | kept | read pages: a pull shows the newest data |
+| Start screen, Find, offers page, recipe page, shopping list, week page | kept | read pages: a pull shows the newest data |
 | Account, Settings, About, Delete account, Start times, Not found | kept | nothing unsaved; picks save at once |
 | Scan a product, a scanned box | blocked | a typed barcode; a typed cooking time ([record 10 of App updates](../decisions/20261214-app-updates.md#10-does-the-page-of-a-scanned-box-block-the-pull-and-the-automatic-update)) |
 | People | blocked | the invite form is lost |

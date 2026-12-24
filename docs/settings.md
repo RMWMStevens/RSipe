@@ -22,4 +22,4 @@ Every setting of the app, with its value and what it does.
 ## Files
 
 - `src/RSipe.App/appsettings.json`, `appsettings.Development.json`, `appsettings.Production.json`
-- `src/RSipe.App/Offers/OffersSetup.cs`, `OffersOptions.cs`, `src/RSipe.Providers.PrijsProfeet/PrijsProfeetOptions.cs`; the options and setup files of the other settings are in the pages the table links to
+- `src/RSipe.App/Offers/OffersSetup.cs`, `OffersOptions.cs`, `src/RSipe.Providers.PrijsProfeet/PrijsProfeetOptions.cs`, `src/RSipe.App/Program.cs`; the other settings' files are in [Login](features/login.md#files), [Login mail](features/mail.md#files), [Translations](features/translations.md#files), [Photos](features/photos-server.md), [Logging](features/logging.md) and [Barcode scan](features/barcode-scan.md#files)
