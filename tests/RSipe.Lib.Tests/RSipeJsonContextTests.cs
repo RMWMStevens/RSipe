@@ -4,14 +4,22 @@ using System.Text.Json.Serialization;
 namespace RSipe.Lib.Tests;
 
 /// <summary>
-/// The JSON context keeps the fast write path out of the first download: no type sets a
-/// <c>GenerationMode</c> other than <c>Metadata</c> on its <c>JsonSerializable</c> attribute,
-/// where the context default is Metadata (RSipeJsonContext's comment, docs/features/download-size.md).
-/// Default and Serialization both generate the fast writer, so the test fails on any mode that
-/// is set and is not Metadata, with the type's name.
+/// The JSON context keeps the fast write path out of the first download: the context default
+/// is <c>Metadata</c>, and no type sets another <c>GenerationMode</c> on its
+/// <c>JsonSerializable</c> attribute (RSipeJsonContext's comment, docs/features/download-size.md).
+/// Default and Serialization both generate the fast writer, so the tests fail on either, and
+/// name the type that sets one.
 /// </summary>
 public sealed class RSipeJsonContextTests
 {
+    [Fact]
+    public void TheContextDefault_IsMetadata()
+    {
+        var options = typeof(RSipeJsonContext).GetCustomAttribute<JsonSourceGenerationOptionsAttribute>();
+
+        Assert.Equal(JsonSourceGenerationMode.Metadata, options?.GenerationMode);
+    }
+
     [Fact]
     public void NoType_SetsAGenerationModeOtherThanMetadata()
     {

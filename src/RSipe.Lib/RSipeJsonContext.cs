@@ -25,7 +25,7 @@ namespace RSipe.Lib;
 /// No type sets a <see cref="JsonSourceGenerationMode"/> other than
 /// <see cref="JsonSourceGenerationMode.Metadata"/> (Default and Serialization add the fast write
 /// path): its generated code makes the first download larger; the metadata path writes slower
-/// (docs/features/download-size.md). RSipeJsonContextTests fails when a type sets a mode.
+/// (docs/features/download-size.md). RSipeJsonContextTests fails when the default or a type sets another mode.
 /// </summary>
 [JsonSourceGenerationOptions(JsonSerializerDefaults.Web, UseStringEnumConverter = true, GenerationMode = JsonSourceGenerationMode.Metadata)]
 [JsonSerializable(typeof(HealthResponse))]

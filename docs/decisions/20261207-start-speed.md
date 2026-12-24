@@ -279,7 +279,7 @@ Source: project notes and the features "Small whole-app fixes", "Seen nearby: CI
 
 ## 22. What else is cut from the first download?
 
-**Decision:** five cuts, −50.7 KiB measured locally (Roel, 2026-12-24): strip the comments from the SDK's `dotnet.native.js`, read the texts through our own `ResxLocalizer<T>`, not the package `Microsoft.Extensions.Localization`, the two 512 px icons move to `/img/` outside `/app`, no fast-write JSON code in `RSipeJsonContext`, and join the screen stylesheets into `css/app.css`.
+**Decision:** five cuts, −50.7 KiB measured locally (Roel, 2026-12-24): strip `dotnet.native.js`'s comments, our own `ResxLocalizer<T>` instead of the localization package, the two 512 px icons move to `/img/`, no fast-write JSON code, and join the screen stylesheets.
 
 **Alternatives**
 - **These five (chosen):** no feature lost, each cut undoes on its own.
@@ -288,11 +288,11 @@ Source: project notes and the features "Small whole-app fixes", "Seen nearby: CI
 
 **Why:** pays for the offers page's growth, so the budget returns to 3150. **Undo:** each cut on its own.
 
-**Replaces** [record 15](#15-how-do-the-clients-css-and-js-ship-without-their-comments) and [record 14](#14-how-does-main-get-back-under-the-download-budget), both in part.
+**Replaces** [record 15](#15-how-do-the-clients-css-and-js-ship-without-their-comments) and [record 14](#14-how-does-main-get-back-under-the-download-budget), and [record 2 of Big file splits](20261214-big-file-splits.md#2-how-is-appcss-split), all in part.
 
 ## 23. Does the download budget go back to 3150 KiB?
 
-**Decision:** yes, to 3150 KiB (Roel, 2026-12-24), while the sum with the open PRs stays under it. CI sizes read 2026-12-24 08:52: main 3164.9, the cuts branch about 3114, the open PRs +8.1, +0.2, −2.6, +1.6 and +19.9: about 3141 together, a sum, not one build.
+**Decision:** yes, to 3150 KiB (Roel, 2026-12-24), while the sum with the open PRs stays under it. CI sizes on 2026-12-24 at 21:30: main 3168.1, the cuts branch 3117.1, the open PRs +8.5, +0.7 and +22.3: 3148.6 together, a sum, not one build.
 
 **Alternatives**
 - **3150 KiB (chosen):** fails on growth again.

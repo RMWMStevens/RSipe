@@ -23,6 +23,8 @@ Source: the feature "Seen nearby: big file splits", on 2026-12-14. Only Roel's d
 
 **Why:** no build step, the service worker caches new files by itself, the cascade order stays. **Undo:** easy, join the files back.
 
+**Replaced by** [record 22 of Start speed](20261207-start-speed.md#22-what-else-is-cut-from-the-first-download) (2026-12-24), in part: the publish joins the files into one `css/app.css`; the source files stay split.
+
 ## 3. How is `RecipeOrchestrator` split?
 
 **Decision:** the static helpers go to `RecipeVisibility` and `RecipeMapping`, the rest to partial files of at most 15,000 bytes (Roel, 2026-12-14, from the autopilot question).
