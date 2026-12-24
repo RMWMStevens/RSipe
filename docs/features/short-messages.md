@@ -56,4 +56,5 @@ flowchart LR
 - `src/RSipe.Client/wwwroot/css/navigation.css` (place and colours), `motion.css` (it rises in), `print.css`
 - `src/RSipe.Lib/Shopping/ShoppingList.cs`, `ShoppingRemoved.cs`, `src/RSipe.Client/Services/ShoppingStore.cs`
 - `src/RSipe.Client/Pages/WeekPage.razor`, `src/RSipe.Client/Services/WeekApi.cs`
-- Tests: `tests/RSipe.App.Tests/ShortMessagesTests.cs`, `ShoppingStoreTests.cs`, `tests/RSipe.Lib.Tests/Shopping/ShoppingListTests.cs`
+- `src/RSipe.Client/Pages/AtHomePage.razor`, `ShoppingPage.razor`, `src/RSipe.Client/Services/AtHomeApi.cs`
+- Tests: `tests/RSipe.App.Tests/ShortMessagesTests.cs`, `ShoppingStoreTests.cs`, `AtHomeApiClientTests.cs`, `tests/RSipe.Lib.Tests/Shopping/ShoppingListTests.cs`
