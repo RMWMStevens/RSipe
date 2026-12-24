@@ -30,22 +30,5 @@ public sealed class KeptAtHome(BrowserStorage storage)
         storage.Set(Key, "");
     }
 
-    private AtHomeList? Read()
-    {
-        var raw = storage.Get(Key);
-        if (string.IsNullOrEmpty(raw))
-        {
-            return null;
-        }
-
-        try
-        {
-            return JsonSerializer.Deserialize(raw, RSipeJsonContext.Default.AtHomeList);
-        }
-        catch (JsonException)
-        {
-            // An older or broken list: the next fetch replaces it.
-            return null;
-        }
-    }
+    private AtHomeList? Read() => KeptIngredients.Read(storage, Key, RSipeJsonContext.Default.AtHomeList);
 }

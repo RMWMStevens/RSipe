@@ -2,6 +2,7 @@ using System.Globalization;
 using Microsoft.Extensions.Localization;
 using RSipe.Client.Resources;
 using RSipe.Client.Services;
+using RSipe.Lib.AtHome;
 using RSipe.Lib.Recipes;
 using RSipe.Lib.Text;
 using RSipe.Lib.Timers;
@@ -309,6 +310,10 @@ public static class RecipeText
 
     public static string IngredientName(IngredientName ingredient, decimal? amount, Unit unit) =>
         IngredientText.Name(ingredient, amount, unit, Language);
+
+    /// <summary>The name of an At home item: the ingredient's name in the app's language, or the typed ready-to-eat name.</summary>
+    public static string Name(AtHomeItem item) =>
+        item.Ingredient is { } ingredient ? IngredientName(ingredient, null, Unit.None) : item.Name ?? "";
 
     /// <summary>
     /// Why the server did not take the save that <paramref name="kept"/> holds, or <see langword="null"/> when nothing was

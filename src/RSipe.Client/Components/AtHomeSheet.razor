@@ -152,7 +152,7 @@
     [Parameter, EditorRequired]
     public EventCallback OnSaved { get; set; }
 
-    private string Title => Item is null ? Words["AddTitle"] : Name(Item);
+    private string Title => Item is null ? Words["AddTitle"] : RecipeText.Name(Item);
 
     private bool Open => _open && _options.Count > 0;
 
@@ -167,9 +167,6 @@
             _edit.InFreezer = item.InFreezer;
         }
     }
-
-    private static string Name(AtHomeItem item) =>
-        item.Ingredient is { } ingredient ? RecipeText.IngredientName(ingredient, null, Unit.None) : item.Name ?? "";
 
     private string OptionText(OptionRow option) =>
         option.Ingredient is { } ingredient

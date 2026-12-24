@@ -584,10 +584,7 @@ else
     // The card's line: the names of what is there, or what the page is for when the list is empty.
     private string CardText(AtHomeList list) => list.Items.Length == 0
         ? Home["CardEmpty"].Value
-        : string.Join(", ", list.Items.Select(Name));
-
-    private static string Name(AtHomeItem item) =>
-        item.Ingredient is { } ingredient ? RecipeText.IngredientName(ingredient, null, Unit.None) : item.Name ?? "";
+        : string.Join(", ", list.Items.Select(RecipeText.Name));
 
     private (string Name, string? Lang) MealName(int recipeId) => _recipes.GetValueOrDefault(recipeId) is { } recipe
         ? (recipe.Name, _nameLangs.GetValueOrDefault(recipeId))

@@ -42,7 +42,7 @@
                 @foreach (var item in Ingredients)
                 {
                     <li class="shopping-line" @key="item.Id">
-                        <button type="button" class="at-home-name" @onclick="() => OpenEditAsync(item)">@Name(item)</button>
+                        <button type="button" class="at-home-name" @onclick="() => OpenEditAsync(item)">@RecipeText.Name(item)</button>
                         @if (item.Pack is { } pack)
                         {
                             <span class="note">@RecipeText.Amount(Text, pack.Amount, pack.Unit)</span>
@@ -52,11 +52,11 @@
                             <span class="note">@Words["FreezerTick"]</span>
                         }
                         <span class="shopping-servings">
-                            <button type="button" class="round-button" aria-label="@Words["Fewer", Name(item)]" @onclick="() => StepAsync(item, -1)">−</button>
+                            <button type="button" class="round-button" aria-label="@Words["Fewer", RecipeText.Name(item)]" @onclick="() => StepAsync(item, -1)">−</button>
                             <span class="shopping-amount" role="status">@item.Count</span>
-                            <button type="button" class="round-button" aria-label="@Words["More", Name(item)]" @onclick="() => StepAsync(item, 1)">+</button>
+                            <button type="button" class="round-button" aria-label="@Words["More", RecipeText.Name(item)]" @onclick="() => StepAsync(item, 1)">+</button>
                         </span>
-                        <button type="button" class="round-button" aria-label="@Text["RemoveIngredient", Name(item)]" @onclick="() => RemoveAsync(item)">
+                        <button type="button" class="round-button" aria-label="@Text["RemoveIngredient", RecipeText.Name(item)]" @onclick="() => RemoveAsync(item)">
                             <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" /></svg>
                         </button>
                     </li>
@@ -70,13 +70,13 @@
                         @foreach (var item in Ready)
                         {
                             <li class="shopping-line" @key="item.Id">
-                                <span>@Name(item)</span>
+                                <span>@RecipeText.Name(item)</span>
                                 <span class="shopping-servings">
-                                    <button type="button" class="round-button" aria-label="@Words["Fewer", Name(item)]" @onclick="() => StepAsync(item, -1)">−</button>
+                                    <button type="button" class="round-button" aria-label="@Words["Fewer", RecipeText.Name(item)]" @onclick="() => StepAsync(item, -1)">−</button>
                                     <span class="shopping-amount" role="status">@item.Count</span>
-                                    <button type="button" class="round-button" aria-label="@Words["More", Name(item)]" @onclick="() => StepAsync(item, 1)">+</button>
+                                    <button type="button" class="round-button" aria-label="@Words["More", RecipeText.Name(item)]" @onclick="() => StepAsync(item, 1)">+</button>
                                 </span>
-                                <button type="button" class="round-button" aria-label="@Text["RemoveIngredient", Name(item)]" @onclick="() => RemoveAsync(item)">
+                                <button type="button" class="round-button" aria-label="@Text["RemoveIngredient", RecipeText.Name(item)]" @onclick="() => RemoveAsync(item)">
                                     <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" /></svg>
                                 </button>
                             </li>
@@ -109,9 +109,9 @@
     private bool _focusReady;
 
     // The ingredient rows and the ready-to-eat rows, each by name.
-    private AtHomeItem[] Ingredients => [.. _list!.Items.Where(item => item.Ingredient is not null).OrderBy(Name, StringComparer.OrdinalIgnoreCase)];
+    private AtHomeItem[] Ingredients => [.. _list!.Items.Where(item => item.Ingredient is not null).OrderBy(RecipeText.Name, StringComparer.OrdinalIgnoreCase)];
 
-    private AtHomeItem[] Ready => [.. _list!.Items.Where(item => item.Ingredient is null).OrderBy(Name, StringComparer.OrdinalIgnoreCase)];
+    private AtHomeItem[] Ready => [.. _list!.Items.Where(item => item.Ingredient is null).OrderBy(RecipeText.Name, StringComparer.OrdinalIgnoreCase)];
 
     protected override async Task OnAfterRenderAsync(bool firstRender)
     {
@@ -159,9 +159,6 @@
 
         StateHasChanged();
     }
-
-    private static string Name(AtHomeItem item) =>
-        item.Ingredient is { } ingredient ? RecipeText.IngredientName(ingredient, null, Unit.None) : item.Name ?? "";
 
     private async Task OpenAddAsync()
     {
@@ -257,7 +254,7 @@
     {
         _list = _list! with { Items = [.. _list.Items.Where(row => row.Id != item.Id)] };
         KeepIfCurrent(generation);
-        var name = Name(item);
+        var name = RecipeText.Name(item);
         _said = Text["SaidRemoved", name];
         Messages.Show(new ShortMessage(Text["SaidRemoved", NameInSentence.Mark])
         {
