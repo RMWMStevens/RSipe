@@ -14,7 +14,7 @@
    which removes only the rows this save added. Both need the server: off while the app is offline, with the reason.
    Docs: docs/features/cooked-meals.md. *@
 
-<button type="button" class="@ButtonClass" @ref="_button" aria-label="@AccessibleName" aria-disabled="@(Api.IsUnreachable ? "true" : null)" aria-describedby="@(Api.IsUnreachable ? OfflineId : null)" @onclick="OpenAsync">
+<button type="button" id="@($"{Key}-button")" class="@ButtonClass" @ref="_button" aria-label="@AccessibleName" aria-disabled="@(Api.IsUnreachable ? "true" : null)" aria-describedby="@(Api.IsUnreachable ? OfflineId : null)" @onclick="OpenAsync">
     <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l5 5 9-10" /></svg>
     @Words["Cooked"]
 </button>
@@ -192,12 +192,13 @@
         var result = PlanPick is { } plan
             ? await Cooked.PeopleForPlanAsync(RecipeId, plan)
             : await Cooked.PeopleAsync(RecipeId);
-        if (!_open)
+        if (!_open || _people is not null)
             return;
 
         switch (result.Outcome)
         {
             case ApiOutcome.Ok:
+                _error = null;
                 _people = result.Value!;
                 foreach (var person in _people.Where(person => person.Keeps))
                 {
@@ -292,6 +293,6 @@
         }
     }
 
-    // Where the focus goes when the message's button goes: the Cooked button, else the page's title.
-    private const string AfterUndo = ".cooked-button, main h1";
+    // Where the focus goes when the message's button goes: this Cooked button, else the first one, else the page's title.
+    private string AfterUndo => $"#{Key}-button, .cooked-button, main h1";
 }

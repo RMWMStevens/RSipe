@@ -17,7 +17,7 @@ public sealed class CookedMarkupTests
     {
         var page = Text("Pages", "RecipePage.razor");
 
-        var actions = page.IndexOf("<div class=\"cook-actions\">", StringComparison.Ordinal);
+        var actions = page.IndexOf("<div class=\"cook-actions no-print\">", StringComparison.Ordinal);
         var start = page.IndexOf("cook-start", StringComparison.Ordinal);
         var cooked = page.IndexOf("<CookedButton", StringComparison.Ordinal);
         Assert.True(actions > 0 && start > actions && cooked > start);

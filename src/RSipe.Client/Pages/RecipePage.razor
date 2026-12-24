@@ -219,7 +219,7 @@ else
             </div>
             @* Start and Cooked beside each other, also on a recipe without steps.
                A recipe only on this device (id below 0) has no server row to mark. *@
-            <div class="cook-actions">
+            <div class="cook-actions no-print">
                 @if (_steps is { Count: > 0 })
                 {
                     <button type="button" class="button button-primary button-wide cook-start" @onclick="StartCookingAsync">
