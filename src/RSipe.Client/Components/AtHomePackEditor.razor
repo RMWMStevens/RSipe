@@ -4,7 +4,7 @@
 
 <span class="at-home-pack">
     <input type="number" min="1" class="input" aria-label="@Words["PackLabel"]" value="@Amount" @oninput="OnAmount" />
-    <select class="input" aria-label="@Words["PackLabel"]" value="@PackUnit" @onchange="OnUnit">
+    <select class="input" aria-label="@Words["UnitLabel"]" value="@PackUnit" @onchange="OnUnit">
         <option value="@Unit.Gram">@Words["UnitGram"]</option>
         <option value="@Unit.Millilitre">@Words["UnitMillilitre"]</option>
         <option value="@Unit.Piece">@Words["UnitPieces"]</option>

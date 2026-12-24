@@ -90,4 +90,7 @@
   <data name="OpenList" xml:space="preserve">
     <value>De lijst openen</value>
   </data>
+  <data name="UnitLabel" xml:space="preserve">
+    <value>Eenheid</value>
+  </data>
 </root>
