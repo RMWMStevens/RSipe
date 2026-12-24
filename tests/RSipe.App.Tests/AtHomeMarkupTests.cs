@@ -80,9 +80,8 @@ public sealed class AtHomeMarkupTests
         // A second tap while the save runs does nothing, and each saved pick leaves the picks.
         Assert.Contains("if (_busy || !CanSave)", sheet, StringComparison.Ordinal);
         Assert.Contains("_picked.Remove(row)", sheet, StringComparison.Ordinal);
-        Assert.Contains("_ready.Remove(row)", sheet, StringComparison.Ordinal);
         // Each pick has its count with − and +, sent with the add.
-        Assert.Contains("Step(row, -1)", sheet, StringComparison.Ordinal);
+        Assert.Contains("OnStep=\"delta => Step(row, delta)\"", sheet, StringComparison.Ordinal);
         Assert.Contains("row.InFreezer, row.Count)", sheet, StringComparison.Ordinal);
         // A visible way to close, before Save, and no pull-to-refresh over the picks.
         var close = sheet.IndexOf("button-outline", StringComparison.Ordinal);
@@ -101,12 +100,14 @@ public sealed class AtHomeMarkupTests
     {
         var page = Read("Pages/AtHomePage.razor");
 
-        Assert.Contains("item.InFreezer, item.Count)", page, StringComparison.Ordinal);
-        Assert.Contains("false, item.Count)", page, StringComparison.Ordinal);
+        Assert.Contains("item.InFreezer, count)", page, StringComparison.Ordinal);
+        Assert.Contains("false, count)", page, StringComparison.Ordinal);
         Assert.Contains("_title.FocusAsync()", page, StringComparison.Ordinal);
         // Each row keeps its cross and its −, so the focus can move to the next row's button.
-        Assert.Contains("@ref=\"_crossButtons[item.Id]\"", page, StringComparison.Ordinal);
-        Assert.Contains("@ref=\"_fewerButtons[item.Id]\"", page, StringComparison.Ordinal);
+        Assert.Contains("@ref=\"_counts[item.Id]\"", page, StringComparison.Ordinal);
+        var controls = Read("Components/AtHomeCount.razor");
+        Assert.Contains("@ref=\"_cross\"", controls, StringComparison.Ordinal);
+        Assert.Contains("@ref=\"_fewer\"", controls, StringComparison.Ordinal);
         Assert.Contains("_focusCross = next.Id", page, StringComparison.Ordinal);
         Assert.Contains("_focusFewer = next.Id", page, StringComparison.Ordinal);
     }

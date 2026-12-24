@@ -267,6 +267,49 @@ public sealed class AtHomeApiTests : IAsyncLifetime
         Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
     }
 
+    // An ingredient typed in someone else's draft is hidden: the answer would hold its names.
+    [Fact]
+    public async Task Add_AnIngredientHiddenFromTheCaller_IsRejected_ButAHeldOneCanBeAddedAgain()
+    {
+        var hidden = await _app.WithDatabaseAsync(async database =>
+        {
+            var ingredient = new Ingredient { NameNl = "geheim", NameNlNormalized = "geheim" };
+            var draft = new Recipe { AuthorId = _basId, Name = "Draft", NameNormalized = "draft", YieldAmount = 2, Version = 1, CreatedAt = DateTime.UtcNow, UpdatedAt = DateTime.UtcNow };
+            draft.Ingredients.Add(new RecipeIngredient { Ingredient = ingredient, Position = 0 });
+            database.Recipes.Add(draft);
+            await database.SaveChangesAsync(Token);
+            return ingredient.Id;
+        });
+        var request = new AtHomeAddRequest(hidden, null, null, null, false);
+
+        var refused = await AddAsync(_mia, _group, request);
+        var byTheAuthor = await AddAsync(_bas, _group, request);
+        var onTheList = await AddAsync(_mia, _group, request);
+
+        Assert.Equal(HttpStatusCode.BadRequest, refused.StatusCode);
+        Assert.Equal(HttpStatusCode.Created, byTheAuthor.StatusCode);
+        Assert.Equal(HttpStatusCode.OK, onTheList.StatusCode);
+    }
+
+    // The admin's replace can add counts past the maximum: such a row can still go down.
+    [Fact]
+    public async Task Step_ARowAboveTheCountMax_GoesDownAndNotUp()
+    {
+        var item = await AddIngredientAsync(_mia, _group);
+        await _app.WithDatabaseAsync(async database =>
+        {
+            await database.AtHomeItems.Where(row => row.Id == item.Id).ExecuteUpdateAsync(set => set.SetProperty(row => row.Count, 120), Token);
+            return 0;
+        });
+
+        var up = await StepAsync(_mia, _group, item.Id, 1);
+        var down = await StepAsync(_mia, _group, item.Id, -1);
+
+        Assert.Equal(HttpStatusCode.BadRequest, up.StatusCode);
+        Assert.Equal(HttpStatusCode.OK, down.StatusCode);
+        Assert.Equal(119, (await down.Content.ReadFromJsonAsync(RSipeJsonContext.Default.AtHomeItem, Token))!.Count);
+    }
+
     [Fact]
     public async Task Add_ABadPackUnit_IsRejected()
     {

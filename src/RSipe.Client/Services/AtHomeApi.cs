@@ -15,17 +15,20 @@ namespace RSipe.Client.Services;
 /// </summary>
 public sealed class AtHomeApi(HttpClient http, ILogger<AtHomeApi> logger, ApiStatus status, KeptAtHome kept)
 {
+    /// <summary>An Undo put an item back: what shows the list reads it again.</summary>
+    public event Action? Restored;
+
     /// <summary>
-    /// The list of the supplied group, or of the member's default group (their own without one). Without a connection,
-    /// or with no answer, it is the copy kept on this device, when there is one.
+    /// The list of the member's default group (their own without one). Without a connection, or with no answer, it is
+    /// the copy kept on this device, when there is one.
     /// </summary>
-    public Task<ApiResult<AtHomeList>> ListAsync(int? groupId)
+    public Task<ApiResult<AtHomeList>> ListAsync()
     {
         // A sign-out while the list is on its way makes the answer out of date: it is not kept.
         var generation = kept.Generation;
         return KeptIngredients.ThroughAsync(
             status,
-            () => SendAsync(() => http.GetAsync(AtHomePaths.Of(AtHomePaths.List, groupId)), RSipeJsonContext.Default.AtHomeList),
+            () => SendAsync(() => http.GetAsync(AtHomePaths.Of(AtHomePaths.List, null)), RSipeJsonContext.Default.AtHomeList),
             () => kept.List,
             answer =>
             {
@@ -40,6 +43,18 @@ public sealed class AtHomeApi(HttpClient http, ILogger<AtHomeApi> logger, ApiSta
         SendAsync(
             () => http.PostAsync(AtHomePaths.Of(AtHomePaths.Items, groupId), JsonContent.Create(request, RSipeJsonContext.Default.AtHomeAddRequest)),
             RSipeJsonContext.Default.AtHomeItem);
+
+    /// <summary>Puts back what a removal took and, when that saved, raises <see cref="Restored"/>.</summary>
+    public async Task<ApiResult<AtHomeItem>> RestoreAsync(int? groupId, AtHomeAddRequest request)
+    {
+        var result = await AddAsync(groupId, request);
+        if (result.IsOk)
+        {
+            Restored?.Invoke();
+        }
+
+        return result;
+    }
 
     /// <summary>One pack more or less. Ok with no value: the step took the row off the list (the last pack).</summary>
     public Task<ApiResult<AtHomeItem>> StepAsync(int? groupId, int id, AtHomeStepRequest request) =>

@@ -58,10 +58,10 @@
     <value>stuks</value>
   </data>
   <data name="Full" xml:space="preserve">
-    <value>De lijst is vol (100 rijen).</value>
+    <value>De lijst is vol ({0} rijen).</value>
   </data>
   <data name="CountMax" xml:space="preserve">
-    <value>Niet meer dan 99 verpakkingen.</value>
+    <value>Niet meer dan {0} verpakkingen.</value>
   </data>
   <data name="LoadingList" xml:space="preserve">
     <value>De lijst laden…</value>
@@ -85,7 +85,10 @@
     <value>Een verpakking meer van {0}</value>
   </data>
   <data name="BuyAnyway" xml:space="preserve">
-    <value>Zet {0} op de lijst</value>
+    <value>{0}: zet de hele hoeveelheid op de lijst</value>
+  </data>
+  <data name="BuyAnywayHint" xml:space="preserve">
+    <value>Tik er een aan om de hele hoeveelheid op de lijst te zetten.</value>
   </data>
   <data name="OpenList" xml:space="preserve">
     <value>De lijst openen</value>

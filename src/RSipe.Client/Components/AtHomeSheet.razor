@@ -15,7 +15,7 @@
             {
                 <div class="field">
                     <label id="at-home-search-label" class="field-label" for="at-home-search">@Words["SearchLabel"]</label>
-                    <input id="at-home-search" class="input" role="combobox" autocomplete="off" aria-autocomplete="list"
+                    <input @ref="_search" id="at-home-search" class="input" role="combobox" autocomplete="off" aria-autocomplete="list"
                            aria-expanded="@(Open ? "true" : "false")" aria-controls="at-home-options"
                            aria-activedescendant="@(Open ? $"at-home-option-{_active}" : null)"
                            maxlength="@AtHomeRules.NameMax" placeholder="@Words["SearchLabel"]"
@@ -34,49 +34,22 @@
                         </ul>
                     }
                 </div>
-                @if (_picked.Count > 0 || _ready.Count > 0)
+                @if (_picked.Count > 0)
                 {
                     <ul class="at-home-picks">
                         @foreach (var row in _picked)
                         {
-                            var name = RecipeText.IngredientName(row.Ingredient!, null, Unit.None);
-                            <li @key="row.Ingredient!.Id">
+                            var name = NameOf(row);
+                            <li @key="row">
                                 <span class="at-home-name">@name</span>
-                                <AtHomePackEditor Amount="row.Amount" PackUnit="row.PackUnit" InFreezer="row.InFreezer"
-                                                  AmountChanged="amount => row.Amount = amount"
-                                                  PackUnitChanged="unit => row.PackUnit = unit"
-                                                  InFreezerChanged="tick => row.InFreezer = tick" />
-                                <span class="at-home-controls">
-                                    <span class="shopping-servings">
-                                        <button type="button" class="round-button" aria-label="@Words["Fewer", name]"
-                                                aria-disabled="@(row.Count <= 1 ? "true" : null)" @onclick="() => Step(row, -1)">−</button>
-                                        <span class="shopping-amount" role="status">@row.Count</span>
-                                        <button type="button" class="round-button" aria-label="@Words["More", name]"
-                                                aria-disabled="@(row.Count >= AtHomeRules.CountMax ? "true" : null)" @onclick="() => Step(row, 1)">+</button>
-                                    </span>
-                                    <button type="button" class="round-button" aria-label="@Text["RemoveIngredient", name]"
-                                            @onclick="() => Unpick(row)">
-                                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" /></svg>
-                                    </button>
-                                </span>
-                            </li>
-                        }
-                        @foreach (var row in _ready)
-                        {
-                            <li @key="row.Name">
-                                <span class="at-home-name">@row.Name</span>
-                                <span class="at-home-controls">
-                                    <span class="shopping-servings">
-                                        <button type="button" class="round-button" aria-label="@Words["Fewer", row.Name]"
-                                                aria-disabled="@(row.Count <= 1 ? "true" : null)" @onclick="() => Step(row, -1)">−</button>
-                                        <span class="shopping-amount" role="status">@row.Count</span>
-                                        <button type="button" class="round-button" aria-label="@Words["More", row.Name]"
-                                                aria-disabled="@(row.Count >= AtHomeRules.CountMax ? "true" : null)" @onclick="() => Step(row, 1)">+</button>
-                                    </span>
-                                    <button type="button" class="round-button" aria-label="@Text["RemoveIngredient", row.Name]" @onclick="() => Unpick(row)">
-                                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" /></svg>
-                                    </button>
-                                </span>
+                                @if (row.Ingredient is not null)
+                                {
+                                    <AtHomePackEditor Amount="row.Amount" PackUnit="row.PackUnit" InFreezer="row.InFreezer"
+                                                      AmountChanged="amount => row.Amount = amount"
+                                                      PackUnitChanged="unit => row.PackUnit = unit"
+                                                      InFreezerChanged="tick => row.InFreezer = tick" />
+                                }
+                                <AtHomeCount Name="@name" Count="row.Count" Bounded="true" OnStep="delta => Step(row, delta)" OnRemove="() => Unpick(row)" />
                             </li>
                         }
                     </ul>
@@ -106,16 +79,15 @@
     // One row of the options list: a catalogue ingredient, or the typed name as a ready-to-eat item.
     private sealed record OptionRow(IngredientName? Ingredient, string? Ready);
 
-    // A pick with its count, 1 to AtHomeRules.CountMax.
-    private abstract class PickBase
-    {
-        public int Count { get; set; } = 1;
-    }
-
-    // One picked ingredient with its pack and tick, or the edited item's pack and tick.
-    private sealed class PickRow : PickBase
+    // One pick: a catalogue ingredient with its pack and tick, or a ready-to-eat name, each with a count of 1 to
+    // AtHomeRules.CountMax. Also the edited item's pack and tick.
+    private sealed class PickRow
     {
         public IngredientName? Ingredient { get; init; }
+
+        public string? Ready { get; init; }
+
+        public int Count { get; set; } = 1;
 
         public int? Amount { get; set; }
 
@@ -124,19 +96,14 @@
         public bool InFreezer { get; set; } = true;
     }
 
-    // One picked ready-to-eat name.
-    private sealed class ReadyRow(string name) : PickBase
-    {
-        public string Name { get; } = name;
-    }
-
     private string _query = "";
     private bool _open;
     private int _active;
     private List<OptionRow> _options = [];
     private readonly List<PickRow> _picked = [];
-    private readonly List<ReadyRow> _ready = [];
     private readonly PickRow _edit = new();
+    private ElementReference _search;
+    private bool _focusSearch;
     private string? _error;
     private string _said = "";
     private bool _busy;
@@ -152,18 +119,15 @@
     [Parameter, EditorRequired]
     public IReadOnlyList<IngredientName> Catalogue { get; set; } = default!;
 
+    /// <summary>The sheet was closed, by a save or without one.</summary>
     [Parameter, EditorRequired]
     public EventCallback OnClose { get; set; }
-
-    /// <summary>Runs after a save: the page reads the list again and closes the sheet.</summary>
-    [Parameter, EditorRequired]
-    public EventCallback OnSaved { get; set; }
 
     private string Title => Item is null ? Words["AddTitle"] : RecipeText.Name(Item);
 
     private bool Open => _open && _options.Count > 0;
 
-    private bool CanSave => Item is not null || _picked.Count + _ready.Count > 0;
+    private bool CanSave => Item is not null || _picked.Count > 0;
 
     // The browser's close puts the focus back on the button that opened the sheet; the dialog's close event runs OnClose.
     private void Close() => BrowserDialog.Close(SheetId);
@@ -177,6 +141,18 @@
             _edit.InFreezer = item.InFreezer;
         }
     }
+
+    // A removed pick's button is gone: the focus goes to the search field, as in IngredientFilterPicker.
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (_focusSearch)
+        {
+            _focusSearch = false;
+            await _search.FocusAsync();
+        }
+    }
+
+    private static string NameOf(PickRow row) => row.Ready ?? RecipeText.IngredientName(row.Ingredient!, null, Unit.None);
 
     private string OptionText(OptionRow option) =>
         option.Ingredient is { } ingredient
@@ -229,7 +205,7 @@
         var rows = IngredientMatch.Find(free, query, ingredient => RecipeText.IngredientName(ingredient, null, Unit.None), out _)
             .Select(ingredient => new OptionRow(ingredient, null)).ToList();
         var typed = query.Trim();
-        if (typed.Length > 0 && _ready.All(row => !string.Equals(row.Name, typed, StringComparison.OrdinalIgnoreCase)))
+        if (typed.Length > 0 && _picked.All(row => !string.Equals(row.Ready, typed, StringComparison.OrdinalIgnoreCase)))
         {
             rows.Add(new OptionRow(null, typed));
         }
@@ -240,22 +216,11 @@
     private void Pick(int index)
     {
         var option = _options[index];
-        if (option.Ingredient is { } ingredient)
-        {
-            _picked.Add(new PickRow
-            {
-                Ingredient = ingredient,
-                Amount = ingredient.Pack?.Amount,
-                PackUnit = ingredient.Pack?.Unit ?? Unit.Gram,
-                InFreezer = true,
-            });
-            _said = Text["SaidPicked", RecipeText.IngredientName(ingredient, null, Unit.None)];
-        }
-        else if (option.Ready is { } name)
-        {
-            _ready.Add(new ReadyRow(name));
-            _said = Text["SaidPicked", name];
-        }
+        var row = option.Ingredient is { } ingredient
+            ? new PickRow { Ingredient = ingredient, Amount = ingredient.Pack?.Amount, PackUnit = ingredient.Pack?.Unit ?? Unit.Gram }
+            : new PickRow { Ready = option.Ready };
+        _picked.Add(row);
+        _said = Text["SaidPicked", NameOf(row)];
 
         _query = "";
         _options = [];
@@ -265,17 +230,12 @@
     private void Unpick(PickRow row)
     {
         _picked.Remove(row);
-        _said = Text["SaidRemoved", RecipeText.IngredientName(row.Ingredient!, null, Unit.None)];
-    }
-
-    private void Unpick(ReadyRow row)
-    {
-        _ready.Remove(row);
-        _said = Text["SaidRemoved", row.Name];
+        _said = Text["SaidRemoved", NameOf(row)];
+        _focusSearch = true;
     }
 
     // One pack more or less on a pick, within the count limits.
-    private void Step(PickBase row, int delta)
+    private void Step(PickRow row, int delta)
     {
         var count = row.Count + delta;
         if (count is < 1 or > AtHomeRules.CountMax)
@@ -303,7 +263,7 @@
                 var updated = await AtHome.UpdateAsync(GroupId, item.Id, new AtHomeUpdateRequest(_edit.Amount, _edit.Amount is null ? null : _edit.PackUnit, _edit.InFreezer));
                 if (updated.IsOk)
                 {
-                    await OnSaved.InvokeAsync();
+                    Close();
                 }
                 else
                 {
@@ -316,7 +276,10 @@
             var failed = false;
             foreach (var row in _picked.ToArray())
             {
-                var added = await AtHome.AddAsync(GroupId, new AtHomeAddRequest(row.Ingredient!.Id, null, row.Amount, row.Amount is null ? null : row.PackUnit, row.InFreezer, row.Count));
+                var request = row.Ingredient is { } ingredient
+                    ? new AtHomeAddRequest(ingredient.Id, null, row.Amount, row.Amount is null ? null : row.PackUnit, row.InFreezer, row.Count)
+                    : new AtHomeAddRequest(null, row.Ready, null, null, false, row.Count);
+                var added = await AtHome.AddAsync(GroupId, request);
                 if (added.IsOk)
                 {
                     // Saved: off the picks, so a next Save cannot add it again.
@@ -333,27 +296,9 @@
                 failed = true;
             }
 
-            foreach (var row in _ready.ToArray())
-            {
-                var added = await AtHome.AddAsync(GroupId, new AtHomeAddRequest(null, row.Name, null, null, false, row.Count));
-                if (added.IsOk)
-                {
-                    _ready.Remove(row);
-                    StateHasChanged();
-                    continue;
-                }
-
-                if (await FailAsync(added))
-                {
-                    return;
-                }
-
-                failed = true;
-            }
-
             if (!failed)
             {
-                await OnSaved.InvokeAsync();
+                Close();
             }
         }
         finally
@@ -373,9 +318,9 @@
 
         _error = result.Outcome switch
         {
-            ApiOutcome.Conflict => Words["Full"],
-            ApiOutcome.Invalid when result.Errors.Any(error => error.Field == "count" && error.Rule == RecipeRule.TooMany) => Words["CountMax"],
-            ApiOutcome.Invalid when result.Errors.Count > 0 => RecipeText.Rule(Text, result.Errors[0]),
+            ApiOutcome.Conflict => Words["Full", AtHomeRules.RowsMax],
+            ApiOutcome.Invalid when result.Errors.Any(error => error.Field == "count" && error.Rule == RecipeRule.TooMany) => Words["CountMax", AtHomeRules.CountMax],
+            ApiOutcome.Invalid when result.Errors.Count > 0 => RecipeText.RuleOutsideRecipe(Text, result.Errors[0]),
             _ => Words["SaveError"],
         };
         return false;

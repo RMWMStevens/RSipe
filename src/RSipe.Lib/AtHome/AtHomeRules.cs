@@ -71,7 +71,7 @@ public static class AtHomeRules
             return new("packUnit", RecipeRule.Required);
         }
 
-        if (amount <= 0)
+        if (amount <= 0 || amount > RecipeRules.AmountMax)
         {
             return new("packAmount", RecipeRule.OutOfRange);
         }

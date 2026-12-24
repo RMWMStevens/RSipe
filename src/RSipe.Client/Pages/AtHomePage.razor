@@ -32,6 +32,16 @@
     }
     else
     {
+        @* A later read failed: the rows stay, and may be out of date. *@
+        <div role="status">
+            @if (_outcome is not null || _fromCopy)
+            {
+                <p class="notice notice-warning">
+                    @Words["LoadFailed"]
+                    <button type="button" class="button button-outline retry" data-focus-next="h1, .retry" @onclick="LoadAsync">@Text["TryAgain"]</button>
+                </p>
+            }
+        </div>
         <p class="note">@(_list.GroupName is { } group ? Words["ListOf", group] : Words["OwnList"])</p>
         @if (_list.Items.Length == 0)
         {
@@ -52,16 +62,8 @@
                         {
                             <span class="note">@Words["FreezerTick"]</span>
                         }
-                        <span class="at-home-controls">
-                            <span class="shopping-servings">
-                                <button @ref="_fewerButtons[item.Id]" type="button" class="round-button" aria-label="@Words["Fewer", RecipeText.Name(item)]" @onclick="() => StepAsync(item, -1)">−</button>
-                                <span class="shopping-amount" role="status">@item.Count</span>
-                                <button type="button" class="round-button" aria-label="@Words["More", RecipeText.Name(item)]" @onclick="() => StepAsync(item, 1)">+</button>
-                            </span>
-                            <button @ref="_crossButtons[item.Id]" type="button" class="round-button" aria-label="@Text["RemoveIngredient", RecipeText.Name(item)]" @onclick="() => RemoveAsync(item)">
-                                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" /></svg>
-                            </button>
-                        </span>
+                        <AtHomeCount @ref="_counts[item.Id]" Name="@RecipeText.Name(item)" Count="item.Count"
+                                     OnStep="delta => StepAsync(item, delta)" OnRemove="() => RemoveAsync(item)" />
                     </li>
                 }
             </ul>
@@ -74,16 +76,8 @@
                         {
                             <li class="shopping-line" @key="item.Id">
                                 <span class="at-home-name">@RecipeText.Name(item)</span>
-                                <span class="at-home-controls">
-                                    <span class="shopping-servings">
-                                        <button @ref="_fewerButtons[item.Id]" type="button" class="round-button" aria-label="@Words["Fewer", RecipeText.Name(item)]" @onclick="() => StepAsync(item, -1)">−</button>
-                                        <span class="shopping-amount" role="status">@item.Count</span>
-                                        <button type="button" class="round-button" aria-label="@Words["More", RecipeText.Name(item)]" @onclick="() => StepAsync(item, 1)">+</button>
-                                    </span>
-                                    <button @ref="_crossButtons[item.Id]" type="button" class="round-button" aria-label="@Text["RemoveIngredient", RecipeText.Name(item)]" @onclick="() => RemoveAsync(item)">
-                                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" /></svg>
-                                    </button>
-                                </span>
+                                <AtHomeCount @ref="_counts[item.Id]" Name="@RecipeText.Name(item)" Count="item.Count"
+                                             OnStep="delta => StepAsync(item, delta)" OnRemove="() => RemoveAsync(item)" />
                             </li>
                         }
                     </ul>
@@ -94,24 +88,24 @@
             <button type="button" class="button button-primary" @onclick="OpenAddAsync">@Words["Add"]</button>
         </p>
     }
-</OfflineGate>
 
-@if (_sheet && _catalogue is not null)
-{
-    <AtHomeSheet Item="_editItem" GroupId="_list?.GroupId" Catalogue="_catalogue" OnClose="CloseSheet" OnSaved="SavedAsync" />
-}
+    @if (_sheet && _catalogue is not null)
+    {
+        <AtHomeSheet Item="_editItem" GroupId="_list?.GroupId" Catalogue="_catalogue" OnClose="CloseSheetAsync" />
+    }
+</OfflineGate>
 
 @code {
     private AtHomeList? _list;
     private ApiOutcome? _outcome;
+    private bool _fromCopy;
     private IngredientName[]? _catalogue;
     private bool _sheet;
     private AtHomeItem? _editItem;
     private string _said = "";
     private ElementReference _title;
-    // The buttons of each row, for the focus after a removal, as People.razor keeps them.
-    private readonly Dictionary<int, ElementReference> _crossButtons = [];
-    private readonly Dictionary<int, ElementReference> _fewerButtons = [];
+    // The count and cross of each row, for the focus after a removal, as People.razor keeps its buttons.
+    private readonly Dictionary<int, AtHomeCount> _counts = [];
     private int _focusCross;
     private int _focusFewer;
     private bool _focusTitle;
@@ -125,12 +119,17 @@
     protected override void OnInitialized()
     {
         Account.Changed += OnAccountChanged;
+        AtHome.Restored += OnRestored;
     }
 
     public void Dispose()
     {
         Account.Changed -= OnAccountChanged;
+        AtHome.Restored -= OnRestored;
     }
+
+    // The message's Undo put an item back, also one pressed after the member left and came back.
+    private void OnRestored() => _ = InvokeAsync(LoadAsync);
 
     // A session that ended while the sheet was open: close it through the browser, so the focus goes back to
     // what opened it and the close event takes the sheet out of the markup, then re-render for the notice.
@@ -163,13 +162,9 @@
             return;
         }
 
-        if (cross != 0 && _crossButtons.TryGetValue(cross, out var crossButton))
+        if (_counts.TryGetValue(cross != 0 ? cross : fewer, out var count))
         {
-            await crossButton.FocusAsync();
-        }
-        else if (fewer != 0 && _fewerButtons.TryGetValue(fewer, out var fewerButton))
-        {
-            await fewerButton.FocusAsync();
+            await count.FocusAsync(cross != 0);
         }
         else
         {
@@ -182,10 +177,11 @@
     private async Task LoadAsync()
     {
         _outcome = null;
-        var result = await AtHome.ListAsync(null);
+        var result = await AtHome.ListAsync();
         if (result.IsOk)
         {
             _list = result.Value;
+            _fromCopy = result.FromCopy;
         }
         else if (result.Outcome == ApiOutcome.SignedOut)
         {
@@ -230,12 +226,22 @@
         _sheet = true;
     }
 
-    private void CloseSheet() => _sheet = false;
-
-    private async Task SavedAsync()
+    // Every close reads the list again: a save changed it, also one that stopped half way.
+    private async Task CloseSheetAsync()
     {
         _sheet = false;
+        if (!Account.IsSignedIn)
+        {
+            return;
+        }
+
         await LoadAsync();
+        // The edited row can be gone (merged into an equal one): its button held the focus.
+        if (_editItem is { } edited && _list?.Items.Any(row => row.Id == edited.Id) == false)
+        {
+            _focusTitle = true;
+            StateHasChanged();
+        }
     }
 
     private async Task StepAsync(AtHomeItem item, int delta)
@@ -250,10 +256,10 @@
                 break;
             case ApiOutcome.Ok:
                 // The step took the last pack: the row is off the list, with an Undo.
-                TakeOff(item, generation, cross: false);
+                TakeOff(item with { Count = 1 }, generation, cross: false);
                 break;
             case ApiOutcome.Invalid when result.Errors.Any(error => error.Field == "count" && error.Rule == RecipeRule.TooMany):
-                Messages.Show(Words["CountMax"]);
+                Messages.Show(Words["CountMax", AtHomeRules.CountMax]);
                 break;
             case ApiOutcome.SignedOut:
                 await Account.SessionEndedAsync();
@@ -299,11 +305,12 @@
         KeepIfCurrent(generation);
         var name = RecipeText.Name(item);
         _said = Text["SaidRemoved", name];
+        var groupId = _list.GroupId;
         Messages.Show(new ShortMessage(Text["SaidRemoved", NameInSentence.Mark])
         {
             Name = name,
             Button = Text["Undo"],
-            Pressed = () => _ = UndoAsync(item),
+            Pressed = () => _ = UndoAsync(groupId, item),
             FocusNext = "main h1",
         });
         // The removed row's button held the focus: the same button of the next row, else of the one before,
@@ -335,16 +342,22 @@
         StateHasChanged();
     }
 
-    private async Task UndoAsync(AtHomeItem item)
+    // Runs also after this page is gone, so it touches no state of the page: Restored makes the open one read again.
+    private async Task UndoAsync(int? groupId, AtHomeItem item)
     {
-        // The cross took the whole row, a − on the last pack took one: put back what was taken.
+        // The cross took the whole row, a − on the last pack took one: put back what was taken, at most the
+        // maximum of one add (the admin's replace can make a row hold more).
+        var count = Math.Min(item.Count, AtHomeRules.CountMax);
         var request = item.Ingredient is { } ingredient
-            ? new AtHomeAddRequest(ingredient.Id, null, item.Pack?.Amount, item.Pack?.Unit, item.InFreezer, item.Count)
-            : new AtHomeAddRequest(null, item.Name, null, null, false, item.Count);
-        var result = await AtHome.AddAsync(_list!.GroupId, request);
+            ? new AtHomeAddRequest(ingredient.Id, null, item.Pack?.Amount, item.Pack?.Unit, item.InFreezer, count)
+            : new AtHomeAddRequest(null, item.Name, null, null, false, count);
+        var result = await AtHome.RestoreAsync(groupId, request);
         if (result.IsOk)
         {
-            await LoadAsync();
+            if (count < item.Count)
+            {
+                Messages.Show(Words["CountMax", AtHomeRules.CountMax]);
+            }
         }
         else if (result.Outcome == ApiOutcome.SignedOut)
         {

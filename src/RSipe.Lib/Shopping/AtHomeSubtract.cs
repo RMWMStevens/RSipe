@@ -45,7 +45,7 @@ public static class AtHomeSubtract
                 continue;
             }
 
-            have[pack.Unit] = have.GetValueOrDefault(pack.Unit) + pack.Amount * row.Count;
+            have[pack.Unit] = have.GetValueOrDefault(pack.Unit) + (decimal)pack.Amount * row.Count;
         }
 
         var atHome = Amounts(have);

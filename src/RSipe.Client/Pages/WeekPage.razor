@@ -255,6 +255,7 @@ else
         Account.Changed += OnOutsideChanged;
         Api.Changed += OnOutsideChanged;
         Week.Restored += OnRestored;
+        AtHome.Restored += OnAtHomeRestored;
     }
 
     public void Dispose()
@@ -262,7 +263,11 @@ else
         Account.Changed -= OnOutsideChanged;
         Api.Changed -= OnOutsideChanged;
         Week.Restored -= OnRestored;
+        AtHome.Restored -= OnAtHomeRestored;
     }
+
+    // The At home page's Undo can run after the member went back here: the card reads the list again.
+    private void OnAtHomeRestored() => _ = InvokeAsync(ReadAtHomeAsync);
 
     private void OnOutsideChanged() => _ = InvokeAsync(StateHasChanged);
 
@@ -349,7 +354,7 @@ else
     // The At home list for the card, in its own task. A failure shows the card without names.
     private async Task ReadAtHomeAsync()
     {
-        var result = await AtHome.ListAsync(null);
+        var result = await AtHome.ListAsync();
         if (result.IsOk)
         {
             _atHome = result.Value;

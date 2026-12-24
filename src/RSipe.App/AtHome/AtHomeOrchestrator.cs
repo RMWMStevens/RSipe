@@ -61,12 +61,15 @@ public sealed class AtHomeOrchestrator(RSipeDbContext database, TimeProvider clo
         int? ingredientId = request.IngredientId is > 0 ? request.IngredientId : null;
         var name = ingredientId is null ? GroupRules.Clean(request.Name) : null;
         var inFreezer = ingredientId is not null && request.InFreezer;
-        if (ingredientId is { } id && !await database.Ingredients.AsNoTracking().AnyAsync(ingredient => ingredient.Id == id, cancellationToken))
+        var list = ListOf(me, group);
+        // The answer holds the ingredient's names, so the caller must see it, or the list must hold it already.
+        if (ingredientId is { } id
+            && !await RecipeOrchestrator.VisibleIngredients(database, me).AnyAsync(ingredient => ingredient.Id == id, cancellationToken)
+            && !await list.AnyAsync(row => row.IngredientId == id, cancellationToken))
         {
             return AtHomeResult.Invalid(new RuleError("ingredientId", RecipeRule.UnknownValue));
         }
 
-        var list = ListOf(me, group);
         AtHomeRow? existing;
         if (ingredientId is { } ingredient)
         {
@@ -149,8 +152,9 @@ public sealed class AtHomeOrchestrator(RSipeDbContext database, TimeProvider clo
         }
 
         var owned = ListOf(me, group).Where(row => row.Id == id);
+        // The maximum holds for a step up only: a row above it (the admin's replace adds counts) can still go down.
         var stepped = await owned
-            .Where(row => row.Count + request.Delta >= 1 && row.Count + request.Delta <= AtHomeRules.CountMax)
+            .Where(row => row.Count + request.Delta >= 1 && (request.Delta < 0 || row.Count < AtHomeRules.CountMax))
             .ExecuteUpdateAsync(set => set.SetProperty(row => row.Count, row => row.Count + request.Delta), cancellationToken);
         if (stepped == 1)
         {

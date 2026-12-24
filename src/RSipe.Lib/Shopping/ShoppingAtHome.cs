@@ -7,6 +7,6 @@ namespace RSipe.Lib.Shopping;
 /// <see cref="AtHome"/> is what is there, per unit, and shows under "You have at home". A tap puts the
 /// full amount on the list after all.
 /// </summary>
-public sealed record ShoppingCovered(
+public sealed record ShoppingAtHome(
     IngredientName Ingredient,
     IReadOnlyList<ShoppingAmount> AtHome);

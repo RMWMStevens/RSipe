@@ -44,11 +44,11 @@
     {
         <OfflineCopyNotice />
     }
-    @if (_atHomeNotice)
+    @if (_atHomeNotice && _result is not null && Shopping.Picks.Count > 0)
     {
         <p class="notice notice-warning">
             @Home["NothingLeftOut"]
-            <button type="button" class="button button-outline" @onclick="RetryAtHomeAsync">@Text["TryAgain"]</button>
+            <button type="button" class="button button-outline retry" data-focus-next="h1, .retry" @onclick="RetryAtHomeAsync">@Text["TryAgain"]</button>
         </p>
     }
     @if (_gone > 0)
@@ -178,6 +178,7 @@ else
         {
             <section class="shopping-staples" aria-labelledby="shopping-at-home-title">
                 <h2 id="shopping-at-home-title" class="shopping-heading" tabindex="-1" @ref="_atHomeHeading">@Home["YouHaveAtHome"]</h2>
+                <p class="note">@Home["BuyAnywayHint"]</p>
                 <ul class="chips">
                     @foreach (var atHome in _result.AtHome)
                     {
@@ -385,7 +386,7 @@ else
     {
         try
         {
-            var result = await AtHome.ListAsync(null);
+            var result = await AtHome.ListAsync();
             if (result.Outcome == ApiOutcome.SignedOut)
             {
                 await Account.SessionEndedAsync();

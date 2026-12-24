@@ -30,6 +30,15 @@ public sealed class AtHomeRulesTests
         Assert.Equal(new RuleError("packAmount", RecipeRule.OutOfRange), AtHomeRules.Problem(new AtHomeAddRequest(1, null, 0, Unit.Gram, false)));
 
     [Fact]
+    public void Problem_AddIngredient_WithAnAmountOverTheMax_ReturnsTheError()
+    {
+        var max = (int)RecipeRules.AmountMax;
+
+        Assert.Null(AtHomeRules.Problem(new AtHomeAddRequest(1, null, max, Unit.Gram, false)));
+        Assert.Equal(new RuleError("packAmount", RecipeRule.OutOfRange), AtHomeRules.Problem(new AtHomeAddRequest(1, null, max + 1, Unit.Gram, false)));
+    }
+
+    [Fact]
     public void Problem_Add_WithAnIngredientAndAName_ReturnsTheError() =>
         Assert.Equal(new RuleError("name", RecipeRule.UnknownValue), AtHomeRules.Problem(new AtHomeAddRequest(1, "pizza", null, null, false)));
 

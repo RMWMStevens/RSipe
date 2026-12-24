@@ -58,7 +58,7 @@ public static class ShoppingSum
         // Ordinal: the client has no culture data (InvariantGlobalization), so a culture comparer would compare the same way.
         var comparer = StringComparer.OrdinalIgnoreCase;
         var lines = new List<ShoppingLine>();
-        var atHomeLines = new List<ShoppingCovered>();
+        var atHomeLines = new List<ShoppingAtHome>();
         foreach (var entry in entries.Values)
         {
             var (line, atHomeLine) = entry.ToLine(atHome, movedStaples);
@@ -125,7 +125,7 @@ public static class ShoppingSum
 
         // The line with what is at home taken off, and what is at home. An id in moved puts the full amount
         // on the list after all, with nothing under "You have at home".
-        public (ShoppingLine? Line, ShoppingCovered? AtHome) ToLine(IReadOnlyList<AtHomeItem>? atHome, IReadOnlySet<int> moved)
+        public (ShoppingLine? Line, ShoppingAtHome? AtHome) ToLine(IReadOnlyList<AtHomeItem>? atHome, IReadOnlySet<int> moved)
         {
             var sum = Sum();
             var rows = atHome?.Where(row => row.Ingredient?.Id == first.Ingredient.Id).ToList();
@@ -134,7 +134,7 @@ public static class ShoppingSum
                 var subtraction = AtHomeSubtract.Of(sum, first.Ingredient, rows);
                 // What is at home shows under "You have at home" also when part of the need is left to buy,
                 // so the member sees why the amount is lower and can tap for the full amount.
-                return (subtraction.Covered ? null : Line(subtraction.Net), new ShoppingCovered(first.Ingredient, subtraction.AtHome));
+                return (subtraction.Covered ? null : Line(subtraction.Net), new ShoppingAtHome(first.Ingredient, subtraction.AtHome));
             }
 
             return (Line(sum), null);

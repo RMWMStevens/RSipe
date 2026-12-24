@@ -388,7 +388,7 @@ public static class RecipeText
             (RecipeRule.PhoneInText, _) => Contact(text, "RulePhoneInText", error.Bit),
             (RecipeRule.NotANumber, "amount") => text["RuleAmountNotANumber"],
             (RecipeRule.NotANumber, _) => text["RuleWholeNumber"],
-            (RecipeRule.OutOfRange, "amount") => text["RuleAmountRange", RecipeRules.AmountMax.ToString(CultureInfo.CurrentCulture)],
+            (RecipeRule.OutOfRange, "amount" or "packAmount") => text["RuleAmountRange", RecipeRules.AmountMax.ToString(CultureInfo.CurrentCulture)],
             (RecipeRule.OutOfRange, "yieldAmount") => text["RuleRange", RecipeRules.YieldMin, RecipeRules.YieldMax],
             (RecipeRule.OutOfRange, "durationMinutes") => text["RuleMinutesRange", RecipeRules.StepMinutesMax],
             (RecipeRule.OutOfRange, "readyInMinutes") => text["RuleMinutesRange", RecipeRules.ReadyInMax],

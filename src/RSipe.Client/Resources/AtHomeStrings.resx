@@ -58,10 +58,10 @@
     <value>pieces</value>
   </data>
   <data name="Full" xml:space="preserve">
-    <value>The list is full (100 rows).</value>
+    <value>The list is full ({0} rows).</value>
   </data>
   <data name="CountMax" xml:space="preserve">
-    <value>At most 99 packs.</value>
+    <value>At most {0} packs.</value>
   </data>
   <data name="LoadingList" xml:space="preserve">
     <value>Loading the list…</value>
@@ -85,7 +85,10 @@
     <value>One pack more of {0}</value>
   </data>
   <data name="BuyAnyway" xml:space="preserve">
-    <value>Put {0} on the list</value>
+    <value>{0}: put the full amount on the list</value>
+  </data>
+  <data name="BuyAnywayHint" xml:space="preserve">
+    <value>Tap one to put the full amount on the list.</value>
   </data>
   <data name="OpenList" xml:space="preserve">
     <value>Open the list</value>

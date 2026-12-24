@@ -29,7 +29,8 @@ public sealed class AtHomeIngredientRemoveTests : IAsyncLifetime
         _miaId = await _app.AddMemberAsync("Mia", "mia@example.com");
         _mia = _app.ClientWithSession(await _app.SignInAsync("mia@example.com"));
         _admin = _app.ClientWithSession(await _app.SignInAsync(AppFactory.AdminEmail));
-        _typo = await _app.AddIngredientAsync(null, "lovaje", pluralEn: "lovajes");
+        // Both are in the catalogue Mia sees: an add refuses an ingredient that is hidden from the caller.
+        _typo = await _app.AddIngredientAsync(null, "lovaje", pluralEn: "lovajes", verified: true);
         _lovage = await _app.AddIngredientAsync("lavas", "lovage", pluralEn: "lovages", verified: true);
     }
 

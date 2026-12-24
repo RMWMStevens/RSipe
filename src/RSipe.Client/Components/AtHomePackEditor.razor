@@ -3,7 +3,7 @@
 @* The pack size and freezer tick of one At home item: an amount (empty for no amount), its unit, and the tick. *@
 
 <span class="at-home-pack">
-    <input type="number" min="1" class="input" aria-label="@Words["PackLabel"]" value="@Amount" @oninput="OnAmount" />
+    <input type="number" min="1" class="input" aria-label="@Words["PackLabel"]" value="@Amount" @onchange="OnAmount" />
     <select class="input" aria-label="@Words["UnitLabel"]" value="@PackUnit" @onchange="OnUnit">
         <option value="@Unit.Gram">@Words["UnitGram"]</option>
         <option value="@Unit.Millilitre">@Words["UnitMillilitre"]</option>
@@ -35,8 +35,12 @@
     [Parameter]
     public EventCallback<bool> InFreezerChanged { get; set; }
 
-    private Task OnAmount(ChangeEventArgs change) =>
-        AmountChanged.InvokeAsync(int.TryParse(change.Value?.ToString(), out var amount) && amount > 0 ? amount : null);
+    // Empty is no amount. Anything else that is not a whole number above 0 becomes 0, which the save refuses with a message.
+    private Task OnAmount(ChangeEventArgs change)
+    {
+        var typed = change.Value?.ToString();
+        return AmountChanged.InvokeAsync(string.IsNullOrEmpty(typed) ? null : int.TryParse(typed, out var amount) && amount > 0 ? amount : 0);
+    }
 
     private Task OnUnit(ChangeEventArgs change) =>
         PackUnitChanged.InvokeAsync(Enum.TryParse(change.Value?.ToString(), out Unit unit) ? unit : Unit.Gram);
