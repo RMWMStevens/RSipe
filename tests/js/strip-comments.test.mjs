@@ -3,8 +3,20 @@
 // regex literals stay byte for byte, and only comments go.
 // Needs only Node. From the repo root: node --test tests/js/*.test.mjs
 import assert from 'node:assert/strict';
+import { spawnSync } from 'node:child_process';
+import fs from 'node:fs';
+import os from 'node:os';
+import path from 'node:path';
 import test from 'node:test';
+import { fileURLToPath } from 'node:url';
 import { stripCss, stripJs } from '../../.github/scripts/strip-comments.mjs';
+
+const script = fileURLToPath(new URL('../../.github/scripts/strip-comments.mjs', import.meta.url));
+
+// Runs the script itself, for the command line modes that exit the process.
+function run(args) {
+    return spawnSync(process.execPath, [script, ...args], { encoding: 'utf8' });
+}
 
 // Built from parts: a literal // in this file would read as commented-out code.
 const LC = '/' + '/';
@@ -128,4 +140,51 @@ test('stripCss keeps a comment that must stay', () => {
 test('stripCss is idempotent', () => {
     const source = '/* a */\na { /* b */ color: red; }\n\n/* c */\n';
     assert.equal(stripCss(stripCss(source)), stripCss(source));
+});
+
+// --- The command line modes ---
+
+test('--file strips one script in place, and it still parses', () => {
+    const folder = fs.mkdtempSync(path.join(os.tmpdir(), 'strip-comments-test-'));
+    try {
+        const file = path.join(folder, 'dotnet.native.js');
+        fs.writeFileSync(file, `${LC} note\nx();\n`);
+        const result = run(['--file', file]);
+        assert.equal(result.status, 0, result.stderr);
+        assert.equal(fs.readFileSync(file, 'utf8'), 'x();\n');
+    } finally {
+        fs.rmSync(folder, { recursive: true, force: true });
+    }
+});
+
+test('--file refuses a file that does not exist', () => {
+    const result = run(['--file', path.join(os.tmpdir(), 'strip-comments-missing.js')]);
+    assert.equal(result.status, 2);
+    assert.match(result.stderr, /needs a file that exists/);
+});
+
+test('--check fails on an unstripped dotnet.native.x.js, even under the skipped _framework', () => {
+    const folder = fs.mkdtempSync(path.join(os.tmpdir(), 'strip-comments-test-'));
+    try {
+        fs.mkdirSync(path.join(folder, '_framework'));
+        fs.writeFileSync(path.join(folder, '_framework', 'dotnet.native.x.js'), `${LC} note\nx();\n`);
+        const result = run(['--check', folder, '_framework', 'dotnet.native.']);
+        assert.equal(result.status, 1);
+        assert.match(result.stdout, /dotnet\.native\.x\.js: still holds a removable comment/);
+    } finally {
+        fs.rmSync(folder, { recursive: true, force: true });
+    }
+});
+
+test('--check passes a folder whose only commented file is skipped and not excepted', () => {
+    const folder = fs.mkdtempSync(path.join(os.tmpdir(), 'strip-comments-test-'));
+    try {
+        fs.mkdirSync(path.join(folder, '_framework'));
+        fs.writeFileSync(path.join(folder, '_framework', 'dotnet.runtime.x.js'), `${LC} note\nx();\n`);
+        const result = run(['--check', folder, '_framework', 'dotnet.native.']);
+        assert.equal(result.status, 0, result.stderr);
+        assert.match(result.stdout, /no comments found/);
+    } finally {
+        fs.rmSync(folder, { recursive: true, force: true });
+    }
 });

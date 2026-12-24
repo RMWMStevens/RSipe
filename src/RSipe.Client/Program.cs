@@ -1,4 +1,5 @@
 using Microsoft.AspNetCore.Components.WebAssembly.Hosting;
+using Microsoft.Extensions.Localization;
 using RSipe.Client;
 using RSipe.Client.Scanning;
 using RSipe.Client.Services;
@@ -14,7 +15,8 @@ builder.Logging.AddClientErrorReporting();
 // wait longer, and a save that hangs gives up instead of holding the editor. Calls with their own limit
 // (the health check, the recipe lists, the Me call) keep it. Photo sends go through js/photo.js and have no limit.
 builder.Services.AddScoped(_ => new HttpClient { BaseAddress = new Uri(builder.HostEnvironment.BaseAddress), Timeout = TimeSpan.FromSeconds(30) });
-builder.Services.AddLocalization();
+// The app's own localizer reads the .resx files, without the package Microsoft.Extensions.Localization.
+builder.Services.AddSingleton(typeof(IStringLocalizer<>), typeof(ResxLocalizer<>));
 builder.Services.AddSingleton<BrowserStorage>();
 builder.Services.AddSingleton<BrowserNotifications>();
 builder.Services.AddSingleton<StartTimeStore>();

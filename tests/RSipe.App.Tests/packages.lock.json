@@ -352,11 +352,6 @@
           "Microsoft.Extensions.Logging.Abstractions": "10.0.16"
         }
       },
-      "Microsoft.Extensions.Localization.Abstractions": {
-        "type": "Transitive",
-        "resolved": "10.0.16",
-        "contentHash": "K1RJkD0fx3rnbJ4ptCjLx7pYHJ+cADMxrEiL2AG7LmzQABw2bQcPdnimQCqgTG0damrx92xVB8uhNPEfmMIXcw=="
-      },
       "Microsoft.Extensions.Logging": {
         "type": "Transitive",
         "resolved": "10.0.16",
@@ -666,7 +661,7 @@
         "type": "Project",
         "dependencies": {
           "Microsoft.AspNetCore.Components.WebAssembly": "[10.0.16, )",
-          "Microsoft.Extensions.Localization": "[10.0.16, )",
+          "Microsoft.Extensions.Localization.Abstractions": "[10.0.16, )",
           "RSipe.Lib": "[0.1.0, )"
         }
       },
@@ -757,17 +752,11 @@
           "Microsoft.Extensions.Hosting": "10.0.16"
         }
       },
-      "Microsoft.Extensions.Localization": {
+      "Microsoft.Extensions.Localization.Abstractions": {
         "type": "CentralTransitive",
         "requested": "[10.0.16, )",
         "resolved": "10.0.16",
-        "contentHash": "L0yP62JFaBa6NtMfS2sfip8L152qSsxUzD5N+MlZcz+FAUB0FM0eP2dp0tN5maUHPiNW+Iya3BT+QxVl6HsstA==",
-        "dependencies": {
-          "Microsoft.Extensions.DependencyInjection.Abstractions": "10.0.16",
-          "Microsoft.Extensions.Localization.Abstractions": "10.0.16",
-          "Microsoft.Extensions.Logging.Abstractions": "10.0.16",
-          "Microsoft.Extensions.Options": "10.0.16"
-        }
+        "contentHash": "K1RJkD0fx3rnbJ4ptCjLx7pYHJ+cADMxrEiL2AG7LmzQABw2bQcPdnimQCqgTG0damrx92xVB8uhNPEfmMIXcw=="
       },
       "OpenTelemetry.Exporter.OpenTelemetryProtocol": {
         "type": "CentralTransitive",
