@@ -31,10 +31,11 @@ public sealed class SmtpMailSender : IMailSender
     private const string LoginStep = "login";
     private const string SendStep = "send";
 
-    // The lookup and the connects of one try share this time. MailKit applies it to each read and write
-    // on its own, not to the whole mail. Two timed-out tries then take 25 s, under Apache's ProxyTimeout
-    // of 30 s (deploy/rsipe-com-ssl.conf): an invite is mailed inside the admin's request, and Apache
-    // would cut a longer one before the app answers.
+    // The lookup, the connects and the TLS handshake with the greeting of one try share this time.
+    // After the connect MailKit applies it to each read and write on its own, not to the whole mail.
+    // Two tries that time out then take 25 s with the pause, under Apache's ProxyTimeout of 30 s
+    // (deploy/rsipe-com-ssl.conf): an invite is mailed inside the admin's request, and Apache would
+    // cut a longer one before the app answers.
     private static readonly TimeSpan StepTimeout = TimeSpan.FromSeconds(12);
 
     // One address gets this long to answer before the sender goes on to the next. The addresses answer
@@ -129,16 +130,21 @@ public sealed class SmtpMailSender : IMailSender
             client.Timeout = (int)_stepTimeout.TotalMilliseconds;
             var started = Stopwatch.GetTimestamp();
             var step = ConnectStep;
+            // One try's lookup, connects and TLS handshake with the greeting share this budget.
+            using var tryBudget = CancellationTokenSource.CreateLinkedTokenSource(cancellationToken);
+            tryBudget.CancelAfter(_stepTimeout);
             try
             {
-                var connected = await ConnectSocketAsync(settings, attempt, cancellationToken);
+                var connected = await ConnectSocketAsync(settings, attempt, tryBudget, cancellationToken);
                 var socket = connected.Socket;
                 // MailKit sets its own timeouts only after the TLS handshake, so the socket carries the
-                // step timeout into it: a handshake that stays silent ends after the step timeout.
-                socket.ReceiveTimeout = (int)_stepTimeout.TotalMilliseconds;
-                socket.SendTimeout = (int)_stepTimeout.TotalMilliseconds;
+                // rest of the try's time into it, and the try's token ends a handshake or greeting that
+                // stays silent when the try's time ends.
+                var remaining = _stepTimeout - Stopwatch.GetElapsedTime(started);
+                socket.ReceiveTimeout = (int)Math.Max(remaining.TotalMilliseconds, 1);
+                socket.SendTimeout = (int)Math.Max(remaining.TotalMilliseconds, 1);
                 var tlsStarted = Stopwatch.GetTimestamp();
-                await client.ConnectAsync(socket, settings.Host, settings.Port, SecureSocketOptions.SslOnConnect, cancellationToken);
+                await client.ConnectAsync(socket, settings.Host, settings.Port, SecureSocketOptions.SslOnConnect, tryBudget.Token);
                 var tls = Stopwatch.GetElapsedTime(tlsStarted);
                 step = LoginStep;
                 var loginStarted = Stopwatch.GetTimestamp();
@@ -163,12 +169,10 @@ public sealed class SmtpMailSender : IMailSender
     }
 
     // Looks the addresses up and connects to them one by one, taking turns between the families. The
-    // lookup and all the connects share the step timeout of this try, so a try ends after that time
-    // even when every address stays silent.
-    private async Task<Connected> ConnectSocketAsync(SmtpMailOptions settings, int attempt, CancellationToken cancellationToken)
+    // lookup and all the connects share the try budget the caller passes, which also bounds the TLS
+    // handshake, so a try ends after the step timeout even when every address stays silent.
+    private async Task<Connected> ConnectSocketAsync(SmtpMailOptions settings, int attempt, CancellationTokenSource tryBudget, CancellationToken cancellationToken)
     {
-        using var tryBudget = CancellationTokenSource.CreateLinkedTokenSource(cancellationToken);
-        tryBudget.CancelAfter(_stepTimeout);
         var started = Stopwatch.GetTimestamp();
         IPAddress[] addresses;
         try

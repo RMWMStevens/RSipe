@@ -101,6 +101,23 @@ public sealed class SmtpMailSenderTests
     }
 
     [Fact]
+    public async Task Send_TheTlsHandshakeStalls_ItEndsWithTheTryBudget()
+    {
+        // The fake handshake never answers and waits on the token the sender passes, so only a try
+        // budget that reaches the handshake ends it. Two tries then take two budgets and the pause,
+        // not a fresh budget for the handshake on top of each try's connects.
+        var script = new Script { Addresses = [V4A], TlsStalls = true };
+        var (sender, _) = NewSender(script, stepTimeout: TimeSpan.FromMilliseconds(300), retryDelay: TimeSpan.FromMilliseconds(50));
+        var watch = System.Diagnostics.Stopwatch.StartNew();
+
+        var exception = await Assert.ThrowsAsync<MailSendException>(() => sender.SendAsync(Mail, Token));
+
+        Assert.Equal("The mail could not be sent: the connection timed out (step connect, attempt 2 of 2).", exception.Message);
+        Assert.Equal(["lookup", "connect", "tls", "lookup", "connect", "tls"], script.Calls);
+        Assert.InRange(watch.Elapsed, TimeSpan.FromMilliseconds(550), TimeSpan.FromSeconds(3));
+    }
+
+    [Fact]
     public async Task Send_ConnectTimesOutOnce_TriesAgainAndSends()
     {
         var script = new Script { Addresses = [V4A] };
@@ -342,6 +359,57 @@ public sealed class SmtpMailSenderTests
         Assert.DoesNotContain(logs.Lines, line => line.Contains("mia", StringComparison.OrdinalIgnoreCase));
     }
 
+    // A silent address eats most of the try's budget and a real listener that never answers takes the
+    // TLS handshake then: the handshake must end with the try, not after a fresh timeout of its own.
+    [Fact]
+    public async Task Send_ASilentAddressThenASilentHandshake_TwoTriesShareTheTryBudget()
+    {
+        using var listener = new TcpListener(IPAddress.Loopback, 0);
+        listener.Start();
+        var accepted = new List<TcpClient>();
+        var accepting = Task.Run(async () =>
+        {
+            while (true)
+            {
+                accepted.Add(await listener.AcceptTcpClientAsync(Token));
+            }
+        }, Token);
+        var logs = new LogCapture();
+        var settings = new SmtpMailOptions { Host = "localhost", Port = ((IPEndPoint)listener.LocalEndpoint).Port, User = "u", Password = "p", From = "noreply@example.com" };
+        var sender = new SmtpMailSender(Options.Create(settings), NewLogger(logs), () => new SmtpClient(),
+            (host, cancellationToken) => Task.FromResult<IPAddress[]>([V6A, IPAddress.Loopback]),
+            async (ip, port, cancellationToken) =>
+            {
+                if (ip.Equals(V6A))
+                {
+                    // A dead route: it never answers, and only the sender's budget ends the wait.
+                    await Task.Delay(Timeout.InfiniteTimeSpan, cancellationToken);
+                }
+                return await SmtpMailSender.ConnectAddressAsync(ip, port, cancellationToken);
+            },
+            TimeSpan.FromMilliseconds(300), TimeSpan.FromMilliseconds(200), TimeSpan.FromMilliseconds(50));
+        var watch = System.Diagnostics.Stopwatch.StartNew();
+
+        var exception = await Assert.ThrowsAsync<MailSendException>(() => sender.SendAsync(Mail, Token));
+
+        var took = watch.Elapsed;
+        listener.Stop();
+        await Assert.ThrowsAnyAsync<Exception>(() => accepting);
+        foreach (var client in accepted)
+        {
+            client.Dispose();
+        }
+        Assert.Equal("The mail could not be sent: the connection timed out (step connect, attempt 2 of 2).", exception.Message);
+        // Each try: the silent address takes 200 ms, the connect is instant, and the handshake ends
+        // with the try at 300 ms, not at 200 + 300 ms. Two tries and the pause stay near 650 ms;
+        // with a handshake timeout of its own they would take over 1 s.
+        Assert.InRange(took, TimeSpan.FromMilliseconds(550), TimeSpan.FromMilliseconds(950));
+        Assert.Equal(2, accepted.Count);
+        Assert.Equal(2, logs.Lines.Count(line => line.Contains("failed at the connect step", StringComparison.Ordinal)));
+        Assert.Contains(logs.Lines, line => line.Contains($"the address {V6A} did not answer within", StringComparison.Ordinal));
+        Assert.DoesNotContain(logs.Lines, line => line.Contains("mia", StringComparison.OrdinalIgnoreCase));
+    }
+
     private static (SmtpMailSender Sender, LogCapture Logs) NewSender(Script script, TimeSpan? stepTimeout = null, TimeSpan? addressTimeout = null, TimeSpan? retryDelay = null)
     {
         var logs = new LogCapture();
@@ -369,6 +437,8 @@ public sealed class SmtpMailSenderTests
         public List<IPAddress> ConnectCalls { get; } = [];
 
         public string? TlsHost { get; set; }
+
+        public bool TlsStalls { get; set; }
 
         public Faults LookupFaults { get; } = new();
 
@@ -451,7 +521,20 @@ public sealed class SmtpMailSenderTests
         {
             socket.Dispose();
             _script.TlsHost = host;
+            if (_script.TlsStalls)
+            {
+                return Stall("tls", cancellationToken);
+            }
             return Step("tls", _script.TlsFaults.TryDequeue(out var fault) ? fault : null);
+        }
+
+        // Never answers; only the token the sender passes ends the wait. The fallback keeps a sender
+        // that passes no try budget from hanging the test run: the mail then goes out and the test
+        // fails on its assertion.
+        private async Task Stall(string name, CancellationToken cancellationToken)
+        {
+            _script.Calls.Add(name);
+            await Task.Delay(TimeSpan.FromSeconds(10), cancellationToken);
         }
 
         public override Task AuthenticateAsync(Encoding encoding, ICredentials credentials, CancellationToken cancellationToken = default) =>

@@ -239,3 +239,13 @@ Source: the features "Email-code login, invite-only, long sessions", "Every memb
 - Yes, one connection without a login or mail after each start: also gives connect times in the log at every deploy.
 
 **Why:** the failure of 23 Dec came 8 minutes after a start, so a connect at the start may not have helped. **Undo:** cheap, add the connect later.
+
+## 24. Does the TLS handshake share the try's 12 s with the lookup and the connects?
+
+**Decision:** yes, the lookup, the connects and the TLS handshake with the greeting of one try share the 12 s, so two tries stay under Apache's 30 s (Roel, 2026-12-23, change request on RSipe pull request 22, "Slow first mail after an app start").
+
+**Alternatives**
+- **One shared 12 s per try (chosen):** a try ends after 12 s whatever hangs in its connect step, and two tries with the 1 s pause take about 25 s.
+- The handshake keeps its own 12 s on top, as the first build of the feature had it: a slow connect plus a silent handshake takes up to 24 s a try, about 49 s over two tries, over Apache's `ProxyTimeout` of 30 s.
+
+**Why:** an invite is mailed inside the admin's request, and Apache cuts a request that runs longer than 30 s before the app answers. **Undo:** cheap, one budget in `SmtpMailSender`.
