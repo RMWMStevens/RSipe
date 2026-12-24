@@ -218,8 +218,9 @@ public sealed class SmtpMailSender : IMailSender
         }
 
         // No address connected: the caller's cancellation wins, then the try's own timeout, else the
-        // last address's failure (a silent address counts as a timeout), as MailKit does. The linked budget cannot tell the caller's
-        // cancellation from the try's own, so the caller's token is checked on its own.
+        // last address's failure (a silent address counts as a timeout), as MailKit does. The linked
+        // budget cannot tell the caller's cancellation from the try's own, so the caller's token is
+        // checked on its own.
         if (cancellationToken.IsCancellationRequested)
             throw new OperationCanceledException(cancellationToken);
         if (tryBudget.IsCancellationRequested)
