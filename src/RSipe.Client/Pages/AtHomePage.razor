@@ -105,6 +105,8 @@
     private string _said = "";
     private ElementReference _title;
     private ElementReference _readyHeading;
+    private bool _focusTitle;
+    private bool _focusReady;
 
     // The ingredient rows and the ready-to-eat rows, each by name.
     private AtHomeItem[] Ingredients => [.. _list!.Items.Where(item => item.Ingredient is not null).OrderBy(Name, StringComparer.OrdinalIgnoreCase)];
@@ -118,6 +120,20 @@
             StartTimes.RecordOnce();
             await Task.Yield();
             await LoadAsync();
+            return;
+        }
+
+        // A removed row's button is gone: the focus moves to the heading of what is left, else the title.
+        if (_focusTitle)
+        {
+            _focusTitle = false;
+            await _title.FocusAsync();
+        }
+
+        if (_focusReady)
+        {
+            _focusReady = false;
+            await _readyHeading.FocusAsync();
         }
     }
 
@@ -250,6 +266,9 @@
             Pressed = () => _ = UndoAsync(item),
             FocusNext = "main h1",
         });
+        // The removed row's button held the focus: move it to the ready heading when that section stays, else the title.
+        _focusReady = item.Ingredient is null && Ready.Length > 0;
+        _focusTitle = !_focusReady;
         StateHasChanged();
     }
 
