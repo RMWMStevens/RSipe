@@ -184,6 +184,8 @@ Source: project notes and the features "Small whole-app fixes", "Seen nearby: CI
 
 **Why:** CI on `main` measured 3051.0 KiB against the 3050 KiB budget, so the deploy was skipped; a local publish counts about 5 KiB less than CI, so the branch had passed locally. **Undo:** the mode attributes in `RSipeJsonContext.cs`.
 
+**Replaced by** [record 22](#22-what-else-is-cut-from-the-first-download) (2026-12-24), in part: no type keeps `Default`.
+
 ## 15. How do the client's CSS and JS ship without their comments?
 
 **Decision:** strip the comments at publish with a Node script in the client's build (Roel, 2026-12-21).
@@ -286,7 +288,7 @@ Source: project notes and the features "Small whole-app fixes", "Seen nearby: CI
 
 **Why:** pays for the offers page's growth, so the budget returns to 3150. **Undo:** each cut on its own.
 
-**Replaces** [record 15](#15-how-do-the-clients-css-and-js-ship-without-their-comments), in part.
+**Replaces** [record 15](#15-how-do-the-clients-css-and-js-ship-without-their-comments) and [record 14](#14-how-does-main-get-back-under-the-download-budget), both in part.
 
 ## 23. Does the download budget go back to 3150 KiB?
 
