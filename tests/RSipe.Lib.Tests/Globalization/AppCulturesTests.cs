@@ -1,3 +1,4 @@
+using System.Globalization;
 using RSipe.Lib.Globalization;
 
 namespace RSipe.Lib.Tests.Globalization;
@@ -53,5 +54,39 @@ public sealed class AppCulturesTests
         Assert.Equal("Monday, 7 December 2026", Evening.ToString("D", culture));
         Assert.Equal("07/12/2026 16:05", Evening.ToString("g", culture));
         Assert.Equal(DayOfWeek.Monday, culture.DateTimeFormat.FirstDayOfWeek);
+    }
+
+    [Fact]
+    public void Money_English_ReadsEuroDirectlyBeforeTheNumber()
+    {
+        var previous = CultureInfo.CurrentCulture;
+        try
+        {
+            CultureInfo.CurrentCulture = AppCultures.English();
+
+            Assert.Equal("€2.10", AppCultures.Money(2.10m));
+            Assert.Equal("€1,234.50", AppCultures.Money(1234.5m));
+        }
+        finally
+        {
+            CultureInfo.CurrentCulture = previous;
+        }
+    }
+
+    [Fact]
+    public void Money_Dutch_ReadsEuroSpaceAndComma()
+    {
+        var previous = CultureInfo.CurrentCulture;
+        try
+        {
+            CultureInfo.CurrentCulture = AppCultures.Dutch();
+
+            Assert.Equal("€ 2,10", AppCultures.Money(2.10m));
+            Assert.Equal("€ 1.234,50", AppCultures.Money(1234.5m));
+        }
+        finally
+        {
+            CultureInfo.CurrentCulture = previous;
+        }
     }
 }

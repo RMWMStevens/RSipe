@@ -4,6 +4,7 @@ using System.Net.Http.Headers;
 using System.Net.Sockets;
 using System.Text;
 using System.Text.RegularExpressions;
+using RSipe.Lib.Http;
 using RSipe.Lib.Import;
 using RSipe.Lib.Recipes;
 
@@ -127,8 +128,8 @@ public sealed class LinkImporter : IDisposable
 
             try
             {
-                var html = await ReadLimitedAsync(response.Content, cancellationToken);
-                return html is null ? (null, LinkImportReason.TooBig) : (html, null);
+                var bytes = await LimitedRead.ReadAsync(response.Content, MaxBytes, cancellationToken);
+                return bytes is null ? (null, LinkImportReason.TooBig) : (Decode(bytes, response.Content.Headers.ContentType), null);
             }
             catch (Exception exception) when (exception is InvalidDataException or InvalidOperationException)
             {
@@ -138,23 +139,6 @@ public sealed class LinkImporter : IDisposable
         }
 
         return (null, LinkImportReason.Unreachable);
-    }
-
-    // Returns the text of the body, or null when it is larger than the limit.
-    private static async Task<string?> ReadLimitedAsync(HttpContent content, CancellationToken cancellationToken)
-    {
-        await using var stream = await content.ReadAsStreamAsync(cancellationToken);
-        using var buffer = new MemoryStream();
-        var chunk = new byte[16 * 1024];
-        int read;
-        while ((read = await stream.ReadAsync(chunk, cancellationToken)) > 0)
-        {
-            if (buffer.Length + read > MaxBytes)
-                return null;
-            await buffer.WriteAsync(chunk.AsMemory(0, read), cancellationToken);
-        }
-
-        return Decode(buffer.ToArray(), content.Headers.ContentType);
     }
 
     private static string Decode(byte[] bytes, MediaTypeHeaderValue? contentType)

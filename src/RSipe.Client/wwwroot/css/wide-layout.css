@@ -1,8 +1,8 @@
 /*
  * The wide layout: a window at least 840px wide and 480px tall (a tablet, a foldable unfolded, a browser on a
  * PC). Below that the phone layout stays as it is, so a phone turned sideways (under 480px tall) keeps it. The
- * rules follow the window live. Only the recipe page, cooking mode, Home, Find and the admin pages (Ingredients,
- * Swaps, People) change; every other page keeps its 40rem column. `screen` keeps paper as it is (css/print.css).
+ * rules follow the window live. Only the recipe page, cooking mode, Home, Find, the offers page and the admin pages
+ * (Ingredients, Swaps, People) change; every other page keeps its 40rem column. `screen` keeps paper as it is (css/print.css).
  * The query is also in js/app.js (wideWindow): for the Ingredients page, whose form moves out of its row, and for the
  * bottom bar, which a wide window never has.
  * Docs: docs/features/wide-layout.md.
@@ -141,7 +141,7 @@
         max-height: calc(100dvh - 5rem - var(--timer-bar-max) - var(--error-bar, 0px));
     }
 
-    /* Home and Find: the cards in a grid of at least 18rem a card; the button under it stays a button, not a bar. */
+    /* Home, Find and the offers page: the cards in a grid of at least 18rem a card; the button under it stays a button, not a bar. */
     .recipes .recipe-list {
         display: grid;
         grid-template-columns: repeat(auto-fill, minmax(18rem, 1fr));

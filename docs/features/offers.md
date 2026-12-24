@@ -1,0 +1,66 @@
+# Offers
+
+A member sees which of their recipes have a main ingredient on offer at their supermarkets, with the euros off. The server fetches today's offers of 16 chains from PrijsProfeet twice a day, matches them to the catalogue's ingredients, and keeps the matched offers in memory and in one JSON file beside the database. Requirements: Supermarket offers R1 to R18, R21 and R22; R19 and R20 (the week plan's line) are a later PR.
+
+```mermaid
+flowchart LR
+    PP[PrijsProfeet] -->|today's offers, twice a day| Fetch[OffersFetchService]
+    WC[Wikimedia Commons] -->|the store logos| Fetch
+    Fetch -->|the matched offers| Snap[("offers.json, beside the database")]
+    Snap --> API["/api/v1/offers, /api/v1/recipes/{id}/offers"]
+    API --> Page[the offers page and a recipe's offer block]
+```
+
+## The page
+
+- The start screen's list bar shows an "Offers" ("Acties") button once the server has answered that the feature is on. The start screen itself shows no price, number or mark about offers (R10).
+- The page "On offer this week" ("Acties deze week") opens on the store tiles while the member has no pick: 16 chains, largest first, each a toggle with logo and name. "Find" ("Zoeken") without a pick says "Pick a store first." Every tap saves the pick on the account, and leaving the account clears it (R11).
+- With a pick, the top row shows the member's stores as logos on white tiles, also in the dark theme, each with the store's name for screen readers; a store without a logo shows its name (R21). "Change" opens the tiles again.
+- The cards are the start screen's recipes (own, added, group), without drafts and without recipes that break the member's food rules as written (R12). Each card reads "2 on offer, €0.80 off": how many main ingredients are on offer and the euros off, most euros off first, no percentages, no store names (R13).
+- A recipe opened from the page (`?from=offers`) shows an "On offer" ("Acties") block above its ingredients: per ingredient the store and product name, the price, "normally €…", the deal ("2 for €3.50", "with Lidl Plus") and the last day (R14). Opened from anywhere else, the recipe has no block. Back returns to the offers page.
+- Every place with offer data links "Offers from PrijsProfeet" ("Aanbiedingen via PrijsProfeet") and says to check the price in the store (R15). The page has a text for no offers, for data that cannot be shown now, and the offline gate (R16).
+- Prices read €2.10 in English and € 2,10 in Dutch, also in the browser without .NET culture data (R17); see [Languages](languages.md#formats-without-net-culture-data).
+
+---
+
+## Details
+
+### The fetch (R1, R2, R5)
+
+`OffersFetchService` runs twice a day, around 06:00 and 18:00 Europe/Amsterdam over `TimeProvider`, with 2.1 s between requests (under the source's 30 a minute). A failed run retries the failed chains once after 30 minutes; a run that throws is logged, and the next scheduled run still happens. A chain counts as fetched only when all its pages came in (the answer's `total` names the page count), every row is of that chain, the rows collected match the `total`, and the answer does not say the filter was ignored; an answer that names no offers is refused too, so a source that keeps answering empty trips the outage check for every chain, also one without kept offers. Otherwise the chain keeps its older offers. A 429 whose wait is over the 30 minutes counts the chain as failed, so a long wait blocks no other chain; a shorter wait is waited out and the page asked once more. One error is logged per outage (a chain whose offers are 24 hours old or more), and the down flag lives in the snapshot file so a restart does not log the same outage again; single failed tries are warnings, without text from the source.
+
+### Matching and prices (R7, R8, R9, R13)
+
+`OfferMatcher` matches an offer to an ingredient only when the Dutch product name says nothing beside the brand and a fixed list of neutral words (size, "biologisch", "vers"), and the store's category fits the ingredient's section; an ingredient without a section never matches. Only offers with a lower price than their normal price count; a lower loyalty price counts with its program named (R8). Only main ingredients count (R9): no staple, no section of herbs and sauces, baking, snacks, spreads, drinks or "other", no line in tablespoons, teaspoons or pinches or without an amount, and no line known to weigh under 50 g.
+
+Per ingredient, the offer that costs least for the packs the recipe needs counts, over all the member's stores. Euros off = packs × (normal price − offer price). Packs: the recipe's lines of the ingredient added up in the pack's unit, divided by the pack and rounded up, pieces turned into grams with the catalogue's weight per piece; one pack when the units cannot be compared. A deal such as "2 for €3.50" counts at the price per piece.
+
+### Freshness (R4)
+
+An offer shows only while its dates include today (Amsterdam) and its chain was fetched less than 24 hours ago (`OfferFreshness`). An end date the source marks as its own estimate is left out (`PrijsProfeetSource`), so an offer can show no last day.
+
+## Data
+
+- `Users.StoreChains`: the member's chains as flags, added by the migration `AddStoreChains` with default 0, and cleared when the member leaves.
+- The matched offers: in memory (`OfferSnapshot`) and in one JSON file `offers.json` in the offers folder, written to a temporary name and moved into place. The folder is the `Offers:Folder` setting, else `offers` next to the database file. A restart reads the file and fetches nothing (R3). Nothing goes in the database or the backup. The file's JSON has its own context (`OfferSnapshotJsonContext`), not the shared `RSipeJsonContext`: every type the shared context names rides in the client's first download, and the snapshot's types are the server's own.
+- The logos: one file per chain in the same folder (`LogoFiles`), fetched once from Wikimedia Commons at most one a minute, and kept only when its SHA-256 matches the hash in the code. A download that does not match is refused and not tried again until the app restarts; a kept file that does not match counts as missing, so the next run fetches it again. After a 429 no logo is fetched until the wait Commons asked for has passed (R22).
+
+### The API
+
+`GET /api/v1/offers`, `GET` and `PUT /api/v1/offers/stores`, `GET /api/v1/offers/logos/{key}`, `GET /api/v1/recipes/{id}/offers`. Every route needs a signed-in member and answers 404 while the feature is off. No route says who the caller is, and no log line holds a product name or a price from the source.
+
+### The switch and the source's terms
+
+`Offers:Enabled` is false by default in code and true in `appsettings.Development.json` and `appsettings.Production.json`; while it is off, nothing is fetched and every route answers 404 (R6). The client learns this from a 404 of the offers calls (`OffersState`). PrijsProfeet's terms ask for a credit link on every screen with the data, no price older than 24 hours, no offer data in the public repo, and deletion of the stored data within 14 days after use ends: when the feature stops for good, the offers folder is deleted by hand within 14 days. No code deletes it: turning `Offers:Enabled` off leaves `offers.json` and the logos on the server. The test data is made up. The logos are trademarks of the stores: RSipe has no ties with them, and the pick screen says so.
+
+## Files
+
+- `src/RSipe.Lib/Offers/` (`IOfferSource`, `OfferModels`, `OfferPaths`, `OfferPricing`, `OfferMatcher`, `MainIngredient`, `OfferFreshness`, `StoreChains`, `OffersDtos`), `src/RSipe.Lib/Globalization/AppCultures.cs`, `src/RSipe.Lib/RSipeJsonContext.cs`, `src/RSipe.Lib/Text/MainNavigation.cs`, `src/RSipe.Lib/Http/LimitedRead.cs`
+- `src/RSipe.Providers.PrijsProfeet/` (`PrijsProfeetSource`, `CommonsLogoSource`, `PrijsProfeetOptions`, `ServiceCollectionExtensions`)
+- `src/RSipe.App/Offers/` (`OffersEndpoints`, `OffersOrchestrator`, `OffersFetchService`, `OfferSnapshot`, `OfferSnapshotJsonContext`, `LogoFiles`, `OffersOptions`, `OffersSetup`), `src/RSipe.App/Hosting/AmsterdamTime.cs`, `src/RSipe.App/Program.cs`, `src/RSipe.App/Login/AccountOrchestrator.cs` (leaving clears the pick), `src/RSipe.App/appsettings.Development.json`, `src/RSipe.App/appsettings.Production.json`
+- `src/RSipe.DAL/Entities/User.cs` (`StoreChains`), `src/RSipe.DAL/Migrations/20261224051009_AddStoreChains.cs`
+- `src/RSipe.Client/Pages/OffersPage.razor`, `src/RSipe.Client/Pages/RecipeList.razor` (the button), `src/RSipe.Client/Pages/RecipePage.razor` and its `RecipePage.State.cs`, `RecipePage.Actions.cs`, `RecipePage.Delete.cs` (the block, Back), `src/RSipe.Client/Pages/FindPage.razor`, `CookingPage.razor`, `ContributedVariationPage.razor` (the `from` value)
+- `src/RSipe.Client/Components/RecipeCardList.razor`, `RecipeTopRow.razor`, `RecipeAddMenu.razor`, `VariationPicker.razor`, `MakeItOffer.cs`, `RecipeText.cs`, `src/RSipe.Client/Layout/FocusAfterStart.razor`
+- `src/RSipe.Client/Services/OffersApi.cs`, `OffersState.cs`, `ToggleChoice.cs`, `ShoppingDaysChoice.cs`, `src/RSipe.Client/Program.cs`
+- `src/RSipe.Client/Resources/OffersStrings.resx`, `OffersStrings.nl.resx`, `src/RSipe.Client/wwwroot/css/offers.css`, `app.css`, `index.html`
+- `tests/RSipe.App.Tests/OffersApiTests.cs`, `OffersFetchServiceTests.cs`, `LogoFilesTests.cs`, `PrijsProfeetSourceTests.cs`, `OffersPageMarkupTests.cs`, `StoreChainsMigrationTests.cs` and their fakes in `Support/`, `tests/RSipe.Lib.Tests/Offers/`, `Globalization/AppCulturesTests.cs`

@@ -27,7 +27,7 @@
 {
     @* cook-loading: no top bar here either (css/navigation.css). *@
     <div class="page-top cook-loading">
-        <BackLink Href="@($"recipes/{Id}{RecipeText.WithFromFind(RecipeText.VariationQuery(VariationNumber ?? RecipeVariations.Original), FromFind)}")" />
+        <BackLink Href="@($"recipes/{Id}{RecipeText.WithFrom(RecipeText.VariationQuery(VariationNumber ?? RecipeVariations.Original), From)}")" />
     </div>
     <LoadState Outcome="_outcome" OnRetry="LoadAsync" />
 }
@@ -168,17 +168,17 @@ else
     [SupplyParameterFromQuery(Name = "variation")]
     public string? VariationInAddress { get; set; }
 
-    // "find" in an address that came from a recipe opened from the Find page (?from=find): Close then goes back to a recipe page with it.
+    // "find" or "offers" in an address that came from a recipe opened from that page (?from=find, ?from=offers): Close then goes back to a recipe page with it.
     [SupplyParameterFromQuery(Name = "from")]
     public string? FromAddress { get; set; }
 
-    private bool FromFind => FromAddress == "find";
+    private string? From => FromAddress is "find" or "offers" ? FromAddress : null;
 
     private string ScreenClass => _slide is null ? "cook-screen" : $"cook-screen cook-screen-{_slide}";
 
     protected override void OnInitialized()
     {
-        _history = new CookingHistory(Navigation, () => $"recipes/{Id}{RecipeText.WithFromFind(RecipeText.VariationQuery(_variation), FromFind)}");
+        _history = new CookingHistory(Navigation, () => $"recipes/{Id}{RecipeText.WithFrom(RecipeText.VariationQuery(_variation), From)}");
         Cooking.StepRequested += OnStepRequested;
         FoodStore.Changed += OnFoodRulesChanged;
         Swaps.Changed += OnFoodRulesChanged;

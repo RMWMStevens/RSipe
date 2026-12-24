@@ -10,9 +10,8 @@ namespace RSipe.Lib.Globalization;
 /// <remarks>
 /// Neutral cultures ("nl", not "nl-NL"): without culture data every culture's parent is the invariant
 /// culture, so .NET only finds the Dutch resource files under the name "nl". A third language needs
-/// its own method here, next to its resource file. Only number and date formats are set. Currency
-/// keeps the invariant format ("¤1,234.50"). Percentages keep the invariant pattern ("50 %"), with
-/// the culture's separators ("12,5 %" in Dutch). This holds until the app shows them.
+/// its own method here, next to its resource file. Number, date and currency formats are set. Percentages
+/// keep the invariant pattern ("50 %"), with the culture's separators ("12,5 %" in Dutch).
 /// </remarks>
 public static class AppCultures
 {
@@ -22,6 +21,9 @@ public static class AppCultures
     /// <summary>Returns <see langword="true"/> for a language tag that starts with "nl": the app's one rule for Dutch.</summary>
     public static bool IsDutch(string? language) =>
         language is not null && language.StartsWith("nl", StringComparison.OrdinalIgnoreCase);
+
+    /// <summary>A price as the member reads it: "€2.10" in English, "€ 2,10" in Dutch, in the current culture.</summary>
+    public static string Money(decimal amount) => amount.ToString("C2", CultureInfo.CurrentCulture);
 
     /// <summary>Dutch as written in the Netherlands: "1.234,5", "7-12-2026", "maandag 7 december 2026".</summary>
     public static CultureInfo Dutch()
@@ -33,6 +35,11 @@ public static class AppCultures
         numbers.NumberGroupSeparator = ".";
         numbers.PercentDecimalSeparator = ",";
         numbers.PercentGroupSeparator = ".";
+        numbers.CurrencySymbol = "€";
+        numbers.CurrencyDecimalSeparator = ",";
+        numbers.CurrencyGroupSeparator = ".";
+        // "€ 2,10": the symbol, a space, then the number.
+        numbers.CurrencyPositivePattern = 2;
 
         var dates = culture.DateTimeFormat;
         dates.MonthNames = ["januari", "februari", "maart", "april", "mei", "juni", "juli", "augustus", "september", "oktober", "november", "december", ""];
@@ -65,6 +72,13 @@ public static class AppCultures
     public static CultureInfo English()
     {
         var culture = new CultureInfo("en");
+
+        var numbers = culture.NumberFormat;
+        numbers.CurrencySymbol = "€";
+        numbers.CurrencyDecimalSeparator = ".";
+        numbers.CurrencyGroupSeparator = ",";
+        // "€2.10": the symbol directly before the number.
+        numbers.CurrencyPositivePattern = 0;
 
         var dates = culture.DateTimeFormat;
         dates.FirstDayOfWeek = DayOfWeek.Monday;

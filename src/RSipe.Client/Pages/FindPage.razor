@@ -86,7 +86,7 @@
             {
                 <p>@Food["SuggestedNone"]</p>
             }
-            <RecipeCardList Recipes="all" Started="Started" FirstRender="FirstRenderCards" FromFind="true" />
+            <RecipeCardList Recipes="all" Started="Started" FirstRender="FirstRenderCards" From="find" />
         }
         else if (Search.Results is { Count: > 0 })
         {
@@ -95,7 +95,7 @@
             {
                 <p>@hidden</p>
             }
-            <RecipeCardList Recipes="matches" Started="Started" FirstRender="FirstRenderCards" FromFind="true" />
+            <RecipeCardList Recipes="matches" Started="Started" FirstRender="FirstRenderCards" From="find" />
         }
     }
     </OfflineGate>

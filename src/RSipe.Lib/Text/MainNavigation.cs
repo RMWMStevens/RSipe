@@ -24,6 +24,7 @@ public static class MainNavigation
         {
             ["week", ..] => MainTab.Week,
             ["shopping", ..] => MainTab.Shopping,
+            ["offers", ..] => MainTab.Recipes,
             ["recipes", "new" or "import", ..] or ["scan" or "products", ..] => MainTab.New,
             ["account" or "settings" or "about" or "people" or "ingredients" or "swaps" or "start-times", ..] => MainTab.You,
             _ => MainTab.Recipes,

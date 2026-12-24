@@ -41,6 +41,7 @@
     <ProjectReference Include="..\RSipe.Providers.Email\RSipe.Providers.Email.csproj" />
     <ProjectReference Include="..\RSipe.Providers.Mistral\RSipe.Providers.Mistral.csproj" />
     <ProjectReference Include="..\RSipe.Providers.OpenFoodFacts\RSipe.Providers.OpenFoodFacts.csproj" />
+    <ProjectReference Include="..\RSipe.Providers.PrijsProfeet\RSipe.Providers.PrijsProfeet.csproj" />
     <ProjectReference Include="..\RSipe.Providers.WebPush\RSipe.Providers.WebPush.csproj" />
   </ItemGroup>
 

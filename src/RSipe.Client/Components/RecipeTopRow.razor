@@ -1,11 +1,13 @@
 @inject IStringLocalizer<Strings> Text
+@inject IStringLocalizer<OffersStrings> OffersTexts
 @inject DeviceRecipeStore Device
 @inject HistoryChoice History
 
 @* recipe-top marks the recipe page for css/wide-layout.css (.app-main:has(> .recipe-top)). *@
 <div class="page-top page-top-tight no-print recipe-top">
-    @* A recipe opened from a card of the Find page goes Back to Find (its search and filters stay, see FindSearchState). *@
-    <BackLink Href="@(FromFind ? "find" : "")" Target="@Text[FromFind ? "FindRecipes" : "Recipes"]" />
+    @* A recipe opened from a card of the Find page goes Back to Find (its search and filters stay, see FindSearchState);
+       one opened from the offers page goes Back there. *@
+    <BackLink Href="@(From ?? "")" Target="@(From == "find" ? Text["FindRecipes"] : From == "offers" ? OffersTexts["OffersTitle"] : Text["Recipes"])" />
     @if (Recipe is not null)
     {
         @* With the bottom bar, the name again, shown once the large title is under this row (js/app.js). *@
@@ -15,7 +17,7 @@
         <div class="page-actions">
             @if (!Recipe.IsDraft || Recipe.Id < 0)
             {
-                <RecipeAddMenu @ref="_add" Id="Id" FromFind="FromFind" OnShopping="OnShopping" OnWeek="OnWeek" ShowNote="ShowNote" OnNote="OnNote" CanAdd="@(!Recipe.IsMine)" Added="Added" OnAdded="OnAdded" ShoppingOnly="@(Recipe.Id < 0)" CopyAsks="@(Recipe.Variations.Count > 0)" OnCopy="OnCopy" />
+                <RecipeAddMenu @ref="_add" Id="Id" From="@From" OnShopping="OnShopping" OnWeek="OnWeek" ShowNote="ShowNote" OnNote="OnNote" CanAdd="@(!Recipe.IsMine)" Added="Added" OnAdded="OnAdded" ShoppingOnly="@(Recipe.Id < 0)" CopyAsks="@(Recipe.Variations.Count > 0)" OnCopy="OnCopy" />
             }
             @if (Recipe.IsMine)
             {
@@ -47,8 +49,9 @@
     [Parameter]
     public int Id { get; set; }
 
+    /// <summary>"find" or "offers" when the recipe was opened from that page: Back goes there.</summary>
     [Parameter]
-    public bool FromFind { get; set; }
+    public string? From { get; set; }
 
     // The recipe, once it is loaded.
     [Parameter]

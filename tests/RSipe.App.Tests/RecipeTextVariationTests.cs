@@ -25,13 +25,14 @@ public sealed class RecipeTextVariationTests
     }
 
     [Theory]
-    [InlineData("", false, "")]
-    [InlineData("", true, "?from=find")]
-    [InlineData("?variation=2", true, "?variation=2&from=find")]
-    [InlineData("?variation=2", false, "?variation=2")]
-    public void WithFromFind_AddsTheParameterOnlyFromFind(string query, bool fromFind, string expected)
+    [InlineData("", null, "")]
+    [InlineData("", "find", "?from=find")]
+    [InlineData("", "offers", "?from=offers")]
+    [InlineData("?variation=2", "find", "?variation=2&from=find")]
+    [InlineData("?variation=2", null, "?variation=2")]
+    public void WithFrom_AddsTheParameterOnlyFromAPage(string query, string? from, string expected)
     {
-        Assert.Equal(expected, RecipeText.WithFromFind(query, fromFind));
+        Assert.Equal(expected, RecipeText.WithFrom(query, from));
     }
 
     [Theory]

@@ -10,7 +10,7 @@ RSipe has a landing page at `/`, the recipe API and the app at `/app`. The app l
 
 | Page | What it covers | Requirements |
 |---|---|---|
-| [Architecture](architecture.md), [.NET SDK](dotnet-sdk.md) | The projects, calls, paths, pipeline; the pinned SDK | R1 |
+| [Architecture](architecture.md), [settings](settings.md), [.NET SDK](dotnet-sdk.md) | The projects, calls, paths, pipeline; every setting; the pinned SDK | R1 |
 | [Fast start](fast-start.md) | Rules for a fast cached start, partial AOT, measuring a start | R6, R7 |
 | [Migrations](migrations.md) | The rules, the copy before each migration, how to put it back, each migration so far | Backups R1 to R7 |
 | [Landing page](features/landing-page.md) | `/`: install steps, reasons, pictures, Dutch or English, pre-download | R2, install page R1 to R9, landing page R1 to R11, Browser toolbars R6 |
@@ -60,6 +60,7 @@ RSipe has a landing page at `/`, the recipe API and the app at `/app`. The app l
 | [Search and filters](features/search.md), [matching and API](features/search-api.md), [on the device](features/search-on-device.md), [seasons](features/seasons.md) | Filters, matching, API parameters, device matches | Search R1 to R15, Seasons R1 to R14 |
 | [Search speed](features/search-speed.md) | Timings, query plans | Search |
 | [Find recipes](features/find.md) | The Find page: recipes outside the groups, Cook filter and sort | My recipes and Find recipes R1 to R9 |
+| [Offers](features/offers.md) | The offers page: the store pick, cards with the euros off, a recipe's offer block | Supermarket offers R1 to R18, R21, R22 |
 | [Offline recipes](features/offline-recipes.md), [drafts](features/offline-drafts.md) | Device copies, offline reading and writing | Offline recipes R10 to R18, offline use R4 to R12 |
 | [Pins and views](features/pins-and-views.md), [sorting](features/sorting.md), [added](features/added-recipes.md) | Sort orders, pins, views; Add to my recipes | Sorting and pins R1 to R12 |
 | [Languages](features/languages.md) | Dutch and English text and formats, how each part picks one | R2, R3, R7, and the settings page's R4 to R7 |

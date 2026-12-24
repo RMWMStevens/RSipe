@@ -188,7 +188,7 @@ public partial class RecipePage
         Cooking.Begin(recipe.Id, recipe.Version, _servings, _variation);
         var screen = Timers.CookingOpenAsync(true);
         // A new history entry on top of this page: the phone's Back button and Close both come back here.
-        Navigation.NavigateTo($"recipes/{recipe.Id}/cook{RecipeText.WithFromFind(RecipeText.VariationQuery(_variation), FromFind)}", new NavigationOptions { HistoryEntryState = CookingStore.FromRecipePage });
+        Navigation.NavigateTo($"recipes/{recipe.Id}/cook{RecipeText.WithFrom(RecipeText.VariationQuery(_variation), From)}", new NavigationOptions { HistoryEntryState = CookingStore.FromRecipePage });
         await screen;
     }
 

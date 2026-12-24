@@ -1,0 +1,84 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype">
+    <value>text/microsoft-resx</value>
+  </resheader>
+  <resheader name="version">
+    <value>2.0</value>
+  </resheader>
+  <resheader name="reader">
+    <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <resheader name="writer">
+    <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <data name="OffersButton" xml:space="preserve">
+    <value>Offers</value>
+  </data>
+  <data name="OffersTitle" xml:space="preserve">
+    <value>On offer this week</value>
+  </data>
+  <data name="LoadingOffers" xml:space="preserve">
+    <value>Loading the offers…</value>
+  </data>
+  <data name="LoadFailed" xml:space="preserve">
+    <value>The offers could not be loaded.</value>
+  </data>
+  <data name="Unavailable" xml:space="preserve">
+    <value>The offers are not available.</value>
+  </data>
+  <data name="StoreField" xml:space="preserve">
+    <value>Which supermarkets do you go to?</value>
+  </data>
+  <data name="FindButton" xml:space="preserve">
+    <value>Find</value>
+  </data>
+  <data name="PickFirst" xml:space="preserve">
+    <value>Pick a store first.</value>
+  </data>
+  <data name="PickFailed" xml:space="preserve">
+    <value>Your pick could not be saved.</value>
+  </data>
+  <data name="ChangeButton" xml:space="preserve">
+    <value>Change</value>
+  </data>
+  <data name="YourStores" xml:space="preserve">
+    <value>Your supermarkets</value>
+  </data>
+  <data name="NoOffers" xml:space="preserve">
+    <value>None of your recipes has an ingredient on offer today.</value>
+  </data>
+  <data name="RecipeNoOffers" xml:space="preserve">
+    <value>None of this recipe's ingredients is on offer today.</value>
+  </data>
+  <data name="NotFresh" xml:space="preserve">
+    <value>The offers cannot be shown now: they may be older than a day.</value>
+  </data>
+  <data name="OfferLine" xml:space="preserve">
+    <value>{0} on offer, {1} off</value>
+  </data>
+  <data name="RecipeOfferTitle" xml:space="preserve">
+    <value>On offer</value>
+  </data>
+  <data name="NormallyPrice" xml:space="preserve">
+    <value>normally {0}</value>
+  </data>
+  <data name="DealLoyalty" xml:space="preserve">
+    <value>with {0}</value>
+  </data>
+  <data name="DealMultiBuy" xml:space="preserve">
+    <value>{0} for {1}</value>
+  </data>
+  <data name="LastDay" xml:space="preserve">
+    <value>until {0}</value>
+  </data>
+  <data name="CreditNote" xml:space="preserve">
+    <value>Prices of today. Check them in the store: a match can be wrong.</value>
+  </data>
+  <data name="CreditLink" xml:space="preserve">
+    <value>Offers from PrijsProfeet</value>
+  </data>
+  <data name="LogoNote" xml:space="preserve">
+    <value>The logos belong to the stores. RSipe has no ties with them.</value>
+  </data>
+</root>

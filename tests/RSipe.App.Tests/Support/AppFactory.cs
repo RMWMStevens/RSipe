@@ -7,12 +7,14 @@ using Microsoft.EntityFrameworkCore.Diagnostics;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.DependencyInjection.Extensions;
 using Microsoft.Extensions.Logging;
+using RSipe.App.Offers;
 using RSipe.App.Photos;
 using RSipe.App.Security;
 using RSipe.App.Translations;
 using RSipe.DAL;
 using RSipe.Lib.Import;
 using RSipe.Lib.Mail;
+using RSipe.Lib.Offers;
 using RSipe.Lib.Products;
 using RSipe.Lib.Push;
 using RSipe.Lib.Translation;
@@ -50,10 +52,14 @@ public sealed class AppFactory : WebApplicationFactory<Program>
         _keeper.Open();
         ConnectionString = memoryDatabase;
         PhotoFolder = Path.Combine(Path.GetTempPath(), $"rsipe-test-photos-{Guid.NewGuid():N}");
+        OffersFolder = Path.Combine(Path.GetTempPath(), $"rsipe-test-offers-{Guid.NewGuid():N}");
     }
 
     /// <summary>The folder for the app's photo files. Every factory has its own, so a test sees only its own photos.</summary>
     public string PhotoFolder { get; }
+
+    /// <summary>The folder for the offers snapshot and logo files. Every factory has its own; a restart test shares one.</summary>
+    public string OffersFolder { get; init; }
 
     /// <summary>The app's connection string. The default is the factory's in-memory database; a test that needs a file sets its own.</summary>
     public string ConnectionString { get; init; }
@@ -74,6 +80,12 @@ public sealed class AppFactory : WebApplicationFactory<Program>
 
     /// <summary>A product source for the app to use, such as <see cref="FakeProductSource"/>. Without one a product call throws, so no test reaches the real Open Food Facts by mistake.</summary>
     public IProductSource? ProductSource { get; init; }
+
+    /// <summary>An offer source for the app to use, such as <see cref="FakeOfferSource"/>. Without one an offer call throws, so no test reaches the real PrijsProfeet by mistake.</summary>
+    public IOfferSource? OfferSource { get; init; }
+
+    /// <summary>A logo source for the app to use. Without one a logo call throws, so no test reaches the real Wikimedia Commons by mistake.</summary>
+    public ILogoSource? LogoSource { get; init; }
 
     /// <summary>More settings, as <c>Section:Key</c>.</summary>
     public IReadOnlyDictionary<string, string?> Settings { get; init; } = new Dictionary<string, string?>();
@@ -147,6 +159,11 @@ public sealed class AppFactory : WebApplicationFactory<Program>
         {
             Directory.Delete(PhotoFolder, recursive: true);
         }
+
+        if (Directory.Exists(OffersFolder))
+        {
+            Directory.Delete(OffersFolder, recursive: true);
+        }
     }
 
     protected override void ConfigureWebHost(IWebHostBuilder builder)
@@ -154,6 +171,7 @@ public sealed class AppFactory : WebApplicationFactory<Program>
         builder.UseEnvironment(EnvironmentName);
         builder.UseSetting("ConnectionStrings:RSipe", ConnectionString);
         builder.UseSetting("Photos:Folder", PhotoFolder);
+        builder.UseSetting("Offers:Folder", OffersFolder);
         foreach (var (key, value) in Settings)
         {
             builder.UseSetting(key, value);
@@ -187,9 +205,20 @@ public sealed class AppFactory : WebApplicationFactory<Program>
             services.AddSingleton<FreeSpace>(() => FreeBytes);
             services.RemoveAll<IProductSource>();
             services.AddSingleton(ProductSource ?? new NoNetworkProductSource());
+            services.RemoveAll<IOfferSource>();
+            services.AddSingleton(OfferSource ?? new NoNetworkOfferSource());
+            services.RemoveAll<ILogoSource>();
+            services.AddSingleton(LogoSource ?? new NoNetworkLogoSource());
             services.RemoveAll<IPushSender>();
             services.AddSingleton<IPushSender>(Push);
             services.AddSingleton(Check ?? new NoOpTranslationCheck());
+
+            // The tests drive the offer fetch themselves, so its timed loop stays out of their way: the waits run
+            // on the test clock, and a clock a test moves must not start a run. Same idea as the translation sweep above.
+            foreach (var hosted in services.Where(descriptor => descriptor.ImplementationFactory?.Method.Name == nameof(OffersSetup.HostedFetchService)).ToList())
+            {
+                services.Remove(hosted);
+            }
         });
 
         if (!LoginEnabled)

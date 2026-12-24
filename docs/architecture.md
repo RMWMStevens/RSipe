@@ -13,6 +13,7 @@ RSipe is one ASP.NET Core app that serves three things: a static landing page at
 | `RSipe.Providers.Email` | Sends mail over SMTP with MailKit, for the [login](features/mail.md#mail) | Server |
 | `RSipe.Providers.Mistral` | The app's one client for Mistral's chat API (the `Mistral` settings): translates recipe text between Dutch and English, for the [translations](features/translations-details.md#the-provider), and reads a recipe from a photo or from pasted text, for the [import](features/import-jobs.md) | Server |
 | `RSipe.Providers.OpenFoodFacts` | Asks Open Food Facts for a box's name, brand, allergens and photo, for the [barcode scan](features/barcode-scan.md#the-server) | Server |
+| `RSipe.Providers.PrijsProfeet` | A chain's offers from PrijsProfeet, the store logos from Wikimedia Commons, for the [offers](features/offers.md) | Server |
 | `RSipe.Providers.WebPush` | Sends Web Push, for the [freezer reminders](features/freezer-reminders.md), the [group invitation notices](features/group-invitation-notices.md), the [join request notices](features/join-requests.md) and the [import](features/import-jobs.md) notices | Server |
 | `RSipe.App.Tests` | Tests that run the real app in memory, each on its own in-memory SQLite database | The PC [before a merge](features/deployment.md#checks-before-a-merge), and a [full CI run](features/deployment.md#two-profiles) |
 | `RSipe.Lib.Tests` | Unit tests of `RSipe.Lib` | As above |
@@ -30,6 +31,8 @@ flowchart LR
     Mistral --> Lib
     App --> Off[RSipe.Providers.OpenFoodFacts]
     Off --> Lib
+    App --> PP[RSipe.Providers.PrijsProfeet]
+    PP --> Lib
     App --> Push[RSipe.Providers.WebPush]
     Push --> Lib
     Client --> Lib
@@ -68,6 +71,7 @@ flowchart LR
     App -->|"recipe import: one page of a link a member gave"| Sites[Recipe sites]
     App -->|"recipe text and photos, key set only"| Mistral[Mistral, EU]
     App -->|"barcode"| OFF[Open Food Facts]
+    App -->|"offers, logos"| PP[PrijsProfeet, Wikimedia Commons]
 ```
 
 The only call from the server to a site a member names is the [recipe import](features/import.md#the-safe-fetch), which refuses non-public addresses. The service worker serves the app's files from the device. Calls to `/api` always go to the server. See [App start](features/app-start.md) and [Service worker cache](features/service-worker.md). The app sends its telemetry to OpenObserve when the server sets its endpoint; see [Logging](features/logging.md).
@@ -93,6 +97,7 @@ The only call from the server to a site a member names is the [recipe import](fe
 | `/api/v1/admin/ingredients` and below | The admin's ingredient catalogue; 401 without a member, 403 for a member | [Admin ingredients](features/admin-ingredients.md#api) |
 | `/api/v1/groups` and below, `/api/v1/members` | The groups, their members and invitations, a group's food rules, the default group, and every member's name; 401 without a member | [Groups](features/groups.md#api) |
 | `/api/v1/week/meals`, `/api/v1/week/shopping-days` | The week plan's meals and the shopping days; 401 without a member | [Week plan](features/week-plan.md#pages-and-calls) |
+| `/api/v1/offers` and below, `/api/v1/recipes/{id}/offers` | The offers page, the store pick, the logos, a recipe's offer block; 401 without a member, 404 while off | [Offers](features/offers.md#the-api) |
 | `/api/v1/products/{barcode}` and `…/cooking-time` | A scanned box and its shared cooking time; 401 without a member | [Barcode scan](features/barcode-scan.md#the-server) |
 | `/api/v1/auth/code`, `/api/v1/auth/code/{id}`, `/api/v1/auth/verify` | Login on only: ask for a code, ask whether its mail failed, and sign in with it | [Login](features/login.md#api) |
 | `/api/v1/auth/sign-out`, `/api/v1/auth/sign-out-everywhere`, `/api/v1/me` | Login on only: the signed-in member; 401 without one | [Login](features/login.md#api) |
@@ -113,26 +118,13 @@ The only call from the server to a site a member names is the [recipe import](fe
 5. `UseDefaultFiles`: rewrites `/` to `/index.html`, and redirects `/app` to `/app/`.
 6. `UseRouting`.
 7. `UseAuthentication`: finds the signed-in member, from the session cookie or bearer token when the [login](features/login.md#the-switch) is on, or from the [Development sign-in](features/recipe-data.md#development-sign-in) in Development and Testing. Production with the login off has no scheme.
-8. The endpoints: `MapStaticAssets` (the files), `MapClientErrorEndpoint`, `MapHealthEndpoint`, `MapThirdPartyNotices`, `MapRecipeEndpoints`, `MapFoodRulesEndpoints`, `MapSwapEndpoints`, `MapIngredientAdminEndpoints`, `MapGroupEndpoints`, `MapWeekEndpoints`, `MapPushEndpoints`, `MapShareEndpoints`, `MapPhotoEndpoints`, `MapImportEndpoints`, `MapProductEndpoints`, `MapLoginEndpoints` (login on only), `MapDevelopmentSignIn` (Development and Testing only) and `MapClientFallback`.
+8. The endpoints: `MapStaticAssets` (the files), `MapClientErrorEndpoint`, `MapHealthEndpoint`, `MapThirdPartyNotices`, `MapRecipeEndpoints`, `MapFoodRulesEndpoints`, `MapSwapEndpoints`, `MapIngredientAdminEndpoints`, `MapGroupEndpoints`, `MapWeekEndpoints`, `MapPushEndpoints`, `MapShareEndpoints`, `MapPhotoEndpoints`, `MapImportEndpoints`, `MapProductEndpoints`, `MapOffersEndpoints`, `MapLoginEndpoints` (login on only), `MapDevelopmentSignIn` (Development and Testing only) and `MapClientFallback`.
 
-Hosted services: the daily photo sweep (`PhotoSweepService`), the daily view sweep (`RecipeViewSweepService`, [Pins and views](features/pins-and-views.md#how-long-views-are-kept)), the daily week meal sweep (`WeekMealSweepService`, [Week plan](features/week-plan.md#data)), the translation sweep (`TranslationSweepService`, [Translations](features/translations.md#how-it-works)), the start log (`StartLog`), `FreezerReminderService`, `InviteNoticeService` ([invitation notices](features/group-invitation-notices.md#the-notification)), the import reads (`ImportJobService`, 3 workers) and their daily sweep (`ImportJobSweepService`, [Import jobs](features/import-jobs.md#how-an-import-job-works)), and with the login on, the background runner (`BackgroundWorkService`), which mails sign-in codes and sends the join request push after the answer, the [join request](features/join-requests.md#telling-the-admin) job (`JoinRequestService`), `AdminRoleSync` ([the admin role](features/login.md#sign-in)) and `MissingMailSettings`, which stops the start with a message that names the missing mail setting.
+Hosted services: the daily photo sweep (`PhotoSweepService`), the daily view sweep (`RecipeViewSweepService`, [Pins and views](features/pins-and-views.md#how-long-views-are-kept)), the daily week meal sweep (`WeekMealSweepService`, [Week plan](features/week-plan.md#data)), the translation sweep (`TranslationSweepService`, [Translations](features/translations.md#how-it-works)), the offers fetch (`OffersFetchService`, [Offers](features/offers.md#the-fetch-r1-r2-r5)), the start log (`StartLog`), `FreezerReminderService`, `InviteNoticeService` ([invitation notices](features/group-invitation-notices.md#the-notification)), the import reads (`ImportJobService`, 3 workers) and their daily sweep (`ImportJobSweepService`, [Import jobs](features/import-jobs.md#how-an-import-job-works)), and with the login on, the background runner (`BackgroundWorkService`), which mails sign-in codes and sends the join request push after the answer, the [join request](features/join-requests.md#telling-the-admin) job (`JoinRequestService`), `AdminRoleSync` ([the admin role](features/login.md#sign-in)) and `MissingMailSettings`, which stops the start with a message that names the missing mail setting.
 
 ## Settings
 
-| Setting | Value | What it does |
-|---|---|---|
-| `ConnectionStrings:RSipe` | Required. Development: `Data Source=rsipe.dev.db`. Server: set by the systemd unit | The SQLite file. Without it the app stops at start, with a message that names the setting |
-| `OTEL_EXPORTER_OTLP_ENDPOINT` | Server: `http://127.0.0.1:590/api/default`, set by the systemd unit. Unset elsewhere | Turns on the export to OpenObserve. Not an `http` or `https` URL: the app stops at start, with a message that names the setting |
-| `OTEL_EXPORTER_OTLP_HEADERS` | Server: in `/etc/rsipe-com/app.env` | OpenObserve's ingestion token. See [Logging](features/logging.md#settings-on-the-server) |
-| `Photos:Folder` | Unset: a `photos` folder next to the SQLite file (`~/app/data/photos` on the server) | Where the recipe photos are kept; see [Photos](features/photos-server.md#storage-and-the-sweep) |
-| `AllowedHosts` | Production: `rsipe.com;www.rsipe.com;127.0.0.1` | A request with another `Host` gets 400 |
-| `ASPNETCORE_URLS` | Server: `http://unix:/run/rsipe-com/app.sock` | Where the app listens: a socket file, no port |
-| `ASPNETCORE_ENVIRONMENT` | Server: `Production` (systemd unit). Local runs: `Development`; tests: `Testing` | Development and Testing add the Development sign-in, not in a published build |
-| `Login:Enabled`, `Login:AdminEmail`, `Login:AdminName` | Off unless set. Development and Production: on. Development: `admin@example.com` | The login; see [Login](features/login.md#settings) |
-| `Mail:Host`, `Mail:Port`, `Mail:User`, `Mail:Password`, `Mail:From` | Server: `/etc/rsipe-com/app.env`, never in git | SMTP for the login's mails. With the login on outside Development and Testing, the app stops at start when one is missing (not the port: 465 unless set) |
-| `Mistral:ApiKey` | Server: `/etc/rsipe-com/app.env`, never in git | Turns on the translations and the AI import; see [Translations details](features/translations-details.md#the-provider) |
-| `Translation:DailyCap`, `Translation:SweepMinutes`, `Translation:WakeDelaySeconds` | Unset: 200, 10, 30 | The translation sweep: provider calls per UTC day, minutes between sweeps, the wait in seconds after a save; see [Translations details](features/translations-details.md) |
-| `OpenFoodFacts:BaseAddress`, `OpenFoodFacts:ImageHost`, `OpenFoodFacts:TimeoutSeconds` | Unset: `https://world.openfoodfacts.org`, `images.openfoodfacts.org`, 10 | Where the [barcode scan](features/barcode-scan.md#the-server) looks up a box and its photo, and the limit in seconds for one call |
+Every setting, with its value and what it does: [Settings](settings.md).
 
 The app also calls `AddSystemd()`, so systemd knows when it is ready. The limits on requests are in [Security headers](features/security-headers.md#other-protections-in-the-app).
 
@@ -164,7 +156,8 @@ The version is `VersionPrefix` from `Directory.Build.props` plus the commit sha,
 - `src/RSipe.App/appsettings.json`, `src/RSipe.App/appsettings.Development.json`, `src/RSipe.App/appsettings.Production.json`
 - `src/RSipe.DAL/RSipeDbContext.cs`, `src/RSipe.DAL/ServiceCollectionExtensions.cs`, `src/RSipe.DAL/Migrations/`
 - `src/RSipe.App/Security/DevelopmentSignIn.cs`, `src/RSipe.App/Login/LoginSetup.cs`, `src/RSipe.App/Login/BackgroundWork.cs`, `src/RSipe.App/Login/BackgroundWorkService.cs`
-- `src/RSipe.Providers.Email/RSipe.Providers.Email.csproj`, `src/RSipe.Providers.Mistral/RSipe.Providers.Mistral.csproj`, `src/RSipe.Providers.OpenFoodFacts/RSipe.Providers.OpenFoodFacts.csproj`, `src/RSipe.Providers.WebPush/RSipe.Providers.WebPush.csproj`
+- `src/RSipe.Providers.Email/RSipe.Providers.Email.csproj`, `src/RSipe.Providers.Mistral/RSipe.Providers.Mistral.csproj`, `src/RSipe.Providers.OpenFoodFacts/RSipe.Providers.OpenFoodFacts.csproj`, `src/RSipe.Providers.PrijsProfeet/RSipe.Providers.PrijsProfeet.csproj`, `src/RSipe.Providers.WebPush/RSipe.Providers.WebPush.csproj`
+- `src/RSipe.App/Offers/`, `src/RSipe.Lib/Offers/`
 - `src/RSipe.Lib/Versioning/AppVersion.cs`
 - `tests/RSipe.App.Tests/Support/AppFactory.cs`, `tests/RSipe.App.Tests/BracesTests.cs`
 - `tools/chrome-profile.mjs`, `tests/js/fake-app.mjs`
