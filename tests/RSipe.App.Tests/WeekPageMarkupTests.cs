@@ -57,4 +57,23 @@ public sealed class WeekPageMarkupTests
     {
         Assert.Contains("if (_shift == 0)", Page, StringComparison.Ordinal);
     }
+
+    // The offers call runs next to the meal read and is not awaited: a caller's message and focus never wait for it.
+    [Fact]
+    public void OfferLineCall_NotAwaited()
+    {
+        Assert.Contains("_ = ReadOfferLineAsync(", Page, StringComparison.Ordinal);
+        Assert.DoesNotContain("await ReadOfferLineAsync(", Page, StringComparison.Ordinal);
+    }
+
+    // The end date clears on a new plan or week only, so a quiet re-read keeps the line until the new answer arrives.
+    [Fact]
+    public void OfferLineEndDate_ClearsInLoadMealsAsyncOnly()
+    {
+        var loadMeals = Page[Page.IndexOf("private async Task LoadMealsAsync(", StringComparison.Ordinal)..];
+        var readMeals = Page[Page.IndexOf("private async Task ReadMealsAsync(", StringComparison.Ordinal)..];
+
+        Assert.Contains("_offersEndOn = null;", loadMeals, StringComparison.Ordinal);
+        Assert.DoesNotContain("_offersEndOn = null;", readMeals, StringComparison.Ordinal);
+    }
 }
