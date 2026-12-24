@@ -4,6 +4,8 @@ A member picks recipes and the app adds up what to buy. "Add to shopping list" o
 
 The list lives on the device, in `localStorage`. It has no API of its own, no table and no migration. The page reads each picked recipe through the existing `GET` call, and the member's food rules and the swaps through the calls the recipe page uses. How the amounts are added, the packs and the variations and swaps are in [Shopping list amounts](shopping-list-amounts.md).
 
+On a wide window the recipes stand in a side column beside what to buy ([Wide layout](wide-layout.md#the-other-pages)).
+
 ## What the user sees
 
 ```mermaid

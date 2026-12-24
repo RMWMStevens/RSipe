@@ -29,7 +29,9 @@ public sealed class JoinRequestMarkupTests
 
         var admin = settings.IndexOf("@if (Account.IsAdmin)", StringComparison.Ordinal);
         var component = settings.IndexOf("<InviteSettings JoinRequests=\"true\" />", StringComparison.Ordinal);
-        Assert.True(admin >= 0 && component > admin && component - admin < 60, "The switch is inside the admin's if.");
+        // Only the opening brace stands between the if and the switch, whatever the indentation.
+        var between = admin >= 0 && component > admin ? settings[(admin + "@if (Account.IsAdmin)".Length)..component] : null;
+        Assert.True(between is not null && between.Trim() == "{", "The switch is inside the admin's if.");
     }
 
     [Fact]
