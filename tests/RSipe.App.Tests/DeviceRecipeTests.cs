@@ -161,7 +161,7 @@ public sealed class DeviceRecipeTests
     {
         var kept = new KeptIngredients(new FakeStorage());
         var server = new OutboxKit.FakeServer();
-        var http = new HttpClient(server) { BaseAddress = new Uri("http://localhost") };
+        var http = FakeFetch.Client(server);
         var status = new OutboxKit.FakeStatus { Unreachable = true };
         kept.Keep([new IngredientName(1, "linzen", null, "lentils", null)]);
         var api = new RecipeApi(http, NullLogger<RecipeApi>.Instance, new RecipeMemory(), RecipeKit.Eating(http), status, kept);

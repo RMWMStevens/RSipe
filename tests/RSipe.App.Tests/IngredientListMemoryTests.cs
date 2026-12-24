@@ -32,7 +32,7 @@ public sealed class IngredientListMemoryTests
 
     public IngredientListMemoryTests()
     {
-        var http = new HttpClient(_server) { BaseAddress = new Uri("http://localhost") };
+        var http = FakeFetch.Client(_server);
         var status = new OutboxKit.FakeStatus();
         _kept = new KeptIngredients(new FakeStorage(), _clock);
         _recipes = new RecipeApi(http, NullLogger<RecipeApi>.Instance, new RecipeMemory(), RecipeKit.Eating(http), status, _kept);

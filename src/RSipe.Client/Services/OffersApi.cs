@@ -1,4 +1,3 @@
-using System.Net.Http.Json;
 using System.Text.Json.Serialization.Metadata;
 using Microsoft.Extensions.Logging;
 using RSipe.Lib;
@@ -11,9 +10,9 @@ namespace RSipe.Client.Services;
 /// Calls the offers API. Every call answers with an <see cref="ApiResult{T}"/> instead of throwing. A 404 is
 /// <see cref="ApiOutcome.NotFound"/>: the feature is off on the server, the recipe is not visible to the member, or
 /// the member is not in the group.
-/// Scoped like the HttpClient it uses.
+/// Scoped like the ApiClient it uses.
 /// </summary>
-public sealed class OffersApi(HttpClient http, ILogger<OffersApi> logger, EatingCalls eating, ApiStatus status)
+public sealed class OffersApi(ApiClient http, ILogger<OffersApi> logger, EatingCalls eating, ApiStatus status)
 {
     /// <summary>The offers page: the member's pick, the chains and the recipes with an ingredient on offer.</summary>
     public Task<ApiResult<OffersPageResponse>> PageAsync() =>
@@ -24,7 +23,7 @@ public sealed class OffersApi(HttpClient http, ILogger<OffersApi> logger, Eating
         SendAsync(() => http.GetAsync(OfferPaths.Stores), RSipeJsonContext.Default.StorePick);
 
     public Task<ApiResult<bool>> SetPickAsync(StoreChains picked) =>
-        SendAsync<bool>(() => http.PutAsync(OfferPaths.Stores, JsonContent.Create(new StorePick(picked), RSipeJsonContext.Default.StorePick)), null);
+        SendAsync<bool>(() => http.PutAsync(OfferPaths.Stores, new StorePick(picked), RSipeJsonContext.Default.StorePick), null);
 
     /// <summary>The offer block of one recipe, for a recipe opened from the offers page.</summary>
     public Task<ApiResult<RecipeOffersResponse>> RecipeOffersAsync(int id) =>
@@ -36,7 +35,7 @@ public sealed class OffersApi(HttpClient http, ILogger<OffersApi> logger, Eating
 
     // typeInfo null: the answer has no body that matters, and Ok carries true.
     private Task<ApiResult<T>> SendAsync<T>(
-        Func<Task<HttpResponseMessage>> send,
+        Func<Task<ApiAnswer>> send,
         JsonTypeInfo<T>? typeInfo) =>
-        ApiCall.SendAsync(send, typeInfo, _ => Task.FromResult(new ApiResult<T>(ApiOutcome.Invalid, default, [])), logger, status);
+        ApiCall.SendAsync(send, typeInfo, _ => new ApiResult<T>(ApiOutcome.Invalid, default, []), logger, status);
 }

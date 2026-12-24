@@ -263,7 +263,7 @@ public sealed class AccountRefreshTests
 
     private static AccountApi Api(Handler handler, TimeSpan? timeout = null)
     {
-        var http = new HttpClient(handler) { BaseAddress = new Uri("http://localhost") };
+        var http = FakeFetch.Client(handler);
         return new AccountApi(http, NullLogger<AccountApi>.Instance, RecipeKit.Eating(http), RecipeKit.Status(), RecipeKit.Kept()) { MeTimeout = timeout ?? ApiStatus.RequestTimeout };
     }
 

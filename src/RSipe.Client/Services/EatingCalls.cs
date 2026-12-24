@@ -5,7 +5,7 @@ namespace RSipe.Client.Services;
 /// <summary>
 /// Sends a call that takes who's eating. When the server says it does not know the pick (the member left the group, or
 /// a picked person shares no group with them any more), the pick is fitted to the member's groups as they are now and
-/// the call goes out once more. Scoped like the HttpClient it uses.
+/// the call goes out once more. Scoped like the ApiClient it uses.
 /// </summary>
 public sealed class EatingCalls(EatingChoice choice, GroupApi groups)
 {

@@ -185,7 +185,7 @@ public sealed class ImportClientTests
     }
 
     private static ImportApi ApiAnswering(HttpStatusCode status, string body) =>
-        new(new HttpClient(new Answer(status, body)) { BaseAddress = new Uri("https://example.com") }, NullLogger<ImportApi>.Instance, RecipeKit.Status(), RecipeKit.Kept());
+        new(FakeFetch.Client(new Answer(status, body)), NullLogger<ImportApi>.Instance, RecipeKit.Status(), RecipeKit.Kept());
 
     [Fact]
     public async Task Link_BadRequestWithAReason_IsInvalidWithThatReason()
@@ -262,7 +262,7 @@ public sealed class ImportClientTests
     public async Task Text_WithALanguage_SendsTheTextAndTheLanguage()
     {
         string? body = null;
-        var http = new HttpClient(new Capture(text => body = text)) { BaseAddress = new Uri("https://example.com") };
+        var http = FakeFetch.Client(new Capture(text => body = text));
         var api = new ImportApi(http, NullLogger<ImportApi>.Instance, RecipeKit.Status(), RecipeKit.Kept());
 
         var reading = await api.TextAsync("2 eggs", "nl");
@@ -278,7 +278,7 @@ public sealed class ImportClientTests
     {
         // The stand-in server would answer Ok, so Unavailable says it was not asked.
         var server = new Answer(HttpStatusCode.OK, AiBody(new AiImportAnswer(null, null)));
-        var http = new HttpClient(server) { BaseAddress = new Uri("http://localhost") };
+        var http = FakeFetch.Client(server);
         var api = new ImportApi(http, NullLogger<ImportApi>.Instance, new OutboxKit.FakeStatus { Unreachable = true }, RecipeKit.Kept());
 
         var reading = await api.TextAsync("2 eggs", null);

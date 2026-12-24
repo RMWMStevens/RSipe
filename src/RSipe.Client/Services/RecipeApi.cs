@@ -1,5 +1,4 @@
 using System.Net;
-using System.Net.Http.Json;
 using System.Text.Json;
 using System.Text.Json.Serialization.Metadata;
 using Microsoft.Extensions.Logging;
@@ -15,7 +14,7 @@ namespace RSipe.Client.Services;
 
 /// <summary>
 /// Calls the recipe API. Every call answers with an <see cref="ApiResult{T}"/> instead of throwing,
-/// so a page can show the right text for each outcome. Scoped like the HttpClient it uses.
+/// so a page can show the right text for each outcome. Scoped like the ApiClient it uses.
 /// </summary>
 /// <remarks>
 /// A call that changes a recipe (a save, a publish, a delete, a pin, an unpin, an add, a removal of an add, a photo, a
@@ -25,9 +24,9 @@ namespace RSipe.Client.Services;
 /// restore, a contributed variation) drops the ingredient list in memory the same way
 /// (<see cref="KeptIngredients.DropAfterAsync"/>).
 /// </remarks>
-public sealed class RecipeApi(HttpClient http, ILogger<RecipeApi> logger, RecipeMemory memory, EatingCalls eating, ApiStatus status, KeptIngredients kept)
+public sealed class RecipeApi(ApiClient http, ILogger<RecipeApi> logger, RecipeMemory memory, EatingCalls eating, ApiStatus status, KeptIngredients kept)
 {
-    /// <summary>How long a recipe list call waits for an answer: the limit of the health check, under the HttpClient's 30 seconds.</summary>
+    /// <summary>How long a recipe list call waits for an answer: the limit of the health check, under the ApiClient's 30 seconds.</summary>
     public TimeSpan ListTimeout { get; init; } = ApiStatus.RequestTimeout;
 
     /// <summary>
@@ -51,19 +50,19 @@ public sealed class RecipeApi(HttpClient http, ILogger<RecipeApi> logger, Recipe
         SendAsync(() => http.GetAsync(RecipePaths.Recipe(id)), RSipeJsonContext.Default.RecipeDetails);
 
     public Task<ApiResult<RecipeDetails>> CreateAsync(RecipeSave recipe) => kept.DropAfterAsync(
-        SendAsync(() => http.PostAsync(RecipePaths.Recipes, JsonContent.Create(recipe, RSipeJsonContext.Default.RecipeSave)), RSipeJsonContext.Default.RecipeDetails));
+        SendAsync(() => http.PostAsync(RecipePaths.Recipes, recipe, RSipeJsonContext.Default.RecipeSave), RSipeJsonContext.Default.RecipeDetails));
 
     public Task<ApiResult<RecipeDetails>> SaveAsync(int id, RecipeSave recipe) => kept.DropAfterAsync(
-        ChangeAsync(id, SendAsync(() => http.PutAsync(RecipePaths.Recipe(id), JsonContent.Create(recipe, RSipeJsonContext.Default.RecipeSave)), RSipeJsonContext.Default.RecipeDetails)));
+        ChangeAsync(id, SendAsync(() => http.PutAsync(RecipePaths.Recipe(id), recipe, RSipeJsonContext.Default.RecipeSave), RSipeJsonContext.Default.RecipeDetails)));
 
     public Task<ApiResult<RecipeDetails>> PublishAsync(int id) => kept.DropAfterAsync(
-        ChangeAsync(id, SendAsync(() => http.PostAsync(RecipePaths.Publish(id), content: null), RSipeJsonContext.Default.RecipeDetails)));
+        ChangeAsync(id, SendAsync(() => http.PostAsync(RecipePaths.Publish(id)), RSipeJsonContext.Default.RecipeDetails)));
 
     public Task<ApiResult<bool>> DeleteAsync(int id) => kept.DropAfterAsync(
         ChangeAsync(id, SendAsync<bool>(() => http.DeleteAsync(RecipePaths.Recipe(id)), typeInfo: null)));
 
     /// <summary>Counts the member's opening of the recipe page. The server keeps one view per member and day.</summary>
-    public Task<ApiResult<bool>> CountViewAsync(int id) => SendAsync<bool>(() => http.PostAsync(RecipePaths.Views(id), content: null), typeInfo: null);
+    public Task<ApiResult<bool>> CountViewAsync(int id) => SendAsync<bool>(() => http.PostAsync(RecipePaths.Views(id)), typeInfo: null);
 
     /// <summary>The older versions of the caller's recipe, newest first.</summary>
     public Task<ApiResult<RecipeRevisionList>> HistoryAsync(int id) =>
@@ -74,14 +73,14 @@ public sealed class RecipeApi(HttpClient http, ILogger<RecipeApi> logger, Recipe
 
     /// <summary>Puts an older version back. Conflict when the recipe's version is not the one in <paramref name="restore"/>.</summary>
     public Task<ApiResult<RecipeDetails>> RestoreAsync(int id, int revisionId, RecipeRestore restore) => kept.DropAfterAsync(
-        ChangeAsync(id, SendAsync(() => http.PostAsync(RecipePaths.Restore(id, revisionId), JsonContent.Create(restore, RSipeJsonContext.Default.RecipeRestore)), RSipeJsonContext.Default.RecipeDetails)));
+        ChangeAsync(id, SendAsync(() => http.PostAsync(RecipePaths.Restore(id, revisionId), restore, RSipeJsonContext.Default.RecipeRestore), RSipeJsonContext.Default.RecipeDetails)));
 
-    public Task<ApiResult<bool>> PinAsync(int id) => ChangeAsync(id, SendAsync<bool>(() => http.PutAsync(RecipePaths.Pin(id), content: null), typeInfo: null));
+    public Task<ApiResult<bool>> PinAsync(int id) => ChangeAsync(id, SendAsync<bool>(() => http.PutAsync(RecipePaths.Pin(id)), typeInfo: null));
 
     public Task<ApiResult<bool>> UnpinAsync(int id) => ChangeAsync(id, SendAsync<bool>(() => http.DeleteAsync(RecipePaths.Pin(id)), typeInfo: null));
 
     /// <summary>Adds another member's recipe to the member's own recipes. The answer is 403 for the member's own recipe.</summary>
-    public Task<ApiResult<bool>> AddAsync(int id) => ChangeAsync(id, SendAsync<bool>(() => http.PutAsync(RecipePaths.Add(id), content: null), typeInfo: null));
+    public Task<ApiResult<bool>> AddAsync(int id) => ChangeAsync(id, SendAsync<bool>(() => http.PutAsync(RecipePaths.Add(id)), typeInfo: null));
 
     /// <summary>Closes the notes about ingredients the admin replaced in the recipe: deletes the member's own notes on it.</summary>
     public Task<ApiResult<bool>> CloseReplacedAsync(int id) => ChangeAsync(id, SendAsync<bool>(() => http.DeleteAsync(RecipePaths.Replaced(id)), typeInfo: null));
@@ -90,7 +89,7 @@ public sealed class RecipeApi(HttpClient http, ILogger<RecipeApi> logger, Recipe
 
     /// <summary>Saves the member's note on the recipe. Ok carries the notes the member reads on it.</summary>
     public Task<ApiResult<PersonalNote[]>> SaveNoteAsync(int id, PersonalNoteSave note) => ChangeAsync(id, SendAsync(
-        () => http.PutAsync(RecipePaths.Note(id), JsonContent.Create(note, RSipeJsonContext.Default.PersonalNoteSave)),
+        () => http.PutAsync(RecipePaths.Note(id), note, RSipeJsonContext.Default.PersonalNoteSave),
         RSipeJsonContext.Default.PersonalNoteArray));
 
     /// <summary>Deletes the member's note on the recipe. Ok carries the notes the member reads on it.</summary>
@@ -99,7 +98,7 @@ public sealed class RecipeApi(HttpClient http, ILogger<RecipeApi> logger, Recipe
 
     /// <summary>Saves the member's rating of the recipe. Ok carries the ratings the member reads on it now.</summary>
     public Task<ApiResult<RecipeRatingsView>> SaveRatingAsync(int id, RecipeRatingSave rating) => ChangeAsync(id, SendAsync(
-        () => http.PutAsync(RecipePaths.Rating(id), JsonContent.Create(rating, RSipeJsonContext.Default.RecipeRatingSave)),
+        () => http.PutAsync(RecipePaths.Rating(id), rating, RSipeJsonContext.Default.RecipeRatingSave),
         RSipeJsonContext.Default.RecipeRatingsView));
 
     /// <summary>Removes the member's own rating. Ok carries the ratings the member reads on the recipe now; when none are
@@ -114,7 +113,7 @@ public sealed class RecipeApi(HttpClient http, ILogger<RecipeApi> logger, Recipe
     /// <summary>Saves the member's corrections: only the changed texts. Ok carries the fresh page.</summary>
     public Task<ApiResult<TranslationCorrectionPage>> SaveTranslationAsync(int id, string language, TranslationCorrectionSave save) =>
         ChangeAsync(id, SendAsync(
-            () => http.PutAsync(RecipePaths.Translation(id, language), JsonContent.Create(save, RSipeJsonContext.Default.TranslationCorrectionSave)),
+            () => http.PutAsync(RecipePaths.Translation(id, language), save, RSipeJsonContext.Default.TranslationCorrectionSave),
             RSipeJsonContext.Default.TranslationCorrectionPage));
 
     /// <summary>
@@ -170,10 +169,10 @@ public sealed class RecipeApi(HttpClient http, ILogger<RecipeApi> logger, Recipe
         SendAsync(() => http.GetAsync(RecipePaths.MyVariations), RSipeJsonContext.Default.MyVariationArray);
 
     public Task<ApiResult<ContributedVariation>> AddVariationAsync(int recipeId, ContributedVariationSave variation) => kept.DropAfterAsync(
-        ChangeAsync(recipeId, SendAsync(() => http.PostAsync(RecipePaths.Variations(recipeId), JsonContent.Create(variation, RSipeJsonContext.Default.ContributedVariationSave)), RSipeJsonContext.Default.ContributedVariation)));
+        ChangeAsync(recipeId, SendAsync(() => http.PostAsync(RecipePaths.Variations(recipeId), variation, RSipeJsonContext.Default.ContributedVariationSave), RSipeJsonContext.Default.ContributedVariation)));
 
     public Task<ApiResult<ContributedVariation>> SaveVariationAsync(int recipeId, int variationId, ContributedVariationSave variation) => kept.DropAfterAsync(
-        ChangeAsync(recipeId, SendAsync(() => http.PutAsync(RecipePaths.Variation(recipeId, variationId), JsonContent.Create(variation, RSipeJsonContext.Default.ContributedVariationSave)), RSipeJsonContext.Default.ContributedVariation)));
+        ChangeAsync(recipeId, SendAsync(() => http.PutAsync(RecipePaths.Variation(recipeId, variationId), variation, RSipeJsonContext.Default.ContributedVariationSave), RSipeJsonContext.Default.ContributedVariation)));
 
     public Task<ApiResult<bool>> RemoveVariationAsync(int recipeId, int variationId) => kept.DropAfterAsync(
         ChangeAsync(recipeId, SendAsync<bool>(() => http.DeleteAsync(RecipePaths.Variation(recipeId, variationId)), typeInfo: null)));
@@ -184,14 +183,14 @@ public sealed class RecipeApi(HttpClient http, ILogger<RecipeApi> logger, Recipe
 
     /// <summary>Makes the recipe's share link, or returns the one it has.</summary>
     public Task<ApiResult<ShareLinkInfo>> MakeShareAsync(int id, bool showAuthor) =>
-        SendAsync(() => http.PostAsync(SharePaths.Share(id), JsonContent.Create(new ShareLinkRequest(showAuthor), RSipeJsonContext.Default.ShareLinkRequest)), RSipeJsonContext.Default.ShareLinkInfo);
+        SendAsync(() => http.PostAsync(SharePaths.Share(id), new ShareLinkRequest(showAuthor), RSipeJsonContext.Default.ShareLinkRequest), RSipeJsonContext.Default.ShareLinkInfo);
 
     public Task<ApiResult<ShareLinkInfo>> SetShareAuthorAsync(int id, bool showAuthor) =>
-        SendAsync(() => http.PutAsync(SharePaths.Share(id), JsonContent.Create(new ShareLinkRequest(showAuthor), RSipeJsonContext.Default.ShareLinkRequest)), RSipeJsonContext.Default.ShareLinkInfo);
+        SendAsync(() => http.PutAsync(SharePaths.Share(id), new ShareLinkRequest(showAuthor), RSipeJsonContext.Default.ShareLinkRequest), RSipeJsonContext.Default.ShareLinkInfo);
 
     /// <summary>Gives the share link a new code; the old one stops.</summary>
     public Task<ApiResult<ShareLinkInfo>> RenewShareAsync(int id) =>
-        SendAsync(() => http.PostAsync(SharePaths.Renew(id), content: null), RSipeJsonContext.Default.ShareLinkInfo);
+        SendAsync(() => http.PostAsync(SharePaths.Renew(id)), RSipeJsonContext.Default.ShareLinkInfo);
 
     public Task<ApiResult<bool>> StopShareAsync(int id) => SendAsync<bool>(() => http.DeleteAsync(SharePaths.Share(id)), typeInfo: null);
 
@@ -235,6 +234,6 @@ public sealed class RecipeApi(HttpClient http, ILogger<RecipeApi> logger, Recipe
     }
 
     // typeInfo null: the answer has no body, and Ok carries true. noContentIsOk: a 204 is Ok with no value.
-    private Task<ApiResult<T>> SendAsync<T>(Func<Task<HttpResponseMessage>> send, JsonTypeInfo<T>? typeInfo, bool noContentIsOk = false) =>
-        ApiCall.SendAsync(send, typeInfo, async response => new ApiResult<T>(ApiOutcome.Invalid, default, await ApiCall.ReadErrorsAsync(response)), logger, status, noContentIsOk: noContentIsOk);
+    private Task<ApiResult<T>> SendAsync<T>(Func<Task<ApiAnswer>> send, JsonTypeInfo<T>? typeInfo, bool noContentIsOk = false) =>
+        ApiCall.SendAsync(send, typeInfo, answer => new ApiResult<T>(ApiOutcome.Invalid, default, ApiCall.ReadErrors(answer)), logger, status, noContentIsOk: noContentIsOk);
 }
