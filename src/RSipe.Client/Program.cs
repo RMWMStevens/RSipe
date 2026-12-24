@@ -15,7 +15,7 @@ builder.Logging.AddClientErrorReporting();
 // wait longer, and a save that hangs gives up instead of holding the editor. Calls with their own limit
 // (the health check, the recipe lists, the Me call) keep it. Photo sends go through js/photo.js and have no limit.
 builder.Services.AddScoped(_ => new HttpClient { BaseAddress = new Uri(builder.HostEnvironment.BaseAddress), Timeout = TimeSpan.FromSeconds(30) });
-// The app's own localizer reads the .resx files, without the package Microsoft.Extensions.Localization.
+// The app's own localizer reads the .resx files, because the package Microsoft.Extensions.Localization makes the first download larger.
 builder.Services.AddSingleton(typeof(IStringLocalizer<>), typeof(ResxLocalizer<>));
 builder.Services.AddSingleton<BrowserStorage>();
 builder.Services.AddSingleton<BrowserNotifications>();

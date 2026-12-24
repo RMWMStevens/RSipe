@@ -5,10 +5,10 @@ using Microsoft.Extensions.Localization;
 namespace RSipe.Client.Services;
 
 /// <summary>
-/// Reads the texts of <typeparamref name="T"/> from its .resx files, where the package
-/// Microsoft.Extensions.Localization did (docs/features/languages.md). The resource class names
+/// Reads the texts of <typeparamref name="T"/> from its .resx files. The resource class names
 /// the files: <c>IStringLocalizer&lt;Strings&gt;</c> reads Strings.resx (English, the fallback)
-/// and Strings.nl.resx. An unknown key gives the key itself, as the package's localizer did.
+/// and Strings.nl.resx. An unknown key gives the key itself. Our own class, because the package
+/// Microsoft.Extensions.Localization makes the first download larger (docs/features/languages.md).
 /// </summary>
 public sealed class ResxLocalizer<T> : IStringLocalizer<T>
 {
