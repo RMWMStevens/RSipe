@@ -188,7 +188,7 @@ else
         }
     </div>
 
-    @* The page under the head: on a wide screen one row of the tiles, the Variation picker and Start, then the left
+    @* The page under the head: on a wide screen one row of the tiles, the Variation picker, Start and Cooked, then the left
        column (the pills, the nutrition, the food rule notices, the ingredients) beside the steps (css/wide-layout.css).
        Otherwise, and on paper, one after the other (css/print.css). *@
     <div class="recipe-body">
@@ -207,7 +207,8 @@ else
             </p>
         </div>
 
-        @* The Variation picker, the "shown as" line and Start: one row on a wide screen, Start at its right end. *@
+        @* The Variation picker, the "shown as" line, Start and Cooked: one row on a wide screen, the buttons at its
+           right end. *@
         <div class="recipe-actions">
             <VariationPicker Recipe="recipe" Source="_source" Selected="_variation" From="@From" OnPick="PickVariation" OnRemoved="VariationRemovedAsync" OnSessionEnded="ShowSignedOut" />
             @* Always in the page, so a screen reader announces the line when the rules arrive and pick a variation. *@
@@ -217,13 +218,21 @@ else
                     <p class="note food-shown-as"><NameInSentence Sentence="@ShownAsSentence" Name="@shownName" Lang="@VariationLang" /></p>
                 }
             </div>
-            @if (_steps is { Count: > 0 })
-            {
-                <button type="button" class="button button-primary button-wide cook-start" @onclick="StartCookingAsync">
-                    <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5.5v13l11-6.5z" /></svg>
-                    @Text["StartCooking"]
-                </button>
-            }
+            @* Start and Cooked beside each other, also on a recipe without steps.
+               A recipe only on this device (id below 0) has no server row to mark. *@
+            <div class="cook-actions no-print">
+                @if (_steps is { Count: > 0 })
+                {
+                    <button type="button" class="button button-primary button-wide cook-start" @onclick="StartCookingAsync">
+                        <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5.5v13l11-6.5z" /></svg>
+                        @Text["StartCooking"]
+                    </button>
+                }
+                @if (recipe.Id > 0)
+                {
+                    <CookedButton RecipeId="@recipe.Id" RecipeName="@recipe.Name" />
+                }
+            </div>
         </div>
 
         @* The pills, the nutrition, the food rule notices and the ingredients: the left column beside the steps on a wide screen. *@

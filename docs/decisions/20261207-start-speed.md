@@ -1,6 +1,6 @@
 # Start speed and the start animation
 
-Source: project notes and the features "Small whole-app fixes", "Seen nearby: CI, tools and tests", "Week plan, freezer reminders, add to shopping list", "Admin page for ingredients", "Nutrition per portion on recipes", "Bug list 2026-12-19", "Fix the download size check on main after the photo import merge", "Strip comments from the wwwroot CSS and JS at publish", "Seen nearby 2026-12-21", "Speed review: fewer round trips and faster queries", "Speed review: smaller download and precompiled server" and "Small size cuts". Dates: 2026-12-07 to 2026-12-24. Only Roel's decisions are here.
+Source: project notes and the features "Small whole-app fixes", "Seen nearby: CI, tools and tests", "Week plan, freezer reminders, add to shopping list", "Admin page for ingredients", "Nutrition per portion on recipes", "Bug list 2026-12-19", "Fix the download size check on main after the photo import merge", "Strip comments from the wwwroot CSS and JS at publish", "Seen nearby 2026-12-21", "Speed review: fewer round trips and faster queries", "Speed review: smaller download and precompiled server" and "PR 2 of Ratings: the Cooked button". Dates: 2026-12-07 to 2026-12-24. Only Roel's decisions are here.
 
 ## 1. What should the start animation do when the system asks for less motion?
 
@@ -184,20 +184,20 @@ Source: project notes and the features "Small whole-app fixes", "Seen nearby: CI
 
 **Why:** CI on `main` measured 3051.0 KiB against the 3050 KiB budget, so the deploy was skipped; a local publish counts about 5 KiB less than CI, so the branch had passed locally. **Undo:** the mode attributes in `RSipeJsonContext.cs`.
 
-**Replaced by** [record 22](#22-what-else-is-cut-from-the-first-download) (2026-12-24), in part: no type keeps `Default`.
+**Replaced by** [record 1 of Download size](20261224-download-size.md#1-what-else-is-cut-from-the-first-download) (2026-12-24), in part: no type keeps `Default`.
 
 ## 15. How do the client's CSS and JS ship without their comments?
 
-**Decision:** strip the comments at publish with a Node script in the client's build (Roel, 2026-12-21).
+**Decision:** strip the comments at publish with a small Node script, hooked into the client's build (Roel, 2026-12-21, from his note).
 
 **Alternatives**
-- **Strip at publish (chosen):** `.github/scripts/strip-comments.mjs` removes only comments, never code or strings; the publish ships the stripped copies from `obj/strip-comments`, so `.br` copies and hashes come from them. Development keeps the readable files.
-- Minify fully: smaller still, but the shipped code differs from the source, which makes debugging harder.
-- Raise the budget: rejected, it should keep failing on growth ([record 12](#12-may-the-download-budget-go-up-for-the-nutrition-block)).
+- **Strip at publish (chosen):** `.github/scripts/strip-comments.mjs` removes only comments, never code or strings; the publish ships the stripped copies from `obj/strip-comments`, so the `.br` copies and the service worker's hashes come from them. Development keeps the readable files.
+- Minify fully (whitespace, names): smaller still, but the shipped code differs from the source, which makes debugging harder.
+- Raise the budget: rejected, the budget should keep failing on growth ([record 12](#12-may-the-download-budget-go-up-for-the-nutrition-block)).
 
-**Why:** the first download sat at the 3050 KiB budget edge and the offline and top-bar work add more. **Undo:** remove the target from `RSipe.Client.csproj`.
+**Why:** the first download sat at the 3050 KiB budget edge and the offline and top-bar work add more. **Undo:** remove the target from `RSipe.Client.csproj`; nothing stored changes.
 
-**Replaced by** [record 22](#22-what-else-is-cut-from-the-first-download) (2026-12-24), in part: `dotnet.native.js` loses its comments too.
+**Replaced by** [record 1 of Download size](20261224-download-size.md#1-what-else-is-cut-from-the-first-download) (2026-12-24), in part: `dotnet.native.js` loses its comments too.
 
 ## 16. Is the run-to-run drift of the publish size looked into?
 
@@ -275,30 +275,19 @@ Source: project notes and the features "Small whole-app fixes", "Seen nearby: CI
 
 **Replaces** [record 19](#19-may-the-download-budget-go-up-for-offline-edits).
 
-**Replaced by** [record 23](#23-how-far-does-the-download-budget-come-down) (2026-12-24): 3160 KiB.
+**Replaced by** [record 22](#22-may-the-download-budget-stay-up-until-the-size-investigation-has-run) (2026-12-24): 3200 KiB, temporary.
 
-## 22. What else is cut from the first download?
+## 22. May the download budget stay up until the size investigation has run?
 
-**Decision:** five cuts, −50.7 KiB measured locally (Roel, 2026-12-24): strip `dotnet.native.js`'s comments, our own `ResxLocalizer<T>` instead of the localization package, the two 512 px icons move to `/img/`, no fast-write JSON code, and join the screen stylesheets.
-
-**Alternatives**
-- **These five (chosen):** no feature lost, each cut undoes on its own.
-- Own fetch client (−109.4) and SIMD off (−36.9): PR 2 of size cuts; needs tests and a phone check.
-- Minify, admin pages on demand, link for size: smaller gains, harder debugging or a large job.
-
-**Why:** pays for the offers page's growth, so the budget comes down. **Undo:** each cut on its own.
-
-**Replaces** [record 15](#15-how-do-the-clients-css-and-js-ship-without-their-comments) and [record 14](#14-how-does-main-get-back-under-the-download-budget), and [record 2 of Big file splits](20261214-big-file-splits.md#2-how-is-appcss-split), all in part.
-
-## 23. How far does the download budget come down?
-
-**Decision:** to 3160 KiB (2026-12-24). Roel: 3150 while CI's size with the open PRs counted stays under it, and raise the number when the open PRs need it. CI at 21:47: the cuts branch 3118.8, the open PRs +8.5, +0.7 and +25.8: 3153.8 together, a sum, not one build.
+**Decision:** yes, the 3200 KiB of [record 21](#21-may-the-download-budget-go-up-for-the-offers-page) stays, now as temporary (Roel, 2026-12-24, from the autopilot change request). CI measured the first download of /app at 3154.9 KiB on PR 24 (run 51513722611), when the budget was still 3150 KiB.
 
 **Alternatives**
-- **3160 KiB (chosen, Claude's number):** fits the sum, fails on growth again.
-- 3150 KiB: the open PRs together would fail it and stop the deploy.
-- 3200 KiB: hides about 40 KiB of new growth.
+- **3200 KiB, temporary (chosen):** no client code is cut; the queued size investigation decides the final budget.
+- Cut client code now: Roel ruled that out until the investigation has run.
+- Back to 3150 KiB: CI stays red and blocks the Cooked button PR.
 
-**Why:** the cuts pay for the offers page. **Undo:** one number, its test and the docs.
+**Why:** the growth is a feature Roel asked for. The budget still fails the build above 3200 KiB. **Undo:** one number, its test and the docs.
 
 **Replaces** [record 21](#21-may-the-download-budget-go-up-for-the-offers-page).
+
+**Replaced by** [record 2 of Download size](20261224-download-size.md#2-how-far-does-the-download-budget-come-down) (2026-12-24): 3160 KiB.

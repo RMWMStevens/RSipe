@@ -89,6 +89,7 @@ The old record keeps its text. A record that only builds on another has no mark.
 | [20261222-main-navigation.md](20261222-main-navigation.md) | Bottom or top bar |
 | [20261222-personal-notes.md](20261222-personal-notes.md) | Personal notes on recipes: who reads them, one note, where they show, offline, deletion |
 | [20261222-ratings.md](20261222-ratings.md) | Ratings: what a rating belongs to, the one number, where it shows, who sees the stars, own recipes |
+| [20261222-cooked-meals.md](20261222-cooked-meals.md) | Cooked meals: where the Cooked button goes, what a tap does, how long it is kept, the member's switch, how Suggested uses it, a marked meal's button, Apache's access log |
 | [20261222-public-repository.md](20261222-public-repository.md) | Why the repo is public, its licence, its history, the server details left out, what protects `main` |
 | [20261222-recipe-history.md](20261222-recipe-history.md) | Older versions of a recipe: when one is kept, how many, where History is, restoring |
 | [20261222-seasons.md](20261222-seasons.md) | Seasons on recipes |
@@ -96,3 +97,4 @@ The old record keeps its text. A record that only builds on another has no mark.
 | [20261222-short-messages.md](20261222-short-messages.md) | The short message at the bottom of the window: its look, Undo after a removal |
 | [20261223-wiki-from-docs.md](20261223-wiki-from-docs.md) | The wiki generated from the docs, on each push to main that changes them |
 | [20261223-supermarket-offers.md](20261223-supermarket-offers.md) | Supermarket offers: the ranking, where they show, the name, the stores, the logos, the button, deals, which recipes and ingredients, the week plan's line, when the server fetches, where the fetch at startup runs |
+| [20261224-download-size.md](20261224-download-size.md) | What is cut from the first download, and its budget from 2026-12-24 on |

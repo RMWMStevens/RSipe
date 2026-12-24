@@ -73,7 +73,7 @@ All calls need a signed-in member (401 otherwise) and a JSON body where one is s
 | `POST /api/v1/groups/{id}/members/me/accept` | The caller accepts: 200 with the group, or 404 when not invited |
 | `GET /api/v1/groups/{id}/people-food-rules` | The rules of the other accepted, sharing members and the two gap lists, as in `checked-food-rules`, with their dislikes. 404 for anyone who has not accepted |
 | `GET /api/v1/members` | Every active member's id and name (`accepted` is always true here: the field is shared with the group members) |
-| `GET`, `PUT /api/v1/groups/{id}/food-rules` | The group's extra rules in the shape of the member's own rules (`diet`, `avoidAllergens`, `avoidIngredients`; the dislikes are empty and `shareWithGroups` means nothing here). 400 for a broken rule, 404 for a non-member |
+| `GET`, `PUT /api/v1/groups/{id}/food-rules` | The group's extra rules in the shape of the member's own rules (`diet`, `avoidAllergens`, `avoidIngredients`; the dislikes are empty and `shareWithGroups` and `rememberWhatIAte` mean nothing here). 400 for a broken rule, 404 for a non-member |
 | `GET`, `PUT /api/v1/groups/default` | The caller's default group `{groupId}`, or `null` for only their own rules. 404 for a group the caller is not in |
 | `GET /api/v1/me/checked-food-rules` | The caller's own rules and the part of the others eating, without `eating` their default group (see [Food rules](food-rules-details.md#api)) |
 

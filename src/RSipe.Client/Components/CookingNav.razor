@@ -2,7 +2,8 @@
 @inject IStringLocalizer<Strings> Text
 
 @* The Back and Next row at the bottom of cooking mode: it stays in place when the screen changes. "All steps" has
-   "Finish" instead. *@
+   "Finish" and "Cooked" instead: Finish the grey one, Cooked the blue one, which does what Finish does and more. A
+   recipe only on this device (id below 0) has no server row to mark, so it has no Cooked and Finish is the blue one. *@
 <div class="cook-nav">
     @switch (Screen.Kind)
     {
@@ -25,7 +26,15 @@
             break;
 
         default:
-            <button type="button" class="button button-primary" @onclick="OnFinish">@Text["CookingFinish"]</button>
+            @if (RecipeId > 0)
+            {
+                <button type="button" class="button button-outline" @onclick="OnFinish">@Text["CookingFinish"]</button>
+                <CookedButton RecipeId="@RecipeId" RecipeName="@RecipeName" Primary KeepNewerSheet OnSaved="OnCookedSaved" />
+            }
+            else
+            {
+                <button type="button" class="button button-primary" @onclick="OnFinish">@Text["CookingFinish"]</button>
+            }
             break;
     }
 </div>
@@ -42,4 +51,16 @@
 
     [Parameter]
     public EventCallback OnFinish { get; set; }
+
+    /// <summary>The recipe cooking mode is about, for the Cooked button on "All steps"; below 0 (only on this device)
+    /// there is no Cooked.</summary>
+    [Parameter]
+    public int RecipeId { get; set; }
+
+    [Parameter]
+    public string RecipeName { get; set; } = "";
+
+    /// <summary>Raised when the server took a Cooked save and no newer sheet is open.</summary>
+    [Parameter]
+    public EventCallback OnCookedSaved { get; set; }
 }

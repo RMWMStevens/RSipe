@@ -51,6 +51,8 @@ public sealed class RSipeDbContext(DbContextOptions<RSipeDbContext> options) : D
 
     public DbSet<RecipeRating> RecipeRatings => Set<RecipeRating>();
 
+    public DbSet<CookedMeal> CookedMeals => Set<CookedMeal>();
+
     public DbSet<RecipeRevision> RecipeRevisions => Set<RecipeRevision>();
 
     public DbSet<Group> Groups => Set<Group>();
@@ -337,6 +339,15 @@ public sealed class RSipeDbContext(DbContextOptions<RSipeDbContext> options) : D
                 " AND (\"Ease\" IS NULL OR \"Ease\" BETWEEN 1 AND 5)"));
             rating.HasOne<Recipe>().WithMany().HasForeignKey(r => r.RecipeId).OnDelete(DeleteBehavior.Cascade);
             rating.HasOne<User>().WithMany().HasForeignKey(r => r.UserId).OnDelete(DeleteBehavior.Cascade);
+        });
+
+        modelBuilder.Entity<CookedMeal>(cooked =>
+        {
+            // One row per member, recipe and day. The recipe comes first, so the index also serves a recipe's read.
+            cooked.HasIndex(c => new { c.RecipeId, c.UserId, c.Day }).IsUnique();
+            cooked.HasIndex(c => c.UserId);
+            cooked.HasOne<Recipe>().WithMany().HasForeignKey(c => c.RecipeId).OnDelete(DeleteBehavior.Cascade);
+            cooked.HasOne<User>().WithMany().HasForeignKey(c => c.UserId).OnDelete(DeleteBehavior.Cascade);
         });
 
         modelBuilder.Entity<RecipeRevision>(revision =>

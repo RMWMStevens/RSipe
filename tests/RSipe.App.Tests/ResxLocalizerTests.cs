@@ -51,6 +51,7 @@ public sealed class ResxLocalizerTests
     public void EveryKey_GivesTheResxText_InEnglishAndDutch()
     {
         EveryKeyGivesTheResxText<Strings>("Resources");
+        EveryKeyGivesTheResxText<CookedStrings>("Resources");
         EveryKeyGivesTheResxText<FoodStrings>("Resources");
         EveryKeyGivesTheResxText<ImportStrings>("Resources");
         EveryKeyGivesTheResxText<IngredientStrings>("Resources");

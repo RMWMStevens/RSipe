@@ -12,14 +12,16 @@ namespace RSipe.App.Food;
 /// The rules of the people eating that the recipe list needs: the diet, the avoided allergens and the avoided
 /// ingredients, to mark and filter recipes in SQL, and the disliked ingredients of each person, to count them
 /// (<see cref="Dislikers"/>; a dislike marks and hides nothing). They are the caller's own rules and the part of the
-/// others (<see cref="GroupRuleSource"/>).
+/// others (<see cref="GroupRuleSource"/>), which also gives <see cref="AudienceIds"/>: who counts as eating for the
+/// cooked marks.
 /// </summary>
-internal sealed class RuleLookup(DietLevel? diet, Allergens allergens, int[] avoidedIngredients, int[] swappable, IReadOnlyList<IReadOnlySet<int>> dislikers)
+internal sealed class RuleLookup(DietLevel? diet, Allergens allergens, int[] avoidedIngredients, int[] swappable, IReadOnlyList<IReadOnlySet<int>> dislikers, int[] audienceIds)
 {
     /// <summary>
     /// Reads what the recipe list needs of the rules of the people eating (<paramref name="pick"/>; none is the default
-    /// group): the caller's own in one query, and the part of the others (<see cref="GroupRuleSource"/>). Returns
-    /// <see langword="null"/> for a pick the caller may not make. No diet and no avoid rule gives an empty lookup.
+    /// group): the caller's own in one query, and the part of the others (<see cref="GroupRuleSource"/>), with the ids
+    /// of the people eating. Returns <see langword="null"/> for a pick the caller may not make. No diet and no avoid
+    /// rule gives an empty lookup.
     /// </summary>
     public static async Task<RuleLookup?> ReadAsync(RSipeDbContext database, int me, EatingPick? pick, CancellationToken cancellationToken)
     {
@@ -48,9 +50,15 @@ internal sealed class RuleLookup(DietLevel? diet, Allergens allergens, int[] avo
             disliked.AddRange(group.People.Select(person => person.DislikeIngredients.ToHashSet()));
         }
 
+        // Who counts as eating for the cooked marks: the caller and the accepted people of the pick, whether or not
+        // they share their rules. "Only me", or no pick without an accepted default group, is the caller alone.
+        int[] audience = eating.Group is { } others ? [me, .. others.AcceptedIds] : [me];
         return new RuleLookup(diet, allergens, [.. ingredients], await SwappableAsync(database, diet, allergens, [.. ingredients], cancellationToken),
-            [.. disliked.Where(person => person.Count > 0)]);
+            [.. disliked.Where(person => person.Count > 0)], audience);
     }
+
+    /// <summary>The ids of the people eating, the caller first: who the cooked marks of the list count for.</summary>
+    public int[] AudienceIds => audienceIds;
 
     /// <summary>The disliked ingredient ids of each person eating who has any, the caller included.</summary>
     public IReadOnlyList<IReadOnlySet<int>> Dislikers => dislikers;

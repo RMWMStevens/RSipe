@@ -39,6 +39,12 @@ namespace RSipe.Lib.Recipes;
 /// <see cref="PersonalNoteRules.Stamp(IEnumerable{PersonalNote})"/> of the notes the caller reads on the recipe. Not in the copy of the list
 /// kept on the device, like <paramref name="Version"/>.
 /// </param>
+/// <param name="LastDayEaten">
+/// The last day someone eating (the caller included, as the <c>eating</c> pick gives them) has this recipe cooked,
+/// over the rows of the people eating in the last 12 months, or null when nobody eating has. One day for all the people eating
+/// together. The "Suggested" order sorts on it. Not in the copy of the list kept on the device, like
+/// <paramref name="BreaksRules"/>: what someone ate stays on the server.
+/// </param>
 public sealed record RecipeSummary(
     int Id,
     string Name,
@@ -65,7 +71,8 @@ public sealed record RecipeSummary(
     RecipeSeasons Seasons = RecipeSeasons.None,
     [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)] double? RatingAverage = null,
     [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)] int RatingCount = 0,
-    [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)] long NotesStamp = 0)
+    [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)] long NotesStamp = 0,
+    [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)] DateOnly? LastDayEaten = null)
 {
     /// <summary>
     /// Returns the name a reader in <paramref name="language"/> (<c>nl</c> or <c>en</c>) sees: the machine translation of the name

@@ -1,6 +1,6 @@
 # Recipe page
 
-A recipe opens at `/app/recipes/{id}`: its tiles, ingredients and steps, scaled to the servings picked on the page, with a top row that holds Back and the round "+", Edit and More buttons. The start screen that lists the recipes is on [Recipes](recipes.md). On a window of 840 x 480 px or more the page is up to 72rem wide, with one row of the tiles, the Variation picker and Start, and then the pills, nutrition and ingredients in a column beside the steps ([Wide layout](wide-layout.md)); the rest of this page describes the phone layout, which is also the reading and Tab order: tiles, Variation, Start, pills, nutrition, ingredients, steps.
+A recipe opens at `/app/recipes/{id}`: its tiles, ingredients and steps, scaled to the servings picked on the page, with a top row that holds Back and the round "+", Edit and More buttons. The start screen that lists the recipes is on [Recipes](recipes.md). On a window of 840 x 480 px or more the page is up to 72rem wide, with one row of the tiles, the Variation picker, Start and Cooked, and then the pills, nutrition and ingredients in a column beside the steps ([Wide layout](wide-layout.md)); the rest of this page describes the phone layout, which is also the reading and Tab order: tiles, Variation, Start, Cooked, pills, nutrition, ingredients, steps.
 
 ## What the page shows
 
@@ -13,7 +13,7 @@ block-beta
     badge["(globe) Satay Corner ↗"]:2 adapted["adapted by Test cook"]:2
     type["Type: Dinner"]:2 ready["Ready in: 40 min"]:2
     variation["Variation: (•) Original   ( ) Vegan"]:4
-    start["(play) Start"]:4
+    start["(play) Start   (check) Cooked"]:4
     labels["(steak) Not vegetarian ⌄   (wheat) Gluten ⌄   (bean) Soybeans"]:4
     nutrition["Nutrition per person · about 540 kcal ⌄"]:4
     serves["Serves"] minus["−"] amount["6"] plus2["+ people"]
@@ -51,7 +51,8 @@ block-beta
 - **Share** is the first row of the More menu, for every member, on a published recipe only. It opens the panel that makes a read-only link to the recipe, see [Share links](share-links.md). It is not printed.
 - **Diet and allergens:** a row under Start with one diet icon and word (Vegan, Vegetarian, Pescatarian, Not vegetarian), one chip per allergen, and a line naming the ingredients whose labels are not known. It follows the picked variation, is the same for every reader and is printed. See [Diet and allergen icons](diet-and-allergen-icons.md).
 - **Food rules:** a member with food rules sees a collapsible warning block above the ingredients, a word and a strike-through on avoided lines and names in steps, and a quiet note on lines they don't like. The page opens a variation that fits the rules on its own. The block, the words and the strikes are not printed. See [Food rules](food-rules.md).
-- **Start:** a wide button under the tiles and the Variation picker (when the recipe has one), for a recipe with at least one step in the picked variation (on a wide screen it sits at the right end of the row with the tiles and the picker, about 12rem wide). It reads "Start" for every recipe, so it also fits a cake. It opens [Cooking mode](cooking-mode.md) at the servings picked on the page. It is not printed.
+- **Start:** a wide button under the tiles and the Variation picker (when the recipe has one), for a recipe with at least one step in the picked variation (on a wide screen it and Cooked sit at the right end of the row with the tiles and the picker, Start about 12rem wide). It reads "Start" for every recipe, so it also fits a cake. It opens [Cooking mode](cooking-mode.md) at the servings picked on the page. It is not printed.
+- **Cooked:** beside Start, also on a recipe without steps, and not on a recipe that is only on this device. It opens the sheet that marks the recipe as cooked: who ate, and on which day of the last 7. See [Cooked meals](cooked-meals.md). It is not printed.
 - **Scaling:** the stepper starts at the recipe's yield each time the page opens. A recipe in pieces counts [batches](scaling.md#batches). More in [Scaling](scaling.md#scaling).
 
 ## The admin's note
