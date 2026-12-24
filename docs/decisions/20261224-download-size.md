@@ -17,7 +17,7 @@ Source: the feature "Small size cuts". Date: 2026-12-24. Only Roel's decisions a
 
 ## 2. How far does the download budget come down?
 
-**Decision:** to 3160 KiB (2026-12-24). Roel: 3150 while CI's size with the open PRs counted stays under it, and raise the number when the open PRs need it. CI: SUM.
+**Decision:** to 3160 KiB (2026-12-24). Roel: 3150 while CI's size with the open PRs counted stays under it, and raise the number when the open PRs need it. CI on 2026-12-24 at 22:20: the cuts branch 3127.8, the open PRs +25.8 and +0.7: 3154.3 together, a sum, not one build.
 
 **Alternatives**
 - **3160 KiB (chosen, Claude's number):** fits that sum, fails on growth again.
