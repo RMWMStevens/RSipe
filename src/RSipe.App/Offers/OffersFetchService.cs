@@ -107,7 +107,6 @@ public sealed class OffersFetchService(
         }
     }
 
-    // One run at a start, for what is missing then: the chains without fresh offers and the logos without a file.
     private async Task RunAtStartAsync(CancellationToken stoppingToken)
     {
         var now = clock.GetUtcNow().UtcDateTime;
@@ -138,7 +137,7 @@ public sealed class OffersFetchService(
     }
 
     // A run that throws (the database, a number too long to parse) must not stop the app: the host's default
-    // stops on an exception from a background service. It is logged, and the next scheduled run still happens.
+    // stops on an exception from a background service.
     private async Task<IReadOnlyList<string>> RunCatchingAsync(IReadOnlyList<string>? onlyChains, CancellationToken cancellationToken)
     {
         try
