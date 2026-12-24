@@ -32,4 +32,4 @@ flowchart TD
 - `src/RSipe.Providers.Email/`
 - `src/RSipe.Lib/Mail/`
 - `src/RSipe.App/Login/LoginMails.cs`, `tests/RSipe.App.Tests/LoginPartsTests.cs` (the mail texts)
-- `tests/RSipe.App.Tests/SmtpMailSenderTests.cs` (trying the addresses in turn and the budgets, the retry, no retry after a refusal or from the send on, the messages, and the real MailKit client against a local server that never answers, with and without a silent address before it)
+- `tests/RSipe.App.Tests/SmtpMailSenderTests.cs` (trying the addresses in turn and the budgets, the retry, no retry after a refusal or from the send on, the messages, and the real MailKit client against a local server that never answers, with and without a silent address before it). Every wait of the sender runs on a fake clock the tests move by hand, so a busy PC cannot fail them; real time only limits a test against hanging
