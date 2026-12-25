@@ -105,6 +105,8 @@ namespace RSipe.Lib;
 [JsonSerializable(typeof(AtHomeAddRequest))]
 [JsonSerializable(typeof(AtHomeStepRequest))]
 [JsonSerializable(typeof(AtHomeUpdateRequest))]
+[JsonSerializable(typeof(AtHomeRecipes))]
+[JsonSerializable(typeof(AtHomePlanned[]))]
 [JsonSerializable(typeof(AdminIngredient))]
 [JsonSerializable(typeof(AdminIngredient[]))]
 [JsonSerializable(typeof(IngredientAdminSave))]

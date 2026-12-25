@@ -83,6 +83,18 @@ public static class ShoppingSum
             [.. atHomeLines.OrderBy(line => IngredientText.Name(line.Ingredient, null, Unit.None, language), comparer).ThenBy(line => line.Ingredient.Id)]);
     }
 
+    /// <summary>
+    /// Returns the ingredients of <paramref name="recipe"/>, as written and at <paramref name="servings"/>, of which there
+    /// is enough at home, by the rule of the shopping list: nothing of them is left to buy.
+    /// </summary>
+    public static IReadOnlySet<int> CoveredAtHome(RecipeDetails recipe, decimal servings, IReadOnlyList<AtHomeItem> atHome)
+    {
+        var applied = RecipeVariations.Apply(recipe, RecipeVariations.Original, "en");
+        var result = Of([new ShoppingRecipe(recipe, servings, applied)], new HashSet<int>(), "en", atHome);
+        var toBuy = result.Lines.Select(line => line.Ingredient.Id).ToHashSet();
+        return result.AtHome.Select(line => line.Ingredient.Id).Where(id => !toBuy.Contains(id)).ToHashSet();
+    }
+
     // What the line stands in place of: the swap's old ingredient, else the one the variation replaced.
     private static IngredientName? Replaced(AppliedLine line) =>
         line.Swap?.Was.Ingredient ?? (line.Kind == AppliedLineKind.Replaced ? line.InsteadOf : null);

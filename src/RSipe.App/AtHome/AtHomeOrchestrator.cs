@@ -1,5 +1,6 @@
 using Microsoft.EntityFrameworkCore;
 using RSipe.App.Groups;
+using RSipe.App.Hosting;
 using RSipe.App.Recipes;
 using RSipe.DAL;
 using RSipe.DAL.Entities;
@@ -37,6 +38,50 @@ public sealed class AtHomeOrchestrator(RSipeDbContext database, TimeProvider clo
             ? null
             : await database.Groups.AsNoTracking().Where(row => row.Id == group).Select(row => row.Name).SingleAsync(cancellationToken);
         return new AtHomeList(group, groupName, [.. rows.Select(row => ToItem(row, names.GetValueOrDefault(row.IngredientId ?? 0)))]);
+    }
+
+    /// <summary>
+    /// The days the items of the caller's list are planned on, in the <see cref="AtHomeRules.PlannedDays"/> days from
+    /// today, today included, in the week plan of the list's group, or in "Only me" for the caller's own list. An ingredient is planned on
+    /// the cooking day of a meal whose published recipe uses it, a ready-to-eat item on a day it was put on and not yet
+    /// eaten. An item that is not planned is left out.
+    /// </summary>
+    public async Task<AtHomePlanned[]> PlannedAsync(int me, CancellationToken cancellationToken)
+    {
+        var group = await DefaultListAsync(database, me, cancellationToken);
+        var rows = await ListOf(me, group).AsNoTracking()
+            .Select(row => new { row.Id, row.IngredientId, row.Name })
+            .ToListAsync(cancellationToken);
+        var from = AmsterdamTime.Today(clock);
+        var to = from.AddDays(AtHomeRules.PlannedDays - 1);
+
+        var ids = rows.Select(row => row.IngredientId).OfType<int>().Distinct().ToList();
+        var meals = database.PlannedMeals.AsNoTracking()
+            .Where(meal => (group == null ? meal.OwnerId == me : meal.GroupId == group) && meal.Day >= from && meal.Day <= to);
+        var published = RecipeVisibility.Visible(database.Recipes, me).Where(recipe => recipe.PublishedAt != null);
+        var cooked = await (
+            from meal in meals
+            join recipe in published on meal.RecipeId equals recipe.Id
+            from line in recipe.Ingredients
+            where ids.Contains(line.IngredientId)
+            select new { meal.Day, line.IngredientId }).ToListAsync(cancellationToken);
+        var ready = await database.DayEntries.AsNoTracking()
+            .Where(entry => (group == null ? entry.OwnerId == me : entry.GroupId == group)
+                && entry.Day >= from && entry.Day <= to && entry.Count != null && entry.Taken == null)
+            .Select(entry => new { entry.Day, entry.Text })
+            .ToListAsync(cancellationToken);
+
+        return
+        [
+            .. rows.Select(row => new AtHomePlanned(row.Id,
+                [
+                    .. (row.IngredientId is { } id
+                            ? cooked.Where(meal => meal.IngredientId == id).Select(meal => meal.Day)
+                            : ready.Where(entry => string.Equals(entry.Text, row.Name, StringComparison.OrdinalIgnoreCase)).Select(entry => entry.Day))
+                        .Distinct().Order(),
+                ]))
+                .Where(planned => planned.Days.Length > 0),
+        ];
     }
 
     /// <summary>

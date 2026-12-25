@@ -144,4 +144,46 @@ public sealed class AtHomeMarkupTests
         Assert.Contains("_atHome is not null || _atHomeFailed", page, StringComparison.Ordinal);
         Assert.Contains("await ReadAtHomeAsync()", page, StringComparison.Ordinal);
     }
+
+    // R15: the recipes that use something at home stand above all recipes, and are away during a search.
+    [Fact]
+    public void AddSheet_ShowsWhatUsesTheListAboveAllRecipesOutsideASearch()
+    {
+        var sheet = Read("Components/WeekAddSheet.razor");
+
+        var uses = sheet.IndexOf("Home[\"UsesWhatYouHave\"]", StringComparison.Ordinal);
+        var all = sheet.IndexOf("Home[\"AllYourRecipes\"]", StringComparison.Ordinal);
+        Assert.True(uses > 0 && all > uses, "Uses what you have comes above All your recipes.");
+        Assert.Contains("string.IsNullOrWhiteSpace(_query) ? _uses : []", sheet, StringComparison.Ordinal);
+        // Its own read: without an answer the recipes still show.
+        Assert.Contains("LoadAsync(), LoadReadyAsync(), LoadUsesAsync()", sheet, StringComparison.Ordinal);
+        Assert.Contains("_uses = result.Value!.Mine", sheet, StringComparison.Ordinal);
+    }
+
+    // R16: only a new meal gets the freezer ingredients of the list ticked.
+    [Fact]
+    public void MealForm_TicksTheFrozenIngredientsAtHomeOnANewMealOnly()
+    {
+        var form = Read("Components/WeekMealForm.razor");
+
+        Assert.Contains("!firstRender || Meal is not null || Recipe is null", form, StringComparison.Ordinal);
+        Assert.Contains("item.InFreezer", form, StringComparison.Ordinal);
+        Assert.Contains("_ticked.UnionWith(_atHomeFrozen", form, StringComparison.Ordinal);
+        Assert.Contains("Meal is null ? _atHomeFrozen : Lines()", form, StringComparison.Ordinal);
+    }
+
+    // R14: the button opens the meal form, the name opens the recipe and Back returns to At home.
+    [Fact]
+    public void RecipeList_PlansWithTheMealFormAndLinksBackToAtHome()
+    {
+        var list = Read("Components/AtHomeRecipeList.razor");
+
+        Assert.Contains("<RecipeWeekAdd", list, StringComparison.Ordinal);
+        Assert.Contains("?from=at-home", list, StringComparison.Ordinal);
+        Assert.Contains("From == \"at-home\" ? \"week/at-home\"", Read("Components/RecipeTopRow.razor"), StringComparison.Ordinal);
+        foreach (var page in new[] { "Pages/RecipePage.State.cs", "Pages/CookingPage.razor", "Pages/ContributedVariationPage.razor" })
+        {
+            Assert.Contains("\"find\" or \"offers\" or \"at-home\"", Read(page), StringComparison.Ordinal);
+        }
+    }
 }

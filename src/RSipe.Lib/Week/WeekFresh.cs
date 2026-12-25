@@ -10,16 +10,18 @@ public sealed record FreshWarning(int IngredientId, string IngredientName, DateO
 /// The freshness warning. A meal cooked on day d warns for each distinct ingredient with days fresh set when d is
 /// more than that many days after the buying day, so the item would be old by the cooking day. The buying day is
 /// the last shopping day on or before the cooking day; without shopping days it is today, and the warning shows
-/// only on the week that holds today. An ingredient ticked "from the freezer" on the meal never warns, and a
-/// recipe that is not available never warns.
+/// only on the week that holds today. An ingredient ticked "from the freezer" on the meal never warns, nor does one
+/// of which there is enough at home for the meal, and a recipe that is not available never warns.
 /// </summary>
 public static class WeekFresh
 {
     /// <summary>
     /// Returns the warnings of one meal, ordered by ingredient name. <paramref name="lines"/> is null for a recipe
     /// that is not available. <paramref name="weekFrom"/> is the first day of the week the page shows.
+    /// <paramref name="atHome"/> holds the ingredients of which there is enough at home for the meal.
     /// </summary>
-    public static IReadOnlyList<FreshWarning> ForMeal(WeekMeal meal, IReadOnlyList<FreshLine>? lines, ShoppingDays shopping, DateOnly today, DateOnly weekFrom)
+    public static IReadOnlyList<FreshWarning> ForMeal(
+        WeekMeal meal, IReadOnlyList<FreshLine>? lines, ShoppingDays shopping, DateOnly today, DateOnly weekFrom, IReadOnlySet<int>? atHome = null)
     {
         if (lines is null || lines.Count == 0)
         {
@@ -46,6 +48,8 @@ public static class WeekFresh
         foreach (var line in lines.OrderBy(line => line.Name, StringComparer.OrdinalIgnoreCase))
         {
             if (line.DaysFresh is not { } days || span <= days || meal.FrozenIngredientIds.Contains(line.IngredientId))
+                continue;
+            if (atHome?.Contains(line.IngredientId) == true)
                 continue;
             if (warnings.Any(warning => warning.IngredientId == line.IngredientId))
                 continue;

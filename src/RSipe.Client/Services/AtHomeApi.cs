@@ -38,6 +38,10 @@ public sealed class AtHomeApi(ApiClient http, ILogger<AtHomeApi> logger, ApiStat
             });
     }
 
+    /// <summary>The days the items of the list are planned on, for the At home page.</summary>
+    public Task<ApiResult<AtHomePlanned[]>> PlannedAsync() =>
+        SendAsync(() => http.GetAsync(AtHomePaths.Planned), RSipeJsonContext.Default.AtHomePlannedArray);
+
     public Task<ApiResult<AtHomeItem>> AddAsync(int? groupId, AtHomeAddRequest request) =>
         SendAsync(
             () => http.PostAsync(AtHomePaths.Of(AtHomePaths.Items, groupId), request, RSipeJsonContext.Default.AtHomeAddRequest),
