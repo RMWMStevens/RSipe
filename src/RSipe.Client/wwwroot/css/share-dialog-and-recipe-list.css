@@ -587,6 +587,11 @@
     grid-row: 1 / span 3;
 }
 
+/* A second mark (the food rules are broken, and the recipe fits a filter with swaps) is a fourth row. */
+.recipe-card:has(> .food-card-mark ~ .food-card-mark) > .recipe-card-photo {
+    grid-row: 1 / span 4;
+}
+
 /* A recipe without a photo: a soft tile with a pot, in Calm only. */
 .recipe-card-photo.no-photo {
     display: grid;

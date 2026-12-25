@@ -17,7 +17,7 @@ namespace RSipe.App.Tests;
 public sealed class FoodRulesPrivacyTests
 {
     // What the member's rules say, and what a log, a span or a metric must never hold.
-    private static readonly string[] Secrets = ["Milk", "Gluten", "Vegetarian", "Vegan", "melk", "champignons", "fits=1", "fits=true", "DairyFree"];
+    private static readonly string[] Secrets = ["Milk", "Gluten", "Vegetarian", "Vegan", "melk", "champignons", "fits=1", "fits=true", "DairyFree", "diet=1", "allergens=65"];
 
     private static CancellationToken Token => TestContext.Current.CancellationToken;
 
@@ -51,12 +51,15 @@ public sealed class FoodRulesPrivacyTests
         await AddRecipeWithAVariationAsync(app);
         Assert.True(Assert.Single(await mia.ListAsync("?fits=1")).FitsWithVariation);
         await mia.ListAsync();
+        await mia.ListAsync("?diet=1&allergens=65");
 
         var rejected = await mia.PutRulesAsync(new FoodRulesSave(DietLevel.Vegan, Allergens.Milk, [milk], [milk]));
         var broken = await mia.GetAsync(RecipePaths.Recipes + "?fits=maybe", Token);
+        var brokenFilter = await mia.GetAsync(RecipePaths.Recipes + "?diet=nonsense", Token);
 
         Assert.Equal(HttpStatusCode.BadRequest, rejected.StatusCode);
         Assert.Equal(HttpStatusCode.BadRequest, broken.StatusCode);
+        Assert.Equal(HttpStatusCode.BadRequest, brokenFilter.StatusCode);
         var lines = app.Logs.Lines;
         foreach (var secret in Secrets)
         {
@@ -65,6 +68,7 @@ public sealed class FoodRulesPrivacyTests
         // A 400 logs the name of the broken rule and nothing else.
         Assert.Contains(lines, line => line.Contains("Food rules: save rejected, InBothLists", StringComparison.Ordinal));
         Assert.DoesNotContain(lines, line => line.Contains("maybe", StringComparison.Ordinal));
+        Assert.DoesNotContain(lines, line => line.Contains("nonsense", StringComparison.Ordinal));
     }
 
     [Fact]
@@ -123,6 +127,7 @@ public sealed class FoodRulesPrivacyTests
         await mia.GetRulesAsync();
         await AddRecipeWithAVariationAsync(factory);
         await mia.ListAsync("?fits=1");
+        await mia.ListAsync("?diet=1&allergens=65");
         await mia.PutRulesAsync(new FoodRulesSave(DietLevel.Vegan, Allergens.Milk, [milk], [milk]));
         var span = await capture.WaitForSpanAsync(
             span => span.Kind == ActivityKind.Server && span.TraceId == traceId && span.GetTagItem("url.query") is not null, Token);

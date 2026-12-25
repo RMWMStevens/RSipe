@@ -1,3 +1,4 @@
+using System.Linq.Expressions;
 using Microsoft.EntityFrameworkCore;
 using RSipe.App.Food;
 using RSipe.App.Groups;
@@ -41,7 +42,9 @@ public sealed partial class RecipeOrchestrator
     /// is the last day someone eating has the recipe cooked, one day for all the people eating together, over the rows
     /// inside the 12 months of <see cref="ViewRetention"/>. The typo rule (<see cref="SearchWordCorrection"/>) corrects
     /// a search word of 4 letters or more that no visible name and no visible catalogue name holds to the nearest known words;
-    /// the match takes any of them, and the answer names each correction.
+    /// the match takes any of them, and the answer names each correction. <see cref="RecipeQuery.Diet"/> and
+    /// <see cref="RecipeQuery.WithoutAllergens"/> are judged apart from the food rules, and each recipe they keep gets its
+    /// <see cref="RecipeSummary.FilterFit"/>.
     /// </remarks>
     public Task<RecipeListAnswer?> ListAsync(int me, RecipeQuery query, EatingPick? pick, CancellationToken cancellationToken) =>
         ListAsync(me, query, pick, null, variations: true, cancellationToken);
@@ -73,12 +76,14 @@ public sealed partial class RecipeOrchestrator
         VariationCode[] codes = marked && variations ? [.. FitVariation.CodesFor(rules.Rules)] : [];
         if (query.Fits && marked)
         {
-            // A variation can still make a recipe fit, so those stay here and the check after the query drops the rest.
-            found = codes.Length == 0
-                ? found.Where(r => !r.Ingredients.AsQueryable().Any(stuck))
-                : found.Where(r => !r.Ingredients.AsQueryable().Any(stuck)
-                    || database.Set<Variation>().Any(v => v.RecipeId == r.Id && codes.Contains(v.Code))
-                    || database.Contributions.Any(c => c.RecipeId == r.Id && c.NeedsUpdateSince == null && codes.Contains(c.Code)));
+            found = WithoutStuck(found, stuck, codes);
+        }
+        // Diet and Without allergens are judged against their own rules, apart from the food rules of the people eating.
+        var filter = query.HasDietFilters ? await RuleLookup.ForFilterAsync(database, query.Diet, query.WithoutAllergens, cancellationToken) : null;
+        VariationCode[] filterCodes = filter is not null && variations ? [.. FitVariation.CodesFor(filter.Rules)] : [];
+        if (filter is not null)
+        {
+            found = WithoutStuck(found, filter.BlocksFilter(), filterCodes);
         }
         // The catalogue is read once per search: the ingredient match and the typo rule share it. Only the
         // ingredients the caller may see (VisibleIngredients), so a name typed in someone else's draft stays hidden.
@@ -109,6 +114,10 @@ public sealed partial class RecipeOrchestrator
         // The dish photo and the box photo are each joined once: a recipe has one photo of each kind at most.
         var dishPhotos = database.RecipePhotos.Where(p => p.Kind == PhotoKind.Dish);
         var boxPhotos = database.RecipePhotos.Where(p => p.Kind == PhotoKind.Box);
+        // What the recipe as written does under the Diet and Without allergens filters; false without them.
+        var filtered = filter is not null;
+        Expression<Func<RecipeIngredient, bool>> filterBreaks = filter?.Breaks() ?? (_ => false);
+        Expression<Func<RecipeIngredient, bool>> filterBlocks = filter?.BlocksFilter() ?? (_ => false);
         var rows = await (
             from r in found
             join d in dishPhotos on r.Id equals d.RecipeId into dishes
@@ -120,6 +129,8 @@ public sealed partial class RecipeOrchestrator
             {
                 // The recipe's ingredients that someone eating doesn't like, as written; counted below.
                 Disliked = r.Ingredients.Where(line => disliked.Contains(line.IngredientId)).Select(line => line.IngredientId).ToList(),
+                FilterBreaks = filtered && r.Ingredients.AsQueryable().Any(filterBreaks),
+                FilterBlocks = filtered && r.Ingredients.AsQueryable().Any(filterBlocks),
                 Summary = new RecipeSummary(
                 r.Id,
                 r.Name,
@@ -169,6 +180,12 @@ public sealed partial class RecipeOrchestrator
             {
                 list = [.. RecipeSorter.Fitting(list)];
             }
+        }
+        if (filter is not null)
+        {
+            // The recipes the variations or swaps decide on; the value says whether the recipe as written is blocked.
+            var flagged = rows.Where(row => row.FilterBreaks || row.FilterBlocks).ToDictionary(row => row.Summary.Id, row => row.FilterBlocks);
+            list = await WithFilterFitAsync(list, flagged, filter, me, filterCodes, cancellationToken);
         }
         var noteStamps = await PersonalNoteOrchestrator.StampsAsync(database, me, cancellationToken);
         if (noteStamps.Count > 0)
@@ -254,6 +271,15 @@ public sealed partial class RecipeOrchestrator
     }
 
     private IQueryable<int> Groupmates(int me) => GroupmateIds.Of(database, me);
+
+    // The recipes without a line that "stuck" matches. A variation of "codes" can still make such a recipe fit, so those
+    // stay here and the check after the query drops the rest.
+    private IQueryable<Recipe> WithoutStuck(IQueryable<Recipe> found, Expression<Func<RecipeIngredient, bool>> stuck, VariationCode[] codes) =>
+        codes.Length == 0
+            ? found.Where(r => !r.Ingredients.AsQueryable().Any(stuck))
+            : found.Where(r => !r.Ingredients.AsQueryable().Any(stuck)
+                || database.Set<Variation>().Any(v => v.RecipeId == r.Id && codes.Contains(v.Code))
+                || database.Contributions.Any(c => c.RecipeId == r.Id && c.NeedsUpdateSince == null && codes.Contains(c.Code)));
 
     // The visible recipes that keep to the filters of the query (not its search text): the start screen's (the
     // caller's own, the ones they pinned or added and the published ones of their groupmates), the published ones of members

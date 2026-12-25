@@ -1,5 +1,7 @@
 using System.Globalization;
 using System.Text;
+using RSipe.Lib.Food;
+using RSipe.Lib.Ingredients;
 using RSipe.Lib.Text;
 
 namespace RSipe.Lib.Recipes;
@@ -25,6 +27,8 @@ namespace RSipe.Lib.Recipes;
 /// <param name="Style">A recipe matches when its style is this one; <see cref="RecipeStyle.None"/> means no style filter, and a recipe without a style never matches.</param>
 /// <param name="RatingMin">A recipe matches when the average the card shows is at least this many stars; null means no rating filter, and a recipe without ratings never matches.</param>
 /// <param name="Sources">A recipe matches when its source is one of these; null or empty means no source filter.</param>
+/// <param name="Diet">Vegan, vegetarian or pescatarian (<see cref="DietLevel.Fish"/>): a recipe matches when it keeps to it as written, with swaps or with a variation (<see cref="RecipeSummary.FilterFit"/>); null means no diet filter.</param>
+/// <param name="WithoutAllergens">A recipe matches when it keeps none of these allergens, as written, with swaps or with a variation. A recipe never matches when the version that would match has an ingredient whose diet or allergens the filter needs and are not known.</param>
 public sealed record RecipeQuery(
     string Text,
     bool Mine,
@@ -41,7 +45,9 @@ public sealed record RecipeQuery(
     RecipeSpice SpiceMax = RecipeSpice.None,
     RecipeStyle Style = RecipeStyle.None,
     int? RatingMin = null,
-    IReadOnlyList<SourceKind>? Sources = null)
+    IReadOnlyList<SourceKind>? Sources = null,
+    DietLevel? Diet = null,
+    Allergens WithoutAllergens = Allergens.None)
 {
     public const int TextMax = 100;
 
@@ -81,7 +87,10 @@ public sealed record RecipeQuery(
         }
     }
 
-    /// <summary>The number of filters that are on, as the chips show them: the ready-in range is one, each picked source is one. The search text is not a filter.</summary>
+    /// <summary>True when the Diet or the Without allergens filter is on.</summary>
+    public bool HasDietFilters => Diet is not null || WithoutAllergens != Allergens.None;
+
+    /// <summary>The number of filters that are on, as the chips show them: the ready-in range is one, each picked source and allergen is one. The search text is not a filter.</summary>
     public int FilterCount =>
         (Mine || CookId is not null ? 1 : 0)
         + RecipeTypeOrder.Split(Types).Count()
@@ -94,7 +103,9 @@ public sealed record RecipeQuery(
         + (SpiceMax == RecipeSpice.None ? 0 : 1)
         + (Style == RecipeStyle.None ? 0 : 1)
         + (RatingMin is null ? 0 : 1)
-        + (Sources?.Count ?? 0);
+        + (Sources?.Count ?? 0)
+        + (Diet is null ? 0 : 1)
+        + FoodRulesRules.SingleAllergens.Count(allergen => WithoutAllergens.HasFlag(allergen));
 
     /// <summary>True when the query changes the list: a search text with at least <see cref="TextMin"/> letters and digits, or any filter.</summary>
     public bool IsActive => Words.Count > 0 || FilterCount > 0;
@@ -108,11 +119,13 @@ public sealed record RecipeQuery(
     /// The same for a <paramref name="status"/> other than <c>draft</c> or <c>published</c>.
     /// <paramref name="seasons"/> are flags as one number, like the types. <paramref name="spice"/> is the highest level
     /// that still matches, <paramref name="style"/> the one style, <paramref name="rating"/> the least stars (3 or 4) and
-    /// <paramref name="source"/> a list of source numbers, like the ingredient lists.
+    /// <paramref name="source"/> a list of source numbers, like the ingredient lists. <paramref name="diet"/> is one
+    /// <see cref="DietLevel"/> from 1 to 3 and <paramref name="allergens"/> allergen flags as one number.
     /// </summary>
     public static bool TryParse(
         string? text, string? by, string? types, string? ready, string? with, string? without, string? fits, string? readyMin,
-        string? status, string? seasons, string? spice, string? style, string? rating, string? source, out RecipeQuery query, out string? error)
+        string? status, string? seasons, string? spice, string? style, string? rating, string? source, string? diet, string? allergens,
+        out RecipeQuery query, out string? error)
     {
         query = Empty;
         error = null;
@@ -152,30 +165,10 @@ public sealed record RecipeQuery(
             }
         }
 
-        var typeFlags = RecipeTypes.None;
-        if (!string.IsNullOrEmpty(types))
+        if (!TryParseFlags(types, "types", (int)RecipeTypeOrder.Defined, out var typeFlags, out error)
+            || !TryParseFlags(seasons, "seasons", (int)RecipeSeasonOrder.Defined, out var seasonFlags, out error))
         {
-            if (!int.TryParse(types, NumberStyles.None, CultureInfo.InvariantCulture, out var number)
-                || number == 0 || ((RecipeTypes)number & ~RecipeTypeOrder.Defined) != 0)
-            {
-                error = "types is not a set of known types";
-                return false;
-            }
-
-            typeFlags = (RecipeTypes)number;
-        }
-
-        var seasonFlags = RecipeSeasons.None;
-        if (!string.IsNullOrEmpty(seasons))
-        {
-            if (!int.TryParse(seasons, NumberStyles.None, CultureInfo.InvariantCulture, out var number)
-                || number == 0 || ((RecipeSeasons)number & ~RecipeSeasonOrder.Defined) != 0)
-            {
-                error = "seasons is not a set of known seasons";
-                return false;
-            }
-
-            seasonFlags = (RecipeSeasons)number;
+            return false;
         }
 
         if (!TryParseMinutes(ready, "ready", out var readyMax, out error)
@@ -220,13 +213,36 @@ public sealed record RecipeQuery(
         if (!TryParseLevel(spice, "spice", RecipeSpice.NotSpicy, RecipeSpice.Hot, out var spiceMax, out error)
             || !TryParseLevel(style, "style", RecipeStyle.Easy, RecipeStyle.Fancy, out var stylePick, out error)
             || !TryParseRating(rating, out var ratingMin, out error)
-            || !TryParseSources(source, out var sources, out error))
+            || !TryParseSources(source, out var sources, out error)
+            || !TryParseLevel(diet, "diet", DietLevel.Vegan, DietLevel.Fish, out var dietPick, out error)
+            || !TryParseFlags(allergens, "allergens", (int)FoodRulesRules.AllAllergens, out var allergenFlags, out error))
         {
             return false;
         }
 
-        query = new RecipeQuery(text, mine, cook, typeFlags, readyMax, withIds, withoutIds, fits == "1", readyMinimum, scope, picked, seasonFlags,
-            spiceMax, stylePick, ratingMin, sources);
+        query = new RecipeQuery(text, mine, cook, (RecipeTypes)typeFlags, readyMax, withIds, withoutIds, fits == "1", readyMinimum, scope, picked,
+            (RecipeSeasons)seasonFlags, spiceMax, stylePick, ratingMin, sources, dietPick == default ? null : dietPick, (Allergens)allergenFlags);
+        return true;
+    }
+
+    // Flags as one number, only bits of "defined"; empty means no filter (0).
+    private static bool TryParseFlags(string? text, string name, int defined, out int flags, out string? error)
+    {
+        flags = 0;
+        error = null;
+        if (string.IsNullOrEmpty(text))
+        {
+            return true;
+        }
+
+        if (!int.TryParse(text, NumberStyles.None, CultureInfo.InvariantCulture, out var number)
+            || number == 0 || (number & ~defined) != 0)
+        {
+            error = $"{name} is not a set of known {name}";
+            return false;
+        }
+
+        flags = number;
         return true;
     }
 
@@ -301,6 +317,14 @@ public sealed record RecipeQuery(
         if (Sources is { Count: > 0 } sources)
         {
             parts.Add("source=" + string.Join(',', sources.Select(source => ((int)source).ToString(CultureInfo.InvariantCulture))));
+        }
+        if (Diet is { } diet)
+        {
+            parts.Add("diet=" + ((int)diet).ToString(CultureInfo.InvariantCulture));
+        }
+        if (WithoutAllergens != Allergens.None)
+        {
+            parts.Add("allergens=" + ((int)WithoutAllergens).ToString(CultureInfo.InvariantCulture));
         }
         return parts.Count == 0 ? "" : "?" + string.Join('&', parts);
     }

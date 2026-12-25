@@ -42,7 +42,7 @@
     [Parameter]
     public RenderFragment? ChildContent { get; set; }
 
-    // A second tap on the picked chip clears the pick: the default of an enum is its None value.
+    // A second tap on the picked chip clears the pick: it gives the enum's default (0), which no option may use.
     private Task PickAsync(T picked) =>
         ValueChanged.InvokeAsync(EqualityComparer<T>.Default.Equals(Value, picked) ? default : picked);
 }

@@ -58,6 +58,13 @@ internal sealed class RuleLookup(DietLevel? diet, Allergens allergens, int[] avo
             [.. disliked.Where(person => person.Count > 0)], audience);
     }
 
+    /// <summary>
+    /// The rules of the list's Diet and Without allergens filters, apart from the food rules of the people eating: the
+    /// same swaps and labels, no ingredient rules, no dislikes and nobody eating. No filter gives an empty lookup.
+    /// </summary>
+    public static async Task<RuleLookup> ForFilterAsync(RSipeDbContext database, DietLevel? diet, Allergens allergens, CancellationToken cancellationToken) =>
+        new(diet, allergens, [], await SwappableAsync(database, diet, allergens, [], cancellationToken), [], []);
+
     /// <summary>The ids of the people eating, the caller first: who the cooked marks of the list count for.</summary>
     public int[] AudienceIds => audienceIds;
 
@@ -124,5 +131,23 @@ internal sealed class RuleLookup(DietLevel? diet, Allergens allergens, int[] avo
                 || (avoidedAllergens != Allergens.None && line.Ingredient.Allergens != null && (line.Ingredient.Allergens & avoidedAllergens) != Allergens.None)
                 || (level != null && line.Ingredient.Diet > level))
             && !replaceable.Contains(line.IngredientId);
+    }
+
+    /// <summary>
+    /// Returns what keeps a recipe out of the Diet and Without allergens filters for an ingredient line: it breaks them
+    /// and no swap fits, or it does not break them and a label they need is not known.
+    /// </summary>
+    public Expression<Func<RecipeIngredient, bool>> BlocksFilter()
+    {
+        var level = diet;
+        var avoidedAllergens = allergens;
+        var replaceable = swappable;
+        // The break test is true or false on every line (each column is null-checked), so no unknown label slips
+        // through as a SQL null.
+        return line =>
+            (avoidedAllergens != Allergens.None && line.Ingredient.Allergens != null && (line.Ingredient.Allergens & avoidedAllergens) != Allergens.None)
+                || (level != null && line.Ingredient.Diet != null && line.Ingredient.Diet > level)
+                ? !replaceable.Contains(line.IngredientId)
+                : (avoidedAllergens != Allergens.None && line.Ingredient.Allergens == null) || (level != null && line.Ingredient.Diet == null);
     }
 }

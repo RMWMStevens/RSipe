@@ -58,8 +58,8 @@ public static class RecipeLocalSearch
 
     /// <summary>
     /// True when the query has a filter that <see cref="Offline"/> cannot check: One cook (a summary has no author id),
-    /// Must have and Leave out (no ingredients) and Fits my food rules (the flag is not kept on the device).
+    /// Must have, Leave out, Diet and Without allergens (no ingredients) and Fits my food rules (the flag is not kept on the device).
     /// </summary>
     public static bool HasUncheckedFilters(RecipeQuery query) =>
-        query.CookId is not null || query.With.Count > 0 || query.Without.Count > 0 || query.Fits;
+        query.CookId is not null || query.With.Count > 0 || query.Without.Count > 0 || query.Fits || query.HasDietFilters;
 }

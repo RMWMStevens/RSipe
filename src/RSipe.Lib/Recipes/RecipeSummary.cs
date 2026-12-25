@@ -54,6 +54,10 @@ namespace RSipe.Lib.Recipes;
 /// (<see cref="Food.FitVariation"/>), and that variation has no line to leave out that no swap fits. Not in the copy of
 /// the list kept on the device, like <paramref name="BreaksRules"/>.
 /// </param>
+/// <param name="FilterFit">
+/// What the recipe needs to keep to the query's Diet and Without allergens filters: nothing, swaps or a variation. It
+/// is about the filters only, not the food rules. Not in the copy of the list kept on the device.
+/// </param>
 public sealed record RecipeSummary(
     int Id,
     string Name,
@@ -85,7 +89,8 @@ public sealed record RecipeSummary(
     [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)] RecipeStyle Style = RecipeStyle.None,
     [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)] RecipeSpice Spice = RecipeSpice.None,
     [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)] SourceKind SourceKind = SourceKind.Own,
-    [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)] bool FitsWithVariation = false)
+    [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)] bool FitsWithVariation = false,
+    [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)] RecipeFilterFit FilterFit = RecipeFilterFit.None)
 {
     /// <summary>
     /// Returns the name a reader in <paramref name="language"/> (<c>nl</c> or <c>en</c>) sees: the machine translation of the name
@@ -96,6 +101,23 @@ public sealed record RecipeSummary(
     // The rule of NameIn, for another record that carries a recipe's names.
     internal static string NameFor(string name, string? written, string? translated, string language) =>
         translated is not null && written is not null && written != language ? translated : name;
+
+    /// <summary>
+    /// The one "fits" mark of the card: the most it takes to fit, for the food rules or for the Diet and Without
+    /// allergens filters (a variation over swaps), or <see cref="RecipeFilterFit.None"/> for no such mark.
+    /// </summary>
+    [JsonIgnore]
+    public RecipeFilterFit FitMark =>
+        FitsWithVariation || FilterFit == RecipeFilterFit.Variation ? RecipeFilterFit.Variation
+        : FitsWithSwaps || FilterFit == RecipeFilterFit.Swaps ? RecipeFilterFit.Swaps
+        : RecipeFilterFit.None;
+
+    /// <summary>
+    /// True when the card warns that the recipe breaks the food rules: it does, and neither swaps nor a variation fix it
+    /// for the rules. The warning and <see cref="FitMark"/> both show when only the filters fit.
+    /// </summary>
+    [JsonIgnore]
+    public bool WarnsOfRules => BreaksRules && !FitsWithSwaps && !FitsWithVariation;
 
     /// <summary>True when the caller pinned the recipe. Not in the JSON: <see cref="PinnedAt"/> says it.</summary>
     [JsonIgnore]

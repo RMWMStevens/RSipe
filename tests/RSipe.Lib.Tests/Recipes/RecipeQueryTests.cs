@@ -1,12 +1,13 @@
+using RSipe.Lib.Ingredients;
 using RSipe.Lib.Recipes;
 
 namespace RSipe.Lib.Tests.Recipes;
 
 public sealed class RecipeQueryTests
 {
-    // TryParse without the spice, style, rating and source filters.
+    // TryParse without the spice, style, rating, source, diet and allergen filters.
     private static bool TryParse(string? text, string? by, string? types, string? ready, string? with, string? without, string? fits, string? readyMin, string? status, string? seasons, out RecipeQuery query, out string? error) =>
-        RecipeQuery.TryParse(text, by, types, ready, with, without, fits, readyMin, status, seasons, null, null, null, null, out query, out error);
+        RecipeQuery.TryParse(text, by, types, ready, with, without, fits, readyMin, status, seasons, null, null, null, null, null, null, out query, out error);
 
     [Fact]
     public void Empty_IsNotActive_AndHasNoQueryString()
@@ -421,7 +422,7 @@ public sealed class RecipeQueryTests
         var values = System.Web.HttpUtility.ParseQueryString(text);
         Assert.True(RecipeQuery.TryParse(values["q"], values["by"], values["types"], values["ready"], values["with"], values["without"],
             values["fits"], values["readymin"], values["status"], values["seasons"], values["spice"], values["style"], values["rating"], values["source"],
-            out var read, out var error), error);
+            values["diet"], values["allergens"], out var read, out var error), error);
 
         Assert.Equal(RecipeSpice.Medium, read.SpiceMax);
         Assert.Equal(RecipeStyle.Fancy, read.Style);
@@ -451,8 +452,39 @@ public sealed class RecipeQueryTests
     [InlineData("hot")]
     public void TryParse_AnotherSpice_Fails_AndNamesIt(string spice)
     {
-        Assert.False(RecipeQuery.TryParse(null, null, null, null, null, null, null, null, null, null, spice, null, null, null, out _, out var error));
+        Assert.False(RecipeQuery.TryParse(null, null, null, null, null, null, null, null, null, null, spice, null, null, null, null, null, out _, out var error));
         Assert.Contains("spice", error, StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public void ToQueryString_ThenTryParse_KeepsTheDietAndTheAllergens()
+    {
+        var query = RecipeQuery.Empty with { Diet = DietLevel.Fish, WithoutAllergens = Allergens.Gluten | Allergens.Milk };
+
+        var text = query.ToQueryString();
+        var values = System.Web.HttpUtility.ParseQueryString(text);
+        Assert.True(RecipeQuery.TryParse(null, null, null, null, null, null, null, null, null, null, null, null, null, null,
+            values["diet"], values["allergens"], out var read, out var error), error);
+
+        Assert.Equal((DietLevel?)DietLevel.Fish, read.Diet);
+        Assert.Equal(Allergens.Gluten | Allergens.Milk, read.WithoutAllergens);
+        // The diet and each allergen is one filter.
+        Assert.Equal(3, read.FilterCount);
+        Assert.StartsWith("?diet=3&allergens=", text, StringComparison.Ordinal);
+    }
+
+    [Theory]
+    [InlineData("0", null)]
+    [InlineData("4", null)]
+    [InlineData("vegan", null)]
+    [InlineData(null, "0")]
+    [InlineData(null, "16384")]
+    [InlineData(null, "-1")]
+    [InlineData(null, "milk")]
+    public void TryParse_AnotherDietOrAllergens_Fails_AndNamesIt(string? diet, string? allergens)
+    {
+        Assert.False(RecipeQuery.TryParse(null, null, null, null, null, null, null, null, null, null, null, null, null, null, diet, allergens, out _, out var error));
+        Assert.Contains(diet is null ? "allergens" : "diet", error, StringComparison.Ordinal);
     }
 
     [Theory]
@@ -460,7 +492,7 @@ public sealed class RecipeQueryTests
     [InlineData("3")]
     public void TryParse_AnotherStyle_Fails_AndNamesIt(string style)
     {
-        Assert.False(RecipeQuery.TryParse(null, null, null, null, null, null, null, null, null, null, null, style, null, null, out _, out var error));
+        Assert.False(RecipeQuery.TryParse(null, null, null, null, null, null, null, null, null, null, null, style, null, null, null, null, out _, out var error));
         Assert.Contains("style", error, StringComparison.Ordinal);
     }
 
@@ -469,7 +501,7 @@ public sealed class RecipeQueryTests
     [InlineData("5")]
     public void TryParse_AnotherRating_Fails_AndNamesIt(string rating)
     {
-        Assert.False(RecipeQuery.TryParse(null, null, null, null, null, null, null, null, null, null, null, null, rating, null, out _, out var error));
+        Assert.False(RecipeQuery.TryParse(null, null, null, null, null, null, null, null, null, null, null, null, rating, null, null, null, out _, out var error));
         Assert.Contains("rating", error, StringComparison.Ordinal);
     }
 
@@ -478,7 +510,7 @@ public sealed class RecipeQueryTests
     [InlineData("1,,2")]
     public void TryParse_AnotherSource_Fails_AndNamesIt(string source)
     {
-        Assert.False(RecipeQuery.TryParse(null, null, null, null, null, null, null, null, null, null, null, null, null, source, out _, out var error));
+        Assert.False(RecipeQuery.TryParse(null, null, null, null, null, null, null, null, null, null, null, null, null, source, null, null, out _, out var error));
         Assert.Contains("source", error, StringComparison.Ordinal);
     }
 }

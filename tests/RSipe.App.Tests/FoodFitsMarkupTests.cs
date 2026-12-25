@@ -10,15 +10,22 @@ public sealed class FoodFitsMarkupTests
 {
     private static readonly string Components = Path.Combine(Repository.Root(), "src", "RSipe.Client", "Components");
 
-    [Theory]
-    [InlineData("RecipeCardList.razor", "recipe")]
-    [InlineData("AtHomeRecipeList.razor", "summary")]
-    public void TheCard_SaysAVariationFits_InTheLookOfFitsWithSwaps(string file, string card)
+    [Fact]
+    public void TheCardOfTheLists_ShowsTheWarningAndTheFitMark_ByTheSummarysRules()
     {
-        var list = File.ReadAllText(Path.Combine(Components, file));
+        var list = File.ReadAllText(Path.Combine(Components, "RecipeCardList.razor"));
 
-        Assert.Contains($"var fits = {card}.FitsWithSwaps || {card}.FitsWithVariation;", list, StringComparison.Ordinal);
-        Assert.Contains($"@Food[{card}.FitsWithVariation ? \"FitsWithVariation\" : fits ? \"FitsWithSwaps\" : \"BreaksRules\"]", list, StringComparison.Ordinal);
+        Assert.Contains("@if (recipe.WarnsOfRules)", list, StringComparison.Ordinal);
+        Assert.Contains("@Food[recipe.FitMark == RecipeFilterFit.Variation ? \"FitsWithVariation\" : \"FitsWithSwaps\"]", list, StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public void TheCardOfAtHome_SaysAVariationFits_InTheLookOfFitsWithSwaps()
+    {
+        var list = File.ReadAllText(Path.Combine(Components, "AtHomeRecipeList.razor"));
+
+        Assert.Contains("var fits = summary.FitsWithSwaps || summary.FitsWithVariation;", list, StringComparison.Ordinal);
+        Assert.Contains("@Food[summary.FitsWithVariation ? \"FitsWithVariation\" : fits ? \"FitsWithSwaps\" : \"BreaksRules\"]", list, StringComparison.Ordinal);
     }
 
     [Theory]

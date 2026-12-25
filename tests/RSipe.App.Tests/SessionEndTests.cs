@@ -189,6 +189,8 @@ public sealed class SessionEndTests
         _search.Style = RecipeStyle.Fancy;
         _search.RatingMin = 4;
         _search.Sources.Add(SourceKind.Website);
+        _search.Diet = DietLevel.Vegan;
+        _search.WithoutAllergens = Allergens.Milk;
         _search.Corrections = [new SearchCorrection("kip", ["kipfilet"])];
         _search.Results = [new RecipeSummary(3, "Ann's secret draft", RecipeTypes.Dinner, 30, "Ann", true, true)];
     }
@@ -213,6 +215,8 @@ public sealed class SessionEndTests
         Assert.Equal(RecipeStyle.None, _search.Style);
         Assert.Null(_search.RatingMin);
         Assert.Empty(_search.Sources);
+        Assert.Null(_search.Diet);
+        Assert.Equal(Allergens.None, _search.WithoutAllergens);
         Assert.Empty(_search.Corrections);
         Assert.Null(_search.Results);
     }
