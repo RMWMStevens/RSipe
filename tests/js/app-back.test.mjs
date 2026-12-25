@@ -380,9 +380,7 @@ test('a click a script makes lays nothing', () => {
     assert.deepEqual(app.stack(), ['/week']);
 });
 
-// Firefox for Android skips on Back an entry that got no tap while it was shown. The guard is laid by the tap that
-// also opens a page, so Back from that page lands on the base under it; app.js steps forward to the guard before
-// Blazor hears the move (docs/features/back-and-quitting.md).
+// The Firefox skip and the step forward to the guard: docs/features/back-and-quitting.md.
 test('in Firefox, Back from a page opened by the first tap gives the start screen without a message', async () => {
     const app = open({ userAgent: firefox(162), skipsUntapped: true });
     app.open('about');

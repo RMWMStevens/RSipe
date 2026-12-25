@@ -333,10 +333,9 @@
             }
             done.end();
         } else if (window.history.state?.rsipeQuit === 'base' && quitHeld() && shownPath !== basePath()) {
-            // Firefox for Android skips on Back an entry that got no tap while it was shown. The guard is laid by the
-            // tap that also opens a page, so Back from that page lands on the base under it. Step forward to the guard
-            // before Blazor hears the move: the start screen shows without the message and at its scroll place, and
-            // Blazor hears this one move only. shownPath still holds the page left, as turnPage runs after this.
+            // Firefox for Android skips on Back an entry that got no tap while it was shown, such as a guard laid by
+            // the tap that opened a page. Go to the guard before Blazor hears the move, so no message shows and the
+            // scroll place stays. shownPath still holds the page left, as turnPage runs after this.
             event.stopImmediatePropagation();
             move(1);
             return;
