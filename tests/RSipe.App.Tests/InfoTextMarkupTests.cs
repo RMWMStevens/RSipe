@@ -150,13 +150,18 @@ public sealed class InfoTextMarkupTests
     public void NoBoxAroundAnInfoButton_CarriesALiveRole(string folder, string file)
     {
         var lines = File.ReadAllLines(Path.Combine(Client, folder, file));
+        var usages = 0;
         for (var i = 0; i < lines.Length; i++)
         {
             if (lines[i].Contains("<InfoText", StringComparison.Ordinal) || lines[i].Contains("<WarningNotice", StringComparison.Ordinal))
             {
+                usages++;
                 AssertNoLiveRoleOnAncestorDiv(lines, i, file);
             }
         }
+
+        // A file that lost its (i) entirely would pass silently: each theory file must still show one.
+        Assert.True(usages > 0, $"{file}: no <InfoText or <WarningNotice line left, so this theory checks nothing.");
     }
 
     private static void AssertNoLiveRoleOnAncestorDiv(string[] lines, int infoTextLine, string file)
