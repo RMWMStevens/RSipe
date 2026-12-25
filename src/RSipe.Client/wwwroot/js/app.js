@@ -306,7 +306,7 @@
         if (quit === 'guard' && !quitHeld()) {
             // Turned off since the guard was made: one step further, unseen, so the next Back leaves the app.
             move(-1, { hidden: true });
-        } else if (quit === 'base' && oldFirefox() && quitHeld()) {
+        } else if (quit === 'base' && oldFirefox()) {
             // That Firefox hears every Back, also without a new tap: the app stays. After Blazor read this entry.
             setTimeout(() => layGuard(window.history.state));
         }

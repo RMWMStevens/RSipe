@@ -38,14 +38,17 @@ function open({ startUrl = home, installed = true, userAgent = chrome, stored = 
         index += delta;
         fire('popstate', {});
     });
+    // Each entry keeps its own scroll mode, and a push copies the current one, as a browser does.
     const history = {
         get state() { return entries[index].state; },
+        get scrollRestoration() { return entries[index].mode ?? 'auto'; },
+        set scrollRestoration(mode) { entries[index].mode = mode; },
         pushState(state, unused, url) {
-            entries = [...entries.slice(0, index + 1), { state, url: resolve(url) }];
+            entries = [...entries.slice(0, index + 1), { state, url: resolve(url), mode: entries[index].mode }];
             index++;
         },
         replaceState(state, unused, url) {
-            entries[index] = { state, url: resolve(url) };
+            entries[index] = { state, url: resolve(url), mode: entries[index].mode };
         },
         back: () => go(-1),
         go,
@@ -85,6 +88,7 @@ function open({ startUrl = home, installed = true, userAgent = chrome, stored = 
         tap,
         heard,
         get closed() { return closed; },
+        get mode() { return history.scrollRestoration; },
         get url() { return entries[index].url.replace(home, '/'); },
         // The entries up to the current one, the guard marked.
         stack: () => entries.slice(0, index + 1).map(entry => entry.url.replace(home, '/') + (entry.state?.rsipeQuit ? ` (${entry.state.rsipeQuit})` : '')),
@@ -309,6 +313,17 @@ test('turned off, a move the caller goes on from reaches a start screen that doe
     await app.settle();
     assert.equal(await moved, true);
     assert.equal(app.heard.at(-1).userState, null);
+});
+
+test('turned off, the start screen and a page pushed from it let the browser restore scroll again', async () => {
+    const app = open();
+    app.tap();
+    await app.place('settings');
+    app.values.set('rsipe.quit', 'off');
+    await app.back();
+    assert.equal(app.mode, 'auto');
+    app.open('week');
+    assert.equal(app.mode, 'auto');
 });
 
 test('the installed app on a PC has no guard', () => {
