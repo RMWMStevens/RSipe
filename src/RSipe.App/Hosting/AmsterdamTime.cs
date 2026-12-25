@@ -1,6 +1,6 @@
 namespace RSipe.App.Hosting;
 
-/// <summary>Amsterdam's time, which the fetch times, the offers' dates and the freezer reminders follow.</summary>
+/// <summary>Amsterdam's time, which the fetch times, the offers' dates, the freezer reminders and the day entries follow.</summary>
 internal static class AmsterdamTime
 {
     public static readonly TimeZoneInfo Zone = TimeZoneInfo.FindSystemTimeZoneById("Europe/Amsterdam");

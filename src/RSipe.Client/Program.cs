@@ -11,10 +11,9 @@ var builder = WebAssemblyHostBuilder.CreateDefault(args);
 builder.RootComponents.Add<App>("#app");
 builder.Logging.AddClientErrorReporting();
 
-// The timeout is 30 s, not the .NET default of 100 s: Apache cuts a request at 30 s, so no call needs to
-// wait longer, and a save that hangs gives up instead of holding the editor. Calls with their own limit
-// (the health check, the recipe lists, the Me call) keep it. Photo sends go through js/photo.js and have no limit.
-builder.Services.AddScoped(_ => new HttpClient { BaseAddress = new Uri(builder.HostEnvironment.BaseAddress), Timeout = TimeSpan.FromSeconds(30) });
+// The API calls, over the browser's fetch. Photo sends go through js/photo.js and have no time limit.
+builder.Services.AddSingleton<IBrowserFetch, BrowserFetch>();
+builder.Services.AddScoped<ApiClient>();
 // The app's own localizer reads the .resx files, because the package Microsoft.Extensions.Localization makes the first download larger.
 builder.Services.AddSingleton(typeof(IStringLocalizer<>), typeof(ResxLocalizer<>));
 builder.Services.AddSingleton<BrowserStorage>();
@@ -45,9 +44,10 @@ builder.Services.AddSingleton<DeviceRecipeStore>();
 builder.Services.AddSingleton<IPhotoFiles, BrowserPhotoFiles>();
 builder.Services.AddSingleton<PendingPhotoStore>();
 builder.Services.AddSingleton<KeptIngredients>();
+builder.Services.AddSingleton<KeptAtHome>();
 builder.Services.AddSingleton<AccountStore>();
 builder.Services.AddSingleton<WideScreen>();
-// Scoped like the HttpClient they use. In WebAssembly there is one scope, so one per app.
+// Scoped like the ApiClient they use. In WebAssembly there is one scope, so one per app.
 builder.Services.AddScoped<ApiStatus>();
 builder.Services.AddScoped<StatisticsApi>();
 builder.Services.AddScoped<RecipeApi>();
@@ -65,6 +65,8 @@ builder.Services.AddScoped<ProductApi>();
 builder.Services.AddScoped<SwapApi>();
 builder.Services.AddScoped<IngredientAdminApi>();
 builder.Services.AddScoped<WeekApi>();
+builder.Services.AddScoped<DayEntryApi>();
+builder.Services.AddScoped<AtHomeApi>();
 builder.Services.AddScoped<CookedApi>();
 builder.Services.AddScoped<OffersApi>();
 

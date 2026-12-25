@@ -52,16 +52,16 @@
     <value>Boodschappendag</value>
   </data>
   <data name="AddOnDay" xml:space="preserve">
-    <value>Zet een maaltijd op {0}</value>
+    <value>Zet iets op {0}</value>
   </data>
-  <data name="AddMeal" xml:space="preserve">
-    <value>Maaltijd plannen</value>
+  <data name="AddToDay" xml:space="preserve">
+    <value>Op deze dag zetten</value>
   </data>
   <data name="AddNote" xml:space="preserve">
     <value>{0}, planning {1}</value>
   </data>
   <data name="SearchRecipes" xml:space="preserve">
-    <value>Zoek in je recepten</value>
+    <value>Zoek een recept of typ een notitie</value>
   </data>
   <data name="NoRecipesToAdd" xml:space="preserve">
     <value>Nog geen recepten om te plannen. Voeg er een toe, of zoek recepten van anderen.</value>
@@ -242,5 +242,68 @@
   </data>
   <data name="MealMoved" xml:space="preserve">
     <value>{0} staat nu op {1}.</value>
+  </data>
+  <data name="ReadyTitle" xml:space="preserve">
+    <value>Klaar om te eten</value>
+  </data>
+  <data name="AddAsNote" xml:space="preserve">
+    <value>Zet “{0}” erop</value>
+  </data>
+  <data name="AsNote" xml:space="preserve">
+    <value>Als notitie, zonder recept</value>
+  </data>
+  <data name="NoteTitle" xml:space="preserve">
+    <value>Notitie</value>
+  </data>
+  <data name="NoteField" xml:space="preserve">
+    <value>Wat staat er op de planning</value>
+  </data>
+  <data name="NoteProblem" xml:space="preserve">
+    <value>Een notitie heeft 1 tot {0} tekens op één regel, zonder link, e-mailadres of telefoonnummer.</value>
+  </data>
+  <data name="DayOnPlan" xml:space="preserve">
+    <value>Dag</value>
+  </data>
+  <data name="DayTooFar" xml:space="preserve">
+    <value>Kies een dag binnen een jaar van vandaag.</value>
+  </data>
+  <data name="HowMany" xml:space="preserve">
+    <value>Hoeveel</value>
+  </data>
+  <data name="OneFewer" xml:space="preserve">
+    <value>Eén minder: {0}</value>
+  </data>
+  <data name="OneMore" xml:space="preserve">
+    <value>Eén meer: {0}</value>
+  </data>
+  <data name="LeftAtHome" xml:space="preserve">
+    <value>{0} in huis en nog niet ingepland.</value>
+  </data>
+  <data name="FromAtHome" xml:space="preserve">
+    <value>{0} uit In huis</value>
+  </data>
+  <data name="Eaten" xml:space="preserve">
+    <value>Opgegeten</value>
+  </data>
+  <data name="EatenNamed" xml:space="preserve">
+    <value>Opgegeten: {0}</value>
+  </data>
+  <data name="MarkedEaten" xml:space="preserve">
+    <value>{0} staat als opgegeten.</value>
+  </data>
+  <data name="NotThatMany" xml:space="preserve">
+    <value>Zoveel heb je niet meer in huis.</value>
+  </data>
+  <data name="EntryGone" xml:space="preserve">
+    <value>Dit staat niet meer op de planning of in huis.</value>
+  </data>
+  <data name="EntryFull" xml:space="preserve">
+    <value>Deze planning is vol. Haal eerst een notitie of kant-en-klaar iets weg.</value>
+  </data>
+  <data name="EntryFailed" xml:space="preserve">
+    <value>Dit kon niet worden opgeslagen. Probeer het opnieuw.</value>
+  </data>
+  <data name="EntriesFailed" xml:space="preserve">
+    <value>De notities en kant-en-klare dingen konden niet worden geladen.</value>
   </data>
 </root>

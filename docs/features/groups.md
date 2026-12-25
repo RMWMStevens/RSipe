@@ -113,7 +113,7 @@ erDiagram
     }
 ```
 
-`GroupMembers` has a unique index on the group and the member, and an index on the member. The database deletes a group's rows with the group, and its [week plan](week-plan.md) meals too. A member's own row stays when they leave, so the code deletes their memberships and the groups left empty ([Accounts](accounts.md#leaving)). The migration `AddGroups` only adds the two tables, so the release before it runs on the new schema ([Migrations](../migrations.md)).
+`GroupMembers` has a unique index on the group and the member, and an index on the member. The database deletes a group's rows with the group, and its [week plan](week-plan.md) meals and [day entries](day-entries.md) and [At home](at-home.md) rows too. A member's own row stays when they leave, so the code deletes their memberships and the groups left empty ([Accounts](accounts.md#leaving)). The migration `AddGroups` only adds the two tables, so the release before it runs on the new schema ([Migrations](../migrations.md)).
 
 `GroupFoodRules` is like `FoodRules` without dislikes: a check constraint keeps each row to what its kind needs, two unique filtered indexes keep one row per group and ingredient and one per group and allergen, the foreign key to `Groups` cascades and the one to `Ingredients` restricts. `Users.DefaultGroupId` has no foreign key: adding a column with one means a rebuild of `Users` on SQLite. The code clears it (leaving, removing, deleting, leaving the app), and the checks also need the membership, so an old id points at nothing (ids are never reused, the keys are `AUTOINCREMENT`). The migration `AddGroupFoodRules` adds one table and two empty columns, so the release before it runs on the new schema.
 

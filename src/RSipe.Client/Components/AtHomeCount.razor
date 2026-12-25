@@ -1,0 +1,44 @@
+@using RSipe.Lib.AtHome
+@inject IStringLocalizer<Strings> Text
+@inject IStringLocalizer<AtHomeStrings> Words
+
+@* The count of one At home item: − and + around the number, and the cross that takes the row away. They wrap as
+   one, so the cross never stands alone on a line of a phone. *@
+
+<span class="at-home-controls">
+    <span class="shopping-servings">
+        <button @ref="_fewer" type="button" class="round-button" aria-label="@Words["Fewer", Name]"
+                aria-disabled="@(Bounded && Count <= 1 ? "true" : null)" @onclick="() => OnStep.InvokeAsync(-1)">−</button>
+        <span class="shopping-amount" role="status">@Count</span>
+        <button type="button" class="round-button" aria-label="@Words["More", Name]"
+                aria-disabled="@(Bounded && Count >= AtHomeRules.CountMax ? "true" : null)" @onclick="() => OnStep.InvokeAsync(1)">+</button>
+    </span>
+    <button @ref="_cross" type="button" class="round-button" aria-label="@Text["RemoveIngredient", Name]" @onclick="OnRemove">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" /></svg>
+    </button>
+</span>
+
+@code {
+    private ElementReference _fewer;
+    private ElementReference _cross;
+
+    [Parameter, EditorRequired]
+    public string Name { get; set; } = default!;
+
+    [Parameter, EditorRequired]
+    public int Count { get; set; }
+
+    /// <summary>True for a pick in the sheet: − at 1 and + at the maximum do nothing. On the page − on 1 removes the row.</summary>
+    [Parameter]
+    public bool Bounded { get; set; }
+
+    /// <summary>One pack more (1) or less (-1).</summary>
+    [Parameter, EditorRequired]
+    public EventCallback<int> OnStep { get; set; }
+
+    [Parameter, EditorRequired]
+    public EventCallback OnRemove { get; set; }
+
+    /// <summary>Puts the focus on the cross, or on −.</summary>
+    public ValueTask FocusAsync(bool cross) => (cross ? _cross : _fewer).FocusAsync();
+}

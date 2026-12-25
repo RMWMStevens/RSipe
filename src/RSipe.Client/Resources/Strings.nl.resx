@@ -2284,7 +2284,10 @@
     <value>Deze regels tellen mee in jouw controles. Ze zijn van mensen die bij deze groep zitten en hun voedselregels delen. Zij zien jouw regels op dezelfde manier zolang je ze deelt.</value>
   </data>
   <data name="DeleteFactWeek" xml:space="preserve">
-    <value>Je eigen weekplanning wordt verwijderd. De maaltijden in de weekplanningen van je groepen blijven.</value>
+    <value>Je eigen weekplanning wordt verwijderd. Wat in de weekplanningen van je groepen staat, blijft.</value>
+  </data>
+  <data name="DeleteFactAtHome" xml:space="preserve">
+    <value>Je eigen lijst In huis wordt verwijderd. De lijsten van je groepen blijven.</value>
   </data>
   <data name="DeleteFactReminders" xml:space="preserve">
     <value>De vriezerherinneringen en uitnodigingsmeldingen op je apparaten stoppen.</value>

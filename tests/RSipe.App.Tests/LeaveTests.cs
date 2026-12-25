@@ -101,8 +101,14 @@ public sealed class LeaveTests : IAsyncLifetime
                 new CookedMeal { RecipeId = recipe, UserId = _miaId, Day = new DateOnly(2026, 12, 3) },
                 new ImportJob { UserId = _miaId, PhotoCount = 1, CreatedAt = now },
                 new GroupMember { GroupId = group.Id, UserId = _miaId, AddedAt = now, AcceptedAt = now },
+                // A second member, so the group and its entry outlive Mia.
+                new GroupMember { GroupId = group.Id, UserId = _basId, AddedAt = now, AcceptedAt = now },
                 new PlannedMeal { OwnerId = _miaId, RecipeId = recipe, Day = new DateOnly(2026, 12, 3), Days = 1, People = 1, Servings = 1, CreatedAt = now },
-                new IngredientReplacement { RecipeId = recipe, UserId = _miaId, Was = "lovaje", Now = "lovage", CreatedAt = now });
+                new AtHomeRow { OwnerId = _miaId, IngredientId = milk, Count = 2, PackAmount = 250, PackUnit = Unit.Gram, InFreezer = true, CreatedAt = now },
+                new IngredientReplacement { RecipeId = recipe, UserId = _miaId, Was = "lovaje", Now = "lovage", CreatedAt = now },
+                new DayEntryRow { OwnerId = _miaId, Day = new DateOnly(2026, 12, 3), Text = "Takeaway", CreatedAt = now },
+                // A group's entry from her own list stays, without the list.
+                new DayEntryRow { GroupId = group.Id, Day = new DateOnly(2026, 12, 3), Text = "Frozen pizza", Count = 1, ListOwnerId = _miaId, CreatedAt = now });
             await database.SaveChangesAsync(Token);
             return 0;
         });
@@ -112,6 +118,8 @@ public sealed class LeaveTests : IAsyncLifetime
         await LeaveAsync(byAdmin: false);
 
         Assert.All(await RowsOfMiaAsync(), table => Assert.True(table.Rows == 0, $"{table.Name}: RemoveAsync keeps the member's rows."));
+        var kept = await _app.WithDatabaseAsync(database => database.DayEntries.Select(row => new { row.Text, row.ListOwnerId }).SingleAsync(Token));
+        Assert.Equal(("Frozen pizza", (int?)null), (kept.Text, kept.ListOwnerId));
     }
 
     // Per table with a cascading key to User, as the EF model has it: how many rows point at Mia.

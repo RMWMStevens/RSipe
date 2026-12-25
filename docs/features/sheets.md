@@ -34,7 +34,8 @@ block-beta
 |---|---|
 | Start and Find | Filters, Sort, Who's eating. A filter applies at once; "Show n recipes" and "Clear all" stay in view |
 | Recipe page | Share, Delete recipe (admin), Copy variations, Keep the other, Add to week plan, Ratings, Cooked |
-| Week page | Plan and shopping days, "+" on a day (pick a recipe), Add or edit a meal, "Which days?", Cooked |
+| Week page | Plan and shopping days, "+" on a day (pick a recipe or a [ready item](day-entries.md)), Add or edit a meal, ready item or note, "Which days?", Cooked |
+| [At home](at-home.md) | Add to the list (search, picks with their count), edit an item's pack and tick |
 | Cooking mode | Cooked, at "All steps" |
 | Editor | Add or change an ingredient, new and renamed section, variation changes, Delete recipe, Keep the other |
 | Contributed variation | Variation changes |
@@ -48,5 +49,5 @@ The other remove questions stay in the page, or in the form's sheet (a line that
 - `src/RSipe.Client/Components/Sheet.razor`, `src/RSipe.Client/Services/BrowserDialog.cs`
 - `src/RSipe.Client/wwwroot/js/app.js` (open, keyboard, offline gate)
 - `src/RSipe.Client/wwwroot/css/share-dialog-and-recipe-list.css` (`.sheet`), `motion.css`, `wide-layout.css`
-- `src/RSipe.Client/Components/WeekMealForm.razor`, `WeekAddSheet.razor`, `IngredientForm.razor`, `IngredientAdminRow.razor`, `VariationsEditor.razor`
+- `src/RSipe.Client/Components/WeekMealForm.razor`, `WeekAddSheet.razor`, `DayEntryForm.razor`, `IngredientForm.razor`, `IngredientAdminRow.razor`, `VariationsEditor.razor`
 - Tests: `tests/js/app-sheet.test.mjs`, `app-offline-gate.test.mjs`, `tests/RSipe.App.Tests/SheetMarkupTests.cs`

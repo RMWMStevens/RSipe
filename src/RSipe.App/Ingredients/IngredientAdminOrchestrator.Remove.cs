@@ -75,6 +75,7 @@ public sealed partial class IngredientAdminOrchestrator
 
         await MoveFoodRulesAsync(id, to, cancellationToken);
         await MoveSwapsAsync(id, replacement, cancellationToken);
+        await MoveAtHomeRowsAsync(id, to, cancellationToken);
         await RaiseStampsAsync(recipes, cancellationToken);
         database.IngredientReplacements.AddRange(notes);
         await database.SaveChangesAsync(cancellationToken);
@@ -183,6 +184,36 @@ public sealed partial class IngredientAdminOrchestrator
             else
             {
                 database.PlannedMealFrozen.Remove(tick);
+            }
+        }
+
+        await database.SaveChangesAsync(cancellationToken);
+    }
+
+    // The At home rows move to the replacement; two rows of one list that then hold the same pack and
+    // freezer tick become one, their counts added up.
+    private async Task MoveAtHomeRowsAsync(int id, int to, CancellationToken cancellationToken)
+    {
+        var moving = await database.AtHomeItems.Where(row => row.IngredientId == id).ToListAsync(cancellationToken);
+        if (moving.Count == 0)
+        {
+            return;
+        }
+
+        var targets = await database.AtHomeItems.Where(row => row.IngredientId == to).ToListAsync(cancellationToken);
+        foreach (var row in moving)
+        {
+            var twin = targets.FirstOrDefault(other => other.GroupId == row.GroupId && other.OwnerId == row.OwnerId
+                && other.PackAmount == row.PackAmount && other.PackUnit == row.PackUnit && other.InFreezer == row.InFreezer);
+            if (twin is null)
+            {
+                row.IngredientId = to;
+                targets.Add(row);
+            }
+            else
+            {
+                twin.Count += row.Count;
+                database.AtHomeItems.Remove(row);
             }
         }
 

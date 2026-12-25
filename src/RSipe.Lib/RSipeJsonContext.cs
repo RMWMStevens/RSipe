@@ -1,6 +1,7 @@
 using System.Text.Json;
 using System.Text.Json.Serialization;
 using RSipe.Lib.Accounts;
+using RSipe.Lib.AtHome;
 using RSipe.Lib.Food;
 using RSipe.Lib.Groups;
 using RSipe.Lib.Health;
@@ -92,9 +93,19 @@ namespace RSipe.Lib;
 [JsonSerializable(typeof(WeekMeal))]
 [JsonSerializable(typeof(WeekMeal[]))]
 [JsonSerializable(typeof(WeekMealRequest))]
+[JsonSerializable(typeof(DayEntry))]
+[JsonSerializable(typeof(DayEntry[]))]
+[JsonSerializable(typeof(DayEntryRequest), GenerationMode = JsonSourceGenerationMode.Metadata)]
+[JsonSerializable(typeof(DayEntryChange), GenerationMode = JsonSourceGenerationMode.Metadata)]
+[JsonSerializable(typeof(ReadyItem[]))]
 [JsonSerializable(typeof(PushSubscriptionRequest))]
 [JsonSerializable(typeof(PushKeyAnswer))]
 [JsonSerializable(typeof(WeekShoppingDays))]
+[JsonSerializable(typeof(AtHomeList))]
+[JsonSerializable(typeof(AtHomeItem))]
+[JsonSerializable(typeof(AtHomeAddRequest))]
+[JsonSerializable(typeof(AtHomeStepRequest))]
+[JsonSerializable(typeof(AtHomeUpdateRequest))]
 [JsonSerializable(typeof(AdminIngredient))]
 [JsonSerializable(typeof(AdminIngredient[]))]
 [JsonSerializable(typeof(IngredientAdminSave))]

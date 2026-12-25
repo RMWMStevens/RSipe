@@ -209,6 +209,72 @@
     padding: 0.25rem 0;
 }
 
+/* The At home page (Pages/AtHomePage.razor) and its sheet (Components/AtHomeSheet.razor). */
+.at-home-lines .shopping-line,
+.at-home-picks li {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.25rem 0.5rem;
+    padding: 0.5rem 0;
+}
+
+.at-home-picks {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.at-home-picks li + li {
+    border-top: 1px solid var(--border);
+}
+
+/* The item's name takes the free space and keeps a 44 px target; on the page it is the button that opens the edit sheet. */
+.at-home-name {
+    flex: 1 1 9rem;
+    min-width: 0;
+    min-height: 44px;
+    display: inline-flex;
+    align-items: center;
+    font-weight: 600;
+    overflow-wrap: anywhere;
+}
+
+button.at-home-name {
+    padding: 0;
+    border: 0;
+    font: inherit;
+    font-weight: 600;
+    color: var(--text);
+    background: none;
+    text-align: left;
+    cursor: pointer;
+}
+
+/* The count buttons and the cross wrap as one, so the cross never stands alone on a line of a phone. */
+.at-home-controls {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    margin-left: auto;
+}
+
+/* The pack size and freezer tick of one item: a row, with fields that are not full width. */
+.at-home-pack {
+    display: inline-flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.5rem;
+}
+
+.at-home-pack .input {
+    width: auto;
+}
+
+.at-home-pack input[inputmode="numeric"] {
+    width: 6rem;
+}
+
 .shopping-staples {
     margin-top: 1.5rem;
 }
@@ -773,6 +839,29 @@ a.week-recipe::after {
     inset: 0;
 }
 
+/* A note or ready-to-eat item in a day card (Components/DayEntryItem.razor). */
+.day-text .entry-name {
+    display: block;
+    font-weight: 600;
+}
+
+.day-text > .eaten-button {
+    gap: 0.25rem;
+    margin-top: 0.375rem;
+}
+
+/* The ready-to-eat items above the recipes in the "+" sheet (Components/WeekAddSheet.razor). */
+.ready-heading {
+    margin: 0.75rem 0 0;
+    font-size: 1rem;
+}
+
+.ready-chips {
+    margin: 0.5rem 0 0;
+    padding: 0;
+    list-style: none;
+}
+
 .week-freeze {
     margin: 0.25rem 0 0;
     font-size: var(--text-s);
@@ -816,7 +905,7 @@ a.week-recipe::after {
     margin: 0 0 0.5rem;
 }
 
-/* The cooking day in the meal form (Components/WeekMealForm.razor): two weeks of buttons, seven on a row where they fit. */
+/* The day in a form of the week page (Components/WeekDayPick.razor): two weeks of buttons, seven on a row where they fit. */
 .day-grid {
     display: grid;
     grid-template-columns: repeat(auto-fill, minmax(max(44px, calc((100% - 12px) / 7)), 1fr));

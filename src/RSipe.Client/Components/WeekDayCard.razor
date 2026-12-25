@@ -1,8 +1,8 @@
 @using RSipe.Lib.Week
 @inject IStringLocalizer<WeekStrings> Words
 
-@* One day of the week page: the day, "Today" or "Tomorrow" in words, a bag on a shopping day, "+" to plan a recipe on it,
-   and the meals of the day. An empty day is the head alone. Docs: docs/features/week-plan.md. *@
+@* One day of the week page: the day, "Today" or "Tomorrow" in words, a bag on a shopping day, "+" to plan on it, and the
+   meals of the day, then its ready-to-eat items and notes. An empty day is the head alone. Docs: docs/features/week-plan.md. *@
 <section class="day-card" aria-labelledby="day-title-@Id">
     <div class="day-head">
         <div class="day-title">
@@ -28,7 +28,7 @@
             <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14" /></svg>
         </button>
     </div>
-    @if (Entries.Count > 0)
+    @if (Entries.Count > 0 || Items.Count > 0)
     {
         <ul class="day-rows">
             @foreach (var entry in Entries)
@@ -36,6 +36,10 @@
                 <WeekMealRow @key="(entry.Meal.Id, entry.Kind)" Entry="entry" Recipe="@Recipes.GetValueOrDefault(entry.Meal.RecipeId)" Today="Today"
                              NameLang="@NameLangs.GetValueOrDefault(entry.Meal.RecipeId)"
                              Shopped="Shopped" WeekFrom="WeekFrom" OnChanged="OnChanged" OnRemoved="OnRemoved" OnCookedChanged="OnCookedChanged" />
+            }
+            @foreach (var item in Items)
+            {
+                <DayEntryItem @key="item.Id" Entry="item" Today="Today" OnChanged="OnEntryChanged" OnEaten="OnEntryEaten" OnRemoved="OnEntryRemoved" OnGone="OnEntryGone" />
             }
         </ul>
     }
@@ -77,6 +81,22 @@
     // Raised after a Cooked save or undo on one of the rows, so the page reads the plan again.
     [Parameter]
     public EventCallback OnCookedChanged { get; set; }
+
+    // The day's ready-to-eat items and notes.
+    [Parameter]
+    public IReadOnlyList<DayEntry> Items { get; set; } = [];
+
+    [Parameter]
+    public EventCallback<DayEntry> OnEntryChanged { get; set; }
+
+    [Parameter]
+    public EventCallback<DayEntry> OnEntryEaten { get; set; }
+
+    [Parameter]
+    public EventCallback<DayEntry> OnEntryRemoved { get; set; }
+
+    [Parameter]
+    public EventCallback OnEntryGone { get; set; }
 
     private string Id => Day.DayNumber.ToString(System.Globalization.CultureInfo.InvariantCulture);
 

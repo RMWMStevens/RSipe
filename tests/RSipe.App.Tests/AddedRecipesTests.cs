@@ -19,7 +19,7 @@ public sealed class AddedRecipesTests
     {
         _store = new RecipeCopyStore(_backend, NullLogger<RecipeCopyStore>.Instance);
         var memory = new RecipeMemory();
-        var http = new HttpClient(_answer) { BaseAddress = new Uri("http://localhost") };
+        var http = FakeFetch.Client(_answer);
         var api = new RecipeApi(http, NullLogger<RecipeApi>.Instance, memory, RecipeKit.Eating(http), RecipeKit.Status(), RecipeKit.Kept());
         var copies = new RecipeCopies(api, _store, _list, new FakeStatus(), memory, RecipeKit.Account(_store, _list, memory), RecipeKit.Device());
         _adds = new AddedRecipes(api, _list, copies);
