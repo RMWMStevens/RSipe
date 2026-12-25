@@ -97,6 +97,17 @@ public sealed class RecipeHistoryClientTests
         Assert.Equal([expected], moves);
     }
 
+    // The editor's way back holds the guests marker in its address, and the recipe behind it says where it was opened from.
+    [Fact]
+    public void BackOrToAnyQuery_WithAQueryOnBothSides_GoesBackToTheRecipe()
+    {
+        var moves = new List<string>();
+
+        new FakeNavigation(moves, "recipes/3/edit").BackOrToAnyQuery("recipes/3?meal=5", "http://localhost/app/recipes/3?from=week&meal=5", () => moves.Add("back"));
+
+        Assert.Equal(["back"], moves);
+    }
+
     [Theory]
     // The history, then the recipe page: back past both.
     [InlineData("http://localhost/app/recipes/3/history", "http://localhost/app/recipes/3", "go -1", "back")]

@@ -77,10 +77,11 @@ function open({ startUrl = home, installed = true, userAgent = chrome, stored = 
         }
     };
     let count = 0;
-    const tap = () => fire('click', { target: { closest: () => null, matches: () => false }, isTrusted: true });
+    const tap = (isTrusted = true) => fire('click', { target: { closest: () => null, matches: () => false }, isTrusted });
     return {
         page,
         values,
+        settle,
         tap,
         heard,
         get closed() { return closed; },
@@ -283,6 +284,37 @@ test('turned off after the guard was laid, the next Back that reaches it closes 
     assert.equal(app.closed, true);
 });
 
+test('turned off, the start screen no longer asks on a later visit', async () => {
+    const app = open();
+    app.tap();
+    await app.place('settings');
+    app.values.set('rsipe.quit', 'off');
+    await app.back();
+    await app.place('week');
+    await app.back();
+    assert.equal(app.url, '/');
+    assert.equal(app.heard.at(-1).userState, null);
+    await app.back();
+    assert.equal(app.closed, true);
+});
+
+test('the installed app on a PC has no guard', () => {
+    const app = open({ userAgent: 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/159.0 Safari/537.36' });
+    app.tap();
+    assert.deepEqual(app.stack(), ['/']);
+});
+
+test('a move the caller goes on from lays no second guard and moves no further', async () => {
+    const app = open();
+    app.tap();
+    app.open('recipes/new');
+    app.values.set('rsipe.quit', 'off');
+    const moved = app.page.rsipe.history.goAndWait(-1);
+    await app.settle();
+    assert.equal(await moved, true);
+    assert.deepEqual(app.stack(), ['/ (base)', '/ (guard)']);
+});
+
 test('a browser tab has no guard', () => {
     const app = open({ installed: false });
     app.tap();
@@ -291,6 +323,6 @@ test('a browser tab has no guard', () => {
 
 test('a click a script makes lays nothing', () => {
     const app = open({ startUrl: `${home}week`, installed: false });
-    app.page.rsipe.history.previous();
+    app.tap(false);
     assert.deepEqual(app.stack(), ['/week']);
 });

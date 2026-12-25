@@ -24,7 +24,7 @@ flowchart TD
 
 ## Quitting the installed app
 
-The app counts as installed when it runs in its own window (`display-mode` `standalone` or `minimal-ui`). A tap on the start screen then lays a second entry on it. The first Back lands on the entry under it, and the [short message](short-messages.md) says what comes next.
+The app counts as installed when it runs in its own window (`display-mode` `standalone` or `minimal-ui`), and it asks on Android only: on a PC, Back does not close a window. A tap on the start screen then lays a second entry on it. The first Back lands on the entry under it, and the [short message](short-messages.md) says what comes next.
 
 ```mermaid
 flowchart TD

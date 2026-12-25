@@ -242,11 +242,11 @@
         return version !== null && Number(version[1]) < firefoxBackFix;
     }
 
-    // Whether the app hears a Back on the start screen, instead of closing at once: only the installed app, and there
-    // also with the question off in a Firefox that can't close it.
+    // Whether the app hears a Back on the start screen, instead of closing at once: only the installed app on Android (on
+    // a PC, Back does not close a window), and there also with the question off in a Firefox that can't close it.
     function quitHeld() {
         const installed = window.matchMedia?.('(display-mode: standalone), (display-mode: minimal-ui)').matches === true;
-        return installed && (oldFirefox() || readStorage(quitKey) !== 'off');
+        return installed && /Android/.test(navigator.userAgent ?? '') && (oldFirefox() || readStorage(quitKey) !== 'off');
     }
 
     // Makes the current start screen entry the "base" and pushes the guard on it. ShortMessageBar.razor reads the
@@ -279,20 +279,22 @@
         }
     }
 
-    // history.go(delta), settled by its popstate, or after moveMs when none comes. With hidden, Blazor does not hear
-    // the move, so it draws nothing for it.
-    function move(delta, hidden) {
+    // history.go(delta), settled by its popstate: true then, false (with a warning) when none comes within moveMs. With
+    // hidden, Blazor does not hear the move, so it draws nothing for it. With goesOn, the caller moves on from the entry
+    // it lands on, so landed() leaves that entry alone.
+    function move(delta, { hidden = false, goesOn = hidden } = {}) {
         return new Promise(resolve => {
             const timer = setTimeout(() => {
                 console.warn(`history.go(${delta}) made no move within 1 s.`);
                 moving = null;
-                resolve();
+                resolve(false);
             }, moveMs);
             moving = {
                 hidden,
+                goesOn,
                 end() {
                     clearTimeout(timer);
-                    resolve();
+                    resolve(true);
                 },
             };
             window.history.go(delta);
@@ -303,8 +305,12 @@
         const quit = window.history.state?.rsipeQuit;
         if (quit === 'guard' && !quitHeld()) {
             // Turned off since the guard was made: one step further, unseen, so the next Back leaves the app.
-            move(-1, true);
-        } else if (quit === 'base' && oldFirefox() && quitHeld()) {
+            move(-1, { hidden: true });
+        } else if (quit === 'base' && !quitHeld()) {
+            // Turned off since: the entry is a plain start screen again, before Blazor reads it, so nothing asks.
+            const { rsipeQuit, ...entry } = window.history.state;
+            replaceState.call(window.history, { ...entry, userState: null }, '');
+        } else if (quit === 'base' && oldFirefox()) {
             // That Firefox hears every Back, also without a new tap: the app stays. After Blazor read this entry.
             setTimeout(() => layGuard(window.history.state));
         }
@@ -320,7 +326,7 @@
             }
             done.end();
         }
-        if (!done?.hidden) {
+        if (!done?.goesOn) {
             landed();
         }
     });
@@ -1008,7 +1014,7 @@
                 if (!(depth > 0)) {
                     return false;
                 }
-                move(-depth, false);
+                move(-depth);
                 return true;
             },
 
@@ -1020,7 +1026,7 @@
                 }
                 const depth = depthOf(window.history.state, window.location.href);
                 if (depth > 0) {
-                    await move(-depth, true);
+                    await move(-depth, { hidden: true });
                 }
                 return true;
             },
@@ -1036,23 +1042,23 @@
                 return window.history.state?.rsipeEditor?.before ?? null;
             },
 
-            // The same as history.go(delta), settled once the browser has made the move (Blazor's own popstate handler runs
-            // first, so the page has started to show the entry). Resolves true when the move came, and false (with a
+            // The same as history.go(delta), settled once the browser has made the move (Blazor's own popstate handler has
+            // run then, so the page has started to show the entry). Resolves true when the move came, and false (with a
             // warning) after a second when none came.
             goAndWait(delta) {
                 return new Promise(resolve => {
-                    const finish = moved => {
+                    // Added at the call, so it runs after Blazor's listener.
+                    const onMove = () => {
                         window.removeEventListener('popstate', onMove);
-                        clearTimeout(timer);
-                        if (!moved) {
-                            console.warn(`history.go(${delta}) made no move within 1 s.`);
-                        }
-                        resolve(moved);
+                        resolve(true);
                     };
-                    const onMove = () => finish(true);
-                    const timer = setTimeout(() => finish(false), 1000);
                     window.addEventListener('popstate', onMove);
-                    window.history.go(delta);
+                    move(delta, { goesOn: true }).then(moved => {
+                        if (!moved) {
+                            window.removeEventListener('popstate', onMove);
+                            resolve(false);
+                        }
+                    });
                 });
             },
 

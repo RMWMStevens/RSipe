@@ -144,3 +144,17 @@ Source: the features "Small size cuts", "Fetch client and SIMD", "Cooking statis
 **Why:** the feature is needed and the cuts are queued. **Undo:** one number, its test and the docs.
 
 **Replaces** [record 9](#9-how-far-does-the-budget-go-up-for-the-spice-level-with-the-diet-and-allergen-filters), in part.
+
+**Replaced by** [record 11](#11-how-far-does-the-budget-go-up-for-back-and-quitting) (2026-12-25), in part: the number is 3070 KiB.
+
+## 11. How far does the budget go up for Back and quitting?
+
+**Decision:** to 3070 KiB (2026-12-25), under the rule of record 4. CI measured 3068.5 KiB.
+
+**Alternatives**
+- **3070 KiB (chosen, Claude's number):** fits what CI measured.
+- Cut something to fit 3065 KiB: cuts are their own work.
+
+**Why:** the feature is needed and the cuts are queued. **Undo:** one number, its test and the docs.
+
+**Replaces** [record 10](#10-how-far-does-the-budget-go-up-for-guest-rules), in part.

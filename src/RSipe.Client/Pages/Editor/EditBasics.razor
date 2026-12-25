@@ -11,7 +11,8 @@
 }
 
 <div class="page-top no-pull-refresh">
-    <BackLink Href="@CancelHref" OnClick="Cancel" @ref="BackButton" />
+    @* The recipe behind the editor may be open with a query (where it was opened from). The empty address is the start screen. *@
+    <BackLink Href="@CancelHref" OnClick="Cancel" AnyQuery="@(CancelHref.Length > 0)" @ref="BackButton" />
     @if (Ready)
     {
         <h1>@Text[Id is null ? "NewRecipeTitle" : "EditRecipeTitle"]</h1>

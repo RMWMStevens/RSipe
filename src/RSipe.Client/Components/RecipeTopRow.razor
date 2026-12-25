@@ -10,7 +10,7 @@
     @* A recipe opened from a card of the Find page goes Back to Find (its search and filters stay, see FindSearchState);
        one opened from the week plan, the shopping list or the offers, At home or Statistics page goes Back there. The
        week plan can be one group's (week?plan=2), so any query counts. *@
-    <BackLink Href="@RecipeText.PageOf(From)" Target="@BackTarget" AnyQuery="@(From == "week")" />
+    <BackLink Href="@RecipeText.PageOf(From)" Target="@BackTarget" AnyQuery="@RecipeText.BackToAnyQuery(From)" />
     @if (Recipe is not null)
     {
         @* With the bottom bar, the name again, shown once the large title is under this row (js/app.js). *@

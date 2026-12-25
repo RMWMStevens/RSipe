@@ -72,7 +72,7 @@ public static class NavigationHistory
     /// <summary>The rule of <see cref="BackOrToAnyQuery(NavigationManager, string)"/>, with the browser's history passed in.</summary>
     public static void BackOrToAnyQuery(this NavigationManager navigation, string address, string? previous, Action back)
     {
-        if (WithoutQuery(previous) == Absolute(navigation, address))
+        if (WithoutQuery(previous) == WithoutQuery(Absolute(navigation, address)))
         {
             back();
             return;

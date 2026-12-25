@@ -81,7 +81,7 @@ public sealed partial class BackAndQuittingTests
 
     // A plain link to the start screen would put it in the history a second time.
     [Fact]
-    public void NoLinkPushesTheStartScreen()
+    public void StartScreenLinks_InEveryPage_NeverPushAnEntry()
     {
         var plain = Repository.SourceFiles("src/RSipe.Client")
             .Where(file => file.EndsWith(".razor", StringComparison.Ordinal))

@@ -332,6 +332,9 @@ public static class RecipeText
     /// <summary>The address of the page a <see cref="KnownFrom"/> value names; the start screen (empty) without one.</summary>
     public static string PageOf(string? from) => from == "at-home" ? "week/at-home" : from ?? "";
 
+    /// <summary>True when the way back to the page of a <see cref="KnownFrom"/> value counts that page with any query: a week plan of one group.</summary>
+    public static bool BackToAnyQuery(string? from) => from == "week";
+
     /// <summary>Adds <c>from={from}</c> to a recipe address's <paramref name="query"/> when the member came from that page, so Back goes there again.</summary>
     public static string WithFrom(string query, string? from) =>
         from is null ? query : query.Length == 0 ? $"?from={from}" : $"{query}&from={from}";

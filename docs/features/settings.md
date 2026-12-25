@@ -74,7 +74,7 @@ sequenceDiagram
     else kept
         JS-->>Page: true
         Page->>Page: The new language differs from the one shown?
-        Page->>App: Navigation.NavigateTo(Uri, forceLoad: true)
+        Page->>App: Navigation.Refresh(forceReload: true)
         Note over App: The reload runs js/app.js in the head: html lang, "Preparing…" and the .NET culture follow the choice from the first paint
     end
 ```
@@ -97,7 +97,7 @@ How they are applied is in [Theme](theme.md#choosing-the-theme), and what each g
 
 ## Ask before quitting
 
-A switch under Navigation, on until turned off, stored under `rsipe.quit`: whether Back on the start screen of the installed app asks first. What it does is in [Back and quitting](back-and-quitting.md#quitting-the-installed-app). The row shows in a browser tab too.
+A switch under Navigation, on until turned off, stored under `rsipe.quit`: whether Back on the start screen of the installed app asks first, on Android. What it does is in [Back and quitting](back-and-quitting.md#quitting-the-installed-app). The row shows in a browser tab too.
 
 ## Freezer reminders
 
