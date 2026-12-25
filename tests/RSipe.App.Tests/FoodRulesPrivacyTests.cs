@@ -4,6 +4,7 @@ using Microsoft.AspNetCore.Mvc.Testing;
 using OpenTelemetry;
 using RSipe.App.Security;
 using RSipe.App.Tests.Support;
+using RSipe.DAL.Entities;
 using RSipe.Lib;
 using RSipe.Lib.Food;
 using RSipe.Lib.Groups;
@@ -16,9 +17,26 @@ namespace RSipe.App.Tests;
 public sealed class FoodRulesPrivacyTests
 {
     // What the member's rules say, and what a log, a span or a metric must never hold.
-    private static readonly string[] Secrets = ["Milk", "Gluten", "Vegetarian", "Vegan", "melk", "champignons", "fits=1", "fits=true"];
+    private static readonly string[] Secrets = ["Milk", "Gluten", "Vegetarian", "Vegan", "melk", "champignons", "fits=1", "fits=true", "DairyFree"];
 
     private static CancellationToken Token => TestContext.Current.CancellationToken;
+
+    // A recipe of Mia's with milk that opens in a dairy free variation for Mia's rules, so the list reads variations.
+    private static async Task AddRecipeWithAVariationAsync(AppFactory app)
+    {
+        var recipe = await app.AddRecipeAsync(await app.UserIdAsync("Mia"), "Rice", "melk");
+        await app.WithDatabaseAsync(async database =>
+        {
+            database.Set<Variation>().Add(new Variation
+            {
+                RecipeId = recipe,
+                Name = "Without",
+                Code = VariationCode.DairyFree,
+                Changes = [new VariationChange { Kind = VariationChangeKind.LeaveOut, FromLine = 0 }],
+            });
+            return await database.SaveChangesAsync(Token);
+        });
+    }
 
     [Fact]
     public async Task Rules_SavedReadListedAndRejected_LogNothingOfTheRules()
@@ -30,7 +48,8 @@ public sealed class FoodRulesPrivacyTests
         var mushrooms = await app.IngredientIdAsync("champignons");
         await mia.SetRulesAsync(DietLevel.Vegetarian, Allergens.Milk | Allergens.Gluten, [milk], [mushrooms]);
         await mia.GetRulesAsync();
-        await mia.ListAsync("?fits=1");
+        await AddRecipeWithAVariationAsync(app);
+        Assert.True(Assert.Single(await mia.ListAsync("?fits=1")).FitsWithVariation);
         await mia.ListAsync();
 
         var rejected = await mia.PutRulesAsync(new FoodRulesSave(DietLevel.Vegan, Allergens.Milk, [milk], [milk]));
@@ -102,6 +121,7 @@ public sealed class FoodRulesPrivacyTests
         var milk = await factory.IngredientIdAsync("melk");
         await mia.SetRulesAsync(DietLevel.Vegetarian, Allergens.Milk | Allergens.Gluten, [milk], []);
         await mia.GetRulesAsync();
+        await AddRecipeWithAVariationAsync(factory);
         await mia.ListAsync("?fits=1");
         await mia.PutRulesAsync(new FoodRulesSave(DietLevel.Vegan, Allergens.Milk, [milk], [milk]));
         var span = await capture.WaitForSpanAsync(
