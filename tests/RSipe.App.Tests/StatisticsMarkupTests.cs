@@ -53,8 +53,24 @@ public sealed class StatisticsMarkupTests
         Assert.Matches(@"await Account\.SessionEndedAsync\(\);\s+return;", page);
     }
 
-    // The safety and privacy facts stay in sight in the short text; the uses and what the groups see are behind the (i),
-    // so this test reads the More keys (docs/features/info-button.md).
+    // The safety and privacy facts stay in sight in the short texts themselves (R8): "Kept for 12 months" on the
+    // cooked line and the remember help, "An aid, not a guarantee" on the food rules page. The uses and what the
+    // groups see are behind the (i), read by the test below.
+    [Theory]
+    [InlineData("CookedStrings.resx", "FoodStrings.resx", "12 months", "not a guarantee")]
+    [InlineData("CookedStrings.nl.resx", "FoodStrings.nl.resx", "12 maanden", "geen garantie")]
+    public void TheShortTexts_KeepTheSafetyFactsInSight(string cookedFile, string foodFile, string kept, string aid)
+    {
+        var cooked = ResourceTexts.Read(cookedFile);
+        foreach (var key in (string[])["KeptLine", "RememberHelp"])
+        {
+            Assert.Contains(kept, cooked[key], StringComparison.Ordinal);
+        }
+
+        Assert.Contains(aid, ResourceTexts.Read(foodFile)["FoodRulesAid"], StringComparison.Ordinal);
+    }
+
+    // The uses and what the groups see stay behind the (i), so this test reads the More keys (docs/features/info-button.md).
     [Theory]
     [InlineData("CookedStrings.resx", "Statistics", "without names")]
     [InlineData("CookedStrings.nl.resx", "Statistieken", "zonder namen")]

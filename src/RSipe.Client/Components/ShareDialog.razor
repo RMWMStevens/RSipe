@@ -21,7 +21,7 @@
             <button @ref="_retryButton" type="button" class="button button-outline" @onclick="RetryAsync">@Text["TryAgain"]</button>
             break;
         case ShareState.NoLink:
-            <InfoText Id="share-intro-new-info" InfoLabel="@Text["ShareIntroInfoLabel"]" More="@Text["ShareIntroNewMore"]">
+            <InfoText Id="share-intro-new-info" InfoLabel="@Text["ShareIntroNewInfoLabel"]" More="@Text["ShareIntroNewMore"]">
                 <p class="note">@Text["ShareIntroNew"]</p>
             </InfoText>
             @AuthorSwitch
@@ -31,7 +31,7 @@
             </button>
             break;
         case ShareState.HasLink:
-            <InfoText Id="share-intro-link-info" InfoLabel="@Text["ShareIntroInfoLabel"]" More="@Text["ShareIntroLinkMore"]">
+            <InfoText Id="share-intro-link-info" InfoLabel="@Text["ShareIntroLinkInfoLabel"]" More="@Text["ShareIntroLinkMore"]">
                 <p class="note">@Text["ShareIntroLink"]</p>
             </InfoText>
             <div class="share-field">

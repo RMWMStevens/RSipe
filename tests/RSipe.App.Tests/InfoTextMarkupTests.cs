@@ -4,15 +4,30 @@ using RSipe.App.Tests.Support;
 namespace RSipe.App.Tests;
 
 /// <summary>
-/// The (i) with its detail (Components/InfoText.razor, docs/features/info-button.md): one component that keeps its own
-/// open state, a real 44 px button with its aria attributes, and an alert that reads only its short text. The client has
-/// no component tests, so the markup is read as text.
+/// The (i) with its detail (Components/InfoText.razor, Components/WarningNotice.razor, docs/features/info-button.md):
+/// one component that keeps its own open state, a real 44 px button with its aria attributes, a name per detail, no
+/// (i) inside a label, and a live region that reads only the short text. The client has no component tests, so the
+/// markup is read as text, over every .razor file of the client.
 /// </summary>
 public sealed class InfoTextMarkupTests
 {
     private static readonly string Client = Path.Combine(Repository.Root(), "src", "RSipe.Client");
 
     private static string Markup(params string[] path) => File.ReadAllText(Path.Combine([Client, .. path]));
+
+    // One usage per line: the component tag with its Id, InfoLabel and More attributes on that line.
+    private static List<(string File, string Line)> Usages() => Directory.EnumerateFiles(Client, "*.razor", SearchOption.AllDirectories)
+        .SelectMany(file => File.ReadAllLines(file)
+            .Where(line => line.Contains("<InfoText", StringComparison.Ordinal) || line.Contains("<WarningNotice", StringComparison.Ordinal))
+            .Select(line => (File: Path.GetFileName(file), Line: line)))
+        .ToList();
+
+    // An attribute's value: a quote inside it (such as @Food["Key"]) is part of the value unless a space, / or > follows it.
+    private static string Attribute(string line, string name)
+    {
+        var match = Regex.Match(line, $"{name}=\"((?:[^\"]|\"(?![\\s\\/>]))*)\"");
+        return match.Groups[1].Value;
+    }
 
     [Fact]
     public void TheComponent_StartsClosed_AndKeepsItsOwnState()
@@ -29,26 +44,55 @@ public sealed class InfoTextMarkupTests
     }
 
     [Fact]
-    public void EveryUsage_HasAnIdALabelAndADetail_AndNoTwoOnAFileShareAnId()
+    public void EveryUsage_HasAnIdALabelAndADetail_AndNoTwoOnAFileShareAnIdOrName()
     {
-        var usages = Directory.EnumerateFiles(Client, "*.razor", SearchOption.AllDirectories)
-            .SelectMany(file => File.ReadAllLines(file)
-                .Where(line => line.Contains("<InfoText", StringComparison.Ordinal))
-                .Select(line => (File: Path.GetFileName(file), Line: line)))
-            .ToList();
+        var usages = Usages();
 
         Assert.NotEmpty(usages);
         foreach (var (file, line) in usages)
         {
-            Assert.Contains("Id=", line, StringComparison.Ordinal);
-            Assert.Contains("InfoLabel=", line, StringComparison.Ordinal);
-            Assert.Contains("More=", line, StringComparison.Ordinal);
+            Assert.True(Attribute(line, "Id").Length > 0, $"{file}: {line.Trim()}");
+            Assert.True(Attribute(line, "InfoLabel").Length > 0, $"{file}: {line.Trim()}");
+            Assert.True(Attribute(line, "More").Length > 0, $"{file}: {line.Trim()}");
         }
 
         foreach (var group in usages.GroupBy(usage => usage.File))
         {
-            var ids = group.Select(usage => Regex.Match(usage.Line, "Id=\"(@\\([^)]*\\)|[^\"]*)\"").Groups[1].Value).ToList();
+            var ids = group.Select(usage => Attribute(usage.Line, "Id")).ToList();
             Assert.Equal(ids.Count, ids.Distinct(StringComparer.Ordinal).Count());
+
+            // No two (i)s on a page share a name unless they open the same detail: SwapsPage's error notices never
+            // show together (one message at a time) and open the same detail, so they may share its name. Two
+            // different details may not share a name.
+            foreach (var named in group.GroupBy(usage => Attribute(usage.Line, "InfoLabel")))
+            {
+                var details = named.Select(usage => Attribute(usage.Line, "More")).Distinct(StringComparer.Ordinal).ToList();
+                Assert.True(details.Count == 1, $"{group.Key}: the name {named.Key} opens {details.Count} different details.");
+            }
+        }
+    }
+
+    // The (i) is never inside an open <label>: tapping it would flip the control. Checked on the places that use
+    // it, not only on InfoText itself.
+    [Fact]
+    public void NoUsage_SitsInsideAnOpenLabel()
+    {
+        foreach (var file in Directory.EnumerateFiles(Client, "*.razor", SearchOption.AllDirectories))
+        {
+            var depth = 0;
+            foreach (var line in File.ReadAllLines(file))
+            {
+                var tag = line.Contains("<InfoText", StringComparison.Ordinal) ? line.IndexOf("<InfoText", StringComparison.Ordinal)
+                    : line.IndexOf("<WarningNotice", StringComparison.Ordinal);
+                if (tag >= 0)
+                {
+                    var before = line[..tag];
+                    var openedHere = Regex.Matches(before, "<label").Count - Regex.Matches(before, "</label>").Count;
+                    Assert.True(depth + openedHere <= 0, $"{Path.GetFileName(file)}: an (i) inside an open <label>: {line.Trim()}");
+                }
+
+                depth = Math.Max(0, depth + Regex.Matches(line, "<label").Count - Regex.Matches(line, "</label>").Count);
+            }
         }
     }
 
@@ -69,44 +113,50 @@ public sealed class InfoTextMarkupTests
         Assert.Contains("height: 44px;", block, StringComparison.Ordinal);
     }
 
-    // An alert reads out only its short text: no div that wraps an (i) carries the alert role (it would read the button
-    // and the detail too), and an alert inside an (i) sits on the short text's own paragraph.
+    // A live region reads out only the short text: WarningNotice puts the role on the short text's own paragraph,
+    // and the (i) and the detail come after it, outside the role.
+    [Fact]
+    public void WarningNotice_PutsTheLiveRoleOnTheShortTextsOwnParagraph()
+    {
+        var component = Markup("Components", "WarningNotice.razor");
+        var lines = component.Split('\n');
+
+        var paragraph = lines.First(line => line.Contains("role=\"@Role\"", StringComparison.Ordinal));
+        Assert.Contains("<p", paragraph, StringComparison.Ordinal);
+
+        var box = lines.First(line => line.Contains("notice notice-warning", StringComparison.Ordinal));
+        Assert.DoesNotContain("role=", box, StringComparison.Ordinal);
+
+        var roleAt = component.IndexOf("role=\"@Role\"", StringComparison.Ordinal);
+        var buttonAt = component.IndexOf("<InfoButton", StringComparison.Ordinal);
+        var panelAt = component.IndexOf("class=\"info-panel\"", StringComparison.Ordinal);
+        Assert.True(roleAt < buttonAt && buttonAt < panelAt, "The (i) and the detail must sit outside the live role.");
+    }
+
+    // No box around an (i) carries a live role (alert or status): it would read the button's name with the message,
+    // and the detail again when it opens. Read on the files that show a notice with an (i): the WarningNotice call
+    // sites and the contributed variation's notice. (Layout/InstallBanner.razor keeps its always-present status
+    // region around the whole banner, buttons included, as on main: that region announces the banner and takes the
+    // focus, a different pattern.)
     [Theory]
     [InlineData("Components", "ReminderSettings.razor")]
     [InlineData("Components", "InviteSettings.razor")]
     [InlineData("Scanning", "BarcodeScanner.razor")]
     [InlineData("Pages", "SwapsPage.razor")]
-    public void AnAlert_WithAnInfoButton_ReadsOnlyItsShortText(string folder, string file)
+    [InlineData("Pages", "ContributedVariationPage.razor")]
+    public void NoBoxAroundAnInfoButton_CarriesALiveRole(string folder, string file)
     {
         var lines = File.ReadAllLines(Path.Combine(Client, folder, file));
-        var inside = false;
-        var alerts = 0;
-
         for (var i = 0; i < lines.Length; i++)
         {
-            var line = lines[i];
-            if (line.Contains("<InfoText", StringComparison.Ordinal))
+            if (lines[i].Contains("<InfoText", StringComparison.Ordinal) || lines[i].Contains("<WarningNotice", StringComparison.Ordinal))
             {
-                inside = true;
-                AssertNoAlertOnAncestorDiv(lines, i, file);
-            }
-
-            if (inside && line.Contains("role=", StringComparison.Ordinal) && line.Contains("alert", StringComparison.Ordinal))
-            {
-                alerts++;
-                Assert.Contains("<p", line, StringComparison.Ordinal);
-            }
-
-            if (line.Contains("</InfoText>", StringComparison.Ordinal))
-            {
-                inside = false;
+                AssertNoLiveRoleOnAncestorDiv(lines, i, file);
             }
         }
-
-        Assert.True(alerts > 0, $"{file} holds no alert next to an (i).");
     }
 
-    private static void AssertNoAlertOnAncestorDiv(string[] lines, int infoTextLine, string file)
+    private static void AssertNoLiveRoleOnAncestorDiv(string[] lines, int infoTextLine, string file)
     {
         var depth = 0;
         for (var j = infoTextLine - 1; j >= 0; j--)
@@ -128,8 +178,8 @@ public sealed class InfoTextMarkupTests
                 depth -= opens;
                 continue;
             }
-            Assert.False(line.Contains("role=", StringComparison.Ordinal) && line.Contains("alert", StringComparison.Ordinal),
-                $"{file}: the div on line {j + 1} wraps an (i) and carries the alert role.");
+            Assert.False(line.Contains("role=", StringComparison.Ordinal) && (line.Contains("alert", StringComparison.Ordinal) || line.Contains("status", StringComparison.Ordinal)),
+                $"{file}: the div on line {j + 1} wraps an (i) and carries a live role.");
         }
     }
 }

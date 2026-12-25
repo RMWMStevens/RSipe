@@ -1872,14 +1872,17 @@
   <data name="ShareIntroNewMore" xml:space="preserve">
     <value>Zoekmachines slaan het over. Je kunt altijd stoppen met delen.</value>
   </data>
-  <data name="ShareIntroInfoLabel" xml:space="preserve">
-    <value>Over delen</value>
+  <data name="ShareIntroNewInfoLabel" xml:space="preserve">
+    <value>Over het delen van dit recept</value>
   </data>
   <data name="ShareIntroLink" xml:space="preserve">
     <value>Iedereen met deze link kan het recept lezen, zonder account.</value>
   </data>
   <data name="ShareIntroLinkMore" xml:space="preserve">
     <value>Zoekmachines slaan het over.</value>
+  </data>
+  <data name="ShareIntroLinkInfoLabel" xml:space="preserve">
+    <value>Over de link</value>
   </data>
   <data name="ShareMake" xml:space="preserve">
     <value>Link maken</value>

@@ -1872,14 +1872,17 @@
   <data name="ShareIntroNewMore" xml:space="preserve">
     <value>Search engines skip it. You can stop sharing at any time.</value>
   </data>
-  <data name="ShareIntroInfoLabel" xml:space="preserve">
-    <value>About sharing</value>
+  <data name="ShareIntroNewInfoLabel" xml:space="preserve">
+    <value>About sharing this recipe</value>
   </data>
   <data name="ShareIntroLink" xml:space="preserve">
     <value>Anyone with this link can read the recipe, without an account.</value>
   </data>
   <data name="ShareIntroLinkMore" xml:space="preserve">
     <value>Search engines skip it.</value>
+  </data>
+  <data name="ShareIntroLinkInfoLabel" xml:space="preserve">
+    <value>About the link</value>
   </data>
   <data name="ShareMake" xml:space="preserve">
     <value>Make a link</value>
