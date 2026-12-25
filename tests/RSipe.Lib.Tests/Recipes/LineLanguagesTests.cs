@@ -30,7 +30,7 @@ public sealed class LineLanguagesTests
 
     private static readonly int Contributed = ContributedVariation.NumberOf(9);
 
-    // The table: the recipe's language, the variation's, the app's, and whether the original is on screen.
+    // The recipe's language, the variation's, the app's, and whether the original is on screen.
     [Theory]
     [InlineData("nl", null, "en", true, "nl", "nl")]
     [InlineData("nl", "en", "en", true, "nl", "en")]
@@ -43,7 +43,7 @@ public sealed class LineLanguagesTests
     [InlineData(null, "en", "nl", true, "nl", "en")]
     [InlineData(null, null, "en", true, "en", "en")]
     [InlineData(null, null, "nl", true, "nl", "nl")]
-    public void For_EachCellOfTheTable(string? recipe, string? variation, string app, bool original, string expected, string expectedVariation)
+    public void For_EachRecipeVariationAndAppLanguage_GivesTheLanguagesOfTheTextOnScreen(string? recipe, string? variation, string app, bool original, string expected, string expectedVariation)
     {
         var source = Recipe(recipe, variation);
         var shown = original ? source : source with { Name = "Translated" };

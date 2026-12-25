@@ -4,14 +4,7 @@
    the line's language, and say so when it is not the app's. *@
 
 <strong class="amount" lang="@Lang">@RecipeText.Amount(Text, Amount, Unit, Language ?? RecipeText.Language)</strong>
-@if (Lang is null)
-{
-    @Name
-}
-else
-{
-    <span lang="@Lang">@Name</span>
-}@if (!string.IsNullOrEmpty(Note))
+<span lang="@Lang">@Name</span>@if (!string.IsNullOrEmpty(Note))
 {
     @(", ")<span class="note" lang="@Lang">@Note</span>
 }
