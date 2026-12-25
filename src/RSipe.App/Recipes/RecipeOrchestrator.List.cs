@@ -44,10 +44,14 @@ public sealed partial class RecipeOrchestrator
     /// the match takes any of them, and the answer names each correction.
     /// </remarks>
     public Task<RecipeListAnswer?> ListAsync(int me, RecipeQuery query, EatingPick? pick, CancellationToken cancellationToken) =>
-        ListAsync(me, query, pick, null, cancellationToken);
+        ListAsync(me, query, pick, null, variations: true, cancellationToken);
+
+    // The list with the food rules marks of the recipes as written, for a caller that does not show variations.
+    public Task<RecipeListAnswer?> ListAsWrittenAsync(int me, RecipeQuery query, EatingPick? pick, CancellationToken cancellationToken) =>
+        ListAsync(me, query, pick, null, variations: false, cancellationToken);
 
     // The list, narrowed to the recipes of "only" when it is given.
-    private async Task<RecipeListAnswer?> ListAsync(int me, RecipeQuery query, EatingPick? pick, int[]? only, CancellationToken cancellationToken)
+    private async Task<RecipeListAnswer?> ListAsync(int me, RecipeQuery query, EatingPick? pick, int[]? only, bool variations, CancellationToken cancellationToken)
     {
         var words = query.Words;
         if (await RuleLookup.ReadAsync(database, me, pick, cancellationToken) is not { } rules)
@@ -66,7 +70,7 @@ public sealed partial class RecipeOrchestrator
             found = found.Where(r => EF.Parameter(only).Contains(r.Id));
         }
         // The codes of the variations that can open for these rules: none means the recipes as written decide alone.
-        VariationCode[] codes = marked ? [.. FitVariation.CodesFor(rules.Rules)] : [];
+        VariationCode[] codes = marked && variations ? [.. FitVariation.CodesFor(rules.Rules)] : [];
         if (query.Fits && marked)
         {
             // A variation can still make a recipe fit, so those stay here and the check after the query drops the rest.
