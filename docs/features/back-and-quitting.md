@@ -34,6 +34,7 @@ flowchart TD
 ```
 
 - After the 4 seconds, with no new tap, the next Back still closes the app, without a message.
+- **Firefox for Android skips on Back an entry that got no tap while it was shown.** The guard is laid by the tap that also opens a page, so Back from that page lands on the base under the guard. `js/app.js` then steps forward to the guard before Blazor hears the move: the start screen shows without the message and at its scroll place, Blazor hears that one move only, and the next Back asks as usual. A push of another page from the base lays the guard first, also when no tap made the push, so that step forward never lands on the page again.
 - **Ask before quitting** is a switch on [Settings](settings.md), under Look, kept per device (`rsipe.quit`, `Services/QuitChoice.cs`) and on until turned off. Off, Back on the start screen closes the app at once.
 - **Firefox for Android under 164** shows an empty dark gray window on Back from the first entry ([Mozilla bug 2079243](https://bugzilla.mozilla.org/show_bug.cgi?id=2079243), fixed in 164). There the app stays on the start screen at each Back and says "Swipe up to leave. Firefox can't close the app with Back yet.", also with the switch off. Before the first tap after a start nothing can stop that window.
 
@@ -43,7 +44,7 @@ A recipe opened from the [week plan](week-plan.md) or the [shopping list](shoppi
 
 ## Checked
 
-Chrome and Firefox with Playwright on a local run, 412 px wide, 25 Dec 2026: the tabs, the back buttons, a deep start, the week plan and the shopping list's way back, no other page on a tab tap, and the installed app's two Backs, simulated with `display-mode`.
+Chrome and Firefox with Playwright on a local run, 412 px wide, 25 Dec 2026: the tabs, the back buttons, a deep start, the week plan and the shopping list's way back, no other page on a tab tap, and the installed app's two Backs, simulated with `display-mode`. The JS tests model Firefox's skip of an entry without a tap (`skipsUntapped` in `tests/js/app-back.test.mjs`): Back from a page opened by the first tap, a start on another page, Firefox 162 and 164, and a script's push from the base.
 
 ## Files
 

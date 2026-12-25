@@ -332,6 +332,14 @@
                 event.stopImmediatePropagation();
             }
             done.end();
+        } else if (window.history.state?.rsipeQuit === 'base' && quitHeld() && shownPath !== basePath()) {
+            // Firefox for Android skips on Back an entry that got no tap while it was shown. The guard is laid by the
+            // tap that also opens a page, so Back from that page lands on the base under it. Step forward to the guard
+            // before Blazor hears the move: the start screen shows without the message and at its scroll place, and
+            // Blazor hears this one move only. shownPath still holds the page left, as turnPage runs after this.
+            event.stopImmediatePropagation();
+            move(1);
+            return;
         }
         clearBase();
         if (!done?.goesOn) {
@@ -584,6 +592,11 @@
     const pushState = window.history.pushState;
     const replaceState = window.history.replaceState;
     window.history.pushState = function (state, unused, url) {
+        // A push of another page from the base lays the guard on it first, also when no tap made the push (a script's
+        // navigation): Back from that page then steps forward to the guard, not onto the page again.
+        if (window.history.state?.rsipeQuit === 'base' && quitHeld() && !isHome(url)) {
+            layGuard(window.history.state);
+        }
         pushState.call(window.history, withDepth(withEditor(withPrevious(state, currentAddress()), url, true), url, true), unused, url);
         turnPage(() => 'forward');
     };

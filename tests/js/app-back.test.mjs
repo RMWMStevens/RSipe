@@ -11,9 +11,10 @@ const firefox = version => `Mozilla/5.0 (Android 14; Mobile; rv:${version}.0) Ge
 const chrome = 'Mozilla/5.0 (Linux; Android 14) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/159.0 Mobile Safari/537.36';
 
 // One window: its entries, a move that fires popstate a turn later, and Blazor as a popstate listener that comes
-// after app.js, which counts what it hears.
-function open({ startUrl = home, installed = true, userAgent = chrome, stored = {} } = {}) {
-    let entries = [{ state: null, url: startUrl }];
+// after app.js, which counts what it hears. With skipsUntapped, Back skips an entry that got no tap while it was
+// shown, as Firefox for Android does (docs/features/back-and-quitting.md); a script's move (go) skips nothing.
+function open({ startUrl = home, installed = true, userAgent = chrome, stored = {}, skipsUntapped = false } = {}) {
+    let entries = [{ state: null, url: startUrl, tapped: false }];
     let index = 0;
     let closed = false;
     const listeners = {};
@@ -38,19 +39,37 @@ function open({ startUrl = home, installed = true, userAgent = chrome, stored = 
         index += delta;
         fire('popstate', {});
     });
+    const back = () => {
+        if (!skipsUntapped) {
+            go(-1);
+            return;
+        }
+        queueMicrotask(() => {
+            let target = index - 1;
+            while (target >= 0 && !entries[target].tapped) {
+                target--;
+            }
+            if (target < 0) {
+                closed = true;
+                return;
+            }
+            index = target;
+            fire('popstate', {});
+        });
+    };
     // Each entry keeps its own scroll mode, and a push copies the current one, as a browser does.
     const history = {
         get state() { return entries[index].state; },
         get scrollRestoration() { return entries[index].mode ?? 'auto'; },
         set scrollRestoration(mode) { entries[index].mode = mode; },
         pushState(state, unused, url) {
-            entries = [...entries.slice(0, index + 1), { state, url: resolve(url), mode: entries[index].mode }];
+            entries = [...entries.slice(0, index + 1), { state, url: resolve(url), mode: entries[index].mode, tapped: false }];
             index++;
         },
         replaceState(state, unused, url) {
-            entries[index] = { state, url: resolve(url), mode: entries[index].mode };
+            entries[index] = { state, url: resolve(url), mode: entries[index].mode, tapped: entries[index].tapped };
         },
-        back: () => go(-1),
+        back,
         go,
     };
     const location = {
@@ -80,7 +99,13 @@ function open({ startUrl = home, installed = true, userAgent = chrome, stored = 
         }
     };
     let count = 0;
-    const tap = (isTrusted = true) => fire('click', { target: { closest: () => null, matches: () => false }, isTrusted });
+    // A tap marks the entry that is current when it starts, before the click's own listeners run.
+    const tap = (isTrusted = true) => {
+        if (isTrusted) {
+            entries[index].tapped = true;
+        }
+        fire('click', { target: { closest: () => null, matches: () => false }, isTrusted });
+    };
     return {
         page,
         values,
@@ -353,4 +378,67 @@ test('a click a script makes lays nothing', () => {
     const app = open({ startUrl: `${home}week`, installed: false });
     app.tap(false);
     assert.deepEqual(app.stack(), ['/week']);
+});
+
+// Firefox for Android skips on Back an entry that got no tap while it was shown. The guard is laid by the tap that
+// also opens a page, so Back from that page lands on the base under it; app.js steps forward to the guard before
+// Blazor hears the move (docs/features/back-and-quitting.md).
+test('in Firefox, Back from a page opened by the first tap gives the start screen without a message', async () => {
+    const app = open({ userAgent: firefox(162), skipsUntapped: true });
+    app.open('about');
+    assert.deepEqual(app.stack(), ['/ (base)', '/ (guard)', '/about']);
+    const heard = app.heard.length;
+    await app.back();
+    assert.equal(app.url, '/');
+    assert.equal(app.heard.length - heard, 1);
+    assert.equal(app.heard.at(-1).userState, null);
+    // The guard's scroll mode is 'auto', so the browser gives the start screen back at its scroll place.
+    assert.equal(app.mode, 'auto');
+    await app.back();
+    assert.equal(app.heard.at(-1).userState, 'quit-swipe');
+});
+
+test('in Firefox, a start on another page gets the start screen on Back without a message', async () => {
+    const app = open({ startUrl: `${home}about`, userAgent: firefox(162), skipsUntapped: true });
+    app.tap();
+    assert.deepEqual(app.stack(), ['/ (base)', '/ (guard)', '/about']);
+    await app.back();
+    assert.equal(app.url, '/');
+    assert.equal(app.heard.at(-1).userState, null);
+    await app.back();
+    assert.equal(app.heard.at(-1).userState, 'quit-swipe');
+});
+
+test('in Firefox 164, Back from a page gives the start screen, then asks and closes', async () => {
+    const app = open({ userAgent: firefox(164), skipsUntapped: true });
+    app.open('about');
+    await app.back();
+    assert.equal(app.url, '/');
+    assert.equal(app.heard.at(-1).userState, null);
+    await app.back();
+    assert.equal(app.heard.at(-1).userState, 'quit-ask');
+    await app.back();
+    assert.equal(app.closed, true);
+});
+
+test('in Firefox, a tap on the start screen before the link keeps Back on the guard', async () => {
+    const app = open({ userAgent: firefox(162), skipsUntapped: true });
+    app.tap();
+    app.open('about');
+    await app.back();
+    assert.equal(app.url, '/');
+    assert.equal(app.heard.at(-1).userState, null);
+    assert.equal(app.mode, 'auto');
+});
+
+test('a page a script opens from the base without a tap keeps the guard under it', async () => {
+    const app = open({ userAgent: firefox(164), skipsUntapped: true });
+    app.tap();
+    await app.back();
+    assert.equal(app.heard.at(-1).userState, 'quit-ask');
+    app.page.history.pushState({ _index: 1, userState: null }, '', '/app/about');
+    assert.deepEqual(app.stack(), ['/ (base)', '/ (guard)', '/about']);
+    await app.back();
+    assert.equal(app.url, '/');
+    assert.equal(app.heard.at(-1).userState, null);
 });
