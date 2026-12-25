@@ -46,12 +46,12 @@ A limit alone is no rule about ingredients (`FoodRules.HasAvoidRules` is false):
 
 `spiceMax` is in the rules that `GET /api/v1/me/food-rules`, `GET /api/v1/groups/{id}/food-rules` and `GET /api/v1/me/checked-food-rules` give. In a `PUT`, a missing or `null` field keeps the stored limit (an older app sends none), `"None"` clears it, and `Hot` or an unknown value gives 400 with nothing saved.
 
-The limit is shared by the same switch as the other rules ([Food rules](food-rules.md#what-the-member-sees)), is in memory only on the device, is cleared when the member leaves, and is in no log, span or metric.
+The limit is shared by the same switch as the other rules ([Food rules](food-rules.md#what-the-member-sees)), is in memory only on the device, and is cleared when the member leaves. The level is in no log, span or metric; what the shape of a query shows is in [Privacy](food-rules-details.md#privacy).
 
 ## Files
 
-- `src/RSipe.Lib/Food/SpiceWarning.cs`, `FoodRuleReport.cs`, `FoodRuleMerge.cs`, `FoodRules.cs`, `FoodRulesSave.cs`, `GroupFoodRulesSave.cs`, `FoodRulesRules.cs`, `GroupPersonRules.cs`, `GroupFoodRulePart.cs`, `src/RSipe.Lib/Recipes/RecipeSummary.cs`
+- `src/RSipe.Lib/Food/SpiceWarning.cs`, `FoodRuleReport.cs`, `FoodRuleMerge.cs`, `FoodRules.cs`, `FoodRulesSave.cs`, `GroupFoodRulesSave.cs`, `FoodRulesRules.cs`, `GroupPersonRules.cs`, `GroupFoodRulePart.cs`, `src/RSipe.Lib/Recipes/RecipeSummary.cs`, `SpiceSuggestion.cs`
 - `src/RSipe.App/Food/RuleLookup.cs`, `GroupRuleSource.cs`, `FoodRulesOrchestrator.cs`, `src/RSipe.App/Groups/GroupFoodRulesOrchestrator.cs`, `src/RSipe.App/Recipes/RecipeOrchestrator.List.cs`, `src/RSipe.App/Login/AccountOrchestrator.cs`
-- `src/RSipe.Client/Components/FoodRuleFields.razor`, `FoodRuleBlock.razor`, `GroupPeopleRules.razor`, `RecipeCardList.razor`, `AtHomeRecipeList.razor`, `RecipeFilterPanel.razor`, `src/RSipe.Client/Pages/FoodRulesPage.razor`, `GroupPage.razor`, `RecipePage.Variations.cs`, `CookingPage.Loading.cs`
+- `src/RSipe.Client/Components/FoodRuleFields.razor`, `FoodRuleBlock.razor`, `GroupPeopleRules.razor`, `RecipeCardList.razor`, `AtHomeRecipeList.razor`, `RecipeFilterPanel.razor`, `RecipeText.cs`, `src/RSipe.Client/Pages/FoodRulesPage.razor`, `GroupPage.razor`, `RecipePage.Variations.cs`, `CookingPage.Loading.cs`
 - `src/RSipe.DAL/Entities/User.cs`, `Group.cs`, `src/RSipe.DAL/Migrations/20261225042030_AddSpiceLimit.cs`
 - `tests/RSipe.App.Tests/SpiceLimitApiTests.cs`, `SpiceLimitMarkupTests.cs`, `SpiceLimitMigrationTests.cs`, `tests/RSipe.Lib.Tests/Food/SpiceWarningTests.cs`
