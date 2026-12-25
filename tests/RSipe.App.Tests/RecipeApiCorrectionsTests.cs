@@ -46,7 +46,7 @@ public sealed class RecipeApiCorrectionsTests
         var logs = new LogCapture();
         var handler = new CorrectedHandler("{not json");
 
-        var result = await Api(handler, NewLogger(logs)).ListAsync(RecipeQuery.Empty);
+        var result = await Api(handler, LoggerFactory.Create(builder => builder.AddProvider(logs)).CreateLogger<RecipeApi>()).ListAsync(RecipeQuery.Empty);
 
         Assert.Equal(ApiOutcome.Ok, result.Outcome);
         Assert.Empty(result.Value!.Corrections);
@@ -54,9 +54,6 @@ public sealed class RecipeApiCorrectionsTests
         Assert.StartsWith("Warning", warning, StringComparison.Ordinal);
         Assert.DoesNotContain("not json", warning, StringComparison.Ordinal);
     }
-
-    private static ILogger<RecipeApi> NewLogger(LogCapture logs) =>
-        LoggerFactory.Create(builder => builder.AddProvider(logs)).CreateLogger<RecipeApi>();
 
     // A server that answers every call with an empty list, with the header when given.
     private sealed class CorrectedHandler(string? corrected) : HttpMessageHandler
