@@ -21,7 +21,7 @@ public sealed partial class RecipeOrchestrator
     /// (own, pinned, added and the published ones of members who share a group with the caller) or the published ones of
     /// members in none of the caller's groups. Newest first: by publish time, and by creation time for
     /// a draft. With a search text, the recipes whose name holds every word come first. The answer also holds the words
-    /// the typo rule corrected, as the reader sees them.
+    /// the typo rule corrected (<see cref="SearchCorrection"/>: the typed word normalized, its nearest words as the reader sees them).
     /// </summary>
     /// <remarks>
     /// A word matches as part of a word of the recipe's name, or of a name or plural of one of its
@@ -39,7 +39,7 @@ public sealed partial class RecipeOrchestrator
     /// is the last day someone eating has the recipe cooked, one day for all the people eating together, over the rows
     /// inside the 12 months of <see cref="ViewRetention"/>. The typo rule (<see cref="SearchWordCorrection"/>) corrects
     /// a search word of 4 letters or more that no visible name and no visible catalogue name holds to the nearest known words;
-    /// the match takes any of them, and the answer names each correction as the reader sees it.
+    /// the match takes any of them, and the answer names each correction.
     /// </remarks>
     public async Task<RecipeListAnswer?> ListAsync(int me, RecipeQuery query, EatingPick? pick, CancellationToken cancellationToken)
     {
@@ -304,7 +304,7 @@ public sealed partial class RecipeOrchestrator
             .Select(row => row.Id)
             .ToList()).ToArray();
 
-    // One corrected word: the normalized word and its nearest known words for the match, and the correction as the reader sees it.
+    // One corrected word: the normalized word and its nearest known words for the match, and the correction for the answer.
     private sealed record WordFix(string Word, IReadOnlyList<string> Nearest, SearchCorrection Read);
 
     /// <summary>The corrections of the typo rule for the search words, each with the forms the reader sees.</summary>
