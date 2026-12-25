@@ -14,7 +14,7 @@ namespace RSipe.Lib.Food;
 /// <param name="AvoidIngredients">Catalogue ingredients to avoid.</param>
 /// <param name="DislikeIngredients">Catalogue ingredients the member does not like: a quiet note, never a warning.</param>
 /// <param name="ShareWithGroups">Whether the member's rules count in the checks of the people in their groups. Only a member's own rules say it; it stays on for a group's extra rules.</param>
-/// <param name="RememberWhatIAte">Whether "Cooked" keeps what the member ate (the recipe and the day, 12 months, for the week plan's tick and to suggest). Off deletes what was kept, and nobody can mark the member. Only a member's own rules say it.</param>
+/// <param name="RememberWhatIAte">Whether "Cooked" keeps what the member ate (the recipe and the day, 12 months, for the week plan's tick, to suggest and for Statistics). Off deletes what was kept, and nobody can mark the member. Only a member's own rules say it.</param>
 public sealed record FoodRules(
     DietLevel? Diet,
     Allergens AvoidAllergens,

@@ -8,7 +8,7 @@ namespace RSipe.App.Tests;
 /// <summary>
 /// The cooked migration only adds one table and one user column with a default, so the release before it runs on the
 /// new schema (docs/migrations.md, rule 1), and a database with data keeps all of it. Existing members get the
-/// "Remember what I ate" switch on.
+/// "Remember what I ate" switch on. The migration of the saved amount only adds a column with a default.
 /// </summary>
 public sealed class CookedMigrationTests : IAsyncLifetime
 {
@@ -19,6 +19,39 @@ public sealed class CookedMigrationTests : IAsyncLifetime
     public ValueTask InitializeAsync() => ValueTask.CompletedTask;
 
     public async ValueTask DisposeAsync() => await _factory.DisposeAsync();
+
+    [Fact]
+    public async Task SavedCentsMigration_AddsOneColumn_AndTheReleaseBeforeStillSaves()
+    {
+        await _factory.WithDatabaseAsync(async database =>
+        {
+            var migrations = database.Database.GetMigrations().ToList();
+            var target = migrations.Single(name => name.EndsWith("_AddCookedMealSavedCents", StringComparison.Ordinal));
+            var migrator = database.GetService<IMigrator>();
+            await migrator.MigrateAsync(migrations[migrations.IndexOf(target) - 1], Token);
+            var before = await MigrationSchema.SchemaAsync(database);
+            await database.Database.ExecuteSqlRawAsync("INSERT INTO Users (Id, DisplayName, Role, MailLanguage) VALUES (7, 'Mia', 0, 0)", Token);
+            await database.Database.ExecuteSqlRawAsync(
+                "INSERT INTO Recipes (Id, AuthorId, Name, NameNormalized, Types, YieldAmount, YieldUnit, StepLayout, SourceKind, CreatedAt, UpdatedAt, Version) " +
+                "VALUES (3, 7, 'Soup', 'soup', 1, 4, 0, 0, 0, '2026-12-01', '2026-12-01', 1)", Token);
+            await database.Database.ExecuteSqlRawAsync("INSERT INTO CookedMeals (RecipeId, UserId, Day) VALUES (3, 7, '2026-12-02')", Token);
+
+            await migrator.MigrateAsync(target, Token);
+            var after = await MigrationSchema.SchemaAsync(database);
+
+            Assert.Equal(before.Keys.Order(StringComparer.Ordinal), after.Keys.Order(StringComparer.Ordinal));
+            foreach (var (table, columns) in before.Where(pair => pair.Key is not ("__EFMigrationsHistory" or "CookedMeals")))
+            {
+                Assert.Equal(columns, after[table]);
+            }
+            Assert.Contains("SavedCents:INTEGER:1:0:0", after["CookedMeals"], StringComparison.Ordinal);
+
+            // The release before inserts without the column.
+            await database.Database.ExecuteSqlRawAsync("INSERT INTO CookedMeals (RecipeId, UserId, Day) VALUES (3, 7, '2026-12-03')", Token);
+            Assert.Equal([0, 0], await database.Database.SqlQueryRaw<int>("SELECT SavedCents AS \"Value\" FROM CookedMeals").ToListAsync(Token));
+            return 0;
+        });
+    }
 
     [Fact]
     public async Task Migration_AddsTheCookedMealsTableAndTheSwitch_AndKeepsTheDataOfAFilledDatabase()

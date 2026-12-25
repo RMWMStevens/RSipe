@@ -1,0 +1,31 @@
+@using System.Globalization
+
+@* A column per period of the Statistics page, oldest first: the number, a bar and the period. The number and the
+   period say it all; the bar is only for the eye. It is SVG, because the app's security policy refuses inline
+   styles. Where the columns don't fit, css/statistics.css makes a line per period of it, without bars. *@
+
+<div class="stat-chart">
+    <ul class="stat-columns">
+        @foreach (var item in Items)
+        {
+            var height = Top == 0 ? 0 : 100.0 * item.Amount / Top;
+            <li>
+                <b>@item.Value</b>
+                <svg aria-hidden="true"><rect y="@Percent(100 - height)" width="100%" height="@Percent(height)" rx="3" /></svg>
+                <span>@item.Period @if (item.Month is not null)
+                {<br />@item.Month}</span>
+            </li>
+        }
+    </ul>
+</div>
+
+@code {
+    /// <summary>The columns, oldest first: the number shown, the number the bar's height follows and the period,
+    /// with the month on a second line for a week.</summary>
+    [Parameter, EditorRequired]
+    public IReadOnlyList<(string Value, int Amount, string Period, string? Month)> Items { get; set; } = [];
+
+    private int Top => Items.Count == 0 ? 0 : Items.Max(item => item.Amount);
+
+    private static string Percent(double value) => value.ToString("0.##", CultureInfo.InvariantCulture) + "%";
+}

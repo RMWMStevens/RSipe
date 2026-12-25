@@ -13,6 +13,7 @@ using RSipe.Lib.Products;
 using RSipe.Lib.Push;
 using RSipe.Lib.Recipes;
 using RSipe.Lib.Sharing;
+using RSipe.Lib.Statistics;
 using RSipe.Lib.Swaps;
 using RSipe.Lib.Translation;
 using RSipe.Lib.Week;
@@ -120,5 +121,6 @@ namespace RSipe.Lib;
 [JsonSerializable(typeof(StorePick))]
 [JsonSerializable(typeof(RecipeOffersResponse))]
 [JsonSerializable(typeof(WeekOfferLineResponse))]
+[JsonSerializable(typeof(CookingStatistics))]
 [JsonSerializable(typeof(OffersListRequest))]
 public sealed partial class RSipeJsonContext : JsonSerializerContext;

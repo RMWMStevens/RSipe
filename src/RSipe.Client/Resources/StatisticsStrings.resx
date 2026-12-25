@@ -1,0 +1,90 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype">
+    <value>text/microsoft-resx</value>
+  </resheader>
+  <resheader name="version">
+    <value>2.0</value>
+  </resheader>
+  <resheader name="reader">
+    <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <resheader name="writer">
+    <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <data name="Statistics" xml:space="preserve">
+    <value>Statistics</value>
+  </data>
+  <data name="LoadingStatistics" xml:space="preserve">
+    <value>Loading the statistics…</value>
+  </data>
+  <data name="LoadFailed" xml:space="preserve">
+    <value>The statistics could not be loaded.</value>
+  </data>
+  <data name="Everyone" xml:space="preserve">
+    <value>Everyone in {0}, {1} people</value>
+  </data>
+  <data name="OnlyYou" xml:space="preserve">
+    <value>Only you</value>
+  </data>
+  <data name="Saved" xml:space="preserve">
+    <value>Saved with offers</value>
+  </data>
+  <data name="About" xml:space="preserve">
+    <value>About {0}</value>
+  </data>
+  <data name="ThisMonth" xml:space="preserve">
+    <value>this month</value>
+  </data>
+  <data name="PerMonth" xml:space="preserve">
+    <value>Euros per month</value>
+  </data>
+  <data name="LessThanOne" xml:space="preserve">
+    <value>Less than {0}</value>
+  </data>
+  <data name="Estimate" xml:space="preserve">
+    <value>An estimate: RSipe does not know what you bought. It counts the offers in your supermarkets for each recipe marked as cooked.</value>
+  </data>
+  <data name="PickFirst" xml:space="preserve">
+    <value>Pick your supermarkets first. From then on, the recipes you cook count here.</value>
+  </data>
+  <data name="PickStores" xml:space="preserve">
+    <value>Pick stores</value>
+  </data>
+  <data name="Meals" xml:space="preserve">
+    <value>Meals cooked</value>
+  </data>
+  <data name="Period" xml:space="preserve">
+    <value>Period</value>
+  </data>
+  <data name="Week" xml:space="preserve">
+    <value>Week</value>
+  </data>
+  <data name="Month" xml:space="preserve">
+    <value>Month</value>
+  </data>
+  <data name="MostCooked" xml:space="preserve">
+    <value>Most cooked</value>
+  </data>
+  <data name="BestRated" xml:space="preserve">
+    <value>Your best rated</value>
+  </data>
+  <data name="TimesSpokenOne" xml:space="preserve">
+    <value>cooked once</value>
+  </data>
+  <data name="TimesSpokenMany" xml:space="preserve">
+    <value>cooked {0} times</value>
+  </data>
+  <data name="StarsSpoken" xml:space="preserve">
+    <value>your stars: {0}</value>
+  </data>
+  <data name="NoMeals" xml:space="preserve">
+    <value>No meals yet. Tap "Cooked" on a recipe after you made it, and it counts here.</value>
+  </data>
+  <data name="RememberOff" xml:space="preserve">
+    <value>"Remember what I ate" is off, so RSipe keeps no meals of you.</value>
+  </data>
+  <data name="FoodRules" xml:space="preserve">
+    <value>Food rules</value>
+  </data>
+</root>
