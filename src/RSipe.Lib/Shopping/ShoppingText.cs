@@ -18,13 +18,16 @@ namespace RSipe.Lib.Shopping;
 /// A record has 2 fields for a pick that reads "as the recipe opens" with the swaps on (every record before variations were
 /// kept): the recipe id and the servings. Any other pick has 5: the recipe id, the servings, the variation number (empty for
 /// "as the recipe opens"), the variation's name (empty unless it is an author's variation) and <c>1</c> when the swaps are off,
-/// else <c>0</c>. An older release skips a record with 5 fields, as it does for half a batch. Nothing about the member's food
-/// rules or swaps is kept (<see cref="ShoppingPick"/>).
+/// else <c>0</c>. A pick with a shopping day (<see cref="ShoppingPick.ShoppingDay"/>) has a 6th field: the day as
+/// <c>yyyy-MM-dd</c>. An older release skips a record with more fields than it knows, as it does for half a batch. Nothing about
+/// the member's food rules or swaps is kept (<see cref="ShoppingPick"/>).
 /// </para>
 /// </remarks>
 public static class ShoppingText
 {
     private const string Version = "v1";
+
+    private const string DayFormat = "yyyy-MM-dd";
 
     public static string Encode(ShoppingList list)
     {
@@ -36,11 +39,15 @@ public static class ShoppingText
             text.Append(RecordSeparator)
                 .Append(Number(pick.RecipeId)).Append(FieldSeparator)
                 .Append(ServingRules.ToStoredText(pick.Servings));
-            if (pick.Variation is not null || pick.SwapsOff)
+            if (pick.Variation is not null || pick.SwapsOff || pick.ShoppingDay is not null)
             {
                 text.Append(FieldSeparator).Append(pick.Variation is { } variation ? Number(variation) : "")
                     .Append(FieldSeparator).Append(Clean(pick.VariationName))
                     .Append(FieldSeparator).Append(pick.SwapsOff ? '1' : '0');
+                if (pick.ShoppingDay is { } day)
+                {
+                    text.Append(FieldSeparator).Append(day.ToString(DayFormat, CultureInfo.InvariantCulture));
+                }
             }
         }
 
@@ -71,7 +78,7 @@ public static class ShoppingText
     {
         pick = null;
         var fields = record.Split(FieldSeparator);
-        if (fields.Length is not (2 or 5) || !TryRecipeId(fields[0], out var recipeId) || !ServingRules.TryParseStored(fields[1], out var servings))
+        if (fields.Length is not (2 or 5 or 6) || !TryRecipeId(fields[0], out var recipeId) || !ServingRules.TryParseStored(fields[1], out var servings))
             return false;
 
         if (fields.Length == 2)
@@ -92,9 +99,18 @@ public static class ShoppingText
         if (fields[4] is not ("0" or "1"))
             return false;
 
+        DateOnly? day = null;
+        if (fields.Length == 6)
+        {
+            if (!DateOnly.TryParseExact(fields[5], DayFormat, CultureInfo.InvariantCulture, DateTimeStyles.None, out var parsed))
+                return false;
+
+            day = parsed;
+        }
+
         // Only an author's variation has a name to find it by.
         var name = variation > 0 && fields[3].Length > 0 ? fields[3] : null;
-        pick = new ShoppingPick(recipeId, servings, variation, name, fields[4] == "1");
+        pick = new ShoppingPick(recipeId, servings, variation, name, fields[4] == "1", day);
         return true;
     }
 

@@ -16,4 +16,8 @@ namespace RSipe.Lib.Shopping;
 /// <see langword="null"/> for any other pick. No food rule, swap or swapped line is ever kept, only these three fields.
 /// </param>
 /// <param name="SwapsOff">True when the cook added the recipe with the swaps off: the list sums it without swaps until it is added again.</param>
-public sealed record ShoppingPick(int RecipeId, decimal Servings, int? Variation = null, string? VariationName = null, bool SwapsOff = false);
+/// <param name="ShoppingDay">
+/// The day the recipe is shopped for, from the week plan's shopping days (<see cref="Week.WeekShopping"/>), or
+/// <see langword="null"/> for "today": an offer that ends before it is not named.
+/// </param>
+public sealed record ShoppingPick(int RecipeId, decimal Servings, int? Variation = null, string? VariationName = null, bool SwapsOff = false, DateOnly? ShoppingDay = null);

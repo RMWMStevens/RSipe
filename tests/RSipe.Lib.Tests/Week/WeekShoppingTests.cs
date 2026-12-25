@@ -10,13 +10,18 @@ public sealed class WeekShoppingTests
 
     private static (int Added, int Changed, int Same) Counts(WeekShoppingResult result) => (result.Added, result.Changed, result.Same);
 
+    private static WeekShoppingResult Add(
+        ShoppingList list, IEnumerable<WeekMeal> meals, Dictionary<int, WeekRecipe> recipes,
+        ShoppingDays days = ShoppingDays.None, DateOnly? today = null, DateOnly? from = null, DateOnly? to = null) =>
+        WeekShopping.AddTo(list.Set, meals, recipes, from ?? Monday, to ?? Sunday, days, today ?? Monday);
+
     [Fact]
     public void AddTo_PutsEachRecipeCookedInTheDaysOnTheListAtItsServings()
     {
         var list = new ShoppingList();
         var recipes = RecipeSet(Recipe(1, "Chili"), Recipe(2, "Soup"));
 
-        var result = WeekShopping.AddTo(list.Set, [Meal(1, 2, Monday.AddDays(2), servings: 6), Meal(2, 1, Monday, servings: 4)], recipes, Monday, Sunday);
+        var result = Add(list, [Meal(1, 2, Monday.AddDays(2), servings: 6), Meal(2, 1, Monday, servings: 4)], recipes);
 
         Assert.Equal((2, 0, 0), Counts(result));
         Assert.Equal([new ShoppingPick(1, 4), new ShoppingPick(2, 6)], list.Picks);
@@ -28,7 +33,7 @@ public sealed class WeekShoppingTests
         var list = new ShoppingList();
         var recipes = RecipeSet(Recipe(1, "Chili"));
 
-        WeekShopping.AddTo(list.Set, [Meal(1, 1, Monday, servings: 4), Meal(2, 1, Monday.AddDays(4), servings: 8)], recipes, Monday, Sunday);
+        Add(list, [Meal(1, 1, Monday, servings: 4), Meal(2, 1, Monday.AddDays(4), servings: 8)], recipes);
 
         Assert.Equal([new ShoppingPick(1, 12)], list.Picks);
     }
@@ -40,8 +45,8 @@ public sealed class WeekShoppingTests
         var recipes = RecipeSet(Recipe(1, "Chili"));
         WeekMeal[] meals = [Meal(1, 1, Monday, servings: 6)];
 
-        var first = WeekShopping.AddTo(list.Set, meals, recipes, Monday, Sunday);
-        var second = WeekShopping.AddTo(list.Set, meals, recipes, Monday, Sunday);
+        var first = Add(list, meals, recipes);
+        var second = Add(list, meals, recipes);
 
         Assert.Equal((0, 1, 0), Counts(first));
         Assert.Equal((0, 0, 1), Counts(second));
@@ -55,7 +60,7 @@ public sealed class WeekShoppingTests
         var recipes = RecipeSet(Recipe(1, "Chili"), Recipe(2, "Soup", available: false), Recipe(3, "Pie"));
         WeekMeal[] meals = [Meal(1, 1, Monday.AddDays(-1)), Meal(2, 2, Monday), Meal(3, 3, Sunday.AddDays(1)), Meal(4, 3, Sunday)];
 
-        WeekShopping.AddTo(list.Set, meals, recipes, Monday, Sunday);
+        Add(list, meals, recipes);
 
         Assert.Equal([3], list.Picks.Select(pick => pick.RecipeId));
     }
@@ -66,7 +71,7 @@ public sealed class WeekShoppingTests
         var list = new ShoppingList(Enumerable.Range(100, ShoppingList.Max).Select(id => new ShoppingPick(id, 2)), []);
         var recipes = RecipeSet(Recipe(1, "Chili"), Recipe(2, "Soup"));
 
-        var result = WeekShopping.AddTo(list.Set, [Meal(1, 1, Monday), Meal(2, 2, Monday.AddDays(1))], recipes, Monday, Sunday);
+        var result = Add(list, [Meal(1, 1, Monday), Meal(2, 2, Monday.AddDays(1))], recipes);
 
         Assert.Equal(["Chili", "Soup"], result.NotAdded);
         Assert.Equal(ShoppingList.Max, list.Picks.Count);
@@ -78,8 +83,66 @@ public sealed class WeekShoppingTests
         var list = new ShoppingList();
         var recipes = RecipeSet(Recipe(1, "Feast"));
 
-        WeekShopping.AddTo(list.Set, [Meal(1, 1, Monday, servings: 800), Meal(2, 1, Monday.AddDays(1), servings: 800)], recipes, Monday, Sunday);
+        Add(list, [Meal(1, 1, Monday, servings: 800), Meal(2, 1, Monday.AddDays(1), servings: 800)], recipes);
 
         Assert.Equal(1000, Assert.Single(list.Picks).Servings);
+    }
+
+    // Shopping on Mondays and Fridays: each cooking day takes the last of them on or before it.
+    [Theory]
+    [InlineData(0, 0)]
+    [InlineData(3, 0)]
+    [InlineData(4, 4)]
+    [InlineData(6, 4)]
+    public void AddTo_WithShoppingDays_KeepsTheLastOneOnOrBeforeTheCookingDay(int cooked, int shopped)
+    {
+        var list = new ShoppingList();
+
+        Add(list, [Meal(1, 1, Monday.AddDays(cooked))], RecipeSet(Recipe(1, "Chili")), ShoppingDays.Monday | ShoppingDays.Friday);
+
+        Assert.Equal(Monday.AddDays(shopped), Assert.Single(list.Picks).ShoppingDay);
+    }
+
+    [Fact]
+    public void AddTo_ARecipeCookedTwice_KeepsTheEarliestDay()
+    {
+        var list = new ShoppingList();
+
+        Add(list, [Meal(2, 1, Monday.AddDays(5)), Meal(1, 1, Monday.AddDays(1))], RecipeSet(Recipe(1, "Chili")),
+            ShoppingDays.Monday | ShoppingDays.Friday);
+
+        Assert.Equal(Monday, Assert.Single(list.Picks).ShoppingDay);
+    }
+
+    [Fact]
+    public void AddTo_ADayBeforeToday_IsNotKept_AndReplacesTheDayThePickHad()
+    {
+        var list = new ShoppingList([new ShoppingPick(1, 4, ShoppingDay: Monday.AddDays(4))], []);
+
+        Add(list, [Meal(1, 1, Monday.AddDays(2))], RecipeSet(Recipe(1, "Chili")), ShoppingDays.Monday, today: Monday.AddDays(2));
+
+        Assert.Null(Assert.Single(list.Picks).ShoppingDay);
+    }
+
+    [Fact]
+    public void AddTo_AllDaysShownAndAWeekFurtherOn_KeepEachRecipesOwnDay()
+    {
+        var list = new ShoppingList();
+        var next = Monday.AddDays(7);
+
+        Add(list, [Meal(1, 1, next), Meal(2, 2, next.AddDays(5))], RecipeSet(Recipe(1, "Chili"), Recipe(2, "Soup")),
+            ShoppingDays.Friday, from: next, to: next.AddDays(6));
+
+        Assert.Equal([Monday.AddDays(4), next.AddDays(4)], list.Picks.Select(pick => pick.ShoppingDay!.Value));
+    }
+
+    [Fact]
+    public void AddTo_WithoutShoppingDays_KeepsNoDay()
+    {
+        var list = new ShoppingList();
+
+        Add(list, [Meal(1, 1, Monday.AddDays(3))], RecipeSet(Recipe(1, "Chili")));
+
+        Assert.Null(Assert.Single(list.Picks).ShoppingDay);
     }
 }

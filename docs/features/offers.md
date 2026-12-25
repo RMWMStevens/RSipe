@@ -7,8 +7,8 @@ flowchart LR
     PP[PrijsProfeet] -->|today's offers, twice a day and at a start| Fetch[OffersFetchService]
     WC[Wikimedia Commons] -->|the store logos| Fetch
     Fetch -->|the matched offers| Snap[("offers.json, beside the database")]
-    Snap --> API["/api/v1/offers, /api/v1/recipes/{id}/offers, /api/v1/offers/week"]
-    API --> Page[the offers page, a recipe's offer block and the week plan's line]
+    Snap --> API["/api/v1/offers, /api/v1/recipes/{id}/offers, /api/v1/offers/week, /api/v1/offers/list"]
+    API --> Page[the offers page, a recipe's offer block, the week plan's line and the shopping list]
 ```
 
 ## The page
@@ -30,6 +30,29 @@ On the week page, on the week that holds today only, a line stands above the day
 - No shopping days set: "Shop by Sun 27 Dec: the offers for this plan change after that."
 
 The line has the credit link, no price and no product (R20). The credit link (`.offer-source` in `wwwroot/css/offers.css`) is muted text, 44 px high to tap, without an underline in any theme, as the design mockup has; it stays out of the text-link lists in `page-top-and-buttons.css`, which hold the accent links ([No text links](navigation.md#no-text-links)). Without an offer, a picked store, fresh data or an end date there is no line: all three texts name the day the offers end. The rule is `WeekOfferLine` in `src/RSipe.Lib/Offers/`; the words are `WeekLineBestDay`, `WeekLineTooLate` and `WeekLineNoDays` in `OffersStrings`.
+
+## The shopping list's store names
+
+A line of a main ingredient on offer at the member's stores ends in the store ("500 g chicken breast · Lidl"), with no date and no price. Opened, the line also shows the product, the price, "normally €…" and the deal. The credit link stands under "To buy" while a name shows, and "Share list" and "Copy list" keep the names, or group the text by store ([Shopping list](shopping-list.md)).
+
+```mermaid
+sequenceDiagram
+    participant Page as ShoppingPage
+    participant API as POST /api/v1/offers/list
+    participant Snap as OfferSnapshot
+    Page->>Page: sum the lines, show them
+    Page->>API: per line the ingredient, the total and the shopping day
+    API->>Snap: the offers of the member's stores
+    API-->>Page: per ingredient the chosen offer
+    Page->>Page: the names appear on the lines
+```
+
+- **Which store:** the offer that costs least for the line's total, over all the member's stores, with the same [prices and packs](#matching-and-prices-r7-r8-r9-r13) as elsewhere. "Main ingredient" counts on the total, so two recipes of 30 g make 60 g and get a name.
+- **The shopping day:** an offer that ends before the day does not count, so another store can be named, or none. A day before today, or no day, counts as today. An offer without a last day counts for today only.
+- **Where the day comes from:** "Add these days to the shopping list" keeps, per recipe, the last shopping day on or before its first cooking day, when that day is not past. A line of two recipes has the earlier day, and no day when one of them has none. "Add to shopping list" on a recipe keeps no day.
+- **The list never waits:** the page asks after it shows the lines, and again when the lines change. An answer to an older question is dropped. A call that fails (offline, the feature off) leaves the list without names and shows nothing.
+
+The request holds at most 2,000 lines, 6 amounts a line, no ingredient twice and no amount over 1,000,000; anything else is a 400. No log line holds a line of the list.
 
 ---
 
@@ -57,7 +80,7 @@ An offer shows only while its dates include today (Amsterdam) and its chain was 
 
 ### The API
 
-`GET /api/v1/offers`, `GET` and `PUT /api/v1/offers/stores`, `GET /api/v1/offers/logos/{key}`, `GET /api/v1/recipes/{id}/offers`, `GET /api/v1/offers/week`. Every route needs a signed-in member and answers 404 while the feature is off. No route says who the caller is, and no log line holds a product name or a price from the source.
+`GET /api/v1/offers`, `GET` and `PUT /api/v1/offers/stores`, `GET /api/v1/offers/logos/{key}`, `GET /api/v1/recipes/{id}/offers`, `GET /api/v1/offers/week`, `POST /api/v1/offers/list`. Every route needs a signed-in member and answers 404 while the feature is off. No route says who the caller is, and no log line holds a product name or a price from the source.
 
 ### The switch and the source's terms
 
@@ -65,12 +88,12 @@ An offer shows only while its dates include today (Amsterdam) and its chain was 
 
 ## Files
 
-- `src/RSipe.Lib/Offers/` (`IOfferSource`, `OfferModels`, `OfferPaths`, `OfferPricing`, `OfferMatcher`, `MainIngredient`, `OfferFreshness`, `StoreChains`, `OffersDtos`, `WeekOfferLine`), `src/RSipe.Lib/Globalization/AppCultures.cs`, `src/RSipe.Lib/RSipeJsonContext.cs`, `src/RSipe.Lib/Text/MainNavigation.cs`, `src/RSipe.Lib/Http/LimitedRead.cs`
+- `src/RSipe.Lib/Offers/` (`IOfferSource`, `OfferModels`, `OfferPaths`, `OfferPricing`, `OfferMatcher`, `MainIngredient`, `OfferFreshness`, `StoreChains`, `OffersDtos`, `OffersList`, `WeekOfferLine`), `src/RSipe.Lib/Shopping/ShoppingLineText.cs` (the text with stores), `src/RSipe.Lib/Globalization/AppCultures.cs`, `src/RSipe.Lib/RSipeJsonContext.cs`, `src/RSipe.Lib/Text/MainNavigation.cs`, `src/RSipe.Lib/Http/LimitedRead.cs`
 - `src/RSipe.Providers.PrijsProfeet/` (`PrijsProfeetSource`, `CommonsLogoSource`, `PrijsProfeetOptions`, `ServiceCollectionExtensions`)
-- `src/RSipe.App/Offers/` (`OffersEndpoints`, `OffersOrchestrator`, `OffersFetchService`, `OfferSnapshot`, `OfferSnapshotJsonContext`, `LogoFiles`, `OffersOptions`, `OffersSetup`), `src/RSipe.App/Hosting/AmsterdamTime.cs`, `src/RSipe.App/Program.cs`, `src/RSipe.App/Login/AccountOrchestrator.cs` (leaving clears the pick), `src/RSipe.App/appsettings.Development.json`, `src/RSipe.App/appsettings.Production.json`
+- `src/RSipe.App/Offers/` (`OffersEndpoints`, `OffersOrchestrator` and its `OffersOrchestrator.List.cs`, `OffersFetchService`, `OfferSnapshot`, `OfferSnapshotJsonContext`, `LogoFiles`, `OffersOptions`, `OffersSetup`), `src/RSipe.App/Hosting/AmsterdamTime.cs`, `src/RSipe.App/Program.cs`, `src/RSipe.App/Login/AccountOrchestrator.cs` (leaving clears the pick), `src/RSipe.App/appsettings.Development.json`, `src/RSipe.App/appsettings.Production.json`
 - `src/RSipe.DAL/Entities/User.cs` (`StoreChains`), `src/RSipe.DAL/Migrations/20261224051009_AddStoreChains.cs`
-- `src/RSipe.Client/Pages/OffersPage.razor`, `src/RSipe.Client/Pages/RecipeList.razor` (the button), `src/RSipe.Client/Pages/RecipePage.razor` and its `RecipePage.State.cs`, `RecipePage.Actions.cs`, `RecipePage.Delete.cs` (the block, Back), `src/RSipe.Client/Pages/FindPage.razor`, `CookingPage.razor`, `ContributedVariationPage.razor` (the `from` value), `src/RSipe.Client/Pages/WeekPage.razor` (the offer line)
+- `src/RSipe.Client/Pages/OffersPage.razor`, `src/RSipe.Client/Pages/RecipeList.razor` (the button), `src/RSipe.Client/Pages/RecipePage.razor` and its `RecipePage.State.cs`, `RecipePage.Actions.cs`, `RecipePage.Delete.cs` (the block, Back), `src/RSipe.Client/Pages/FindPage.razor`, `CookingPage.razor`, `ContributedVariationPage.razor` (the `from` value), `src/RSipe.Client/Pages/WeekPage.razor` (the offer line), `src/RSipe.Client/Pages/ShoppingPage.razor` and `ShoppingPage.Offers.cs` (the store names)
 - `src/RSipe.Client/Components/RecipeCardList.razor`, `RecipeTopRow.razor`, `RecipeAddMenu.razor`, `VariationPicker.razor`, `MakeItOffer.cs`, `RecipeText.cs`, `src/RSipe.Client/Layout/FocusAfterStart.razor`
-- `src/RSipe.Client/Services/OffersApi.cs`, `OffersState.cs`, `ToggleChoice.cs`, `ShoppingDaysChoice.cs`, `src/RSipe.Client/Program.cs`
+- `src/RSipe.Client/Services/OffersApi.cs`, `OffersState.cs`, `ToggleChoice.cs`, `ShoppingDaysChoice.cs`, `GroupByStoreChoice.cs`, `src/RSipe.Client/Program.cs`
 - `src/RSipe.Client/Resources/OffersStrings.resx`, `OffersStrings.nl.resx`, `src/RSipe.Client/wwwroot/css/offers.css`, `app.css`, `index.html`
-- `tests/RSipe.App.Tests/OffersApiTests.cs`, `OffersFetchServiceTests.cs`, `OffersFetchAtStartTests.cs`, `LogoFilesTests.cs`, `PrijsProfeetSourceTests.cs`, `OffersPageMarkupTests.cs`, `WeekPageMarkupTests.cs`, `StoreChainsMigrationTests.cs` and their fakes in `Support/`, `tests/RSipe.Lib.Tests/Offers/`, `Globalization/AppCulturesTests.cs`
+- `tests/RSipe.App.Tests/OffersApiTests.cs`, `OffersFetchServiceTests.cs`, `OffersFetchAtStartTests.cs`, `LogoFilesTests.cs`, `PrijsProfeetSourceTests.cs`, `OffersPageMarkupTests.cs`, `OffersListApiTests.cs`, `ShoppingOffersMarkupTests.cs`, `WeekPageMarkupTests.cs`, `StoreChainsMigrationTests.cs` and their fakes in `Support/`, `tests/RSipe.Lib.Tests/Offers/`, `Globalization/AppCulturesTests.cs`

@@ -40,6 +40,9 @@ public sealed class ShoppingStore(BrowserStorage storage)
     /// </summary>
     public ShoppingSet Set(int recipeId, decimal servings) => Saved(Load().Set(recipeId, servings));
 
+    /// <summary>The week plan's Add: as <see cref="Set(int, decimal)"/>, with the day the recipe is shopped for.</summary>
+    public ShoppingSet Set(int recipeId, decimal servings, DateOnly? shoppingDay) => Saved(Load().Set(recipeId, servings, shoppingDay));
+
     /// <summary>Puts a recipe on the list as <paramref name="pick"/> says, replacing the pick it had (<see cref="ShoppingList.Set(ShoppingPick)"/>).</summary>
     public ShoppingSet Set(ShoppingPick pick) => Saved(Load().Set(pick));
 

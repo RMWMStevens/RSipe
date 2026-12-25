@@ -66,6 +66,34 @@ public sealed class ShoppingLineTextTests
         Assert.Equal("3 bananas\n3 onions + 100 g\n500 g chicken breast", text);
     }
 
+    // The store of each line, by ingredient: the banana has none.
+    private static string? Store(ShoppingLine line) => line.Ingredient.Id == Onion.Id ? "Lidl" : line.Ingredient.Id == Chicken.Id ? "Jumbo" : null;
+
+    private static IReadOnlyList<ShoppingLine> StoreLines() => Sum([Recipe(1, "Pasta", 4, 4,
+        Line(Onion, 3, Unit.Piece), Line(Banana, 3, Unit.Piece),
+        Line(Chicken, 500, Unit.Gram, SupermarketSection.MeatFishVegetarian))]).Lines;
+
+    [Fact]
+    public void Export_NotGrouped_EndsALineWithItsStore()
+    {
+        var text = ShoppingLineText.Export(StoreLines(), "en", AmountIn(AppCultures.English()), Store);
+
+        Assert.Equal("3 bananas\n3 onions · Lidl\n500 g chicken breast · Jumbo", text);
+    }
+
+    // Jumbo comes before Lidl, as on the offers page, whatever the order of the lines.
+    [Theory]
+    [InlineData("en", "Any store", "Jumbo\n500 g chicken breast\nLidl\n3 onions\nAny store\n3 bananas")]
+    [InlineData("nl", "Elke winkel", "Jumbo\n500 g kipfilet\nLidl\n3 uien\nElke winkel\n3 bananen")]
+    public void ExportByStore_GroupsUnderTheStore_AndPutsTheOthersLast(string language, string anyStore, string expected)
+    {
+        var culture = language == "nl" ? AppCultures.Dutch() : AppCultures.English();
+
+        var text = ShoppingLineText.ExportByStore(StoreLines(), language, AmountIn(culture), Store, anyStore);
+
+        Assert.Equal(expected, text);
+    }
+
     [Fact]
     public void Export_AnEmptyList_IsEmptyText()
     {

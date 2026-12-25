@@ -1,6 +1,6 @@
 # Supermarket offers
 
-Source: the features "Supermarket offers in RSipe" and "Fetch offers at startup when none are saved" (the notes' decision lines), 2026-12-23 and 2026-12-24. Only Roel's decisions are here.
+Source: the features "Supermarket offers in RSipe", "Fetch offers at startup when none are saved" and "Store names for offers on the shopping list" (records 15 to 20), 2026-12-23 and 2026-12-24. Only Roel's decisions are here.
 
 ## 1. What does the page rank on?
 
@@ -22,6 +22,8 @@ Source: the features "Supermarket offers in RSipe" and "Fetch offers at startup 
 - A sort order on the start screen: "really distracting".
 
 **Why:** Roel: the start screen must stay clean. **Undo:** cheap, the app only.
+
+**Replaced by** [record 17](#17-what-does-a-tap-on-a-shopping-list-line-show-about-the-offer) (2026-12-24, in part): an opened shopping list line shows details too.
 
 ## 3. What is it called?
 
@@ -147,3 +149,68 @@ Source: the features "Supermarket offers in RSipe" and "Fetch offers at startup 
 - Local runs too: offers on the PC within minutes, but each new worktree asks for everything (about 95 requests) and two runs at once go over the source's 30 a minute.
 
 **Why:** the wish is about a deploy. **Undo:** cheap, one setting.
+
+## 15. Does the shopping list name a store for an offer?
+
+**Decision:** yes: the marked store with the cheapest offer, after a dot at the end of the line, "500 g chicken breast · Lidl" (Roel, 2026-12-24, from a note line).
+
+**Alternatives**
+- **The store's name on the line (chosen):** short, no date or price.
+- With "until Sun 27 Dec": the line gets long.
+- "Lidl, not Jumbo": Roel finds the "not" unnecessary.
+- No names, as the offers design had it: nothing to see while shopping.
+
+**Why:** Roel and his partner go to more than one store anyway. **Undo:** cheap.
+
+## 16. What happens when the offer ends before you shop?
+
+**Decision:** the name drops off by itself when the shopping day is after the offer's last day (Roel, 2026-12-24, from a note line).
+
+**Alternatives**
+- **The name drops off (chosen):** nothing to read, but each recipe on the list keeps a shopping day on the device.
+- Show the last day on the line: the cook works it out.
+
+**Why:** Roel does not need the date. **Undo:** cheap; the kept days stay on devices.
+
+## 17. What does a tap on a shopping list line show about the offer?
+
+**Decision:** the product, the price and the deal (Roel, 2026-12-24, from the autopilot question).
+
+**Alternatives**
+- **Product, price and deal (chosen, recommended):** which product to take, whether it needs a card, whether the match is right.
+- The product without the price: no price on the list.
+- Nothing, as before: a wrong match cannot be seen.
+
+**Why:** it shows what to pick up. **Undo:** cheap.
+
+**Replaces** [record 2](#2-where-do-the-offers-show), in part.
+
+## 18. Which shopping list lines get a name?
+
+**Decision:** main ingredients only, as on the offers page, counted on the line's total (Roel, 2026-12-24, from the autopilot question).
+
+**Alternatives**
+- **Main ingredients, on the total (chosen, recommended):** as record 11.
+- Every line with an offer: often for a few cents, and more wrong matches.
+
+**Why:** a name should be worth a second store. **Undo:** cheap.
+
+## 19. Does the week plan's "offers end before you shop" line stay?
+
+**Decision:** yes (Roel, 2026-12-24, from the autopilot question).
+
+**Alternatives**
+- **Keep it (chosen, recommended):** says that shopping earlier gets the offers, and why the list then has no names.
+- Remove it: one line less on the week page.
+
+**Why:** the list alone does not say why a name is gone. **Undo:** cheap.
+
+## 20. Does the shared shopping text name PrijsProfeet?
+
+**Decision:** no link and no credit in the copied or shared text (Roel, 2026-12-24, from a note line).
+
+**Alternatives**
+- **No credit in the text (chosen):** the text is for the user, who saw the credit in the app.
+- The credit link under the list: PrijsProfeet's terms ask for it where their data shows. Roel was told.
+
+**Why:** the text is for the user only. **Undo:** cheap, one line of text.

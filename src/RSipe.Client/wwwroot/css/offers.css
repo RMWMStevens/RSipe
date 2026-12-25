@@ -1,6 +1,19 @@
 /* The offers page, the offer blocks and the week plan's offer line (docs/features/offers.md). Sizes follow css/app.css:
    the text sizes, the corner sizes and quarter-rem gaps, as SizeCssTests checks. */
 
+/* The shopping list: the store switch above Share and Copy, and a line's offer under its recipes. */
+.shopping-by-store {
+    margin-top: 1rem;
+}
+
+.shopping-by-store + .shopping-export {
+    margin-top: 0.75rem;
+}
+
+.shopping-line .offer-products {
+    margin-bottom: 0.75rem;
+}
+
 /* The price line under a recipe card on the offers page. */
 .offer-line {
     display: flex;

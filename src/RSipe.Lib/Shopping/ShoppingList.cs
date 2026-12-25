@@ -87,6 +87,19 @@ public sealed class ShoppingList
     }
 
     /// <summary>
+    /// As <see cref="Set(int, decimal)"/>, with the day the recipe is shopped for (the week plan's Add). The day replaces
+    /// the one the pick had.
+    /// </summary>
+    public ShoppingSet Set(int recipeId, decimal servings, DateOnly? shoppingDay)
+    {
+        if (!ServingRules.IsStorable(servings))
+            throw new ArgumentOutOfRangeException(nameof(servings), servings, "Not a valid number of servings.");
+
+        var existing = _picks.Find(other => other.RecipeId == recipeId) ?? new ShoppingPick(recipeId, servings);
+        return Set(existing with { Servings = servings, ShoppingDay = shoppingDay });
+    }
+
+    /// <summary>
     /// Gives the pick of <paramref name="recipeId"/> the id <paramref name="newId"/>, in its place. When that id is on the
     /// list already, its pick stays and this one goes, so no recipe is on the list twice. False when it is not on the list.
     /// </summary>

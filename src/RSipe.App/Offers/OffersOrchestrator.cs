@@ -19,7 +19,7 @@ namespace RSipe.App.Offers;
 /// euros off are the packs times the difference between the normal price and the offer price. An offer counts only
 /// while its dates include today (Amsterdam) and its chain was fetched less than 24 hours ago.
 /// </summary>
-public sealed class OffersOrchestrator(
+public sealed partial class OffersOrchestrator(
     RSipeDbContext database,
     OfferSnapshot snapshot,
     LogoFiles logos,

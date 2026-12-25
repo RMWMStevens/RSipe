@@ -87,6 +87,12 @@
   <data name="WeekLineNoDays" xml:space="preserve">
     <value>Shop by {0}: the offers for this plan change after that.</value>
   </data>
+  <data name="GroupByStore" xml:space="preserve">
+    <value>Group by store</value>
+  </data>
+  <data name="AnyStore" xml:space="preserve">
+    <value>Any store</value>
+  </data>
   <data name="LogoNote" xml:space="preserve">
     <value>The logos belong to the stores. RSipe has no ties with them.</value>
   </data>

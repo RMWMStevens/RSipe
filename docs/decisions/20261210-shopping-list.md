@@ -1,6 +1,6 @@
 # Shopping list
 
-Source: the features "Shopping list summed across recipes", "Small whole-app fixes", "Pack sizes", "Recipe page: Make it button and plus menu" (record 9) and "Shopping list follows swaps" (records 10 to 13), 2026-12-10 to 2026-12-18. Only Roel's decisions are here.
+Source: the features "Shopping list summed across recipes", "Small whole-app fixes", "Pack sizes", "Recipe page: Make it button and plus menu" (record 9), "Shopping list follows swaps" (records 10 to 13) and "Store names for offers on the shopping list" (records 14 to 16), 2026-12-10 to 2026-12-24. Only Roel's decisions are here.
 
 ## 1. Does the shopping list sort by supermarket section?
 
@@ -146,3 +146,34 @@ Source: the features "Shopping list summed across recipes", "Small whole-app fix
 - Follow the session: nothing stored, so the swaps come back after a restart.
 
 **Why:** the list stays what the cook added. **Undo:** cheap.
+
+## 14. Do Share and Copy carry the store name?
+
+**Decision:** yes, and you choose: grouped by store, or not grouped with the dot after each line (Roel, 2026-12-24, from a note line).
+
+**Alternatives**
+- **In the text, grouped or with the dot (chosen):** the names go along to the store.
+- Names in the app only: the shared list stays as it was.
+
+**Why:** Roel's wish. **Undo:** cheap.
+
+## 15. Where do you choose between grouped and not grouped?
+
+**Decision:** a switch "Group by store" above Share and Copy, off at first, remembered on the device (Roel, 2026-12-24, from the autopilot question).
+
+**Alternatives**
+- **A switch above the buttons (chosen, recommended):** one tap once.
+- A question at each tap: one or two taps more each time.
+
+**Why:** the choice is rarely changed. **Undo:** cheap.
+
+## 16. How does the text grouped by store look?
+
+**Decision:** a line with the store, then its products in section order; those without an offer last, under "Any store" (Roel, 2026-12-24, from the autopilot question).
+
+**Alternatives**
+- **A line per store (chosen, recommended):** few headings.
+- Section headings too: a short list gets more headings than products.
+- No headings, only the order: the stores stand out less.
+
+**Why:** Keep makes a tick box of every line, so few headings. **Undo:** cheap.
