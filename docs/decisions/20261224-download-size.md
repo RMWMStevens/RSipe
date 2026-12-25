@@ -42,3 +42,16 @@ Source: the features "Small size cuts" and "Fetch client and SIMD". Date: 2026-1
 **Why:** room for new features without a slower start. **Undo:** SIMD is one setting; the client can go back in one PR, no data involved.
 
 **Replaces** [record 2](#2-how-far-does-the-download-budget-come-down), in part.
+
+**Replaced by** [record 4](#4-what-happens-when-a-build-is-over-the-download-budget) (2026-12-24), in part: the number is 3015 KiB.
+
+## 4. What happens when a build is over the download budget?
+
+**Decision:** raise the budget by what the build needs, with a record and without asking or waiting, until the queued size cuts are in (Roel, 2026-12-24, from a note line).
+
+**Alternatives**
+- No other options were weighed: Roel's wish.
+
+**Why:** a feature doesn't wait for the size cuts. First used on 2026-12-25, 3010 to 3015 KiB, for the recipes and week plan of [At home](20261223-at-home.md): CI measured 3014.0 KiB. **Undo:** one number, its test and the docs.
+
+**Replaces** [record 3](#3-do-our-own-fetch-client-and-simd-off-go-in-too), in part.

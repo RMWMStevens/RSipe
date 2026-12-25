@@ -7,6 +7,7 @@
 @inject AccountStore Account
 @inject GroupApi Groups
 @inject WeekApi Week
+@inject DayEntryApi DayEntries
 @inject AtHomeApi AtHome
 @inject CookedApi Cooked
 @inject OffersApi Offers
@@ -25,8 +26,8 @@
 
 @* The week plan: 7 day cards of the plan of a group or "Only me", a "For tomorrow" list of what to move from the freezer to the
    fridge, and "Add to shopping list" per trip or for the days shown. The button with the plan's name opens the plan and its
-   shopping days; "+" on a day plans a recipe on it. A line above the days says when to shop for the plan's offers
-   (docs/features/offers.md). Docs: docs/features/week-plan.md. *@
+   shopping days; "+" on a day puts a recipe, a ready-to-eat item or a note on it. A line above the days says when to shop for
+   the plan's offers (docs/features/offers.md). Docs: docs/features/week-plan.md. *@
 
 <div class="page-top@(Account.IsSignedIn ? " wide-page" : null)">
     <BackLink Href="" Target="@Text["Recipes"]" />
@@ -116,12 +117,21 @@ else
             </section>
         }
 
+        @if (_entriesFailed)
+        {
+            <div class="notice entries-failed" role="alert">
+                <p>@Words["EntriesFailed"]</p>
+                <button type="button" class="button button-outline" data-focus-next=".entries-failed button, h1" @onclick="ReadEntriesAsync">@Text["TryAgain"]</button>
+            </div>
+        }
+
         <div class="day-cards">
             @for (var offset = 0; offset < WeekRules.DaysMax; offset++)
             {
                 var day = From.AddDays(offset);
                 <WeekDayCard @key="day" Day="day" Today="_today" Entries="WeekDays.On(_meals, day)" Recipes="_recipes" NameLangs="_nameLangs"
-                             Shopped="Shopped" WeekFrom="From" OnAdd="picked => _adding = picked" OnChanged="ReloadAsync" OnRemoved="RemovedAsync" OnCookedChanged="CookedChangedAsync" />
+                             Shopped="Shopped" WeekFrom="From" AtHome="_atHome?.Items" OnAdd="picked => _adding = picked" OnChanged="ReloadAsync" OnRemoved="RemovedAsync" OnCookedChanged="CookedChangedAsync"
+                             Items="[.. _entries.Where(entry => entry.Day == day)]" OnEntryChanged="EntryChangedAsync" OnEntryEaten="EntryEatenAsync" OnEntryRemoved="EntryRemovedAsync" OnEntryGone="ReadEntriesAsync" />
             }
         </div>
 
@@ -180,7 +190,7 @@ else
 
     @if (_adding is { } adding)
     {
-        <WeekAddSheet @key="adding" Day="adding" Today="_today" Plan="_plan" Plans="_plans" OnSaved="AddedAsync" OnClose="CloseAdd" />
+        <WeekAddSheet @key="adding" Day="adding" Today="_today" Plan="_plan" Plans="_plans" OnSaved="AddedAsync" OnEntrySaved="EntryAddedAsync" OnClose="CloseAdd" />
     }
 }
 </OfflineGate>
@@ -215,11 +225,16 @@ else
     private ApiOutcome? _outcome;
     private ApiOutcome? _mealsOutcome;
     private WeekMeal[]? _meals;
+
+    // The ready-to-eat items and notes of the days shown. A failed read leaves it empty and says so above the days; the
+    // shopping button, "For tomorrow" and the freshness warnings look at the meals alone.
+    private DayEntry[] _entries = [];
+    private bool _entriesFailed;
     private Dictionary<int, RecipeDetails> _recipes = [];
     private Dictionary<int, WeekRecipe> _weekRecipes = [];
     private IReadOnlyList<ThawItem> _thaw = [];
 
-    // The member's At home list, for the card above the days; null while it is not read or it failed.
+    // The member's At home list, for the card above the days and the freshness warnings; null while it is not read or it failed.
     private AtHomeList? _atHome;
 
     // True when the At home read failed and no copy is kept: the card shows without names, and the next
@@ -258,6 +273,7 @@ else
         Week.Restored += OnRestored;
         AtHome.Restored += OnAtHomeRestored;
         Cooked.Undone += OnCookedUndone;
+        DayEntries.Undone += OnEntryUndone;
     }
 
     public void Dispose()
@@ -267,7 +283,17 @@ else
         Week.Restored -= OnRestored;
         AtHome.Restored -= OnAtHomeRestored;
         Cooked.Undone -= OnCookedUndone;
+        DayEntries.Undone -= OnEntryUndone;
     }
+
+    // An Undo of "Eaten", of a removal or of a new note: the entries and the At home card are read again.
+    private void OnEntryUndone() => _ = InvokeAsync(async () =>
+    {
+        if (_plans is null)
+            return;
+
+        await Task.WhenAll(ReadEntriesAsync(), ReadAtHomeAsync());
+    });
 
     // The At home page's Undo can run after the member went back here: the card reads the list again.
     private void OnAtHomeRestored() => _ = InvokeAsync(ReadAtHomeAsync);
@@ -301,6 +327,10 @@ else
         else if (_mealsOutcome is not null)
         {
             await LoadMealsAsync();
+        }
+        else if (_entriesFailed)
+        {
+            await ReadEntriesAsync();
         }
 
         if (_atHomeFailed)
@@ -395,9 +425,29 @@ else
         // A new plan or week drops the line with the days. A re-read after an edit keeps the old end date until the new
         // answer arrives, so the day cards do not jump.
         _offersEndOn = null;
+        (_entries, _entriesFailed) = ([], false);
         StateHasChanged();
         await ReadMealsAsync();
     }
+
+    private async Task ReadEntriesAsync()
+    {
+        var (plan, from) = (_plan, From);
+        var result = await DayEntries.ListAsync(plan.GroupId, from, from.AddDays(WeekRules.DaysMax - 1));
+        if (result.Outcome == ApiOutcome.SignedOut)
+        {
+            await Account.SessionEndedAsync();
+            return;
+        }
+
+        if (plan != _plan || from != From)
+            return;
+
+        ShowEntries(result);
+        StateHasChanged();
+    }
+
+    private void ShowEntries(ApiResult<DayEntry[]> result) => (_entries, _entriesFailed) = (result.Value ?? [], result.Value is null);
 
     private async Task ReadMealsAsync()
     {
@@ -410,6 +460,7 @@ else
         var saving = choice is { Saving: true };
         var reading = Week.ListAsync(plan.GroupId, from, To.AddDays(WeekRules.DaysMax - 1));
         var shopping = Week.ShoppingDaysAsync(plan.GroupId);
+        var entering = DayEntries.ListAsync(plan.GroupId, from, from.AddDays(WeekRules.DaysMax - 1));
         Task<ApiResult<WeekOfferLineResponse>>? offers = null;
         if (_shift == 0)
         {
@@ -417,9 +468,9 @@ else
             offers = Offers.WeekLineAsync(plan.GroupId);
         }
         _offersCall = offers;
-        await Task.WhenAll(reading, shopping);
-        var (meals, days) = (reading.Result, shopping.Result);
-        if (meals.Outcome == ApiOutcome.SignedOut || days.Outcome == ApiOutcome.SignedOut)
+        await Task.WhenAll(reading, shopping, entering);
+        var (meals, days, entries) = (reading.Result, shopping.Result, entering.Result);
+        if (meals.Outcome == ApiOutcome.SignedOut || days.Outcome == ApiOutcome.SignedOut || entries.Outcome == ApiOutcome.SignedOut)
         {
             await Account.SessionEndedAsync();
             return;
@@ -449,6 +500,7 @@ else
         _weekRecipes = [];
         KeepRecipes(ids, results);
         _meals = meals.Value;
+        ShowEntries(entries);
         _thaw = _shift == 0 ? WeekThaw.ForDay(_meals, _weekRecipes, _today.AddDays(1)) : [];
         _cooked = [.. _meals.Where(meal => meal.Day >= From && (!_weekRecipes.TryGetValue(meal.RecipeId, out var recipe) || recipe.IsAvailable))];
         // A toggle made while this read ran, or a save that ran when it started, holds newer days than the answer.
@@ -663,6 +715,97 @@ else
         StateHasChanged();
     }
 
+    // A ready-to-eat item or a note put on a day with "+": as for a meal. A note has an Undo.
+    private async Task EntryAddedAsync(DayEntry entry)
+    {
+        _adding = null;
+        var shift = WeekDays.WeekShift(_today, entry.Day);
+        if (shift != _shift)
+        {
+            _shift = shift;
+            await LoadMealsAsync();
+        }
+        else
+        {
+            await ReadEntriesAsync();
+        }
+
+        if (!Account.IsSignedIn)
+            return;
+
+        _focusSelector = $"#{WeekDayCard.AddButtonId(entry.Day)}";
+        var message = new ShortMessage(Words["Added", _plan.Name, WeekText.ShortDay(entry.Day)]);
+        Messages.Show(entry.Count is not null
+            ? message
+            : message with
+            {
+                Button = Text["Undo"],
+                // This Undo takes the note away, so "could not be put back" would not fit.
+                Pressed = () => _ = UndoEntryAsync(async () => (await DayEntries.UndoAddAsync(entry.Id)).Outcome, new ShortMessage(Words["EntryFailed"])),
+            });
+        StateHasChanged();
+    }
+
+    private async Task EntryChangedAsync(DayEntry saved)
+    {
+        _moved = null;
+        var before = _entries.FirstOrDefault(entry => entry.Id == saved.Id)?.Day;
+        await ReadEntriesAsync();
+        var sentence = before is { } day && day != saved.Day
+            ? Words["MealMoved", NameInSentence.Mark, WeekText.ShortDay(saved.Day)]
+            : Text["SaidSaved", NameInSentence.Mark];
+        _moved = (sentence, saved.Text, null);
+        StateHasChanged();
+    }
+
+    private async Task EntryEatenAsync(DayEntry entry)
+    {
+        _moved = null;
+        await Task.WhenAll(ReadEntriesAsync(), ReadAtHomeAsync());
+        if (!Account.IsSignedIn)
+            return;
+
+        Messages.Show(new ShortMessage(Words["MarkedEaten", NameInSentence.Mark])
+        {
+            Name = entry.Text,
+            Button = Text["Undo"],
+            Pressed = () => _ = UndoEntryAsync(async () => (await DayEntries.UneatAsync(entry.Id)).Outcome, NotPutBack(entry.Text)),
+        });
+    }
+
+    private async Task EntryRemovedAsync(DayEntry entry)
+    {
+        _moved = null;
+        await ReadEntriesAsync();
+        if (!Account.IsSignedIn)
+            return;
+
+        _focusTitle = true;
+        Messages.Show(new ShortMessage(Text["SaidRemoved", NameInSentence.Mark])
+        {
+            Name = entry.Text,
+            Button = Text["Undo"],
+            Pressed = () => _ = UndoEntryAsync(async () => (await DayEntries.RestoreAsync(entry.Id)).Outcome, NotPutBack(entry.Text)),
+        });
+        StateHasChanged();
+    }
+
+    // Also runs after the member left the page, so it uses services only; an open week page reads again on Undone.
+    private async Task UndoEntryAsync(Func<Task<ApiOutcome>> undo, ShortMessage failed)
+    {
+        var outcome = await undo();
+        if (outcome == ApiOutcome.SignedOut)
+        {
+            await Account.SessionEndedAsync();
+        }
+        else if (outcome != ApiOutcome.Ok && Account.IsSignedIn)
+        {
+            Messages.Show(failed with { Button = Text["TryAgain"], Pressed = () => _ = UndoEntryAsync(undo, failed) });
+        }
+    }
+
+    private ShortMessage NotPutBack(string name) => new(Words["MealNotBack", NameInSentence.Mark]) { Name = name };
+
     private void CloseAdd()
     {
         if (_adding is { } day)
@@ -745,7 +888,7 @@ else
     // days set the message names the days, because the member picked them.
     private void AddToShopping(DateOnly from, DateOnly to, bool nameDays)
     {
-        var result = WeekShopping.AddTo(Shopping.Set, _cooked, _weekRecipes, from, to);
+        var result = WeekShopping.AddTo(Shopping.Set, _cooked, _weekRecipes, from, to, Shopped, BrowserToday.Get());
         var count = result.Added + result.Changed + result.Same;
         // By date: "Today" has a capital and would stand in the middle of the sentence.
         var span = WeekText.Span(Words, from, to, null);

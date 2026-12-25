@@ -7,6 +7,12 @@ public static class AtHomePaths
 
     public const string Items = "/api/v1/at-home/items";
 
+    /// <summary>The recipes that use something on the caller's list (<see cref="AtHomeRecipes"/>).</summary>
+    public const string Recipes = "/api/v1/at-home/recipes";
+
+    /// <summary>The days the items of the caller's list are planned on (<see cref="AtHomePlanned"/>).</summary>
+    public const string Planned = "/api/v1/at-home/planned";
+
     public static string Item(int id) => $"{Items}/{id}";
 
     public static string Step(int id) => $"{Items}/{id}/step";

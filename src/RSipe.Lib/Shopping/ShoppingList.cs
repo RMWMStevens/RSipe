@@ -48,7 +48,7 @@ public sealed class ShoppingList
 
     /// <summary>
     /// Puts a recipe on the list at <paramref name="servings"/>, as the newest one. A recipe that is on the list keeps its place,
-    /// its variation and its swaps state, and takes the new servings (the stepper and the week plan use this). A new one reads
+    /// its variation and its swaps state, and takes the new servings (the stepper uses this). A new one reads
     /// "as the recipe opens" (<see cref="ShoppingPick.Variation"/> is <see langword="null"/>), with the swaps on.
     /// </summary>
     public ShoppingSet Set(int recipeId, decimal servings)
@@ -84,6 +84,19 @@ public sealed class ShoppingList
 
         _picks.Add(pick);
         return ShoppingSet.Added;
+    }
+
+    /// <summary>
+    /// As <see cref="Set(int, decimal)"/>, with the day the recipe is shopped for (the week plan's Add). The day replaces
+    /// the one the pick had.
+    /// </summary>
+    public ShoppingSet Set(int recipeId, decimal servings, DateOnly? shoppingDay)
+    {
+        if (!ServingRules.IsStorable(servings))
+            throw new ArgumentOutOfRangeException(nameof(servings), servings, "Not a valid number of servings.");
+
+        var existing = _picks.Find(other => other.RecipeId == recipeId) ?? new ShoppingPick(recipeId, servings);
+        return Set(existing with { Servings = servings, ShoppingDay = shoppingDay });
     }
 
     /// <summary>

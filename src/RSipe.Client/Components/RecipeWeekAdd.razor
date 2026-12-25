@@ -6,16 +6,10 @@
 @inject ShortMessages Messages
 @inject NavigationManager Navigation
 
-@* "Add to week plan" on the recipe page: the "+" menu's row calls OpenAsync, which opens the meal form in a sheet. Nothing
-   is read before then, so the page's start does no extra call (docs/fast-start.md). A saved meal is said in a short message. The
-   line for plans that could not be loaded has its region always in the page, so a screen reader announces it. *@
+@* The meal form in a sheet for one recipe: "Add to week plan" on the recipe page and the calendar button of the At home
+   page call OpenAsync. Nothing is read before then, so a page's start does no extra call (docs/fast-start.md). A saved
+   meal, and plans that could not be loaded, are said in a short message. *@
 <div class="shopping-add week-add no-print">
-    <div class="status-row" role="status">
-        @if (_plansFailed)
-        {
-            <p class="note">@Words["PlansFailed"]</p>
-        }
-    </div>
     @if (_plans is not null)
     {
         <WeekMealForm Recipe="Recipe" Plans="_plans" Plan="_initial" Today="_today" Servings="Servings" OnSaved="Saved" OnCancel="Close" />
@@ -27,7 +21,6 @@
     private WeekPlan? _initial;
     private DateOnly _today;
     private bool _busy;
-    private bool _plansFailed;
     private bool _focusAdd;
 
     [Parameter, EditorRequired]
@@ -37,7 +30,7 @@
     [Parameter]
     public decimal Servings { get; set; }
 
-    // Runs after the form closes, so the page puts the focus back on the "+" button that opened it.
+    // Runs after the form closes, so the page puts the focus back on the button that opened it.
     [Parameter]
     public EventCallback OnClosed { get; set; }
 
@@ -50,8 +43,6 @@
         }
 
         _busy = true;
-        _plansFailed = false;
-        StateHasChanged();
         var listing = Groups.ListAsync();
         var defaulting = Groups.DefaultAsync();
         await Task.WhenAll(listing, defaulting);
@@ -65,8 +56,7 @@
 
         if (groups.Value is null || current.Value is null)
         {
-            _plansFailed = true;
-            StateHasChanged();
+            Messages.Show(Words["PlansFailed"]);
             return;
         }
 

@@ -135,6 +135,33 @@ public sealed class ShoppingTextTests
     }
 
     [Fact]
+    public void EncodeDecode_AShoppingDay_IsASixthField()
+    {
+        var list = new ShoppingList([new ShoppingPick(3, 4, ShoppingDay: new DateOnly(2026, 12, 14))], []);
+
+        var text = ShoppingText.Encode(list);
+
+        Assert.Equal(
+            $"v1{RecordSeparator}{RecordSeparator}3{FieldSeparator}4{FieldSeparator}{FieldSeparator}{FieldSeparator}0{FieldSeparator}2026-12-14", text);
+        Assert.Equal(list.Picks, ShoppingText.Decode(text).Picks);
+    }
+
+    // A list kept by the release before has records of 2 and 5 fields.
+    [Fact]
+    public void Decode_RecordsWithoutADay_ReadAsBefore_AndABadDayLeavesItsRecordOut()
+    {
+        var text = string.Join(
+            RecordSeparator,
+            "v1",
+            "",
+            $"3{FieldSeparator}4",
+            $"5{FieldSeparator}2{FieldSeparator}1{FieldSeparator}Vegan{FieldSeparator}1",
+            $"7{FieldSeparator}2{FieldSeparator}{FieldSeparator}{FieldSeparator}0{FieldSeparator}14-12-2026");
+
+        Assert.Equal([new ShoppingPick(3, 4), new ShoppingPick(5, 2, 1, "Vegan", true)], ShoppingText.Decode(text).Picks);
+    }
+
+    [Fact]
     public void Decode_ADamagedRecord_TakesNoOtherAlong()
     {
         var text = string.Join(RecordSeparator, "v1", "7,x,9", $"3{FieldSeparator}4", "broken", $"5{FieldSeparator}-1", $"8{FieldSeparator}2");

@@ -41,7 +41,11 @@ public sealed partial class RecipeOrchestrator
     /// a search word of 4 letters or more that no visible name and no visible catalogue name holds to the nearest known words;
     /// the match takes any of them, and the answer names each correction.
     /// </remarks>
-    public async Task<RecipeListAnswer?> ListAsync(int me, RecipeQuery query, EatingPick? pick, CancellationToken cancellationToken)
+    public Task<RecipeListAnswer?> ListAsync(int me, RecipeQuery query, EatingPick? pick, CancellationToken cancellationToken) =>
+        ListAsync(me, query, pick, null, cancellationToken);
+
+    // The list, narrowed to the recipes of "only" when it is given.
+    private async Task<RecipeListAnswer?> ListAsync(int me, RecipeQuery query, EatingPick? pick, int[]? only, CancellationToken cancellationToken)
     {
         var words = query.Words;
         if (await RuleLookup.ReadAsync(database, me, pick, cancellationToken) is not { } rules)
@@ -55,6 +59,10 @@ public sealed partial class RecipeOrchestrator
         var marked = !rules.IsEmpty;
         var since = ViewRetention.Cutoff(clock);
         var found = Filter(RecipeVisibility.Visible(database.Recipes, me).AsNoTracking(), me, query);
+        if (only is not null)
+        {
+            found = found.Where(r => EF.Parameter(only).Contains(r.Id));
+        }
         if (query.Fits && marked)
         {
             found = found.Where(r => !r.Ingredients.AsQueryable().Any(stuck));

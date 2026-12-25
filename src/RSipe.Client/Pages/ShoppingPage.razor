@@ -1,7 +1,12 @@
 @page "/shopping"
 @using RSipe.Lib.AtHome
+@using RSipe.Lib.Globalization
+@using RSipe.Lib.Offers
 @using RSipe.Lib.Shopping
 @implements IDisposable
+@inject OffersApi OffersCalls
+@inject GroupByStoreChoice ByStore
+@inject IStringLocalizer<OffersStrings> OffersTexts
 @inject AccountStore Account
 @inject AccountApi Accounts
 @inject FoodRulesStore FoodStore
@@ -22,7 +27,8 @@
 @* The shopping list: the recipes the cook picked with their servings and the variation added, the summed ingredients (as the
    recipe page shows them, with the member's swaps) by supermarket section (each line opens to show which recipe needs how
    much), the staples to check, and Share or Copy as plain text for a Keep checklist. Nothing is summed until the food rules,
-   the swaps and the At home list are in or failed, so a line never shows unswapped or unsubtracted first. Docs: docs/features/shopping-list.md. *@
+   the swaps and the At home list are in or failed, so a line never shows unswapped or unsubtracted first. A line of a main
+   ingredient on offer ends in the store's name (ShoppingPage.Offers.cs). Docs: docs/features/shopping-list.md. *@
 
 <div class="page-top@(Account.IsSignedIn ? " wide-page" : null)">
     <BackLink Href="" Target="@Text["Recipes"]" />
@@ -125,6 +131,13 @@ else
                     </ul>
                 </section>
 
+                @if (HasStoreNames)
+                {
+                    <label class="share-switch shopping-by-store">
+                        <span class="share-switch-text">@OffersTexts["GroupByStore"]</span>
+                        <input type="checkbox" role="switch" checked="@ByStore.Grouped" @onchange="ToggleGroupByStore" />
+                    </label>
+                }
                 @if (_result!.Lines.Count > 0)
                 {
                     <div class="share-buttons shopping-export">
@@ -165,10 +178,17 @@ else
                                     <ul class="shopping-lines">
                                         @foreach (var line in group)
                                         {
+                                            var offer = _offers.GetValueOrDefault(line.Ingredient.Id);
                                             <li class="shopping-line">
                                                 <details>
                                                     <summary>
-                                                        <span>@LineText(line.Ingredient, line.Amounts, line.Packs)</span>
+                                                        <span>
+                                                            @LineText(line.Ingredient, line.Amounts, line.Packs)
+                                                            @if (offer is not null)
+                                                            {
+                                                                @ShoppingLineText.StoreSeparator<b>@offer.ChainName</b>
+                                                            }
+                                                        </span>
                                                         <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6" /></svg>
                                                     </summary>
                                                     <ul class="shopping-parts">
@@ -177,6 +197,25 @@ else
                                                             <li><NameInSentence Sentence="@PartSentence(line, part)" Name="@part.RecipeName" Lang="@NameLang(part.RecipeId)" /></li>
                                                         }
                                                     </ul>
+                                                    @if (offer is not null)
+                                                    {
+                                                        <ul class="offer-products">
+                                                            <li>
+                                                                <span class="offer-what">
+                                                                    <b>@offer.ChainName</b>
+                                                                    <span class="note">@offer.ProductName</span>
+                                                                </span>
+                                                                <span class="offer-price">
+                                                                    <b>@AppCultures.Money(offer.Price)</b>
+                                                                    <span class="note">@OffersTexts["NormallyPrice", AppCultures.Money(offer.NormalPrice)]</span>
+                                                                    @if (RecipeText.DealText(OffersTexts, offer) is { } deal)
+                                                                    {
+                                                                        <span class="note">@deal</span>
+                                                                    }
+                                                                </span>
+                                                            </li>
+                                                        </ul>
+                                                    }
                                                 </details>
                                             </li>
                                         }
@@ -184,6 +223,10 @@ else
                                 </div>
                             }
                         </div>
+                        @if (HasStoreNames)
+                        {
+                            <a class="offer-source" href="https://www.prijsprofeet.nl" target="_blank" rel="noopener">@OffersTexts["CreditLink"]<span class="visually-hidden"> @Text["OpensInNewTab"]</span></a>
+                        }
                     </section>
                 }
 
@@ -579,6 +622,7 @@ else
             pick => pick.RecipeId, pick => ShoppingVariation.Apply(pick, _sources[pick.RecipeId], _recipes![pick.RecipeId], rules, swaps, RecipeText.Language));
         _variationGone = [.. Shopping.Picks.Where(pick => _shown[pick.RecipeId].VariationGone).Select(pick => (_recipes![pick.RecipeId].Name, NameLang(pick.RecipeId)))];
         _result = ShoppingSum.Of(Shopping.Picks.Select(pick => _shown[pick.RecipeId]), Shopping.MovedStaples, RecipeText.Language, _atHome?.Items);
+        AskOffers();
         StateHasChanged();
     }
 
@@ -688,7 +732,10 @@ else
         _focusNext = copied ? FocusTarget.None : FocusTarget.Text;
     }
 
-    private string ExportText() => ShoppingLineText.Export(_result!.Lines, RecipeText.Language, AmountOf);
+    // With the names on the screen at this moment: Share and Copy never wait for a call.
+    private string ExportText() => ByStore.Grouped && HasStoreNames
+        ? ShoppingLineText.ExportByStore(_result!.Lines, RecipeText.Language, AmountOf, StoreOf, OffersTexts["AnyStore"])
+        : ShoppingLineText.Export(_result!.Lines, RecipeText.Language, AmountOf, StoreOf);
 
     private string LineText(IngredientName ingredient, IReadOnlyList<ShoppingAmount> amounts, ShoppingPacks? packs = null) =>
         ShoppingLineText.Of(ingredient, amounts, RecipeText.Language, AmountOf, packs);

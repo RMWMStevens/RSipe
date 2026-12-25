@@ -51,8 +51,9 @@ RSipe has a landing page at `/`, the recipe API and the app at `/app`. The app l
 | [Sheets](features/sheets.md) | The sheet that forms, filters, sort and who's eating open in: how it closes, focus, keyboard, offline | Pop-up sheets R7 to R12 |
 | [Share links](features/share-links.md) | The Share panel, read-only page at `/r/{code}`, chat preview, limits, logs | Share links R1 to R14 |
 | [Shopping list](features/shopping-list.md), [amounts](features/shopping-list-amounts.md) | Lines by section, whole packs, staples, Share, Copy | Shopping list R1 to R13, pack sizes R1 to R10 |
-| [At home](features/at-home.md) | The list of what you have at home, the week card, the shopping list that leaves it out | At home R1 to R12, R24, R25 |
+| [At home](features/at-home.md) | The list of what you have at home, the week card, the shopping list that leaves it out, the recipes that use it, freezer ticks on a new meal, the days an item is planned on | At home R1 to R18, R24, R25 |
 | [Week plan](features/week-plan.md), [reminders](features/freezer-reminders.md) | Day cards, meals, freezing, freshness, trips, push | Week plan R1 to R14, freshness R1 to R9, pop-up sheets R13 to R17 |
+| [Ready items and notes](features/day-entries.md) | A frozen pizza or a note on a day of the week plan, "Eaten" | At home R26 to R32 |
 | [App updates](features/app-updates.md) | A new version applies by itself, or by a tap | R4 |
 | [Connection state](features/connection.md) | "Not connected" on each drop, then a top-bar icon; server actions off | R10 |
 | [Install banner](features/install-banner.md) | The offer to install the app on Android | Browser toolbars R5 |
@@ -62,7 +63,7 @@ RSipe has a landing page at `/`, the recipe API and the app at `/app`. The app l
 | [Search and filters](features/search.md), [matching and API](features/search-api.md), [on the device](features/search-on-device.md), [more filters](features/more-filters.md), [seasons](features/seasons.md) | Filters, matching, API parameters, device matches, the style and spice filters and typo tolerance | Search R1 to R15, Seasons R1 to R14 |
 | [Search speed](features/search-speed.md) | Timings, query plans | Search |
 | [Find recipes](features/find.md) | The Find page: recipes outside the groups, Cook filter and sort | My recipes and Find recipes R1 to R9 |
-| [Offers](features/offers.md) | The offers page: the store pick, cards with the euros off, a recipe's offer block, the week plan's line | Supermarket offers R1 to R22 |
+| [Offers](features/offers.md) | The offers page: the store pick, cards with the euros off, a recipe's offer block, the week plan's line, the shopping list's store names | Supermarket offers R1 to R22 |
 | [Offline recipes](features/offline-recipes.md), [drafts](features/offline-drafts.md) | Device copies, offline reading and writing | Offline recipes R10 to R18, offline use R4 to R12 |
 | [Pins and views](features/pins-and-views.md), [sorting](features/sorting.md), [added](features/added-recipes.md) | Sort orders, pins, views; Add to my recipes | Sorting and pins R1 to R12 |
 | [Languages](features/languages.md) | Dutch and English text and formats, how each part picks one | R2, R3, R7, and the settings page's R4 to R7 |

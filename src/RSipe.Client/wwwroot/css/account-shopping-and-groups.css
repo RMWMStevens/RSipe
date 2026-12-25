@@ -73,7 +73,7 @@
     line-height: 1.125rem;
 }
 
-/* Under the recipe page's top row: the full shopping list line, the "plans could not be loaded" line and the week plan's form. */
+/* Under the recipe page's top row: the full shopping list line and the week plan's form. */
 .shopping-add {
     margin: 0.75rem 0;
 }
@@ -839,6 +839,34 @@ a.week-recipe::after {
     inset: 0;
 }
 
+/* A note or ready-to-eat item in a day card (Components/DayEntryItem.razor). */
+.day-text .entry-name {
+    display: block;
+    font-weight: 600;
+}
+
+.day-text > .eaten-button {
+    gap: 0.25rem;
+    margin-top: 0.375rem;
+}
+
+/* The ready-to-eat items above the recipes in the "+" sheet (Components/WeekAddSheet.razor). */
+.ready-heading {
+    margin: 0.75rem 0 0;
+    font-size: 1rem;
+}
+
+.ready-chips {
+    margin: 0.5rem 0 0;
+    padding: 0;
+    list-style: none;
+}
+
+/* "Recipes that use this" on the At home page (Components/AtHomeRecipeList.razor). */
+.at-home-recipes .day-rows {
+    margin-top: 0.5rem;
+}
+
 .week-freeze {
     margin: 0.25rem 0 0;
     font-size: var(--text-s);
@@ -882,7 +910,7 @@ a.week-recipe::after {
     margin: 0 0 0.5rem;
 }
 
-/* The cooking day in the meal form (Components/WeekMealForm.razor): two weeks of buttons, seven on a row where they fit. */
+/* The day in a form of the week page (Components/WeekDayPick.razor): two weeks of buttons, seven on a row where they fit. */
 .day-grid {
     display: grid;
     grid-template-columns: repeat(auto-fill, minmax(max(44px, calc((100% - 12px) / 7)), 1fr));

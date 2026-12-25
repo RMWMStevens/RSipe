@@ -3,6 +3,7 @@ using System.Text.Json;
 using System.Text.Json.Serialization.Metadata;
 using Microsoft.Extensions.Logging;
 using RSipe.Lib;
+using RSipe.Lib.AtHome;
 using RSipe.Lib.Groups;
 using RSipe.Lib.Ingredients;
 using RSipe.Lib.Photos;
@@ -62,6 +63,15 @@ public sealed class RecipeApi(ApiClient http, ILogger<RecipeApi> logger, RecipeM
         return new ApiResult<RecipeListAnswer>(result.Outcome,
             result.Value is { } recipes ? new RecipeListAnswer(recipes, corrections) : null,
             result.Errors, result.RetryAfter, result.Failure, result.FromCopy);
+    }
+
+    /// <summary>The recipes that use something on the At home list, marked for who's eating, with the time limit of the list.</summary>
+    public async Task<ApiResult<AtHomeRecipes>> AtHomeAsync()
+    {
+        using var timeout = new CancellationTokenSource(ListTimeout);
+        Task<ApiResult<AtHomeRecipes>> Call(EatingPick? pick) =>
+            SendAsync(() => http.GetAsync(AtHomePaths.Recipes + EatingPick.AddTo("", pick), timeout.Token), RSipeJsonContext.Default.AtHomeRecipes);
+        return await eating.SendAsync(Call);
     }
 
     /// <summary>The members the Find page's Cook filter offers.</summary>

@@ -1,5 +1,7 @@
+@using RSipe.Lib.AtHome
 @using RSipe.Lib.Groups
 @using RSipe.Lib.Recipes
+@using RSipe.Lib.Shopping
 @using RSipe.Lib.Week
 @inject IStringLocalizer<Strings> Text
 @inject IStringLocalizer<WeekStrings> Words
@@ -14,7 +16,7 @@
 @{
     var meal = Entry.Meal;
     var cooked = Entry.Kind == WeekEntryKind.Cooked;
-    IReadOnlyList<FreshWarning> fresh = cooked ? WeekFresh.ForMeal(meal, FreshLines(), Shopped, Today, WeekFrom) : [];
+    IReadOnlyList<FreshWarning> fresh = cooked ? WeekFresh.ForMeal(meal, FreshLines(), Shopped, Today, WeekFrom, Covered()) : [];
     // The button marks the meal on its cooking day, and only of the last 7 days (R10); the mark says it was marked (R14).
     var canMark = cooked && Recipe is not null && meal.Day <= Today && meal.Day >= CookedRules.EarliestPick(Today);
     var planPick = meal.GroupId is { } group ? EatingPick.Group(group) : EatingPick.OnlyMe;
@@ -116,6 +118,12 @@
     // CookedApi.Undone.
     [Parameter]
     public EventCallback OnCookedChanged { get; set; }
+
+    // The member's At home list: what there is enough of for the meal needs no warning.
+    [Parameter]
+    public IReadOnlyList<AtHomeItem>? AtHome { get; set; }
+
+    private IReadOnlySet<int>? Covered() => Recipe is null || AtHome is null ? null : ShoppingSum.CoveredAtHome(Recipe, Entry.Meal.Servings, AtHome);
 
     // The recipe's lines as the freshness rule reads them, or null when the recipe is not available.
     private FreshLine[]? FreshLines() => Recipe is null

@@ -96,4 +96,34 @@
   <data name="UnitLabel" xml:space="preserve">
     <value>Eenheid</value>
   </data>
+  <data name="RecipesHeading" xml:space="preserve">
+    <value>Recepten hiermee</value>
+  </data>
+  <data name="FromOthers" xml:space="preserve">
+    <value>Van andere leden</value>
+  </data>
+  <data name="Uses" xml:space="preserve">
+    <value>Met {0}</value>
+  </data>
+  <data name="PlanRecipe" xml:space="preserve">
+    <value>{0} inplannen</value>
+  </data>
+  <data name="UsesFailed" xml:space="preserve">
+    <value>De recepten en geplande dagen konden niet worden geladen.</value>
+  </data>
+  <data name="Planned" xml:space="preserve">
+    <value>Gepland: {0}</value>
+  </data>
+  <data name="PlannedToday" xml:space="preserve">
+    <value>vandaag</value>
+  </data>
+  <data name="UsesWhatYouHave" xml:space="preserve">
+    <value>Met wat je in huis hebt</value>
+  </data>
+  <data name="AllYourRecipes" xml:space="preserve">
+    <value>Al je recepten</value>
+  </data>
+  <data name="FreezerHint" xml:space="preserve">
+    <value>Uit je lijst In huis. Je krijgt de avond ervoor een herinnering.</value>
+  </data>
 </root>

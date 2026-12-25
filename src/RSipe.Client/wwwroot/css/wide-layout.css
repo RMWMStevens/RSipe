@@ -383,6 +383,16 @@
         display: none;
     }
 
+    /* A 15rem card leaves "Eaten" 86px: no icon, small text and no side padding keep its Dutch word on one line. */
+    .day-cards .eaten-button {
+        padding-inline: 0;
+        font-size: var(--text-s);
+    }
+
+    .day-cards .eaten-button > svg {
+        display: none;
+    }
+
     .week-shopping {
         display: flex;
         max-width: 24rem;
