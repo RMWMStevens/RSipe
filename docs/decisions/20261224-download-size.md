@@ -114,3 +114,18 @@ Source: the features "Small size cuts", "Fetch client and SIMD", "Cooking statis
 **Why:** the warning is needed and the cuts are queued. **Undo:** one number, its test and the docs.
 
 **Replaces** [record 7](#7-how-far-does-the-budget-go-up-for-more-tags-and-filters), in part.
+
+**Replaced by** [record 9](#9-how-far-does-the-budget-go-up-for-the-spice-level-with-the-diet-and-allergen-filters) (2026-12-25), in part: the number is 3055 KiB.
+
+## 9. How far does the budget go up for the spice level with the diet and allergen filters?
+
+**Decision:** to 3055 KiB (2026-12-25), under the rule of record 4. CI measured 3050.2 KiB with both features, and a local publish 3042.5.
+
+**Alternatives**
+- **3055 KiB (chosen, Claude's number):** fits, with 4.8 KiB left.
+- Keep 3050 KiB: 0.2 KiB too low, so CI fails.
+- Cut a feature to fit 3050 KiB: not tried, cuts are their own work.
+
+**Why:** both features are needed and the cuts are queued. **Undo:** one number, its test and the docs.
+
+**Replaces** [record 8](#8-how-far-does-the-budget-go-up-for-the-highest-spice-level), in part.
