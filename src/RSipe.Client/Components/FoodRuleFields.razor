@@ -7,18 +7,21 @@
    and the extra rules of a group use them. Not a <form>: Enter in a picker's field would submit it, and Enter there only
    picks the suggestion. Docs: docs/features/food-rules.md. *@
 
-<fieldset class="field">
-    <legend class="field-label">@Food["DietTitle"]</legend>
+<fieldset class="field" aria-labelledby="@(IdPrefix)diet-label">
+    <InfoText Id="@(IdPrefix + "diet-info")" InfoLabel="@Food["DietInfoLabel"]" More="@Food["DietHelpMore"]">
+        <span id="@(IdPrefix)diet-label" class="field-label">@Food["DietTitle"]</span>
+    </InfoText>
     <div class="chips">
         @DietChoice(null, Food["DietNone"])
         @DietChoice(DietLevel.Vegetarian, Food["DietVegetarian"])
         @DietChoice(DietLevel.Vegan, Food["DietVegan"])
     </div>
-    <p class="note">@Food["DietHelp"]</p>
 </fieldset>
 
-<fieldset class="field">
-    <legend class="field-label">@Text["SpiceMaxField"]</legend>
+<fieldset class="field" aria-labelledby="@(IdPrefix)spice-label">
+    <InfoText Id="@(IdPrefix + "spice-info")" InfoLabel="@Food["SpiceMaxInfoLabel"]" More="@Food["SpiceMaxHelpMore"]">
+        <span id="@(IdPrefix)spice-label" class="field-label">@Text["SpiceMaxField"]</span>
+    </InfoText>
     <div class="chips">
         @SpiceChoice(RecipeSpice.None, Food["SpiceMaxNone"])
         @foreach (var (level, label) in RecipeText.SpiceMaxOptions(Text))
@@ -26,7 +29,6 @@
             @SpiceChoice(level, label)
         }
     </div>
-    <p class="note">@Food["SpiceMaxHelp"]</p>
 </fieldset>
 
 <section class="food-group" aria-labelledby="@(IdPrefix)avoid-title">

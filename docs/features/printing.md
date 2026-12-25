@@ -11,7 +11,7 @@ block-beta
     columns 4
     back["‹ Back"]:2 edit["(pencil, author only)"] more["(⋮ More)"]
     menu["Share (published only) · Print · Pin"]:4
-    notice["Printing doesn't work in the iPhone and iPad app yet… (only there)"]:4
+    notice["Printing doesn't work in this app. Open rsipe.com in Safari. … (only there)"]:4
 ```
 
 - **The Print row** is in the More menu on the recipe page, for every signed-in member, not only the author: printing reads the recipe, it does not change it. The row is at least 44 px high, with a printer icon and the word "Print" or "Afdrukken". The top row holds the [back button](navigation.md#the-back-button), then the "+" button (a published recipe), then, for the author, Edit, then the round More button, which opens [the menu](recipe-page.md#the-more-menu) of Share (a published recipe), Print and [Pin](pins-and-views.md). The menu closes after the pick, and the focus is back on the More button when the print dialog opens. The row is one line at 320, 360 and 390 px ([Recipe page](recipe-page.md)).
@@ -86,7 +86,7 @@ sequenceDiagram
     end
 ```
 
-- **iPhone and iPad:** since iOS 27, `window.print()` does nothing in a Home Screen app and fires no `beforeprint` (WebKit bug 327504). Only when `navigator.standalone === true`, which only an iOS or iPadOS Home Screen app has, a tap that brings no `beforeprint` within 1 second shows "Printing doesn't work in the iPhone and iPad app yet. Open rsipe.com in Safari to print this recipe." It shows nothing when print starts and never in another browser or app, so it stops by itself once Apple fixes it. Print works from Safari. Server-side PDF is a later step.
+- **iPhone and iPad:** since iOS 27, `window.print()` does nothing in a Home Screen app and fires no `beforeprint` (WebKit bug 327504). Only when `navigator.standalone === true`, which only an iOS or iPadOS Home Screen app has, a tap that brings no `beforeprint` within 1 second shows "Printing doesn't work in this app. Open rsipe.com in Safari." It shows nothing when print starts and never in another browser or app, so it stops by itself once Apple fixes it. Print works from Safari. Server-side PDF is a later step.
 - **Android:** a tap opens Android's print dialog, also in the installed app. "Save as PDF" is one of its destinations.
 - **A translated recipe** prints as the page shows it: the translation, or the original after "Show original". The title is the shown name. The "Show original" button, the "Improve" link and their dots have the `no-print` class, so only the line "Machine translated", with the names of who [improved it](translation-corrections.md), is printed ([Translations](translations.md)).
 - **The title:** `BrowserPrint.SetTitle` sets `document.title` each time the page shows a recipe (a remembered one before the server answers) or switches its translation, and the recipe page's title is the recipe's name and nothing more, as it names the PDF. `RecipePage.Dispose` (in `RecipePage.State.cs`) calls `SetTitle(null)`, and the next page names the tab itself ([Focus](focus-and-long-press.md#the-pages-title-and-the-tabs-name)).

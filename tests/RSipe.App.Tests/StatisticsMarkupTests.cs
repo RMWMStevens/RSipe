@@ -53,13 +53,15 @@ public sealed class StatisticsMarkupTests
         Assert.Matches(@"await Account\.SessionEndedAsync\(\);\s+return;", page);
     }
 
+    // The safety and privacy facts stay in sight in the short text; the uses and what the groups see are behind the (i),
+    // so this test reads the More keys (docs/features/info-button.md).
     [Theory]
     [InlineData("CookedStrings.resx", "Statistics", "without names")]
     [InlineData("CookedStrings.nl.resx", "Statistieken", "zonder namen")]
     public void TheCookedTexts_SayWhatTheGroupSees(string file, string page, string names)
     {
         var texts = ResourceTexts.Read(file);
-        foreach (var key in (string[])["KeptLine", "RememberHelp"])
+        foreach (var key in (string[])["KeptLineMore", "RememberHelpMore"])
         {
             Assert.Contains(page, texts[key], StringComparison.Ordinal);
             Assert.Contains(names, texts[key], StringComparison.Ordinal);

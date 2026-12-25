@@ -105,3 +105,13 @@ Decisions about marking a meal as cooked. The feature: [Cooked meals](../feature
 **Why:** the same people as Suggested, for a meal you eat together.
 
 **Undo:** easy, one query and two texts.
+
+## 9. What is in sight at "Cooked" and "Remember what I ate"?
+
+**Decision:** that it is kept for 12 months; the uses and what your groups see are behind the (i) (Roel, 2026-12-25, from the autopilot question).
+
+**Alternatives**
+- **"Kept for 12 months." (chosen):** one short line at each tap, the rest one tap away.
+- Also name the groups, "Your groups see how often, without names": two lines at each tap on Cooked, but nobody has to tap to learn that others see something.
+
+**Why:** Roel's pick. **Undo:** easy, two texts.

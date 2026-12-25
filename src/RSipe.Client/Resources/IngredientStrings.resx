@@ -82,10 +82,10 @@
     <value>Machine translated</value>
   </data>
   <data name="SpellingHintOne" xml:space="preserve">
-    <value>A spelling change also changes the word in the steps of the recipe that uses it.</value>
+    <value>This also changes the steps of the recipe that uses it.</value>
   </data>
   <data name="SpellingHintMany" xml:space="preserve">
-    <value>A spelling change also changes the word in the steps of the {0} recipes that use it.</value>
+    <value>This also changes the steps of the {0} recipes that use it.</value>
   </data>
   <data name="DietField" xml:space="preserve">
     <value>Diet</value>
@@ -115,7 +115,7 @@
     <value>It is used in:</value>
   </data>
   <data name="RemoveNeedsReplacement" xml:space="preserve">
-    <value>No recipe uses it, but a week plan, an At home list or an earlier removal still points to it. Pick a replacement.</value>
+    <value>A week plan or At home list still has it. Pick a replacement.</value>
   </data>
   <data name="RemoveUnused" xml:space="preserve">
     <value>Nothing uses it.</value>
@@ -145,7 +145,7 @@
     <value>Replace with</value>
   </data>
   <data name="ReplaceNote" xml:space="preserve">
-    <value>Every line moves to the ingredient you pick, and the word changes in the steps. Each author sees a note once.</value>
+    <value>Changes every recipe line and step. Each author sees a note once.</value>
   </data>
   <data name="ReplaceAndRemove" xml:space="preserve">
     <value>Replace and remove</value>
@@ -208,7 +208,7 @@
     <value>No food linked: recipes show this ingredient as not counted.</value>
   </data>
   <data name="NevoSearch" xml:space="preserve">
-    <value>Find a food in the NEVO table (Dutch or English name, at least {0} characters)</value>
+    <value>Search the NEVO table (at least {0} characters)</value>
   </data>
   <data name="NevoSearchButton" xml:space="preserve">
     <value>Search</value>

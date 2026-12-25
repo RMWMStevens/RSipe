@@ -29,7 +29,7 @@ sequenceDiagram
 ```
 
 - **A save that lands** is written to the [offline copy](offline-recipes.md) at once, also when the fetch after it fails.
-- **The editor waits** for the send. With an answer it goes on as before. With none, "Next" and "Save" go on too, with the line "Saved on this device", also for a published recipe: that save goes live when it is sent. Publish stays on the page and says that publishing needs a connection. So does a save with a package photo to send or a photo to remove: only the [dish photo](#a-dish-photo) is kept on the device.
+- **The editor waits** for the send. With an answer it goes on as before. With none, "Next" and "Save" go on too, with the line "Saved here, not published: that needs a connection.", also for a published recipe: that save goes live when it is sent. Publish stays on the page. So does a save with a package photo to send or a photo to remove: only the [dish photo](#a-dish-photo) is kept on the device.
 - **Sent again:** a call with no answer may have landed. It is sent again as it was, before any newer save of the same recipe. The server makes no second recipe and reads no conflict from it ([Recipe API](recipe-api.md#a-create-or-save-that-is-sent-again)). After a create sent again, the next save goes on version 1, so a change made elsewhere in the meantime is not written over.
 - **Refused:** the recipe keeps what was typed, and the recipe page and the editor show why. A new save from the editor is sent again. A recipe changed on another device (409) asks [what to keep](#a-recipe-that-changed-elsewhere). A recipe that is gone from the server (404 or 403) shows from the device, and its delete button drops it there.
 - **Order:** one call at a time, the oldest save first. A 401 ends the session.

@@ -37,7 +37,7 @@ public sealed class FoodFitsMarkupTests
         var texts = ResourceTexts.Read(file);
 
         Assert.Equal(mark, texts["FitsWithVariation"]);
-        foreach (var key in new[] { "FitsHelp", "FitsHelpGroup", "FitsHelpPeople" })
+        foreach (var key in new[] { "FitsHelpMore", "FitsHelpGroupMore", "FitsHelpPeopleMore" })
         {
             Assert.EndsWith(help, texts[key], StringComparison.Ordinal);
         }

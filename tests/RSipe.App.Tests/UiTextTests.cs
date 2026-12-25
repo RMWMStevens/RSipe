@@ -83,6 +83,32 @@ public sealed class UiTextTests
         }
     }
 
+    // No text on screen is over 80 characters in either language, except behind an (i) (its key ends in More) or one of
+    // the kept keys: already behind an (i), or only for a screen reader. A new long text fails here, so a later feature
+    // cannot bring long texts back (docs/features/info-button.md).
+    [Fact]
+    public void Texts_OnScreen_AreAtMostEightyCharacters_ExceptBehindAnInfoButton()
+    {
+        string[] kept = ["NutritionSource", "NutritionAdapted", "TextInfoAi", "PhotoInfoAi", "PhotoInfoOneRecipe", "CookingSwipeHint"];
+        var client = Path.Combine(Repository.Root(), "src", "RSipe.Client");
+        var offenders = new List<string>();
+        foreach (var file in Directory.EnumerateFiles(client, "*.resx", SearchOption.AllDirectories))
+        {
+            var root = XDocument.Load(file).Root!;
+            foreach (var data in root.Elements("data"))
+            {
+                var key = (string)data.Attribute("name")!;
+                var value = ((string)data.Element("value")!).TrimEnd();
+                if (value.Length > 80 && !key.EndsWith("More", StringComparison.Ordinal) && !kept.Contains(key))
+                {
+                    offenders.Add($"{Path.GetFileName(file)}: {key} ({value.Length} characters)");
+                }
+            }
+        }
+
+        Assert.True(offenders.Count == 0, string.Join(Environment.NewLine, offenders));
+    }
+
     // Label in Name (WCAG 2.5.3): an accessible name that replaces a button's visible word holds that word.
     // Each row is the key of the accessible name and the key of the visible word.
     [Theory]

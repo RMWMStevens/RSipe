@@ -19,6 +19,8 @@
     @if (Account.IsSignedIn)
     {
         <h1 tabindex="-1" @ref="_title">@Food["SwapsTitle"]</h1>
+        @* What a swap is sits behind the (i) beside the title, so the page opens with its list. *@
+        <InfoText Id="swaps-intro-info" InfoLabel="@Food["SwapsIntroInfoLabel"]" More="@Food["SwapsIntroMore"]" />
     }
 </div>
 
@@ -33,7 +35,6 @@ else if (!Account.IsAdmin)
 }
 else
 {
-    <p class="note">@Food["SwapsIntro"]</p>
     @* A swap added, saved, removed or moved: the list only shows it. *@
     <span class="visually-hidden" role="status">@_said</span>
     @* Always in the page, so a screen reader announces the text when it appears. *@
@@ -80,7 +81,18 @@ else
             <div role="status">
                 @if (_message is not null && _messageAt == 0)
                 {
-                    <p id="swap-add-error" class="notice notice-warning">@_message</p>
+                    if (_messageInvalid)
+                    {
+                        <div class="notice notice-warning">
+                            <InfoText Id="swap-add-error-info" InfoLabel="@Food["SwapsErrorInfoLabel"]" More="@Food["SwapsError_InvalidMore"]">
+                                <p id="swap-add-error">@_message</p>
+                            </InfoText>
+                        </div>
+                    }
+                    else
+                    {
+                        <p id="swap-add-error" class="notice notice-warning">@_message</p>
+                    }
                 }
             </div>
         </div>
@@ -130,7 +142,18 @@ else
                                 @* A refusal or a failed call on this swap shows here, next to its buttons; in the edit sheet while that is open. *@
                                 @if (_message is not null && _messageAt == swap.Id && _editing != swap.Id)
                                 {
-                                    <p id="swap-error-@swap.Id" class="notice notice-warning" role="alert">@_message</p>
+                                    if (_messageInvalid)
+                                    {
+                                        <div class="notice notice-warning">
+                                            <InfoText Id="@($"swap-error-{swap.Id}-info")" InfoLabel="@Food["SwapsErrorInfoLabel"]" More="@Food["SwapsError_InvalidMore"]">
+                                                <p id="swap-error-@swap.Id" role="alert">@_message</p>
+                                            </InfoText>
+                                        </div>
+                                    }
+                                    else
+                                    {
+                                        <p id="swap-error-@swap.Id" class="notice notice-warning" role="alert">@_message</p>
+                                    }
                                 }
                             </li>
                         }
@@ -149,7 +172,18 @@ else
                             Wrong="@WrongAt(edited.Id)" ErrorId="@($"swap-error-{edited.Id}")" />
                 @if (_message is not null && _messageAt == edited.Id)
                 {
-                    <p id="swap-error-@edited.Id" class="notice notice-warning" role="alert">@_message</p>
+                    if (_messageInvalid)
+                    {
+                        <div class="notice notice-warning">
+                            <InfoText Id="@($"swap-error-{edited.Id}-info")" InfoLabel="@Food["SwapsErrorInfoLabel"]" More="@Food["SwapsError_InvalidMore"]">
+                                <p id="swap-error-@edited.Id" role="alert">@_message</p>
+                            </InfoText>
+                        </div>
+                    }
+                    else
+                    {
+                        <p id="swap-error-@edited.Id" class="notice notice-warning" role="alert">@_message</p>
+                    }
                 }
             </div>
             <div class="sheet-foot">
@@ -169,6 +203,8 @@ else
     private bool _busy;
     private string _said = "";
     private string? _message;
+    // True when the message is the refused swap, which carries an (i) with what is valid.
+    private bool _messageInvalid;
     // The swap the message is about; 0 for the add form (its message shows under it, above the list).
     private int _messageAt;
     // The field the message is about ("from", "to", "factor", "tipNl", "tipEn"), and whether the focus goes there next.
@@ -345,6 +381,7 @@ else
         _editTipNl = swap.TipNl ?? "";
         _editTipEn = swap.TipEn ?? "";
         _message = null;
+        _messageInvalid = false;
     }
 
     private async Task SaveAsync(CatalogueSwap swap)
@@ -401,6 +438,7 @@ else
     private void Refuse(string message, int at, string field)
     {
         _message = message;
+        _messageInvalid = false;
         _messageAt = at;
         _wrong = field;
         _focusInvalid = true;
@@ -471,6 +509,7 @@ else
         _busy = true;
         _said = "";
         _message = null;
+        _messageInvalid = false;
         _messageAt = at;
         _wrong = null;
         try
@@ -483,6 +522,7 @@ else
             }
 
             _message = result.IsOk ? null : (result.Outcome == ApiOutcome.Invalid ? Food["SwapsError_Invalid"] : Food["SwapsError_Failed"]).Value;
+            _messageInvalid = !result.IsOk && result.Outcome == ApiOutcome.Invalid;
             if (result.IsOk)
             {
                 // The change is made but the list shown is old: say so, as a failed load does.

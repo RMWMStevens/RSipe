@@ -67,7 +67,13 @@
     <value>Install RSipe to use it as an app, without the browser bars.</value>
   </data>
   <data name="InstallBannerMenu" xml:space="preserve">
-    <value>Use RSipe as an app, without the browser bars: open the browser menu, then tap Install app or Add app to Home screen.</value>
+    <value>Use RSipe as an app: browser menu, then Install app.</value>
+  </data>
+  <data name="InstallBannerMenuMore" xml:space="preserve">
+    <value>Some browsers call it "Add app to Home screen". The app has no browser bars.</value>
+  </data>
+  <data name="InstallBannerInfoLabel" xml:space="preserve">
+    <value>About installing</value>
   </data>
   <data name="InstallBannerInstall" xml:space="preserve">
     <value>Install</value>
@@ -199,7 +205,13 @@
     <value>This needs a connection.</value>
   </data>
   <data name="OfflineWorks" xml:space="preserve">
-    <value>You can read the recipes kept on this device, cook them, use the shopping list, make recipes (also from pasted text) and change them. What you save is sent when there is a connection.</value>
+    <value>You can go on. What you save is sent once you are connected.</value>
+  </data>
+  <data name="OfflineWorksMore" xml:space="preserve">
+    <value>Without a connection you can read and cook the recipes kept on this device, use the shopping list, and make or change recipes, also from pasted text.</value>
+  </data>
+  <data name="OfflineWorksInfoLabel" xml:space="preserve">
+    <value>About working offline</value>
   </data>
   <data name="OfflineWaitingNone" xml:space="preserve">
     <value>No changes are waiting to send.</value>
@@ -211,7 +223,13 @@
     <value>{0} changes are waiting to send.</value>
   </data>
   <data name="OfflineEditing" xml:space="preserve">
-    <value>You are not connected. The package photo, removing a saved photo, the scanner and publishing need a connection. What you save stays on this device and is sent later.</value>
+    <value>Not connected. What you save is sent later.</value>
+  </data>
+  <data name="OfflineEditingMore" xml:space="preserve">
+    <value>The package photo, removing a saved photo, the scanner and publishing need a connection.</value>
+  </data>
+  <data name="OfflineEditingInfoLabel" xml:space="preserve">
+    <value>About what needs a connection</value>
   </data>
   <data name="SavedOnDevice" xml:space="preserve">
     <value>Saved on this device. It is sent when there is a connection.</value>
@@ -223,7 +241,7 @@
     <value>The server did not take this save. Fix this and save again: {0}</value>
   </data>
   <data name="NotSentChanged" xml:space="preserve">
-    <value>Changed on another device, so your change is not sent. Keep yours, or drop it and keep the other.</value>
+    <value>Not sent: this was also changed on another device. Which one stays?</value>
   </data>
   <data name="PhotoNotSentYet" xml:space="preserve">
     <value>Photo not sent yet</value>
@@ -241,16 +259,16 @@
     <value>Your change on this device is dropped. This can't be undone.</value>
   </data>
   <data name="NotSentGone" xml:space="preserve">
-    <value>Not sent: this recipe no longer exists, or is not yours. Copy what you need.</value>
+    <value>Not sent: this recipe is gone or not yours. Copy what you need.</value>
   </data>
   <data name="NotKept" xml:space="preserve">
-    <value>Not sent, and this browser has no room to keep it. Keep the app open until it is sent.</value>
+    <value>Not sent, and no room to keep it. Keep the app open.</value>
   </data>
   <data name="PhotoNeedsConnection" xml:space="preserve">
-    <value>Saved on this device, without the photo. Keep this page open and save again when you are connected.</value>
+    <value>Saved here without the photo. Save again once you are connected.</value>
   </data>
   <data name="PublishNeedsConnection" xml:space="preserve">
-    <value>Saved on this device, not published: publishing needs a connection.</value>
+    <value>Saved here, not published: that needs a connection.</value>
   </data>
   <data name="SignOutUnsentOne" xml:space="preserve">
     <value>1 change on this device was not sent. Signing out deletes it.</value>
@@ -307,7 +325,7 @@
     <value>Sign in</value>
   </data>
   <data name="SignInIntro" xml:space="preserve">
-    <value>RSipe is for invited family and friends. Enter the email address your invite went to, and RSipe emails you a {0}-digit code. No password needed.</value>
+    <value>Enter the email address of your invite. RSipe emails you a code.</value>
   </data>
   <data name="EmailField" xml:space="preserve">
     <value>Email address</value>
@@ -328,7 +346,7 @@
     <value>Check your email</value>
   </data>
   <data name="CodeSent" xml:space="preserve">
-    <value>RSipe sent a {0}-digit code to {1}. The code works for {2} minutes.</value>
+    <value>We sent {0} digits to {1}. They work for {2} minutes.</value>
   </data>
   <data name="CodeField" xml:space="preserve">
     <value>Code</value>
@@ -358,13 +376,13 @@
     <value>A new code is on its way.</value>
   </data>
   <data name="CodeMailFailed" xml:space="preserve">
-    <value>The email with your code could not be sent. Choose "Send a new code" to try again.</value>
+    <value>The email could not be sent. Choose "Send a new code".</value>
   </data>
   <data name="UseAnotherAddress" xml:space="preserve">
     <value>Use another address</value>
   </data>
   <data name="StaySignedIn" xml:space="preserve">
-    <value>RSipe keeps you signed in on this device for up to a year, or until you sign out.</value>
+    <value>You stay signed in on this device for up to a year.</value>
   </data>
   <data name="TooManyTries" xml:space="preserve">
     <value>RSipe can't send or check more codes right now.</value>
@@ -379,7 +397,7 @@
     <value>Try again in {0} hours.</value>
   </data>
   <data name="TooManyRecipes" xml:space="preserve">
-    <value>You added many recipes today. This one stays on this device and is sent later.</value>
+    <value>Many recipes today: this one stays here and is sent later.</value>
   </data>
   <data name="TooManyNoPhoto" xml:space="preserve">
     <value>The photo is not sent yet, so keep this page open.</value>
@@ -430,13 +448,28 @@
     <value>Sign out on all devices</value>
   </data>
   <data name="SignOutEverywhereHelp" xml:space="preserve">
-    <value>Also signs you out on your other phones, tablets and computers. Use it when you lose a device. A device without a connection keeps its recipe copies until it connects again.</value>
+    <value>For when you lose a device.</value>
+  </data>
+  <data name="SignOutEverywhereHelpMore" xml:space="preserve">
+    <value>Also signs you out on your other phones, tablets and computers. A device without a connection keeps its recipe copies until it connects again.</value>
+  </data>
+  <data name="SignOutEverywhereInfoLabel" xml:space="preserve">
+    <value>About signing out on all devices</value>
   </data>
   <data name="DeleteAccountTitle" xml:space="preserve">
     <value>Delete your account</value>
   </data>
   <data name="DeleteAccountText" xml:space="preserve">
-    <value>This removes your name and email address from RSipe and signs you out everywhere. Your published recipes and the variations you added stay, with "former member" as the author. Your drafts, food rules, pins, notes, week plan, the record of recipes you opened, the older versions of your recipes and your group memberships are deleted.</value>
+    <value>First you see what goes and what stays.</value>
+  </data>
+  <data name="DeleteSumGoes" xml:space="preserve">
+    <value>Your name, email address, drafts, notes, rules and plans are deleted.</value>
+  </data>
+  <data name="DeleteSumStays" xml:space="preserve">
+    <value>Your published recipes stay, by "former member".</value>
+  </data>
+  <data name="DeleteAllFacts" xml:space="preserve">
+    <value>Everything that happens</value>
   </data>
   <data name="DeleteAccountLink" xml:space="preserve">
     <value>Delete my account</value>
@@ -448,7 +481,7 @@
     <value>Your name and email address are removed from RSipe.</value>
   </data>
   <data name="DeleteFactRecipes" xml:space="preserve">
-    <value>Your published recipes and the variations you added stay, with "former member" as the author.</value>
+    <value>Your published recipes and added variations stay, by "former member".</value>
   </data>
   <data name="DeleteFactDrafts" xml:space="preserve">
     <value>Your drafts are deleted.</value>
@@ -457,22 +490,22 @@
     <value>Your food rules and diet are deleted.</value>
   </data>
   <data name="DeleteFactPins" xml:space="preserve">
-    <value>Your pins, the recipes you added to your own recipes, and the record of which recipes you opened are deleted. The recipes themselves stay.</value>
+    <value>Your pins, added recipes and list of opened recipes are deleted.</value>
   </data>
   <data name="DeleteFactNotes" xml:space="preserve">
-    <value>Your notes on recipes, your ratings and the record of what you ate are deleted.</value>
+    <value>Your notes, your ratings and what you ate are deleted.</value>
   </data>
   <data name="DeleteFactTranslations" xml:space="preserve">
     <value>Translations you improved stay, without your name.</value>
   </data>
   <data name="DeleteFactGroups" xml:space="preserve">
-    <value>You leave all your groups. A group with no one else in it is deleted.</value>
+    <value>You leave your groups. A group with nobody else in it is deleted.</value>
   </data>
   <data name="DeleteFactSignOut" xml:space="preserve">
     <value>You are signed out on all your devices.</value>
   </data>
   <data name="DeleteCantUndo" xml:space="preserve">
-    <value>This can't be undone. To come back, you need a new invite.</value>
+    <value>You can't undo this. To come back, you need a new invite.</value>
   </data>
   <data name="DeleteMyAccount" xml:space="preserve">
     <value>Delete my account</value>
@@ -499,7 +532,13 @@
     <value>Send invite</value>
   </data>
   <data name="InviteHelp" xml:space="preserve">
-    <value>The person gets an email with a link to RSipe, and signs in with this address. Codes, invites and lists of join requests share a limit of 10 emails a day.</value>
+    <value>They get an email and sign in with this address.</value>
+  </data>
+  <data name="InviteHelpMore" xml:space="preserve">
+    <value>Codes, invites and lists of join requests share a limit of 10 emails a day.</value>
+  </data>
+  <data name="InviteHelpInfoLabel" xml:space="preserve">
+    <value>About invites</value>
   </data>
   <data name="InviteNameInvalid" xml:space="preserve">
     <value>Enter a name of 1 to 80 characters.</value>
@@ -511,10 +550,10 @@
     <value>This address is a member or has an open invite already.</value>
   </data>
   <data name="MailFailed" xml:space="preserve">
-    <value>The email could not be sent. The invite is in the list: send it again later.</value>
+    <value>The email was not sent. Send it again from the list later.</value>
   </data>
   <data name="MailLimit" xml:space="preserve">
-    <value>Codes, invites and lists of join requests reached today's limit of 10 emails.</value>
+    <value>Today's limit of 10 emails is reached. Try again tomorrow.</value>
   </data>
   <data name="OpenInvitesTitle" xml:space="preserve">
     <value>Invited, not signed in yet</value>
@@ -565,13 +604,10 @@
     <value>Remove {0}</value>
   </data>
   <data name="RemoveConfirm" xml:space="preserve">
-    <value>Remove {0}? Their published recipes and the variations they added stay, with "former member" as the author.</value>
+    <value>Remove {0}? Their published recipes stay, by "former member".</value>
   </data>
   <data name="Remove" xml:space="preserve">
     <value>Remove</value>
-  </data>
-  <data name="RemoveNote" xml:space="preserve">
-    <value>Removing someone works like deleting their own account: their published recipes and the variations they added stay, with "former member" as the author.</value>
   </data>
   <data name="AdminOnly" xml:space="preserve">
     <value>Only an admin sees this page.</value>
@@ -598,7 +634,7 @@
     <value>Find recipes</value>
   </data>
   <data name="FindNeedsConnection" xml:space="preserve">
-    <value>Finding recipes needs a connection. It loads by itself when you are back online.</value>
+    <value>Finding recipes needs a connection.</value>
   </data>
   <data name="NoOtherRecipes" xml:space="preserve">
     <value>No recipes from people outside your groups yet.</value>
@@ -751,7 +787,7 @@
     <value>At most {0} ingredients.</value>
   </data>
   <data name="FilterListsFailed" xml:space="preserve">
-    <value>Some filter options could not be loaded right now. Close and open Filters to try again.</value>
+    <value>Some filters did not load. Close Filters and open it again.</value>
   </data>
   <data name="RemoveFilter" xml:space="preserve">
     <value>Remove filter: {0}</value>
@@ -1105,7 +1141,7 @@
     <value>A recipe has at most {0} steps.</value>
   </data>
   <data name="RuleTooBig" xml:space="preserve">
-    <value>This recipe is too long to save. Shorten a step, the description or a variation, or remove one.</value>
+    <value>This recipe is too long. Shorten a text or remove a variation.</value>
   </data>
   <data name="RuleNeedsType" xml:space="preserve">
     <value>Pick at least one type to publish.</value>
@@ -1264,10 +1300,10 @@
     <value>Page 3, steps</value>
   </data>
   <data name="SaveFailed" xml:space="preserve">
-    <value>Couldn't save. Check the connection and try again; what you typed is still here.</value>
+    <value>Not saved. Check the connection and try again.</value>
   </data>
   <data name="StaleSave" xml:space="preserve">
-    <value>This recipe was changed on another device. What you typed is still here: copy what you need, then load the newest version.</value>
+    <value>Changed on another device. Copy what you typed, then load that version.</value>
   </data>
   <data name="LoadNewest" xml:space="preserve">
     <value>Load the newest version</value>
@@ -1411,7 +1447,7 @@
     <value>Remove</value>
   </data>
   <data name="CatalogueFailed" xml:space="preserve">
-    <value>The ingredient list could not load. You can still type an ingredient: it is added as a new one.</value>
+    <value>The ingredient list did not load. What you type is added as new.</value>
   </data>
   <data name="SectionTitle" xml:space="preserve">
     <value>Section</value>
@@ -1453,10 +1489,10 @@
     <value>Next: steps</value>
   </data>
   <data name="IngredientsFor" xml:space="preserve">
-    <value>For {0}. Tap a line to change, move or remove it.</value>
+    <value>For {0}. Tap a line to change it.</value>
   </data>
   <data name="IngredientsHelp" xml:space="preserve">
-    <value>Tap a line to change, move or remove it.</value>
+    <value>Tap a line to change it.</value>
   </data>
   <data name="MoveStepUp" xml:space="preserve">
     <value>Move step {0} up</value>
@@ -1504,7 +1540,7 @@
     <value>The steps add up to {0} minutes. Change it when steps overlap.</value>
   </data>
   <data name="ReadyInHelp" xml:space="preserve">
-    <value>How long the recipe takes in total.</value>
+    <value>In total.</value>
   </data>
   <data name="Save" xml:space="preserve">
     <value>Save</value>
@@ -1549,7 +1585,7 @@
     <value>Print</value>
   </data>
   <data name="PrintFailed" xml:space="preserve">
-    <value>Printing doesn't work in the iPhone and iPad app yet. Open rsipe.com in Safari to print this recipe.</value>
+    <value>Printing doesn't work in this app. Open rsipe.com in Safari.</value>
   </data>
   <data name="PrintServes" xml:space="preserve">
     <value>For {0}</value>
@@ -1570,7 +1606,13 @@
     <value>Variations</value>
   </data>
   <data name="VariationsHelp" xml:space="preserve">
-    <value>A variation changes some ingredients and steps of the recipe, such as a vegan version. The steps of a variation are on the next page.</value>
+    <value>Other ingredients or steps, such as a vegan version.</value>
+  </data>
+  <data name="VariationsHelpMore" xml:space="preserve">
+    <value>The steps of a variation are on the next page.</value>
+  </data>
+  <data name="VariationsHelpInfoLabel" xml:space="preserve">
+    <value>About variations</value>
   </data>
   <data name="VariationUnnamed" xml:space="preserve">
     <value>Variation without a name</value>
@@ -1654,7 +1696,7 @@
     <value>Remove the variation {0}, with its changes and steps?</value>
   </data>
   <data name="RemoveLineChanges" xml:space="preserve">
-    <value>This ingredient is changed in: {0}. If you remove it, those changes go too.</value>
+    <value>Also changed in: {0}. Those changes go too.</value>
   </data>
   <data name="RuleTooManyVariations" xml:space="preserve">
     <value>A recipe has at most {0} variations.</value>
@@ -1687,7 +1729,13 @@
     <value>Steps of {0}</value>
   </data>
   <data name="VariationStepsHelp" xml:space="preserve">
-    <value>The steps of the recipe are below. Replace a step, or add one, for {0}.</value>
+    <value>Replace a step of the recipe, or add one.</value>
+  </data>
+  <data name="VariationReplaceStepShort" xml:space="preserve">
+    <value>Replace step {0}</value>
+  </data>
+  <data name="VariationAddStepShort" xml:space="preserve">
+    <value>Step</value>
   </data>
   <data name="VariationReplaceStep" xml:space="preserve">
     <value>Replace step {0} for {1}</value>
@@ -1741,7 +1789,7 @@
     <value>Variation</value>
   </data>
   <data name="ContributedHelp" xml:space="preserve">
-    <value>Change some ingredients of this recipe and add or replace steps. Everyone who opens the recipe can pick this variation.</value>
+    <value>Everyone who opens the recipe can pick this variation.</value>
   </data>
   <data name="ContributedAddTitle" xml:space="preserve">
     <value>Add a variation</value>
@@ -1753,13 +1801,19 @@
     <value>For the recipe {0}.</value>
   </data>
   <data name="ContributedNeedsUpdate" xml:space="preserve">
-    <value>The author changed the recipe. Others cannot see this variation until it is updated. Check that the steps still name every ingredient, and that the recipe with this variation has at most {0} steps.</value>
+    <value>Hidden from others: the author changed the recipe. Update this variation.</value>
+  </data>
+  <data name="ContributedNeedsUpdateMore" xml:space="preserve">
+    <value>Check that the steps still name every ingredient, and that the recipe with this variation has at most {0} steps.</value>
+  </data>
+  <data name="ContributedNeedsUpdateInfoLabel" xml:space="preserve">
+    <value>About updating a variation</value>
   </data>
   <data name="ContributedProblemLine" xml:space="preserve">
     <value>The change for {0} does not match the recipe, so it is not shown here.</value>
   </data>
   <data name="ContributedProblemReplace" xml:space="preserve">
-    <value>The change for {0} does not match the recipe, so it is not shown here. It put {1} in its place.</value>
+    <value>The change of {0} to {1} no longer matches the recipe.</value>
   </data>
   <data name="ContributedProblemStep" xml:space="preserve">
     <value>The step "{0}" is not in the recipe, so the step "{1}" is not shown here.</value>
@@ -1813,10 +1867,19 @@
     <value>Share this recipe</value>
   </data>
   <data name="ShareIntroNew" xml:space="preserve">
-    <value>Anyone with the link can read this recipe, without an account. Search engines skip it. You can stop sharing at any time.</value>
+    <value>Anyone with the link can read this recipe, without an account.</value>
+  </data>
+  <data name="ShareIntroNewMore" xml:space="preserve">
+    <value>Search engines skip it. You can stop sharing at any time.</value>
+  </data>
+  <data name="ShareIntroInfoLabel" xml:space="preserve">
+    <value>About sharing</value>
   </data>
   <data name="ShareIntroLink" xml:space="preserve">
-    <value>Anyone with this link can read the recipe, without an account. Search engines skip it.</value>
+    <value>Anyone with this link can read the recipe, without an account.</value>
+  </data>
+  <data name="ShareIntroLinkMore" xml:space="preserve">
+    <value>Search engines skip it.</value>
   </data>
   <data name="ShareMake" xml:space="preserve">
     <value>Make a link</value>
@@ -1897,16 +1960,16 @@
     <value>Photos don't work right now. Reload the page and try again.</value>
   </data>
   <data name="PhotoNotSent" xml:space="preserve">
-    <value>The recipe is saved, but the change to its photo was not sent. Save again to send it.</value>
+    <value>Recipe saved, but not the photo change. Save again to send it.</value>
   </data>
   <data name="ProductPhotoNotLoaded" xml:space="preserve">
-    <value>The recipe is saved, but the photo from Open Food Facts could not be loaded. You can add a photo yourself.</value>
+    <value>Recipe saved, without the photo from Open Food Facts.</value>
   </data>
   <data name="PhotoRefused" xml:space="preserve">
-    <value>The recipe is saved, but the server refused its photo. Pick another photo and save again.</value>
+    <value>Recipe saved, but not the photo. Pick another one and save again.</value>
   </data>
   <data name="PhotoTooMany" xml:space="preserve">
-    <value>The recipe is saved. The server takes no more photos for now: try again later.</value>
+    <value>Recipe saved. No more photos for now: try again later.</value>
   </data>
   <data name="PhotoPreparing" xml:space="preserve">
     <value>Getting the photo ready…</value>
@@ -1942,7 +2005,7 @@
     <value>with swaps</value>
   </data>
   <data name="ShoppingVariationGone" xml:space="preserve">
-    <value>The variation you added of {0} is gone, so the list uses the original recipe.</value>
+    <value>The variation of {0} is gone: the list uses the original.</value>
   </data>
   <data name="ShoppingOpen" xml:space="preserve">
     <value>Open the list</value>
@@ -1960,7 +2023,7 @@
     <value>Can't load your shopping list right now.</value>
   </data>
   <data name="ShoppingEmpty" xml:space="preserve">
-    <value>Your shopping list is empty. Open a recipe and choose "Add to shopping list".</value>
+    <value>Nothing here yet. Open a recipe and add it to this list.</value>
   </data>
   <data name="GoToRecipes" xml:space="preserve">
     <value>Go to the recipes</value>
@@ -1978,10 +2041,10 @@
     <value>Remove {0} from the list</value>
   </data>
   <data name="ShoppingGoneOne" xml:space="preserve">
-    <value>A recipe on your list was deleted or is a draft again, so it was taken off the list.</value>
+    <value>1 recipe was deleted or is a draft again: off the list.</value>
   </data>
   <data name="ShoppingGoneMany" xml:space="preserve">
-    <value>{0} recipes on your list were deleted or are drafts again, so they were taken off the list.</value>
+    <value>{0} recipes were deleted or are drafts again: off the list.</value>
   </data>
   <data name="ShoppingShare" xml:space="preserve">
     <value>Share list</value>
@@ -2131,7 +2194,7 @@
     <value>There is no translation in this language.</value>
   </data>
   <data name="TranslationChanged" xml:space="preserve">
-    <value>The translation changed since you opened this page. What you typed for a text that is still the same stays.</value>
+    <value>The translation just changed. Your text stays where it still fits.</value>
   </data>
   <data name="TranslationLoadFailed" xml:space="preserve">
     <value>Couldn't load the newest version. What you typed is still here.</value>
@@ -2158,7 +2221,13 @@
     <value>Groups</value>
   </data>
   <data name="GroupsIntro" xml:space="preserve">
-    <value>A group is a set of people you cook with. Their recipes show on your start screen. You find everyone else's recipes with "Find recipes". Someone you add joins after they accept.</value>
+    <value>People you cook with. You see their recipes on your start screen.</value>
+  </data>
+  <data name="GroupsIntroMore" xml:space="preserve">
+    <value>You find everyone else's recipes with "Find recipes". Someone you add joins after they accept.</value>
+  </data>
+  <data name="GroupsIntroInfoLabel" xml:space="preserve">
+    <value>About groups</value>
   </data>
   <data name="GroupsEmpty" xml:space="preserve">
     <value>You are in no group yet.</value>
@@ -2221,19 +2290,25 @@
     <value>Leave group</value>
   </data>
   <data name="LeaveGroupLast" xml:space="preserve">
-    <value>You are the last person in this group. Leaving deletes it, with its food rules and week plan.</value>
+    <value>You are the last one here: leaving deletes the group.</value>
   </data>
   <data name="DeleteGroup" xml:space="preserve">
     <value>Delete group</value>
   </data>
   <data name="DeleteGroupConfirm" xml:space="preserve">
-    <value>Delete the group "{0}" for everyone in it? Its food rules and week plan go too.</value>
+    <value>Delete "{0}" for everyone, with its food rules and week plan?</value>
   </data>
   <data name="GroupFoodRulesTitle" xml:space="preserve">
     <value>Extra food rules</value>
   </data>
   <data name="GroupFoodRulesHelp" xml:space="preserve">
-    <value>For people this group cooks for who don't use the app. The rules of each member who shares them count too.</value>
+    <value>For people you cook for who don't use the app.</value>
+  </data>
+  <data name="GroupFoodRulesHelpMore" xml:space="preserve">
+    <value>The rules of each member who shares them count too.</value>
+  </data>
+  <data name="GroupFoodRulesInfoLabel" xml:space="preserve">
+    <value>About extra food rules</value>
   </data>
   <data name="GroupFoodRulesSaved" xml:space="preserve">
     <value>Extra food rules saved.</value>
@@ -2241,8 +2316,11 @@
   <data name="GroupsDefaultTitle" xml:space="preserve">
     <value>Check recipes against</value>
   </data>
-  <data name="GroupsDefaultHelp" xml:space="preserve">
+  <data name="GroupsDefaultHelpMore" xml:space="preserve">
     <value>Warnings, marks and the "Fits" filter use your own food rules, the group's extra rules and the rules of each person who joined the group and shares them. Warnings name whose rule it is.</value>
+  </data>
+  <data name="GroupsDefaultInfoLabel" xml:space="preserve">
+    <value>About whose rules count</value>
   </data>
   <data name="GroupsDefaultOnlyMine" xml:space="preserve">
     <value>Only my rules</value>
@@ -2296,13 +2374,19 @@
     <value>Food rules of the others here</value>
   </data>
   <data name="GroupPeopleRulesHelp" xml:space="preserve">
-    <value>These rules count in your checks. They are from people who joined this group and share their food rules. They see your rules the same way while you share them.</value>
+    <value>These count in your checks too.</value>
+  </data>
+  <data name="GroupPeopleRulesHelpMore" xml:space="preserve">
+    <value>They are from people who joined this group and share their food rules. They see your rules the same way while you share them.</value>
+  </data>
+  <data name="GroupPeopleRulesInfoLabel" xml:space="preserve">
+    <value>About these rules</value>
   </data>
   <data name="GroupPeopleRulesNone" xml:space="preserve">
     <value>Nobody here shares food rules.</value>
   </data>
   <data name="DeleteFactWeek" xml:space="preserve">
-    <value>Your own week plan is deleted. What is in the week plans of your groups stays.</value>
+    <value>Your own week plan is deleted. Those of your groups stay.</value>
   </data>
   <data name="DeleteFactAtHome" xml:space="preserve">
     <value>Your own At home list is deleted. The lists of your groups stay.</value>
@@ -2332,7 +2416,7 @@
     <value>Group invitations</value>
   </data>
   <data name="InviteNoticeHelp" xml:space="preserve">
-    <value>A notification on this device when someone invites you to a group, with Accept and Decline.</value>
+    <value>When someone invites you to a group.</value>
   </data>
   <data name="InviteNoticeIsOn" xml:space="preserve">
     <value>Invitation notifications are on for this device.</value>
@@ -2341,7 +2425,22 @@
     <value>Invitation notifications are off for this device.</value>
   </data>
   <data name="InviteNoticeUnsupported" xml:space="preserve">
-    <value>This browser can't show notifications. On a phone, try adding RSipe to your home screen first.</value>
+    <value>Not possible in this browser.</value>
+  </data>
+  <data name="InviteNoticeUnsupportedMore" xml:space="preserve">
+    <value>On a phone, try adding RSipe to your home screen first.</value>
+  </data>
+  <data name="InviteNoticeUnsupportedInfoLabel" xml:space="preserve">
+    <value>About invitation notices</value>
+  </data>
+  <data name="JoinNoticeUnsupportedInfoLabel" xml:space="preserve">
+    <value>About request notices</value>
+  </data>
+  <data name="InviteNoticeDeniedInfoLabel" xml:space="preserve">
+    <value>About blocked invitation notices</value>
+  </data>
+  <data name="JoinNoticeDeniedInfoLabel" xml:space="preserve">
+    <value>About blocked request notices</value>
   </data>
   <data name="InviteNoticeFailed" xml:space="preserve">
     <value>The setting could not be saved. Try again.</value>
@@ -2362,13 +2461,25 @@
     <value>This version is no longer kept.</value>
   </data>
   <data name="HistorySettingHelp" xml:space="preserve">
-    <value>Your own recipes then have History in their More menu. The newest 20 versions of a recipe are kept, also with this off.</value>
+    <value>In the More menu of your own recipes.</value>
+  </data>
+  <data name="HistorySettingHelpMore" xml:space="preserve">
+    <value>The newest 20 versions of a recipe are kept, also with this off.</value>
+  </data>
+  <data name="HistorySettingInfoLabel" xml:space="preserve">
+    <value>About recipe history</value>
   </data>
   <data name="HistoryIntro" xml:space="preserve">
     <value>Each row is the recipe as it was after an afternoon or evening of editing.</value>
   </data>
   <data name="HistoryEmpty" xml:space="preserve">
-    <value>No older versions yet. One is added when you edit the recipe again, a few hours after the last time.</value>
+    <value>No older versions yet.</value>
+  </data>
+  <data name="HistoryEmptyMore" xml:space="preserve">
+    <value>One is added when you edit the recipe again, a few hours after the last time.</value>
+  </data>
+  <data name="HistoryEmptyInfoLabel" xml:space="preserve">
+    <value>About older versions</value>
   </data>
   <data name="HistoryVersionOf" xml:space="preserve">
     <value>Version of {0}</value>
@@ -2389,7 +2500,7 @@
     <value>Restored the version of {0}. The one before it is in History.</value>
   </data>
   <data name="HistoryRestoreStale" xml:space="preserve">
-    <value>The recipe changed in the meantime. Check the version and tap Restore again.</value>
+    <value>The recipe just changed. Check the version and tap Restore again.</value>
   </data>
   <data name="HistoryRestoreRefused" xml:space="preserve">
     <value>This version can't be restored.</value>
@@ -2494,7 +2605,7 @@
     <value>Delete: {0}</value>
   </data>
   <data name="RequestsHelp" xml:space="preserve">
-    <value>Approve sends the invite by email. Decline deletes the request, without an email.</value>
+    <value>Approve sends an invite. Decline sends nothing.</value>
   </data>
   <data name="RequestDeleted" xml:space="preserve">
     <value>Request deleted.</value>
@@ -2503,7 +2614,7 @@
     <value>Join requests</value>
   </data>
   <data name="JoinNoticeHelp" xml:space="preserve">
-    <value>A notification on this device when someone asks to join RSipe.</value>
+    <value>When someone asks to join RSipe.</value>
   </data>
   <data name="JoinNoticeIsOn" xml:space="preserve">
     <value>Notifications about join requests are on for this device.</value>

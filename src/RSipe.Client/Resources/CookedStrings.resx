@@ -40,7 +40,13 @@
     <value>No one here keeps what they ate.</value>
   </data>
   <data name="KeptLine" xml:space="preserve">
-    <value>Kept for 12 months, only for the week plan's tick, to suggest what nobody has had in a while, for the "Last cooked" filter, so nothing is taken off At home twice, and for Statistics. People in your groups see there how often a recipe was cooked, without names.</value>
+    <value>Kept for 12 months.</value>
+  </data>
+  <data name="KeptLineMore" xml:space="preserve">
+    <value>Only for the tick in the week plan, for suggestions, for the "Last cooked" filter, so nothing is taken off At home twice, and for Statistics. People in your groups see there how often a recipe was cooked, without names.</value>
+  </data>
+  <data name="KeptInfoLabel" xml:space="preserve">
+    <value>About what is kept</value>
   </data>
   <data name="SaidSavedOne" xml:space="preserve">
     <value>Marked as cooked for 1 person.</value>
@@ -61,6 +67,12 @@
     <value>Remember what I ate</value>
   </data>
   <data name="RememberHelp" xml:space="preserve">
-    <value>On: "Cooked" keeps the recipe and the day for 12 months, for the week plan's tick, to suggest what you have not had in a while, for the "Last cooked" filter of everyone you eat with, so nothing is taken off At home twice, and for Statistics, where people in your groups see how often a recipe was cooked, without names. Off: what was kept about you is deleted, and nobody can mark you.</value>
+    <value>"Cooked" is kept for 12 months.</value>
+  </data>
+  <data name="RememberHelpMore" xml:space="preserve">
+    <value>RSipe keeps the recipe and the day. It uses them for the tick in the week plan, for suggestions, for the "Last cooked" filter of everyone you eat with, so nothing is taken off At home twice, and for Statistics. People in your groups see there how often a recipe was cooked, without names. Off: what was kept about you is deleted, and nobody can mark you.</value>
+  </data>
+  <data name="RememberInfoLabel" xml:space="preserve">
+    <value>About what is kept</value>
   </data>
 </root>

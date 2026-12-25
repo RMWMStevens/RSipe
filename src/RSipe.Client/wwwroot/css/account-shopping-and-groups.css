@@ -474,6 +474,11 @@ button.at-home-name {
     line-height: 1.5;
 }
 
+/* A note anywhere in the section keeps the section's gap and adds no margin of its own. */
+.account-section .note {
+    margin: 0;
+}
+
 /* The member's contributed variations: each a link of at least 44 px high, with the recipe's name after it. */
 .account-variations {
     display: flex;
@@ -508,8 +513,14 @@ button.at-home-name {
     line-height: 1.45;
 }
 
-.delete-warning {
-    font-weight: 600;
+/* The three lines in sight before the delete: what goes, what stays, no undo. The full list folds away (FoldRow). */
+.delete-summary {
+    display: flex;
+    flex-direction: column;
+    gap: 0.75rem;
+    margin: 0 0 1rem;
+    padding: 0;
+    list-style: none;
     line-height: 1.5;
 }
 
@@ -656,12 +667,6 @@ button.at-home-name {
     border-radius: var(--radius-l);
     background: var(--panel);
     box-shadow: var(--lift);
-}
-
-.group-gaps {
-    margin: 0 0 1.5rem;
-    padding-left: 1.25rem;
-    color: var(--muted);
 }
 
 /* The week plan (Pages/WeekPage.razor, Components/WeekDayCard.razor, Components/WeekMealRow.razor, Components/DayPhoto.razor,

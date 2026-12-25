@@ -47,7 +47,9 @@ else
     @if (_existing is { NeedsUpdate: true })
     {
         <div class="notice notice-warning" role="status">
-            <p>@Text["ContributedNeedsUpdate", RecipeRules.StepsMax]</p>
+            <InfoText Id="contributed-update-info" InfoLabel="@Text["ContributedNeedsUpdateInfoLabel"]" More="@Text["ContributedNeedsUpdateMore", RecipeRules.StepsMax]">
+                <p>@Text["ContributedNeedsUpdate"]</p>
+            </InfoText>
             @if (_existing.Problems.Count > 0)
             {
                 <ul>

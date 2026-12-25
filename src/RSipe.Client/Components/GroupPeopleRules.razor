@@ -6,7 +6,7 @@
 @* The food rules of the other people of a group, as the member's checks use them: only people who accepted the group and
    share their rules, with what they avoid and don't like. Everyone else is a name under "Not checked". Docs: docs/features/group-food-rules.md. *@
 
-@if (Part.People.Count == 0)
+@if (Part.People.Count == 0 && Part.Invited.Count == 0 && Part.NotSharing.Count == 0)
 {
     <p class="note">@Text["GroupPeopleRulesNone"]</p>
 }
@@ -20,13 +20,21 @@ else
                 <span class="note">@Summary(person)</span>
             </li>
         }
-    </ul>
-}
-
-@if (Part.Invited.Count > 0 || Part.NotSharing.Count > 0)
-{
-    <ul class="group-gaps">
-        <NotCheckedItems Invited="Part.Invited" NotSharing="Part.NotSharing" />
+        @* People whose rules are not in the check get a card like the others: a missing rule is never silent. *@
+        @foreach (var name in Part.Invited)
+        {
+            <li class="group-person">
+                <span class="group-row-name">@name</span>
+                <span class="note">@Food["BlockInvitedCard"]</span>
+            </li>
+        }
+        @foreach (var name in Part.NotSharing)
+        {
+            <li class="group-person">
+                <span class="group-row-name">@name</span>
+                <span class="note">@Food["BlockNotSharingCard"]</span>
+            </li>
+        }
     </ul>
 }
 

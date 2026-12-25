@@ -136,7 +136,7 @@
     <value>Deze tekst is te lang. Gebruik hoogstens {0} tekens.</value>
   </data>
   <data name="ErrNoRecipeInText" xml:space="preserve">
-    <value>Geen ingrediënten of stappen gevonden in deze tekst. Zet een hoeveelheid aan het begin van elke ingrediëntregel.</value>
+    <value>Geen recept gevonden. Begin elke ingrediëntregel met een hoeveelheid.</value>
   </data>
   <data name="ErrBadLink" xml:space="preserve">
     <value>Dit is geen weblink. Een weblink begint met https://.</value>
@@ -148,7 +148,7 @@
     <value>Deze site staat importeren niet toe. Kopieer de recepttekst en plak die.</value>
   </data>
   <data name="ErrUnreachable" xml:space="preserve">
-    <value>De site antwoordde niet. Controleer de link, of kopieer de recepttekst en plak die.</value>
+    <value>De site antwoordde niet. Controleer de link, of plak de tekst.</value>
   </data>
   <data name="ErrTooBig" xml:space="preserve">
     <value>Die pagina is te groot. Kopieer de recepttekst en plak die.</value>
@@ -244,7 +244,7 @@
     <value>Geïmporteerde stappen: zet ze in je eigen woorden voordat je publiceert.</value>
   </data>
   <data name="AiNotAvailableNote" xml:space="preserve">
-    <value>De AI was niet beschikbaar, dus de tekst is zonder AI gelezen: controleer die goed.</value>
+    <value>Zonder AI gelezen, dus controleer het goed.</value>
   </data>
   <data name="Close" xml:space="preserve">
     <value>Sluiten</value>

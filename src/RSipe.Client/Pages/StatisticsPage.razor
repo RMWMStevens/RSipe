@@ -40,12 +40,13 @@
         {
             if (!numbers.RememberOn)
             {
-                <p>@Text["RememberOff"]</p>
-                <a class="button button-outline" href="account/food-rules">@Text["FoodRules"]</a>
+                <EmptyState Icon="@EmptyState.RecipesIcon" Message="@Text["RememberOff"]">
+                    <a class="button button-outline" href="account/food-rules">@Text["FoodRules"]</a>
+                </EmptyState>
             }
             else
             {
-                <p>@Text["NoMeals"]</p>
+                <EmptyState Icon="@EmptyState.RecipesIcon" Message="@Text["NoMeals"]" />
             }
         }
         else
@@ -64,7 +65,9 @@
                         <p class="stat-now">@StatisticsText.SavedNow(Text, saved[^1])<small>@Text["ThisMonth"]</small></p>
                         <p class="note">@Text["PerMonth"]</p>
                         <StatColumns Items="SavedColumns(months, saved)" />
-                        <p class="note">@Text["Estimate"]</p>
+                        <InfoText Id="estimate-info" InfoLabel="@Text["EstimateInfoLabel"]" More="@Text["EstimateMore"]">
+                            <p class="note">@Text["Estimate"]</p>
+                        </InfoText>
                         <a class="button button-outline" href="https://www.prijsprofeet.nl" target="_blank" rel="noopener">@OffersTexts["CreditLink"]<span class="visually-hidden"> @Strings["OpensInNewTab"]</span></a>
                     }
                 </section>

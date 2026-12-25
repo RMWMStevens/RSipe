@@ -72,10 +72,6 @@ else
                 <ProductTimerControl Barcode="@details.Barcode" Name="@TimerName" Minutes="minutes" />
             </p>
         }
-        else
-        {
-            <p class="note">@Text["TimeNone"]</p>
-        }
         <p class="note">@Text["TimeShared"]</p>
 
         <form class="product-time-form" @onsubmit="SaveTimeAsync">

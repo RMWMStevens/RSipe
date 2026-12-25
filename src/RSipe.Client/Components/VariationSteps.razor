@@ -8,7 +8,7 @@
    keyboard focus on what takes its place (the _focus field). *@
 
 <h2>@Text["VariationStepsTitle", Label]</h2>
-<p class="note">@Text["VariationStepsHelp", Label]</p>
+<p class="note">@Text["VariationStepsHelp"]</p>
 <FieldError Id="variation-steps-error" Message="@Error($"variations[{Index}].steps")" />
 <FieldError Id="variation-needs-error" Message="@Error($"variations[{Index}]")" />
 
@@ -37,7 +37,8 @@
                         {
                             <p class="note">@Text["VariationStepGone", Label]</p>
                         }
-                        <button type="button" id="vreplace-@step.Key" class="button button-outline" @onclick="() => Replace(step, read)">@Text["VariationReplaceStep", number, Label]</button>
+                        @* The button says only the step; its accessible name keeps the variation's name (WCAG 2.5.3). *@
+                        <button type="button" id="vreplace-@step.Key" class="button button-outline" aria-label="@Text["VariationReplaceStep", number, Label]" @onclick="() => Replace(step, read)">@Text["VariationReplaceStepShort", number]</button>
                     </div>
                 </div>
             }
@@ -49,7 +50,7 @@
         </li>
     }
 </ol>
-<button type="button" id="vadd-step" class="button button-outline" @onclick="AddStep">+ @Text["VariationAddStep", Label]</button>
+<button type="button" id="vadd-step" class="button button-outline" aria-label="@Text["VariationAddStep", Label]" @onclick="AddStep">+ @Text["VariationAddStepShort"]</button>
 
 @code {
     private readonly Dictionary<int, ElementReference> _texts = [];

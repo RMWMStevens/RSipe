@@ -295,6 +295,11 @@ a.source-badge:hover {
     background: none;
 }
 
+/* The detail behind an (i) is not printed; the nutrition source keeps its own rule below. */
+.info-panel {
+    display: none !important;
+}
+
 /* The nutrition block is open on paper: the title is text (the buttons are not printed) and both open parts show. */
 .nutrition-toggle {
     display: none !important;

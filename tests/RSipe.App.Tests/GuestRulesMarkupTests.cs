@@ -28,8 +28,8 @@ public sealed class GuestRulesMarkupTests
         Assert.Contains("SingleAllergens.Where(allergen => Rules.Allergens.HasFlag(allergen))", chips, StringComparison.Ordinal);
         Assert.Contains("@foreach (var ingredient in Rules.Without)", chips, StringComparison.Ordinal);
         Assert.Equal("Guests", texts["GuestsLegend"]);
-        Assert.EndsWith("Everyone who sees this week plan can read it.", texts["GuestsFormNote"], StringComparison.Ordinal);
-        Assert.EndsWith("Everyone who sees this week plan can read it.", texts["GuestsFormNoteFilters"], StringComparison.Ordinal);
+        Assert.EndsWith("Everyone who sees this plan can read it.", texts["GuestsFormNote"], StringComparison.Ordinal);
+        Assert.EndsWith("Everyone who sees this plan can read it.", texts["GuestsFormNoteFilters"], StringComparison.Ordinal);
     }
 
     [Fact]

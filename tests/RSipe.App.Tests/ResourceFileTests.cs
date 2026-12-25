@@ -65,11 +65,10 @@ public sealed partial class ResourceFileTests
         Assert.Equal(1, text.Split("{0}").Length - 1);
     }
 
+    // The texts that name the code's length hold it once, as {0}, and no fixed length.
     [Theory]
-    [InlineData("Strings.resx", "SignInIntro")]
     [InlineData("Strings.resx", "CodeSent")]
     [InlineData("Strings.resx", "CodeFormat")]
-    [InlineData("Strings.nl.resx", "SignInIntro")]
     [InlineData("Strings.nl.resx", "CodeSent")]
     [InlineData("Strings.nl.resx", "CodeFormat")]
     public void CodeLengthTexts_HoldTheLengthOnce_AndNoFixedLength(string file, string key)
@@ -114,14 +113,14 @@ public sealed partial class ResourceFileTests
 
     // The editor shows these after the recipe itself is saved, so each must say the recipe is saved.
     [Theory]
-    [InlineData("Strings.resx", "PhotoRefused", "is saved")]
-    [InlineData("Strings.resx", "PhotoNotSent", "is saved")]
-    [InlineData("Strings.resx", "PhotoTooMany", "is saved")]
-    [InlineData("Strings.resx", "ProductPhotoNotLoaded", "is saved")]
-    [InlineData("Strings.nl.resx", "ProductPhotoNotLoaded", "is opgeslagen")]
-    [InlineData("Strings.nl.resx", "PhotoRefused", "is opgeslagen")]
-    [InlineData("Strings.nl.resx", "PhotoNotSent", "is opgeslagen")]
-    [InlineData("Strings.nl.resx", "PhotoTooMany", "is opgeslagen")]
+    [InlineData("Strings.resx", "PhotoRefused", "Recipe saved")]
+    [InlineData("Strings.resx", "PhotoNotSent", "Recipe saved")]
+    [InlineData("Strings.resx", "PhotoTooMany", "Recipe saved")]
+    [InlineData("Strings.resx", "ProductPhotoNotLoaded", "Recipe saved")]
+    [InlineData("Strings.nl.resx", "ProductPhotoNotLoaded", "Recept opgeslagen")]
+    [InlineData("Strings.nl.resx", "PhotoRefused", "Recept opgeslagen")]
+    [InlineData("Strings.nl.resx", "PhotoNotSent", "Recept opgeslagen")]
+    [InlineData("Strings.nl.resx", "PhotoTooMany", "Recept opgeslagen")]
     public void PhotoMessagesAfterASave_SayTheRecipeIsSaved(string file, string key, string saved)
     {
         var text = ResourceTexts.Read(file)[key];

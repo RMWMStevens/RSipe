@@ -5,7 +5,8 @@
    style and the spice level, the filters panel for the single-pick filters. *@
 
 <div class="field" role="group" aria-labelledby="@_labelId">
-    <span id="@_labelId" class="field-label">@Label @if (HintKey is not null) { <span class="field-hint">@Text[HintKey]</span> }</span>
+    @* Razor drops the space before the @if, so the space before the hint is written here, as FoldRow does. *@
+    <span id="@_labelId" class="field-label">@Label@if (HintKey is not null) { @(" ")<span class="field-hint">@Text[HintKey]</span> }</span>
     <div class="chips">
         @foreach (var option in Options)
         {

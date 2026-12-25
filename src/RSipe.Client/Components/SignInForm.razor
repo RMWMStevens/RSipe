@@ -15,7 +15,7 @@
 @if (_sentTo is null)
 {
     <h1>@Text["SignInTitle"]</h1>
-    <p class="sign-in-text">@Text["SignInIntro", SignInRules.CodeLength]</p>
+    <p class="sign-in-text">@Text["SignInIntro"]</p>
     <form class="sign-in-form" @onsubmit="AskCodeAsync" novalidate>
         <div class="field">
             <label class="field-label" for="sign-in-email">@Text["EmailField"]</label>

@@ -121,7 +121,8 @@ public sealed class TagMarkupTests
     {
         var name = ResourceTexts.Read(strings)["LastCookedField"];
         var texts = ResourceTexts.Read(cooked);
-        foreach (var key in (string[])["KeptLine", "RememberHelp"])
+        // The filter is named in the detail behind the (i), so this test reads the More keys.
+        foreach (var key in (string[])["KeptLineMore", "RememberHelpMore"])
         {
             Assert.Contains(name, texts[key], StringComparison.Ordinal);
         }

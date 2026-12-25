@@ -21,7 +21,9 @@
             <button @ref="_retryButton" type="button" class="button button-outline" @onclick="RetryAsync">@Text["TryAgain"]</button>
             break;
         case ShareState.NoLink:
-            <p class="note">@Text["ShareIntroNew"]</p>
+            <InfoText Id="share-intro-new-info" InfoLabel="@Text["ShareIntroInfoLabel"]" More="@Text["ShareIntroNewMore"]">
+                <p class="note">@Text["ShareIntroNew"]</p>
+            </InfoText>
             @AuthorSwitch
             <button @ref="_makeButton" type="button" class="button button-primary button-wide" aria-disabled="@(_busy ? "true" : null)" @onclick="MakeAsync">
                 <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1" /></svg>
@@ -29,7 +31,9 @@
             </button>
             break;
         case ShareState.HasLink:
-            <p class="note">@Text["ShareIntroLink"]</p>
+            <InfoText Id="share-intro-link-info" InfoLabel="@Text["ShareIntroInfoLabel"]" More="@Text["ShareIntroLinkMore"]">
+                <p class="note">@Text["ShareIntroLink"]</p>
+            </InfoText>
             <div class="share-field">
                 <label for="share-link" class="note">@Text["ShareLinkLabel"]</label>
                 <input @ref="_linkField" id="share-link" class="share-link" type="text" readonly value="@_link!.Url" />

@@ -65,6 +65,17 @@ svg[viewBox="0 0 24 24"] {
     font-size: var(--text-l);
 }
 
+/* An (i) beside a page title (Swaps): the button takes the end of the title row, and its detail the row under it. */
+.page-top .info-row {
+    flex: none;
+    justify-self: end;
+}
+
+.page-top .info-panel {
+    flex-basis: 100%;
+    grid-column: 1 / -1;
+}
+
 /* A back button, a title and perhaps a button at the end (Import, or the bin). On a narrow phone (under 22.5rem, 360px) the title
    beside the button takes the free space and wraps in it. Only a title whose longest word is wider than the space left
    ("Boodschappenlijst") goes to the next line, rather than running out of the window. */

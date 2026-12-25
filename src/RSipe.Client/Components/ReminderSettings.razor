@@ -13,7 +13,9 @@
         @if (_unsupported)
         {
             <span class="set-title">@Words["ReminderTitle"]</span>
-            <p class="note">@Words["ReminderUnsupported"]</p>
+            <InfoText Id="reminder-unsupported-info" InfoLabel="@Words["ReminderUnsupportedInfoLabel"]" More="@Words["ReminderUnsupportedMore"]">
+                <p class="note">@Words["ReminderUnsupported"]</p>
+            </InfoText>
         }
         else
         {
@@ -40,7 +42,20 @@
         <p class="note" role="status">@_status</p>
         @if (_problem is not null)
         {
-            <p class="notice notice-warning" role="@(_pressed ? "alert" : null)">@_problem</p>
+            @* The denied notice holds an (i) with the way to allow the notices; the alert is the short text only, so
+               opening the detail is not read out as an alert (R5 of docs/features/info-button.md). *@
+            if (_denied)
+            {
+                <div class="notice notice-warning">
+                    <InfoText Id="reminder-denied-info" InfoLabel="@Words["ReminderDeniedInfoLabel"]" More="@Words["ReminderDeniedMore"]">
+                        <p role="@(_pressed ? "alert" : null)">@_problem</p>
+                    </InfoText>
+                </div>
+            }
+            else
+            {
+                <p class="notice notice-warning" role="@(_pressed ? "alert" : null)">@_problem</p>
+            }
         }
     </div>
 }
@@ -53,6 +68,8 @@
     private int _minutes = PushRules.DefaultMinutes;
     private string? _status;
     private string? _problem;
+    // True when the problem is the denied permission, which carries an (i) with the way to allow the notices.
+    private bool _denied;
     // A problem that the page finds by itself is not read out: only one after a press.
     private bool _pressed;
 
@@ -95,6 +112,7 @@
             "failed" => Words["ReminderFailed"].Value,
             _ => null,
         };
+        _denied = parts[0] == "denied";
     }
 
     // The switch shows the choice at once, and goes back when the choice does not work out.
@@ -112,6 +130,7 @@
             "failed" => Words[wanted ? "ReminderFailed" : "ReminderOffFailed"].Value,
             _ => null,
         };
+        _denied = result == "denied";
         _status = result switch
         {
             "on" => Words["ReminderIsOn"].Value,
@@ -132,6 +151,7 @@
 
         _pressed = true;
         _problem = saved ? null : Words["ReminderFailed"].Value;
+        _denied = false;
         _status = saved ? Words["ReminderIsOn"].Value : null;
     }
 
@@ -140,6 +160,7 @@
         _busy = true;
         _status = null;
         _problem = null;
+        _denied = false;
         try
         {
             return await call();

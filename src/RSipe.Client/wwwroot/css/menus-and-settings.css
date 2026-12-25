@@ -48,6 +48,14 @@
     right: 0.5rem;
     width: auto;
     max-width: 28rem;
+    /* An even room around the texts: the browser's paragraph margins gave the first text more room above than below. */
+    display: flex;
+    flex-direction: column;
+    gap: 0.75rem;
+}
+
+.connection-menu p {
+    margin: 0;
 }
 
 /* The page behind an open sheet does not scroll. */
@@ -217,6 +225,18 @@ dialog[open] {
 .set-switch input {
     flex: none;
     margin: 0;
+}
+
+/* The (i) of a switch row sits between the text and the switch (Components/InfoText.razor), so all switches stay in
+   one column; the label takes the room and stays clickable. */
+.set-switch label {
+    flex: 1;
+    min-width: 0;
+    cursor: pointer;
+}
+
+.set-switch .info-button {
+    margin: -10px -10px;
 }
 
 /* A switch that is off while its call runs keeps the focus (aria-disabled, not disabled) and looks dimmed. */

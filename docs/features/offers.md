@@ -27,8 +27,8 @@ flowchart LR
 On the week page, on the week that holds today only, a line stands above the days when a planned recipe has a main ingredient on offer in the member's stores. The server answers `GET /api/v1/offers/week?groupId=` with the first day one of the plan's chosen offers ends (E); the client adds the plan's first shopping day from today (D) and picks the text:
 
 - D on or before E: "Best day to shop: Sat 26 Dec. The offers for this plan change after Sun 27 Dec."
-- D after E: "The offers for this plan end on Sun 27 Dec, before you shop on Mon 28 Dec. They may change."
-- No shopping days set: "Shop by Sun 27 Dec: the offers for this plan change after that."
+- D after E: "These offers end on Sun 27 Dec, before you shop on Mon 28 Dec."
+- No shopping days set: "Shop by Sun 27 Dec: the offers change after that."
 
 The line has the credit link, no price and no product (R20). The credit link (`.offer-source` in `wwwroot/css/offers.css`) is muted text, 44 px high to tap, without an underline in any theme, as the design mockup has; it stays out of the text-link lists in `page-top-and-buttons.css`, which hold the accent links ([No text links](navigation.md#no-text-links)). Without an offer, a picked store, fresh data or an end date there is no line: all three texts name the day the offers end. The rule is `WeekOfferLine` in `src/RSipe.Lib/Offers/`; the words are `WeekLineBestDay`, `WeekLineTooLate` and `WeekLineNoDays` in `OffersStrings`.
 

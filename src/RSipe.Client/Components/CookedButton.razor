@@ -123,7 +123,9 @@
                     {
                         <p class="notice notice-warning">@HomeWords["UsedLoadFailed"]</p>
                     }
-                    <p class="note keep-line">@Words["KeptLine"]</p>
+                    <InfoText Id="@($"{Key}-kept-info")" InfoLabel="@Words["KeptInfoLabel"]" More="@Words["KeptLineMore"]">
+                        <p class="note keep-line">@Words["KeptLine"]</p>
+                    </InfoText>
                 }
             </div>
             <div class="sheet-foot">

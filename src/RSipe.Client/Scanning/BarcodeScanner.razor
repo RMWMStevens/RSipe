@@ -25,7 +25,19 @@
 
     @if (_message is not null)
     {
-        <p class="notice notice-warning" role="alert">@Text[_message]</p>
+        @* The denied camera holds an (i) with the way to allow it; the alert is the short text only. *@
+        if (_message == "ScanDenied")
+        {
+            <div class="notice notice-warning">
+                <InfoText Id="@("scan-denied-info-" + _suffix)" InfoLabel="@Text["ScanDeniedInfoLabel"]" More="@Text["ScanDeniedMore"]">
+                    <p role="alert">@Text[_message]</p>
+                </InfoText>
+            </div>
+        }
+        else
+        {
+            <p class="notice notice-warning" role="alert">@Text[_message]</p>
+        }
     }
 
     @* One button for both states, so the focus stays on it when the camera starts or stops. Not `disabled` while the camera

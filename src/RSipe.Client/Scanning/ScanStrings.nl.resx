@@ -34,7 +34,13 @@
     <value>Scannen heeft een internetverbinding nodig.</value>
   </data>
   <data name="ScanDenied" xml:space="preserve">
-    <value>De camera is geblokkeerd. Sta hem toe in de browserinstellingen, of typ hieronder het nummer.</value>
+    <value>De camera is geblokkeerd. Typ hieronder het nummer.</value>
+  </data>
+  <data name="ScanDeniedMore" xml:space="preserve">
+    <value>Wil je de camera gebruiken? Sta hem voor deze site toe in de browserinstellingen.</value>
+  </data>
+  <data name="ScanDeniedInfoLabel" xml:space="preserve">
+    <value>Over de camera</value>
   </data>
   <data name="ScanNone" xml:space="preserve">
     <value>Geen camera gevonden. Typ hieronder het nummer.</value>
@@ -52,7 +58,7 @@
     <value>Opzoeken</value>
   </data>
   <data name="ScanInvalid" xml:space="preserve">
-    <value>Dit is geen streepjescodenummer. Het heeft 8, 12 of 13 cijfers, en het laatste cijfer moet kloppen.</value>
+    <value>Geen streepjescodenummer. Controleer de 8, 12 of 13 cijfers.</value>
   </data>
   <data name="ProductTitle" xml:space="preserve">
     <value>Product {0}</value>
@@ -70,7 +76,7 @@
     <value>Open Food Facts kent dit product niet. Je kunt wel de bereidingstijd instellen.</value>
   </data>
   <data name="ProductUnavailable" xml:space="preserve">
-    <value>De gegevens van dit product zijn nu niet beschikbaar. Je kunt de bereidingstijd wel gebruiken.</value>
+    <value>Nu geen gegevens. Je kunt de bereidingstijd wel gebruiken.</value>
   </data>
   <data name="ProductLoadFailed" xml:space="preserve">
     <value>Kan dit product nu niet laden. Probeer het later opnieuw.</value>
@@ -97,10 +103,7 @@
     <value>Bereidingstijd</value>
   </data>
   <data name="TimeShared" xml:space="preserve">
-    <value>Elk lid ziet deze tijd, en iedereen kan hem wijzigen.</value>
-  </data>
-  <data name="TimeNone" xml:space="preserve">
-    <value>Niemand heeft nog een bereidingstijd voor dit product ingesteld.</value>
+    <value>Iedereen ziet deze tijd en kan hem wijzigen.</value>
   </data>
   <data name="TimeMinutes" xml:space="preserve">
     <value>Minuten (1 tot 600)</value>
@@ -160,7 +163,7 @@
     <value>Open Food Facts kent dit product niet. Typ het merk en de naam zelf.</value>
   </data>
   <data name="ScanBoxUnavailable" xml:space="preserve">
-    <value>De gegevens van dit product zijn nu niet beschikbaar. Typ het merk en de naam zelf.</value>
+    <value>Nu geen gegevens. Typ het merk en de naam zelf.</value>
   </data>
   <data name="ScanBoxBarcode" xml:space="preserve">
     <value>Streepjescode {0}</value>
@@ -169,6 +172,6 @@
     <value>Streepjescode verwijderen</value>
   </data>
   <data name="ScanBoxPhotoNote" xml:space="preserve">
-    <value>Bij het opslaan van het recept komt de foto van de verpakking van Open Food Facts, als je er zelf geen toevoegt.</value>
+    <value>Zonder eigen foto komt die van Open Food Facts erbij.</value>
   </data>
 </root>
