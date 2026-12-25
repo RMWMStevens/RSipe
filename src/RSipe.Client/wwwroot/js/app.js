@@ -591,8 +591,9 @@
     const pushState = window.history.pushState;
     const replaceState = window.history.replaceState;
     window.history.pushState = function (state, unused, url) {
-        // A script can push a page from the base without a tap: lay the guard first, so Back from that page can step
-        // forward to it.
+        // A script can push a page from the base without a tap: lay the guard first, so Back from that page ends on
+        // the start screen (in Chrome on the guard, in Firefox via the step forward to it). Without it Back lands on
+        // the base and the step forward would go onto the page again.
         if (window.history.state?.rsipeQuit === 'base' && quitHeld() && !isHome(url)) {
             layGuard(window.history.state);
         }
