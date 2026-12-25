@@ -19,13 +19,15 @@ block-beta
 - **Search box:** closed at each start. The search button opens it on its own line under the title line and puts the focus in it (`aria-expanded` and `aria-controls` on the button follow it). Pressing the button again, or Escape in an empty box, closes it and puts the focus back on the button. Closing it empties the text, so the normal list shows again. A kept search text keeps the box open. The search runs 300 ms after the last key, so fast typing sends one call. Under two letters or digits (punctuation does not count) it is not a search and the normal list shows. The clear button empties the box and puts the focus back in it.
 - **Filters button:** opens the filters sheet. With filters on it has a badge with their number and the accessible name "Filters, 3 on". Each type, each season, each ingredient, the ready-in range and each of the other filters counts as one. `aria-expanded` follows the sheet, also when "Show n recipes" closes it.
 - **Motion:** the search field drops in 8 px with a fade (150 ms) when it opens, and the sheet slides in as every [sheet](sheets.md). Both go at once when they close. See [Motion](motion.md).
-- **The sheet** (`RecipeFiltersMenu`) closes with its cross, Escape, a tap beside it, "Show n recipes" and the phone's Back button (`PopupHistory`), and puts the focus back on the Filters button (on the title after "Show n recipes"). Leaving the page closes it. Its rows in view are Type, Ready in, Spice at most, Easy or fancy, a food rules switch for some members, Must have and Leave out, with the Find page's Cook group first and the start screen's Status group under the folded "More filters" row next to Rating, Season and Source; two buttons stay in view at the bottom. [More filters](more-filters.md#the-sheet) has the layout and the new rows:
+- **The sheet** (`RecipeFiltersMenu`) closes with its cross, Escape, a tap beside it, "Show n recipes" and the phone's Back button (`PopupHistory`), and puts the focus back on the Filters button (on the title after "Show n recipes"). Leaving the page closes it. Its rows in view are Type, Ready in, [Diet and Without allergens](diet-and-allergen-filters.md), Spice at most, Easy or fancy, a food rules switch for some members, Must have and Leave out, with the Find page's Cook group first and the start screen's Status group under the folded "More filters" row next to Rating, Season and Source; two buttons stay in view at the bottom. [More filters](more-filters.md#the-sheet) has the layout and the new rows:
 
 ```mermaid
 block-beta
     columns 1
     type["Type, any of these: (Dinner) (Lunch) … as many as fit on two lines, then (…)"]
     ready["Ready in: two-handle slider from the shortest to the longest time of the recipes, with a Quick chip"]
+    diet["Diet: (Vegan) (Vegetarian) (Pescatarian)"]
+    allergens["Without allergens (folded), and the line about labels"]
     spice["Spice, at most: (Not spicy) (Mild) (Medium)"]
     stylepick["Easy or fancy: (Easy) (Fancy)"]
     fits["[x] Fits my food rules (only with a diet or an avoid rule)"]
