@@ -172,6 +172,8 @@ public sealed class UiTextTests
 
             Assert.True(replaceName.Contains(replaceVisible, StringComparison.OrdinalIgnoreCase), $"{file}: \"{replaceName}\" does not hold \"{replaceVisible}\"");
             Assert.True(addName.Contains(addVisible, StringComparison.OrdinalIgnoreCase), $"{file}: \"{addName}\" does not hold \"{addVisible}\"");
+            Assert.Contains("Sam", replaceName, StringComparison.Ordinal);
+            Assert.Contains("Sam", addName, StringComparison.Ordinal);
         }
     }
 
