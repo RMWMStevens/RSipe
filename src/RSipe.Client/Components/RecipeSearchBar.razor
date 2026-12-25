@@ -189,8 +189,6 @@
     {
         if (!query.IsActive)
             return CountText(ListCount);
-        if (State.Corrections.Count > 0)
-            return TypoText;
         if (State.Failed)
         {
             if (!DeviceShown)
@@ -199,10 +197,20 @@
             return Text[RecipeLocalSearch.HasUncheckedFilters(query) ? "SearchNamesOnlyFiltersOff" : "SearchNamesOnly"];
         }
 
+        // No cards under the typo line would read as if the corrected word found something, so the no-match text
+        // comes first; with a correction it follows the typo line, which says the corrected word found nothing either.
+        if (ResultCount == 0)
+        {
+            var none = NoneText ?? Text["NoRecipesMatch"].Value;
+            return State.Corrections.Count > 0 ? $"{TypoText} {none}" : none;
+        }
+
+        if (State.Corrections.Count > 0)
+            return TypoText;
+
         return ResultCount switch
         {
             null => Text["Searching"],
-            0 => NoneText ?? Text["NoRecipesMatch"].Value,
             var count => CountText(count.Value),
         };
     }
