@@ -13,6 +13,7 @@ using RSipe.DAL;
 using RSipe.Lib.Accounts;
 using RSipe.Lib.Health;
 using RSipe.Lib.Photos;
+using RSipe.Lib.Recipes;
 using RSipe.Lib.Versioning;
 using static RSipe.App.Tests.Support.TelemetryCapture;
 
@@ -141,6 +142,41 @@ public sealed class TelemetryTests
                 && text.Contains("AS \"Value\"", StringComparison.Ordinal)
                 && text.Contains("@p0", StringComparison.Ordinal), Token);
         Assert.DoesNotContain(capture.Spans.Snapshot().SelectMany(TagValuesOf), value => value.Contains(ParameterValue, StringComparison.Ordinal));
+    }
+
+    // The search words go into the SQL as parameters, so no span or log holds the search text (docs/features/logging.md).
+    // The command log is turned on for this test: at the app's own level (Warning) only a failed command logs its
+    // SQL, and that log is exactly what must not hold the search text either.
+    [Fact]
+    public async Task Search_KeepsTheSearchTextOutOfEverySpanAndLog()
+    {
+        const string Word = "qqzzxxword";
+        var capture = new TelemetryCapture();
+        await using var factory = new AppFactory();
+        await factory.MigrateDatabaseAsync(Token);
+        using var app = factory.WithWebHostBuilder(builder =>
+        {
+            capture.Configure(builder);
+            builder.UseSetting("Logging:LogLevel:Microsoft.EntityFrameworkCore.Database.Command", "Information");
+        });
+        var cook = app.CreateClientFor(ShareKit.Cook);
+        await ShareKit.CreatePublishedAsync(cook);
+        var traceId = ActivityTraceId.CreateRandom();
+
+        var response = await cook.SendAsync(TracedGet(RecipePaths.Recipes + "?q=" + Word, traceId), Token);
+
+        Assert.Equal(HttpStatusCode.OK, response.StatusCode);
+        await capture.WaitForSpanAsync(span => IsServerSpan(span, traceId), Token);
+        // Flushes the spans that ended with the answer, so the assertion sees the SQL of this search too.
+        app.Services.GetRequiredService<TracerProvider>().ForceFlush();
+        await capture.WaitForSpanAsync(span => span.TraceId == traceId && QueryTextOf(span) is not null, Token);
+        // Waits for the command log of the search itself, so the assertion sees the SQL text the app logged.
+        await capture.WaitForLogAsync(log => log.FormattedMessage?.Contains("instr", StringComparison.Ordinal) == true, Token);
+        var exported = capture.Spans.Snapshot().Where(span => span.TraceId == traceId).SelectMany(TagValuesOf)
+            .Concat(capture.Logs.Snapshot().SelectMany(log => log.Attributes ?? []).Select(attribute => $"{attribute.Value}"))
+            .Concat(capture.Logs.Snapshot().Select(log => log.FormattedMessage ?? string.Empty))
+            .ToList();
+        Assert.DoesNotContain(exported, value => value.Contains(Word, StringComparison.Ordinal));
     }
 
     [Fact]
