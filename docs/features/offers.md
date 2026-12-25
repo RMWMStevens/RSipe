@@ -47,10 +47,10 @@ sequenceDiagram
     Page->>Page: the names appear on the lines
 ```
 
-- **Which store:** the offer that costs least for the line's total, over all the member's stores, with the same [prices and packs](#matching-and-prices-r7-r8-r9-r13) as elsewhere. "Main ingredient" counts on the total, so two recipes of 30 g make 60 g and get a name.
+- **Which store:** the offer that costs least for the line's total, over all the member's stores, with the same [prices and packs](#matching-and-prices-r7-r8-r9-r13) as elsewhere. "Main ingredient" counts on the total, so two recipes of 30 g make 60 g and get a name. Pieces and grams are not added. An ingredient typed new in a recipe that only this device has is not asked.
 - **The shopping day:** an offer that ends before the day does not count, so another store can be named, or none. A day before today, or no day, counts as today. An offer without a last day counts for today only.
 - **Where the day comes from:** "Add these days to the shopping list" keeps, per recipe, the last shopping day on or before its first cooking day, when that day is not past. A line of two recipes has the earlier day, and no day when one of them has none. "Add to shopping list" on a recipe keeps no day.
-- **The list never waits:** the page asks after it shows the lines, and again when the lines change. An answer to an older question is dropped. A call that fails (offline, the feature off) leaves the list without names and shows nothing.
+- **The list never waits:** the page asks after it shows the lines, and again when the lines change. An answer to an older question is dropped. A failed call (offline, feature off) leaves no names and no notice.
 
 The request holds at most 2,000 lines, 6 amounts a line, no ingredient twice and no amount over 1,000,000; anything else is a 400. No log line holds a line of the list.
 
@@ -88,7 +88,7 @@ An offer shows only while its dates include today (Amsterdam) and its chain was 
 
 ## Files
 
-- `src/RSipe.Lib/Offers/` (`IOfferSource`, `OfferModels`, `OfferPaths`, `OfferPricing`, `OfferMatcher`, `MainIngredient`, `OfferFreshness`, `StoreChains`, `OffersDtos`, `OffersList`, `WeekOfferLine`), `src/RSipe.Lib/Shopping/ShoppingLineText.cs` (the text with stores), `src/RSipe.Lib/Globalization/AppCultures.cs`, `src/RSipe.Lib/RSipeJsonContext.cs`, `src/RSipe.Lib/Text/MainNavigation.cs`, `src/RSipe.Lib/Http/LimitedRead.cs`
+- `src/RSipe.Lib/Offers/` (`IOfferSource`, `OfferModels`, `OfferPaths`, `OfferPricing`, `OfferMatcher`, `MainIngredient`, `OfferFreshness`, `StoreChains`, `OffersDtos`, `OffersListRequest`, `WeekOfferLine`), `src/RSipe.Lib/Shopping/ShoppingLineText.cs` (the text with stores), `src/RSipe.Lib/Globalization/AppCultures.cs`, `src/RSipe.Lib/RSipeJsonContext.cs`, `src/RSipe.Lib/Text/MainNavigation.cs`, `src/RSipe.Lib/Http/LimitedRead.cs`
 - `src/RSipe.Providers.PrijsProfeet/` (`PrijsProfeetSource`, `CommonsLogoSource`, `PrijsProfeetOptions`, `ServiceCollectionExtensions`)
 - `src/RSipe.App/Offers/` (`OffersEndpoints`, `OffersOrchestrator` and its `OffersOrchestrator.List.cs`, `OffersFetchService`, `OfferSnapshot`, `OfferSnapshotJsonContext`, `LogoFiles`, `OffersOptions`, `OffersSetup`), `src/RSipe.App/Hosting/AmsterdamTime.cs`, `src/RSipe.App/Program.cs`, `src/RSipe.App/Login/AccountOrchestrator.cs` (leaving clears the pick), `src/RSipe.App/appsettings.Development.json`, `src/RSipe.App/appsettings.Production.json`
 - `src/RSipe.DAL/Entities/User.cs` (`StoreChains`), `src/RSipe.DAL/Migrations/20261224051009_AddStoreChains.cs`

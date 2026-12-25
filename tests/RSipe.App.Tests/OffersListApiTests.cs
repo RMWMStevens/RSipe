@@ -149,17 +149,19 @@ public sealed class OffersListApiTests : IAsyncLifetime
         await FetchAsync(Deal("jumbo", 1.37m));
         await PutPickAsync(StoreChains.Jumbo);
 
-        Assert.Single(await AskAsync(Line(317)));
-        await PostAsync(_mia, new OffersListRequest([Line(317), Line(317)]));
+        // The fetch logs its own lines first; only the calls' lines are read.
+        var before = _app.Logs.Lines.Count;
 
-        foreach (var secret in new[] { "courgette", "317", "1.37", "1,37" })
+        Assert.Single(await AskAsync(Line(31789)));
+        await PostAsync(_mia, new OffersListRequest([Line(31789), Line(31789)]));
+
+        var lines = _app.Logs.Lines.Skip(before).ToList();
+        foreach (var secret in new[] { "courgette", "31789", "1.37", "1,37" })
         {
-            Assert.DoesNotContain(
-                _app.Logs.Lines,
-                line => line.Contains("Offers:", StringComparison.Ordinal) && line.Contains(secret, StringComparison.OrdinalIgnoreCase));
+            Assert.DoesNotContain(lines, line => line.Contains(secret, StringComparison.OrdinalIgnoreCase));
         }
 
-        Assert.Contains(_app.Logs.Lines, line => line.Contains("Offers: call rejected, the shopping list is not valid", StringComparison.Ordinal));
+        Assert.Contains(lines, line => line.Contains("Offers: call rejected, the shopping list is not valid", StringComparison.Ordinal));
     }
 
     private static OfferProductRow Deal(string chain, decimal price = 1.50m, DateOnly? until = null) =>

@@ -12,7 +12,7 @@ using RSipe.Lib.Week;
 namespace RSipe.App.Offers;
 
 /// <summary>
-/// The offers page, a recipe's offer block and the week plan's offer line. The page's recipes are the start screen's
+/// The offers page, a recipe's offer block, the week plan's offer line and the shopping list's offers. The page's recipes are the start screen's
 /// (own, pinned, added and the groupmates' published ones), without drafts and without recipes that break the caller's
 /// food rules as written. The week plan's line takes the plan's published recipes.
 /// Per ingredient the offer that costs least for the packs the recipe needs counts, over the member's chains; the
@@ -70,22 +70,23 @@ public sealed partial class OffersOrchestrator(
         {
             foreach (var (ingredientId, choice, _) in perIngredient.OrderBy(entry => entry.Position))
             {
-                var chain = StoreChainList.OfKey(choice.Deal.ChainKey);
-                lines.Add(new RecipeOfferLine(
-                    ingredientId,
-                    chain?.Name ?? choice.Deal.ChainKey,
-                    choice.Deal.ProductName,
-                    choice.Deal.Price,
-                    choice.Deal.NormalPrice,
-                    choice.Deal.LoyaltyProgram,
-                    choice.Deal.MultiBuyQuantity,
-                    choice.Deal.MultiBuyPrice,
-                    choice.Deal.ValidUntil));
+                lines.Add(LineOf(ingredientId, choice.Deal));
             }
         }
 
         return new RecipeOffersResponse([.. lines], Fresh(picked));
     }
+
+    private static RecipeOfferLine LineOf(int ingredientId, OfferDeal deal) => new(
+        ingredientId,
+        StoreChainList.OfKey(deal.ChainKey)?.Name ?? deal.ChainKey,
+        deal.ProductName,
+        deal.Price,
+        deal.NormalPrice,
+        deal.LoyaltyProgram,
+        deal.MultiBuyQuantity,
+        deal.MultiBuyPrice,
+        deal.ValidUntil);
 
     public async Task<StorePick> ReadPickAsync(int me, CancellationToken cancellationToken) =>
         new(await PickedAsync(me, cancellationToken));

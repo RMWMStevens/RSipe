@@ -1,3 +1,4 @@
+using RSipe.Lib.Ingredients;
 using RSipe.Lib.Offers;
 using RSipe.Lib.Recipes;
 using RSipe.Lib.Shopping;
@@ -22,6 +23,18 @@ public sealed class OffersListRequestTests
         var chicken = request.Lines.Single(line => line.IngredientId == Chicken.Id);
         Assert.Equal([new ShoppingAmount(60, Unit.Gram)], chicken.Amounts);
         Assert.Null(chicken.Day);
+    }
+
+    [Fact]
+    public void Of_LeavesOutAnIngredientOnlyThisDeviceKnows()
+    {
+        var typed = new IngredientName(-7, "zorbion", null, "zorbion", null);
+        var lines = Sum([Recipe(1, "Pasta", 4, 4, Line(typed, 300, Unit.Gram), Line(Onion, 3, Unit.Piece))]).Lines;
+
+        var request = OffersListRequest.Of(lines, [new ShoppingPick(1, 4)]);
+
+        Assert.Equal([Onion.Id], request.Lines.Select(line => line.IngredientId));
+        Assert.True(request.IsValid());
     }
 
     [Theory]

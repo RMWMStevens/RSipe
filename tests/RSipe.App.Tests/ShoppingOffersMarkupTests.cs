@@ -1,4 +1,5 @@
 using RSipe.App.Tests.Support;
+using RSipe.Client.Services;
 
 namespace RSipe.App.Tests;
 
@@ -11,6 +12,19 @@ public sealed class ShoppingOffersMarkupTests
     private static readonly string Client = Path.Combine(Repository.Root(), "src", "RSipe.Client");
 
     private static string Read(string relative) => File.ReadAllText(Path.Combine(Client, relative.Replace('/', Path.DirectorySeparatorChar)));
+
+    [Fact]
+    public void Switch_IsOffUntilTurnedOn_AndKeptOnTheDevice()
+    {
+        var storage = new FakeStorage();
+        Assert.False(new GroupByStoreChoice(storage).Grouped);
+
+        new GroupByStoreChoice(storage).Grouped = true;
+        Assert.True(new GroupByStoreChoice(storage).Grouped);
+
+        new GroupByStoreChoice(storage).Grouped = false;
+        Assert.False(new GroupByStoreChoice(storage).Grouped);
+    }
 
     [Fact]
     public void Line_EndsInTheStore_WithNoDateOrPrice()

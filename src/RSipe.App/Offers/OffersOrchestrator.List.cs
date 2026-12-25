@@ -10,6 +10,7 @@ public sealed partial class OffersOrchestrator
     /// <summary>
     /// The offer of each line that has one: of a main ingredient (<see cref="MainIngredient.IsMain"/> on the line's total),
     /// the offer that costs least for the total, among those that run today and still on the line's day (at least today).
+    /// Each amount of the total counts on its own, so pieces and grams are not added together.
     /// An offer without a last day counts only for today.
     /// </summary>
     public async Task<RecipeOffersResponse> ListOffersAsync(int me, OffersListRequest request, CancellationToken cancellationToken)
@@ -58,17 +59,7 @@ public sealed partial class OffersOrchestrator
                 continue;
             }
 
-            var deal = choice.Deal;
-            lines.Add(new RecipeOfferLine(
-                line.IngredientId,
-                StoreChainList.OfKey(deal.ChainKey)?.Name ?? deal.ChainKey,
-                deal.ProductName,
-                deal.Price,
-                deal.NormalPrice,
-                deal.LoyaltyProgram,
-                deal.MultiBuyQuantity,
-                deal.MultiBuyPrice,
-                deal.ValidUntil));
+            lines.Add(LineOf(line.IngredientId, choice.Deal));
         }
 
         return new RecipeOffersResponse([.. lines], Fresh(picked));

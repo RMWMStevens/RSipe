@@ -79,6 +79,17 @@ public sealed class ShoppingListTests
         Assert.Null(Assert.Single(list.Picks).ShoppingDay);
     }
 
+    // The recipe page says "Already on your shopping list" for such a pick.
+    [Fact]
+    public void ReadsAs_LooksPastTheShoppingDayOnly()
+    {
+        var kept = new ShoppingPick(3, 4, ShoppingDay: new DateOnly(2026, 12, 14));
+
+        Assert.True(new ShoppingPick(3, 4).ReadsAs(kept));
+        Assert.False(new ShoppingPick(3, 6).ReadsAs(kept));
+        Assert.False(new ShoppingPick(3, 4, SwapsOff: true).ReadsAs(kept));
+    }
+
     [Fact]
     public void Set_NewServings_KeepTheVariationAndSwapsStateOfTheRecipe()
     {

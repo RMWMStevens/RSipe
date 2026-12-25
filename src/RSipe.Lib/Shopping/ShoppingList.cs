@@ -48,7 +48,7 @@ public sealed class ShoppingList
 
     /// <summary>
     /// Puts a recipe on the list at <paramref name="servings"/>, as the newest one. A recipe that is on the list keeps its place,
-    /// its variation and its swaps state, and takes the new servings (the stepper and the week plan use this). A new one reads
+    /// its variation and its swaps state, and takes the new servings (the stepper uses this). A new one reads
     /// "as the recipe opens" (<see cref="ShoppingPick.Variation"/> is <see langword="null"/>), with the swaps on.
     /// </summary>
     public ShoppingSet Set(int recipeId, decimal servings)
