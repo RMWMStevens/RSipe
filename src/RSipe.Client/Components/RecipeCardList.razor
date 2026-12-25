@@ -67,7 +67,7 @@
                 {
                     <span class="food-card-mark">
                         <FoodMarkIcon Swaps="false" />
-                        @Food["BreaksRules"]
+                        @Food[recipe.OnlyTooSpicy ? "TooSpicy" : "BreaksRules"]
                     </span>
                 }
                 @if (recipe.FitMark != RecipeFilterFit.None)

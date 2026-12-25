@@ -7,8 +7,8 @@ namespace RSipe.Lib.Food;
 /// What the others eating add to the member's own food rules in their checks: a group (the pick, or without one the
 /// default group) or picked people. Only people who accepted the group and share their rules are in it, and the
 /// group's own extra rules. It comes in two forms: the merge of all of
-/// them (<paramref name="Diet"/>, <paramref name="AvoidAllergens"/>, <paramref name="AvoidIngredients"/>, for clients
-/// that do not name people), and the same rules per person and for the group (<see cref="People"/>, <see cref="Extra"/>),
+/// them (<paramref name="Diet"/>, <paramref name="AvoidAllergens"/>, <paramref name="AvoidIngredients"/> and
+/// <see cref="SpiceMax"/>, for clients that do not name people), and the same rules per person and for the group (<see cref="People"/>, <see cref="Extra"/>),
 /// so a warning can say whose rule it is. A member who has not accepted yet, or who does not share, is only a name in
 /// <see cref="Invited"/> or <see cref="NotSharing"/>: no rule of theirs is in any field. Only the member's own checks
 /// read it, from <c>GET /api/v1/me/checked-food-rules</c>, and the group page, from
@@ -28,6 +28,9 @@ public sealed record GroupFoodRulePart(
 {
     /// <summary>The extra rules of the group itself.</summary>
     public FoodRules Extra { get; init; } = FoodRules.None;
+
+    /// <summary>The lowest spice limit of the group's extra rules and its other people; <see cref="RecipeSpice.None"/> for none.</summary>
+    public RecipeSpice SpiceMax { get; init; }
 
     /// <summary>The rules of each person who accepted the group and shares them, by name.</summary>
     public IReadOnlyList<GroupPersonRules> People { get; init; } = [];

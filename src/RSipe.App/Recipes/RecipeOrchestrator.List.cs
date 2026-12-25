@@ -36,6 +36,8 @@ public sealed partial class RecipeOrchestrator
     /// (<see cref="FitVariation"/>), else the recipe as written, with the swaps on top. <see cref="RecipeQuery.Fits"/>
     /// leaves out the recipes that break with neither mark. The marks as written are done in SQL, from the rules and swaps
     /// that <see cref="RuleLookup"/> reads; the variations are checked in memory.
+    /// A recipe spicier than the lowest spice limit of the people eating also gets <see cref="RecipeSummary.BreaksRules"/>,
+    /// without a "fits" mark, and <see cref="RecipeQuery.Fits"/> leaves it out.
     /// <paramref name="pick"/> says whose rules count (none is the default group); for a pick the caller may not make
     /// the result is <see langword="null"/>. <see cref="RecipeSummary.Dislikes"/> counts the people who dislike an
     /// ingredient; the list query reads each recipe's disliked lines with it. <see cref="RecipeSummary.LastDayEaten"/>
@@ -66,6 +68,7 @@ public sealed partial class RecipeOrchestrator
         var breaks = rules.Breaks();
         var stuck = rules.BreaksWithoutSwap();
         var marked = !rules.IsEmpty;
+        var spiceMax = rules.SpiceMax;
         var since = ViewRetention.Cutoff(clock);
         var found = Filter(RecipeVisibility.Visible(database.Recipes, me).AsNoTracking(), me, query);
         if (only is not null)
@@ -84,6 +87,11 @@ public sealed partial class RecipeOrchestrator
         if (filter is not null)
         {
             found = WithoutStuck(found, filter.BlocksFilter(), filterCodes);
+        }
+        if (query.Fits && spiceMax != RecipeSpice.None)
+        {
+            // No swap or variation makes a recipe less spicy. A recipe without a level is None, so it stays.
+            found = found.Where(r => r.Spice <= spiceMax);
         }
         // The catalogue is read once per search: the ingredient match and the typo rule share it. Only the
         // ingredients the caller may see (VisibleIngredients), so a name typed in someone else's draft stays hidden.
@@ -167,6 +175,8 @@ public sealed partial class RecipeOrchestrator
                 r.Spice,
                 r.SourceKind,
                 // Set after the query, for the recipes that open in a variation.
+                false,
+                // Set after the query, for the recipes above the spice limit.
                 false),
             }).ToArrayAsync(cancellationToken);
         RecipeSummary[] list =
@@ -180,6 +190,10 @@ public sealed partial class RecipeOrchestrator
             {
                 list = [.. RecipeSorter.Fitting(list)];
             }
+        }
+        if (spiceMax != RecipeSpice.None)
+        {
+            list = WithSpiceMarks(list, spiceMax);
         }
         if (filter is not null)
         {
@@ -204,6 +218,21 @@ public sealed partial class RecipeOrchestrator
         // device's own order puts them.
         return new RecipeListAnswer(list.OrderBy(recipe => RecipeSorter.NameHolds(recipe, words) ? 0 : 1).ToArray(), read);
     }
+
+    // A recipe above the limit breaks the rules, whatever a swap or a variation solves of its lines, so it gets no
+    // "Fits with" mark. It says whether the spice is all that is left. A recipe without a level is None, below every limit.
+    private static RecipeSummary[] WithSpiceMarks(RecipeSummary[] list, RecipeSpice max) =>
+    [
+        .. list.Select(recipe => recipe.Spice <= max
+            ? recipe
+            : recipe with
+            {
+                BreaksRules = true,
+                FitsWithSwaps = false,
+                FitsWithVariation = false,
+                OnlyTooSpicy = !recipe.BreaksRules || recipe.FitsWithSwaps || recipe.FitsWithVariation,
+            }),
+    ];
 
     /// <summary>
     /// The recipes of <paramref name="ids"/> the caller may see, with what a short list shows of them: the name, its

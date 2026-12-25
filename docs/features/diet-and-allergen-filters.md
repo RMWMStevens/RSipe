@@ -35,7 +35,7 @@ flowchart TD
 
 ## The mark on the card
 
-A listed recipe that needs a variation says "Fits with a variation" ("Past met een variant"), one that needs swaps only "Fits with swaps" ("Past met vervangers"), in the look of the food rules mark. A card has one such mark for the food rules and the filters together, and a variation wins over swaps. A recipe that breaks the member's food rules and fits only the filters shows "Breaks your food rules" beside it.
+A listed recipe that needs a variation says "Fits with a variation" ("Past met een variant"), one that needs swaps only "Fits with swaps" ("Past met vervangers"), in the look of the food rules mark. A card has one such mark for the food rules and the filters together, and a variation wins over swaps. A recipe that breaks the member's food rules and fits only the filters shows "Breaks your food rules" beside it, or "Too spicy" when the [spice limit](highest-spice-level.md#the-list) is all that is left.
 
 The recipe page does not read the filters: it opens the recipe as the member's own food rules say, so it can show the recipe as written although the card said "Fits with swaps".
 

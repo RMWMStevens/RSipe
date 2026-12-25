@@ -11,7 +11,7 @@
 @inject IStringLocalizer<FoodStrings> Food
 @inject IStringLocalizer<CookedStrings> Cooked
 
-@* The member's food rules: a diet, the allergens and ingredients to avoid, and the ingredients they don't like.
+@* The member's food rules: a diet, a spice limit, the allergens and ingredients to avoid, and the ingredients they don't like.
    Only that member changes them; while sharing is on, the people in a group they accepted see them. Docs: docs/features/food-rules.md. *@
 
 <div class="page-top no-pull-refresh@(Account.IsSignedIn ? " wide-page" : null)">
@@ -48,7 +48,7 @@ else
            is unchanged. Docs: docs/features/wide-layout.md. *@
         <div class="food-form food-wide">
             <div class="food-col">
-                <FoodRuleFields @bind-Diet="_diet" @bind-Allergens="_allergens" Avoid="_avoid" Other="_dislike" Max="IngredientsLeft(_dislike)"
+                <FoodRuleFields @bind-Diet="_diet" @bind-SpiceMax="_spiceMax" @bind-Allergens="_allergens" Avoid="_avoid" Other="_dislike" Max="IngredientsLeft(_dislike)"
                                 Catalogue="_catalogue ?? []" OnEdited="Edited" />
             </div>
 
@@ -99,6 +99,7 @@ else
 @code {
     private IReadOnlyList<IngredientName>? _catalogue;
     private DietLevel? _diet;
+    private RecipeSpice _spiceMax;
     private Allergens _allergens;
     private bool _share = true;
     private bool _remember = true;
@@ -169,6 +170,7 @@ else
     private void Fill(FoodRules rules)
     {
         _diet = rules.Diet;
+        _spiceMax = rules.SpiceMax;
         _allergens = rules.AvoidAllergens;
         _share = rules.ShareWithGroups;
         _remember = rules.RememberWhatIAte;
@@ -194,7 +196,7 @@ else
         _saved = null;
         _error = null;
         var result = await Accounts.SaveFoodRulesAsync(new FoodRulesSave(
-            _diet, _allergens, [.. _avoid.Select(ingredient => ingredient.Id)], [.. _dislike.Select(ingredient => ingredient.Id)], _share, _remember));
+            _diet, _allergens, [.. _avoid.Select(ingredient => ingredient.Id)], [.. _dislike.Select(ingredient => ingredient.Id)], _share, _remember, _spiceMax));
         _busy = false;
         if (_disposed)
             return;

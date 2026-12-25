@@ -3,6 +3,7 @@ using RSipe.App.Food;
 using RSipe.DAL;
 using RSipe.DAL.Entities;
 using RSipe.Lib.Food;
+using RSipe.Lib.Recipes;
 
 namespace RSipe.App.Groups;
 
@@ -13,9 +14,10 @@ public sealed record GroupFoodRulesResult(GroupOutcome Outcome, FoodRules? Rules
 }
 
 /// <summary>
-/// The extra food rules of a group, for the people it cooks for who don't use the app: a diet, allergens and
-/// ingredients to avoid. Only the members who accepted the group read or save them; anyone else, an invited person
-/// included, gets <see cref="GroupOutcome.NotFound"/>. Any such member may save. Nothing here logs a rule, an allergen or the diet.
+/// The extra food rules of a group, for the people it cooks for who don't use the app: a diet, a spice limit, allergens
+/// and ingredients to avoid. Only the members who accepted the group read or save them; anyone else, an invited person
+/// included, gets <see cref="GroupOutcome.NotFound"/>. Any such member may save. Nothing here logs a rule, an allergen,
+/// the diet or the spice limit.
 /// See docs/features/groups.md.
 /// </summary>
 public sealed class GroupFoodRulesOrchestrator(RSipeDbContext database, FoodRulesOrchestrator food)
@@ -54,6 +56,12 @@ public sealed class GroupFoodRulesOrchestrator(RSipeDbContext database, FoodRule
             return new GroupFoodRulesResult(GroupOutcome.Invalid, Problem: FoodRuleProblem.TooMany);
 
         await database.Groups.Where(group => group.Id == id).ExecuteUpdateAsync(set => set.SetProperty(group => group.Diet, save.Diet), cancellationToken);
+        // A save without the field, from an older app, keeps the limit; "No limit" empties the column.
+        if (save.SpiceMax is { } spiceMax)
+        {
+            var max = spiceMax == RecipeSpice.None ? (RecipeSpice?)null : spiceMax;
+            await database.Groups.Where(group => group.Id == id).ExecuteUpdateAsync(set => set.SetProperty(group => group.SpiceMax, max), cancellationToken);
+        }
         await database.GroupFoodRules.Where(rule => rule.GroupId == id && (rule.IngredientId == null || visibleHeld.Contains(rule.IngredientId.Value))).ExecuteDeleteAsync(cancellationToken);
         database.GroupFoodRules.AddRange(ids.Select(ingredient => new GroupFoodRule { GroupId = id, Kind = FoodRuleKind.AvoidIngredient, IngredientId = ingredient }));
         database.GroupFoodRules.AddRange(FoodRulesRules.SingleAllergens
@@ -66,14 +74,15 @@ public sealed class GroupFoodRulesOrchestrator(RSipeDbContext database, FoodRule
 
     private async Task<FoodRules> ReadAsync(int id, int me, CancellationToken cancellationToken)
     {
-        var diet = await database.Groups.AsNoTracking().Where(group => group.Id == id).Select(group => group.Diet).FirstOrDefaultAsync(cancellationToken);
+        var head = await database.Groups.AsNoTracking().Where(group => group.Id == id).Select(group => new { group.Diet, group.SpiceMax }).FirstOrDefaultAsync(cancellationToken);
         var rules = await database.GroupFoodRules.AsNoTracking().Where(rule => rule.GroupId == id).OrderBy(rule => rule.Id).ToListAsync(cancellationToken);
         var names = await food.VisibleNamesAsync(me, [.. rules.Where(rule => rule.IngredientId is not null).Select(rule => rule.IngredientId!.Value)], cancellationToken);
         return new FoodRules(
-            diet,
+            head?.Diet,
             FoodRules.UnionOf(rules.Where(rule => rule.Kind == FoodRuleKind.AvoidAllergen).Select(rule => rule.Allergen)),
             names,
-            []);
+            [],
+            SpiceMax: head?.SpiceMax ?? RecipeSpice.None);
     }
 
     // Only a member who accepted the group; an invited person gets NotFound, like anyone else.

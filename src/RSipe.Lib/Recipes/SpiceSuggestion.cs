@@ -3,8 +3,9 @@ using RSipe.Lib.Text;
 namespace RSipe.Lib.Recipes;
 
 /// <summary>
-/// The hot ingredients of a recipe, by their English catalogue name, for the editor's question how spicy the recipe is.
-/// No level is suggested: that depends on the amount, so the author picks it.
+/// The hot ingredients of a recipe, by their English catalogue name, for the editor's question how spicy the recipe is
+/// and for the food rules warning about a recipe that is too spicy. No level is suggested: that depends on the amount,
+/// so the author picks it.
 /// </summary>
 public static class SpiceSuggestion
 {

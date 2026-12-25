@@ -51,7 +51,10 @@ public sealed class FoodRuleReport
     /// <summary>The check of each line, in the order of <see cref="Lines"/>.</summary>
     public IReadOnlyList<LineCheck> Checks { get; }
 
-    /// <summary>True when no line is an Avoid, a Check or a Dislike: the page shows nothing new.</summary>
+    /// <summary>What the spice limits say about the recipe; <see langword="null"/> for nothing. It marks no line.</summary>
+    public SpiceWarning? Spice { get; private init; }
+
+    /// <summary>True when no line is an Avoid, a Check or a Dislike: the lines show nothing new.</summary>
     public bool IsEmpty => Checks.All(check => check.Status == FoodRuleStatus.Fits);
 
     /// <summary>The number of lines to leave out.</summary>
@@ -77,22 +80,26 @@ public sealed class FoodRuleReport
                 .Where(mention => _avoided.ContainsKey(mention.Key))
                 .Select(mention => new StepStrike(mention.Start, mention.Length, _avoided[mention.Key]))];
 
-    /// <summary>Returns the report for <paramref name="rules"/> and the lines of one variation.</summary>
-    public static FoodRuleReport Of(FoodRules rules, IReadOnlyList<AppliedLine> lines) =>
-        rules.HasRules ? new FoodRuleReport(lines, [.. lines.Select(line => FoodRuleCheck.Of(rules, line.Line.Ingredient))]) : None;
+    /// <summary>Returns the report for <paramref name="rules"/> and the lines of one variation, with what <paramref name="spice"/> says about them.</summary>
+    public static FoodRuleReport Of(FoodRules rules, IReadOnlyList<AppliedLine> lines, SpiceWarning? spice = null) =>
+        rules.HasRules || spice is not null
+            ? new FoodRuleReport(lines, [.. lines.Select(line => FoodRuleCheck.Of(rules, line.Line.Ingredient))]) { Spice = spice }
+            : None;
 
     /// <summary>
     /// Returns the report for the member's own rules and the part of the others eating, and the lines of one
     /// variation. A line only the others avoid says whose rule it is (<see cref="LineCheck.Others"/>), and the report names the people who are not checked.
+    /// <paramref name="level"/> is the recipe's spice level and <paramref name="code"/> the variation shown, for <see cref="Spice"/>.
     /// </summary>
-    public static FoodRuleReport Of(CheckedFoodRules rules, IReadOnlyList<AppliedLine> lines)
+    public static FoodRuleReport Of(CheckedFoodRules rules, IReadOnlyList<AppliedLine> lines, RecipeSpice level = RecipeSpice.None, VariationCode? code = null)
     {
+        var spice = SpiceWarning.Of(rules, level, code, lines.Select(line => line.Line.Ingredient));
         if (rules.Group is not { } group)
-            return Of(rules.Mine, lines);
+            return Of(rules.Mine, lines, spice);
 
         var merged = rules.Merged;
-        return merged.HasRules || group.Invited.Count > 0 || group.NotSharing.Count > 0 || group.People.Any(person => person.DislikeIngredients.Count > 0)
-            ? new FoodRuleReport(lines, [.. lines.Select(line => FoodRuleCheck.Of(rules.Mine, merged, group, line.Line.Ingredient))], group.Invited, group.NotSharing)
+        return merged.HasRules || spice is not null || group.Invited.Count > 0 || group.NotSharing.Count > 0 || group.People.Any(person => person.DislikeIngredients.Count > 0)
+            ? new FoodRuleReport(lines, [.. lines.Select(line => FoodRuleCheck.Of(rules.Mine, merged, group, line.Line.Ingredient))], group.Invited, group.NotSharing) { Spice = spice }
             : None;
     }
 }

@@ -9,15 +9,16 @@ using RSipe.Lib.Recipes;
 namespace RSipe.App.Food;
 
 /// <summary>
-/// A member's food rules: their diet and their avoid and dislike rules. Every call works on the caller's own
-/// rules (<c>me</c> comes from the session); no route takes a user id. Nothing here logs a rule, an allergen or the diet.
+/// A member's food rules: their diet, their spice limit and their avoid and dislike rules. Every call works on the
+/// caller's own rules (<c>me</c> comes from the session); no route takes a user id. Nothing here logs a rule, an
+/// allergen, the diet or the spice limit.
 /// </summary>
 public sealed class FoodRulesOrchestrator(RSipeDbContext database, RecipeOrchestrator recipes)
 {
     /// <summary>Returns the caller's rules, with the ingredients as their catalogue names.</summary>
     public async Task<FoodRules> GetAsync(int me, CancellationToken cancellationToken)
     {
-        var user = await database.Users.AsNoTracking().Where(row => row.Id == me).Select(row => new { row.Diet, row.ShareFoodRules, row.RememberWhatIAte }).FirstOrDefaultAsync(cancellationToken);
+        var user = await database.Users.AsNoTracking().Where(row => row.Id == me).Select(row => new { row.Diet, row.ShareFoodRules, row.RememberWhatIAte, row.SpiceMax }).FirstOrDefaultAsync(cancellationToken);
         var rules = await database.FoodRules.AsNoTracking().Where(rule => rule.UserId == me).OrderBy(rule => rule.Id).ToListAsync(cancellationToken);
 
         var ids = rules.Where(rule => rule.IngredientId is not null).Select(rule => rule.IngredientId!.Value).ToList();
@@ -30,7 +31,8 @@ public sealed class FoodRulesOrchestrator(RSipeDbContext database, RecipeOrchest
             [.. rules.Where(rule => rule.Kind == FoodRuleKind.AvoidIngredient).Select(rule => names[rule.IngredientId!.Value])],
             [.. rules.Where(rule => rule.Kind == FoodRuleKind.DislikeIngredient).Select(rule => names[rule.IngredientId!.Value])],
             user?.ShareFoodRules ?? true,
-            user?.RememberWhatIAte ?? true);
+            user?.RememberWhatIAte ?? true,
+            user?.SpiceMax ?? RecipeSpice.None);
     }
 
     /// <summary>
@@ -63,8 +65,9 @@ public sealed class FoodRulesOrchestrator(RSipeDbContext database, RecipeOrchest
 
         return new GroupFoodRulePart(group.GroupId, group.GroupName, group.Diet, group.Allergens, Named(group.AvoidIngredients))
         {
-            Extra = new FoodRules(group.ExtraDiet, group.ExtraAllergens, Named(group.ExtraIngredients), []),
-            People = [.. group.People.Select(person => new GroupPersonRules(person.UserId, person.Name, person.Diet, person.Allergens, Named(person.AvoidIngredients)) { DislikeIngredients = Named(person.DislikeIngredients) })],
+            SpiceMax = group.SpiceMax,
+            Extra = new FoodRules(group.ExtraDiet, group.ExtraAllergens, Named(group.ExtraIngredients), [], SpiceMax: group.ExtraSpiceMax),
+            People = [.. group.People.Select(person => new GroupPersonRules(person.UserId, person.Name, person.Diet, person.Allergens, Named(person.AvoidIngredients), person.SpiceMax) { DislikeIngredients = Named(person.DislikeIngredients) })],
             NotSharing = group.NotSharing,
             Invited = group.Invited,
         };
@@ -104,6 +107,11 @@ public sealed class FoodRulesOrchestrator(RSipeDbContext database, RecipeOrchest
         await using var transaction = await database.Database.BeginTransactionAsync(cancellationToken);
         var user = await database.Users.FirstAsync(row => row.Id == me, cancellationToken);
         user.Diet = save.Diet;
+        // A save without the field, from an older app, keeps the limit; "No limit" empties the column.
+        if (save.SpiceMax is { } spiceMax)
+        {
+            user.SpiceMax = spiceMax == RecipeSpice.None ? null : spiceMax;
+        }
         if (save.ShareWithGroups is { } share)
         {
             user.ShareFoodRules = share;

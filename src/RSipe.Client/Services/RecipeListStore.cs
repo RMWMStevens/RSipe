@@ -61,7 +61,7 @@ public sealed class RecipeListStore(BrowserStorage storage)
         HasMarks = false;
         if (Recipes is not null)
         {
-            Recipes = [.. Recipes.Select(recipe => recipe with { BreaksRules = false, FitsWithSwaps = false, FitsWithVariation = false, Dislikes = 0, LastDayEaten = null })];
+            Recipes = [.. Recipes.Select(recipe => recipe with { BreaksRules = false, FitsWithSwaps = false, FitsWithVariation = false, OnlyTooSpicy = false, Dislikes = 0, LastDayEaten = null })];
         }
     }
 

@@ -113,7 +113,7 @@ public partial class CookingPage
 
         _recipe = recipe;
         _applied = applied;
-        _report = FoodRuleReport.Of(FoodStore.Checked, applied.Lines);
+        _report = FoodRuleReport.Of(FoodStore.Checked, applied.Lines, recipe.Spice, applied.Code);
         _steps = steps;
         // "First mention" is the recipe's first, not the first on the screen: the same as on the recipe page.
         _amounts = StepAmounts.Of([.. steps.Steps.Select(step => step.Text)], applied.PlainLines);
@@ -144,7 +144,7 @@ public partial class CookingPage
 
         var applied = SwapView.Apply(recipe, _variation, FoodStore, Swaps, RecipeText.Language);
         _applied = applied;
-        _report = FoodRuleReport.Of(FoodStore.Checked, applied.Lines);
+        _report = FoodRuleReport.Of(FoodStore.Checked, applied.Lines, recipe.Spice, applied.Code);
         _steps = CookingSteps.Of(recipe.StepLayout, applied.Steps);
         var texts = _steps.Steps.Select(step => step.Text).ToList();
         _amounts = StepAmounts.Of(texts, applied.PlainLines);

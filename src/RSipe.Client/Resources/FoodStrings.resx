@@ -126,6 +126,36 @@
   <data name="BlockLeaveOut" xml:space="preserve">
     <value>Leave out: {0}</value>
   </data>
+  <data name="BlockTooSpicy" xml:space="preserve">
+    <value>Too spicy ({0}): {1}</value>
+  </data>
+  <data name="BlockSpiceYou" xml:space="preserve">
+    <value>for you (at most {0})</value>
+  </data>
+  <data name="BlockSpicePerson" xml:space="preserve">
+    <value>{0} (at most {1})</value>
+  </data>
+  <data name="BlockSpiceGroup" xml:space="preserve">
+    <value>rule of group {0} (at most {1})</value>
+  </data>
+  <data name="BlockHot" xml:space="preserve">
+    <value>Hot ingredients: {0}. Use less, or leave them out.</value>
+  </data>
+  <data name="BlockSpicyVariation" xml:space="preserve">
+    <value>Check how spicy this is: the level is that of the original recipe, and this variation is marked Spicy.</value>
+  </data>
+  <data name="TooSpicy" xml:space="preserve">
+    <value>Too spicy</value>
+  </data>
+  <data name="SpiceMaxNone" xml:space="preserve">
+    <value>No limit</value>
+  </data>
+  <data name="SpiceMaxHelp" xml:space="preserve">
+    <value>Warns about a recipe that its author marked spicier than this. A recipe without a spice level gives no warning.</value>
+  </data>
+  <data name="PersonRulesSpice" xml:space="preserve">
+    <value>at most {0}</value>
+  </data>
   <data name="BlockCheck" xml:space="preserve">
     <value>Check: {0}. Their labels are not known yet.</value>
   </data>
@@ -175,13 +205,13 @@
     <value>Fits my food rules</value>
   </data>
   <data name="FitsHelp" xml:space="preserve">
-    <value>Leaves out recipes with an ingredient you avoid. An ingredient with no labels yet does not hide a recipe. A recipe that fits with a variation or swaps stays.</value>
+    <value>Leaves out recipes with an ingredient you avoid, and recipes too spicy for you. An ingredient with no labels yet does not hide a recipe. A recipe that fits with a variation or swaps stays.</value>
   </data>
   <data name="FitsFilterGroup" xml:space="preserve">
     <value>Fits food rules: me and {0}</value>
   </data>
   <data name="FitsHelpGroup" xml:space="preserve">
-    <value>Leaves out recipes with an ingredient that you or the people in {0} avoid. An ingredient with no labels yet does not hide a recipe. A recipe that fits with a variation or swaps stays.</value>
+    <value>Leaves out recipes with an ingredient that you or the people in {0} avoid, and recipes too spicy for one of you. An ingredient with no labels yet does not hide a recipe. A recipe that fits with a variation or swaps stays.</value>
   </data>
   <data name="ReasonGroup" xml:space="preserve">
     <value>rule of group {0}</value>
@@ -427,7 +457,7 @@
     <value>Fits food rules: everyone eating</value>
   </data>
   <data name="FitsHelpPeople" xml:space="preserve">
-    <value>Leaves out recipes with an ingredient that someone who is eating avoids. An ingredient with no labels yet does not hide a recipe. A recipe that fits with a variation or swaps stays.</value>
+    <value>Leaves out recipes with an ingredient that someone who is eating avoids, and recipes too spicy for someone who is eating. An ingredient with no labels yet does not hide a recipe. A recipe that fits with a variation or swaps stays.</value>
   </data>
   <data name="NutritionLabel" xml:space="preserve">
     <value>Nutrition</value>

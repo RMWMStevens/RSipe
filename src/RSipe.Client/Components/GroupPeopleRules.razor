@@ -34,13 +34,17 @@ else
     [Parameter, EditorRequired]
     public GroupFoodRulePart Part { get; set; } = default!;
 
-    // "Vegetarian; avoids milk, gluten, butter; doesn't like onion", or "no food rules".
+    // "Vegetarian; at most Mild; avoids milk, gluten, butter; doesn't like onion", or "no food rules".
     private string Summary(GroupPersonRules person)
     {
-        var parts = new List<string>(2);
+        var parts = new List<string>(3);
         if (person.Diet is { } diet)
         {
             parts.Add(diet == DietLevel.Vegan ? Food["DietVegan"] : Food["DietVegetarian"]);
+        }
+        if (person.SpiceMax != RecipeSpice.None)
+        {
+            parts.Add(Food["PersonRulesSpice", RecipeText.Spice(Text, person.SpiceMax)]);
         }
 
         var avoided = new List<string>();

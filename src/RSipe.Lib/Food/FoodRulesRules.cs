@@ -1,4 +1,5 @@
 using RSipe.Lib.Ingredients;
+using RSipe.Lib.Recipes;
 
 namespace RSipe.Lib.Food;
 
@@ -24,6 +25,9 @@ public static class FoodRulesRules
             return FoodRuleProblem.UnknownDiet;
         if ((save.AvoidAllergens & ~AllAllergens) != 0)
             return FoodRuleProblem.UnknownAllergen;
+        // "At most Hot" is no limit, so Hot is not a value.
+        if (save.SpiceMax is not (null or RecipeSpice.None or RecipeSpice.NotSpicy or RecipeSpice.Mild or RecipeSpice.Medium))
+            return FoodRuleProblem.UnknownSpice;
         if (save.AvoidIngredients.Count + save.DislikeIngredients.Count > IngredientsMax)
             return FoodRuleProblem.TooMany;
         if (save.AvoidIngredients.Distinct().Count() < save.AvoidIngredients.Count || save.DislikeIngredients.Distinct().Count() < save.DislikeIngredients.Count)

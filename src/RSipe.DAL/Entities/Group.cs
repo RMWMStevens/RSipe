@@ -1,5 +1,6 @@
 using RSipe.Lib.Groups;
 using RSipe.Lib.Ingredients;
+using RSipe.Lib.Recipes;
 using RSipe.Lib.Week;
 
 namespace RSipe.DAL.Entities;
@@ -25,6 +26,9 @@ public sealed class Group
     /// covers people the group cooks for who don't use the app.
     /// </summary>
     public DietLevel? Diet { get; set; }
+
+    /// <summary>The extra spice limit of the group, Not spicy to Medium; empty for none. It covers people like <see cref="Diet"/> does.</summary>
+    public RecipeSpice? SpiceMax { get; set; }
 
     /// <summary>The days the group shops, for the trips of its week plan. Every accepted member may change them.</summary>
     public ShoppingDays ShoppingDays { get; set; }

@@ -3,12 +3,13 @@ using RSipe.DAL;
 using RSipe.Lib.Food;
 using RSipe.Lib.Groups;
 using RSipe.Lib.Ingredients;
+using RSipe.Lib.Recipes;
 using RSipe.Lib.Text;
 
 namespace RSipe.App.Food;
 
 /// <summary>The rules and dislikes of one sharing person, by ingredient id.</summary>
-internal sealed record GroupPersonIds(int UserId, string Name, DietLevel? Diet, Allergens Allergens, int[] AvoidIngredients, int[] DislikeIngredients);
+internal sealed record GroupPersonIds(int UserId, string Name, DietLevel? Diet, Allergens Allergens, int[] AvoidIngredients, int[] DislikeIngredients, RecipeSpice SpiceMax);
 
 /// <summary>
 /// What the others eating add to the checks of a member, by ingredient id: a group's own extra rules, the rules of each
@@ -25,8 +26,12 @@ internal sealed record GroupRuleIds(
     GroupPersonIds[] People,
     int[] AcceptedIds,
     string[] NotSharing,
-    string[] Invited)
+    string[] Invited,
+    RecipeSpice ExtraSpiceMax)
 {
+    /// <summary>The lowest spice limit of the extra rules and the people.</summary>
+    public RecipeSpice SpiceMax => People.Aggregate(ExtraSpiceMax, (lowest, person) => FoodRuleMerge.Lowest(lowest, person.SpiceMax));
+
     /// <summary>The strictest diet of the extra rules and the people.</summary>
     public DietLevel? Diet => People.Aggregate(ExtraDiet, (strictest, person) => FoodRuleMerge.Strictest(strictest, person.Diet));
 
@@ -41,8 +46,8 @@ internal sealed record GroupRuleIds(
 internal sealed record EatingRules(GroupRuleIds? Group);
 
 /// <summary>
-/// Reads who else is eating, for a member's checks: a group's extra rules, and the diet, avoid allergens, avoid
-/// ingredients and dislikes of each other person who shares their rules. A person who has not accepted the group yet, or
+/// Reads who else is eating, for a member's checks: a group's extra rules, and the diet, spice limit, avoid allergens,
+/// avoid ingredients and dislikes of each other person who shares their rules. A person who has not accepted the group yet, or
 /// who does not share, counts for nothing: only their name is read. The member's own rules are not in it. Never logs a rule.
 /// </summary>
 internal static class GroupRuleSource
@@ -74,7 +79,7 @@ internal static class GroupRuleSource
         var group = await database.Groups.AsNoTracking()
             .Where(row => database.Users.Any(user => user.Id == me && user.DefaultGroupId == row.Id)
                 && database.GroupMembers.Any(member => member.GroupId == row.Id && member.UserId == me && member.AcceptedAt != null))
-            .Select(row => new GroupHead(row.Id, row.Name, row.Diet))
+            .Select(row => new GroupHead(row.Id, row.Name, row.Diet, row.SpiceMax))
             .FirstOrDefaultAsync(cancellationToken);
         return group is null ? null : await ReadAsync(database, me, group, cancellationToken);
     }
@@ -87,25 +92,25 @@ internal static class GroupRuleSource
     {
         var group = await database.Groups.AsNoTracking()
             .Where(row => row.Id == groupId && database.GroupMembers.Any(member => member.GroupId == groupId && member.UserId == me && member.AcceptedAt != null))
-            .Select(row => new GroupHead(row.Id, row.Name, row.Diet))
+            .Select(row => new GroupHead(row.Id, row.Name, row.Diet, row.SpiceMax))
             .FirstOrDefaultAsync(cancellationToken);
         return group is null ? null : await ReadAsync(database, me, group, cancellationToken);
     }
 
-    // The group the member accepted: its name and diet, read by one of the two callers above.
-    private sealed record GroupHead(int Id, string Name, DietLevel? Diet);
+    // The group the member accepted: its name, diet and spice limit, read by one of the two callers above.
+    private sealed record GroupHead(int Id, string Name, DietLevel? Diet, RecipeSpice? SpiceMax);
 
     // One other person: a member of the group picked, or a person picked.
-    private sealed record Person(int Id, string Name, DietLevel? Diet, bool Shares, bool Accepted);
+    private sealed record Person(int Id, string Name, DietLevel? Diet, bool Shares, bool Accepted, RecipeSpice? SpiceMax);
 
     private static async Task<GroupRuleIds> ReadAsync(RSipeDbContext database, int me, GroupHead group, CancellationToken cancellationToken)
     {
         var groupId = group.Id;
         var others = (await database.GroupMembers.AsNoTracking()
                 .Where(member => member.GroupId == groupId && member.UserId != me)
-                .Join(database.Users, member => member.UserId, user => user.Id, (member, user) => new { user.Id, user.DisplayName, user.Diet, user.ShareFoodRules, Accepted = member.AcceptedAt != null })
+                .Join(database.Users, member => member.UserId, user => user.Id, (member, user) => new { user.Id, user.DisplayName, user.Diet, user.ShareFoodRules, user.SpiceMax, Accepted = member.AcceptedAt != null })
                 .ToListAsync(cancellationToken))
-            .Select(row => new Person(row.Id, row.DisplayName, row.Diet, row.ShareFoodRules, row.Accepted))
+            .Select(row => new Person(row.Id, row.DisplayName, row.Diet, row.ShareFoodRules, row.Accepted, row.SpiceMax))
             .ToList();
         var extraRules = await database.GroupFoodRules.AsNoTracking()
             .Where(rule => rule.GroupId == groupId)
@@ -122,7 +127,8 @@ internal static class GroupRuleSource
             people,
             [.. others.Where(person => person.Accepted).Select(person => person.Id)],
             notSharing,
-            invited);
+            invited,
+            group.SpiceMax ?? RecipeSpice.None);
     }
 
     // The people picked, when each of them shares an accepted group with the member; else null.
@@ -133,15 +139,15 @@ internal static class GroupRuleSource
                 .Where(user => wanted.Contains(user.Id) && user.Id != me
                     && database.GroupMembers.Any(other => other.UserId == user.Id && other.AcceptedAt != null
                         && database.GroupMembers.Any(mine => mine.UserId == me && mine.GroupId == other.GroupId && mine.AcceptedAt != null)))
-                .Select(user => new { user.Id, user.DisplayName, user.Diet, user.ShareFoodRules })
+                .Select(user => new { user.Id, user.DisplayName, user.Diet, user.ShareFoodRules, user.SpiceMax })
                 .ToListAsync(cancellationToken))
-            .Select(row => new Person(row.Id, row.DisplayName, row.Diet, row.ShareFoodRules, true))
+            .Select(row => new Person(row.Id, row.DisplayName, row.Diet, row.ShareFoodRules, true, row.SpiceMax))
             .ToList();
         if (others.Count != wanted.Count)
             return null;
 
         var (people, notSharing, invited) = await RulesOfAsync(database, others, cancellationToken);
-        return new GroupRuleIds(0, "", null, Allergens.None, [], people, [.. others.Select(person => person.Id)], notSharing, invited);
+        return new GroupRuleIds(0, "", null, Allergens.None, [], people, [.. others.Select(person => person.Id)], notSharing, invited, RecipeSpice.None);
     }
 
     // The rules and dislikes of the accepted people who share, and the names of the others.
@@ -166,7 +172,8 @@ internal static class GroupRuleSource
                     person.Diet,
                     FoodRules.UnionOf(rules.Where(rule => rule.Kind == FoodRuleKind.AvoidAllergen).Select(rule => rule.Allergen)),
                     [.. rules.Where(rule => rule.Kind == FoodRuleKind.AvoidIngredient).Select(rule => rule.IngredientId!.Value)],
-                    [.. rules.Where(rule => rule.Kind == FoodRuleKind.DislikeIngredient).Select(rule => rule.IngredientId!.Value)]);
+                    [.. rules.Where(rule => rule.Kind == FoodRuleKind.DislikeIngredient).Select(rule => rule.IngredientId!.Value)],
+                    person.SpiceMax ?? RecipeSpice.None);
             })
             .ToArray();
 

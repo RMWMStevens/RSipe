@@ -159,7 +159,7 @@ else
                 {
                     @* Not a <form>: Enter in a picker's field would submit it, and Enter there only picks the suggestion. *@
                     <div class="food-form">
-                        <FoodRuleFields IdPrefix="group-" Nested @bind-Diet="_extraDiet" @bind-Allergens="_extraAllergens" Avoid="_extraAvoid"
+                        <FoodRuleFields IdPrefix="group-" Nested @bind-Diet="_extraDiet" @bind-SpiceMax="_extraSpiceMax" @bind-Allergens="_extraAllergens" Avoid="_extraAvoid"
                                         Catalogue="_catalogue ?? []" OnEdited="ExtraEdited" />
                         <div role="status">
                             @if (_catalogue is null)
@@ -225,6 +225,7 @@ else
     // The group's extra food rules, as the form holds them until Save. The catalogue is null when it did not load.
     private IReadOnlyList<IngredientName>? _catalogue;
     private DietLevel? _extraDiet;
+    private RecipeSpice _extraSpiceMax;
     private Allergens _extraAllergens;
     private readonly List<IngredientName> _extraAvoid = [];
     private bool _extraFailed;
@@ -435,6 +436,7 @@ else
     private void FillExtra(FoodRules rules)
     {
         _extraDiet = rules.Diet;
+        _extraSpiceMax = rules.SpiceMax;
         _extraAllergens = rules.AvoidAllergens;
         _extraAvoid.Clear();
         _extraAvoid.AddRange(rules.AvoidIngredients);
@@ -451,7 +453,7 @@ else
     {
         _error = null;
         ExtraEdited();
-        var result = await RunAsync(() => Groups.SaveFoodRulesAsync(Id, new GroupFoodRulesSave(_extraDiet, _extraAllergens, [.. _extraAvoid.Select(ingredient => ingredient.Id)])));
+        var result = await RunAsync(() => Groups.SaveFoodRulesAsync(Id, new GroupFoodRulesSave(_extraDiet, _extraAllergens, [.. _extraAvoid.Select(ingredient => ingredient.Id)], _extraSpiceMax)));
         if (result?.Value is { } rules)
         {
             FillExtra(rules);

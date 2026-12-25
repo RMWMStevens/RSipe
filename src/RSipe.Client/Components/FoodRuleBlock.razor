@@ -1,23 +1,24 @@
 @using RSipe.Lib.Food
 @inject IStringLocalizer<FoodStrings> Food
+@inject IStringLocalizer<Strings> Text
 
-@* The warning block above the ingredients: what to leave out and why, what to check, and what the member
-   doesn't like. Collapsible, and it starts open while a line is avoided or swapped, the swaps are turned off, or a
-   person eating is not checked. It is text and an icon, never colour alone, and it is left out of print: the rules
+@* The warning block above the ingredients: what to leave out and why, a recipe that is too spicy, what to check, and
+   what the member doesn't like. Collapsible, and it starts open while a line is avoided or swapped, the recipe is too
+   spicy or its variation is marked Spicy, the swaps are turned off, or a person eating is not checked. It is text and an icon, never colour alone, and it is left out of print: the rules
    can hold health data, and a printed page is often handed on.
    Docs: docs/features/food-rules.md. *@
 
 @* Always in the page, so a screen reader announces the text when it appears. *@
 <span class="visually-hidden" role="status">@Said</span>
 
-@if (!Report.IsEmpty || Report.HasGaps || Swapped.Count > 0 || SwapsAvailable)
+@if (!Report.IsEmpty || Report.Spice is not null || Report.HasGaps || Swapped.Count > 0 || SwapsAvailable)
 {
     // One entry per ingredient: a recipe may use it on two lines.
     var avoided = Report.With(FoodRuleStatus.Avoid).DistinctBy(pair => pair.Line.Line.Ingredient.Id).ToList();
     var check = Report.With(FoodRuleStatus.Check).DistinctBy(pair => pair.Line.Line.Ingredient.Id).ToList();
     var disliked = Report.With(FoodRuleStatus.Dislike).Where(pair => !pair.Check.OnlyOthersDislike).DistinctBy(pair => pair.Line.Line.Ingredient.Id).ToList();
     var othersDisliked = Report.With(FoodRuleStatus.Dislike).Where(pair => pair.Check.DislikedBy is not null).DistinctBy(pair => pair.Line.Line.Ingredient.Id).ToList();
-    <details class="food-block no-print" open="@(Report.HasAvoid || Report.HasGaps || Swapped.Count > 0 || SwapsAvailable)">
+    <details class="food-block no-print" open="@(Report.HasAvoid || Report.Spice is not null || Report.HasGaps || Swapped.Count > 0 || SwapsAvailable)">
         <summary>
             <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l10 18H2z" /><path d="M12 10v5M12 18h.01" /></svg>
             @Food["BlockTitle"]
@@ -26,6 +27,21 @@
             @if (avoided.Count > 0)
             {
                 <li>@Food["BlockLeaveOut", string.Join(", ", avoided.Select(pair => $"{Name(pair.Line)} ({FoodText.Reason(Food, pair.Check)})"))]</li>
+            }
+            @if (Report.Spice is { } spice)
+            {
+                @if (spice.Over.Count > 0)
+                {
+                    <li>@Food["BlockTooSpicy", RecipeText.Spice(Text, spice.Level), string.Join(", ", spice.Over.Select(Who))]</li>
+                }
+                @if (spice.Hot.Count > 0)
+                {
+                    <li>@Food["BlockHot", string.Join(", ", spice.Hot.Select(ingredient => RecipeText.IngredientName(ingredient, null, Unit.None)))]</li>
+                }
+                @if (spice.CheckVariation)
+                {
+                    <li>@Food["BlockSpicyVariation"]</li>
+                }
             }
             @foreach (var made in Swapped)
             {
@@ -98,4 +114,14 @@
     }
 
     private static string Name(AppliedLine line) => RecipeText.IngredientName(line.Line.Ingredient, null, Unit.None);
+
+    // "for you (at most Mild)", "Mia (at most Mild)" or "rule of group Home (at most Mild)".
+    private string Who(SpiceOver over)
+    {
+        var max = RecipeText.Spice(Text, over.Max);
+        if (over.Name is not { } name)
+            return Food["BlockSpiceYou", max];
+
+        return Food[over.IsGroup ? "BlockSpiceGroup" : "BlockSpicePerson", name, max];
+    }
 }

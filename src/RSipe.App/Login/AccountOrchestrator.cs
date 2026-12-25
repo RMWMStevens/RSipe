@@ -38,7 +38,7 @@ public sealed class AccountOrchestrator(
     /// and the variations they added show "former member". Ends their sessions, and deletes their codes, invites, drafts,
     /// food rules, the history of their recipes, pins, adds, personal notes, ratings, views, cooked rows, import jobs, notes about replaced ingredients, their own week plan
     /// and At home list and group memberships (so the view counts of other recipes drop a little, and a group they were the last member of is
-    /// gone), and clears their diet, default group and shopping days. A waiting request to join with their address goes too.
+    /// gone), and clears their diet, spice limit, default group and shopping days. A waiting request to join with their address goes too.
     /// Returns <see langword="false"/> when there is no such member.
     /// </summary>
     public async Task<bool> RemoveAsync(int userId, CancellationToken cancellationToken)
@@ -52,6 +52,7 @@ public sealed class AccountOrchestrator(
         user.DisplayName = "";
         user.Email = null;
         user.Diet = null;
+        user.SpiceMax = null;
         user.DefaultGroupId = null;
         user.ShoppingDays = ShoppingDays.None;
         user.StoreChains = StoreChains.None;
