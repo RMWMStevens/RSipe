@@ -36,7 +36,7 @@ public sealed class WeekFreshAtHomeTests
         FreshLine[] lines = [new(Salmon.Id, "salmon", 1), new(9, "mince", 1)];
         var days = ShoppingDays.Wednesday | ShoppingDays.Saturday;
 
-        var warnings = WeekFresh.ForMeal(Meal(1, 1, Monday.AddDays(4)), lines, days,Monday, Monday, new HashSet<int> { Salmon.Id });
+        var warnings = WeekFresh.ForMeal(Meal(1, 1, Monday.AddDays(4)), lines, days, Monday, Monday, new HashSet<int> { Salmon.Id });
 
         Assert.Equal([9], warnings.Select(warning => warning.IngredientId));
     }
