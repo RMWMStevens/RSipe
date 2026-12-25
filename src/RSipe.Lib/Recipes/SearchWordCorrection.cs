@@ -36,9 +36,12 @@ public static class SearchWordCorrection
             var limit = word.Length < 8 ? 1 : 2;
             var best = limit;
             var found = new List<string>();
+            // Three rows of the comparison, reused between the candidates: the row before last, the last and the one
+            // being filled. A candidate only reads the cells it writes, so a shorter candidate leaves no stale read.
+            var rows = new[] { new int[word.Length + limit + 1], new int[word.Length + limit + 1], new int[word.Length + limit + 1] };
             foreach (var candidate in known)
             {
-                var count = Slips(word, candidate, best);
+                var count = Slips(word, candidate, best, rows);
                 if (count < best)
                 {
                     best = count;
@@ -61,40 +64,39 @@ public static class SearchWordCorrection
     }
 
     // The fewest slips that turn `typed` into the start of `word`, or limit + 1. The last row is minimized over all its
-    // positions, so the known word may go on past the compared part (up to typed's length plus the limit).
-    private static int Slips(string typed, string word, int limit)
+    // positions, so the known word may go on past the compared part (up to typed's length plus the limit). The three
+    // rows rotate between candidates; only the cells up to the width are read, and every one of them is written first.
+    private static int Slips(string typed, string word, int limit, int[][] rows)
     {
         var width = Math.Min(word.Length, typed.Length + limit);
-        int[]? before = null;
-        var last = new int[width + 1];
+        var first = rows[0];
         for (var at = 0; at <= width; at++)
         {
-            last[at] = at;
+            first[at] = at;
         }
 
         for (var row = 1; row <= typed.Length; row++)
         {
-            var now = new int[width + 1];
-            now[0] = row;
+            var previous = rows[(row - 1) % 3];
+            var current = rows[row % 3];
+            current[0] = row;
             for (var at = 1; at <= width; at++)
             {
-                now[at] = Math.Min(last[at] + 1, Math.Min(now[at - 1] + 1, last[at - 1] + (typed[row - 1] == word[at - 1] ? 0 : 1)));
+                current[at] = Math.Min(previous[at] + 1, Math.Min(current[at - 1] + 1, previous[at - 1] + (typed[row - 1] == word[at - 1] ? 0 : 1)));
                 if (row > 1 && at > 1 && typed[row - 1] == word[at - 2] && typed[row - 2] == word[at - 1])
                 {
-                    now[at] = Math.Min(now[at], before![at - 2] + 1);
+                    current[at] = Math.Min(current[at], rows[(row - 2) % 3][at - 2] + 1);
                 }
             }
-
-            before = last;
-            last = now;
         }
 
+        var last = rows[typed.Length % 3];
         var fewest = limit + 1;
-        foreach (var value in last)
+        for (var at = 0; at <= width; at++)
         {
-            if (value < fewest)
+            if (last[at] < fewest)
             {
-                fewest = value;
+                fewest = last[at];
             }
         }
 

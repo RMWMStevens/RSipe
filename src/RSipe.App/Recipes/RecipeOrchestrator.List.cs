@@ -59,16 +59,16 @@ public sealed partial class RecipeOrchestrator
         {
             found = found.Where(r => !r.Ingredients.AsQueryable().Any(stuck));
         }
-        // The typo rule runs only when a word is long enough to correct; it reads the known words then.
-        var fixes = words.Count > 0 && words.Any(word => word.Length >= SearchWordCorrection.MinLetters)
-            ? await WordFixesAsync(me, words, cancellationToken)
-            : [];
+        // The catalogue is read once per search: the ingredient match and the typo rule share it.
+        var catalogue = words.Count > 0 ? await CatalogueAsync(cancellationToken) : [];
+        // The typo rule runs only when a word is long enough to correct and no known word holds it.
+        var fixes = words.Count > 0 ? await WordFixesAsync(me, words, catalogue, cancellationToken) : [];
         if (words.Count > 0)
         {
             // Each word matches as itself, or as any of the nearest words its correction gives.
             var groups = words.Select(word => fixes.FirstOrDefault(fix => fix.Word == word) is { } fix ? fix.Nearest : (IReadOnlyList<string>)new[] { word }).ToArray();
             var matchWords = groups.SelectMany(group => group).Distinct().ToArray();
-            var matching = await IngredientIdsPerWordAsync(matchWords, cancellationToken);
+            var matching = IngredientIdsPerWord(matchWords, catalogue);
             var idsByWord = matchWords.Select((word, index) => (word, Ids: matching[index])).ToDictionary(pair => pair.word, pair => pair.Ids);
             for (var index = 0; index < words.Count; index++)
             {
@@ -272,28 +272,31 @@ public sealed partial class RecipeOrchestrator
 
     // For each word, the ids of the catalogue ingredients with that word inside a name or a plural,
     // in either language.
-    private async Task<List<int>[]> IngredientIdsPerWordAsync(IReadOnlyList<string> words, CancellationToken cancellationToken)
-    {
-        var catalogue = await database.Ingredients.AsNoTracking()
-            .Select(i => new { i.Id, i.NameNlNormalized, i.NameEnNormalized, i.PluralNl, i.PluralEn })
-            .ToArrayAsync(cancellationToken);
-        var names = catalogue.Select(i => (
-            i.Id,
-            Names: new[]
-            {
-                i.NameNlNormalized,
-                i.NameEnNormalized,
-                i.PluralNl is { Length: > 0 } pluralNl ? TextNormalizer.Normalize(pluralNl) : null,
-                i.PluralEn is { Length: > 0 } pluralEn ? TextNormalizer.Normalize(pluralEn) : null,
-            })).ToArray();
+    // One catalogue ingredient as the search reads it: the original names (the typo rule's suggestions name them as the
+    // reader sees them) and the normalized forms the match compares; an empty plural is null, as no word holds it.
+    private sealed record CatalogueRow(int Id, string?[] Originals, string?[] Names);
 
-        return words
-            .Select(word => names
-                .Where(ingredient => ingredient.Names.Any(name => name is not null && name.Contains(word, StringComparison.Ordinal)))
-                .Select(ingredient => ingredient.Id)
-                .ToList())
-            .ToArray();
+    private async Task<CatalogueRow[]> CatalogueAsync(CancellationToken cancellationToken)
+    {
+        var rows = await database.Ingredients.AsNoTracking()
+            .Select(i => new { i.Id, i.NameNl, i.NameNlNormalized, i.NameEn, i.NameEnNormalized, i.PluralNl, i.PluralEn })
+            .ToArrayAsync(cancellationToken);
+        return rows.Select(row => new CatalogueRow(
+            row.Id,
+            [row.NameNl, row.NameEn, row.PluralNl, row.PluralEn],
+            [
+                row.NameNlNormalized,
+                row.NameEnNormalized,
+                row.PluralNl is { Length: > 0 } pluralNl ? TextNormalizer.Normalize(pluralNl) : null,
+                row.PluralEn is { Length: > 0 } pluralEn ? TextNormalizer.Normalize(pluralEn) : null,
+            ])).ToArray();
     }
+
+    private static List<int>[] IngredientIdsPerWord(IReadOnlyList<string> words, CatalogueRow[] catalogue) =>
+        words.Select(word => catalogue
+            .Where(row => row.Names.Any(name => name is not null && name.Contains(word, StringComparison.Ordinal)))
+            .Select(row => row.Id)
+            .ToList()).ToArray();
 
     // One corrected word: the normalized word and its nearest known words for the match, and the correction as the reader sees it.
     private sealed record WordFix(string Word, IReadOnlyList<string> Nearest, SearchCorrection Read);
@@ -355,25 +358,77 @@ public sealed partial class RecipeOrchestrator
     }
 
     /// <summary>The corrections of the typo rule for the search words, each with the forms the reader sees.</summary>
-    private async Task<List<WordFix>> WordFixesAsync(int me, IReadOnlyList<string> words, CancellationToken cancellationToken)
+    private async Task<List<WordFix>> WordFixesAsync(int me, IReadOnlyList<string> words, CatalogueRow[] catalogue, CancellationToken cancellationToken)
     {
-        var known = await KnownWordsAsync(me, cancellationToken);
+        // Only a word no known word holds is corrected, so the full known words are read for those words alone: the
+        // common search, whose words are all known, pays the check against the stored normalized text instead.
+        var unknown = await UnknownWordsAsync(me, words, catalogue, cancellationToken);
+        if (unknown.Count == 0)
+        {
+            return [];
+        }
+
+        var known = await KnownWordsAsync(me, catalogue, cancellationToken);
         var display = known.ToDictionary(pair => pair.Normalized, pair => pair.Display);
         return
         [
-            .. SearchWordCorrection.Of(words, known.Select(pair => pair.Normalized).ToArray())
+            .. SearchWordCorrection.Of(unknown, known.Select(pair => pair.Normalized).ToArray())
                 .Select(fix => new WordFix(fix.Typed, fix.Words,
                     new SearchCorrection(fix.Typed, fix.Words.Select(word => display.GetValueOrDefault(word, word)).ToArray()))),
         ];
     }
 
     /// <summary>
+    /// The words of at least <see cref="SearchWordCorrection.MinLetters"/> letters that no known word holds: not held by
+    /// a name or name translation of the recipes the caller may see, nor by a catalogue name or plural. The check reads
+    /// the stored normalized columns, so no text is normalized for it; a row that holds none of the words is not read.
+    /// </summary>
+    private async Task<List<string>> UnknownWordsAsync(int me, IReadOnlyList<string> words, CatalogueRow[] catalogue, CancellationToken cancellationToken)
+    {
+        var candidates = words.Where(word => word.Length >= SearchWordCorrection.MinLetters).ToArray();
+        if (candidates.Length == 0)
+        {
+            return [];
+        }
+
+        var visible = RecipeVisibility.Visible(database.Recipes, me);
+        var texts = new List<string>();
+        texts.AddRange(await visible.Where(ContainsAny<Recipe>(nameof(Recipe.NameNormalized), candidates))
+            .Select(recipe => recipe.NameNormalized).ToListAsync(cancellationToken));
+        var translations = from translation in database.TextTranslations
+                           join recipe in visible on translation.RecipeId equals recipe.Id
+                           where translation.ContributionId == null && translation.Key == "name" && translation.TextNormalized != null
+                           select translation;
+        texts.AddRange(await translations.Where(ContainsAny<TextTranslation>(nameof(TextTranslation.TextNormalized), candidates))
+            .Select(translation => translation.TextNormalized!).ToListAsync(cancellationToken));
+        texts.AddRange(catalogue.SelectMany(row => row.Names).OfType<string>());
+
+        return candidates.Where(word => !texts.Any(text => text.Contains(word, StringComparison.Ordinal))).ToList();
+    }
+
+    // One predicate: the property holds any of the words. Built as an expression tree because the number of words varies.
+    private static Expression<Func<T, bool>> ContainsAny<T>(string propertyName, IReadOnlyList<string> words)
+    {
+        var parameter = Expression.Parameter(typeof(T), "x");
+        var property = Expression.Property(parameter, propertyName);
+        Expression? chain = null;
+        foreach (var word in words)
+        {
+            var contains = Expression.Call(property, StringContains, Expression.Constant(word));
+            chain = chain is null ? contains : Expression.OrElse(chain, contains);
+        }
+
+        return Expression.Lambda<Func<T, bool>>(chain!, parameter);
+    }
+
+    /// <summary>
     /// The known words for the typo rule: the words of the names and machine name-translations of the recipes the
     /// caller may see, and of the catalogue's names and plurals. Each comes back as its normalized form, for the
     /// comparison, and as the reader sees it (the word itself, lower case), for the line that names a correction.
-    /// A draft of another member is not visible, so its words are never known.
+    /// A draft of another member is not visible, so its words are never known. Read only for a word that needs a
+    /// correction (<see cref="UnknownWordsAsync"/>); the catalogue is the one the search already read.
     /// </summary>
-    private async Task<List<(string Normalized, string Display)>> KnownWordsAsync(int me, CancellationToken cancellationToken)
+    private async Task<List<(string Normalized, string Display)>> KnownWordsAsync(int me, CatalogueRow[] catalogue, CancellationToken cancellationToken)
     {
         var known = new Dictionary<string, string>(StringComparer.Ordinal);
         void Add(string? text)
@@ -399,24 +454,21 @@ public sealed partial class RecipeOrchestrator
             Add(name);
         }
 
-        var translations = await database.TextTranslations.AsNoTracking()
-            .Where(t => t.ContributionId == null && t.Key == "name" && visible.Any(r => r.Id == t.RecipeId))
-            .Select(t => t.Text)
-            .ToListAsync(cancellationToken);
+        var translations = await (from translation in database.TextTranslations.AsNoTracking()
+                                  join recipe in visible on translation.RecipeId equals recipe.Id
+                                  where translation.ContributionId == null && translation.Key == "name"
+                                  select translation.Text).ToListAsync(cancellationToken);
         foreach (var text in translations)
         {
             Add(text);
         }
 
-        var catalogue = await database.Ingredients.AsNoTracking()
-            .Select(i => new { i.NameNl, i.NameEn, i.PluralNl, i.PluralEn })
-            .ToListAsync(cancellationToken);
-        foreach (var ingredient in catalogue)
+        foreach (var row in catalogue)
         {
-            Add(ingredient.NameNl);
-            Add(ingredient.NameEn);
-            Add(ingredient.PluralNl);
-            Add(ingredient.PluralEn);
+            foreach (var original in row.Originals)
+            {
+                Add(original);
+            }
         }
 
         return known.Select(pair => (pair.Key, pair.Value)).ToList();
