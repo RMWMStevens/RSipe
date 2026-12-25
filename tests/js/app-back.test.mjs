@@ -279,7 +279,7 @@ test('turned off after the guard was laid, the next Back that reaches it closes 
     app.values.set('rsipe.quit', 'off');
     await app.back();
     assert.equal(app.url, '/');
-    assert.deepEqual(app.stack(), ['/ (base)']);
+    assert.deepEqual(app.stack(), ['/']);
     await app.back();
     assert.equal(app.closed, true);
 });
