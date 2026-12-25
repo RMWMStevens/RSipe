@@ -50,6 +50,9 @@ public abstract class EditorPage : ComponentBase, IDisposable
     [Inject]
     protected PendingPhotoStore Photos { get; set; } = default!;
 
+    [Inject]
+    protected GuestRulesStore GuestStore { get; set; } = default!;
+
     /// <summary>How often typing is kept on the device.</summary>
     public static readonly TimeSpan KeepEvery = TimeSpan.FromMilliseconds(500);
 
@@ -744,5 +747,5 @@ public abstract class EditorPage : ComponentBase, IDisposable
         Editor.Close();
     }
 
-    protected string CancelHref => Id is null ? Editor.NewBackHref : $"recipes/{Id}";
+    protected string CancelHref => Id is null ? Editor.NewBackHref : GuestRulesStore.With($"recipes/{Id}", GuestStore.MarkerOf(Id.Value));
 }

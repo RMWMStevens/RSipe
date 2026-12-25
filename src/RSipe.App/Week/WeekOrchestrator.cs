@@ -47,6 +47,15 @@ public sealed class WeekOrchestrator(RSipeDbContext database, TimeProvider clock
     private async Task<WeekMeal> NamedAsync(int me, PlannedMeal meal, CancellationToken cancellationToken) =>
         (await WithGuestNamesAsync(me, [ToMeal(meal)], cancellationToken))[0];
 
+    // The stored guest ingredients the caller may not see. Their form lacks them, so their save keeps them.
+    private async Task<int[]> HiddenGuestsAsync(int me, IEnumerable<PlannedMealGuestIngredient> stored, CancellationToken cancellationToken)
+    {
+        int[] ids = [.. stored.Select(row => row.IngredientId)];
+        return ids.Length == 0
+            ? ids
+            : [.. ids.Except(await RecipeOrchestrator.VisibleIngredients(database, me).Where(ingredient => ids.Contains(ingredient.Id)).Select(ingredient => ingredient.Id).ToArrayAsync(cancellationToken))];
+    }
+
     // Names the ingredients the guests leave out. One the caller may not see is left out: no recipe they can open has it.
     private async Task<WeekMeal[]> WithGuestNamesAsync(int me, WeekMeal[] meals, CancellationToken cancellationToken)
     {
@@ -56,9 +65,13 @@ public sealed class WeekOrchestrator(RSipeDbContext database, TimeProvider clock
 
         var names = (await RecipeOrchestrator.VisibleIngredients(database, me).AsNoTracking().Where(ingredient => ids.Contains(ingredient.Id)).ToListAsync(cancellationToken))
             .ToDictionary(ingredient => ingredient.Id, RecipeMapping.NameOf);
-        return [.. meals.Select(meal => meal.Guests is { } guests
-            ? meal with { Guests = guests with { Without = [.. guests.Without.Where(ingredient => names.ContainsKey(ingredient.Id)).Select(ingredient => names[ingredient.Id])] } }
-            : meal)];
+        return [.. meals.Select(meal =>
+        {
+            if (meal.Guests is not { } guests)
+                return meal;
+            var named = guests with { Without = [.. guests.Without.Where(ingredient => names.ContainsKey(ingredient.Id)).Select(ingredient => names[ingredient.Id])] };
+            return meal with { Guests = named.IsEmpty ? null : named };
+        })];
     }
 
     // True when every ingredient of the guest rules is one the caller may see in the catalogue, or one the meal has already.
@@ -221,7 +234,8 @@ public sealed class WeekOrchestrator(RSipeDbContext database, TimeProvider clock
             return WeekResult.Invalid("guests");
         }
 
-        Apply(meal, request, await LinesOfAsync(meal.RecipeId, cancellationToken));
+        var hidden = await HiddenGuestsAsync(me, meal.GuestIngredients, cancellationToken);
+        Apply(meal, request, await LinesOfAsync(meal.RecipeId, cancellationToken), hidden);
         await database.SaveChangesAsync(cancellationToken);
         logger.LogInformation("Week meal {MealId} edited by user {UserId}", id, me);
         return new WeekResult(WeekOutcome.Ok, await NamedAsync(me, meal, cancellationToken));
@@ -273,7 +287,7 @@ public sealed class WeekOrchestrator(RSipeDbContext database, TimeProvider clock
             .ToArrayAsync(cancellationToken);
 
     // Sets the fields an edit may touch, and keeps as ticked ingredients only those the recipe has a line for.
-    private static void Apply(PlannedMeal meal, WeekMealRequest request, int[] recipeIngredientIds)
+    private static void Apply(PlannedMeal meal, WeekMealRequest request, int[] recipeIngredientIds, int[]? hidden = null)
     {
         meal.Day = request.Day;
         meal.Days = request.Days;
@@ -294,7 +308,7 @@ public sealed class WeekOrchestrator(RSipeDbContext database, TimeProvider clock
         meal.GuestDiet = guests.Diet;
         meal.GuestAllergens = guests.Allergens == Allergens.None ? null : guests.Allergens;
         var without = guests.Without.Select(ingredient => ingredient.Id).ToHashSet();
-        meal.GuestIngredients.RemoveAll(row => !without.Contains(row.IngredientId));
+        meal.GuestIngredients.RemoveAll(row => !without.Contains(row.IngredientId) && hidden?.Contains(row.IngredientId) != true);
         foreach (var ingredientId in without.Except(meal.GuestIngredients.Select(row => row.IngredientId)).ToList())
         {
             meal.GuestIngredients.Add(new PlannedMealGuestIngredient { IngredientId = ingredientId });

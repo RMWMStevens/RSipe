@@ -240,7 +240,7 @@ else
         <div class="recipe-side">
             <RecipeLabelRow Lines="_applied!.PlainLines" Offer="new MakeItOffer(_source ?? recipe, From)" />
             <NutritionBlock Lines="_applied!.PlainLines" YieldAmount="recipe.YieldAmount" YieldUnit="recipe.YieldUnit" />
-            <FoodRulesNotice />
+            <FoodRulesNotice GuestsChecked="@(Guests is not null)" />
             <GuestRulesNotice RecipeId="Id" Meal="MealNumber" OnLoaded="CheckAgain" />
             <FoodRuleBlock Report="_report" Swapped="_applied!.SwapsMade" SwapsAvailable="_swapsAvailable" OnShowWithoutSwaps="ShowWithoutSwaps" OnShowSwaps="ShowSwaps"
                            Guests="Guests" GuestsOfMeal="CheckedRules.GuestsOfMeal" OnStopGuest="StopGuestRule" />

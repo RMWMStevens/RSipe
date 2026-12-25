@@ -37,13 +37,17 @@
     [Parameter]
     public bool Heading { get; set; }
 
+    /// <summary>Where the focus goes when a chip takes itself off the page (<c>data-focus-next</c>).</summary>
+    [Parameter]
+    public string FocusNext { get; set; } = ".guest-chips button, .food-block summary, h1";
+
     /// <summary>A cross was pressed: the rules to stop, one rule.</summary>
     [Parameter]
     public EventCallback<GuestRules> OnStop { get; set; }
 
     private RenderFragment Chip(string label, GuestRules rule) => __builder =>
     {
-        <button type="button" class="chip filter-chip" aria-label="@Text["RemoveFilter", label]" data-focus-next=".guest-chips button, .food-block summary, .sheet-foot .button-primary, h1" @onclick="() => OnStop.InvokeAsync(rule)">
+        <button type="button" class="chip filter-chip" aria-label="@Text["RemoveFilter", label]" data-focus-next="@FocusNext" @onclick="() => OnStop.InvokeAsync(rule)">
             @label
             <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" /></svg>
         </button>

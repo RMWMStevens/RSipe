@@ -192,6 +192,12 @@
   <data name="ShownAsBy" xml:space="preserve">
     <value>Getoond als {0} (door {1}) voor je voedselregels</value>
   </data>
+  <data name="ShownAsGuests" xml:space="preserve">
+    <value>Getoond als {0} voor de regels die hier gelden</value>
+  </data>
+  <data name="ShownAsGuestsBy" xml:space="preserve">
+    <value>Getoond als {0} (door {1}) voor de regels die hier gelden</value>
+  </data>
   <data name="BreaksRules" xml:space="preserve">
     <value>Past niet bij je voedselregels</value>
   </data>

@@ -93,7 +93,8 @@
     {
         <fieldset class="field">
             <legend class="field-label">@Food["GuestsLegend"]</legend>
-            <GuestChips Rules="_guests" Label="@Food["GuestsLegend"]" OnStop="StopGuestRule" />
+            @* In a sheet the page behind is inert, so the focus stays in this form. *@
+            <GuestChips Rules="_guests" Label="@Food["GuestsLegend"]" OnStop="StopGuestRule" FocusNext="form .guest-chips button, .sheet-foot .button-primary" />
             <p class="note">@Food[Meal is null && GuestsFromFilters ? "GuestsFormNoteFilters" : "GuestsFormNote"]</p>
         </fieldset>
     }

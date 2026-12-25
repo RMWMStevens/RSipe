@@ -36,7 +36,7 @@ public partial class RecipePage
     // A chip's cross: the rule stops for this recipe only.
     private void StopGuestRule(GuestRules rule)
     {
-        GuestStore.Stop(Id, rule);
+        GuestStore.Stop(Id, GuestMarker, rule);
         CheckAgain();
     }
 }

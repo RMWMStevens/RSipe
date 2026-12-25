@@ -16,7 +16,7 @@
 
 @if (!InSideColumn)
 {
-    <FoodRulesNotice />
+    <FoodRulesNotice GuestsChecked="@(Guests is not null)" />
 }
 <FoodRuleBlock Report="Report" Swapped="Applied.SwapsMade" SwapsAvailable="SwapsAvailable" OnShowWithoutSwaps="OnShowWithoutSwaps" OnShowSwaps="OnShowSwaps" Guests="Guests" GuestsOfMeal="GuestsOfMeal" OnStopGuest="OnStopGuest" />
 
@@ -63,7 +63,7 @@
     [Parameter]
     public bool InSideColumn { get; set; }
 
-    /// <summary>True when the swaps are off and the member's rules would swap lines: the block offers "Show swaps".</summary>
+    /// <summary>True when the swaps are off and the checked rules would swap lines: the block offers "Show swaps".</summary>
     [Parameter]
     public bool SwapsAvailable { get; set; }
 
@@ -94,7 +94,7 @@
     [Parameter, EditorRequired]
     public AppliedRecipe Applied { get; set; } = default!;
 
-    /// <summary>The member's food rules checked against the lines of <see cref="Applied"/>: the block above the lines, and a mark on each.</summary>
+    /// <summary>The checked rules against the lines of <see cref="Applied"/>: the block above the lines, and a mark on each.</summary>
     [Parameter, EditorRequired]
     public RSipe.Lib.Food.FoodRuleReport Report { get; set; } = default!;
 

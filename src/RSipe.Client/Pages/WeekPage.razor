@@ -655,7 +655,7 @@ else
     // Also runs after the member left the page, so it uses services only; an open week page reads again on Restored.
     private async Task UndoAsync(WeekMeal meal, string name, string? lang)
     {
-        var outcome = await Week.RestoreAsync(meal);
+        var outcome = await Week.RestoreAsync(meal, Shopping.RenameMeal);
         if (outcome == ApiOutcome.SignedOut)
         {
             await Account.SessionEndedAsync();

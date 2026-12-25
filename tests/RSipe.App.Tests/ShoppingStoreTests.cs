@@ -190,6 +190,18 @@ public sealed class ShoppingStoreTests
     }
 
     [Fact]
+    public void RenameMeal_PointsEveryRecipeOfThatMealAtItsNewId()
+    {
+        var store = new ShoppingStore(_storage);
+        store.Set(3, 4);
+        store.SetGuestMeals(3, [7, 8]);
+
+        store.RenameMeal(7, 9);
+
+        Assert.Equal([9, 8], new ShoppingStore(_storage).GuestsOf(3)!.Meals);
+    }
+
+    [Fact]
     public void Guests_GoWithARemovedRecipe_AndComeBackWithUndo()
     {
         var store = new ShoppingStore(_storage);

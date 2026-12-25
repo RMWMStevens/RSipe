@@ -41,6 +41,7 @@ public sealed class SessionEndTests
     private readonly FakeNotifications _notifications = new();
     private readonly ShortMessages _messages = new();
     private readonly AccountStore _account;
+    private readonly GuestRulesStore _guestRules = new();
 
     public SessionEndTests()
     {
@@ -52,7 +53,7 @@ public sealed class SessionEndTests
         _ingredients = new KeptIngredients(_storage);
         _atHome = new KeptAtHome(_storage);
         _photos = new PendingPhotoStore(_storage, _photoFiles);
-        _account = new AccountStore(_storage, _list, _editor, _timers, _cooking, _search, _find, _food, new GuestRulesStore(), _shopping, _copies, _memory,
+        _account = new AccountStore(_storage, _list, _editor, _timers, _cooking, _search, _find, _food, _guestRules, _shopping, _copies, _memory,
             new EatingChoice(_storage, _food, _list, _search, _find), RecipeKit.Device(_storage), _ingredients, _atHome, _photos, _notifications, _messages);
     }
 
@@ -219,6 +220,18 @@ public sealed class SessionEndTests
         Assert.Equal(Allergens.None, _search.WithoutAllergens);
         Assert.Empty(_search.Corrections);
         Assert.Null(_search.Results);
+    }
+
+    [Fact]
+    public async Task SignedOutAsync_ForgetsTheGuestRules()
+    {
+        _guestRules.OpenFromFilters(3, new RSipe.Lib.Food.GuestRules(RSipe.Lib.Ingredients.DietLevel.Vegan, default, []));
+        _guestRules.Opened(3, GuestRulesStore.FiltersMarker);
+
+        await _account.SignedOutAsync();
+
+        Assert.Null(_guestRules.RulesOf(3, GuestRulesStore.FiltersMarker));
+        Assert.Null(_guestRules.MarkerOf(3));
     }
 
     [Fact]

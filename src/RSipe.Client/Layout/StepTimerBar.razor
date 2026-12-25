@@ -87,7 +87,7 @@
         }
     }
 
-    // The recipe page at the variation the timer belongs to, at its step, with the guest rules it was last opened with.
+    // The recipe page at the variation the timer belongs to, at its step, with guests when the recipe was last opened with them.
     private string RecipeAddress(TimerKey key) =>
         $"recipes/{key.RecipeId}{GuestRulesStore.With(RecipeText.VariationQuery(key.Variation), GuestStore.MarkerOf(key.RecipeId))}#step-{key.Step}";
 

@@ -66,14 +66,16 @@ public sealed class WeekApiClientTests
     public async Task RestoreAsync_SendsEveryFieldOfTheMeal_AndRaisesRestored()
     {
         var meal = new WeekMeal(9, 3, 5, new DateOnly(2026, 12, 17), 4, 3, 12m, [7, 8], Guests: new GuestRules(DietLevel.Vegan, Allergens.Milk, []));
-        var handler = new FixedHandler(new HttpResponseMessage(HttpStatusCode.Created) { Content = JsonContent.Create(meal, RSipeJsonContext.Default.WeekMeal) });
+        var handler = new FixedHandler(new HttpResponseMessage(HttpStatusCode.Created) { Content = JsonContent.Create(meal with { Id = 10 }, RSipeJsonContext.Default.WeekMeal) });
         var api = Api(handler);
         List<WeekMeal> restored = [];
         api.Restored += restored.Add;
+        (int, int)? ids = null;
 
-        var outcome = await api.RestoreAsync(meal);
+        var outcome = await api.RestoreAsync(meal, (before, now) => ids = (before, now));
 
         Assert.Equal(ApiOutcome.Ok, outcome);
+        Assert.Equal((9, 10), ids);
         Assert.Same(meal, Assert.Single(restored));
         var sent = JsonSerializer.Deserialize(handler.Body!, RSipeJsonContext.Default.WeekMealRequest)!;
         Assert.Equal((meal.GroupId, meal.RecipeId, meal.Day, meal.Days, meal.People, meal.Servings), (sent.GroupId, sent.RecipeId, sent.Day, sent.Days, sent.People, sent.Servings));

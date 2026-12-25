@@ -9,7 +9,7 @@ A guest without an account has no [food rules](food-rules.md). The list's [Diet,
 - **The meal form** ([week plan](week-plan.md)), opened from such a recipe, shows "Guests" with the same chips and says that everyone who sees the plan can read them. What is left at Save is kept with the meal. A rule stopped on the recipe page is not in the form.
 - **The meal** shows "Guests: vegan, no nuts" on its cooking day. Edit shows the chips and can remove them. The recipe opened from the meal checks its guest rules ("Also checked, for the meal's guests:", reason "(guests)"), also in cooking mode, after a timer tap and after a reload. While the meal can't be read, a warning says so, with Try again.
 - **Remove and Undo** bring the guest rules back. A second add of the recipe on the same day says that the meal is there already and changes nothing.
-- **The shopping list** sums a recipe's lines with the guest rules of the meals it was added for, or of the filters when it was added from the recipe page. When one recipe is on the list for two meals, the rules of both count. While a meal can't be read, a warning says so, with Try again.
+- **The shopping list** sums a recipe's lines with the guest rules of the meals it was added for, or of the filters when it was added from the recipe page. When one recipe is on the list for two meals, the rules of both count. Added from a recipe opened from a meal, the list follows the meal, also a rule stopped on that page; to drop it there, remove it from the meal. While a meal can't be read, a warning says so, with Try again.
 
 Not here: guests in [Who's eating](whos-eating.md), guest rules added to a meal by hand or from the week page's "+", and the [At home](at-home.md) page's week button.
 
@@ -28,7 +28,7 @@ flowchart TD
 ```
 
 - A reload of a card-opened recipe drops the filter checks: the rules were only in memory, and the filters are off at each start.
-- A timer tap keeps the way the recipe was last opened while the app runs. After a reload the timer bar knows it again once the recipe was opened from the card or meal.
+- A timer tap, Back from the variation form and Close in the editor open the recipe the way it was last opened while the app runs, so one last opened from Pinned takes no guest rules. After a reload they know it again once the recipe was opened from the card or meal.
 
 ## The checks
 

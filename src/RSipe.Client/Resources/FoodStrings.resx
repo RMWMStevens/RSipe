@@ -192,6 +192,12 @@
   <data name="ShownAsBy" xml:space="preserve">
     <value>Shown as {0} (by {1}) for your food rules</value>
   </data>
+  <data name="ShownAsGuests" xml:space="preserve">
+    <value>Shown as {0} for the rules checked here</value>
+  </data>
+  <data name="ShownAsGuestsBy" xml:space="preserve">
+    <value>Shown as {0} (by {1}) for the rules checked here</value>
+  </data>
   <data name="BreaksRules" xml:space="preserve">
     <value>Breaks your food rules</value>
   </data>

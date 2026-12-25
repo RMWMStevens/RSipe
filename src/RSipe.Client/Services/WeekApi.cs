@@ -42,13 +42,18 @@ public sealed class WeekApi(ApiClient http, ILogger<WeekApi> logger, ApiStatus s
 
     /// <summary>
     /// Undo of a removed meal: plans it again. Ok also when the plan has the recipe on that day already. Every other outcome
-    /// is the one of <see cref="CreateAsync"/>.
+    /// is the one of <see cref="CreateAsync"/>. <paramref name="onNewId"/> gets the meal's id from before and the one it has now.
     /// </summary>
-    public async Task<ApiOutcome> RestoreAsync(WeekMeal meal)
+    public async Task<ApiOutcome> RestoreAsync(WeekMeal meal, Action<int, int>? onNewId = null)
     {
         var result = await CreateAsync(new WeekMealRequest(meal.GroupId, meal.RecipeId, meal.Day, meal.Days, meal.People, meal.Servings, meal.FrozenIngredientIds, meal.Guests));
         if (result.Outcome == ApiOutcome.Ok || result is { Outcome: ApiOutcome.Conflict, Value: not null })
         {
+            if (result.Value is { } planned)
+            {
+                onNewId?.Invoke(meal.Id, planned.Id);
+            }
+
             Restored?.Invoke(meal);
             return ApiOutcome.Ok;
         }

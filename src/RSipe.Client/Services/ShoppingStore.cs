@@ -60,8 +60,9 @@ public sealed class ShoppingStore(BrowserStorage storage)
     public ShoppingGuests? GuestsOf(int recipeId) => LoadGuests().GetValueOrDefault(recipeId);
 
     /// <summary>
-    /// The recipe page's Add: the list takes the guests that page shows, instead of the ones it had. With a
-    /// <paramref name="meal"/> the list keeps the meal, else the <paramref name="rules"/>; with neither, nothing.
+    /// The recipe page's Add: the list takes that page's guests, instead of the ones it had. With a
+    /// <paramref name="meal"/> the list keeps the meal, also with a rule of it stopped on the page, else the
+    /// <paramref name="rules"/>; with neither, nothing.
     /// </summary>
     public void SetGuests(int recipeId, GuestRules? rules, int? meal) =>
         KeepGuests(recipeId, meal is { } id ? new ShoppingGuests(null, [id]) : rules is null ? null : new ShoppingGuests(rules, []));
@@ -71,6 +72,15 @@ public sealed class ShoppingStore(BrowserStorage storage)
     {
         var rules = GuestsOf(recipeId)?.Rules;
         KeepGuests(recipeId, rules is null && meals.Length == 0 ? null : new ShoppingGuests(rules, meals));
+    }
+
+    /// <summary>A removed week plan meal was put back under a new id: the list reads its guest rules there.</summary>
+    public void RenameMeal(int meal, int newMeal)
+    {
+        foreach (var (recipeId, guests) in LoadGuests().Where(kept => kept.Value.Meals.Contains(meal)).ToArray())
+        {
+            KeepGuests(recipeId, guests with { Meals = [.. guests.Meals.Select(id => id == meal ? newMeal : id).Distinct()] });
+        }
     }
 
     /// <summary>Takes a recipe off the list, and returns what went (<see cref="ShoppingList.Remove"/>).</summary>

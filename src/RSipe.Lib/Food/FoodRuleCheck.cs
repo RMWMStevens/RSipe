@@ -29,7 +29,7 @@ public static class FoodRuleCheck
     }
 
     /// <summary>
-    /// Returns what the member's rules and the rules of the others eating say about <paramref name="ingredient"/>, where
+    /// Returns what the member's rules (made stricter by any guests) and the rules of the others eating say about <paramref name="ingredient"/>, where
     /// <paramref name="merged"/> is <see cref="FoodRuleMerge.Merge"/> of <paramref name="mine"/> and the group part. An
     /// avoid by the member's own rules is reported as it is for the member alone. An avoid that only the others make
     /// has <see cref="LineCheck.Others"/>: the people (or the group) whose rule it is, and why. A line nobody avoids or

@@ -48,7 +48,7 @@ The list stores what the cook was shown, not the lines: the variation, and wheth
 ```mermaid
 flowchart TD
     Pick[A pick: variation, name, swaps off?] --> Find{Which variation?}
-    Find -->|none| Fit["FitVariation.Pick for the member's rules, else the original"]
+    Find -->|none| Fit["FitVariation.Pick for the member's and guests' rules, else the original"]
     Find -->|author's| Match["By number when the name there is the same, else by name"]
     Find -->|contributed| Own["By its own number"]
     Match -->|not found| Gone["The original, with a notice"]

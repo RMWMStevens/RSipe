@@ -87,7 +87,7 @@ public sealed class FoodRuleReport
             : None;
 
     /// <summary>
-    /// Returns the report for the member's own rules and the part of the others eating, and the lines of one
+    /// Returns the report for the member's own rules, the part of the others eating and any guests, and the lines of one
     /// variation. A line only the others avoid says whose rule it is (<see cref="LineCheck.Others"/>), and the report names the people who are not checked.
     /// <paramref name="level"/> is the recipe's spice level and <paramref name="code"/> the variation shown, for <see cref="Spice"/>.
     /// </summary>

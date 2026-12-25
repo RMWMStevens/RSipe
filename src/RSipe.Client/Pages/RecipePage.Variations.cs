@@ -26,6 +26,7 @@ public partial class RecipePage
     private void ApplyVariation()
     {
         _appliedFor = VariationNumber;
+        _appliedMarker = GuestMarker;
         if (_recipe is not { } recipe)
         {
             _applied = null;
@@ -50,7 +51,7 @@ public partial class RecipePage
         }
 
         _variation = RecipeVariations.Pick(number, recipe);
-        // The member's rules swap the lines they avoid, on top of the variation, unless the member turned the swaps off.
+        // The checked rules swap the lines they avoid, on top of the variation, unless the member turned the swaps off.
         _applied = _printAsWritten
             ? RecipeVariations.Apply(recipe, _variation, RecipeText.Language)
             : SwapView.Apply(recipe, _variation, FoodStore, CheckedRules, Swaps, RecipeText.Language);
@@ -105,7 +106,7 @@ public partial class RecipePage
         }
     }
 
-    // "Show swaps": the member's rules swap the lines again, for the variation the address names or the one that fits.
+    // "Show swaps": the checked rules swap the lines again, for the variation the address names or the one that fits.
     private void ShowSwaps()
     {
         if (_recipe is { } shown)

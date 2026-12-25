@@ -203,7 +203,7 @@ else
     // A chip's cross: the rule stops for this recipe only.
     private void StopGuestRule(RSipe.Lib.Food.GuestRules rule)
     {
-        GuestStore.Stop(Id, rule);
+        GuestStore.Stop(Id, GuestMarker, rule);
         Redraw();
     }
 
@@ -266,6 +266,7 @@ else
     // recipe at that variation, also when the first load is still running or failed.
     protected override async Task OnParametersSetAsync()
     {
+        GuestStore.Opened(Id, GuestMarker);
         if (_loadedId != 0 && (_loadedId != Id || _loadedFor != VariationNumber))
         {
             _recipe = null;

@@ -11,6 +11,7 @@ using RSipe.Lib.Food;
 using RSipe.Lib.Groups;
 using RSipe.Lib.Ingredients;
 using RSipe.Lib.Recipes;
+using RSipe.Lib.Week;
 
 namespace RSipe.App.Tests;
 
@@ -138,7 +139,11 @@ public sealed class FoodRulesPrivacyTests
         await mia.ListAsync("?fits=1");
         await mia.ListAsync("?diet=1&allergens=65");
         await mia.PutRulesAsync(new FoodRulesSave(DietLevel.Vegetarian, Allergens.Milk, [milk], [], SpiceMax: RecipeSpice.NotSpicy));
-        await mia.ListAsync();
+        var recipe = (await mia.ListAsync())[0].Id;
+        // A week plan meal with guest rules: saved, and read back by its id.
+        var guests = new GuestRules(DietLevel.Vegan, Allergens.Milk | Allergens.Gluten, [new IngredientName(milk, null, null, null, null)]);
+        var meal = await WeekKit.AddAsync(mia, WeekKit.Request(null, recipe) with { Guests = guests });
+        Assert.Equal(HttpStatusCode.OK, (await mia.GetAsync(WeekPaths.Meal(meal.Id), Token)).StatusCode);
         await mia.PutRulesAsync(new FoodRulesSave(DietLevel.Vegan, Allergens.Milk, [milk], [milk], SpiceMax: RecipeSpice.Medium));
         var span = await capture.WaitForSpanAsync(
             span => span.Kind == ActivityKind.Server && span.TraceId == traceId && span.GetTagItem("url.query") is not null, Token);

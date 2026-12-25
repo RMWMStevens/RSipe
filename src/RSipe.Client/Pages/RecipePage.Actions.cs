@@ -301,8 +301,9 @@ public partial class RecipePage
         _shoppingFull = set == ShoppingSet.Full;
         if (!_shoppingFull)
         {
-            // The list swaps for the guests this page checks: the meal's by its id, the filters' as rules.
-            Shopping.SetGuests(pick.RecipeId, Guests, Guests is not null && CheckedRules.GuestsOfMeal ? MealNumber : null);
+            // The list swaps for the guests of this page: a meal's by its id, so it follows the meal also with a rule
+            // stopped here, and the filters' as the rules left.
+            Shopping.SetGuests(pick.RecipeId, Guests, MealNumber);
         }
 
         if (_shoppingFull)

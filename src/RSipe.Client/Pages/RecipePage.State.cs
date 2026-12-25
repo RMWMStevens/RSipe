@@ -41,8 +41,9 @@ public partial class RecipePage
     private StepAmounts? _amounts;
     private int _variation;
     private int? _appliedFor;
+    private string? _appliedMarker;
 
-    // The member's food rules checked against the lines shown; empty until the rules have arrived.
+    // The checked rules (the member's and the guests') against the lines shown; empty until the rules have arrived.
     private FoodRuleReport _report = FoodRuleReport.None;
 
     // The tips of the swaps made, by step number - 1.
@@ -51,7 +52,7 @@ public partial class RecipePage
     // True while the print dialog is open and a swap would show: the page is drawn without swaps then, so paper has the recipe as written.
     private bool _printAsWritten;
 
-    // True when the swaps are off and the member's rules would swap lines: "Show swaps" is offered.
+    // True when the swaps are off and the checked rules would swap lines: "Show swaps" is offered.
     private bool _swapsAvailable;
 
     // True when the page opened a variation on its own for the food rules.
@@ -140,9 +141,12 @@ public partial class RecipePage
 
     // The "Shown as" line under the picker. A contributed variation credits its maker, as plain text in the second
     // placeholder, so the name keeps its own language span; an author's variation keeps the plain line.
+    // With guests, their rules may be why the variation shows, so the line does not name the member's.
     private string ShownAsSentence => ShownContributed is { } contributed
-        ? Food["ShownAsBy", NameInSentence.Mark, RecipeText.Author(Text, contributed.CreatorName)]
-        : Food["ShownAs", NameInSentence.Mark];
+        ? Guests is null
+            ? Food["ShownAsBy", NameInSentence.Mark, RecipeText.Author(Text, contributed.CreatorName)]
+            : Food["ShownAsGuestsBy", NameInSentence.Mark, RecipeText.Author(Text, contributed.CreatorName)]
+        : Guests is null ? Food["ShownAs", NameInSentence.Mark] : Food["ShownAsGuests", NameInSentence.Mark];
 
     // A recipe opened earlier in this session shows complete in the first render; the server is asked after it (LoadAsync).
     // The memory is empty when the app starts on this page, so a start shows nothing from it (docs/fast-start.md).
@@ -273,6 +277,7 @@ public partial class RecipePage
     // bar for another recipe: load that recipe.
     protected override async Task OnParametersSetAsync()
     {
+        GuestStore.Opened(Id, GuestMarker);
         if (_loadedId != 0 && _loadedId != Id)
         {
             _recipe = null;
@@ -286,10 +291,10 @@ public partial class RecipePage
             SetKnown();
             await LoadAsync();
         }
-        else if (_recipe is not null && _appliedFor != VariationNumber)
+        else if (_recipe is not null && (_appliedFor != VariationNumber || _appliedMarker != GuestMarker))
         {
-            // The same recipe at another variation, for example after a tap on the timers bar. The full list's
-            // line was for the old one, so it goes.
+            // The same recipe at another variation or with other guests, for example after a tap on the timers bar. The
+            // full list's line was for the old one, so it goes.
             _shoppingFull = false;
             ApplyVariation();
             _scrollToStep = StepIdInAddress();

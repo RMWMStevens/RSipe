@@ -143,6 +143,28 @@ public sealed class WeekGuestRulesTests : IAsyncLifetime
         AssertGuests(await ReadAsync(_mia, both.Id), null, Allergens.None, yarrow);
     }
 
+    // An unchecked ingredient that only a draft of Mia's has: Bas may not see it, so what he reads and saves lacks it.
+    [Fact]
+    public async Task AGuestIngredientTheCallerMayNotSee_IsNotNamed_AndTheirSaveKeepsIt()
+    {
+        await GroupKit.AcceptAsync(_bas, _group, Token);
+        var lovage = await _app.AddIngredientAsync("lavas", "lovage");
+        await ShareKit.CreateDraftAsync(_mia, RecipeApiKit.Draft("Lovage soup") with
+        {
+            Ingredients = [new RecipeIngredientSave(1m, Unit.Piece, null, "lavas", "nl", null, null, false)],
+        });
+        var both = await AddAsync(_mia, Meal(Guests(DietLevel.Vegan, Allergens.None, lovage)));
+        var only = await AddAsync(_mia, Meal(Guests(null, Allergens.None, lovage), day: 1));
+
+        AssertGuests(await ReadAsync(_bas, both.Id), DietLevel.Vegan, Allergens.None);
+        Assert.Null((await ReadAsync(_bas, only.Id)).Guests);
+        Assert.Equal(HttpStatusCode.OK, (await PutAsync(_bas, both.Id, Meal(GuestRules.None))).StatusCode);
+        Assert.Equal(HttpStatusCode.OK, (await PutAsync(_bas, only.Id, Meal(null, day: 1, days: 2))).StatusCode);
+
+        AssertGuests(await ReadAsync(_mia, both.Id), null, Allergens.None, lovage);
+        AssertGuests(await ReadAsync(_mia, only.Id), null, Allergens.None, lovage);
+    }
+
     [Fact]
     public async Task Guests_SavedReadAndRejected_LogNothingOfTheRules()
     {

@@ -20,26 +20,36 @@ public partial class ShoppingPage
     private async Task SettleGuestsAsync()
     {
         _guestsSettled = false;
-        var meals = Shopping.Picks.SelectMany(pick => Shopping.GuestsOf(pick.RecipeId)?.Meals ?? []).Distinct().ToArray();
-        var results = await Task.WhenAll(meals.Select(Week.MealAsync));
         var failed = false;
-        for (var index = 0; index < meals.Length; index++)
+        try
         {
-            switch (results[index])
+            var meals = Shopping.Picks.SelectMany(pick => Shopping.GuestsOf(pick.RecipeId)?.Meals ?? []).Distinct().ToArray();
+            var results = await Task.WhenAll(meals.Select(Week.MealAsync));
+            for (var index = 0; index < meals.Length; index++)
             {
-                case { Value: { } meal }:
-                    _mealGuests[meals[index]] = meal.Guests ?? GuestRules.None;
-                    break;
-                case { Outcome: ApiOutcome.NotFound }:
-                    _mealGuests.Remove(meals[index]);
-                    break;
-                case { Outcome: ApiOutcome.SignedOut }:
-                    await Account.SessionEndedAsync();
-                    return;
-                default:
-                    failed = true;
-                    break;
+                switch (results[index])
+                {
+                    case { Value: { } meal }:
+                        _mealGuests[meals[index]] = meal.Guests ?? GuestRules.None;
+                        break;
+                    case { Outcome: ApiOutcome.NotFound }:
+                        _mealGuests.Remove(meals[index]);
+                        break;
+                    case { Outcome: ApiOutcome.SignedOut }:
+                        await Account.SessionEndedAsync();
+                        return;
+                    default:
+                        failed = true;
+                        break;
+                }
             }
+        }
+        catch (Exception exception)
+        {
+            // Runs in the background, so nobody awaits it: an unexpected error is reported (without the error bar), and the
+            // list shows with the notice, not as loading shapes for good.
+            ClientErrorLogger.ReportHandled($"Loading the guests for the shopping list failed unexpectedly: {exception.Message}", exception.ToString());
+            failed = true;
         }
 
         _guestsFailed = failed;

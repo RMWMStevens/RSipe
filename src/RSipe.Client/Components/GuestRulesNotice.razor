@@ -1,10 +1,13 @@
+@implements IDisposable
 @inject GuestRulesStore Store
 @inject WeekApi Week
+@inject ApiStatus Api
 @inject IStringLocalizer<FoodStrings> Food
 @inject IStringLocalizer<Strings> Text
 
 @* Reads the guest rules of a recipe opened from a week plan meal (?meal={id}), on the recipe page and in cooking mode.
-   While they could not be read it says that they are not checked, with Try again. Docs: docs/features/guest-rules.md. *@
+   While they could not be read it says that they are not checked, with Try again. It loads again by itself when the API
+   answers again. Docs: docs/features/guest-rules.md. *@
 
 @if (_failed)
 {
@@ -28,6 +31,23 @@
     /// <summary>The meal's rules were read: the page checks its lines again.</summary>
     [Parameter]
     public EventCallback OnLoaded { get; set; }
+
+    protected override void OnInitialized() => Api.Changed += OnApiChanged;
+
+    public void Dispose() => Api.Changed -= OnApiChanged;
+
+    // The API answers again: a failed load runs again by itself.
+    private void OnApiChanged()
+    {
+        if (_failed && !Api.IsUnreachable)
+        {
+            _ = InvokeAsync(async () =>
+            {
+                await LoadAsync();
+                StateHasChanged();
+            });
+        }
+    }
 
     protected override async Task OnParametersSetAsync()
     {

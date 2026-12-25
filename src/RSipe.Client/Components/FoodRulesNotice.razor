@@ -18,7 +18,7 @@
         <button type="button" class="button button-outline retry" data-focus-next=".food-block summary, h1, .retry" @onclick="() => Store.EnsureLoadedAsync(Accounts)">@Text["TryAgain"]</button>
     </div>
 }
-else if (Swaps.LoadFailed && Store.Checked.Merged.HasAvoidRules)
+else if (Swaps.LoadFailed && (GuestsChecked || Store.Checked.Merged.HasAvoidRules))
 {
     @* The rules are there but the catalogue's swaps are not: the lines keep their warnings, and the notice says why. *@
     <div class="notice notice-warning no-print" role="alert">
@@ -31,6 +31,10 @@ else if (Swaps.LoadFailed && Store.Checked.Merged.HasAvoidRules)
     /// <summary>True on the shopping page: it warns about nothing, so the notice says the list shows no swaps.</summary>
     [Parameter]
     public bool ForShopping { get; set; }
+
+    /// <summary>True when guests' rules are checked too: the swaps matter for them, also with no rules of the members'.</summary>
+    [Parameter]
+    public bool GuestsChecked { get; set; }
 
     protected override void OnInitialized()
     {
