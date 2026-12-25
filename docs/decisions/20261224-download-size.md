@@ -43,15 +43,15 @@ Source: the features "Small size cuts", "Fetch client and SIMD" and "Cooking sta
 
 **Replaces** [record 2](#2-how-far-does-the-download-budget-come-down), in part.
 
-**Replaced by** [record 4](#4-how-far-does-the-budget-go-up-for-statistics) (2026-12-25), in part: the number is 3015 KiB.
+**Replaced by** [record 4](#4-how-far-does-the-budget-go-up-for-statistics) (2026-12-25), in part: the number is 3020 KiB.
 
 ## 4. How far does the budget go up for Statistics?
 
-**Decision:** to 3015 KiB (2026-12-25), under Roel's rule of 2026-12-24: a build over the budget raises it by what it needs, until the queued size cuts are in. CI measured 3012.7 KiB with the Statistics page, 2996.9 on `main`.
+**Decision:** to 3020 KiB (2026-12-25), under Roel's rule of 2026-12-24: a build over the budget raises it by what it needs, until the queued size cuts are in. CI measured 3017.1 KiB with the Statistics page, 3001.9 on `main`.
 
 **Alternatives**
-- **3015 KiB (chosen, Claude's number):** fits, with 2.3 KiB left.
-- Cut 2.7 KiB from the page: not tried, and the rule puts cuts in their own work.
+- **3020 KiB (chosen, Claude's number):** fits, with 2.9 KiB left.
+- Cut the page to fit 3010 KiB: not tried, and the rule puts cuts in their own work.
 
 **Why:** the page is needed and the cuts are queued. **Undo:** one number, its test and the docs.
 
