@@ -46,9 +46,10 @@ else
 
     @if (_existing is { NeedsUpdate: true })
     {
-        <div class="notice notice-warning" role="status">
+        <div class="notice notice-warning">
             <InfoText Id="contributed-update-info" InfoLabel="@Text["ContributedNeedsUpdateInfoLabel"]" More="@Text["ContributedNeedsUpdateMore", RecipeRules.StepsMax]">
-                <p>@Text["ContributedNeedsUpdate"]</p>
+                @* The status region holds the short text only: the (i) and its detail sit outside it. *@
+                <p role="status">@Text["ContributedNeedsUpdate"]</p>
             </InfoText>
             @if (_existing.Problems.Count > 0)
             {

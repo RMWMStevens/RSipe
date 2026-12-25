@@ -52,8 +52,10 @@ public sealed class ScreenReaderTests
     public void Settings_ProblemFoundOnOpening_IsNoAlert(string file)
     {
         var source = Source(file);
-        Assert.Contains("role=\"@(_pressed ? \"alert\" : null)\"", source, StringComparison.Ordinal);
-        Assert.DoesNotContain("role=\"alert\"", source, StringComparison.Ordinal);
+        // The role comes from WarningNotice's Alert parameter: an alert only after a press, no role when the page
+        // finds the problem itself.
+        Assert.Contains("Alert=\"@(_pressed ? true : null)\"", source, StringComparison.Ordinal);
+        Assert.DoesNotContain("Alert=\"true\"", source, StringComparison.Ordinal);
     }
 
     // The time changes each second, so it stands beside the link and outside the button's name.

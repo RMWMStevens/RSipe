@@ -26,18 +26,7 @@
     @if (_message is not null)
     {
         @* The denied camera holds an (i) with the way to allow it; the alert is the short text only. *@
-        if (_message == "ScanDenied")
-        {
-            <div class="notice notice-warning">
-                <InfoText Id="@("scan-denied-info-" + _suffix)" InfoLabel="@Text["ScanDeniedInfoLabel"]" More="@Text["ScanDeniedMore"]">
-                    <p role="alert">@Text[_message]</p>
-                </InfoText>
-            </div>
-        }
-        else
-        {
-            <p class="notice notice-warning" role="alert">@Text[_message]</p>
-        }
+        <WarningNotice Id="@("scan-error-" + _suffix)" Message="@Text[_message]" More="@_messageMore" InfoLabel="@Text["ScanDeniedInfoLabel"]" Alert="true" />
     }
 
     @* One button for both states, so the focus stays on it when the camera starts or stops. Not `disabled` while the camera
@@ -67,6 +56,8 @@
     private bool _disposed;
     private string _typed = "";
     private string? _message;
+    // The detail behind the (i) when the camera was denied; null for any other message.
+    private string? _messageMore;
 
     /// <summary>Gets the barcode, in its stored form, once the camera read one or the typed number is right.</summary>
     [Parameter, EditorRequired]
@@ -117,6 +108,7 @@
             return;
 
         _message = null;
+        _messageMore = null;
         _preparing = true;
         StateHasChanged();
 
@@ -153,6 +145,7 @@
             "insecure" => "ScanInsecure",
             _ => "ScanFailed",
         };
+        _messageMore = started == "denied" ? Text["ScanDeniedMore"].Value : null;
         _running = started == "ok";
         StateHasChanged();
         if (_running)
