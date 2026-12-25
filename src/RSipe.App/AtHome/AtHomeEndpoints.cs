@@ -23,6 +23,7 @@ public static class AtHomeEndpoints
         list.MapGet("", ListAsync);
         list.MapGet("recipes", RecipesAsync);
         list.MapGet("planned", PlannedAsync);
+        list.MapGet("cooked", CookedAsync);
         var items = endpoints.MapGroup(AtHomePaths.Items).AddEndpointFilter<RequireMemberFilter>().AddEndpointFilter<JsonOnlyFilter>();
         items.MapPost("", AddAsync);
         items.MapPut("{id:int}", UpdateAsync);
@@ -53,6 +54,21 @@ public static class AtHomeEndpoints
 
     private static async Task<IResult> PlannedAsync(HttpContext context, AtHomeOrchestrator atHome, CancellationToken cancellationToken) =>
         TypedResults.Json(await atHome.PlannedAsync(Members.Id(context.User), cancellationToken), RSipeJsonContext.Default.AtHomePlannedArray);
+
+    // For the Cooked sheet: the caller's list, and the days on which its people already marked the recipe. A recipe the
+    // caller may not see answers as an unknown id.
+    private static async Task<IResult> CookedAsync(
+        int recipe, HttpContext context, AtHomeOrchestrator atHome, CookedOrchestrator cooked, CancellationToken cancellationToken)
+    {
+        var me = Members.Id(context.User);
+        if (await cooked.MarkedDaysAsync(recipe, me, cancellationToken) is not { } marked
+            || await atHome.ListAsync(me, null, cancellationToken) is not { } list)
+        {
+            return TypedResults.NotFound();
+        }
+
+        return TypedResults.Json(new CookedAtHome(list.Items, marked), RSipeJsonContext.Default.CookedAtHome);
+    }
 
     private static async Task<IResult> AddAsync(int? groupId, HttpContext context, AtHomeOrchestrator atHome, ILoggerFactory loggers, CancellationToken cancellationToken)
     {

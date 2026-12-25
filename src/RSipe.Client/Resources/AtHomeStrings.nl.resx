@@ -126,4 +126,25 @@
   <data name="FreezerHint" xml:space="preserve">
     <value>Uit je lijst In huis. Je krijgt de avond ervoor een herinnering.</value>
   </data>
+  <data name="UsedHeading" xml:space="preserve">
+    <value>Uit In huis gebruikt</value>
+  </data>
+  <data name="UsedHave" xml:space="preserve">
+    <value>Verpakkingen van {0}, je hebt er {1}</value>
+  </data>
+  <data name="UsedGone" xml:space="preserve">
+    <value>Het is op</value>
+  </data>
+  <data name="UsedGoneNamed" xml:space="preserve">
+    <value>Het is op: {0}</value>
+  </data>
+  <data name="UsedChanged" xml:space="preserve">
+    <value>In huis is veranderd, dus er is niets opgeslagen. Controleer de aantallen en sla opnieuw op.</value>
+  </data>
+  <data name="UsedNotBack" xml:space="preserve">
+    <value>De markering is ongedaan gemaakt, maar niet alles staat weer in In huis. Controleer het daar.</value>
+  </data>
+  <data name="UsedLoadFailed" xml:space="preserve">
+    <value>Wat je in huis hebt kon niet worden geladen, dus Opslaan haalt niets weg.</value>
+  </data>
 </root>

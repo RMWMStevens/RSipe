@@ -13,6 +13,11 @@ public static class AtHomePaths
     /// <summary>The days the items of the caller's list are planned on (<see cref="AtHomePlanned"/>).</summary>
     public const string Planned = "/api/v1/at-home/planned";
 
+    /// <summary>The list and the marked days for the Cooked sheet of a recipe (<see cref="CookedAtHome"/>).</summary>
+    public const string Cooked = "/api/v1/at-home/cooked";
+
+    public static string CookedFor(int recipeId) => $"{Cooked}?recipe={recipeId}";
+
     public static string Item(int id) => $"{Items}/{id}";
 
     public static string Step(int id) => $"{Items}/{id}/step";

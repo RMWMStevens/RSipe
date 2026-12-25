@@ -5,6 +5,7 @@ using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging.Abstractions;
 using Microsoft.Extensions.Options;
+using RSipe.App.AtHome;
 using RSipe.App.Offers;
 using RSipe.App.Recipes;
 using RSipe.App.Tests.Support;
@@ -84,7 +85,8 @@ public sealed class CookedRaceTests : IAsyncLifetime
 
         var savings = new OfferSavings(database,
             _app.Services.GetRequiredService<OfferSnapshot>(), _app.Services.GetRequiredService<IOptions<OffersOptions>>());
-        var (outcome, _) = await new CookedOrchestrator(database, TimeProvider.System, savings, NullLogger<CookedOrchestrator>.Instance)
+        var (outcome, _) = await new CookedOrchestrator(database, TimeProvider.System, new AtHomeTakes(TimeProvider.System),
+                savings, NullLogger<CookedOrchestrator>.Instance)
             .SaveAsync(_recipe, new CookedSave(day, [_miaId, _robinId]), _miaId, Token);
 
         Assert.True(lockedOut);

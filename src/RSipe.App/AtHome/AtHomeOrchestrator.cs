@@ -354,9 +354,11 @@ public sealed class AtHomeOrchestrator(RSipeDbContext database, TimeProvider clo
         return true;
     }
 
-    // The rows of one list: a group's, or the member's own with a null group.
-    private IQueryable<AtHomeRow> ListOf(int me, int? group) =>
+    /// <summary>The rows of one list: a group's, or the member's own with a null group.</summary>
+    internal static IQueryable<AtHomeRow> ListOf(RSipeDbContext database, int me, int? group) =>
         database.AtHomeItems.Where(row => group == null ? row.OwnerId == me : row.GroupId == group);
+
+    private IQueryable<AtHomeRow> ListOf(int me, int? group) => ListOf(database, me, group);
 
     // The answer after a write: the row as it now is, or NotFound when it is gone by then (another member's cross).
     private async Task<AtHomeResult> ReadBackAsync(IQueryable<AtHomeRow> written, CancellationToken cancellationToken) =>

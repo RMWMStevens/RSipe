@@ -14,8 +14,12 @@ namespace RSipe.Client.Services;
 /// </summary>
 public sealed class AtHomeApi(ApiClient http, ILogger<AtHomeApi> logger, ApiStatus status, KeptAtHome kept)
 {
-    /// <summary>An Undo put an item back: what shows the list reads it again.</summary>
+    /// <summary>The list is to be read again: after an Undo that put an item back, and after a Cooked save or its Undo
+    /// that took packs off or put them back.</summary>
     public event Action? Restored;
+
+    /// <summary>Raises <see cref="Restored"/>, for the calls of the Cooked sheet (<see cref="CookedApi"/>).</summary>
+    public void Reread() => Restored?.Invoke();
 
     /// <summary>
     /// The list of the member's default group (their own without one). Without a connection, or with no answer, it is

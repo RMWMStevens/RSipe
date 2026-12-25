@@ -1,19 +1,24 @@
+@using RSipe.Lib.AtHome
 @using RSipe.Lib.Groups
+@using RSipe.Lib.Shopping
 @implements IDisposable
 @inject ApiStatus Api
 @inject CookedApi Cooked
+@inject AtHomeApi AtHome
 @inject AccountStore Account
 @inject ShortMessages Messages
 @inject IStringLocalizer<Strings> Text
 @inject IStringLocalizer<CookedStrings> Words
 @inject IStringLocalizer<WeekStrings> DayWords
+@inject IStringLocalizer<AtHomeStrings> HomeWords
 
 @* The "Cooked" button and the sheet it opens (Components/Sheet.razor): who ate the recipe, and on which day of the
    last 7. The people are the member and the people of the pick (the member's "Who's eating" pick on the recipe page
    and in cooking mode, the plan's people on the week page); a person whose "Remember what I ate" switch is off is
    named and cannot be ticked. Save keeps one row per person, recipe and day, and says for how many people, with Undo,
-   which removes only the rows this save added. Both need the server: off while the app is offline, with the reason.
-   Docs: docs/features/cooked-meals.md. *@
+   which removes only the rows this save added. When the recipe uses something on the At home list, the sheet has
+   "Used from At home" with the packs to take off, saved and undone together with the marks. Both need the server: off
+   while the app is offline, with the reason. Docs: docs/features/cooked-meals.md. *@
 
 <button type="button" id="@($"{Key}-button")" class="@ButtonClass" @ref="_button" aria-label="@AccessibleName" aria-disabled="@(Api.IsUnreachable ? "true" : null)" aria-describedby="@(Api.IsUnreachable ? OfflineId : null)" @onclick="OpenAsync">
     <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l5 5 9-10" /></svg>
@@ -76,6 +81,48 @@
                             }
                         </div>
                     </fieldset>
+                    @if (_used.Count > 0)
+                    {
+                        <fieldset class="field">
+                            <legend class="field-label">@HomeWords["UsedHeading"]</legend>
+                            <ul class="shopping-lines at-home-lines">
+                                @foreach (var used in _used)
+                                {
+                                    var item = used.Item;
+                                    var name = RecipeText.Name(item);
+                                    var packs = Packs(used);
+                                    <li class="shopping-line" @key="item.Id">
+                                        <span class="at-home-name">@name</span>
+                                        @if (item.Pack is { } pack)
+                                        {
+                                            <span class="note">@HomeWords["UsedHave", RecipeText.Amount(Text, pack.Amount, pack.Unit), item.Count]</span>
+                                            <span class="at-home-controls">
+                                                <span class="shopping-servings">
+                                                    <button type="button" class="round-button" aria-label="@HomeWords["Fewer", name]"
+                                                            aria-disabled="@(packs <= 0 ? "true" : null)" @onclick="() => Choose(item, packs - 1)">−</button>
+                                                    <span class="shopping-amount" role="status">@packs</span>
+                                                    <button type="button" class="round-button" aria-label="@HomeWords["More", name]"
+                                                            aria-disabled="@(packs >= item.Count ? "true" : null)" @onclick="() => Choose(item, packs + 1)">+</button>
+                                                </span>
+                                            </span>
+                                        }
+                                        else
+                                        {
+                                            <label class="check">
+                                                <input type="checkbox" checked="@(packs > 0)" aria-label="@HomeWords["UsedGoneNamed", name]"
+                                                       @onchange="e => Choose(item, e.Value is true ? item.Count : 0)" />
+                                                @HomeWords["UsedGone"]
+                                            </label>
+                                        }
+                                    </li>
+                                }
+                            </ul>
+                        </fieldset>
+                    }
+                    else if (_usedFailed)
+                    {
+                        <p class="notice notice-warning">@HomeWords["UsedLoadFailed"]</p>
+                    }
                     <p class="note keep-line">@Words["KeptLine"]</p>
                 }
             </div>
@@ -108,6 +155,19 @@
     private DateOnly _day;
     private bool _busy;
     private string? _error;
+    // What the recipe uses from the At home list, with the packs filled in, and the days on which the list's people
+    // already marked it.
+    private IReadOnlyList<AtHomeUsed> _used = [];
+    private ShoppingRecipe? _cooked;
+    private DateOnly[] _marked = [];
+    private bool _usedFailed;
+    // The packs the member set by hand, by item: they stay when the day changes.
+    private readonly Dictionary<int, int> _chosen = [];
+
+    /// <summary>The recipe as it was cooked (its lines and servings), read when the sheet opens: what the sheet takes
+    /// off At home follows it.</summary>
+    [Parameter, EditorRequired]
+    public Func<ShoppingRecipe> Cooking { get; set; } = default!;
 
     /// <summary>The recipe the mark is about.</summary>
     [Parameter, EditorRequired]
@@ -199,12 +259,21 @@
         _days = [.. Enumerable.Range(0, CookedRules.PickDays).Select(offset => today.AddDays(-offset)).Order()];
         _day = _days.Contains(Day) ? Day : today;
         _open = true;
+        _used = [];
+        _usedFailed = false;
+        _chosen.Clear();
+        // Read before the waits: the page can drop its recipe while the sheet loads.
+        _cooked = Cooking();
 
+        var atHome = Cooked.AtHomeAsync(RecipeId);
         var result = PlanPick is { } plan
             ? await Cooked.PeopleForPlanAsync(RecipeId, plan)
             : await Cooked.PeopleAsync(RecipeId);
+        var used = await atHome;
         if (!_open || generation != _openGeneration)
             return;
+
+        Fill(used);
 
         switch (result.Outcome)
         {
@@ -223,6 +292,23 @@
                 break;
         }
     }
+
+    // The part "Used from At home" from the server's answer. Without one, Save takes nothing off, and the sheet says so.
+    private void Fill(ApiResult<CookedAtHome> answer)
+    {
+        _usedFailed = !answer.IsOk;
+        _used = answer.IsOk ? AtHomeCooked.Of(_cooked!, answer.Value!.Items) : [];
+        _marked = answer.Value?.Marked ?? [];
+    }
+
+    // Someone of the list's people marked the recipe on the picked day already: it starts at 0, so nothing is taken
+    // off twice.
+    private int Packs(AtHomeUsed used) =>
+        _chosen.TryGetValue(used.Item.Id, out var chosen) ? chosen
+        : _marked.Contains(_day) ? 0
+        : used.Packs;
+
+    private void Choose(AtHomeItem item, int packs) => _chosen[item.Id] = Math.Clamp(packs, 0, item.Count);
 
     private void Close()
     {
@@ -255,7 +341,8 @@
         // it, and an answer after a close touches nothing of the page; a failure then says so in a message, as the
         // failed Undo does.
         var generation = _openGeneration;
-        var result = await Cooked.SaveAsync(RecipeId, new CookedSave(_day, [.. _ticked.Order()]));
+        CookedUse[] take = [.. _used.Where(used => Packs(used) > 0).Select(used => new CookedUse(used.Item.Id, used.Item.Ingredient!.Id, used.Item.Pack, used.Item.Count, Packs(used)))];
+        var result = await Cooked.SaveAsync(RecipeId, new CookedSave(_day, [.. _ticked.Order()], take.Length > 0 ? take : null));
         _busy = false;
         var stillCurrent = _open && generation == _openGeneration;
         switch (result.Outcome)
@@ -270,11 +357,15 @@
                 // The message shows before the parent rereads the page: on a slow connection the confirmation would
                 // come late otherwise, and a session end in the reread clears it, so it never shows signed out.
                 var said = new ShortMessage(count == 1 ? Words["SaidSavedOne"] : Words["SaidSavedMany", count]);
-                if (saved.Added.Count > 0)
+                if (saved.Added.Count > 0 || saved.Taken is not null)
                 {
-                    said = said with { Button = Text["Undo"], Pressed = () => _ = UndoAsync(saved.Added), FocusNext = AfterUndo };
+                    said = said with { Button = Text["Undo"], Pressed = () => _ = UndoAsync(saved.Added, saved.Taken), FocusNext = AfterUndo };
                 }
                 Messages.Show(said);
+                if (saved.Taken is not null)
+                {
+                    AtHome.Reread();
+                }
                 // A sheet still open here is a newer one.
                 if (!(KeepNewerSheet && _open))
                 {
@@ -295,6 +386,23 @@
                     Messages.Show(new ShortMessage(Words["Gone"]));
                 }
                 break;
+            case ApiOutcome.Conflict:
+                // The At home list changed since the sheet opened, and nothing was saved: the part is read again.
+                if (stillCurrent)
+                {
+                    var again = await Cooked.AtHomeAsync(RecipeId);
+                    if (_open && generation == _openGeneration)
+                    {
+                        _chosen.Clear();
+                        Fill(again);
+                        _error = HomeWords["UsedChanged"];
+                    }
+                }
+                else if (Account.IsSignedIn)
+                {
+                    Messages.Show(new ShortMessage(Text["SaveFailed"]));
+                }
+                break;
             default:
                 if (stillCurrent)
                 {
@@ -309,16 +417,30 @@
     }
 
     // Also runs after the page moved on: the rows go only when they are still there and the caller may remove them.
-    private async Task UndoAsync(IReadOnlyList<int> rows)
+    private async Task UndoAsync(IReadOnlyList<int> rows, Guid? taken)
     {
-        var result = await Cooked.UndoAsync(RecipeId, rows);
+        var result = await Cooked.UndoAsync(RecipeId, rows, taken);
         if (result.Outcome == ApiOutcome.SignedOut)
         {
             await Account.SessionEndedAsync();
         }
+        else if (result.Outcome == ApiOutcome.NotFound)
+        {
+            // The marks are gone, but not all that was taken could go back: trying again can't help. A part may be
+            // back, so the pages read the list again.
+            AtHome.Reread();
+            if (Account.IsSignedIn)
+            {
+                Messages.Show(new ShortMessage(HomeWords["UsedNotBack"]));
+            }
+        }
         else if (result.Outcome != ApiOutcome.Ok && Account.IsSignedIn)
         {
-            Messages.Show(new ShortMessage(Words["NotBack"]) { Button = Text["TryAgain"], Pressed = () => _ = UndoAsync(rows), FocusNext = AfterUndo });
+            Messages.Show(new ShortMessage(Words["NotBack"]) { Button = Text["TryAgain"], Pressed = () => _ = UndoAsync(rows, taken), FocusNext = AfterUndo });
+        }
+        else if (taken is not null)
+        {
+            AtHome.Reread();
         }
     }
 
