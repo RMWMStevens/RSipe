@@ -41,4 +41,14 @@ public sealed class GuestRulesMarkupTests
         Assert.Contains("<GuestChips Rules=\"guests\" Label=\"@Food[GuestsOfMeal ? \"GuestsAlsoMeal\" : \"GuestsAlso\"]\" Heading", block, StringComparison.Ordinal);
         Assert.Equal("Also checked, from your filters:", ResourceTexts.Read("FoodStrings.resx")["GuestsAlso"]);
     }
+
+    [Fact]
+    public void TheShoppingPage_ReadsAMealsGuestsAgainAfterTheWeekPagesUndo()
+    {
+        var page = File.ReadAllText(Path.Combine(Repository.Root(), "src", "RSipe.Client", "Pages", "ShoppingPage.razor"));
+
+        Assert.Contains("Week.Restored += OnMealRestored;", page, StringComparison.Ordinal);
+        Assert.Contains("Week.Restored -= OnMealRestored;", page, StringComparison.Ordinal);
+        Assert.Contains("OnMealRestored(RSipe.Lib.Week.WeekMeal meal) => _ = InvokeAsync(SettleGuestsAsync);", page, StringComparison.Ordinal);
+    }
 }
