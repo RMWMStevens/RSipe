@@ -26,8 +26,10 @@ public sealed partial class RecipeOrchestrator
     /// <remarks>
     /// A word matches as part of a word of the recipe's name, or of a name or plural of one of its
     /// ingredients, ignoring case and accents. No index serves a match inside a word, so it scans
-    /// the visible recipes; the catalogue is read once per call and its names are matched in memory,
-    /// because the plurals have no normalized column. A caller with food rules gets <see cref="RecipeSummary.BreaksRules"/>
+    /// the visible recipes; the catalogue of the ingredients the caller may see is read once per call and its
+    /// names are matched in memory, because the plurals have no normalized column. An ingredient typed in
+    /// someone else's draft is not in it, so its names stay hidden. A caller with food rules gets
+    /// <see cref="RecipeSummary.BreaksRules"/>
     /// from the lines of the recipe as written (a variation's lines don't count), and <see cref="RecipeSummary.FitsWithSwaps"/>
     /// when each of those lines has a fitting swap. <see cref="RecipeQuery.Fits"/> leaves out the recipes with a breaking
     /// line that no swap fits. All are done in SQL, from the rules and swaps that <see cref="RuleLookup"/> reads.
@@ -36,7 +38,7 @@ public sealed partial class RecipeOrchestrator
     /// ingredient; the list query reads each recipe's disliked lines with it. <see cref="RecipeSummary.LastDayEaten"/>
     /// is the last day someone eating has the recipe cooked, one day for all the people eating together, over the rows
     /// inside the 12 months of <see cref="ViewRetention"/>. The typo rule (<see cref="SearchWordCorrection"/>) corrects
-    /// a search word of 4 letters or more that no visible name and no catalogue name holds to the nearest known words;
+    /// a search word of 4 letters or more that no visible name and no visible catalogue name holds to the nearest known words;
     /// the match takes any of them, and the answer names each correction as the reader sees it.
     /// </remarks>
     public async Task<RecipeListAnswer?> ListAsync(int me, RecipeQuery query, EatingPick? pick, CancellationToken cancellationToken)
@@ -57,8 +59,9 @@ public sealed partial class RecipeOrchestrator
         {
             found = found.Where(r => !r.Ingredients.AsQueryable().Any(stuck));
         }
-        // The catalogue is read once per search: the ingredient match and the typo rule share it.
-        var catalogue = words.Count > 0 ? await CatalogueAsync(cancellationToken) : [];
+        // The catalogue is read once per search: the ingredient match and the typo rule share it. Only the
+        // ingredients the caller may see (VisibleIngredients), so a name typed in someone else's draft stays hidden.
+        var catalogue = words.Count > 0 ? await CatalogueAsync(me, cancellationToken) : [];
         // The typo rule runs only when a word is long enough to correct and no known word holds it.
         var fixes = words.Count > 0 ? await WordFixesAsync(me, words, catalogue, cancellationToken) : [];
         if (words.Count > 0)
@@ -277,9 +280,9 @@ public sealed partial class RecipeOrchestrator
     // reader sees them) and the normalized forms the match compares; an empty plural is null, as no word holds it.
     private sealed record CatalogueRow(int Id, string?[] Originals, string?[] Names);
 
-    private async Task<CatalogueRow[]> CatalogueAsync(CancellationToken cancellationToken)
+    private async Task<CatalogueRow[]> CatalogueAsync(int me, CancellationToken cancellationToken)
     {
-        var rows = await database.Ingredients.AsNoTracking()
+        var rows = await VisibleIngredients(me).AsNoTracking()
             .Select(i => new { i.Id, i.NameNl, i.NameNlNormalized, i.NameEn, i.NameEnNormalized, i.PluralNl, i.PluralEn })
             .ToArrayAsync(cancellationToken);
         return rows.Select(row => new CatalogueRow(
@@ -327,7 +330,8 @@ public sealed partial class RecipeOrchestrator
 
     /// <summary>
     /// The words of at least <see cref="SearchWordCorrection.MinLetters"/> letters that no known word holds: not held by
-    /// a name or name translation of the recipes the caller may see, nor by a catalogue name or plural. The check reads
+    /// a name or name translation of the recipes the caller may see, nor by a name or plural of an ingredient the caller
+    /// may see. The check reads
     /// the stored normalized columns, so no text is normalized for it; a row that holds none of the words is not read.
     /// </summary>
     private async Task<List<string>> UnknownWordsAsync(int me, IReadOnlyList<string> words, CatalogueRow[] catalogue, CancellationToken cancellationToken)
@@ -355,9 +359,11 @@ public sealed partial class RecipeOrchestrator
 
     /// <summary>
     /// The known words for the typo rule: the words of the names and machine name-translations of the recipes the
-    /// caller may see, and of the catalogue's names and plurals. Each comes back as its normalized form, for the
-    /// comparison, and as the reader sees it (the word itself, lower case), for the line that names a correction.
-    /// A draft of another member is not visible, so its words are never known. Read only for a word that needs a
+    /// caller may see, and of the names and plurals of the ingredients the caller may see. Each comes back as its
+    /// normalized form, for the comparison, and as the reader sees it (the word itself, lower case), for the line that
+    /// names a correction.
+    /// A draft of another member is not visible, so its words and the ingredients only it uses are never known. Read only
+    /// for a word that needs a
     /// correction (<see cref="UnknownWordsAsync"/>); the catalogue is the one the search already read.
     /// </summary>
     private async Task<List<(string Normalized, string Display)>> KnownWordsAsync(int me, CatalogueRow[] catalogue, CancellationToken cancellationToken)

@@ -26,6 +26,22 @@ public sealed class TypoSearchApiTests : SearchApiBase
     }
 
     [Fact]
+    public async Task Search_AWordOfAnIngredientInSomeoneElsesDraft_IsNotUsed()
+    {
+        // Bas's draft holds a new, unchecked ingredient, the only row with this word. Its name must stay hidden
+        // from Mia: the word is not known, so it corrects to the nearest word Mia may see instead of finding nothing.
+        await AddRecipeWithNewIngredientAsync(_basId, "Test soup", "Brocolli", published: false);
+        await AddRecipeAsync(_miaId, "Broccoli pasta");
+
+        var (names, corrections) = await SearchWithCorrectionsAsync("?q=brocolli");
+
+        Assert.Equal(["Broccoli pasta"], names);
+        var correction = Assert.Single(corrections);
+        Assert.Equal("brocolli", correction.Typed);
+        Assert.Equal(["broccoli"], correction.Words);
+    }
+
+    [Fact]
     public async Task Search_ATypo_CorrectsToTheNearestWord_AndNamesItInTheHeader()
     {
         await AddRecipeAsync(_miaId, "Spaghetti with basil");
