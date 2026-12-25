@@ -48,7 +48,9 @@ public sealed class RecipeApi(ApiClient http, ILogger<RecipeApi> logger, RecipeM
                 }
                 catch (JsonException)
                 {
-                    corrections = [];
+                    // The header holds the search text, so neither it nor the parse error (which can quote a
+                    // character of it) goes into the log.
+                    logger.LogWarning("The recipe list answer's corrected-words header is not readable; the corrections are left out.");
                 }
             }
         }
