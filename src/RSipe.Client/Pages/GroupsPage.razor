@@ -29,9 +29,13 @@
 }
 else
 {
-    <InfoText Id="groups-intro-info" InfoLabel="@Text["GroupsIntroInfoLabel"]" More="@Text["GroupsIntroMore"]">
-        <p class="note">@Text["GroupsIntro"]</p>
-    </InfoText>
+    @* The intro stays at 40rem on a wide window (wide-text), so its (i) does not sit at the far edge of the page,
+       and keeps its gap below (groups-intro); the row itself takes no margin. *@
+    <div class="wide-text groups-intro">
+        <InfoText Id="groups-intro-info" InfoLabel="@Text["GroupsIntroInfoLabel"]" More="@Text["GroupsIntroMore"]">
+            <p class="note">@Text["GroupsIntro"]</p>
+        </InfoText>
+    </div>
 
     @* On a wide window "New group", the errors, the invitations and the groups are the left column and the default
        group the right one (css/wide-layout.css); below that the two wrappers are plain blocks.

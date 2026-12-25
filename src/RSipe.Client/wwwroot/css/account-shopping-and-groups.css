@@ -589,6 +589,11 @@ button.at-home-name {
 }
 
 /* The groups pages. A group is a link card like `.nav-card`; the people of a group are rows with a button. */
+/* The intro above the columns: its gap below, which the row inside takes away (GroupsPage.razor). */
+.groups-intro {
+    margin: 0 0 1rem;
+}
+
 .group-new {
     margin: 0 0 1.5rem;
 }
