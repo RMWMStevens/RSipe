@@ -383,6 +383,15 @@
         display: none;
     }
 
+    /* "Eaten" stands beside the round edit button, so its Dutch word needs the side padding too. */
+    .day-cards .eaten-button {
+        padding-inline: 0.25rem;
+    }
+
+    .day-cards .eaten-button > svg {
+        display: none;
+    }
+
     .week-shopping {
         display: flex;
         max-width: 24rem;

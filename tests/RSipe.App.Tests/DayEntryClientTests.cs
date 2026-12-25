@@ -2,9 +2,7 @@ using System.Net;
 using System.Net.Http.Json;
 using Microsoft.Extensions.Logging.Abstractions;
 using RSipe.App.Tests.Support;
-using RSipe.App.Week;
 using RSipe.Client.Services;
-using RSipe.DAL.Entities;
 using RSipe.Lib;
 using RSipe.Lib.Week;
 
@@ -44,23 +42,6 @@ public sealed class DayEntryClientTests
 
         Assert.Equal(done, (await api.UndoAddAsync(9)).IsOk);
         Assert.Equal(done ? 1 : 0, raised);
-    }
-
-    [Fact]
-    public void ARemovedEntry_IsHeldUntilTheTimeIsUp_AndTakenOnce()
-    {
-        var clock = new TestClock();
-        var removals = new DayEntryRemovals(clock);
-        removals.Add(new DayEntryRow { Id = 4 });
-        removals.Add(new DayEntryRow { Id = 5 });
-
-        clock.Advance(DayEntryRemovals.Held - TimeSpan.FromSeconds(1));
-        Assert.NotNull(removals.Find(4));
-        Assert.True(removals.Take(5));
-        Assert.False(removals.Take(5));
-
-        clock.Advance(TimeSpan.FromSeconds(1));
-        Assert.Null(removals.Find(4));
     }
 
     [Fact]

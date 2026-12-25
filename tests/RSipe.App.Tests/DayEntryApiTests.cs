@@ -151,6 +151,24 @@ public sealed class DayEntryApiTests : IAsyncLifetime
     }
 
     [Fact]
+    public async Task Undo_OfARemoval_ThatCouldNotSave_CanBeTriedAgain()
+    {
+        var note = await AddNoteAsync(_mia, null);
+        await _mia.DeleteAsync(DayEntryPaths.Entry(note.Id), Token);
+        await ExecuteAsync("CREATE TRIGGER NoEntries BEFORE INSERT ON DayEntries BEGIN SELECT RAISE(ABORT, 'no'); END");
+
+        var failed = await Record.ExceptionAsync(async () =>
+            (await _mia.PostAsync(DayEntryPaths.Restore(note.Id), null, Token)).EnsureSuccessStatusCode());
+        await ExecuteAsync("DROP TRIGGER NoEntries");
+
+        Assert.NotNull(failed);
+        Assert.Equal(HttpStatusCode.OK, (await _mia.PostAsync(DayEntryPaths.Restore(note.Id), null, Token)).StatusCode);
+    }
+
+    private Task<int> ExecuteAsync(string sql) =>
+        _app.WithDatabaseAsync(database => database.Database.ExecuteSqlRawAsync(sql, Token));
+
+    [Fact]
     public async Task Edit_APastEntryMovedToTodayOn_TakesAtMostWhatIsLeft()
     {
         await SeedAsync(2);
