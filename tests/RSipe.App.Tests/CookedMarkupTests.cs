@@ -120,8 +120,8 @@ public sealed class CookedMarkupTests
         var button = Text("Components", "CookedButton.razor");
 
         Assert.Contains("Words[\"SaidSavedMany\", count]", button, StringComparison.Ordinal);
-        Assert.Contains("if (saved.Added.Count > 0)", button, StringComparison.Ordinal);
-        Assert.Contains("Button = Text[\"Undo\"], Pressed = () => _ = UndoAsync(saved.Added)", button, StringComparison.Ordinal);
+        Assert.Contains("if (saved.Added.Count > 0 || saved.Taken is not null)", button, StringComparison.Ordinal);
+        Assert.Contains("Button = Text[\"Undo\"], Pressed = () => _ = UndoAsync(saved.Added, saved.Taken)", button, StringComparison.Ordinal);
     }
 
     [Fact]

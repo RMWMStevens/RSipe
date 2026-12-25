@@ -1,6 +1,7 @@
 using System.Text.Json.Serialization.Metadata;
 using Microsoft.Extensions.Logging;
 using RSipe.Lib;
+using RSipe.Lib.AtHome;
 using RSipe.Lib.Groups;
 using RSipe.Lib.Recipes;
 
@@ -32,11 +33,17 @@ public sealed class CookedApi(ApiClient http, ILogger<CookedApi> logger, EatingC
     /// with Undo stays across pages.</summary>
     public event Action? Undone;
 
-    /// <summary>Removes the rows of an earlier save, for Undo.</summary>
-    public async Task<ApiResult<bool>> UndoAsync(int id, IReadOnlyList<int> rows)
+    /// <summary>The At home list and the marked days, for the sheet's "Used from At home" part.</summary>
+    public Task<ApiResult<CookedAtHome>> AtHomeAsync(int id) =>
+        SendAsync(() => http.GetAsync(AtHomePaths.CookedFor(id)), RSipeJsonContext.Default.CookedAtHome);
+
+    /// <summary>Removes the rows of an earlier save, for Undo, and puts back what it took off At home
+    /// (<paramref name="taken"/>). NotFound: the rows are gone, and not all that was taken could go back.</summary>
+    public async Task<ApiResult<bool>> UndoAsync(int id, IReadOnlyList<int> rows, Guid? taken = null)
     {
-        var result = await SendAsync<bool>(() => http.DeleteAsync(RecipePaths.Cooked(id) + "?rows=" + string.Join(',', rows)), typeInfo: null);
-        if (result.Outcome == ApiOutcome.Ok)
+        var path = RecipePaths.Cooked(id) + "?rows=" + string.Join(',', rows) + (taken is { } held ? $"&taken={held}" : "");
+        var result = await SendAsync<bool>(() => http.DeleteAsync(path), typeInfo: null);
+        if (result.Outcome is ApiOutcome.Ok or ApiOutcome.NotFound)
         {
             Undone?.Invoke();
         }

@@ -1,6 +1,6 @@
 # Download size
 
-Source: the features "Small size cuts", "Fetch client and SIMD" and "Cooking statistics". Dates: 2026-12-24 and 25. Only Roel's decisions are here. Earlier records on the download budget are on [Start speed and the start animation](20261207-start-speed.md).
+Source: the features "Small size cuts", "Fetch client and SIMD", "Cooking statistics" and "At home". Dates: 2026-12-24 and 25. Only Roel's decisions are here. Earlier records on the download budget are on [Start speed and the start animation](20261207-start-speed.md).
 
 ## 1. What else is cut from the first download?
 
@@ -70,3 +70,18 @@ Source: the features "Small size cuts", "Fetch client and SIMD" and "Cooking sta
 **Why:** the page is needed and the cuts are queued. **Undo:** one number, its test and the docs.
 
 **Replaces** [record 4](#4-what-happens-when-a-build-is-over-the-download-budget), in part.
+
+**Replaced by** [record 6](#6-how-far-does-the-budget-go-up-for-the-cooked-sheets-at-home-part) (2026-12-25), in part: the number is 3035 KiB.
+
+## 6. How far does the budget go up for the Cooked sheet's At home part?
+
+**Decision:** to 3035 KiB (2026-12-25), under the rule of record 4. A local publish with Statistics and this part measured 3023.9 KiB.
+
+**Alternatives**
+- **3035 KiB (chosen, Claude's number):** room for CI, which has read up to 8.2 KiB above a local publish ([Deployment](../features/deployment.md#checks-before-a-merge)).
+- Keep 3025 KiB: 1.1 KiB above the local number, so CI would fail.
+- Cut the part to fit: cuts are their own work.
+
+**Why:** the part is needed and the cuts are queued. **Undo:** one number, its test and the docs.
+
+**Replaces** [record 5](#5-how-far-does-the-budget-go-up-for-statistics), in part.

@@ -21,8 +21,9 @@ public sealed class AtHomePrivacyTests
     {
         await using var app = new AppFactory { LoginEnabled = true };
         await app.MigrateDatabaseAsync(Token);
-        await app.AddMemberAsync("Mia", "mia@example.com");
+        var miaId = await app.AddMemberAsync("Mia", "mia@example.com");
         var mia = app.ClientWithSession(await app.SignInAsync("mia@example.com"));
+        var recipe = await app.AddPlainRecipeAsync(miaId, "Soup");
         var salmon = await app.IngredientIdAsync("zalmfilet");
 
         var added = await mia.PostAsJsonAsync(AtHomePaths.Items, new AtHomeAddRequest(salmon, null, 250, Unit.Gram, true), RSipeJsonContext.Default.AtHomeAddRequest, Token);
@@ -34,7 +35,19 @@ public sealed class AtHomePrivacyTests
         await mia.PostAsJsonAsync(AtHomePaths.Step(item.Id), new AtHomeStepRequest(1), RSipeJsonContext.Default.AtHomeStepRequest, Token);
         await mia.PutAsJsonAsync(AtHomePaths.Item(item.Id), new AtHomeUpdateRequest(500, Unit.Gram, false), RSipeJsonContext.Default.AtHomeUpdateRequest, Token);
         var rejected = await mia.PostAsJsonAsync(AtHomePaths.Items, new AtHomeAddRequest(null, "Frozen pizza https://example.com", null, null, false), RSipeJsonContext.Default.AtHomeAddRequest, Token);
+        // Cooked takes packs off, refuses a count the row does not have, and Undo puts them back.
+        await mia.GetFromJsonAsync(AtHomePaths.CookedFor(recipe), RSipeJsonContext.Default.CookedAtHome, Token);
+        var today = WeekKit.Today;
+        // The update above left the row with 500 g packs, 2 of them.
+        CookedUse[] take = [new(item.Id, salmon, new PackSize(500, Unit.Gram), 2, 1)];
+        var cooked = await mia.PutAsJsonAsync(RecipePaths.Cooked(recipe), new CookedSave(today, [miaId], take), RSipeJsonContext.Default.CookedSave, Token);
+        var saved = (await cooked.Content.ReadFromJsonAsync(RSipeJsonContext.Default.CookedSaved, Token))!;
+        var stale = await mia.PutAsJsonAsync(RecipePaths.Cooked(recipe), new CookedSave(today, [miaId], take), RSipeJsonContext.Default.CookedSave, Token);
+        var undone = await mia.DeleteAsync($"{RecipePaths.Cooked(recipe)}?rows={string.Join(',', saved.Added)}&taken={saved.Taken}", Token);
         await mia.DeleteAsync(AtHomePaths.Item(item.Id), Token);
+
+        Assert.Equal(HttpStatusCode.Conflict, stale.StatusCode);
+        Assert.Equal(HttpStatusCode.NoContent, undone.StatusCode);
 
         Assert.Equal(HttpStatusCode.BadRequest, rejected.StatusCode);
         var lines = app.Logs.Lines;

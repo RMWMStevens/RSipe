@@ -40,7 +40,7 @@
     <value>Niemand hier bewaart wat diegene heeft gegeten.</value>
   </data>
   <data name="KeptLine" xml:space="preserve">
-    <value>12 maanden bewaard, alleen voor het vinkje in de weekplanning, om te suggereren wat al een tijd niemand heeft gegeten en voor Statistieken. Mensen in je groepen zien daar hoe vaak een recept is gekookt, zonder namen.</value>
+    <value>12 maanden bewaard, alleen voor het vinkje in de weekplanning, om te suggereren wat al een tijd niemand heeft gegeten, zodat niets twee keer uit In huis gaat, en voor Statistieken. Mensen in je groepen zien daar hoe vaak een recept is gekookt, zonder namen.</value>
   </data>
   <data name="SaidSavedOne" xml:space="preserve">
     <value>Voor 1 persoon als gekookt gemarkeerd.</value>
@@ -61,6 +61,6 @@
     <value>Onthoud wat ik heb gegeten</value>
   </data>
   <data name="RememberHelp" xml:space="preserve">
-    <value>Aan: "Gekookt" bewaart het recept en de dag 12 maanden, voor het vinkje in de weekplanning, om te suggereren wat je al een tijd niet hebt gegeten en voor Statistieken, waar mensen in je groepen zien hoe vaak een recept is gekookt, zonder namen. Uit: wat over je bewaard werd, is verwijderd, en niemand kan jou markeren.</value>
+    <value>Aan: "Gekookt" bewaart het recept en de dag 12 maanden, voor het vinkje in de weekplanning, om te suggereren wat je al een tijd niet hebt gegeten, zodat niets twee keer uit In huis gaat, en voor Statistieken, waar mensen in je groepen zien hoe vaak een recept is gekookt, zonder namen. Uit: wat over je bewaard werd, is verwijderd, en niemand kan jou markeren.</value>
   </data>
 </root>
