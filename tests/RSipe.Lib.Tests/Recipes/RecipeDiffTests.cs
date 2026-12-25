@@ -69,6 +69,8 @@ public sealed class RecipeDiffTests
     [InlineData(RecipeDiffFields.Description)]
     [InlineData(RecipeDiffFields.Types)]
     [InlineData(RecipeDiffFields.Seasons)]
+    [InlineData(RecipeDiffFields.Style)]
+    [InlineData(RecipeDiffFields.Spice)]
     [InlineData(RecipeDiffFields.Yield)]
     [InlineData(RecipeDiffFields.ReadyIn)]
     [InlineData(RecipeDiffFields.Layout)]
@@ -82,6 +84,8 @@ public sealed class RecipeDiffTests
             RecipeDiffFields.Description => Now with { Description = null },
             RecipeDiffFields.Types => Now with { Types = RecipeTypes.Lunch },
             RecipeDiffFields.Seasons => Now with { Seasons = RecipeSeasons.Winter },
+            RecipeDiffFields.Style => Now with { Style = RecipeStyle.Fancy },
+            RecipeDiffFields.Spice => Now with { Spice = RecipeSpice.Hot },
             RecipeDiffFields.Yield => Now with { YieldUnit = YieldUnit.Pieces },
             RecipeDiffFields.ReadyIn => Now with { ReadyInMinutes = null },
             RecipeDiffFields.Layout => Now with { StepLayout = StepLayout.PrepFirst },

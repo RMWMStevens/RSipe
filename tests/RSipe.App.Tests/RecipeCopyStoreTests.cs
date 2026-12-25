@@ -53,11 +53,19 @@ public sealed class RecipeCopyStoreTests
     }
 
     [Fact]
-    public async Task PutAsync_Recipe_KeepsTheSeasons()
+    public async Task PutAsync_Recipe_KeepsTheSeasonsAndTheTags()
     {
-        await _store.PutAsync(RecipeKit.Details(5) with { Seasons = RecipeSeasons.Summer | RecipeSeasons.Christmas }, _store.Epoch);
+        await _store.PutAsync(RecipeKit.Details(5) with
+        {
+            Seasons = RecipeSeasons.Summer | RecipeSeasons.Christmas,
+            Style = RecipeStyle.Easy,
+            Spice = RecipeSpice.Mild,
+        }, _store.Epoch);
 
-        Assert.Equal(RecipeSeasons.Summer | RecipeSeasons.Christmas, (await _store.GetAsync(5))!.Seasons);
+        var kept = await _store.GetAsync(5);
+        Assert.Equal(RecipeSeasons.Summer | RecipeSeasons.Christmas, kept!.Seasons);
+        Assert.Equal(RecipeStyle.Easy, kept.Style);
+        Assert.Equal(RecipeSpice.Mild, kept.Spice);
     }
 
     [Fact]
