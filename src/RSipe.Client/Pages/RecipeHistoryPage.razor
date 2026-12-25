@@ -21,7 +21,7 @@
         <p class="recipe-description recipe-text">@_history.Name</p>
         @if (_history.Revisions.Count == 0)
         {
-            <EmptyState Icon="@EmptyState.SearchIcon" Message="@Text["HistoryEmpty"]">
+            <EmptyState Icon="@EmptyState.RecipesIcon" Message="@Text["HistoryEmpty"]">
                 <InfoText Id="history-empty-info" InfoLabel="@Text["HistoryEmptyInfoLabel"]" More="@Text["HistoryEmptyMore"]" />
             </EmptyState>
         }
