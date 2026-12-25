@@ -47,10 +47,12 @@ public sealed partial class RecipeOrchestrator
     private async Task<RecipeSummary[]> WithFilterFitAsync(
         RecipeSummary[] list, Dictionary<int, bool> flagged, RuleLookup filter, int me, VariationCode[] codes, CancellationToken cancellationToken)
     {
-        if (flagged.Count == 0)
+        // The "Fits my food rules" filter may have dropped some of them from the list already.
+        var ids = list.Where(recipe => flagged.ContainsKey(recipe.Id)).Select(recipe => recipe.Id).ToArray();
+        if (ids.Length == 0)
             return list;
 
-        var data = codes.Length == 0 ? null : await ReadFitDataAsync([.. flagged.Keys], me, codes, cancellationToken);
+        var data = codes.Length == 0 ? null : await ReadFitDataAsync(ids, me, codes, cancellationToken);
         var kept = new List<RecipeSummary>(list.Length);
         foreach (var recipe in list)
         {

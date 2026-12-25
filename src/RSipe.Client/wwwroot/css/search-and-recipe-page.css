@@ -47,7 +47,7 @@
     margin: 0;
 }
 
-/* The rows under "More filters" (RecipeFilterPanel.razor), spaced as the panel spaces its own rows. */
+/* The open part of a folded filter row (Components/FoldRow.razor), spaced as the panel spaces its own rows. */
 .filter-panel .more-filters {
     display: flex;
     flex-direction: column;

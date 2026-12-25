@@ -109,7 +109,7 @@ Measured with the same script and `--diet` on Release publishes of `main` and of
 | `by=home`, without gluten and milk | | 30 to 31 |
 | `diet=1` and without all 14 | | 50 to 54 |
 
-`diet=1` also checks the variations of the recipes that need one in memory, the same work as a vegan's [variation marks](#variation-marks-25-dec-2026). Single calls sometimes pass 100 ms on both builds, up to 1.5 s on `main` and 2.3 s on the branch, on shapes with and without the filters. In a run with such calls the slowest database command took 18 ms.
+`diet=1` also checks the variations of the recipes that need one in memory, the same work as a vegan's [variation marks](#variation-marks-25-dec-2026). Single calls sometimes pass 100 ms on both builds, in these runs up to 2.0 s on `main` and 0.7 s on the branch, on shapes with and without the filters. In an earlier run with such calls the slowest database command took 18 ms.
 
 ## Files
 
