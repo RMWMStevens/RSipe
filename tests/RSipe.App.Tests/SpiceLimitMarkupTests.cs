@@ -60,9 +60,11 @@ public sealed class SpiceLimitMarkupTests
         var diet = fields.IndexOf("Food[\"DietHelp\"]", StringComparison.Ordinal);
         var spice = fields.IndexOf("Text[\"SpiceMaxField\"]", StringComparison.Ordinal);
         Assert.InRange(diet, 0, spice);
-        Assert.InRange(spice, 0, fields.IndexOf("Food[\"AvoidAllergensLegend\"]", StringComparison.Ordinal) is var allergens and >= 0 ? allergens : fields.Length);
+        var allergens = fields.IndexOf("Food[\"AvoidAllergens\"]", StringComparison.Ordinal);
+        Assert.NotEqual(-1, allergens);
+        Assert.InRange(spice, 0, allergens);
         Assert.Contains("@SpiceChoice(RecipeSpice.None, Food[\"SpiceMaxNone\"])", fields, StringComparison.Ordinal);
-        Assert.Contains("Where(option => option.Value != RecipeSpice.Hot)", fields, StringComparison.Ordinal);
+        Assert.Contains("RecipeText.SpiceMaxOptions(Text)", fields, StringComparison.Ordinal);
         Assert.Contains("Food[\"SpiceMaxHelp\"]", fields, StringComparison.Ordinal);
     }
 

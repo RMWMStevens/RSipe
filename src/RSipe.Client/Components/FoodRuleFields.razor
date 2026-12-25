@@ -21,8 +21,7 @@
     <legend class="field-label">@Text["SpiceMaxField"]</legend>
     <div class="chips">
         @SpiceChoice(RecipeSpice.None, Food["SpiceMaxNone"])
-        @* No Hot: "at most Hot" is the same as no limit. *@
-        @foreach (var (level, label) in RecipeText.SpiceOptions(Text).Where(option => option.Value != RecipeSpice.Hot))
+        @foreach (var (level, label) in RecipeText.SpiceMaxOptions(Text))
         {
             @SpiceChoice(level, label)
         }

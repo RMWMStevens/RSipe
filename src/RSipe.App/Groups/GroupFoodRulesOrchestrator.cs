@@ -16,7 +16,8 @@ public sealed record GroupFoodRulesResult(GroupOutcome Outcome, FoodRules? Rules
 /// <summary>
 /// The extra food rules of a group, for the people it cooks for who don't use the app: a diet, a spice limit, allergens
 /// and ingredients to avoid. Only the members who accepted the group read or save them; anyone else, an invited person
-/// included, gets <see cref="GroupOutcome.NotFound"/>. Any such member may save. Nothing here logs a rule, an allergen or the diet.
+/// included, gets <see cref="GroupOutcome.NotFound"/>. Any such member may save. Nothing here logs a rule, an allergen,
+/// the diet or the spice limit.
 /// See docs/features/groups.md.
 /// </summary>
 public sealed class GroupFoodRulesOrchestrator(RSipeDbContext database, FoodRulesOrchestrator food)

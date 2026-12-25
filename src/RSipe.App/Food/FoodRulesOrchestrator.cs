@@ -9,8 +9,9 @@ using RSipe.Lib.Recipes;
 namespace RSipe.App.Food;
 
 /// <summary>
-/// A member's food rules: their diet and their avoid and dislike rules. Every call works on the caller's own
-/// rules (<c>me</c> comes from the session); no route takes a user id. Nothing here logs a rule, an allergen or the diet.
+/// A member's food rules: their diet, their spice limit and their avoid and dislike rules. Every call works on the
+/// caller's own rules (<c>me</c> comes from the session); no route takes a user id. Nothing here logs a rule, an
+/// allergen, the diet or the spice limit.
 /// </summary>
 public sealed class FoodRulesOrchestrator(RSipeDbContext database, RecipeOrchestrator recipes)
 {

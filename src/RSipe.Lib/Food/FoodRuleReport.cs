@@ -80,9 +80,11 @@ public sealed class FoodRuleReport
                 .Where(mention => _avoided.ContainsKey(mention.Key))
                 .Select(mention => new StepStrike(mention.Start, mention.Length, _avoided[mention.Key]))];
 
-    /// <summary>Returns the report for <paramref name="rules"/> and the lines of one variation.</summary>
-    public static FoodRuleReport Of(FoodRules rules, IReadOnlyList<AppliedLine> lines) =>
-        rules.HasRules ? new FoodRuleReport(lines, [.. lines.Select(line => FoodRuleCheck.Of(rules, line.Line.Ingredient))]) : None;
+    /// <summary>Returns the report for <paramref name="rules"/> and the lines of one variation, with what <paramref name="spice"/> says about them.</summary>
+    public static FoodRuleReport Of(FoodRules rules, IReadOnlyList<AppliedLine> lines, SpiceWarning? spice = null) =>
+        rules.HasRules || spice is not null
+            ? new FoodRuleReport(lines, [.. lines.Select(line => FoodRuleCheck.Of(rules, line.Line.Ingredient))]) { Spice = spice }
+            : None;
 
     /// <summary>
     /// Returns the report for the member's own rules and the part of the others eating, and the lines of one
@@ -93,11 +95,7 @@ public sealed class FoodRuleReport
     {
         var spice = SpiceWarning.Of(rules, level, code, lines.Select(line => line.Line.Ingredient));
         if (rules.Group is not { } group)
-        {
-            return rules.Mine.HasRules || spice is not null
-                ? new FoodRuleReport(lines, [.. lines.Select(line => FoodRuleCheck.Of(rules.Mine, line.Line.Ingredient))]) { Spice = spice }
-                : None;
-        }
+            return Of(rules.Mine, lines, spice);
 
         var merged = rules.Merged;
         return merged.HasRules || spice is not null || group.Invited.Count > 0 || group.NotSharing.Count > 0 || group.People.Any(person => person.DislikeIngredients.Count > 0)

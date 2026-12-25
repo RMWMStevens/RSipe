@@ -176,6 +176,24 @@ public sealed class OffersApiTests : IAsyncLifetime
     }
 
     [Fact]
+    public async Task Page_NoRecipeSpicierThanTheMembersLimit()
+    {
+        var hot = await CreateRecipeAsync("Hot courgette pasta", published: true, ("courgette", 300m, Unit.Gram));
+        var mild = await CreateRecipeAsync("Mild courgette salad", published: true, ("courgette", 300m, Unit.Gram));
+        await _app.WithDatabaseAsync(database => database.Recipes.Where(recipe => recipe.Id == hot.Id)
+            .ExecuteUpdateAsync(set => set.SetProperty(recipe => recipe.Spice, RecipeSpice.Hot), Token));
+        await _app.WithDatabaseAsync(database => database.Recipes.Where(recipe => recipe.Id == mild.Id)
+            .ExecuteUpdateAsync(set => set.SetProperty(recipe => recipe.Spice, RecipeSpice.Mild), Token));
+        Assert.True((await _mia.PutRulesAsync(new FoodRulesSave(null, Allergens.None, [], [], SpiceMax: RecipeSpice.Mild))).IsSuccessStatusCode);
+        await FetchOffersAsync(FakeOfferSource.Row("jumbo", "Courgette"));
+        await PutPickAsync(StoreChains.Jumbo);
+
+        var page = await ReadPageAsync();
+
+        Assert.Equal(mild.Id, Assert.Single(page.Recipes).Id);
+    }
+
+    [Fact]
     public async Task Page_StaleOffers_AreNotShown()
     {
         await CreateRecipeAsync("Courgette pasta", published: true, ("courgette", 300m, Unit.Gram));

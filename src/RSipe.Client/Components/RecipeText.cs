@@ -99,7 +99,7 @@ public static class RecipeText
     public static IReadOnlyList<(RecipeStyle Value, string Label)> StyleOptions(IStringLocalizer<Strings> text) =>
         [(RecipeStyle.Easy, Style(text, RecipeStyle.Easy)), (RecipeStyle.Fancy, Style(text, RecipeStyle.Fancy))];
 
-    /// <summary>The spice levels of the editor, each with the word its chip shows; a filter leaves out Hot.</summary>
+    /// <summary>The spice levels of the editor, each with the word its chip shows.</summary>
     public static IReadOnlyList<(RecipeSpice Value, string Label)> SpiceOptions(IStringLocalizer<Strings> text) =>
         [
             (RecipeSpice.NotSpicy, Spice(text, RecipeSpice.NotSpicy)),
@@ -107,6 +107,10 @@ public static class RecipeText
             (RecipeSpice.Medium, Spice(text, RecipeSpice.Medium)),
             (RecipeSpice.Hot, Spice(text, RecipeSpice.Hot)),
         ];
+
+    /// <summary>The "at most" picks of the filter and the food rules: <see cref="SpiceOptions"/> without Hot, which would be no limit.</summary>
+    public static IReadOnlyList<(RecipeSpice Value, string Label)> SpiceMaxOptions(IStringLocalizer<Strings> text) =>
+        [.. SpiceOptions(text).Where(option => option.Value != RecipeSpice.Hot)];
 
     /// <summary>"a", "a and b", "a, b and c": a list as a sentence reads it, with the conjunction of the language.</summary>
     public static string List(IStringLocalizer<Strings> text, IReadOnlyList<string> items) =>

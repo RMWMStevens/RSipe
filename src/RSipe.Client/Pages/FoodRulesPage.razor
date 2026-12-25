@@ -11,7 +11,7 @@
 @inject IStringLocalizer<FoodStrings> Food
 @inject IStringLocalizer<CookedStrings> Cooked
 
-@* The member's food rules: a diet, the allergens and ingredients to avoid, and the ingredients they don't like.
+@* The member's food rules: a diet, a spice limit, the allergens and ingredients to avoid, and the ingredients they don't like.
    Only that member changes them; while sharing is on, the people in a group they accepted see them. Docs: docs/features/food-rules.md. *@
 
 <div class="page-top no-pull-refresh@(Account.IsSignedIn ? " wide-page" : null)">

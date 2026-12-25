@@ -7,7 +7,7 @@ namespace RSipe.Lib.Food;
 /// Puts the rules of a member and of the others eating together: the strictest diet, every allergen, every
 /// avoided ingredient and the lowest spice limit. The merged dislikes are the member's own: others' dislikes are a note by name
 /// (<see cref="FoodRuleCheck"/>), never part of a warning. The server's list check does the same with ids
-/// (<see cref="Strictest"/>), so the list and the recipe page agree.
+/// (<see cref="Strictest"/>, <see cref="Lowest"/>), so the list and the recipe page agree.
 /// </summary>
 public static class FoodRuleMerge
 {
