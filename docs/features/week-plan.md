@@ -82,7 +82,8 @@ The page reads after its first render (`docs/fast-start.md`, rules 4 and 5). "To
 |---|---|
 | `GET /api/v1/week/meals?from=&to=&groupId=` | The meals of one plan that cover a day from `from` to `to` (at most 63 days, both ends counted), oldest first. No `groupId` is the caller's "Only me" plan. A group the caller is not in is 404. |
 | `POST /api/v1/week/meals` | Puts a meal on a plan: 201 with the meal. A broken field (days, people, servings, day or a missing list of ticked ingredients) or a recipe that is not published is 400. A plan that holds 2,000 meals is full and the call is 409 with a problem body; a plan that has the recipe on that start day already is 409 with that meal as JSON, and nothing is added; past meals count until the sweep deletes them. The meal form says "This plan is full". |
-| `PUT /api/v1/week/meals/{id}` | Edits the day, days, people, servings and ticked ingredients. The plan and the recipe stay. |
+| `GET /api/v1/week/meals/{id}` | One meal, for a recipe opened from it. |
+| `PUT /api/v1/week/meals/{id}` | Edits the day, days, people, servings, ticked ingredients and [guest rules](guest-rules.md). The plan and the recipe stay. |
 | `DELETE /api/v1/week/meals/{id}` | Deletes the meal: 204. |
 | `GET /api/v1/week/shopping-days?groupId=` | `{groupId, days}` of one plan, `days` as names ("Wednesday, Saturday" or "None"). No `groupId` is "Only me". A group the caller is not in is 404. |
 | `PUT /api/v1/week/shopping-days` | Sets them from the same body: 204. A bit that is no weekday is 400, a group the caller is not in 404. |
@@ -102,6 +103,7 @@ Limits (`WeekRules`): 1 to 7 days, 1 to 50 people, servings from 0.5 to 1,000, a
 |---|---|
 | `PlannedMeals` | `GroupId` or `OwnerId` (exactly one: a check constraint), `RecipeId`, `Day`, `Days`, `People`, `Servings`, `CreatedAt` |
 | `PlannedMealFrozen` | `MealId`, `IngredientId`: the ingredients ticked "from the freezer", unique per meal |
+| `PlannedMeals.GuestDiet`, `GuestAllergens`, `PlannedMealGuestIngredients` | The meal's [guest rules](guest-rules.md#data-and-api), shown on its cooking day |
 | `Groups.ShoppingDays`, `Users.ShoppingDays` | The weekdays as bits (`ShoppingDays`: Monday 1 to Sunday 64), 0 for none |
 
 The migration `AddWeekMeals` only adds the two tables, and `AddShoppingDays` only the two columns with a default of 0, so the release before each still runs ([migrations](../migrations.md)). The daily `WeekMealSweepService` (a `DailySweepService`, like the [photo sweep](photos-server.md#storage-and-the-sweep); first run 5 minutes after the start) deletes the meals whose last day is more than 12 months back. The tick and the Cooked button come from the cooked rows, which are their own table with their own sweep: see [Cooked meals](cooked-meals.md).

@@ -52,7 +52,7 @@ public sealed class SessionEndTests
         _ingredients = new KeptIngredients(_storage);
         _atHome = new KeptAtHome(_storage);
         _photos = new PendingPhotoStore(_storage, _photoFiles);
-        _account = new AccountStore(_storage, _list, _editor, _timers, _cooking, _search, _find, _food, _shopping, _copies, _memory,
+        _account = new AccountStore(_storage, _list, _editor, _timers, _cooking, _search, _find, _food, new GuestRulesStore(), _shopping, _copies, _memory,
             new EatingChoice(_storage, _food, _list, _search, _find), RecipeKit.Device(_storage), _ingredients, _atHome, _photos, _notifications, _messages);
     }
 

@@ -31,6 +31,11 @@ public static class WeekRules
             return "frozen";
         }
 
+        if (request.Guests is { IsValid: false })
+        {
+            return "guests";
+        }
+
         if (request.Days is < 1 or > DaysMax)
         {
             return "days";

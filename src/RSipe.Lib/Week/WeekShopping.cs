@@ -16,6 +16,7 @@ public static class WeekShopping
     /// cooked. A meal whose recipe is missing from <paramref name="recipes"/> or not available is left out.
     /// With <paramref name="shopping"/> days, a recipe keeps the last one on or before its cooking day, of the first time
     /// it is cooked; a day before <paramref name="today"/> is not kept.
+    /// For each recipe on the list, <paramref name="guests"/> gets the ids of its meals with guest rules, also when none.
     /// </summary>
     public static WeekShoppingResult AddTo(
         Func<int, decimal, DateOnly?, ShoppingSet> set,
@@ -24,7 +25,8 @@ public static class WeekShopping
         DateOnly from,
         DateOnly to,
         ShoppingDays shopping,
-        DateOnly today)
+        DateOnly today,
+        Action<int, int[]>? guests = null)
     {
         var added = 0;
         var changed = 0;
@@ -39,7 +41,13 @@ public static class WeekShopping
             var servings = Math.Min(recipeMeals.Sum(meal => meal.Servings), RecipeRules.YieldMax);
             // The meals are in cooking order, so the first one gives the earliest day.
             var day = ShopDay(shopping, recipeMeals.First().Day);
-            switch (set(recipeMeals.Key, servings, day >= today ? day : null))
+            var result = set(recipeMeals.Key, servings, day >= today ? day : null);
+            if (result != ShoppingSet.Full)
+            {
+                guests?.Invoke(recipeMeals.Key, [.. recipeMeals.Where(meal => meal.Guests is not null).Select(meal => meal.Id)]);
+            }
+
+            switch (result)
             {
                 case ShoppingSet.Added:
                     added++;

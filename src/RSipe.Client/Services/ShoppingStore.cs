@@ -1,3 +1,6 @@
+using System.Text.Json;
+using RSipe.Lib;
+using RSipe.Lib.Food;
 using RSipe.Lib.Shopping;
 
 namespace RSipe.Client.Services;
@@ -11,14 +14,21 @@ namespace RSipe.Client.Services;
 /// The list is plain text in <c>localStorage</c> (<c>rsipe.shopping</c>, <see cref="ShoppingText"/>), read the
 /// first time something asks for it, which is after the first render (docs/fast-start.md, rules 3 and 5).
 /// The rules (at most 20 recipes, what leaves with the last recipe) are in <see cref="ShoppingList"/>.
+/// The guests of a recipe (<see cref="ShoppingGuests"/>) are JSON in a key of their own (<c>rsipe.shopping-guests</c>), so
+/// an app that does not know them leaves them alone. A rule can be health data: they are never logged.
 /// <see cref="AccountStore.SignedOutAsync"/> calls <see cref="Clear"/>, as it does for the other data of a
 /// member, so the next person on the device sees no recipe names or choices of the last one.
 /// </remarks>
 public sealed class ShoppingStore(BrowserStorage storage)
 {
     private const string StorageKey = "rsipe.shopping";
+    private const string GuestsKey = "rsipe.shopping-guests";
 
     private ShoppingList? _list;
+    private Dictionary<int, ShoppingGuests>? _guests;
+
+    // The guests of the recipes removed since the app started, for the message's Undo.
+    private readonly Dictionary<int, ShoppingGuests> _removedGuests = [];
 
     /// <summary>Raised when the list changes, so the header's count follows.</summary>
     public event Action? Changed;
@@ -46,11 +56,34 @@ public sealed class ShoppingStore(BrowserStorage storage)
     /// <summary>Puts a recipe on the list as <paramref name="pick"/> says, replacing the pick it had (<see cref="ShoppingList.Set(ShoppingPick)"/>).</summary>
     public ShoppingSet Set(ShoppingPick pick) => Saved(Load().Set(pick));
 
+    /// <summary>The guests of a recipe on the list, or <see langword="null"/> for none.</summary>
+    public ShoppingGuests? GuestsOf(int recipeId) => LoadGuests().GetValueOrDefault(recipeId);
+
+    /// <summary>
+    /// The recipe page's Add: the list takes the guests that page shows, instead of the ones it had. With a
+    /// <paramref name="meal"/> the list keeps the meal, else the <paramref name="rules"/>; with neither, nothing.
+    /// </summary>
+    public void SetGuests(int recipeId, GuestRules? rules, int? meal) =>
+        KeepGuests(recipeId, meal is { } id ? new ShoppingGuests(null, [id]) : rules is null ? null : new ShoppingGuests(rules, []));
+
+    /// <summary>The week plan's Add: the meals with guests of the recipe are <paramref name="meals"/>. The recipe page's rules stay.</summary>
+    public void SetGuestMeals(int recipeId, int[] meals)
+    {
+        var rules = GuestsOf(recipeId)?.Rules;
+        KeepGuests(recipeId, rules is null && meals.Length == 0 ? null : new ShoppingGuests(rules, meals));
+    }
+
     /// <summary>Takes a recipe off the list, and returns what went (<see cref="ShoppingList.Remove"/>).</summary>
     public ShoppingRemoved? Remove(int recipeId)
     {
         var removed = Load().Remove(recipeId);
         Persist();
+        if (removed is not null && GuestsOf(recipeId) is { } guests)
+        {
+            _removedGuests[recipeId] = guests;
+            KeepGuests(recipeId, null);
+        }
+
         return removed;
     }
 
@@ -59,6 +92,11 @@ public sealed class ShoppingStore(BrowserStorage storage)
     {
         if (Saved(Load().Restore(removed)) == ShoppingSet.Added)
         {
+            if (_removedGuests.Remove(removed.Pick.RecipeId, out var guests))
+            {
+                KeepGuests(removed.Pick.RecipeId, guests);
+            }
+
             Restored?.Invoke();
         }
     }
@@ -68,6 +106,12 @@ public sealed class ShoppingStore(BrowserStorage storage)
     {
         if (Load().Rename(recipeId, newId))
         {
+            if (GuestsOf(recipeId) is { } guests)
+            {
+                KeepGuests(recipeId, null);
+                KeepGuests(newId, guests);
+            }
+
             Persist();
         }
     }
@@ -98,7 +142,45 @@ public sealed class ShoppingStore(BrowserStorage storage)
     public void Clear()
     {
         Load().Clear();
+        _removedGuests.Clear();
+        LoadGuests().Clear();
+        storage.Set(GuestsKey, "");
         Persist();
+    }
+
+    private void KeepGuests(int recipeId, ShoppingGuests? guests)
+    {
+        var all = LoadGuests();
+        if (guests is not null)
+        {
+            all[recipeId] = guests;
+        }
+        else if (!all.Remove(recipeId))
+        {
+            return;
+        }
+
+        storage.Set(GuestsKey, all.Count == 0 ? "" : JsonSerializer.Serialize(all, RSipeJsonContext.Default.DictionaryInt32ShoppingGuests));
+    }
+
+    private Dictionary<int, ShoppingGuests> LoadGuests()
+    {
+        if (_guests is null)
+        {
+            var stored = storage.Get(GuestsKey);
+            try
+            {
+                _guests = string.IsNullOrEmpty(stored) ? null : JsonSerializer.Deserialize(stored, RSipeJsonContext.Default.DictionaryInt32ShoppingGuests);
+            }
+            catch (JsonException)
+            {
+                // Text this app cannot read: the list goes on without guests.
+            }
+
+            _guests ??= [];
+        }
+
+        return _guests;
     }
 
     private ShoppingSet Saved(ShoppingSet result)

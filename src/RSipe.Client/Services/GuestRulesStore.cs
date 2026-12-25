@@ -1,0 +1,84 @@
+using RSipe.Lib.Food;
+
+namespace RSipe.Client.Services;
+
+/// <summary>
+/// The guest rules of the recipes the member opened with them, in memory only: from a card while the Diet, Without
+/// allergens or Leave out filter is on, or from a week plan meal. A recipe page or cooking mode uses them only when its
+/// address says so (<see cref="Marker"/>), so a recipe opened any other way takes nothing. The address says how the recipe
+/// was opened, never a rule. See docs/features/guest-rules.md.
+/// </summary>
+/// <remarks><see cref="AccountStore.SignedOutAsync"/> calls <see cref="Forget"/>.</remarks>
+public sealed class GuestRulesStore
+{
+    private sealed record Entry(string Marker, GuestRules Rules, GuestRules Stopped);
+
+    private readonly Dictionary<int, Entry> _recipes = [];
+
+    /// <summary>What an address says: <c>guests=1</c> (from the filters), <c>meal={id}</c> (from a meal) or <see langword="null"/>.</summary>
+    public static string? Marker(string? guests, int? meal) => meal is { } id ? MealMarker(id) : guests == "1" ? FiltersMarker : null;
+
+    /// <summary>The address part of a recipe opened while a guest filter is on.</summary>
+    public const string FiltersMarker = "guests=1";
+
+    /// <summary>The address part of a recipe opened from the meal.</summary>
+    public static string MealMarker(int meal) => $"meal={meal}";
+
+    /// <summary>Returns <paramref name="address"/>, or a query, with <paramref name="marker"/> in it. The address has no fragment.</summary>
+    public static string With(string address, string? marker) =>
+        marker is null ? address : address.Contains('?') ? $"{address}&{marker}" : $"{address}?{marker}";
+
+    /// <summary>A card was tapped while the filters give <paramref name="rules"/>: a rule stopped before counts again.</summary>
+    public void OpenFromFilters(int recipeId, GuestRules rules) => _recipes[recipeId] = new(FiltersMarker, rules, GuestRules.None);
+
+    /// <summary>
+    /// Reads the guest rules of the meal for its recipe. A rule stopped on the recipe page stays stopped. Returns false
+    /// when the meal could not be read, so nobody knows its rules; a meal that is gone or has none gives true.
+    /// </summary>
+    public async Task<bool> LoadMealAsync(WeekApi week, int recipeId, int meal)
+    {
+        var result = await week.MealAsync(meal);
+        var marker = MealMarker(meal);
+        var known = _recipes.GetValueOrDefault(recipeId) is { } entry && entry.Marker == marker ? entry : null;
+        if (result.Outcome == ApiOutcome.NotFound)
+        {
+            _recipes.Remove(recipeId);
+            return true;
+        }
+
+        if (result.Value is not { } read || read.RecipeId != recipeId)
+        {
+            // The rules read before stay in use.
+            return known is not null;
+        }
+
+        _recipes[recipeId] = new(marker, read.Guests ?? GuestRules.None, known?.Stopped ?? GuestRules.None);
+        return true;
+    }
+
+    /// <summary>The rules that count for the recipe opened as <paramref name="marker"/> says, or <see langword="null"/> for none.</summary>
+    public GuestRules? RulesOf(int recipeId, string? marker) =>
+        marker is not null && _recipes.GetValueOrDefault(recipeId) is { } entry && entry.Marker == marker
+        && entry.Rules.Except(entry.Stopped) is { IsEmpty: false } rules
+            ? rules
+            : null;
+
+    /// <summary>Returns <paramref name="food"/> with the guest rules of the recipe.</summary>
+    public CheckedFoodRules CheckedFor(int recipeId, string? marker, CheckedFoodRules food) =>
+        RulesOf(recipeId, marker) is { } guests ? food with { Guests = guests, GuestsOfMeal = marker != FiltersMarker } : food;
+
+    /// <summary>Stops the rules in <paramref name="rule"/> for this recipe only; the filter stays on and the meal keeps them.</summary>
+    public void Stop(int recipeId, GuestRules rule)
+    {
+        if (_recipes.GetValueOrDefault(recipeId) is { } entry)
+        {
+            _recipes[recipeId] = entry with { Stopped = entry.Stopped.With(rule) };
+        }
+    }
+
+    /// <summary>How the recipe was last opened with guest rules, for a link that brings the cook back to it.</summary>
+    public string? MarkerOf(int recipeId) => _recipes.GetValueOrDefault(recipeId)?.Marker;
+
+    /// <summary>Forgets everything: after a sign-out.</summary>
+    public void Forget() => _recipes.Clear();
+}

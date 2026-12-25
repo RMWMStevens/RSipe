@@ -14,7 +14,18 @@ public sealed record CheckedFoodRules(FoodRules Mine, GroupFoodRulePart? Group)
     /// <summary>No rules at all.</summary>
     public static CheckedFoodRules None { get; } = new(FoodRules.None, null);
 
-    /// <summary>The rules every check reads: the own rules and the group part as one set.</summary>
+    /// <summary>
+    /// The rules of guests without an account, from the list's filters or a week plan meal; <see langword="null"/> for none.
+    /// The client puts them here for one recipe: the API never sends them.
+    /// </summary>
     [JsonIgnore]
-    public FoodRules Merged => FoodRuleMerge.Merge(Mine, Group);
+    public GuestRules? Guests { get; init; }
+
+    /// <summary>True when <see cref="Guests"/> come from a week plan meal, not from the filters: the reason names them so.</summary>
+    [JsonIgnore]
+    public bool GuestsOfMeal { get; init; }
+
+    /// <summary>The rules every check reads: the own rules, the group part and the guests' rules as one set.</summary>
+    [JsonIgnore]
+    public FoodRules Merged => Guests is { } guests ? guests.Stricter(FoodRuleMerge.Merge(Mine, Group)) : FoodRuleMerge.Merge(Mine, Group);
 }

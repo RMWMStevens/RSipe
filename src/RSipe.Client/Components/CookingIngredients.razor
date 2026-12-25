@@ -18,7 +18,7 @@
 {
     <FoodRulesNotice />
 }
-<FoodRuleBlock Report="Report" Swapped="Applied.SwapsMade" SwapsAvailable="SwapsAvailable" OnShowWithoutSwaps="OnShowWithoutSwaps" OnShowSwaps="OnShowSwaps" />
+<FoodRuleBlock Report="Report" Swapped="Applied.SwapsMade" SwapsAvailable="SwapsAvailable" OnShowWithoutSwaps="OnShowWithoutSwaps" OnShowSwaps="OnShowSwaps" Guests="Guests" GuestsOfMeal="GuestsOfMeal" OnStopGuest="OnStopGuest" />
 
 @foreach (var group in IngredientGroup.Of(Applied.PlainLines))
 {
@@ -72,6 +72,16 @@
 
     [Parameter]
     public EventCallback OnShowSwaps { get; set; }
+
+    /// <summary>The guest rules, for the food rules block.</summary>
+    [Parameter]
+    public RSipe.Lib.Food.GuestRules? Guests { get; set; }
+
+    [Parameter]
+    public bool GuestsOfMeal { get; set; }
+
+    [Parameter]
+    public EventCallback<RSipe.Lib.Food.GuestRules> OnStopGuest { get; set; }
 
     /// <summary>The <c>lang</c> of the recipe's own text (section names, notes), when it is in a language other than the app's.</summary>
     [Parameter]

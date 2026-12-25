@@ -58,7 +58,7 @@ internal static class RecipeKit
         var search = new RecipeSearchState();
         var find = new FindSearchState();
         return new AccountStore(storage, list, new RecipeEditor(), new StepTimerService(storage, NullLogger<StepTimerService>.Instance),
-            new CookingStore(storage), search, find, food, new ShoppingStore(storage), copies, memory,
+            new CookingStore(storage), search, find, food, new GuestRulesStore(), new ShoppingStore(storage), copies, memory,
             new EatingChoice(storage, food, list, search, find), Device(storage), kept ?? new KeptIngredients(storage),
             new KeptAtHome(storage),
             photos ?? new PendingPhotoStore(storage, new FakePhotoFiles()), new FakeNotifications(), new ShortMessages());

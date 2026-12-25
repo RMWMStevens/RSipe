@@ -3,6 +3,7 @@ using Microsoft.Extensions.Localization;
 using RSipe.Client.Resources;
 using RSipe.Lib.Food;
 using RSipe.Lib.Ingredients;
+using RSipe.Lib.Recipes;
 
 namespace RSipe.Client.Components;
 
@@ -47,8 +48,24 @@ public static class FoodText
         OtherReasonKind.Allergen => text["ReasonAllergenOf", AllergenNames(text, reason.Allergen), string.Join(", ", reason.Who)],
         OtherReasonKind.Rule => string.Join(", ", reason.Who.Select(who => text["ReasonRuleOf", who].Value)),
         OtherReasonKind.Diet => string.Join(", ", reason.Who.Select(who => text["ReasonDietOf", who].Value)),
+        OtherReasonKind.Filters => text["ReasonFilters"],
+        OtherReasonKind.MealGuests => text["ReasonMealGuests"],
         _ => text["ReasonGroup", string.Join(", ", reason.Who)],
     };
+
+    /// <summary>The guest rules of a meal as the week page says them: "vegan, no nuts, no mushrooms".</summary>
+    public static string Guests(IStringLocalizer<FoodStrings> text, GuestRules rules)
+    {
+        var parts = new List<string>();
+        if (rules.Diet is { } diet)
+        {
+            parts.Add(text[$"LabelDiet{diet}"].Value.ToLower(CultureInfo.CurrentUICulture));
+        }
+        parts.AddRange(FoodRulesRules.SingleAllergens.Where(allergen => rules.Allergens.HasFlag(allergen))
+            .Select(allergen => text["GuestsNo", AllergenNames(text, allergen)].Value));
+        parts.AddRange(rules.Without.Select(ingredient => text["GuestsNo", RecipeText.IngredientName(ingredient, null, Unit.None).ToLower(CultureInfo.CurrentUICulture)].Value));
+        return string.Join(", ", parts);
+    }
 
     /// <summary>The label before a line that does not fit: "avoid", "check" or "don't like".</summary>
     public static string Label(IStringLocalizer<FoodStrings> text, FoodRuleStatus status) => status switch

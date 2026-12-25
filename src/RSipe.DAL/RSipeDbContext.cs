@@ -75,6 +75,8 @@ public sealed class RSipeDbContext(DbContextOptions<RSipeDbContext> options) : D
 
     public DbSet<PlannedMealFrozen> PlannedMealFrozen => Set<PlannedMealFrozen>();
 
+    public DbSet<PlannedMealGuestIngredient> PlannedMealGuestIngredients => Set<PlannedMealGuestIngredient>();
+
     public DbSet<AtHomeRow> AtHomeItems => Set<AtHomeRow>();
 
     public DbSet<DayEntryRow> DayEntries => Set<DayEntryRow>();
@@ -413,6 +415,13 @@ public sealed class RSipeDbContext(DbContextOptions<RSipeDbContext> options) : D
             meal.HasOne<User>().WithMany().HasForeignKey(m => m.OwnerId).OnDelete(DeleteBehavior.Cascade);
             meal.HasOne<Recipe>().WithMany().HasForeignKey(m => m.RecipeId).OnDelete(DeleteBehavior.Cascade);
             meal.HasMany(m => m.Frozen).WithOne().HasForeignKey(f => f.MealId).OnDelete(DeleteBehavior.Cascade);
+            meal.HasMany(m => m.GuestIngredients).WithOne().HasForeignKey(g => g.MealId).OnDelete(DeleteBehavior.Cascade);
+        });
+
+        modelBuilder.Entity<PlannedMealGuestIngredient>(guest =>
+        {
+            guest.HasIndex(g => new { g.MealId, g.IngredientId }).IsUnique();
+            guest.HasOne<Ingredient>().WithMany().HasForeignKey(g => g.IngredientId).OnDelete(DeleteBehavior.Restrict);
         });
 
         modelBuilder.Entity<PlannedMealFrozen>(frozen =>

@@ -3,6 +3,9 @@ using RSipe.App.Groups;
 using RSipe.App.Recipes;
 using RSipe.DAL;
 using RSipe.DAL.Entities;
+using RSipe.Lib.Food;
+using RSipe.Lib.Ingredients;
+using RSipe.Lib.Recipes;
 using RSipe.Lib.Week;
 
 namespace RSipe.App.Week;
@@ -31,9 +34,39 @@ public sealed class WeekOrchestrator(RSipeDbContext database, TimeProvider clock
         var earliest = from.AddDays(1 - WeekRules.DaysMax);
         var plan = PlanOf(me, groupId).AsNoTracking()
             .Where(meal => meal.Day >= earliest && meal.Day <= to);
-        var meals = await plan.Include(meal => meal.Frozen).OrderBy(meal => meal.Day).ThenBy(meal => meal.Id).ToArrayAsync(cancellationToken);
+        var meals = await plan.Include(meal => meal.Frozen).Include(meal => meal.GuestIngredients).AsSplitQuery()
+            .OrderBy(meal => meal.Day).ThenBy(meal => meal.Id).ToArrayAsync(cancellationToken);
         WeekMeal[] listed = [.. meals.Select(ToMeal).Where(meal => meal.LastDay >= from)];
-        return await WithCookedAsync(me, groupId, listed, cancellationToken);
+        return await WithCookedAsync(me, groupId, await WithGuestNamesAsync(me, listed, cancellationToken), cancellationToken);
+    }
+
+    /// <summary>One meal of a plan the caller may see, or <see langword="null"/>: the recipe opened from a meal reads its guest rules here.</summary>
+    public async Task<WeekMeal?> GetAsync(int id, int me, CancellationToken cancellationToken) =>
+        await FindAsync(id, me, cancellationToken) is { } meal ? await NamedAsync(me, meal, cancellationToken) : null;
+
+    private async Task<WeekMeal> NamedAsync(int me, PlannedMeal meal, CancellationToken cancellationToken) =>
+        (await WithGuestNamesAsync(me, [ToMeal(meal)], cancellationToken))[0];
+
+    // Names the ingredients the guests leave out. One the caller may not see is left out: no recipe they can open has it.
+    private async Task<WeekMeal[]> WithGuestNamesAsync(int me, WeekMeal[] meals, CancellationToken cancellationToken)
+    {
+        int[] ids = [.. meals.SelectMany(meal => meal.Guests?.Without ?? []).Select(ingredient => ingredient.Id).Distinct()];
+        if (ids.Length == 0)
+            return meals;
+
+        var names = (await RecipeOrchestrator.VisibleIngredients(database, me).AsNoTracking().Where(ingredient => ids.Contains(ingredient.Id)).ToListAsync(cancellationToken))
+            .ToDictionary(ingredient => ingredient.Id, RecipeMapping.NameOf);
+        return [.. meals.Select(meal => meal.Guests is { } guests
+            ? meal with { Guests = guests with { Without = [.. guests.Without.Where(ingredient => names.ContainsKey(ingredient.Id)).Select(ingredient => names[ingredient.Id])] } }
+            : meal)];
+    }
+
+    // True when every ingredient of the guest rules is one the caller may see in the catalogue, or one the meal has already.
+    private async Task<bool> KnowsGuestsAsync(int me, GuestRules? guests, IEnumerable<PlannedMealGuestIngredient> stored, CancellationToken cancellationToken)
+    {
+        int[] ids = [.. (guests?.Without ?? []).Select(ingredient => ingredient.Id).Except(stored.Select(row => row.IngredientId))];
+        return ids.Length == 0
+            || await RecipeOrchestrator.VisibleIngredients(database, me).CountAsync(ingredient => ids.Contains(ingredient.Id), cancellationToken) == ids.Length;
     }
 
     // The tick: a meal shows "Cooked" when someone of the plan has its recipe marked as cooked on its cooking day,
@@ -131,12 +164,18 @@ public sealed class WeekOrchestrator(RSipeDbContext database, TimeProvider clock
             return WeekResult.Invalid("recipe");
         }
 
+        if (!await KnowsGuestsAsync(me, request.Guests, [], cancellationToken))
+        {
+            return WeekResult.Invalid("guests");
+        }
+
         // The same recipe on the same start day of the same plan is added once: a second add answers with the meal that is there.
-        var planned = await PlanOf(me, request.GroupId).AsNoTracking().Include(meal => meal.Frozen).OrderBy(meal => meal.Id)
+        var planned = await PlanOf(me, request.GroupId).AsNoTracking().Include(meal => meal.Frozen).Include(meal => meal.GuestIngredients).AsSplitQuery()
+            .OrderBy(meal => meal.Id)
             .FirstOrDefaultAsync(meal => meal.RecipeId == request.RecipeId && meal.Day == request.Day, cancellationToken);
         if (planned is not null)
         {
-            return new WeekResult(WeekOutcome.Planned, ToMeal(planned));
+            return new WeekResult(WeekOutcome.Planned, await NamedAsync(me, planned, cancellationToken));
         }
 
         // Every meal of the plan counts, whatever its day, so an edit of a day can never make room.
@@ -157,7 +196,7 @@ public sealed class WeekOrchestrator(RSipeDbContext database, TimeProvider clock
         database.PlannedMeals.Add(meal);
         await database.SaveChangesAsync(cancellationToken);
         logger.LogInformation("Week meal {MealId} created by user {UserId}", meal.Id, me);
-        return new WeekResult(WeekOutcome.Created, ToMeal(meal));
+        return new WeekResult(WeekOutcome.Created, await NamedAsync(me, meal, cancellationToken));
     }
 
     /// <summary>
@@ -177,10 +216,15 @@ public sealed class WeekOrchestrator(RSipeDbContext database, TimeProvider clock
             return WeekResult.Invalid(problem);
         }
 
+        if (!await KnowsGuestsAsync(me, request.Guests, meal.GuestIngredients, cancellationToken))
+        {
+            return WeekResult.Invalid("guests");
+        }
+
         Apply(meal, request, await LinesOfAsync(meal.RecipeId, cancellationToken));
         await database.SaveChangesAsync(cancellationToken);
         logger.LogInformation("Week meal {MealId} edited by user {UserId}", id, me);
-        return new WeekResult(WeekOutcome.Ok, ToMeal(meal));
+        return new WeekResult(WeekOutcome.Ok, await NamedAsync(me, meal, cancellationToken));
     }
 
     public async Task<WeekOutcome> DeleteAsync(int id, int me, CancellationToken cancellationToken)
@@ -213,7 +257,8 @@ public sealed class WeekOrchestrator(RSipeDbContext database, TimeProvider clock
         database.PlannedMeals.Where(meal => groupId == null ? meal.OwnerId == me : meal.GroupId == groupId);
 
     private Task<PlannedMeal?> FindAsync(int id, int me, CancellationToken cancellationToken) =>
-        MealsOf(database, me).Include(meal => meal.Frozen).FirstOrDefaultAsync(meal => meal.Id == id, cancellationToken);
+        MealsOf(database, me).Include(meal => meal.Frozen).Include(meal => meal.GuestIngredients).AsSplitQuery()
+            .FirstOrDefaultAsync(meal => meal.Id == id, cancellationToken);
 
     // The catalogue ids of the lines of a published recipe, or null when there is no such recipe.
     private async Task<int[]?> PublishedLinesAsync(int recipeId, CancellationToken cancellationToken)
@@ -240,8 +285,28 @@ public sealed class WeekOrchestrator(RSipeDbContext database, TimeProvider clock
         {
             meal.Frozen.Add(new PlannedMealFrozen { IngredientId = ingredientId });
         }
+
+        if (request.Guests is not { } guests)
+        {
+            return;
+        }
+
+        meal.GuestDiet = guests.Diet;
+        meal.GuestAllergens = guests.Allergens == Allergens.None ? null : guests.Allergens;
+        var without = guests.Without.Select(ingredient => ingredient.Id).ToHashSet();
+        meal.GuestIngredients.RemoveAll(row => !without.Contains(row.IngredientId));
+        foreach (var ingredientId in without.Except(meal.GuestIngredients.Select(row => row.IngredientId)).ToList())
+        {
+            meal.GuestIngredients.Add(new PlannedMealGuestIngredient { IngredientId = ingredientId });
+        }
     }
 
-    internal static WeekMeal ToMeal(PlannedMeal meal) =>
-        new(meal.Id, meal.GroupId, meal.RecipeId, meal.Day, meal.Days, meal.People, meal.Servings, [.. meal.Frozen.Select(row => row.IngredientId).Order()]);
+    // The meal with its guest rules, whose ingredients are ids here: WithGuestNamesAsync names them.
+    internal static WeekMeal ToMeal(PlannedMeal meal)
+    {
+        var guests = new GuestRules(meal.GuestDiet, meal.GuestAllergens ?? Allergens.None,
+            [.. meal.GuestIngredients.Select(row => row.IngredientId).Order().Select(id => new IngredientName(id, null, null, null, null))]);
+        return new WeekMeal(meal.Id, meal.GroupId, meal.RecipeId, meal.Day, meal.Days, meal.People, meal.Servings,
+            [.. meal.Frozen.Select(row => row.IngredientId).Order()], Guests: guests.IsEmpty ? null : guests);
+    }
 }

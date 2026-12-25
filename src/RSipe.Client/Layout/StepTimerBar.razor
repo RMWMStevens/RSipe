@@ -3,6 +3,7 @@
 @implements IDisposable
 @inject StepTimerService Timers
 @inject CookingStore Cooking
+@inject GuestRulesStore GuestStore
 @inject IStringLocalizer<Strings> Text
 @inject IServiceProvider Services
 
@@ -86,9 +87,9 @@
         }
     }
 
-    // The recipe page at the variation the timer belongs to, at its step.
-    private static string RecipeAddress(TimerKey key) =>
-        $"recipes/{key.RecipeId}{RecipeText.VariationQuery(key.Variation)}#step-{key.Step}";
+    // The recipe page at the variation the timer belongs to, at its step, with the guest rules it was last opened with.
+    private string RecipeAddress(TimerKey key) =>
+        $"recipes/{key.RecipeId}{GuestRulesStore.With(RecipeText.VariationQuery(key.Variation), GuestStore.MarkerOf(key.RecipeId))}#step-{key.Step}";
 
     // A row's tap depends on which recipe and variation cooking mode is open for.
     private void OnCookingChanged() => _ = InvokeAsync(StateHasChanged);

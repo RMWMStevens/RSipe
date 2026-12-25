@@ -32,7 +32,7 @@ namespace RSipe.Client.Services;
 /// </remarks>
 public sealed class AccountStore(
     BrowserStorage storage, RecipeListStore recipeList, RecipeEditor editor, StepTimerService timers,
-    CookingStore cooking, RecipeSearchState search, FindSearchState find, FoodRulesStore foodRules, ShoppingStore shopping,
+    CookingStore cooking, RecipeSearchState search, FindSearchState find, FoodRulesStore foodRules, GuestRulesStore guestRules, ShoppingStore shopping,
     RecipeCopyStore copies, RecipeMemory memory, EatingChoice eating, DeviceRecipeStore device, KeptIngredients ingredients, KeptAtHome atHome, PendingPhotoStore photos,
     BrowserNotifications notifications, ShortMessages messages)
 {
@@ -208,6 +208,7 @@ public sealed class AccountStore(
         search.Forget();
         find.Forget();
         foodRules.Forget();
+        guestRules.Forget();
         eating.Forget();
         cooking.Clear();
         // Before the list: a press on Undo after this would put a recipe back on the cleared list.

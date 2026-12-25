@@ -121,7 +121,7 @@ else
        under the search field, above the results. *@
     @if (!Searching && newOnes.Count > 0)
     {
-        <RecipeCardList Recipes="newOnes" Unsent="unsentIds" Started="Started" FirstRender="FirstRenderCards" />
+        <RecipeCardList Recipes="newOnes" Unsent="unsentIds" Started="Started" FirstRender="FirstRenderCards" Guests="Search.Guests" />
     }
 
     @if (Store.SignedOut)
@@ -199,7 +199,7 @@ else
                     <p>@Food["SuggestedNone"]</p>
                 }
                 @* The pinned cards count toward the cards of the first render. *@
-                <RecipeCardList Recipes="rest" Unsent="unsentIds" Started="Started" FirstRender="FirstRenderCards - Math.Min(pinned.Count, FirstRenderCards)" />
+                <RecipeCardList Recipes="rest" Unsent="unsentIds" Started="Started" FirstRender="FirstRenderCards - Math.Min(pinned.Count, FirstRenderCards)" Guests="Search.Guests" />
             }
             else if (ofOwner.Count == 0)
             {
@@ -215,11 +215,11 @@ else
             }
             @if (newOnes.Count > 0)
             {
-                <RecipeCardList Recipes="newOnes" Unsent="unsentIds" Started="Started" FirstRender="FirstRenderCards" />
+                <RecipeCardList Recipes="newOnes" Unsent="unsentIds" Started="Started" FirstRender="FirstRenderCards" Guests="Search.Guests" />
             }
             @if (found.Count > 0)
             {
-                <RecipeCardList Recipes="matches" Unsent="unsentIds" Started="Started" FirstRender="FirstRenderCards" />
+                <RecipeCardList Recipes="matches" Unsent="unsentIds" Started="Started" FirstRender="FirstRenderCards" Guests="Search.Guests" />
             }
         }
     }

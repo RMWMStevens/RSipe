@@ -6,6 +6,7 @@
 @inject IStringLocalizer<Strings> Text
 @inject IStringLocalizer<WeekStrings> Words
 @inject IStringLocalizer<CookedStrings> CookedWords
+@inject IStringLocalizer<FoodStrings> Food
 
 @* One meal in a day card of the week page, with the recipe's small photo or a pot. On its cooking day it has a pencil button,
    which opens the meal form in a sheet, the freeze note for a long meal, and the freshness warning for an ingredient that
@@ -27,7 +28,7 @@
     <div class="day-text">
         @if (Recipe is not null)
         {
-            <a class="week-recipe" href="recipes/@meal.RecipeId" lang="@NameLang">@Recipe.Name</a>
+            <a class="week-recipe" href="@GuestRulesStore.With($"recipes/{meal.RecipeId}", meal.Guests is null ? null : GuestRulesStore.MealMarker(meal.Id))" lang="@NameLang">@Recipe.Name</a>
         }
         else
         {
@@ -44,6 +45,13 @@
         @if (cooked)
         {
             <span class="note">@WeekText.Amount(Words, Text, meal, Recipe)@(meal.Days > 1 ? " · " + WeekText.Days(Words, meal.Days) : "")</span>
+            @if (meal.Guests is { } guests)
+            {
+                <span class="note guest-line">
+                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="8" r="4" /><path d="M5 20a7 7 0 0114 0" /></svg>
+                    @Food["GuestsLine", FoodText.Guests(Food, guests)]
+                </span>
+            }
             @if (meal.Days > WeekFreeze.FridgeDays)
             {
                 <p class="week-freeze">@WeekText.FreezeNote(Words, meal, Recipe)</p>

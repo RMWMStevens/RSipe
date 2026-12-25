@@ -501,4 +501,37 @@
   <data name="NutritionInfoLabel" xml:space="preserve">
     <value>Over deze waarden</value>
   </data>
+  <data name="GuestsAlso" xml:space="preserve">
+    <value>Ook gecontroleerd, uit je filters:</value>
+  </data>
+  <data name="GuestsAlsoMeal" xml:space="preserve">
+    <value>Ook gecontroleerd, voor de gasten van de maaltijd:</value>
+  </data>
+  <data name="ReasonFilters" xml:space="preserve">
+    <value>je filters</value>
+  </data>
+  <data name="ReasonMealGuests" xml:space="preserve">
+    <value>gasten</value>
+  </data>
+  <data name="GuestsLegend" xml:space="preserve">
+    <value>Gasten</value>
+  </data>
+  <data name="GuestsFormNoteFilters" xml:space="preserve">
+    <value>Uit je filters. De maaltijd waarschuwt en vervangt dan ook voor hen. Iedereen die deze weekplanning ziet, kan het lezen.</value>
+  </data>
+  <data name="GuestsFormNote" xml:space="preserve">
+    <value>De maaltijd waarschuwt en vervangt ook voor hen. Iedereen die deze weekplanning ziet, kan het lezen.</value>
+  </data>
+  <data name="GuestsLine" xml:space="preserve">
+    <value>Gasten: {0}</value>
+  </data>
+  <data name="GuestsNo" xml:space="preserve">
+    <value>geen {0}</value>
+  </data>
+  <data name="GuestsFailed" xml:space="preserve">
+    <value>De regels van de gasten konden niet worden geladen, dus ze worden niet gecontroleerd.</value>
+  </data>
+  <data name="GuestsFailedShopping" xml:space="preserve">
+    <value>De regels van sommige gasten konden niet worden geladen, dus de lijst vervangt niets voor hen.</value>
+  </data>
 </root>

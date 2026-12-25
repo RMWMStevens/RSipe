@@ -16,6 +16,8 @@
 @inject RecipeCopies Copies
 @inject ShoppingStore Shopping
 @inject AtHomeApi AtHome
+@inject WeekApi Week
+@inject IStringLocalizer<FoodStrings> Food
 @inject TranslationChoice Translations
 @inject StartTimeStore StartTimes
 @inject DeviceRecipeStore Device
@@ -55,6 +57,13 @@
         <p class="notice notice-warning">
             @Home["NothingLeftOut"]
             <button type="button" class="button button-outline retry" data-focus-next="h1, .retry" @onclick="RetryAtHomeAsync">@Text["TryAgain"]</button>
+        </p>
+    }
+    @if (_guestsFailed && _result is not null && Shopping.Picks.Count > 0)
+    {
+        <p class="notice notice-warning">
+            @Food["GuestsFailedShopping"]
+            <button type="button" class="button button-outline retry" data-focus-next="h1, .retry" @onclick="RetryGuestsAsync">@Text["TryAgain"]</button>
         </p>
     }
     @if (_gone > 0)
@@ -408,7 +417,9 @@ else
 
     // The rules in memory count whether or not they are marked old (Invalidate): they stay in use until a reload replaces them.
     // A "Try again" on the rules while the swaps still load waits for the swaps too.
-    private bool Ready => _rulesSettled && _atHomeSettled && (!FoodStore.Checked.Merged.HasAvoidRules || Swaps.Loaded || Swaps.LoadFailed);
+    private bool Ready => _rulesSettled && _atHomeSettled && _guestsSettled && (!NeedsSwaps || Swaps.Loaded || Swaps.LoadFailed);
+
+    private bool NeedsSwaps => FoodStore.Checked.Merged.HasAvoidRules || HasGuests;
 
     // Loads the rules and the swaps, side by side, and sums when both are in or failed. A newer run takes over from an older one.
     private async Task SettleRulesAsync()
@@ -420,7 +431,7 @@ else
         {
             var swaps = Swaps.EnsureLoadedAsync(SwapCalls);
             await FoodStore.EnsureLoadedAsync(Accounts);
-            if (FoodStore.Checked.Merged.HasAvoidRules)
+            if (NeedsSwaps)
             {
                 await swaps;
             }
@@ -541,6 +552,7 @@ else
             // Next to the recipes: the lines are summed once the rules, the swaps and the At home list are in or failed.
             _ = SettleRulesAsync();
             _ = SettleAtHomeAsync();
+            _ = SettleGuestsAsync();
         }
 
         var results = await Task.WhenAll(picks.Select(pick => Copies.GetAsync(pick.RecipeId)));
@@ -619,7 +631,7 @@ else
         var rules = FoodStore.Checked.Merged;
         var swaps = Swaps.Loaded ? Swaps.Swaps : null;
         _shown = Shopping.Picks.ToDictionary(
-            pick => pick.RecipeId, pick => ShoppingVariation.Apply(pick, _sources[pick.RecipeId], _recipes![pick.RecipeId], rules, swaps, RecipeText.Language));
+            pick => pick.RecipeId, pick => ShoppingVariation.Apply(pick, _sources[pick.RecipeId], _recipes![pick.RecipeId], RulesFor(pick.RecipeId, rules), swaps, RecipeText.Language));
         _variationGone = [.. Shopping.Picks.Where(pick => _shown[pick.RecipeId].VariationGone).Select(pick => (_recipes![pick.RecipeId].Name, NameLang(pick.RecipeId)))];
         _result = ShoppingSum.Of(Shopping.Picks.Select(pick => _shown[pick.RecipeId]), Shopping.MovedStaples, RecipeText.Language, _atHome?.Items);
         AskOffers();

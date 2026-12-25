@@ -501,4 +501,37 @@
   <data name="NutritionInfoLabel" xml:space="preserve">
     <value>About these values</value>
   </data>
+  <data name="GuestsAlso" xml:space="preserve">
+    <value>Also checked, from your filters:</value>
+  </data>
+  <data name="GuestsAlsoMeal" xml:space="preserve">
+    <value>Also checked, for the meal's guests:</value>
+  </data>
+  <data name="ReasonFilters" xml:space="preserve">
+    <value>your filters</value>
+  </data>
+  <data name="ReasonMealGuests" xml:space="preserve">
+    <value>guests</value>
+  </data>
+  <data name="GuestsLegend" xml:space="preserve">
+    <value>Guests</value>
+  </data>
+  <data name="GuestsFormNoteFilters" xml:space="preserve">
+    <value>From your filters. The meal then warns and swaps for them too. Everyone who sees this week plan can read it.</value>
+  </data>
+  <data name="GuestsFormNote" xml:space="preserve">
+    <value>The meal warns and swaps for them too. Everyone who sees this week plan can read it.</value>
+  </data>
+  <data name="GuestsLine" xml:space="preserve">
+    <value>Guests: {0}</value>
+  </data>
+  <data name="GuestsNo" xml:space="preserve">
+    <value>no {0}</value>
+  </data>
+  <data name="GuestsFailed" xml:space="preserve">
+    <value>The guests' rules could not be loaded, so they are not checked.</value>
+  </data>
+  <data name="GuestsFailedShopping" xml:space="preserve">
+    <value>The rules of some guests could not be loaded, so the list does not swap for them.</value>
+  </data>
 </root>

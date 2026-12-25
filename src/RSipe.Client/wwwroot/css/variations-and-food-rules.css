@@ -322,6 +322,16 @@
     color: inherit;
 }
 
+/* The guest rules inside the block (Components/GuestChips.razor). */
+.food-block .guest-also {
+    margin: 0;
+    padding: 0.25rem 1rem 0;
+}
+
+.food-block .guest-chips {
+    margin: 0.5rem 1rem;
+}
+
 /* The block's own pair of colours, with no soft fill: an outline button's own colours are not checked on the warning background. */
 .food-block .button-outline {
     color: inherit;

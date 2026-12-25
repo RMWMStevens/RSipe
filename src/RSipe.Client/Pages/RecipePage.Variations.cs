@@ -41,7 +41,7 @@ public partial class RecipePage
         _shownForRules = false;
         if (number is null && !FoodStore.PickedOriginal(recipe.Id) && FoodStore.Loaded)
         {
-            var fitting = FitVariation.Pick(FoodStore.Checked.Merged, recipe);
+            var fitting = FitVariation.Pick(CheckedRules.Merged, recipe);
             if (fitting != RecipeVariations.Original)
             {
                 number = fitting;
@@ -53,9 +53,9 @@ public partial class RecipePage
         // The member's rules swap the lines they avoid, on top of the variation, unless the member turned the swaps off.
         _applied = _printAsWritten
             ? RecipeVariations.Apply(recipe, _variation, RecipeText.Language)
-            : SwapView.Apply(recipe, _variation, FoodStore, Swaps, RecipeText.Language);
-        _swapsAvailable = SwapView.IsOff(recipe.Id, FoodStore) && SwapView.WouldSwap(recipe, _variation, FoodStore, Swaps, RecipeText.Language);
-        _report = FoodRuleReport.Of(FoodStore.Checked, _applied.Lines, recipe.Spice, _applied.Code);
+            : SwapView.Apply(recipe, _variation, FoodStore, CheckedRules, Swaps, RecipeText.Language);
+        _swapsAvailable = SwapView.IsOff(recipe.Id, FoodStore) && SwapView.WouldSwap(recipe, _variation, FoodStore, CheckedRules, Swaps, RecipeText.Language);
+        _report = FoodRuleReport.Of(CheckedRules, _applied.Lines, recipe.Spice, _applied.Code);
         _steps = CookingSteps.Of(recipe.StepLayout, _applied.Steps);
         _tips = SwapTips.Of(_applied, [.. _steps.Steps.Select(step => step.Text)]);
         _prepAhead = PrepAhead.Of(_steps);

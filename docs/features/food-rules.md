@@ -40,7 +40,8 @@ block-beta
 - **Not on paper, not on the share page:** the block, the words, a cooking step's "Leave out" line and the "Shown as" line are left out of print, and the strike-throughs are cancelled. The share page at `/r/{code}` has no member, so it shows none of this.
 - **Swaps:** after the fitting variation is picked, each line that is still avoided is swapped for the first fitting [swap](swaps.md) of the catalogue and marked with a star. "Show without swaps" turns them off. The block lists the swaps. The Print row and the share page show the recipe as written; Ctrl+P keeps the swaps.
 - **Not the diet and allergen icons:** the row of [diet and allergen icons](diet-and-allergen-icons.md) never reads the rules. A chip for an allergen the member avoids looks like any other, on the recipe page and in cooking mode.
-- **Not on the shopping list:** the [shopping list](shopping-list.md) shows no food rule marks. "Add to shopping list" keeps the variation shown, also one the page opened on its own for the rules, and whether the swaps were on; the page sums the lines with the member's swaps on top, and keeps no rule on the device ([Variations and swaps](shopping-list-amounts.md#variations-and-swaps)).
+- **Not on the shopping list:** the [shopping list](shopping-list.md) shows no food rule marks. "Add to shopping list" keeps the variation shown, also one the page opened on its own for the rules, and whether the swaps were on; the page sums the lines with the member's swaps on top, and keeps none of the member's rules on the device ([Variations and swaps](shopping-list-amounts.md#variations-and-swaps)).
+- **Guests:** the list's filters are checked next to these rules on a recipe opened from a card, and can stay with a week plan meal ([Guest rules](guest-rules.md)).
 
 ## What each line gets
 
@@ -72,7 +73,7 @@ flowchart LR
 
 ## On the device, API, privacy and data
 
-The device keeps the rules in memory only, never in `localStorage`, because they can hold health data. The calls, what is logged and the tables are in [Food rules: device, API, privacy and data](food-rules-details.md).
+The device keeps the rules in memory only, never in `localStorage`, because they can hold health data. The one exception is the guest filters of a recipe on the shopping list ([Guest rules](guest-rules.md#privacy)). The calls, what is logged and the tables are in [Food rules: device, API, privacy and data](food-rules-details.md).
 
 ## Words and access
 
