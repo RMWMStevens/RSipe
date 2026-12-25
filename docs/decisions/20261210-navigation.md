@@ -185,6 +185,8 @@ Source: the features "Navigation: back button everywhere", "Editor top row: Impo
 
 **Why:** the black page also shows right after the app opens, so stacking alone does not explain it. **Undo:** easy, code only (`BackLink`, `NavigationHistory`).
 
+**Replaced by** [record 1 of Back and quitting](20261225-back-and-quitting.md#1-what-do-the-tabs-do-to-back) (2026-12-25), in part: a tab goes back to the start screen before its page.
+
 ## 15. Where do "Add to shopping list" and "Add to week plan" go on the recipe page?
 
 **Decision:** into a "+" button in the top row, left of Edit and More, that opens a popup with both (Roel, 2026-12-17, from a note line; alternatives from Roel, 2026-12-18).
@@ -281,3 +283,5 @@ Source: the features "Navigation: back button everywhere", "Editor top row: Impo
 - Design it first, to also avoid the double start screen.
 
 **Why:** an empty form after the photos were sent is a dead end. **Undo:** easy: one call on the Import page.
+
+**Replaced by** [record 1 of Back and quitting](20261225-back-and-quitting.md#1-what-do-the-tabs-do-to-back) (2026-12-25), in part: the start screen is in the history once.

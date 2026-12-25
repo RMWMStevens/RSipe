@@ -179,11 +179,11 @@ else
     [SupplyParameterFromQuery(Name = "variation")]
     public string? VariationInAddress { get; set; }
 
-    // "find", "offers", "at-home" or "statistics" from a recipe opened from that page (?from=find): Close goes back to a recipe page with it.
+    // The page the recipe was opened from (?from=find, RecipeText.KnownFrom): Close goes back to a recipe page with it.
     [SupplyParameterFromQuery(Name = "from")]
     public string? FromAddress { get; set; }
 
-    private string? From => FromAddress is "find" or "offers" or "at-home" or "statistics" ? FromAddress : null;
+    private string? From => RecipeText.KnownFrom(FromAddress);
 
     // "1" in the address of a recipe opened from a card while a guest filter was on.
     [SupplyParameterFromQuery(Name = "guests")]

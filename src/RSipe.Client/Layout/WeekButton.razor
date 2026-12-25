@@ -11,7 +11,7 @@
 @if (Account.IsSignedIn)
 {
     <a class="@(Tab ? "tab" : "account-button")" href="week" aria-label="@(Tab ? null : Text["WeekTitle"].Value)"
-       aria-current="@(MainNavigation.ButtonMark(Path, "week", Tab))">
+       aria-current="@(MainNavigation.ButtonMark(Path, "week", Tab))" @onclick='() => Navigation.GoToPlaceAsync("week")' @onclick:preventDefault>
         <span class="tab-icon">
             <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2" /><path d="M3 10h18M8 3v4M16 3v4" /></svg>
         </span>

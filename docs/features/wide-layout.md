@@ -102,7 +102,7 @@ The account (`/account`), groups (`/account/groups`), one group (`/account/group
 | Page | Wide layout |
 |---|---|
 | Account | Two equal columns (`.page-halves`, gap 2.5rem): name card, links left; contributed variations, signing out, deleting, About right |
-| Settings | Two equal columns: Look left, Language, Recipes, Notifications right |
+| Settings | Two equal columns: Look left, Language, Recipes, Notifications and, for the admin, Admin right |
 | Food rules | The form is the grid (`.food-wide`): diet, avoid left; dislikes, sharing, remember, notes, Save right; intro above at 40rem (`.wide-text`) |
 | Groups | Two equal columns: New group, errors, invitations, groups left; Check recipes against right; intro above at 40rem |
 | One group | Two equal columns: name, people, Add people, others' rules left; extra rules, Leave, Delete right. Add people right after the people on every size ([Groups](groups.md)) |

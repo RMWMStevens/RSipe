@@ -213,6 +213,132 @@
         document.documentElement.dataset.member = '';
     }
 
+    // Back (docs/features/back-and-quitting.md). Each entry keeps rsipeDepth: how many entries it is above the start
+    // screen. The tabs and the top bar's buttons go that many back and then push their page, so Back from any page ends
+    // on the start screen. In the installed app a tap on the start screen also lays a "guard" entry on it, so the first
+    // Back there is heard by the app, which asks before the second one leaves.
+    const quitKey = 'rsipe.quit';
+    // Firefox for Android under 164 shows an empty window on Back from the first entry (Mozilla bug 2079243).
+    const firefoxBackFix = 164;
+    const moveMs = 1000;
+    // The move of this script that is on its way: its popstate ends it.
+    let moving = null;
+
+    function basePath() {
+        return new URL(document.baseURI).pathname;
+    }
+
+    function isHome(url) {
+        return new URL(url ?? window.location.href, window.location.href).pathname === basePath();
+    }
+
+    // Undefined for an entry with no start screen under it: the page a window started on, until the first tap.
+    function depthOf(state, url) {
+        return state?.rsipeDepth ?? (isHome(url) ? 0 : undefined);
+    }
+
+    function oldFirefox() {
+        const version = /Android.*Firefox\/(\d+)/.exec(navigator.userAgent ?? '');
+        return version !== null && Number(version[1]) < firefoxBackFix;
+    }
+
+    // Whether the app hears a Back on the start screen, instead of closing at once: only the installed app on Android (on
+    // a PC, Back does not close a window), and there also with the question off in a Firefox that can't close it.
+    function quitHeld() {
+        const installed = window.matchMedia?.('(display-mode: standalone), (display-mode: minimal-ui)').matches === true;
+        return installed && /Android/.test(navigator.userAgent ?? '') && (oldFirefox() || readStorage(quitKey) !== 'off');
+    }
+
+    // Makes the current start screen entry the "base" and pushes the guard on it. ShortMessageBar.razor reads the
+    // base's userState to say its message. The scroll mode is per entry and a push copies it: 'manual' on the base
+    // keeps the start screen's scroll when Back lands there.
+    function layGuard(state) {
+        const { rsipePrevious, ...entry } = state;
+        window.history.scrollRestoration = 'manual';
+        replaceState.call(window.history, { ...state, rsipeDepth: 0, rsipeQuit: 'base', userState: oldFirefox() ? 'quit-swipe' : 'quit-ask' }, '');
+        pushState.call(window.history, { ...entry, rsipeDepth: 0, rsipeQuit: 'guard', userState: null }, '');
+        window.history.scrollRestoration = 'auto';
+    }
+
+    // At each tap, before anything reacts to it: a browser keeps an entry for Back only when a tap made it. It lays
+    // the start screen under a page that has none, and the guard on the start screen.
+    function prepareBack() {
+        const state = window.history.state ?? { _index: 0, userState: null };
+        const url = window.location.href;
+        if (!isHome(url) && !(state.rsipeDepth > 0)) {
+            const home = new URL(basePath(), url).href;
+            // One lower than the page in Blazor's count, so the move there is 'back' (turnPage).
+            replaceState.call(window.history, { _index: (state._index ?? 0) - 1, userState: null, rsipeDepth: 0 }, '', home);
+            if (quitHeld()) {
+                layGuard(window.history.state);
+            }
+            const page = { ...state, _index: state._index ?? 0, userState: state.userState ?? null, rsipeDepth: 1, rsipePrevious: home };
+            pushState.call(window.history, withEditor(page, url, true), '', url);
+        } else if (depthOf(state, url) === 0 && state.rsipeQuit !== 'guard' && quitHeld()) {
+            layGuard(state);
+        }
+    }
+
+    // history.go(delta), settled by its popstate: true then, false (with a warning) when none comes within moveMs. With
+    // hidden, Blazor does not hear the move, so it draws nothing for it. With goesOn, the caller moves on from the entry
+    // it lands on, so landed() leaves that entry alone.
+    function move(delta, { hidden = false, goesOn = hidden } = {}) {
+        return new Promise(resolve => {
+            const timer = setTimeout(() => {
+                console.warn(`history.go(${delta}) made no move within 1 s.`);
+                moving = null;
+                resolve(false);
+            }, moveMs);
+            moving = {
+                hidden,
+                goesOn,
+                end() {
+                    clearTimeout(timer);
+                    resolve(true);
+                },
+            };
+            window.history.go(delta);
+        });
+    }
+
+    function landed() {
+        const quit = window.history.state?.rsipeQuit;
+        if (quit === 'guard' && !quitHeld()) {
+            // Turned off since the guard was made: one step further, unseen, so the next Back leaves the app.
+            move(-1, { hidden: true });
+        } else if (quit === 'base' && oldFirefox()) {
+            // That Firefox hears every Back, also without a new tap: the app stays. After Blazor read this entry.
+            setTimeout(() => layGuard(window.history.state));
+        }
+    }
+
+    // A base made before the question was turned off becomes a plain start screen on any move to it, before Blazor
+    // reads it, so nothing asks. Its scroll mode goes back to 'auto' once the browser has handled this move: pushes
+    // from it copy the mode.
+    function clearBase() {
+        if (window.history.state?.rsipeQuit === 'base' && !quitHeld()) {
+            const { rsipeQuit, ...entry } = window.history.state;
+            replaceState.call(window.history, { ...entry, userState: null }, '');
+            setTimeout(() => { window.history.scrollRestoration = 'auto'; });
+        }
+    }
+
+    // Before the other popstate listeners and Blazor's own: this script runs first.
+    window.addEventListener('popstate', event => {
+        const done = moving;
+        if (done) {
+            moving = null;
+            if (done.hidden) {
+                event.stopImmediatePropagation();
+            }
+            done.end();
+        }
+        clearBase();
+        if (!done?.goesOn) {
+            landed();
+        }
+    });
+
     // The side a new page comes from (css/motion.css): data-way on <html> is 'forward', 'back', or 'switch' after a tap
     // in the bottom bar. It is set at each change of path, before Blazor draws the new page. A Back of the phone is
     // told by Blazor's own count of the entry in its history state (_index).
@@ -433,15 +559,37 @@
         return { ...state, rsipeEditor: known ?? { depth: 1, before } };
     }
 
+    // rsipeDepth of a pushed or replaced entry (the Back section above). A replace keeps the entry's place, and on
+    // the start screen what a Back there needs of it.
+    function withDepth(state, url, pushing) {
+        if (state === null || typeof state !== 'object') {
+            return state;
+        }
+
+        const depth = depthOf(window.history.state, window.location.href);
+        if (pushing) {
+            return depth === undefined ? state : { ...state, rsipeDepth: depth + 1 };
+        }
+
+        const kept = depth ?? (isHome(url) ? 0 : undefined);
+        const quit = isHome(url) ? window.history.state?.rsipeQuit : undefined;
+        return {
+            ...state,
+            ...(kept !== undefined && { rsipeDepth: kept }),
+            ...(quit && { rsipeQuit: quit }),
+            ...(quit === 'base' && { userState: window.history.state.userState }),
+        };
+    }
+
     const pushState = window.history.pushState;
     const replaceState = window.history.replaceState;
     window.history.pushState = function (state, unused, url) {
-        pushState.call(window.history, withEditor(withPrevious(state, currentAddress()), url, true), unused, url);
+        pushState.call(window.history, withDepth(withEditor(withPrevious(state, currentAddress()), url, true), url, true), unused, url);
         turnPage(() => 'forward');
     };
     // The entry before does not change, so a replace keeps what this entry knows of it.
     window.history.replaceState = function (state, unused, url) {
-        replaceState.call(window.history, withEditor(withPrevious(state, window.history.state?.rsipePrevious ?? null), url, false), unused, url);
+        replaceState.call(window.history, withDepth(withEditor(withPrevious(state, window.history.state?.rsipePrevious ?? null), url, false), url, false), unused, url);
         turnPage(() => 'forward');
     };
 
@@ -560,6 +708,13 @@
             tapped = 'switch';
         } else {
             tapped = link?.matches('.back-link, .app-title') ? 'back' : null;
+        }
+    }, true);
+
+    // The start screen under the page, and the quit guard (the Back section above). A click a script makes is no tap.
+    window.addEventListener('click', event => {
+        if (event.isTrusted !== false) {
+            prepareBack();
         }
     }, true);
 
@@ -857,6 +1012,33 @@
                 return window.history.state?.rsipePrevious ?? null;
             },
 
+            // For Services/NavigationHistory.cs: goes back to the start screen, or returns false when no entry is
+            // above it, so the caller shows it itself.
+            toHome() {
+                if (moving) {
+                    return true;
+                }
+                const depth = depthOf(window.history.state, window.location.href);
+                if (!(depth > 0)) {
+                    return false;
+                }
+                move(-depth);
+                return true;
+            },
+
+            // The same without Blazor hearing it, before a push to one of the main places. False while another move is
+            // on its way (a second tap): the caller then does nothing.
+            async leaveForPlace() {
+                if (moving) {
+                    return false;
+                }
+                const depth = depthOf(window.history.state, window.location.href);
+                if (depth > 0) {
+                    await move(-depth, { hidden: true });
+                }
+                return true;
+            },
+
             // For Services/NavigationHistory.cs (leaving the editor): how many entries this editor visit has up to and including
             // this one, or 0 when this entry is not an editor entry this script made; and the address of the entry before the
             // visit (without its #fragment), or null when that is not known.
@@ -868,23 +1050,23 @@
                 return window.history.state?.rsipeEditor?.before ?? null;
             },
 
-            // The same as history.go(delta), settled once the browser has made the move (Blazor's own popstate handler runs
-            // first, so the page has started to show the entry). Resolves true when the move came, and false (with a
+            // The same as history.go(delta), settled once the browser has made the move (Blazor's own popstate handler has
+            // run then, so the page has started to show the entry). Resolves true when the move came, and false (with a
             // warning) after a second when none came.
             goAndWait(delta) {
                 return new Promise(resolve => {
-                    const finish = moved => {
+                    // Added at the call, so it runs after Blazor's listener.
+                    const onMove = () => {
                         window.removeEventListener('popstate', onMove);
-                        clearTimeout(timer);
-                        if (!moved) {
-                            console.warn(`history.go(${delta}) made no move within 1 s.`);
-                        }
-                        resolve(moved);
+                        resolve(true);
                     };
-                    const onMove = () => finish(true);
-                    const timer = setTimeout(() => finish(false), 1000);
                     window.addEventListener('popstate', onMove);
-                    window.history.go(delta);
+                    move(delta, { goesOn: true }).then(moved => {
+                        if (!moved) {
+                            window.removeEventListener('popstate', onMove);
+                            resolve(false);
+                        }
+                    });
                 });
             },
 

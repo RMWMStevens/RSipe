@@ -162,6 +162,18 @@
   <data name="NavigationWide" xml:space="preserve">
     <value>Een breed scherm heeft altijd de bovenbalk.</value>
   </data>
+  <data name="AskBeforeQuit" xml:space="preserve">
+    <value>Vragen voor het afsluiten</value>
+  </data>
+  <data name="AskBeforeQuitHelp" xml:space="preserve">
+    <value>Op het startscherm sluit Terug de app pas als je twee keer drukt.</value>
+  </data>
+  <data name="PressBackToQuit" xml:space="preserve">
+    <value>Druk nog een keer op Terug om af te sluiten</value>
+  </data>
+  <data name="SwipeToLeave" xml:space="preserve">
+    <value>Veeg omhoog om te stoppen. Firefox kan de app nog niet met Terug sluiten.</value>
+  </data>
   <data name="MainNavigation" xml:space="preserve">
     <value>Hoofdmenu</value>
   </data>
@@ -399,8 +411,11 @@
   <data name="RoleAdmin" xml:space="preserve">
     <value>Beheerder</value>
   </data>
-  <data name="RoleMember" xml:space="preserve">
-    <value>Lid</value>
+  <data name="AdminAfterName" xml:space="preserve">
+    <value>(beheerder)</value>
+  </data>
+  <data name="AdminTitle" xml:space="preserve">
+    <value>Beheer</value>
   </data>
   <data name="PeopleLink" xml:space="preserve">
     <value>Mensen en uitnodigingen</value>

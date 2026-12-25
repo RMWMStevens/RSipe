@@ -72,7 +72,7 @@ public sealed class SettingsPageMarkupTests
         Assert.Contains("@key=\"_languageVersion\"", page, StringComparison.Ordinal);
         Assert.Contains("_pillInputs[(\"language\", _language)].FocusAsync()", page, StringComparison.Ordinal);
         Assert.Contains("_languageError = Text[\"LanguageNotSaved\"]", page, StringComparison.Ordinal);
-        Assert.Contains("Navigation.NavigateTo(Navigation.Uri, forceLoad: true)", page, StringComparison.Ordinal);
+        Assert.Contains("Navigation.Refresh(forceReload: true)", page, StringComparison.Ordinal);
     }
 
     [Fact]

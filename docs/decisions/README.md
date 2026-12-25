@@ -102,3 +102,4 @@ The old record keeps its text. A record that only builds on another has no mark.
 | [20261223-diet-and-allergen-filters.md](20261223-diet-and-allergen-filters.md) | The diet and allergen filters: which recipes they show, a recipe with an ingredient without a label |
 | [20261224-download-size.md](20261224-download-size.md) | What is cut from the first download, and its budget from 2026-12-24 on |
 | [20261224-recipe-tags.md](20261224-recipe-tags.md) | The style and spice tags on recipes: who picks the spice level, where the tags show, the Dutch words |
+| [20261225-back-and-quitting.md](20261225-back-and-quitting.md) | What Back does, the question before the installed app closes, a recipe's way back to the week plan and shopping list |

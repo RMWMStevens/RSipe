@@ -86,15 +86,26 @@ public sealed class RecipeHistoryClientTests
     [InlineData("http://localhost/app/recipes/3?variation=2", "back")]
     [InlineData("http://localhost/app/recipes/3?from=find", "back")]
     // Another recipe, or the history opened by its address.
-    [InlineData("http://localhost/app/recipes/31", "push recipes/3")]
-    [InlineData(null, "push recipes/3")]
-    public void BackOrToAnyQuery_GivenTheEntryBefore_GoesBackToTheRecipeOrPushesIt(string? previous, string expected)
+    [InlineData("http://localhost/app/recipes/31", "replace recipes/3")]
+    [InlineData(null, "replace recipes/3")]
+    public void BackOrToAnyQuery_GivenTheEntryBefore_GoesBackToTheRecipeOrTakesItsPlace(string? previous, string expected)
     {
         var moves = new List<string>();
 
         new FakeNavigation(moves, "recipes/3/history").BackOrToAnyQuery("recipes/3", previous, () => moves.Add("back"));
 
         Assert.Equal([expected], moves);
+    }
+
+    // The editor's way back holds the guests marker in its address, and the recipe behind it says where it was opened from.
+    [Fact]
+    public void BackOrToAnyQuery_WithAQueryOnBothSides_GoesBackToTheRecipe()
+    {
+        var moves = new List<string>();
+
+        new FakeNavigation(moves, "recipes/3/edit").BackOrToAnyQuery("recipes/3?meal=5", "http://localhost/app/recipes/3?from=week&meal=5", () => moves.Add("back"));
+
+        Assert.Equal(["back"], moves);
     }
 
     [Theory]

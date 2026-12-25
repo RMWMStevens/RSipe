@@ -249,3 +249,13 @@ Source: the features "Email-code login, invite-only, long sessions", "Every memb
 - The handshake keeps its own 12 s on top: a slow connect plus a silent handshake takes up to 24 s a try, about 49 s over two tries, over Apache's `ProxyTimeout` of 30 s.
 
 **Why:** an invite is mailed inside the admin's request, and Apache cuts a request that runs longer than 30 s before the app answers. **Undo:** cheap, one budget in `SmtpMailSender`.
+
+## 25. Where do the admin's parts go on the account page and Settings?
+
+**Decision:** in a block "Admin" on both pages: People and invites, Swaps and Ingredients on the account page, the join request switch at the end of Settings. The name shows "(admin)" after it in gray, and the line "Admin" or "Member" goes for everyone (Roel, 2026-12-25, own words and the autopilot question with pictures).
+
+**Alternatives**
+- **A block on both pages (chosen):** the admin's settings stand apart from everyone's.
+- The account page only: the join request switch stays with the other notifications.
+
+**Why:** Roel wants the admin's settings apart from everyone's. **Undo:** easy, markup only.

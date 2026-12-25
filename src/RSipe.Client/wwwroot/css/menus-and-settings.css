@@ -147,8 +147,10 @@ dialog[open] {
     box-shadow: var(--lift);
 }
 
-/* The notifications card has no row until the device's state is read. */
-.set-card:not(:has(.set-row, .note)) {
+/* The notifications card has no row until the device's state is read, and neither has the admin's: its heading waits
+   with it. */
+.set-card:not(:has(.set-row, .note)),
+.set-head:has(+ .set-card:not(:has(.set-row, .note))) {
     display: none;
 }
 

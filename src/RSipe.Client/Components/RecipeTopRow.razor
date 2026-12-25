@@ -8,8 +8,9 @@
 @* recipe-top marks the recipe page for css/wide-layout.css (.app-main:has(> .recipe-top)). *@
 <div class="page-top page-top-tight no-print recipe-top">
     @* A recipe opened from a card of the Find page goes Back to Find (its search and filters stay, see FindSearchState);
-       one opened from the offers, At home or Statistics page goes Back there. *@
-    <BackLink Href="@BackHref" Target="@BackTarget" />
+       one opened from the week plan, the shopping list or the offers, At home or Statistics page goes Back there. The
+       week plan can be one group's (week?plan=2), so any query counts. *@
+    <BackLink Href="@RecipeText.PageOf(From)" Target="@BackTarget" AnyQuery="@RecipeText.BackToAnyQuery(From)" />
     @if (Recipe is not null)
     {
         @* With the bottom bar, the name again, shown once the large title is under this row (js/app.js). *@
@@ -51,14 +52,14 @@
     [Parameter]
     public int Id { get; set; }
 
-    /// <summary>"find", "offers", "at-home" or "statistics" when the recipe was opened from that page: Back goes there.</summary>
+    /// <summary>The page the recipe was opened from (<see cref="RecipeText.KnownFrom"/>): Back goes there.</summary>
     [Parameter]
     public string? From { get; set; }
 
-    private string BackHref => From == "at-home" ? "week/at-home" : From ?? "";
-
     private LocalizedString BackTarget => From switch
     {
+        "week" => Text["WeekTitle"],
+        "shopping" => Text["ShoppingTitle"],
         "find" => Text["FindRecipes"],
         "offers" => OffersTexts["OffersTitle"],
         "at-home" => AtHomeTexts["Title"],

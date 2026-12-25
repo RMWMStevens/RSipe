@@ -240,7 +240,7 @@ else
     ]);
 
     // Back to the recipe without a second entry for it: see docs/features/history-after-a-save.md.
-    private void GoBack() => Navigation.BackOrReplace(RecipeAddress);
+    private void GoBack() => Navigation.BackOrTo(RecipeAddress);
 
     // An error names its field as "owner:fingerprint", the field's id with a colon.
     private static string HtmlId(string raw) => raw.Replace(':', '-');

@@ -34,6 +34,7 @@ builder.Services.AddSingleton<RecipeSortChoice>();
 builder.Services.AddSingleton<FindSortChoice>();
 builder.Services.AddSingleton<RecipeOwnerChoice>();
 builder.Services.AddSingleton<HistoryChoice>();
+builder.Services.AddSingleton<QuitChoice>();
 builder.Services.AddSingleton<GroupByStoreChoice>();
 builder.Services.AddScoped<OffersState>();
 builder.Services.AddSingleton<FoodRulesStore>();

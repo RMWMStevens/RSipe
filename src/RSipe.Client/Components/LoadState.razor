@@ -1,3 +1,4 @@
+@inject NavigationManager Navigation
 @inject IStringLocalizer<Strings> Text
 
 @* What a page shows while its recipe loads, or why it could not load. *@
@@ -12,12 +13,12 @@
         break;
     case ApiOutcome.NotFound:
         <EmptyState MessageIsTitle="true" Icon="@EmptyState.SearchIcon" Message="@Text["RecipeNotFound"]">
-            <a class="button button-primary" href="">@Text["GoToRecipes"]</a>
+            <a class="button button-primary" href="" @onclick="() => Navigation.BackOrTo(string.Empty)" @onclick:preventDefault>@Text["GoToRecipes"]</a>
         </EmptyState>
         break;
     case ApiOutcome.Forbidden:
         <EmptyState MessageIsTitle="true" Icon="@EmptyState.SearchIcon" Message="@Text["NotYours"]">
-            <a class="button button-primary" href="">@Text["GoToRecipes"]</a>
+            <a class="button button-primary" href="" @onclick="() => Navigation.BackOrTo(string.Empty)" @onclick:preventDefault>@Text["GoToRecipes"]</a>
         </EmptyState>
         break;
     default:

@@ -19,7 +19,7 @@
             <span>@Text["RecipesTitle"]</span>
         </a>
         <WeekButton Tab="true" />
-        <a class="tab tab-new" href="recipes/new" aria-label="@Text["NewRecipe"]" aria-current="@MainNavigation.CurrentMark(Path, "recipes/new")">
+        <a class="tab tab-new" href="recipes/new" aria-label="@Text["NewRecipe"]" aria-current="@MainNavigation.CurrentMark(Path, "recipes/new")" @onclick='() => Navigation.GoToPlaceAsync("recipes/new")' @onclick:preventDefault>
             <span class="tab-icon">
                 <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14" /></svg>
             </span>

@@ -20,8 +20,9 @@ export function runApp({ navigator = { language: 'en' }, document = {}, stored =
     const warnings = [];
     const page = vm.createContext({
         navigator,
-        document: { documentElement: { lang: '', dataset: {} }, addEventListener: noop, querySelector: () => null, ...document },
+        document: { baseURI: 'http://rsipe.test/app/', documentElement: { lang: '', dataset: {} }, addEventListener: noop, querySelector: () => null, ...document },
         addEventListener: noop,
+        URL,
         history: { state: null, pushState: noop, replaceState: noop, back: noop },
         location: { href: 'http://rsipe.test/app/', pathname: '/app/' },
         console: { ...console, warn: (...args) => warnings.push(args.join(' ')) },

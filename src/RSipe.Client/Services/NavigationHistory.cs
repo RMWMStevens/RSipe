@@ -3,32 +3,68 @@ using Microsoft.AspNetCore.Components;
 namespace RSipe.Client.Services;
 
 /// <summary>
-/// Moves to a page of the app without stacking history entries (docs/features/history-after-a-save.md). A plain link or
-/// <c>NavigateTo</c> pushes an entry, so the back button to Recipes from a recipe leaves start, recipe and start, and the phone's Back
-/// on the start screen goes to the recipe instead of leaving the app.
+/// Moves to a page of the app without stacking history entries (docs/features/back-and-quitting.md). The start screen is
+/// the bottom of the history, once. A plain link or <c>NavigateTo</c> pushes an entry, for a page further into the same
+/// place. A way back adds none, and the main places (the tabs and the top bar's buttons) sit right on the start screen.
 /// </summary>
 public static class NavigationHistory
 {
     /// <summary>
-    /// Goes to <paramref name="address"/>, relative to the base address. When the entry before this one is that address,
-    /// it goes back to it. Else the start screen (an empty address) takes the place of this entry, and any other address
-    /// is pushed as a link would. The entry before is not known for the first entry of a window or an entry the script
-    /// did not make, so a page opened from a link or a restart goes to the fixed address.
+    /// The way back to <paramref name="address"/>, relative to the base address; an empty one is the start screen, reached
+    /// by going back over every entry above it. For any other address: when the entry before this one is that address, it
+    /// goes back to it, else the address takes the place of this entry.
     /// </summary>
     public static void BackOrTo(this NavigationManager navigation, string address) =>
-        BackOr(navigation, address, replace: address.Length == 0);
+        navigation.BackOrTo(address, BrowserHistory.Previous, BrowserHistory.Back, BrowserHistory.ToHome);
 
     /// <summary>
-    /// Goes to <paramref name="address"/>, relative to the base address. When the entry before this one is that address, it goes
-    /// back to it. Else the address takes the place of this entry. For a page that leads on to a page of its own history (the
-    /// import, to the new recipe it filled): the entry it came from must not stay behind it.
+    /// The rule of <see cref="BackOrTo(NavigationManager, string)"/>, with the browser's history passed in.
+    /// <paramref name="toHome"/> returns false when no entry is above the start screen.
     /// </summary>
-    public static void BackOrReplace(this NavigationManager navigation, string address) =>
-        BackOr(navigation, address, replace: true);
+    public static void BackOrTo(this NavigationManager navigation, string address, Func<string?> previous, Action back, Func<bool> toHome)
+    {
+        if (address.Length == 0)
+        {
+            if (!toHome())
+            {
+                navigation.NavigateTo("", replace: true);
+            }
+
+            return;
+        }
+
+        if (previous() == Absolute(navigation, address))
+        {
+            back();
+            return;
+        }
+
+        navigation.NavigateTo(address, replace: true);
+    }
 
     /// <summary>
-    /// <see cref="BackOrTo"/> for a page that may be open with a query (the recipe with a picked variation, or opened from
-    /// Find): when the entry before is that page with any query, it goes back to it as it was. Else the address is pushed.
+    /// Opens one of the main places (week, new recipe, shopping list, account) right on the start screen, whatever was
+    /// open: the entries above the start screen go first, without a page drawn for that move.
+    /// </summary>
+    public static Task GoToPlaceAsync(this NavigationManager navigation, string address) =>
+        navigation.GoToPlaceAsync(address, BrowserHistory.LeaveForPlaceAsync);
+
+    /// <summary>
+    /// The rule of <see cref="GoToPlaceAsync(NavigationManager, string)"/>, with the browser's history passed in.
+    /// <paramref name="leave"/> returns false while another move is on its way (a second tap): then nothing happens.
+    /// </summary>
+    public static async Task GoToPlaceAsync(this NavigationManager navigation, string address, Func<Task<bool>> leave)
+    {
+        if (await leave())
+        {
+            navigation.NavigateTo(address);
+        }
+    }
+
+    /// <summary>
+    /// <see cref="BackOrTo(NavigationManager, string)"/> for a page that may be open with a query (the recipe with a picked
+    /// variation, a week plan of one group): when the entry before is that page with any query, it goes back to it as it
+    /// was. Else the address takes the place of this entry.
     /// </summary>
     public static void BackOrToAnyQuery(this NavigationManager navigation, string address) =>
         navigation.BackOrToAnyQuery(address, BrowserHistory.Previous(), BrowserHistory.Back);
@@ -36,50 +72,13 @@ public static class NavigationHistory
     /// <summary>The rule of <see cref="BackOrToAnyQuery(NavigationManager, string)"/>, with the browser's history passed in.</summary>
     public static void BackOrToAnyQuery(this NavigationManager navigation, string address, string? previous, Action back)
     {
-        if (WithoutQuery(previous) == Absolute(navigation, address))
+        if (WithoutQuery(previous) == WithoutQuery(Absolute(navigation, address)))
         {
             back();
             return;
         }
 
-        navigation.NavigateTo(address);
-    }
-
-    /// <summary>
-    /// Leaves the import page for the start screen after photos or a text were sent. When the entry before is the empty New recipe page
-    /// (Home, New recipe, Import), it goes back to it and the start screen takes its place, so Back never shows that page: the
-    /// start screen is then in the history twice. Else the same as <see cref="BackOrTo"/> the start screen.
-    /// </summary>
-    public static Task LeaveImportAsync(this NavigationManager navigation) =>
-        navigation.LeaveImportAsync(BrowserHistory.Previous(), BrowserHistory.Back, BrowserHistory.GoAndWaitAsync);
-
-    /// <summary>The rule of <see cref="LeaveImportAsync(NavigationManager)"/>, with the browser's history passed in.</summary>
-    public static async Task LeaveImportAsync(this NavigationManager navigation, string? previous, Action back, Func<int, Task<bool>> goAndWait)
-    {
-        if (previous == navigation.BaseUri)
-        {
-            back();
-            return;
-        }
-
-        // When the move did not come (the script warned), the start screen replaces the import page.
-        if (previous == Absolute(navigation, "recipes/new"))
-        {
-            await goAndWait(-1);
-        }
-
-        navigation.NavigateTo("", replace: true);
-    }
-
-    private static void BackOr(NavigationManager navigation, string address, bool replace)
-    {
-        if (BrowserHistory.Previous() == Absolute(navigation, address))
-        {
-            BrowserHistory.Back();
-            return;
-        }
-
-        navigation.NavigateTo(address, replace: replace);
+        navigation.NavigateTo(address, replace: true);
     }
 
     /// <summary>

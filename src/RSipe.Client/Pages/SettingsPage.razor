@@ -3,13 +3,15 @@
 @inject AccountStore Account
 @inject StartTimeStore StartTimes
 @inject HistoryChoice History
+@inject QuitChoice Quit
 @inject NavigationManager Navigation
 @inject IStringLocalizer<Strings> Text
 
 @* The device's settings, per device and not per member, in four groups. Look: the theme, the look, the accent colour,
-   the text size and the navigation. Language. Recipes: the switch "Show recipe history". Notifications: the freezer reminder
-   (ReminderSettings.razor) and the notices about group invitations and join requests (InviteSettings.razor), which the
-   server knows too; the rest is kept on the device (localStorage) only. The
+   the text size, the navigation and "Ask before quitting". Language. Recipes: the switch "Show recipe history".
+   Notifications: the freezer reminder (ReminderSettings.razor) and the notices about group invitations
+   (InviteSettings.razor), which the server knows too; the rest is kept on the device (localStorage) only. The admin has
+   a fifth group, Admin, with the notices about requests to join. The
    theme and the language are three-part pills with the automatic choice in the middle, as on the Import page.
    Docs: docs/features/settings.md. *@
 
@@ -87,6 +89,15 @@ else if (_started)
                     </div>
                     <p class="note">@Text["NavigationWide"]</p>
                 </fieldset>
+                <div class="set-row">
+                    <label class="set-switch">
+                        <span>
+                            <span id="quit-title" class="set-title">@Text["AskBeforeQuit"]</span>
+                            <span id="quit-help" class="note">@Text["AskBeforeQuitHelp"]</span>
+                        </span>
+                        <input type="checkbox" role="switch" aria-labelledby="quit-title" aria-describedby="quit-help" checked="@Quit.Asks" @onchange="args => Quit.Asks = args.Value is true" />
+                    </label>
+                </div>
             </div>
         </div>
 
@@ -132,12 +143,18 @@ else if (_started)
                 <OfflineGate Remove="true" Inline="true">
                     <ReminderSettings />
                     <InviteSettings />
-                    @if (Account.IsAdmin)
-                    {
-                        <InviteSettings JoinRequests="true" />
-                    }
                 </OfflineGate>
             </div>
+
+            @if (Account.IsAdmin)
+            {
+                <h2 class="set-head">@Text["AdminTitle"]</h2>
+                <div class="set-card">
+                    <OfflineGate Remove="true" Inline="true">
+                        <InviteSettings JoinRequests="true" />
+                    </OfflineGate>
+                </div>
+            }
         </div>
     </div>
 }
@@ -284,7 +301,8 @@ else if (_started)
         var next = choice == BrowserLanguage.SameAsDevice ? BrowserLanguage.Device() : choice;
         if (next != shown)
         {
-            Navigation.NavigateTo(Navigation.Uri, forceLoad: true);
+            // A reload keeps the history entry's state, which says how far above the start screen it is.
+            Navigation.Refresh(forceReload: true);
         }
     }
 }
