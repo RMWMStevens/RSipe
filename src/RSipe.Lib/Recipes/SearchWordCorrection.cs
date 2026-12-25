@@ -7,8 +7,7 @@ namespace RSipe.Lib.Recipes;
 /// slip is a wrong, missing, extra or swapped letter. At most 3 corrections come back, in alphabetical order.
 /// </summary>
 /// <remarks>
-/// All words are compared as <c>TextNormalizer</c> writes them. The rule was tried on the catalogue's words
-/// (note 20261223-more-tags-and-filters): every made-up one-letter slip that matched nothing found its word.
+/// All words are compared as <c>TextNormalizer</c> writes them.
 /// </remarks>
 public static class SearchWordCorrection
 {
