@@ -1,6 +1,6 @@
 # Download size
 
-Source: the features "Small size cuts", "Fetch client and SIMD", "Cooking statistics", "At home" and "More tags and filters". Dates: 2026-12-24 and 25. Only Roel's decisions are here. Earlier records on the download budget are on [Start speed and the start animation](20261207-start-speed.md).
+Source: the features "Small size cuts", "Fetch client and SIMD", "Cooking statistics", "At home", "More tags and filters" and "Highest spice level in the food rules". Dates: 2026-12-24 and 25. Only Roel's decisions are here. Earlier records on the download budget are on [Start speed and the start animation](20261207-start-speed.md).
 
 ## 1. What else is cut from the first download?
 
@@ -100,3 +100,17 @@ Source: the features "Small size cuts", "Fetch client and SIMD", "Cooking statis
 **Why:** the filters are needed and the cuts are queued. **Undo:** one number, its test and the docs.
 
 **Replaces** [record 6](#6-how-far-does-the-budget-go-up-for-the-cooked-sheets-at-home-part), in part.
+
+**Replaced by** [record 8](#8-how-far-does-the-budget-go-up-for-the-highest-spice-level) (2026-12-25), in part: the number is 3050 KiB.
+
+## 8. How far does the budget go up for the highest spice level?
+
+**Decision:** to 3050 KiB (2026-12-25), under the rule of record 4. CI measured 3047.6 KiB with the highest spice level.
+
+**Alternatives**
+- **3050 KiB (chosen, Claude's number):** fits, with 2.4 KiB left.
+- Cut the feature to fit 3045 KiB: not tried, cuts are their own work.
+
+**Why:** the warning is needed and the cuts are queued. **Undo:** one number, its test and the docs.
+
+**Replaces** [record 7](#7-how-far-does-the-budget-go-up-for-more-tags-and-filters), in part.
