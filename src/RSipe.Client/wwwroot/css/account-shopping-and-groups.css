@@ -722,8 +722,15 @@ button.at-home-name {
     font-weight: 600;
 }
 
-.week-thaw {
+/* The card keeps the panel fill against the soft fill every kindless notice gets (editor-fields-and-notices.css).
+   The element selector is needed: a class alone ties with that rule's specificity and loses to the later file. */
+section.notice.week-thaw {
     background: var(--panel);
+}
+
+/* Its buttons keep the soft fill: a panel-filled button would disappear into the card. */
+section.notice.week-thaw .button-outline {
+    background: var(--soft);
 }
 
 .week-thaw h2 {

@@ -884,6 +884,12 @@ textarea.input[readonly] {
     margin-right: 0.5rem;
 }
 
+/* A button in a notice keeps its shape against the notice's fill: the panel fill on the soft one, so the button
+   does not disappear into it. */
+.notice .button-outline {
+    background: var(--panel);
+}
+
 /* The warning's own colour and an edge: the soft fill has no checked contrast on --warning-bg. */
 .notice-warning .button-outline {
     color: var(--warning);
