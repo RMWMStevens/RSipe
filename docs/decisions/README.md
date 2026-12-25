@@ -99,5 +99,6 @@ The old record keeps its text. A record that only builds on another has no mark.
 | [20261223-wiki-from-docs.md](20261223-wiki-from-docs.md) | The wiki generated from the docs, on each push to main that changes them |
 | [20261223-supermarket-offers.md](20261223-supermarket-offers.md) | Supermarket offers: the ranking, where they show, the name, the stores, the logos, the button, deals, which recipes and ingredients, the week plan's line, when the server fetches, where the fetch at startup runs, store names on the shopping list |
 | [20261223-cooking-statistics.md](20261223-cooking-statistics.md) | The Statistics page: what it shows, its look, whose meals and which offers count, a shared meal, best rated |
+| [20261223-diet-and-allergen-filters.md](20261223-diet-and-allergen-filters.md) | The diet and allergen filters: which recipes they show, a recipe with an ingredient without a label |
 | [20261224-download-size.md](20261224-download-size.md) | What is cut from the first download, and its budget from 2026-12-24 on |
 | [20261224-recipe-tags.md](20261224-recipe-tags.md) | The style and spice tags on recipes: who picks the spice level, where the tags show, the Dutch words |

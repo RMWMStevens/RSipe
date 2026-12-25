@@ -1,3 +1,5 @@
+@using RSipe.Lib.Food
+@using RSipe.Lib.Ingredients
 @inject IStringLocalizer<Strings> Text
 @inject IStringLocalizer<FoodStrings> Food
 
@@ -54,6 +56,15 @@
             @if (State.Fits)
             {
                 <li>@Chip(Food["FitsFilter"], () => { State.Fits = false; })</li>
+            }
+            @if (State.Diet is { } diet)
+            {
+                <li>@Chip(Food[$"LabelDiet{diet}"], () => { State.Diet = null; })</li>
+            }
+            @foreach (var allergen in FoodRulesRules.SingleAllergens.Where(allergen => State.WithoutAllergens.HasFlag(allergen)))
+            {
+                var picked = allergen;
+                <li>@Chip(Text["FilterWithout", FoodText.AllergenNames(Food, picked)], () => { State.WithoutAllergens &= ~picked; })</li>
             }
             @if (State.Status != RecipeStatus.Any)
             {

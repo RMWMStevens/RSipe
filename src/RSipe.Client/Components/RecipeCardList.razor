@@ -60,13 +60,21 @@
                         <span>@OffersTexts["OfferLine", sum.Count, AppCultures.Money(sum.EurosOff)]</span>
                     </span>
                 }
-                @if (recipe.BreaksRules)
+                @* A word and an icon, not colour alone. A recipe that breaks the rules and fits only the Diet or Without
+                   allergens filter shows both marks. Docs: docs/features/food-rules.md and
+                   docs/features/diet-and-allergen-filters.md. *@
+                @if (recipe.WarnsOfRules)
                 {
-                    @* A word and an icon, not colour alone. Docs: docs/features/food-rules.md. *@
-                    var fits = recipe.FitsWithSwaps || recipe.FitsWithVariation;
-                    <span class="food-card-mark@(fits ? " food-card-mark-swaps" : "")">
-                        <FoodMarkIcon Swaps="fits" />
-                        @Food[recipe.OnlyTooSpicy ? "TooSpicy" : recipe.FitsWithVariation ? "FitsWithVariation" : fits ? "FitsWithSwaps" : "BreaksRules"]
+                    <span class="food-card-mark">
+                        <FoodMarkIcon Swaps="false" />
+                        @Food[recipe.OnlyTooSpicy ? "TooSpicy" : "BreaksRules"]
+                    </span>
+                }
+                @if (recipe.FitMark != RecipeFilterFit.None)
+                {
+                    <span class="food-card-mark food-card-mark-swaps">
+                        <FoodMarkIcon Swaps="true" />
+                        @Food[recipe.FitMark == RecipeFilterFit.Variation ? "FitsWithVariation" : "FitsWithSwaps"]
                     </span>
                 }
             </a>

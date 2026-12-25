@@ -12,6 +12,7 @@ using static RSipe.App.Tests.Support.ContributedVariationApiKit;
 namespace RSipe.App.Tests;
 
 // The marks of GET /api/v1/recipes for recipes that open in a variation for the reader's food rules, and fits=1 with them.
+// The same recipes for the diet and allergens filters, which judge the variations the same way.
 // Mia reads, Bas writes the recipes, Cleo and Dirk add variations to them.
 public sealed class VariationFitListTests : IAsyncLifetime
 {
@@ -26,6 +27,9 @@ public sealed class VariationFitListTests : IAsyncLifetime
         ("champignons", DietLevel.Vegan, Allergens.None),
         ("ei", DietLevel.Vegetarian, Allergens.Eggs),
         ("ui", null, null),
+        // One label known and the other not.
+        ("tomaat", DietLevel.Vegan, null),
+        ("komkommer", null, Allergens.None),
     ];
 
     private readonly AppFactory _app = new();
@@ -283,6 +287,107 @@ public sealed class VariationFitListTests : IAsyncLifetime
 
         Assert.Equal(1, json.Split("\"fitsWithVariation\"").Length - 1);
         Assert.Contains("\"fitsWithVariation\":true", json, StringComparison.Ordinal);
+    }
+
+    // What the list gives for the diet and allergens filters: each recipe with what it takes to keep to them.
+    private async Task<string[]> FilteredAsync(string query) =>
+        [.. (await _mia.ListAsync("?" + query)).Select(recipe => $"{recipe.Name}: {recipe.FilterFit}").Order(StringComparer.Ordinal)];
+
+    [Fact]
+    public async Task List_AnIngredientWithOneKnownLabel_IsLeftOutOnlyUnderTheFilterThatNeedsTheOther()
+    {
+        await RecipeAsync("Tomato rice", ["tomaat", "rijst"]);
+        await RecipeAsync("Cucumber rice", ["komkommer", "rijst"]);
+
+        Assert.Equal(["Tomato rice: None"], await FilteredAsync("diet=1"));
+        Assert.Equal(["Cucumber rice: None"], await FilteredAsync("allergens=64"));
+        Assert.Empty(await FilteredAsync("diet=1&allergens=64"));
+    }
+
+    [Fact]
+    public async Task List_ADietOrAllergenFilter_LeavesOutAnIngredientWithoutLabels()
+    {
+        // The onion has no labels: as written, and brought in by the variation that opens.
+        await RecipeAsync("Onion rice", ["ui", "rijst"]);
+        await RecipeAsync("Onion for chicken", ["kipfilet", "rijst"], [AuthorVariation(VariationCode.Vegan, Replace(0, "ui"))]);
+        await RecipeAsync("Onion for butter", ["roomboter", "rijst"], [AuthorVariation(VariationCode.DairyFree, Replace(0, "ui"))]);
+        // The variation that opens leaves the onion out, so what would match has labels only.
+        await RecipeAsync("Onion gone", ["kipfilet", "ui"], [AuthorVariation(VariationCode.Vegan, Replace(0, "champignons"), LeaveOut(1))]);
+        await RecipeAsync("Plain rice", ["rijst"]);
+
+        // For a vegan the dairy free variation does not open: the butter of the recipe as written gets its swap.
+        Assert.Equal(["Onion for butter: Swaps", "Onion gone: Variation", "Plain rice: None"], await FilteredAsync("diet=1"));
+        // For milk it does open, and brings in the onion. The chicken has no milk, and "Onion gone" keeps its onion.
+        Assert.Equal(["Onion for chicken: None", "Plain rice: None"], await FilteredAsync($"allergens={(int)Allergens.Milk}"));
+        // "Fits my food rules" keeps such a recipe.
+        await _mia.SetRulesAsync(diet: DietLevel.Vegan);
+        Assert.Contains("Onion rice", await FittingAsync());
+    }
+
+    [Fact]
+    public async Task List_Diet_KeepsARecipeAsWritten_WithSwaps_AndWithAVariation()
+    {
+        await RecipeAsync("Plain rice", ["rijst"]);
+        await RecipeAsync("Buttered rice", ["roomboter", "rijst"]);
+        await RecipeAsync("Chicken rice", ["kipfilet", "rijst"], [AuthorVariation(VariationCode.Vegan, Replace(0, "champignons"))]);
+        var members = await RecipeAsync("Chicken mushrooms", ["kipfilet", "champignons"]);
+        await MemberVariationAsync(_cleo, members, VariationCode.Vegan, Replace(0, "champignons"));
+        // The variation keeps the sprinkles, and they have no swap.
+        await RecipeAsync("Half", ["kipfilet", "hagelslag"], [AuthorVariation(VariationCode.Vegan, Replace(0, "champignons"))]);
+        await RecipeAsync("Secret chicken", ["kipfilet", "rijst"], [AuthorVariation(VariationCode.Vegan, Replace(0, "champignons"))], publish: false);
+        await RecipeAsync("Egg rice", ["ei", "rijst"]);
+
+        Assert.Equal(["Buttered rice: Swaps", "Chicken mushrooms: Variation", "Chicken rice: Variation", "Plain rice: None"], await FilteredAsync("diet=1"));
+        // A stricter recipe keeps to a wider diet as written: butter and egg are vegetarian.
+        Assert.Equal(
+            ["Buttered rice: None", "Chicken mushrooms: Variation", "Chicken rice: Variation", "Egg rice: None", "Half: Variation", "Plain rice: None"],
+            await FilteredAsync("diet=2"));
+        // No variation opens for a pescatarian, so chicken stays out.
+        Assert.Equal(["Buttered rice: None", "Egg rice: None", "Plain rice: None"], await FilteredAsync("diet=3"));
+        Assert.Equal(["Chicken rice: Variation"], await FilteredAsync("diet=1&q=chicken%20rice"));
+    }
+
+    [Fact]
+    public async Task List_WithoutAllergens_WantsEveryPickedOneAbsent()
+    {
+        await RecipeAsync("Plain rice", ["rijst"]);
+        await RecipeAsync("Buttered rice", ["roomboter", "rijst"]);
+        await RecipeAsync("Sprinkled rice", ["hagelslag", "rijst"]);
+        await RecipeAsync("Sprinkle choice", ["hagelslag", "rijst"], [AuthorVariation(VariationCode.DairyFree, LeaveOut(0))]);
+        // No variation code promises anything about eggs.
+        await RecipeAsync("Egg rice", ["ei", "rijst"], [AuthorVariation(VariationCode.Vegan, LeaveOut(0))]);
+
+        Assert.Equal(["Buttered rice: Swaps", "Egg rice: None", "Plain rice: None", "Sprinkle choice: Variation"], await FilteredAsync($"allergens={(int)Allergens.Milk}"));
+        Assert.Equal(["Buttered rice: None", "Plain rice: None"], await FilteredAsync($"allergens={(int)(Allergens.Eggs | Allergens.Soybeans)}"));
+        Assert.Equal(["Buttered rice: Swaps", "Plain rice: None", "Sprinkle choice: Variation"], await FilteredAsync($"allergens={(int)(Allergens.Milk | Allergens.Eggs)}"));
+    }
+
+    [Fact]
+    public async Task List_DietFilter_AVariationThatNeedsAnUpdate_NeverCounts()
+    {
+        var recipe = await RecipeAsync("Chicken rice", ["kipfilet", "rijst"]);
+        var own = await MemberVariationAsync(_mia, recipe, VariationCode.Vegan, Replace(0, "champignons"));
+        await _app.WithDatabaseAsync(database => database.Contributions.Where(row => row.Id == own.Id)
+            .ExecuteUpdateAsync(set => set.SetProperty(row => row.NeedsUpdateSince, DateTime.UtcNow), Token));
+
+        Assert.Empty(await FilteredAsync("diet=1"));
+    }
+
+    [Fact]
+    public async Task List_DietFilterAndFoodRules_KeepTheirOwnMarks()
+    {
+        await RecipeAsync("Buttered chicken", ["kipfilet", "roomboter"]);
+        await RecipeAsync("Buttered rice", ["roomboter", "rijst"]);
+        await _mia.SetRulesAsync(avoid: [_ids["kipfilet"]]);
+
+        var list = (await _mia.ListAsync($"?allergens={(int)Allergens.Milk}")).OrderBy(recipe => recipe.Name, StringComparer.Ordinal)
+            .Select(recipe => (recipe.Name, recipe.WarnsOfRules, recipe.FitMark));
+
+        // The chicken breaks Mia's rule and fits the filter with a swap: the card says both.
+        Assert.Equal(
+            [("Buttered chicken", true, RecipeFilterFit.Swaps), ("Buttered rice", false, RecipeFilterFit.Swaps)],
+            list);
+        Assert.Equal(["Buttered rice"], await FittingAsync($"&allergens={(int)Allergens.Milk}"));
     }
 
     // The list's marks against what the app's own code makes of GET /api/v1/recipes/{id} for the same reader.

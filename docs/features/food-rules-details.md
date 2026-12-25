@@ -22,6 +22,8 @@ A save answers 400 with ProblemDetails for: a body sent as JSON that does not re
 
 ## The list's marks
 
+The [diet and allergen filters](diet-and-allergen-filters.md) judge recipes against their own rules and add their own field, `filterFit`.
+
 The list query works out `breaksRules` and `fitsWithSwaps` for the recipe as written, in SQL. Then `RecipeOrchestrator.WithVariationMarksAsync` looks at the variation that a breaking recipe opens in (`FitVariation.Check`). The pick is the recipe page's own: the author's variations in their order, then the reader's own contributed ones, then the others, each group best rated first. One marked "Needs an update" never counts, and only the picked variation is judged.
 
 | The page opens | `fitsWithVariation` | `fitsWithSwaps` |

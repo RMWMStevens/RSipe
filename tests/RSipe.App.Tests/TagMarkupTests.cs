@@ -70,9 +70,9 @@ public sealed class TagMarkupTests
 
         Assert.Contains("<PickOne T=\"RecipeSpice\"", panel, StringComparison.Ordinal);
         Assert.Contains("<PickOne T=\"RecipeStyle\"", panel, StringComparison.Ordinal);
-        Assert.Contains("aria-controls=\"more-filters\"", panel, StringComparison.Ordinal);
+        Assert.Contains("aria-controls=\"@Id\"", Text("Components", "FoldRow.razor"), StringComparison.Ordinal);
         Assert.Contains("Text[\"MoreFiltersOn\", MoreCount]", panel, StringComparison.Ordinal);
-        var more = panel.IndexOf("id=\"more-filters\"", StringComparison.Ordinal);
+        var more = panel.IndexOf("<FoldRow Id=\"more-filters\"", StringComparison.Ordinal);
         Assert.True(more > panel.IndexOf("<PickOne T=\"RecipeStyle\"", StringComparison.Ordinal));
         Assert.Contains("RatingChip(3)", panel[more..], StringComparison.Ordinal);
         Assert.Contains("<SeasonPicker ", panel[more..], StringComparison.Ordinal);

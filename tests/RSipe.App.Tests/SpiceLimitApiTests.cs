@@ -302,6 +302,22 @@ public sealed class SpiceLimitApiTests : IAsyncLifetime
     }
 
     [Fact]
+    public async Task List_ARecipeAboveTheLimit_KeepsTheDietFiltersMark_AndFitsStillLeavesItOut()
+    {
+        // The butter's swap makes both vegan, so the Diet filter lists both.
+        await RecipeAsync("Mild butter", RecipeSpice.Mild, ["roomboter", "rijst"]);
+        await RecipeAsync("Medium butter", RecipeSpice.Medium, ["roomboter", "rijst"]);
+        await SetLimitAsync(_mia, RecipeSpice.Mild);
+        var vegan = "diet=" + (int)DietLevel.Vegan;
+
+        var recipe = (await _mia.ListAsync("?" + vegan)).Single(summary => summary.Name == "Medium butter");
+
+        // The card says "Too spicy" and, for the filter alone, "Fits with swaps".
+        Assert.Equal((true, true, RecipeFilterFit.Swaps), (recipe.OnlyTooSpicy, recipe.WarnsOfRules, recipe.FitMark));
+        Assert.Equal(["Mild butter"], await FittingAsync("&" + vegan));
+    }
+
+    [Fact]
     public async Task List_WithoutALimit_MarksNothingForItsSpice()
     {
         await RecipeAsync("Hot rice", RecipeSpice.Hot, ["rijst", "sambal oelek"]);

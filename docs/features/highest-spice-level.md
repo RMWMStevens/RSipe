@@ -38,7 +38,7 @@ A limit alone is no rule about ingredients (`FoodRules.HasAvoidRules` is false):
 
 ## The list
 
-`GET /api/v1/recipes` reads the lowest limit with the other rules (`RuleLookup.SpiceMax`). With `fits=1` the query keeps the recipes at or below it, and those without a level. A recipe above it gets `breaksRules`, no `fitsWithSwaps` and no `fitsWithVariation`, after [the other marks](food-rules-details.md#the-lists-marks) are worked out. `onlyTooSpicy` (left out of the JSON when false) says that the spice is all that is left, so the card says "Too spicy". An app from before the field says "Breaks your food rules" until it updates. The copy of the list on the device has no marks.
+`GET /api/v1/recipes` reads the lowest limit with the other rules (`RuleLookup.SpiceMax`). With `fits=1` the query keeps the recipes at or below it, and those without a level. A recipe above it gets `breaksRules`, no `fitsWithSwaps` and no `fitsWithVariation`, after [the other marks](food-rules-details.md#the-lists-marks) are worked out. `onlyTooSpicy` (left out of the JSON when false) says that the spice is all that is left, so the card says "Too spicy". The mark of the [diet and allergen filters](diet-and-allergen-filters.md#the-mark-on-the-card) (`filterFit`) is about those filters alone, so it stays beside it. An app from before the field says "Breaks your food rules" until it updates. The copy of the list on the device has no marks.
 
 ## Data
 

@@ -65,10 +65,10 @@ public static class RecipeEndpoints
         HttpContext context, RecipeOrchestrator recipes, ILoggerFactory loggers, CancellationToken cancellationToken,
         string? q = null, string? by = null, string? types = null, string? ready = null, string? with = null, string? without = null, string? fits = null,
         string? readymin = null, string? eating = null, string? status = null, string? seasons = null,
-        string? spice = null, string? style = null, string? rating = null, string? source = null)
+        string? spice = null, string? style = null, string? rating = null, string? source = null, string? diet = null, string? allergens = null)
     {
         EatingPick? pick = null;
-        if (!RecipeQuery.TryParse(q, by, types, ready, with, without, fits, readymin, status, seasons, spice, style, rating, source, out var query, out var error)
+        if (!RecipeQuery.TryParse(q, by, types, ready, with, without, fits, readymin, status, seasons, spice, style, rating, source, diet, allergens, out var query, out var error)
             || !EatingPick.TryParse(eating, out pick))
         {
             error ??= "eating is not me, a group or people";

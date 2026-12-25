@@ -195,6 +195,12 @@
   <data name="BreaksRules" xml:space="preserve">
     <value>Past niet bij je voedselregels</value>
   </data>
+  <data name="WithoutAllergens" xml:space="preserve">
+    <value>Zonder allergenen</value>
+  </data>
+  <data name="UnlabelledLeftOut" xml:space="preserve">
+    <value>Recepten met een ingrediënt zonder label blijven weg.</value>
+  </data>
   <data name="FitsFilter" xml:space="preserve">
     <value>Past bij mijn voedselregels</value>
   </data>

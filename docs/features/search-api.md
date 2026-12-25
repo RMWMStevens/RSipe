@@ -32,6 +32,8 @@ How the server matches a search against the recipes, and the parameters of `GET 
 | `style` | a style number, 1 or 2 | The recipe's style is this one (1 easy, 2 fancy). A recipe without a style never matches. Another value gives 400 |
 | `rating` | `3` or `4` | The average the card shows is at least this many stars (the raw average counts, so 2.95 matches `rating=3`). A recipe without ratings never matches. Another value gives 400 |
 | `source` | source numbers, comma separated | The recipe's source is one of them (0 own, 1 website, 2 product). A repeated number counts once. Another value gives 400 |
+| `diet` | 1 vegan, 2 vegetarian or 3 pescatarian | The recipe keeps to this diet, as written, with swaps or with a variation ([Diet and allergen filters](diet-and-allergen-filters.md)). Another value gives 400 |
+| `allergens` | the allergen flags as one number | The recipe keeps none of these, in the same three ways. 0, an unknown flag or anything else gives 400 |
 
 `GET /api/v1/recipes/cooks` lists the members of the cook filter: `[{"id":3,"name":"Bas"}]`, by name.
 
