@@ -273,6 +273,8 @@ public abstract class RecipeSearchPage : ComponentBase, IDisposable
                 // `RetryLoop` schedule, when the member changes the query, or when the health check answers again (`OnApiChanged`).
                 Search.Failed = !signedOut;
                 Search.Results = null;
+                // The corrections of an earlier answer are stale now; the bar would show their line over the failure.
+                Search.Corrections = [];
                 break;
             default:
                 // No cards of an older query under the new chips.
