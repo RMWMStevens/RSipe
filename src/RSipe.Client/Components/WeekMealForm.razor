@@ -205,8 +205,8 @@
             return;
         }
 
-        // A save that is on its way went without these ticks, so they are not shown as if it had them.
-        if (_disposed || _busy || result.Value is not { } list)
+        // Also while a save runs: when it fails, the next try has the ticks.
+        if (_disposed || result.Value is not { } list)
         {
             return;
         }

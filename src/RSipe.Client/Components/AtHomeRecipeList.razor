@@ -58,7 +58,7 @@
 
     // Runs after the meal form closes: a saved meal changes the days the items are planned on.
     [Parameter]
-    public EventCallback OnPlanned { get; set; }
+    public EventCallback OnClosed { get; set; }
 
     private RenderFragment Row(AtHomeRecipe found)
     {
@@ -106,8 +106,7 @@
 
         if (result.Value is not { IsDraft: false } recipe)
         {
-            // The recipe is gone or a draft again, or the read failed.
-            Messages.Show(result.Outcome is ApiOutcome.Ok or ApiOutcome.NotFound or ApiOutcome.Forbidden ? WeekWords["NotAvailable"] : Text["ListFailed"]);
+            Messages.Show(WeekText.PickFailed(result.Outcome, WeekWords, Text));
             return;
         }
 
@@ -132,6 +131,6 @@
             await button.FocusAsync();
         }
 
-        await OnPlanned.InvokeAsync();
+        await OnClosed.InvokeAsync();
     }
 }

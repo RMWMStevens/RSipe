@@ -108,8 +108,8 @@
   <data name="PlanRecipe" xml:space="preserve">
     <value>Plan {0}</value>
   </data>
-  <data name="RecipesFailed" xml:space="preserve">
-    <value>The recipes for this list could not be loaded.</value>
+  <data name="UsesFailed" xml:space="preserve">
+    <value>The recipes and planned days could not be loaded.</value>
   </data>
   <data name="Planned" xml:space="preserve">
     <value>Planned: {0}</value>

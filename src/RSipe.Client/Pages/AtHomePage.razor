@@ -96,17 +96,17 @@
             <button type="button" class="button button-primary" @onclick="OpenAddAsync">@Words["Add"]</button>
         </p>
         <div role="status">
-            @if (_recipesFailed)
+            @if (_usesFailed)
             {
                 <p class="notice notice-warning">
-                    @Words["RecipesFailed"]
+                    @Words["UsesFailed"]
                     <button type="button" class="button button-outline retry" data-focus-next="h1, .retry" @onclick="LoadUsesAsync">@Text["TryAgain"]</button>
                 </p>
             }
         </div>
         @if (_recipes is not null)
         {
-            <AtHomeRecipeList Found="_recipes" OnPlanned="LoadUsesAsync" />
+            <AtHomeRecipeList Found="_recipes" OnClosed="LoadUsesAsync" />
         }
     }
 
@@ -134,7 +134,7 @@
     // The recipes that use the list and the days its items are planned on, read after the list. The number of the
     // latest read: the answer of an older one is dropped.
     private AtHomeRecipes? _recipes;
-    private bool _recipesFailed;
+    private bool _usesFailed;
     private Dictionary<int, DateOnly[]> _planned = [];
     private int _usesRead;
 
@@ -225,7 +225,7 @@
         StateHasChanged();
     }
 
-    // Runs beside the list, so the rows do not wait for it. A failure of the days leaves them away.
+    // Runs beside the list, so the rows do not wait for it. A failed read keeps what the page had and says so.
     private async Task LoadUsesAsync()
     {
         var read = ++_usesRead;
@@ -243,9 +243,9 @@
             return;
         }
 
-        _recipes = recipes.Result.Value;
-        _recipesFailed = !recipes.Result.IsOk;
-        _planned = planned.Result.Value?.ToDictionary(item => item.ItemId, item => item.Days) ?? [];
+        _recipes = recipes.Result.Value ?? _recipes;
+        _planned = planned.Result.Value?.ToDictionary(item => item.ItemId, item => item.Days) ?? _planned;
+        _usesFailed = !recipes.Result.IsOk || !planned.Result.IsOk;
         StateHasChanged();
     }
 

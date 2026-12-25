@@ -234,7 +234,7 @@ else
     private Dictionary<int, WeekRecipe> _weekRecipes = [];
     private IReadOnlyList<ThawItem> _thaw = [];
 
-    // The member's At home list, for the card above the days; null while it is not read or it failed.
+    // The member's At home list, for the card above the days and the freshness warnings; null while it is not read or it failed.
     private AtHomeList? _atHome;
 
     // True when the At home read failed and no copy is kept: the card shows without names, and the next

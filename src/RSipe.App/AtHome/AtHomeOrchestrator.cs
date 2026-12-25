@@ -41,8 +41,8 @@ public sealed class AtHomeOrchestrator(RSipeDbContext database, TimeProvider clo
     }
 
     /// <summary>
-    /// The days the items of the caller's list are planned on, from today to <see cref="AtHomeRules.PlannedDays"/> days
-    /// in all, in the week plan of the list's group, or in "Only me" for the caller's own list. An ingredient is planned on
+    /// The days the items of the caller's list are planned on, in the <see cref="AtHomeRules.PlannedDays"/> days from
+    /// today, today included, in the week plan of the list's group, or in "Only me" for the caller's own list. An ingredient is planned on
     /// the cooking day of a meal whose published recipe uses it, a ready-to-eat item on a day it was put on and not yet
     /// eaten. An item that is not planned is left out.
     /// </summary>

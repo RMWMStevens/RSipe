@@ -51,7 +51,7 @@ RSipe has a landing page at `/`, the recipe API and the app at `/app`. The app l
 | [Sheets](features/sheets.md) | The sheet that forms, filters, sort and who's eating open in: how it closes, focus, keyboard, offline | Pop-up sheets R7 to R12 |
 | [Share links](features/share-links.md) | The Share panel, read-only page at `/r/{code}`, chat preview, limits, logs | Share links R1 to R14 |
 | [Shopping list](features/shopping-list.md), [amounts](features/shopping-list-amounts.md) | Lines by section, whole packs, staples, Share, Copy | Shopping list R1 to R13, pack sizes R1 to R10 |
-| [At home](features/at-home.md) | The list of what you have at home, the week card, the shopping list that leaves it out | At home R1 to R12, R24, R25 |
+| [At home](features/at-home.md) | The list of what you have at home, the week card, the shopping list that leaves it out, the recipes that use it, freezer ticks on a new meal, the days an item is planned on | At home R1 to R18, R24, R25 |
 | [Week plan](features/week-plan.md), [reminders](features/freezer-reminders.md) | Day cards, meals, freezing, freshness, trips, push | Week plan R1 to R14, freshness R1 to R9, pop-up sheets R13 to R17 |
 | [Ready items and notes](features/day-entries.md) | A frozen pizza or a note on a day of the week plan, "Eaten" | At home R26 to R32 |
 | [App updates](features/app-updates.md) | A new version applies by itself, or by a tap | R4 |

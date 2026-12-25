@@ -36,9 +36,9 @@ public sealed class AtHomeRecipesApiTests : IAsyncLifetime
 
     public async ValueTask DisposeAsync() => await _app.DisposeAsync();
 
-    private async Task<AtHomeItem> AddAsync(AtHomeAddRequest request)
+    private async Task<AtHomeItem> AddAsync(AtHomeAddRequest request, HttpClient? member = null)
     {
-        var response = await _mia.PostAsJsonAsync(AtHomePaths.Items, request, RSipeJsonContext.Default.AtHomeAddRequest, Token);
+        var response = await (member ?? _mia).PostAsJsonAsync(AtHomePaths.Items, request, RSipeJsonContext.Default.AtHomeAddRequest, Token);
         Assert.Equal(HttpStatusCode.Created, response.StatusCode);
         return (await response.Content.ReadFromJsonAsync(RSipeJsonContext.Default.AtHomeItem, Token))!;
     }
@@ -65,8 +65,8 @@ public sealed class AtHomeRecipesApiTests : IAsyncLifetime
     private async Task<AtHomeRecipes> RecipesAsync(string query = "") =>
         (await _mia.GetFromJsonAsync(AtHomePaths.Recipes + query, RSipeJsonContext.Default.AtHomeRecipes, Token))!;
 
-    private async Task<AtHomePlanned[]> PlannedAsync() =>
-        (await _mia.GetFromJsonAsync(AtHomePaths.Planned, RSipeJsonContext.Default.AtHomePlannedArray, Token))!;
+    private async Task<AtHomePlanned[]> PlannedAsync(HttpClient? member = null) =>
+        (await (member ?? _mia).GetFromJsonAsync(AtHomePaths.Planned, RSipeJsonContext.Default.AtHomePlannedArray, Token))!;
 
     [Fact]
     public async Task Recipes_StartScreenFirst_MostItemsThenNewest_WithoutDrafts()
@@ -130,7 +130,7 @@ public sealed class AtHomeRecipesApiTests : IAsyncLifetime
     {
         var salmon = await AddSalmonAsync();
         await AddSpinachAsync();
-        var pizza = await AddAsync(new AtHomeAddRequest(null, "Frozen pizza", null, null, false));
+        var pizza = await AddAsync(new AtHomeAddRequest(null, "Frozen pizza", null, null, false, Count: 2));
         var soup = await RecipeAsync(_mia, "Salmon soup", published: true, "zalmfilet");
         foreach (var day in new[] { Today.AddDays(13), Today.AddDays(2), Today.AddDays(14) })
         {
@@ -141,12 +141,33 @@ public sealed class AtHomeRecipesApiTests : IAsyncLifetime
         await WeekKit.AddAsync(_mia, Request(null, soup.Id, Today.AddDays(5)));
         var entry = await _mia.PostAsJsonAsync(DayEntryPaths.Entries, new DayEntryRequest(_group, Today.AddDays(1), null, pizza.Id, 1), RSipeJsonContext.Default.DayEntryRequest, Token);
         Assert.Equal(HttpStatusCode.Created, entry.StatusCode);
+        // An eaten item and a note with the same text are not planned.
+        var today = await _mia.PostAsJsonAsync(DayEntryPaths.Entries, new DayEntryRequest(_group, Today, null, pizza.Id, 1), RSipeJsonContext.Default.DayEntryRequest, Token);
+        var eaten = (await today.Content.ReadFromJsonAsync(RSipeJsonContext.Default.DayEntry, Token))!;
+        (await _mia.PostAsync(DayEntryPaths.Eaten(eaten.Id), null, Token)).EnsureSuccessStatusCode();
+        (await _mia.PostAsJsonAsync(DayEntryPaths.Entries, new DayEntryRequest(_group, Today.AddDays(3), "Frozen pizza", null, null), RSipeJsonContext.Default.DayEntryRequest, Token))
+            .EnsureSuccessStatusCode();
 
         var planned = (await PlannedAsync()).ToDictionary(item => item.ItemId, item => item.Days);
 
         Assert.Equal([salmon.Id, pizza.Id], planned.Keys.Order());
         Assert.Equal([Today.AddDays(2), Today.AddDays(13)], planned[salmon.Id]);
         Assert.Equal([Today.AddDays(1)], planned[pizza.Id]);
+    }
+
+    [Fact]
+    public async Task WithoutAGroup_TheOwnList_GivesTheRecipes_AndTheDaysOfOnlyMe()
+    {
+        var salmon = await AddAsync(new AtHomeAddRequest(_salmon, null, 250, Unit.Gram, true), _cleo);
+        var soup = await RecipeAsync(_cleo, "Salmon soup", published: true, "zalmfilet");
+        await WeekKit.AddAsync(_cleo, Request(null, soup.Id, Today));
+
+        var found = (await _cleo.GetFromJsonAsync(AtHomePaths.Recipes, RSipeJsonContext.Default.AtHomeRecipes, Token))!;
+        var planned = Assert.Single(await PlannedAsync(_cleo));
+
+        Assert.Equal("Salmon soup", Assert.Single(found.Mine).Recipe.Name);
+        Assert.Equal(salmon.Id, planned.ItemId);
+        Assert.Equal([Today], planned.Days);
     }
 
     // R16: a ticked freezer ingredient of a new meal is stored as a tick set by hand is, and no later change of the list changes it.
