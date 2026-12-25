@@ -117,7 +117,7 @@ public sealed class CookedOrchestrator(RSipeDbContext database, TimeProvider clo
     /// Removes the rows of an earlier save, for Undo, and puts what it took off At home back, in one transaction. Only
     /// rows of the recipe that belong to the caller or to an accepted groupmate go: anyone in the group may undo, as any
     /// member may change a group's planned meal. Rows already gone, or of someone else, change nothing, and the answer
-    /// is the same. False when At home could not be put back: <paramref name="taken"/> is not held
+    /// is the same. False when not all of At home could be put back: <paramref name="taken"/> is not held
     /// (<see cref="AtHomeTakes"/>), the member left the group, or an ingredient is gone. The rows still go.
     /// </summary>
     public async Task<bool> UndoAsync(int id, int me, IReadOnlyList<int> rows, Guid? taken, CancellationToken cancellationToken)

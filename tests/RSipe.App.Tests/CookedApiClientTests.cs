@@ -12,7 +12,7 @@ public sealed class CookedApiClientTests
     [InlineData(HttpStatusCode.NoContent, ApiOutcome.Ok, 1)]
     [InlineData(HttpStatusCode.BadRequest, ApiOutcome.Invalid, 0)]
     [InlineData(HttpStatusCode.InternalServerError, ApiOutcome.Failed, 0)]
-    // 404: At home was not put back, but the rows are gone.
+    // 404: not all of At home was put back, but the rows are gone.
     [InlineData(HttpStatusCode.NotFound, ApiOutcome.NotFound, 1)]
     public async Task UndoAsync_RaisesUndoneOnlyWhenTheRowsAreGone(HttpStatusCode status, ApiOutcome expected, int raised)
     {

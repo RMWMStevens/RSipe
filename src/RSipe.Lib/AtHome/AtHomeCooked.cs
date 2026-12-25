@@ -76,8 +76,7 @@ public static class AtHomeCooked
 
             for (var index = 0; index < packed.Count; index++)
             {
-                var item = packed[index].Item;
-                used[item.Id] = Math.Min(Whole(parts[index]), item.Count);
+                used[packed[index].Item.Id] = Whole(parts[index]);
             }
 
             if (packed.Count > 0 && packed.All(row => used[row.Item.Id] == 0))
