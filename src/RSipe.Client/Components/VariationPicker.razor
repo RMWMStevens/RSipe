@@ -56,7 +56,7 @@
                 </label>
             }
         </div>
-        <p class="note variation-summary" role="status">@Summary()</p>
+        <p class="note variation-summary" role="status">@Summary</p>
         @if (Chosen is { CanRemove: true } picked)
         {
             <div class="field-row field-wrap">
@@ -204,33 +204,45 @@
     // The contributed variation that is picked.
     private ContributedVariation? Chosen => Selected < 0 ? Recipe.ContributedVariations.FirstOrDefault(variation => variation.Number == Selected) : null;
 
-    // What the picked variation changes in the ingredients: "tofu instead of chicken thigh, without salt, plus lime".
-    private string Summary()
+    // What the picked variation changes in the ingredients: "tofu instead of chicken thigh, without salt, plus lime". The
+    // names are in the language of the variation's lines (LineLanguages).
+    private RenderFragment Summary => __builder =>
     {
         if (RecipeVariations.Chosen(Recipe, Selected) is not { } variation)
-            return "";
+            return;
 
-        var parts = new List<string>();
+        var language = LineLanguages.For(Source, Recipe, Selected, RecipeText.Language).Variation;
+        var lang = RecipeText.LangFor(language);
+        var parts = new List<(string Sentence, string Name, string? Second)>();
         foreach (var change in variation.Changes)
         {
-            var from = change.FromLine is { } line && line >= 0 && line < Recipe.Ingredients.Count ? Name(Recipe.Ingredients[line]) : null;
-            var to = change.To is { } added ? Name(added) : null;
+            var from = change.FromLine is { } line && line >= 0 && line < Recipe.Ingredients.Count ? Name(Recipe.Ingredients[line], language) : null;
+            var to = change.To is { } added ? Name(added, language) : null;
             if (change.Kind == VariationChangeKind.Replace && from is not null && to is not null)
             {
-                parts.Add(Text["VariationSwapped", to, from]);
+                parts.Add((Text["VariationSwapped", NameInSentence.Mark, NameInSentence.SecondMark], to, from));
             }
             else if (change.Kind == VariationChangeKind.LeaveOut && from is not null)
             {
-                parts.Add(Text["VariationWithout", from]);
+                parts.Add((Text["VariationWithout", NameInSentence.Mark], from, null));
             }
             else if (change.Kind == VariationChangeKind.Add && to is not null)
             {
-                parts.Add(Text["VariationPlus", to]);
+                parts.Add((Text["VariationPlus", NameInSentence.Mark], to, null));
             }
         }
 
-        return parts.Count > 0 ? string.Join(", ", parts) : Text["VariationStepsOnly"];
-    }
+        if (parts.Count == 0)
+        {
+            <text>@Text["VariationStepsOnly"]</text>
+        }
 
-    private static string Name(RecipeIngredientLine line) => RecipeText.IngredientName(line.Ingredient, line.Amount, line.Unit);
+        for (var index = 0; index < parts.Count; index++)
+        {
+            var (sentence, name, second) = parts[index];
+            @(index > 0 ? ", " : "")<NameInSentence Sentence="@sentence" Name="@name" Second="@second" Lang="@lang" />
+        }
+    };
+
+    private static string Name(RecipeIngredientLine line, string language) => RecipeText.IngredientName(line.Ingredient, line.Amount, line.Unit, language);
 }

@@ -138,6 +138,7 @@ public partial class RecipePage
     private string? TextLang => RecipeText.LangOf(_source, _recipe);
 
     private string? VariationLang => RecipeText.VariationLang(_source, _recipe, _variation);
+    private LineLanguages Languages => LineLanguages.For(_source, _recipe, _variation, RecipeText.Language);
 
     // The "Shown as" line under the picker. A contributed variation credits its maker, as plain text in the second
     // placeholder, so the name keeps its own language span; an author's variation keeps the plain line.

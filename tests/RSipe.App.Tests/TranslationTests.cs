@@ -491,6 +491,30 @@ public sealed class TranslationTests : IAsyncLifetime
         Assert.Equal(1, english.Split("lang=\"").Length - 1);
     }
 
+    // "Show original" also takes the ingredient names and units back, and so does the page before its translation is there.
+    [Theory]
+    [InlineData("nl", "en", "kippendijen", "3 el", "3 tbsp")]
+    [InlineData("en", "nl", "chicken thighs", "3 tbsp", "3 el")]
+    public async Task SharePage_OfTheOriginalInTheOtherLanguage_WritesTheLinesInTheRecipesLanguage(string written, string reader, string name, string amount, string readersAmount)
+    {
+        var recipe = await PublishAsync(_author, Satay(language: written));
+        var link = await _author.MakeLinkAsync(recipe.Id);
+        var path = ShareKit.PathOf(link);
+
+        var untranslated = await _app.Visitor(reader).GetStringAsync(new Uri(path, UriKind.Relative), Token);
+        await SweepAsync();
+        var original = await _app.Visitor(reader).GetStringAsync(new Uri(path + "?original=1", UriKind.Relative), Token);
+        var translated = await _app.Visitor(reader).GetStringAsync(new Uri(path, UriKind.Relative), Token);
+
+        foreach (var page in new[] { untranslated, original })
+        {
+            Assert.Contains($"<strong class=\"amount\" lang=\"{written}\">{amount}</strong>", page, StringComparison.Ordinal);
+            Assert.Contains($"<span lang=\"{written}\">{name}</span>", page, StringComparison.Ordinal);
+        }
+
+        Assert.Contains($"<strong class=\"amount\">{readersAmount}</strong>", translated, StringComparison.Ordinal);
+    }
+
     [Fact]
     public async Task SharePage_WithTheAuthorSwitchOff_NamesNoAuthorInTheTranslation()
     {

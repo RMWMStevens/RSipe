@@ -18,9 +18,11 @@ public static class RecipeSwaps
     /// <summary>
     /// Returns the recipe as variation number <paramref name="variation"/> reads it (<see cref="RecipeVariations.Apply"/>), with
     /// each avoided line swapped for its first fitting swap. It is the same recipe as <see cref="RecipeVariations.Apply"/> gives
-    /// when the rules avoid nothing or no swap fits.
+    /// when the rules avoid nothing or no swap fits. <paramref name="language"/> is the one of the recipe's text on screen
+    /// (the words swapped into the steps); <paramref name="tipLanguage"/> is the app's, for the swaps' tips, and is
+    /// <paramref name="language"/> when left out.
     /// </summary>
-    public static AppliedRecipe Apply(RecipeDetails recipe, int variation, FoodRules rules, IReadOnlyList<CatalogueSwap> swaps, string language)
+    public static AppliedRecipe Apply(RecipeDetails recipe, int variation, FoodRules rules, IReadOnlyList<CatalogueSwap> swaps, string language, string? tipLanguage = null)
     {
         var plain = RecipeVariations.Apply(recipe, variation, language);
         if (!rules.HasAvoidRules || swaps.Count == 0)
@@ -40,7 +42,7 @@ public static class RecipeSwaps
                 return null;
             }
 
-            var tip = swap.Tip(language);
+            var tip = swap.Tip(tipLanguage ?? language);
             marks[position] = new LineSwap(line, tip);
             if (!made.Any(other => other.From.Id == line.Ingredient.Id && other.To.Id == swap.To.Id))
             {

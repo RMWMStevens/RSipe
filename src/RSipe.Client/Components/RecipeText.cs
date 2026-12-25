@@ -317,6 +317,10 @@ public static class RecipeText
     public static string Amount(IStringLocalizer<Strings> text, decimal? amount, Unit unit) =>
         RecipeWords.Amount(Words(text), CultureInfo.CurrentCulture, amount, unit);
 
+    /// <summary>The same in the language of a recipe line (<see cref="LineLanguages"/>), with its unit words and number format.</summary>
+    public static string Amount(IStringLocalizer<Strings> text, decimal? amount, Unit unit, string language) =>
+        language == Language ? Amount(text, amount, unit) : RecipeWords.Amount(language, amount, unit);
+
     /// <summary>The query of a recipe's address at a variation: <c>?variation=2</c> (or <c>?variation=-12</c> for a contributed one), and none for the original.</summary>
     public static string VariationQuery(int variation) =>
         variation == RecipeVariations.Original ? "" : $"?variation={variation.ToString(CultureInfo.InvariantCulture)}";
@@ -344,16 +348,21 @@ public static class RecipeText
     /// <summary>The name a timer shows: the recipe's, and the variation's after it, so the timers bar tells them apart.</summary>
     public static string TimerName(string recipe, string? variation) => variation is null ? recipe : $"{recipe} ({variation})";
 
+    /// <summary>The ingredient's name in the app's language, as the app's own lines name it.</summary>
     public static string IngredientName(IngredientName ingredient, decimal? amount, Unit unit) =>
-        IngredientText.Name(ingredient, amount, unit, Language);
+        IngredientName(ingredient, amount, unit, Language);
+
+    /// <summary>The ingredient's name in the language of a recipe line (<see cref="LineLanguages"/>).</summary>
+    public static string IngredientName(IngredientName ingredient, decimal? amount, Unit unit, string language) =>
+        IngredientText.Name(ingredient, amount, unit, language);
 
     /// <summary>The name of an At home item: the ingredient's name in the app's language, or the typed ready-to-eat name.</summary>
     public static string Name(AtHomeItem item) =>
         item.Ingredient is { } ingredient ? IngredientName(ingredient, null, Unit.None) : item.Name ?? "";
 
     /// <summary>
-    /// The offer lines of the ingredients the shown recipe has, each named as its ingredients list names it, in the
-    /// app's language. A recipe with an edit that still waits can lack an ingredient the server's recipe has.
+    /// The offer lines of the ingredients the shown recipe has, each named in the app's language, also when the
+    /// ingredients list is in the recipe's. A recipe with an edit that still waits can lack an ingredient the server's recipe has.
     /// </summary>
     public static (RecipeOfferLine Offer, string Name)[] ShownOffers(RecipeOffersResponse? offers, RecipeDetails recipe) =>
     [

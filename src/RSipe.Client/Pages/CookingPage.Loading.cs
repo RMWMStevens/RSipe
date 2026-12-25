@@ -87,7 +87,9 @@ public partial class CookingPage
         var variation = RecipeVariations.Pick(variationNumber, recipe);
         // Before a possible Close: it goes back to the recipe page at this variation.
         _variation = variation;
-        var applied = SwapView.Apply(recipe, variation, FoodStore, CheckedRules, Swaps, RecipeText.Language);
+        // _recipe is not this recipe yet, so not Languages.
+        var textLanguage = LineLanguages.For(source, recipe, variation, RecipeText.Language).Recipe;
+        var applied = SwapView.Apply(recipe, variation, FoodStore, CheckedRules, Swaps, textLanguage, RecipeText.Language);
         var steps = CookingSteps.Of(recipe.StepLayout, applied.Steps);
         if (steps.Count == 0)
         {
@@ -142,7 +144,7 @@ public partial class CookingPage
         if (_recipe is not { } recipe)
             return;
 
-        var applied = SwapView.Apply(recipe, _variation, FoodStore, CheckedRules, Swaps, RecipeText.Language);
+        var applied = SwapView.Apply(recipe, _variation, FoodStore, CheckedRules, Swaps, Languages.Recipe, RecipeText.Language);
         _applied = applied;
         _report = FoodRuleReport.Of(CheckedRules, applied.Lines, recipe.Spice, applied.Code);
         _steps = CookingSteps.Of(recipe.StepLayout, applied.Steps);

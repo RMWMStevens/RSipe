@@ -1,12 +1,28 @@
 @* A name inside a sentence from a resource file, in a span with the name's own language (WCAG 3.1.2). The text around the
    name comes from the resource file: {0} marks the name's place. The page gives the sentence with Mark in place of {0}:
    <NameInSentence Sentence="@Text["VariationPrint", NameInSentence.Mark]" Name="@name" Lang="@lang" />.
-   ResourceFileTests checks each such key. *@
-@Before<span lang="@Lang">@Name</span>@After
+   A sentence with two names gives SecondMark in place of {1}, and Second: both are in the same language, and a resource
+   file may put them in either order. ResourceFileTests checks each such key. *@
+@if (Second is null)
+{
+    @Before<span lang="@Lang">@Name</span>@After
+}
+else
+{
+    var parts = Sentence.Split(Mark, SecondMark);
+    var secondFirst = Sentence.IndexOf(SecondMark) < Sentence.IndexOf(Mark);
+    @parts[0]<span lang="@Lang">@(secondFirst ? Second : Name)</span>@parts[1]<span lang="@Lang">@(secondFirst ? Name : Second)</span>@parts[2]
+}
 
 @code {
     /// <summary>Stands in for the name in the sentence, then marks where the sentence splits.</summary>
     public const char Mark = '\u0001';
+
+    /// <summary>The same for <see cref="Second"/>.</summary>
+    public const char SecondMark = '\u0002';
+
+    [Parameter]
+    public string? Second { get; set; }
 
     [Parameter, EditorRequired]
     public string Sentence { get; set; } = "";

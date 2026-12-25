@@ -32,23 +32,24 @@
             var position = group.Start + index;
             var line = group.Lines[index];
             var ticked = Ticked.Contains(position);
+            var language = Languages.Of(Applied.Lines[position]);
             <li>
                 <label class="cook-line@(ticked ? " cook-ticked" : "")">
                     <input type="checkbox" checked="@ticked" @onchange="() => OnToggle.InvokeAsync(position)" />
                     <span>
                         <RuleLine Check="Report.Check(position)">
-                            <IngredientLineText Amount="Scaling.Scale(line, Recipe.YieldAmount, Recipe.YieldUnit, Servings)" Unit="line.Unit" Ingredient="line.Ingredient" Note="@line.Note" NoteLang="@Lang" />
+                            <IngredientLineText Amount="Scaling.Scale(line, Recipe.YieldAmount, Recipe.YieldUnit, Servings)" Unit="line.Unit" Ingredient="line.Ingredient" Note="@line.Note" Language="@language" />
                         </RuleLine>
                         @if (Applied.Lines[position].Swap is null)
                         {
-                            <LineMark Line="Applied.Lines[position]" Recipe="Recipe" Servings="Servings" />
+                            <LineMark Line="Applied.Lines[position]" Language="@language" Recipe="Recipe" Servings="Servings" />
                         }
                     </span>
                 </label>
                 @* The star of a swap is a button: inside the label its words would name the tick box. *@
                 @if (Applied.Lines[position].Swap is not null)
                 {
-                    <LineMark Line="Applied.Lines[position]" Recipe="Recipe" Servings="Servings" />
+                    <LineMark Line="Applied.Lines[position]" Language="@language" Recipe="Recipe" Servings="Servings" />
                 }
             </li>
         }
@@ -83,9 +84,13 @@
     [Parameter]
     public EventCallback<RSipe.Lib.Food.GuestRules> OnStopGuest { get; set; }
 
-    /// <summary>The <c>lang</c> of the recipe's own text (section names, notes), when it is in a language other than the app's.</summary>
+    /// <summary>The <c>lang</c> of the recipe's section names, when they are in a language other than the app's.</summary>
     [Parameter]
     public string? Lang { get; set; }
+
+    /// <summary>The languages of the lines: their names, amounts and marks.</summary>
+    [Parameter, EditorRequired]
+    public LineLanguages Languages { get; set; } = default!;
 
     [Parameter, EditorRequired]
     public RecipeDetails Recipe { get; set; } = default!;
