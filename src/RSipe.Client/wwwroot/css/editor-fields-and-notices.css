@@ -443,12 +443,9 @@ textarea.input[readonly] {
     margin: 0;
 }
 
-.info-panel p + p {
-    margin-top: 0.5rem;
-}
-
-/* Inside a notice the detail keeps the notice's colours and sits under a line, not in its own panel. */
-.notice .info-panel {
+/* Inside a notice or the install banner the detail keeps the box's colours and sits under a line, not in its own panel. */
+.notice .info-panel,
+.banner-install .info-panel {
     margin-top: 0.75rem;
     padding: 0.75rem 0 0;
     border-top: 1px solid currentColor;

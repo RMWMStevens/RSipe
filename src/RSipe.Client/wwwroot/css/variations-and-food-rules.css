@@ -456,9 +456,8 @@
 }
 
 /* Notes in the food form keep the form's gap and add no margin of their own: the browser's paragraph margins made
-   empty bands on top of the gap. */
-.food-form p,
-.food-form .note {
+   empty bands on top of the gap. The notes in that form are paragraphs. */
+.food-form p {
     margin: 0;
 }
 
