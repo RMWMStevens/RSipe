@@ -251,11 +251,12 @@
 
     // Makes the current start screen entry the "base" and pushes the guard on it. ShortMessageBar.razor reads the
     // base's userState to say its message. The scroll mode is per entry and a push copies it: 'manual' on the base
-    // keeps the start screen's scroll when Back lands there.
+    // keeps the start screen's scroll when Back lands there. rsipeGuardAbove marks a base this version laid, so a
+    // base from before it (no guard above it) is told from one the step forward may leave.
     function layGuard(state) {
         const { rsipePrevious, ...entry } = state;
         window.history.scrollRestoration = 'manual';
-        replaceState.call(window.history, { ...state, rsipeDepth: 0, rsipeQuit: 'base', userState: oldFirefox() ? 'quit-swipe' : 'quit-ask' }, '');
+        replaceState.call(window.history, { ...state, rsipeDepth: 0, rsipeQuit: 'base', rsipeGuardAbove: true, userState: oldFirefox() ? 'quit-swipe' : 'quit-ask' }, '');
         pushState.call(window.history, { ...entry, rsipeDepth: 0, rsipeQuit: 'guard', userState: null }, '');
         window.history.scrollRestoration = 'auto';
     }
@@ -317,7 +318,7 @@
     // from it copy the mode.
     function clearBase() {
         if (window.history.state?.rsipeQuit === 'base' && !quitHeld()) {
-            const { rsipeQuit, ...entry } = window.history.state;
+            const { rsipeQuit, rsipeGuardAbove, ...entry } = window.history.state;
             replaceState.call(window.history, { ...entry, userState: null }, '');
             setTimeout(() => { window.history.scrollRestoration = 'auto'; });
         }
@@ -332,6 +333,16 @@
                 event.stopImmediatePropagation();
             }
             done.end();
+        } else if (window.history.state?.rsipeQuit === 'base' && window.history.state.rsipeGuardAbove === true && quitHeld() && shownPath !== basePath()) {
+            // Firefox for Android skips on Back an entry that got no tap while it was shown, such as a guard laid by
+            // the tap that opened a page. Go to the guard before Blazor hears the move, so no message shows and the
+            // scroll place stays. shownPath still holds the page left, as turnPage runs after this. Only a base this
+            // version laid carries rsipeGuardAbove: a base from before it can have no guard above it (a script's push
+            // laid none), and stepping forward would land on the page again, Back after Back. It keeps the old
+            // behaviour: the message, then the next Back closes.
+            event.stopImmediatePropagation();
+            move(1);
+            return;
         }
         clearBase();
         if (!done?.goesOn) {
@@ -578,12 +589,19 @@
             ...(kept !== undefined && { rsipeDepth: kept }),
             ...(quit && { rsipeQuit: quit }),
             ...(quit === 'base' && { userState: window.history.state.userState }),
+            ...(quit === 'base' && window.history.state.rsipeGuardAbove === true && { rsipeGuardAbove: true }),
         };
     }
 
     const pushState = window.history.pushState;
     const replaceState = window.history.replaceState;
     window.history.pushState = function (state, unused, url) {
+        // A script can push a page from the base without a tap: lay the guard first, so Back from that page ends on
+        // the start screen (in Chrome on the guard, in Firefox via the step forward to it). Without it Back lands on
+        // the base and the step forward would go onto the page again.
+        if (window.history.state?.rsipeQuit === 'base' && quitHeld() && !isHome(url)) {
+            layGuard(window.history.state);
+        }
         pushState.call(window.history, withDepth(withEditor(withPrevious(state, currentAddress()), url, true), url, true), unused, url);
         turnPage(() => 'forward');
     };
