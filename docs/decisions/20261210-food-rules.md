@@ -1,6 +1,6 @@
 # Food rules
 
-Source: the features "Food rules per user", "Bug list 2026-12-13" and "Who's eating", 2026-12-10 to 2026-12-15, and "Variations applied by diet" (records 10 to 13), 2026-12-23 and 2026-12-24. Only Roel's decisions are here.
+Source: the features "Food rules per user", "Bug list 2026-12-13" and "Who's eating", 2026-12-10 to 2026-12-15, and "Variations applied by diet" (records 10 to 13), 2026-12-23 and 2026-12-24, and "Highest spice level in the food rules" (records 14 to 17), 2026-12-25. Only Roel's decisions are here.
 
 ## 1. What does a diet setting do in food rules?
 
@@ -155,3 +155,46 @@ Source: the features "Food rules per user", "Bug list 2026-12-13" and "Who's eat
 **Why:** a recipe that opens in a fitting variation should not be marked or hidden. **Undo:** easy, no stored data.
 
 **Replaces** [record 12](#12-do-the-lists-mark-and-filter-count-a-fitting-variation).
+
+## 14. What happens with a recipe without a spice level?
+
+**Decision:** nothing is said: only recipes with a level count against the spice limit (Roel, 2026-12-25, from the autopilot question).
+
+**Alternatives**
+- **Say nothing (chosen):** the smallest build, but a hot curry without a level gives no warning.
+- Say "check" on the recipe page when it has a hot ingredient (the advice): the card, the filter and "Suggested" leave it alone.
+- Count it as too spicy when it has a hot ingredient: safer, but a stew with a pinch of chilli flakes goes too.
+
+**Why:** not given. **Undo:** easy, app code only.
+
+## 15. What does the warning on a recipe that is too spicy say?
+
+**Decision:** who it is too spicy for and which ingredients make it hot, with "Use less, or leave them out" (Roel, 2026-12-25, from the autopilot question).
+
+**Alternatives**
+- **Name what is hot (chosen, the advice):** you see how to make it milder.
+- Only say it is too spicy: shortest, but you look for the hot ingredients yourself.
+- Strike the hot ingredients through: clearest, but less is often enough, and it looks as serious as an allergy.
+
+**Why:** not given. **Undo:** easy, app code only.
+
+## 16. What does the card say when a recipe is only too spicy?
+
+**Decision:** "Too spicy" ("Te pittig"); with another broken rule it says "Breaks your food rules" (Roel, 2026-12-25, from the autopilot question).
+
+**Alternatives**
+- **"Too spicy" (chosen, the advice):** you see why without opening the recipe.
+- "Breaks your food rules": the same words as for every rule, but you open the recipe to see it is only the spice.
+
+**Why:** not given. **Undo:** easy, app code only.
+
+## 17. Which spice level counts for a variation?
+
+**Decision:** the recipe's level, with a note at a variation marked Spicy (Roel, 2026-12-25, from the autopilot question).
+
+**Alternatives**
+- **The recipe's level with a note (chosen, the advice):** a milder variation keeps the warning, too careful rather than too little.
+- A level per variation: most exact, but a new field for everyone who writes one.
+- The recipe's level without a note: a Spicy variation of a mild recipe gives no warning.
+
+**Why:** not given. **Undo:** easy, no stored data.
