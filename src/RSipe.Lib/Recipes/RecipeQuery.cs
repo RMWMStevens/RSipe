@@ -28,7 +28,7 @@ namespace RSipe.Lib.Recipes;
 /// <param name="RatingMin">A recipe matches when the average the card shows is at least this many stars; null means no rating filter, and a recipe without ratings never matches.</param>
 /// <param name="Sources">A recipe matches when its source is one of these; null or empty means no source filter.</param>
 /// <param name="Diet">Vegan, vegetarian or pescatarian (<see cref="DietLevel.Fish"/>): a recipe matches when it keeps to it as written, with swaps or with a variation (<see cref="RecipeSummary.FilterFit"/>); null means no diet filter.</param>
-/// <param name="WithoutAllergens">A recipe matches when it keeps none of these allergens, as written, with swaps or with a variation. A recipe with an ingredient whose diet or allergens the filter needs and are not known never matches.</param>
+/// <param name="WithoutAllergens">A recipe matches when it keeps none of these allergens, as written, with swaps or with a variation. A recipe never matches when the version that would match has an ingredient whose diet or allergens the filter needs and are not known.</param>
 public sealed record RecipeQuery(
     string Text,
     bool Mine,
@@ -165,30 +165,10 @@ public sealed record RecipeQuery(
             }
         }
 
-        var typeFlags = RecipeTypes.None;
-        if (!string.IsNullOrEmpty(types))
+        if (!TryParseFlags(types, "types", (int)RecipeTypeOrder.Defined, out var typeFlags, out error)
+            || !TryParseFlags(seasons, "seasons", (int)RecipeSeasonOrder.Defined, out var seasonFlags, out error))
         {
-            if (!int.TryParse(types, NumberStyles.None, CultureInfo.InvariantCulture, out var number)
-                || number == 0 || ((RecipeTypes)number & ~RecipeTypeOrder.Defined) != 0)
-            {
-                error = "types is not a set of known types";
-                return false;
-            }
-
-            typeFlags = (RecipeTypes)number;
-        }
-
-        var seasonFlags = RecipeSeasons.None;
-        if (!string.IsNullOrEmpty(seasons))
-        {
-            if (!int.TryParse(seasons, NumberStyles.None, CultureInfo.InvariantCulture, out var number)
-                || number == 0 || ((RecipeSeasons)number & ~RecipeSeasonOrder.Defined) != 0)
-            {
-                error = "seasons is not a set of known seasons";
-                return false;
-            }
-
-            seasonFlags = (RecipeSeasons)number;
+            return false;
         }
 
         if (!TryParseMinutes(ready, "ready", out var readyMax, out error)
@@ -235,20 +215,20 @@ public sealed record RecipeQuery(
             || !TryParseRating(rating, out var ratingMin, out error)
             || !TryParseSources(source, out var sources, out error)
             || !TryParseLevel(diet, "diet", DietLevel.Vegan, DietLevel.Fish, out var dietPick, out error)
-            || !TryParseAllergens(allergens, out var withoutAllergens, out error))
+            || !TryParseFlags(allergens, "allergens", (int)FoodRulesRules.AllAllergens, out var allergenFlags, out error))
         {
             return false;
         }
 
-        query = new RecipeQuery(text, mine, cook, typeFlags, readyMax, withIds, withoutIds, fits == "1", readyMinimum, scope, picked, seasonFlags,
-            spiceMax, stylePick, ratingMin, sources, dietPick == default ? null : dietPick, withoutAllergens);
+        query = new RecipeQuery(text, mine, cook, (RecipeTypes)typeFlags, readyMax, withIds, withoutIds, fits == "1", readyMinimum, scope, picked,
+            (RecipeSeasons)seasonFlags, spiceMax, stylePick, ratingMin, sources, dietPick == default ? null : dietPick, (Allergens)allergenFlags);
         return true;
     }
 
-    // Allergen flags as one number; empty means no filter.
-    private static bool TryParseAllergens(string? text, out Allergens allergens, out string? error)
+    // Flags as one number, only bits of "defined"; empty means no filter (0).
+    private static bool TryParseFlags(string? text, string name, int defined, out int flags, out string? error)
     {
-        allergens = Allergens.None;
+        flags = 0;
         error = null;
         if (string.IsNullOrEmpty(text))
         {
@@ -256,13 +236,13 @@ public sealed record RecipeQuery(
         }
 
         if (!int.TryParse(text, NumberStyles.None, CultureInfo.InvariantCulture, out var number)
-            || number == 0 || ((Allergens)number & ~FoodRulesRules.AllAllergens) != 0)
+            || number == 0 || (number & ~defined) != 0)
         {
-            error = "allergens is not a set of known allergens";
+            error = $"{name} is not a set of known {name}";
             return false;
         }
 
-        allergens = (Allergens)number;
+        flags = number;
         return true;
     }
 

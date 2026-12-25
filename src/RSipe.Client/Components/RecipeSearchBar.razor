@@ -59,7 +59,7 @@
             }
             @if (State.Diet is { } diet)
             {
-                <li>@Chip(Food[diet == DietLevel.Fish ? "LabelDietFish" : $"Diet{diet}"], () => { State.Diet = null; })</li>
+                <li>@Chip(Food[$"LabelDiet{diet}"], () => { State.Diet = null; })</li>
             }
             @foreach (var allergen in FoodRulesRules.SingleAllergens.Where(allergen => State.WithoutAllergens.HasFlag(allergen)))
             {

@@ -42,7 +42,9 @@ public sealed partial class RecipeOrchestrator
     /// is the last day someone eating has the recipe cooked, one day for all the people eating together, over the rows
     /// inside the 12 months of <see cref="ViewRetention"/>. The typo rule (<see cref="SearchWordCorrection"/>) corrects
     /// a search word of 4 letters or more that no visible name and no visible catalogue name holds to the nearest known words;
-    /// the match takes any of them, and the answer names each correction.
+    /// the match takes any of them, and the answer names each correction. <see cref="RecipeQuery.Diet"/> and
+    /// <see cref="RecipeQuery.WithoutAllergens"/> are judged apart from the food rules, and each recipe they keep gets its
+    /// <see cref="RecipeSummary.FilterFit"/>.
     /// </remarks>
     public Task<RecipeListAnswer?> ListAsync(int me, RecipeQuery query, EatingPick? pick, CancellationToken cancellationToken) =>
         ListAsync(me, query, pick, null, variations: true, cancellationToken);
@@ -112,6 +114,10 @@ public sealed partial class RecipeOrchestrator
         // The dish photo and the box photo are each joined once: a recipe has one photo of each kind at most.
         var dishPhotos = database.RecipePhotos.Where(p => p.Kind == PhotoKind.Dish);
         var boxPhotos = database.RecipePhotos.Where(p => p.Kind == PhotoKind.Box);
+        // What the recipe as written does under the Diet and Without allergens filters; false without them.
+        var filtered = filter is not null;
+        Expression<Func<RecipeIngredient, bool>> filterBreaks = filter?.Breaks() ?? (_ => false);
+        Expression<Func<RecipeIngredient, bool>> filterBlocks = filter?.BlocksFilter() ?? (_ => false);
         var rows = await (
             from r in found
             join d in dishPhotos on r.Id equals d.RecipeId into dishes
@@ -123,6 +129,8 @@ public sealed partial class RecipeOrchestrator
             {
                 // The recipe's ingredients that someone eating doesn't like, as written; counted below.
                 Disliked = r.Ingredients.Where(line => disliked.Contains(line.IngredientId)).Select(line => line.IngredientId).ToList(),
+                FilterBreaks = filtered && r.Ingredients.AsQueryable().Any(filterBreaks),
+                FilterBlocks = filtered && r.Ingredients.AsQueryable().Any(filterBlocks),
                 Summary = new RecipeSummary(
                 r.Id,
                 r.Name,
@@ -175,7 +183,9 @@ public sealed partial class RecipeOrchestrator
         }
         if (filter is not null)
         {
-            list = await WithFilterFitAsync(list, filter, me, filterCodes, cancellationToken);
+            // The recipes the variations or swaps decide on; the value says whether the recipe as written is blocked.
+            var flagged = rows.Where(row => row.FilterBreaks || row.FilterBlocks).ToDictionary(row => row.Summary.Id, row => row.FilterBlocks);
+            list = await WithFilterFitAsync(list, flagged, filter, me, filterCodes, cancellationToken);
         }
         var noteStamps = await PersonalNoteOrchestrator.StampsAsync(database, me, cancellationToken);
         if (noteStamps.Count > 0)

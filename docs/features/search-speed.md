@@ -101,15 +101,15 @@ Measured with the same script and `--diet` on Release publishes of `main` and of
 
 | Call | `main` | Branch |
 |---|---|---|
-| the whole list | 45 to 55 | 45 to 53 |
-| `by=home` | 31 to 39 | 30 to 34 |
-| `diet=1` (1015 recipes back) | | 58 to 64 |
-| `diet=3` | | 36 to 39 |
-| without milk | | 47 to 50 |
-| `by=home`, without gluten and milk | | 33 to 35 |
-| `diet=1` and without all 14 | | 53 to 59 |
+| the whole list | 44 to 56 | 43 to 46 |
+| `by=home` | 28 to 35 | 27 to 28 |
+| `diet=1` (1015 recipes back) | | 55 to 57 |
+| `diet=3` | | 33 |
+| without milk | | 43 to 45 |
+| `by=home`, without gluten and milk | | 30 to 31 |
+| `diet=1` and without all 14 | | 50 to 54 |
 
-Single calls sometimes pass 100 ms on both builds, up to 1.5 s on `main` and 2.3 s on the branch, on shapes with and without the filters. In a run with such calls the slowest database command took 18 ms.
+`diet=1` also checks the variations of the recipes that need one in memory, the same work as a vegan's [variation marks](#variation-marks-25-dec-2026). Single calls sometimes pass 100 ms on both builds, up to 1.5 s on `main` and 2.3 s on the branch, on shapes with and without the filters. In a run with such calls the slowest database command took 18 ms.
 
 ## Files
 

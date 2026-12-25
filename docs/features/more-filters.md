@@ -36,7 +36,7 @@ Roel's choice is [record 26 of Search and filters](../decisions/20261208-search-
 
 ## Files
 
-- `src/RSipe.Client/Components/RecipeFilterPanel.razor`, `PickOne.razor`, `ReadySlider.razor`, `RecipeSearchBar.razor`, `ToggleChip.razor`, `SpiceHint.razor`, `RecipeText.cs`
+- `src/RSipe.Client/Components/RecipeFilterPanel.razor`, `FoldRow.razor`, `PickOne.razor`, `ReadySlider.razor`, `RecipeSearchBar.razor`, `ToggleChip.razor`, `SpiceHint.razor`, `RecipeText.cs`
 - `src/RSipe.Client/Services/RecipeSearchState.cs`, `RecipeApi.cs`, `src/RSipe.Client/Pages/RecipeSearchPage.cs`
 - `src/RSipe.Lib/Recipes/RecipeQuery.cs`, `SearchWordCorrection.cs`, `SearchCorrection.cs`, `SpiceSuggestion.cs`, `RecipeStyle.cs`, `RecipeSpice.cs`, `RecipeListAnswer.cs`
 - `src/RSipe.App/Recipes/RecipeOrchestrator.List.cs`, `RecipeEndpoints.cs`

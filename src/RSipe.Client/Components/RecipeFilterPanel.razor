@@ -49,17 +49,8 @@
     <PickOne T="DietLevel" Label="@Food["DietTitle"]" HintKey="@null" Options="DietOptions" Value="State.Diet ?? default" ValueChanged="PickDietAsync" />
 
     <div class="field">
-        <button type="button" class="season-toggle" aria-expanded="@(_allergensOpen ? "true" : "false")" aria-controls="without-allergens" @onclick="() => _allergensOpen = !_allergensOpen">
-            <span>
-                <span class="field-label">@Food["WithoutAllergens"]</span>
-                @if (State.WithoutAllergens != Allergens.None)
-                {
-                    @(" ")<span class="field-hint">@FoodText.AllergenNames(Food, State.WithoutAllergens)</span>
-                }
-            </span>
-            <svg class="fold-chevron" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6" /></svg>
-        </button>
-        <div id="without-allergens" class="more-filters" hidden="@(!_allergensOpen)">
+        <FoldRow Id="without-allergens" Label="@Food["WithoutAllergens"]" @bind-Open="_allergensOpen"
+                 Hint="@(State.WithoutAllergens == Allergens.None ? null : FoodText.AllergenNames(Food, State.WithoutAllergens))">
             <div class="chips" role="group" aria-label="@Food["WithoutAllergens"]">
                 @foreach (var allergen in FoodRulesRules.SingleAllergens)
                 {
@@ -67,7 +58,7 @@
                     <ToggleChip Label="@FoodText.Allergen(Food, picked)" On="State.WithoutAllergens.HasFlag(picked)" OnClick="() => PickAllergenAsync(picked)" />
                 }
             </div>
-        </div>
+        </FoldRow>
         @* Under both filters: they can only judge an ingredient that has a label. *@
         <p class="note">@Food["UnlabelledLeftOut"]</p>
     </div>
@@ -100,17 +91,8 @@
 
     @* The filters that are on less often, under one folded row. It is open when the sheet opens with one of them on. *@
     <div class="field">
-        <button type="button" class="season-toggle" aria-expanded="@(_moreOpen ? "true" : "false")" aria-controls="more-filters" @onclick="() => _moreOpen = !_moreOpen">
-            <span>
-                <span class="field-label">@Text["MoreFilters"]</span>
-                @if (MoreCount > 0)
-                {
-                    @(" ")<span class="field-hint">@Text["MoreFiltersOn", MoreCount]</span>
-                }
-            </span>
-            <svg class="fold-chevron" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6" /></svg>
-        </button>
-        <div id="more-filters" class="more-filters" hidden="@(!_moreOpen)">
+        <FoldRow Id="more-filters" Label="@Text["MoreFilters"]" @bind-Open="_moreOpen"
+                 Hint="@(MoreCount == 0 ? null : Text["MoreFiltersOn", MoreCount].Value)">
             <div class="field" role="group" aria-labelledby="rating-label">
                 <span id="rating-label" class="field-label">@Text["RatingField"]</span>
                 <div class="chips">
@@ -147,7 +129,7 @@
                     </div>
                 </fieldset>
             }
-        </div>
+        </FoldRow>
     </div>
 
     @* Always in the page, so a screen reader announces the text when it appears. *@
@@ -179,7 +161,7 @@
 
     // Pescatarian is the diet that eats fish and no meat.
     private IReadOnlyList<(DietLevel Value, string Label)> DietOptions =>
-        [(DietLevel.Vegan, Food["DietVegan"]), (DietLevel.Vegetarian, Food["DietVegetarian"]), (DietLevel.Fish, Food["LabelDietFish"])];
+        [(DietLevel.Vegan, Food["LabelDietVegan"]), (DietLevel.Vegetarian, Food["LabelDietVegetarian"]), (DietLevel.Fish, Food["LabelDietFish"])];
 
     private IReadOnlyList<IngredientName>? _catalogue;
     private IReadOnlyList<Cook> _cooks = [];

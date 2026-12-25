@@ -27,6 +27,9 @@ public sealed class VariationFitListTests : IAsyncLifetime
         ("champignons", DietLevel.Vegan, Allergens.None),
         ("ei", DietLevel.Vegetarian, Allergens.Eggs),
         ("ui", null, null),
+        // One label known and the other not.
+        ("tomaat", DietLevel.Vegan, null),
+        ("komkommer", null, Allergens.None),
     ];
 
     private readonly AppFactory _app = new();
@@ -289,6 +292,17 @@ public sealed class VariationFitListTests : IAsyncLifetime
     // What the list gives for the diet and allergens filters: each recipe with what it takes to keep to them.
     private async Task<string[]> FilteredAsync(string query) =>
         [.. (await _mia.ListAsync("?" + query)).Select(recipe => $"{recipe.Name}: {recipe.FilterFit}").Order(StringComparer.Ordinal)];
+
+    [Fact]
+    public async Task List_AnIngredientWithOneKnownLabel_IsLeftOutOnlyUnderTheFilterThatNeedsTheOther()
+    {
+        await RecipeAsync("Tomato rice", ["tomaat", "rijst"]);
+        await RecipeAsync("Cucumber rice", ["komkommer", "rijst"]);
+
+        Assert.Equal(["Tomato rice: None"], await FilteredAsync("diet=1"));
+        Assert.Equal(["Cucumber rice: None"], await FilteredAsync("allergens=64"));
+        Assert.Empty(await FilteredAsync("diet=1&allergens=64"));
+    }
 
     [Fact]
     public async Task List_ADietOrAllergenFilter_LeavesOutAnIngredientWithoutLabels()

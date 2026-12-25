@@ -45,7 +45,7 @@ public static class FitVariation
     /// swaps on top. Returns <see langword="null"/> when that version still has a line to leave out that no swap fits, or
     /// a line whose labels are not known; else what it takes: a variation, swaps or nothing.
     /// </summary>
-    public static RecipeFilterFit? Filtered(
+    public static RecipeFilterFit? CheckFilter(
         FoodRules rules, IReadOnlyList<RecipeIngredientLine> lines, IEnumerable<FitCandidate> candidates, Func<IngredientName, bool> hasSwap)
     {
         var opened = Opened(rules, lines, candidates);

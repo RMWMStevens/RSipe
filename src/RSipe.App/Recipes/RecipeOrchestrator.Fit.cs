@@ -39,25 +39,14 @@ public sealed partial class RecipeOrchestrator
 
     /// <summary>
     /// Returns <paramref name="list"/> without the recipes that the Diet and Without allergens filters
-    /// (<paramref name="filter"/>) leave out, each other with its <see cref="RecipeSummary.FilterFit"/>. The list query
-    /// has already dropped the recipes with a blocking line and no variation of <paramref name="codes"/>; here only the
-    /// recipes with a breaking or a blocking line are looked at, and a variation decides for those that have one.
+    /// (<paramref name="filter"/>) leave out, each other with its <see cref="RecipeSummary.FilterFit"/>.
+    /// <paramref name="flagged"/> holds the recipes with a breaking or a blocking line as written, each with whether it is
+    /// blocked: only those are judged, and a variation of <paramref name="codes"/> decides for those that have one. The
+    /// list query has already dropped the blocked recipes without such a variation.
     /// </summary>
     private async Task<RecipeSummary[]> WithFilterFitAsync(
-        RecipeSummary[] list, RuleLookup filter, int me, VariationCode[] codes, CancellationToken cancellationToken)
+        RecipeSummary[] list, Dictionary<int, bool> flagged, RuleLookup filter, int me, VariationCode[] codes, CancellationToken cancellationToken)
     {
-        if (list.Length == 0)
-            return list;
-
-        var breaks = filter.Breaks();
-        var blocks = filter.BlocksFilter();
-        var ids = list.Select(recipe => recipe.Id).ToArray();
-        // The flag says whether the recipe as written is blocked.
-        var flagged = await database.Recipes.AsNoTracking()
-            .Where(recipe => EF.Parameter(ids).Contains(recipe.Id)
-                && (recipe.Ingredients.AsQueryable().Any(breaks) || recipe.Ingredients.AsQueryable().Any(blocks)))
-            .Select(recipe => new { recipe.Id, Blocked = recipe.Ingredients.AsQueryable().Any(blocks) })
-            .ToDictionaryAsync(row => row.Id, row => row.Blocked, cancellationToken);
         if (flagged.Count == 0)
             return list;
 
@@ -72,7 +61,7 @@ public sealed partial class RecipeOrchestrator
             }
 
             var fit = data?.Lines.Contains(recipe.Id) == true
-                ? FitVariation.Filtered(filter.Rules, [.. data.Lines[recipe.Id]], data.CandidatesFor(recipe.Id), filter.HasSwap)
+                ? FitVariation.CheckFilter(filter.Rules, [.. data.Lines[recipe.Id]], data.CandidatesFor(recipe.Id), filter.HasSwap)
                 : blocked ? null : RecipeFilterFit.Swaps;
             if (fit is { } value)
             {

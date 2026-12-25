@@ -45,11 +45,11 @@ The list kept on the device has no ingredients, so after a failed search the two
 
 ## How the server does it
 
-`GET /api/v1/recipes` takes `diet` and `allergens` ([matching and API](search-api.md#api)) and marks a summary with `filterFit`: 1 swaps, 2 variation, left out when nothing is needed. `RuleLookup.ForFilterAsync` builds the rules of the filters. The list query drops, in SQL, the recipes with a blocking line and no variation that could open. After the query, `WithFilterFitAsync` reads which of the listed recipes have a breaking or blocking line, and judges those with a variation by `FitVariation.Filtered`. Without the two parameters, the list runs as before. Apache's access log holds the query string, so the picks too ([Logging](logging.md#what-is-never-sent)).
+`GET /api/v1/recipes` takes `diet` and `allergens` ([matching and API](search-api.md#api)) and marks a summary with `filterFit`: 1 swaps, 2 variation, left out when nothing is needed. `RuleLookup.ForFilterAsync` builds the rules of the filters. The list query drops, in SQL, the recipes with a blocking line and no variation that could open. It also says of each recipe whether it has a breaking or blocking line as written. After the query, `WithFilterFitAsync` judges those recipes, the ones with a variation by `FitVariation.CheckFilter`. Without the two parameters, the list runs as before. Apache's access log holds the query string, so the picks too ([Logging](logging.md#what-is-never-sent)).
 
 ## Files
 
 - `src/RSipe.Lib/Recipes/RecipeQuery.cs`, `RecipeSummary.cs`, `RecipeFilterFit.cs`, `RecipeLocalSearch.cs`, `src/RSipe.Lib/Food/FitVariation.cs`
 - `src/RSipe.App/Food/RuleLookup.cs`, `src/RSipe.App/Recipes/RecipeOrchestrator.List.cs`, `RecipeOrchestrator.Fit.cs`, `RecipeEndpoints.cs`
-- `src/RSipe.Client/Components/RecipeFilterPanel.razor`, `RecipeSearchBar.razor`, `RecipeCardList.razor`, `src/RSipe.Client/Services/RecipeSearchState.cs`
+- `src/RSipe.Client/Components/RecipeFilterPanel.razor`, `FoldRow.razor`, `RecipeSearchBar.razor`, `RecipeCardList.razor`, `src/RSipe.Client/Services/RecipeSearchState.cs`
 - `tests/RSipe.App.Tests/VariationFitListTests.cs`, `FoodFitsMarkupTests.cs`, `tests/RSipe.Lib.Tests/Recipes/RecipeQueryTests.cs`, `RecipeSummaryMarkTests.cs`, `RecipeLocalSearchTests.cs`
