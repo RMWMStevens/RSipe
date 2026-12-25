@@ -19,13 +19,15 @@ public sealed class RecipeHistoryRestoreTests : RecipeHistoryApiBase
         SourceLink = "https://example.com/satay",
         Language = "en",
         Seasons = RecipeSeasons.Summer,
+        Style = RecipeStyle.Easy,
+        Spice = RecipeSpice.Mild,
     };
 
     private static readonly RecipeSave Other = new(
         "Soup", "Thin.", RecipeTypes.Breakfast, 2, YieldUnit.Pieces, 5, StepLayout.OneList, SourceKind.Product, "Soup mix", "Knorr", null, 0,
         [new RecipeIngredientSave(1m, Unit.Piece, null, "leek", "en", null, null, true)],
         [new RecipeStep("Boil the leek.", null, false)],
-        [], "nl", null, null, RecipeSeasons.Winter);
+        [], "nl", null, null, RecipeSeasons.Winter, null, RecipeStyle.Fancy, RecipeSpice.Hot);
 
     [Fact]
     public async Task Restore_BringsBackEveryField_AndCanBeUndoneTheSameWay()
@@ -42,7 +44,7 @@ public sealed class RecipeHistoryRestoreTests : RecipeHistoryApiBase
         Assert.Equal((full.Name, other.Version), (read.Recipe.Name, read.Version));
         Assert.Equal(full.Variations.Single().Name, read.Recipe.Variations.Single().Name);
         Assert.Equal(full.Ingredients.Count, read.Diff.Ingredients);
-        Assert.True(read.Diff.Fields.HasFlag(RecipeDiffFields.Name | RecipeDiffFields.Seasons | RecipeDiffFields.Source));
+        Assert.True(read.Diff.Fields.HasFlag(RecipeDiffFields.Name | RecipeDiffFields.Seasons | RecipeDiffFields.Source | RecipeDiffFields.Style | RecipeDiffFields.Spice));
 
         var restored = await RestoreAsync(full.Id, version.Id);
 
