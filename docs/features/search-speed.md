@@ -95,6 +95,22 @@ Single calls sometimes pass 100 ms on both builds, from other work on the PC.
 
 When a library of tens of thousands of recipes makes the scan slow, the next step is a full-text index (FTS5).
 
+### Diet and allergen filters (25 Dec 2026)
+
+Measured with the same script and `--diet` on Release publishes of `main` and of the branch, 3 runs each in turn: 2000 recipes, half of them of labelled vegan lines, 500 of those with a meat line and a vegan variation, 250 with a butter line that has a swap. 20 calls per shape; the medians in ms, lowest to highest run:
+
+| Call | `main` | Branch |
+|---|---|---|
+| the whole list | 45 to 55 | 45 to 53 |
+| `by=home` | 31 to 39 | 30 to 34 |
+| `diet=1` (1015 recipes back) | | 58 to 64 |
+| `diet=3` | | 36 to 39 |
+| without milk | | 47 to 50 |
+| `by=home`, without gluten and milk | | 33 to 35 |
+| `diet=1` and without all 14 | | 53 to 59 |
+
+Single calls sometimes pass 100 ms on both builds (`main` up to 140 ms, the branch up to 1.3 s), on shapes with and without the filters. In a run with such calls the slowest database command took 18 ms.
+
 ## Files
 
 - `src/RSipe.App/Recipes/RecipeOrchestrator.List.cs` (the list query), `RecipeOrchestrator.Fit.cs` (the variation check), `src/RSipe.App/Recipes/RecipeOrchestrator.cs` (`VisibleIngredients`), `src/RSipe.DAL/` (the indexes)
