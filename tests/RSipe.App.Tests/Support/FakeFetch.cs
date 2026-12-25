@@ -26,8 +26,9 @@ internal sealed class FakeFetch(HttpMessageHandler server) : IBrowserFetch
         {
             using var response = await _server.SendAsync(request, cancel);
             var retryAfter = response.Headers.TryGetValues("Retry-After", out var values) ? string.Join(", ", values) : "";
+            var corrected = response.Headers.TryGetValues("X-RSipe-Corrected", out var correctedValues) ? string.Join(", ", correctedValues) : "";
             var body = Encoding.UTF8.GetString(await response.Content.ReadAsByteArrayAsync(cancel));
-            return $"{(int)response.StatusCode}\n{response.Content.Headers.ContentType}\n{retryAfter}\n{body}";
+            return $"{(int)response.StatusCode}\n{response.Content.Headers.ContentType}\n{retryAfter}\n{corrected}\n{body}";
         }
         catch (HttpRequestException exception)
         {

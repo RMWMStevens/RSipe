@@ -1,6 +1,6 @@
 # Download size
 
-Source: the features "Small size cuts", "Fetch client and SIMD", "Cooking statistics" and "At home". Dates: 2026-12-24 and 25. Only Roel's decisions are here. Earlier records on the download budget are on [Start speed and the start animation](20261207-start-speed.md).
+Source: the features "Small size cuts", "Fetch client and SIMD", "Cooking statistics", "At home" and "More tags and filters". Dates: 2026-12-24 and 25. Only Roel's decisions are here. Earlier records on the download budget are on [Start speed and the start animation](20261207-start-speed.md).
 
 ## 1. What else is cut from the first download?
 
@@ -85,3 +85,18 @@ Source: the features "Small size cuts", "Fetch client and SIMD", "Cooking statis
 **Why:** the part is needed and the cuts are queued. **Undo:** one number, its test and the docs.
 
 **Replaces** [record 5](#5-how-far-does-the-budget-go-up-for-statistics), in part.
+
+**Replaced by** [record 7](#7-how-far-does-the-budget-go-up-for-more-tags-and-filters) (2026-12-25), in part: the number is 3045 KiB.
+
+## 7. How far does the budget go up for more tags and filters?
+
+**Decision:** to 3045 KiB (2026-12-25), under the rule of record 4. A local publish with the At home part and these filters measured 3035.4 KiB.
+
+**Alternatives**
+- **3045 KiB (chosen, Claude's number):** room for CI, which has read up to 8.2 KiB above a local publish.
+- 3040 KiB: 4.6 KiB above the local number, and CI counted 7.0 more on the last build of this branch.
+- Cut the filters to fit 3035 KiB: not tried, cuts are their own work.
+
+**Why:** the filters are needed and the cuts are queued. **Undo:** one number, its test and the docs.
+
+**Replaces** [record 6](#6-how-far-does-the-budget-go-up-for-the-cooked-sheets-at-home-part), in part.

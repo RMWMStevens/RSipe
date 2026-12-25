@@ -50,23 +50,27 @@ public sealed class RecipeListTextTests
     [InlineData("v0")]
     [InlineData("v7\u001E1\u001Fname")]
     // A record whose id is not a number, whose draft flag is not 0 or 1.
-    [InlineData("v8\u001Ex\u001Fname\u001F1\u001F\u001F\u001F0\u001F0\u001F\u001F1\u001F0\u001F\u001F\u001F\u001F\u001F\u001F0\u001F0\u001F0\u001F\u001F0")]
-    [InlineData("v8\u001E1\u001Fname\u001F1\u001F\u001F\u001F2\u001F0\u001F\u001F1\u001F0\u001F\u001F\u001F\u001F\u001F\u001F0\u001F0\u001F0\u001F\u001F0")]
+    [InlineData("v9\u001Ex\u001Fname\u001F1\u001F\u001F\u001F0\u001F0\u001F\u001F1\u001F0\u001F\u001F\u001F\u001F\u001F\u001F0\u001F0\u001F0\u001F\u001F0\u001F0\u001F0\u001F0")]
+    [InlineData("v9\u001E1\u001Fname\u001F1\u001F\u001F\u001F2\u001F0\u001F\u001F1\u001F0\u001F\u001F\u001F\u001F\u001F\u001F0\u001F0\u001F0\u001F\u001F0\u001F0\u001F0\u001F0")]
     // A listed time that is missing or no number, a negative view count, a last opening or a pin time that is no number.
-    [InlineData("v8\u001E1\u001Fname\u001F1\u001F\u001F\u001F0\u001F0\u001F\u001F\u001F0\u001F\u001F\u001F\u001F\u001F\u001F0\u001F0\u001F0\u001F\u001F0")]
-    [InlineData("v8\u001E1\u001Fname\u001F1\u001F\u001F\u001F0\u001F0\u001F\u001Fx\u001F0\u001F\u001F\u001F\u001F\u001F\u001F0\u001F0\u001F0\u001F\u001F0")]
-    [InlineData("v8\u001E1\u001Fname\u001F1\u001F\u001F\u001F0\u001F0\u001F\u001F1\u001F-1\u001F\u001F\u001F\u001F\u001F\u001F0\u001F0\u001F0\u001F\u001F0")]
-    [InlineData("v8\u001E1\u001Fname\u001F1\u001F\u001F\u001F0\u001F0\u001F\u001F1\u001F0\u001Fx\u001F\u001F\u001F\u001F\u001F0\u001F0\u001F0\u001F\u001F0")]
-    [InlineData("v8\u001E1\u001Fname\u001F1\u001F\u001F\u001F0\u001F0\u001F\u001F1\u001F0\u001F\u001Fx\u001F\u001F\u001F\u001F0\u001F0\u001F0\u001F\u001F0")]
+    [InlineData("v9\u001E1\u001Fname\u001F1\u001F\u001F\u001F0\u001F0\u001F\u001F\u001F0\u001F\u001F\u001F\u001F\u001F\u001F0\u001F0\u001F0\u001F\u001F0\u001F0\u001F0\u001F0")]
+    [InlineData("v9\u001E1\u001Fname\u001F1\u001F\u001F\u001F0\u001F0\u001F\u001Fx\u001F0\u001F\u001F\u001F\u001F\u001F\u001F0\u001F0\u001F0\u001F\u001F0\u001F0\u001F0\u001F0")]
+    [InlineData("v9\u001E1\u001Fname\u001F1\u001F\u001F\u001F0\u001F0\u001F\u001F1\u001F-1\u001F\u001F\u001F\u001F\u001F\u001F0\u001F0\u001F0\u001F\u001F0\u001F0\u001F0\u001F0")]
+    [InlineData("v9\u001E1\u001Fname\u001F1\u001F\u001F\u001F0\u001F0\u001F\u001F1\u001F0\u001Fx\u001F\u001F\u001F\u001F\u001F0\u001F0\u001F0\u001F\u001F0\u001F0\u001F0\u001F0")]
+    [InlineData("v9\u001E1\u001Fname\u001F1\u001F\u001F\u001F0\u001F0\u001F\u001F1\u001F0\u001F\u001Fx\u001F\u001F\u001F\u001F0\u001F0\u001F0\u001F\u001F0\u001F0\u001F0\u001F0")]
     // A language that is not nl, en or empty.
-    [InlineData("v8\u001E1\u001Fname\u001F1\u001F\u001F\u001F0\u001F0\u001F\u001F1\u001F0\u001F\u001F\u001Fde\u001Fnaam\u001F\u001F0\u001F0\u001F0\u001F\u001F0")]
+    [InlineData("v9\u001E1\u001Fname\u001F1\u001F\u001F\u001F0\u001F0\u001F\u001F1\u001F0\u001F\u001F\u001Fde\u001Fnaam\u001F\u001F0\u001F0\u001F0\u001F\u001F0\u001F0\u001F0\u001F0")]
     // A dish photo size that is no number or is negative.
-    [InlineData("v8\u001E1\u001Fname\u001F1\u001F\u001F\u001F0\u001F0\u001F\u001F1\u001F0\u001F\u001F\u001F\u001F\u001Fphoto\u001Fx\u001F0\u001F0\u001F\u001F0")]
-    [InlineData("v8\u001E1\u001Fname\u001F1\u001F\u001F\u001F0\u001F0\u001F\u001F1\u001F0\u001F\u001F\u001F\u001F\u001Fphoto\u001F4\u001F-1\u001F0\u001F\u001F0")]
+    [InlineData("v9\u001E1\u001Fname\u001F1\u001F\u001F\u001F0\u001F0\u001F\u001F1\u001F0\u001F\u001F\u001F\u001F\u001Fphoto\u001Fx\u001F0\u001F0\u001F\u001F0\u001F0\u001F0\u001F0")]
+    [InlineData("v9\u001E1\u001Fname\u001F1\u001F\u001F\u001F0\u001F0\u001F\u001F1\u001F0\u001F\u001F\u001F\u001F\u001Fphoto\u001F4\u001F-1\u001F0\u001F\u001F0\u001F0\u001F0\u001F0")]
     // Seasons that are no number, a rating average or a count that is no number.
-    [InlineData("v8\u001E1\u001Fname\u001F1\u001F\u001F\u001F0\u001F0\u001F\u001F1\u001F0\u001F\u001F\u001F\u001F\u001F\u001F0\u001F0\u001Fx\u001F\u001F0")]
-    [InlineData("v8\u001E1\u001Fname\u001F1\u001F\u001F\u001F0\u001F0\u001F\u001F1\u001F0\u001F\u001F\u001F\u001F\u001F\u001F0\u001F0\u001F0\u001Fx\u001F0")]
-    [InlineData("v8\u001E1\u001Fname\u001F1\u001F\u001F\u001F0\u001F0\u001F\u001F1\u001F0\u001F\u001F\u001F\u001F\u001F\u001F0\u001F0\u001F0\u001F\u001Fx")]
+    [InlineData("v9\u001E1\u001Fname\u001F1\u001F\u001F\u001F0\u001F0\u001F\u001F1\u001F0\u001F\u001F\u001F\u001F\u001F\u001F0\u001F0\u001Fx\u001F\u001F0\u001F0\u001F0\u001F0")]
+    [InlineData("v9\u001E1\u001Fname\u001F1\u001F\u001F\u001F0\u001F0\u001F\u001F1\u001F0\u001F\u001F\u001F\u001F\u001F\u001F0\u001F0\u001F0\u001Fx\u001F0\u001F0\u001F0\u001F0")]
+    [InlineData("v9\u001E1\u001Fname\u001F1\u001F\u001F\u001F0\u001F0\u001F\u001F1\u001F0\u001F\u001F\u001F\u001F\u001F\u001F0\u001F0\u001F0\u001F\u001Fx\u001F0\u001F0\u001F0")]
+    // A style, a spice level or a source that is no number.
+    [InlineData("v9\u001E1\u001Fname\u001F1\u001F\u001F\u001F0\u001F0\u001F\u001F1\u001F0\u001F\u001F\u001F\u001F\u001F\u001F0\u001F0\u001F0\u001F\u001F0\u001Fx\u001F0\u001F0")]
+    [InlineData("v9\u001E1\u001Fname\u001F1\u001F\u001F\u001F0\u001F0\u001F\u001F1\u001F0\u001F\u001F\u001F\u001F\u001F\u001F0\u001F0\u001F0\u001F\u001F0\u001F0\u001Fx\u001F0")]
+    [InlineData("v9\u001E1\u001Fname\u001F1\u001F\u001F\u001F0\u001F0\u001F\u001F1\u001F0\u001F\u001F\u001F\u001F\u001F\u001F0\u001F0\u001F0\u001F\u001F0\u001F0\u001F0\u001Fx")]
     // The copy a device kept before the photo field, before the sort fields, and before the language: no cache, so the start reads the fresh list.
     [InlineData("v1\u001E1\u001Fname\u001F1\u001F\u001F\u001F0\u001F0")]
     [InlineData("v2\u001E1\u001Fname\u001F1\u001F\u001F\u001F0\u001F0\u001F")]
@@ -74,12 +78,13 @@ public sealed class RecipeListTextTests
     [InlineData("v3\u001E1\u001Fname\u001F1\u001F\u001F\u001F0\u001F0\u001F\u001F1\u001F0\u001F\u001F")]
     [InlineData("v4\u001E1\u001Fname\u001F1\u001F\u001F\u001F0\u001F0\u001F\u001F1\u001F0\u001F\u001F")]
     [InlineData("v5\u001E1\u001Fname\u001F1\u001F\u001F\u001F0\u001F0\u001F\u001F1\u001F0\u001F\u001F\u001F\u001F")]
-    // Before the season, and before the rating.
+    // Before the season, before the rating, and before the style.
     [InlineData("v6\u001E1\u001Fname\u001F1\u001F\u001F\u001F0\u001F0\u001F\u001F1\u001F0\u001F\u001F\u001F\u001F\u001F\u001F0\u001F0")]
     [InlineData("v7\u001E1\u001Fname\u001F1\u001F\u001F\u001F0\u001F0\u001F\u001F1\u001F0\u001F\u001F\u001F\u001F\u001F\u001F0\u001F0\u001F0")]
+    [InlineData("v8\u001E1\u001Fname\u001F1\u001F\u001F\u001F0\u001F0\u001F\u001F1\u001F0\u001F\u001F\u001F\u001F\u001F\u001F0\u001F0\u001F0\u001F\u001F0")]
     // A record with too few or too many fields.
-    [InlineData("v8\u001E1\u001Fname\u001F1\u001F\u001F\u001F0\u001F0\u001F\u001F1\u001F0\u001F\u001F\u001F\u001F\u001F\u001F0\u001F0\u001F0\u001F")]
-    [InlineData("v8\u001E1\u001Fname\u001F1\u001F\u001F\u001F0\u001F0\u001F\u001F1\u001F0\u001F\u001F\u001F\u001F\u001F\u001F0\u001F0\u001F0\u001F\u001F0\u001F")]
+    [InlineData("v9\u001E1\u001Fname\u001F1\u001F\u001F\u001F0\u001F0\u001F\u001F1\u001F0\u001F\u001F\u001F\u001F\u001F\u001F0\u001F0\u001F0\u001F\u001F0\u001F0\u001F0")]
+    [InlineData("v9\u001E1\u001Fname\u001F1\u001F\u001F\u001F0\u001F0\u001F\u001F1\u001F0\u001F\u001F\u001F\u001F\u001F\u001F0\u001F0\u001F0\u001F\u001F0\u001F0\u001F0\u001F0\u001F0")]
     public void Decode_OtherText_ReturnsNull(string? text)
     {
         Assert.Null(RecipeListText.Decode(text));
@@ -101,9 +106,9 @@ public sealed class RecipeListTextTests
     }
 
     [Fact]
-    public void Decode_ARecord_ReadsTheTimesTheViewsTheSeasonsAndTheRating()
+    public void Decode_ARecord_ReadsTheTimesTheViewsTheSeasonsTheRatingTheStyleTheSpiceAndTheSource()
     {
-        var text = $"v8\u001E4\u001FSoup\u001F1\u001F\u001F\u001F0\u001F1\u001F\u001F{ListedTicks}\u001F5\u001F{ListedTicks}\u001F\u001F\u001F\u001F\u001F0\u001F0\u001F66\u001F4.3\u001F7";
+        var text = $"v9\u001E4\u001FSoup\u001F1\u001F\u001F\u001F0\u001F1\u001F\u001F{ListedTicks}\u001F5\u001F{ListedTicks}\u001F\u001F\u001F\u001F\u001F0\u001F0\u001F66\u001F4.3\u001F7\u001F1\u001F2\u001F1";
 
         var recipe = Assert.Single(RecipeListText.Decode(text)!);
 
@@ -115,6 +120,9 @@ public sealed class RecipeListTextTests
         Assert.Equal(RecipeSeasons.Summer | RecipeSeasons.Christmas, recipe.Seasons);
         Assert.Equal(4.3, recipe.RatingAverage);
         Assert.Equal(7, recipe.RatingCount);
+        Assert.Equal(RecipeStyle.Easy, recipe.Style);
+        Assert.Equal(RecipeSpice.Mild, recipe.Spice);
+        Assert.Equal(SourceKind.Website, recipe.SourceKind);
     }
 
     [Fact]

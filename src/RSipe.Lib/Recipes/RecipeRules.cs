@@ -51,6 +51,14 @@ public static partial class RecipeRules
         {
             errors.Add(new("seasons", RecipeRule.UnknownValue));
         }
+        if (recipe.Style is { } style && !Enum.IsDefined(style))
+        {
+            errors.Add(new("style", RecipeRule.UnknownValue));
+        }
+        if (recipe.Spice is { } spice && !Enum.IsDefined(spice))
+        {
+            errors.Add(new("spice", RecipeRule.UnknownValue));
+        }
         if (recipe.YieldAmount is < YieldMin or > YieldMax)
         {
             errors.Add(new("yieldAmount", RecipeRule.OutOfRange));

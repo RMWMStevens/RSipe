@@ -292,7 +292,7 @@ else
         switch (result.Outcome)
         {
             case ApiOutcome.Ok:
-                Store.Update(result.Value!);
+                Store.Update(result.Value!.Recipes);
                 // After the list shows: the device keeps a copy of each recipe on it, for use without a connection.
                 _ = Copies.SyncAsync();
                 // The offers button shows once the server has answered whether it has the feature. Here, so a

@@ -15,6 +15,8 @@ public static class HistoryText
         (RecipeDiffFields.Description, "DiffDescription"),
         (RecipeDiffFields.Types, "DiffTypes"),
         (RecipeDiffFields.Seasons, "DiffSeasons"),
+        (RecipeDiffFields.Style, "DiffStyle"),
+        (RecipeDiffFields.Spice, "DiffSpice"),
         (RecipeDiffFields.Yield, "DiffYield"),
         (RecipeDiffFields.ReadyIn, "DiffReadyIn"),
         (RecipeDiffFields.Layout, "DiffLayout"),

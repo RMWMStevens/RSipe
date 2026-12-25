@@ -129,14 +129,7 @@
 
     private RenderFragment Chip(RecipeTypes type) => __builder =>
     {
-        var on = Value.HasFlag(type);
-        <button type="button" class="chip chip-type" aria-pressed="@(on ? "true" : "false")" @onclick="() => ToggleAsync(type)">
-            @if (on)
-            {
-                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l5 5 9-10" /></svg>
-            }
-            <span class="chip-type-text" data-text="@RecipeText.Type(Text, type)">@RecipeText.Type(Text, type)</span>
-        </button>
+        <ToggleChip Label="@RecipeText.Type(Text, type)" On="Value.HasFlag(type)" OnClick="() => ToggleAsync(type)" />
     };
 
     private Task ToggleAsync(RecipeTypes type) => ValueChanged.InvokeAsync(Value ^ type);

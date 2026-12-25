@@ -48,12 +48,12 @@ public sealed partial class RecipeOrchestrator
             .ToList();
 
         // The list call also checks the pick, so it runs when nothing is at home too.
-        if (await ListAsync(me, RecipeQuery.Empty, pick, [.. shown.Select(recipe => recipe.Id)], cancellationToken) is not { } summaries)
+        if (await ListAsync(me, RecipeQuery.Empty, pick, [.. shown.Select(recipe => recipe.Id)], cancellationToken) is not { } answer)
             return null;
 
         var names = await database.Ingredients.AsNoTracking().Where(ingredient => ids.Contains(ingredient.Id))
             .Select(RecipeMapping.NameExpression).ToDictionaryAsync(ingredient => ingredient.Id, cancellationToken);
-        var byId = summaries.ToDictionary(summary => summary.Id);
+        var byId = answer.Recipes.ToDictionary(summary => summary.Id);
 
         // A recipe that was deleted or became a draft between the two reads is left out.
         AtHomeRecipe[] Of(bool onStart) =>

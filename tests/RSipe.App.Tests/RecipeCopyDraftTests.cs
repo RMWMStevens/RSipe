@@ -54,7 +54,9 @@ public sealed class RecipeCopyDraftTests
         new PhotoInfo("box", 600, 800, 150, 200, false),
         Language: "en",
         SourceBarcode: source == SourceKind.Product ? "8710400000000" : null,
-        Seasons: RecipeSeasons.Summer);
+        Seasons: RecipeSeasons.Summer,
+        Style: RecipeStyle.Fancy,
+        Spice: RecipeSpice.Medium);
 
     private static RecipeEditor Copy(RecipeDetails source, RecipeDetails? shown = null, params int[] variations)
     {
@@ -75,7 +77,7 @@ public sealed class RecipeCopyDraftTests
             ("Satay", "Sweet and spicy.", RecipeTypes.Dinner | RecipeTypes.Lunch, 6, YieldUnit.People, 55, StepLayout.PrepFirst),
             (save.Name, save.Description, save.Types, save.YieldAmount, save.YieldUnit, save.ReadyInMinutes, save.StepLayout));
         Assert.Equal((SourceKind.Website, "Satay Corner", "https://example.com/satay"), (save.SourceKind, save.SourceName, save.SourceLink));
-        Assert.Equal((RecipeSeasons.Summer, "en", 5), (save.Seasons, save.Language, save.BasedOn));
+        Assert.Equal((RecipeSeasons.Summer, RecipeStyle.Fancy, RecipeSpice.Medium, "en", 5), (save.Seasons, save.Style, save.Spice, save.Language, save.BasedOn));
         Assert.Equal([(2, null, "diced"), (3, "Side", "diced")], save.Ingredients.Select(line => (line.IngredientId!.Value, line.Section, line.Note)));
         Assert.Equal(["Cut the chicken.", "Cook the rice."], save.Steps.Select(step => step.Text));
     }

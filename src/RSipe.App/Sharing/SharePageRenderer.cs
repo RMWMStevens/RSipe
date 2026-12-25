@@ -268,6 +268,16 @@ public static class SharePageRenderer
             Tile(html, label, text.Seasons(recipe.Seasons));
         }
 
+        if (recipe.Style != RecipeStyle.None)
+        {
+            Tile(html, text["StyleLabel"], text["Style" + recipe.Style]);
+        }
+
+        if (recipe.Spice != RecipeSpice.None)
+        {
+            Tile(html, text["SpiceLabel"], text["Spice" + recipe.Spice]);
+        }
+
         Tile(html, text[$"Serves{recipe.YieldUnit}"], text.Yield(recipe.YieldAmount, recipe.YieldUnit));
         html.Append("</dl>\n");
     }

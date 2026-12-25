@@ -59,6 +59,23 @@
             {
                 <li>@Chip(Text[State.Status == RecipeStatus.Draft ? "Draft" : "StatusPublished"], () => { State.Status = RecipeStatus.Any; })</li>
             }
+            @if (State.SpiceMax != RecipeSpice.None)
+            {
+                <li>@Chip(Text["FilterSpice", RecipeText.Spice(Text, State.SpiceMax)], () => { State.SpiceMax = RecipeSpice.None; })</li>
+            }
+            @if (State.Style != RecipeStyle.None)
+            {
+                <li>@Chip(RecipeText.Style(Text, State.Style), () => { State.Style = RecipeStyle.None; })</li>
+            }
+            @if (State.RatingMin is { } stars)
+            {
+                <li>@Chip(Text[$"Rating{stars}Plus"], () => { State.RatingMin = null; })</li>
+            }
+            @foreach (var source in State.Sources)
+            {
+                var picked = source;
+                <li>@Chip(Text[$"FilterSource{picked}"], () => { State.Sources.Remove(picked); })</li>
+            }
             @foreach (var ingredient in State.With)
             {
                 var picked = ingredient;
@@ -76,7 +93,8 @@
     @ChildContent
 
     @* One element that only changes its class, always in the page, so a screen reader announces a change of its text
-       (WCAG 4.1.3). "No recipes match" and the failures show; "Searching…" and the counts are for a screen reader only. *@
+       (WCAG 4.1.3). "No recipes match", the failures and the typo rule's line show; "Searching…" and the counts are
+       for a screen reader only. *@
     <p id="search-status" class="search-status @(StatusShows ? "note" : "visually-hidden")" role="status">@StatusText(Query)</p>
 
     @if (Query.IsActive && ResultCount == 0 && !State.Failed)
@@ -144,7 +162,11 @@
     [Parameter]
     public EventCallback OnClearAll { get; set; }
 
-    private bool StatusShows => Query.IsActive && (State.Failed || ResultCount == 0);
+    private bool StatusShows => Query.IsActive && (State.Failed || ResultCount == 0 || State.Corrections.Count > 0);
+
+    // The typo rule's line: what was typed, and the words the search took instead, one sentence per corrected word.
+    private string TypoText => string.Join(" ", State.Corrections.Select(correction =>
+        Text["TypoLine", correction.Typed, RecipeText.List(Text, correction.Words.Select(word => $"“{word}”").ToArray())].Value));
 
     /// <summary>Puts the focus in the search field, when it is open.</summary>
     public async Task FocusFieldAsync()
@@ -175,10 +197,20 @@
             return Text[RecipeLocalSearch.HasUncheckedFilters(query) ? "SearchNamesOnlyFiltersOff" : "SearchNamesOnly"];
         }
 
+        // No cards under the typo line would read as if the corrected word found something, so at 0 results the no-match
+        // text shows; with a correction it follows the typo line, which says the corrected word found nothing either.
+        if (ResultCount == 0)
+        {
+            var none = NoneText ?? Text["NoRecipesMatch"].Value;
+            return State.Corrections.Count > 0 ? $"{TypoText} {none}" : none;
+        }
+
+        if (State.Corrections.Count > 0)
+            return TypoText;
+
         return ResultCount switch
         {
             null => Text["Searching"],
-            0 => NoneText ?? Text["NoRecipesMatch"].Value,
             var count => CountText(count.Value),
         };
     }

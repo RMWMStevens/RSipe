@@ -162,6 +162,8 @@ public sealed partial class RecipeEditor
             Description = recipe.Description ?? "",
             Types = recipe.Types,
             Seasons = recipe.Seasons,
+            Style = recipe.Style,
+            Spice = recipe.Spice,
             YieldText = recipe.YieldAmount.ToString(CultureInfo.InvariantCulture),
             YieldUnit = recipe.YieldUnit,
             Layout = recipe.StepLayout,
@@ -337,7 +339,9 @@ public sealed partial class RecipeEditor
             draft.Language,
             draft.Source == SourceKind.Product ? draft.SourceBarcode : null,
             Seasons: draft.Seasons,
-            BasedOn: draft.BasedOn?.RecipeId);
+            BasedOn: draft.BasedOn?.RecipeId,
+            Style: draft.Style,
+            Spice: draft.Spice);
         return (save, errors);
     }
 

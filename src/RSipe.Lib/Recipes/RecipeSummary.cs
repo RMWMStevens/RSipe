@@ -45,6 +45,9 @@ namespace RSipe.Lib.Recipes;
 /// together. The "Suggested" order sorts on it. Not in the copy of the list kept on the device, like
 /// <paramref name="BreaksRules"/>: what someone ate stays on the server.
 /// </param>
+/// <param name="Style">The author's pick of how much work the recipe is; the cards do not show it. It is in the copy of the list kept on the device, so the style filter works offline.</param>
+/// <param name="Spice">The author's pick of how spicy the recipe is; the cards do not show it. It is in the copy of the list kept on the device, so the spice filter works offline.</param>
+/// <param name="SourceKind">Where the recipe comes from. It is in the copy of the list kept on the device, so the source filter works offline.</param>
 public sealed record RecipeSummary(
     int Id,
     string Name,
@@ -72,7 +75,10 @@ public sealed record RecipeSummary(
     [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)] double? RatingAverage = null,
     [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)] int RatingCount = 0,
     [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)] long NotesStamp = 0,
-    [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)] DateOnly? LastDayEaten = null)
+    [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)] DateOnly? LastDayEaten = null,
+    [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)] RecipeStyle Style = RecipeStyle.None,
+    [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)] RecipeSpice Spice = RecipeSpice.None,
+    [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)] SourceKind SourceKind = SourceKind.Own)
 {
     /// <summary>
     /// Returns the name a reader in <paramref name="language"/> (<c>nl</c> or <c>en</c>) sees: the machine translation of the name

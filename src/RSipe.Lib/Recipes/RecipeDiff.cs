@@ -29,10 +29,12 @@ public sealed record RecipeDiff(
         Differs(then.Description != now.Description, RecipeDiffFields.Description);
         Differs(then.Types != now.Types, RecipeDiffFields.Types);
         Differs(then.Seasons != now.Seasons, RecipeDiffFields.Seasons);
+        // A version from before style, spice or language existed has none, and a restore of it keeps the current one.
+        Differs(then.Style is not null && then.Style != now.Style, RecipeDiffFields.Style);
+        Differs(then.Spice is not null && then.Spice != now.Spice, RecipeDiffFields.Spice);
         Differs(then.YieldAmount != now.YieldAmount || then.YieldUnit != now.YieldUnit, RecipeDiffFields.Yield);
         Differs(then.ReadyInMinutes != now.ReadyInMinutes, RecipeDiffFields.ReadyIn);
         Differs(then.StepLayout != now.StepLayout, RecipeDiffFields.Layout);
-        // A recipe from before the language existed has none, and a restore of it keeps the current one.
         Differs(then.Language is not null && then.Language != now.Language, RecipeDiffFields.Language);
         Differs(
             (then.SourceKind, then.SourceName, then.SourceBrand, then.SourceLink, then.SourceBarcode)

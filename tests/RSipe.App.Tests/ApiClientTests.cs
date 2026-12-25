@@ -12,7 +12,7 @@ public sealed class ApiClientTests
     {
         public List<(string Method, string Path, string? Json)> Sent { get; } = [];
 
-        public string Reply { get; init; } = "200\n\n\n";
+        public string Reply { get; init; } = "200\n\n\n\n";
 
         // A call that gets no reply ends only when it is stopped, as fetch does.
         public bool Silent { get; init; }
@@ -56,14 +56,26 @@ public sealed class ApiClientTests
     [Fact]
     public async Task TheReply_GivesStatusMediaTypeAndTheWholeBody()
     {
-        var client = new ApiClient(new Browser { Reply = "409\napplication/json; charset=utf-8\n\n{\n\"name\":\"a\\nb\"\n}" });
+        var client = new ApiClient(new Browser { Reply = "409\napplication/json; charset=utf-8\n\n\n{\n\"name\":\"a\\nb\"\n}" });
 
         var answer = await client.GetAsync("/a", TestContext.Current.CancellationToken);
 
         Assert.Equal(HttpStatusCode.Conflict, answer.Status);
         Assert.Equal("application/json", answer.MediaType);
         Assert.Null(answer.RetryAfter);
+        Assert.Equal("", answer.Corrected);
         Assert.Equal("{\n\"name\":\"a\\nb\"\n}", answer.Body);
+    }
+
+    [Fact]
+    public async Task TheReply_GivesTheCorrectedHeaderBeforeTheBody()
+    {
+        var client = new ApiClient(new Browser { Reply = "200\napplication/json\n\n%5B%5D\n[]" });
+
+        var answer = await client.GetAsync("/a", TestContext.Current.CancellationToken);
+
+        Assert.Equal("%5B%5D", answer.Corrected);
+        Assert.Equal("[]", answer.Body);
     }
 
     [Theory]
@@ -75,7 +87,7 @@ public sealed class ApiClientTests
     [InlineData("soon", null)]
     public async Task RetryAfter_IsAWaitOnlyInSeconds(string header, int? seconds)
     {
-        var client = new ApiClient(new Browser { Reply = $"429\n\n{header}\n" });
+        var client = new ApiClient(new Browser { Reply = $"429\n\n{header}\n\n" });
 
         var answer = await client.GetAsync("/a", TestContext.Current.CancellationToken);
 

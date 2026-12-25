@@ -15,6 +15,12 @@ public sealed class RecipeDraft
     /// <summary>Null only for a form kept by an app without the field: its save then keeps the stored seasons.</summary>
     public RecipeSeasons? Seasons { get; set; } = RecipeSeasons.None;
 
+    /// <summary>Null only for a form kept by an app without the field: its save then keeps the stored style.</summary>
+    public RecipeStyle? Style { get; set; } = RecipeStyle.None;
+
+    /// <summary>Null only for a form kept by an app without the field: its save then keeps the stored spice level.</summary>
+    public RecipeSpice? Spice { get; set; } = RecipeSpice.None;
+
     public string YieldText { get; set; } = "4";
 
     public YieldUnit YieldUnit { get; set; }

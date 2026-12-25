@@ -42,8 +42,23 @@ public class RecipeSearchState
     /// <summary>The "Status" filter of the start screen: drafts or published recipes only. The Find page lists published ones only and has no such filter.</summary>
     public RecipeStatus Status { get; set; }
 
+    /// <summary>The "Spice at most" filter: the highest level that still matches. None means no filter.</summary>
+    public RecipeSpice SpiceMax { get; set; }
+
+    /// <summary>The "Easy or fancy" filter: the one style. None means no filter.</summary>
+    public RecipeStyle Style { get; set; }
+
+    /// <summary>The "Rating" filter: the least stars of the average the card shows. Null means no filter.</summary>
+    public int? RatingMin { get; set; }
+
+    /// <summary>The "Source" filter: the picked sources. Empty means no filter.</summary>
+    public List<SourceKind> Sources { get; } = [];
+
     /// <summary>True while the search field is open. It stays open after a visit to a recipe (Back), with its text.</summary>
     public bool SearchOpen { get; set; }
+
+    /// <summary>The words the last answer corrected, each typed word normalized and its suggestions as the reader sees them; empty when none or before the first answer.</summary>
+    public IReadOnlyList<SearchCorrection> Corrections { get; set; } = [];
 
     /// <summary>What the last search found, or <see langword="null"/> before the first answer.</summary>
     public IReadOnlyList<RecipeSummary>? Results { get; set; }
@@ -62,7 +77,8 @@ public class RecipeSearchState
     public int Request { get; private set; }
 
     public RecipeQuery Query => new(
-        Text, false, Cook?.Id, Types, ReadyMax, With.Select(i => i.Id).ToArray(), Without.Select(i => i.Id).ToArray(), Fits, ReadyMin, Scope, Status, Seasons);
+        Text, false, Cook?.Id, Types, ReadyMax, With.Select(i => i.Id).ToArray(), Without.Select(i => i.Id).ToArray(), Fits, ReadyMin, Scope, Status, Seasons,
+        SpiceMax, Style, RatingMin, Sources.ToArray());
 
     /// <summary>Starts a new search: older answers still on their way are dropped.</summary>
     public int NextRequest() => ++Request;
@@ -91,11 +107,16 @@ public class RecipeSearchState
         ReadyMax = null;
         ReadyMin = null;
         Status = RecipeStatus.Any;
+        SpiceMax = RecipeSpice.None;
+        Style = RecipeStyle.None;
+        RatingMin = null;
+        Sources.Clear();
         With.Clear();
         Without.Clear();
         Results = null;
         Failed = false;
         Waiting = false;
+        Corrections = [];
         NextRequest();
     }
 

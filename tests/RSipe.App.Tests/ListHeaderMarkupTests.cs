@@ -61,7 +61,20 @@ public sealed class ListHeaderMarkupTests
 
         Assert.Contains("NoneText=\"@hidden\"", source, StringComparison.Ordinal);
         Assert.Contains("@if (hidden is not null && ResultCount != 0)", source, StringComparison.Ordinal);
-        Assert.Contains("0 => NoneText ?? Text[\"NoRecipesMatch\"].Value,", Source("Components", "RecipeSearchBar.razor"), StringComparison.Ordinal);
+        Assert.Contains("var none = NoneText ?? Text[\"NoRecipesMatch\"].Value;", Source("Components", "RecipeSearchBar.razor"), StringComparison.Ordinal);
+    }
+
+    // The typo line never stands alone over an empty result, and a failure beats an older answer's line.
+    [Fact]
+    public void StatusText_ChecksFailureThenNoResults_BeforeTheTypoLineAlone()
+    {
+        var bar = Source("Components", "RecipeSearchBar.razor");
+        var status = bar.IndexOf("private string StatusText", StringComparison.Ordinal);
+        var failed = bar.IndexOf("if (State.Failed)", status, StringComparison.Ordinal);
+        var none = bar.IndexOf("if (ResultCount == 0)", status, StringComparison.Ordinal);
+        var typo = bar.IndexOf("if (State.Corrections.Count > 0)", status, StringComparison.Ordinal);
+
+        Assert.True(status >= 0 && failed > status && none > failed && typo > none);
     }
 
     // One element that only changes its class: a second one, or one drawn under a condition, is not announced.

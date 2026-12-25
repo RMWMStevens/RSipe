@@ -1,6 +1,6 @@
 # Search and filters
 
-Source: the features "Search box and basic filters", "Home page filters", "Bug list 2026-12-13", "Bug list 2026-12-14", "Seen nearby: client and app code tidy", "Home page: own and others' recipes, two type rows", "Recipe list photo lookups", "Recipe list header and Draft filter", "Wording fixes from the wording review" and "Maintenance pass 2026-12-22 evening", 2026-12-08 to 2026-12-22. Only Roel's decisions are here.
+Source: the features "Search box and basic filters", "Home page filters", "Bug list 2026-12-13", "Bug list 2026-12-14", "Seen nearby: client and app code tidy", "Home page: own and others' recipes, two type rows", "Recipe list photo lookups", "Recipe list header and Draft filter", "Wording fixes from the wording review", "Maintenance pass 2026-12-22 evening" and "More tags and filters", 2026-12-08 to 2026-12-24. Only Roel's decisions are here.
 
 ## 1. What does the filter do about "My groups"?
 
@@ -38,6 +38,8 @@ Source: the features "Search box and basic filters", "Home page filters", "Bug l
 - Fuzzy matching, spelling correction, stemming: not added. Roel asked to be told before any such thing is built; they are listed for him in the note.
 
 **Why:** each word is part of the typed text, so whatever the old search found, the new one still finds. **Undo:** cheap: one shared method.
+
+**Replaced by** [record 26](#26-when-does-the-search-forgive-a-typo) (2026-12-24), in part: a spelling correction is added for a word that finds nothing.
 
 ## 4. How does the ingredient filter work?
 
@@ -282,3 +284,25 @@ Source: the features "Search box and basic filters", "Home page filters", "Bug l
 - Keep both: no change, but "No recipes match" is wrong there.
 
 **Why:** recipes do match the search; the choice hides them. **Undo:** easy.
+
+## 25. How should the filters sheet look with more filters?
+
+**Decision:** option A: the common filters stay in view, and rating, last cooked, season, source and status sit under one folded "More filters" row (Roel, 2026-12-23, from the autopilot question; the options come from the design mockup).
+
+**Alternatives**
+- **A: common ones open (chosen, recommended):** type, time, diet, allergens, spice, easy or fancy and the ingredients in view, the rest under "More filters". Most picks stay one tap, but the sheet scrolls.
+- B: everything folded: one short row per filter with its value behind it. Nearly all visible at once, but every pick takes one more tap, also type and time.
+
+**Why:** most picks stay one tap. **Undo:** easy, the sheet's markup only.
+
+## 26. When does the search forgive a typo?
+
+**Decision:** only when a word finds nothing: a word of 4 letters or more that matches no known word is corrected to the nearest known words, one slip from 4 letters, two from 8 (Roel, 2026-12-23, from the autopilot question).
+
+**Alternatives**
+- **Only when nothing found (chosen, recommended):** "spagetti" shows the spaghetti recipes, with a line that says so. A word that finds something is never changed.
+- Always, below the real matches: also finds more when a word already matches, but each search gets extra recipes the member did not ask for, such as "peer" also giving "peper".
+
+**Why:** a search never gains recipes for a word that already matched. **Undo:** easy, one method and a response header.
+
+**Replaces** [record 3](#3-how-is-the-typed-text-split-into-words), in part.

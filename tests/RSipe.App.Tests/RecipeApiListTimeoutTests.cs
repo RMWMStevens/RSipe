@@ -34,7 +34,7 @@ public sealed class RecipeApiListTimeoutTests
         var result = await Api(handler, TimeSpan.FromSeconds(30)).ListAsync(RecipeQuery.Empty);
 
         Assert.Equal(ApiOutcome.Ok, result.Outcome);
-        Assert.Empty(result.Value!);
+        Assert.Empty(result.Value!.Recipes);
     }
 
     [Fact]

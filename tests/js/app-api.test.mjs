@@ -54,13 +54,19 @@ test('a call without a body has no content type', async () => {
 test('the reply holds the status, the content type, the Retry-After and the whole body', async () => {
     const { api } = runPage(() => reply(429, { 'Content-Type': 'application/json; charset=utf-8', 'Retry-After': '30' }, '{\n "a": 1\n}'));
 
-    assert.equal(await api.send(1, 'GET', '/api/v1/me', null), '429\napplication/json; charset=utf-8\n30\n{\n "a": 1\n}');
+    assert.equal(await api.send(1, 'GET', '/api/v1/me', null), '429\napplication/json; charset=utf-8\n30\n\n{\n "a": 1\n}');
+});
+
+test('the reply holds the corrections header on a line of its own', async () => {
+    const { api } = runPage(() => reply(200, { 'X-RSipe-Corrected': '%5B%5D' }, '[]'));
+
+    assert.equal(await api.send(1, 'GET', '/api/v1/recipes?q=seop', null), '200\n\n\n%5B%5D\n[]');
 });
 
 test('a reply without the headers leaves their lines empty', async () => {
     const { api } = runPage(() => reply(204));
 
-    assert.equal(await api.send(1, 'GET', '/api/v1/me', null), '204\n\n\n');
+    assert.equal(await api.send(1, 'GET', '/api/v1/me', null), '204\n\n\n\n');
 });
 
 test('a stop ends that request only', async () => {

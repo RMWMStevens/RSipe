@@ -701,8 +701,8 @@
         // The API calls of .NET (Services/BrowserFetch.cs), which also decides when to stop one: at its time limit, or
         // when the caller cancels it.
         api: {
-            // The reply: the status, the Content-Type, the Retry-After and the body, each on a line of its own; the body
-            // is the rest (Services/ApiAnswer.cs).
+            // The reply: the status, the Content-Type, the Retry-After, the X-RSipe-Corrected header and the body, each
+            // on a line of its own; the body is the rest (Services/ApiAnswer.cs).
             async send(call, method, path, body) {
                 const stopper = new AbortController();
                 apiCalls.set(call, stopper);
@@ -714,7 +714,7 @@
                         signal: stopper.signal,
                     });
                     const header = name => response.headers.get(name) ?? '';
-                    return [response.status, header('Content-Type'), header('Retry-After'), await response.text()].join('\n');
+                    return [response.status, header('Content-Type'), header('Retry-After'), header('X-RSipe-Corrected'), await response.text()].join('\n');
                 } finally {
                     apiCalls.delete(call);
                 }

@@ -19,4 +19,6 @@ public enum RecipeDiffFields
     Source = 256,
     IngredientOrder = 512,
     StepOrder = 1024,
+    Style = 2048,
+    Spice = 4096,
 }

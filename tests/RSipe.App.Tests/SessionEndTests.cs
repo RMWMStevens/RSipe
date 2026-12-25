@@ -185,6 +185,11 @@ public sealed class SessionEndTests
         _search.Waiting = true;
         _search.With.Add(new IngredientName(1, "kipfilet", null, null, null));
         _search.Without.Add(new IngredientName(2, "champignons", null, null, null));
+        _search.SpiceMax = RecipeSpice.Medium;
+        _search.Style = RecipeStyle.Fancy;
+        _search.RatingMin = 4;
+        _search.Sources.Add(SourceKind.Website);
+        _search.Corrections = [new SearchCorrection("kip", ["kipfilet"])];
         _search.Results = [new RecipeSummary(3, "Ann's secret draft", RecipeTypes.Dinner, 30, "Ann", true, true)];
     }
 
@@ -204,6 +209,11 @@ public sealed class SessionEndTests
         Assert.False(_search.Waiting);
         Assert.Empty(_search.With);
         Assert.Empty(_search.Without);
+        Assert.Equal(RecipeSpice.None, _search.SpiceMax);
+        Assert.Equal(RecipeStyle.None, _search.Style);
+        Assert.Null(_search.RatingMin);
+        Assert.Empty(_search.Sources);
+        Assert.Empty(_search.Corrections);
         Assert.Null(_search.Results);
     }
 

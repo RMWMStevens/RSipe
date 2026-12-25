@@ -16,6 +16,7 @@ namespace RSipe.Lib.Recipes;
 /// <see cref="BasedOn"/> is set for a copy of another member's recipe.
 /// <see cref="Notes"/> holds the personal notes the caller reads on a published recipe, their own first, and only the read call fills it.
 /// <see cref="Ratings"/> holds the ratings the caller reads on a published recipe, and only the read call fills it; it is null for a draft and when there are none.
+/// <see cref="Style"/> and <see cref="Spice"/> are the author's picks; <see cref="RecipeStyle.None"/> and <see cref="RecipeSpice.None"/> mean not picked.
 /// </summary>
 public sealed record RecipeDetails(
     int Id,
@@ -50,7 +51,9 @@ public sealed record RecipeDetails(
     RecipeSeasons Seasons = RecipeSeasons.None,
     RecipeBasedOn? BasedOn = null,
     IReadOnlyList<PersonalNote>? Notes = null,
-    RecipeRatingsView? Ratings = null)
+    RecipeRatingsView? Ratings = null,
+    RecipeStyle Style = RecipeStyle.None,
+    RecipeSpice Spice = RecipeSpice.None)
 {
     /// <summary>
     /// Returns the recipe as a reader in <paramref name="language"/> (<c>nl</c> or <c>en</c>) reads it: the translated copy, or the

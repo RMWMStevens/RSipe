@@ -217,6 +217,7 @@ public abstract class RecipeSearchPage : ComponentBase, IDisposable
         // Drops an answer that is still on its way for the older query.
         Search.NextRequest();
         Search.Failed = false;
+        Search.Corrections = [];
         Search.Waiting = Searching;
         if (!Searching)
         {
@@ -259,7 +260,8 @@ public abstract class RecipeSearchPage : ComponentBase, IDisposable
         switch (result.Outcome)
         {
             case ApiOutcome.Ok:
-                Search.Results = result.Value;
+                Search.Results = result.Value!.Recipes;
+                Search.Corrections = result.Value.Corrections;
                 Search.Failed = false;
                 break;
             case ApiOutcome.SignedOut:
@@ -271,10 +273,13 @@ public abstract class RecipeSearchPage : ComponentBase, IDisposable
                 // `RetryLoop` schedule, when the member changes the query, or when the health check answers again (`OnApiChanged`).
                 Search.Failed = !signedOut;
                 Search.Results = null;
+                // The corrections of an earlier answer are stale now; the bar would show their line over the failure.
+                Search.Corrections = [];
                 break;
             default:
                 // No cards of an older query under the new chips.
                 Search.Results = null;
+                Search.Corrections = [];
                 Search.Failed = true;
                 break;
         }

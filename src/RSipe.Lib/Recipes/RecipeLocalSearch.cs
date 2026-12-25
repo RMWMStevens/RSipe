@@ -3,7 +3,8 @@ namespace RSipe.Lib.Recipes;
 /// <summary>
 /// Matches a search against the recipe list kept on the device, so the start screen has name matches before the
 /// server answers, and still has them when the server does not. A <see cref="RecipeSummary"/> holds the name, the
-/// types, the seasons, the ready-in time, the draft flag and the mine flag: no ingredients and no author id.
+/// types, the seasons, the ready-in time, the style, the spice level, the source, the rating average, the draft flag
+/// and the mine flag: no ingredients and no author id.
 /// </summary>
 public static class RecipeLocalSearch
 {
@@ -23,8 +24,9 @@ public static class RecipeLocalSearch
 
     /// <summary>
     /// For a search the server could not answer: the recipes that hold every search word in their name (all of them
-    /// with no search text), and keep to the filters a summary can check: Type and Season (any of them), Ready in and Status.
-    /// A recipe without a ready-in time drops out when a limit is on, as on the server. The filters that
+    /// with no search text), and keep to the filters a summary can check: Type and Season (any of them), Ready in, Status,
+    /// Spice at most, Easy or fancy, Rating and Source. A recipe without a ready-in time drops out when a limit is on,
+    /// as on the server, and so does one without a spice level, style or rating when that filter is on. The filters that
     /// <see cref="HasUncheckedFilters"/> names are not applied. The week page's "+" sheet searches the list with it too.
     /// </summary>
     public static List<RecipeSummary> Offline(IReadOnlyList<RecipeSummary> recipes, RecipeQuery query)
@@ -38,7 +40,11 @@ public static class RecipeLocalSearch
                 && (query.Seasons == RecipeSeasons.None || (recipe.Seasons & query.Seasons) != RecipeSeasons.None)
                 && (query.ReadyMax is not { } longest || recipe.ReadyInMinutes <= longest)
                 && (query.ReadyMin is not { } shortest || recipe.ReadyInMinutes >= shortest)
-                && (query.Status == RecipeStatus.Any || recipe.IsDraft == (query.Status == RecipeStatus.Draft))),
+                && (query.Status == RecipeStatus.Any || recipe.IsDraft == (query.Status == RecipeStatus.Draft))
+                && (query.SpiceMax == RecipeSpice.None || (recipe.Spice != RecipeSpice.None && recipe.Spice <= query.SpiceMax))
+                && (query.Style == RecipeStyle.None || recipe.Style == query.Style)
+                && (query.RatingMin is not { } stars || recipe.RatingAverage >= stars)
+                && (query.Sources is not { Count: > 0 } sources || sources.Contains(recipe.SourceKind))),
         ];
     }
 

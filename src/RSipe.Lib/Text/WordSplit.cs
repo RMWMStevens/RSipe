@@ -4,10 +4,10 @@ using System.Text;
 namespace RSipe.Lib.Text;
 
 /// <summary>
-/// Splits normalized text into words, for the recipe search (<see cref="Recipes.RecipeQuery"/>) and for the check
-/// question of the form to join (<see cref="Accounts.KnowsName"/>).
+/// Splits text into words, for the recipe search (<see cref="Recipes.RecipeQuery"/>), the typo rule
+/// (<see cref="Recipes.SearchWordCorrection"/>) and the check question of the form to join (<see cref="Accounts.KnowsName"/>).
 /// </summary>
-internal static class WordSplit
+public static class WordSplit
 {
     // A word starts at a letter or digit and goes on through letters, digits and combining marks (the
     // vowel signs of other scripts). It works on runes, so a letter outside the basic range is one letter.

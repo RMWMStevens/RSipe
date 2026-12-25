@@ -8,6 +8,10 @@
 
 <fieldset class="field ready-slider">
     <legend class="field-label">@Text["ReadyIn"] <span class="field-hint">@RecipeText.ReadyRange(Text, Min, Max)</span></legend>
+    @* "Quick": the longest time of 30 minutes and no shortest. Pressed only at exactly that range; a tap then clears both. *@
+    <div class="chips">
+        <ToggleChip Label="@Text["Quick"]" On="QuickOn" OnClick="PickQuickAsync" />
+    </div>
     <div class="range">
         @* The coloured part between the handles: the bar up to the longest time in the accent colour, with the
            bar up to the shortest time over it in the track colour. A style attribute would break the page's
@@ -68,6 +72,11 @@
     private int High => Max is { } max ? ReadySteps.NearestIndex(Steps, max) : Last;
 
     private bool LowOnTop => Low == High && Low != 0 && (Low == Last || _lowMovedLast);
+
+    // Pressed only at exactly the quick range: no shortest time and 30 minutes as the longest.
+    private bool QuickOn => Min is null && Max == ReadySteps.QuickMinutes;
+
+    private Task PickQuickAsync() => Changed.InvokeAsync(QuickOn ? (null, null) : (null, ReadySteps.QuickMinutes));
 
     protected override async Task OnAfterRenderAsync(bool firstRender)
     {

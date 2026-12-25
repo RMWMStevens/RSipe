@@ -82,6 +82,33 @@ public abstract class SearchApiBase : IAsyncLifetime
     protected Task<int> IngredientIdAsync(string nameNl) =>
         _app.WithDatabaseAsync(async database => (await database.Ingredients.SingleAsync(i => i.NameNl == nameNl, Token)).Id);
 
+    // Adds a recipe with one new, unchecked ingredient: a catalogue row that stays hidden from the other
+    // members until a published recipe uses it.
+    protected Task<int> AddRecipeWithNewIngredientAsync(int author, string name, string ingredientNl, bool published = true) =>
+        _app.WithDatabaseAsync(async database =>
+        {
+            var created = Start.AddMinutes(++_minute);
+            var ingredient = new Ingredient { NameNl = ingredientNl, NameNlNormalized = TextNormalizer.Normalize(ingredientNl), LabelsVerified = false };
+            database.Ingredients.Add(ingredient);
+            await database.SaveChangesAsync(Token);
+            var recipe = new Recipe
+            {
+                AuthorId = author,
+                Name = name,
+                NameNormalized = TextNormalizer.Normalize(name),
+                Types = RecipeTypes.Dinner,
+                YieldAmount = 4,
+                CreatedAt = created,
+                UpdatedAt = created,
+                PublishedAt = published ? created : null,
+                Version = 1,
+            };
+            recipe.Ingredients.Add(new RecipeIngredient { IngredientId = ingredient.Id, Position = 0 });
+            database.Recipes.Add(recipe);
+            await database.SaveChangesAsync(Token);
+            return recipe.Id;
+        });
+
     protected async Task<RecipeSummary[]> SearchAsync(string query, HttpClient? client = null) =>
         (await (client ?? _mia).GetFromJsonAsync(RecipePaths.Recipes + query, RSipeJsonContext.Default.RecipeSummaryArray, Token))!;
 

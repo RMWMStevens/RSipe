@@ -89,6 +89,29 @@ public static class RecipeText
     /// <summary>"Summer, Christmas", the seasons first.</summary>
     public static string Seasons(IStringLocalizer<Strings> text, RecipeSeasons seasons) => RecipeWords.Seasons(Words(text), seasons);
 
+    /// <summary>"Easy" or "Fancy".</summary>
+    public static string Style(IStringLocalizer<Strings> text, RecipeStyle style) => text[$"Style{style}"];
+
+    /// <summary>"Not spicy", "Mild", "Medium" or "Hot".</summary>
+    public static string Spice(IStringLocalizer<Strings> text, RecipeSpice spice) => text[$"Spice{spice}"];
+
+    /// <summary>The style picks of the editor and the filter, each with the word its chip shows.</summary>
+    public static IReadOnlyList<(RecipeStyle Value, string Label)> StyleOptions(IStringLocalizer<Strings> text) =>
+        [(RecipeStyle.Easy, Style(text, RecipeStyle.Easy)), (RecipeStyle.Fancy, Style(text, RecipeStyle.Fancy))];
+
+    /// <summary>The spice levels of the editor, each with the word its chip shows; a filter leaves out Hot.</summary>
+    public static IReadOnlyList<(RecipeSpice Value, string Label)> SpiceOptions(IStringLocalizer<Strings> text) =>
+        [
+            (RecipeSpice.NotSpicy, Spice(text, RecipeSpice.NotSpicy)),
+            (RecipeSpice.Mild, Spice(text, RecipeSpice.Mild)),
+            (RecipeSpice.Medium, Spice(text, RecipeSpice.Medium)),
+            (RecipeSpice.Hot, Spice(text, RecipeSpice.Hot)),
+        ];
+
+    /// <summary>"a", "a and b", "a, b and c": a list as a sentence reads it, with the conjunction of the language.</summary>
+    public static string List(IStringLocalizer<Strings> text, IReadOnlyList<string> items) =>
+        items.Count == 1 ? items[0] : $"{string.Join(", ", items.SkipLast(1))} {text["ListAnd"]} {items[^1]}";
+
     // The lookup the shared recipe words (RecipeWords, also used by the share page) take.
     private static Func<string, string> Words(IStringLocalizer<Strings> text) => key => text[key];
 

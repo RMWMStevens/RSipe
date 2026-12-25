@@ -261,7 +261,7 @@ else
             // Who's eating picked while the call ran: its marks are the old pick's, so the list is not kept.
             if (picked == Eating.Version)
             {
-                Store.Update(result.Value!);
+                Store.Update(result.Value!.Recipes);
             }
         }
         else if (result.Outcome == ApiOutcome.SignedOut)

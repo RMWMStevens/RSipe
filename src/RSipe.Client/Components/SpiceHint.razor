@@ -1,0 +1,20 @@
+@inject IStringLocalizer<Strings> Text
+
+@* The question how spicy the recipe is, while no level is picked and a hot ingredient is in. It names the
+   ingredients and suggests no level, because that depends on the amount. Page 1 has it under the spice chips,
+   page 3 where the season suggestion sits. *@
+
+@if (Value == RecipeSpice.None && SpiceSuggestion.Of(Lines.Select(line => line.Ingredient)) is { Count: > 0 } hot)
+{
+    <div class="season-hint">
+        <p>@Text["SpiceHint", RecipeText.List(Text, hot.Select(ingredient => RecipeText.IngredientName(ingredient, null, Unit.None)).ToArray())]</p>
+    </div>
+}
+
+@code {
+    [Parameter, EditorRequired]
+    public IEnumerable<LineDraft> Lines { get; set; } = [];
+
+    [Parameter, EditorRequired]
+    public RecipeSpice Value { get; set; }
+}

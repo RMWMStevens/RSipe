@@ -52,7 +52,7 @@ The loaded head and facts replace the known parts as new elements. They carry `n
 
 Measured on the published build in Edge with the recipe call held (2026-12-15), at 390 px and 1280 px: for a recipe without a description the tiles stayed in place (±1 px) and the head's lowest opacity was 1 with the answer after 300 ms; the photo place kept its height (269 px and 480 px); the layout shift entries were 0.0000.
 
-The list text carries `DishPhotoName`, `DishPhotoWidth` and `DishPhotoHeight` of the recipe's dish photo (`RecipeSummary`, version `v8` of `RecipeListText`), which `RecipeOrchestrator.ListAsync` reads from the photo rows. A recipe with no dish photo has no place, as on the loaded page. For a recipe whose card shows the box photo of a product, the small dish photo may not be in the cache yet, and the place is a plain panel until the full photo arrives.
+The list text carries `DishPhotoName`, `DishPhotoWidth` and `DishPhotoHeight` of the recipe's dish photo (`RecipeSummary`, version `v9` of `RecipeListText`), which `RecipeOrchestrator.ListAsync` reads from the photo rows. A recipe with no dish photo has no place, as on the loaded page. For a recipe whose card shows the box photo of a product, the small dish photo may not be in the cache yet, and the place is a plain panel until the full photo arrives.
 
 ## Recipes kept for the session
 

@@ -77,6 +77,29 @@ public sealed partial class SharePageTests : SharePageBase
         }
     }
 
+    [Theory]
+    [InlineData(RecipeStyle.Easy, RecipeSpice.Mild, "<dt>Style</dt><dd>Easy</dd>", "<dt>Spice</dt><dd>Mild</dd>")]
+    [InlineData(RecipeStyle.Fancy, RecipeSpice.Hot, "<dt>Style</dt><dd>Fancy</dd>", "<dt>Spice</dt><dd>Hot</dd>")]
+    [InlineData(RecipeStyle.None, RecipeSpice.None, null, null)]
+    public async Task Page_ShowsTheStyleAndSpiceAsTiles_AndNoneForNone(RecipeStyle style, RecipeSpice spice, string? styleTile, string? spiceTile)
+    {
+        var recipe = await ShareKit.CreatePublishedAsync(_author, ShareKit.Satay("Tagged satay") with { Style = style, Spice = spice });
+        var link = await _author.MakeLinkAsync(recipe.Id);
+
+        var html = await _app.Visitor().GetStringAsync(new Uri(ShareKit.PathOf(link), UriKind.Relative), Token);
+
+        if (styleTile is null)
+        {
+            Assert.DoesNotContain("<dt>Style", html, StringComparison.Ordinal);
+            Assert.DoesNotContain("<dt>Spice", html, StringComparison.Ordinal);
+        }
+        else
+        {
+            Assert.Contains(styleTile, html, StringComparison.Ordinal);
+            Assert.Contains(spiceTile!, html, StringComparison.Ordinal);
+        }
+    }
+
     [Fact]
     public async Task Page_WithLoginOff_Works()
     {

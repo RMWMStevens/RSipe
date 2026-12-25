@@ -49,6 +49,20 @@ public sealed class DeviceRecipeTests
         Assert.Equal(draft.Seasons, RecipeKit.Device(storage).Find(-1)!.Form.ToDraft().Seasons);
     }
 
+    [Fact]
+    public void StoredForm_AfterAReload_KeepsThePickedStyleAndSpice()
+    {
+        var store = RecipeKit.Device(out var storage);
+        var draft = Draft();
+        draft.Style = RecipeStyle.Fancy;
+        draft.Spice = RecipeSpice.Hot;
+        store.Put(new DeviceRecipe { Id = -1, Form = StoredForm.Of(draft) });
+
+        var kept = RecipeKit.Device(storage).Find(-1)!.Form.ToDraft();
+        Assert.Equal(RecipeStyle.Fancy, kept.Style);
+        Assert.Equal(RecipeSpice.Hot, kept.Spice);
+    }
+
     // A form that an older app kept has no season at all: the recipe's own stay.
     [Theory]
     [InlineData(null, RecipeSeasons.Winter)]
@@ -64,6 +78,27 @@ public sealed class DeviceRecipeTests
         var copies = new RecipeCopies(null!, null!, new RecipeListStore(storage), null!, memory, RecipeKit.Account(storage), store);
 
         Assert.Equal(shown, copies.Remembered(7)!.Seasons);
+    }
+
+    // The same for the two tags: a form that an older app kept has no tag, so the recipe's own stay.
+    [Theory]
+    [InlineData(null, null, RecipeStyle.Fancy, RecipeSpice.Hot)]
+    [InlineData(RecipeStyle.None, RecipeSpice.None, RecipeStyle.None, RecipeSpice.None)]
+    [InlineData(RecipeStyle.Easy, RecipeSpice.Mild, RecipeStyle.Easy, RecipeSpice.Mild)]
+    public void Remembered_ForARecipeWithAWaitingEdit_ShowsTheTagsOfTheForm_OrTheRecipesWhenItHasNone(
+        RecipeStyle? keptStyle, RecipeSpice? keptSpice, RecipeStyle shownStyle, RecipeSpice shownSpice)
+    {
+        var store = RecipeKit.Device(out var storage);
+        var save = new RecipeSave("Soup", null, RecipeTypes.Dinner, 4, YieldUnit.People, null, StepLayout.OneList, SourceKind.Own, null, null, null, 3, [], [],
+            Style: keptStyle, Spice: keptSpice);
+        store.Put(new DeviceRecipe { Id = 7, Form = StoredForm.Of(Draft()) with { Style = keptStyle, Spice = keptSpice }, Queued = save, Version = 3 });
+        var memory = new RecipeMemory();
+        memory.Put(RecipeKit.Details(7, version: 3) with { Style = RecipeStyle.Fancy, Spice = RecipeSpice.Hot }, memory.Generation);
+        var copies = new RecipeCopies(null!, null!, new RecipeListStore(storage), null!, memory, RecipeKit.Account(storage), store);
+
+        var shown = copies.Remembered(7)!;
+        Assert.Equal(shownStyle, shown.Style);
+        Assert.Equal(shownSpice, shown.Spice);
     }
 
     [Fact]

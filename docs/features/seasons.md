@@ -54,7 +54,7 @@ A tile "Season" ("Seasons" with more than one), after "Ready in", on the [recipe
 
 ## The filter
 
-[Search and filters](search.md), on the start screen and on [Find](find.md), has "Season (any of these)" under Type, closed until opened, and open when a season is picked. A recipe matches with any of the picked seasons, and has to match the other filters too. Each picked season counts as one filter and has its own chip. The group shows only while a recipe on the page's list has a season, or a season is picked.
+[Search and filters](search.md), on the start screen and on [Find](find.md), has "Season (any of these)" under the folded "More filters" row ([More filters](more-filters.md#the-sheet)), closed until opened, and open when a season is picked. A recipe matches with any of the picked seasons, and has to match the other filters too. Each picked season counts as one filter and has its own chip. The group shows only while a recipe on the page's list has a season, or a season is picked.
 
 ## Data and API
 

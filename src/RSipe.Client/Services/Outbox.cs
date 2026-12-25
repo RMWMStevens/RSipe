@@ -651,7 +651,7 @@ public sealed class Outbox(
         if (!result.IsOk)
             return;
 
-        list.Update(result.Value!);
+        list.Update(result.Value!.Recipes);
         Reloaded?.Invoke();
         await copies.SyncAsync();
     }

@@ -43,6 +43,8 @@ erDiagram
         string Description
         int Types "flags"
         int Seasons "flags, 0: none"
+        int Style "0: none, 1: easy, 2: fancy"
+        int Spice "0: none, 1 to 4: not spicy to hot"
         int YieldAmount
         int YieldUnit "people, pieces, tins"
         int ReadyInMinutes
@@ -111,6 +113,7 @@ erDiagram
 
 - **Normalized names:** lower case, accents removed, spaces trimmed and collapsed, by `TextNormalizer` in `RSipe.Lib`: "Crème fraîche" becomes "creme fraiche". Combining accents (an "e" plus a separate accent mark, as some pasted text has) and invisible characters (a zero-width space, a soft hyphen) are dropped. It uses a table of its own, not Unicode normalization, so the server and the browser (which has no culture data) give the same result. An ingredient's normalized names are unique per language.
 - **Enums** are stored as numbers: a value keeps its number for good. The API writes them as names.
+- **Style and spice** (`Recipes.Style`, `Recipes.Spice`, migration `AddRecipeStyleAndSpice`) are the author's optional picks: style 0 none, 1 easy, 2 fancy; spice 0 none, 1 not spicy, 2 mild, 3 medium, 4 hot. A save without the field keeps the stored value (`RecipeSave` holds both nullable), so an older app does not clear them. `RecipeDetails` and `RecipeSummary` send them (left out at 0), the device's list copy carries them (`RecipeListText` v9), a [copy](copy-a-recipe.md) keeps both, and [version history](recipe-history.md) names a change "style" or "spice level".
 - **Units:** g, kg, ml, l, tablespoon, teaspoon, pieces, pinch, and no unit.
 
 ## Recipe language

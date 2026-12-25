@@ -158,4 +158,75 @@ public sealed class RecipeLocalSearchTests
         Assert.True(RecipeLocalSearch.HasUncheckedFilters(Query(without: [1])));
         Assert.True(RecipeLocalSearch.HasUncheckedFilters(Query(fits: true)));
     }
+
+    [Fact]
+    public void Offline_SpiceAtMost_MatchesTheLevelAndLower_AndDropsRecipesWithoutOne()
+    {
+        RecipeSummary[] recipes =
+        [
+            new(1, "Not spicy", RecipeTypes.Dinner, null, "Cook", false, false, Spice: RecipeSpice.NotSpicy),
+            new(2, "Mild", RecipeTypes.Dinner, null, "Cook", false, false, Spice: RecipeSpice.Mild),
+            new(3, "Hot", RecipeTypes.Dinner, null, "Cook", false, false, Spice: RecipeSpice.Hot),
+            new(4, "No level", RecipeTypes.Dinner, null, "Cook", false, false),
+        ];
+
+        Assert.Equal([1], Ids(RecipeLocalSearch.Offline(recipes, RecipeQuery.Empty with { SpiceMax = RecipeSpice.NotSpicy })));
+        Assert.Equal([1, 2], Ids(RecipeLocalSearch.Offline(recipes, RecipeQuery.Empty with { SpiceMax = RecipeSpice.Mild })));
+        Assert.Equal([1, 2, 3], Ids(RecipeLocalSearch.Offline(recipes, RecipeQuery.Empty with { SpiceMax = RecipeSpice.Hot })));
+    }
+
+    [Fact]
+    public void Offline_Style_MatchesThePickedStyle_AndDropsRecipesWithoutOne()
+    {
+        RecipeSummary[] recipes =
+        [
+            new(1, "Easy", RecipeTypes.Dinner, null, "Cook", false, false, Style: RecipeStyle.Easy),
+            new(2, "Fancy", RecipeTypes.Dinner, null, "Cook", false, false, Style: RecipeStyle.Fancy),
+            new(3, "No style", RecipeTypes.Dinner, null, "Cook", false, false),
+        ];
+
+        Assert.Equal([1], Ids(RecipeLocalSearch.Offline(recipes, RecipeQuery.Empty with { Style = RecipeStyle.Easy })));
+        Assert.Equal([2], Ids(RecipeLocalSearch.Offline(recipes, RecipeQuery.Empty with { Style = RecipeStyle.Fancy })));
+    }
+
+    [Fact]
+    public void Offline_Rating_MatchesTheAverage_AndDropsUnratedRecipes()
+    {
+        RecipeSummary[] recipes =
+        [
+            new(1, "Low", RecipeTypes.Dinner, null, "Cook", false, false, RatingAverage: 2.9),
+            new(2, "Three", RecipeTypes.Dinner, null, "Cook", false, false, RatingAverage: 3.0),
+            new(3, "Four", RecipeTypes.Dinner, null, "Cook", false, false, RatingAverage: 4.2),
+            new(4, "Unrated", RecipeTypes.Dinner, null, "Cook", false, false),
+        ];
+
+        Assert.Equal([2, 3], Ids(RecipeLocalSearch.Offline(recipes, RecipeQuery.Empty with { RatingMin = 3 })));
+        Assert.Equal([3], Ids(RecipeLocalSearch.Offline(recipes, RecipeQuery.Empty with { RatingMin = 4 })));
+    }
+
+    [Fact]
+    public void Offline_Source_MatchesAnyPickedSource()
+    {
+        RecipeSummary[] recipes =
+        [
+            new(1, "Own", RecipeTypes.Dinner, null, "Cook", false, false, SourceKind: SourceKind.Own),
+            new(2, "Website", RecipeTypes.Dinner, null, "Cook", false, false, SourceKind: SourceKind.Website),
+            new(3, "Product", RecipeTypes.Dinner, null, "Cook", false, false, SourceKind: SourceKind.Product),
+        ];
+
+        Assert.Equal([1], Ids(RecipeLocalSearch.Offline(recipes, RecipeQuery.Empty with { Sources = [SourceKind.Own] })));
+        Assert.Equal([2, 3], Ids(RecipeLocalSearch.Offline(recipes, RecipeQuery.Empty with { Sources = [SourceKind.Website, SourceKind.Product] })));
+    }
+
+    [Fact]
+    public void HasUncheckedFilters_TheNewFiltersAreCheckedOnTheDevice()
+    {
+        Assert.False(RecipeLocalSearch.HasUncheckedFilters(RecipeQuery.Empty with
+        {
+            SpiceMax = RecipeSpice.Medium,
+            Style = RecipeStyle.Easy,
+            RatingMin = 3,
+            Sources = [SourceKind.Own],
+        }));
+    }
 }
