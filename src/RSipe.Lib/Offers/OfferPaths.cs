@@ -10,6 +10,9 @@ public static class OfferPaths
 
     public static string Logo(string key) => $"{Base}/logos/{key}";
 
+    /// <summary>The offers of the lines of a shopping list, asked with POST.</summary>
+    public const string List = Base + "/list";
+
     /// <summary>The route of a recipe's offers, with the id as a route value.</summary>
     public const string RecipeOffersRoute = "/api/v1/recipes/{id:int}/offers";
 

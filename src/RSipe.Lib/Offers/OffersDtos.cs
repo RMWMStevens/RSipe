@@ -23,7 +23,7 @@ public sealed record OffersPageResponse(
 /// <summary>The member's pick of chains, as the store endpoint reads and writes it.</summary>
 public sealed record StorePick(StoreChains Picked);
 
-/// <summary>One ingredient's offer in a recipe opened from the offers page.</summary>
+/// <summary>One ingredient's offer, in a recipe opened from the offers page or on a line of the shopping list.</summary>
 /// <param name="IngredientId">The ingredient; the app names it as the recipe's ingredients list does.</param>
 /// <param name="LoyaltyProgram">The programme the price needs, such as "Lidl Plus"; null when no card is needed.</param>
 /// <param name="MultiBuyQuantity">The bundle the offer names, with <see cref="MultiBuyPrice"/> what it costs.</param>
@@ -39,7 +39,10 @@ public sealed record RecipeOfferLine(
     decimal? MultiBuyPrice,
     DateOnly? LastDay);
 
-/// <summary>The offer block of a recipe opened from the offers page. <see cref="Fresh"/> is as on the page.</summary>
+/// <summary>
+/// The offer block of a recipe opened from the offers page, or the offers of the shopping list's lines
+/// (<see cref="OffersListRequest"/>). <see cref="Fresh"/> is as on the page.
+/// </summary>
 public sealed record RecipeOffersResponse(RecipeOfferLine[] Lines, bool Fresh);
 
 /// <summary>
