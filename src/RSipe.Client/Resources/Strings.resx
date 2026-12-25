@@ -162,6 +162,18 @@
   <data name="NavigationWide" xml:space="preserve">
     <value>A wide window always has the top bar.</value>
   </data>
+  <data name="AskBeforeQuit" xml:space="preserve">
+    <value>Ask before quitting</value>
+  </data>
+  <data name="AskBeforeQuitHelp" xml:space="preserve">
+    <value>On the start screen, Back quits only when you press it twice.</value>
+  </data>
+  <data name="PressBackToQuit" xml:space="preserve">
+    <value>Press Back again to quit</value>
+  </data>
+  <data name="SwipeToLeave" xml:space="preserve">
+    <value>Swipe up to leave. Firefox can't close the app with Back yet.</value>
+  </data>
   <data name="MainNavigation" xml:space="preserve">
     <value>Main</value>
   </data>
@@ -399,8 +411,11 @@
   <data name="RoleAdmin" xml:space="preserve">
     <value>Admin</value>
   </data>
-  <data name="RoleMember" xml:space="preserve">
-    <value>Member</value>
+  <data name="AdminAfterName" xml:space="preserve">
+    <value>(admin)</value>
+  </data>
+  <data name="AdminTitle" xml:space="preserve">
+    <value>Admin</value>
   </data>
   <data name="PeopleLink" xml:space="preserve">
     <value>People and invites</value>

@@ -463,7 +463,7 @@ else
 
         Editor.StartImported(draft);
         // Back to the New recipe page this one came from, so Back from the imported draft leaves it for the page before: the import is no entry to return to.
-        Navigation.BackOrReplace("recipes/new");
+        Navigation.BackOrTo("recipes/new");
     }
 
     // The text is read in the background, as a job, with the picked language. The member goes to Home, where the job is the first
@@ -484,7 +484,7 @@ else
 
         if (started.JobId is not null)
         {
-            await Navigation.LeaveImportAsync();
+            Navigation.BackOrTo("");
             return;
         }
 
@@ -551,7 +551,7 @@ else
         if (started.JobId is not null)
         {
             ClearPhotos();
-            await Navigation.LeaveImportAsync();
+            Navigation.BackOrTo("");
             return;
         }
 

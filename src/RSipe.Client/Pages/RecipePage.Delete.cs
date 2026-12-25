@@ -34,7 +34,14 @@ public partial class RecipePage
             // The page closes as its back button does, unless another recipe opened meanwhile.
             if (_loadedId == id)
             {
-                Navigation.BackOrReplace(From ?? "");
+                if (From == "week")
+                {
+                    Navigation.BackOrToAnyQuery(RecipeText.PageOf(From));
+                }
+                else
+                {
+                    Navigation.BackOrTo(RecipeText.PageOf(From));
+                }
             }
             return;
         }

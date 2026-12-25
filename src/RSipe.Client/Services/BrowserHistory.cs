@@ -28,6 +28,20 @@ internal static partial class BrowserHistory
     public static partial string? Previous();
 
     /// <summary>
+    /// Goes back to the start screen, over every entry above it. False when no entry is above it, so the caller shows the
+    /// start screen itself.
+    /// </summary>
+    [JSImport("globalThis.rsipe.history.toHome")]
+    public static partial bool ToHome();
+
+    /// <summary>
+    /// The same without Blazor drawing anything for the move, before a push to one of the main places. False while another
+    /// move is on its way: the caller then does nothing.
+    /// </summary>
+    [JSImport("globalThis.rsipe.history.leaveForPlace")]
+    public static partial Task<bool> LeaveForPlaceAsync();
+
+    /// <summary>
     /// How many entries the editor visit this entry belongs to has, up to and including this one (the first is 1), or 0 when
     /// this is not an editor entry that <c>js/app.js</c> made (<see cref="NavigationHistory.LeaveEditorAsync"/>).
     /// </summary>

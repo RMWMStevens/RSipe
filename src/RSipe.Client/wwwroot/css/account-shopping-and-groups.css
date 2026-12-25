@@ -339,6 +339,12 @@ button.at-home-name {
     color: var(--text);
 }
 
+/* "(admin)" after the name. */
+.account-card .account-role {
+    font-weight: 400;
+    color: var(--muted);
+}
+
 /* The facts of the About page: one row per fact, the value at the end of its line. */
 .about-facts > div {
     display: flex;

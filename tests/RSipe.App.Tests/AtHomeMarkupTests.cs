@@ -180,10 +180,10 @@ public sealed class AtHomeMarkupTests
 
         Assert.Contains("<RecipeWeekAdd", list, StringComparison.Ordinal);
         Assert.Contains("?from=at-home", list, StringComparison.Ordinal);
-        Assert.Contains("From == \"at-home\" ? \"week/at-home\"", Read("Components/RecipeTopRow.razor"), StringComparison.Ordinal);
+        Assert.Contains("RecipeText.PageOf(From)", Read("Components/RecipeTopRow.razor"), StringComparison.Ordinal);
         foreach (var page in new[] { "Pages/RecipePage.State.cs", "Pages/CookingPage.razor", "Pages/ContributedVariationPage.razor" })
         {
-            Assert.Contains("\"find\" or \"offers\" or \"at-home\"", Read(page), StringComparison.Ordinal);
+            Assert.Contains("RecipeText.KnownFrom(FromAddress)", Read(page), StringComparison.Ordinal);
         }
     }
 }

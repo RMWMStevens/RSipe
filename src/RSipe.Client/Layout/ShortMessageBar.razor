@@ -1,8 +1,12 @@
 @implements IDisposable
 @inject ShortMessages Messages
+@inject NavigationManager Navigation
+@inject IStringLocalizer<Strings> Text
 
 @* The short message above the timers bar and the bottom bar (css/navigation.css). The region is always in the page: a screen
-   reader may not announce a region that arrives with its text. Docs: docs/features/short-messages.md. *@
+   reader may not announce a region that arrives with its text. It also says what a first Back on the start screen of the
+   installed app does: js/app.js gives that history entry the state read here (docs/features/back-and-quitting.md).
+   Docs: docs/features/short-messages.md. *@
 <div class="message-place" role="status">
     @if (Messages.Current is { } message)
     {
@@ -27,9 +31,32 @@
 </div>
 
 @code {
-    protected override void OnInitialized() => Messages.Changed += OnChanged;
+    protected override void OnInitialized()
+    {
+        Messages.Changed += OnChanged;
+        Navigation.LocationChanged += OnLocationChanged;
+    }
 
-    public void Dispose() => Messages.Changed -= OnChanged;
+    public void Dispose()
+    {
+        Messages.Changed -= OnChanged;
+        Navigation.LocationChanged -= OnLocationChanged;
+    }
 
     private void OnChanged() => _ = InvokeAsync(StateHasChanged);
+
+    // The two states of js/app.js (layGuard): change both together.
+    private void OnLocationChanged(object? sender, LocationChangedEventArgs e)
+    {
+        var key = e.HistoryEntryState switch
+        {
+            "quit-ask" => "PressBackToQuit",
+            "quit-swipe" => "SwipeToLeave",
+            _ => null,
+        };
+        if (key is not null)
+        {
+            Messages.Show(Text[key].Value);
+        }
+    }
 }

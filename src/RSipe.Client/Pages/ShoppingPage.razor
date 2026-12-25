@@ -115,7 +115,7 @@ else
                             // A value kept before batches shows as the nearest batch value, and is kept so at the next change.
                             var servings = ServingRules.Fit(recipe.YieldUnit, recipe.YieldAmount, pick.Servings);
                             <li class="shopping-recipe">
-                                <a class="shopping-recipe-name" href="recipes/@id" lang="@NameLang(id)">@recipe.Name</a>
+                                <a class="shopping-recipe-name" href="@($"recipes/{id}{RecipeText.WithFrom("", "shopping")}")" lang="@NameLang(id)">@recipe.Name</a>
                                 @if (what is not null)
                                 {
                                     <span class="note shopping-recipe-what">

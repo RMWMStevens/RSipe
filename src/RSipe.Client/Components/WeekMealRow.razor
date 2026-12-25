@@ -28,7 +28,7 @@
     <div class="day-text">
         @if (Recipe is not null)
         {
-            <a class="week-recipe" href="@GuestRulesStore.With($"recipes/{meal.RecipeId}", meal.Guests is null ? null : GuestRulesStore.MealMarker(meal.Id))" lang="@NameLang">@Recipe.Name</a>
+            <a class="week-recipe" href="@GuestRulesStore.With($"recipes/{meal.RecipeId}{RecipeText.WithFrom("", "week")}", meal.Guests is null ? null : GuestRulesStore.MealMarker(meal.Id))" lang="@NameLang">@Recipe.Name</a>
         }
         else
         {

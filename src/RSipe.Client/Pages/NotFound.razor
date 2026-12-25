@@ -1,5 +1,6 @@
 @page "/not-found"
 @inject StartTimeStore StartTimes
+@inject NavigationManager Navigation
 @inject IStringLocalizer<Strings> Text
 
 <div class="page-top">
@@ -7,7 +8,7 @@
 </div>
 
 <EmptyState MessageIsTitle="true" Icon="@EmptyState.SearchIcon" Message="@Text["NotFoundTitle"]">
-    <a class="button button-primary" href="">@Text["GoToRecipes"]</a>
+    <a class="button button-primary" href="" @onclick="() => Navigation.BackOrTo(string.Empty)" @onclick:preventDefault>@Text["GoToRecipes"]</a>
 </EmptyState>
 
 @code {

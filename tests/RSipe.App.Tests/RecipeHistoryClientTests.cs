@@ -86,9 +86,9 @@ public sealed class RecipeHistoryClientTests
     [InlineData("http://localhost/app/recipes/3?variation=2", "back")]
     [InlineData("http://localhost/app/recipes/3?from=find", "back")]
     // Another recipe, or the history opened by its address.
-    [InlineData("http://localhost/app/recipes/31", "push recipes/3")]
-    [InlineData(null, "push recipes/3")]
-    public void BackOrToAnyQuery_GivenTheEntryBefore_GoesBackToTheRecipeOrPushesIt(string? previous, string expected)
+    [InlineData("http://localhost/app/recipes/31", "replace recipes/3")]
+    [InlineData(null, "replace recipes/3")]
+    public void BackOrToAnyQuery_GivenTheEntryBefore_GoesBackToTheRecipeOrTakesItsPlace(string? previous, string expected)
     {
         var moves = new List<string>();
 
