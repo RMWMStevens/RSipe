@@ -31,9 +31,7 @@ public sealed class OffersApi(ApiClient http, ILogger<OffersApi> logger, EatingC
 
     /// <summary>The offer of each line of a shopping list that has one.</summary>
     public Task<ApiResult<RecipeOffersResponse>> ListAsync(OffersListRequest request) =>
-        SendAsync(
-            () => http.PostAsync(OfferPaths.List, JsonContent.Create(request, RSipeJsonContext.Default.OffersListRequest)),
-            RSipeJsonContext.Default.RecipeOffersResponse);
+        SendAsync(() => http.PostAsync(OfferPaths.List, request, RSipeJsonContext.Default.OffersListRequest), RSipeJsonContext.Default.RecipeOffersResponse);
 
     /// <summary>The week plan's offer line: the day the plan's offers end.</summary>
     public Task<ApiResult<WeekOfferLineResponse>> WeekLineAsync(int? groupId) =>
