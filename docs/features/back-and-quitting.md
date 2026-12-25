@@ -44,7 +44,7 @@ A recipe opened from the [week plan](week-plan.md) or the [shopping list](shoppi
 
 ## Checked
 
-Chrome and Firefox with Playwright on a local run, 412 px wide, 25 Dec 2026: the tabs, the back buttons, a deep start, the week plan and the shopping list's way back, no other page on a tab tap, and the installed app's two Backs, simulated with `display-mode`. The JS tests model Firefox's skip of an entry without a tap (`skipsUntapped` in `tests/js/app-back.test.mjs`): Back from a page opened by the first tap, a start on another page, Firefox 162 and 164, and a script's push from the base.
+Chrome and Firefox with Playwright on a local run, 412 px wide, 25 Dec 2026: the tabs, the back buttons, a deep start, the week plan and the shopping list's way back, no other page on a tab tap, and the installed app's two Backs, simulated with `display-mode`. The JS tests model Firefox's skip of an entry without a tap (`skipsUntapped` in `tests/js/app-back.test.mjs`): Back from a page opened by the first tap, a start on another page, Firefox 162 and 164, and a script's push from the base in Firefox and in Chrome.
 
 ## Files
 

@@ -440,3 +440,16 @@ test('a page a script opens from the base without a tap keeps the guard under it
     assert.equal(app.url, '/');
     assert.equal(app.heard.at(-1).userState, null);
 });
+
+test('in Chrome, a page a script opens from the base without a tap keeps the guard under it', async () => {
+    const app = open();
+    app.tap();
+    await app.back();
+    assert.equal(app.heard.at(-1).userState, 'quit-ask');
+    app.page.history.pushState({ _index: 1, userState: null }, '', '/app/about');
+    assert.deepEqual(app.stack(), ['/ (base)', '/ (guard)', '/about']);
+    await app.back();
+    assert.equal(app.url, '/');
+    assert.equal(app.heard.at(-1).userState, null);
+    assert.deepEqual(app.stack(), ['/ (base)', '/ (guard)']);
+});
