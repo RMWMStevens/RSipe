@@ -129,3 +129,18 @@ Source: the features "Small size cuts", "Fetch client and SIMD", "Cooking statis
 **Why:** both features are needed and the cuts are queued. **Undo:** one number, its test and the docs.
 
 **Replaces** [record 8](#8-how-far-does-the-budget-go-up-for-the-highest-spice-level), in part.
+
+**Replaced by** [record 10](#10-how-far-does-the-budget-go-up-for-guest-rules) (2026-12-25), in part: the number is 3065 KiB.
+
+## 10. How far does the budget go up for guest rules?
+
+**Decision:** to 3065 KiB (2026-12-25), under the rule of record 4. A local publish with guest rules measured 3055.4 KiB.
+
+**Alternatives**
+- **3065 KiB (chosen, Claude's number):** room for the up to 8.2 KiB that CI has measured above a local publish.
+- 3057 KiB: fits the local publish, but CI would likely fail.
+- Cut a feature to fit 3055 KiB: not tried, cuts are their own work.
+
+**Why:** the feature is needed and the cuts are queued. **Undo:** one number, its test and the docs.
+
+**Replaces** [record 9](#9-how-far-does-the-budget-go-up-for-the-spice-level-with-the-diet-and-allergen-filters), in part.
