@@ -331,8 +331,9 @@ public sealed partial class RecipeOrchestrator
     /// <summary>
     /// The words of at least <see cref="SearchWordCorrection.MinLetters"/> letters that no known word holds: not held by
     /// a name or name translation of the recipes the caller may see, nor by a name or plural of an ingredient the caller
-    /// may see. The check reads
-    /// the stored normalized columns, so no text is normalized for it; a row that holds none of the words is not read.
+    /// may see. The check reads the stored normalized columns, so no text is normalized for it. The catalogue answers
+    /// in memory first, and each read stops at the first row that holds the word, where reading every matching row
+    /// would transfer them all.
     /// </summary>
     private async Task<List<string>> UnknownWordsAsync(int me, IReadOnlyList<string> words, CatalogueRow[] catalogue, CancellationToken cancellationToken)
     {
@@ -343,18 +344,24 @@ public sealed partial class RecipeOrchestrator
         }
 
         var visible = RecipeVisibility.Visible(database.Recipes, me);
-        var texts = new List<string>();
-        texts.AddRange(await visible.Where(recipe => EF.Parameter(candidates).Any(word => recipe.NameNormalized.Contains(word)))
-            .Select(recipe => recipe.NameNormalized).ToListAsync(cancellationToken));
         var translations = from translation in database.TextTranslations
                            join recipe in visible on translation.RecipeId equals recipe.Id
                            where translation.ContributionId == null && translation.Key == "name" && translation.TextNormalized != null
                            select translation;
-        texts.AddRange(await translations.Where(translation => EF.Parameter(candidates).Any(word => translation.TextNormalized!.Contains(word)))
-            .Select(translation => translation.TextNormalized!).ToListAsync(cancellationToken));
-        texts.AddRange(catalogue.SelectMany(row => row.Names).OfType<string>());
+        var catalogueNames = catalogue.SelectMany(row => row.Names).OfType<string>().ToArray();
+        var unknown = new List<string>();
+        foreach (var word in candidates)
+        {
+            if (catalogueNames.Any(name => name.Contains(word, StringComparison.Ordinal)))
+                continue;
+            if (await visible.AnyAsync(recipe => recipe.NameNormalized.Contains(word), cancellationToken))
+                continue;
+            if (await translations.AnyAsync(translation => translation.TextNormalized!.Contains(word), cancellationToken))
+                continue;
+            unknown.Add(word);
+        }
 
-        return candidates.Where(word => !texts.Any(text => text.Contains(word, StringComparison.Ordinal))).ToList();
+        return unknown;
     }
 
     /// <summary>
