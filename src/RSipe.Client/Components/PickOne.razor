@@ -11,13 +11,7 @@
         {
             var on = EqualityComparer<T>.Default.Equals(Value, option.Value);
             var picked = option.Value;
-            <button type="button" class="chip chip-type" aria-pressed="@(on ? "true" : "false")" @onclick="() => PickAsync(picked)">
-                @if (on)
-                {
-                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l5 5 9-10" /></svg>
-                }
-                <span class="chip-type-text" data-text="@option.Label">@option.Label</span>
-            </button>
+            <ToggleChip Label="@option.Label" On="on" OnClick="() => PickAsync(picked)" />
         }
     </div>
     @ChildContent

@@ -89,7 +89,6 @@
                     @RatingChip(4)
                 </div>
             </div>
-
             @* Only with a recipe that has a season on the page's list, or while the filter is on. *@
             @if (State.Seasons != RecipeSeasons.None || (PageRecipes?.Any(recipe => recipe.Seasons != RecipeSeasons.None) ?? false))
             {
@@ -102,14 +101,7 @@
                     @foreach (var kind in SourceKinds)
                     {
                         var picked = kind;
-                        var on = State.Sources.Contains(picked);
-                        <button type="button" class="chip chip-type" aria-pressed="@(on ? "true" : "false")" @onclick="() => PickSourceAsync(picked)">
-                            @if (on)
-                            {
-                                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l5 5 9-10" /></svg>
-                            }
-                            <span class="chip-type-text" data-text="@Text[$"FilterSource{picked}"]">@Text[$"FilterSource{picked}"]</span>
-                        </button>
+                        <ToggleChip Label="@Text[$"FilterSource{picked}"]" On="State.Sources.Contains(picked)" OnClick="() => PickSourceAsync(picked)" />
                     }
                 </div>
             </div>
@@ -152,14 +144,9 @@
     private static readonly SourceKind[] SourceKinds = [SourceKind.Own, SourceKind.Website, SourceKind.Product];
 
     private IReadOnlyList<(RecipeSpice Value, string Label)> SpiceOptions =>
-        [
-            (RecipeSpice.NotSpicy, RecipeText.Spice(Text, RecipeSpice.NotSpicy)),
-            (RecipeSpice.Mild, RecipeText.Spice(Text, RecipeSpice.Mild)),
-            (RecipeSpice.Medium, RecipeText.Spice(Text, RecipeSpice.Medium)),
-        ];
+        RecipeText.SpiceOptions(Text).Where(option => option.Value != RecipeSpice.Hot).ToArray();
 
-    private IReadOnlyList<(RecipeStyle Value, string Label)> StyleOptions =>
-        [(RecipeStyle.Easy, RecipeText.Style(Text, RecipeStyle.Easy)), (RecipeStyle.Fancy, RecipeText.Style(Text, RecipeStyle.Fancy))];
+    private IReadOnlyList<(RecipeStyle Value, string Label)> StyleOptions => RecipeText.StyleOptions(Text);
 
     private IReadOnlyList<IngredientName>? _catalogue;
     private IReadOnlyList<Cook> _cooks = [];
@@ -285,13 +272,7 @@
     private RenderFragment RatingChip(int stars) => __builder =>
     {
         var on = State.RatingMin == stars;
-        <button type="button" class="chip chip-type" aria-pressed="@(on ? "true" : "false")" @onclick="() => PickRatingAsync(on ? null : stars)">
-            @if (on)
-            {
-                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l5 5 9-10" /></svg>
-            }
-            <span class="chip-type-text" data-text="@Text[$"Rating{stars}Plus"]">@Text[$"Rating{stars}Plus"]</span>
-        </button>
+        <ToggleChip Label="@Text[$"Rating{stars}Plus"]" On="on" OnClick="() => PickRatingAsync(on ? null : stars)" />
     };
 
     private async Task PickTypesAsync(RecipeTypes types)

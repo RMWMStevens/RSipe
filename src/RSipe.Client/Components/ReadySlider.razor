@@ -10,13 +10,7 @@
     <legend class="field-label">@Text["ReadyIn"] <span class="field-hint">@RecipeText.ReadyRange(Text, Min, Max)</span></legend>
     @* "Quick": the longest time of 30 minutes and no shortest. Pressed only at exactly that range; a tap then clears both. *@
     <div class="chips">
-        <button type="button" class="chip chip-type" aria-pressed="@(QuickOn ? "true" : "false")" @onclick="PickQuickAsync">
-            @if (QuickOn)
-            {
-                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l5 5 9-10" /></svg>
-            }
-            <span class="chip-type-text" data-text="@Text["Quick"]">@Text["Quick"]</span>
-        </button>
+        <ToggleChip Label="@Text["Quick"]" On="QuickOn" OnClick="PickQuickAsync" />
     </div>
     <div class="range">
         @* The coloured part between the handles: the bar up to the longest time in the accent colour, with the

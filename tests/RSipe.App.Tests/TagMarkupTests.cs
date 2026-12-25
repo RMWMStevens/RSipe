@@ -39,9 +39,11 @@ public sealed class TagMarkupTests
     public void TheSecondTapClearsThePick()
     {
         var picker = Text("Components", "PickOne.razor");
+        var chip = Text("Components", "ToggleChip.razor");
 
         Assert.Contains("EqualityComparer<T>.Default.Equals(Value, picked) ? default : picked", picker, StringComparison.Ordinal);
-        Assert.Contains("aria-pressed", picker, StringComparison.Ordinal);
+        Assert.Contains("<ToggleChip ", picker, StringComparison.Ordinal);
+        Assert.Contains("aria-pressed", chip, StringComparison.Ordinal);
     }
 
     [Fact]
@@ -93,7 +95,7 @@ public sealed class TagMarkupTests
 
         Assert.Contains("private bool QuickOn => Min is null && Max == ReadySteps.QuickMinutes;", slider, StringComparison.Ordinal);
         Assert.Contains("Changed.InvokeAsync(QuickOn ? (null, null) : (null, ReadySteps.QuickMinutes))", slider, StringComparison.Ordinal);
-        Assert.Contains("aria-pressed", slider, StringComparison.Ordinal);
+        Assert.Contains("<ToggleChip Label=\"@Text[\"Quick\"]\" On=\"QuickOn\"", slider, StringComparison.Ordinal);
     }
 
     [Fact]

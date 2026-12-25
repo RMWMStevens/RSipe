@@ -179,16 +179,9 @@ else
 @code {
     private static readonly SourceKind[] Kinds = [SourceKind.Own, SourceKind.Product, SourceKind.Website];
 
-    private IReadOnlyList<(RecipeStyle Value, string Label)> StyleOptions =>
-        [(RecipeStyle.Easy, RecipeText.Style(Text, RecipeStyle.Easy)), (RecipeStyle.Fancy, RecipeText.Style(Text, RecipeStyle.Fancy))];
+    private IReadOnlyList<(RecipeStyle Value, string Label)> StyleOptions => RecipeText.StyleOptions(Text);
 
-    private IReadOnlyList<(RecipeSpice Value, string Label)> SpiceOptions =>
-        [
-            (RecipeSpice.NotSpicy, RecipeText.Spice(Text, RecipeSpice.NotSpicy)),
-            (RecipeSpice.Mild, RecipeText.Spice(Text, RecipeSpice.Mild)),
-            (RecipeSpice.Medium, RecipeText.Spice(Text, RecipeSpice.Medium)),
-            (RecipeSpice.Hot, RecipeText.Spice(Text, RecipeSpice.Hot)),
-        ];
+    private IReadOnlyList<(RecipeSpice Value, string Label)> SpiceOptions => RecipeText.SpiceOptions(Text);
 
     // True from the dialog's Delete until the answer.
     private bool _deleting;

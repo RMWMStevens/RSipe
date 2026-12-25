@@ -1,0 +1,23 @@
+@* One toggle chip: a pick that stays on until a second tap. The check mark shows the on state, next to the label. *@
+
+<button type="button" class="chip chip-type" aria-pressed="@(On ? "true" : "false")" @onclick="() => OnClick.InvokeAsync()">
+    @if (On)
+    {
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l5 5 9-10" /></svg>
+    }
+    <span class="chip-type-text" data-text="@Label">@Label</span>
+</button>
+
+@code {
+    /// <summary>The word the chip shows.</summary>
+    [Parameter, EditorRequired]
+    public string Label { get; set; } = "";
+
+    /// <summary>Whether the pick is on.</summary>
+    [Parameter]
+    public bool On { get; set; }
+
+    /// <summary>A tap on the chip.</summary>
+    [Parameter]
+    public EventCallback OnClick { get; set; }
+}
