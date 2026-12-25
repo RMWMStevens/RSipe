@@ -23,10 +23,12 @@ public sealed class InfoTextMarkupTests
             .Select(line => (File: Path.GetFileName(file), Line: line, IdName: line.Contains("<WarningNotice", StringComparison.Ordinal) ? "MessageId" : "Id")))
         .ToList();
 
-    // An attribute's value: a quote inside it (such as @Food["Key"]) is part of the value unless a space, / or > follows it.
+    // An attribute's value runs to the quote that ends the attribute: the one before the next attribute's name, the
+    // tag's end (/>, >) or the line's end. A quote inside the value (such as @Food["Key"] or a ternary's two labels)
+    // is part of the value, so the name-per-detail check compares whole names and a failure quotes one whole.
     private static string Attribute(string line, string name)
     {
-        var match = Regex.Match(line, $"{name}=\"((?:[^\"]|\"(?![\\s\\/>]))*)\"");
+        var match = Regex.Match(line, $"{name}=\"(.*?)\"(?=\\s+[\\w@-]+\\s*=|\\s*/?>|$)");
         return match.Groups[1].Value;
     }
 
