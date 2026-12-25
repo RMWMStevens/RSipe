@@ -1,0 +1,10 @@
+@* The picture of a row without a recipe: a ready-to-eat item (fork and knife) or a note (a sheet of paper). *@
+<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="@(Note ? NotePath : ReadyPath)" /></svg>
+
+@code {
+    private const string ReadyPath = "M7 3v7a2.500 2.500 0 0 1-5 0V3M4.500 3v18M21 21v-7M21 14h-4c0-6 1.500-10 4-11z";
+    private const string NotePath = "M5 4h14v11l-5 5H5zM14 20v-5h5M8 8h8M8 12h5";
+
+    [Parameter]
+    public bool Note { get; set; }
+}

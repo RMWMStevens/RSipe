@@ -1,4 +1,3 @@
-@using System.Globalization
 @using RSipe.Lib.Week
 @implements IDisposable
 @inject ApiStatus Api
@@ -17,31 +16,7 @@
 <Sheet Id="@FieldId("week-sheet")" Title="@Title" Note="@(Meal is null ? Recipe?.Name : null)" Form OnClose="() => OnCancel.InvokeAsync()">
 <form class="sheet-form no-pull-refresh" @onsubmit="SaveAsync" novalidate>
 <div class="sheet-body">
-    <fieldset class="field">
-        <legend class="field-label">@Words["DayField"]</legend>
-        <div class="day-grid">
-            @for (var offset = 0; offset < DayChoices; offset++)
-            {
-                var day = Today.AddDays(offset);
-                <label class="day-choice">
-                    <input type="radio" name="@FieldId("week-day-choice")" checked="@(day == _day)" aria-label="@WeekText.DayChoice(Words, day, Today)"
-                           data-sheet-focus="@(day == _day ? "" : null)" @onchange="() => _day = day" />
-                    <span aria-hidden="true">@WeekText.Weekday(day)</span>
-                    <b aria-hidden="true">@day.Day</b>
-                </label>
-            }
-        </div>
-        @if (_otherDay)
-        {
-            <label class="field-label" for="@FieldId("week-day")">@Words["AnotherDay"]</label>
-            <input id="@FieldId("week-day")" class="input" type="date" value="@_day.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture)"
-                   @ref="_dateField" @onchange="PickDay" data-sheet-focus="@(InGrid ? null : "")" />
-        }
-        else
-        {
-            <button type="button" class="button button-outline day-other" @onclick="ShowDate">@Words["AnotherDay"]</button>
-        }
-    </fieldset>
+    <WeekDayPick Legend="@Words["DayField"]" @bind-Day="_day" Today="Today" IdSuffix="@FieldId("")" />
     <div class="field">
         <label class="field-label" for="@FieldId("week-days")">@Words["DaysField"]</label>
         <select id="@FieldId("week-days")" class="input" @onchange="PickDays">
@@ -137,16 +112,8 @@
 </Sheet>
 
 @code {
-    // The days offered as buttons, from today.
-    private const int DayChoices = 14;
-
-    private ElementReference _dateField;
-    private bool _focusDate;
     private WeekPlan _plan = default!;
     private DateOnly _day;
-
-    // The date field shows instead of the "Another day" button.
-    private bool _otherDay;
     private int _days = 1;
     private int _people = 1;
 
@@ -205,8 +172,6 @@
     // Only a new meal with more than one plan to put it on asks for the plan.
     private bool PicksPlan => Meal is null && Plans.Count > 1;
 
-    private bool InGrid => _day.DayNumber >= Today.DayNumber && _day.DayNumber - Today.DayNumber < DayChoices;
-
     private string Title => Meal is null ? Words["Add"] : Words["EditMeal", Recipe?.Name ?? Words["NotAvailable"]];
 
     // The ids of an edit form carry the meal's: each row of the week page has its own.
@@ -230,24 +195,6 @@
             _people = _plan.People;
             _servings = Servings;
         }
-
-        // A day outside the buttons shows in the date field.
-        _otherDay = !InGrid;
-    }
-
-    protected override async Task OnAfterRenderAsync(bool firstRender)
-    {
-        if (_focusDate)
-        {
-            _focusDate = false;
-            await _dateField.FocusAsync();
-        }
-    }
-
-    private void ShowDate()
-    {
-        _otherDay = true;
-        _focusDate = true;
     }
 
     // One line per catalogue ingredient: a recipe may list the same ingredient in two lines.
@@ -259,14 +206,6 @@
         if (!_peopleSet)
         {
             _people = _plan.People;
-        }
-    }
-
-    private void PickDay(ChangeEventArgs change)
-    {
-        if (DateOnly.TryParseExact(change.Value?.ToString(), "yyyy-MM-dd", CultureInfo.InvariantCulture, DateTimeStyles.None, out var day))
-        {
-            _day = day;
         }
     }
 

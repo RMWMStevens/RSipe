@@ -1,0 +1,82 @@
+@using System.Globalization
+@inject IStringLocalizer<WeekStrings> Words
+
+@* The day of a form in a sheet: one of 14 days from today, or "Another day" with a date field. A day outside the buttons
+   shows in the date field. Docs: docs/features/week-plan.md. *@
+
+<fieldset class="field">
+    <legend class="field-label">@Legend</legend>
+    <div class="day-grid">
+        @for (var offset = 0; offset < DayChoices; offset++)
+        {
+            var day = Today.AddDays(offset);
+            <label class="day-choice">
+                <input type="radio" name="week-day-choice@(IdSuffix)" checked="@(day == Day)" aria-label="@WeekText.DayChoice(Words, day, Today)"
+                       data-sheet-focus="@(day == Day ? "" : null)" @onchange="() => DayChanged.InvokeAsync(day)" />
+                <span aria-hidden="true">@WeekText.Weekday(day)</span>
+                <b aria-hidden="true">@day.Day</b>
+            </label>
+        }
+    </div>
+    @if (_otherDay)
+    {
+        <label class="field-label" for="week-day@(IdSuffix)">@Words["AnotherDay"]</label>
+        <input id="week-day@(IdSuffix)" class="input" type="date" value="@Day.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture)"
+               @ref="_dateField" @onchange="PickAsync" data-sheet-focus="@(InGrid ? null : "")" />
+    }
+    else
+    {
+        <button type="button" class="button button-outline day-other" @onclick="ShowDate">@Words["AnotherDay"]</button>
+    }
+</fieldset>
+
+@code {
+    // The days offered as buttons, from today.
+    private const int DayChoices = 14;
+
+    private ElementReference _dateField;
+    private bool _focusDate;
+
+    // The date field shows instead of the "Another day" button.
+    private bool _otherDay;
+
+    [Parameter, EditorRequired]
+    public string Legend { get; set; } = default!;
+
+    [Parameter]
+    public DateOnly Day { get; set; }
+
+    [Parameter]
+    public EventCallback<DateOnly> DayChanged { get; set; }
+
+    [Parameter]
+    public DateOnly Today { get; set; }
+
+    // Ends the ids, so two forms on one page do not share them.
+    [Parameter]
+    public string IdSuffix { get; set; } = "";
+
+    private bool InGrid => Day.DayNumber >= Today.DayNumber && Day.DayNumber - Today.DayNumber < DayChoices;
+
+    protected override void OnInitialized() => _otherDay = !InGrid;
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (_focusDate)
+        {
+            _focusDate = false;
+            await _dateField.FocusAsync();
+        }
+    }
+
+    private void ShowDate()
+    {
+        _otherDay = true;
+        _focusDate = true;
+    }
+
+    private Task PickAsync(ChangeEventArgs change) =>
+        DateOnly.TryParseExact(change.Value?.ToString(), "yyyy-MM-dd", CultureInfo.InvariantCulture, DateTimeStyles.None, out var day)
+            ? DayChanged.InvokeAsync(day)
+            : Task.CompletedTask;
+}
