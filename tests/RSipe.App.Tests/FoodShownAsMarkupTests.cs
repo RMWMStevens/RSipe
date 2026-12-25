@@ -22,6 +22,9 @@ public sealed class FoodShownAsMarkupTests
         // The maker's name goes into the second placeholder, outside the name's own language span.
         Assert.Contains("Food[\"ShownAsBy\", NameInSentence.Mark, RecipeText.Author(Text, contributed.CreatorName)]", state, StringComparison.Ordinal);
         Assert.Contains("Food[\"ShownAs\", NameInSentence.Mark]", state, StringComparison.Ordinal);
+        // With guests the line does not name the member's rules.
+        Assert.Contains("Food[\"ShownAsGuestsBy\", NameInSentence.Mark, RecipeText.Author(Text, contributed.CreatorName)]", state, StringComparison.Ordinal);
+        Assert.Contains("Food[\"ShownAsGuests\", NameInSentence.Mark]", state, StringComparison.Ordinal);
         Assert.Contains("Sentence=\"@ShownAsSentence\"", page, StringComparison.Ordinal);
     }
 
@@ -33,5 +36,9 @@ public sealed class FoodShownAsMarkupTests
 
         Assert.Equal("Shown as {0} (by {1}) for your food rules", english["ShownAsBy"]);
         Assert.Equal("Getoond als {0} (door {1}) voor je voedselregels", dutch["ShownAsBy"]);
+        Assert.Equal("Shown as {0} for the rules checked here", english["ShownAsGuests"]);
+        Assert.Equal("Getoond als {0} voor de regels die hier gelden", dutch["ShownAsGuests"]);
+        Assert.Equal("Shown as {0} (by {1}) for the rules checked here", english["ShownAsGuestsBy"]);
+        Assert.Equal("Getoond als {0} (door {1}) voor de regels die hier gelden", dutch["ShownAsGuestsBy"]);
     }
 }

@@ -194,11 +194,15 @@ public sealed class ShoppingStoreTests
     {
         var store = new ShoppingStore(_storage);
         store.Set(3, 4);
+        store.Set(5, 2);
         store.SetGuestMeals(3, [7, 8]);
+        store.SetGuestMeals(5, [7]);
 
         store.RenameMeal(7, 9);
 
-        Assert.Equal([9, 8], new ShoppingStore(_storage).GuestsOf(3)!.Meals);
+        var kept = new ShoppingStore(_storage);
+        Assert.Equal([9, 8], kept.GuestsOf(3)!.Meals);
+        Assert.Equal([9], kept.GuestsOf(5)!.Meals);
     }
 
     [Fact]

@@ -331,7 +331,7 @@
     <value>De vervangers konden niet worden geladen, dus er is geen variant toegevoegd. Probeer het later opnieuw.</value>
   </data>
   <data name="NoticeSwapsNotLoaded" xml:space="preserve">
-    <value>De vervangers konden niet worden geladen, dus ingrediënten die je vermijdt worden niet vervangen.</value>
+    <value>De vervangers konden niet worden geladen, dus vermeden ingrediënten worden niet vervangen.</value>
   </data>
   <data name="SwapsRemoveAsk" xml:space="preserve">
     <value>De vervanger {0} voor {1} verwijderen? De tips gaan mee.</value>

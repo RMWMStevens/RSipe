@@ -344,6 +344,7 @@ else
         Outbox.Created += OnCreated;
         Shopping.Restored += OnRestored;
         AtHome.Restored += OnAtHomeRestored;
+        Week.Restored += OnMealRestored;
     }
 
     public void Dispose()
@@ -354,7 +355,11 @@ else
         Outbox.Created -= OnCreated;
         Shopping.Restored -= OnRestored;
         AtHome.Restored -= OnAtHomeRestored;
+        Week.Restored -= OnMealRestored;
     }
+
+    // The week page's Undo can run after the member came here: the list reads the meal under its new id.
+    private void OnMealRestored(RSipe.Lib.Week.WeekMeal meal) => _ = InvokeAsync(SettleGuestsAsync);
 
     // The At home page's Undo can run after the member came here: the list takes the item off again.
     private void OnAtHomeRestored() => _ = InvokeAsync(SettleAtHomeAsync);
