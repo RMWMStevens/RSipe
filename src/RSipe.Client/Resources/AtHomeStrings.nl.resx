@@ -142,7 +142,7 @@
     <value>In huis is veranderd, dus er is niets opgeslagen. Controleer de aantallen en sla opnieuw op.</value>
   </data>
   <data name="UsedNotBack" xml:space="preserve">
-    <value>De markering is ongedaan gemaakt, maar In huis is niet teruggezet. Voeg het daar toe.</value>
+    <value>De markering is ongedaan gemaakt, maar niet alles staat weer in In huis. Controleer het daar.</value>
   </data>
   <data name="UsedLoadFailed" xml:space="preserve">
     <value>Wat je in huis hebt kon niet worden geladen, dus Opslaan haalt niets weg.</value>

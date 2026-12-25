@@ -54,7 +54,7 @@ flowchart LR
 
 **Ratings.** Undo saves the removed stars again ([Ratings](ratings.md#what-the-user-sees)). When the call fails, the message says "Your rating was not put back." with "Try again".
 
-**Cooked.** Undo removes exactly the rows the save added and puts back the packs it took off At home (`DELETE /api/v1/recipes/{id}/cooked?rows=...&taken=...`); rows already gone change nothing, and only rows of the recipe that belong to the caller or an accepted groupmate go ([Cooked meals](cooked-meals.md#used-from-at-home)). `CookedApi.Undone` makes an open week page read its days again. When At home can't be put back, the message says "The mark is undone, but At home was not put back. Add it there." When the call fails, it says "Undoing did not work." with "Try again".
+**Cooked.** Undo removes exactly the rows the save added and puts back the packs it took off At home (`DELETE /api/v1/recipes/{id}/cooked?rows=...&taken=...`); rows already gone change nothing, and only rows of the recipe that belong to the caller or an accepted groupmate go ([Cooked meals](cooked-meals.md#used-from-at-home)). `CookedApi.Undone` makes an open week page read its days again. When not all of At home can be put back, the message says "The mark is undone, but not all of At home was put back. Check it there." When the call fails, it says "Undoing did not work." with "Try again".
 
 ## Files
 

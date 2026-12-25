@@ -38,7 +38,7 @@ public sealed class CookedApi(ApiClient http, ILogger<CookedApi> logger, EatingC
         SendAsync(() => http.GetAsync(AtHomePaths.CookedFor(id)), RSipeJsonContext.Default.CookedAtHome);
 
     /// <summary>Removes the rows of an earlier save, for Undo, and puts back what it took off At home
-    /// (<paramref name="taken"/>). NotFound: the rows are gone, and the server does not hold what was taken.</summary>
+    /// (<paramref name="taken"/>). NotFound: the rows are gone, and not all that was taken could go back.</summary>
     public async Task<ApiResult<bool>> UndoAsync(int id, IReadOnlyList<int> rows, Guid? taken = null)
     {
         var path = RecipePaths.Cooked(id) + "?rows=" + string.Join(',', rows) + (taken is { } held ? $"&taken={held}" : "");

@@ -16,11 +16,11 @@ A member marks a recipe as cooked: who ate it, and on which day of the last 7. T
 The sheet takes what was cooked off the [At home list](at-home.md): the default group's list, or the member's own without one.
 
 - The part "Used from At home" holds each item of the list that is an ingredient of the recipe, as cooked: the servings and variation on the recipe page or in cooking mode, the meal's servings from the week plan. Without such an item, the part is away. Ready-to-eat items are never in it.
-- Filled in are the packs needed, rounded up, at most what is there (`AtHomeCooked.Of`, with the amounts as the [shopping list](shopping-list.md) sums them and `LineWeight.Grams` across units). Of several rows of one ingredient, those in a unit of the recipe are used first, in the list's order, then those that compare through grams. When no row gets a pack this way (the amounts can't be compared, or the recipe gives none), the first row gets 1.
+- Filled in are the packs needed, rounded up, at most what is there (`AtHomeCooked.Of`, with the amounts as the [shopping list](shopping-list.md) sums them and `LineWeight.Grams` across units). Of several rows of one ingredient, those in a unit of the recipe are used first, in the list's order; what is left of the need then goes through grams, and each row is rounded up once. When no row gets a pack this way (the amounts can't be compared, or the recipe gives none), the first row gets 1.
 - An item without a pack size has the tick "It is gone", on. − and + change the packs before Save.
 - When someone of the group already marked the recipe on the picked day, everything starts at 0, so nothing is taken off twice.
 - Save takes the packs off in the same transaction as the cooked rows. When a row's ingredient, pack or count is not what the sheet showed, nothing is saved (409), and the sheet reads the list again and says so.
-- Undo on the message removes the rows and puts the packs back. The server holds what a save took for 10 minutes, in memory (`AtHomeTakes`). After that, after a restart, when the member left the group, or when the admin removed an ingredient, Undo still removes the rows and the message says that At home was not put back (404).
+- Undo on the message removes the rows and puts the packs back. The server holds what a save took for 10 minutes, in memory (`AtHomeTakes`). After that, after a restart, when the member left the group, or when the admin removed an ingredient, Undo still removes the rows and the message says that not all of At home was put back (404); what can go back does.
 
 ```mermaid
 sequenceDiagram

@@ -14,8 +14,9 @@ public static class AtHomeCooked
     /// <summary>
     /// Returns the ingredient rows of <paramref name="items"/> that <paramref name="cooked"/> uses, in the list's order,
     /// each with the packs to take off: the packs its amounts need, rounded up, at most what the row holds. Rows in a
-    /// unit of the need are used first, in turn; then the rows that compare with the rest through grams, so a row can
-    /// get 0. A row without an amount gets all it holds. When no row with an amount gets a pack, the first one gets 1.
+    /// unit of the need are used first, in turn; what is left of the need then goes through grams, over every row with
+    /// packs left, so a row can get 0. A row without an amount gets all it holds. When no row with an amount gets a
+    /// pack, the first one gets 1.
     /// </summary>
     public static IReadOnlyList<AtHomeUsed> Of(ShoppingRecipe cooked, IReadOnlyList<AtHomeItem> items)
     {
@@ -38,44 +39,45 @@ public static class AtHomeCooked
                 }
             }
 
+            // The part of each row's packs the need takes, rounded up once at the end: an opened pack covers both passes.
+            var parts = new decimal[packed.Count];
+
             // Same units first, as the shopping list takes them off.
-            foreach (var (item, pack) in packed)
+            for (var index = 0; index < packed.Count; index++)
             {
+                var (item, pack) = packed[index];
                 if (need.TryGetValue(pack.Unit, out var wanted))
                 {
-                    var whole = Whole(wanted / pack.Amount);
-                    var packs = used[item.Id] = Math.Min(whole, item.Count);
-                    if (packs == whole)
+                    var part = parts[index] = Math.Min(wanted / pack.Amount, item.Count);
+                    var rest = wanted - part * pack.Amount;
+                    if (Math.Round(rest, 6) > 0)
                     {
-                        need.Remove(pack.Unit);
+                        need[pack.Unit] = rest;
                     }
                     else
                     {
-                        need[pack.Unit] = wanted - (decimal)packs * pack.Amount;
+                        need.Remove(pack.Unit);
                     }
                 }
             }
 
-            // Then the rest, through the grams.
-            foreach (var (item, pack) in packed.Where(row => !used.ContainsKey(row.Item.Id)))
+            // Then what is left of the need, through the grams.
+            for (var index = 0; index < packed.Count; index++)
             {
-                var packs = 0;
-                if (PacksThroughGrams(need, line.Ingredient, pack) is { } needed)
+                var (item, pack) = packed[index];
+                if (PacksThroughGrams(need, line.Ingredient, pack) is decimal needed && needed > 0)
                 {
-                    var whole = Whole(needed);
-                    packs = Math.Min(whole, item.Count);
-                    if (packs == whole)
-                    {
-                        need.Clear();
-                    }
-                    else
-                    {
-                        var rest = (needed - packs) / needed;
-                        need = need.ToDictionary(pair => pair.Key, pair => pair.Value * rest);
-                    }
+                    var part = Math.Min(needed, item.Count - parts[index]);
+                    parts[index] += part;
+                    var rest = (needed - part) / needed;
+                    need = Math.Round(rest, 6) > 0 ? need.ToDictionary(pair => pair.Key, pair => pair.Value * rest) : [];
                 }
+            }
 
-                used[item.Id] = packs;
+            for (var index = 0; index < packed.Count; index++)
+            {
+                var item = packed[index].Item;
+                used[item.Id] = Math.Min(Whole(parts[index]), item.Count);
             }
 
             if (packed.Count > 0 && packed.All(row => used[row.Item.Id] == 0))

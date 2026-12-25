@@ -286,7 +286,7 @@ public static class RecipeEndpoints
     }
 
     // Undo removes the rows of an earlier save, and puts back what it took off At home (taken); the answer is 204 also
-    // when the rows are gone already, and 404 when what was taken is not known any more (the rows are gone then).
+    // when the rows are gone already, and 404 when not all of it can go back: the hold ran out, the member is out of the group, or an ingredient is gone (the rows go even then).
     // A rows value that is missing or not a positive number answers 400, so a client bug does not look like a successful
     // Undo; with taken, rows may be empty: a save for a day already marked adds none.
     private static async Task<IResult> UndoCookedAsync(
@@ -313,7 +313,7 @@ public static class RecipeEndpoints
         if (await cooked.UndoAsync(id, Members.Id(context.User), ids, taken, cancellationToken))
             return TypedResults.NoContent();
 
-        loggers.CreateLogger(LogCategory).LogWarning("Recipe {RecipeId}: cooked undo could not put At home back, it is not held any more", id);
+        loggers.CreateLogger(LogCategory).LogWarning("Recipe {RecipeId}: cooked undo could not put all of At home back", id);
         return TypedResults.NotFound();
     }
 

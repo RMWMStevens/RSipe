@@ -142,7 +142,7 @@
     <value>At home changed, so nothing was saved. Check the amounts and save again.</value>
   </data>
   <data name="UsedNotBack" xml:space="preserve">
-    <value>The mark is undone, but At home was not put back. Add it there.</value>
+    <value>The mark is undone, but not all of At home was put back. Check it there.</value>
   </data>
   <data name="UsedLoadFailed" xml:space="preserve">
     <value>What you have at home could not be loaded, so Save takes nothing off.</value>

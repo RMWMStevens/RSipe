@@ -426,7 +426,9 @@
         }
         else if (result.Outcome == ApiOutcome.NotFound)
         {
-            // The marks are gone, but the server no longer holds what was taken: trying again can't help.
+            // The marks are gone, but not all that was taken could go back: trying again can't help. A part may be
+            // back, so the pages read the list again.
+            AtHome.Reread();
             if (Account.IsSignedIn)
             {
                 Messages.Show(new ShortMessage(HomeWords["UsedNotBack"]));

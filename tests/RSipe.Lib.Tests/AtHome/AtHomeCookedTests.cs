@@ -81,6 +81,15 @@ public sealed class AtHomeCookedTests
     }
 
     [Fact]
+    public void Of_ANeedInTwoUnitsThatCompare_AddsThemUp_AndRoundsUpOnce()
+    {
+        // 200 g and 2 pieces of 125 g are 450 g: 2 packs of 250 g.
+        Assert.Equal([2], Packs(2, [Item(1, Salmon, 5, 250)], Line(Salmon, 200, Unit.Gram), Line(Salmon, 2, Unit.Piece)));
+        // 100 g and 1 piece are 225 g: one opened pack holds both.
+        Assert.Equal([1], Packs(2, [Item(1, Salmon, 5, 250)], Line(Salmon, 100, Unit.Gram), Line(Salmon, 1, Unit.Piece)));
+    }
+
+    [Fact]
     public void Of_AStapleCounts_AndAnIngredientTheRecipeDoesNotUseStaysAway()
     {
         AtHomeItem[] items = [Item(1, Salmon, 3, 250), Item(2, Milk, 1, 400, Unit.Millilitre), new(3, null, "Frozen pizza", 2, null, false)];
