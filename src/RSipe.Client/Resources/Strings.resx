@@ -553,7 +553,7 @@
     <value>The email was not sent. Send it again from the list later.</value>
   </data>
   <data name="MailLimit" xml:space="preserve">
-    <value>Today's limit of 10 emails is reached. Try again tomorrow.</value>
+    <value>Today's limit of 10 emails is reached.</value>
   </data>
   <data name="OpenInvitesTitle" xml:space="preserve">
     <value>Invited, not signed in yet</value>

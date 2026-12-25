@@ -553,7 +553,7 @@
     <value>De mail is niet verstuurd. Stuur hem later opnieuw vanuit de lijst.</value>
   </data>
   <data name="MailLimit" xml:space="preserve">
-    <value>De grens van 10 mails voor vandaag is bereikt. Probeer het morgen.</value>
+    <value>De grens van 10 mails voor vandaag is bereikt.</value>
   </data>
   <data name="OpenInvitesTitle" xml:space="preserve">
     <value>Uitgenodigd, nog niet ingelogd</value>
