@@ -1,4 +1,5 @@
 @using RSipe.Lib.Cooking
+@using RSipe.Lib.Shopping
 @inject IStringLocalizer<Strings> Text
 
 @* The Back and Next row at the bottom of cooking mode: it stays in place when the screen changes. "All steps" has
@@ -29,7 +30,7 @@
             @if (RecipeId > 0)
             {
                 <button type="button" class="button button-outline" @onclick="OnFinish">@Text["CookingFinish"]</button>
-                <CookedButton RecipeId="@RecipeId" RecipeName="@RecipeName" Primary KeepNewerSheet OnSaved="OnCookedSaved" />
+                <CookedButton RecipeId="@RecipeId" RecipeName="@RecipeName" Cooking="Cooking" Primary KeepNewerSheet OnSaved="OnCookedSaved" />
             }
             else
             {
@@ -59,6 +60,10 @@
 
     [Parameter]
     public string RecipeName { get; set; } = "";
+
+    /// <summary>The recipe as cooked, for the Cooked sheet's "Used from At home" (<c>CookedButton.Cooking</c>).</summary>
+    [Parameter, EditorRequired]
+    public Func<ShoppingRecipe> Cooking { get; set; } = default!;
 
     /// <summary>Raised when the server took a Cooked save and no newer sheet is open.</summary>
     [Parameter]

@@ -276,17 +276,22 @@ public static class RecipeEndpoints
             case RecipeOutcome.NotFound:
                 loggers.CreateLogger(LogCategory).LogInformation("Recipe {RecipeId}: cooked save refused, no such recipe or person", id);
                 return TypedResults.NotFound();
+            case RecipeOutcome.Stale:
+                loggers.CreateLogger(LogCategory).LogInformation("Recipe {RecipeId}: cooked save refused, the At home list changed", id);
+                return TypedResults.Problem(statusCode: StatusCodes.Status409Conflict, title: "The At home list changed. Nothing was saved.");
             default:
-                loggers.CreateLogger(LogCategory).LogWarning("Recipe {RecipeId}: cooked save rejected, the day or the people are not valid", id);
+                loggers.CreateLogger(LogCategory).LogWarning("Recipe {RecipeId}: cooked save rejected, the day, the people or what was used are not valid", id);
                 return TypedResults.Problem(statusCode: StatusCodes.Status400BadRequest, title: "Pick a day in the last 7 days and at least one person.");
         }
     }
 
-    // Undo removes the rows of an earlier save; the answer is 204 also when they are gone already.
-    // A rows value that is missing or not a positive number answers 400, so a client bug does not look like a successful Undo.
+    // Undo removes the rows of an earlier save, and puts back what it took off At home (taken); the answer is 204 also
+    // when the rows are gone already, and 404 when what was taken is not known any more (the rows are gone then).
+    // A rows value that is missing or not a positive number answers 400, so a client bug does not look like a successful
+    // Undo; with taken, rows may be empty: a save for a day already marked adds none.
     private static async Task<IResult> UndoCookedAsync(
         int id, HttpContext context, CookedOrchestrator cooked, ILoggerFactory loggers, CancellationToken cancellationToken,
-        string? rows = null)
+        string? rows = null, Guid? taken = null)
     {
         IResult Rejected()
         {
@@ -302,11 +307,14 @@ public static class RecipeEndpoints
                 return Rejected();
             ids.Add(row);
         }
-        if (ids.Count == 0)
+        if (ids.Count == 0 && taken is null)
             return Rejected();
 
-        await cooked.UndoAsync(id, Members.Id(context.User), ids, cancellationToken);
-        return TypedResults.NoContent();
+        if (await cooked.UndoAsync(id, Members.Id(context.User), ids, taken, cancellationToken))
+            return TypedResults.NoContent();
+
+        loggers.CreateLogger(LogCategory).LogWarning("Recipe {RecipeId}: cooked undo could not put At home back, it is not held any more", id);
+        return TypedResults.NotFound();
     }
 
     private static async Task<JsonHttpResult<IngredientName[]>> ListIngredientsAsync(

@@ -10,6 +10,8 @@ A member keeps a list of what they have at home and want to use soon: ingredient
 - **Recipes and the week plan:** see [below](#recipes-and-the-week-plan).
 - **The shopping list** has a button to the page. Under "To buy" it shows "You have at home": each ingredient of the listed recipes that is at home, with its amount, and the line "Tap one to put the full amount on the list." A tap puts the full amount on the list after all (the same moved ids as a moved staple); "Clear list" forgets that. Share and Copy hold only what is to buy.
 
+- **The Cooked sheet** takes off what a cooked recipe used: see [Cooked meals](cooked-meals.md#used-from-at-home).
+
 ## The list and its API
 
 The list belongs to the member's default group, or to the member alone without one. Every accepted member of the group sees and changes it; anyone else, an invited person and a former member included, gets 404, as for a group's week plan. The routes, all behind the member filter, with an optional `groupId` query (no group: the default group's list, else the caller's own):

@@ -1,7 +1,9 @@
 using Microsoft.EntityFrameworkCore;
+using RSipe.App.AtHome;
 using RSipe.App.Groups;
 using RSipe.DAL;
 using RSipe.DAL.Entities;
+using RSipe.Lib.AtHome;
 using RSipe.Lib.Groups;
 using RSipe.Lib.Recipes;
 
@@ -11,9 +13,11 @@ namespace RSipe.App.Recipes;
 /// The cooked marks of recipes (docs/features/cooked-meals.md): who ate a recipe on which day, one row per person,
 /// recipe and day. A member marks themselves and the people who share an accepted group with them, and only while
 /// those people's "Remember what I ate" switch is on. The rows serve the week plan's tick and the "Suggested" order
-/// only; no read here gives them to a page. See <see cref="CookedAudience"/> for who counts as eating.
+/// only; no read here gives them to a page, beside the days the sheet starts At home at 0. See
+/// <see cref="CookedAudience"/> for who counts as eating. A save can take what was used off the At home list
+/// (<see cref="AtHomeTakeOff"/>), in the same transaction.
 /// </summary>
-public sealed class CookedOrchestrator(RSipeDbContext database, TimeProvider clock)
+public sealed class CookedOrchestrator(RSipeDbContext database, TimeProvider clock, AtHomeTakes takes)
 {
     /// <summary>
     /// The people the caller can mark on the recipe, for the Cooked sheet: the caller and the people of the
@@ -28,11 +32,31 @@ public sealed class CookedOrchestrator(RSipeDbContext database, TimeProvider clo
     }
 
     /// <summary>
+    /// The days of the sheet on which someone who shares the caller's At home list has the recipe marked as cooked:
+    /// a member of the default group, or the caller alone without one. Null for a recipe the caller may not see.
+    /// </summary>
+    public async Task<DateOnly[]?> MarkedDaysAsync(int id, int me, CancellationToken cancellationToken)
+    {
+        if (!await RecipeVisibility.Visible(database.Recipes, me).AnyAsync(recipe => recipe.Id == id, cancellationToken))
+            return null;
+        var group = await AtHomeOrchestrator.DefaultListAsync(database, me, cancellationToken);
+        int[] sharing = group is { } shared ? [me, .. await CookedAudience.AcceptedMembersAsync(database, shared, me, cancellationToken)] : [me];
+        var from = CookedRules.EarliestPick(DateOnly.FromDateTime(clock.GetUtcNow().UtcDateTime)).AddDays(-CookedRules.RoomDays);
+        return await database.CookedMeals.AsNoTracking()
+            .Where(row => row.RecipeId == id && row.Day >= from && sharing.Contains(row.UserId))
+            .Select(row => row.Day)
+            .Distinct()
+            .ToArrayAsync(cancellationToken);
+    }
+
+    /// <summary>
     /// Marks the recipe as cooked for the people of <paramref name="save"/>, on its day. A row that is already there
     /// stays and is not counted as added. Ok gives the ids of the rows this save added, so Undo removes exactly those.
     /// NotFound for a recipe the caller may not see, a person who is not the caller or an accepted groupmate, or a
     /// person whose switch is off: an unknown id, and nothing is saved. Invalid for a day outside the
-    /// window of <see cref="CookedRules"/>, nobody ticked, or a body without its people.
+    /// window of <see cref="CookedRules"/>, nobody ticked, a body without its people, or a use that takes less than one
+    /// pack or more than the sheet showed. Stale when an At home item of the save changed since the sheet showed it:
+    /// nothing is saved then, neither the marks nor the list.
     /// </summary>
     public async Task<(RecipeOutcome Outcome, CookedSaved? Saved)> SaveAsync(int id, CookedSave save, int me, CancellationToken cancellationToken)
     {
@@ -43,6 +67,9 @@ public sealed class CookedOrchestrator(RSipeDbContext database, TimeProvider clo
             return (RecipeOutcome.Invalid, null);
         var people = save.People.Distinct().ToArray();
         if (people.Length == 0 || !CookedRules.Allows(save.Day, today))
+            return (RecipeOutcome.Invalid, null);
+        var used = save.Used ?? [];
+        if (used.Count > AtHomeRules.RowsMax || used.Any(use => use is null || use.Take < 1 || use.Take > use.Had))
             return (RecipeOutcome.Invalid, null);
 
         // BEGIN IMMEDIATE, as the ratings save: of two saves the second waits and finds the first one's rows, and a
@@ -73,21 +100,56 @@ public sealed class CookedOrchestrator(RSipeDbContext database, TimeProvider clo
             .ToArray();
         database.CookedMeals.AddRange(rows);
         await database.SaveChangesAsync(cancellationToken);
+        AtHomeTake? take = null;
+        if (used.Count > 0)
+        {
+            // Leaving without the commit rolls the marks back too.
+            take = await AtHomeTakeOff.TakeAsync(database, me, used, cancellationToken);
+            if (take is null)
+                return (RecipeOutcome.Stale, null);
+        }
+
         await transaction.CommitAsync(cancellationToken);
-        return (RecipeOutcome.Ok, new CookedSaved([.. rows.Select(row => row.Id)]));
+        return (RecipeOutcome.Ok, new CookedSaved([.. rows.Select(row => row.Id)], take is null ? null : takes.Add(take)));
     }
 
     /// <summary>
-    /// Removes the rows of an earlier save, for Undo. Only rows of the recipe that belong to the caller or to an
-    /// accepted groupmate go: anyone in the group may undo, as any member may change a group's planned meal. Rows already
-    /// gone, or of someone else, change nothing, and the answer is the same.
+    /// Removes the rows of an earlier save, for Undo, and puts what it took off At home back, in one transaction. Only
+    /// rows of the recipe that belong to the caller or to an accepted groupmate go: anyone in the group may undo, as any
+    /// member may change a group's planned meal. Rows already gone, or of someone else, change nothing, and the answer
+    /// is the same. False when <paramref name="taken"/> is not known any more (<see cref="AtHomeTakes"/>): the rows
+    /// still go, and At home stays as it is.
     /// </summary>
-    public async Task UndoAsync(int id, int me, IReadOnlyList<int> rows, CancellationToken cancellationToken)
+    public async Task<bool> UndoAsync(int id, int me, IReadOnlyList<int> rows, Guid? taken, CancellationToken cancellationToken)
     {
+        await using var transaction = await database.Database.BeginTransactionAsync(cancellationToken);
         var groupmates = (await GroupmateIds.Of(database, me).ToListAsync(cancellationToken)).ToHashSet();
         groupmates.Add(me);
         await database.CookedMeals
             .Where(row => rows.Contains(row.Id) && row.RecipeId == id && groupmates.Contains(row.UserId))
             .ExecuteDeleteAsync(cancellationToken);
+
+        AtHomeTake? take = null;
+        var known = taken is not { } held || takes.TryClaim(held, me, out take);
+        var saved = false;
+        try
+        {
+            if (take is not null)
+            {
+                await AtHomeTakeOff.PutBackAsync(database, take, cancellationToken);
+            }
+
+            await transaction.CommitAsync(cancellationToken);
+            saved = true;
+        }
+        finally
+        {
+            if (!saved && take is not null)
+            {
+                takes.Release(taken!.Value);
+            }
+        }
+
+        return known;
     }
 }

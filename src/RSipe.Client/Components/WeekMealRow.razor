@@ -62,7 +62,7 @@
         }
         @if (canMark)
         {
-            <CookedButton RecipeId="@meal.RecipeId" RecipeName="@Recipe!.Name" MealId="@meal.Id" PlanPick="@planPick" Day="@meal.Day" AccessibleName="@CookedWords["CookedNamed", Recipe!.Name]" OnSaved="OnCookedChanged" />
+            <CookedButton RecipeId="@meal.RecipeId" RecipeName="@Recipe!.Name" MealId="@meal.Id" Cooking="AsCooked" PlanPick="@planPick" Day="@meal.Day" AccessibleName="@CookedWords["CookedNamed", Recipe!.Name]" OnSaved="OnCookedChanged" />
         }
     </div>
     @if (cooked)
@@ -124,6 +124,9 @@
     public IReadOnlyList<AtHomeItem>? AtHome { get; set; }
 
     private IReadOnlySet<int>? Covered() => Recipe is null || AtHome is null ? null : ShoppingSum.CoveredAtHome(Recipe, Entry.Meal.Servings, AtHome);
+
+    // What the Cooked sheet takes off At home: the recipe as written, at the meal's servings. A meal holds no variation.
+    private ShoppingRecipe AsCooked() => new(Recipe!, Entry.Meal.Servings, RecipeVariations.Apply(Recipe!, RecipeVariations.Original, "en"));
 
     // The recipe's lines as the freshness rule reads them, or null when the recipe is not available.
     private FreshLine[]? FreshLines() => Recipe is null

@@ -78,6 +78,7 @@ builder.Services.AddSingleton<DayEntryRemovals>();
 builder.Services.AddSingleton<WeekMealSweepService>();
 builder.Services.AddScoped<AtHomeOrchestrator>();
 builder.Services.AddSingleton<AtHomeRemovals>();
+builder.Services.AddSingleton<AtHomeTakes>();
 builder.Services.AddHostedService(services => services.GetRequiredService<WeekMealSweepService>());
 builder.AddRSipeImport();
 builder.AddRSipeProducts();

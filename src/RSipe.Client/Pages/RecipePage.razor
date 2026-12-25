@@ -230,7 +230,7 @@ else
                 }
                 @if (recipe.Id > 0)
                 {
-                    <CookedButton RecipeId="@recipe.Id" RecipeName="@recipe.Name" />
+                    <CookedButton RecipeId="@recipe.Id" RecipeName="@recipe.Name" Cooking="() => new ShoppingRecipe(recipe, _servings, _applied!)" />
                 }
             </div>
         </div>

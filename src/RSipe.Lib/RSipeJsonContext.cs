@@ -45,6 +45,7 @@ namespace RSipe.Lib;
 [JsonSerializable(typeof(CookedPerson[]))]
 [JsonSerializable(typeof(CookedSave))]
 [JsonSerializable(typeof(CookedSaved))]
+[JsonSerializable(typeof(CookedAtHome))]
 [JsonSerializable(typeof(TranslationCorrectionPage))]
 [JsonSerializable(typeof(TranslationCorrectionSave))]
 [JsonSerializable(typeof(IngredientName[]))]

@@ -2,6 +2,7 @@
 @using RSipe.Lib.Cooking
 @using RSipe.Lib.Food
 @using RSipe.Lib.Recipes
+@using RSipe.Lib.Shopping
 @implements IDisposable
 @inject RecipeCopies Copies
 @inject DeviceRecipeStore Device
@@ -111,7 +112,7 @@ else
         </div>
 
         <CookingNav Screen="_screen" StepCount="steps.Count" OnGo="Go" OnFinish="Finish"
-                    RecipeId="@recipe.Id" RecipeName="@recipe.Name" OnCookedSaved="CookedSaved" />
+                    RecipeId="@recipe.Id" RecipeName="@recipe.Name" Cooking="() => new ShoppingRecipe(recipe, _servings, _applied!)" OnCookedSaved="CookedSaved" />
     </div>
 }
 
