@@ -72,6 +72,32 @@ public sealed class EatingApiTests : IAsyncLifetime
 
     public async ValueTask DisposeAsync() => await _app.DisposeAsync();
 
+    [Fact]
+    public async Task List_TheOpenedVariation_IsPickedForTheRulesOfThePeopleEating()
+    {
+        var milk = await _app.IngredientIdAsync("melk");
+        await _app.WithDatabaseAsync(async database =>
+        {
+            var recipe = database.Recipes.Single(row => row.Name == "Milk rice").Id;
+            var line = database.Set<RecipeIngredient>().Single(row => row.RecipeId == recipe && row.IngredientId == milk).Position;
+            database.Set<Variation>().Add(new Variation
+            {
+                RecipeId = recipe,
+                Name = "Dairy free",
+                Code = VariationCode.DairyFree,
+                Changes = [new VariationChange { Kind = VariationChangeKind.LeaveOut, FromLine = line }],
+            });
+            return await database.SaveChangesAsync(Token);
+        });
+
+        var withBas = (await _mia.ListAsync("?eating=u" + _basId)).Single(recipe => recipe.Name == "Milk rice");
+        var alone = (await _mia.ListAsync("?eating=me")).Single(recipe => recipe.Name == "Milk rice");
+
+        Assert.Equal((true, true), (withBas.BreaksRules, withBas.FitsWithVariation));
+        Assert.Equal((false, false), (alone.BreaksRules, alone.FitsWithVariation));
+        Assert.Contains("Milk rice", await FittingAsync("u" + _basId));
+    }
+
     private async Task<int> CreateAsync(string name) =>
         (await (await _mia.PostAsJsonAsync(GroupPaths.Groups, new GroupRequest(name), RSipeJsonContext.Default.GroupRequest, Token))
             .Content.ReadFromJsonAsync(RSipeJsonContext.Default.GroupSummary, Token))!.Id;

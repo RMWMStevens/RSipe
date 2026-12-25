@@ -47,12 +47,12 @@ public static class RecipeSorter
     }
 
     /// <summary>
-    /// The recipes that fit everyone eating, as the "Fits" filter keeps them: nothing in them breaks a rule, or a swap
-    /// fits each line that does. For <see cref="RecipeSortBy.Suggested"/>. Only for a list the server answered: the copy
-    /// on the device has no marks, so every recipe would pass.
+    /// The recipes that fit everyone eating, as the "Fits" filter keeps them: nothing in them breaks a rule, or they fit
+    /// with a variation or swaps. For <see cref="RecipeSortBy.Suggested"/> and the server's filter. Only for a list the
+    /// server answered: the copy on the device has no marks, so every recipe would pass.
     /// </summary>
     public static List<RecipeSummary> Fitting(IEnumerable<RecipeSummary> recipes) =>
-        [.. recipes.Where(recipe => !recipe.BreaksRules || recipe.FitsWithSwaps)];
+        [.. recipes.Where(recipe => !recipe.BreaksRules || recipe.FitsWithSwaps || recipe.FitsWithVariation)];
 
     /// <summary>The days "Suggested" counts as "had in the last 4 weeks".</summary>
     public const int HadLatelyDays = 28;

@@ -5,6 +5,7 @@ using RSipe.DAL.Entities;
 using RSipe.Lib.Food;
 using RSipe.Lib.Groups;
 using RSipe.Lib.Ingredients;
+using RSipe.Lib.Recipes;
 
 namespace RSipe.App.Food;
 
@@ -62,6 +63,15 @@ internal sealed class RuleLookup(DietLevel? diet, Allergens allergens, int[] avo
 
     /// <summary>The disliked ingredient ids of each person eating who has any, the caller included.</summary>
     public IReadOnlyList<IReadOnlySet<int>> Dislikers => dislikers;
+
+    /// <summary>
+    /// The diet and avoid rules of the people eating as one set, for the checks in memory (<see cref="FitVariation"/>).
+    /// An avoided ingredient holds its id alone, and the dislikes are not in it (<see cref="Dislikers"/>).
+    /// </summary>
+    public FoodRules Rules { get; } = new(diet, allergens, [.. avoidedIngredients.Select(id => new IngredientName(id, null, null, null, null))], []);
+
+    /// <summary>True when the ingredient has a swap these rules allow.</summary>
+    public bool HasSwap(IngredientName ingredient) => swappable.Contains(ingredient.Id);
 
     // The ingredients that have a swap whose new ingredient passes the rules: not avoided, and with the labels the rules need
     // (the same as FoodRuleCheck: an ingredient with no label for a rule is a Check, which no swap may be).

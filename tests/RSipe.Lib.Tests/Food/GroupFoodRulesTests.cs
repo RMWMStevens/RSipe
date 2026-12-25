@@ -246,7 +246,7 @@ public sealed class GroupFoodRulesTests
         var recipe = FoodKit.Recipe([Rice, Chicken], ["Cook."], Variation("Vegetarian", VariationCode.Vegetarian, [Replace(1, Rice)]));
         var checkedRules = new CheckedFoodRules(FoodRules.None, Part(DietLevel.Vegetarian));
 
-        Assert.Equal(0, FitVariation.Pick(FoodRules.None, recipe, "en"));
-        Assert.Equal(1, FitVariation.Pick(checkedRules.Merged, recipe, "en"));
+        Assert.Equal(0, FitVariation.Pick(FoodRules.None, recipe));
+        Assert.Equal(1, FitVariation.Pick(checkedRules.Merged, recipe));
     }
 }

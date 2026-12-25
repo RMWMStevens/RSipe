@@ -47,7 +47,7 @@ public sealed class EatingChoiceTests
     [Fact]
     public void Set_APickThatWasChecked_DropsItsMarksAndResults()
     {
-        _list.Update([new RecipeSummary(1, "Dal", RecipeTypes.Dinner, 30, "Ben", false, false, BreaksRules: true, Dislikes: 2)]);
+        _list.Update([new RecipeSummary(1, "Dal", RecipeTypes.Dinner, 30, "Ben", false, false, BreaksRules: true, Dislikes: 2, FitsWithVariation: true)]);
         _search.Results = _list.Recipes;
         _find.All = _list.Recipes;
         _find.Results = _list.Recipes;
@@ -59,6 +59,7 @@ public sealed class EatingChoiceTests
         var recipe = Assert.Single(_list.Recipes!);
         Assert.False(recipe.BreaksRules);
         Assert.Equal(0, recipe.Dislikes);
+        Assert.False(recipe.FitsWithVariation);
         // The marks are gone, the list is still the API's: the offline copies go on.
         Assert.False(_list.HasMarks);
         Assert.True(_list.IsFresh);

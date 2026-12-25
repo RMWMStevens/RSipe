@@ -3,53 +3,53 @@ using RSipe.Lib.Recipes;
 
 namespace RSipe.Lib.Food;
 
-/// <summary>Finds the variation a recipe opens in for a member's food rules.</summary>
+/// <summary>
+/// Finds the variation a recipe opens in for a member's food rules. The recipe page, the shopping list and the recipe
+/// list's mark all use it.
+/// </summary>
 public static class FitVariation
 {
     /// <summary>
     /// Returns the number of the variation to open (as <see cref="RecipeVariations.Apply"/> counts them),
-    /// or <see cref="RecipeVariations.Original"/>. Only when the original has a line to leave out. A variation
-    /// fits when its code matches the rules (Vegan for a vegan diet; Vegetarian or Vegan for a vegetarian
-    /// diet; Gluten free for an avoided gluten; Dairy free for an avoided milk) and shows fewer lines to leave
-    /// out than the original. The author's variations come first, in the author's order; then the contributed
-    /// ones, the member's own first, each in the order the server sent (best rated first). A contributed variation
-    /// that needs an update never opens on its own.
+    /// or <see cref="RecipeVariations.Original"/>, by the rules of
+    /// <see cref="Pick(FoodRules, IReadOnlyList{RecipeIngredientLine}, IEnumerable{FitCandidate})"/>.
     /// </summary>
-    public static int Pick(FoodRules rules, RecipeDetails recipe, string language)
-    {
-        var original = FoodRuleReport.Of(rules, RecipeVariations.Apply(recipe, RecipeVariations.Original, language).Lines);
-        if (!original.HasAvoid)
-            return RecipeVariations.Original;
+    public static int Pick(FoodRules rules, RecipeDetails recipe) =>
+        Pick(rules, recipe.Ingredients,
+        [
+            .. recipe.Variations.Select((variation, index) => new FitCandidate(index + 1, variation.Code, variation.Changes)),
+            .. recipe.ContributedVariations.Select(contributed => new FitCandidate(
+                contributed.Number, contributed.Variation.Code, contributed.Variation.Changes, contributed.IsMine, contributed.NeedsUpdate)),
+        ]);
 
-        var codes = CodesFor(rules);
-        for (var number = 1; number <= recipe.Variations.Count; number++)
-        {
-            if (!codes.Contains(recipe.Variations[number - 1].Code))
-                continue;
+    /// <summary>
+    /// Returns the number of the candidate to open, or <see cref="RecipeVariations.Original"/>. Only when the original
+    /// has a line to leave out. A variation fits when its code matches the rules (Vegan for a vegan diet; Vegetarian or
+    /// Vegan for a vegetarian diet; Gluten free for an avoided gluten; Dairy free for an avoided milk) and shows fewer
+    /// lines to leave out than the original. The author's variations come first, then the member's own contributed ones,
+    /// then the other contributed ones; each group keeps the order it has in <paramref name="candidates"/> (the author's
+    /// order, best rated first). A contributed variation that needs an update never opens on its own.
+    /// </summary>
+    public static int Pick(FoodRules rules, IReadOnlyList<RecipeIngredientLine> lines, IEnumerable<FitCandidate> candidates) =>
+        Opened(rules, lines, candidates)?.Candidate.Number ?? RecipeVariations.Original;
 
-            var shown = FoodRuleReport.Of(rules, RecipeVariations.Apply(recipe, number, language).Lines);
-            if (shown.AvoidCount < original.AvoidCount)
-                return number;
-        }
+    /// <summary>
+    /// Returns the number <see cref="Pick(FoodRules, IReadOnlyList{RecipeIngredientLine}, IEnumerable{FitCandidate})"/>
+    /// gives, and whether that variation still has a line to leave out that no swap fixes. <paramref name="hasSwap"/>
+    /// says whether an ingredient has a swap the rules allow (<see cref="Swaps.SwapPick.For"/>). For the original it
+    /// returns <see cref="RecipeVariations.Original"/> and <see langword="false"/>: the caller judges the recipe as written.
+    /// </summary>
+    public static (int Number, bool LineLeft) Check(
+        FoodRules rules, IReadOnlyList<RecipeIngredientLine> lines, IEnumerable<FitCandidate> candidates, Func<IngredientName, bool> hasSwap) =>
+        Opened(rules, lines, candidates) is { } opened
+            ? (opened.Candidate.Number, opened.Lines.Any(line => Avoids(rules, line) && !hasSwap(line.Ingredient)))
+            : (RecipeVariations.Original, false);
 
-        foreach (var contributed in OwnFirst(recipe.ContributedVariations))
-        {
-            if (contributed.NeedsUpdate || !codes.Contains(contributed.Variation.Code))
-                continue;
-
-            var shown = FoodRuleReport.Of(rules, RecipeVariations.Apply(recipe, contributed.Number, language).Lines);
-            if (shown.AvoidCount < original.AvoidCount)
-                return contributed.Number;
-        }
-
-        return RecipeVariations.Original;
-    }
-
-    // The member's own contributed variations first, each group in the order the server sent.
-    private static IEnumerable<ContributedVariation> OwnFirst(IReadOnlyList<ContributedVariation> contributed) =>
-        contributed.Where(variation => variation.IsMine).Concat(contributed.Where(variation => !variation.IsMine));
-
-    private static HashSet<VariationCode> CodesFor(FoodRules rules)
+    /// <summary>
+    /// Returns the codes of the variations that can open for these rules. None means that no variation opens: no rules,
+    /// or only ones no code promises anything about (an avoided ingredient, eggs, a fish or meat diet).
+    /// </summary>
+    public static IReadOnlySet<VariationCode> CodesFor(FoodRules rules)
     {
         // A code fits a vegan or vegetarian diet when its promise is as strict as the diet; a code fits an avoided
         // allergen when it promises to be without it. A fish or meat diet picks no code.
@@ -70,4 +70,29 @@ public static class FitVariation
 
         return codes;
     }
+
+    // The candidate that opens, with the lines it shows.
+    private static (FitCandidate Candidate, IReadOnlyList<RecipeIngredientLine> Lines)? Opened(
+        FoodRules rules, IReadOnlyList<RecipeIngredientLine> lines, IEnumerable<FitCandidate> candidates)
+    {
+        var original = lines.Count(line => Avoids(rules, line));
+        if (original == 0)
+            return null;
+
+        var codes = CodesFor(rules);
+        // A stable sort: each group keeps the order it came in. The author's numbers are positive, a contributed one's negative.
+        foreach (var candidate in candidates.OrderBy(candidate => candidate.Number > 0 ? 0 : candidate.IsMine ? 1 : 2))
+        {
+            if (candidate.NeedsUpdate || !codes.Contains(candidate.Code))
+                continue;
+
+            var shown = RecipeVariations.ResultLines(lines, candidate.Changes);
+            if (shown.Count(line => Avoids(rules, line)) < original)
+                return (candidate, shown);
+        }
+
+        return null;
+    }
+
+    private static bool Avoids(FoodRules rules, RecipeIngredientLine line) => FoodRuleCheck.Of(rules, line.Ingredient).Status == FoodRuleStatus.Avoid;
 }

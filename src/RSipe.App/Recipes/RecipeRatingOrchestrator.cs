@@ -47,10 +47,14 @@ public sealed class RecipeRatingOrchestrator(RSipeDbContext database, TimeProvid
     /// Would make again (one decimal, as elsewhere) and the count; <see langword="null"/> when there are none.
     /// A rating on the original or an author's variation has no contributed variation and counts for none.
     /// </summary>
-    internal static async Task<IReadOnlyDictionary<int, (double Average, int Count)>?> ReadByContributionAsync(RSipeDbContext database, int recipeId, CancellationToken cancellationToken)
+    internal static Task<IReadOnlyDictionary<int, (double Average, int Count)>?> ReadByContributionAsync(RSipeDbContext database, int recipeId, CancellationToken cancellationToken) =>
+        ReadByContributionAsync(database, [recipeId], cancellationToken);
+
+    /// <summary>The same for the contributed variations of several recipes, in one query.</summary>
+    internal static async Task<IReadOnlyDictionary<int, (double Average, int Count)>?> ReadByContributionAsync(RSipeDbContext database, int[] recipeIds, CancellationToken cancellationToken)
     {
         var rows = await database.RecipeRatings.AsNoTracking()
-            .Where(rating => rating.RecipeId == recipeId && rating.ContributedVariationId != null)
+            .Where(rating => EF.Parameter(recipeIds).Contains(rating.RecipeId) && rating.ContributedVariationId != null)
             .Select(rating => new { rating.ContributedVariationId, rating.WouldMakeAgain })
             .ToListAsync(cancellationToken);
         return rows.Count == 0 ? null : rows

@@ -22,8 +22,8 @@ public sealed class EatingTests
     private static GroupPersonRules Disliking(string name, params RSipe.Lib.Recipes.IngredientName[] dislikes) =>
         new(name.Length, name, null, default, []) { DislikeIngredients = dislikes };
 
-    private static RecipeSummary Summary(int id, int minutesOld, int dislikes, bool breaks = false, bool swaps = false) =>
-        new(id, "R" + id, RecipeTypes.Dinner, null, null, false, false, BreaksRules: breaks, ListedAt: Day.AddMinutes(-minutesOld), FitsWithSwaps: swaps, Dislikes: dislikes);
+    private static RecipeSummary Summary(int id, int minutesOld, int dislikes, bool breaks = false, bool swaps = false, bool variation = false) =>
+        new(id, "R" + id, RecipeTypes.Dinner, null, null, false, false, BreaksRules: breaks, ListedAt: Day.AddMinutes(-minutesOld), FitsWithSwaps: swaps, Dislikes: dislikes, FitsWithVariation: variation);
 
     [Theory]
     [InlineData("me", "me")]
@@ -114,10 +114,16 @@ public sealed class EatingTests
     }
 
     [Fact]
-    public void Fitting_KeepsWhatBreaksNothing_AndWhatSwapsFix()
+    public void Fitting_KeepsWhatBreaksNothing_AndWhatSwapsOrAVariationFix()
     {
-        RecipeSummary[] recipes = [Summary(1, 1, 0), Summary(2, 2, 0, breaks: true), Summary(3, 3, 0, breaks: true, swaps: true)];
+        RecipeSummary[] recipes =
+        [
+            Summary(1, 1, 0),
+            Summary(2, 2, 0, breaks: true),
+            Summary(3, 3, 0, breaks: true, swaps: true),
+            Summary(4, 4, 0, breaks: true, variation: true),
+        ];
 
-        Assert.Equal([1, 3], RecipeSorter.Fitting(recipes).Select(recipe => recipe.Id));
+        Assert.Equal([1, 3, 4], RecipeSorter.Fitting(recipes).Select(recipe => recipe.Id));
     }
 }

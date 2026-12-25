@@ -30,9 +30,11 @@ public sealed partial class RecipeOrchestrator
     /// names are matched in memory, because the plurals have no normalized column. An ingredient typed in
     /// someone else's draft is not in it, so its names stay hidden. A caller with food rules gets
     /// <see cref="RecipeSummary.BreaksRules"/>
-    /// from the lines of the recipe as written (a variation's lines don't count), and <see cref="RecipeSummary.FitsWithSwaps"/>
-    /// when each of those lines has a fitting swap. <see cref="RecipeQuery.Fits"/> leaves out the recipes with a breaking
-    /// line that no swap fits. All are done in SQL, from the rules and swaps that <see cref="RuleLookup"/> reads.
+    /// from the lines of the recipe as written. Such a recipe gets <see cref="RecipeSummary.FitsWithVariation"/> or
+    /// <see cref="RecipeSummary.FitsWithSwaps"/> for what the recipe page shows: the variation it opens in
+    /// (<see cref="FitVariation"/>), else the recipe as written, with the swaps on top. <see cref="RecipeQuery.Fits"/>
+    /// leaves out the recipes that break with neither mark. The marks as written are done in SQL, from the rules and swaps
+    /// that <see cref="RuleLookup"/> reads; the variations are checked in memory.
     /// <paramref name="pick"/> says whose rules count (none is the default group); for a pick the caller may not make
     /// the result is <see langword="null"/>. <see cref="RecipeSummary.Dislikes"/> counts the people who dislike an
     /// ingredient; the list query reads each recipe's disliked lines with it. <see cref="RecipeSummary.LastDayEaten"/>
@@ -63,9 +65,16 @@ public sealed partial class RecipeOrchestrator
         {
             found = found.Where(r => EF.Parameter(only).Contains(r.Id));
         }
+        // The codes of the variations that can open for these rules: none means the recipes as written decide alone.
+        VariationCode[] codes = marked ? [.. FitVariation.CodesFor(rules.Rules)] : [];
         if (query.Fits && marked)
         {
-            found = found.Where(r => !r.Ingredients.AsQueryable().Any(stuck));
+            // A variation can still make a recipe fit, so those stay here and the check after the query drops the rest.
+            found = codes.Length == 0
+                ? found.Where(r => !r.Ingredients.AsQueryable().Any(stuck))
+                : found.Where(r => !r.Ingredients.AsQueryable().Any(stuck)
+                    || database.Set<Variation>().Any(v => v.RecipeId == r.Id && codes.Contains(v.Code))
+                    || database.Contributions.Any(c => c.RecipeId == r.Id && c.NeedsUpdateSince == null && codes.Contains(c.Code)));
         }
         // The catalogue is read once per search: the ingredient match and the typo rule share it. Only the
         // ingredients the caller may see (VisibleIngredients), so a name typed in someone else's draft stays hidden.
@@ -141,12 +150,22 @@ public sealed partial class RecipeOrchestrator
                 database.CookedMeals.Where(c => c.RecipeId == r.Id && audience.Contains(c.UserId) && c.Day >= since).Max(c => (DateOnly?)c.Day),
                 r.Style,
                 r.Spice,
-                r.SourceKind),
+                r.SourceKind,
+                // Set after the query, for the recipes that open in a variation.
+                false),
             }).ToArrayAsync(cancellationToken);
         RecipeSummary[] list =
         [
             .. rows.Select(row => row.Disliked.Count == 0 ? row.Summary : row.Summary with { Dislikes = DislikeCount.Of(row.Disliked, rules.Dislikers) }),
         ];
+        if (codes.Length > 0)
+        {
+            list = await WithVariationMarksAsync(list, rules, me, codes, cancellationToken);
+            if (query.Fits)
+            {
+                list = [.. RecipeSorter.Fitting(list)];
+            }
+        }
         var noteStamps = await PersonalNoteOrchestrator.StampsAsync(database, me, cancellationToken);
         if (noteStamps.Count > 0)
         {

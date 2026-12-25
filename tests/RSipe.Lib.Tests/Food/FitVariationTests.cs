@@ -19,13 +19,13 @@ public sealed class FitVariationTests
     [Fact]
     public void Pick_NoLineToLeaveOut_StaysOnTheOriginal()
     {
-        Assert.Equal(0, FitVariation.Pick(Rules(allergens: Allergens.Gluten), Recipe(Vegan, DairyFree), "en"));
+        Assert.Equal(0, FitVariation.Pick(Rules(allergens: Allergens.Gluten), Recipe(Vegan, DairyFree)));
     }
 
     [Fact]
     public void Pick_ANoRulesMember_StaysOnTheOriginal()
     {
-        Assert.Equal(0, FitVariation.Pick(FoodRules.None, Recipe(Vegan), "en"));
+        Assert.Equal(0, FitVariation.Pick(FoodRules.None, Recipe(Vegan)));
     }
 
     [Fact]
@@ -34,7 +34,7 @@ public sealed class FitVariationTests
         var contributed = new ContributedVariation(7, "Bo", false, false, false, Vegan, []);
         var recipe = Recipe(Spicy) with { ContributedVariations = [contributed] };
 
-        Assert.Equal(-7, FitVariation.Pick(Rules(diet: DietLevel.Vegan), recipe, "en"));
+        Assert.Equal(-7, FitVariation.Pick(Rules(diet: DietLevel.Vegan), recipe));
     }
 
     [Fact]
@@ -45,7 +45,7 @@ public sealed class FitVariationTests
         var contributed = new ContributedVariation(7, "Bo", false, false, false, Vegan, []);
         var recipe = Recipe(half) with { ContributedVariations = [contributed] };
 
-        Assert.Equal(1, FitVariation.Pick(Rules(diet: DietLevel.Vegan), recipe, "en"));
+        Assert.Equal(1, FitVariation.Pick(Rules(diet: DietLevel.Vegan), recipe));
     }
 
     [Fact]
@@ -54,7 +54,7 @@ public sealed class FitVariationTests
         var contributed = new ContributedVariation(7, "Bo", false, false, false, Spicy, []);
         var recipe = Recipe() with { ContributedVariations = [contributed] };
 
-        Assert.Equal(0, FitVariation.Pick(Rules(diet: DietLevel.Vegan), recipe, "en"));
+        Assert.Equal(0, FitVariation.Pick(Rules(diet: DietLevel.Vegan), recipe));
     }
 
     [Fact]
@@ -65,7 +65,7 @@ public sealed class FitVariationTests
         var own = new ContributedVariation(8, "Cy", true, true, false, Vegan, []);
         var recipe = Recipe(Spicy) with { ContributedVariations = [other, own] };
 
-        Assert.Equal(-8, FitVariation.Pick(Rules(diet: DietLevel.Vegan), recipe, "en"));
+        Assert.Equal(-8, FitVariation.Pick(Rules(diet: DietLevel.Vegan), recipe));
     }
 
     [Fact]
@@ -76,7 +76,7 @@ public sealed class FitVariationTests
         var other = new ContributedVariation(7, "Bo", false, false, false, Vegan, []);
         var recipe = Recipe(Spicy) with { ContributedVariations = [other, own] };
 
-        Assert.Equal(-7, FitVariation.Pick(Rules(diet: DietLevel.Vegan), recipe, "en"));
+        Assert.Equal(-7, FitVariation.Pick(Rules(diet: DietLevel.Vegan), recipe));
     }
 
     [Fact]
@@ -86,7 +86,7 @@ public sealed class FitVariationTests
         var second = new ContributedVariation(9, "Cy", true, true, false, Vegan, []);
         var recipe = Recipe(Spicy) with { ContributedVariations = [first, second] };
 
-        Assert.Equal(-8, FitVariation.Pick(Rules(diet: DietLevel.Vegan), recipe, "en"));
+        Assert.Equal(-8, FitVariation.Pick(Rules(diet: DietLevel.Vegan), recipe));
     }
 
     [Fact]
@@ -96,33 +96,33 @@ public sealed class FitVariationTests
         var marked = new ContributedVariation(7, "Bo", true, true, true, Vegan, []);
         var recipe = Recipe(Spicy) with { ContributedVariations = [marked] };
 
-        Assert.Equal(0, FitVariation.Pick(Rules(diet: DietLevel.Vegan), recipe, "en"));
+        Assert.Equal(0, FitVariation.Pick(Rules(diet: DietLevel.Vegan), recipe));
     }
 
     [Fact]
     public void Pick_VeganDiet_PicksTheVeganVariation()
     {
-        Assert.Equal(2, FitVariation.Pick(Rules(diet: DietLevel.Vegan), Recipe(Vegetarian, Vegan), "en"));
+        Assert.Equal(2, FitVariation.Pick(Rules(diet: DietLevel.Vegan), Recipe(Vegetarian, Vegan)));
     }
 
     [Fact]
     public void Pick_VegetarianDiet_PicksTheFirstOfVegetarianAndVegan_InTheAuthorsOrder()
     {
-        Assert.Equal(1, FitVariation.Pick(Rules(diet: DietLevel.Vegetarian), Recipe(Vegetarian, Vegan), "en"));
-        Assert.Equal(1, FitVariation.Pick(Rules(diet: DietLevel.Vegetarian), Recipe(Vegan, Vegetarian), "en"));
+        Assert.Equal(1, FitVariation.Pick(Rules(diet: DietLevel.Vegetarian), Recipe(Vegetarian, Vegan)));
+        Assert.Equal(1, FitVariation.Pick(Rules(diet: DietLevel.Vegetarian), Recipe(Vegan, Vegetarian)));
     }
 
     [Fact]
     public void Pick_AvoidedMilk_PicksDairyFree()
     {
         // The original has butter (milk). The dairy free variation leaves it out.
-        Assert.Equal(1, FitVariation.Pick(Rules(allergens: Allergens.Milk), Recipe(DairyFree), "en"));
+        Assert.Equal(1, FitVariation.Pick(Rules(allergens: Allergens.Milk), Recipe(DairyFree)));
     }
 
     [Fact]
     public void Pick_AVariationWithAnotherCode_IsNotPicked_EvenWhenItFixesTheLine()
     {
-        Assert.Equal(0, FitVariation.Pick(Rules(allergens: Allergens.Milk), Recipe(Spicy), "en"));
+        Assert.Equal(0, FitVariation.Pick(Rules(allergens: Allergens.Milk), Recipe(Spicy)));
     }
 
     [Fact]
@@ -131,7 +131,7 @@ public sealed class FitVariationTests
         // It has the right code, but it only swaps the rice, so the butter and the chicken stay.
         var nothing = Variation("Vegan", VariationCode.Vegan, [Replace(0, Rice)]);
 
-        Assert.Equal(0, FitVariation.Pick(Rules(diet: DietLevel.Vegan), Recipe(nothing), "en"));
+        Assert.Equal(0, FitVariation.Pick(Rules(diet: DietLevel.Vegan), Recipe(nothing)));
     }
 
     [Fact]
@@ -139,6 +139,6 @@ public sealed class FitVariationTests
     {
         var nothing = Variation("Vegetarian", VariationCode.Vegetarian, [Replace(0, Rice)]);
 
-        Assert.Equal(2, FitVariation.Pick(Rules(diet: DietLevel.Vegetarian), Recipe(nothing, Vegan), "en"));
+        Assert.Equal(2, FitVariation.Pick(Rules(diet: DietLevel.Vegetarian), Recipe(nothing, Vegan)));
     }
 }

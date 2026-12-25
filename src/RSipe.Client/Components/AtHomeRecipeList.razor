@@ -71,9 +71,10 @@
                 <span class="note">@Words["Uses", AtHomeText.Names(found.Uses)]</span>
                 @if (summary.BreaksRules)
                 {
-                    <span class="food-card-mark@(summary.FitsWithSwaps ? " food-card-mark-swaps" : "")">
-                        <FoodMarkIcon Swaps="summary.FitsWithSwaps" />
-                        @(summary.FitsWithSwaps ? Food["FitsWithSwaps"] : Food["BreaksRules"])
+                    var fits = summary.FitsWithSwaps || summary.FitsWithVariation;
+                    <span class="food-card-mark@(fits ? " food-card-mark-swaps" : "")">
+                        <FoodMarkIcon Swaps="fits" />
+                        @Food[summary.FitsWithVariation ? "FitsWithVariation" : fits ? "FitsWithSwaps" : "BreaksRules"]
                     </span>
                 }
             </div>
