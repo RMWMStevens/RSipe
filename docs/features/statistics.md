@@ -50,5 +50,7 @@ sequenceDiagram
 - Data: `src/RSipe.DAL/Entities/CookedMeal.cs`, `src/RSipe.DAL/Migrations/20261225005928_AddCookedMealSavedCents.cs`
 - Server: `src/RSipe.App/Statistics/`, `src/RSipe.App/Offers/OfferSavings.cs`, `OffersOrchestrator.cs`, `OfferSnapshot.cs`, `src/RSipe.App/Recipes/CookedOrchestrator.cs`, `RecipeOrchestrator.List.cs`, `src/RSipe.App/Hosting/AmsterdamTime.cs`
 - Shared: `src/RSipe.Lib/Statistics/CookingStatistics.cs`, `StatisticsPeriods.cs`, `src/RSipe.Lib/Offers/OfferHistory.cs`, `OfferModels.cs`, `src/RSipe.Lib/Week/WeekFresh.cs`, `src/RSipe.Lib/Text/MainNavigation.cs`
-- Client: `src/RSipe.Client/Pages/StatisticsPage.razor`, `OffersPage.razor` (the button), `src/RSipe.Client/Components/StatColumns.razor`, `DayPhoto.razor`, `StatisticsText.cs`, `RecipeTopRow.razor` (Back), `src/RSipe.Client/Services/StatisticsApi.cs`, `src/RSipe.Client/Resources/StatisticsStrings.resx` and `.nl.resx`, `src/RSipe.Client/wwwroot/css/statistics.css`
+- Client: `src/RSipe.Client/Pages/StatisticsPage.razor`, `OffersPage.razor` (the button), `src/RSipe.Client/Components/StatColumns.razor`, `DayPhoto.razor`, `StatisticsText.cs`, `RecipeTopRow.razor` (Back), `src/RSipe.Client/Services/StatisticsApi.cs`, `src/RSipe.Client/Resources/StatisticsStrings.cs`, `.resx` and `.nl.resx`, `src/RSipe.Client/wwwroot/css/statistics.css`
+- `?from=statistics`: `src/RSipe.Client/Pages/RecipePage.State.cs`, `CookingPage.razor`, `ContributedVariationPage.razor`
+- Registration and focus: `src/RSipe.App/Program.cs`, `src/RSipe.Client/Program.cs`, `src/RSipe.Client/Layout/FocusAfterStart.razor`
 - Tests: named `Statistics*`, `Offer*` and `Cooked*` in `tests/`

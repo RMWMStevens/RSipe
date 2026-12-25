@@ -41,6 +41,16 @@ public sealed class StatisticsMarkupTests
         Assert.True(condition > 0 && credit > condition && meals > credit);
     }
 
+    [Fact]
+    public void Page_ShowsTheSignInNoticeInsteadOfTheNumbers_WhenTheSessionEnds()
+    {
+        var page = Text("Pages", "StatisticsPage.razor");
+        var condition = page.IndexOf("@if (!Account.IsSignedIn)", StringComparison.Ordinal);
+        var notice = page.IndexOf("<SignedOutNotice />", StringComparison.Ordinal);
+        var numbers = page.IndexOf("else if (_outcome != ApiOutcome.Ok", StringComparison.Ordinal);
+        Assert.True(condition > 0 && notice > condition && numbers > notice);
+    }
+
     [Theory]
     [InlineData("CookedStrings.resx", "Statistics", "without names")]
     [InlineData("CookedStrings.nl.resx", "Statistieken", "zonder namen")]

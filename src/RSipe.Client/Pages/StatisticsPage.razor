@@ -19,7 +19,11 @@
 </div>
 
 <OfflineGate OnBack="OnBackAsync">
-    @if (_outcome != ApiOutcome.Ok || _numbers is not { } numbers)
+    @if (!Account.IsSignedIn)
+    {
+        <SignedOutNotice />
+    }
+    else if (_outcome != ApiOutcome.Ok || _numbers is not { } numbers)
     {
         <LoadState Outcome="_outcome" OnRetry="LoadAsync" LoadingLabel="@Text["LoadingStatistics"]" FailedText="@Text["LoadFailed"]" />
     }
