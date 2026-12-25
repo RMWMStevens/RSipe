@@ -73,7 +73,7 @@
     line-height: 1.125rem;
 }
 
-/* Under the recipe page's top row: the full shopping list line, the "plans could not be loaded" line and the week plan's form. */
+/* Under the recipe page's top row: the full shopping list line and the week plan's form. */
 .shopping-add {
     margin: 0.75rem 0;
 }
