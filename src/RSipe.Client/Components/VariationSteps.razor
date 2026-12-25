@@ -193,8 +193,9 @@
     {
         _texts.Remove(own.Step.Key);
         Variation.Steps.Remove(own);
-        // The "Replace step" button of the step it replaced or followed, else "+ Step for {name} only": the add button comes
-        // later in the page, so it is the second choice of the one selector.
+        // The "Replace step {n}" button of the step it replaced or followed (accessible name "Replace step {n} for {name}"),
+        // else the "+ Step" button (accessible name "Step for {name} only"): the add button comes later in the page,
+        // so it is the second choice of the one selector.
         var near = own.Replaces ?? own.After ?? Draft.Steps.FirstOrDefault();
         _focus = near is null ? "#vadd-step" : $"#vreplace-{near.Key}, #vadd-step";
         await OnChanged.InvokeAsync();
