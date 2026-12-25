@@ -13,7 +13,7 @@ internal sealed class OutboxKit
 {
     public OutboxKit(bool signedIn = true)
     {
-        var http = new HttpClient(Server) { BaseAddress = new Uri("http://localhost") };
+        var http = FakeFetch.Client(Server);
         var memory = new RecipeMemory();
         var copyStore = new RecipeCopyStore(new FakeRecipeCopies(), NullLogger<RecipeCopyStore>.Instance);
         var list = new RecipeListStore(Storage);

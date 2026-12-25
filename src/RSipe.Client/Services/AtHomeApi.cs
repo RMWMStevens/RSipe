@@ -1,4 +1,3 @@
-using System.Net.Http.Json;
 using System.Text.Json.Serialization.Metadata;
 using Microsoft.Extensions.Logging;
 using RSipe.Lib;
@@ -11,9 +10,9 @@ namespace RSipe.Client.Services;
 /// <see cref="ApiOutcome.NotFound"/>: no such item, or a list the member may not see. A 400 is
 /// <see cref="ApiOutcome.Invalid"/> with the broken rules. A 409 is <see cref="ApiOutcome.Conflict"/>: the list is full.
 /// The list read falls back to the copy kept on the device (<see cref="KeptAtHome"/>, <see cref="ApiResult{T}.FromCopy"/>).
-/// Scoped like the HttpClient it uses.
+/// Scoped like the ApiClient it uses.
 /// </summary>
-public sealed class AtHomeApi(HttpClient http, ILogger<AtHomeApi> logger, ApiStatus status, KeptAtHome kept)
+public sealed class AtHomeApi(ApiClient http, ILogger<AtHomeApi> logger, ApiStatus status, KeptAtHome kept)
 {
     /// <summary>An Undo put an item back: what shows the list reads it again.</summary>
     public event Action? Restored;
@@ -41,7 +40,7 @@ public sealed class AtHomeApi(HttpClient http, ILogger<AtHomeApi> logger, ApiSta
 
     public Task<ApiResult<AtHomeItem>> AddAsync(int? groupId, AtHomeAddRequest request) =>
         SendAsync(
-            () => http.PostAsync(AtHomePaths.Of(AtHomePaths.Items, groupId), JsonContent.Create(request, RSipeJsonContext.Default.AtHomeAddRequest)),
+            () => http.PostAsync(AtHomePaths.Of(AtHomePaths.Items, groupId), request, RSipeJsonContext.Default.AtHomeAddRequest),
             RSipeJsonContext.Default.AtHomeItem);
 
     /// <summary>Puts back what a removal took and, when that saved, raises <see cref="Restored"/>.</summary>
@@ -59,26 +58,26 @@ public sealed class AtHomeApi(HttpClient http, ILogger<AtHomeApi> logger, ApiSta
     /// <summary>One pack more or less. Ok with no value: the step took the row off the list (the last pack).</summary>
     public Task<ApiResult<AtHomeItem>> StepAsync(int? groupId, int id, AtHomeStepRequest request) =>
         SendAsync(
-            () => http.PostAsync(AtHomePaths.Of(AtHomePaths.Step(id), groupId), JsonContent.Create(request, RSipeJsonContext.Default.AtHomeStepRequest)),
+            () => http.PostAsync(AtHomePaths.Of(AtHomePaths.Step(id), groupId), request, RSipeJsonContext.Default.AtHomeStepRequest),
             RSipeJsonContext.Default.AtHomeItem,
             noContentIsOk: true);
 
     public Task<ApiResult<AtHomeItem>> UpdateAsync(int? groupId, int id, AtHomeUpdateRequest request) =>
         SendAsync(
-            () => http.PutAsync(AtHomePaths.Of(AtHomePaths.Item(id), groupId), JsonContent.Create(request, RSipeJsonContext.Default.AtHomeUpdateRequest)),
+            () => http.PutAsync(AtHomePaths.Of(AtHomePaths.Item(id), groupId), request, RSipeJsonContext.Default.AtHomeUpdateRequest),
             RSipeJsonContext.Default.AtHomeItem);
 
     public Task<ApiResult<bool>> DeleteAsync(int? groupId, int id) =>
         SendAsync<bool>(() => http.DeleteAsync(AtHomePaths.Of(AtHomePaths.Item(id), groupId)), null);
 
     private Task<ApiResult<T>> SendAsync<T>(
-        Func<Task<HttpResponseMessage>> send,
+        Func<Task<ApiAnswer>> send,
         JsonTypeInfo<T>? typeInfo,
         bool noContentIsOk = false) =>
         ApiCall.SendAsync(
             send,
             typeInfo,
-            async response => new ApiResult<T>(ApiOutcome.Invalid, default, await ApiCall.ReadErrorsAsync(response)),
+            answer => new ApiResult<T>(ApiOutcome.Invalid, default, ApiCall.ReadErrors(answer)),
             logger,
             status,
             noContentIsOk: noContentIsOk);

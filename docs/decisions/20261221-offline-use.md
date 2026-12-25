@@ -108,7 +108,7 @@ Source: the feature "Offline use: design and build", on 2026-12-20 and 2026-12-2
 - The old default of 100 seconds: the wait runs far past Apache's cut, with no answer to show.
 - 10 seconds, the health check's limit, on every call: could cut off a slow call that would have worked, not measured.
 
-**Why:** a save that hung waited 100 s with nothing on screen. **Undo:** easy: one line in `Program.cs`.
+**Why:** a save that hung waited 100 s with nothing on screen. **Undo:** easy: one line in `ApiClient.cs`.
 
 **Replaces** [record 13 of Search and filters](20261208-search-and-filters.md#13-how-should-a-recipe-list-call-that-gets-no-answer-end), in part: the other calls.
 

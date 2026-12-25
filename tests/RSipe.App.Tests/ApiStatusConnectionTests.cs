@@ -19,7 +19,7 @@ public sealed class ApiStatusConnectionTests
 {
     private static ApiStatus Status(HttpMessageHandler health, TestClock? clock = null)
     {
-        var http = new HttpClient(health) { BaseAddress = new Uri("http://localhost") };
+        var http = FakeFetch.Client(health);
         return new ApiStatus(http, new FakeStorage(), null!, NullLogger<ApiStatus>.Instance, clock);
     }
 
@@ -47,7 +47,7 @@ public sealed class ApiStatusConnectionTests
 
     private static WeekApi Api(HttpMessageHandler calls, ApiStatus status, TimeSpan? timeout = null)
     {
-        var http = new HttpClient(calls) { BaseAddress = new Uri("http://localhost"), Timeout = timeout ?? TimeSpan.FromSeconds(30) };
+        var http = FakeFetch.Client(calls, timeout);
         return new WeekApi(http, NullLogger<WeekApi>.Instance, status);
     }
 
