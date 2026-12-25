@@ -39,7 +39,8 @@ public sealed partial class OffersOrchestrator(
             return new OffersPageResponse(picked, chains, [], [], Fresh(picked));
         }
 
-        var list = await recipes.ListAsync(me, RecipeQuery.Home, pick, cancellationToken);
+        // The offers judge the recipe as written: its sums count those lines.
+        var list = await recipes.ListAsWrittenAsync(me, RecipeQuery.Home, pick, cancellationToken);
         if (list is null)
         {
             return null;

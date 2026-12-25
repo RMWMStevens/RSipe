@@ -42,7 +42,7 @@ public sealed partial class RecipeOrchestrator(RSipeDbContext database, Translat
         // The contributed variations go out best rated first. The order is set before the translated copies are made
         // from these details. A recipe with fewer than two contributions needs no ratings query.
         var contributionRatings = recipe.Contributions.Count > 1
-            ? await RecipeRatingOrchestrator.ReadByContributionAsync(database, id, cancellationToken)
+            ? await RecipeRatingOrchestrator.ReadByContributionAsync(database, [id], cancellationToken)
             : null;
         // The pin and the add go in first: the translated copies are made from these details.
         var details = RecipeMapping.ToDetails(recipe, me, admin, contributionRatings) with { IsPinned = pinned, IsAdded = added, ReplacedIngredients = replaced.Count == 0 ? null : replaced };

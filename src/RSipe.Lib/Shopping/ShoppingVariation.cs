@@ -33,7 +33,7 @@ public static class ShoppingVariation
     public static ShoppingRecipe Apply(
         ShoppingPick pick, RecipeDetails source, RecipeDetails shown, FoodRules rules, IReadOnlyList<CatalogueSwap>? swaps, string language)
     {
-        var (number, gone) = Resolve(pick, source, rules, language);
+        var (number, gone) = Resolve(pick, source, rules);
         var applied = swaps is null || pick.SwapsOff
             ? RecipeVariations.Apply(shown, number, language)
             : RecipeSwaps.Apply(shown, number, rules, swaps, language);
@@ -46,12 +46,12 @@ public static class ShoppingVariation
     /// else by its name: the numbers are positions, so a new order must not change what is bought. A contributed one is matched
     /// by its number. A pick with no variation follows the rules, as the recipe page does (<see cref="FitVariation"/>).
     /// </summary>
-    public static (int Number, bool Gone) Resolve(ShoppingPick pick, RecipeDetails source, FoodRules rules, string language)
+    public static (int Number, bool Gone) Resolve(ShoppingPick pick, RecipeDetails source, FoodRules rules)
     {
         switch (pick.Variation)
         {
             case null:
-                return (FitVariation.Pick(rules, source, language), false);
+                return (FitVariation.Pick(rules, source), false);
             case RecipeVariations.Original:
                 return (RecipeVariations.Original, false);
             case < 0 and var contributed:

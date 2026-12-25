@@ -26,15 +26,26 @@ internal static class ContributionMapper
         var author = recipe.AuthorId == me;
         return
         [
-            .. recipe.Contributions
-                .Where(contribution => contribution.NeedsUpdateSince is null || contribution.CreatorId == me || admin || author)
-                .OrderByDescending(contribution => RatingOf(contribution.Id, ratings).Average)
-                .ThenByDescending(contribution => RatingOf(contribution.Id, ratings).Count)
-                .ThenBy(contribution => contribution.CreatedAt)
-                .ThenBy(contribution => contribution.Id)
+            .. BestFirst(
+                    recipe.Contributions.Where(contribution => contribution.NeedsUpdateSince is null || contribution.CreatorId == me || admin || author),
+                    contribution => contribution.Id,
+                    contribution => contribution.CreatedAt,
+                    ratings)
                 .Select(contribution => ToWire(contribution, me, admin, lines, texts, author)),
         ];
     }
+
+    /// <summary>
+    /// Returns contributed variations best rated first, as <see cref="Of"/> orders them; the recipe list's mark reads
+    /// the same order.
+    /// </summary>
+    public static IEnumerable<T> BestFirst<T>(
+        IEnumerable<T> contributions, Func<T, int> id, Func<T, DateTime> createdAt, IReadOnlyDictionary<int, (double Average, int Count)>? ratings) =>
+        contributions
+            .OrderByDescending(contribution => RatingOf(id(contribution), ratings).Average)
+            .ThenByDescending(contribution => RatingOf(id(contribution), ratings).Count)
+            .ThenBy(createdAt)
+            .ThenBy(id);
 
     // No rating counts as 3.
     private static (double Average, int Count) RatingOf(int id, IReadOnlyDictionary<int, (double Average, int Count)>? ratings) =>

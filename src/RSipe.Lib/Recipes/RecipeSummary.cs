@@ -21,8 +21,9 @@ namespace RSipe.Lib.Recipes;
 /// <param name="DishPhotoWidth">The dish photo's width in pixels, 0 with no dish photo. With the height it gives the recipe page the photo's place before the recipe has loaded.</param>
 /// <param name="DishPhotoHeight">The dish photo's height in pixels, 0 with no dish photo.</param>
 /// <param name="FitsWithSwaps">
-/// True when <paramref name="BreaksRules"/> is true and every line that breaks the caller's food rules has a fitting
-/// catalogue swap (<c>docs/features/swaps.md</c>). Not in the copy of the list kept on the device, like <paramref name="BreaksRules"/>.
+/// True when <paramref name="BreaksRules"/> is true, the recipe page opens no variation for the rules, and every line
+/// that breaks them has a fitting catalogue swap (<c>docs/features/swaps.md</c>). Not in the copy of the list kept on
+/// the device, like <paramref name="BreaksRules"/>.
 /// </param>
 /// <param name="Dislikes">
 /// How many of the people eating (the caller included) don't like an ingredient of the recipe as written. The
@@ -48,6 +49,11 @@ namespace RSipe.Lib.Recipes;
 /// <param name="Style">The author's pick of how much work the recipe is; the cards do not show it. It is in the copy of the list kept on the device, so the style filter works offline.</param>
 /// <param name="Spice">The author's pick of how spicy the recipe is; the cards do not show it. It is in the copy of the list kept on the device, so the spice filter works offline.</param>
 /// <param name="SourceKind">Where the recipe comes from. It is in the copy of the list kept on the device, so the source filter works offline.</param>
+/// <param name="FitsWithVariation">
+/// True when <paramref name="BreaksRules"/> is true, the recipe page opens a variation for the rules
+/// (<see cref="Food.FitVariation"/>), and that variation has no line to leave out that no swap fits. Not in the copy of
+/// the list kept on the device, like <paramref name="BreaksRules"/>.
+/// </param>
 public sealed record RecipeSummary(
     int Id,
     string Name,
@@ -78,7 +84,8 @@ public sealed record RecipeSummary(
     [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)] DateOnly? LastDayEaten = null,
     [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)] RecipeStyle Style = RecipeStyle.None,
     [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)] RecipeSpice Spice = RecipeSpice.None,
-    [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)] SourceKind SourceKind = SourceKind.Own)
+    [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)] SourceKind SourceKind = SourceKind.Own,
+    [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)] bool FitsWithVariation = false)
 {
     /// <summary>
     /// Returns the name a reader in <paramref name="language"/> (<c>nl</c> or <c>en</c>) sees: the machine translation of the name

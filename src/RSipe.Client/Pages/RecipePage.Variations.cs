@@ -41,7 +41,7 @@ public partial class RecipePage
         _shownForRules = false;
         if (number is null && !FoodStore.PickedOriginal(recipe.Id) && FoodStore.Loaded)
         {
-            var fitting = FitVariation.Pick(FoodStore.Checked.Merged, recipe, RecipeText.Language);
+            var fitting = FitVariation.Pick(FoodStore.Checked.Merged, recipe);
             if (fitting != RecipeVariations.Original)
             {
                 number = fitting;

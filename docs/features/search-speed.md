@@ -10,6 +10,7 @@ The plans (`EXPLAIN QUERY PLAN`) show what is and is not served by an index:
 - One cook and `by=mine` use `IX_Recipes_AuthorId`. Must have and Leave out look up the lines through `IX_RecipeIngredients_RecipeId`, one lookup per recipe. `by=home` and `by=others` are measured below (14 Dec 2026).
 - Types and ready-in are plain checks on the scanned rows.
 - The cook list reads `Users`, with one lookup through `IX_Recipes_AuthorId` per member.
+- For rules that a variation code answers, a list call also checks the variation that each breaking recipe opens in ([The list's marks](food-rules-details.md#the-lists-marks)). After the list query it reads the author's and the members' variations of those recipes, then the lines of the recipes that have one, and sometimes their ratings. The check runs in memory. With `fits=1` the list query also has an `EXISTS` on each variation table, and rows are dropped after the check.
 - Every list call reads the caller's [food rules](food-rules.md) (one small query, after 0 to 4 for [who's eating](whos-eating.md)) and marks each recipe with one `EXISTS` over its lines and their ingredients. Measured on 10 Dec 2026 on the same kind of data (2000 recipes, 10 members, 50 calls, medians): the whole list took 10.4 to 11.9 ms on `main`, 12.3 to 13.3 ms for a member without rules and 18.2 to 20.2 ms for a member with rules (slowest call 72.8 ms); `fits=1` took 14 ms (294 recipes back). Since the [swaps](swaps.md#the-recipe-list), a call with rules reads one more small query (the ingredients that have a fitting swap) and runs three `EXISTS` per recipe instead of one. Measured on 15 Dec 2026 (2000 recipes, 50 calls, medians): 29 to 31 ms on `main` and 42 ms on the branch for a member with rules, 17 to 30 ms for a member without rules, and 44 to 50 ms with `fits=1` (1522 recipes back). A second query for `fitsWithSwaps` over the marked recipes only took 66 ms, so the three `EXISTS` stay. Since [cooked meals](cooked-meals.md#data-and-calls), a list call also runs one subquery per recipe for the last day eaten; the people eating come with the rules read. Not measured.
 
 ### With translated names and groups (14 Dec 2026)
@@ -63,6 +64,20 @@ Measured with `20261222-time-ingredients-and-search.mjs` (the `projects/rsipe/20
 | text, one word | 37 to 39 | 32 to 34 |
 | text, a word of the translated name | 37 to 39 | 32 |
 
+### Variation marks (25 Dec 2026)
+
+[The variation check](food-rules-details.md#the-lists-marks) costs time for a member whose rules a variation code answers. Measured with `20261225-time-list-variations.mjs` (the `projects/rsipe/20261225-list-counts-a-variation/` folder of the owner's RS.AI notes, not in this repo) on Release builds (`dotnet build`, not a publish) of `main` and of the branch on the development PC: 2000 recipes of 15 lines, 400 with an author's Vegan or Dairy free variation and 200 with a member's. A vegan who avoids milk is close to the worst case: 1907 of the 1912 recipes break these rules. 50 calls per shape after a warm-up, 6 runs per build, A B B A; the medians in ms, lowest to highest run:
+
+| Call | `main` | Branch |
+|---|---|---|
+| a member without rules | 45 to 46 | 45 to 46 |
+| rules no variation code answers (eggs) | 49 to 70 | 57 to 71 |
+| vegan and milk, whole list | 43 to 63 | 72 to 76 |
+| vegan and milk, `by=home` | 28 to 29 | 44 to 47 |
+| vegan and milk, `fits=1` (`main` 19 recipes back, branch 282) | 20 | 53 to 54 |
+
+The first two send as many database queries as `main` (6 and 7); the vegan's calls send 11 instead of 7. Single calls sometimes pass 100 ms on both builds.
+
 ### The typo rule (25 Dec 2026)
 
 A [corrected word](more-filters.md#typo-tolerance) is the slowest one-word search. A word of 4 letters or more that the catalogue does not hold is looked up in the recipe names and their translations, each read stopping at the first row that holds it. A word that is nowhere costs both scans in full, and the call then reads all visible names once for the known words.
@@ -82,4 +97,4 @@ When a library of tens of thousands of recipes makes the scan slow, the next ste
 
 ## Files
 
-- `src/RSipe.App/Recipes/RecipeOrchestrator.List.cs` (the list query), `src/RSipe.App/Recipes/RecipeOrchestrator.cs` (`VisibleIngredients`), `src/RSipe.DAL/` (the indexes)
+- `src/RSipe.App/Recipes/RecipeOrchestrator.List.cs` (the list query), `RecipeOrchestrator.Fit.cs` (the variation check), `src/RSipe.App/Recipes/RecipeOrchestrator.cs` (`VisibleIngredients`), `src/RSipe.DAL/` (the indexes)

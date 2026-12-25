@@ -132,9 +132,9 @@ public sealed class FoodRulesListTests : IAsyncLifetime
     }
 
     [Fact]
-    public async Task ListAsync_TheMarkLooksAtTheRecipeAsWritten_NotAtItsVariations()
+    public async Task ListAsync_ARecipeThatOpensInAFittingVariation_KeepsTheBreaksFlag_AndSaysItFitsWithAVariation()
     {
-        // The chicken recipe has a vegan variation that leaves the chicken out, and still shows the mark.
+        // The chicken recipe has a vegan variation that leaves the chicken out: as written it still breaks the rules.
         var chicken = (await _mia.ListAsync()).Single(recipe => recipe.Name == "Chicken rice").Id;
         await _app.WithDatabaseAsync(async database =>
         {
@@ -148,6 +148,8 @@ public sealed class FoodRulesListTests : IAsyncLifetime
         await _mia.SetRulesAsync(diet: DietLevel.Vegan);
 
         Assert.Contains("Chicken rice", await BreakingAsync());
+        Assert.True((await _mia.ListAsync()).Single(recipe => recipe.Name == "Chicken rice").FitsWithVariation);
+        Assert.Contains("Chicken rice", await NamesAsync("?fits=1"));
     }
 
     [Fact]

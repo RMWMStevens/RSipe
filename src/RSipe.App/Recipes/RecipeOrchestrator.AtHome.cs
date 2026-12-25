@@ -12,8 +12,8 @@ public sealed partial class RecipeOrchestrator
     /// <summary>
     /// The published recipes that use an ingredient of the caller's At home list (the default group's, or their own
     /// without one), from the start screen's recipes and from other members', each marked for who's eating as in the
-    /// recipe list. Those that use the most items come first, then the newest. The recipe counts as written: a
-    /// variation's lines don't. Returns <see langword="null"/> for a <paramref name="pick"/> the caller may not make.
+    /// recipe list. Those that use the most items come first, then the newest. Which items a recipe uses counts its
+    /// lines as written, not a variation's. Returns <see langword="null"/> for a <paramref name="pick"/> the caller may not make.
     /// </summary>
     public async Task<AtHomeRecipes?> AtHomeRecipesAsync(int me, EatingPick? pick, CancellationToken cancellationToken)
     {
@@ -48,7 +48,7 @@ public sealed partial class RecipeOrchestrator
             .ToList();
 
         // The list call also checks the pick, so it runs when nothing is at home too.
-        if (await ListAsync(me, RecipeQuery.Empty, pick, [.. shown.Select(recipe => recipe.Id)], cancellationToken) is not { } answer)
+        if (await ListAsync(me, RecipeQuery.Empty, pick, [.. shown.Select(recipe => recipe.Id)], variations: true, cancellationToken) is not { } answer)
             return null;
 
         var names = await database.Ingredients.AsNoTracking().Where(ingredient => ids.Contains(ingredient.Id))

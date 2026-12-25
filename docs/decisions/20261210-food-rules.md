@@ -1,6 +1,6 @@
 # Food rules
 
-Source: the features "Food rules per user", "Bug list 2026-12-13" and "Who's eating", 2026-12-10 to 2026-12-15, and "Variations applied by diet" (records 10 to 12), 2026-12-23. Only Roel's decisions are here.
+Source: the features "Food rules per user", "Bug list 2026-12-13" and "Who's eating", 2026-12-10 to 2026-12-15, and "Variations applied by diet" (records 10 to 13), 2026-12-23 and 2026-12-24. Only Roel's decisions are here.
 
 ## 1. What does a diet setting do in food rules?
 
@@ -141,3 +141,17 @@ Source: the features "Food rules per user", "Bug list 2026-12-13" and "Who's eat
 - Leave it as it is: the list keeps judging the recipe as written.
 
 **Why:** a small build first. **Undo:** not applicable.
+
+**Replaced by** [record 13](#13-do-the-lists-mark-and-filter-count-a-fitting-variation) (2026-12-24): both count it.
+
+## 13. Do the list's mark and filter count a fitting variation?
+
+**Decision:** yes, both also look at the variation that opens by itself, the author's or a member's (Roel, 2026-12-24, from a plan row handed to the build; alternatives from the autopilot question of 2026-12-23).
+
+**Alternatives**
+- **Count it (chosen):** the card says what the page opens; the server reads variations on a list call.
+- Leave it as it is: the list keeps judging the recipe as written, and warns too often.
+
+**Why:** a recipe that opens in a fitting variation should not be marked or hidden. **Undo:** easy, no stored data.
+
+**Replaces** [record 12](#12-do-the-lists-mark-and-filter-count-a-fitting-variation).
