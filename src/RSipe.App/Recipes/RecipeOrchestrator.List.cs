@@ -273,8 +273,6 @@ public sealed partial class RecipeOrchestrator
         return found;
     }
 
-    // For each word, the ids of the catalogue ingredients with that word inside a name or a plural,
-    // in either language.
     // One catalogue ingredient as the search reads it: the original names (the typo rule's suggestions name them as the
     // reader sees them) and the normalized forms the match compares; an empty plural is null, as no word holds it.
     private sealed record CatalogueRow(int Id, string?[] Originals, string?[] Names);
@@ -295,6 +293,8 @@ public sealed partial class RecipeOrchestrator
             ])).ToArray();
     }
 
+    // For each word, the ids of the catalogue ingredients with that word inside a name or a plural,
+    // in either language.
     private static List<int>[] IngredientIdsPerWord(IReadOnlyList<string> words, CatalogueRow[] catalogue) =>
         words.Select(word => catalogue
             .Where(row => row.Names.Any(name => name is not null && name.Contains(word, StringComparison.Ordinal)))
