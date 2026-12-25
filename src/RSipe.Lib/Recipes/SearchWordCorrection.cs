@@ -20,7 +20,7 @@ public static class SearchWordCorrection
     /// <summary>
     /// The corrections for <paramref name="words"/> (normalized, as <see cref="RecipeQuery.Words"/> gives them), against
     /// the known words (normalized). Each correction holds the typed word and its nearest known words, normalized; the
-    /// caller maps them to the forms the reader sees.
+    /// caller maps the nearest words to the forms the reader sees and keeps the typed word normalized.
     /// </summary>
     public static List<SearchCorrection> Of(IReadOnlyList<string> words, IReadOnlyList<string> known)
     {
