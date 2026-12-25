@@ -158,3 +158,18 @@ Source: the features "Small size cuts", "Fetch client and SIMD", "Cooking statis
 **Why:** the feature is needed and the cuts are queued. **Undo:** one number, its test and the docs.
 
 **Replaces** [record 10](#10-how-far-does-the-budget-go-up-for-guest-rules), in part.
+
+**Replaced by** [record 12](#12-how-far-does-the-budget-go-up-for-short-texts-with-an-info-button) (2026-12-26), in part: the number is 3075 KiB.
+
+## 12. How far does the budget go up for Short texts with an info button?
+
+**Decision:** to 3075 KiB (2026-12-26, Roel). CI measured 3070.1 KiB at the feature's head `3f35157a`. Local publishes of main `024c2e04` and the branch measured 3062.4 against 3065.7 KiB, so the growth is this feature's own code: components, markup and key names, while its text values net shrank.
+
+**Alternatives**
+- **3075 KiB (chosen, Roel):** room for CI, which has read up to 8.2 KiB above a local publish.
+- Trim the branch to fit 3070 KiB: searched on 2026-12-26. The growth is the feature's code and key names; the clean trims (keys added twice) reach about 0.3 KiB at most.
+- Turn partial AOT off: saves 674 KiB (local publish 2390.3 KiB) but costs 52 to 61 ms of cached start, measured on the Zenfone 9 on 2026-12-26 in two batches. Roel's rule is no slower start.
+
+**Why:** the feature is needed and its growth is its own code; no clean cut reaches the room CI needs. **Undo:** one number, its test and the docs.
+
+**Replaces** [record 11](#11-how-far-does-the-budget-go-up-for-back-and-quitting), in part.
