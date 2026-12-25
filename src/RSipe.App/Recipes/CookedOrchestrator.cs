@@ -1,6 +1,8 @@
 using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.Logging;
 using RSipe.App.AtHome;
 using RSipe.App.Groups;
+using RSipe.App.Offers;
 using RSipe.DAL;
 using RSipe.DAL.Entities;
 using RSipe.Lib.AtHome;
@@ -13,11 +15,13 @@ namespace RSipe.App.Recipes;
 /// The cooked marks of recipes (docs/features/cooked-meals.md): who ate a recipe on which day, one row per person,
 /// recipe and day. A member marks themselves and the people who share an accepted group with them, and only while
 /// those people's "Remember what I ate" switch is on. The rows serve the week plan's tick, the "Suggested" order and
-/// the days on which the sheet starts At home at 0; no read here says who ate. See
-/// <see cref="CookedAudience"/> for who counts as eating. A save can take what was used off the At home list
-/// (<see cref="AtHomeTakeOff"/>), in the same transaction.
+/// the days on which the sheet starts At home at 0, and the Statistics page (docs/features/statistics.md), which
+/// gets sums and recipes only, never who ate or a day. No read here says who ate. See <see cref="CookedAudience"/>
+/// for who counts as eating. A save can take what was used off the At home list (<see cref="AtHomeTakeOff"/>), in
+/// the same transaction.
 /// </summary>
-public sealed class CookedOrchestrator(RSipeDbContext database, TimeProvider clock, AtHomeTakes takes)
+public sealed class CookedOrchestrator(RSipeDbContext database, TimeProvider clock, AtHomeTakes takes,
+    OfferSavings savings, ILogger<CookedOrchestrator> logger)
 {
     /// <summary>
     /// The people the caller can mark on the recipe, for the Cooked sheet: the caller and the people of the
@@ -72,6 +76,10 @@ public sealed class CookedOrchestrator(RSipeDbContext database, TimeProvider clo
         if (used.Count > AtHomeRules.RowsMax || used.Any(use => use is null || use.Take < 1 || use.Take > use.Had))
             return (RecipeOutcome.Invalid, null);
 
+        // Before the write transaction, so the database's write lock is not held while the offers are read. A refused
+        // save drops the amount with the rest.
+        var savedCents = await SavedCentsAsync(id, me, people, save.Day, cancellationToken);
+
         // BEGIN IMMEDIATE, as the ratings save: of two saves the second waits and finds the first one's rows, and a
         // save that runs while the "Remember what I ate" switch goes off either stores before the delete or sees the
         // switch off and refuses.
@@ -96,7 +104,7 @@ public sealed class CookedOrchestrator(RSipeDbContext database, TimeProvider clo
                 .ToListAsync(cancellationToken))
             .ToHashSet();
         var rows = people.Where(person => !existing.Contains(person))
-            .Select(person => new CookedMeal { RecipeId = id, UserId = person, Day = save.Day })
+            .Select(person => new CookedMeal { RecipeId = id, UserId = person, Day = save.Day, SavedCents = savedCents })
             .ToArray();
         database.CookedMeals.AddRange(rows);
         await database.SaveChangesAsync(cancellationToken);
@@ -111,6 +119,21 @@ public sealed class CookedOrchestrator(RSipeDbContext database, TimeProvider clo
 
         await transaction.CommitAsync(cancellationToken);
         return (RecipeOutcome.Ok, new CookedSaved([.. rows.Select(row => row.Id)], take is null ? null : takes.Add(take)));
+    }
+
+    // The euros off with offers, for the Statistics page. It is an estimate beside the mark, so nothing that goes wrong
+    // here may stop the save: it counts as 0 then. The log names neither the recipe nor a person.
+    private async Task<int> SavedCentsAsync(int id, int me, int[] people, DateOnly day, CancellationToken cancellationToken)
+    {
+        try
+        {
+            return await savings.CentsAsync(id, me, people, day, cancellationToken);
+        }
+        catch (Exception exception) when (exception is not OperationCanceledException)
+        {
+            logger.LogWarning("Cooked: the euros off could not be worked out: {Error}", exception.GetType().Name);
+            return 0;
+        }
     }
 
     /// <summary>

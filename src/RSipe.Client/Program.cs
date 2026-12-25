@@ -50,6 +50,7 @@ builder.Services.AddSingleton<AccountStore>();
 builder.Services.AddSingleton<WideScreen>();
 // Scoped like the ApiClient they use. In WebAssembly there is one scope, so one per app.
 builder.Services.AddScoped<ApiStatus>();
+builder.Services.AddScoped<StatisticsApi>();
 builder.Services.AddScoped<RecipeApi>();
 builder.Services.AddScoped<RecipeCopies>();
 builder.Services.AddScoped<AddedRecipes>();

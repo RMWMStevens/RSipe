@@ -40,7 +40,7 @@
     <value>No one here keeps what they ate.</value>
   </data>
   <data name="KeptLine" xml:space="preserve">
-    <value>Kept for 12 months, only for the week plan's tick, to suggest what nobody has had in a while, and so nothing is taken off At home twice.</value>
+    <value>Kept for 12 months, only for the week plan's tick, to suggest what nobody has had in a while, so nothing is taken off At home twice, and for Statistics. People in your groups see there how often a recipe was cooked, without names.</value>
   </data>
   <data name="SaidSavedOne" xml:space="preserve">
     <value>Marked as cooked for 1 person.</value>
@@ -61,6 +61,6 @@
     <value>Remember what I ate</value>
   </data>
   <data name="RememberHelp" xml:space="preserve">
-    <value>On: "Cooked" keeps the recipe and the day for 12 months, for the week plan's tick, to suggest what you have not had in a while, and so nothing is taken off At home twice. Off: what was kept about you is deleted, and nobody can mark you.</value>
+    <value>On: "Cooked" keeps the recipe and the day for 12 months, for the week plan's tick, to suggest what you have not had in a while, so nothing is taken off At home twice, and for Statistics, where people in your groups see how often a recipe was cooked, without names. Off: what was kept about you is deleted, and nobody can mark you.</value>
   </data>
 </root>

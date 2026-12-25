@@ -1,6 +1,6 @@
 # Download size
 
-Source: the features "Small size cuts" and "Fetch client and SIMD". Date: 2026-12-24. Only Roel's decisions are here. Earlier records on the download budget are on [Start speed and the start animation](20261207-start-speed.md).
+Source: the features "Small size cuts", "Fetch client and SIMD" and "Cooking statistics". Dates: 2026-12-24 and 25. Only Roel's decisions are here. Earlier records on the download budget are on [Start speed and the start animation](20261207-start-speed.md).
 
 ## 1. What else is cut from the first download?
 
@@ -55,3 +55,18 @@ Source: the features "Small size cuts" and "Fetch client and SIMD". Date: 2026-1
 **Why:** a feature doesn't wait for the size cuts. First used on 2026-12-25, 3010 to 3015 KiB, for the recipes and week plan of [At home](20261223-at-home.md): CI measured 3014.0 KiB. **Undo:** one number, its test and the docs.
 
 **Replaces** [record 3](#3-do-our-own-fetch-client-and-simd-off-go-in-too), in part.
+
+**Replaced by** [record 5](#5-how-far-does-the-budget-go-up-for-statistics) (2026-12-25), in part: the number is 3025 KiB.
+
+## 5. How far does the budget go up for Statistics?
+
+**Decision:** to 3025 KiB (2026-12-25), under the rule of record 4. CI measured 3022.2 KiB with the Statistics page, and 3012.4 on `main`.
+
+**Alternatives**
+- **3025 KiB (chosen, Claude's number):** fits, with 2.8 KiB left.
+- 3020 KiB: 2.2 KiB too low.
+- Cut the page to fit 3015 KiB: not tried, cuts are their own work.
+
+**Why:** the page is needed and the cuts are queued. **Undo:** one number, its test and the docs.
+
+**Replaces** [record 4](#4-what-happens-when-a-build-is-over-the-download-budget), in part.

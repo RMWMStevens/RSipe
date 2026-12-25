@@ -126,11 +126,11 @@ else
     [Parameter]
     public int? VariationId { get; set; }
 
-    // "find", "offers" or "at-home" when the recipe page was opened from that page (?from=find): the way back to the recipe keeps it.
+    // "find", "offers", "at-home" or "statistics" when the recipe page was opened from that page (?from=find): the way back to the recipe keeps it.
     [SupplyParameterFromQuery(Name = "from")]
     public string? FromAddress { get; set; }
 
-    private string? From => FromAddress is "find" or "offers" or "at-home" ? FromAddress : null;
+    private string? From => FromAddress is "find" or "offers" or "at-home" or "statistics" ? FromAddress : null;
 
     // Back and Close return to the recipe, on the variation that is being changed (an add has none).
     private string RecipeAddress => $"recipes/{Id}{RecipeText.WithFrom(VariationId is { } id ? RecipeText.VariationQuery(ContributedVariation.NumberOf(id)) : "", From)}";

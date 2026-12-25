@@ -31,6 +31,7 @@ public static class OffersSetup
         builder.Services.AddSingleton(serviceProvider =>
             new LogoFiles(full, serviceProvider.GetRequiredService<ILogger<LogoFiles>>()));
         builder.Services.AddScoped<OffersOrchestrator>();
+        builder.Services.AddScoped<OfferSavings>();
         builder.Services.AddSingleton<OffersFetchService>();
         builder.Services.AddHostedService(HostedFetchService);
         return builder;
