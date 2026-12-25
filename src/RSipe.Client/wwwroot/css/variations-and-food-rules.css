@@ -377,12 +377,13 @@
     color: var(--danger);
 }
 
-/* "Fits with swaps" is no warning: the swap colour, its words and a two-arrow icon. Docs: docs/features/swaps.md. */
 /* The icon keeps its size when the words wrap. */
 .food-card-mark svg {
     flex: none;
 }
 
+/* "Fits with a variation" and "Fits with swaps" are no warnings: the swap colour, their words and a two-arrow icon.
+   Docs: docs/features/swaps.md. */
 .food-card-mark-swaps {
     color: var(--swap);
 }

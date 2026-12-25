@@ -60,8 +60,9 @@ public sealed partial class RecipeOrchestrator
                 .ToListAsync(cancellationToken))
             .ToLookup(line => line.RecipeId, line => LineFor(line.IngredientId, line.Diet, line.Allergens, line.Section));
 
-        // The order between other members' variations is by rating, so ratings are read only where a recipe has two of them.
-        var rated = members.Where(contribution => contribution.CreatorId != me)
+        // The order between members' variations is by rating, also between the reader's own, so ratings are read only
+        // where a recipe has two of them.
+        var rated = members
             .GroupBy(contribution => contribution.RecipeId)
             .Where(group => group.Count() > 1)
             .Select(group => group.Key)
@@ -77,12 +78,12 @@ public sealed partial class RecipeOrchestrator
                 contribution => contribution.RecipeId,
                 contribution => new FitCandidate(
                     ContributedVariation.NumberOf(contribution.Id), contribution.Code, ChangesOf(contribution.Changes), contribution.CreatorId == me));
-        var with = ids.ToHashSet();
         return
         [
             .. list.Select(recipe =>
             {
-                if (!recipe.BreaksRules || !with.Contains(recipe.Id))
+                // Lines are read only for breaking recipes that have a variation to check.
+                if (!lines.Contains(recipe.Id))
                     return recipe;
 
                 var (number, lineLeft) = FitVariation.Check(rules.Rules, [.. lines[recipe.Id]], authorsOf[recipe.Id].Concat(membersOf[recipe.Id]), rules.HasSwap);

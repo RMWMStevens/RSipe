@@ -31,7 +31,7 @@ The list query works out `breaksRules` and `fitsWithSwaps` for the recipe as wri
 | No variation | false | true when every breaking line has a fitting swap |
 
 - The check runs only for rules that a variation code answers (`FitVariation.CodesFor`): a vegan or vegetarian diet, or an avoided gluten or milk.
-- It reads the breaking recipes' variations with such a code, the author's and the members', then the lines of the recipes that have one. It reads ratings only where a recipe has two or more such variations from other members.
+- It reads the breaking recipes' variations with such a code, the author's and the members', then the lines of the recipes that have one. It reads ratings only where a recipe has two or more such members' variations.
 - With `fits=1` the list query also keeps a recipe that has a variation with such a code. `RecipeSorter.Fitting` then drops the ones that still break.
 - The [offers](offers.md) page uses `breaksRules` only, so it judges recipes as written. So do the dislike count, Must have and Leave out.
 

@@ -15,7 +15,7 @@ namespace RSipe.App.Tests;
 // Mia reads, Bas writes the recipes, Cleo and Dirk add variations to them.
 public sealed class VariationFitListTests : IAsyncLifetime
 {
-    // The labels the tests rely on. Butter and milk have a seed swap; chocolate sprinkles have none; the onion has no labels.
+    // The labels the tests rely on. Only butter gets a swap (InitializeAsync); the onion has no labels.
     private static readonly (string Name, DietLevel? Diet, Allergens? Allergens)[] Labels =
     [
         ("kipfilet", DietLevel.Meat, Allergens.None),
@@ -139,12 +139,15 @@ public sealed class VariationFitListTests : IAsyncLifetime
     [Fact]
     public async Task List_TheOpenedVariationKeepsALineNoSwapFixes_SaysItBreaks_AlsoWhenSwapsFitTheRecipeAsWritten()
     {
-        // As written the butter and the chicken have a swap. The variation that opens brings in sprinkles, which have none.
-        await RecipeAsync("Sprinkled", ["kipfilet", "roomboter", "rijst"], [AuthorVariation(VariationCode.Vegan, Replace(0, "champignons"), Add("hagelslag"))]);
+        // As written both butter lines have a swap. The variation that opens brings in sprinkles, which have none.
+        string[] ingredients = ["roomboter", "roomboter", "rijst"];
+        await RecipeAsync("Sprinkled", ingredients, [AuthorVariation(VariationCode.Vegan, Replace(0, "champignons"), Replace(1, "hagelslag"))]);
+        await RecipeAsync("Buttered", ingredients);
         await _mia.SetRulesAsync(diet: DietLevel.Vegan);
 
         Assert.Equal("breaks", await CardAsync("Sprinkled"));
-        Assert.Empty(await FittingAsync());
+        Assert.Equal("swaps", await CardAsync("Buttered"));
+        Assert.Equal(["Buttered"], await FittingAsync());
     }
 
     [Fact]
@@ -202,6 +205,20 @@ public sealed class VariationFitListTests : IAsyncLifetime
         await _mia.SetRulesAsync(diet: DietLevel.Vegan);
 
         Assert.Equal("breaks", await CardAsync("Chicken rice"));
+    }
+
+    [Fact]
+    public async Task List_BetweenTheReadersOwnVariations_TheBestRatedOneIsJudged()
+    {
+        var recipe = await RecipeAsync("Chicken rice", ["kipfilet", "hagelslag"]);
+        await MemberVariationAsync(_mia, recipe, VariationCode.Vegan, Replace(0, "champignons"));
+        var full = await MemberVariationAsync(_mia, recipe, VariationCode.Vegan, Replace(0, "champignons"), LeaveOut(1));
+        await _mia.SetRulesAsync(diet: DietLevel.Vegan);
+        Assert.Equal("breaks", await CardAsync("Chicken rice"));
+
+        Assert.Equal(HttpStatusCode.OK, (await RateAsync(_bas, recipe.Id, 5, full.Id)).StatusCode);
+
+        Assert.Equal("variation", await CardAsync("Chicken rice"));
     }
 
     [Fact]
@@ -295,7 +312,8 @@ public sealed class VariationFitListTests : IAsyncLifetime
                 .ToArray();
             var recipe = await RecipeAsync($"Recipe {index}", ingredients, authors);
             recipes.Add(recipe.Id);
-            foreach (var client in new[] { _mia, _cleo, _dirk }.Where(_ => random.Next(3) == 0))
+            // Mia twice: the reader can have two variations of one recipe.
+            foreach (var client in new[] { _mia, _mia, _cleo, _dirk }.Where(_ => random.Next(3) == 0))
             {
                 if (Changes(ingredients.Length) is not { Length: > 0 } changes)
                     continue;

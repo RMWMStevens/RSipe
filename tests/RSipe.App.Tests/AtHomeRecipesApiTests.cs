@@ -1,5 +1,6 @@
 using System.Net.Http.Json;
 using RSipe.App.Tests.Support;
+using RSipe.DAL.Entities;
 using RSipe.Lib;
 using RSipe.Lib.AtHome;
 using RSipe.Lib.Food;
@@ -112,6 +113,29 @@ public sealed class AtHomeRecipesApiTests : IAsyncLifetime
         Assert.Equal(HttpStatusCode.BadRequest, (await _mia.GetAsync(AtHomePaths.Recipes + "?eating=x", Token)).StatusCode);
         var other = await CreateGroupAsync(_cleo, "Other");
         Assert.Equal(HttpStatusCode.NotFound, (await _mia.GetAsync($"{AtHomePaths.Recipes}?eating=g{other}", Token)).StatusCode);
+    }
+
+    [Fact]
+    public async Task Recipes_SayThatARecipeFitsWithAVariation_AsTheRecipeListDoes()
+    {
+        await AddSalmonAsync();
+        var soup = await RecipeAsync(_mia, "Salmon soup", published: true, "zalmfilet");
+        await _app.WithDatabaseAsync(async database =>
+        {
+            database.Set<Variation>().Add(new Variation
+            {
+                RecipeId = soup.Id,
+                Name = "Without fish",
+                Code = VariationCode.Vegan,
+                Changes = [new VariationChange { Kind = VariationChangeKind.LeaveOut, FromLine = 0 }],
+            });
+            return await database.SaveChangesAsync(Token);
+        });
+        await _mia.SetRulesAsync(diet: DietLevel.Vegan);
+
+        var recipe = Assert.Single((await RecipesAsync()).Mine).Recipe;
+
+        Assert.True(recipe.FitsWithVariation);
     }
 
     [Fact]

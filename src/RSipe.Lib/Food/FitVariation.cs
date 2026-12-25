@@ -11,33 +11,27 @@ public static class FitVariation
 {
     /// <summary>
     /// Returns the number of the variation to open (as <see cref="RecipeVariations.Apply"/> counts them),
-    /// or <see cref="RecipeVariations.Original"/>, by the rules of
-    /// <see cref="Pick(FoodRules, IReadOnlyList{RecipeIngredientLine}, IEnumerable{FitCandidate})"/>.
+    /// or <see cref="RecipeVariations.Original"/>. A variation opens only when the original has a line to leave out. It
+    /// fits when its code matches the rules (Vegan for a vegan diet; Vegetarian or Vegan for a vegetarian diet; Gluten
+    /// free for an avoided gluten; Dairy free for an avoided milk) and shows fewer lines to leave out than the original.
+    /// The author's variations come first, then the member's own contributed ones, then the other contributed ones; each
+    /// group keeps the recipe's order (the author's order, best rated first). A contributed variation that needs an
+    /// update never opens on its own.
     /// </summary>
     public static int Pick(FoodRules rules, RecipeDetails recipe) =>
-        Pick(rules, recipe.Ingredients,
+        Opened(rules, recipe.Ingredients,
         [
             .. recipe.Variations.Select((variation, index) => new FitCandidate(index + 1, variation.Code, variation.Changes)),
             .. recipe.ContributedVariations.Select(contributed => new FitCandidate(
                 contributed.Number, contributed.Variation.Code, contributed.Variation.Changes, contributed.IsMine, contributed.NeedsUpdate)),
-        ]);
+        ])?.Candidate.Number ?? RecipeVariations.Original;
 
     /// <summary>
-    /// Returns the number of the candidate to open, or <see cref="RecipeVariations.Original"/>. Only when the original
-    /// has a line to leave out. A variation fits when its code matches the rules (Vegan for a vegan diet; Vegetarian or
-    /// Vegan for a vegetarian diet; Gluten free for an avoided gluten; Dairy free for an avoided milk) and shows fewer
-    /// lines to leave out than the original. The author's variations come first, then the member's own contributed ones,
-    /// then the other contributed ones; each group keeps the order it has in <paramref name="candidates"/> (the author's
-    /// order, best rated first). A contributed variation that needs an update never opens on its own.
-    /// </summary>
-    public static int Pick(FoodRules rules, IReadOnlyList<RecipeIngredientLine> lines, IEnumerable<FitCandidate> candidates) =>
-        Opened(rules, lines, candidates)?.Candidate.Number ?? RecipeVariations.Original;
-
-    /// <summary>
-    /// Returns the number <see cref="Pick(FoodRules, IReadOnlyList{RecipeIngredientLine}, IEnumerable{FitCandidate})"/>
-    /// gives, and whether that variation still has a line to leave out that no swap fixes. <paramref name="hasSwap"/>
-    /// says whether an ingredient has a swap the rules allow (<see cref="Swaps.SwapPick.For"/>). For the original it
-    /// returns <see cref="RecipeVariations.Original"/> and <see langword="false"/>: the caller judges the recipe as written.
+    /// Returns the number <see cref="Pick(FoodRules, RecipeDetails)"/> gives for a recipe with these lines and
+    /// <paramref name="candidates"/> (the author's in order, the contributed ones best rated first), and whether that
+    /// variation still has a line to leave out that no swap fixes. <paramref name="hasSwap"/> says whether an ingredient
+    /// has a swap the rules allow (<see cref="Swaps.SwapPick.For"/>). For the original it returns
+    /// <see cref="RecipeVariations.Original"/> and <see langword="false"/>: the caller judges the recipe as written.
     /// </summary>
     public static (int Number, bool LineLeft) Check(
         FoodRules rules, IReadOnlyList<RecipeIngredientLine> lines, IEnumerable<FitCandidate> candidates, Func<IngredientName, bool> hasSwap) =>
