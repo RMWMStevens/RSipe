@@ -11,13 +11,20 @@ public static class WeekShopping
 {
     /// <summary>
     /// Puts each recipe cooked from <paramref name="from"/> to <paramref name="to"/> onto the shopping list at its
-    /// servings, through <paramref name="set"/> (<see cref="ShoppingList.Set(int, decimal)"/>, as the shopping page's
-    /// stepper does): a recipe cooked twice gets the sum. One that is on the list already takes these servings and keeps its variation
+    /// servings, through <paramref name="set"/> (<see cref="ShoppingList.Set(int, decimal, DateOnly?)"/>): a recipe cooked twice gets the sum. One that is on the list already takes these servings and keeps its variation
     /// and swaps state; a new one reads "as the recipe opens". Recipes go on in the order they are
     /// cooked. A meal whose recipe is missing from <paramref name="recipes"/> or not available is left out.
+    /// With <paramref name="shopping"/> days, a recipe keeps the last one on or before its cooking day, of the first time
+    /// it is cooked; a day before <paramref name="today"/> is not kept.
     /// </summary>
     public static WeekShoppingResult AddTo(
-        Func<int, decimal, ShoppingSet> set, IEnumerable<WeekMeal> meals, IReadOnlyDictionary<int, WeekRecipe> recipes, DateOnly from, DateOnly to)
+        Func<int, decimal, DateOnly?, ShoppingSet> set,
+        IEnumerable<WeekMeal> meals,
+        IReadOnlyDictionary<int, WeekRecipe> recipes,
+        DateOnly from,
+        DateOnly to,
+        ShoppingDays shopping,
+        DateOnly today)
     {
         var added = 0;
         var changed = 0;
@@ -30,7 +37,9 @@ public static class WeekShopping
         foreach (var recipeMeals in cooked)
         {
             var servings = Math.Min(recipeMeals.Sum(meal => meal.Servings), RecipeRules.YieldMax);
-            switch (set(recipeMeals.Key, servings))
+            // The meals are in cooking order, so the first one gives the earliest day.
+            var day = ShopDay(shopping, recipeMeals.First().Day);
+            switch (set(recipeMeals.Key, servings, day >= today ? day : null))
             {
                 case ShoppingSet.Added:
                     added++;
@@ -48,5 +57,21 @@ public static class WeekShopping
         }
 
         return new WeekShoppingResult(added, changed, same, notAdded);
+    }
+
+    // The last shopping day on or before the day, or null without shopping days.
+    private static DateOnly? ShopDay(ShoppingDays shopping, DateOnly day)
+    {
+        if ((shopping & WeekTrips.All) == 0)
+        {
+            return null;
+        }
+
+        while (!WeekTrips.IsShoppingDay(shopping, day))
+        {
+            day = day.AddDays(-1);
+        }
+
+        return day;
     }
 }

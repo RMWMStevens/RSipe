@@ -295,6 +295,8 @@ public partial class RecipePage
             }
         }
 
+        // A pick that differs only in its shopping day replaces the old one, but the member sees no change.
+        var onList = Shopping.Picks.Any(pick.ReadsAs);
         var set = Shopping.Set(pick);
         _shoppingFull = set == ShoppingSet.Full;
         if (_shoppingFull)
@@ -307,7 +309,7 @@ public partial class RecipePage
         Messages.Show(new ShortMessage(Text[set switch
         {
             ShoppingSet.Added => "ShoppingAdded",
-            ShoppingSet.Changed => "ShoppingChanged",
+            ShoppingSet.Changed when !onList => "ShoppingChanged",
             _ => "ShoppingSame",
         }, what])
         {

@@ -13,7 +13,15 @@ namespace RSipe.Lib.Shopping;
 /// </param>
 /// <param name="VariationName">
 /// The name of an author's variation, so a pick finds it again when the author moves it (<see cref="ShoppingVariation"/>).
-/// <see langword="null"/> for any other pick. No food rule, swap or swapped line is ever kept, only these three fields.
+/// <see langword="null"/> for any other pick. No food rule, swap or swapped line is ever kept.
 /// </param>
 /// <param name="SwapsOff">True when the cook added the recipe with the swaps off: the list sums it without swaps until it is added again.</param>
-public sealed record ShoppingPick(int RecipeId, decimal Servings, int? Variation = null, string? VariationName = null, bool SwapsOff = false);
+/// <param name="ShoppingDay">
+/// The day the recipe is shopped for, from the week plan's shopping days (<see cref="Week.WeekShopping"/>), or
+/// <see langword="null"/> for "today": an offer that ends before it is not named.
+/// </param>
+public sealed record ShoppingPick(int RecipeId, decimal Servings, int? Variation = null, string? VariationName = null, bool SwapsOff = false, DateOnly? ShoppingDay = null)
+{
+    /// <summary>True when <paramref name="other"/> puts the same on the list, whatever the shopping day of either.</summary>
+    public bool ReadsAs(ShoppingPick other) => other with { ShoppingDay = ShoppingDay } == this;
+}

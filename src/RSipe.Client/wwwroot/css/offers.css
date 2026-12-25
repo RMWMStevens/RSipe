@@ -1,5 +1,18 @@
-/* The offers page, the offer blocks and the week plan's offer line (docs/features/offers.md). Sizes follow css/app.css:
+/* The offers page, the offer blocks, the week plan's offer line and the shopping list's offers (docs/features/offers.md). Sizes follow css/app.css:
    the text sizes, the corner sizes and quarter-rem gaps, as SizeCssTests checks. */
+
+/* The shopping list: the store switch above Share and Copy, and a line's offer under its recipes. */
+.shopping-by-store {
+    margin-top: 1rem;
+}
+
+.shopping-by-store + .shopping-export {
+    margin-top: 0.75rem;
+}
+
+.shopping-line .offer-products {
+    margin-bottom: 0.75rem;
+}
 
 /* The price line under a recipe card on the offers page. */
 .offer-line {
@@ -134,7 +147,7 @@
     flex: none;
 }
 
-/* The offer lines of a recipe: what is on offer, and the price. */
+/* The offer lines of a recipe or of a shopping list line: what is on offer, and the price. */
 .offer-products {
     margin: 0;
     padding: 0;
@@ -178,7 +191,7 @@
     margin: 0 0 0.25rem;
 }
 
-/* The credit link under the week line: muted text, 44 px high to tap, no underline in any theme, as the mockup's
+/* The credit link under the week line and the shopping list's lines: muted text, 44 px high to tap, no underline in any theme, as the mockup's
    rule has. It stays out of the text-link lists in page-top-and-buttons.css: those hold accent links, and their
    light Ink underline exists because the accent is the text colour there, which the muted colour is not. */
 .offer-source {

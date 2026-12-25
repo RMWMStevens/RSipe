@@ -1,4 +1,5 @@
 using System.Globalization;
+using RSipe.Lib.Offers;
 using RSipe.Lib.Recipes;
 
 namespace RSipe.Lib.Shopping;
@@ -44,9 +45,44 @@ public static class ShoppingLineText
         return $"{line} ({packs.Count.ToString(CultureInfo.InvariantCulture)} × {amountText(size.Value, size.Unit)})";
     }
 
-    /// <summary>The export: one line per item in the order given, with no headings, no bullets and no notes.</summary>
-    public static string Export(IEnumerable<ShoppingLine> lines, string language, Func<decimal, Unit, string> amountText) =>
-        string.Join('\n', lines.Select(line => Of(line.Ingredient, line.Amounts, language, amountText, line.Packs)));
+    /// <summary>Stands between a line and its store, on the screen and in the export.</summary>
+    public const string StoreSeparator = " · ";
+
+    /// <summary>
+    /// The export: one line per item in the order given, with no headings, no bullets and no notes. A line with a store
+    /// (<paramref name="storeOf"/>) ends in " · {store}".
+    /// </summary>
+    public static string Export(
+        IEnumerable<ShoppingLine> lines, string language, Func<decimal, Unit, string> amountText, Func<ShoppingLine, string?>? storeOf = null) =>
+        string.Join('\n', lines.Select(line =>
+        {
+            var text = Of(line.Ingredient, line.Amounts, language, amountText, line.Packs);
+            return storeOf?.Invoke(line) is { } store ? text + StoreSeparator + store : text;
+        }));
+
+    /// <summary>
+    /// The export grouped by store: per store a line with its name, then its items in the order given; the items without a
+    /// store last, under <paramref name="anyStore"/>. Stores come in the order of <see cref="StoreChainList.All"/>, as on the
+    /// offers page.
+    /// </summary>
+    public static string ExportByStore(
+        IEnumerable<ShoppingLine> lines, string language, Func<decimal, Unit, string> amountText, Func<ShoppingLine, string?> storeOf, string anyStore) =>
+        string.Join('\n', lines
+            .GroupBy(storeOf)
+            .OrderBy(group => Place(group.Key))
+            .SelectMany(group => group
+                .Select(line => Of(line.Ingredient, line.Amounts, language, amountText, line.Packs))
+                .Prepend(group.Key ?? anyStore)));
+
+    // A chain the list does not know goes after the others, and no store last.
+    private static int Place(string? store)
+    {
+        if (store is null)
+            return int.MaxValue;
+
+        var index = Array.FindIndex(StoreChainList.All, chain => chain.Name == store);
+        return index < 0 ? StoreChainList.All.Length : index;
+    }
 
     /// <summary>The value of <paramref name="amount"/> as its text shows it, in its own unit: 1004 g shows as "1 kg", so 1000.</summary>
     internal static decimal Rounded(ShoppingAmount amount)

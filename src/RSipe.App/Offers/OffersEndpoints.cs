@@ -27,6 +27,7 @@ public static class OffersEndpoints
         group.MapGet("/stores", ReadPickAsync);
         group.MapPut("/stores", SetPickAsync);
         group.MapGet("/week", WeekLineAsync);
+        group.MapPost("/list", ListAsync);
         group.MapGet("/logos/{key}", Logo);
         endpoints.MapGet(OfferPaths.RecipeOffersRoute, RecipeOffersAsync)
             .AddEndpointFilter<RequireMemberFilter>()
@@ -64,6 +65,15 @@ public static class OffersEndpoints
         return await offers.SetPickAsync(Members.Id(context.User), request.Picked, cancellationToken)
             ? TypedResults.NoContent()
             : Invalid(loggers, "store pick");
+    }
+
+    // POST, because the lines of a list do not fit an address. Nothing is stored.
+    private static async Task<IResult> ListAsync(HttpContext context, OffersOrchestrator offers, ILoggerFactory loggers, CancellationToken cancellationToken)
+    {
+        var request = await JsonBody.ReadAsync(context.Request, RSipeJsonContext.Default.OffersListRequest, cancellationToken);
+        return request?.IsValid() == true
+            ? TypedResults.Json(await offers.ListOffersAsync(Members.Id(context.User), request, cancellationToken), RSipeJsonContext.Default.RecipeOffersResponse)
+            : Invalid(loggers, "shopping list");
     }
 
     private static IResult Logo(string key, HttpContext context, LogoFiles logos)
