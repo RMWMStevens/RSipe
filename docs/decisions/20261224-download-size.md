@@ -60,11 +60,11 @@ Source: the features "Small size cuts", "Fetch client and SIMD" and "Cooking sta
 
 ## 5. How far does the budget go up for Statistics?
 
-**Decision:** to 3025 KiB (2026-12-25), under the rule of record 4. A local publish with the Statistics page measured 3016.4 KiB, and CI has measured up to 8.2 KiB more than a local publish.
+**Decision:** to 3025 KiB (2026-12-25), under the rule of record 4. CI measured 3022.2 KiB with the Statistics page, and 3012.4 on `main`.
 
 **Alternatives**
-- **3025 KiB (chosen, Claude's number):** fits both.
-- 3020 KiB: CI's number could be above it.
+- **3025 KiB (chosen, Claude's number):** fits, with 2.8 KiB left.
+- 3020 KiB: 2.2 KiB too low.
 - Cut the page to fit 3015 KiB: not tried, cuts are their own work.
 
 **Why:** the page is needed and the cuts are queued. **Undo:** one number, its test and the docs.
