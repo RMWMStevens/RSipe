@@ -4,10 +4,11 @@ using RSipe.Lib;
 using RSipe.Lib.Accounts;
 using RSipe.Lib.Food;
 using RSipe.Lib.Ingredients;
+using RSipe.Lib.Recipes;
 
 namespace RSipe.App.Tests;
 
-// Leaving, on the member's own or through the admin, deletes the food rules and clears the diet.
+// Leaving, on the member's own or through the admin, deletes the food rules and clears the diet and the spice limit.
 public sealed class FoodRulesLeaveTests : IAsyncLifetime
 {
     private const string Mia = "mia@example.com";
@@ -30,8 +31,8 @@ public sealed class FoodRulesLeaveTests : IAsyncLifetime
         _bas = _app.ClientWithSession(await _app.SignInAsync(Bas));
         var milk = await _app.IngredientIdAsync("melk");
         var mushrooms = await _app.IngredientIdAsync("champignons");
-        await _mia.SetRulesAsync(DietLevel.Vegan, Allergens.Milk | Allergens.Eggs, [milk], [mushrooms]);
-        await _bas.SetRulesAsync(DietLevel.Vegetarian, Allergens.Gluten, [milk], []);
+        await _mia.PutRulesAsync(new FoodRulesSave(DietLevel.Vegan, Allergens.Milk | Allergens.Eggs, [milk], [mushrooms], SpiceMax: RecipeSpice.Mild));
+        await _bas.PutRulesAsync(new FoodRulesSave(DietLevel.Vegetarian, Allergens.Gluten, [milk], [], SpiceMax: RecipeSpice.Medium));
     }
 
     public async ValueTask DisposeAsync() => await _app.DisposeAsync();
@@ -50,10 +51,12 @@ public sealed class FoodRulesLeaveTests : IAsyncLifetime
         await _app.WithDatabaseAsync(async database =>
         {
             Assert.Empty(await database.FoodRules.Where(rule => rule.UserId == miaId).ToListAsync(Token));
-            Assert.Null((await database.Users.SingleAsync(user => user.Id == miaId, Token)).Diet);
+            var mia = await database.Users.SingleAsync(user => user.Id == miaId, Token);
+            Assert.Equal(((DietLevel?)null, (RecipeSpice?)null), (mia.Diet, mia.SpiceMax));
             // Bas: one avoid ingredient, one allergen.
             Assert.Equal(2, await database.FoodRules.CountAsync(rule => rule.UserId == basId, Token));
-            Assert.Equal(DietLevel.Vegetarian, (await database.Users.SingleAsync(user => user.Id == basId, Token)).Diet);
+            var bas = await database.Users.SingleAsync(user => user.Id == basId, Token);
+            Assert.Equal(((DietLevel?)DietLevel.Vegetarian, (RecipeSpice?)RecipeSpice.Medium), (bas.Diet, bas.SpiceMax));
             return 0;
         });
     }
@@ -68,7 +71,8 @@ public sealed class FoodRulesLeaveTests : IAsyncLifetime
         await _app.WithDatabaseAsync(async database =>
         {
             Assert.Empty(await database.FoodRules.Where(rule => rule.UserId == miaId).ToListAsync(Token));
-            Assert.Null((await database.Users.SingleAsync(user => user.Id == miaId, Token)).Diet);
+            var mia = await database.Users.SingleAsync(user => user.Id == miaId, Token);
+            Assert.Equal(((DietLevel?)null, (RecipeSpice?)null), (mia.Diet, mia.SpiceMax));
             return 0;
         });
     }

@@ -15,13 +15,15 @@ namespace RSipe.Lib.Food;
 /// <param name="DislikeIngredients">Catalogue ingredients the member does not like: a quiet note, never a warning.</param>
 /// <param name="ShareWithGroups">Whether the member's rules count in the checks of the people in their groups. Only a member's own rules say it; it stays on for a group's extra rules.</param>
 /// <param name="RememberWhatIAte">Whether "Cooked" keeps what the member ate (the recipe and the day, 12 months, for the week plan's tick, to suggest, so nothing is taken off At home twice, and for Statistics). Off deletes what was kept, and nobody can mark the member. Only a member's own rules say it.</param>
+/// <param name="SpiceMax">The spiciest recipe that gives no warning, from Not spicy to Medium; <see cref="RecipeSpice.None"/> for no limit. A limit is no ingredient rule: it swaps nothing and is not in <see cref="HasAvoidRules"/>.</param>
 public sealed record FoodRules(
     DietLevel? Diet,
     Allergens AvoidAllergens,
     IReadOnlyList<IngredientName> AvoidIngredients,
     IReadOnlyList<IngredientName> DislikeIngredients,
     bool ShareWithGroups = true,
-    bool RememberWhatIAte = true)
+    bool RememberWhatIAte = true,
+    RecipeSpice SpiceMax = RecipeSpice.None)
 {
     /// <summary>No diet and no rules.</summary>
     public static FoodRules None { get; } = new(null, Allergens.None, [], []);
@@ -34,8 +36,8 @@ public sealed record FoodRules(
     public bool HasRules => HasAvoidRules || DislikeIngredients.Count > 0;
 
     /// <summary>
-    /// True when the member has a diet or an avoid rule: what the list mark and the "Fits my food rules"
-    /// filter look at. A dislike alone is no avoid rule.
+    /// True when the member has a diet or an avoid rule: what the swaps and the ingredient marks look at. The list mark
+    /// and the "Fits my food rules" filter also look at <see cref="SpiceMax"/>. A dislike alone is no avoid rule.
     /// </summary>
     [JsonIgnore]
     public bool HasAvoidRules => Diet is not null || AvoidAllergens != Allergens.None || AvoidIngredients.Count > 0;

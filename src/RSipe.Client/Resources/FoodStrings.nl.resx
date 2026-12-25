@@ -126,6 +126,36 @@
   <data name="BlockLeaveOut" xml:space="preserve">
     <value>Laat weg: {0}</value>
   </data>
+  <data name="BlockTooSpicy" xml:space="preserve">
+    <value>Te pittig ({0}): {1}</value>
+  </data>
+  <data name="BlockSpiceYou" xml:space="preserve">
+    <value>voor jou (hoogstens {0})</value>
+  </data>
+  <data name="BlockSpicePerson" xml:space="preserve">
+    <value>{0} (hoogstens {1})</value>
+  </data>
+  <data name="BlockSpiceGroup" xml:space="preserve">
+    <value>regel van groep {0} (hoogstens {1})</value>
+  </data>
+  <data name="BlockHot" xml:space="preserve">
+    <value>Hete ingrediënten: {0}. Gebruik er minder van, of laat ze weg.</value>
+  </data>
+  <data name="BlockSpicyVariation" xml:space="preserve">
+    <value>Controleer hoe pittig dit is: het niveau is dat van het originele recept, en deze variant heet Pittig.</value>
+  </data>
+  <data name="TooSpicy" xml:space="preserve">
+    <value>Te pittig</value>
+  </data>
+  <data name="SpiceMaxNone" xml:space="preserve">
+    <value>Geen grens</value>
+  </data>
+  <data name="SpiceMaxHelp" xml:space="preserve">
+    <value>Waarschuwt bij een recept dat volgens de maker pittiger is dan dit. Een recept zonder pittigheid geeft geen waarschuwing.</value>
+  </data>
+  <data name="PersonRulesSpice" xml:space="preserve">
+    <value>hoogstens {0}</value>
+  </data>
   <data name="BlockCheck" xml:space="preserve">
     <value>Controleer: {0}. Hun labels zijn nog niet bekend.</value>
   </data>
@@ -169,13 +199,13 @@
     <value>Past bij mijn voedselregels</value>
   </data>
   <data name="FitsHelp" xml:space="preserve">
-    <value>Laat recepten weg met een ingrediënt dat je vermijdt. Een ingrediënt dat nog geen labels heeft, verbergt het recept niet. Een recept dat past met een variant of vervangers blijft staan.</value>
+    <value>Laat recepten weg met een ingrediënt dat je vermijdt, en recepten die te pittig voor je zijn. Een ingrediënt dat nog geen labels heeft, verbergt het recept niet. Een recept dat past met een variant of vervangers blijft staan.</value>
   </data>
   <data name="FitsFilterGroup" xml:space="preserve">
     <value>Past bij de voedselregels van mij en {0}</value>
   </data>
   <data name="FitsHelpGroup" xml:space="preserve">
-    <value>Laat recepten weg met een ingrediënt dat jij of de mensen in {0} vermijden. Een ingrediënt dat nog geen labels heeft, verbergt het recept niet. Een recept dat past met een variant of vervangers blijft staan.</value>
+    <value>Laat recepten weg met een ingrediënt dat jij of de mensen in {0} vermijden, en recepten die te pittig zijn voor een van jullie. Een ingrediënt dat nog geen labels heeft, verbergt het recept niet. Een recept dat past met een variant of vervangers blijft staan.</value>
   </data>
   <data name="ReasonGroup" xml:space="preserve">
     <value>regel van groep {0}</value>
@@ -421,7 +451,7 @@
     <value>Past bij de voedselregels van iedereen die mee-eet</value>
   </data>
   <data name="FitsHelpPeople" xml:space="preserve">
-    <value>Laat recepten weg met een ingrediënt dat iemand die mee-eet vermijdt. Een ingrediënt dat nog geen labels heeft, verbergt het recept niet. Een recept dat past met een variant of vervangers blijft staan.</value>
+    <value>Laat recepten weg met een ingrediënt dat iemand die mee-eet vermijdt, en recepten die te pittig zijn voor iemand die mee-eet. Een ingrediënt dat nog geen labels heeft, verbergt het recept niet. Een recept dat past met een variant of vervangers blijft staan.</value>
   </data>
   <data name="NutritionLabel" xml:space="preserve">
     <value>Voedingswaarde</value>

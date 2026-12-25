@@ -55,7 +55,7 @@ public partial class RecipePage
             ? RecipeVariations.Apply(recipe, _variation, RecipeText.Language)
             : SwapView.Apply(recipe, _variation, FoodStore, Swaps, RecipeText.Language);
         _swapsAvailable = SwapView.IsOff(recipe.Id, FoodStore) && SwapView.WouldSwap(recipe, _variation, FoodStore, Swaps, RecipeText.Language);
-        _report = FoodRuleReport.Of(FoodStore.Checked, _applied.Lines);
+        _report = FoodRuleReport.Of(FoodStore.Checked, _applied.Lines, recipe.Spice, _applied.Code);
         _steps = CookingSteps.Of(recipe.StepLayout, _applied.Steps);
         _tips = SwapTips.Of(_applied, [.. _steps.Steps.Select(step => step.Text)]);
         _prepAhead = PrepAhead.Of(_steps);

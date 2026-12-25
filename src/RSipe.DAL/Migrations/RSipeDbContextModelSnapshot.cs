@@ -352,6 +352,9 @@ namespace RSipe.DAL.Migrations
                     b.Property<int>("ShoppingDays")
                         .HasColumnType("INTEGER");
 
+                    b.Property<int?>("SpiceMax")
+                        .HasColumnType("INTEGER");
+
                     b.HasKey("Id");
 
                     b.ToTable("Groups");
@@ -1628,6 +1631,9 @@ namespace RSipe.DAL.Migrations
                         .HasColumnType("INTEGER");
 
                     b.Property<int>("ShoppingDays")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<int?>("SpiceMax")
                         .HasColumnType("INTEGER");
 
                     b.Property<int>("StoreChains")

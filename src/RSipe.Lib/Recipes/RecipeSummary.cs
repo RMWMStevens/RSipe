@@ -5,7 +5,8 @@ namespace RSipe.Lib.Recipes;
 /// <summary>A recipe as the list shows it.</summary>
 /// <param name="AuthorName">Empty for a member who left: the app shows "former member".</param>
 /// <param name="BreaksRules">
-/// True when a line of the recipe, as written, breaks the caller's food rules. Always false for a caller with
+/// True when a line of the recipe, as written, breaks the caller's food rules, or the recipe is spicier than the lowest
+/// spice limit of the people eating. Always false for a caller with
 /// none. It is not in the copy of the list kept on the device (<see cref="RecipeListText"/>): food rules stay in memory.
 /// </param>
 /// <param name="PhotoName">The name of the photo the card shows (the box photo of a product recipe, else the dish photo), or null.</param>
@@ -54,6 +55,10 @@ namespace RSipe.Lib.Recipes;
 /// (<see cref="Food.FitVariation"/>), and that variation has no line to leave out that no swap fits. Not in the copy of
 /// the list kept on the device, like <paramref name="BreaksRules"/>.
 /// </param>
+/// <param name="OnlyTooSpicy">
+/// True when <paramref name="BreaksRules"/> is true and the spice limit is the only reason left: nothing else breaks
+/// the rules, or swaps or a variation solve it. Not in the copy of the list kept on the device, like <paramref name="BreaksRules"/>.
+/// </param>
 public sealed record RecipeSummary(
     int Id,
     string Name,
@@ -85,7 +90,8 @@ public sealed record RecipeSummary(
     [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)] RecipeStyle Style = RecipeStyle.None,
     [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)] RecipeSpice Spice = RecipeSpice.None,
     [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)] SourceKind SourceKind = SourceKind.Own,
-    [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)] bool FitsWithVariation = false)
+    [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)] bool FitsWithVariation = false,
+    [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)] bool OnlyTooSpicy = false)
 {
     /// <summary>
     /// Returns the name a reader in <paramref name="language"/> (<c>nl</c> or <c>en</c>) sees: the machine translation of the name

@@ -1,6 +1,7 @@
 using System.Diagnostics;
 using System.Net.Http.Json;
 using Microsoft.AspNetCore.Mvc.Testing;
+using Microsoft.EntityFrameworkCore;
 using OpenTelemetry;
 using RSipe.App.Security;
 using RSipe.App.Tests.Support;
@@ -13,11 +14,11 @@ using RSipe.Lib.Recipes;
 
 namespace RSipe.App.Tests;
 
-// No log line, span or metric holds a rule, an allergen, the diet or the value of `fits`.
+// No log line, span or metric holds a rule, an allergen, the diet, the spice limit or the value of `fits`.
 public sealed class FoodRulesPrivacyTests
 {
     // What the member's rules say, and what a log, a span or a metric must never hold.
-    private static readonly string[] Secrets = ["Milk", "Gluten", "Vegetarian", "Vegan", "melk", "champignons", "fits=1", "fits=true", "DairyFree"];
+    private static readonly string[] Secrets = ["Milk", "Gluten", "Vegetarian", "Vegan", "melk", "champignons", "fits=1", "fits=true", "DairyFree", "NotSpicy", "Medium"];
 
     private static CancellationToken Token => TestContext.Current.CancellationToken;
 
@@ -27,6 +28,8 @@ public sealed class FoodRulesPrivacyTests
         var recipe = await app.AddRecipeAsync(await app.UserIdAsync("Mia"), "Rice", "melk");
         await app.WithDatabaseAsync(async database =>
         {
+            // Above the limit the tests save, so the list marks it for its spice too.
+            await database.Recipes.Where(row => row.Id == recipe).ExecuteUpdateAsync(set => set.SetProperty(row => row.Spice, RecipeSpice.Medium), Token);
             database.Set<Variation>().Add(new Variation
             {
                 RecipeId = recipe,
@@ -51,8 +54,14 @@ public sealed class FoodRulesPrivacyTests
         await AddRecipeWithAVariationAsync(app);
         Assert.True(Assert.Single(await mia.ListAsync("?fits=1")).FitsWithVariation);
         await mia.ListAsync();
+        await mia.PutRulesAsync(new FoodRulesSave(DietLevel.Vegetarian, Allergens.Milk | Allergens.Gluten, [milk], [mushrooms], SpiceMax: RecipeSpice.NotSpicy));
+        await mia.GetRulesAsync();
+        await mia.ListAsync("?fits=1");
+        Assert.True(Assert.Single(await mia.ListAsync()).BreaksRules);
 
         var rejected = await mia.PutRulesAsync(new FoodRulesSave(DietLevel.Vegan, Allergens.Milk, [milk], [milk]));
+        var tooHot = await mia.PutRulesAsync(new FoodRulesSave(DietLevel.Vegan, Allergens.Milk, [milk], [], SpiceMax: RecipeSpice.Hot));
+        Assert.Equal(HttpStatusCode.BadRequest, tooHot.StatusCode);
         var broken = await mia.GetAsync(RecipePaths.Recipes + "?fits=maybe", Token);
 
         Assert.Equal(HttpStatusCode.BadRequest, rejected.StatusCode);
@@ -77,7 +86,7 @@ public sealed class FoodRulesPrivacyTests
         await bas.ListAsync();
         var milk = await app.IngredientIdAsync("melk");
         var mushrooms = await app.IngredientIdAsync("champignons");
-        await bas.SetRulesAsync(DietLevel.Vegan, Allergens.Gluten, [mushrooms], []);
+        await bas.PutRulesAsync(new FoodRulesSave(DietLevel.Vegan, Allergens.Gluten, [mushrooms], [], SpiceMax: RecipeSpice.NotSpicy));
         var group = (await (await mia.PostAsJsonAsync(GroupPaths.Groups, new GroupRequest("Secret kitchen"), RSipeJsonContext.Default.GroupRequest, Token))
             .Content.ReadFromJsonAsync(RSipeJsonContext.Default.GroupSummary, Token))!;
         await mia.PostAsJsonAsync(GroupPaths.MembersOf(group.Id), new AddMemberRequest(await app.UserIdAsync("Bas")), RSipeJsonContext.Default.AddMemberRequest, Token);
@@ -88,7 +97,7 @@ public sealed class FoodRulesPrivacyTests
         await mia.GetAsync(GroupPaths.PeopleFoodRules(group.Id), Token);
         await bas.PutRulesAsync(new FoodRulesSave(DietLevel.Vegan, Allergens.Gluten, [mushrooms], [], ShareWithGroups: false));
         await mia.GetAsync(GroupPaths.PeopleFoodRules(group.Id), Token);
-        await mia.PutAsJsonAsync(GroupPaths.FoodRules(group.Id), new GroupFoodRulesSave(DietLevel.Vegetarian, Allergens.Milk | Allergens.Eggs, [milk]), RSipeJsonContext.Default.GroupFoodRulesSave, Token);
+        await mia.PutAsJsonAsync(GroupPaths.FoodRules(group.Id), new GroupFoodRulesSave(DietLevel.Vegetarian, Allergens.Milk | Allergens.Eggs, [milk], RecipeSpice.Medium), RSipeJsonContext.Default.GroupFoodRulesSave, Token);
         await mia.GetAsync(GroupPaths.FoodRules(group.Id), Token);
         await mia.GetAsync(FoodRulePaths.CheckedFoodRules, Token);
         await mia.ListAsync("?fits=1");
@@ -98,7 +107,7 @@ public sealed class FoodRulesPrivacyTests
         Assert.Equal(HttpStatusCode.BadRequest, rejected.StatusCode);
         var lines = app.Logs.Lines;
         // What the group's rules and the members' rules say, and the group's name, never reach a log.
-        foreach (var secret in new[] { "Milk", "Eggs", "Gluten", "Vegetarian", "Vegan", "melk", "champignons", "Secret kitchen", "Fish" })
+        foreach (var secret in new[] { "Milk", "Eggs", "Gluten", "Vegetarian", "Vegan", "melk", "champignons", "Secret kitchen", "Fish", "NotSpicy", "Medium" })
         {
             Assert.DoesNotContain(lines, line => line.Contains(secret, StringComparison.OrdinalIgnoreCase));
         }
@@ -123,7 +132,9 @@ public sealed class FoodRulesPrivacyTests
         await mia.GetRulesAsync();
         await AddRecipeWithAVariationAsync(factory);
         await mia.ListAsync("?fits=1");
-        await mia.PutRulesAsync(new FoodRulesSave(DietLevel.Vegan, Allergens.Milk, [milk], [milk]));
+        await mia.PutRulesAsync(new FoodRulesSave(DietLevel.Vegetarian, Allergens.Milk, [milk], [], SpiceMax: RecipeSpice.NotSpicy));
+        await mia.ListAsync();
+        await mia.PutRulesAsync(new FoodRulesSave(DietLevel.Vegan, Allergens.Milk, [milk], [milk], SpiceMax: RecipeSpice.Medium));
         var span = await capture.WaitForSpanAsync(
             span => span.Kind == ActivityKind.Server && span.TraceId == traceId && span.GetTagItem("url.query") is not null, Token);
 

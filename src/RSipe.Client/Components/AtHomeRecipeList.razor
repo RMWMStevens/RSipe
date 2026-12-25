@@ -74,7 +74,7 @@
                     var fits = summary.FitsWithSwaps || summary.FitsWithVariation;
                     <span class="food-card-mark@(fits ? " food-card-mark-swaps" : "")">
                         <FoodMarkIcon Swaps="fits" />
-                        @Food[summary.FitsWithVariation ? "FitsWithVariation" : fits ? "FitsWithSwaps" : "BreaksRules"]
+                        @Food[summary.OnlyTooSpicy ? "TooSpicy" : summary.FitsWithVariation ? "FitsWithVariation" : fits ? "FitsWithSwaps" : "BreaksRules"]
                     </span>
                 }
             </div>

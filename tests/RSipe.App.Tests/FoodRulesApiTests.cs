@@ -56,7 +56,7 @@ public sealed class FoodRulesApiTests : IAsyncLifetime
         var json = await (await _mia.GetAsync(FoodRulePaths.FoodRules, Token)).Content.ReadAsStringAsync(Token);
 
         using var document = System.Text.Json.JsonDocument.Parse(json);
-        Assert.Equal(["diet", "avoidAllergens", "avoidIngredients", "dislikeIngredients", "shareWithGroups", "rememberWhatIAte"], document.RootElement.EnumerateObject().Select(property => property.Name));
+        Assert.Equal(["diet", "avoidAllergens", "avoidIngredients", "dislikeIngredients", "shareWithGroups", "rememberWhatIAte", "spiceMax"], document.RootElement.EnumerateObject().Select(property => property.Name));
     }
 
     [Fact]

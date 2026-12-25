@@ -18,7 +18,7 @@ public sealed class FoodFitsMarkupTests
         var list = File.ReadAllText(Path.Combine(Components, file));
 
         Assert.Contains($"var fits = {card}.FitsWithSwaps || {card}.FitsWithVariation;", list, StringComparison.Ordinal);
-        Assert.Contains($"@Food[{card}.FitsWithVariation ? \"FitsWithVariation\" : fits ? \"FitsWithSwaps\" : \"BreaksRules\"]", list, StringComparison.Ordinal);
+        Assert.Contains($"@Food[{card}.OnlyTooSpicy ? \"TooSpicy\" : {card}.FitsWithVariation ? \"FitsWithVariation\" : fits ? \"FitsWithSwaps\" : \"BreaksRules\"]", list, StringComparison.Ordinal);
     }
 
     [Theory]

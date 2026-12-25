@@ -66,7 +66,7 @@
                     var fits = recipe.FitsWithSwaps || recipe.FitsWithVariation;
                     <span class="food-card-mark@(fits ? " food-card-mark-swaps" : "")">
                         <FoodMarkIcon Swaps="fits" />
-                        @Food[recipe.FitsWithVariation ? "FitsWithVariation" : fits ? "FitsWithSwaps" : "BreaksRules"]
+                        @Food[recipe.OnlyTooSpicy ? "TooSpicy" : recipe.FitsWithVariation ? "FitsWithVariation" : fits ? "FitsWithSwaps" : "BreaksRules"]
                     </span>
                 }
             </a>

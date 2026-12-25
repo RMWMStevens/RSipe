@@ -1,6 +1,7 @@
 using RSipe.Lib.Accounts;
 using RSipe.Lib.Ingredients;
 using RSipe.Lib.Offers;
+using RSipe.Lib.Recipes;
 using RSipe.Lib.Week;
 
 namespace RSipe.DAL.Entities;
@@ -39,6 +40,9 @@ public sealed class User
 
     /// <summary>The member's diet, Vegetarian or Vegan; empty for none. Changed only by the member, like their <see cref="FoodRule"/> rows; while <see cref="ShareFoodRules"/> is on, it counts, with the member's name, in the checks of the people in a group both accepted.</summary>
     public DietLevel? Diet { get; set; }
+
+    /// <summary>The member's highest spice level, Not spicy to Medium; empty for no limit. Changed and shared like <see cref="Diet"/>.</summary>
+    public RecipeSpice? SpiceMax { get; set; }
 
     /// <summary>
     /// Whether the member's food rules count in the checks of the people in their groups. On by default; the member's

@@ -10,19 +10,19 @@ using RSipe.Lib.Recipes;
 namespace RSipe.App.Food;
 
 /// <summary>
-/// The rules of the people eating that the recipe list needs: the diet, the avoided allergens and the avoided
-/// ingredients, to mark and filter recipes in SQL, and the disliked ingredients of each person, to count them
+/// The rules of the people eating that the recipe list needs: the diet, the avoided allergens, the avoided
+/// ingredients and the spice limit, to mark and filter recipes, and the disliked ingredients of each person, to count them
 /// (<see cref="Dislikers"/>; a dislike marks and hides nothing). They are the caller's own rules and the part of the
 /// others (<see cref="GroupRuleSource"/>), which also gives <see cref="AudienceIds"/>: who counts as eating for the
 /// cooked marks.
 /// </summary>
-internal sealed class RuleLookup(DietLevel? diet, Allergens allergens, int[] avoidedIngredients, int[] swappable, IReadOnlyList<IReadOnlySet<int>> dislikers, int[] audienceIds)
+internal sealed class RuleLookup(DietLevel? diet, Allergens allergens, int[] avoidedIngredients, int[] swappable, IReadOnlyList<IReadOnlySet<int>> dislikers, int[] audienceIds, RecipeSpice spiceMax)
 {
     /// <summary>
     /// Reads what the recipe list needs of the rules of the people eating (<paramref name="pick"/>; none is the default
     /// group): the caller's own in one query, and the part of the others (<see cref="GroupRuleSource"/>), with the ids
     /// of the people eating. Returns <see langword="null"/> for a pick the caller may not make. No diet and no avoid
-    /// rule gives an empty lookup.
+    /// rule gives an empty lookup; a spice limit does not count for that (<see cref="SpiceMax"/>).
     /// </summary>
     public static async Task<RuleLookup?> ReadAsync(RSipeDbContext database, int me, EatingPick? pick, CancellationToken cancellationToken)
     {
@@ -34,10 +34,11 @@ internal sealed class RuleLookup(DietLevel? diet, Allergens allergens, int[] avo
             from user in database.Users.AsNoTracking()
             where user.Id == me
             from rule in database.FoodRules.Where(rule => rule.UserId == user.Id).DefaultIfEmpty()
-            select new { user.Diet, Kind = rule == null ? null : (FoodRuleKind?)rule.Kind, IngredientId = rule == null ? null : rule.IngredientId, Allergen = rule == null ? null : rule.Allergen })
+            select new { user.Diet, user.SpiceMax, Kind = rule == null ? null : (FoodRuleKind?)rule.Kind, IngredientId = rule == null ? null : rule.IngredientId, Allergen = rule == null ? null : rule.Allergen })
             .ToListAsync(cancellationToken);
 
         var diet = rows.FirstOrDefault()?.Diet;
+        var spiceMax = rows.FirstOrDefault()?.SpiceMax ?? RecipeSpice.None;
         var allergens = FoodRules.UnionOf(rows.Where(row => row.Kind == FoodRuleKind.AvoidAllergen).Select(row => row.Allergen));
         var ingredients = rows.Where(row => row.Kind == FoodRuleKind.AvoidIngredient).Select(row => row.IngredientId!.Value).ToList();
         var disliked = new List<IReadOnlySet<int>> { rows.Where(row => row.Kind == FoodRuleKind.DislikeIngredient).Select(row => row.IngredientId!.Value).ToHashSet() };
@@ -46,6 +47,7 @@ internal sealed class RuleLookup(DietLevel? diet, Allergens allergens, int[] avo
         if (eating.Group is { } group)
         {
             diet = FoodRuleMerge.Strictest(diet, group.Diet);
+            spiceMax = FoodRuleMerge.Lowest(spiceMax, group.SpiceMax);
             allergens |= group.Allergens;
             ingredients = [.. ingredients.Union(group.AvoidIngredients)];
             disliked.AddRange(group.People.Select(person => person.DislikeIngredients.ToHashSet()));
@@ -55,8 +57,11 @@ internal sealed class RuleLookup(DietLevel? diet, Allergens allergens, int[] avo
         // they share their rules. "Only me", or no pick without an accepted default group, is the caller alone.
         int[] audience = eating.Group is { } others ? [me, .. others.AcceptedIds] : [me];
         return new RuleLookup(diet, allergens, [.. ingredients], await SwappableAsync(database, diet, allergens, [.. ingredients], cancellationToken),
-            [.. disliked.Where(person => person.Count > 0)], audience);
+            [.. disliked.Where(person => person.Count > 0)], audience, spiceMax);
     }
+
+    /// <summary>The lowest spice limit of the people eating, the caller included; <see cref="RecipeSpice.None"/> for none.</summary>
+    public RecipeSpice SpiceMax => spiceMax;
 
     /// <summary>The ids of the people eating, the caller first: who the cooked marks of the list count for.</summary>
     public int[] AudienceIds => audienceIds;
@@ -90,7 +95,7 @@ internal sealed class RuleLookup(DietLevel? diet, Allergens allergens, int[] avo
             .ToArrayAsync(cancellationToken);
     }
 
-    /// <summary>The caller has no diet and no avoid rule: no recipe breaks anything.</summary>
+    /// <summary>The caller has no diet and no avoid rule: no ingredient line breaks anything.</summary>
     public bool IsEmpty => diet is null && allergens == Allergens.None && avoidedIngredients.Length == 0;
 
     /// <summary>

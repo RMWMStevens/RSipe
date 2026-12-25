@@ -13,12 +13,14 @@ namespace RSipe.Lib.Food;
 /// <param name="Diet">Vegetarian or Vegan; <see langword="null"/> for none.</param>
 /// <param name="AvoidAllergens">The allergens to avoid, as flags.</param>
 /// <param name="AvoidIngredients">Catalogue ingredients to avoid, as far as the reader may see them.</param>
+/// <param name="SpiceMax">The spiciest recipe without a warning; <see cref="RecipeSpice.None"/> for no limit.</param>
 public sealed record GroupPersonRules(
     int UserId,
     string Name,
     DietLevel? Diet,
     Allergens AvoidAllergens,
-    IReadOnlyList<IngredientName> AvoidIngredients)
+    IReadOnlyList<IngredientName> AvoidIngredients,
+    RecipeSpice SpiceMax = RecipeSpice.None)
 {
     /// <summary>Catalogue ingredients the person does not like, as far as the reader may see them: a note by name, never a warning.</summary>
     public IReadOnlyList<IngredientName> DislikeIngredients { get; init; } = [];

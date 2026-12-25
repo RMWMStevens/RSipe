@@ -7,6 +7,9 @@ public enum FoodRuleProblem
     MissingList,
     UnknownDiet,
     UnknownAllergen,
+
+    /// <summary>A spice limit that is not one of the picks, such as Hot.</summary>
+    UnknownSpice,
     TooMany,
     RepeatedIngredient,
     InBothLists,

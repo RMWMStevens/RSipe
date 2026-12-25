@@ -122,6 +122,8 @@ public sealed class EatingTests
             Summary(2, 2, 0, breaks: true),
             Summary(3, 3, 0, breaks: true, swaps: true),
             Summary(4, 4, 0, breaks: true, variation: true),
+            // Too spicy: no swap or variation fixes that.
+            Summary(5, 5, 0, breaks: true) with { OnlyTooSpicy = true },
         ];
 
         Assert.Equal([1, 3, 4], RecipeSorter.Fitting(recipes).Select(recipe => recipe.Id));

@@ -1,5 +1,6 @@
 using RSipe.Lib.Food;
 using RSipe.Lib.Ingredients;
+using RSipe.Lib.Recipes;
 
 namespace RSipe.Lib.Tests.Food;
 
@@ -35,6 +36,24 @@ public sealed class FoodRulesRulesTests
     public void Check_AnUndefinedAllergen_IsUnknown()
     {
         Assert.Equal(FoodRuleProblem.UnknownAllergen, FoodRulesRules.Check(Save(allergens: (Allergens)(1 << 20))));
+    }
+
+    [Theory]
+    [InlineData(RecipeSpice.Hot)]
+    [InlineData((RecipeSpice)99)]
+    public void Check_ASpiceLimitThatIsNotBelowHot_IsUnknown(RecipeSpice level)
+    {
+        Assert.Equal(FoodRuleProblem.UnknownSpice, FoodRulesRules.Check(Save() with { SpiceMax = level }));
+    }
+
+    [Theory]
+    [InlineData(null)]
+    [InlineData(RecipeSpice.None)]
+    [InlineData(RecipeSpice.NotSpicy)]
+    [InlineData(RecipeSpice.Medium)]
+    public void Check_NoFieldNoLimitOrALevel_BreaksNoRule(RecipeSpice? level)
+    {
+        Assert.Null(FoodRulesRules.Check(Save() with { SpiceMax = level }));
     }
 
     [Fact]

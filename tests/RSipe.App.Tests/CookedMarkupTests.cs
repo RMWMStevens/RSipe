@@ -160,6 +160,6 @@ public sealed class CookedMarkupTests
         Assert.Contains("@Cooked[\"RememberLabel\"]", page, StringComparison.Ordinal);
         Assert.Contains("@Cooked[\"RememberHelp\"]", page, StringComparison.Ordinal);
         Assert.Contains("_remember = rules.RememberWhatIAte;", page, StringComparison.Ordinal);
-        Assert.Contains("_share, _remember));", page, StringComparison.Ordinal);
+        Assert.Contains("_share, _remember, _spiceMax));", page, StringComparison.Ordinal);
     }
 }

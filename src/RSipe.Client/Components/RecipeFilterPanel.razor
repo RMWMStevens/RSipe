@@ -47,8 +47,8 @@
 
     <PickOne T="RecipeStyle" Label="@Text["StyleField"]" HintKey="@null" Options="StyleOptions" Value="State.Style" ValueChanged="PickStyleAsync" />
 
-    @* Only for a member who has an avoid rule or a diet, their own or of someone eating: the filter has nothing to do without one. *@
-    @if (FoodStore.Checked.Merged.HasAvoidRules || State.Fits)
+    @* Only for a member who has an avoid rule, a diet or a spice limit, their own or of someone eating: the filter has nothing to do without one. *@
+    @if (FoodStore.Checked.Merged.HasAvoidRules || FoodStore.Checked.Merged.SpiceMax != RecipeSpice.None || State.Fits)
     {
         var group = FoodStore.Checked.Group;
         // A pick of people has no group name (GroupId 0).

@@ -29,6 +29,9 @@ public sealed record GroupFoodRulePart(
     /// <summary>The extra rules of the group itself.</summary>
     public FoodRules Extra { get; init; } = FoodRules.None;
 
+    /// <summary>The lowest spice limit of the group's extra rules and its other people; <see cref="RecipeSpice.None"/> for none.</summary>
+    public RecipeSpice SpiceMax { get; init; }
+
     /// <summary>The rules of each person who accepted the group and shares them, by name.</summary>
     public IReadOnlyList<GroupPersonRules> People { get; init; } = [];
 
