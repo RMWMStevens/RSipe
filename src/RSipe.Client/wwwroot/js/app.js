@@ -306,13 +306,20 @@
         if (quit === 'guard' && !quitHeld()) {
             // Turned off since the guard was made: one step further, unseen, so the next Back leaves the app.
             move(-1, { hidden: true });
-        } else if (quit === 'base' && !quitHeld()) {
-            // Turned off since: the entry is a plain start screen again, before Blazor reads it, so nothing asks.
-            const { rsipeQuit, ...entry } = window.history.state;
-            replaceState.call(window.history, { ...entry, userState: null }, '');
-        } else if (quit === 'base' && oldFirefox()) {
+        } else if (quit === 'base' && oldFirefox() && quitHeld()) {
             // That Firefox hears every Back, also without a new tap: the app stays. After Blazor read this entry.
             setTimeout(() => layGuard(window.history.state));
+        }
+    }
+
+    // A base made before the question was turned off becomes a plain start screen on any move to it, before Blazor
+    // reads it, so nothing asks. Its scroll mode goes back to 'auto' once the browser has handled this move: pushes
+    // from it copy the mode.
+    function clearBase() {
+        if (window.history.state?.rsipeQuit === 'base' && !quitHeld()) {
+            const { rsipeQuit, ...entry } = window.history.state;
+            replaceState.call(window.history, { ...entry, userState: null }, '');
+            setTimeout(() => { window.history.scrollRestoration = 'auto'; });
         }
     }
 
@@ -326,6 +333,7 @@
             }
             done.end();
         }
+        clearBase();
         if (!done?.goesOn) {
             landed();
         }

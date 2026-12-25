@@ -1,6 +1,6 @@
 # Back and quitting
 
-Every way Back ends on the start screen, which is in the history once, at the bottom. In the installed app a first Back there asks before the second one leaves. The back button on a page is on the [Navigation](navigation.md#the-back-button) page, and what a save takes out of the history is in [History](history-after-a-save.md).
+Every way Back ends on the start screen, which is in the history once, at the bottom. In the installed app on Android a first Back there asks before the second one leaves. The back button on a page is on the [Navigation](navigation.md#the-back-button) page, and what a save takes out of the history is in [History](history-after-a-save.md).
 
 ## The history
 

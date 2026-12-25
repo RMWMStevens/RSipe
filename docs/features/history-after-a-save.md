@@ -4,7 +4,7 @@ A move inside the app adds no needless history entry, and Back after a save, an 
 
 ## History entries
 
-A plain link or `NavigateTo` pushes a history entry. So a way back does not push: every back button (the History page's calls [`BackOrToAnyQuery`](#a-restored-version) instead), "RSipe" in the top bar, the Recipes tab of the [bottom bar](main-navigation.md#the-bottom-bar), the "Go to the recipes" buttons, the "History" button of a [version that is gone](recipe-history.md#reading-and-restoring) and the moves after sign-in, sign-out, deleting the account, "Keep my account", deleting a recipe, the Close of a contributed variation, leaving or deleting a group, and an ended session on the Find page or on an opening photo import call `NavigationManager.BackOrTo` (`Services/NavigationHistory.cs`):
+A plain link or `NavigateTo` pushes a history entry. So a way back does not push: every back button (the History page's, page 1 of the editor's and a recipe's to the week plan call [`BackOrToAnyQuery`](#a-restored-version) instead), "RSipe" in the top bar, the Recipes tab of the [bottom bar](main-navigation.md#the-bottom-bar), the "Go to the recipes" buttons, the "History" button of a [version that is gone](recipe-history.md#reading-and-restoring) and the moves after sign-in, sign-out, deleting the account, "Keep my account", deleting a recipe, the Close of a contributed variation, leaving or deleting a group, and an ended session on the Find page or on an opening photo import call `NavigationManager.BackOrTo` (`Services/NavigationHistory.cs`):
 
 ```mermaid
 flowchart TD

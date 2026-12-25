@@ -298,6 +298,19 @@ test('turned off, the start screen no longer asks on a later visit', async () =>
     assert.equal(app.closed, true);
 });
 
+test('turned off, a move the caller goes on from reaches a start screen that does not ask', async () => {
+    const app = open();
+    app.tap();
+    await app.place('settings');
+    app.values.set('rsipe.quit', 'off');
+    await app.back();
+    await app.place('recipes/new');
+    const moved = app.page.rsipe.history.goAndWait(-1);
+    await app.settle();
+    assert.equal(await moved, true);
+    assert.equal(app.heard.at(-1).userState, null);
+});
+
 test('the installed app on a PC has no guard', () => {
     const app = open({ userAgent: 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/159.0 Safari/537.36' });
     app.tap();
