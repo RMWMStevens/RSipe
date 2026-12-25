@@ -19,7 +19,7 @@ public sealed class DayEntryClientTests
     private static readonly DayEntry Entry = new(9, null, new DateOnly(2026, 12, 8), "Takeaway", null, false);
 
     private static DayEntryApi Api(HttpResponseMessage answer) =>
-        new(new HttpClient(new FixedHandler(answer)) { BaseAddress = new Uri("http://localhost") }, NullLogger<DayEntryApi>.Instance, RecipeKit.Status());
+        new(FakeFetch.Client(new FixedHandler(answer)), NullLogger<DayEntryApi>.Instance, RecipeKit.Status());
 
     [Fact]
     public async Task AnUndoThatSaved_RaisesUndone()
