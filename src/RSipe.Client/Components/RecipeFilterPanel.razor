@@ -69,7 +69,7 @@
                                 PickedElsewhere="State.With" OnChanged="OnChanged" />
     }
 
-    @* The filters that are on less often, under one folded row. It opens by itself while one of them is on. *@
+    @* The filters that are on less often, under one folded row. It is open when the sheet opens with one of them on. *@
     <div class="field">
         <button type="button" class="season-toggle" aria-expanded="@(_moreOpen ? "true" : "false")" aria-controls="more-filters" @onclick="() => _moreOpen = !_moreOpen">
             <span>

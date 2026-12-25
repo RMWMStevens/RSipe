@@ -418,8 +418,8 @@ textarea.input[readonly] {
     display: none;
 }
 
-/* The season or spice level the ingredients suggest (Components/SeasonHint.razor, SpiceHint.razor): the text, with its
-   button beside it where it fits. */
+/* The hints under the season and spice fields (Components/SeasonHint.razor, SpiceHint.razor): the text, with
+   SeasonHint's button beside it where it fits. */
 .season-hint {
     display: flex;
     flex-wrap: wrap;

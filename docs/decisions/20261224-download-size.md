@@ -75,11 +75,11 @@ Source: the features "Small size cuts", "Fetch client and SIMD", "Cooking statis
 
 ## 6. How far does the budget go up for more tags and filters?
 
-**Decision:** to 3040 KiB (2026-12-25), under the rule of record 4. A local publish of the branch with `main` merged gave 3030.6 KiB, and CI counts 4 to 9 KiB more.
+**Decision:** to 3040 KiB (2026-12-25), under the rule of record 4. CI measured 3037.6 KiB on the branch with `main` merged (a local publish: 3030.6).
 
 **Alternatives**
-- **3040 KiB (chosen, Claude's number):** holds the CI number at either end.
-- 3035 KiB: fails when CI counts more than 4 KiB above the PC.
+- **3040 KiB (chosen, Claude's number):** fits, with 2.4 KiB left.
+- 3035 KiB: 2.6 KiB too low.
 - Cut the filters to fit 3025 KiB: not tried, cuts are their own work.
 
 **Why:** the filters are needed and the cuts are queued. **Undo:** one number, its test and the docs.

@@ -81,7 +81,7 @@ public sealed class TagMarkupTests
     }
 
     [Fact]
-    public void TheFold_OpensWhileOneOfItsFiltersIsOn()
+    public void TheFold_IsOpenWhenTheSheetOpensWithOneOfItsFiltersOn()
     {
         var panel = Text("Components", "RecipeFilterPanel.razor");
 

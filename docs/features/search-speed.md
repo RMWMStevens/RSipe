@@ -72,7 +72,7 @@ Measured with `20261225-time-tags-and-filters.mjs` (the `projects/rsipe/20261223
 | Call | `main` | Branch |
 |---|---|---|
 | a known word | 28 to 37 | 33 to 34 |
-| a corrected typo | 22 to 30 (finds nothing) | 55 to 77 |
+| a corrected typo | 22 to 30 (finds nothing) | 53 to 87 |
 | two words that are nowhere | 26 to 30 | 53 to 77 |
 | three words that are nowhere | 26 to 30 | 74 to 77 |
 

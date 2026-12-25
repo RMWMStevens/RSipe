@@ -70,7 +70,7 @@ sequenceDiagram
     participant Script as rsipe.api in app.js
     Api->>Client: PostAsync(path, body)
     Client->>Script: send(call number, method, path, JSON)
-    Script-->>Client: status, Content-Type, Retry-After, body
+    Script-->>Client: status, Content-Type, Retry-After, X-RSipe-Corrected, body
     Client-->>Api: ApiAnswer
     Note over Client,Script: At 30 s or a cancel: stop(call number)
 ```
@@ -78,7 +78,7 @@ sequenceDiagram
 - **The request:** the method, the address with its query and, only with a body, `Content-Type: application/json; charset=utf-8`. The browser adds the session cookie.
 - **Time limit:** `ApiClient.Timeout`, 30 s, the whole call including the body: Apache cuts a request at 30 s. The health check, the recipe lists and the Me call cancel after 10 s. C# decides when a call stops; the script only stops it (`AbortController`).
 - **No answer** (a network error) is a `NoAnswerException`; a time limit or a cancel is an `OperationCanceledException`. `ApiCall` turns both into `Failed` and starts a health check.
-- **The reply** is one string: the status, the `Content-Type`, the `Retry-After` and the body, each on its own line. A wait is read from `Retry-After` only when it is a number of seconds.
+- **The reply** is one string: the status, the `Content-Type`, the `Retry-After`, the [`X-RSipe-Corrected`](search-api.md#api) header and the body, each on its own line. A wait is read from `Retry-After` only when it is a number of seconds.
 - **In the tests,** `FakeFetch` puts a fake `HttpMessageHandler` behind `ApiClient`.
 
 ## Server-only pages
