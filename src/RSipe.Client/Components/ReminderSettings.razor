@@ -44,7 +44,7 @@
         {
             @* The denied notice holds an (i) with the way to allow the notices; the alert is the short text only, so
                opening the detail is not read out as an alert (docs/features/info-button.md). *@
-            <WarningNotice Id="reminder-problem" Message="@_problem" More="@_problemMore" InfoLabel="@Words["ReminderDeniedInfoLabel"]" Alert="@(_pressed ? true : null)" />
+            <WarningNotice MessageId="reminder-problem" Message="@_problem" More="@_problemMore" InfoLabel="@Words["ReminderDeniedInfoLabel"]" Alert="@(_pressed ? true : null)" />
         }
     </div>
 }

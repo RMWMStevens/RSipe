@@ -80,7 +80,7 @@ else
             </section>
             @* The add form's error, always in the page so a screen reader announces it when it appears; the (i) and
                its detail sit outside the status region (WarningNotice). *@
-            <WarningNotice Id="swap-add-error" Message="@AddMessage" More="@_messageMore" InfoLabel="@Food["SwapsErrorInfoLabel"]" Alert="false" />
+            <WarningNotice MessageId="swap-add-error" Message="@AddMessage" More="@_messageMore" InfoLabel="@Food["SwapsErrorInfoLabel"]" Alert="false" />
         </div>
 
         <div class="admin-main">
@@ -128,7 +128,7 @@ else
                                 @* A refusal or a failed call on this swap shows here, next to its buttons; in the edit sheet while that is open. *@
                                 @if (_message is not null && _messageAt == swap.Id && _editing != swap.Id)
                                 {
-                                    <WarningNotice Id="@($"swap-error-{swap.Id}")" Message="@_message" More="@_messageMore" InfoLabel="@Food["SwapsErrorInfoLabel"]" Alert="true" />
+                                    <WarningNotice MessageId="@($"swap-error-{swap.Id}")" Message="@_message" More="@_messageMore" InfoLabel="@Food["SwapsErrorInfoLabel"]" Alert="true" />
                                 }
                             </li>
                         }
@@ -147,7 +147,7 @@ else
                             Wrong="@WrongAt(edited.Id)" ErrorId="@($"swap-error-{edited.Id}")" />
                 @if (_message is not null && _messageAt == edited.Id)
                 {
-                    <WarningNotice Id="@($"swap-error-{edited.Id}")" Message="@_message" More="@_messageMore" InfoLabel="@Food["SwapsErrorInfoLabel"]" Alert="true" />
+                    <WarningNotice MessageId="@($"swap-error-{edited.Id}")" Message="@_message" More="@_messageMore" InfoLabel="@Food["SwapsErrorInfoLabel"]" Alert="true" />
                 }
             </div>
             <div class="sheet-foot">

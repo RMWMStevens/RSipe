@@ -15,11 +15,12 @@ public sealed class InfoTextMarkupTests
 
     private static string Markup(params string[] path) => File.ReadAllText(Path.Combine([Client, .. path]));
 
-    // One usage per line: the component tag with its Id, InfoLabel and More attributes on that line.
-    private static List<(string File, string Line)> Usages() => Directory.EnumerateFiles(Client, "*.razor", SearchOption.AllDirectories)
+    // One usage per line: the component tag with its id, InfoLabel and More attributes on that line. WarningNotice
+    // names its id parameter MessageId (it pairs with Message); InfoText's Id is the detail panel's id.
+    private static List<(string File, string Line, string IdName)> Usages() => Directory.EnumerateFiles(Client, "*.razor", SearchOption.AllDirectories)
         .SelectMany(file => File.ReadAllLines(file)
             .Where(line => line.Contains("<InfoText", StringComparison.Ordinal) || line.Contains("<WarningNotice", StringComparison.Ordinal))
-            .Select(line => (File: Path.GetFileName(file), Line: line)))
+            .Select(line => (File: Path.GetFileName(file), Line: line, IdName: line.Contains("<WarningNotice", StringComparison.Ordinal) ? "MessageId" : "Id")))
         .ToList();
 
     // An attribute's value: a quote inside it (such as @Food["Key"]) is part of the value unless a space, / or > follows it.
@@ -49,16 +50,16 @@ public sealed class InfoTextMarkupTests
         var usages = Usages();
 
         Assert.NotEmpty(usages);
-        foreach (var (file, line) in usages)
+        foreach (var (file, line, idName) in usages)
         {
-            Assert.True(Attribute(line, "Id").Length > 0, $"{file}: {line.Trim()}");
+            Assert.True(Attribute(line, idName).Length > 0, $"{file}: {line.Trim()}");
             Assert.True(Attribute(line, "InfoLabel").Length > 0, $"{file}: {line.Trim()}");
             Assert.True(Attribute(line, "More").Length > 0, $"{file}: {line.Trim()}");
         }
 
         foreach (var group in usages.GroupBy(usage => usage.File))
         {
-            var ids = group.Select(usage => Attribute(usage.Line, "Id")).ToList();
+            var ids = group.Select(usage => Attribute(usage.Line, usage.IdName)).ToList();
             Assert.Equal(ids.Count, ids.Distinct(StringComparer.Ordinal).Count());
 
             // No two (i)s on a page share a name unless they open the same detail: SwapsPage's error notices never

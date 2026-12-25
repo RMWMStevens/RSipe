@@ -7,7 +7,7 @@
 
 <div class="@(Message.Length > 0 ? "notice notice-warning" : null)">
     <div class="info-row">
-        <p id="@Id" role="@Role">@Message</p>
+        <p id="@MessageId" role="@Role">@Message</p>
         @if (More is not null && Message.Length > 0)
         {
             <InfoButton Open="_open" Controls="@InfoId" Label="@InfoLabel" OnClick="() => _open = !_open" />
@@ -22,9 +22,11 @@
 </div>
 
 @code {
-    /// <summary>The id of the short text, which the fields point to with aria-describedby.</summary>
+    /// <summary>The id of the short text, which the fields point to with aria-describedby. Not named Id: InfoText's
+    /// Id is the detail panel's id, and a caller copying a usage from one component to the other would pass the
+    /// wrong kind of id.</summary>
     [Parameter, EditorRequired]
-    public string Id { get; set; } = "";
+    public string MessageId { get; set; } = "";
 
     /// <summary>The short text; empty when there is no message, so the live region stays in the page.</summary>
     [Parameter, EditorRequired]
@@ -46,5 +48,5 @@
 
     private string? Role => Alert is null ? null : Alert.Value ? "alert" : "status";
 
-    private string InfoId => Id + "-info";
+    private string InfoId => MessageId + "-info";
 }

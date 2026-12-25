@@ -31,7 +31,7 @@
         @if (_problem is not null)
         {
             @* The denied notice holds an (i) with the way to allow the notices; the alert is the short text only. *@
-            <WarningNotice Id="@(Id + "-problem")" Message="@_problem" More="@_problemMore" InfoLabel="@Text[JoinRequests ? "JoinNoticeDeniedInfoLabel" : "InviteNoticeDeniedInfoLabel"]" Alert="@(_pressed ? true : null)" />
+            <WarningNotice MessageId="@(Id + "-problem")" Message="@_problem" More="@_problemMore" InfoLabel="@Text[JoinRequests ? "JoinNoticeDeniedInfoLabel" : "InviteNoticeDeniedInfoLabel"]" Alert="@(_pressed ? true : null)" />
         }
     </div>
 }

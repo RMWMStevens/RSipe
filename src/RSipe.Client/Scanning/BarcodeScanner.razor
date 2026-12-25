@@ -26,7 +26,7 @@
     @if (_message is not null)
     {
         @* The denied camera holds an (i) with the way to allow it; the alert is the short text only. *@
-        <WarningNotice Id="@("scan-error-" + _suffix)" Message="@Text[_message]" More="@_messageMore" InfoLabel="@Text["ScanDeniedInfoLabel"]" Alert="true" />
+        <WarningNotice MessageId="@("scan-error-" + _suffix)" Message="@Text[_message]" More="@_messageMore" InfoLabel="@Text["ScanDeniedInfoLabel"]" Alert="true" />
     }
 
     @* One button for both states, so the focus stays on it when the camera starts or stops. Not `disabled` while the camera
