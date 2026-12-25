@@ -87,19 +87,25 @@ public sealed class FoodRuleReport
             : None;
 
     /// <summary>
-    /// Returns the report for the member's own rules and the part of the others eating, and the lines of one
+    /// Returns the report for the member's own rules, the part of the others eating and any guests, and the lines of one
     /// variation. A line only the others avoid says whose rule it is (<see cref="LineCheck.Others"/>), and the report names the people who are not checked.
     /// <paramref name="level"/> is the recipe's spice level and <paramref name="code"/> the variation shown, for <see cref="Spice"/>.
     /// </summary>
     public static FoodRuleReport Of(CheckedFoodRules rules, IReadOnlyList<AppliedLine> lines, RecipeSpice level = RecipeSpice.None, VariationCode? code = null)
     {
         var spice = SpiceWarning.Of(rules, level, code, lines.Select(line => line.Line.Ingredient));
-        if (rules.Group is not { } group)
+        var group = rules.Group;
+        if (group is null && rules.Guests is null)
             return Of(rules.Mine, lines, spice);
 
         var merged = rules.Merged;
-        return merged.HasRules || spice is not null || group.Invited.Count > 0 || group.NotSharing.Count > 0 || group.People.Any(person => person.DislikeIngredients.Count > 0)
-            ? new FoodRuleReport(lines, [.. lines.Select(line => FoodRuleCheck.Of(rules.Mine, merged, group, line.Line.Ingredient))], group.Invited, group.NotSharing) { Spice = spice }
+        return merged.HasRules || spice is not null || group is { } && (group.Invited.Count > 0 || group.NotSharing.Count > 0 || group.People.Any(person => person.DislikeIngredients.Count > 0))
+            ? new FoodRuleReport(
+                lines,
+                [.. lines.Select(line => FoodRuleCheck.Of(rules.Mine, merged, group, line.Line.Ingredient, rules.Guests, rules.GuestsOfMeal))],
+                group?.Invited,
+                group?.NotSharing)
+            { Spice = spice }
             : None;
     }
 }

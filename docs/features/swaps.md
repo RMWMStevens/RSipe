@@ -62,7 +62,7 @@ When the admin [removes an ingredient](admin-ingredients.md#what-a-remove-moves)
 
 ## On the device
 
-`SwapStore` loads the list once per app start, on the first page that needs it (the recipe page, cooking mode, the shopping list, the Make it pages, the admin page), and the page draws again when it arrives. It is in memory only. Offline there are no food rules in memory either ([Food rules](food-rules-details.md#privacy)), so nothing is swapped, and the Make it pages need the API anyway. A failed load means no swaps: when the member has avoid rules, the notice under `FoodRulesNotice` says "The swaps could not be loaded, so ingredients you avoid are not swapped" with "Try again", and it loads again by itself when the API answers again. A change of the admin's own (`SwapStore.Set`) replaces what was loaded.
+`SwapStore` loads the list once per app start, on the first page that needs it (the recipe page, cooking mode, the shopping list, the Make it pages, the admin page), and the page draws again when it arrives. It is in memory only. Offline there are no food rules in memory either ([Food rules](food-rules-details.md#privacy)), so nothing is swapped, and the Make it pages need the API anyway. A failed load means no swaps: when the member has avoid rules or [guests](guest-rules.md) are checked, the notice under `FoodRulesNotice` says "The swaps could not be loaded, so avoided ingredients are not swapped" with "Try again", and it loads again by itself when the API answers again. A change of the admin's own (`SwapStore.Set`) replaces what was loaded.
 
 ## Privacy
 

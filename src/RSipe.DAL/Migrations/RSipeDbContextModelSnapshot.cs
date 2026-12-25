@@ -770,6 +770,12 @@ namespace RSipe.DAL.Migrations
                     b.Property<int?>("GroupId")
                         .HasColumnType("INTEGER");
 
+                    b.Property<int?>("GuestAllergens")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<int?>("GuestDiet")
+                        .HasColumnType("INTEGER");
+
                     b.Property<int?>("OwnerId")
                         .HasColumnType("INTEGER");
 
@@ -818,6 +824,28 @@ namespace RSipe.DAL.Migrations
                         .IsUnique();
 
                     b.ToTable("PlannedMealFrozen");
+                });
+
+            modelBuilder.Entity("RSipe.DAL.Entities.PlannedMealGuestIngredient", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("INTEGER");
+
+                    b.Property<int>("IngredientId")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<int>("MealId")
+                        .HasColumnType("INTEGER");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("IngredientId");
+
+                    b.HasIndex("MealId", "IngredientId")
+                        .IsUnique();
+
+                    b.ToTable("PlannedMealGuestIngredients");
                 });
 
             modelBuilder.Entity("RSipe.DAL.Entities.ProductTime", b =>
@@ -2008,6 +2036,21 @@ namespace RSipe.DAL.Migrations
                         .IsRequired();
                 });
 
+            modelBuilder.Entity("RSipe.DAL.Entities.PlannedMealGuestIngredient", b =>
+                {
+                    b.HasOne("RSipe.DAL.Entities.Ingredient", null)
+                        .WithMany()
+                        .HasForeignKey("IngredientId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("RSipe.DAL.Entities.PlannedMeal", null)
+                        .WithMany("GuestIngredients")
+                        .HasForeignKey("MealId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+                });
+
             modelBuilder.Entity("RSipe.DAL.Entities.PushSubscription", b =>
                 {
                     b.HasOne("RSipe.DAL.Entities.Session", null)
@@ -2248,6 +2291,8 @@ namespace RSipe.DAL.Migrations
             modelBuilder.Entity("RSipe.DAL.Entities.PlannedMeal", b =>
                 {
                     b.Navigation("Frozen");
+
+                    b.Navigation("GuestIngredients");
                 });
 
             modelBuilder.Entity("RSipe.DAL.Entities.Recipe", b =>

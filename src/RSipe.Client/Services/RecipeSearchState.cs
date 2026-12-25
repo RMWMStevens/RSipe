@@ -1,3 +1,4 @@
+using RSipe.Lib.Food;
 using RSipe.Lib.Ingredients;
 using RSipe.Lib.Recipes;
 
@@ -60,6 +61,9 @@ public class RecipeSearchState
 
     /// <summary>The "Without allergens" filter: the picked allergens. None means no filter.</summary>
     public Allergens WithoutAllergens { get; set; }
+
+    /// <summary>The Diet, Without allergens and Leave out filters as guest rules for a recipe opened from a card, or <see langword="null"/> for none.</summary>
+    public GuestRules? Guests => new GuestRules(Diet, WithoutAllergens, Without.ToArray()) is { IsEmpty: false } rules ? rules : null;
 
     /// <summary>True while the search field is open. It stays open after a visit to a recipe (Back), with its text.</summary>
     public bool SearchOpen { get; set; }

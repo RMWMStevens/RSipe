@@ -1,5 +1,7 @@
 using RSipe.App.Tests.Support;
 using RSipe.Client.Services;
+using RSipe.Lib.Food;
+using RSipe.Lib.Ingredients;
 using RSipe.Lib.Recipes;
 using RSipe.Lib.Shopping;
 
@@ -153,5 +155,94 @@ public sealed class ShoppingStoreTests
         _storage.Set("rsipe.shopping", "v1\u001Egarbage\u001Enot a pick");
 
         Assert.Equal(0, new ShoppingStore(_storage).Count);
+    }
+
+    private const string GuestsKey = "rsipe.shopping-guests";
+
+    private static readonly GuestRules Guests = new(DietLevel.Vegan, Allergens.Milk, [new IngredientName(6, "champignons", null, "mushrooms", null)]);
+
+    [Fact]
+    public void SetGuests_OfAMeal_KeepsTheMealAndNeverItsRules()
+    {
+        var store = new ShoppingStore(_storage);
+        store.Set(3, 4);
+
+        store.SetGuests(3, Guests, 7);
+
+        var kept = new ShoppingStore(_storage).GuestsOf(3)!;
+        Assert.Null(kept.Rules);
+        Assert.Equal([7], kept.Meals);
+        Assert.DoesNotContain("champignons", _storage.Get(GuestsKey)!, StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public void SetGuests_FromTheFilters_KeepsTheRules_ThroughSetGuestMeals()
+    {
+        var store = new ShoppingStore(_storage);
+        store.Set(3, 4);
+        store.SetGuests(3, Guests, null);
+
+        store.SetGuestMeals(3, [7, 8]);
+
+        var kept = new ShoppingStore(_storage).GuestsOf(3)!;
+        Assert.Equal((DietLevel.Vegan, Allergens.Milk, 6), (kept.Rules!.Diet, kept.Rules.Allergens, Assert.Single(kept.Rules.Without).Id));
+        Assert.Equal([7, 8], kept.Meals);
+    }
+
+    [Fact]
+    public void RenameMeal_PointsEveryRecipeOfThatMealAtItsNewId()
+    {
+        var store = new ShoppingStore(_storage);
+        store.Set(3, 4);
+        store.Set(5, 2);
+        store.SetGuestMeals(3, [7, 8]);
+        store.SetGuestMeals(5, [7]);
+
+        store.RenameMeal(7, 9);
+
+        var kept = new ShoppingStore(_storage);
+        Assert.Equal([9, 8], kept.GuestsOf(3)!.Meals);
+        Assert.Equal([9], kept.GuestsOf(5)!.Meals);
+    }
+
+    [Fact]
+    public void Guests_GoWithARemovedRecipe_AndComeBackWithUndo()
+    {
+        var store = new ShoppingStore(_storage);
+        store.Set(3, 4);
+        store.SetGuests(3, Guests, null);
+
+        var removed = store.Remove(3);
+
+        Assert.Null(store.GuestsOf(3));
+        Assert.Null(new ShoppingStore(_storage).GuestsOf(3));
+        store.Restore(removed!);
+        Assert.NotNull(new ShoppingStore(_storage).GuestsOf(3)?.Rules);
+    }
+
+    [Fact]
+    public void Guests_MoveWithARenamedRecipe_AndClearEmptiesTheStoredCopy()
+    {
+        var store = new ShoppingStore(_storage);
+        store.Set(-1, 4);
+        store.SetGuests(-1, Guests, null);
+
+        store.Rename(-1, 12);
+
+        var restarted = new ShoppingStore(_storage);
+        Assert.Null(restarted.GuestsOf(-1));
+        Assert.NotNull(restarted.GuestsOf(12));
+
+        store.Clear();
+        Assert.Null(store.GuestsOf(12));
+        Assert.True(string.IsNullOrEmpty(_storage.Get(GuestsKey)));
+    }
+
+    [Fact]
+    public void GuestsOf_UnreadableStoredText_IsNone()
+    {
+        _storage.Set(GuestsKey, "{not json");
+
+        Assert.Null(new ShoppingStore(_storage).GuestsOf(3));
     }
 }

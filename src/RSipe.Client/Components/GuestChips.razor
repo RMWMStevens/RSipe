@@ -1,0 +1,55 @@
+@using RSipe.Lib.Food
+@using RSipe.Lib.Recipes
+@inject IStringLocalizer<FoodStrings> Food
+@inject IStringLocalizer<Strings> Text
+
+@* The guest rules as chips, one per rule, each with a cross: on the recipe page, in cooking mode and in the meal form.
+   Docs: docs/features/guest-rules.md. *@
+
+@if (Heading)
+{
+    <p class="guest-also">@Label</p>
+}
+<ul class="filter-chips guest-chips" aria-label="@Label">
+    @if (Rules.Diet is { } diet)
+    {
+        <li>@Chip(Food[$"LabelDiet{diet}"], new GuestRules(diet, default, []))</li>
+    }
+    @foreach (var allergen in FoodRulesRules.SingleAllergens.Where(allergen => Rules.Allergens.HasFlag(allergen)))
+    {
+        <li>@Chip(Text["FilterWithout", FoodText.AllergenNames(Food, allergen)], new GuestRules(null, allergen, []))</li>
+    }
+    @foreach (var ingredient in Rules.Without)
+    {
+        <li>@Chip(Text["FilterWithout", RecipeText.IngredientName(ingredient, null, Unit.None)], new GuestRules(null, default, [ingredient]))</li>
+    }
+</ul>
+
+@code {
+    [Parameter, EditorRequired]
+    public GuestRules Rules { get; set; } = default!;
+
+    /// <summary>The name of the list for a screen reader.</summary>
+    [Parameter, EditorRequired]
+    public string Label { get; set; } = "";
+
+    /// <summary>True to show <see cref="Label"/> above the chips too.</summary>
+    [Parameter]
+    public bool Heading { get; set; }
+
+    /// <summary>Where the focus goes when a chip takes itself off the page (<c>data-focus-next</c>).</summary>
+    [Parameter]
+    public string FocusNext { get; set; } = ".guest-chips button, .food-block summary, h1";
+
+    /// <summary>A cross was pressed: the rules to stop, one rule.</summary>
+    [Parameter]
+    public EventCallback<GuestRules> OnStop { get; set; }
+
+    private RenderFragment Chip(string label, GuestRules rule) => __builder =>
+    {
+        <button type="button" class="chip filter-chip" aria-label="@Text["RemoveFilter", label]" data-focus-next="@FocusNext" @onclick="() => OnStop.InvokeAsync(rule)">
+            @label
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" /></svg>
+        </button>
+    };
+}

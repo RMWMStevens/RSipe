@@ -37,6 +37,7 @@ builder.Services.AddSingleton<HistoryChoice>();
 builder.Services.AddSingleton<GroupByStoreChoice>();
 builder.Services.AddScoped<OffersState>();
 builder.Services.AddSingleton<FoodRulesStore>();
+builder.Services.AddSingleton<GuestRulesStore>();
 builder.Services.AddSingleton<EatingChoice>();
 builder.Services.AddScoped<EatingCalls>();
 builder.Services.AddSingleton<SwapStore>();

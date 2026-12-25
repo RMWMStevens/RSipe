@@ -22,6 +22,7 @@ public sealed class Outbox(
     RecipeCopies copies,
     ShoppingStore shopping,
     CookingStore cooking,
+    GuestRulesStore guestRules,
     StepTimerService timers,
     PendingPhotoStore photos,
     IPhotoFiles photoFiles,
@@ -569,6 +570,7 @@ public sealed class Outbox(
             photos.Move(id, landed.Id);
             store.MarkSent(id, landed.Id);
             shopping.Rename(id, landed.Id);
+            guestRules.Rename(id, landed.Id);
             // The place goes with the version the cooking page reads, which is the server's.
             cooking.Rename(id, landed.Id, landed.Version);
             _ = timers.RenameAsync(id, landed.Id);

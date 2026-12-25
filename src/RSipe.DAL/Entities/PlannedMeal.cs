@@ -1,3 +1,4 @@
+using RSipe.Lib.Ingredients;
 using RSipe.Lib.Week;
 
 namespace RSipe.DAL.Entities;
@@ -34,4 +35,12 @@ public sealed class PlannedMeal
     public DateTime CreatedAt { get; set; }
 
     public List<PlannedMealFrozen> Frozen { get; set; } = [];
+
+    /// <summary>The diet of the guests of the meal; <see langword="null"/> for none.</summary>
+    public DietLevel? GuestDiet { get; set; }
+
+    /// <summary>The allergens the guests leave out; <see langword="null"/> for none.</summary>
+    public Allergens? GuestAllergens { get; set; }
+
+    public List<PlannedMealGuestIngredient> GuestIngredients { get; set; } = [];
 }

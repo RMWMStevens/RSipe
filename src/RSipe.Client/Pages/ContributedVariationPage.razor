@@ -7,6 +7,7 @@
 @inject SwapApi SwapCalls
 @inject IStringLocalizer<FoodStrings> Food
 @inject AccountStore Account
+@inject GuestRulesStore GuestStore
 @inject StartTimeStore StartTimes
 @inject NavigationManager Navigation
 @inject IStringLocalizer<Strings> Text
@@ -133,7 +134,10 @@ else
     private string? From => FromAddress is "find" or "offers" or "at-home" or "statistics" ? FromAddress : null;
 
     // Back and Close return to the recipe, on the variation that is being changed (an add has none).
-    private string RecipeAddress => $"recipes/{Id}{RecipeText.WithFrom(VariationId is { } id ? RecipeText.VariationQuery(ContributedVariation.NumberOf(id)) : "", From)}";
+    private string RecipeAddress => RecipeAt(VariationId is { } id ? RecipeText.VariationQuery(ContributedVariation.NumberOf(id)) : "");
+
+    // The recipe page as it was left, with the guests it was opened with.
+    private string RecipeAt(string query) => $"recipes/{Id}{GuestRulesStore.With(RecipeText.WithFrom(query, From), GuestStore.MarkerOf(Id))}";
 
     private IReadOnlyList<RuleError> StepErrors => [.. _errors.Where(error => error.Field != "variations[0]")];
 
@@ -286,7 +290,7 @@ else
         {
             case ApiOutcome.Ok:
                 // The recipe with the new variation picked replaces the form and the recipe page before it: Back leaves the recipe.
-                await Navigation.ReplaceRecipeAsync(RecipeAddress, $"recipes/{Id}{RecipeText.WithFrom(RecipeText.VariationQuery(result.Value!.Number), From)}");
+                await Navigation.ReplaceRecipeAsync(RecipeAddress, RecipeAt(RecipeText.VariationQuery(result.Value!.Number)));
                 break;
             case ApiOutcome.Invalid:
                 _errors = result.Errors;

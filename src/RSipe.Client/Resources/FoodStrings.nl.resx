@@ -192,6 +192,12 @@
   <data name="ShownAsBy" xml:space="preserve">
     <value>Getoond als {0} (door {1}) voor je voedselregels</value>
   </data>
+  <data name="ShownAsGuests" xml:space="preserve">
+    <value>Getoond als {0} voor de regels die hier gelden</value>
+  </data>
+  <data name="ShownAsGuestsBy" xml:space="preserve">
+    <value>Getoond als {0} (door {1}) voor de regels die hier gelden</value>
+  </data>
   <data name="BreaksRules" xml:space="preserve">
     <value>Past niet bij je voedselregels</value>
   </data>
@@ -325,7 +331,7 @@
     <value>De vervangers konden niet worden geladen, dus er is geen variant toegevoegd. Probeer het later opnieuw.</value>
   </data>
   <data name="NoticeSwapsNotLoaded" xml:space="preserve">
-    <value>De vervangers konden niet worden geladen, dus ingrediënten die je vermijdt worden niet vervangen.</value>
+    <value>De vervangers konden niet worden geladen, dus vermeden ingrediënten worden niet vervangen.</value>
   </data>
   <data name="SwapsRemoveAsk" xml:space="preserve">
     <value>De vervanger {0} voor {1} verwijderen? De tips gaan mee.</value>
@@ -500,5 +506,38 @@
   </data>
   <data name="NutritionInfoLabel" xml:space="preserve">
     <value>Over deze waarden</value>
+  </data>
+  <data name="GuestsAlso" xml:space="preserve">
+    <value>Ook gecontroleerd, uit je filters:</value>
+  </data>
+  <data name="GuestsAlsoMeal" xml:space="preserve">
+    <value>Ook gecontroleerd, voor de gasten van de maaltijd:</value>
+  </data>
+  <data name="ReasonFilters" xml:space="preserve">
+    <value>je filters</value>
+  </data>
+  <data name="ReasonMealGuests" xml:space="preserve">
+    <value>gasten</value>
+  </data>
+  <data name="GuestsLegend" xml:space="preserve">
+    <value>Gasten</value>
+  </data>
+  <data name="GuestsFormNoteFilters" xml:space="preserve">
+    <value>Uit je filters. De maaltijd waarschuwt en vervangt dan ook voor hen. Iedereen die deze weekplanning ziet, kan het lezen.</value>
+  </data>
+  <data name="GuestsFormNote" xml:space="preserve">
+    <value>De maaltijd waarschuwt en vervangt ook voor hen. Iedereen die deze weekplanning ziet, kan het lezen.</value>
+  </data>
+  <data name="GuestsLine" xml:space="preserve">
+    <value>Gasten: {0}</value>
+  </data>
+  <data name="GuestsNo" xml:space="preserve">
+    <value>geen {0}</value>
+  </data>
+  <data name="GuestsFailed" xml:space="preserve">
+    <value>De regels van de gasten konden niet worden geladen, dus ze worden niet gecontroleerd.</value>
+  </data>
+  <data name="GuestsFailedShopping" xml:space="preserve">
+    <value>De regels van sommige gasten konden niet worden geladen, dus de lijst vervangt niets voor hen.</value>
   </data>
 </root>

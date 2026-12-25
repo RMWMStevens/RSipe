@@ -21,6 +21,7 @@ public sealed class OutboxTests
     {
         var id = _kit.Keep("Soup");
         _kit.Shopping.Set(id, 4);
+        _kit.GuestRules.Opened(id, GuestRulesStore.FiltersMarker);
         (int Old, int New)? created = null;
         _kit.Outbox.Created += (old, sent) => created = (old, sent);
 
@@ -35,6 +36,7 @@ public sealed class OutboxTests
         Assert.Equal(OutboxKit.FakeServer.NewId, _kit.Store.SentAs(id));
         Assert.Equal((id, OutboxKit.FakeServer.NewId), created);
         Assert.Equal(OutboxKit.FakeServer.NewId, Assert.Single(_kit.Shopping.Picks).RecipeId);
+        Assert.Equal(GuestRulesStore.FiltersMarker, _kit.GuestRules.MarkerOf(OutboxKit.FakeServer.NewId));
     }
 
     [Fact]

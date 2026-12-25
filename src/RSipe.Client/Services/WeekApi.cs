@@ -31,6 +31,10 @@ public sealed class WeekApi(ApiClient http, ILogger<WeekApi> logger, ApiStatus s
     public Task<ApiResult<WeekMeal>> UpdateAsync(int id, WeekMealRequest request) =>
         SendAsync(() => http.PutAsync(WeekPaths.Meal(id), request, RSipeJsonContext.Default.WeekMealRequest), RSipeJsonContext.Default.WeekMeal);
 
+    /// <summary>One meal, also with its guest rules; NotFound when it is gone or the member may not read its plan.</summary>
+    public Task<ApiResult<WeekMeal>> MealAsync(int id) =>
+        SendAsync(() => http.GetAsync(WeekPaths.Meal(id)), RSipeJsonContext.Default.WeekMeal);
+
     public Task<ApiResult<bool>> DeleteAsync(int id) => SendAsync<bool>(() => http.DeleteAsync(WeekPaths.Meal(id)), null);
 
     /// <summary>Raised with the removed meal once <see cref="RestoreAsync"/> has put it back, so an open week page reads again.</summary>
@@ -38,13 +42,18 @@ public sealed class WeekApi(ApiClient http, ILogger<WeekApi> logger, ApiStatus s
 
     /// <summary>
     /// Undo of a removed meal: plans it again. Ok also when the plan has the recipe on that day already. Every other outcome
-    /// is the one of <see cref="CreateAsync"/>.
+    /// is the one of <see cref="CreateAsync"/>. <paramref name="onNewId"/> gets the meal's id from before and the one it has now.
     /// </summary>
-    public async Task<ApiOutcome> RestoreAsync(WeekMeal meal)
+    public async Task<ApiOutcome> RestoreAsync(WeekMeal meal, Action<int, int>? onNewId = null)
     {
-        var result = await CreateAsync(new WeekMealRequest(meal.GroupId, meal.RecipeId, meal.Day, meal.Days, meal.People, meal.Servings, meal.FrozenIngredientIds));
+        var result = await CreateAsync(new WeekMealRequest(meal.GroupId, meal.RecipeId, meal.Day, meal.Days, meal.People, meal.Servings, meal.FrozenIngredientIds, meal.Guests));
         if (result.Outcome == ApiOutcome.Ok || result is { Outcome: ApiOutcome.Conflict, Value: not null })
         {
+            if (result.Value is { } planned)
+            {
+                onNewId?.Invoke(meal.Id, planned.Id);
+            }
+
             Restored?.Invoke(meal);
             return ApiOutcome.Ok;
         }

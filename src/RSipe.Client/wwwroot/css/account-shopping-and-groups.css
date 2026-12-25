@@ -896,6 +896,16 @@ a.week-recipe::after {
     font-weight: 600;
 }
 
+.guest-line {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+}
+
+.guest-line svg {
+    flex: none;
+}
+
 /* The button that marks a meal as cooked stays clickable above the recipe link's row-wide overlay, like the
    pencil (.day-row > .round-button). */
 .day-text > .cooked-button {

@@ -55,6 +55,7 @@ public sealed partial class IngredientAdminOrchestrator(RSipeDbContext database,
         || await database.FoodRules.AnyAsync(rule => rule.IngredientId == id, cancellationToken)
         || await database.GroupFoodRules.AnyAsync(rule => rule.IngredientId == id, cancellationToken)
         || await database.PlannedMealFrozen.AnyAsync(tick => tick.IngredientId == id, cancellationToken)
+        || await database.PlannedMealGuestIngredients.AnyAsync(guest => guest.IngredientId == id, cancellationToken)
         || await database.IngredientSwaps.AnyAsync(swap => swap.FromIngredientId == id || swap.ToIngredientId == id, cancellationToken)
         || await database.AtHomeItems.AnyAsync(row => row.IngredientId == id, cancellationToken)
         || await database.RemovedIngredients.AnyAsync(removed => removed.ReplacedById == id, cancellationToken);

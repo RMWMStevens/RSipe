@@ -1,3 +1,5 @@
+using RSipe.Lib.Food;
+using RSipe.Lib.Ingredients;
 using RSipe.Lib.Shopping;
 using RSipe.Lib.Week;
 using static RSipe.Lib.Tests.Week.WeekKit;
@@ -86,6 +88,29 @@ public sealed class WeekShoppingTests
         Add(list, [Meal(1, 1, Monday, servings: 800), Meal(2, 1, Monday.AddDays(1), servings: 800)], recipes);
 
         Assert.Equal(1000, Assert.Single(list.Picks).Servings);
+    }
+
+    [Fact]
+    public void AddTo_PassesTheMealsWithGuests_OfTheRecipesOnTheList()
+    {
+        // Room for two recipes.
+        var list = new ShoppingList(Enumerable.Range(100, ShoppingList.Max - 2).Select(id => new ShoppingPick(id, 2)), []);
+        var guests = new GuestRules(DietLevel.Vegan, Allergens.None, []);
+        WeekMeal[] meals =
+        [
+            Meal(1, 1, Monday) with { Guests = guests },
+            Meal(2, 1, Monday.AddDays(1)),
+            Meal(3, 2, Monday.AddDays(2)),
+            Meal(4, 3, Monday.AddDays(3)) with { Guests = guests },
+        ];
+        var passed = new List<(int Recipe, int[] Meals)>();
+
+        WeekShopping.AddTo(list.Set, meals, RecipeSet(Recipe(1, "Chili"), Recipe(2, "Soup"), Recipe(3, "Pie")),
+            Monday, Sunday, ShoppingDays.None, Monday, (recipe, ids) => passed.Add((recipe, ids)));
+
+        Assert.Equal([1, 2], passed.Select(call => call.Recipe));
+        Assert.Equal([1], passed[0].Meals);
+        Assert.Empty(passed[1].Meals);
     }
 
     // Shopping on Mondays and Fridays: each cooking day takes the last of them on or before it.

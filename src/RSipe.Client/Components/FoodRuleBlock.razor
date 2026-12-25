@@ -11,18 +11,22 @@
 @* Always in the page, so a screen reader announces the text when it appears. *@
 <span class="visually-hidden" role="status">@Said</span>
 
-@if (!Report.IsEmpty || Report.Spice is not null || Report.HasGaps || Swapped.Count > 0 || SwapsAvailable)
+@if (!Report.IsEmpty || Report.Spice is not null || Report.HasGaps || Swapped.Count > 0 || SwapsAvailable || Guests is not null)
 {
     // One entry per ingredient: a recipe may use it on two lines.
     var avoided = Report.With(FoodRuleStatus.Avoid).DistinctBy(pair => pair.Line.Line.Ingredient.Id).ToList();
     var check = Report.With(FoodRuleStatus.Check).DistinctBy(pair => pair.Line.Line.Ingredient.Id).ToList();
     var disliked = Report.With(FoodRuleStatus.Dislike).Where(pair => !pair.Check.OnlyOthersDislike).DistinctBy(pair => pair.Line.Line.Ingredient.Id).ToList();
     var othersDisliked = Report.With(FoodRuleStatus.Dislike).Where(pair => pair.Check.DislikedBy is not null).DistinctBy(pair => pair.Line.Line.Ingredient.Id).ToList();
-    <details class="food-block no-print" open="@(Report.HasAvoid || Report.Spice is not null || Report.HasGaps || Swapped.Count > 0 || SwapsAvailable)">
+    <details class="food-block no-print" open="@(Report.HasAvoid || Report.Spice is not null || Report.HasGaps || Swapped.Count > 0 || SwapsAvailable || Guests is not null)">
         <summary>
             <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l10 18H2z" /><path d="M12 10v5M12 18h.01" /></svg>
             @Food["BlockTitle"]
         </summary>
+        @if (Guests is { } guests)
+        {
+            <GuestChips Rules="guests" Label="@Food[GuestsOfMeal ? "GuestsAlsoMeal" : "GuestsAlso"]" Heading OnStop="OnStopGuest" />
+        }
         <ul class="food-block-lines">
             @if (avoided.Count > 0)
             {
@@ -86,7 +90,7 @@
     [Parameter]
     public IReadOnlyList<RSipe.Lib.Swaps.MadeSwap> Swapped { get; set; } = [];
 
-    /// <summary>True when the swaps are off and the member's rules would swap lines: the block offers "Show swaps".</summary>
+    /// <summary>True when the swaps are off and the checked rules would swap lines: the block offers "Show swaps".</summary>
     [Parameter]
     public bool SwapsAvailable { get; set; }
 
@@ -95,6 +99,18 @@
 
     [Parameter]
     public EventCallback OnShowSwaps { get; set; }
+
+    /// <summary>The guest rules that are checked too, shown as chips; <see langword="null"/> for none.</summary>
+    [Parameter]
+    public GuestRules? Guests { get; set; }
+
+    /// <summary>True when the guest rules come from a week plan meal, not from the filters.</summary>
+    [Parameter]
+    public bool GuestsOfMeal { get; set; }
+
+    /// <summary>A chip's cross: the rule to stop for this recipe.</summary>
+    [Parameter]
+    public EventCallback<GuestRules> OnStopGuest { get; set; }
 
     // Whether the last press turned the swaps on; null before a press.
     private bool? _turnedOn;

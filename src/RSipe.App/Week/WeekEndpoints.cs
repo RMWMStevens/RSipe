@@ -18,6 +18,7 @@ public static class WeekEndpoints
     {
         var meals = endpoints.MapGroup(WeekPaths.Meals).AddEndpointFilter<RequireMemberFilter>().AddEndpointFilter<JsonOnlyFilter>();
         meals.MapGet("", ListAsync);
+        meals.MapGet("{id:int}", GetAsync);
         meals.MapPost("", CreateAsync);
         meals.MapPut("{id:int}", UpdateAsync);
         meals.MapDelete("{id:int}", DeleteAsync);
@@ -61,6 +62,11 @@ public static class WeekEndpoints
             ? TypedResults.Json(meals, RSipeJsonContext.Default.WeekMealArray)
             : NotFound(loggers, "list meals of group " + groupId);
     }
+
+    private static async Task<IResult> GetAsync(int id, HttpContext context, WeekOrchestrator week, ILoggerFactory loggers, CancellationToken cancellationToken) =>
+        await week.GetAsync(id, Members.Id(context.User), cancellationToken) is { } meal
+            ? TypedResults.Json(meal, RSipeJsonContext.Default.WeekMeal)
+            : NotFound(loggers, "read meal " + id);
 
     private static async Task<IResult> CreateAsync(HttpContext context, WeekOrchestrator week, ILoggerFactory loggers, CancellationToken cancellationToken)
     {

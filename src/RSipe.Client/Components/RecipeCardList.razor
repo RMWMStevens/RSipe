@@ -1,6 +1,7 @@
 @using RSipe.Lib.Globalization
 @using RSipe.Lib.Offers
 @using RSipe.Lib.Photos
+@inject GuestRulesStore GuestRules
 @inject IStringLocalizer<Strings> Text
 @inject IStringLocalizer<FoodStrings> Food
 @inject IStringLocalizer<OffersStrings> OffersTexts
@@ -11,7 +12,7 @@
     @foreach (var recipe in Started ? Recipes : Recipes.Take(FirstRender))
     {
         <li @key="recipe.Id">
-            <a class="recipe-card" href="@($"recipes/{recipe.Id}{RecipeText.WithFrom("", From)}")">
+            <a class="recipe-card" href="@($"recipes/{recipe.Id}{GuestRulesStore.With(RecipeText.WithFrom("", From), Guests is null ? null : GuestRulesStore.FiltersMarker)}")" @onclick="() => Open(recipe.Id)">
                 @if (recipe.PhotoName is { } photo)
                 {
                     <img class="recipe-card-photo" src="@PhotoPaths.Image(recipe.Id, photo, small: true)" width="80" height="80" alt="" loading="lazy" decoding="async" />
@@ -117,6 +118,18 @@
     /// <summary>The offers of the cards, from the offers page: how many ingredients are on offer and the euros off. Null on the other pages.</summary>
     [Parameter]
     public IReadOnlyList<RecipeOfferSum>? OfferSums { get; set; }
+
+    /// <summary>The guest rules the page's filters give, for the recipe a card opens; <see langword="null"/> for none.</summary>
+    [Parameter]
+    public RSipe.Lib.Food.GuestRules? Guests { get; set; }
+
+    private void Open(int id)
+    {
+        if (Guests is { } rules)
+        {
+            GuestRules.OpenFromFilters(id, rules);
+        }
+    }
 
     private RecipeOfferSum? SumOf(int id) => OfferSums?.FirstOrDefault(sum => sum.RecipeId == id);
 }

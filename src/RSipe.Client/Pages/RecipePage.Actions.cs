@@ -188,7 +188,7 @@ public partial class RecipePage
         Cooking.Begin(recipe.Id, recipe.Version, _servings, _variation);
         var screen = Timers.CookingOpenAsync(true);
         // A new history entry on top of this page: the phone's Back button and Close both come back here.
-        Navigation.NavigateTo($"recipes/{recipe.Id}/cook{RecipeText.WithFrom(RecipeText.VariationQuery(_variation), From)}", new NavigationOptions { HistoryEntryState = CookingStore.FromRecipePage });
+        Navigation.NavigateTo($"recipes/{recipe.Id}/cook{GuestRulesStore.With(RecipeText.WithFrom(RecipeText.VariationQuery(_variation), From), GuestMarker)}", new NavigationOptions { HistoryEntryState = CookingStore.FromRecipePage });
         await screen;
     }
 
@@ -299,6 +299,13 @@ public partial class RecipePage
         var onList = Shopping.Picks.Any(pick.ReadsAs);
         var set = Shopping.Set(pick);
         _shoppingFull = set == ShoppingSet.Full;
+        if (!_shoppingFull)
+        {
+            // The list swaps for the guests of this page: a meal's by its id, so it follows the meal also with a rule
+            // stopped here, and the filters' as the rules left.
+            Shopping.SetGuests(pick.RecipeId, Guests, MealNumber);
+        }
+
         if (_shoppingFull)
         {
             // An older message would say the opposite of the line in the page.

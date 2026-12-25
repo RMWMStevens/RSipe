@@ -16,9 +16,9 @@
 
 @if (!InSideColumn)
 {
-    <FoodRulesNotice />
+    <FoodRulesNotice GuestsChecked="@(Guests is not null)" />
 }
-<FoodRuleBlock Report="Report" Swapped="Applied.SwapsMade" SwapsAvailable="SwapsAvailable" OnShowWithoutSwaps="OnShowWithoutSwaps" OnShowSwaps="OnShowSwaps" />
+<FoodRuleBlock Report="Report" Swapped="Applied.SwapsMade" SwapsAvailable="SwapsAvailable" OnShowWithoutSwaps="OnShowWithoutSwaps" OnShowSwaps="OnShowSwaps" Guests="Guests" GuestsOfMeal="GuestsOfMeal" OnStopGuest="OnStopGuest" />
 
 @foreach (var group in IngredientGroup.Of(Applied.PlainLines))
 {
@@ -63,7 +63,7 @@
     [Parameter]
     public bool InSideColumn { get; set; }
 
-    /// <summary>True when the swaps are off and the member's rules would swap lines: the block offers "Show swaps".</summary>
+    /// <summary>True when the swaps are off and the checked rules would swap lines: the block offers "Show swaps".</summary>
     [Parameter]
     public bool SwapsAvailable { get; set; }
 
@@ -72,6 +72,16 @@
 
     [Parameter]
     public EventCallback OnShowSwaps { get; set; }
+
+    /// <summary>The guest rules, for the food rules block.</summary>
+    [Parameter]
+    public RSipe.Lib.Food.GuestRules? Guests { get; set; }
+
+    [Parameter]
+    public bool GuestsOfMeal { get; set; }
+
+    [Parameter]
+    public EventCallback<RSipe.Lib.Food.GuestRules> OnStopGuest { get; set; }
 
     /// <summary>The <c>lang</c> of the recipe's own text (section names, notes), when it is in a language other than the app's.</summary>
     [Parameter]
@@ -84,7 +94,7 @@
     [Parameter, EditorRequired]
     public AppliedRecipe Applied { get; set; } = default!;
 
-    /// <summary>The member's food rules checked against the lines of <see cref="Applied"/>: the block above the lines, and a mark on each.</summary>
+    /// <summary>The checked rules against the lines of <see cref="Applied"/>: the block above the lines, and a mark on each.</summary>
     [Parameter, EditorRequired]
     public RSipe.Lib.Food.FoodRuleReport Report { get; set; } = default!;
 

@@ -26,6 +26,7 @@ public partial class RecipePage
     private void ApplyVariation()
     {
         _appliedFor = VariationNumber;
+        _appliedMarker = GuestMarker;
         if (_recipe is not { } recipe)
         {
             _applied = null;
@@ -41,7 +42,7 @@ public partial class RecipePage
         _shownForRules = false;
         if (number is null && !FoodStore.PickedOriginal(recipe.Id) && FoodStore.Loaded)
         {
-            var fitting = FitVariation.Pick(FoodStore.Checked.Merged, recipe);
+            var fitting = FitVariation.Pick(CheckedRules.Merged, recipe);
             if (fitting != RecipeVariations.Original)
             {
                 number = fitting;
@@ -50,12 +51,12 @@ public partial class RecipePage
         }
 
         _variation = RecipeVariations.Pick(number, recipe);
-        // The member's rules swap the lines they avoid, on top of the variation, unless the member turned the swaps off.
+        // The checked rules swap the lines they avoid, on top of the variation, unless the member turned the swaps off.
         _applied = _printAsWritten
             ? RecipeVariations.Apply(recipe, _variation, RecipeText.Language)
-            : SwapView.Apply(recipe, _variation, FoodStore, Swaps, RecipeText.Language);
-        _swapsAvailable = SwapView.IsOff(recipe.Id, FoodStore) && SwapView.WouldSwap(recipe, _variation, FoodStore, Swaps, RecipeText.Language);
-        _report = FoodRuleReport.Of(FoodStore.Checked, _applied.Lines, recipe.Spice, _applied.Code);
+            : SwapView.Apply(recipe, _variation, FoodStore, CheckedRules, Swaps, RecipeText.Language);
+        _swapsAvailable = SwapView.IsOff(recipe.Id, FoodStore) && SwapView.WouldSwap(recipe, _variation, FoodStore, CheckedRules, Swaps, RecipeText.Language);
+        _report = FoodRuleReport.Of(CheckedRules, _applied.Lines, recipe.Spice, _applied.Code);
         _steps = CookingSteps.Of(recipe.StepLayout, _applied.Steps);
         _tips = SwapTips.Of(_applied, [.. _steps.Steps.Select(step => step.Text)]);
         _prepAhead = PrepAhead.Of(_steps);
@@ -105,7 +106,7 @@ public partial class RecipePage
         }
     }
 
-    // "Show swaps": the member's rules swap the lines again, for the variation the address names or the one that fits.
+    // "Show swaps": the checked rules swap the lines again, for the variation the address names or the one that fits.
     private void ShowSwaps()
     {
         if (_recipe is { } shown)

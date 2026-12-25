@@ -1,3 +1,4 @@
+@using RSipe.Lib.Food
 @using RSipe.Lib.Week
 @implements IDisposable
 @inject ApiStatus Api
@@ -7,6 +8,7 @@
 @inject IStringLocalizer<Strings> Text
 @inject IStringLocalizer<WeekStrings> Words
 @inject IStringLocalizer<AtHomeStrings> Home
+@inject IStringLocalizer<FoodStrings> Food
 
 @* The form of a meal, in a sheet (Components/Sheet.razor): it puts a recipe on a plan (Meal is null) or edits a meal of the
    week page. A recipe in people takes its servings from the people and the days; another recipe has its own servings stepper.
@@ -87,6 +89,16 @@
         </fieldset>
     }
 
+    @if (!_guests.IsEmpty)
+    {
+        <fieldset class="field">
+            <legend class="field-label">@Food["GuestsLegend"]</legend>
+            @* In a sheet the page behind is inert, so the focus stays in this form. *@
+            <GuestChips Rules="_guests" Label="@Food["GuestsLegend"]" OnStop="StopGuestRule" FocusNext="form .guest-chips button, .sheet-foot .button-primary" />
+            <p class="note">@Food[Meal is null && GuestsFromFilters ? "GuestsFormNoteFilters" : "GuestsFormNote"]</p>
+        </fieldset>
+    }
+
     @if (Meal is not null)
     {
         <button type="button" class="button button-danger-outline" aria-disabled="@(_busy ? "true" : null)" @onclick="RemoveAsync">@Words["RemoveMeal"]</button>
@@ -124,6 +136,7 @@
     private bool _peopleSet;
     private decimal _servings;
     private HashSet<int> _ticked = [];
+    private GuestRules _guests = GuestRules.None;
 
     // A new meal's ingredients that are at home in the freezer, ticked once the list is read.
     private RecipeIngredientLine[] _atHomeFrozen = [];
@@ -163,6 +176,14 @@
     // The servings a new meal starts with, for a recipe that does not count in people.
     [Parameter]
     public decimal Servings { get; set; }
+
+    // The guest rules a new meal starts with: those of the recipe it is added from.
+    [Parameter]
+    public GuestRules? Guests { get; set; }
+
+    // True when those come from the list's filters, so the note says so.
+    [Parameter]
+    public bool GuestsFromFilters { get; set; }
 
     [Parameter]
     public EventCallback<WeekMeal> OnSaved { get; set; }
@@ -222,6 +243,7 @@
     protected override void OnInitialized()
     {
         Api.Changed += OnApiChanged;
+        _guests = (Meal is null ? Guests : Meal.Guests) ?? GuestRules.None;
         if (Meal is { } meal)
         {
             (_day, _days, _people, _servings, _ticked) = (meal.Day, meal.Days, meal.People, meal.Servings, [.. meal.FrozenIngredientIds]);
@@ -257,6 +279,8 @@
 
     private void StepServings(int direction) => _servings = ServingRules.Step(Recipe!.YieldUnit, Recipe.YieldAmount, _servings, direction);
 
+    private void StopGuestRule(GuestRules rule) => _guests = _guests.Except(rule);
+
     private void Tick(int ingredientId, bool ticked)
     {
         if (ticked)
@@ -278,7 +302,9 @@
         _error = null;
         _planned = null;
         var servings = Recipe is { YieldUnit: YieldUnit.People } ? PeopleServings : Recipe is null ? Meal!.Servings : _servings;
-        var request = new WeekMealRequest(Meal is null ? _plan.GroupId : Meal.GroupId, Recipe?.Id ?? Meal!.RecipeId, _day, _days, _people, servings, [.. _ticked]);
+        // A change that names no guest rules keeps the stored ones: empty rules are sent only to clear them.
+        var guests = _guests.IsEmpty && Meal?.Guests is null ? null : _guests;
+        var request = new WeekMealRequest(Meal is null ? _plan.GroupId : Meal.GroupId, Recipe?.Id ?? Meal!.RecipeId, _day, _days, _people, servings, [.. _ticked], guests);
         var result = Meal is null ? await Week.CreateAsync(request) : await Week.UpdateAsync(Meal.Id, request);
         _busy = false;
         switch (result.Outcome)

@@ -43,6 +43,7 @@ internal sealed class OutboxKit
             copies,
             Shopping,
             Cooking,
+            GuestRules,
             Timers,
             Photos,
             Files,
@@ -70,6 +71,8 @@ internal sealed class OutboxKit
     public ShoppingStore Shopping { get; }
 
     public CookingStore Cooking { get; }
+
+    public GuestRulesStore GuestRules { get; } = new();
 
     public StepTimerService Timers { get; }
 

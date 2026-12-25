@@ -14,6 +14,12 @@ public enum OtherReasonKind
 
     /// <summary>An extra rule of the group itself.</summary>
     GroupRule,
+
+    /// <summary>A rule of guests that comes from the list's filters.</summary>
+    Filters,
+
+    /// <summary>A rule of the guests of a week plan meal.</summary>
+    MealGuests,
 }
 
 /// <summary>

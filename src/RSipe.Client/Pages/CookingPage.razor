@@ -10,6 +10,7 @@
 @inject AccountStore Account
 @inject AccountApi Accounts
 @inject FoodRulesStore FoodStore
+@inject GuestRulesStore GuestStore
 @inject SwapStore Swaps
 @inject SwapApi SwapCalls
 @inject StartTimeStore StartTimes
@@ -25,11 +26,14 @@
    is the one exception: it adds a history entry at the same address, so Back and the X return to the step
    (CookingHistory). A swipe to the left or right does the same as Next and Back. *@
 
+@* Outside the screens: cooking mode can open on a step, and the meal's guest rules must still be read. *@
+<GuestRulesNotice RecipeId="Id" Meal="MealNumber" OnLoaded="Redraw" />
+
 @if (_recipe is null || _steps is null)
 {
     @* cook-loading: no top bar here either (css/navigation.css). *@
     <div class="page-top cook-loading">
-        <BackLink Href="@($"recipes/{Id}{RecipeText.WithFrom(RecipeText.VariationQuery(VariationNumber ?? RecipeVariations.Original), From)}")" />
+        <BackLink Href="@($"recipes/{Id}{GuestRulesStore.With(RecipeText.WithFrom(RecipeText.VariationQuery(VariationNumber ?? RecipeVariations.Original), From), GuestMarker)}")" />
     </div>
     <LoadState Outcome="_outcome" OnRetry="LoadAsync" />
 }
@@ -69,7 +73,8 @@ else
                 <section class="cook-side" aria-labelledby="cook-side-title">
                     <h2 id="cook-side-title">@Text["IngredientsTitle"]</h2>
                     <CookingIngredients Lang="@TextLang" Recipe="recipe" Applied="_applied!" Report="_report" Servings="_servings" Ticked="_ticked" OnToggle="Toggle"
-                                         SwapsAvailable="_swapsAvailable" OnShowWithoutSwaps="ShowWithoutSwaps" OnShowSwaps="ShowSwaps" InSideColumn="true" />
+                                         SwapsAvailable="_swapsAvailable" OnShowWithoutSwaps="ShowWithoutSwaps" OnShowSwaps="ShowSwaps" InSideColumn="true"
+                                         Guests="Guests" GuestsOfMeal="CheckedRules.GuestsOfMeal" OnStopGuest="StopGuestRule" />
                 </section>
             }
 
@@ -85,7 +90,8 @@ else
                             <NoteList Notes="notes" />
                         }
                         <CookingIngredients Lang="@TextLang" Recipe="recipe" Applied="_applied!" Report="_report" Servings="_servings" Ticked="_ticked" OnToggle="Toggle"
-                                             SwapsAvailable="_swapsAvailable" OnShowWithoutSwaps="ShowWithoutSwaps" OnShowSwaps="ShowSwaps" />
+                                             SwapsAvailable="_swapsAvailable" OnShowWithoutSwaps="ShowWithoutSwaps" OnShowSwaps="ShowSwaps"
+                                             Guests="Guests" GuestsOfMeal="CheckedRules.GuestsOfMeal" OnStopGuest="StopGuestRule" />
                         <TranslationNotice Source="_source!" OnChanged="TranslationChanged" ShowImprove="false" />
                         break;
 
@@ -177,11 +183,35 @@ else
 
     private string? From => FromAddress is "find" or "offers" or "at-home" or "statistics" ? FromAddress : null;
 
+    // "1" in the address of a recipe opened from a card while a guest filter was on.
+    [SupplyParameterFromQuery(Name = "guests")]
+    public string? GuestsAddress { get; set; }
+
+    // The week plan meal the recipe was opened from.
+    [SupplyParameterFromQuery(Name = "meal")]
+    public string? MealAddress { get; set; }
+
+    private int? MealNumber => int.TryParse(MealAddress, out var meal) ? meal : null;
+
+    private string? GuestMarker => GuestRulesStore.Marker(GuestsAddress, MealNumber);
+
+    private RSipe.Lib.Food.GuestRules? Guests => GuestStore.RulesOf(Id, GuestMarker);
+
+    // The rules every check of this page reads: the member's, and the guests' when the recipe has any.
+    private CheckedFoodRules CheckedRules => GuestStore.CheckedFor(Id, GuestMarker, FoodStore.Checked);
+
+    // A chip's cross: the rule stops for this recipe only.
+    private void StopGuestRule(RSipe.Lib.Food.GuestRules rule)
+    {
+        GuestStore.Stop(Id, GuestMarker, rule);
+        Redraw();
+    }
+
     private string ScreenClass => _slide is null ? "cook-screen" : $"cook-screen cook-screen-{_slide}";
 
     protected override void OnInitialized()
     {
-        _history = new CookingHistory(Navigation, () => $"recipes/{Id}{RecipeText.WithFrom(RecipeText.VariationQuery(_variation), From)}");
+        _history = new CookingHistory(Navigation, () => $"recipes/{Id}{GuestRulesStore.With(RecipeText.WithFrom(RecipeText.VariationQuery(_variation), From), GuestMarker)}");
         Cooking.StepRequested += OnStepRequested;
         FoodStore.Changed += OnFoodRulesChanged;
         Swaps.Changed += OnFoodRulesChanged;
@@ -236,6 +266,7 @@ else
     // recipe at that variation, also when the first load is still running or failed.
     protected override async Task OnParametersSetAsync()
     {
+        GuestStore.Opened(Id, GuestMarker);
         if (_loadedId != 0 && (_loadedId != Id || _loadedFor != VariationNumber))
         {
             _recipe = null;

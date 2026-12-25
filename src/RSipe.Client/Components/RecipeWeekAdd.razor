@@ -12,7 +12,7 @@
 <div class="shopping-add week-add no-print">
     @if (_plans is not null)
     {
-        <WeekMealForm Recipe="Recipe" Plans="_plans" Plan="_initial" Today="_today" Servings="Servings" OnSaved="Saved" OnCancel="Close" />
+        <WeekMealForm Recipe="Recipe" Plans="_plans" Plan="_initial" Today="_today" Servings="Servings" Guests="Guests" GuestsFromFilters="GuestsFromFilters" OnSaved="Saved" OnCancel="Close" />
     }
 </div>
 
@@ -29,6 +29,13 @@
     // The servings the recipe page shows: where a recipe that does not count in people starts.
     [Parameter]
     public decimal Servings { get; set; }
+
+    // The guest rules the recipe page checks, offered for the meal.
+    [Parameter]
+    public RSipe.Lib.Food.GuestRules? Guests { get; set; }
+
+    [Parameter]
+    public bool GuestsFromFilters { get; set; }
 
     // Runs after the form closes, so the page puts the focus back on the button that opened it.
     [Parameter]

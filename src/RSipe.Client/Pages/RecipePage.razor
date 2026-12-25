@@ -17,6 +17,7 @@
 @inject DeletedRecipes Deleted
 @inject AccountApi Accounts
 @inject FoodRulesStore FoodStore
+@inject GuestRulesStore GuestStore
 @inject SwapStore Swaps
 @inject SwapApi SwapCalls
 @inject IStringLocalizer<FoodStrings> Food
@@ -54,7 +55,7 @@
     </div>
     @if (!listed.IsDraft)
     {
-        <RecipeWeekAdd @ref="_weekAdd" Recipe="listed" Servings="_servings" OnClosed="FocusAddAsync" />
+        <RecipeWeekAdd @ref="_weekAdd" Recipe="listed" Servings="_servings" OnClosed="FocusAddAsync" Guests="Guests" GuestsFromFilters="!CheckedRules.GuestsOfMeal" />
     }
 }
 
@@ -239,8 +240,10 @@ else
         <div class="recipe-side">
             <RecipeLabelRow Lines="_applied!.PlainLines" Offer="new MakeItOffer(_source ?? recipe, From)" />
             <NutritionBlock Lines="_applied!.PlainLines" YieldAmount="recipe.YieldAmount" YieldUnit="recipe.YieldUnit" />
-            <FoodRulesNotice />
-            <FoodRuleBlock Report="_report" Swapped="_applied!.SwapsMade" SwapsAvailable="_swapsAvailable" OnShowWithoutSwaps="ShowWithoutSwaps" OnShowSwaps="ShowSwaps" />
+            <FoodRulesNotice GuestsChecked="@(Guests is not null)" />
+            <GuestRulesNotice RecipeId="Id" Meal="MealNumber" OnLoaded="CheckAgain" />
+            <FoodRuleBlock Report="_report" Swapped="_applied!.SwapsMade" SwapsAvailable="_swapsAvailable" OnShowWithoutSwaps="ShowWithoutSwaps" OnShowSwaps="ShowSwaps"
+                           Guests="Guests" GuestsOfMeal="CheckedRules.GuestsOfMeal" OnStopGuest="StopGuestRule" />
 
             @* The offer block shows only on a recipe opened from the offers page (?from=offers), and not when the
                feature is off (the call answers 404). It stays off paper (css/print.css). *@

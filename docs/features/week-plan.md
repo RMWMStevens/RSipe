@@ -15,7 +15,8 @@ On a wide window the seven day cards stand in a grid ([Wide layout](wide-layout.
 - **The plan's name** in the title row opens a sheet with the plan (when the member has a group) and the shopping days, a toggle per weekday, Monday first, off (`aria-disabled`) until the plan's days are read. The button hides while the app is offline. See [Shopping days and trips](#shopping-days-and-trips).
 - **"+" on a day** opens a sheet with the member's recipes of the start screen, drafts left out, and a search by name. It also offers [ready items and a typed note](day-entries.md), and the recipes that [use what is at home](at-home.md#recipes-and-the-week-plan). A recipe pick opens the meal form with that day and the plan filled in. After Save the page shows the plan and week of the meal, a short message says what was added, and the focus goes to the "+" of its day.
 - **The pencil** opens the meal form in a sheet: the day, the days, the people or the servings, a tick per ingredient "Take from the freezer", and "Remove meal". The form of a new meal offers only what is [at home in the freezer](at-home.md#recipes-and-the-week-plan). A screen reader hears the form's name ("Add to week plan" or "Edit {recipe}"), and an edit form's field ids carry the meal's. After a move, the focus goes to the meal's pencil on its new day. A hidden status region says what was saved.
-- **Remove meal** removes at once, with [Undo](short-messages.md#undo): the same day, days, people, servings and freezer ticks.
+- **Remove meal** removes at once, with [Undo](short-messages.md#undo): the same day, days, people, servings, freezer ticks and [guest rules](guest-rules.md).
+- **Guests:** a meal can keep the [guest rules](guest-rules.md) of the recipe it was added from; it shows them on its cooking day.
 - **For tomorrow** stands above the days when the plan shown has something to thaw tomorrow. It shows only on the week that holds today (not after "Earlier" or "Later").
 - **"At home"**: a card above the days on every plan and week, naming what is on the member's [At home list](at-home.md); empty, it says what the page is for.
 - **The offer line** stands above the days, on the week that holds today only, when a planned recipe has a main ingredient on offer in the member's stores: the best day to shop, or a warning that the offers end before the first shopping day. It has the credit link, no price and no product. See [Offers](offers.md#the-week-plans-line-r19-r20).
@@ -82,7 +83,8 @@ The page reads after its first render (`docs/fast-start.md`, rules 4 and 5). "To
 |---|---|
 | `GET /api/v1/week/meals?from=&to=&groupId=` | The meals of one plan that cover a day from `from` to `to` (at most 63 days, both ends counted), oldest first. No `groupId` is the caller's "Only me" plan. A group the caller is not in is 404. |
 | `POST /api/v1/week/meals` | Puts a meal on a plan: 201 with the meal. A broken field (days, people, servings, day or a missing list of ticked ingredients) or a recipe that is not published is 400. A plan that holds 2,000 meals is full and the call is 409 with a problem body; a plan that has the recipe on that start day already is 409 with that meal as JSON, and nothing is added; past meals count until the sweep deletes them. The meal form says "This plan is full". |
-| `PUT /api/v1/week/meals/{id}` | Edits the day, days, people, servings and ticked ingredients. The plan and the recipe stay. |
+| `GET /api/v1/week/meals/{id}` | One meal, for a recipe opened from it. |
+| `PUT /api/v1/week/meals/{id}` | Edits the day, days, people, servings, ticked ingredients and [guest rules](guest-rules.md). The plan and the recipe stay. |
 | `DELETE /api/v1/week/meals/{id}` | Deletes the meal: 204. |
 | `GET /api/v1/week/shopping-days?groupId=` | `{groupId, days}` of one plan, `days` as names ("Wednesday, Saturday" or "None"). No `groupId` is "Only me". A group the caller is not in is 404. |
 | `PUT /api/v1/week/shopping-days` | Sets them from the same body: 204. A bit that is no weekday is 400, a group the caller is not in 404. |
@@ -102,6 +104,7 @@ Limits (`WeekRules`): 1 to 7 days, 1 to 50 people, servings from 0.5 to 1,000, a
 |---|---|
 | `PlannedMeals` | `GroupId` or `OwnerId` (exactly one: a check constraint), `RecipeId`, `Day`, `Days`, `People`, `Servings`, `CreatedAt` |
 | `PlannedMealFrozen` | `MealId`, `IngredientId`: the ingredients ticked "from the freezer", unique per meal |
+| `PlannedMeals.GuestDiet`, `GuestAllergens`, `PlannedMealGuestIngredients` | The meal's [guest rules](guest-rules.md#data-and-api), shown on its cooking day |
 | `Groups.ShoppingDays`, `Users.ShoppingDays` | The weekdays as bits (`ShoppingDays`: Monday 1 to Sunday 64), 0 for none |
 
 The migration `AddWeekMeals` only adds the two tables, and `AddShoppingDays` only the two columns with a default of 0, so the release before each still runs ([migrations](../migrations.md)). The daily `WeekMealSweepService` (a `DailySweepService`, like the [photo sweep](photos-server.md#storage-and-the-sweep); first run 5 minutes after the start) deletes the meals whose last day is more than 12 months back. The tick and the Cooked button come from the cooked rows, which are their own table with their own sweep: see [Cooked meals](cooked-meals.md).

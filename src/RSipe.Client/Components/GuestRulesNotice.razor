@@ -1,0 +1,80 @@
+@implements IDisposable
+@inject GuestRulesStore Store
+@inject WeekApi Week
+@inject ApiStatus Api
+@inject IStringLocalizer<FoodStrings> Food
+@inject IStringLocalizer<Strings> Text
+
+@* Reads the guest rules of a recipe opened from a week plan meal (?meal={id}), on the recipe page and in cooking mode.
+   While they could not be read it says that they are not checked, with Try again. It loads again by itself when the API
+   answers again. Docs: docs/features/guest-rules.md. *@
+
+@if (_failed)
+{
+    <div class="notice notice-warning no-print" role="alert">
+        <p>@Food["GuestsFailed"]</p>
+        <button type="button" class="button button-outline retry" data-focus-next=".food-block summary, h1, .retry" @onclick="LoadAsync">@Text["TryAgain"]</button>
+    </div>
+}
+
+@code {
+    private (int Recipe, int? Meal) _asked;
+    private bool _failed;
+
+    [Parameter, EditorRequired]
+    public int RecipeId { get; set; }
+
+    /// <summary>The meal the address names; <see langword="null"/> for a recipe opened any other way.</summary>
+    [Parameter]
+    public int? Meal { get; set; }
+
+    /// <summary>The meal's rules were read: the page checks its lines again.</summary>
+    [Parameter]
+    public EventCallback OnLoaded { get; set; }
+
+    protected override void OnInitialized() => Api.Changed += OnApiChanged;
+
+    public void Dispose() => Api.Changed -= OnApiChanged;
+
+    // The API answers again: a failed load runs again by itself.
+    private void OnApiChanged()
+    {
+        if (_failed && !Api.IsUnreachable)
+        {
+            _ = InvokeAsync(async () =>
+            {
+                await LoadAsync();
+                StateHasChanged();
+            });
+        }
+    }
+
+    protected override async Task OnParametersSetAsync()
+    {
+        if (_asked != (RecipeId, Meal))
+        {
+            _asked = (RecipeId, Meal);
+            _failed = false;
+            await LoadAsync();
+        }
+    }
+
+    private async Task LoadAsync()
+    {
+        if (Meal is not { } meal)
+        {
+            return;
+        }
+
+        var asked = _asked;
+        var read = await Store.LoadMealAsync(Week, RecipeId, meal);
+        // Another recipe was asked for while this one loaded: that one wins.
+        if (asked != _asked)
+        {
+            return;
+        }
+
+        _failed = !read;
+        await OnLoaded.InvokeAsync();
+    }
+}

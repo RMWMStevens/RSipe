@@ -13,6 +13,7 @@ using RSipe.Lib.Products;
 using RSipe.Lib.Push;
 using RSipe.Lib.Recipes;
 using RSipe.Lib.Sharing;
+using RSipe.Lib.Shopping;
 using RSipe.Lib.Statistics;
 using RSipe.Lib.Swaps;
 using RSipe.Lib.Translation;
@@ -103,6 +104,7 @@ namespace RSipe.Lib;
 [JsonSerializable(typeof(PushSubscriptionRequest))]
 [JsonSerializable(typeof(PushKeyAnswer))]
 [JsonSerializable(typeof(WeekShoppingDays))]
+[JsonSerializable(typeof(Dictionary<int, ShoppingGuests>))]
 [JsonSerializable(typeof(AtHomeList))]
 [JsonSerializable(typeof(AtHomeItem))]
 [JsonSerializable(typeof(AtHomeAddRequest))]

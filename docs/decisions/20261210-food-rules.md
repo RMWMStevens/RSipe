@@ -1,6 +1,6 @@
 # Food rules
 
-Source: the features "Food rules per user", "Bug list 2026-12-13" and "Who's eating", 2026-12-10 to 2026-12-15, and "Variations applied by diet" (records 10 to 13), 2026-12-23 and 2026-12-24, and "Highest spice level in the food rules" (records 14 to 17), 2026-12-25. Only Roel's decisions are here.
+Source: the features "Food rules per user", "Bug list 2026-12-13" and "Who's eating", 2026-12-10 to 2026-12-15, and "Variations applied by diet" (records 10 to 13), 2026-12-23 and 2026-12-24, "Highest spice level in the food rules" (records 14 to 17), 2026-12-25, and "More tags and filters" (records 18 to 20), 2026-12-23 and 2026-12-25. Only Roel's decisions are here.
 
 ## 1. What does a diet setting do in food rules?
 
@@ -198,3 +198,34 @@ Source: the features "Food rules per user", "Bug list 2026-12-13" and "Who's eat
 - The recipe's level without a note: a Spicy variation of a mild recipe gives no warning.
 
 **Why:** not given. **Undo:** easy, no stored data.
+
+## 18. Where do you say what a guest without an account can't eat?
+
+**Decision:** in the recipe filters, which go along to the recipe and the meal as chips with a cross (Roel, 2026-12-23, from the autopilot question).
+
+**Alternatives**
+- **The filters go along (chosen):** nothing to clean up, but a filter you set for yourself also counts until you remove it.
+- A "Guests" part in "Who's eating" (the advice): every check follows it, but you must remove the guest afterwards.
+
+**Why:** not given. **Undo:** medium, a meal keeps the rules.
+
+## 19. Is a spice limit in the food rules part of More tags and filters?
+
+**Decision:** no, later as a feature of its own (Roel, 2026-12-23, from the autopilot question).
+
+**Alternatives**
+- **Later, on its own (chosen, the advice):** first only the filter. The rule also touches groups, sharing and every warning.
+- In this feature: more work and a longer wait.
+
+**Why:** not given. **Undo:** none, it is built: [Highest spice level](../features/highest-spice-level.md).
+
+## 20. What does the shopping list remember of the filters?
+
+**Decision:** the filter's rules with that recipe, on the device only (Roel, 2026-12-25, from the autopilot question).
+
+**Alternatives**
+- **Keep the rules (chosen, the advice):** swaps still work days later, but a diet or allergen, maybe a guest's health data, sits in device storage, without a name, until the recipe goes or you sign out.
+- Memory only, with a warning: nothing stored, but the swaps are usually gone by the time you shop.
+- No swaps on the list for a filter: most private, only a planned meal swaps.
+
+**Why:** not given. **Undo:** easy, one key on the device.

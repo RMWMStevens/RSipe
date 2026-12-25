@@ -87,7 +87,7 @@ public partial class CookingPage
         var variation = RecipeVariations.Pick(variationNumber, recipe);
         // Before a possible Close: it goes back to the recipe page at this variation.
         _variation = variation;
-        var applied = SwapView.Apply(recipe, variation, FoodStore, Swaps, RecipeText.Language);
+        var applied = SwapView.Apply(recipe, variation, FoodStore, CheckedRules, Swaps, RecipeText.Language);
         var steps = CookingSteps.Of(recipe.StepLayout, applied.Steps);
         if (steps.Count == 0)
         {
@@ -113,12 +113,12 @@ public partial class CookingPage
 
         _recipe = recipe;
         _applied = applied;
-        _report = FoodRuleReport.Of(FoodStore.Checked, applied.Lines, recipe.Spice, applied.Code);
+        _report = FoodRuleReport.Of(CheckedRules, applied.Lines, recipe.Spice, applied.Code);
         _steps = steps;
         // "First mention" is the recipe's first, not the first on the screen: the same as on the recipe page.
         _amounts = StepAmounts.Of([.. steps.Steps.Select(step => step.Text)], applied.PlainLines);
         _tips = SwapTips.Of(applied, [.. steps.Steps.Select(step => step.Text)]);
-        _swapsAvailable = SwapView.IsOff(recipe.Id, FoodStore) && SwapView.WouldSwap(recipe, variation, FoodStore, Swaps, RecipeText.Language);
+        _swapsAvailable = SwapView.IsOff(recipe.Id, FoodStore) && SwapView.WouldSwap(recipe, variation, FoodStore, CheckedRules, Swaps, RecipeText.Language);
         Cooking.Open(recipe.Id, variation);
         SavePlace();
         _focusHeading = true;
@@ -142,13 +142,13 @@ public partial class CookingPage
         if (_recipe is not { } recipe)
             return;
 
-        var applied = SwapView.Apply(recipe, _variation, FoodStore, Swaps, RecipeText.Language);
+        var applied = SwapView.Apply(recipe, _variation, FoodStore, CheckedRules, Swaps, RecipeText.Language);
         _applied = applied;
-        _report = FoodRuleReport.Of(FoodStore.Checked, applied.Lines, recipe.Spice, applied.Code);
+        _report = FoodRuleReport.Of(CheckedRules, applied.Lines, recipe.Spice, applied.Code);
         _steps = CookingSteps.Of(recipe.StepLayout, applied.Steps);
         var texts = _steps.Steps.Select(step => step.Text).ToList();
         _amounts = StepAmounts.Of(texts, applied.PlainLines);
         _tips = SwapTips.Of(applied, texts);
-        _swapsAvailable = SwapView.IsOff(recipe.Id, FoodStore) && SwapView.WouldSwap(recipe, _variation, FoodStore, Swaps, RecipeText.Language);
+        _swapsAvailable = SwapView.IsOff(recipe.Id, FoodStore) && SwapView.WouldSwap(recipe, _variation, FoodStore, CheckedRules, Swaps, RecipeText.Language);
     }
 }

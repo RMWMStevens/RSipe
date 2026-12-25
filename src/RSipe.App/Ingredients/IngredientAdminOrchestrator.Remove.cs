@@ -187,6 +187,20 @@ public sealed partial class IngredientAdminOrchestrator
             }
         }
 
+        var guests = await database.PlannedMealGuestIngredients.Where(guest => guest.IngredientId == id).ToListAsync(cancellationToken);
+        var haveGuests = (await database.PlannedMealGuestIngredients.Where(guest => guest.IngredientId == to).Select(guest => guest.MealId).ToListAsync(cancellationToken)).ToHashSet();
+        foreach (var guest in guests)
+        {
+            if (haveGuests.Add(guest.MealId))
+            {
+                guest.IngredientId = to;
+            }
+            else
+            {
+                database.PlannedMealGuestIngredients.Remove(guest);
+            }
+        }
+
         await database.SaveChangesAsync(cancellationToken);
     }
 
