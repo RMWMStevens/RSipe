@@ -1,7 +1,7 @@
 @inject IStringLocalizer<FoodStrings> Food
 
 @* The "Not checked" list items of people whose rules are not in a check: invited, or not sharing. A missing rule is never
-   silent. It renders only <li> items: the caller holds the list. Used by FoodRuleBlock and GroupPeopleRules.
+   silent. It renders only <li> items: the caller holds the list. Used by FoodRuleBlock.
    Docs: docs/features/group-food-rules.md. *@
 
 @foreach (var name in Invited)
