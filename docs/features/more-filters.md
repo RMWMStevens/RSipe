@@ -1,10 +1,10 @@
 # More filters
 
-On top of [Search and filters](search.md): four filters (spice at most, easy or fancy, rating, source), a "Quick" pick in Ready in, the folded "More filters" row of the sheet, and a search that forgives a typo. The tags they filter on, style and spice, are the author's picks, see [Recipe editor](recipe-editor.md#the-editor) and [Recipe data](recipe-data.md#data). The matching and the API parameters are in [Search: matching and API](search-api.md), the device's matches in [Search on the device](search-on-device.md).
+On top of [Search and filters](search.md): five filters (spice at most, easy or fancy, rating, last cooked, source), a "Quick" pick in Ready in, the folded "More filters" row of the sheet, and a search that forgives a typo. The tags they filter on, style and spice, are the author's picks, see [Recipe editor](recipe-editor.md#the-editor) and [Recipe data](recipe-data.md#data). The matching and the API parameters are in [Search: matching and API](search-api.md), the device's matches in [Search on the device](search-on-device.md).
 
 ## The sheet
 
-The rows in view, in this order: Cook (the Find page only), Type, Ready in with "Quick", [Diet and Without allergens](diet-and-allergen-filters.md), Spice at most, Easy or fancy, Fits my food rules (only with a diet, an avoid rule or a [spice limit](highest-spice-level.md), or while it is on), Must have, Leave out. Under them one folded row "More filters" ("Meer filters"), with the hint "{n} on" ("{n} aan") while one of its filters is on: Rating, Season, Source and Status (the start screen only). A tap on the row folds and opens it (`aria-expanded` follows), and it is open when the sheet opens with one of its filters on. Season and Status keep their own conditions inside the row: Season shows only with a recipe that has a season on the page's list or a pick, Status only on the start screen with a draft on the list or a pick.
+The rows in view, in this order: Cook (the Find page only), Type, Ready in with "Quick", [Diet and Without allergens](diet-and-allergen-filters.md), Spice at most, Easy or fancy, Fits my food rules (only with a diet, an avoid rule or a [spice limit](highest-spice-level.md), or while it is on), Must have, Leave out. Under them one folded row "More filters" ("Meer filters"), with the hint "{n} on" ("{n} aan") while one of its filters is on: Rating, Last cooked, Season, Source and Status (the start screen only). A tap on the row folds and opens it (`aria-expanded` follows), and it is open when the sheet opens with one of its filters on. Season and Status keep their own conditions inside the row: Season shows only with a recipe that has a season on the page's list or a pick, Status only on the start screen with a draft on the list or a pick.
 
 Roel's choice for this layout is [record 25 of Search and filters](../decisions/20261208-search-and-filters.md#25-how-should-the-filters-sheet-look-with-more-filters).
 
@@ -19,6 +19,16 @@ One pick of Easy or Fancy ("Makkelijk", "Uitgebreid"); a second tap clears it. A
 ## Rating
 
 Two chips, "3 stars or more" and "4 stars or more" ("3 sterren of meer", "4 sterren of meer"), one pick; a tap on the picked chip clears it. A recipe matches when the average the card shows is at least the picked stars, so a raw average of 2.95 counts for 3 (the card rounds half up to one decimal); a recipe without ratings drops out. One filter, one chip.
+
+## Last cooked
+
+Under the hint "by who is eating" ("door wie er eet"), two chips, "Not in 4 weeks" and "Never" ("Niet in 4 weken", "Nooit"), one pick; a tap on the picked chip clears it. It reads the [cooked rows](cooked-meals.md) of the people of the [Who's eating](whos-eating.md) pick, the member included (without a pick: the default group), and not food-rule sharing, as [Suggested](whos-eating.md#suggested) does.
+
+- **Not in 4 weeks:** nobody of them had the recipe in the last 4 weeks, the same border as Suggested (`RecipeSorter.HadLatelyDays`), counted from the server's day in UTC (Suggested counts from the device's day, so the two can differ by a day around midnight).
+- **Never:** nobody of them has a kept row. Rows are kept for 12 months, so it means not in the last 12 months.
+- A person whose "Remember what I ate" switch is off has no rows and counts for nothing.
+
+One filter, one chip ("Not cooked in 4 weeks" or "Never cooked"). The device keeps no rows, so it [can't check this filter](search-on-device.md). The texts at the switch and on the Cooked sheet say that the filter uses the rows too. Roel's choice is [record 8 of Cooked meals](../decisions/20261222-cooked-meals.md#8-whose-meals-does-the-last-cooked-filter-count).
 
 ## Source
 
@@ -38,6 +48,6 @@ Roel's choice is [record 26 of Search and filters](../decisions/20261208-search-
 
 - `src/RSipe.Client/Components/RecipeFilterPanel.razor`, `FoldRow.razor`, `PickOne.razor`, `ReadySlider.razor`, `RecipeSearchBar.razor`, `ToggleChip.razor`, `SpiceHint.razor`, `RecipeText.cs`
 - `src/RSipe.Client/Services/RecipeSearchState.cs`, `RecipeApi.cs`, `src/RSipe.Client/Pages/RecipeSearchPage.cs`
-- `src/RSipe.Lib/Recipes/RecipeQuery.cs`, `SearchWordCorrection.cs`, `SearchCorrection.cs`, `SpiceSuggestion.cs`, `RecipeStyle.cs`, `RecipeSpice.cs`, `RecipeListAnswer.cs`
+- `src/RSipe.Lib/Recipes/RecipeQuery.cs`, `SearchWordCorrection.cs`, `SearchCorrection.cs`, `SpiceSuggestion.cs`, `RecipeStyle.cs`, `RecipeSpice.cs`, `LastCooked.cs`, `RecipeListAnswer.cs`
 - `src/RSipe.App/Recipes/RecipeOrchestrator.List.cs`, `RecipeEndpoints.cs`
-- `tests/RSipe.App.Tests/TagFilterApiTests.cs`, `TypoSearchApiTests.cs`, `TagMarkupTests.cs`, `tests/RSipe.Lib.Tests/Recipes/SearchWordCorrectionTests.cs`, `SpiceSuggestionTests.cs`, `RecipeQueryTests.cs`
+- `tests/RSipe.App.Tests/TagFilterApiTests.cs`, `TypoSearchApiTests.cs`, `LastCookedApiTests.cs`, `TagMarkupTests.cs`, `tests/RSipe.Lib.Tests/Recipes/SearchWordCorrectionTests.cs`, `SpiceSuggestionTests.cs`, `RecipeQueryTests.cs`

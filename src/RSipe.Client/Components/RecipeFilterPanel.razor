@@ -11,7 +11,7 @@
    the members outside the member's groups), type, ready in with "Quick", the diet and the folded "Without
    allergens", the spice level and the style, the switch
    "Fits my food rules", the ingredients a recipe must have or leave out, and under one folded row "More filters" the
-   rating, the season, the source and the status (the start screen only). It exists only while the sheet is open, and
+   rating, "Last cooked", the season, the source and the status (the start screen only). It exists only while the sheet is open, and
    loads the cooks (Find only), the catalogue and the food rules then, so a start that never opens it runs none of that
    (docs/fast-start.md). A change applies at once: the page searches after a short pause. *@
 
@@ -98,6 +98,13 @@
                 <div class="chips">
                     @RatingChip(3)
                     @RatingChip(4)
+                </div>
+            </div>
+            <div class="field" role="group" aria-labelledby="cooked-label">
+                <span id="cooked-label" class="field-label">@Text["LastCookedField"] <span class="field-hint">@Text["LastCookedHint"]</span></span>
+                <div class="chips">
+                    @LastCookedChip(LastCooked.NotInFourWeeks)
+                    @LastCookedChip(LastCooked.Never)
                 </div>
             </div>
             @* Only with a recipe that has a season on the page's list, or while the filter is on. *@
@@ -221,6 +228,7 @@
     // How many of the folded filters are on, counted as the badge counts them: each pick one.
     private int MoreCount =>
         (State.RatingMin is null ? 0 : 1)
+        + (State.LastCooked == LastCooked.Any ? 0 : 1)
         + RecipeSeasonOrder.Split(State.Seasons).Count()
         + State.Sources.Count
         + (State.Status == RecipeStatus.Any ? 0 : 1);
@@ -280,6 +288,19 @@
         var on = State.RatingMin == stars;
         <ToggleChip Label="@Text[$"Rating{stars}Plus"]" On="on" OnClick="() => PickRatingAsync(on ? null : stars)" />
     };
+
+    // One pick; a tap on the picked chip clears it.
+    private RenderFragment LastCookedChip(LastCooked pick) => __builder =>
+    {
+        var on = State.LastCooked == pick;
+        <ToggleChip Label="@Text[$"LastCooked{pick}"]" On="on" OnClick="() => PickLastCookedAsync(on ? LastCooked.Any : pick)" />
+    };
+
+    private async Task PickLastCookedAsync(LastCooked pick)
+    {
+        State.LastCooked = pick;
+        await OnChanged.InvokeAsync();
+    }
 
     private async Task PickTypesAsync(RecipeTypes types)
     {

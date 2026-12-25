@@ -62,6 +62,9 @@ public class RecipeSearchState
     /// <summary>The "Without allergens" filter: the picked allergens. None means no filter.</summary>
     public Allergens WithoutAllergens { get; set; }
 
+    /// <summary>The "Last cooked" filter: not in 4 weeks, or never. Any means no filter.</summary>
+    public LastCooked LastCooked { get; set; }
+
     /// <summary>The Diet, Without allergens and Leave out filters as guest rules for a recipe opened from a card, or <see langword="null"/> for none.</summary>
     public GuestRules? Guests => new GuestRules(Diet, WithoutAllergens, Without.ToArray()) is { IsEmpty: false } rules ? rules : null;
 
@@ -89,7 +92,7 @@ public class RecipeSearchState
 
     public RecipeQuery Query => new(
         Text, false, Cook?.Id, Types, ReadyMax, With.Select(i => i.Id).ToArray(), Without.Select(i => i.Id).ToArray(), Fits, ReadyMin, Scope, Status, Seasons,
-        SpiceMax, Style, RatingMin, Sources.ToArray(), Diet, WithoutAllergens);
+        SpiceMax, Style, RatingMin, Sources.ToArray(), Diet, WithoutAllergens, LastCooked);
 
     /// <summary>Starts a new search: older answers still on their way are dropped.</summary>
     public int NextRequest() => ++Request;
@@ -124,6 +127,7 @@ public class RecipeSearchState
         Sources.Clear();
         Diet = null;
         WithoutAllergens = Allergens.None;
+        LastCooked = LastCooked.Any;
         With.Clear();
         Without.Clear();
         Results = null;
