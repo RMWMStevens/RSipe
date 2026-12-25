@@ -32,10 +32,14 @@ else
     <div class="page-halves">
         <div class="page-half">
             <div class="account-card">
-                <p class="account-name">@Account.Name @if (Account.IsAdmin)
-                {
-                    <span class="account-role">@Text["AdminAfterName"]</span>
-                }</p>
+                <p class="account-name">
+                    @Account.Name
+                    @if (Account.IsAdmin)
+                    {
+                        @* Razor drops the white space around a block, so the space after the name is written here. *@
+                        @(" ")<span class="account-role">@Text["AdminAfterName"]</span>
+                    }
+                </p>
                 <p>@(Account.Me?.Email ?? "…")</p>
             </div>
 
