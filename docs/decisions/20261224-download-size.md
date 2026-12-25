@@ -1,6 +1,6 @@
 # Download size
 
-Source: the features "Small size cuts", "Fetch client and SIMD" and "More tags and filters". Dates: 2026-12-24 and 25. Only Roel's decisions are here. Earlier records on the download budget are on [Start speed and the start animation](20261207-start-speed.md).
+Source: the features "Small size cuts", "Fetch client and SIMD" and "Cooking statistics". Dates: 2026-12-24 and 25. Only Roel's decisions are here. Earlier records on the download budget are on [Start speed and the start animation](20261207-start-speed.md).
 
 ## 1. What else is cut from the first download?
 
@@ -56,17 +56,17 @@ Source: the features "Small size cuts", "Fetch client and SIMD" and "More tags a
 
 **Replaces** [record 3](#3-do-our-own-fetch-client-and-simd-off-go-in-too), in part.
 
-**Replaced by** [record 5](#5-how-far-does-the-budget-go-up-for-more-tags-and-filters) (2026-12-25), in part: the number is 3030 KiB.
+**Replaced by** [record 5](#5-how-far-does-the-budget-go-up-for-statistics) (2026-12-25), in part: the number is 3025 KiB.
 
-## 5. How far does the budget go up for more tags and filters?
+## 5. How far does the budget go up for Statistics?
 
-**Decision:** to 3030 KiB (2026-12-25), under the rule of record 4. A local publish of the branch with `main` merged gave 3019.7 KiB, and CI counts 4 to 9 KiB more.
+**Decision:** to 3025 KiB (2026-12-25), under the rule of record 4. CI measured 3022.2 KiB with the Statistics page, and 3012.4 on `main`.
 
 **Alternatives**
-- **3030 KiB (chosen, Claude's number):** holds the CI number at either end.
-- 3025 KiB: fails when CI counts more than 5 KiB above the PC.
-- Cut the filters to fit 3015 KiB: not tried, cuts are their own work.
+- **3025 KiB (chosen, Claude's number):** fits, with 2.8 KiB left.
+- 3020 KiB: 2.2 KiB too low.
+- Cut the page to fit 3015 KiB: not tried, cuts are their own work.
 
-**Why:** the filters are needed and the cuts are queued. **Undo:** one number, its test and the docs.
+**Why:** the page is needed and the cuts are queued. **Undo:** one number, its test and the docs.
 
 **Replaces** [record 4](#4-what-happens-when-a-build-is-over-the-download-budget), in part.

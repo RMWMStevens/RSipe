@@ -62,6 +62,7 @@ RSipe has a landing page at `/`, the recipe API and the app at `/app`. The app l
 | [Backups](features/backups.md) | Nightly off-server copy, alert, restore | Backups R1 to R9 |
 | [Search and filters](features/search.md), [matching and API](features/search-api.md), [on the device](features/search-on-device.md), [more filters](features/more-filters.md), [seasons](features/seasons.md) | Filters, matching, API parameters, device matches, the style and spice filters and typo tolerance | Search R1 to R15, Seasons R1 to R14 |
 | [Search speed](features/search-speed.md) | Timings, query plans | Search |
+| [Statistics](features/statistics.md) | What was saved with offers per month, meals cooked per week or month, the most cooked and best rated recipes | Cooking statistics R1 to R18 |
 | [Find recipes](features/find.md) | The Find page: recipes outside the groups, Cook filter and sort | My recipes and Find recipes R1 to R9 |
 | [Offers](features/offers.md) | The offers page: the store pick, cards with the euros off, a recipe's offer block, the week plan's line, the shopping list's store names | Supermarket offers R1 to R22 |
 | [Offline recipes](features/offline-recipes.md), [drafts](features/offline-drafts.md) | Device copies, offline reading and writing | Offline recipes R10 to R18, offline use R4 to R12 |

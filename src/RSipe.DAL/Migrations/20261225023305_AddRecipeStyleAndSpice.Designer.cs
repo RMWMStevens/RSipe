@@ -11,7 +11,7 @@ using RSipe.DAL;
 namespace RSipe.DAL.Migrations
 {
     [DbContext(typeof(RSipeDbContext))]
-    [Migration("20261225021558_AddRecipeStyleAndSpice")]
+    [Migration("20261225023305_AddRecipeStyleAndSpice")]
     partial class AddRecipeStyleAndSpice
     {
         /// <inheritdoc />
@@ -227,6 +227,11 @@ namespace RSipe.DAL.Migrations
 
                     b.Property<int>("RecipeId")
                         .HasColumnType("INTEGER");
+
+                    b.Property<int>("SavedCents")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("INTEGER")
+                        .HasDefaultValue(0);
 
                     b.Property<int>("UserId")
                         .HasColumnType("INTEGER");

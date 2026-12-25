@@ -10,7 +10,7 @@
 
 set -euo pipefail
 
-readonly DEFAULT_BUDGET_KIB=3030
+readonly DEFAULT_BUDGET_KIB=3025
 readonly LARGEST_FILES=10
 # Measured 15 Dec 2026 on a local publish: 332.8 KiB (zxing-wasm 3.1.9).
 readonly SCANNER_LIMIT_KIB=400

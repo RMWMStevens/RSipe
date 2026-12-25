@@ -84,7 +84,11 @@ public sealed record RecipeSummary(
     /// Returns the name a reader in <paramref name="language"/> (<c>nl</c> or <c>en</c>) sees: the machine translation of the name
     /// when the recipe is written in the other language and has one, else the name.
     /// </summary>
-    public string NameIn(string language) => TranslatedName is not null && Language is { } written && written != language ? TranslatedName : Name;
+    public string NameIn(string language) => NameFor(Name, Language, TranslatedName, language);
+
+    // The rule of NameIn, for another record that carries a recipe's names.
+    internal static string NameFor(string name, string? written, string? translated, string language) =>
+        translated is not null && written is not null && written != language ? translated : name;
 
     /// <summary>True when the caller pinned the recipe. Not in the JSON: <see cref="PinnedAt"/> says it.</summary>
     [JsonIgnore]

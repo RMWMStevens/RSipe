@@ -58,6 +58,7 @@ public sealed class ResxLocalizerTests
         EveryKeyGivesTheResxText<NoteStrings>("Resources");
         EveryKeyGivesTheResxText<OffersStrings>("Resources");
         EveryKeyGivesTheResxText<RatingStrings>("Resources");
+        EveryKeyGivesTheResxText<StatisticsStrings>("Resources");
         EveryKeyGivesTheResxText<WeekStrings>("Resources");
         EveryKeyGivesTheResxText<ScanStrings>("Scanning");
     }

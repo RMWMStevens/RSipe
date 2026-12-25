@@ -5,6 +5,7 @@
 @inject AccountStore Account
 @inject StartTimeStore StartTimes
 @inject IStringLocalizer<OffersStrings> Text
+@inject IStringLocalizer<StatisticsStrings> StatisticsTexts
 @inject IStringLocalizer<Strings> Strings
 @implements IDisposable
 
@@ -16,6 +17,15 @@
     <div class="page-top">
         <BackLink Href="" Target="@Strings["Recipes"]" />
         <h1 id="offers-title" tabindex="-1" @ref="_title">@Text["OffersTitle"]</h1>
+        @* The one way to the Statistics page. It goes with the feature: off, there is no offers page either. *@
+        @if (_outcome != ApiOutcome.NotFound)
+        {
+            <div class="page-actions">
+                <a class="round-button" href="statistics" aria-label="@StatisticsTexts["Statistics"]" title="@StatisticsTexts["Statistics"]">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" aria-hidden="true"><path d="M5 20v-8M12 20V4M19 20v-5" /></svg>
+                </a>
+            </div>
+        }
     </div>
 
     <OfflineGate OnBack="OnBackAsync">
