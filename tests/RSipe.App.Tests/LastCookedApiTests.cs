@@ -76,9 +76,12 @@ public sealed class LastCookedApiTests : IAsyncLifetime
 
         Assert.Equal(["Stew"], await NamesAsync(Never));
 
-        _app.Clock.Advance(TimeSpan.FromDays(366));
+        _app.Clock.Advance(TimeSpan.FromDays(365));
         // The session is over by now: the second code mail to Mia signs in again.
         _mia = _app.ClientWithSession(await _app.SignInAsync(Mia, 2));
+        Assert.Equal(["Stew"], await NamesAsync(Never));
+
+        _app.Clock.Advance(TimeSpan.FromDays(1));
         Assert.Equal(["Soup", "Stew"], await NamesAsync(Never));
     }
 

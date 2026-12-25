@@ -14,9 +14,9 @@ namespace RSipe.App.Recipes;
 /// <summary>
 /// The cooked marks of recipes (docs/features/cooked-meals.md): who ate a recipe on which day, one row per person,
 /// recipe and day. A member marks themselves and the people who share an accepted group with them, and only while
-/// those people's "Remember what I ate" switch is on. The rows serve the week plan's tick, the "Suggested" order and
-/// the days on which the sheet starts At home at 0, and the Statistics page (docs/features/statistics.md), which
-/// gets sums and recipes only, never who ate or a day. No read here says who ate. See <see cref="CookedAudience"/>
+/// those people's "Remember what I ate" switch is on. The rows serve the week plan's tick, the "Suggested" order, the
+/// "Last cooked" filter, the days on which the sheet starts At home at 0, and the Statistics page
+/// (docs/features/statistics.md), which gets sums and recipes only, never who ate or a day. No read here says who ate. See <see cref="CookedAudience"/>
 /// for who counts as eating. A save can take what was used off the At home list (<see cref="AtHomeTakeOff"/>), in
 /// the same transaction.
 /// </summary>

@@ -22,7 +22,7 @@ Two chips, "3 stars or more" and "4 stars or more" ("3 sterren of meer", "4 ster
 
 ## Last cooked
 
-Under the hint "by who is eating" ("door wie er eet"), two chips, "Not in 4 weeks" and "Never" ("Niet in 4 weken", "Nooit"), one pick; a tap on the picked chip clears it. It reads the [cooked rows](cooked-meals.md) of the people of the [Who's eating](whos-eating.md) pick, the member included (without a pick: the default group), and not food-rule sharing, as [Suggested](whos-eating.md#suggested) does.
+Under the hint "by who is eating" ("door wie er eet"), two chips, "Not in 4 weeks" and "Never" ("Niet in 4 weken", "Nooit"), one pick; a tap on the picked chip clears it. It reads the [cooked rows](cooked-meals.md) of the people of the [Who's eating](whos-eating.md) pick, the member included (without a pick: the default group). As with [Suggested](whos-eating.md#suggested), a person who does not share their food rules still counts.
 
 - **Not in 4 weeks:** nobody of them had the recipe in the last 4 weeks, the same border as Suggested (`RecipeSorter.HadLatelyDays`), counted from the server's day in UTC (Suggested counts from the device's day, so the two can differ by a day around midnight).
 - **Never:** nobody of them has a kept row. Rows are kept for 12 months, so it means not in the last 12 months.

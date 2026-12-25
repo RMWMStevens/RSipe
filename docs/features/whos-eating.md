@@ -9,6 +9,7 @@ A member picks who they cook for: only themselves, one of their [groups](groups.
 - **The checks:** the card mark, the "Fits my food rules" filter, the recipe page's block, the fitting variation and cooking mode all use the rules of the people picked ([Food rules of a group](group-food-rules.md)). The filter reads "Fits food rules: everyone eating" for a pick of people.
 - **Dislikes** of the others are named: "Others don't like: mushrooms (Anna, Ben)" in the block, and the word "don't like" on the line. The member's own dislikes read as before. A dislike marks, breaks and hides nothing.
 - **"Suggested"** is a sort order on the start screen and on the [Find page](find.md) ([below](#suggested)).
+- **"Last cooked"** filters out what the people of the pick had ([More filters](more-filters.md#last-cooked)).
 
 ## How the pick reaches the checks
 
@@ -21,7 +22,7 @@ flowchart LR
     Calls --> Cooked["GET /api/v1/recipes/{id}/cooked"]
     Calls --> AtHome["GET /api/v1/at-home/recipes"]
     AtHome --> Uses["Marks on the At home page"]
-    List --> Cards["Marks, Fits filter, Suggested"]
+    List --> Cards["Marks, Fits and Last cooked filters, Suggested"]
     Rules --> Pages["Recipe page and cooking mode"]
     Cooked --> Sheet["Cooked sheet"]
 ```
@@ -45,7 +46,7 @@ flowchart LR
 
 - Dislikes are shared like avoid rules: by name, with the people in a group both accepted, while the member has "Share my food rules with my groups" on ([Food rules](food-rules.md#what-the-member-sees)). That switch and the privacy line say so.
 - A person who does not share, or has only been invited, shows by name under "Not checked", with no rule and no dislike.
-- The cooked rows follow this pick too, but not the sharing switch: the list answers one last day eaten for all the people eating together, and no page shows who ate or when ([Cooked meals](cooked-meals.md)). A groupmate who reads the network traffic can see that day.
+- The cooked rows follow this pick too, but not the sharing switch: the list answers one last day eaten for all the people eating together, and no page shows who ate or when ([Cooked meals](cooked-meals.md)). A groupmate who reads the network traffic can see that day. With one other person picked, the ["Last cooked" filter](more-filters.md#last-cooked) can show on the page that this person had a recipe in the last 4 weeks or 12 months.
 - No pick, rule, dislike or cooked day is logged.
 
 ## Files

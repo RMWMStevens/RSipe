@@ -95,8 +95,8 @@ public sealed partial class RecipeOrchestrator
         }
         if (query.LastCooked != LastCooked.Any)
         {
-            // Nobody eating has a row: since the 4 weeks "Suggested" counts, from the server's UTC day, or inside the
-            // 12 months the rows are kept.
+            // Leaves out what someone eating had: in the last 4 weeks (the border of "Suggested", but from the
+            // server's UTC day), or in the 12 months the rows are kept.
             var from = query.LastCooked == LastCooked.NotInFourWeeks
                 ? DateOnly.FromDateTime(clock.GetUtcNow().UtcDateTime).AddDays(-RecipeSorter.HadLatelyDays)
                 : since;

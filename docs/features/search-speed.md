@@ -111,6 +111,18 @@ Measured with the same script and `--diet` on Release publishes of `main` and of
 
 `diet=1` also checks the variations of the recipes that need one in memory, the same work as a vegan's [variation marks](#variation-marks-25-dec-2026). Single calls sometimes pass 100 ms on both builds, in these runs up to 2.0 s on `main` and 0.7 s on the branch, on shapes with and without the filters. In an earlier run with such calls the slowest database command took 18 ms.
 
+### Last cooked (25 Dec 2026)
+
+Measured with the same script and `--cooked` on Release publishes of `main` and of the branch, 2 runs each in turn: 2000 recipes, 200 cooked rows for each of the 4 group members. 20 calls per shape; the medians in ms:
+
+| Call | `main` | Branch |
+|---|---|---|
+| the whole list | 44 to 45 | 44 to 47 |
+| `by=home` | 28 to 31 | 28 to 29 |
+| `cooked=1` | | 31 |
+| `cooked=2` | | 28 to 29 |
+| `by=home&cooked=2` | | 21 |
+
 ## Files
 
 - `src/RSipe.App/Recipes/RecipeOrchestrator.List.cs` (the list query), `RecipeOrchestrator.Fit.cs` (the variation check), `src/RSipe.App/Recipes/RecipeOrchestrator.cs` (`VisibleIngredients`), `src/RSipe.DAL/` (the indexes)

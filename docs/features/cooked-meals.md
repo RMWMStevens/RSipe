@@ -1,6 +1,6 @@
 # Cooked meals
 
-A member marks a recipe as cooked: who ate it, and on which day of the last 7. The rows say who ate what, and are used for five things only: the week plan's tick, the "Suggested" order, which puts what someone eating had lately at the bottom, the ["Last cooked" filter](more-filters.md#last-cooked), the sums of [Statistics](statistics.md), and the days on which the sheet takes nothing off At home by itself. No page shows who ate or when they did. Roel's decisions: [Cooked meals](../decisions/20261222-cooked-meals.md).
+A member marks a recipe as cooked: who ate it, and on which day of the last 7. The rows say who ate what, and are used for five things only: the week plan's tick, the "Suggested" order, which puts what someone eating had lately at the bottom, the ["Last cooked" filter](more-filters.md#last-cooked), the sums of [Statistics](statistics.md), and the days on which the sheet takes nothing off At home by itself. No page shows who ate or when they did, but with one other person picked, the "Last cooked" filter can show that this person had a recipe in the last 4 weeks or 12 months. Roel's decisions: [Cooked meals](../decisions/20261222-cooked-meals.md).
 
 ## What the user sees
 
