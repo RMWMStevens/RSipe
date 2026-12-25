@@ -383,9 +383,10 @@
         display: none;
     }
 
-    /* "Eaten" stands beside the round edit button, so its Dutch word needs the side padding too. */
+    /* A 15rem card leaves "Eaten" 86px: no icon, small text and no side padding keep its Dutch word on one line. */
     .day-cards .eaten-button {
-        padding-inline: 0.25rem;
+        padding-inline: 0;
+        font-size: var(--text-s);
     }
 
     .day-cards .eaten-button > svg {
