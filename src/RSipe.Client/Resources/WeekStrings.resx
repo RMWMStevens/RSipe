@@ -52,16 +52,16 @@
     <value>Shopping day</value>
   </data>
   <data name="AddOnDay" xml:space="preserve">
-    <value>Add a meal on {0}</value>
+    <value>Add to {0}</value>
   </data>
-  <data name="AddMeal" xml:space="preserve">
-    <value>Add a meal</value>
+  <data name="AddToDay" xml:space="preserve">
+    <value>Add to this day</value>
   </data>
   <data name="AddNote" xml:space="preserve">
     <value>{0}, plan {1}</value>
   </data>
   <data name="SearchRecipes" xml:space="preserve">
-    <value>Search your recipes</value>
+    <value>Search recipes, or type a note</value>
   </data>
   <data name="NoRecipesToAdd" xml:space="preserve">
     <value>No recipes to plan yet. Add one, or find recipes from other people.</value>
@@ -242,5 +242,68 @@
   </data>
   <data name="MealMoved" xml:space="preserve">
     <value>{0} is now on {1}.</value>
+  </data>
+  <data name="ReadyTitle" xml:space="preserve">
+    <value>Ready to eat</value>
+  </data>
+  <data name="AddAsNote" xml:space="preserve">
+    <value>Add “{0}”</value>
+  </data>
+  <data name="AsNote" xml:space="preserve">
+    <value>As a note, without a recipe</value>
+  </data>
+  <data name="NoteTitle" xml:space="preserve">
+    <value>Note</value>
+  </data>
+  <data name="NoteField" xml:space="preserve">
+    <value>What is planned</value>
+  </data>
+  <data name="NoteProblem" xml:space="preserve">
+    <value>A note has 1 to {0} characters on one line, without a link, email address or phone number.</value>
+  </data>
+  <data name="DayOnPlan" xml:space="preserve">
+    <value>Day</value>
+  </data>
+  <data name="DayTooFar" xml:space="preserve">
+    <value>Pick a day within a year of today.</value>
+  </data>
+  <data name="HowMany" xml:space="preserve">
+    <value>How many</value>
+  </data>
+  <data name="OneFewer" xml:space="preserve">
+    <value>One fewer: {0}</value>
+  </data>
+  <data name="OneMore" xml:space="preserve">
+    <value>One more: {0}</value>
+  </data>
+  <data name="LeftAtHome" xml:space="preserve">
+    <value>{0} at home and not planned yet.</value>
+  </data>
+  <data name="FromAtHome" xml:space="preserve">
+    <value>{0} from At home</value>
+  </data>
+  <data name="Eaten" xml:space="preserve">
+    <value>Eaten</value>
+  </data>
+  <data name="EatenNamed" xml:space="preserve">
+    <value>Eaten: {0}</value>
+  </data>
+  <data name="MarkedEaten" xml:space="preserve">
+    <value>{0} marked as eaten.</value>
+  </data>
+  <data name="NotThatMany" xml:space="preserve">
+    <value>There are not that many left at home.</value>
+  </data>
+  <data name="EntryGone" xml:space="preserve">
+    <value>This is no longer on the plan or at home.</value>
+  </data>
+  <data name="EntryFull" xml:space="preserve">
+    <value>This plan is full. Remove a note or ready-to-eat item first.</value>
+  </data>
+  <data name="EntryFailed" xml:space="preserve">
+    <value>That could not be saved. Try again.</value>
+  </data>
+  <data name="EntriesFailed" xml:space="preserve">
+    <value>The notes and ready-to-eat items could not be loaded.</value>
   </data>
 </root>

@@ -31,6 +31,7 @@ flowchart LR
 | Week page: add to the shopping list | How many recipes, and the days | Open |
 | Week page: "+" on a day | What was added | |
 | Week page: "Remove meal" | "{name} removed." | Undo (not when the recipe is not available) |
+| Week page: a [ready item or note](day-entries.md) | What was added; "{name} marked as eaten."; "{name} removed." | Undo (not after adding a ready item) |
 | Shopping list: remove a recipe | "{name} removed." | Undo |
 | [At home](at-home.md): remove an item | "{name} removed." | Undo |
 | Shopping list: "Copy" | "List copied." | |
@@ -42,6 +43,8 @@ flowchart LR
 ## Undo
 
 **Week plan.** `WeekApi.RestoreAsync` adds the removed meal again with the same call as a new meal, so it gets a new id. A 409 "already planned" counts as done: a meal is there. When the call fails, the message says "{name} could not be put back." with "Try again". `WeekApi.Restored` makes an open week page read its days again.
+
+**Ready items and notes.** Undo deletes a new note, takes back "Eaten" or puts back a removed entry (`DayEntryApi`; [the calls](day-entries.md#the-api)). `DayEntryApi.Undone` makes an open week page read the entries and the At home card again. When the call fails, the message says "{name} could not be put back.", or "That did not save." for a new note, with "Try again". A note that is gone already counts as deleted.
 
 **Shopping list.** `ShoppingList.Remove` returns what it took: the pick, its place and, after the last recipe, the moved staples. `Restore` puts them back. It does nothing when the recipe was added again meanwhile, and nothing when the list holds 20 recipes by then ([record 2](../decisions/20261222-short-messages.md#2-does-a-message-offer-undo-after-a-removal)). `ShoppingStore.Restored` makes an open list page show the recipe.
 
@@ -58,6 +61,6 @@ flowchart LR
 - `src/RSipe.Client/Services/AccountStore.cs` (clears it), `tests/RSipe.App.Tests/SessionEndTests.cs`
 - `src/RSipe.Client/wwwroot/css/navigation.css` (place and colours), `motion.css` (it rises in), `print.css`
 - `src/RSipe.Lib/Shopping/ShoppingList.cs`, `ShoppingRemoved.cs`, `src/RSipe.Client/Services/ShoppingStore.cs`
-- `src/RSipe.Client/Pages/WeekPage.razor`, `src/RSipe.Client/Services/WeekApi.cs`, `CookedApi.cs`
+- `src/RSipe.Client/Pages/WeekPage.razor`, `src/RSipe.Client/Services/WeekApi.cs`, `CookedApi.cs`, `DayEntryApi.cs`
 - `src/RSipe.Client/Pages/AtHomePage.razor`, `ShoppingPage.razor`, `src/RSipe.Client/Services/AtHomeApi.cs`
 - Tests: `tests/RSipe.App.Tests/ShortMessagesTests.cs`, `ShoppingStoreTests.cs`, `AtHomeApiClientTests.cs`, `tests/RSipe.Lib.Tests/Shopping/ShoppingListTests.cs`

@@ -1,6 +1,8 @@
+@using RSipe.Lib.Groups
 @using RSipe.Lib.Week
 @implements IDisposable
 @inject ApiStatus Api
+@inject DayEntryApi Entries
 @inject EatingChoice Eating
 @inject RecipeListStore Store
 @inject RecipeApi Recipes
@@ -10,23 +12,39 @@
 @inject IStringLocalizer<Strings> Text
 @inject IStringLocalizer<WeekStrings> Words
 
-@* "+" on a day of the week page: the member's recipes of the start screen without drafts, with a search by name. A pick reads
-   the recipe and shows the meal form in this sheet's place, with the day and the plan filled in.
-   Docs: docs/features/week-plan.md. *@
+@* "+" on a day of the week page: the ready-to-eat items at home that are not planned, then the member's recipes of the start
+   screen without drafts, with a search by name for both. The typed text can also go on the day as a note. A recipe pick reads
+   the recipe and shows the meal form in this sheet's place, with the day and the plan filled in; a ready-to-eat item does the
+   same with its own form. Docs: docs/features/week-plan.md. *@
 
 @if (_recipe is { } picked)
 {
     <WeekMealForm Recipe="picked" Plans="Plans" Plan="Plan" Day="Day" Today="Today" Servings="picked.YieldAmount" InWeek
                   OnSaved="OnSaved" OnCancel="OnClose" />
 }
+else if (_item is { } item)
+{
+    <DayEntryForm Item="item" GroupId="Plan.GroupId" Day="Day" Today="Today" OnSaved="OnEntrySaved" OnCancel="OnClose" />
+}
 else
 {
-    <Sheet Id="week-add-sheet" Title="@Words["AddMeal"]" Note="@Words["AddNote", WeekText.ShortDay(Day), Plan.Name]" Cross OnClose="OnClose">
-        <div class="sheet-body">
+    <Sheet Id="week-add-sheet" Title="@Words["AddToDay"]" Note="@Words["AddNote", WeekText.ShortDay(Day), Plan.Name]" Cross OnClose="OnClose">
+        @* no-pull-refresh: a typed note lives only in memory (docs/features/app-updates.md, "Pull-to-refresh"). *@
+        <div class="sheet-body no-pull-refresh">
             <input class="input" type="search" autocomplete="off" enterkeyhint="search" aria-label="@Words["SearchRecipes"]" placeholder="@Words["SearchRecipes"]"
                    value="@_query" @oninput="Search" />
             @* Always in the page, so a screen reader hears each line. *@
             <p class="note pick-note" role="status">@Line</p>
+            @if (ShownReady is { Length: > 0 } ready)
+            {
+                <h3 class="ready-heading" id="week-ready-title">@Words["ReadyTitle"]</h3>
+                <ul class="chips ready-chips" aria-labelledby="week-ready-title">
+                    @foreach (var available in ready)
+                    {
+                        <li @key="available.Id"><button type="button" class="chip" @onclick="() => _item = available">@available.Name (@available.Left)</button></li>
+                    }
+                </ul>
+            }
             @if (_failed)
             {
                 <button type="button" class="button button-outline retry" data-focus-next=".pick-list li:first-child .pick-row, .retry" @onclick="LoadAsync">@Text["TryAgain"]</button>
@@ -48,6 +66,24 @@ else
                     </li>
                 }
             </ul>
+            @if (!string.IsNullOrWhiteSpace(_query))
+            {
+                if (DayEntryRules.TextProblem(_query) is null)
+                {
+                    var note = GroupRules.Clean(_query);
+                    <button type="button" class="pick-row note-row" aria-disabled="@(_reading ? "true" : null)" @onclick="AddNoteAsync">
+                        <span class="day-photo no-photo" aria-hidden="true"><DayEntryIcon Note /></span>
+                        <span class="pick-text">
+                            <span class="pick-name">@Words["AddAsNote", note]</span>
+                            <span class="note">@Words["AsNote"]</span>
+                        </span>
+                    </button>
+                }
+                else
+                {
+                    <p class="note">@Words["NoteProblem", DayEntryRules.TextMax]</p>
+                }
+            }
         </div>
     </Sheet>
 }
@@ -65,6 +101,11 @@ else
     // The picked recipe, read from the server or the device. With it the form takes the list's place.
     private RecipeDetails? _recipe;
 
+    private ReadyItem[] _ready = [];
+
+    // The picked ready-to-eat item: its form takes the list's place.
+    private ReadyItem? _item;
+
     [Parameter, EditorRequired]
     public DateOnly Day { get; set; }
 
@@ -80,9 +121,23 @@ else
     [Parameter]
     public EventCallback<WeekMeal> OnSaved { get; set; }
 
+    // Raised with the ready-to-eat item or the note that was put on a day.
+    [Parameter]
+    public EventCallback<DayEntry> OnEntrySaved { get; set; }
+
     // The list or the form was closed.
     [Parameter]
     public EventCallback OnClose { get; set; }
+
+    // The ready-to-eat items that hold every word typed.
+    private ReadyItem[] ShownReady
+    {
+        get
+        {
+            var words = (RecipeQuery.Empty with { Text = _query }).Words;
+            return [.. _ready.Where(item => RecipeSorter.HoldsEveryWord(item.Name, words))];
+        }
+    }
 
     // The member's recipes without drafts, narrowed to the names that hold every word typed.
     private IReadOnlyList<RecipeSummary> Shown =>
@@ -109,7 +164,45 @@ else
     {
         if (firstRender)
         {
-            await LoadAsync();
+            await Task.WhenAll(LoadAsync(), LoadReadyAsync());
+        }
+    }
+
+    // Without an answer the sheet shows no ready-to-eat items; the recipes and notes work as they do with one.
+    private async Task LoadReadyAsync()
+    {
+        var result = await Entries.ReadyAsync();
+        if (result.Outcome == ApiOutcome.SignedOut)
+        {
+            await Account.SessionEndedAsync();
+        }
+        else if (result.IsOk && !_disposed)
+        {
+            _ready = result.Value!;
+            StateHasChanged();
+        }
+    }
+
+    private async Task AddNoteAsync()
+    {
+        if (_reading)
+            return;
+
+        _reading = true;
+        _pickError = null;
+        var result = await Entries.CreateAsync(new DayEntryRequest(Plan.GroupId, Day, _query, null, null));
+        _reading = false;
+        switch (result.Outcome)
+        {
+            case ApiOutcome.Ok:
+                await OnEntrySaved.InvokeAsync(result.Value!);
+                break;
+            case ApiOutcome.SignedOut:
+                await Account.SessionEndedAsync();
+                break;
+            default:
+                _pickError = result.Outcome == ApiOutcome.Conflict ? Words["EntryFull"] : Words["EntryFailed"];
+                break;
         }
     }
 

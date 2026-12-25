@@ -1,6 +1,6 @@
 # At home
 
-A member keeps a list of what they have at home and want to use soon: ingredients in counted packs, and ready-to-eat items with a typed name. The week plan shows the list on a card, the shopping list leaves out what is at home, and the list's page is where items are added, counted and removed. The decisions are in [At home](../decisions/20261223-at-home.md). Not a full pantry: only what is added this way is tracked.
+A member keeps a list of what they have at home and want to use soon: ingredients in counted packs, and ready-to-eat items with a typed name. The week plan shows the list on a card and can put a ready item [on a day](day-entries.md), the shopping list leaves out what is at home, and the list's page is where items are added, counted and removed. The decisions are in [At home](../decisions/20261223-at-home.md). Not a full pantry: only what is added this way is tracked.
 
 ## What the user sees
 

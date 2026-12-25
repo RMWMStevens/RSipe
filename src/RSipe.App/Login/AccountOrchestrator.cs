@@ -60,7 +60,7 @@ public sealed class AccountOrchestrator(
 
         // The published recipes stay, so their history goes by hand: only the author could read it.
         await database.RecipeRevisions.Where(row => database.Recipes.Any(recipe => recipe.Id == row.RecipeId && recipe.AuthorId == userId)).ExecuteDeleteAsync(cancellationToken);
-        // The user row stays, so the database's cascade from the user never fires: the rules, pins, adds, notes, ratings, views, cooked rows, import jobs, ingredient notes, own week plan, own At home list and group memberships go by hand.
+        // The user row stays, so the database's cascade from the user never fires: the rules, pins, adds, notes, ratings, views, cooked rows, import jobs, ingredient notes, own week plan with its notes and ready-to-eat items, own At home list and group memberships go by hand.
         await database.FoodRules.Where(row => row.UserId == userId).ExecuteDeleteAsync(cancellationToken);
         await database.RecipePins.Where(row => row.UserId == userId).ExecuteDeleteAsync(cancellationToken);
         await database.RecipeAdds.Where(row => row.UserId == userId).ExecuteDeleteAsync(cancellationToken);
@@ -75,6 +75,7 @@ public sealed class AccountOrchestrator(
         await GroupOrchestrator.RemoveMemberFromAllAsync(database, userId, cancellationToken);
         await WeekOrchestrator.DeleteOwnPlanAsync(database, userId, cancellationToken);
         await AtHomeOrchestrator.DeleteOwnListAsync(database, userId, cancellationToken);
+        await DayEntryOrchestrator.LeaveAsync(database, userId, cancellationToken);
         var sessions = await database.Sessions.Where(row => row.UserId == userId).ExecuteDeleteAsync(cancellationToken);
         // The database deletes a draft's ingredient lines, steps and variations with it.
         var drafts = await database.Recipes.Where(row => row.AuthorId == userId && row.PublishedAt == null).ExecuteDeleteAsync(cancellationToken);

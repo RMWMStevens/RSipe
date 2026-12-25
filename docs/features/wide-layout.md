@@ -106,7 +106,7 @@ The account (`/account`), groups (`/account/groups`), one group (`/account/group
 | Food rules | The form is the grid (`.food-wide`): diet, avoid left; dislikes, sharing, remember, notes, Save right; intro above at 40rem (`.wide-text`) |
 | Groups | Two equal columns: New group, errors, invitations, groups left; Check recipes against right; intro above at 40rem |
 | One group | Two equal columns: name, people, Add people, others' rules left; extra rules, Leave, Delete right. Add people right after the people on every size ([Groups](groups.md)) |
-| Week plan | Day cards in a grid of at least 15rem (four across at 1152 px, three at 840 px), gap 0.75rem, equally high in a row; arrows and "Add these days to the shopping list" centred, at most 24rem; offer line and "For tomorrow" above; "Cooked" has no icon |
+| Week plan | Day cards in a grid of at least 15rem (four across at 1152 px, three at 840 px), gap 0.75rem, equally high in a row; arrows and "Add these days to the shopping list" centred, at most 24rem; offer line and "For tomorrow" above; "Cooked" and "Eaten" have no icon, and "Eaten" has small text |
 | Shopping list | Recipes with "Group by store", Share, Copy, status line, text field in a side column (a third, `.shopping-side`) that scrolls with the page; To buy, "You have at home", staples, Clear list in the main column (two thirds, `.shopping-main`); shop sections a grid of at least 18rem (`.shopping-groups`); notices above both |
 
 The reading and Tab order is the screen order: down the first column, then the second (day cards and shop sections row by row).

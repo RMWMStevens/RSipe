@@ -280,10 +280,16 @@ public sealed class AtHomeOrchestrator(RSipeDbContext database, TimeProvider clo
             return (await GroupOrchestrator.IsMemberAsync(database, group, me, cancellationToken), group);
         }
 
+        return (true, await DefaultListAsync(database, me, cancellationToken));
+    }
+
+    /// <summary>The group whose list is the member's when they name none: their default group, else <see langword="null"/> for their own.</summary>
+    internal static async Task<int?> DefaultListAsync(RSipeDbContext database, int me, CancellationToken cancellationToken)
+    {
         var own = await database.Users.AsNoTracking().Where(user => user.Id == me).Select(user => user.DefaultGroupId).SingleAsync(cancellationToken);
         return own is { } defaultGroup && await GroupOrchestrator.IsMemberAsync(database, defaultGroup, me, cancellationToken)
-            ? (true, defaultGroup)
-            : (true, null);
+            ? defaultGroup
+            : null;
     }
 
     // Takes the one row off its list and records its ingredient for the Undo. False when it was gone.

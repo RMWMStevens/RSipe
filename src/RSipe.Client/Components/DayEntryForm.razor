@@ -1,0 +1,176 @@
+@using RSipe.Lib.AtHome
+@using RSipe.Lib.Week
+@inject DayEntryApi Entries
+@inject AccountStore Account
+@inject IStringLocalizer<Strings> Text
+@inject IStringLocalizer<WeekStrings> Words
+
+@* The form, in a sheet, of a ready-to-eat item or a note on a day: it puts a ready-to-eat item on a plan (Item is set) or
+   edits an entry of the week page (Entry is set), with "Remove". The number of an eaten item stays as it is.
+   Docs: docs/features/day-entries.md. *@
+
+@* no-pull-refresh: what is typed here lives only in memory, so a pull and an automatic app update wait while the form is open
+   (docs/features/app-updates.md, "Pull-to-refresh"). *@
+<Sheet Id="@FieldId("entry-sheet")" Title="@Title" Note="@(Entry is null ? Item!.Name : Entry.Count is null ? null : Entry.Text)" Form OnClose="() => OnCancel.InvokeAsync()">
+<form class="sheet-form no-pull-refresh" @onsubmit="SaveAsync" novalidate>
+<div class="sheet-body">
+    @if (IsNote)
+    {
+        <div class="field">
+            <label class="field-label" for="@FieldId("entry-text")">@Words["NoteField"]</label>
+            <input id="@FieldId("entry-text")" class="input" type="text" maxlength="@DayEntryRules.TextMax" autocomplete="off" @bind="_text" @bind:event="oninput" />
+        </div>
+    }
+    <WeekDayPick Legend="@Words["DayOnPlan"]" @bind-Day="_day" Today="Today" IdSuffix="@FieldId("-entry")" />
+    @if (!IsNote && Entry is not { Eaten: true })
+    {
+        <div class="field" role="group" aria-labelledby="@FieldId("entry-count-label")">
+            <span class="field-label" id="@FieldId("entry-count-label")">@Words["HowMany"]</span>
+            <span class="shopping-servings">
+                <button type="button" class="round-button" aria-label="@Words["OneFewer", Name]" disabled="@(_count <= 1)" @onclick="() => _count--">−</button>
+                <span class="shopping-amount" role="status">@_count</span>
+                <button type="button" class="round-button" aria-label="@Words["OneMore", Name]" disabled="@(_count >= Most)" @onclick="() => _count++">+</button>
+            </span>
+        </div>
+    }
+    @if (Item is not null)
+    {
+        <p class="note">@Words["LeftAtHome", Item.Left]</p>
+    }
+    @if (Entry is not null)
+    {
+        <button type="button" class="button button-danger-outline" aria-disabled="@(_busy ? "true" : null)" @onclick="RemoveAsync">@Text["Remove"]</button>
+    }
+</div>
+<div class="sheet-foot">
+    <FieldError Id="@FieldId("entry-error")" Message="@_error" Announce />
+    <button type="button" class="button button-outline" @onclick="() => OnCancel.InvokeAsync()">@Text["Close"]</button>
+    <button type="submit" class="button button-primary" aria-disabled="@(_busy ? "true" : null)">@Text["Save"]</button>
+</div>
+</form>
+</Sheet>
+
+@code {
+    private DateOnly _day;
+    private int _count = 1;
+    private string _text = "";
+    private bool _busy;
+    private string? _error;
+
+    // The ready-to-eat item to put on a day; null when an entry is edited.
+    [Parameter]
+    public ReadyItem? Item { get; set; }
+
+    // The entry to edit; null to put Item on a day.
+    [Parameter]
+    public DayEntry? Entry { get; set; }
+
+    // The plan a new entry goes on: a group's id, or null for "Only me".
+    [Parameter]
+    public int? GroupId { get; set; }
+
+    [Parameter, EditorRequired]
+    public DateOnly Today { get; set; }
+
+    // The day a new entry starts on.
+    [Parameter]
+    public DateOnly Day { get; set; }
+
+    [Parameter]
+    public EventCallback<DayEntry> OnSaved { get; set; }
+
+    [Parameter]
+    public EventCallback OnCancel { get; set; }
+
+    // Raised with the entry that was removed.
+    [Parameter]
+    public EventCallback<DayEntry> OnRemoved { get; set; }
+
+    private bool IsNote => Entry is { Count: null };
+
+    private string Name => Entry?.Text ?? Item!.Name;
+
+    // A new entry takes at most what is left. For an edit the server says when there are not that many.
+    private int Most => Item?.Left ?? AtHomeRules.CountMax;
+
+    private string Title => Entry is null ? Words["Add"] : IsNote ? Words["NoteTitle"] : Words["ReadyTitle"];
+
+    // The ids of an edit form carry the entry's: each row of the week page has its own.
+    private string FieldId(string name) => Entry is null ? name : $"{name}-{Entry.Id}";
+
+    protected override void OnInitialized()
+    {
+        _day = Entry?.Day ?? Day;
+        _count = Entry?.Count ?? 1;
+        _text = Entry?.Text ?? "";
+    }
+
+    private async Task SaveAsync()
+    {
+        if (_busy)
+            return;
+
+        _error = null;
+        if (IsNote && DayEntryRules.TextProblem(_text) is not null)
+        {
+            _error = Words["NoteProblem", DayEntryRules.TextMax];
+            return;
+        }
+
+        if (!DayEntryRules.AllowsDay(_day, Today))
+        {
+            _error = Words["DayTooFar"];
+            return;
+        }
+
+        _busy = true;
+        var result = Entry is null
+            ? await Entries.CreateAsync(new DayEntryRequest(GroupId, _day, null, Item!.Id, _count))
+            : await Entries.UpdateAsync(Entry.Id, new DayEntryChange(_day, IsNote ? _text : null, IsNote ? null : _count));
+        _busy = false;
+        switch (result.Outcome)
+        {
+            case ApiOutcome.Ok:
+                await OnSaved.InvokeAsync(result.Value!);
+                break;
+            case ApiOutcome.SignedOut:
+                await Account.SessionEndedAsync();
+                break;
+            case ApiOutcome.Invalid:
+                _error = IsNote ? Words["NoteProblem", DayEntryRules.TextMax] : Words["NotThatMany"];
+                break;
+            case ApiOutcome.NotFound:
+                _error = Words["EntryGone"];
+                break;
+            case ApiOutcome.Conflict:
+                _error = Words["EntryFull"];
+                break;
+            default:
+                _error = Words["EntryFailed"];
+                break;
+        }
+    }
+
+    private async Task RemoveAsync()
+    {
+        if (_busy)
+            return;
+
+        _busy = true;
+        _error = null;
+        var result = await Entries.DeleteAsync(Entry!.Id);
+        _busy = false;
+        if (result.Outcome is ApiOutcome.Ok or ApiOutcome.NotFound)
+        {
+            await OnRemoved.InvokeAsync(Entry);
+        }
+        else if (result.Outcome == ApiOutcome.SignedOut)
+        {
+            await Account.SessionEndedAsync();
+        }
+        else
+        {
+            _error = Words["EntryFailed"];
+        }
+    }
+}

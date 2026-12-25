@@ -1,0 +1,119 @@
+@using RSipe.Lib.Week
+@inject DayEntryApi Entries
+@inject AccountStore Account
+@inject ShortMessages Messages
+@inject IStringLocalizer<WeekStrings> Words
+
+@* A ready-to-eat item or a note in a day card of the week page, with a pencil that opens its form in a sheet. A ready-to-eat
+   item has the "Eaten" button on its day and the 6 days after, and shows "Eaten" once someone pressed it.
+   Docs: docs/features/day-entries.md. *@
+
+<li class="day-row">
+    <span class="day-photo no-photo" aria-hidden="true"><DayEntryIcon Note="Entry.Count is null" /></span>
+    <div class="day-text">
+        <span class="entry-name">@Entry.Text</span>
+        @if (Entry.Count is { } count)
+        {
+            <span class="note">@Words["FromAtHome", count]</span>
+        }
+        @if (Entry.Eaten)
+        {
+            <span class="cooked-mark">@Check @Words["Eaten"]</span>
+        }
+        else if (Entry.Count is not null && DayEntryRules.ShowsEaten(Entry.Day, Today))
+        {
+            <button type="button" class="button button-outline eaten-button" aria-label="@Words["EatenNamed", Entry.Text]" aria-disabled="@(_busy ? "true" : null)"
+                    data-focus-next="#entry-edit-@Entry.Id, h1" @onclick="EatAsync">@Check @Words["Eaten"]</button>
+        }
+    </div>
+    <button type="button" id="entry-edit-@Entry.Id" class="round-button" data-focus-next="#entry-edit-@Entry.Id, h1" aria-haspopup="dialog" aria-label="@Words["EditMeal", Entry.Text]"
+            @ref="_editButton" @onclick="() => _editing = true">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16v4z" /></svg>
+    </button>
+
+    @if (_editing)
+    {
+        <DayEntryForm Entry="Entry" Today="Today" OnSaved="SavedAsync" OnCancel="Close" OnRemoved="OnRemoved" />
+    }
+</li>
+
+@code {
+    private static readonly MarkupString Check = new("""<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l5 5 9-10" /></svg>""");
+
+    private ElementReference _editButton;
+    private bool _editing;
+    private bool _focusEdit;
+    private bool _busy;
+
+    [Parameter, EditorRequired]
+    public DayEntry Entry { get; set; } = default!;
+
+    [Parameter]
+    public DateOnly Today { get; set; }
+
+    // Raised with the saved entry after an edit.
+    [Parameter]
+    public EventCallback<DayEntry> OnChanged { get; set; }
+
+    // Raised when "Eaten" finds that the entry is gone.
+    [Parameter]
+    public EventCallback OnGone { get; set; }
+
+    // Raised with the entry after "Eaten" saved.
+    [Parameter]
+    public EventCallback<DayEntry> OnEaten { get; set; }
+
+    // Raised with the entry after it is removed.
+    [Parameter]
+    public EventCallback<DayEntry> OnRemoved { get; set; }
+
+    // The focus moves once the sheet is off the page: while it is open the button behind it cannot take it.
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (_focusEdit)
+        {
+            _focusEdit = false;
+            await _editButton.FocusAsync();
+        }
+    }
+
+    private async Task EatAsync()
+    {
+        if (_busy)
+            return;
+
+        _busy = true;
+        var result = await Entries.EatAsync(Entry.Id);
+        _busy = false;
+        if (result.Outcome == ApiOutcome.Ok)
+        {
+            await OnEaten.InvokeAsync(result.Value!);
+        }
+        else if (result.Outcome == ApiOutcome.SignedOut)
+        {
+            await Account.SessionEndedAsync();
+        }
+        else if (result.Outcome == ApiOutcome.NotFound)
+        {
+            Messages.Show(new ShortMessage(Words["EntryGone"]));
+            await OnGone.InvokeAsync();
+        }
+        else
+        {
+            Messages.Show(new ShortMessage(Words["EntryFailed"]));
+        }
+    }
+
+    private async Task SavedAsync(DayEntry saved)
+    {
+        Close();
+        await OnChanged.InvokeAsync(saved);
+    }
+
+    private void Close()
+    {
+        _editing = false;
+        _focusEdit = true;
+        StateHasChanged();
+    }
+}

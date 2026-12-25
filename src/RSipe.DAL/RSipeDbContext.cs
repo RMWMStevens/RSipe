@@ -7,6 +7,7 @@ using RSipe.Lib.Products;
 using RSipe.Lib.Push;
 using RSipe.Lib.Recipes;
 using RSipe.Lib.Swaps;
+using RSipe.Lib.Week;
 
 namespace RSipe.DAL;
 
@@ -75,6 +76,8 @@ public sealed class RSipeDbContext(DbContextOptions<RSipeDbContext> options) : D
     public DbSet<PlannedMealFrozen> PlannedMealFrozen => Set<PlannedMealFrozen>();
 
     public DbSet<AtHomeRow> AtHomeItems => Set<AtHomeRow>();
+
+    public DbSet<DayEntryRow> DayEntries => Set<DayEntryRow>();
 
     public DbSet<PushSubscription> PushSubscriptions => Set<PushSubscription>();
 
@@ -436,6 +439,26 @@ public sealed class RSipeDbContext(DbContextOptions<RSipeDbContext> options) : D
             item.HasOne<Group>().WithMany().HasForeignKey(i => i.GroupId).OnDelete(DeleteBehavior.Cascade);
             item.HasOne<User>().WithMany().HasForeignKey(i => i.OwnerId).OnDelete(DeleteBehavior.Cascade);
             item.HasOne<Ingredient>().WithMany().HasForeignKey(i => i.IngredientId).OnDelete(DeleteBehavior.Restrict);
+        });
+
+        modelBuilder.Entity<DayEntryRow>(entry =>
+        {
+            // As a planned meal: the week page reads one plan over a range of days, and the sweep reads by day.
+            entry.HasIndex(e => new { e.GroupId, e.Day });
+            entry.HasIndex(e => new { e.OwnerId, e.Day });
+            entry.HasIndex(e => e.Day);
+            // Ready to eat sums what one At home list has planned.
+            entry.HasIndex(e => e.ListGroupId);
+            entry.HasIndex(e => e.ListOwnerId);
+            entry.Property(e => e.Text).HasMaxLength(DayEntryRules.TextMax);
+            entry.ToTable(table => table.HasCheckConstraint(
+                "CK_DayEntries_Plan",
+                "(\"GroupId\" IS NOT NULL AND \"OwnerId\" IS NULL) OR (\"GroupId\" IS NULL AND \"OwnerId\" IS NOT NULL)"));
+            entry.HasOne<Group>().WithMany().HasForeignKey(e => e.GroupId).OnDelete(DeleteBehavior.Cascade);
+            entry.HasOne<User>().WithMany().HasForeignKey(e => e.OwnerId).OnDelete(DeleteBehavior.Cascade);
+            // The list an item came from can go while the entry stays on another plan.
+            entry.HasOne<Group>().WithMany().HasForeignKey(e => e.ListGroupId).OnDelete(DeleteBehavior.SetNull);
+            entry.HasOne<User>().WithMany().HasForeignKey(e => e.ListOwnerId).OnDelete(DeleteBehavior.SetNull);
         });
 
         modelBuilder.Entity<RecipeIngredient>(line =>
