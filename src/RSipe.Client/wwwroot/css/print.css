@@ -333,6 +333,18 @@ a.source-badge:hover {
     display: none;
 }
 
+/* The Open Food Facts credit is a button on screen; on paper it is the plain link it was, so the credit prints on
+   every page that shows the data, as the Open Food Facts terms ask. The hide rule above covers .button, so this
+   one (more specific, also !important) shows it again without the button's padding, edge, fill or weight. */
+.photo-credit a.button {
+    display: inline-flex !important;
+    padding: 0;
+    border: 0;
+    background: none;
+    font-weight: inherit;
+    text-decoration: underline;
+}
+
 .tile dt {
     font-size: 1rem;
 }

@@ -6,7 +6,8 @@
    what it gave. With Photo, the credit of a box photo taken from it instead, and a link to the photo's license (CC BY-SA). The
    credit's link goes to the box's page there when the barcode is known. The product credit reads as a button, not a blue text
    link, and keeps its words; the photo credit keeps its plain links, so the recipe page shows no two buttons with a comma
-   between them and print.css (which hides .button) still prints the credit. *@
+   between them. print.css hides .button on paper, so it shows the product credit again as the plain link it was: the terms ask
+   for the credit on paper too. *@
 
 <p class="note photo-credit">
     <a class="@(Photo ? null : "button button-outline")" href="@Address" target="_blank" rel="noopener noreferrer">@Text[Photo ? "PhotoCredit" : "ProductCredit"]
