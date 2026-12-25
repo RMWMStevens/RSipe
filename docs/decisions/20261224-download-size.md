@@ -1,6 +1,6 @@
 # Download size
 
-Source: the features "Small size cuts", "Fetch client and SIMD" and "Cooking statistics". Dates: 2026-12-24 and 25. Only Roel's decisions are here. Earlier records on the download budget are on [Start speed and the start animation](20261207-start-speed.md).
+Source: the features "Small size cuts", "Fetch client and SIMD", "Cooking statistics" and "More tags and filters". Dates: 2026-12-24 and 25. Only Roel's decisions are here. Earlier records on the download budget are on [Start speed and the start animation](20261207-start-speed.md).
 
 ## 1. What else is cut from the first download?
 
@@ -70,3 +70,18 @@ Source: the features "Small size cuts", "Fetch client and SIMD" and "Cooking sta
 **Why:** the page is needed and the cuts are queued. **Undo:** one number, its test and the docs.
 
 **Replaces** [record 4](#4-what-happens-when-a-build-is-over-the-download-budget), in part.
+
+**Replaced by** [record 6](#6-how-far-does-the-budget-go-up-for-more-tags-and-filters) (2026-12-25), in part: the number is 3040 KiB.
+
+## 6. How far does the budget go up for more tags and filters?
+
+**Decision:** to 3040 KiB (2026-12-25), under the rule of record 4. A local publish of the branch with `main` merged gave 3030.6 KiB, and CI counts 4 to 9 KiB more.
+
+**Alternatives**
+- **3040 KiB (chosen, Claude's number):** holds the CI number at either end.
+- 3035 KiB: fails when CI counts more than 4 KiB above the PC.
+- Cut the filters to fit 3025 KiB: not tried, cuts are their own work.
+
+**Why:** the filters are needed and the cuts are queued. **Undo:** one number, its test and the docs.
+
+**Replaces** [record 5](#5-how-far-does-the-budget-go-up-for-statistics), in part.
