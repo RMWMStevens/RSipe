@@ -34,7 +34,7 @@ flowchart LR
 
 ## Suggested
 
-- It shows only the recipes that fit everyone eating: no avoided line, or [fits with swaps](swaps.md#the-recipe-list), the same test as the "Fits" filter.
+- It shows only the recipes that fit everyone eating: no avoided line, or a fit [with a variation or swaps](food-rules-details.md#the-lists-marks), the same test as the "Fits" filter.
 - What someone eating had in the last 4 weeks goes to the bottom ([Cooked meals](cooked-meals.md)). Above it they are ordered by the number of people eating, the member included, who don't like an ingredient of the recipe: fewest first, then the best rated (no rating counts as 3 stars, [Ratings](ratings.md)), then what nobody eating has had, or had longest ago, then newest (`RecipeSorter`). The dislike count looks at the lines of the recipe as written, not at swaps or variations.
 - The last day eaten is one day for all the people eating together: the latest of their rows. Who counts follows this pick, the member included, and not food-rule sharing: a person who does not share their rules still counts as having eaten. A person whose "Remember what I ate" switch is off has no rows and counts for nothing.
 - When nothing fits, it says "No recipe fits everyone who is eating."
@@ -51,6 +51,6 @@ flowchart LR
 ## Files
 
 - `src/RSipe.Lib/Groups/EatingPick.cs`, `src/RSipe.Lib/Food/DislikeCount.cs`, `src/RSipe.Lib/Recipes/RecipeSorter.cs`, `RecipeSortBy.cs`
-- `src/RSipe.App/Food/GroupRuleSource.cs`, `RuleLookup.cs`, `FoodRulesEndpoints.cs`, `src/RSipe.App/Recipes/RecipeEndpoints.cs`, `RecipeOrchestrator.List.cs`, `CookedAudience.cs`, `CookedOrchestrator.cs`
+- `src/RSipe.App/Food/GroupRuleSource.cs`, `RuleLookup.cs`, `FoodRulesEndpoints.cs`, `src/RSipe.App/Recipes/RecipeEndpoints.cs`, `RecipeOrchestrator.List.cs`, `RecipeOrchestrator.Fit.cs`, `CookedAudience.cs`, `CookedOrchestrator.cs`
 - `src/RSipe.Client/Components/EatingButton.razor`, `src/RSipe.Client/Services/EatingChoice.cs`, `EatingCalls.cs`, `src/RSipe.Client/Pages/RecipeList.razor`, `FindPage.razor`, `RecipeSearchPage.cs`, `src/RSipe.Client/wwwroot/css/menus-and-settings.css`
 - `tests/RSipe.Lib.Tests/Food/EatingTests.cs`, `tests/RSipe.App.Tests/EatingApiTests.cs`
