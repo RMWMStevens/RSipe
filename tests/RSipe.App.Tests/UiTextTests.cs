@@ -131,6 +131,25 @@ public sealed class UiTextTests
         }
     }
 
+    // The variation step buttons say only the step; their accessible name keeps the variation's name and holds the
+    // visible words (WCAG 2.5.3). Both keys take the same arguments as VariationSteps.razor passes them, so both are
+    // formatted with them here; the theory above replaces only {0} and cannot take these rows.
+    [Fact]
+    public void VariationStepButtons_NameHoldsTheVisibleWords_InBothLanguages()
+    {
+        foreach (var file in new[] { "Strings.resx", "Strings.nl.resx" })
+        {
+            var texts = ResourceTexts.Read(file);
+            var replaceName = string.Format(texts["VariationReplaceStep"], 1, "Sam");
+            var replaceVisible = string.Format(texts["VariationReplaceStepShort"], 1);
+            var addName = string.Format(texts["VariationAddStep"], "Sam");
+            var addVisible = texts["VariationAddStepShort"];
+
+            Assert.True(replaceName.Contains(replaceVisible, StringComparison.OrdinalIgnoreCase), $"{file}: \"{replaceName}\" does not hold \"{replaceVisible}\"");
+            Assert.True(addName.Contains(addVisible, StringComparison.OrdinalIgnoreCase), $"{file}: \"{addName}\" does not hold \"{addVisible}\"");
+        }
+    }
+
     // A button that only opens a next step (a question, a page that asks, the share sheet) has no dots: the next step says what happens.
     // People's Remove also has a name that starts with the visible word (WCAG 2.5.3).
     [Theory]

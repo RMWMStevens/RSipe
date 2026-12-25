@@ -77,6 +77,8 @@ public sealed class ScreenReaderTests
     // Buttons and links that repeat on a page carry what they act on in their name (WCAG 2.4.6).
     [Theory]
     [InlineData("Components/VariationSteps.razor", "aria-label=\"@Text[\"Named\", Text[\"VariationRemoveStep\"], label]")]
+    [InlineData("Components/VariationSteps.razor", "aria-label=\"@Text[\"VariationReplaceStep\", number, Label]\"")]
+    [InlineData("Components/VariationSteps.razor", "aria-label=\"@Text[\"VariationAddStep\", Label]\"")]
     [InlineData("Components/VariationPicker.razor", "aria-label=\"@Text[\"Named\", Text[\"Edit\"], picked.Variation.Name]\"")]
     [InlineData("Components/StepCard.razor", "Text[\"Named\"")]
     [InlineData("Components/ImportJobCards.razor", "Text[\"Named\", Words[\"JobTryAgain\"], NameOf(job)]")]
