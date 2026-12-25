@@ -130,7 +130,7 @@ else
             {
                 var day = From.AddDays(offset);
                 <WeekDayCard @key="day" Day="day" Today="_today" Entries="WeekDays.On(_meals, day)" Recipes="_recipes" NameLangs="_nameLangs"
-                             Shopped="Shopped" WeekFrom="From" OnAdd="picked => _adding = picked" OnChanged="ReloadAsync" OnRemoved="RemovedAsync" OnCookedChanged="CookedChangedAsync"
+                             Shopped="Shopped" WeekFrom="From" AtHome="_atHome?.Items" OnAdd="picked => _adding = picked" OnChanged="ReloadAsync" OnRemoved="RemovedAsync" OnCookedChanged="CookedChangedAsync"
                              Items="[.. _entries.Where(entry => entry.Day == day)]" OnEntryChanged="EntryChangedAsync" OnEntryEaten="EntryEatenAsync" OnEntryRemoved="EntryRemovedAsync" OnEntryGone="ReadEntriesAsync" />
             }
         </div>

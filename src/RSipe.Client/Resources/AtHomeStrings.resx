@@ -96,4 +96,34 @@
   <data name="UnitLabel" xml:space="preserve">
     <value>Unit</value>
   </data>
+  <data name="RecipesHeading" xml:space="preserve">
+    <value>Recipes that use this</value>
+  </data>
+  <data name="FromOthers" xml:space="preserve">
+    <value>From other members</value>
+  </data>
+  <data name="Uses" xml:space="preserve">
+    <value>Uses {0}</value>
+  </data>
+  <data name="PlanRecipe" xml:space="preserve">
+    <value>Plan {0}</value>
+  </data>
+  <data name="RecipesFailed" xml:space="preserve">
+    <value>The recipes for this list could not be loaded.</value>
+  </data>
+  <data name="Planned" xml:space="preserve">
+    <value>Planned: {0}</value>
+  </data>
+  <data name="PlannedToday" xml:space="preserve">
+    <value>today</value>
+  </data>
+  <data name="UsesWhatYouHave" xml:space="preserve">
+    <value>Uses what you have</value>
+  </data>
+  <data name="AllYourRecipes" xml:space="preserve">
+    <value>All your recipes</value>
+  </data>
+  <data name="FreezerHint" xml:space="preserve">
+    <value>From your At home list. You get a reminder the evening before.</value>
+  </data>
 </root>

@@ -1,0 +1,137 @@
+@using RSipe.Lib.AtHome
+@using RSipe.Lib.Recipes
+@implements IDisposable
+@inject ApiStatus Api
+@inject RecipeCopies Copies
+@inject AccountStore Account
+@inject TranslationChoice Translations
+@inject ShortMessages Messages
+@inject IStringLocalizer<Strings> Text
+@inject IStringLocalizer<AtHomeStrings> Words
+@inject IStringLocalizer<WeekStrings> WeekWords
+@inject IStringLocalizer<FoodStrings> Food
+
+@* "Recipes that use this" on the At home page: the start screen's first, then other members'. A tap on a recipe opens it
+   and Back returns here; the button reads the recipe and opens the week plan's meal form. Docs: docs/features/at-home.md. *@
+
+@if (Found.Mine.Length > 0 || Found.Others.Length > 0)
+{
+    <section class="at-home-recipes" aria-labelledby="at-home-recipes-title">
+        <h2 id="at-home-recipes-title" class="shopping-heading">@Words["RecipesHeading"]</h2>
+        @if (Found.Mine.Length > 0)
+        {
+            <ul class="day-rows">
+                @foreach (var found in Found.Mine)
+                {
+                    @Row(found)
+                }
+            </ul>
+        }
+        @if (Found.Others.Length > 0)
+        {
+            <h3 class="ready-heading" id="at-home-others-title">@Words["FromOthers"]</h3>
+            <ul class="day-rows" aria-labelledby="at-home-others-title">
+                @foreach (var found in Found.Others)
+                {
+                    @Row(found)
+                }
+            </ul>
+        }
+    </section>
+}
+
+@if (_planning is { } recipe)
+{
+    <RecipeWeekAdd @key="recipe.Id" @ref="_form" Recipe="recipe" Servings="recipe.YieldAmount" OnClosed="ClosedAsync" />
+}
+
+@code {
+    private readonly Dictionary<int, ElementReference> _buttons = [];
+    private RecipeDetails? _planning;
+    private RecipeWeekAdd? _form;
+    private bool _open;
+    private bool _reading;
+    private bool _disposed;
+
+    [Parameter, EditorRequired]
+    public AtHomeRecipes Found { get; set; } = default!;
+
+    // Runs after the meal form closes: a saved meal changes the days the items are planned on.
+    [Parameter]
+    public EventCallback OnPlanned { get; set; }
+
+    private RenderFragment Row(AtHomeRecipe found)
+    {
+        var summary = found.Recipe;
+        var name = summary.NameIn(RecipeText.Language);
+        return @<li class="day-row" @key="summary.Id">
+            <DayPhoto RecipeId="summary.Id" Photo="@summary.PhotoName" Size="64" />
+            <div class="day-text">
+                <a class="week-recipe" href="recipes/@summary.Id?from=at-home" lang="@RecipeText.NameLang(name, summary.Name, summary.Language)">@name</a>
+                <span class="note">@Words["Uses", AtHomeText.Names(found.Uses)]</span>
+                @if (summary.BreaksRules)
+                {
+                    <span class="food-card-mark@(summary.FitsWithSwaps ? " food-card-mark-swaps" : "")">
+                        <FoodMarkIcon Swaps="summary.FitsWithSwaps" />
+                        @(summary.FitsWithSwaps ? Food["FitsWithSwaps"] : Food["BreaksRules"])
+                    </span>
+                }
+            </div>
+            <button type="button" class="round-button" aria-haspopup="dialog" aria-label="@Words["PlanRecipe", name]"
+                    aria-disabled="@(_reading ? "true" : null)" @ref="_buttons[summary.Id]" @onclick="() => PlanAsync(summary.Id)">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2" /><path d="M3 10h18M8 3v4M16 3v4" /></svg>
+            </button>
+        </li>;
+    }
+
+    public void Dispose() => _disposed = true;
+
+    private async Task PlanAsync(int id)
+    {
+        if (_reading)
+            return;
+
+        _reading = true;
+        var result = await Copies.GetAsync(id);
+        _reading = false;
+        if (result.Outcome == ApiOutcome.SignedOut)
+        {
+            await Account.SessionEndedAsync();
+            return;
+        }
+
+        // Left meanwhile, or hidden by the offline gate: the form's sheet would open over nothing.
+        if (_disposed || Api.IsUnreachable)
+            return;
+
+        if (result.Value is not { IsDraft: false } recipe)
+        {
+            // The recipe is gone or a draft again, or the read failed.
+            Messages.Show(result.Outcome is ApiOutcome.Ok or ApiOutcome.NotFound or ApiOutcome.Forbidden ? WeekWords["NotAvailable"] : Text["ListFailed"]);
+            return;
+        }
+
+        _planning = Translations.View(recipe);
+        _open = true;
+    }
+
+    // The form's component has to be in the page before it can open.
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (_open && _form is not null)
+        {
+            _open = false;
+            await _form.OpenAsync();
+        }
+    }
+
+    private async Task ClosedAsync()
+    {
+        if (_planning is { } recipe && _buttons.TryGetValue(recipe.Id, out var button))
+        {
+            await button.FocusAsync();
+        }
+
+        await OnPlanned.InvokeAsync();
+    }
+}

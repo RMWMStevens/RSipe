@@ -1,7 +1,9 @@
 using RSipe.App.Hosting;
+using RSipe.App.Recipes;
 using RSipe.App.Security;
 using RSipe.Lib;
 using RSipe.Lib.AtHome;
+using RSipe.Lib.Groups;
 
 namespace RSipe.App.AtHome;
 
@@ -19,6 +21,8 @@ public static class AtHomeEndpoints
     {
         var list = endpoints.MapGroup(AtHomePaths.List).AddEndpointFilter<RequireMemberFilter>().AddEndpointFilter<JsonOnlyFilter>();
         list.MapGet("", ListAsync);
+        list.MapGet("recipes", RecipesAsync);
+        list.MapGet("planned", PlannedAsync);
         var items = endpoints.MapGroup(AtHomePaths.Items).AddEndpointFilter<RequireMemberFilter>().AddEndpointFilter<JsonOnlyFilter>();
         items.MapPost("", AddAsync);
         items.MapPut("{id:int}", UpdateAsync);
@@ -31,6 +35,24 @@ public static class AtHomeEndpoints
         await atHome.ListAsync(Members.Id(context.User), groupId, cancellationToken) is { } list
             ? TypedResults.Json(list, RSipeJsonContext.Default.AtHomeList)
             : NotFound(loggers, "read the list of group " + groupId);
+
+    private static async Task<IResult> RecipesAsync(
+        HttpContext context, RecipeOrchestrator recipes, ILoggerFactory loggers, CancellationToken cancellationToken, string? eating = null)
+    {
+        if (!EatingPick.TryParse(eating, out var pick))
+        {
+            loggers.CreateLogger(LogCategory).LogWarning("At home: recipes rejected, the eating pick is not valid");
+            return TypedResults.Problem(statusCode: StatusCodes.Status400BadRequest, title: "The eating pick is not valid.");
+        }
+
+        // A pick the caller may not make answers as an unknown id, and nothing of it is logged.
+        return await recipes.AtHomeRecipesAsync(Members.Id(context.User), pick, cancellationToken) is { } found
+            ? TypedResults.Json(found, RSipeJsonContext.Default.AtHomeRecipes)
+            : TypedResults.NotFound();
+    }
+
+    private static async Task<IResult> PlannedAsync(HttpContext context, AtHomeOrchestrator atHome, CancellationToken cancellationToken) =>
+        TypedResults.Json(await atHome.PlannedAsync(Members.Id(context.User), cancellationToken), RSipeJsonContext.Default.AtHomePlannedArray);
 
     private static async Task<IResult> AddAsync(int? groupId, HttpContext context, AtHomeOrchestrator atHome, ILoggerFactory loggers, CancellationToken cancellationToken)
     {

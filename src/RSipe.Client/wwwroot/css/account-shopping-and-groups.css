@@ -862,6 +862,11 @@ a.week-recipe::after {
     list-style: none;
 }
 
+/* "Recipes that use this" on the At home page (Components/AtHomeRecipeList.razor). */
+.at-home-recipes .day-rows {
+    margin-top: 0.5rem;
+}
+
 .week-freeze {
     margin: 0.25rem 0 0;
     font-size: var(--text-s);

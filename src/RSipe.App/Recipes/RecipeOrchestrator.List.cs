@@ -35,7 +35,11 @@ public sealed partial class RecipeOrchestrator
     /// is the last day someone eating has the recipe cooked, one day for all the people eating together, over the rows
     /// inside the 12 months of <see cref="ViewRetention"/>.
     /// </remarks>
-    public async Task<RecipeSummary[]?> ListAsync(int me, RecipeQuery query, EatingPick? pick, CancellationToken cancellationToken)
+    public Task<RecipeSummary[]?> ListAsync(int me, RecipeQuery query, EatingPick? pick, CancellationToken cancellationToken) =>
+        ListAsync(me, query, pick, null, cancellationToken);
+
+    // The list, narrowed to the recipes of "only" when it is given.
+    private async Task<RecipeSummary[]?> ListAsync(int me, RecipeQuery query, EatingPick? pick, int[]? only, CancellationToken cancellationToken)
     {
         var words = query.Words;
         if (await RuleLookup.ReadAsync(database, me, pick, cancellationToken) is not { } rules)
@@ -49,6 +53,10 @@ public sealed partial class RecipeOrchestrator
         var marked = !rules.IsEmpty;
         var since = ViewRetention.Cutoff(clock);
         var found = Filter(RecipeVisibility.Visible(database.Recipes, me).AsNoTracking(), me, query);
+        if (only is not null)
+        {
+            found = found.Where(r => EF.Parameter(only).Contains(r.Id));
+        }
         if (query.Fits && marked)
         {
             found = found.Where(r => !r.Ingredients.AsQueryable().Any(stuck));
