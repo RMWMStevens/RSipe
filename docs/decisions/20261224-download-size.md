@@ -43,11 +43,11 @@ Source: the features "Small size cuts" and "Fetch client and SIMD". Date: 2026-1
 
 **Replaces** [record 2](#2-how-far-does-the-download-budget-come-down), in part.
 
-**Replaced by** [record 4](#4-what-happens-when-a-build-is-over-the-download-budget) (2026-12-25), in part: the number is 3015 KiB.
+**Replaced by** [record 4](#4-what-happens-when-a-build-is-over-the-download-budget) (2026-12-24), in part: the number is 3015 KiB.
 
 ## 4. What happens when a build is over the download budget?
 
-**Decision:** raise the budget by what the build needs, with a record, until the queued size cuts are in (Roel, 2026-12-24, from a note line).
+**Decision:** raise the budget by what the build needs, with a record and without asking or waiting, until the queued size cuts are in (Roel, 2026-12-24, from a note line).
 
 **Alternatives**
 - No other options were weighed: Roel's wish.
