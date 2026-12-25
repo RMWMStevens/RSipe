@@ -57,7 +57,7 @@ public class RecipeSearchState
     /// <summary>True while the search field is open. It stays open after a visit to a recipe (Back), with its text.</summary>
     public bool SearchOpen { get; set; }
 
-    /// <summary>The words the last answer corrected, as the reader sees them; empty when none or before the first answer.</summary>
+    /// <summary>The words the last answer corrected, each typed word normalized and its suggestions as the reader sees them; empty when none or before the first answer.</summary>
     public IReadOnlyList<SearchCorrection> Corrections { get; set; } = [];
 
     /// <summary>What the last search found, or <see langword="null"/> before the first answer.</summary>

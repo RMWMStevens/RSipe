@@ -307,7 +307,7 @@ public sealed partial class RecipeOrchestrator
     // One corrected word: the normalized word and its nearest known words for the match, and the correction for the answer.
     private sealed record WordFix(string Word, IReadOnlyList<string> Nearest, SearchCorrection Read);
 
-    /// <summary>The corrections of the typo rule for the search words, each with the forms the reader sees.</summary>
+    /// <summary>The corrections of the typo rule for the search words, each typed word normalized and its suggestions as the reader sees them.</summary>
     private async Task<List<WordFix>> WordFixesAsync(int me, IReadOnlyList<string> words, CatalogueRow[] catalogue, CancellationToken cancellationToken)
     {
         // Only a word no known word holds is corrected, so the full known words are read for those words alone: the
