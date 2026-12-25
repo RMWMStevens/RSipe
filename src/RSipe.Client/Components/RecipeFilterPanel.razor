@@ -54,7 +54,7 @@
                 <span class="field-label">@Food["WithoutAllergens"]</span>
                 @if (State.WithoutAllergens != Allergens.None)
                 {
-                    <span class="field-hint">@FoodText.AllergenNames(Food, State.WithoutAllergens)</span>
+                    @(" ")<span class="field-hint">@FoodText.AllergenNames(Food, State.WithoutAllergens)</span>
                 }
             </span>
             <svg class="fold-chevron" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6" /></svg>
@@ -105,7 +105,7 @@
                 <span class="field-label">@Text["MoreFilters"]</span>
                 @if (MoreCount > 0)
                 {
-                    <span class="field-hint">@Text["MoreFiltersOn", MoreCount]</span>
+                    @(" ")<span class="field-hint">@Text["MoreFiltersOn", MoreCount]</span>
                 }
             </span>
             <svg class="fold-chevron" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6" /></svg>

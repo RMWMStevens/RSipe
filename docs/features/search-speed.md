@@ -109,7 +109,7 @@ Measured with the same script and `--diet` on Release publishes of `main` and of
 | `by=home`, without gluten and milk | | 33 to 35 |
 | `diet=1` and without all 14 | | 53 to 59 |
 
-Single calls sometimes pass 100 ms on both builds (`main` up to 140 ms, the branch up to 1.3 s), on shapes with and without the filters. In a run with such calls the slowest database command took 18 ms.
+Single calls sometimes pass 100 ms on both builds, up to 1.5 s on `main` and 2.3 s on the branch, on shapes with and without the filters. In a run with such calls the slowest database command took 18 ms.
 
 ## Files
 
