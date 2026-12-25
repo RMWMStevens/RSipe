@@ -17,8 +17,24 @@ public sealed class UiTextTests
         ("ImportSummary.razor", "@if (Draft.Import is { } report && !Draft.ImportBannerClosed)"),
     ];
 
+    // The WarningNotice usages with a live-role Alert inside an @if that are declared, each pointing at its usage.
+    // WarningNotice gives its paragraph the role the Alert parameter asks for, so the usage line is what the guard
+    // sees. The contributed notice's status paragraph still arrives with its text (a known follow-up); the swaps and
+    // scan errors are alerts after a user action, like the plain alert notices a condition brings in; the settings
+    // notices carry no role when the page finds the problem and gain the alert only after a press.
+    private static readonly HashSet<(string File, string Header)> DeclaredLiveRoleNoticesInsideAnIf =
+    [
+        ("ContributedVariationPage.razor", "@if (_existing is { NeedsUpdate: true })"),
+        ("SwapsPage.razor", "@if (_message is not null && _messageAt == swap.Id && _editing != swap.Id)"),
+        ("SwapsPage.razor", "@if (_message is not null && _messageAt == edited.Id)"),
+        ("BarcodeScanner.razor", "@if (_message is not null)"),
+        ("InviteSettings.razor", "@if (_problem is not null)"),
+        ("ReminderSettings.razor", "@if (_problem is not null)"),
+    ];
+
     // A screen reader does not announce a status region that enters the page together with its text
-    // (WCAG 4.1.3): the region must be in the page first, with the @if inside it.
+    // (WCAG 4.1.3): the region must be in the page first, with the @if inside it. A WarningNotice usage with an
+    // Alert attribute can put a live role on its paragraph, so its usage line is guarded the same way.
     [Fact]
     public void StatusRegion_NeverStartsInsideAnIf()
     {
@@ -29,13 +45,22 @@ public sealed class UiTextTests
             var lines = File.ReadAllLines(file);
             for (var i = 0; i < lines.Length; i++)
             {
-                if (!lines[i].Contains("role=\"status\"", StringComparison.Ordinal))
+                var statusRegion = lines[i].Contains("role=\"status\"", StringComparison.Ordinal);
+                var liveNotice = lines[i].Contains("<WarningNotice", StringComparison.Ordinal) && lines[i].Contains("Alert=\"", StringComparison.Ordinal);
+                if (!statusRegion && !liveNotice)
                     continue;
 
                 var header = IfHeaderAbove(lines, i);
-                var relative = Path.GetRelativePath(root, file).Replace('\\', '/');
-                if (header is not null && !RendersWithThePage.Contains((Path.GetFileName(file), header)))
+                if (header is null)
+                    continue;
+
+                var name = Path.GetFileName(file);
+                var excepted = statusRegion
+                    ? RendersWithThePage.Contains((name, header))
+                    : DeclaredLiveRoleNoticesInsideAnIf.Contains((name, header));
+                if (!excepted)
                 {
+                    var relative = Path.GetRelativePath(root, file).Replace('\\', '/');
                     problems.Add($"{relative}:{i + 1} sits inside `{header}`: put the region outside the @if and the @if inside it");
                 }
             }
