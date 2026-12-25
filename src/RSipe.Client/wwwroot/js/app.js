@@ -591,8 +591,8 @@
     const pushState = window.history.pushState;
     const replaceState = window.history.replaceState;
     window.history.pushState = function (state, unused, url) {
-        // A push of another page from the base lays the guard on it first, also when no tap made the push (a script's
-        // navigation): Back from that page then steps forward to the guard, not onto the page again.
+        // A script can push a page from the base without a tap: lay the guard first, so Back from that page can step
+        // forward to it.
         if (window.history.state?.rsipeQuit === 'base' && quitHeld() && !isHome(url)) {
             layGuard(window.history.state);
         }
