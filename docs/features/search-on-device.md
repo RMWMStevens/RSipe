@@ -41,7 +41,7 @@ sequenceDiagram
 | Rating | the average the summary carries is at least the picked stars; a recipe without ratings drops out |
 | Source | one of the picked sources |
 | Status | only drafts, or only published recipes |
-| Must have, Leave out, [Diet, Without allergens](diet-and-allergen-filters.md), Fits my food rules | not applied: a summary has no ingredients, and the food rule flag is not kept on the device |
+| Must have, Leave out, [Diet, Without allergens](diet-and-allergen-filters.md), Fits my food rules, [Last cooked](more-filters.md#last-cooked) | not applied: a summary has no ingredients, and neither the food rule flag nor the cooked rows are kept on the device |
 
   The status text says "Searching names only", and adds "Some filters are off." when one of the filters that are not applied is on. With no match, or no list on the device, it says "Can't search right now. Try again in a moment." and no cards show. When the [connection state](connection.md)'s health check reaches the API (`OnApiChanged`; at the start, when the app comes back to the foreground, and after the app was offline), after 2, 5, 15 and 30 seconds, then every 60 while the API is reachable (`RetryLoop`, started by `RecipeSearchPage.RetrySearchLater`), or the query changes, the search runs again and the server's answer replaces the device's cards.
 - **What the matches cover:** the device's list is the start screen's, so only the server finds the others.
@@ -51,7 +51,7 @@ sequenceDiagram
 A new recipe that is [not sent yet](offline-drafts.md), and a save for a recipe the server no longer has, are never in a server answer. So during a search or a filter the device matches them itself (`RecipeLocalSearch.OnDeviceOnly`), with the rules of the table above, also after the server answered:
 
 - The matches show under the search field, above the results, and count in the title, in "{n} recipes" and in "Show n recipes". With only such a match, the page does not say "No recipes match".
-- With Must have, Leave out, Diet, Without allergens or Fits my food rules on, they are left out, because the device can't check these filters. After a failed search they show, under "Searching names only. Some filters are off."
+- With Must have, Leave out, Diet, Without allergens, Fits my food rules or Last cooked on, they are left out, because the device can't check these filters. After a failed search they show, under "Searching names only. Some filters are off."
 - "Others" leaves them out, as they are the member's own.
 - The filters sheet reads them too: the Status group, the Season group and the ends of the Ready in slider.
 

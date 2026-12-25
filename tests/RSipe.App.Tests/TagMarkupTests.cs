@@ -75,6 +75,8 @@ public sealed class TagMarkupTests
         var more = panel.IndexOf("<FoldRow Id=\"more-filters\"", StringComparison.Ordinal);
         Assert.True(more > panel.IndexOf("<PickOne T=\"RecipeStyle\"", StringComparison.Ordinal));
         Assert.Contains("RatingChip(3)", panel[more..], StringComparison.Ordinal);
+        Assert.Contains("LastCookedChip(LastCooked.NotInFourWeeks)", panel[more..], StringComparison.Ordinal);
+        Assert.Contains("LastCookedChip(LastCooked.Never)", panel[more..], StringComparison.Ordinal);
         Assert.Contains("<SeasonPicker ", panel[more..], StringComparison.Ordinal);
         Assert.Contains("FilterSource", panel[more..], StringComparison.Ordinal);
         Assert.Contains("StatusChip(RecipeStatus.Any", panel[more..], StringComparison.Ordinal);
@@ -107,7 +109,21 @@ public sealed class TagMarkupTests
         Assert.Contains("State.Style != RecipeStyle.None", bar, StringComparison.Ordinal);
         Assert.Contains("State.RatingMin is { } stars", bar, StringComparison.Ordinal);
         Assert.Contains("foreach (var source in State.Sources)", bar, StringComparison.Ordinal);
+        Assert.Contains("State.LastCooked != LastCooked.Any", bar, StringComparison.Ordinal);
         Assert.Equal(2, bar.Split("role=\"status\"").Length);
         Assert.Contains("State.Corrections.Count > 0", bar, StringComparison.Ordinal);
+    }
+
+    [Theory]
+    [InlineData("Strings.resx", "CookedStrings.resx")]
+    [InlineData("Strings.nl.resx", "CookedStrings.nl.resx")]
+    public void TheCookedTexts_NameTheLastCookedFilter(string strings, string cooked)
+    {
+        var name = ResourceTexts.Read(strings)["LastCookedField"];
+        var texts = ResourceTexts.Read(cooked);
+        foreach (var key in (string[])["KeptLine", "RememberHelp"])
+        {
+            Assert.Contains(name, texts[key], StringComparison.Ordinal);
+        }
     }
 }

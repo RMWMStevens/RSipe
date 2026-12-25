@@ -2538,6 +2538,24 @@
   <data name="Rating4Plus" xml:space="preserve">
     <value>4 sterren of meer</value>
   </data>
+  <data name="LastCookedField" xml:space="preserve">
+    <value>Laatst gekookt</value>
+  </data>
+  <data name="LastCookedHint" xml:space="preserve">
+    <value>door wie er eet</value>
+  </data>
+  <data name="LastCookedNotInFourWeeks" xml:space="preserve">
+    <value>Niet in 4 weken</value>
+  </data>
+  <data name="LastCookedNever" xml:space="preserve">
+    <value>Nooit</value>
+  </data>
+  <data name="FilterCookedNotInFourWeeks" xml:space="preserve">
+    <value>Niet gekookt in 4 weken</value>
+  </data>
+  <data name="FilterCookedNever" xml:space="preserve">
+    <value>Nooit gekookt</value>
+  </data>
   <data name="FilterSourceOwn" xml:space="preserve">
     <value>Eigen recept</value>
   </data>

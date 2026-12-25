@@ -1,6 +1,6 @@
 # Cooked meals
 
-A member marks a recipe as cooked: who ate it, and on which day of the last 7. The rows say who ate what, and are used for four things only: the week plan's tick, the "Suggested" order, which puts what someone eating had lately at the bottom, the sums of [Statistics](statistics.md), and the days on which the sheet takes nothing off At home by itself. No page shows who ate or when they did. Roel's decisions: [Cooked meals](../decisions/20261222-cooked-meals.md).
+A member marks a recipe as cooked: who ate it, and on which day of the last 7. The rows say who ate what, and are used for five things only: the week plan's tick, the "Suggested" order, which puts what someone eating had lately at the bottom, the ["Last cooked" filter](more-filters.md#last-cooked), the sums of [Statistics](statistics.md), and the days on which the sheet takes nothing off At home by itself. No page shows who ate or when they did, but with one other person picked, the "Last cooked" filter can show that this person had a recipe in the last 4 weeks or 12 months. Roel's decisions: [Cooked meals](../decisions/20261222-cooked-meals.md).
 
 ## What the user sees
 
@@ -10,6 +10,7 @@ A member marks a recipe as cooked: who ate it, and on which day of the last 7. T
 - **The week plan** shows a tick and "Cooked" on a planned meal when someone of that plan has the recipe marked as cooked on its cooking day, wherever it was marked. The mark says that, not who. A marked meal of the last 7 days keeps the Cooked button, so a person can still be added ([record 6 of Cooked meals](../decisions/20261222-cooked-meals.md#6-does-a-marked-meal-keep-the-cooked-button)).
 - **The Food rules page** has the switch "Remember what I ate", on by default, next to "Share my food rules with my groups". Off deletes the member's rows at once, and nobody can mark them; the switch's note says what is kept, for how long and why. See [Food rules](food-rules.md).
 - **Suggested** puts what someone eating had in the last 4 weeks at the bottom; above it fewest dislikes, best rated (no rating counts as 3), never had or longest ago, then newest. See [Sorting](sorting.md) and [Who's eating](whos-eating.md#suggested).
+- **The "Last cooked" filter** leaves out what someone eating had in the last 4 weeks, or in the last 12 months ([More filters](more-filters.md#last-cooked)).
 
 ## Used from At home
 

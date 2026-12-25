@@ -147,6 +147,7 @@ public sealed class RecipeLocalSearchTests
         {
             Query(with: [1]), Query(without: [1]), Query(fits: true),
             Query() with { Diet = DietLevel.Vegan }, Query() with { WithoutAllergens = Allergens.Milk },
+            Query() with { LastCooked = LastCooked.Never },
         })
         {
             Assert.Empty(RecipeLocalSearch.OnDeviceOnly(Recipes, query, searchFailed: false));

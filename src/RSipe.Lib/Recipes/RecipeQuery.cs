@@ -29,6 +29,7 @@ namespace RSipe.Lib.Recipes;
 /// <param name="Sources">A recipe matches when its source is one of these; null or empty means no source filter.</param>
 /// <param name="Diet">Vegan, vegetarian or pescatarian (<see cref="DietLevel.Fish"/>): a recipe matches when it keeps to it as written, with swaps or with a variation (<see cref="RecipeSummary.FilterFit"/>); null means no diet filter.</param>
 /// <param name="WithoutAllergens">A recipe matches when it keeps none of these allergens, as written, with swaps or with a variation. A recipe never matches when the version that would match has an ingredient whose diet or allergens the filter needs and are not known.</param>
+/// <param name="LastCooked">A recipe matches when nobody eating had it in the last 4 weeks, or never (<see cref="Recipes.LastCooked"/>).</param>
 public sealed record RecipeQuery(
     string Text,
     bool Mine,
@@ -47,7 +48,8 @@ public sealed record RecipeQuery(
     int? RatingMin = null,
     IReadOnlyList<SourceKind>? Sources = null,
     DietLevel? Diet = null,
-    Allergens WithoutAllergens = Allergens.None)
+    Allergens WithoutAllergens = Allergens.None,
+    LastCooked LastCooked = LastCooked.Any)
 {
     public const int TextMax = 100;
 
@@ -105,7 +107,8 @@ public sealed record RecipeQuery(
         + (RatingMin is null ? 0 : 1)
         + (Sources?.Count ?? 0)
         + (Diet is null ? 0 : 1)
-        + FoodRulesRules.SingleAllergens.Count(allergen => WithoutAllergens.HasFlag(allergen));
+        + FoodRulesRules.SingleAllergens.Count(allergen => WithoutAllergens.HasFlag(allergen))
+        + (LastCooked == LastCooked.Any ? 0 : 1);
 
     /// <summary>True when the query changes the list: a search text with at least <see cref="TextMin"/> letters and digits, or any filter.</summary>
     public bool IsActive => Words.Count > 0 || FilterCount > 0;
@@ -121,10 +124,11 @@ public sealed record RecipeQuery(
     /// that still matches, <paramref name="style"/> the one style, <paramref name="rating"/> the least stars (3 or 4) and
     /// <paramref name="source"/> a list of source numbers, like the ingredient lists. <paramref name="diet"/> is one
     /// <see cref="DietLevel"/> from 1 to 3 and <paramref name="allergens"/> allergen flags as one number.
+    /// <paramref name="cooked"/> is one <see cref="Recipes.LastCooked"/> pick, 1 or 2.
     /// </summary>
     public static bool TryParse(
         string? text, string? by, string? types, string? ready, string? with, string? without, string? fits, string? readyMin,
-        string? status, string? seasons, string? spice, string? style, string? rating, string? source, string? diet, string? allergens,
+        string? status, string? seasons, string? spice, string? style, string? rating, string? source, string? diet, string? allergens, string? cooked,
         out RecipeQuery query, out string? error)
     {
         query = Empty;
@@ -215,13 +219,14 @@ public sealed record RecipeQuery(
             || !TryParseRating(rating, out var ratingMin, out error)
             || !TryParseSources(source, out var sources, out error)
             || !TryParseLevel(diet, "diet", DietLevel.Vegan, DietLevel.Fish, out var dietPick, out error)
-            || !TryParseFlags(allergens, "allergens", (int)FoodRulesRules.AllAllergens, out var allergenFlags, out error))
+            || !TryParseFlags(allergens, "allergens", (int)FoodRulesRules.AllAllergens, out var allergenFlags, out error)
+            || !TryParseLevel(cooked, "cooked", LastCooked.NotInFourWeeks, LastCooked.Never, out var cookedPick, out error))
         {
             return false;
         }
 
         query = new RecipeQuery(text, mine, cook, (RecipeTypes)typeFlags, readyMax, withIds, withoutIds, fits == "1", readyMinimum, scope, picked,
-            (RecipeSeasons)seasonFlags, spiceMax, stylePick, ratingMin, sources, dietPick == default ? null : dietPick, (Allergens)allergenFlags);
+            (RecipeSeasons)seasonFlags, spiceMax, stylePick, ratingMin, sources, dietPick == default ? null : dietPick, (Allergens)allergenFlags, cookedPick);
         return true;
     }
 
@@ -325,6 +330,10 @@ public sealed record RecipeQuery(
         if (WithoutAllergens != Allergens.None)
         {
             parts.Add("allergens=" + ((int)WithoutAllergens).ToString(CultureInfo.InvariantCulture));
+        }
+        if (LastCooked != LastCooked.Any)
+        {
+            parts.Add("cooked=" + ((int)LastCooked).ToString(CultureInfo.InvariantCulture));
         }
         return parts.Count == 0 ? "" : "?" + string.Join('&', parts);
     }

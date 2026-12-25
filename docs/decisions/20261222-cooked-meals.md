@@ -89,6 +89,19 @@ Decisions about marking a meal as cooked. The feature: [Cooked meals](../feature
 - Name the exception (chosen, recommended): as [record 8 of Logging and monitoring](20261207-logging-and-monitoring.md#8-may-apaches-access-log-for-rsipecom-keep-the-query-string) allows and food-rules does for `fits=1`; no code change.
 - Move the pick out of the URL: the access log would hold no user ids next to a recipe id, but the call needs a body or the stored pick, and the week page's plan pick needs a route too.
 
-**Why:** record 8 already allows Apache to keep the query string; the app's own logs, spans and metrics are tested clean (`CookedPrivacyTests`).
+**Why:** record 8 of Logging and monitoring already allows Apache to keep the query string; the app's own logs, spans and metrics are tested clean (`CookedPrivacyTests`).
 
 **Undo:** moving the pick into a body later is a client and server change.
+
+## 8. Whose meals does the "Last cooked" filter count?
+
+**Decision:** everyone eating (Roel, 2026-12-23, from the autopilot question).
+
+**Alternatives:**
+- Everyone eating (chosen, recommended): follows Who's eating, like Suggested. With one other person picked, "Never" can show what they ate, so the text at the switch names the filter.
+- Only my own meals: tells nothing about others, but can offer a recipe your partner had last week.
+- No such filter: Suggested already puts recent meals at the bottom, and the rows stay used only to suggest.
+
+**Why:** the same people as Suggested, for a meal you eat together.
+
+**Undo:** easy, one query and two texts.

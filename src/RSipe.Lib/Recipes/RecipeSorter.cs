@@ -54,7 +54,7 @@ public static class RecipeSorter
     public static List<RecipeSummary> Fitting(IEnumerable<RecipeSummary> recipes) =>
         [.. recipes.Where(recipe => !recipe.WarnsOfRules)];
 
-    /// <summary>The days "Suggested" counts as "had in the last 4 weeks".</summary>
+    /// <summary>The days "Suggested" and the "Last cooked" filter count as "in the last 4 weeks".</summary>
     public const int HadLatelyDays = 28;
 
     // True when someone eating had the recipe on a day inside the last 4 weeks.

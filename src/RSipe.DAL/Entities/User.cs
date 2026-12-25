@@ -52,7 +52,8 @@ public sealed class User
 
     /// <summary>
     /// Whether "Cooked" keeps what the member ate (the recipe and the day, 12 months, for the week plan's tick, to
-    /// suggest what they have not had in a while, so nothing is taken off At home twice, and for the Statistics page).
+    /// suggest what they have not had in a while, for the "Last cooked" filter, so nothing is taken off At home twice,
+    /// and for the Statistics page).
     /// On by default; off deletes the member's <see cref="CookedMeal"/> rows at once, and nobody can mark them.
     /// </summary>
     public bool RememberWhatIAte { get; set; } = true;

@@ -93,6 +93,15 @@ public sealed partial class RecipeOrchestrator
             // No swap or variation makes a recipe less spicy. A recipe without a level is None, so it stays.
             found = found.Where(r => r.Spice <= spiceMax);
         }
+        if (query.LastCooked != LastCooked.Any)
+        {
+            // Leaves out what someone eating had: in the last 4 weeks (the border of "Suggested", but from the
+            // server's UTC day), or in the 12 months the rows are kept.
+            var from = query.LastCooked == LastCooked.NotInFourWeeks
+                ? DateOnly.FromDateTime(clock.GetUtcNow().UtcDateTime).AddDays(-RecipeSorter.HadLatelyDays)
+                : since;
+            found = found.Where(r => !database.CookedMeals.Any(c => c.RecipeId == r.Id && audience.Contains(c.UserId) && c.Day >= from));
+        }
         // The catalogue is read once per search: the ingredient match and the typo rule share it. Only the
         // ingredients the caller may see (VisibleIngredients), so a name typed in someone else's draft stays hidden.
         var catalogue = words.Count > 0 ? await CatalogueAsync(me, cancellationToken) : [];

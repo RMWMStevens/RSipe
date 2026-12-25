@@ -82,6 +82,10 @@
             {
                 <li>@Chip(Text[$"Rating{stars}Plus"], () => { State.RatingMin = null; })</li>
             }
+            @if (State.LastCooked != LastCooked.Any)
+            {
+                <li>@Chip(Text[$"FilterCooked{State.LastCooked}"], () => { State.LastCooked = LastCooked.Any; })</li>
+            }
             @foreach (var source in State.Sources)
             {
                 var picked = source;

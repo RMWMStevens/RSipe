@@ -2538,6 +2538,24 @@
   <data name="Rating4Plus" xml:space="preserve">
     <value>4 stars or more</value>
   </data>
+  <data name="LastCookedField" xml:space="preserve">
+    <value>Last cooked</value>
+  </data>
+  <data name="LastCookedHint" xml:space="preserve">
+    <value>by who is eating</value>
+  </data>
+  <data name="LastCookedNotInFourWeeks" xml:space="preserve">
+    <value>Not in 4 weeks</value>
+  </data>
+  <data name="LastCookedNever" xml:space="preserve">
+    <value>Never</value>
+  </data>
+  <data name="FilterCookedNotInFourWeeks" xml:space="preserve">
+    <value>Not cooked in 4 weeks</value>
+  </data>
+  <data name="FilterCookedNever" xml:space="preserve">
+    <value>Never cooked</value>
+  </data>
   <data name="FilterSourceOwn" xml:space="preserve">
     <value>Own recipe</value>
   </data>
