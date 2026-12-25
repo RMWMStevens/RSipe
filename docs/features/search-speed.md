@@ -64,6 +64,20 @@ Measured with `20261222-time-ingredients-and-search.mjs` (the `projects/rsipe/20
 | text, one word | 37 to 39 | 32 to 34 |
 | text, a word of the translated name | 37 to 39 | 32 |
 
+### Variation marks (25 Dec 2026)
+
+[The variation check](food-rules-details.md#the-lists-marks) costs time for a member whose rules a variation code answers. Measured with `20261225-time-list-variations.mjs` (the `projects/rsipe/20261225-list-counts-a-variation/` folder of the owner's RS.AI notes, not in this repo) on Release builds (`dotnet build`, not a publish) of `main` and of the branch on the development PC: 2000 recipes of 15 lines, 400 with an author's Vegan or Dairy free variation and 200 with a member's. A vegan who avoids milk is close to the worst case: 1907 of the 1912 recipes break these rules. 50 calls per shape after a warm-up, 6 runs per build, A B B A; the medians in ms, lowest to highest run:
+
+| Call | `main` | Branch |
+|---|---|---|
+| a member without rules | 45 to 46 | 45 to 46 |
+| rules no variation code answers (eggs) | 49 to 70 | 57 to 71 |
+| vegan and milk, whole list | 43 to 63 | 72 to 76 |
+| vegan and milk, `by=home` | 28 to 29 | 44 to 47 |
+| vegan and milk, `fits=1` (`main` 19 recipes back, branch 282) | 20 | 53 to 54 |
+
+The first two send as many database queries as `main` (6 and 7); the vegan's calls send 11 instead of 7. Single calls sometimes pass 100 ms on both builds.
+
 ### The typo rule (25 Dec 2026)
 
 A [corrected word](more-filters.md#typo-tolerance) is the slowest one-word search. A word of 4 letters or more that the catalogue does not hold is looked up in the recipe names and their translations, each read stopping at the first row that holds it. A word that is nowhere costs both scans in full, and the call then reads all visible names once for the known words.
