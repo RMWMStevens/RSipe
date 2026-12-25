@@ -61,6 +61,36 @@ public sealed class ShoppingListTests
     }
 
     [Fact]
+    public void ShoppingDay_NewServingsKeepIt_UndoPutsItBack_AndTheRecipePagesPickDropsIt()
+    {
+        var day = new DateOnly(2026, 12, 14);
+        var list = new ShoppingList();
+        list.Set(3, 4, day);
+
+        list.Set(3, 6);
+        Assert.Equal(day, Assert.Single(list.Picks).ShoppingDay);
+
+        var removed = list.Remove(3)!;
+        list.Restore(removed);
+        Assert.Equal(day, Assert.Single(list.Picks).ShoppingDay);
+
+        // The recipe page's Add makes a pick of what it shows, which has no day.
+        Assert.Equal(ShoppingSet.Changed, list.Set(new ShoppingPick(3, 6)));
+        Assert.Null(Assert.Single(list.Picks).ShoppingDay);
+    }
+
+    // The recipe page says "Already on your shopping list" for such a pick.
+    [Fact]
+    public void ReadsAs_LooksPastTheShoppingDayOnly()
+    {
+        var kept = new ShoppingPick(3, 4, ShoppingDay: new DateOnly(2026, 12, 14));
+
+        Assert.True(new ShoppingPick(3, 4).ReadsAs(kept));
+        Assert.False(new ShoppingPick(3, 6).ReadsAs(kept));
+        Assert.False(new ShoppingPick(3, 4, SwapsOff: true).ReadsAs(kept));
+    }
+
+    [Fact]
     public void Set_NewServings_KeepTheVariationAndSwapsStateOfTheRecipe()
     {
         var list = new ShoppingList([new ShoppingPick(3, 4, 1, "Vegan", true)], []);

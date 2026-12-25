@@ -888,7 +888,7 @@ else
     // days set the message names the days, because the member picked them.
     private void AddToShopping(DateOnly from, DateOnly to, bool nameDays)
     {
-        var result = WeekShopping.AddTo(Shopping.Set, _cooked, _weekRecipes, from, to);
+        var result = WeekShopping.AddTo(Shopping.Set, _cooked, _weekRecipes, from, to, Shopped, BrowserToday.Get());
         var count = result.Added + result.Changed + result.Same;
         // By date: "Today" has a capital and would stand in the middle of the sentence.
         var span = WeekText.Span(Words, from, to, null);

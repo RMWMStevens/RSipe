@@ -58,7 +58,7 @@ The old record keeps its text. A record that only builds on another has no mark.
 | [20261210-food-rules.md](20261210-food-rules.md) | Diet and allergen rules, warnings, icons |
 | [20261210-navigation.md](20261210-navigation.md) | Back button, page title, top row, More menu, Back after a save or import |
 | [20261210-photos.md](20261210-photos.md) | Dish photo and box photo |
-| [20261210-shopping-list.md](20261210-shopping-list.md) | The shopping list |
+| [20261210-shopping-list.md](20261210-shopping-list.md) | The shopping list, also the shared text grouped by store |
 | [20261211-batches.md](20261211-batches.md) | The Start button and batches |
 | [20261213-buttons-and-focus.md](20261213-buttons-and-focus.md) | The Delete bin and its question, no text links, the Close and "Keep it" buttons, no dots, buttons off during a call, focus |
 | [20261213-motion.md](20261213-motion.md) | Page transitions, closing, the stutter test |
@@ -97,6 +97,6 @@ The old record keeps its text. A record that only builds on another has no mark.
 | [20261222-short-messages.md](20261222-short-messages.md) | The short message at the bottom of the window: its look, Undo after a removal |
 | [20261223-at-home.md](20261223-at-home.md) | The At home list: what it replaces, how an amount is kept, whose list it is, planning, the freezer tick, ready items and notes |
 | [20261223-wiki-from-docs.md](20261223-wiki-from-docs.md) | The wiki generated from the docs, on each push to main that changes them |
-| [20261223-supermarket-offers.md](20261223-supermarket-offers.md) | Supermarket offers: the ranking, where they show, the name, the stores, the logos, the button, deals, which recipes and ingredients, the week plan's line, when the server fetches, where the fetch at startup runs |
+| [20261223-supermarket-offers.md](20261223-supermarket-offers.md) | Supermarket offers: the ranking, where they show, the name, the stores, the logos, the button, deals, which recipes and ingredients, the week plan's line, when the server fetches, where the fetch at startup runs, store names on the shopping list |
 | [20261223-cooking-statistics.md](20261223-cooking-statistics.md) | The Statistics page: what it shows, its look, whose meals and which offers count, a shared meal, best rated |
 | [20261224-download-size.md](20261224-download-size.md) | What is cut from the first download, and its budget from 2026-12-24 on |

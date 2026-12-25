@@ -120,4 +120,5 @@ namespace RSipe.Lib;
 [JsonSerializable(typeof(RecipeOffersResponse))]
 [JsonSerializable(typeof(WeekOfferLineResponse))]
 [JsonSerializable(typeof(CookingStatistics))]
+[JsonSerializable(typeof(OffersListRequest))]
 public sealed partial class RSipeJsonContext : JsonSerializerContext;
