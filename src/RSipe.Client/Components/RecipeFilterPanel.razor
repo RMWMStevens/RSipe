@@ -81,7 +81,7 @@
             </span>
             <svg class="fold-chevron" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6" /></svg>
         </button>
-        <div id="more-filters" hidden="@(!_moreOpen)">
+        <div id="more-filters" class="more-filters" hidden="@(!_moreOpen)">
             <div class="field" role="group" aria-labelledby="rating-label">
                 <span id="rating-label" class="field-label">@Text["RatingField"]</span>
                 <div class="chips">
@@ -152,7 +152,6 @@
     private IReadOnlyList<Cook> _cooks = [];
     private bool _failed;
     private bool _moreOpen;
-    private int _shownMore;
 
     /// <summary>The search text and filters of the page this panel belongs to: the start screen's or the Find page's.</summary>
     [Parameter, EditorRequired]
@@ -213,6 +212,8 @@
 
     protected override async Task OnInitializedAsync()
     {
+        _moreOpen = MoreCount > 0;
+
         // Only Find has a cook filter.
         var cooks = State.Scope == RecipeScope.Others ? Recipes.CooksAsync() : Task.FromResult(new ApiResult<Cook[]>(ApiOutcome.Ok, [], []));
         var catalogue = Recipes.IngredientsAsync();
@@ -236,17 +237,6 @@
         {
             await OnSignedOut.InvokeAsync();
         }
-    }
-
-    // Opens the folded row for a pick that comes from outside too, such as a newer answer.
-    protected override void OnParametersSet()
-    {
-        if (MoreCount != _shownMore && MoreCount > 0)
-        {
-            _moreOpen = true;
-        }
-
-        _shownMore = MoreCount;
     }
 
     private async Task PickWhoseAsync(WhoseKind kind)

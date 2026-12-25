@@ -259,7 +259,7 @@ a.source-badge:hover {
     display: none;
 }
 
-/* Type, ready in and servings in one row, with a rule under it. */
+/* Type, ready in, style, spice level and servings in one row, with a rule under it. */
 .recipe-facts {
     display: flex;
     flex-wrap: wrap;

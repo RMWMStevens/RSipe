@@ -63,6 +63,21 @@ Measured with `20261222-time-ingredients-and-search.mjs` (the `projects/rsipe/20
 | text, one word | 37 to 39 | 32 to 34 |
 | text, a word of the translated name | 37 to 39 | 32 |
 
+### The typo rule (25 Dec 2026)
+
+A [corrected word](more-filters.md#typo-tolerance) is the slowest one-word search. A word of 4 letters or more that the catalogue does not hold is looked up in the recipe names and their translations, each read stopping at the first row that holds it. A word that is nowhere costs both scans in full, and the call then reads all visible names once for the known words.
+
+Measured with `20261225-time-tags-and-filters.mjs` (the `projects/rsipe/20261223-more-tags-and-filters/` folder of the owner's RS.AI notes, not in this repo) on Release publishes of `main` and of the branch on the development PC: 2000 recipes, medians in ms:
+
+| Call | `main` | Branch |
+|---|---|---|
+| a known word | 28 to 37 | 33 to 34 |
+| a corrected typo | 22 to 30 (finds nothing) | 55 to 77 |
+| two words that are nowhere | 26 to 30 | 53 to 77 |
+| three words that are nowhere | 26 to 30 | 74 to 77 |
+
+Single calls sometimes pass 100 ms on both builds, from other work on the PC.
+
 When a library of tens of thousands of recipes makes the scan slow, the next step is a full-text index (FTS5).
 
 ## Files

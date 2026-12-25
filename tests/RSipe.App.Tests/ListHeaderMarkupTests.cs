@@ -66,7 +66,7 @@ public sealed class ListHeaderMarkupTests
 
     // The typo line never stands alone over an empty result, and a failure beats an older answer's line.
     [Fact]
-    public void StatusText_SaysNoMatchAndFailureBeforeTheTypoLine()
+    public void StatusText_ChecksFailureThenNoResults_BeforeTheTypoLineAlone()
     {
         var bar = Source("Components", "RecipeSearchBar.razor");
         var status = bar.IndexOf("private string StatusText", StringComparison.Ordinal);

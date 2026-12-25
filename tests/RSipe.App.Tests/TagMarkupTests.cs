@@ -3,7 +3,7 @@ using RSipe.App.Tests.Support;
 namespace RSipe.App.Tests;
 
 /// <summary>
-/// Checks on the style and spice tags, the new filters and the typo line (docs/features/search.md). The client has no
+/// Checks on the style and spice tags, the new filters and the typo line (docs/features/more-filters.md). The client has no
 /// component tests, so the markup is read as text. How it behaves in a browser is checked on a running app.
 /// </summary>
 public sealed class TagMarkupTests
@@ -85,7 +85,7 @@ public sealed class TagMarkupTests
     {
         var panel = Text("Components", "RecipeFilterPanel.razor");
 
-        Assert.Contains("if (MoreCount != _shownMore && MoreCount > 0)", panel, StringComparison.Ordinal);
+        Assert.Contains("_moreOpen = MoreCount > 0;", panel, StringComparison.Ordinal);
     }
 
     [Fact]

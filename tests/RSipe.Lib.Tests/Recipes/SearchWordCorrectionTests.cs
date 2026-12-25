@@ -33,7 +33,7 @@ public sealed class SearchWordCorrectionTests
     public void Of_TwoSlipsFromFourToSevenLetters_FindsNothing()
     {
         // Two substitutions from every start of "spaghetti".
-        Assert.Empty(SearchWordCorrection.Of(["xyagett"], ["spaghetti"]));
+        Assert.Empty(SearchWordCorrection.Of(["xyaghet"], ["spaghetti"]));
     }
 
     [Fact]

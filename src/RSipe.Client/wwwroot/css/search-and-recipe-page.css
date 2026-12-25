@@ -47,6 +47,17 @@
     margin: 0;
 }
 
+/* The rows under "More filters" (RecipeFilterPanel.razor), spaced as the panel spaces its own rows. */
+.filter-panel .more-filters {
+    display: flex;
+    flex-direction: column;
+    gap: 1.25rem;
+}
+
+.filter-panel .more-filters[hidden] {
+    display: none;
+}
+
 /* A radio button drawn as a chip (class chip): the real input stays in the label, out of sight but focusable. */
 .choice {
     position: relative;
@@ -159,7 +170,7 @@
 }
 
 /*
- * The type, the time and the season in one card, with lines between them (print.css lays them out on paper). A tile is
+ * The type, the time, the season, the style and the spice level in one card, with lines between them (print.css lays them out on paper). A tile is
  * never narrower than its longest word, so the row wraps. Each tile draws a line left of and above itself, in the gap.
  * For the first of a row and for the first row that line falls outside the card, which clips it.
  */
@@ -320,8 +331,9 @@ a.more-row:hover {
     margin: 0;
 }
 
-/* A folded line that is a button of 44 px at least: the nutrition block (Components/NutritionBlock.razor) and the season
-   field (Components/SeasonPicker.razor), which share the chevron. Then the open part of the nutrition block. */
+/* A folded line that is a button of 44 px at least: the nutrition block (Components/NutritionBlock.razor), the season
+   field (Components/SeasonPicker.razor) and "More filters" (Components/RecipeFilterPanel.razor), which share the chevron.
+   Then the open part of the nutrition block. */
 .nutrition {
     margin: 0 0 1.25rem;
 }

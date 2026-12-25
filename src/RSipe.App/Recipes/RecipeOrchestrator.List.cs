@@ -75,7 +75,7 @@ public sealed partial class RecipeOrchestrator
         if (words.Count > 0)
         {
             // Each word matches as itself, or as any of the nearest words its correction gives.
-            var groups = words.Select(word => fixes.FirstOrDefault(fix => fix.Word == word) is { } fix ? fix.Nearest : (IReadOnlyList<string>)new[] { word }).ToArray();
+            var groups = words.Select(word => fixes.FirstOrDefault(fix => fix.Read.Typed == word) is { } fix ? fix.Nearest : (IReadOnlyList<string>)new[] { word }).ToArray();
             var matchWords = groups.SelectMany(group => group).Distinct().ToArray();
             var matching = IngredientIdsPerWord(matchWords, catalogue);
             var idsByWord = matchWords.Select((word, index) => (word, Ids: matching[index])).ToDictionary(pair => pair.word, pair => pair.Ids);
@@ -312,8 +312,8 @@ public sealed partial class RecipeOrchestrator
             .Select(row => row.Id)
             .ToList()).ToArray();
 
-    // One corrected word: the normalized word and its nearest known words for the match, and the correction for the answer.
-    private sealed record WordFix(string Word, IReadOnlyList<string> Nearest, SearchCorrection Read);
+    // One corrected word: its nearest known words for the match, and the correction for the answer.
+    private sealed record WordFix(IReadOnlyList<string> Nearest, SearchCorrection Read);
 
     /// <summary>The corrections of the typo rule for the search words, each typed word normalized and its suggestions as the reader sees them.</summary>
     private async Task<List<WordFix>> WordFixesAsync(int me, IReadOnlyList<string> words, CatalogueRow[] catalogue, CancellationToken cancellationToken)
@@ -331,7 +331,7 @@ public sealed partial class RecipeOrchestrator
         return
         [
             .. SearchWordCorrection.Of(unknown, known.Select(pair => pair.Normalized).ToArray())
-                .Select(fix => new WordFix(fix.Typed, fix.Words,
+                .Select(fix => new WordFix(fix.Words,
                     new SearchCorrection(fix.Typed, fix.Words.Select(word => display.GetValueOrDefault(word, word)).ToArray()))),
         ];
     }
@@ -378,8 +378,8 @@ public sealed partial class RecipeOrchestrator
     /// normalized form, for the comparison, and as the reader sees it (the word itself, lower case), for the line that
     /// names a correction.
     /// A draft of another member is not visible, so its words and the ingredients only it uses are never known. Read only
-    /// for a word that needs a
-    /// correction (<see cref="UnknownWordsAsync"/>); the catalogue is the one the search already read.
+    /// for a word that needs a correction (<see cref="UnknownWordsAsync"/>); the catalogue is the one the search already
+    /// read.
     /// </summary>
     private async Task<List<(string Normalized, string Display)>> KnownWordsAsync(int me, CatalogueRow[] catalogue, CancellationToken cancellationToken)
     {

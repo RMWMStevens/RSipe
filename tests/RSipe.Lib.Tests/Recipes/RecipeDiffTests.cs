@@ -25,6 +25,14 @@ public sealed class RecipeDiffTests
         Assert.DoesNotContain(true, diff.IngredientDiffers.Concat(diff.StepDiffers).Concat(diff.VariationDiffers));
     }
 
+    [Fact]
+    public void AVersionWithoutStyleAndSpice_DiffersNowhere()
+    {
+        var now = Now with { Style = RecipeStyle.None, Spice = RecipeSpice.None };
+
+        Assert.Equal(RecipeDiffFields.None, RecipeDiff.Of(now with { Style = null, Spice = null }, now).Fields);
+    }
+
     // An edited line is one difference, and a line added since counts though the old state has no line to mark.
     [Fact]
     public void Lines_CountTheLargerSide_AndMarkTheOldOnesWithoutAMatch()

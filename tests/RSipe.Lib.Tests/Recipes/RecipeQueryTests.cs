@@ -4,7 +4,7 @@ namespace RSipe.Lib.Tests.Recipes;
 
 public sealed class RecipeQueryTests
 {
-    // The ten values the tests held before the spice, style, rating and source filters existed; those tests pass none of them.
+    // TryParse without the spice, style, rating and source filters.
     private static bool TryParse(string? text, string? by, string? types, string? ready, string? with, string? without, string? fits, string? readyMin, string? status, string? seasons, out RecipeQuery query, out string? error) =>
         RecipeQuery.TryParse(text, by, types, ready, with, without, fits, readyMin, status, seasons, null, null, null, null, out query, out error);
 

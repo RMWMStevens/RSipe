@@ -110,13 +110,7 @@ public static class RecipeText
 
     /// <summary>"a", "a and b", "a, b and c": a list as a sentence reads it, with the conjunction of the language.</summary>
     public static string List(IStringLocalizer<Strings> text, IReadOnlyList<string> items) =>
-        items.Count switch
-        {
-            0 => "",
-            1 => items[0],
-            2 => $"{items[0]} {text["ListAnd"]} {items[1]}",
-            _ => $"{string.Join(", ", items.Take(items.Count - 1))} {text["ListAnd"]} {items[^1]}",
-        };
+        items.Count == 1 ? items[0] : $"{string.Join(", ", items.SkipLast(1))} {text["ListAnd"]} {items[^1]}";
 
     // The lookup the shared recipe words (RecipeWords, also used by the share page) take.
     private static Func<string, string> Words(IStringLocalizer<Strings> text) => key => text[key];

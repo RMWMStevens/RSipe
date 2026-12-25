@@ -4,7 +4,7 @@ On top of [Search and filters](search.md): four filters (spice at most, easy or 
 
 ## The sheet
 
-The rows in view, in this order: Cook (the Find page only), Type, Ready in with "Quick", Spice at most, Easy or fancy, Fits my food rules (only with a diet or an avoid rule, or while it is on), Must have, Leave out. Under them one folded row "More filters" ("Meer filters"), with the hint "{n} on" ("{n} aan") while one of its filters is on: Rating, Season, Source and Status (the start screen only). A tap on the row folds and opens it (`aria-expanded` follows), and it opens by itself while one of its filters is on, also for a pick that comes from outside, such as a kept filter. Season and Status keep their own conditions inside the row: Season shows only with a recipe that has a season on the page's list or a pick, Status only on the start screen with a draft on the list or a pick.
+The rows in view, in this order: Cook (the Find page only), Type, Ready in with "Quick", Spice at most, Easy or fancy, Fits my food rules (only with a diet or an avoid rule, or while it is on), Must have, Leave out. Under them one folded row "More filters" ("Meer filters"), with the hint "{n} on" ("{n} aan") while one of its filters is on: Rating, Season, Source and Status (the start screen only). A tap on the row folds and opens it (`aria-expanded` follows), and it is open when the sheet opens with one of its filters on. Season and Status keep their own conditions inside the row: Season shows only with a recipe that has a season on the page's list or a pick, Status only on the start screen with a draft on the list or a pick.
 
 Roel's choice for this layout is [record 25 of Search and filters](../decisions/20261208-search-and-filters.md#25-how-should-the-filters-sheet-look-with-more-filters).
 
@@ -36,8 +36,8 @@ Roel's choice is [record 26 of Search and filters](../decisions/20261208-search-
 
 ## Files
 
-- `src/RSipe.Client/Components/RecipeFilterPanel.razor`, `PickOne.razor`, `ReadySlider.razor`, `RecipeSearchBar.razor`, `ToggleChip.razor`
-- `src/RSipe.Client/Services/RecipeSearchState.cs`, `RecipeText.cs`
-- `src/RSipe.Lib/Recipes/RecipeQuery.cs`, `SearchWordCorrection.cs`, `SearchCorrection.cs`, `SpiceSuggestion.cs`
+- `src/RSipe.Client/Components/RecipeFilterPanel.razor`, `PickOne.razor`, `ReadySlider.razor`, `RecipeSearchBar.razor`, `ToggleChip.razor`, `SpiceHint.razor`, `RecipeText.cs`
+- `src/RSipe.Client/Services/RecipeSearchState.cs`
+- `src/RSipe.Lib/Recipes/RecipeQuery.cs`, `SearchWordCorrection.cs`, `SearchCorrection.cs`, `SpiceSuggestion.cs`, `RecipeStyle.cs`, `RecipeSpice.cs`, `RecipeListAnswer.cs`
 - `src/RSipe.App/Recipes/RecipeOrchestrator.List.cs`, `RecipeEndpoints.cs`
 - `tests/RSipe.App.Tests/TagFilterApiTests.cs`, `TypoSearchApiTests.cs`, `TagMarkupTests.cs`, `tests/RSipe.Lib.Tests/Recipes/SearchWordCorrectionTests.cs`, `SpiceSuggestionTests.cs`, `RecipeQueryTests.cs`
