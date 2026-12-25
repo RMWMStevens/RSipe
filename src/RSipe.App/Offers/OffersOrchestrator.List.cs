@@ -10,7 +10,8 @@ public sealed partial class OffersOrchestrator
     /// <summary>
     /// The offer of each line that has one: of a main ingredient (<see cref="MainIngredient.IsMain"/> on the line's total),
     /// the offer that costs least for the total, among those that run today and still on the line's day (at least today).
-    /// Each amount of the total counts on its own, so pieces and grams are not added together.
+    /// The main ingredient test is per amount of the total (pieces and grams each on their own); the amounts that pass
+    /// are added up for the packs.
     /// An offer without a last day counts only for today.
     /// </summary>
     public async Task<RecipeOffersResponse> ListOffersAsync(int me, OffersListRequest request, CancellationToken cancellationToken)

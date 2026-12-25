@@ -47,7 +47,7 @@ sequenceDiagram
     Page->>Page: the names appear on the lines
 ```
 
-- **Which store:** the offer that costs least for the line's total, over all the member's stores, with the same [prices and packs](#matching-and-prices-r7-r8-r9-r13) as elsewhere. "Main ingredient" counts on the total, so two recipes of 30 g make 60 g and get a name. Pieces and grams are not added. An ingredient typed new in a recipe that only this device has is not asked.
+- **Which store:** the offer that costs least for the line's total, over all the member's stores, with the same [prices and packs](#matching-and-prices-r7-r8-r9-r13) as elsewhere. "Main ingredient" counts on the total, so two recipes of 30 g make 60 g and get a name. Pieces and grams each pass it on their own. An ingredient typed new in a recipe or edit that waits on this device is not asked.
 - **The shopping day:** an offer that ends before the day does not count, so another store can be named, or none. A day before today, or no day, counts as today. An offer without a last day counts for today only.
 - **Where the day comes from:** "Add these days to the shopping list" keeps, per recipe, the last shopping day on or before its first cooking day, when that day is not past. A line of two recipes has the earlier day, and no day when one of them has none. "Add to shopping list" on a recipe keeps no day.
 - **The list never waits:** the page asks after it shows the lines, and again when the lines change. An answer to an older question is dropped. A failed call (offline, feature off) leaves no names and no notice.

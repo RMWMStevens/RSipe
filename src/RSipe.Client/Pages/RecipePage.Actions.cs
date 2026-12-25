@@ -295,7 +295,7 @@ public partial class RecipePage
             }
         }
 
-        // The pick replaces one with a shopping day, which the member sees as no change.
+        // A pick that differs only in its shopping day replaces the old one, but the member sees no change.
         var onList = Shopping.Picks.Any(pick.ReadsAs);
         var set = Shopping.Set(pick);
         _shoppingFull = set == ShoppingSet.Full;

@@ -23,8 +23,8 @@ public sealed record OffersListRequest(OffersListLine[] Lines)
     /// <summary>
     /// Makes the request for <paramref name="lines"/>. A line's day is the earliest of its recipes' days
     /// (<see cref="ShoppingPick.ShoppingDay"/>), and <see langword="null"/> when one of them has none. A line without an
-    /// amount is left out: it is never a main ingredient. So is an ingredient typed new in a recipe that only this device has
-    /// (its id is below 1): the server does not know it.
+    /// amount is left out: it is never a main ingredient. So is an ingredient typed new in a recipe or edit that waits on this
+    /// device (its id is below 1): the server does not know it.
     /// </summary>
     public static OffersListRequest Of(IEnumerable<ShoppingLine> lines, IReadOnlyList<ShoppingPick> picks)
     {
