@@ -3,6 +3,7 @@ using System.Text.Json;
 using System.Text.Json.Serialization.Metadata;
 using Microsoft.Extensions.Logging;
 using RSipe.Lib;
+using RSipe.Lib.AtHome;
 using RSipe.Lib.Groups;
 using RSipe.Lib.Ingredients;
 using RSipe.Lib.Photos;
@@ -39,6 +40,15 @@ public sealed class RecipeApi(ApiClient http, ILogger<RecipeApi> logger, RecipeM
         using var timeout = new CancellationTokenSource(ListTimeout);
         Task<ApiResult<RecipeSummary[]>> Call(EatingPick? pick) =>
             SendAsync(() => http.GetAsync(RecipePaths.Recipes + EatingPick.AddTo(query.ToQueryString(), pick), timeout.Token), RSipeJsonContext.Default.RecipeSummaryArray);
+        return await eating.SendAsync(Call);
+    }
+
+    /// <summary>The recipes that use something on the At home list, marked for who's eating, with the time limit of the list.</summary>
+    public async Task<ApiResult<AtHomeRecipes>> AtHomeAsync()
+    {
+        using var timeout = new CancellationTokenSource(ListTimeout);
+        Task<ApiResult<AtHomeRecipes>> Call(EatingPick? pick) =>
+            SendAsync(() => http.GetAsync(AtHomePaths.Recipes + EatingPick.AddTo("", pick), timeout.Token), RSipeJsonContext.Default.AtHomeRecipes);
         return await eating.SendAsync(Call);
     }
 

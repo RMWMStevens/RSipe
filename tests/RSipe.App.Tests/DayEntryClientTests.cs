@@ -54,7 +54,7 @@ public sealed class DayEntryClientTests
         Assert.True(ready > 0 && recipes > ready, "The ready-to-eat items stand above the recipes.");
         Assert.Contains("@if (ShownReady is { Length: > 0 } ready)", sheet, StringComparison.Ordinal);
         // A failed read of the items leaves the recipes and their line alone.
-        Assert.Contains("Task.WhenAll(LoadAsync(), LoadReadyAsync())", sheet, StringComparison.Ordinal);
+        Assert.Contains("Task.WhenAll(LoadAsync(), LoadReadyAsync(), LoadUsesAsync())", sheet, StringComparison.Ordinal);
         Assert.Contains("else if (result.IsOk && !_disposed)", sheet, StringComparison.Ordinal);
     }
 

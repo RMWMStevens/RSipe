@@ -29,6 +29,8 @@ public sealed class AtHomePrivacyTests
         var item = (await added.Content.ReadFromJsonAsync(RSipeJsonContext.Default.AtHomeItem, Token))!;
         await mia.PostAsJsonAsync(AtHomePaths.Items, new AtHomeAddRequest(null, "Frozen pizza", null, null, false), RSipeJsonContext.Default.AtHomeAddRequest, Token);
         await mia.GetFromJsonAsync(AtHomePaths.List, RSipeJsonContext.Default.AtHomeList, Token);
+        await mia.GetFromJsonAsync(AtHomePaths.Recipes, RSipeJsonContext.Default.AtHomeRecipes, Token);
+        await mia.GetFromJsonAsync(AtHomePaths.Planned, RSipeJsonContext.Default.AtHomePlannedArray, Token);
         await mia.PostAsJsonAsync(AtHomePaths.Step(item.Id), new AtHomeStepRequest(1), RSipeJsonContext.Default.AtHomeStepRequest, Token);
         await mia.PutAsJsonAsync(AtHomePaths.Item(item.Id), new AtHomeUpdateRequest(500, Unit.Gram, false), RSipeJsonContext.Default.AtHomeUpdateRequest, Token);
         var rejected = await mia.PostAsJsonAsync(AtHomePaths.Items, new AtHomeAddRequest(null, "Frozen pizza https://example.com", null, null, false), RSipeJsonContext.Default.AtHomeAddRequest, Token);

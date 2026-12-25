@@ -73,7 +73,7 @@
     line-height: 1.125rem;
 }
 
-/* Under the recipe page's top row: the full shopping list line, the "plans could not be loaded" line and the week plan's form. */
+/* Under the recipe page's top row: the full shopping list line and the week plan's form. */
 .shopping-add {
     margin: 0.75rem 0;
 }
@@ -860,6 +860,11 @@ a.week-recipe::after {
     margin: 0.5rem 0 0;
     padding: 0;
     list-style: none;
+}
+
+/* "Recipes that use this" on the At home page (Components/AtHomeRecipeList.razor). */
+.at-home-recipes .day-rows {
+    margin-top: 0.5rem;
 }
 
 .week-freeze {

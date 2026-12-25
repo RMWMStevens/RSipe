@@ -27,7 +27,7 @@ public sealed class StatisticsMarkupTests
     [InlineData("CookingPage.razor")]
     [InlineData("ContributedVariationPage.razor")]
     public void APageOfARecipe_KeepsTheWayBackToStatistics(string page) =>
-        Assert.Contains("FromAddress is \"find\" or \"offers\" or \"statistics\"", Text("Pages", page), StringComparison.Ordinal);
+        Assert.Contains("FromAddress is \"find\" or \"offers\" or \"at-home\" or \"statistics\"", Text("Pages", page), StringComparison.Ordinal);
 
     [Fact]
     public void Page_HidesTheBarsFromScreenReaders_AndShowsTheAmountsOnlyWhenTheServerGivesThem()

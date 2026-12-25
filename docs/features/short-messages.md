@@ -25,6 +25,8 @@ flowchart LR
 |---|---|---|
 | Recipe page: "Add to shopping list" | On your shopping list, changed, or already on it | Open |
 | Recipe page: "Add to week plan" | What was added | Open |
+| Recipe page "Add to week plan", the [At home](at-home.md) calendar button | "Your plans could not be loaded. Try again." | |
+| [At home](at-home.md): the calendar button on a recipe | What was added; that the recipe is not available or could not be read | Open, after an add |
 | Recipe page: "Add to my recipes" | Added or removed | |
 | Recipe page: the [rating](ratings.md) sheet | "Your rating is saved." or "Your rating is removed." | Undo after a removal |
 | Recipe page, cooking mode and week page: "Cooked" | "Marked as cooked for 1 person." or "for {n} people." | Undo, when the save added rows |
@@ -38,7 +40,7 @@ flowchart LR
 | [Recipe history](recipe-history.md): "Restore" (shows on the recipe page) | Which version is back | |
 | Group, Groups and People pages | Added, removed, invited, accepted, declined, default group, request deleted | |
 
-**Stays in the page:** an error, a full shopping list, "Not added: …", "Nothing is planned for …", and any other text the member must act on. Texts that only a screen reader gets ("Name saved.", a person removed) stay where they were.
+**Stays in the page:** an error, a full shopping list, "Not added: …", "Nothing is planned for …", and any other text the member must act on (the calendar button's two failures above are short messages). Texts that only a screen reader gets ("Name saved.", a person removed) stay where they were.
 
 ## Undo
 

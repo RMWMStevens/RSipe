@@ -1,6 +1,7 @@
 using System.Globalization;
 using Microsoft.Extensions.Localization;
 using RSipe.Client.Resources;
+using RSipe.Client.Services;
 using RSipe.Lib.Recipes;
 using RSipe.Lib.Week;
 
@@ -17,6 +18,10 @@ public static class WeekText
         var near = day == today ? "Today" : day == today.AddDays(1) ? "Tomorrow" : day == today.AddDays(-1) ? "Yesterday" : null;
         return near is null ? date : $"{date}, {words[near]}";
     }
+
+    /// <summary>The line for a picked recipe that could not be opened: it is gone or a draft again, or the read failed.</summary>
+    public static string PickFailed(ApiOutcome outcome, IStringLocalizer<WeekStrings> words, IStringLocalizer<Strings> text) =>
+        outcome is ApiOutcome.Ok or ApiOutcome.NotFound or ApiOutcome.Forbidden ? words["NotAvailable"] : text["ListFailed"];
 
     /// <summary>"Tue 15 Dec".</summary>
     public static string ShortDay(DateOnly day) => day.ToString("ddd d MMM", CultureInfo.CurrentCulture);

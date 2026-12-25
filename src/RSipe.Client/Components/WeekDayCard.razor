@@ -1,3 +1,4 @@
+@using RSipe.Lib.AtHome
 @using RSipe.Lib.Week
 @inject IStringLocalizer<WeekStrings> Words
 
@@ -35,7 +36,7 @@
             {
                 <WeekMealRow @key="(entry.Meal.Id, entry.Kind)" Entry="entry" Recipe="@Recipes.GetValueOrDefault(entry.Meal.RecipeId)" Today="Today"
                              NameLang="@NameLangs.GetValueOrDefault(entry.Meal.RecipeId)"
-                             Shopped="Shopped" WeekFrom="WeekFrom" OnChanged="OnChanged" OnRemoved="OnRemoved" OnCookedChanged="OnCookedChanged" />
+                             Shopped="Shopped" WeekFrom="WeekFrom" AtHome="AtHome" OnChanged="OnChanged" OnRemoved="OnRemoved" OnCookedChanged="OnCookedChanged" />
             }
             @foreach (var item in Items)
             {
@@ -81,6 +82,10 @@
     // Raised after a Cooked save or undo on one of the rows, so the page reads the plan again.
     [Parameter]
     public EventCallback OnCookedChanged { get; set; }
+
+    // The member's At home list, for the freshness warnings.
+    [Parameter]
+    public IReadOnlyList<AtHomeItem>? AtHome { get; set; }
 
     // The day's ready-to-eat items and notes.
     [Parameter]

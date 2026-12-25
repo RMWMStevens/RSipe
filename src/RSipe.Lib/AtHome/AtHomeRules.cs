@@ -15,6 +15,12 @@ public static class AtHomeRules
     /// <summary>The most characters a ready-to-eat item's name holds, as a group's name.</summary>
     public const int NameMax = GroupRules.NameMax;
 
+    /// <summary>The most recipes of one kind, the start screen's and other members', that are suggested.</summary>
+    public const int RecipesMax = 10;
+
+    /// <summary>The days, today included, in which the page says an item is planned.</summary>
+    public const int PlannedDays = 14;
+
     /// <summary>The units a pack size may use.</summary>
     public static bool IsPackUnit(Unit unit) => unit is Unit.Gram or Unit.Millilitre or Unit.Piece;
 

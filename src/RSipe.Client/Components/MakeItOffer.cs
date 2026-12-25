@@ -17,7 +17,7 @@ public sealed class MakeItOffer
     private readonly string? _from;
 
     /// <param name="recipe">The recipe as the API sent it: the labels of its ingredients and its variations decide.</param>
-    /// <param name="from">"find", "offers" or "statistics" when the recipe page was opened from that page: the links carry it, so Back there still goes there.</param>
+    /// <param name="from">The page the recipe was opened from ("find"), when it was: the links carry it, so Back there still goes there.</param>
     public MakeItOffer(RecipeDetails recipe, string? from)
     {
         _recipe = recipe;

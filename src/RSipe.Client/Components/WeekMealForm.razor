@@ -2,9 +2,11 @@
 @implements IDisposable
 @inject ApiStatus Api
 @inject WeekApi Week
+@inject AtHomeApi AtHome
 @inject AccountStore Account
 @inject IStringLocalizer<Strings> Text
 @inject IStringLocalizer<WeekStrings> Words
+@inject IStringLocalizer<AtHomeStrings> Home
 
 @* The form of a meal, in a sheet (Components/Sheet.razor): it puts a recipe on a plan (Meal is null) or edits a meal of the
    week page. A recipe in people takes its servings from the people and the days; another recipe has its own servings stepper.
@@ -68,12 +70,13 @@
         </div>
     }
 
-    @if (Meal is not null && Recipe is not null)
+    @if (Recipe is not null && (Meal is not null || _atHomeFrozen.Length > 0))
     {
+        @* An existing meal offers every ingredient and keeps its ticks; a new one offers what is at home in the freezer. *@
         <fieldset class="field">
             <legend class="field-label">@Words["FreezerField"]</legend>
-            <p class="note">@Words["FreezerHint"]</p>
-            @foreach (var line in Lines())
+            <p class="note">@(Meal is null ? Home["FreezerHint"] : Words["FreezerHint"])</p>
+            @foreach (var line in Meal is null ? _atHomeFrozen : Lines())
             {
                 var id = line.Ingredient.Id;
                 <label class="check">
@@ -121,6 +124,10 @@
     private bool _peopleSet;
     private decimal _servings;
     private HashSet<int> _ticked = [];
+
+    // A new meal's ingredients that are at home in the freezer, ticked once the list is read.
+    private RecipeIngredientLine[] _atHomeFrozen = [];
+    private bool _disposed;
     private bool _busy;
     private string? _error;
 
@@ -177,7 +184,38 @@
     // The ids of an edit form carry the meal's: each row of the week page has its own.
     private string FieldId(string name) => Meal is null ? name : $"{name}-meal-{Meal.Id}";
 
-    public void Dispose() => Api.Changed -= OnApiChanged;
+    public void Dispose()
+    {
+        _disposed = true;
+        Api.Changed -= OnApiChanged;
+    }
+
+    // Without an answer and without a kept copy nothing is offered; the meal saves as before.
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (!firstRender || Meal is not null || Recipe is null)
+        {
+            return;
+        }
+
+        var result = await AtHome.ListAsync();
+        if (result.Outcome == ApiOutcome.SignedOut)
+        {
+            await Account.SessionEndedAsync();
+            return;
+        }
+
+        // Also while a save runs: when it fails, the next try has the ticks.
+        if (_disposed || result.Value is not { } list)
+        {
+            return;
+        }
+
+        var frozen = list.Items.Where(item => item.InFreezer).Select(item => item.Ingredient?.Id).ToHashSet();
+        _atHomeFrozen = [.. Lines().Where(line => frozen.Contains(line.Ingredient.Id))];
+        _ticked.UnionWith(_atHomeFrozen.Select(line => line.Ingredient.Id));
+        StateHasChanged();
+    }
 
     private void OnApiChanged() => _ = InvokeAsync(StateHasChanged);
 

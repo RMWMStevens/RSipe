@@ -130,7 +130,7 @@ else
             {
                 var day = From.AddDays(offset);
                 <WeekDayCard @key="day" Day="day" Today="_today" Entries="WeekDays.On(_meals, day)" Recipes="_recipes" NameLangs="_nameLangs"
-                             Shopped="Shopped" WeekFrom="From" OnAdd="picked => _adding = picked" OnChanged="ReloadAsync" OnRemoved="RemovedAsync" OnCookedChanged="CookedChangedAsync"
+                             Shopped="Shopped" WeekFrom="From" AtHome="_atHome?.Items" OnAdd="picked => _adding = picked" OnChanged="ReloadAsync" OnRemoved="RemovedAsync" OnCookedChanged="CookedChangedAsync"
                              Items="[.. _entries.Where(entry => entry.Day == day)]" OnEntryChanged="EntryChangedAsync" OnEntryEaten="EntryEatenAsync" OnEntryRemoved="EntryRemovedAsync" OnEntryGone="ReadEntriesAsync" />
             }
         </div>
@@ -234,7 +234,7 @@ else
     private Dictionary<int, WeekRecipe> _weekRecipes = [];
     private IReadOnlyList<ThawItem> _thaw = [];
 
-    // The member's At home list, for the card above the days; null while it is not read or it failed.
+    // The member's At home list, for the card above the days and the freshness warnings; null while it is not read or it failed.
     private AtHomeList? _atHome;
 
     // True when the At home read failed and no copy is kept: the card shows without names, and the next

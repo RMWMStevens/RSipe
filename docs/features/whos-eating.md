@@ -19,6 +19,8 @@ flowchart LR
     Calls --> List["GET /api/v1/recipes"]
     Calls --> Rules["GET /api/v1/me/checked-food-rules"]
     Calls --> Cooked["GET /api/v1/recipes/{id}/cooked"]
+    Calls --> AtHome["GET /api/v1/at-home/recipes"]
+    AtHome --> Uses["Marks on the At home page"]
     List --> Cards["Marks, Fits filter, Suggested"]
     Rules --> Pages["Recipe page and cooking mode"]
     Cooked --> Sheet["Cooked sheet"]
