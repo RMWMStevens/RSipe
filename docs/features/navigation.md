@@ -39,6 +39,7 @@ block-beta
 | Find recipes | Recipes (the start screen) | Find recipes, and at the end the Filters and search buttons ([search](find.md)); the two buttons stay together, see "The title in the middle" below |
 | Recipe page, opened from a card of the Find page (`?from=find`) | Find recipes (the Find page, as it was left) | none, as the recipe page below |
 | Recipe page, opened from [At home](at-home.md) (`?from=at-home`) | At home | none, as the recipe page below |
+| Recipe page, opened from the [week plan](week-plan.md) (`?from=week`) or the [shopping list](shopping-list.md) (`?from=shopping`) | Week plan, or Shopping list | none, as the recipe page below |
 | The offers page | Recipes (the start screen) | the page's title |
 | Recipe page, opened from a card of the offers page (`?from=offers`) | the offers page | none, as the recipe page below |
 | [Statistics](statistics.md) | the offers page | the page's title |
@@ -59,11 +60,11 @@ block-beta
 
 `Layout/AppTitle.razor` draws "RSipe" in the top bar as a link to the start screen (`href=""`, so `/app/`), with the app logo (28 px) on its left, inside the link, at the left of the top bar's contents (on a window wider than 74rem (1184 px without a classic scrollbar), at the left edge of the wide pages' 72rem column, see [Wide layout](wide-layout.md); [record 2 of App logo](../decisions/20261214-app-logo.md#2-where-does-the-logo-sit-in-the-top-bar)). The logo is decorative (`alt=""`), so the link's name stays "RSipe". It looks like a plain title: blue (`--brand`), no underline, bold. It is 44 px high and has the focus ring. On the start screen it has `aria-current="page"`. `index.html` has the same link in the static shell, so the header does not move when .NET takes over; a click before .NET starts loads `/app/`.
 
-A recipe being edited stays held, as with the other top bar buttons: opening New recipe again shows what was typed. Only "Back" on page 1 drops it, and going back to the original from a [copy](copy-a-recipe.md) nobody changed. The click adds no history entry: it goes back when the start screen is the entry before, else it replaces the current entry ([History entries](history-after-a-save.md#history-entries)).
+A recipe being edited stays held, as with the other top bar buttons: opening New recipe again shows what was typed. Only "Back" on page 1 drops it, and going back to the original from a [copy](copy-a-recipe.md) nobody changed. The click adds no history entry: it goes back to the start screen under the page, else it replaces the current entry ([History entries](history-after-a-save.md#history-entries)).
 
 ## History entries
 
-A back button, "RSipe" and the bottom bar's Recipes tab go back when the entry before is their target, so the history does not grow. How that works, and what a save takes out of the history, is in [History](history-after-a-save.md#history-entries).
+A back button, "RSipe" and the bottom bar's Recipes tab add no entry, and a tab or top bar button starts again from the start screen ([Back and quitting](back-and-quitting.md)). How the way back works, and what a save takes out of the history, is in [History](history-after-a-save.md#history-entries).
 
 ## No text links
 

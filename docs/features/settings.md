@@ -1,6 +1,6 @@
 # Settings
 
-The Settings page holds the choices a device keeps, in four groups. **Look:** the theme (Device, Light or Dark), the look (Calm or Ink and yellow), the accent colour, the text size and the navigation (Bottom bar or Top bar). **Language:** Device, Nederlands or English. **Recipes:** the switch "Show recipe history" for the [recipe history](recipe-history.md) (`rsipe.history`, off by default; a sign-out keeps it). **Notifications on this device:** the [freezer reminder](freezer-reminders.md) (off, or on with a time), the [group invitation notices](group-invitation-notices.md) (off or on) and, for the admin, the [join request notices](join-requests.md#telling-the-admin) (off or on). "Device" is the automatic choice: it follows what the device gives. It is at `/app/settings`, and the only way in is the "Settings" row on the [account page](accounts.md#the-app), after Food rules. All are per device, not per member: they live in the browser's `localStorage`, and the reminder and the notices also on the server. The page belongs to the account pages, so signed-out people see the sign-in form there, as on Food rules. On a wide window Look is the left column and Language, Recipes and Notifications the right one ([Wide layout](wide-layout.md#the-other-pages)).
+The Settings page holds the choices a device keeps, in four groups, and for the admin a fifth, **Admin**. **Look:** the theme (Device, Light or Dark), the look (Calm or Ink and yellow), the accent colour, the text size, the navigation (Bottom bar or Top bar) and the switch "Ask before quitting". **Language:** Device, Nederlands or English. **Recipes:** the switch "Show recipe history" for the [recipe history](recipe-history.md) (`rsipe.history`, off by default; a sign-out keeps it). **Notifications on this device:** the [freezer reminder](freezer-reminders.md) (off, or on with a time), and the [group invitation notices](group-invitation-notices.md) (off or on). **Admin:** the [join request notices](join-requests.md#telling-the-admin) (off or on). "Device" is the automatic choice: it follows what the device gives. It is at `/app/settings`, and the only way in is the "Settings" row on the [account page](accounts.md#the-app), after Food rules. All are per device, not per member: they live in the browser's `localStorage`, and the reminder and the notices also on the server. The page belongs to the account pages, so signed-out people see the sign-in form there, as on Food rules. On a wide window Look is the left column and the other groups the right one ([Wide layout](wide-layout.md#the-other-pages)).
 
 ```mermaid
 block-beta
@@ -22,6 +22,7 @@ block-beta
         size["Text size: [ Normal ] [ Large ] [ Larger ]"]
         nav["Navigation: [ Bottom bar ] [ Top bar ]"]
         navNote["A wide window always has the top bar."]
+        quit["Ask before quitting (switch)"]
     end
     block:lang:1
         columns 1
@@ -39,7 +40,11 @@ block-beta
         notesH["Notifications on this device"]
         remind["Freezer reminders (switch)"]
         invites["Group invitations (switch)"]
-        requests["Join requests (switch, admin only)"]
+    end
+    block:admin:1
+        columns 1
+        adminH["Admin (admin only)"]
+        requests["Join requests (switch)"]
     end
 ```
 
@@ -47,7 +52,7 @@ The wireframe shows the top bar. With the bottom bar, the arrow and the title ar
 
 ## The page
 
-- **Layout:** the back button ("Back", to Account) and the title "Settings" in one row (as Food rules and People, see [Navigation](navigation.md#the-back-button)), then four groups, each a heading and a card of rows (`.set-card`, `.set-row`). Theme, look, text size and navigation are pills (`.lang-switch`, real radio buttons). The accent colour is a row of swatches: real radio buttons, each a round sample with its colour's name, and a tick on the picked one. The reminder and the notices are rows with a switch (a checkbox with `role="switch"`), and the reminder shows its time pick while on. While offline, "This needs a connection." takes the place of the notification rows. A pill part, a swatch and a switch row are at least 44 px high; the picked part is filled and bold, so the pick is not shown by colour alone. The theme and language pills have the automatic choice in the middle, as on the [Import page](import.md#what-the-user-sees) and page 1 of the editor. The language pill keeps the flags on Nederlands and English; Device has none. While Device is picked, a note under the pill says what the device gives now ("Now English", "Now dark"). While a switch's or the time pick's call runs, the control keeps the focus and looks dimmed (`aria-disabled`, not `disabled`); a second press or pick does nothing until the call ends ([record 9 of Buttons and focus](../decisions/20261213-buttons-and-focus.md#9-how-do-the-settings-tick-boxes-and-the-time-pick-behave-while-their-call-runs), [Focus rings and long press](focus-and-long-press.md#a-control-that-is-off-during-its-call)). Palette variables only, so the contrast is the one in [Looks and palettes](palettes.md).
+- **Layout:** the back button ("Back", to Account) and the title "Settings" in one row (as Food rules and People, see [Navigation](navigation.md#the-back-button)), then the groups, each a heading and a card of rows (`.set-card`, `.set-row`). Theme, look, text size and navigation are pills (`.lang-switch`, real radio buttons). The accent colour is a row of swatches: real radio buttons, each a round sample with its colour's name, and a tick on the picked one. The reminder and the notices are rows with a switch (a checkbox with `role="switch"`), and the reminder shows its time pick while on. While offline, "This needs a connection." takes the place of the notification rows. A pill part, a swatch and a switch row are at least 44 px high; the picked part is filled and bold, so the pick is not shown by colour alone. The theme and language pills have the automatic choice in the middle, as on the [Import page](import.md#what-the-user-sees) and page 1 of the editor. The language pill keeps the flags on Nederlands and English; Device has none. While Device is picked, a note under the pill says what the device gives now ("Now English", "Now dark"). While a switch's or the time pick's call runs, the control keeps the focus and looks dimmed (`aria-disabled`, not `disabled`); a second press or pick does nothing until the call ends ([record 9 of Buttons and focus](../decisions/20261213-buttons-and-focus.md#9-how-do-the-settings-tick-boxes-and-the-time-pick-behave-while-their-call-runs), [Focus rings and long press](focus-and-long-press.md#a-control-that-is-off-during-its-call)). Palette variables only, so the contrast is the one in [Looks and palettes](palettes.md).
 - **After the first render:** the page reads the choices after Blazor's first render, behind `Task.Yield()`, so a start on `/app/settings` runs no JS call before the first screen ([Fast start](../fast-start.md), rules 2 and 5). The groups show after that read.
 - **The top bar** has no theme or language control: it holds the logo and "RSipe" at the left of the bar's contents and the buttons at the right of them.
 - **Short words:** "Settings" ("Instellingen"), "Language" ("Taal"), "Theme" ("Thema"), "Look" ("Uiterlijk" for the group, "Stijl" for the pill), the back button "Back".
@@ -90,6 +95,10 @@ How they are applied is in [Theme](theme.md#choosing-the-theme), and what each g
 
 "Bottom bar" (the default) or "Top bar": where the main places are on a phone ([Main navigation](main-navigation.md)). A pick applies at once and is stored under `rsipe.navigation`. A line under the pill says that a wide window always has the top bar. The pill shows the stored pick there too.
 
+## Ask before quitting
+
+A switch under Navigation, on until turned off, stored under `rsipe.quit`: whether Back on the start screen of the installed app asks first. What it does is in [Back and quitting](back-and-quitting.md#quitting-the-installed-app). The row shows in a browser tab too.
+
 ## Freezer reminders
 
 `ReminderSettings.razor` draws this row after the others are on screen, with `js/push.js`. What it does is in [Freezer reminders](freezer-reminders.md).
@@ -100,7 +109,7 @@ How they are applied is in [Theme](theme.md#choosing-the-theme), and what each g
 
 ## Join requests
 
-For the admin, the same component draws a third row, "Join requests", off by default and per device. What it does is in [Join requests](join-requests.md#telling-the-admin).
+For the admin, the same component draws the row "Join requests" in the Admin group, off by default and per device. What it does is in [Join requests](join-requests.md#telling-the-admin).
 
 A warning under any of these switches is an alert (`role="alert"`) only after a press. One that a row finds by itself, as the page opens, is not read out.
 
@@ -112,7 +121,7 @@ A warning under any of these switches is an alert (`role="alert"`) only after a 
 ## Files
 
 - `src/RSipe.Client/Pages/SettingsPage.razor`, `src/RSipe.Client/Pages/AccountPage.razor`, `src/RSipe.Client/Components/ReminderSettings.razor`, `src/RSipe.Client/Components/InviteSettings.razor`, `src/RSipe.Client/Components/NameInSentence.razor` (the device's language name in "Now Nederlands"), `src/RSipe.Client/Components/LanguageFlag.razor` (the flags in the language pill)
-- `src/RSipe.Client/Services/BrowserLanguage.cs`, `src/RSipe.Client/Services/BrowserTheme.cs`
+- `src/RSipe.Client/Services/BrowserLanguage.cs`, `src/RSipe.Client/Services/BrowserTheme.cs`, `src/RSipe.Client/Services/QuitChoice.cs`
 - `src/RSipe.Client/wwwroot/js/app.js`, `src/RSipe.Client/wwwroot/css/menus-and-settings.css` (the settings groups and rows), `src/RSipe.Client/wwwroot/css/editor-fields-and-notices.css` (the `.lang-switch` pill and the switch)
 - `src/RSipe.Client/Layout/MainLayout.razor`
 - `src/RSipe.Client/Resources/Strings.resx`, `src/RSipe.Client/Resources/Strings.nl.resx`

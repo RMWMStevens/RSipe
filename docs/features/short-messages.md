@@ -39,6 +39,7 @@ flowchart LR
 | Shopping list: "Copy" | "List copied." | |
 | [Recipe history](recipe-history.md): "Restore" (shows on the recipe page) | Which version is back | |
 | Group, Groups and People pages | Added, removed, invited, accepted, declined, default group, request deleted | |
+| Back on the start screen of the installed app ([Back and quitting](back-and-quitting.md#quitting-the-installed-app)) | "Press Back again to quit", or "Swipe up to leave. Firefox can't close the app with Back yet." | |
 
 **Stays in the page:** an error, a full shopping list, "Not added: …", "Nothing is planned for …", and any other text the member must act on (the calendar button's two failures above are short messages). Texts that only a screen reader gets ("Name saved.", a person removed) stay where they were.
 
