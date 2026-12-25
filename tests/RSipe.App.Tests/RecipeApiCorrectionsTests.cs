@@ -43,17 +43,20 @@ public sealed class RecipeApiCorrectionsTests
     [Fact]
     public async Task ListAsync_AnUnreadableHeader_LogsAWarningWithoutItsValueAndGivesNoCorrections()
     {
-        var logger = new ListLogger();
+        var logs = new LogCapture();
         var handler = new CorrectedHandler("{not json");
 
-        var result = await Api(handler, logger).ListAsync(RecipeQuery.Empty);
+        var result = await Api(handler, NewLogger(logs)).ListAsync(RecipeQuery.Empty);
 
         Assert.Equal(ApiOutcome.Ok, result.Outcome);
         Assert.Empty(result.Value!.Corrections);
-        var warning = Assert.Single(logger.Messages);
+        var warning = Assert.Single(logs.Lines);
         Assert.StartsWith("Warning", warning, StringComparison.Ordinal);
         Assert.DoesNotContain("not json", warning, StringComparison.Ordinal);
     }
+
+    private static ILogger<RecipeApi> NewLogger(LogCapture logs) =>
+        LoggerFactory.Create(builder => builder.AddProvider(logs)).CreateLogger<RecipeApi>();
 
     // A server that answers every call with an empty list, with the header when given.
     private sealed class CorrectedHandler(string? corrected) : HttpMessageHandler
@@ -68,17 +71,5 @@ public sealed class RecipeApiCorrectionsTests
 
             return Task.FromResult(response);
         }
-    }
-
-    private sealed class ListLogger : ILogger<RecipeApi>
-    {
-        public readonly List<string> Messages = [];
-
-        public IDisposable? BeginScope<TState>(TState state) where TState : notnull => null;
-
-        public bool IsEnabled(LogLevel logLevel) => true;
-
-        public void Log<TState>(LogLevel logLevel, EventId eventId, TState state, Exception? exception, Func<TState, Exception?, string> formatter) =>
-            Messages.Add($"{logLevel} {formatter(state, exception)}");
     }
 }
