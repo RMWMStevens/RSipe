@@ -158,6 +158,7 @@
     // What the recipe uses from the At home list, with the packs filled in, and the days on which the list's people
     // already marked it.
     private IReadOnlyList<AtHomeUsed> _used = [];
+    private ShoppingRecipe? _cooked;
     private DateOnly[] _marked = [];
     private bool _usedFailed;
     // The packs the member set by hand, by item: they stay when the day changes.
@@ -261,6 +262,8 @@
         _used = [];
         _usedFailed = false;
         _chosen.Clear();
+        // Read before the waits: the page can drop its recipe while the sheet loads.
+        _cooked = Cooking();
 
         var atHome = Cooked.AtHomeAsync(RecipeId);
         var result = PlanPick is { } plan
@@ -294,7 +297,7 @@
     private void Fill(ApiResult<CookedAtHome> answer)
     {
         _usedFailed = !answer.IsOk;
-        _used = answer.IsOk ? AtHomeCooked.Of(Cooking(), answer.Value!.Items) : [];
+        _used = answer.IsOk ? AtHomeCooked.Of(_cooked!, answer.Value!.Items) : [];
         _marked = answer.Value?.Marked ?? [];
     }
 
@@ -338,7 +341,7 @@
         // it, and an answer after a close touches nothing of the page; a failure then says so in a message, as the
         // failed Undo does.
         var generation = _openGeneration;
-        CookedUse[] take = [.. _used.Where(used => Packs(used) > 0).Select(used => new CookedUse(used.Item.Id, used.Item.Count, Packs(used)))];
+        CookedUse[] take = [.. _used.Where(used => Packs(used) > 0).Select(used => new CookedUse(used.Item.Id, used.Item.Ingredient!.Id, used.Item.Pack, used.Item.Count, Packs(used)))];
         var result = await Cooked.SaveAsync(RecipeId, new CookedSave(_day, [.. _ticked.Order()], take.Length > 0 ? take : null));
         _busy = false;
         var stillCurrent = _open && generation == _openGeneration;

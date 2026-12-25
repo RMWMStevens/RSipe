@@ -13,9 +13,9 @@ public static class AtHomeCooked
 {
     /// <summary>
     /// Returns the ingredient rows of <paramref name="items"/> that <paramref name="cooked"/> uses, in the list's order,
-    /// each with the packs to take off: the packs its amounts need, rounded up, at most what the row holds. Rows of one
-    /// ingredient are used in turn until the need is met, so a later one can get 0. A row without an amount gets all it
-    /// holds. When the amounts can't be compared, the first row with an amount gets 1 and the others 0.
+    /// each with the packs to take off: the packs its amounts need, rounded up, at most what the row holds. Rows in a
+    /// unit of the need are used first, in turn; then the rows that compare with the rest through grams, so a row can
+    /// get 0. A row without an amount gets all it holds. When no row with an amount gets a pack, the first one gets 1.
     /// </summary>
     public static IReadOnlyList<AtHomeUsed> Of(ShoppingRecipe cooked, IReadOnlyList<AtHomeItem> items)
     {
@@ -25,52 +25,77 @@ public static class AtHomeCooked
         foreach (var line in sum.Lines.Concat(sum.Staples))
         {
             var need = line.Amounts.ToDictionary(amount => amount.Unit, ShoppingLineText.Rounded);
-            var met = false;
+            var packed = new List<(AtHomeItem Item, PackSize Pack)>();
             foreach (var item in items.Where(item => item.Ingredient?.Id == line.Ingredient.Id))
             {
-                if (item.Pack is not { Amount: > 0 } pack)
+                if (item.Pack is { Amount: > 0 } pack)
                 {
-                    used[item.Id] = item.Count;
-                }
-                else if (met)
-                {
-                    used[item.Id] = 0;
-                }
-                else if (PacksNeeded(need, line.Ingredient, pack) is not { } needed)
-                {
-                    // Amounts that can't be compared: one pack of the first row.
-                    used[item.Id] = 1;
-                    met = true;
+                    packed.Add((item, pack));
                 }
                 else
                 {
-                    // Rounded first, so a rest such as a third of a pack does not ask for one pack too many.
-                    var wanted = (int)Math.Ceiling(Math.Round(needed, 6));
-                    var packs = used[item.Id] = Math.Min(wanted, item.Count);
-                    met = packs == wanted;
-                    if (!met)
+                    used[item.Id] = item.Count;
+                }
+            }
+
+            // Same units first, as the shopping list takes them off.
+            foreach (var (item, pack) in packed)
+            {
+                if (need.TryGetValue(pack.Unit, out var wanted))
+                {
+                    var whole = Whole(wanted / pack.Amount);
+                    var packs = used[item.Id] = Math.Min(whole, item.Count);
+                    if (packs == whole)
+                    {
+                        need.Remove(pack.Unit);
+                    }
+                    else
+                    {
+                        need[pack.Unit] = wanted - (decimal)packs * pack.Amount;
+                    }
+                }
+            }
+
+            // Then the rest, through the grams.
+            foreach (var (item, pack) in packed.Where(row => !used.ContainsKey(row.Item.Id)))
+            {
+                var packs = 0;
+                if (PacksThroughGrams(need, line.Ingredient, pack) is { } needed)
+                {
+                    var whole = Whole(needed);
+                    packs = Math.Min(whole, item.Count);
+                    if (packs == whole)
+                    {
+                        need.Clear();
+                    }
+                    else
                     {
                         var rest = (needed - packs) / needed;
                         need = need.ToDictionary(pair => pair.Key, pair => pair.Value * rest);
                     }
                 }
+
+                used[item.Id] = packs;
+            }
+
+            if (packed.Count > 0 && packed.All(row => used[row.Item.Id] == 0))
+            {
+                used[packed[0].Item.Id] = 1;
             }
         }
 
         return [.. items.Where(item => used.ContainsKey(item.Id)).Select(item => new AtHomeUsed(item, used[item.Id]))];
     }
 
-    // How many packs hold the need, or null when the recipe gives no amount or the units can't be compared.
-    private static decimal? PacksNeeded(Dictionary<Unit, decimal> need, IngredientName ingredient, PackSize pack)
+    // Rounded first, so a rest such as a third of a pack does not ask for one pack too many.
+    private static int Whole(decimal packs) => (int)Math.Ceiling(Math.Round(packs, 6));
+
+    // How many packs hold the need, or null when there is no need left or the units can't be compared.
+    private static decimal? PacksThroughGrams(Dictionary<Unit, decimal> need, IngredientName ingredient, PackSize pack)
     {
         if (need.Count == 0)
         {
             return null;
-        }
-
-        if (need.Count == 1 && need.TryGetValue(pack.Unit, out var same))
-        {
-            return same / pack.Amount;
         }
 
         decimal grams = 0;

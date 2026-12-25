@@ -29,7 +29,7 @@ flowchart LR
 | [At home](at-home.md): the calendar button on a recipe | What was added; that the recipe is not available or could not be read | Open, after an add |
 | Recipe page: "Add to my recipes" | Added or removed | |
 | Recipe page: the [rating](ratings.md) sheet | "Your rating is saved." or "Your rating is removed." | Undo after a removal |
-| Recipe page, cooking mode and week page: "Cooked" | "Marked as cooked for 1 person." or "for {n} people." | Undo, when the save added rows |
+| Recipe page, cooking mode and week page: "Cooked" | "Marked as cooked for 1 person." or "for {n} people." | Undo, when the save added rows or took something off At home |
 | Week page: add to the shopping list | How many recipes, and the days | Open |
 | Week page: "+" on a day | What was added | |
 | Week page: "Remove meal" | "{name} removed." | Undo (not when the recipe is not available) |
@@ -50,11 +50,11 @@ flowchart LR
 
 **Shopping list.** `ShoppingList.Remove` returns what it took: the pick, its place and, after the last recipe, the moved staples. `Restore` puts them back. It does nothing when the recipe was added again meanwhile, and nothing when the list holds 20 recipes by then ([record 2](../decisions/20261222-short-messages.md#2-does-a-message-offer-undo-after-a-removal)). `ShoppingStore.Restored` makes an open list page show the recipe.
 
-**At home.** `AtHomeApi.RestoreAsync` adds the item back with what was taken: a cross on "3 × 250 g" puts 3 packs back, and a − on the last pack puts 1 back. One add holds at most 99 packs; a row that held more comes back with 99 and the message "At most 99 packs.". `AtHomeApi.Restored` makes an open At home, week or shopping page read the list again. When the call fails, the message says "That did not save."
+**At home.** `AtHomeApi.RestoreAsync` adds the item back with what was taken: a cross on "3 × 250 g" puts 3 packs back, and a − on the last pack puts 1 back. One add holds at most 99 packs; a row that held more comes back with 99 and the message "At most 99 packs.". `AtHomeApi.Restored` makes an open At home, week or shopping page read the list again, also after a Cooked save or its Undo that took something off. When the call fails, the message says "That did not save."
 
 **Ratings.** Undo saves the removed stars again ([Ratings](ratings.md#what-the-user-sees)). When the call fails, the message says "Your rating was not put back." with "Try again".
 
-**Cooked.** Undo removes exactly the rows the save added (`DELETE /api/v1/recipes/{id}/cooked?rows=...`); rows already gone change nothing, and only rows of the recipe that belong to the caller or an accepted groupmate go ([Cooked meals](cooked-meals.md)). `CookedApi.Undone` makes an open week page read its days again. When the call fails, the message says "Undoing did not work." with "Try again".
+**Cooked.** Undo removes exactly the rows the save added and puts back the packs it took off At home (`DELETE /api/v1/recipes/{id}/cooked?rows=...&taken=...`); rows already gone change nothing, and only rows of the recipe that belong to the caller or an accepted groupmate go ([Cooked meals](cooked-meals.md#used-from-at-home)). `CookedApi.Undone` makes an open week page read its days again. When At home can't be put back, the message says "The mark is undone, but At home was not put back. Add it there." When the call fails, it says "Undoing did not work." with "Try again".
 
 ## Files
 

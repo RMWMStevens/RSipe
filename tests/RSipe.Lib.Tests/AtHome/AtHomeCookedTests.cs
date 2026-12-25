@@ -68,6 +68,19 @@ public sealed class AtHomeCookedTests
     }
 
     [Fact]
+    public void Of_ARowInTheNeedsUnit_GoesBeforeAnEarlierRowThatCantBeCompared() =>
+        Assert.Equal([0, 2], Packs(2, [Item(1, Milk, 3, 500, Unit.Millilitre), Item(2, Milk, 4, 1, Unit.Piece)], Line(Milk, 2, Unit.Piece)));
+
+    [Fact]
+    public void Of_ANeedInTwoUnits_TakesTheUnitThatMatches()
+    {
+        AtHomeItem[] items = [Item(1, Milk, 5, 250, Unit.Millilitre)];
+
+        // 600 ml needs 3 packs; the piece has nothing to compare with.
+        Assert.Equal([3], Packs(2, items, Line(Milk, 600, Unit.Millilitre), Line(Milk, 1, Unit.Piece)));
+    }
+
+    [Fact]
     public void Of_AStapleCounts_AndAnIngredientTheRecipeDoesNotUseStaysAway()
     {
         AtHomeItem[] items = [Item(1, Salmon, 3, 250), Item(2, Milk, 1, 400, Unit.Millilitre), new(3, null, "Frozen pizza", 2, null, false)];

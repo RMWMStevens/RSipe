@@ -14,7 +14,7 @@ internal static class AtHomeTakeOff
 {
     /// <summary>
     /// Takes the packs of <paramref name="used"/> off the member's list. Returns <see langword="null"/> when a row is
-    /// not on that list or holds another number than the sheet showed: the caller rolls back.
+    /// not on that list or holds another ingredient, pack or number than the sheet showed: the caller rolls back.
     /// </summary>
     public static async Task<AtHomeTake?> TakeAsync(RSipeDbContext database, int me, IReadOnlyList<CookedUse> used, CancellationToken cancellationToken)
     {
@@ -22,8 +22,11 @@ internal static class AtHomeTakeOff
         var rows = new List<(AtHomeRow, int)>(used.Count);
         foreach (var use in used)
         {
-            var row = await ListOf(database, me, group).AsNoTracking()
-                .SingleOrDefaultAsync(row => row.Id == use.ItemId && row.Count == use.Had && row.IngredientId != null, cancellationToken);
+            int? amount = use.Pack?.Amount;
+            Unit? unit = use.Pack?.Unit;
+            var row = await AtHomeOrchestrator.ListOf(database, me, group).AsNoTracking()
+                .SingleOrDefaultAsync(row => row.Id == use.ItemId && row.IngredientId == use.IngredientId && row.Count == use.Had
+                    && row.PackAmount == amount && row.PackUnit == unit, cancellationToken);
             if (row is null)
             {
                 return null;
@@ -47,18 +50,26 @@ internal static class AtHomeTakeOff
 
     /// <summary>
     /// Puts the packs back: on the row they came from, else on an equal row, else on a new one with the old row's
-    /// place in the list. The list's caps don't hold for an Undo. Nothing goes back to a group the member left.
+    /// place in the list. The list's caps don't hold for an Undo. Returns <see langword="false"/> when not everything
+    /// can go back: the member is out of the group, or an ingredient is not in the catalogue.
     /// </summary>
-    public static async Task PutBackAsync(RSipeDbContext database, AtHomeTake take, CancellationToken cancellationToken)
+    public static async Task<bool> PutBackAsync(RSipeDbContext database, AtHomeTake take, CancellationToken cancellationToken)
     {
         if (take.Group is { } group && !await GroupOrchestrator.IsMemberAsync(database, group, take.Me, cancellationToken))
         {
-            return;
+            return false;
         }
 
+        var all = true;
         foreach (var (row, packs) in take.Rows)
         {
-            var same = await ListOf(database, take.Me, take.Group)
+            if (!await database.Ingredients.AnyAsync(ingredient => ingredient.Id == row.IngredientId, cancellationToken))
+            {
+                all = false;
+                continue;
+            }
+
+            var same = await AtHomeOrchestrator.ListOf(database, take.Me, take.Group)
                 .Where(other => other.IngredientId == row.IngredientId && other.PackAmount == row.PackAmount
                     && other.PackUnit == row.PackUnit && other.InFreezer == row.InFreezer)
                 .OrderByDescending(other => other.Id == row.Id)
@@ -84,8 +95,7 @@ internal static class AtHomeTakeOff
             });
             await database.SaveChangesAsync(cancellationToken);
         }
-    }
 
-    private static IQueryable<AtHomeRow> ListOf(RSipeDbContext database, int me, int? group) =>
-        database.AtHomeItems.Where(row => group == null ? row.OwnerId == me : row.GroupId == group);
+        return all;
+    }
 }

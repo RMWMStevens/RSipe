@@ -2,6 +2,7 @@ using System.Net.Http.Json;
 using RSipe.App.Tests.Support;
 using RSipe.Lib;
 using RSipe.Lib.AtHome;
+using RSipe.Lib.Groups;
 using RSipe.Lib.Recipes;
 using RSipe.Lib.Week;
 using static RSipe.App.Tests.Support.WeekKit;
@@ -22,6 +23,7 @@ public sealed class CookedAtHomeApiTests : IAsyncLifetime
     private int _robinId;
     private int _cleoId;
     private int _recipe;
+    private int _home;
     private AtHomeItem _salmon = null!;
     private AtHomeItem _milk = null!;
 
@@ -36,8 +38,8 @@ public sealed class CookedAtHomeApiTests : IAsyncLifetime
         _mia = _app.ClientWithSession(await _app.SignInAsync("mia@example.com"));
         _robin = _app.ClientWithSession(await _app.SignInAsync("robin@example.com"));
         _cleo = _app.ClientWithSession(await _app.SignInAsync("cleo@example.com"));
-        var home = await CreateGroupAsync(_mia, "Home");
-        await GroupKit.JoinAsync(_mia, _robin, home, _robinId, Token);
+        _home = await CreateGroupAsync(_mia, "Home");
+        await GroupKit.JoinAsync(_mia, _robin, _home, _robinId, Token);
         _recipe = await _app.AddPlainRecipeAsync(_miaId, "Salmon curry");
         _salmon = await AddAsync(_mia, new AtHomeAddRequest(await _app.IngredientIdAsync("zalmfilet"), null, 250, Unit.Gram, true, 3));
         _milk = await AddAsync(_mia, new AtHomeAddRequest(await _app.IngredientIdAsync("kokosmelk"), null, null, null, false));
@@ -77,7 +79,12 @@ public sealed class CookedAtHomeApiTests : IAsyncLifetime
 
     private (int?, int, int?, bool) Milk => (_milk.Ingredient!.Id, 1, null, false);
 
-    private CookedUse[] Both => [new(_salmon.Id, 3, 2), new(_milk.Id, 1, 1)];
+    // What the sheet sends for an item it showed with `had` packs.
+    private static CookedUse Use(AtHomeItem item, int had, int take) => new(item.Id, item.Ingredient!.Id, item.Pack, had, take);
+
+    private CookedUse Salmons(int had, int take) => Use(_salmon, had, take);
+
+    private CookedUse[] Both => [Salmons(3, 2), Use(_milk, 1, 1)];
 
     [Fact]
     public async Task Save_TakesOffWithTheMark_AndUndoPutsBothBack_Once()
@@ -117,9 +124,9 @@ public sealed class CookedAtHomeApiTests : IAsyncLifetime
     public async Task Save_WithACountThatIsNotTheRowsAnyMore_SavesNeitherTheMarkNorTheList()
     {
         // Mia cooks and takes 2 packs; Robin's sheet still shows 3.
-        await SaveAsync(_mia, _miaId, new CookedUse(_salmon.Id, 3, 2));
+        await SaveAsync(_mia, _miaId, Salmons(3, 2));
 
-        var response = await PutAsync(_robin, _robinId, new CookedUse(_milk.Id, 1, 1), new CookedUse(_salmon.Id, 3, 2));
+        var response = await PutAsync(_robin, _robinId, Use(_milk, 1, 1), Salmons(3, 2));
 
         Assert.Equal(HttpStatusCode.Conflict, response.StatusCode);
         Assert.Equal([Salmon(1), Milk], await ListAsync(_mia));
@@ -130,11 +137,11 @@ public sealed class CookedAtHomeApiTests : IAsyncLifetime
     [Fact]
     public async Task Save_WithSomeoneElsesItem_IsRefused()
     {
-        var response = await PutAsync(_cleo, _cleoId, new CookedUse(_salmon.Id, 3, 3));
+        var response = await PutAsync(_cleo, _cleoId, Salmons(3, 3));
 
         // Cleo may not see Mia's recipe or list; with a recipe of her own the item is still not on her list.
         var own = await _app.AddPlainRecipeAsync(_cleoId, "Cleo soup");
-        var other = await _cleo.PutAsJsonAsync(RecipePaths.Cooked(own), new CookedSave(Today, [_cleoId], [new(_salmon.Id, 3, 3)]),
+        var other = await _cleo.PutAsJsonAsync(RecipePaths.Cooked(own), new CookedSave(Today, [_cleoId], [Salmons(3, 3)]),
             RSipeJsonContext.Default.CookedSave, Token);
 
         Assert.NotEqual(HttpStatusCode.OK, response.StatusCode);
@@ -142,12 +149,54 @@ public sealed class CookedAtHomeApiTests : IAsyncLifetime
         Assert.Equal([Salmon(3), Milk], await ListAsync(_mia));
     }
 
+    [Fact]
+    public async Task Save_AfterTheRowsPackChanged_IsRefused()
+    {
+        var response = await _robin.PutAsJsonAsync(AtHomePaths.Item(_salmon.Id), new AtHomeUpdateRequest(500, Unit.Gram, true),
+            RSipeJsonContext.Default.AtHomeUpdateRequest, Token);
+        Assert.Equal(HttpStatusCode.OK, response.StatusCode);
+
+        var save = await PutAsync(_mia, _miaId, Salmons(3, 1));
+
+        Assert.Equal(HttpStatusCode.Conflict, save.StatusCode);
+        Assert.Empty((await SheetAsync(_mia)).Marked);
+    }
+
+    [Fact]
+    public async Task Undo_AfterLeavingTheGroup_RemovesTheMark_AndAnswers404()
+    {
+        var saved = await SaveAsync(_robin, _robinId, Salmons(3, 3));
+        Assert.Equal(HttpStatusCode.NoContent, (await _robin.DeleteAsync(GroupPaths.Mine(_home), Token)).StatusCode);
+
+        var response = await UndoAsync(_robin, saved);
+
+        Assert.Equal(HttpStatusCode.NotFound, response.StatusCode);
+        Assert.Equal([Milk], await ListAsync(_mia));
+        Assert.Empty((await SheetAsync(_mia)).Marked);
+    }
+
+    [Fact]
+    public async Task Undo_AfterTheIngredientWasRemoved_PutsBackTheRest_AndAnswers404()
+    {
+        var lovage = await _app.AddIngredientAsync("lavas", "lovage", pluralEn: "lovages", verified: true);
+        var item = await AddAsync(_mia, new AtHomeAddRequest(lovage, null, 100, Unit.Gram, false));
+        var saved = await SaveAsync(_mia, _miaId, Salmons(3, 1), Use(item, 1, 1));
+        var admin = _app.ClientWithSession(await _app.SignInAsync(AppFactory.AdminEmail));
+        Assert.Equal(HttpStatusCode.NoContent, (await admin.RemoveAsync(lovage)).StatusCode);
+
+        var response = await UndoAsync(_mia, saved);
+
+        Assert.Equal(HttpStatusCode.NotFound, response.StatusCode);
+        Assert.Equal([Salmon(3), Milk], await ListAsync(_mia));
+        Assert.Empty((await SheetAsync(_mia)).Marked);
+    }
+
     [Theory]
     [InlineData(3, 0)]
     [InlineData(3, 4)]
     public async Task Save_TakingNoPackOrMoreThanShown_Is400_AndSavesNothing(int had, int take)
     {
-        var response = await PutAsync(_mia, _miaId, new CookedUse(_salmon.Id, had, take));
+        var response = await PutAsync(_mia, _miaId, Salmons(had, take));
 
         Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
         Assert.Equal([Salmon(3), Milk], await ListAsync(_mia));
@@ -159,7 +208,7 @@ public sealed class CookedAtHomeApiTests : IAsyncLifetime
     {
         await SaveAsync(_mia, _miaId);
 
-        var again = await SaveAsync(_mia, _miaId, new CookedUse(_salmon.Id, 3, 1));
+        var again = await SaveAsync(_mia, _miaId, Salmons(3, 1));
 
         Assert.Empty(again.Added);
         Assert.Equal([Salmon(2), Milk], await ListAsync(_mia));
@@ -172,7 +221,7 @@ public sealed class CookedAtHomeApiTests : IAsyncLifetime
     [Fact]
     public async Task Undo_AfterTheHoldRanOut_RemovesTheMark_AndAnswers404()
     {
-        var saved = await SaveAsync(_mia, _miaId, new CookedUse(_salmon.Id, 3, 3));
+        var saved = await SaveAsync(_mia, _miaId, Salmons(3, 3));
         _app.Clock.Advance(TimeSpan.FromMinutes(11));
 
         var response = await UndoAsync(_mia, saved);

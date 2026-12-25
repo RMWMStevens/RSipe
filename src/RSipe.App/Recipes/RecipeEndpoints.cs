@@ -281,7 +281,7 @@ public static class RecipeEndpoints
                 return TypedResults.Problem(statusCode: StatusCodes.Status409Conflict, title: "The At home list changed. Nothing was saved.");
             default:
                 loggers.CreateLogger(LogCategory).LogWarning("Recipe {RecipeId}: cooked save rejected, the day, the people or what was used are not valid", id);
-                return TypedResults.Problem(statusCode: StatusCodes.Status400BadRequest, title: "Pick a day in the last 7 days and at least one person.");
+                return TypedResults.Problem(statusCode: StatusCodes.Status400BadRequest, title: "The day, the people or what was used are not valid.");
         }
     }
 

@@ -12,8 +12,8 @@ namespace RSipe.App.Recipes;
 /// <summary>
 /// The cooked marks of recipes (docs/features/cooked-meals.md): who ate a recipe on which day, one row per person,
 /// recipe and day. A member marks themselves and the people who share an accepted group with them, and only while
-/// those people's "Remember what I ate" switch is on. The rows serve the week plan's tick and the "Suggested" order
-/// only; no read here gives them to a page, beside the days the sheet starts At home at 0. See
+/// those people's "Remember what I ate" switch is on. The rows serve the week plan's tick, the "Suggested" order and
+/// the days on which the sheet starts At home at 0; no read here says who ate. See
 /// <see cref="CookedAudience"/> for who counts as eating. A save can take what was used off the At home list
 /// (<see cref="AtHomeTakeOff"/>), in the same transaction.
 /// </summary>
@@ -117,8 +117,8 @@ public sealed class CookedOrchestrator(RSipeDbContext database, TimeProvider clo
     /// Removes the rows of an earlier save, for Undo, and puts what it took off At home back, in one transaction. Only
     /// rows of the recipe that belong to the caller or to an accepted groupmate go: anyone in the group may undo, as any
     /// member may change a group's planned meal. Rows already gone, or of someone else, change nothing, and the answer
-    /// is the same. False when <paramref name="taken"/> is not known any more (<see cref="AtHomeTakes"/>): the rows
-    /// still go, and At home stays as it is.
+    /// is the same. False when At home could not be put back: <paramref name="taken"/> is not held
+    /// (<see cref="AtHomeTakes"/>), the member left the group, or an ingredient is gone. The rows still go.
     /// </summary>
     public async Task<bool> UndoAsync(int id, int me, IReadOnlyList<int> rows, Guid? taken, CancellationToken cancellationToken)
     {
@@ -136,7 +136,7 @@ public sealed class CookedOrchestrator(RSipeDbContext database, TimeProvider clo
         {
             if (take is not null)
             {
-                await AtHomeTakeOff.PutBackAsync(database, take, cancellationToken);
+                known = await AtHomeTakeOff.PutBackAsync(database, take, cancellationToken);
             }
 
             await transaction.CommitAsync(cancellationToken);

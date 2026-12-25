@@ -38,9 +38,11 @@ public sealed class AtHomePrivacyTests
         // Cooked takes packs off, refuses a count the row does not have, and Undo puts them back.
         await mia.GetFromJsonAsync(AtHomePaths.CookedFor(recipe), RSipeJsonContext.Default.CookedAtHome, Token);
         var today = WeekKit.Today;
-        var cooked = await mia.PutAsJsonAsync(RecipePaths.Cooked(recipe), new CookedSave(today, [miaId], [new(item.Id, 2, 1)]), RSipeJsonContext.Default.CookedSave, Token);
+        // The update above left the row with 500 g packs, 2 of them.
+        CookedUse[] take = [new(item.Id, salmon, new PackSize(500, Unit.Gram), 2, 1)];
+        var cooked = await mia.PutAsJsonAsync(RecipePaths.Cooked(recipe), new CookedSave(today, [miaId], take), RSipeJsonContext.Default.CookedSave, Token);
         var saved = (await cooked.Content.ReadFromJsonAsync(RSipeJsonContext.Default.CookedSaved, Token))!;
-        var stale = await mia.PutAsJsonAsync(RecipePaths.Cooked(recipe), new CookedSave(today, [miaId], [new(item.Id, 2, 1)]), RSipeJsonContext.Default.CookedSave, Token);
+        var stale = await mia.PutAsJsonAsync(RecipePaths.Cooked(recipe), new CookedSave(today, [miaId], take), RSipeJsonContext.Default.CookedSave, Token);
         var undone = await mia.DeleteAsync($"{RecipePaths.Cooked(recipe)}?rows={string.Join(',', saved.Added)}&taken={saved.Taken}", Token);
         await mia.DeleteAsync(AtHomePaths.Item(item.Id), Token);
 

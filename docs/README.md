@@ -29,7 +29,7 @@ RSipe has a landing page at `/`, the recipe API and the app at `/app`. The app l
 | [Recipe history](features/recipe-history.md) | Older versions of a recipe: read one and put it back | Recipe version history R1 to R20 |
 | [Personal notes](features/personal-notes.md) | A note on a recipe, for the writer or their groups: page, cooking mode, paper, offline | Personal notes R1 to R20 |
 | [Ratings](features/ratings.md) | Four rows of stars per member and recipe, the average on the page and the cards, "Best rated" | Ratings R1 to R9 |
-| [Cooked meals](features/cooked-meals.md) | The Cooked button and its sheet, the week plan's tick, the Remember-what-I-ate switch, the last day eaten in "Suggested" | Cooked button R10 to R20 |
+| [Cooked meals](features/cooked-meals.md) | The Cooked button and its sheet, the week plan's tick, the Remember-what-I-ate switch, the last day eaten in "Suggested", taking what was used off At home | Cooked button R10 to R20, At home R19, R20 |
 | [Diet and allergen icons](features/diet-and-allergen-icons.md) | The diet and allergen row under the tiles | Diet and allergen icons R1 to R12 |
 | [Swaps](features/swaps.md), [admin ingredients](features/admin-ingredients.md) | Catalogue swaps, Make it, Fits with swaps; admin ingredient page | Swaps R1 to R16, Admin ingredients R1 to R15 |
 | [Nutrition](features/nutrition.md) | One portion's nutrition, under the label row | Nutrition R1 to R12 |
