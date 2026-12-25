@@ -13,8 +13,9 @@ public static class RecipeVariations
     /// Returns the recipe as variation number <paramref name="variation"/> reads it. The numbers count from 1
     /// in the author's order, a negative number is a contributed variation (<see cref="ContributedVariation.Number"/>),
     /// and <see cref="Original"/> (0), or a number that no variation has, gives the
-    /// recipe as written. <paramref name="language"/> ("nl" or "en") is the app's language: it decides
-    /// which name of an ingredient a step's text takes when both languages match.
+    /// recipe as written. <paramref name="language"/> ("nl" or "en") is the language of the recipe's text on screen
+    /// (<see cref="LineLanguages.Recipe"/>): it decides which name of an ingredient a step's text takes when the word
+    /// there is none of the four names, or is the same in both languages.
     /// </summary>
     /// <remarks>
     /// Ingredients: a replacement takes the place and the section of the line it replaces, a left-out line

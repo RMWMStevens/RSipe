@@ -1,4 +1,5 @@
 using System.Globalization;
+using RSipe.Lib.Globalization;
 
 namespace RSipe.Lib.Recipes;
 
@@ -9,6 +10,9 @@ namespace RSipe.Lib.Recipes;
 /// </summary>
 public static class RecipeWords
 {
+    private static readonly CultureInfo DutchNumbers = AppCultures.Dutch();
+    private static readonly CultureInfo EnglishNumbers = AppCultures.English();
+
     /// <summary>"Dinner, Lunch", most common type first.</summary>
     public static string Types(Func<string, string> word, RecipeTypes types) =>
         string.Join(", ", RecipeTypeOrder.Split(types).Select(type => word($"Type{type}")));
@@ -43,4 +47,28 @@ public static class RecipeWords
         var after = UnitAfter(word, unit, value);
         return after.Length == 0 ? number : $"{number} {after}";
     }
+
+    /// <summary>
+    /// The same in "nl" or "en", for a line in another language than the app's: the app loads only its own resource file,
+    /// so the unit words are here too.
+    /// </summary>
+    public static string Amount(string language, decimal? amount, Unit unit)
+    {
+        var dutch = language == RecipeLanguages.Dutch;
+        return Amount(key => UnitWord(key, dutch), dutch ? DutchNumbers : EnglishNumbers, amount, unit);
+    }
+
+    // The unit keys as the resource files have them; a test holds these words equal to theirs.
+    private static string UnitWord(string key, bool dutch) => key switch
+    {
+        "UnitGram" => "g",
+        "UnitKilogram" => "kg",
+        "UnitMillilitre" => "ml",
+        "UnitLitre" => "l",
+        "UnitTablespoon" => dutch ? "el" : "tbsp",
+        "UnitTeaspoon" => dutch ? "tl" : "tsp",
+        "UnitPinch" => dutch ? "snufje" : "pinch",
+        "UnitPinches" => dutch ? "snufjes" : "pinches",
+        _ => throw new ArgumentOutOfRangeException(nameof(key), key, "A unit without a word: add it to RecipeWords.UnitWord."),
+    };
 }

@@ -372,8 +372,12 @@ public static class SharePageRenderer
     private static string LangAttribute(string? written, string pageLanguage) =>
         RecipeLanguages.OtherThan(written, pageLanguage) is { } other ? $" lang=\"{other}\"" : "";
 
+    // The names, units and number format of the lines follow the recipe's text: with a lang attribute, that is the recipe's
+    // language, not the page's.
     private static void Ingredients(StringBuilder html, RecipeDetails recipe, SharePageText text, string lang)
     {
+        var words = lang.Length == 0 ? text
+            : recipe.Language == RecipeLanguages.Dutch ? SharePageText.Dutch : SharePageText.English;
         html.Append("<section aria-labelledby=\"ingredients-title\">\n<h2 id=\"ingredients-title\">")
             .Append(Encode(text["IngredientsTitle"])).Append("</h2>\n");
         foreach (var group in IngredientGroup.Of(recipe.Ingredients))
@@ -387,11 +391,12 @@ public static class SharePageRenderer
             foreach (var line in group.Lines)
             {
                 html.Append("<li>");
-                if (text.Amount(line.Amount, line.Unit) is { Length: > 0 } amount)
+                if (words.Amount(line.Amount, line.Unit) is { Length: > 0 } amount)
                 {
-                    html.Append("<strong class=\"amount\">").Append(Encode(amount)).Append("</strong> ");
+                    html.Append("<strong class=\"amount\"").Append(lang).Append('>').Append(Encode(amount)).Append("</strong> ");
                 }
-                html.Append(Encode(IngredientText.Name(line.Ingredient, line.Amount, line.Unit, text.Language)));
+                var name = Encode(IngredientText.Name(line.Ingredient, line.Amount, line.Unit, words.Language));
+                html.Append(lang.Length == 0 ? name : $"<span{lang}>{name}</span>");
                 if (!string.IsNullOrEmpty(line.Note))
                 {
                     html.Append(", <span class=\"note\"").Append(lang).Append('>').Append(Encode(line.Note)).Append("</span>");

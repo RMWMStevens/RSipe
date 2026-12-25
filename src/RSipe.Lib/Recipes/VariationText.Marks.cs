@@ -223,7 +223,7 @@ public sealed partial class VariationText
     {
         var original = replacement.Original;
         var wanted = TextNormalizer.Normalize(matched);
-        // The names in the order of the app's language, so a word that is the same in both ("tofu") reads as that language's.
+        // The names in the order of the text's language, so a word that is the same in both ("tofu") reads as that language's.
         (string? Name, bool Dutch, bool Plural)[] slots = _language == "nl"
             ? [(original.NameNl, true, false), (original.PluralNl, true, true), (original.NameEn, false, false), (original.PluralEn, false, true)]
             : [(original.NameEn, false, false), (original.PluralEn, false, true), (original.NameNl, true, false), (original.PluralNl, true, true)];

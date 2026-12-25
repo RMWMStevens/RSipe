@@ -53,8 +53,8 @@ public partial class RecipePage
         _variation = RecipeVariations.Pick(number, recipe);
         // The checked rules swap the lines they avoid, on top of the variation, unless the member turned the swaps off.
         _applied = _printAsWritten
-            ? RecipeVariations.Apply(recipe, _variation, RecipeText.Language)
-            : SwapView.Apply(recipe, _variation, FoodStore, CheckedRules, Swaps, RecipeText.Language);
+            ? RecipeVariations.Apply(recipe, _variation, Languages.Recipe)
+            : SwapView.Apply(recipe, _variation, FoodStore, CheckedRules, Swaps, Languages.Recipe, RecipeText.Language);
         _swapsAvailable = SwapView.IsOff(recipe.Id, FoodStore) && SwapView.WouldSwap(recipe, _variation, FoodStore, CheckedRules, Swaps, RecipeText.Language);
         _report = FoodRuleReport.Of(CheckedRules, _applied.Lines, recipe.Spice, _applied.Code);
         _steps = CookingSteps.Of(recipe.StepLayout, _applied.Steps);

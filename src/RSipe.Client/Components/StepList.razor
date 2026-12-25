@@ -18,7 +18,7 @@
             }
             <span class="step-number" aria-hidden="true">@number</span>
             <span>
-                <span class="visually-hidden no-print">@Text["StepLabel", number]: </span><StepText Pieces="Amounts[number]" Swaps="applied.Swaps" Strikes="Report.StrikesIn(step.Text)" Lang="@(applied.OwnStep ? OwnLang : Lang)" RecipeYield="RecipeYield" YieldUnit="YieldUnit" Servings="Servings" />
+                <span class="visually-hidden no-print">@Text["StepLabel", number]: </span><StepText Pieces="Amounts[number]" Swaps="applied.Swaps" Strikes="Report.StrikesIn(step.Text)" Lang="@(applied.OwnStep ? OwnLang : Lang)" Language="@Languages.Of(applied)" RecipeYield="RecipeYield" YieldUnit="YieldUnit" Servings="Servings" />
                 @if (applied.OwnStep && VariationName is { } variationName)
                 {
                     @(" ")<span class="note step-own" lang="@OwnLang">@variationName</span>
@@ -93,6 +93,10 @@
     /// <summary>The <c>lang</c> of the picked variation's own steps: a contributed variation has a language of its own.</summary>
     [Parameter]
     public string? OwnLang { get; set; }
+
+    /// <summary>The languages of the amounts in brackets: each step text's.</summary>
+    [Parameter, EditorRequired]
+    public LineLanguages Languages { get; set; } = default!;
 
     /// <summary>The tips of the catalogue swaps made in the recipe: the swaps whose tip shows under step number n are at index n - 1.</summary>
     [Parameter]

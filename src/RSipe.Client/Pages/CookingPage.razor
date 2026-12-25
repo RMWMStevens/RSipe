@@ -72,7 +72,7 @@ else
                    Outside the keyed screen, so the list keeps its place (and its scroll) from one step to the next. *@
                 <section class="cook-side" aria-labelledby="cook-side-title">
                     <h2 id="cook-side-title">@Text["IngredientsTitle"]</h2>
-                    <CookingIngredients Lang="@TextLang" Recipe="recipe" Applied="_applied!" Report="_report" Servings="_servings" Ticked="_ticked" OnToggle="Toggle"
+                    <CookingIngredients Lang="@TextLang" Languages="Languages" Recipe="recipe" Applied="_applied!" Report="_report" Servings="_servings" Ticked="_ticked" OnToggle="Toggle"
                                          SwapsAvailable="_swapsAvailable" OnShowWithoutSwaps="ShowWithoutSwaps" OnShowSwaps="ShowSwaps" InSideColumn="true"
                                          Guests="Guests" GuestsOfMeal="CheckedRules.GuestsOfMeal" OnStopGuest="StopGuestRule" />
                 </section>
@@ -89,7 +89,7 @@ else
                         {
                             <NoteList Notes="notes" />
                         }
-                        <CookingIngredients Lang="@TextLang" Recipe="recipe" Applied="_applied!" Report="_report" Servings="_servings" Ticked="_ticked" OnToggle="Toggle"
+                        <CookingIngredients Lang="@TextLang" Languages="Languages" Recipe="recipe" Applied="_applied!" Report="_report" Servings="_servings" Ticked="_ticked" OnToggle="Toggle"
                                              SwapsAvailable="_swapsAvailable" OnShowWithoutSwaps="ShowWithoutSwaps" OnShowSwaps="ShowSwaps"
                                              Guests="Guests" GuestsOfMeal="CheckedRules.GuestsOfMeal" OnStopGuest="StopGuestRule" />
                         <TranslationNotice Source="_source!" OnChanged="TranslationChanged" ShowImprove="false" />
@@ -105,7 +105,7 @@ else
                                 @Text["CookingStepOf", step, steps.Count]
                             </h1>
                             <CookingStepBody Recipe="recipe" Steps="steps" Step="step" Amounts="_amounts!" Report="_report" Tips="_tips" Applied="_applied" Servings="_servings"
-                                             Variation="_variation" TextLang="@TextLang" VariationLang="@VariationLang" />
+                                             Variation="_variation" TextLang="@TextLang" VariationLang="@VariationLang" Languages="Languages" />
                         </div>
                         break;
 
@@ -136,6 +136,8 @@ else
     private string? TextLang => RecipeText.LangOf(_source, _recipe);
 
     private string? VariationLang => RecipeText.VariationLang(_source, _recipe, _variation);
+
+    private LineLanguages Languages => LineLanguages.For(_source, _recipe, _variation, RecipeText.Language);
 
     private CookingSteps? _steps;
     private StepAmounts? _amounts;

@@ -10,16 +10,16 @@
 {
     @(" ")<button type="button" class="swap-star" aria-expanded="@(_open ? "true" : "false")" @onclick="() => _open = !_open">
         <span aria-hidden="true">*</span>
-        <span class="visually-hidden">@Food["SwapStar", RecipeText.IngredientName(Line.Line.Ingredient, null, Unit.None)]</span>
+        <span class="visually-hidden"><NameInSentence Sentence="@Food["SwapStar", NameInSentence.Mark]" Name="@Name(Line.Line.Ingredient)" Lang="@RecipeText.LangFor(Language)" /></span>
     </button>
     @if (_open)
     {
-        @(" ")<span class="note line-mark swap-was">@Food["SwapWas"] <IngredientLineText Amount="WasAmount(swap)" Unit="swap.Was.Unit" Ingredient="swap.Was.Ingredient" Note="@swap.Was.Note" /></span>
+        @(" ")<span class="note line-mark swap-was">@Food["SwapWas"] <IngredientLineText Amount="WasAmount(swap)" Unit="swap.Was.Unit" Ingredient="swap.Was.Ingredient" Note="@swap.Was.Note" Language="@Language" /></span>
     }
 }
 else if (Line.Kind == AppliedLineKind.Replaced && Line.InsteadOf is { } original)
 {
-    @(" ")<span class="note line-mark">(@Text["VariationInsteadOf", RecipeText.IngredientName(original, null, Unit.None)])</span>
+    @(" ")<span class="note line-mark">(<NameInSentence Sentence="@Text["VariationInsteadOf", NameInSentence.Mark]" Name="@Name(original)" Lang="@RecipeText.LangFor(Language)" />)</span>
 }
 else if (Line.Kind == AppliedLineKind.Added)
 {
@@ -32,12 +32,18 @@ else if (Line.Kind == AppliedLineKind.Added)
     [Parameter, EditorRequired]
     public AppliedLine Line { get; set; } = default!;
 
+    /// <summary>The line's language, "nl" or "en" (<see cref="LineLanguages.Of(AppliedLine)"/>): the names in the marks are in it.</summary>
+    [Parameter, EditorRequired]
+    public string Language { get; set; } = default!;
+
     /// <summary>The recipe the line belongs to, to scale the original line of a swap as the lines are.</summary>
     [Parameter]
     public RecipeDetails? Recipe { get; set; }
 
     [Parameter]
     public decimal Servings { get; set; }
+
+    private string Name(IngredientName ingredient) => RecipeText.IngredientName(ingredient, null, Unit.None, Language);
 
     private decimal? WasAmount(LineSwap swap) =>
         Recipe is { } recipe ? Scaling.Scale(swap.Was, recipe.YieldAmount, recipe.YieldUnit, Servings) : swap.Was.Amount;

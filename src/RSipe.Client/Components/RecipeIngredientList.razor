@@ -28,10 +28,11 @@
                         <span class="print-only print-heading print-section" lang="@Lang">@group.Section</span>
                     }
                 }
+                @{ var language = Languages.Of(Applied.Lines[group.Start + index]); }
                 <RuleLine Check="Report.Check(group.Start + index)">
-                    <IngredientLineText Amount="Scaling.Scale(line, Recipe.YieldAmount, Recipe.YieldUnit, Servings)" Unit="line.Unit" Ingredient="line.Ingredient" Note="@line.Note" NoteLang="@Lang" />
+                    <IngredientLineText Amount="Scaling.Scale(line, Recipe.YieldAmount, Recipe.YieldUnit, Servings)" Unit="line.Unit" Ingredient="line.Ingredient" Note="@line.Note" Language="@language" />
                 </RuleLine>
-                <LineMark Line="Applied.Lines[group.Start + index]" Recipe="Recipe" Servings="Servings" />
+                <LineMark Line="Applied.Lines[group.Start + index]" Language="@language" Recipe="Recipe" Servings="Servings" />
             </li>
         }
     </ul>
@@ -50,7 +51,11 @@
     [Parameter]
     public decimal Servings { get; set; }
 
-    // The `lang` of the recipe's own text.
+    // The `lang` of the recipe's own text: the section headings.
     [Parameter]
     public string? Lang { get; set; }
+
+    /// <summary>The languages of the lines: their names, amounts and marks.</summary>
+    [Parameter, EditorRequired]
+    public LineLanguages Languages { get; set; } = default!;
 }
