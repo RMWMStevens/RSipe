@@ -172,7 +172,10 @@
         var result = await Api.ReadAsync(_today);
         if (result.Outcome == ApiOutcome.SignedOut)
         {
+            // Not kept as the outcome: after a new sign-in on this page, LoadState would show its own notice, which
+            // ends the session again.
             await Account.SessionEndedAsync();
+            return;
         }
 
         _outcome = result.Outcome;

@@ -49,6 +49,8 @@ public sealed class StatisticsMarkupTests
         var notice = page.IndexOf("<SignedOutNotice />", StringComparison.Ordinal);
         var numbers = page.IndexOf("else if (_outcome != ApiOutcome.Ok", StringComparison.Ordinal);
         Assert.True(condition > 0 && notice > condition && numbers > notice);
+        // A kept SignedOut outcome would sign a member out again right after they sign in on this page.
+        Assert.Matches(@"await Account\.SessionEndedAsync\(\);\s+return;", page);
     }
 
     [Theory]
