@@ -197,8 +197,8 @@
             return Text[RecipeLocalSearch.HasUncheckedFilters(query) ? "SearchNamesOnlyFiltersOff" : "SearchNamesOnly"];
         }
 
-        // No cards under the typo line would read as if the corrected word found something, so the no-match text
-        // comes first; with a correction it follows the typo line, which says the corrected word found nothing either.
+        // No cards under the typo line would read as if the corrected word found something, so at 0 results the no-match
+        // text shows; with a correction it follows the typo line, which says the corrected word found nothing either.
         if (ResultCount == 0)
         {
             var none = NoneText ?? Text["NoRecipesMatch"].Value;
