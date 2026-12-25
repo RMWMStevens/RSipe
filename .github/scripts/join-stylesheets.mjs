@@ -1,5 +1,5 @@
 // Joins the screen stylesheets of the client's wwwroot into one file at publish time, so the
-// first download of /app fetches one CSS file instead of fifteen(docs/features/download-size.md).
+// first download of /app fetches one CSS file instead of fifteen (docs/features/download-size.md).
 // The source files stay split; only the publish joins them, after strip-comments.mjs has stripped
 // their comments. The joined file takes the address of the first stylesheet index.html links
 // (css/app.css), and the published index.html links only that file and the print stylesheet,
