@@ -13,12 +13,13 @@ public static class SwapView
 {
     /// <summary>
     /// Returns the recipe as variation number <paramref name="variation"/> reads it, swapped when the rules ask for it.
-    /// <paramref name="rules"/> are the member's, with the guests' when the recipe has any.
+    /// <paramref name="rules"/> are the member's, with the guests' when the recipe has any. <paramref name="textLanguage"/> is
+    /// the one of the recipe's text on screen, <paramref name="tipLanguage"/> the app's (<see cref="RecipeSwaps.Apply"/>).
     /// </summary>
-    public static AppliedRecipe Apply(RecipeDetails recipe, int variation, FoodRulesStore food, CheckedFoodRules rules, SwapStore swaps, string language) =>
+    public static AppliedRecipe Apply(RecipeDetails recipe, int variation, FoodRulesStore food, CheckedFoodRules rules, SwapStore swaps, string textLanguage, string tipLanguage) =>
         food.Loaded && swaps.Loaded && !IsOff(recipe.Id, food)
-            ? RecipeSwaps.Apply(recipe, variation, rules.Merged, swaps.Swaps, language)
-            : RecipeVariations.Apply(recipe, variation, language);
+            ? RecipeSwaps.Apply(recipe, variation, rules.Merged, swaps.Swaps, textLanguage, tipLanguage)
+            : RecipeVariations.Apply(recipe, variation, textLanguage);
 
     /// <summary>Returns whether the member turned the swaps off for the recipe: it is shown as written, or without swaps.</summary>
     public static bool IsOff(int recipeId, FoodRulesStore food) => food.PickedOriginal(recipeId) || food.SwapsTurnedOff(recipeId);

@@ -37,7 +37,7 @@ flowchart LR
 - **Kept values:** a shopping list entry or a cooking place from before batches may hold a value off the batch values (26 pieces for a yield of 25). It shows and sums as the nearest batch value (1 batch) and is written back at its next change.
 - **Texts:** "2 batches (50 pieces), scaled from 1 batch. Back to 1 batch", "The amounts in brackets are for 2 batches. The rest is written for 1 batch.", print "For 2 batches (50 pieces), scaled from 1 batch (25 pieces)", and the shopping list's lines in batches. "Batch" is also the Dutch word ("1 batch · 25 stuks").
 
-Amounts use the app's number format: "1,5" in Dutch, "1.5" in English (`AmountText`). The editor reads "1,5", "1.5", "½", "1½" and "1 1/2". Units show in the app's language (el and tl in Dutch, tbsp and tsp in English). An ingredient shows its name in the app's language, else the other one; with a plural in the catalogue it shows the plural for a counted amount other than 1 and for any weight or volume: "1 onion", "1½ onions", "500 g potatoes" (`IngredientText`).
+Amounts use the number format of their language: "1,5" in Dutch, "1.5" in English (`AmountText`). The editor reads "1,5", "1.5", "½", "1½" and "1 1/2". Units are el and tl in Dutch, tbsp and tsp in English. An ingredient shows its name in that language, else the other one. That language is the app's, but in a recipe's own lines and steps it is the text's ([Translations](translations.md#ingredient-lines)). With a plural in the catalogue it shows the plural for a counted amount other than 1 and for any weight or volume: "1 onion", "1½ onions", "500 g potatoes" (`IngredientText`).
 
 ## Amounts in steps
 

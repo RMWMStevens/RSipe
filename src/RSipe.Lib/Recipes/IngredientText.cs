@@ -1,6 +1,6 @@
 namespace RSipe.Lib.Recipes;
 
-/// <summary>Picks the name an ingredient shows in the app's language.</summary>
+/// <summary>Picks the name an ingredient shows in a language.</summary>
 public static class IngredientText
 {
     /// <summary>

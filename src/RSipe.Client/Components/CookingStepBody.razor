@@ -13,7 +13,7 @@
     @* Above the text: "Leave out cumin", so the cook sees it before reading the step. *@
     <p class="food-cook-leave-out no-print" role="note">@Food["CookLeaveOut", string.Join(", ", strikes.Select(strike => RecipeText.IngredientName(strike.Ingredient, null, Unit.None)).Distinct())]</p>
 }
-<p class="cook-step-text"><StepText Lang="@(Steps.Applied[Step - 1].OwnStep ? VariationLang : TextLang)" Pieces="Amounts[Step]" Swaps="Steps.Applied[Step - 1].Swaps" Strikes="strikes" RecipeYield="Recipe.YieldAmount" YieldUnit="Recipe.YieldUnit" Servings="Servings" />
+<p class="cook-step-text"><StepText Lang="@(Steps.Applied[Step - 1].OwnStep ? VariationLang : TextLang)" Language="@Languages.Of(Steps.Applied[Step - 1])" Pieces="Amounts[Step]" Swaps="Steps.Applied[Step - 1].Swaps" Strikes="strikes" RecipeYield="Recipe.YieldAmount" YieldUnit="Recipe.YieldUnit" Servings="Servings" />
     @if (Steps.Applied[Step - 1].OwnStep && Applied?.VariationName is { } ownerName)
     {
         @(" ")<span class="note step-own" lang="@VariationLang">@ownerName</span>
@@ -71,4 +71,8 @@ else if (Steps[Step].DurationMinutes is { } none)
 
     [Parameter]
     public string? VariationLang { get; set; }
+
+    /// <summary>The languages of the amounts in brackets: each step text's.</summary>
+    [Parameter, EditorRequired]
+    public LineLanguages Languages { get; set; } = default!;
 }

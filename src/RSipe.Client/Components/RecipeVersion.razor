@@ -26,7 +26,7 @@
             {
                 var line = group.Lines[index];
                 <li>
-                    <IngredientLineText Amount="line.Amount" Unit="line.Unit" Ingredient="line.Ingredient" Note="@line.Note" NoteLang="@Lang" />
+                    <IngredientLineText Amount="line.Amount" Unit="line.Unit" Ingredient="line.Ingredient" Note="@line.Note" Language="@Language" />
                     @Mark(Diff.IngredientDiffers[group.Start + index])
                 </li>
             }
@@ -71,13 +71,22 @@
                     <li>
                         @if (change.To is { } to)
                         {
-                            <IngredientLineText Amount="to.Amount" Unit="to.Unit" Ingredient="to.Ingredient" Note="@to.Note" NoteLang="@Lang" />
-                            @(" ")<span class="note">@(from is null ? Text["VariationAddedMark"] : Text["VariationInsteadOf", RecipeText.IngredientName(from.Ingredient, from.Amount, from.Unit)])</span>
+                            <IngredientLineText Amount="to.Amount" Unit="to.Unit" Ingredient="to.Ingredient" Note="@to.Note" Language="@Language" />
+                            @(" ")<span class="note">
+                                @if (from is null)
+                                {
+                                    @Text["VariationAddedMark"]
+                                }
+                                else
+                                {
+                                    <NameInSentence Sentence="@Text["VariationInsteadOf", NameInSentence.Mark]" Name="@RecipeText.IngredientName(from.Ingredient, from.Amount, from.Unit, Language)" Lang="@Lang" />
+                                }
+                            </span>
                         }
                         else if (from is not null)
                         {
                             <span class="note">@Text["VariationLeaveOutMark"]:</span>
-                            @(" ")<IngredientLineText Amount="from.Amount" Unit="from.Unit" Ingredient="from.Ingredient" Note="@from.Note" NoteLang="@Lang" />
+                            @(" ")<IngredientLineText Amount="from.Amount" Unit="from.Unit" Ingredient="from.Ingredient" Note="@from.Note" Language="@Language" />
                         }
                     </li>
                 }
@@ -98,6 +107,9 @@
     public RecipeDiff Diff { get; set; } = default!;
 
     private string? Lang => RecipeText.LangFor(Recipe.Language);
+
+    // A version is never translated, and has only the author's variations: its names and amounts are all in its language.
+    private string Language => LineLanguages.For(Recipe, Recipe, RecipeVariations.Original, RecipeText.Language).Recipe;
 
     // The steps by heading, as positions in Recipe.Steps: with "Prep first" the prep steps come first, as on the recipe page.
     private IEnumerable<(string Title, int[] Steps)> StepGroups

@@ -15,7 +15,7 @@
     @if (piece.Lines.Count > 0)
     {
         @* Not the list's "amount" class: that one is a column of fixed width. *@
-        @(" (")<strong class="step-amount" lang="@AppLang">@Amounts(piece)</strong>@(")")
+        @(" (")<strong class="step-amount" lang="@AmountLang">@Amounts(piece)</strong>@(")")
     }
     offset += piece.Text.Length;
 }</span>
@@ -27,8 +27,20 @@
     [Parameter]
     public string? Lang { get; set; }
 
-    // The amounts and the hidden words are the app's own, so in a text in another language they say so.
+    /// <summary>
+    /// The language of the amounts in brackets, "nl" or "en" (<see cref="LineLanguages.Of(AppliedStep)"/>): the step
+    /// text's. The app's when left out.
+    /// </summary>
+    [Parameter]
+    public string? Language { get; set; }
+
+    // The hidden words are the app's own, so in a text in another language they say so.
     private string? AppLang => Lang is null ? null : RecipeText.Language;
+
+    private string AmountLanguage => Language ?? RecipeText.Language;
+
+    // Marked only when it is not the language of the text around the brackets.
+    private string? AmountLang => AmountLanguage == (Lang ?? RecipeText.Language) ? null : AmountLanguage;
 
     /// <summary>
     /// The words a variation swapped into the text, as places in the whole step text: each shows in its own
@@ -81,7 +93,8 @@
                     @part
                 }@if (swapEnds)
                 {
-                    <span class="visually-hidden" lang="@AppLang"> (@Text["VariationInsteadOf", covering.InsteadOf])</span>
+                    @* The word it replaced is the step's own, so it has the text's language. *@
+                    <span class="visually-hidden" lang="@AppLang"> (<NameInSentence Sentence="@Text["VariationInsteadOf", NameInSentence.Mark]" Name="@covering.InsteadOf" Lang="@Lang" />)</span>
                 }</span>
             }
             else if (strike is not null)
@@ -118,5 +131,5 @@
     // "3 + 1½": one amount for each line of the ingredient, in the list's order. A no-break space keeps
     // a number with its unit ("1 pinch") on one line.
     private string Amounts(StepPiece piece) =>
-        string.Join(" + ", piece.Lines.Select(line => RecipeText.Amount(Text, Scaling.Scale(line, RecipeYield, YieldUnit, Servings), line.Unit).Replace(' ', NoBreakSpace)));
+        string.Join(" + ", piece.Lines.Select(line => RecipeText.Amount(Text, Scaling.Scale(line, RecipeYield, YieldUnit, Servings), line.Unit, AmountLanguage).Replace(' ', NoBreakSpace)));
 }

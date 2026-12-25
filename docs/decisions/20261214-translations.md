@@ -1,6 +1,6 @@
 # Decisions: recipe translations
 
-Source: the features "Recipe translations" and "Seen nearby: UI and accessibility" (the design questions of 2026-12-14), "Maintenance 2026-12-22" (records 13 and 14), "Accessibility fixes" (record 15) and "Translation corrections by members" (records 16 to 20). How it works: [Translations](../features/translations.md).
+Source: the features "Recipe translations" and "Seen nearby: UI and accessibility" (the design questions of 2026-12-14), "Maintenance 2026-12-22" (records 13 and 14), "Accessibility fixes" (record 15), "Translation corrections by members" (records 16 to 20) and "Bug list 2026-12-25" (records 21 to 23). How it works: [Translations](../features/translations.md).
 
 ## 1. Which service translates recipes?
 
@@ -169,6 +169,8 @@ Source: the features "Recipe translations" and "Seen nearby: UI and accessibilit
 
 **Why:** the screen reader's voice then fits the words. **Undo:** easy: markup only.
 
+**Replaced by** [record 21](#21-do-the-units-go-back-to-the-original-language-too) (2026-12-25), in part: the amounts in a step follow the step's text. The hidden words keep the app's language.
+
 ## 16. How does a member correct a translation?
 
 **Decision:** one page with all texts, the original above each field, one Save (Roel, 2026-12-22, from the autopilot question).
@@ -220,3 +222,36 @@ Source: the features "Recipe translations" and "Seen nearby: UI and accessibilit
 - Yes: fixed at once, but it changes every recipe with that ingredient and needs rules for names that exist or are checked.
 
 **Why:** a name is shared by all recipes. **Undo:** cheap to add later.
+
+## 21. Do the units go back to the original language too?
+
+**Decision:** yes, names and units (Roel, 2026-12-25, from the autopilot question).
+
+**Alternatives**
+- **Names and units (chosen, recommended):** "2 el olijfolie", also in brackets in the steps, and 1,5 with a comma.
+- Names only: slightly less work, but a line then mixes two languages.
+
+**Why:** nothing in a line stays half translated. **Undo:** easy, display only.
+
+**Replaces** [record 15](#15-do-the-amounts-and-the-apps-own-words-in-a-recipe-in-the-other-language-get-the-apps-language), in part.
+
+## 22. In which language are the ingredients of a recipe that is not translated yet?
+
+**Decision:** the language of the text on the screen (Roel, 2026-12-25, from the autopilot question).
+
+**Alternatives**
+- **The same as the text (chosen, recommended):** one rule everywhere, also for an older version in History. Until the translation is there, the reader sees the ingredients in the other language too.
+- Always the app's language: only "Show original" changes the names. The ingredients can be read before the translation is ready, next to steps in the other language.
+
+**Why:** a recipe never reads half in one language. **Undo:** easy, display only.
+
+## 23. Which other lines that name an ingredient go back?
+
+**Decision:** the list with its "instead of" marks and the line under the variation picker (Roel, 2026-12-25, from the autopilot question).
+
+**Alternatives**
+- **The list and its marks (chosen, recommended):** warnings and tips stay in the app's language.
+- Every name on the page: the same word everywhere, but a warning may name something the reader does not know in that language.
+- Only the list lines: the smallest change, with the marks still in the app's language.
+
+**Why:** an allergy warning is always in the language the reader picked. **Undo:** easy, display only.

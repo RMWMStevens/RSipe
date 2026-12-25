@@ -1,11 +1,19 @@
 @inject IStringLocalizer<Strings> Text
 
-@* One ingredient line: "900 g chicken thigh, in cubes", with the amount in bold. *@
+@* One ingredient line: "900 g chicken thigh, in cubes", with the amount in bold. The amount, the name and the note are in
+   the line's language, and say so when it is not the app's. *@
 
-<strong class="amount">@RecipeText.Amount(Text, Amount, Unit)</strong>
-@RecipeText.IngredientName(Ingredient, Amount, Unit)@if (!string.IsNullOrEmpty(Note))
+<strong class="amount" lang="@Lang">@RecipeText.Amount(Text, Amount, Unit, Language ?? RecipeText.Language)</strong>
+@if (Lang is null)
 {
-    @(", ")<span class="note" lang="@NoteLang">@Note</span>
+    @Name
+}
+else
+{
+    <span lang="@Lang">@Name</span>
+}@if (!string.IsNullOrEmpty(Note))
+{
+    @(", ")<span class="note" lang="@Lang">@Note</span>
 }
 
 @code {
@@ -21,7 +29,11 @@
     [Parameter]
     public string? Note { get; set; }
 
-    /// <summary>The <c>lang</c> of the note, when it is in a language other than the app's (the amount and the name follow the app's).</summary>
+    /// <summary>The line's language, "nl" or "en" (<see cref="LineLanguages"/>); the app's when left out.</summary>
     [Parameter]
-    public string? NoteLang { get; set; }
+    public string? Language { get; set; }
+
+    private string? Lang => RecipeText.LangFor(Language);
+
+    private string Name => RecipeText.IngredientName(Ingredient, Amount, Unit, Language ?? RecipeText.Language);
 }

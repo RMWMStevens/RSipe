@@ -12,7 +12,7 @@ namespace RSipe.Lib.Recipes;
 /// steps. A swap takes the name in the same form as the one in the step (the same language, singular or
 /// plural), a leading capital stays, and the step's own words around it stay. Where the new ingredient lacks
 /// that form, the same language comes first, then the other language. A short word (see
-/// <see cref="CoverageIngredient.ShortNames"/>) is none of the four names, so it takes the name in the app's
+/// <see cref="CoverageIngredient.ShortNames"/>) is none of the four names, so it takes the name in the text's
 /// language, in the singular.
 /// </para>
 /// <para>
@@ -36,6 +36,7 @@ public sealed partial class VariationText
 {
     private readonly IngredientMentions? _matcher;
     private readonly Dictionary<string, Replacement> _replacements;
+    // The language of the step texts, not of the app.
     private readonly string _language;
 
     private VariationText(IngredientMentions? matcher, Dictionary<string, Replacement> replacements, string language)

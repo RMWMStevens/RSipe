@@ -305,7 +305,7 @@ else
             <section class="recipe-section print-ingredients" aria-labelledby="ingredients-title">
                 <h2 id="ingredients-title">@Text["IngredientsTitle"]</h2>
                 <RecipeServings @key="recipe.Id" Recipe="recipe" Servings="_servings" ServingsChanged="SetServings" />
-                <RecipeIngredientList Recipe="recipe" Applied="_applied" Report="_report" Servings="_servings" Lang="@TextLang" />
+                <RecipeIngredientList Recipe="recipe" Applied="_applied" Report="_report" Servings="_servings" Lang="@TextLang" Languages="Languages" />
             </section>
         </div>
 
@@ -350,18 +350,18 @@ else
                     @if (prep.Length > 0)
                     {
                         <h2>@Text["Prep"]</h2>
-                        <StepList Lang="@TextLang" OwnLang="@VariationLang" Steps="prep" Start="1" RecipeId="recipe.Id" TimerName="@timerName" Variation="_variation" VariationName="@_applied?.VariationName" IdPrefix="@allSteps" PrintHeading="@Text["Prep"]" Report="_report" Tips="_tips" Amounts="amounts" RecipeYield="recipe.YieldAmount" YieldUnit="recipe.YieldUnit" Servings="_servings" />
+                        <StepList Lang="@TextLang" OwnLang="@VariationLang" Languages="Languages" Steps="prep" Start="1" RecipeId="recipe.Id" TimerName="@timerName" Variation="_variation" VariationName="@_applied?.VariationName" IdPrefix="@allSteps" PrintHeading="@Text["Prep"]" Report="_report" Tips="_tips" Amounts="amounts" RecipeYield="recipe.YieldAmount" YieldUnit="recipe.YieldUnit" Servings="_servings" />
                     }
                     @if (cook.Length > 0)
                     {
                         <h2>@Text["Cook"]</h2>
-                        <StepList Lang="@TextLang" OwnLang="@VariationLang" Steps="cook" Start="prep.Length + 1" RecipeId="recipe.Id" TimerName="@timerName" Variation="_variation" VariationName="@_applied?.VariationName" IdPrefix="@allSteps" PrintHeading="@Text["Cook"]" Report="_report" Tips="_tips" Amounts="amounts" RecipeYield="recipe.YieldAmount" YieldUnit="recipe.YieldUnit" Servings="_servings" />
+                        <StepList Lang="@TextLang" OwnLang="@VariationLang" Languages="Languages" Steps="cook" Start="prep.Length + 1" RecipeId="recipe.Id" TimerName="@timerName" Variation="_variation" VariationName="@_applied?.VariationName" IdPrefix="@allSteps" PrintHeading="@Text["Cook"]" Report="_report" Tips="_tips" Amounts="amounts" RecipeYield="recipe.YieldAmount" YieldUnit="recipe.YieldUnit" Servings="_servings" />
                     }
                 }
                 else
                 {
                     <h2>@Text["StepsTitle"]</h2>
-                    <StepList Lang="@TextLang" OwnLang="@VariationLang" Steps="ordered.Applied" Start="1" RecipeId="recipe.Id" TimerName="@timerName" Variation="_variation" VariationName="@_applied?.VariationName" IdPrefix="@allSteps" PrintHeading="@Text["StepsTitle"]" Report="_report" Tips="_tips" Amounts="amounts" RecipeYield="recipe.YieldAmount" YieldUnit="recipe.YieldUnit" Servings="_servings" />
+                    <StepList Lang="@TextLang" OwnLang="@VariationLang" Languages="Languages" Steps="ordered.Applied" Start="1" RecipeId="recipe.Id" TimerName="@timerName" Variation="_variation" VariationName="@_applied?.VariationName" IdPrefix="@allSteps" PrintHeading="@Text["StepsTitle"]" Report="_report" Tips="_tips" Amounts="amounts" RecipeYield="recipe.YieldAmount" YieldUnit="recipe.YieldUnit" Servings="_servings" />
                 }
                 </div>
                 @if (found is not null)
@@ -374,7 +374,7 @@ else
                                 <p class="note">@Text["PrepAheadByWords"]</p>
                             }
                             @* The same StepList and amounts as "All steps", with the steps' own numbers, so a step reads and times the same under both tabs. *@
-                            <StepList Lang="@TextLang" OwnLang="@VariationLang" Steps="[.. found.Numbers.Select(number => ordered.Applied[number - 1])]" Numbers="found.Numbers" RecipeId="recipe.Id" TimerName="@timerName" Variation="_variation" VariationName="@_applied?.VariationName" PrintHeading="@Text["PrepAhead"]" Report="_report" Tips="_tips" Amounts="amounts" RecipeYield="recipe.YieldAmount" YieldUnit="recipe.YieldUnit" Servings="_servings" />
+                            <StepList Lang="@TextLang" OwnLang="@VariationLang" Languages="Languages" Steps="[.. found.Numbers.Select(number => ordered.Applied[number - 1])]" Numbers="found.Numbers" RecipeId="recipe.Id" TimerName="@timerName" Variation="_variation" VariationName="@_applied?.VariationName" PrintHeading="@Text["PrepAhead"]" Report="_report" Tips="_tips" Amounts="amounts" RecipeYield="recipe.YieldAmount" YieldUnit="recipe.YieldUnit" Servings="_servings" />
                         }
                     </div>
                 }
