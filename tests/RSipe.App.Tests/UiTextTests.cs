@@ -14,7 +14,6 @@ public sealed class UiTextTests
     // is in the page before its text changes, and an always-present wrapper adds nothing.
     private static readonly HashSet<(string File, string Header)> RendersWithThePage =
     [
-        ("ContributedVariationPage.razor", "@if (_existing is { NeedsUpdate: true })"),
         ("ImportSummary.razor", "@if (Draft.Import is { } report && !Draft.ImportBannerClosed)"),
     ];
 

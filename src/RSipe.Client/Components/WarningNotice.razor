@@ -3,7 +3,8 @@
    appears; the (i) and the detail sit outside it, so a screen reader does not read the button's name with the
    message, nor the detail again when it opens. It does not use InfoText: the paragraph must stay in the page while
    the (i) appears and goes, which InfoText's all-or-nothing row cannot do. Alert chooses the role of the paragraph:
-   true reads the text as an alert, false as a status, null gives it no role. Docs: docs/features/info-button.md. *@
+   true reads the text as an alert, false as a status, null gives it no role. AfterDetail, when given, sits inside
+   the box under the detail (the problems list of the contributed variation). Docs: docs/features/info-button.md. *@
 
 <div class="@(Message.Length > 0 ? "notice notice-warning" : null)">
     <div class="info-row">
@@ -19,6 +20,7 @@
             <p>@More</p>
         </div>
     }
+    @AfterDetail
 </div>
 
 @code {
@@ -43,6 +45,11 @@
     /// <summary>The role of the short text: true for an alert, false for a status, null for no role.</summary>
     [Parameter]
     public bool? Alert { get; set; }
+
+    /// <summary>Extra content inside the box, under the detail: a list the notice owns, such as the contributed
+    /// variation's problems.</summary>
+    [Parameter]
+    public RenderFragment? AfterDetail { get; set; }
 
     private bool _open;
 
