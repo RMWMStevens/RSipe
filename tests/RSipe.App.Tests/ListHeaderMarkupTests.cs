@@ -64,7 +64,7 @@ public sealed class ListHeaderMarkupTests
         Assert.Contains("var none = NoneText ?? Text[\"NoRecipesMatch\"].Value;", Source("Components", "RecipeSearchBar.razor"), StringComparison.Ordinal);
     }
 
-    // The typo line never stands over an empty result, and a failure beats an older answer's line.
+    // The typo line never stands alone over an empty result, and a failure beats an older answer's line.
     [Fact]
     public void StatusText_SaysNoMatchAndFailureBeforeTheTypoLine()
     {
