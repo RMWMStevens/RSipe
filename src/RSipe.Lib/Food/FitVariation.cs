@@ -40,6 +40,29 @@ public static class FitVariation
             : (RecipeVariations.Original, false);
 
     /// <summary>
+    /// Judges a recipe with these lines against the rules of the Diet and Without allergens filters: the version the
+    /// recipe page shows for them is the variation that opens (<see cref="Check"/>), else the recipe as written, with
+    /// swaps on top. Returns <see langword="null"/> when that version still has a line to leave out that no swap fits, or
+    /// a line whose labels are not known; else what it takes: a variation, swaps or nothing.
+    /// </summary>
+    public static RecipeFilterFit? Filtered(
+        FoodRules rules, IReadOnlyList<RecipeIngredientLine> lines, IEnumerable<FitCandidate> candidates, Func<IngredientName, bool> hasSwap)
+    {
+        var opened = Opened(rules, lines, candidates);
+        var swapped = false;
+        foreach (var line in opened?.Lines ?? lines)
+        {
+            var status = FoodRuleCheck.Of(rules, line.Ingredient).Status;
+            if (status == FoodRuleStatus.Check || (status == FoodRuleStatus.Avoid && !hasSwap(line.Ingredient)))
+                return null;
+
+            swapped |= status == FoodRuleStatus.Avoid;
+        }
+
+        return opened is not null ? RecipeFilterFit.Variation : swapped ? RecipeFilterFit.Swaps : RecipeFilterFit.None;
+    }
+
+    /// <summary>
     /// Returns the codes of the variations that can open for these rules. None means that no variation opens: no rules,
     /// or only ones no code promises anything about (an avoided ingredient, eggs, a fish or meat diet).
     /// </summary>

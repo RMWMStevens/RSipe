@@ -1,3 +1,4 @@
+using RSipe.Lib.Ingredients;
 using RSipe.Lib.Recipes;
 
 namespace RSipe.Lib.Tests.Recipes;
@@ -142,7 +143,11 @@ public sealed class RecipeLocalSearchTests
     [Fact]
     public void OnDeviceOnly_AFilterItCannotCheck_LeavesThemOutUntilTheSearchFails()
     {
-        foreach (var query in new[] { Query(with: [1]), Query(without: [1]), Query(fits: true) })
+        foreach (var query in new[]
+        {
+            Query(with: [1]), Query(without: [1]), Query(fits: true),
+            Query() with { Diet = DietLevel.Vegan }, Query() with { WithoutAllergens = Allergens.Milk },
+        })
         {
             Assert.Empty(RecipeLocalSearch.OnDeviceOnly(Recipes, query, searchFailed: false));
             Assert.Equal([1, 2, 3, 4], Ids(RecipeLocalSearch.OnDeviceOnly(Recipes, query, searchFailed: true)));
@@ -150,8 +155,10 @@ public sealed class RecipeLocalSearchTests
     }
 
     [Fact]
-    public void HasUncheckedFilters_NamesOneCook_MustHave_LeaveOut_AndFits()
+    public void HasUncheckedFilters_NamesOneCook_MustHave_LeaveOut_Fits_Diet_AndAllergens()
     {
+        Assert.True(RecipeLocalSearch.HasUncheckedFilters(Query() with { Diet = DietLevel.Vegetarian }));
+        Assert.True(RecipeLocalSearch.HasUncheckedFilters(Query() with { WithoutAllergens = Allergens.Gluten }));
         Assert.False(RecipeLocalSearch.HasUncheckedFilters(Query("kip", types: RecipeTypes.Dinner, readyMax: 30)));
         Assert.True(RecipeLocalSearch.HasUncheckedFilters(Query(cook: 7)));
         Assert.True(RecipeLocalSearch.HasUncheckedFilters(Query(with: [1])));

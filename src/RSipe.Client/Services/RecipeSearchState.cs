@@ -1,3 +1,4 @@
+using RSipe.Lib.Ingredients;
 using RSipe.Lib.Recipes;
 
 namespace RSipe.Client.Services;
@@ -54,6 +55,12 @@ public class RecipeSearchState
     /// <summary>The "Source" filter: the picked sources. Empty means no filter.</summary>
     public List<SourceKind> Sources { get; } = [];
 
+    /// <summary>The "Diet" filter: vegan, vegetarian or pescatarian (<see cref="DietLevel.Fish"/>). Null means no filter.</summary>
+    public DietLevel? Diet { get; set; }
+
+    /// <summary>The "Without allergens" filter: the picked allergens. None means no filter.</summary>
+    public Allergens WithoutAllergens { get; set; }
+
     /// <summary>True while the search field is open. It stays open after a visit to a recipe (Back), with its text.</summary>
     public bool SearchOpen { get; set; }
 
@@ -78,7 +85,7 @@ public class RecipeSearchState
 
     public RecipeQuery Query => new(
         Text, false, Cook?.Id, Types, ReadyMax, With.Select(i => i.Id).ToArray(), Without.Select(i => i.Id).ToArray(), Fits, ReadyMin, Scope, Status, Seasons,
-        SpiceMax, Style, RatingMin, Sources.ToArray());
+        SpiceMax, Style, RatingMin, Sources.ToArray(), Diet, WithoutAllergens);
 
     /// <summary>Starts a new search: older answers still on their way are dropped.</summary>
     public int NextRequest() => ++Request;
@@ -111,6 +118,8 @@ public class RecipeSearchState
         Style = RecipeStyle.None;
         RatingMin = null;
         Sources.Clear();
+        Diet = null;
+        WithoutAllergens = Allergens.None;
         With.Clear();
         Without.Clear();
         Results = null;

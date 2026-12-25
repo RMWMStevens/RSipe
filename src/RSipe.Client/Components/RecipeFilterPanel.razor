@@ -1,3 +1,5 @@
+@using RSipe.Lib.Food
+@using RSipe.Lib.Ingredients
 @inject RecipeApi Recipes
 @inject AccountStore Account
 @inject AccountApi Accounts
@@ -6,7 +8,8 @@
 @inject IStringLocalizer<FoodStrings> Food
 
 @* The filters in the sheet of the Filters button (RecipeFiltersMenu): the cook (the Find page only: its Cook list holds
-   the members outside the member's groups), type, ready in with "Quick", the spice level and the style, the switch
+   the members outside the member's groups), type, ready in with "Quick", the diet and the folded "Without
+   allergens", the spice level and the style, the switch
    "Fits my food rules", the ingredients a recipe must have or leave out, and under one folded row "More filters" the
    rating, the season, the source and the status (the start screen only). It exists only while the sheet is open, and
    loads the cooks (Find only), the catalogue and the food rules then, so a start that never opens it runs none of that
@@ -42,6 +45,32 @@
     {
         <ReadySlider Steps="steps" Min="State.ReadyMin" Max="State.ReadyMax" Changed="PickReadyAsync" />
     }
+
+    <PickOne T="DietLevel" Label="@Food["DietTitle"]" HintKey="@null" Options="DietOptions" Value="State.Diet ?? default" ValueChanged="PickDietAsync" />
+
+    <div class="field">
+        <button type="button" class="season-toggle" aria-expanded="@(_allergensOpen ? "true" : "false")" aria-controls="without-allergens" @onclick="() => _allergensOpen = !_allergensOpen">
+            <span>
+                <span class="field-label">@Food["WithoutAllergens"]</span>
+                @if (State.WithoutAllergens != Allergens.None)
+                {
+                    <span class="field-hint">@FoodText.AllergenNames(Food, State.WithoutAllergens)</span>
+                }
+            </span>
+            <svg class="fold-chevron" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6" /></svg>
+        </button>
+        <div id="without-allergens" class="more-filters" hidden="@(!_allergensOpen)">
+            <div class="chips" role="group" aria-label="@Food["WithoutAllergens"]">
+                @foreach (var allergen in FoodRulesRules.SingleAllergens)
+                {
+                    var picked = allergen;
+                    <ToggleChip Label="@FoodText.Allergen(Food, picked)" On="State.WithoutAllergens.HasFlag(picked)" OnClick="() => PickAllergenAsync(picked)" />
+                }
+            </div>
+        </div>
+        @* Under both filters: they can only judge an ingredient that has a label. *@
+        <p class="note">@Food["UnlabelledLeftOut"]</p>
+    </div>
 
     <PickOne T="RecipeSpice" Label="@Text["SpiceMaxField"]" HintKey="@null" Options="SpiceOptions" Value="State.SpiceMax" ValueChanged="PickSpiceAsync" />
 
@@ -148,10 +177,15 @@
 
     private IReadOnlyList<(RecipeStyle Value, string Label)> StyleOptions => RecipeText.StyleOptions(Text);
 
+    // Pescatarian is the diet that eats fish and no meat.
+    private IReadOnlyList<(DietLevel Value, string Label)> DietOptions =>
+        [(DietLevel.Vegan, Food["DietVegan"]), (DietLevel.Vegetarian, Food["DietVegetarian"]), (DietLevel.Fish, Food["LabelDietFish"])];
+
     private IReadOnlyList<IngredientName>? _catalogue;
     private IReadOnlyList<Cook> _cooks = [];
     private bool _failed;
     private bool _moreOpen;
+    private bool _allergensOpen;
 
     /// <summary>The search text and filters of the page this panel belongs to: the start screen's or the Find page's.</summary>
     [Parameter, EditorRequired]
@@ -213,6 +247,7 @@
     protected override async Task OnInitializedAsync()
     {
         _moreOpen = MoreCount > 0;
+        _allergensOpen = State.WithoutAllergens != Allergens.None;
 
         // Only Find has a cook filter.
         var cooks = State.Scope == RecipeScope.Others ? Recipes.CooksAsync() : Task.FromResult(new ApiResult<Cook[]>(ApiOutcome.Ok, [], []));
@@ -286,6 +321,19 @@
     private async Task PickStyleAsync(RecipeStyle style)
     {
         State.Style = style;
+        await OnChanged.InvokeAsync();
+    }
+
+    // A second tap on the picked chip gives the enum's default, which is no diet.
+    private async Task PickDietAsync(DietLevel diet)
+    {
+        State.Diet = diet == default ? null : diet;
+        await OnChanged.InvokeAsync();
+    }
+
+    private async Task PickAllergenAsync(Allergens allergen)
+    {
+        State.WithoutAllergens ^= allergen;
         await OnChanged.InvokeAsync();
     }
 

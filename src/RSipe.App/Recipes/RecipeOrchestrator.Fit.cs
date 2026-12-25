@@ -20,9 +20,79 @@ public sealed partial class RecipeOrchestrator
         RecipeSummary[] list, RuleLookup rules, int me, VariationCode[] codes, CancellationToken cancellationToken)
     {
         var breaking = list.Where(recipe => recipe.BreaksRules).Select(recipe => recipe.Id).ToArray();
-        if (breaking.Length == 0)
+        if (breaking.Length == 0 || await ReadFitDataAsync(breaking, me, codes, cancellationToken) is not { } data)
             return list;
 
+        return
+        [
+            .. list.Select(recipe =>
+            {
+                // Lines are read only for breaking recipes that have a variation to check.
+                if (!data.Lines.Contains(recipe.Id))
+                    return recipe;
+
+                var (number, lineLeft) = FitVariation.Check(rules.Rules, [.. data.Lines[recipe.Id]], data.CandidatesFor(recipe.Id), rules.HasSwap);
+                return number == RecipeVariations.Original ? recipe : recipe with { FitsWithSwaps = false, FitsWithVariation = !lineLeft };
+            }),
+        ];
+    }
+
+    /// <summary>
+    /// Returns <paramref name="list"/> without the recipes that the Diet and Without allergens filters
+    /// (<paramref name="filter"/>) leave out, each other with its <see cref="RecipeSummary.FilterFit"/>. The list query
+    /// has already dropped the recipes with a blocking line and no variation of <paramref name="codes"/>; here only the
+    /// recipes with a breaking or a blocking line are looked at, and a variation decides for those that have one.
+    /// </summary>
+    private async Task<RecipeSummary[]> WithFilterFitAsync(
+        RecipeSummary[] list, RuleLookup filter, int me, VariationCode[] codes, CancellationToken cancellationToken)
+    {
+        if (list.Length == 0)
+            return list;
+
+        var breaks = filter.Breaks();
+        var blocks = filter.BlocksFilter();
+        var ids = list.Select(recipe => recipe.Id).ToArray();
+        // The flag says whether the recipe as written is blocked.
+        var flagged = await database.Recipes.AsNoTracking()
+            .Where(recipe => EF.Parameter(ids).Contains(recipe.Id)
+                && (recipe.Ingredients.AsQueryable().Any(breaks) || recipe.Ingredients.AsQueryable().Any(blocks)))
+            .Select(recipe => new { recipe.Id, Blocked = recipe.Ingredients.AsQueryable().Any(blocks) })
+            .ToDictionaryAsync(row => row.Id, row => row.Blocked, cancellationToken);
+        if (flagged.Count == 0)
+            return list;
+
+        var data = codes.Length == 0 ? null : await ReadFitDataAsync([.. flagged.Keys], me, codes, cancellationToken);
+        var kept = new List<RecipeSummary>(list.Length);
+        foreach (var recipe in list)
+        {
+            if (!flagged.TryGetValue(recipe.Id, out var blocked))
+            {
+                kept.Add(recipe);
+                continue;
+            }
+
+            var fit = data?.Lines.Contains(recipe.Id) == true
+                ? FitVariation.Filtered(filter.Rules, [.. data.Lines[recipe.Id]], data.CandidatesFor(recipe.Id), filter.HasSwap)
+                : blocked ? null : RecipeFilterFit.Swaps;
+            if (fit is { } value)
+            {
+                kept.Add(recipe with { FilterFit = value });
+            }
+        }
+
+        return [.. kept];
+    }
+
+    // What the variations of some recipes need for the check: the recipes' lines and the variations that can open,
+    // only for the recipes that have one.
+    private sealed record FitData(
+        ILookup<int, RecipeIngredientLine> Lines, ILookup<int, FitCandidate> Authors, ILookup<int, FitCandidate> Members)
+    {
+        public IEnumerable<FitCandidate> CandidatesFor(int recipe) => Authors[recipe].Concat(Members[recipe]);
+    }
+
+    private async Task<FitData?> ReadFitDataAsync(int[] breaking, int me, VariationCode[] codes, CancellationToken cancellationToken)
+    {
         var authors = await database.Set<Variation>().AsNoTracking()
             .Where(variation => EF.Parameter(breaking).Contains(variation.RecipeId) && codes.Contains(variation.Code))
             .Select(variation => new
@@ -51,7 +121,7 @@ public sealed partial class RecipeOrchestrator
             .ToListAsync(cancellationToken);
         var ids = authors.Select(variation => variation.RecipeId).Union(members.Select(contribution => contribution.RecipeId)).ToArray();
         if (ids.Length == 0)
-            return list;
+            return null;
 
         var lines = (await database.Set<RecipeIngredient>().AsNoTracking()
                 .Where(line => EF.Parameter(ids).Contains(line.RecipeId))
@@ -78,18 +148,7 @@ public sealed partial class RecipeOrchestrator
                 contribution => contribution.RecipeId,
                 contribution => new FitCandidate(
                     ContributedVariation.NumberOf(contribution.Id), contribution.Code, ChangesOf(contribution.Changes), contribution.CreatorId == me));
-        return
-        [
-            .. list.Select(recipe =>
-            {
-                // Lines are read only for breaking recipes that have a variation to check.
-                if (!lines.Contains(recipe.Id))
-                    return recipe;
-
-                var (number, lineLeft) = FitVariation.Check(rules.Rules, [.. lines[recipe.Id]], authorsOf[recipe.Id].Concat(membersOf[recipe.Id]), rules.HasSwap);
-                return number == RecipeVariations.Original ? recipe : recipe with { FitsWithSwaps = false, FitsWithVariation = !lineLeft };
-            }),
-        ];
+        return new FitData(lines, authorsOf, membersOf);
     }
 
     // A change of a variation as the check reads it: the ingredient it brings in with the labels the rules look at.
