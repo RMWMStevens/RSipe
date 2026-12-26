@@ -68,6 +68,25 @@ public sealed class UiTextTests
         Assert.True(problems.Count == 0, string.Join(Environment.NewLine, problems));
     }
 
+    // The contributed notice's sentence stands in the page's always-present status paragraph as well, so the visible
+    // copy is aria-hidden (ImportJobCards hides its visible copy for the same reason): in browse mode a screen reader
+    // reads the sentence once. Nothing may point aria-describedby at the notice's paragraph, or its text stays unread.
+    [Fact]
+    public void ContributedNotice_VisibleCopy_IsHiddenFromTheScreenReader()
+    {
+        var client = Path.Combine(Repository.Root(), "src", "RSipe.Client");
+        var page = File.ReadAllText(Path.Combine(client, "Pages", "ContributedVariationPage.razor"));
+        var notice = File.ReadAllText(Path.Combine(client, "Components", "WarningNotice.razor"));
+
+        var usage = Assert.Single(page.Split('\n'), line => line.Contains("<WarningNotice", StringComparison.Ordinal));
+        Assert.Contains("AnnouncedElsewhere=\"true\"", usage, StringComparison.Ordinal);
+        Assert.Contains("aria-hidden=\"@(AnnouncedElsewhere", notice, StringComparison.Ordinal);
+
+        var pointedAt = Directory.EnumerateFiles(client, "*.razor", SearchOption.AllDirectories)
+            .Where(file => File.ReadAllText(file).Contains("aria-describedby=\"contributed-update\"", StringComparison.Ordinal));
+        Assert.Empty(pointedAt);
+    }
+
     // The Dutch word for a diet is one word everywhere: the food rules setting, the label row and the variation code.
     [Theory]
     [InlineData("", "Vegan", "LabelDietVegan", "CodeVegan")]
