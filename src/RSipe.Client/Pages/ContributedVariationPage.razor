@@ -44,22 +44,20 @@ else
     <EditorNotices IsStale="_stale" Message="@_message" OnReload="LoadAsync" />
     <LanguageChoice Name="variation-language" ForVariation="true" Value="@_draft.Draft.Language" ValueChanged="code => _draft.Draft.Language = code ?? _draft.Draft.Language" />
 
-    @if (_existing is { NeedsUpdate: true })
-    {
-        <WarningNotice MessageId="contributed-update" Message="@Text["ContributedNeedsUpdate"]" More="@Text["ContributedNeedsUpdateMore", RecipeRules.StepsMax]" InfoLabel="@Text["ContributedNeedsUpdateInfoLabel"]" Alert="false">
-            <AfterDetail>
-                @if (_existing.Problems.Count > 0)
-                {
-                    <ul>
-                        @foreach (var problem in _existing.Problems)
-                        {
-                            <li>@ProblemText(problem)</li>
-                        }
-                    </ul>
-                }
-            </AfterDetail>
-        </WarningNotice>
-    }
+    @* The region stays in the page while the notice is absent, so a screen reader announces the text when it appears. *@
+    <WarningNotice MessageId="contributed-update" Message="@UpdateMessage" More="@Text["ContributedNeedsUpdateMore", RecipeRules.StepsMax]" InfoLabel="@Text["ContributedNeedsUpdateInfoLabel"]" Alert="false">
+        <AfterDetail>
+            @if (_existing is { NeedsUpdate: true } && _existing.Problems.Count > 0)
+            {
+                <ul>
+                    @foreach (var problem in _existing.Problems)
+                    {
+                        <li>@ProblemText(problem)</li>
+                    }
+                </ul>
+            }
+        </AfterDetail>
+    </WarningNotice>
 
     @* Always in the page, so a screen reader announces the text when it appears. *@
     <div role="status">
@@ -113,6 +111,9 @@ else
     private bool _stale;
     private bool _busy;
     private bool _focusInvalid;
+
+    // The notice's text, or empty while the variation fits: the status region stays in the page either way.
+    private string UpdateMessage => _existing is { NeedsUpdate: true } ? Text["ContributedNeedsUpdate"].Value : "";
 
     // The title in the top row; none while the recipe loads or when the load failed (the load state says why).
     private string? TopTitle => _draft is not null
