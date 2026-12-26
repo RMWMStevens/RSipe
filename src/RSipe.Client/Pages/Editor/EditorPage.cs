@@ -653,25 +653,18 @@ public abstract class EditorPage : ComponentBase, IDisposable
         if (slot.PickedHandle is { } handle)
         {
             var sent = await Outbox.AfterPhotoSendsAsync(() => Recipes.PutPhotoAsync(id, slot.Kind, handle));
-            if (sent.IsOk)
+            // The editor may hold another recipe now: the change stands server-side, but its answer must not land on that recipe's slot.
+            if (sent.IsOk && Editor.Holds(id))
             {
-                // The editor may hold another recipe now: the send stands, but its answer must not land on that recipe's slot.
-                if (Editor.Holds(id))
-                {
-                    slot.Done(sent.Value);
-                }
+                slot.Done(sent.Value);
             }
             return sent.IsOk ? null : await PhotoMessageForAsync(sent.Outcome, slot, id);
         }
 
         var deleted = await Outbox.AfterPhotoSendsAsync(() => Recipes.DeletePhotoAsync(id, slot.Kind));
-        if (deleted.IsOk)
+        if (deleted.IsOk && Editor.Holds(id))
         {
-            // The editor may hold another recipe now: the send stands, but its answer must not land on that recipe's slot.
-            if (Editor.Holds(id))
-            {
-                slot.Done(null);
-            }
+            slot.Done(null);
         }
         return deleted.IsOk ? null : await PhotoMessageForAsync(deleted.Outcome, slot, id);
     }
