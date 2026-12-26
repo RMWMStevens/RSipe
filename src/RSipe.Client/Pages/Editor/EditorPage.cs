@@ -625,7 +625,11 @@ public abstract class EditorPage : ComponentBase, IDisposable
         switch (taken.Outcome)
         {
             case ApiOutcome.Ok:
-                Editor.Box.Done(taken.Value);
+                // The editor may hold another recipe now: the answer stands, but it must not land on that recipe's box slot.
+                if (Editor.Holds(id))
+                {
+                    Editor.Box.Done(taken.Value);
+                }
                 return true;
             case ApiOutcome.NotFound:
                 return true;
@@ -649,24 +653,29 @@ public abstract class EditorPage : ComponentBase, IDisposable
         if (slot.PickedHandle is { } handle)
         {
             var sent = await Outbox.AfterPhotoSendsAsync(() => Recipes.PutPhotoAsync(id, slot.Kind, handle));
-            if (sent.IsOk)
+            // The editor may hold another recipe now: the change stands server-side, but its answer must not land on that recipe's slot.
+            if (sent.IsOk && Editor.Holds(id))
             {
                 slot.Done(sent.Value);
             }
-            return sent.IsOk ? null : await PhotoMessageForAsync(sent.Outcome, slot);
+            return sent.IsOk ? null : await PhotoMessageForAsync(sent.Outcome, slot, id);
         }
 
         var deleted = await Outbox.AfterPhotoSendsAsync(() => Recipes.DeletePhotoAsync(id, slot.Kind));
-        if (deleted.IsOk)
+        if (deleted.IsOk && Editor.Holds(id))
         {
             slot.Done(null);
         }
-        return deleted.IsOk ? null : await PhotoMessageForAsync(deleted.Outcome, slot);
+        return deleted.IsOk ? null : await PhotoMessageForAsync(deleted.Outcome, slot, id);
     }
 
-    private async Task<string> PhotoMessageForAsync(ApiOutcome outcome, PhotoSlot slot)
+    private async Task<string> PhotoMessageForAsync(ApiOutcome outcome, PhotoSlot slot, int id)
     {
-        slot.Failed(outcome);
+        // The editor may hold another recipe now: a failure must not change its slot either.
+        if (Editor.Holds(id))
+        {
+            slot.Failed(outcome);
+        }
         switch (outcome)
         {
             case ApiOutcome.Invalid:
@@ -683,19 +692,23 @@ public abstract class EditorPage : ComponentBase, IDisposable
         }
     }
 
-    /// <summary>Publishes the saved recipe. Returns true when it is published.</summary>
+    /// <summary>Publishes the saved recipe. Returns true when it is published and the editor still holds the recipe.</summary>
     protected async Task<bool> PublishAsync()
     {
         Busy = true;
         try
         {
             var epoch = Copies.Epoch;
-            var result = await Recipes.PublishAsync(Editor.Id!.Value);
+            var id = Editor.Id!.Value;
+            var result = await Recipes.PublishAsync(id);
             switch (result.Outcome)
             {
                 case ApiOutcome.Ok:
-                    Editor.Saved(result.Value!);
                     _ = Copies.RefreshAsync(result.Value!, epoch);
+                    // The editor may hold another recipe now: the publish stands, but its id and version must not land on that draft.
+                    if (!Editor.Holds(id))
+                        return false;
+                    Editor.Saved(result.Value!);
                     return true;
                 case ApiOutcome.Invalid:
                     Errors = result.Errors;

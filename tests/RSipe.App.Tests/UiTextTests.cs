@@ -19,12 +19,11 @@ public sealed class UiTextTests
 
     // The WarningNotice usages with a live-role Alert inside an @if that are declared, each pointing at its usage.
     // WarningNotice gives its paragraph the role the Alert parameter asks for, so the usage line is what the guard
-    // sees. The contributed notice's status paragraph still arrives with its text (a known follow-up); the swaps and
-    // scan errors are alerts after a user action, like the plain alert notices a condition brings in; the settings
-    // notices carry no role when the page finds the problem and gain the alert only after a press.
+    // sees. The swaps and scan errors are alerts after a user action, like the plain alert notices a condition
+    // brings in; the settings notices carry no role when the page finds the problem and gain the alert only after
+    // a press.
     private static readonly HashSet<(string File, string Header)> DeclaredLiveRoleNoticesInsideAnIf =
     [
-        ("ContributedVariationPage.razor", "@if (_existing is { NeedsUpdate: true })"),
         ("SwapsPage.razor", "@if (_message is not null && _messageAt == swap.Id && _editing != swap.Id)"),
         ("SwapsPage.razor", "@if (_message is not null && _messageAt == edited.Id)"),
         ("BarcodeScanner.razor", "@if (_message is not null)"),
@@ -67,6 +66,25 @@ public sealed class UiTextTests
         }
 
         Assert.True(problems.Count == 0, string.Join(Environment.NewLine, problems));
+    }
+
+    // The contributed notice's sentence stands in the page's always-present status paragraph as well, so the visible
+    // copy is aria-hidden (ImportJobCards hides its visible copy for the same reason): in browse mode a screen reader
+    // reads the sentence once. Nothing may point aria-describedby at the notice's paragraph, or its text stays unread.
+    [Fact]
+    public void ContributedNotice_VisibleCopy_IsHiddenFromTheScreenReader()
+    {
+        var client = Path.Combine(Repository.Root(), "src", "RSipe.Client");
+        var page = File.ReadAllText(Path.Combine(client, "Pages", "ContributedVariationPage.razor"));
+        var notice = File.ReadAllText(Path.Combine(client, "Components", "WarningNotice.razor"));
+
+        var usage = Assert.Single(page.Split('\n'), line => line.Contains("<WarningNotice", StringComparison.Ordinal));
+        Assert.Contains("AnnouncedElsewhere=\"true\"", usage, StringComparison.Ordinal);
+        Assert.Contains("aria-hidden=\"@(AnnouncedElsewhere", notice, StringComparison.Ordinal);
+
+        var pointedAt = Directory.EnumerateFiles(client, "*.razor", SearchOption.AllDirectories)
+            .Where(file => File.ReadAllText(file).Contains("aria-describedby=\"contributed-update\"", StringComparison.Ordinal));
+        Assert.Empty(pointedAt);
     }
 
     // The Dutch word for a diet is one word everywhere: the food rules setting, the label row and the variation code.

@@ -26,6 +26,8 @@
 </div>
 
 <OfflineGate OnBack="OnBackAsync">
+@* Always in the page, so a screen reader announces the text when it appears. The visible notice below aria-hides its copy of the same sentence, so it is read once. *@
+<p class="visually-hidden" role="status">@UpdateMessage</p>
 @if (_draft is null)
 {
     if (_isAuthor)
@@ -46,7 +48,7 @@ else
 
     @if (_existing is { NeedsUpdate: true })
     {
-        <WarningNotice MessageId="contributed-update" Message="@Text["ContributedNeedsUpdate"]" More="@Text["ContributedNeedsUpdateMore", RecipeRules.StepsMax]" InfoLabel="@Text["ContributedNeedsUpdateInfoLabel"]" Alert="false">
+        <WarningNotice MessageId="contributed-update" Message="@UpdateMessage" AnnouncedElsewhere="true" More="@Text["ContributedNeedsUpdateMore", RecipeRules.StepsMax]" InfoLabel="@Text["ContributedNeedsUpdateInfoLabel"]">
             <AfterDetail>
                 @if (_existing.Problems.Count > 0)
                 {
@@ -113,6 +115,9 @@ else
     private bool _stale;
     private bool _busy;
     private bool _focusInvalid;
+
+    // The hidden status paragraph's text, empty while the variation fits: the region is in the page before the text appears.
+    private string UpdateMessage => _existing is { NeedsUpdate: true } ? Text["ContributedNeedsUpdate"].Value : "";
 
     // The title in the top row; none while the recipe loads or when the load failed (the load state says why).
     private string? TopTitle => _draft is not null

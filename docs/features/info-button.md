@@ -27,7 +27,7 @@ No text on screen is longer than 80 characters in English or Dutch. A longer exp
 
 - The detail gets `id="@Id"` and the button points to it with `aria-controls`, so the two stay connected.
 - For a switch or a fieldset, put the (i) in the row next to the label, not inside the `<label>` or `<legend>`; name the group with `aria-labelledby` instead.
-- A warning notice with an (i) uses `WarningNotice` (`Components/WarningNotice.razor`): it takes the short text (`Message`, with its id in `MessageId`), the detail and the button's name, and puts the live role on the short text's own paragraph, with the (i) and the detail outside it. In a notice that is an alert, `role="alert"` sits on the short text's `<p>` only. `AfterDetail` puts extra content inside the box under the detail, for a list the notice owns (the contributed variation's problems, `ContributedVariationPage.razor`).
+- A warning notice with an (i) uses `WarningNotice` (`Components/WarningNotice.razor`): it takes the short text (`Message`, with its id in `MessageId`), the detail and the button's name, and puts the live role on the short text's own paragraph, with the (i) and the detail outside it. `AnnouncedElsewhere` aria-hides that paragraph when another region in the page announces the same text (the contributed variation's notice), so a screen reader reads the sentence once; set it only when nothing points `aria-describedby` at `MessageId`. In a notice that is an alert, `role="alert"` sits on the short text's `<p>` only. `AfterDetail` puts extra content inside the box under the detail, for a list the notice owns (the contributed variation's problems, `ContributedVariationPage.razor`).
 
 ## Files
 

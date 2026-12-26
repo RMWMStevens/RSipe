@@ -3,12 +3,14 @@
    appears; the (i) and the detail sit outside it, so a screen reader does not read the button's name with the
    message, nor the detail again when it opens. It does not use InfoText: the paragraph must stay in the page while
    the (i) appears and goes, which InfoText's all-or-nothing row cannot do. Alert chooses the role of the paragraph:
-   true reads the text as an alert, false as a status, null gives it no role. AfterDetail, when given, sits inside
-   the box under the detail (the problems list of the contributed variation). Docs: docs/features/info-button.md. *@
+   true reads the text as an alert, false as a status, null gives it no role. AnnouncedElsewhere aria-hides the
+   paragraph when another region in the page announces the same text, so a screen reader reads the sentence once
+   in browse mode; set it only when nothing points aria-describedby at MessageId. AfterDetail, when given, sits
+   inside the box under the detail (the problems list of the contributed variation). Docs: docs/features/info-button.md. *@
 
 <div class="@(Message.Length > 0 ? "notice notice-warning" : null)">
     <div class="info-row">
-        <p id="@MessageId" role="@Role">@Message</p>
+        <p id="@MessageId" role="@Role" aria-hidden="@(AnnouncedElsewhere ? "true" : null)">@Message</p>
         @if (More is not null && Message.Length > 0)
         {
             <InfoButton Open="_open" Controls="@InfoId" Label="@InfoLabel" OnClick="() => _open = !_open" />
@@ -45,6 +47,12 @@
     /// <summary>The role of the short text: true for an alert, false for a status, null for no role.</summary>
     [Parameter]
     public bool? Alert { get; set; }
+
+    /// <summary>True when another region in the page announces the same text (the contributed variation's status
+    /// paragraph): the visible paragraph gets aria-hidden, so a screen reader reads the sentence once. Only when
+    /// nothing points aria-describedby at MessageId, or the text would stay unread.</summary>
+    [Parameter]
+    public bool AnnouncedElsewhere { get; set; }
 
     /// <summary>Extra content inside the box, under the detail: a list the notice owns, such as the contributed
     /// variation's problems.</summary>
