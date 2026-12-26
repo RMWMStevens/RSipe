@@ -102,7 +102,9 @@ else
                     </fieldset>
                     <button type="submit" class="button button-primary button-wide" aria-disabled="@(_busy ? "true" : null)">@Text["SendInvite"]</button>
                 </form>
-                <p class="note">@Text["InviteHelp"]</p>
+                <InfoText Id="invite-help-info" InfoLabel="@Text["InviteHelpInfoLabel"]" More="@Text["InviteHelpMore"]">
+                    <p class="note">@Text["InviteHelp"]</p>
+                </InfoText>
                 <FieldError Id="invite-error" Message="@_error" Announce />
                 @* A member removed or an invite withdrawn: the lists only show it. *@
                 <span class="visually-hidden" role="status">@_said</span>
@@ -180,7 +182,6 @@ else
                             </li>
                         }
                     </ul>
-                    <p class="note">@Text["RemoveNote"]</p>
                 </section>
             }
         </div>

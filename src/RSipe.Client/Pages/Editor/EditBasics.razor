@@ -49,7 +49,11 @@ else
 {
     @if (Api.IsUnreachable)
     {
-        <p class="note" id="edit-offline">@Text["OfflineEditing"]</p>
+        <div class="notice">
+            <InfoText Id="edit-offline-info" InfoLabel="@Text["OfflineEditingInfoLabel"]" More="@Text["OfflineEditingMore"]">
+                <p id="edit-offline">@Text["OfflineEditing"]</p>
+            </InfoText>
+        </div>
     }
 
     <EditorNotices IsStale="IsStale" Message="@Message" OtherErrors="OtherErrors().ToList()" OnReload="LoadNewestAsync"

@@ -13,7 +13,9 @@
         @if (_unsupported)
         {
             <span class="set-title">@Text[TitleKey]</span>
-            <p class="note">@Text["InviteNoticeUnsupported"]</p>
+            <InfoText Id="@(Id + "-unsupported-info")" InfoLabel="@Text[JoinRequests ? "JoinNoticeUnsupportedInfoLabel" : "InviteNoticeUnsupportedInfoLabel"]" More="@Text["InviteNoticeUnsupportedMore"]">
+                <p class="note">@Text["InviteNoticeUnsupported"]</p>
+            </InfoText>
         }
         else
         {
@@ -28,7 +30,8 @@
         <p class="note" role="status">@_status</p>
         @if (_problem is not null)
         {
-            <p class="notice notice-warning" role="@(_pressed ? "alert" : null)">@_problem</p>
+            @* The denied notice holds an (i) with the way to allow the notices; the alert is the short text only. *@
+            <WarningNotice MessageId="@(Id + "-problem")" Message="@_problem" More="@_problemMore" InfoLabel="@Text[JoinRequests ? "JoinNoticeDeniedInfoLabel" : "InviteNoticeDeniedInfoLabel"]" Alert="@(_pressed ? true : null)" />
         }
     </div>
 }
@@ -40,6 +43,8 @@
     private bool _busy;
     private string? _status;
     private string? _problem;
+    // The detail behind the (i) when the problem is the denied permission; null for any other problem.
+    private string? _problemMore;
     // A problem that the page finds by itself is not read out: only one after a press.
     private bool _pressed;
 
@@ -84,6 +89,7 @@
             "failed" => Text["InviteNoticeFailed"].Value,
             _ => null,
         };
+        _problemMore = state == "denied" ? Words["ReminderDeniedMore"].Value : null;
     }
 
     // The switch shows the choice at once, and goes back when the choice does not work out.
@@ -95,6 +101,7 @@
         _pressed = true;
         _status = null;
         _problem = null;
+        _problemMore = null;
         string result;
         try
         {
@@ -125,6 +132,7 @@
             "failed" => Text[wanted ? "InviteNoticeFailed" : "InviteNoticeOffFailed"].Value,
             _ => null,
         };
+        _problemMore = result == "denied" ? Words["ReminderDeniedMore"].Value : null;
         _status = result switch
         {
             "on" => Text[JoinRequests ? "JoinNoticeIsOn" : "InviteNoticeIsOn"].Value,

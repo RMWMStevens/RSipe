@@ -21,23 +21,33 @@
 }
 else
 {
-    <ul class="delete-facts">
-        <li>@Text["DeleteFactName"]</li>
-        <li>@Text["DeleteFactRecipes"]</li>
-        <li>@Text["DeleteFactDrafts"]</li>
-        <li>@Text["DeleteFactHistory"]</li>
-        <li>@Text["DeleteFactFoodRules"]</li>
-        <li>@Text["DeleteFactPins"]</li>
-        <li>@Text["DeleteFactNotes"]</li>
-        <li>@Text["DeleteFactTranslations"]</li>
-        <li>@Text["DeleteFactGroups"]</li>
-        <li>@Text["DeleteFactWeek"]</li>
-        <li>@Text["DeleteFactAtHome"]</li>
-        <li>@Text["DeleteFactReminders"]</li>
-        <li>@Text["DeleteFactImports"]</li>
-        <li>@Text["DeleteFactSignOut"]</li>
+    @* Three lines stay in sight: what goes, what stays, and that there is no undo. The full list folds away under
+       "Everything that happens" (FoldRow), so the page asks its question without a wall of text. *@
+    <ul class="delete-summary">
+        <li>@Text["DeleteSumGoes"]</li>
+        <li>@Text["DeleteSumStays"]</li>
+        <li><strong>@Text["DeleteCantUndo"]</strong></li>
     </ul>
-    <p class="delete-warning">@Text["DeleteCantUndo"]</p>
+    <div class="field">
+        <FoldRow Id="delete-facts" Label="@Text["DeleteAllFacts"]" Open="_factsOpen" OpenChanged="open => _factsOpen = open">
+            <ul class="delete-facts">
+                <li>@Text["DeleteFactName"]</li>
+                <li>@Text["DeleteFactRecipes"]</li>
+                <li>@Text["DeleteFactDrafts"]</li>
+                <li>@Text["DeleteFactHistory"]</li>
+                <li>@Text["DeleteFactFoodRules"]</li>
+                <li>@Text["DeleteFactPins"]</li>
+                <li>@Text["DeleteFactNotes"]</li>
+                <li>@Text["DeleteFactTranslations"]</li>
+                <li>@Text["DeleteFactGroups"]</li>
+                <li>@Text["DeleteFactWeek"]</li>
+                <li>@Text["DeleteFactAtHome"]</li>
+                <li>@Text["DeleteFactReminders"]</li>
+                <li>@Text["DeleteFactImports"]</li>
+                <li>@Text["DeleteFactSignOut"]</li>
+            </ul>
+        </FoldRow>
+    </div>
 
     <div class="actions">
         <FieldError Id="delete-error" Message="@_error" Announce />
@@ -52,6 +62,7 @@ else
 
 @code {
     private bool _busy;
+    private bool _factsOpen;
     private string? _error;
 
     protected override void OnInitialized()

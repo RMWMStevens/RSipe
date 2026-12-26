@@ -67,7 +67,13 @@
     <value>Installeer RSipe om het als app te gebruiken, zonder de balken van de browser.</value>
   </data>
   <data name="InstallBannerMenu" xml:space="preserve">
-    <value>Gebruik RSipe als app, zonder de balken van de browser: open het browsermenu en tik op App installeren of App aan startscherm toevoegen.</value>
+    <value>Gebruik RSipe als app: browsermenu, dan App installeren.</value>
+  </data>
+  <data name="InstallBannerMenuMore" xml:space="preserve">
+    <value>Sommige browsers noemen het "App aan startscherm toevoegen". De app heeft geen balken van de browser.</value>
+  </data>
+  <data name="InstallBannerInfoLabel" xml:space="preserve">
+    <value>Over installeren</value>
   </data>
   <data name="InstallBannerInstall" xml:space="preserve">
     <value>Installeren</value>
@@ -199,7 +205,13 @@
     <value>Hiervoor is een verbinding nodig.</value>
   </data>
   <data name="OfflineWorks" xml:space="preserve">
-    <value>Je kunt de recepten lezen die op dit apparaat zijn bewaard, ze koken, de boodschappenlijst gebruiken, recepten maken (ook uit geplakte tekst) en ze wijzigen. Wat je opslaat wordt verstuurd zodra er verbinding is.</value>
+    <value>Je kunt gewoon verder. Wat je opslaat, wordt later verstuurd.</value>
+  </data>
+  <data name="OfflineWorksMore" xml:space="preserve">
+    <value>Zonder verbinding kun je de recepten lezen en koken die op dit apparaat staan, de boodschappenlijst gebruiken en recepten maken of wijzigen, ook uit geplakte tekst.</value>
+  </data>
+  <data name="OfflineWorksInfoLabel" xml:space="preserve">
+    <value>Over werken zonder verbinding</value>
   </data>
   <data name="OfflineWaitingNone" xml:space="preserve">
     <value>Er staan geen wijzigingen klaar om te versturen.</value>
@@ -211,7 +223,13 @@
     <value>Er staan {0} wijzigingen klaar om te versturen.</value>
   </data>
   <data name="OfflineEditing" xml:space="preserve">
-    <value>Je hebt geen verbinding. Voor de foto van de verpakking, een opgeslagen foto verwijderen, de scanner en publiceren is verbinding nodig. Wat je opslaat blijft op dit apparaat en wordt later verstuurd.</value>
+    <value>Geen verbinding. Wat je opslaat, wordt later verstuurd.</value>
+  </data>
+  <data name="OfflineEditingMore" xml:space="preserve">
+    <value>Voor de foto van de verpakking, een opgeslagen foto verwijderen, de scanner en publiceren is verbinding nodig.</value>
+  </data>
+  <data name="OfflineEditingInfoLabel" xml:space="preserve">
+    <value>Over wat verbinding nodig heeft</value>
   </data>
   <data name="SavedOnDevice" xml:space="preserve">
     <value>Op dit apparaat opgeslagen. Het wordt verstuurd zodra er verbinding is.</value>
@@ -223,7 +241,7 @@
     <value>De server nam deze wijziging niet aan. Los dit op en sla opnieuw op: {0}</value>
   </data>
   <data name="NotSentChanged" xml:space="preserve">
-    <value>Op een ander apparaat gewijzigd, dus jouw wijziging is niet verstuurd. Houd de jouwe, of gooi die weg en houd de andere.</value>
+    <value>Niet verstuurd: dit is ook op een ander apparaat gewijzigd. Welke blijft?</value>
   </data>
   <data name="PhotoNotSentYet" xml:space="preserve">
     <value>Foto nog niet verstuurd</value>
@@ -241,16 +259,16 @@
     <value>Je wijziging op dit apparaat gaat weg. Dit kun je niet ongedaan maken.</value>
   </data>
   <data name="NotSentGone" xml:space="preserve">
-    <value>Niet verstuurd: dit recept bestaat niet meer, of is niet van jou. Kopieer wat je nodig hebt.</value>
+    <value>Niet verstuurd: dit recept is weg of niet van jou. Kopieer wat je nodig hebt.</value>
   </data>
   <data name="NotKept" xml:space="preserve">
-    <value>Niet verstuurd, en deze browser heeft geen ruimte om het te bewaren. Houd de app open tot het verstuurd is.</value>
+    <value>Niet verstuurd, en geen ruimte om het te bewaren. Houd de app open.</value>
   </data>
   <data name="PhotoNeedsConnection" xml:space="preserve">
-    <value>Op dit apparaat opgeslagen, zonder de foto. Houd deze pagina open en sla opnieuw op zodra je verbinding hebt.</value>
+    <value>Hier opgeslagen zonder foto. Sla opnieuw op zodra je verbinding hebt.</value>
   </data>
   <data name="PublishNeedsConnection" xml:space="preserve">
-    <value>Op dit apparaat opgeslagen, niet gepubliceerd: voor publiceren is verbinding nodig.</value>
+    <value>Hier opgeslagen, niet gepubliceerd: daarvoor is verbinding nodig.</value>
   </data>
   <data name="SignOutUnsentOne" xml:space="preserve">
     <value>1 wijziging op dit apparaat is niet verstuurd. Uitloggen verwijdert die.</value>
@@ -307,7 +325,7 @@
     <value>Inloggen</value>
   </data>
   <data name="SignInIntro" xml:space="preserve">
-    <value>RSipe is voor uitgenodigde familie en vrienden. Vul het e-mailadres in waar je uitnodiging naartoe ging, dan mailt RSipe je een code van {0} cijfers. Een wachtwoord heb je niet nodig.</value>
+    <value>Vul het e-mailadres van je uitnodiging in. RSipe mailt je een code.</value>
   </data>
   <data name="EmailField" xml:space="preserve">
     <value>E-mailadres</value>
@@ -328,7 +346,7 @@
     <value>Kijk in je mail</value>
   </data>
   <data name="CodeSent" xml:space="preserve">
-    <value>RSipe heeft een code van {0} cijfers gestuurd naar {1}. De code werkt {2} minuten.</value>
+    <value>We hebben {0} cijfers gestuurd naar {1}. Ze werken {2} minuten.</value>
   </data>
   <data name="CodeField" xml:space="preserve">
     <value>Code</value>
@@ -358,13 +376,13 @@
     <value>Er is een nieuwe code onderweg.</value>
   </data>
   <data name="CodeMailFailed" xml:space="preserve">
-    <value>De mail met je code kon niet worden verstuurd. Kies "Nieuwe code sturen" om het opnieuw te proberen.</value>
+    <value>De mail kon niet worden verstuurd. Kies "Nieuwe code sturen".</value>
   </data>
   <data name="UseAnotherAddress" xml:space="preserve">
     <value>Ander e-mailadres gebruiken</value>
   </data>
   <data name="StaySignedIn" xml:space="preserve">
-    <value>RSipe houdt je tot een jaar ingelogd op dit apparaat, of tot je uitlogt.</value>
+    <value>Je blijft tot een jaar ingelogd op dit apparaat.</value>
   </data>
   <data name="TooManyTries" xml:space="preserve">
     <value>RSipe kan nu geen codes meer sturen of controleren.</value>
@@ -379,7 +397,7 @@
     <value>Probeer het over {0} uur opnieuw.</value>
   </data>
   <data name="TooManyRecipes" xml:space="preserve">
-    <value>Je hebt vandaag veel recepten toegevoegd. Dit recept blijft op dit apparaat en wordt later verstuurd.</value>
+    <value>Veel recepten vandaag: dit blijft hier en wordt later verstuurd.</value>
   </data>
   <data name="TooManyNoPhoto" xml:space="preserve">
     <value>De foto is nog niet verstuurd, houd deze pagina dus open.</value>
@@ -430,13 +448,28 @@
     <value>Uitloggen op alle apparaten</value>
   </data>
   <data name="SignOutEverywhereHelp" xml:space="preserve">
-    <value>Logt je ook uit op je andere telefoons, tablets en computers. Gebruik dit als je een apparaat kwijt bent. Een apparaat zonder verbinding houdt zijn kopieën van recepten tot het weer verbinding heeft.</value>
+    <value>Voor als je een apparaat kwijt bent.</value>
+  </data>
+  <data name="SignOutEverywhereHelpMore" xml:space="preserve">
+    <value>Logt je ook uit op je andere telefoons, tablets en computers. Een apparaat zonder verbinding houdt zijn kopieën van recepten tot het weer verbinding heeft.</value>
+  </data>
+  <data name="SignOutEverywhereInfoLabel" xml:space="preserve">
+    <value>Over overal uitloggen</value>
   </data>
   <data name="DeleteAccountTitle" xml:space="preserve">
     <value>Je account verwijderen</value>
   </data>
   <data name="DeleteAccountText" xml:space="preserve">
-    <value>Dit haalt je naam en e-mailadres uit RSipe en logt je overal uit. Je gepubliceerde recepten en de varianten die je toevoegde blijven, met "oud-lid" als maker. Je concepten, voedselregels, wat je vastmaakte, je notities, je weekplanning, de lijst van recepten die je opende, de oudere versies van je recepten en je groepslidmaatschappen worden verwijderd.</value>
+    <value>Je ziet eerst wat er verdwijnt en wat er blijft.</value>
+  </data>
+  <data name="DeleteSumGoes" xml:space="preserve">
+    <value>Je naam, e-mailadres, concepten, notities, regels en planning verdwijnen.</value>
+  </data>
+  <data name="DeleteSumStays" xml:space="preserve">
+    <value>Je gepubliceerde recepten blijven, van "oud-lid".</value>
+  </data>
+  <data name="DeleteAllFacts" xml:space="preserve">
+    <value>Alles wat er gebeurt</value>
   </data>
   <data name="DeleteAccountLink" xml:space="preserve">
     <value>Mijn account verwijderen</value>
@@ -448,7 +481,7 @@
     <value>Je naam en e-mailadres worden uit RSipe gehaald.</value>
   </data>
   <data name="DeleteFactRecipes" xml:space="preserve">
-    <value>Je gepubliceerde recepten en de varianten die je toevoegde blijven, met "oud-lid" als maker.</value>
+    <value>Je gepubliceerde recepten en toegevoegde varianten blijven, van "oud-lid".</value>
   </data>
   <data name="DeleteFactDrafts" xml:space="preserve">
     <value>Je concepten worden verwijderd.</value>
@@ -457,22 +490,22 @@
     <value>Je voedselregels en dieet worden verwijderd.</value>
   </data>
   <data name="DeleteFactPins" xml:space="preserve">
-    <value>Je vastgemaakte recepten, de recepten die je aan je eigen recepten toevoegde en de lijst van recepten die je opende, worden verwijderd. De recepten zelf blijven.</value>
+    <value>Je vastgemaakte, toegevoegde en geopende recepten worden vergeten.</value>
   </data>
   <data name="DeleteFactNotes" xml:space="preserve">
-    <value>Je notities bij recepten, je beoordelingen en wat over je eten is bewaard, worden verwijderd.</value>
+    <value>Je notities, je beoordelingen en wat je at, worden verwijderd.</value>
   </data>
   <data name="DeleteFactTranslations" xml:space="preserve">
     <value>Vertalingen die je verbeterde, blijven staan, zonder je naam.</value>
   </data>
   <data name="DeleteFactGroups" xml:space="preserve">
-    <value>Je verlaat al je groepen. Een groep waar niemand anders in zit, wordt verwijderd.</value>
+    <value>Je verlaat je groepen. Een groep zonder anderen wordt verwijderd.</value>
   </data>
   <data name="DeleteFactSignOut" xml:space="preserve">
     <value>Je wordt op al je apparaten uitgelogd.</value>
   </data>
   <data name="DeleteCantUndo" xml:space="preserve">
-    <value>Dit kun je niet ongedaan maken. Om terug te komen heb je een nieuwe uitnodiging nodig.</value>
+    <value>Je kunt dit niet ongedaan maken. Terugkomen kan met een nieuwe uitnodiging.</value>
   </data>
   <data name="DeleteMyAccount" xml:space="preserve">
     <value>Mijn account verwijderen</value>
@@ -499,7 +532,13 @@
     <value>Uitnodiging sturen</value>
   </data>
   <data name="InviteHelp" xml:space="preserve">
-    <value>Diegene krijgt een mail met een link naar RSipe, en logt in met dit adres. Codes, uitnodigingen en lijsten met aanvragen delen een grens van 10 mails per dag.</value>
+    <value>Diegene krijgt een mail en logt in met dit adres.</value>
+  </data>
+  <data name="InviteHelpMore" xml:space="preserve">
+    <value>Codes, uitnodigingen en lijsten met aanvragen delen een grens van 10 mails per dag.</value>
+  </data>
+  <data name="InviteHelpInfoLabel" xml:space="preserve">
+    <value>Over uitnodigingen</value>
   </data>
   <data name="InviteNameInvalid" xml:space="preserve">
     <value>Vul een naam in van 1 tot 80 tekens.</value>
@@ -511,10 +550,10 @@
     <value>Dit adres is al lid of heeft al een open uitnodiging.</value>
   </data>
   <data name="MailFailed" xml:space="preserve">
-    <value>De mail kon niet worden verstuurd. De uitnodiging staat in de lijst: stuur hem later opnieuw.</value>
+    <value>De mail is niet verstuurd. Stuur hem later opnieuw vanuit de lijst.</value>
   </data>
   <data name="MailLimit" xml:space="preserve">
-    <value>Codes, uitnodigingen en lijsten met aanvragen hebben de grens van 10 mails voor vandaag bereikt.</value>
+    <value>De grens van 10 mails voor vandaag is bereikt.</value>
   </data>
   <data name="OpenInvitesTitle" xml:space="preserve">
     <value>Uitgenodigd, nog niet ingelogd</value>
@@ -565,13 +604,10 @@
     <value>Verwijder {0}</value>
   </data>
   <data name="RemoveConfirm" xml:space="preserve">
-    <value>{0} verwijderen? De gepubliceerde recepten en de varianten die {0} toevoegde blijven, met "oud-lid" als maker.</value>
+    <value>{0} verwijderen? De gepubliceerde recepten blijven, van "oud-lid".</value>
   </data>
   <data name="Remove" xml:space="preserve">
     <value>Verwijderen</value>
-  </data>
-  <data name="RemoveNote" xml:space="preserve">
-    <value>Iemand verwijderen werkt zoals zelf je account verwijderen: de gepubliceerde recepten en de toegevoegde varianten blijven, met "oud-lid" als maker.</value>
   </data>
   <data name="AdminOnly" xml:space="preserve">
     <value>Alleen een beheerder ziet deze pagina.</value>
@@ -598,7 +634,7 @@
     <value>Zoeken</value>
   </data>
   <data name="FindNeedsConnection" xml:space="preserve">
-    <value>Recepten zoeken heeft een verbinding nodig. Het laadt vanzelf als je weer online bent.</value>
+    <value>Recepten zoeken heeft een verbinding nodig.</value>
   </data>
   <data name="NoOtherRecipes" xml:space="preserve">
     <value>Nog geen recepten van mensen buiten je groepen.</value>
@@ -751,7 +787,7 @@
     <value>Hoogstens {0} ingrediënten.</value>
   </data>
   <data name="FilterListsFailed" xml:space="preserve">
-    <value>Een deel van de filteropties kon nu niet worden geladen. Sluit Filters en open het opnieuw.</value>
+    <value>Niet alle filters zijn geladen. Sluit Filters en open het opnieuw.</value>
   </data>
   <data name="RemoveFilter" xml:space="preserve">
     <value>Filter verwijderen: {0}</value>
@@ -1105,7 +1141,7 @@
     <value>Een recept heeft hoogstens {0} stappen.</value>
   </data>
   <data name="RuleTooBig" xml:space="preserve">
-    <value>Dit recept is te lang om op te slaan. Maak een stap, de beschrijving of een variant korter, of haal er een weg.</value>
+    <value>Dit recept is te lang. Maak een tekst korter of haal een variant weg.</value>
   </data>
   <data name="RuleNeedsType" xml:space="preserve">
     <value>Kies minstens één soort om te publiceren.</value>
@@ -1264,10 +1300,10 @@
     <value>Pagina 3, stappen</value>
   </data>
   <data name="SaveFailed" xml:space="preserve">
-    <value>Opslaan lukte niet. Controleer de verbinding en probeer het opnieuw; wat je typte staat er nog.</value>
+    <value>Niet opgeslagen. Controleer de verbinding en probeer het opnieuw.</value>
   </data>
   <data name="StaleSave" xml:space="preserve">
-    <value>Dit recept is op een ander apparaat gewijzigd. Wat je typte staat er nog: kopieer wat je nodig hebt en laad dan de nieuwste versie.</value>
+    <value>Op een ander apparaat gewijzigd. Kopieer wat je typte en laad die versie.</value>
   </data>
   <data name="LoadNewest" xml:space="preserve">
     <value>Nieuwste versie laden</value>
@@ -1411,7 +1447,7 @@
     <value>Verwijderen</value>
   </data>
   <data name="CatalogueFailed" xml:space="preserve">
-    <value>De ingrediëntenlijst kon niet laden. Je kunt nog steeds een ingrediënt typen: het wordt als nieuw toegevoegd.</value>
+    <value>De ingrediëntenlijst is niet geladen. Wat je typt, wordt als nieuw toegevoegd.</value>
   </data>
   <data name="SectionTitle" xml:space="preserve">
     <value>Kopje</value>
@@ -1453,10 +1489,10 @@
     <value>Volgende: stappen</value>
   </data>
   <data name="IngredientsFor" xml:space="preserve">
-    <value>Voor {0}. Tik op een regel om hem te wijzigen, te verplaatsen of te verwijderen.</value>
+    <value>Voor {0}. Tik op een regel om hem te wijzigen.</value>
   </data>
   <data name="IngredientsHelp" xml:space="preserve">
-    <value>Tik op een regel om hem te wijzigen, te verplaatsen of te verwijderen.</value>
+    <value>Tik op een regel om hem te wijzigen.</value>
   </data>
   <data name="MoveStepUp" xml:space="preserve">
     <value>Stap {0} omhoog</value>
@@ -1504,7 +1540,7 @@
     <value>De stappen tellen op tot {0} minuten. Pas het aan als stappen tegelijk gaan.</value>
   </data>
   <data name="ReadyInHelp" xml:space="preserve">
-    <value>Hoe lang het recept in totaal duurt.</value>
+    <value>In totaal.</value>
   </data>
   <data name="Save" xml:space="preserve">
     <value>Opslaan</value>
@@ -1549,7 +1585,7 @@
     <value>Afdrukken</value>
   </data>
   <data name="PrintFailed" xml:space="preserve">
-    <value>Afdrukken werkt nog niet in de iPhone- en iPad-app. Open rsipe.com in Safari om dit recept af te drukken.</value>
+    <value>Afdrukken werkt niet in deze app. Open rsipe.com in Safari.</value>
   </data>
   <data name="PrintServes" xml:space="preserve">
     <value>Voor {0}</value>
@@ -1570,7 +1606,13 @@
     <value>Varianten</value>
   </data>
   <data name="VariationsHelp" xml:space="preserve">
-    <value>Een variant past een paar ingrediënten en stappen van het recept aan, zoals een vegan versie. De stappen van een variant staan op de volgende pagina.</value>
+    <value>Andere ingrediënten of stappen, zoals een vegan versie.</value>
+  </data>
+  <data name="VariationsHelpMore" xml:space="preserve">
+    <value>De stappen van een variant staan op de volgende pagina.</value>
+  </data>
+  <data name="VariationsHelpInfoLabel" xml:space="preserve">
+    <value>Over varianten</value>
   </data>
   <data name="VariationUnnamed" xml:space="preserve">
     <value>Variant zonder naam</value>
@@ -1654,7 +1696,7 @@
     <value>De variant {0} verwijderen, met de wijzigingen en stappen?</value>
   </data>
   <data name="RemoveLineChanges" xml:space="preserve">
-    <value>Dit ingrediënt wordt aangepast in: {0}. Als je het verwijdert, vervallen die wijzigingen ook.</value>
+    <value>Ook gewijzigd in: {0}. Die wijzigingen verdwijnen ook.</value>
   </data>
   <data name="RuleTooManyVariations" xml:space="preserve">
     <value>Een recept heeft hoogstens {0} varianten.</value>
@@ -1687,7 +1729,13 @@
     <value>Stappen van {0}</value>
   </data>
   <data name="VariationStepsHelp" xml:space="preserve">
-    <value>Hieronder staan de stappen van het recept. Vervang een stap, of voeg er een toe, voor {0}.</value>
+    <value>Vervang een stap van het recept, of voeg er een toe.</value>
+  </data>
+  <data name="VariationReplaceStepShort" xml:space="preserve">
+    <value>Vervang stap {0}</value>
+  </data>
+  <data name="VariationAddStepShort" xml:space="preserve">
+    <value>Stap</value>
   </data>
   <data name="VariationReplaceStep" xml:space="preserve">
     <value>Vervang stap {0} voor {1}</value>
@@ -1741,7 +1789,7 @@
     <value>Variant</value>
   </data>
   <data name="ContributedHelp" xml:space="preserve">
-    <value>Pas een paar ingrediënten van dit recept aan en voeg stappen toe of vervang ze. Iedereen die het recept opent, kan deze variant kiezen.</value>
+    <value>Iedereen die het recept opent, kan deze variant kiezen.</value>
   </data>
   <data name="ContributedAddTitle" xml:space="preserve">
     <value>Voeg een variant toe</value>
@@ -1753,13 +1801,19 @@
     <value>Voor het recept {0}.</value>
   </data>
   <data name="ContributedNeedsUpdate" xml:space="preserve">
-    <value>De maker heeft het recept gewijzigd. Anderen zien deze variant pas weer als hij is bijgewerkt. Controleer of de stappen nog elk ingrediënt noemen en of het recept met deze variant hoogstens {0} stappen heeft.</value>
+    <value>Verborgen voor anderen: het recept is gewijzigd. Werk deze variant bij.</value>
+  </data>
+  <data name="ContributedNeedsUpdateMore" xml:space="preserve">
+    <value>Controleer of de stappen nog elk ingrediënt noemen en of het recept met deze variant hoogstens {0} stappen heeft.</value>
+  </data>
+  <data name="ContributedNeedsUpdateInfoLabel" xml:space="preserve">
+    <value>Over een variant bijwerken</value>
   </data>
   <data name="ContributedProblemLine" xml:space="preserve">
     <value>De wijziging voor {0} past niet bij het recept en staat daarom niet hier.</value>
   </data>
   <data name="ContributedProblemReplace" xml:space="preserve">
-    <value>De wijziging voor {0} past niet bij het recept en staat daarom niet hier. Er kwam {1} voor in de plaats.</value>
+    <value>De wijziging van {0} in {1} past niet meer bij het recept.</value>
   </data>
   <data name="ContributedProblemStep" xml:space="preserve">
     <value>De stap "{0}" staat niet in het recept, dus de stap "{1}" zie je hier niet.</value>
@@ -1813,10 +1867,22 @@
     <value>Deel dit recept</value>
   </data>
   <data name="ShareIntroNew" xml:space="preserve">
-    <value>Iedereen met de link kan dit recept lezen, zonder account. Zoekmachines slaan het over. Je kunt altijd stoppen met delen.</value>
+    <value>Iedereen met de link kan dit recept lezen, zonder account.</value>
+  </data>
+  <data name="ShareIntroNewMore" xml:space="preserve">
+    <value>Zoekmachines slaan het over. Je kunt altijd stoppen met delen.</value>
+  </data>
+  <data name="ShareIntroNewInfoLabel" xml:space="preserve">
+    <value>Over het delen van dit recept</value>
   </data>
   <data name="ShareIntroLink" xml:space="preserve">
-    <value>Iedereen met deze link kan het recept lezen, zonder account. Zoekmachines slaan het over.</value>
+    <value>Iedereen met deze link kan het recept lezen, zonder account.</value>
+  </data>
+  <data name="ShareIntroLinkMore" xml:space="preserve">
+    <value>Zoekmachines slaan het over.</value>
+  </data>
+  <data name="ShareIntroLinkInfoLabel" xml:space="preserve">
+    <value>Over de link</value>
   </data>
   <data name="ShareMake" xml:space="preserve">
     <value>Link maken</value>
@@ -1897,16 +1963,16 @@
     <value>Foto's werken nu niet. Laad de pagina opnieuw.</value>
   </data>
   <data name="PhotoNotSent" xml:space="preserve">
-    <value>Het recept is opgeslagen, maar de wijziging van de foto is niet verstuurd. Sla opnieuw op om die te versturen.</value>
+    <value>Recept opgeslagen, maar de foto niet. Sla opnieuw op om die te versturen.</value>
   </data>
   <data name="ProductPhotoNotLoaded" xml:space="preserve">
-    <value>Het recept is opgeslagen, maar de foto van Open Food Facts kon niet worden geladen. Je kunt zelf een foto toevoegen.</value>
+    <value>Recept opgeslagen, zonder de foto van Open Food Facts.</value>
   </data>
   <data name="PhotoRefused" xml:space="preserve">
-    <value>Het recept is opgeslagen, maar de server heeft de foto geweigerd. Kies een andere foto en sla opnieuw op.</value>
+    <value>Recept opgeslagen, maar de foto niet. Kies een andere en sla opnieuw op.</value>
   </data>
   <data name="PhotoTooMany" xml:space="preserve">
-    <value>Het recept is opgeslagen. De server neemt nu geen foto's meer aan: probeer het later opnieuw.</value>
+    <value>Recept opgeslagen. Nu even geen foto's meer: probeer het later.</value>
   </data>
   <data name="PhotoPreparing" xml:space="preserve">
     <value>De foto wordt klaargemaakt…</value>
@@ -1942,7 +2008,7 @@
     <value>met vervangers</value>
   </data>
   <data name="ShoppingVariationGone" xml:space="preserve">
-    <value>De variant die je van {0} hebt toegevoegd bestaat niet meer, dus de lijst gebruikt het originele recept.</value>
+    <value>De variant van {0} is weg: de lijst gebruikt het origineel.</value>
   </data>
   <data name="ShoppingOpen" xml:space="preserve">
     <value>Lijst openen</value>
@@ -1960,7 +2026,7 @@
     <value>Kan je boodschappenlijst nu niet laden.</value>
   </data>
   <data name="ShoppingEmpty" xml:space="preserve">
-    <value>Je boodschappenlijst is leeg. Open een recept en kies "Zet op boodschappenlijst".</value>
+    <value>Nog niets. Open een recept en zet het op deze lijst.</value>
   </data>
   <data name="GoToRecipes" xml:space="preserve">
     <value>Naar de recepten</value>
@@ -1978,10 +2044,10 @@
     <value>Haal {0} van de lijst</value>
   </data>
   <data name="ShoppingGoneOne" xml:space="preserve">
-    <value>Een recept op je lijst is verwijderd of is weer een concept, dus het is van de lijst gehaald.</value>
+    <value>1 recept is verwijderd of weer een concept: van de lijst gehaald.</value>
   </data>
   <data name="ShoppingGoneMany" xml:space="preserve">
-    <value>{0} recepten op je lijst zijn verwijderd of zijn weer een concept, dus ze zijn van de lijst gehaald.</value>
+    <value>{0} recepten zijn verwijderd of weer een concept: van de lijst gehaald.</value>
   </data>
   <data name="ShoppingShare" xml:space="preserve">
     <value>Lijst delen</value>
@@ -2131,7 +2197,7 @@
     <value>Er is geen vertaling in deze taal.</value>
   </data>
   <data name="TranslationChanged" xml:space="preserve">
-    <value>De vertaling is veranderd sinds je deze pagina opende. Wat je typte voor een tekst die nog hetzelfde is, blijft staan.</value>
+    <value>De vertaling is net veranderd. Jouw tekst blijft staan waar die nog past.</value>
   </data>
   <data name="TranslationLoadFailed" xml:space="preserve">
     <value>De nieuwste versie laden lukte niet. Wat je typte staat er nog.</value>
@@ -2158,7 +2224,13 @@
     <value>Groepen</value>
   </data>
   <data name="GroupsIntro" xml:space="preserve">
-    <value>In een groep zitten mensen met wie je kookt. Hun recepten staan op je startscherm. De recepten van alle anderen vind je met "Recepten zoeken". Iemand die je toevoegt, doet mee zodra die de uitnodiging accepteert.</value>
+    <value>Mensen met wie je kookt. Hun recepten staan op je startscherm.</value>
+  </data>
+  <data name="GroupsIntroMore" xml:space="preserve">
+    <value>De recepten van alle anderen vind je met "Recepten zoeken". Iemand die je toevoegt, doet mee zodra die de uitnodiging accepteert.</value>
+  </data>
+  <data name="GroupsIntroInfoLabel" xml:space="preserve">
+    <value>Over groepen</value>
   </data>
   <data name="GroupsEmpty" xml:space="preserve">
     <value>Je zit nog in geen enkele groep.</value>
@@ -2221,19 +2293,25 @@
     <value>Groep verlaten</value>
   </data>
   <data name="LeaveGroupLast" xml:space="preserve">
-    <value>Je bent de laatste in deze groep. Als je weggaat, wordt de groep verwijderd, met de voedselregels en de weekplanning.</value>
+    <value>Je bent de laatste hier: weggaan verwijdert de groep.</value>
   </data>
   <data name="DeleteGroup" xml:space="preserve">
     <value>Groep verwijderen</value>
   </data>
   <data name="DeleteGroupConfirm" xml:space="preserve">
-    <value>De groep "{0}" voor iedereen verwijderen? De voedselregels en de weekplanning verdwijnen ook.</value>
+    <value>"{0}" voor iedereen verwijderen, met voedselregels en weekplanning?</value>
   </data>
   <data name="GroupFoodRulesTitle" xml:space="preserve">
     <value>Extra voedselregels</value>
   </data>
   <data name="GroupFoodRulesHelp" xml:space="preserve">
-    <value>Voor mensen waar deze groep voor kookt en die de app niet gebruiken. De regels van elk lid dat ze deelt tellen ook mee.</value>
+    <value>Voor mensen voor wie je kookt en die de app niet gebruiken.</value>
+  </data>
+  <data name="GroupFoodRulesHelpMore" xml:space="preserve">
+    <value>De regels van elk lid dat ze deelt, tellen ook mee.</value>
+  </data>
+  <data name="GroupFoodRulesInfoLabel" xml:space="preserve">
+    <value>Over extra voedselregels</value>
   </data>
   <data name="GroupFoodRulesSaved" xml:space="preserve">
     <value>Extra voedselregels opgeslagen.</value>
@@ -2241,8 +2319,11 @@
   <data name="GroupsDefaultTitle" xml:space="preserve">
     <value>Recepten controleren met</value>
   </data>
-  <data name="GroupsDefaultHelp" xml:space="preserve">
+  <data name="GroupsDefaultHelpMore" xml:space="preserve">
     <value>Waarschuwingen, markeringen en het filter "Past" gebruiken je eigen voedselregels, de extra regels van de groep en de regels van iedereen die bij de groep zit en ze deelt. Waarschuwingen noemen van wie een regel is.</value>
+  </data>
+  <data name="GroupsDefaultInfoLabel" xml:space="preserve">
+    <value>Over wiens regels meetellen</value>
   </data>
   <data name="GroupsDefaultOnlyMine" xml:space="preserve">
     <value>Alleen mijn regels</value>
@@ -2296,10 +2377,16 @@
     <value>Voedselregels van de anderen hier</value>
   </data>
   <data name="GroupPeopleRulesHelp" xml:space="preserve">
-    <value>Deze regels tellen mee in jouw controles. Ze zijn van mensen die bij deze groep zitten en hun voedselregels delen. Zij zien jouw regels op dezelfde manier zolang je ze deelt.</value>
+    <value>Deze tellen ook mee in jouw controles.</value>
+  </data>
+  <data name="GroupPeopleRulesHelpMore" xml:space="preserve">
+    <value>Ze zijn van mensen die bij deze groep zitten en hun voedselregels delen. Zij zien jouw regels op dezelfde manier zolang je ze deelt.</value>
+  </data>
+  <data name="GroupPeopleRulesInfoLabel" xml:space="preserve">
+    <value>Over deze regels</value>
   </data>
   <data name="DeleteFactWeek" xml:space="preserve">
-    <value>Je eigen weekplanning wordt verwijderd. Wat in de weekplanningen van je groepen staat, blijft.</value>
+    <value>Je eigen weekplanning wordt verwijderd. Die van je groepen blijven.</value>
   </data>
   <data name="DeleteFactAtHome" xml:space="preserve">
     <value>Je eigen lijst In huis wordt verwijderd. De lijsten van je groepen blijven.</value>
@@ -2332,7 +2419,7 @@
     <value>Groepsuitnodigingen</value>
   </data>
   <data name="InviteNoticeHelp" xml:space="preserve">
-    <value>Een melding op dit apparaat als iemand je voor een groep uitnodigt, met Accepteren en Weigeren.</value>
+    <value>Als iemand je voor een groep uitnodigt.</value>
   </data>
   <data name="InviteNoticeIsOn" xml:space="preserve">
     <value>Uitnodigingsmeldingen staan aan op dit apparaat.</value>
@@ -2341,7 +2428,22 @@
     <value>Uitnodigingsmeldingen staan uit op dit apparaat.</value>
   </data>
   <data name="InviteNoticeUnsupported" xml:space="preserve">
-    <value>Deze browser kan geen meldingen tonen. Zet RSipe op een telefoon eerst op het startscherm van die telefoon.</value>
+    <value>Kan niet in deze browser.</value>
+  </data>
+  <data name="InviteNoticeUnsupportedMore" xml:space="preserve">
+    <value>Zet RSipe op een telefoon eerst op het startscherm van die telefoon.</value>
+  </data>
+  <data name="InviteNoticeUnsupportedInfoLabel" xml:space="preserve">
+    <value>Over uitnodigingsmeldingen</value>
+  </data>
+  <data name="JoinNoticeUnsupportedInfoLabel" xml:space="preserve">
+    <value>Over meldingen voor aanvragen</value>
+  </data>
+  <data name="InviteNoticeDeniedInfoLabel" xml:space="preserve">
+    <value>Over geblokkeerde uitnodigingsmeldingen</value>
+  </data>
+  <data name="JoinNoticeDeniedInfoLabel" xml:space="preserve">
+    <value>Over geblokkeerde meldingen voor aanvragen</value>
   </data>
   <data name="InviteNoticeFailed" xml:space="preserve">
     <value>De instelling kon niet worden opgeslagen. Probeer het opnieuw.</value>
@@ -2362,13 +2464,25 @@
     <value>Deze versie wordt niet meer bewaard.</value>
   </data>
   <data name="HistorySettingHelp" xml:space="preserve">
-    <value>Bij je eigen recepten staat dan Geschiedenis in het menu Meer. De nieuwste 20 versies van een recept worden bewaard, ook als dit uit staat.</value>
+    <value>In het menu Meer van je eigen recepten.</value>
+  </data>
+  <data name="HistorySettingHelpMore" xml:space="preserve">
+    <value>De nieuwste 20 versies van een recept worden bewaard, ook als dit uit staat.</value>
+  </data>
+  <data name="HistorySettingInfoLabel" xml:space="preserve">
+    <value>Over receptgeschiedenis</value>
   </data>
   <data name="HistoryIntro" xml:space="preserve">
     <value>Elke rij is het recept zoals het was na een middag of avond bewerken.</value>
   </data>
   <data name="HistoryEmpty" xml:space="preserve">
-    <value>Nog geen oudere versies. Er komt er een bij als je het recept weer bewerkt, een paar uur na de vorige keer.</value>
+    <value>Nog geen oudere versies.</value>
+  </data>
+  <data name="HistoryEmptyMore" xml:space="preserve">
+    <value>Er komt er een bij als je het recept weer bewerkt, een paar uur na de vorige keer.</value>
+  </data>
+  <data name="HistoryEmptyInfoLabel" xml:space="preserve">
+    <value>Over oudere versies</value>
   </data>
   <data name="HistoryVersionOf" xml:space="preserve">
     <value>Versie van {0}</value>
@@ -2389,7 +2503,7 @@
     <value>De versie van {0} is teruggezet. De vorige staat in Geschiedenis.</value>
   </data>
   <data name="HistoryRestoreStale" xml:space="preserve">
-    <value>Het recept is intussen gewijzigd. Bekijk de versie en tik opnieuw op Terugzetten.</value>
+    <value>Het recept is net gewijzigd. Bekijk de versie en tik weer op Terugzetten.</value>
   </data>
   <data name="HistoryRestoreRefused" xml:space="preserve">
     <value>Deze versie kan niet worden teruggezet.</value>
@@ -2494,7 +2608,7 @@
     <value>Verwijderen: {0}</value>
   </data>
   <data name="RequestsHelp" xml:space="preserve">
-    <value>Goedkeuren stuurt de uitnodiging per mail. Afwijzen verwijdert de aanvraag, zonder mail.</value>
+    <value>Goedkeuren stuurt een uitnodiging. Afwijzen stuurt niets.</value>
   </data>
   <data name="RequestDeleted" xml:space="preserve">
     <value>Aanvraag verwijderd.</value>
@@ -2503,7 +2617,7 @@
     <value>Aanvragen</value>
   </data>
   <data name="JoinNoticeHelp" xml:space="preserve">
-    <value>Een melding op dit apparaat als iemand mee wil doen met RSipe.</value>
+    <value>Als iemand mee wil doen met RSipe.</value>
   </data>
   <data name="JoinNoticeIsOn" xml:space="preserve">
     <value>Meldingen over aanvragen staan aan op dit apparaat.</value>

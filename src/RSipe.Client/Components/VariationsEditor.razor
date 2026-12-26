@@ -8,7 +8,16 @@
 
 <section class="variations" aria-labelledby="variations-title">
     <h2 id="variations-title">@Text[Single ? "ContributedTitle" : "VariationsTitle"]</h2>
-    <p class="note">@Text[Single ? "ContributedHelp" : "VariationsHelp"]</p>
+    @if (Single)
+    {
+        <p class="note">@Text["ContributedHelp"]</p>
+    }
+    else
+    {
+        <InfoText Id="variations-help-info" InfoLabel="@Text["VariationsHelpInfoLabel"]" More="@Text["VariationsHelpMore"]">
+            <p class="note">@Text["VariationsHelp"]</p>
+        </InfoText>
+    }
     <FieldError Id="variations-error" Message="@Error("variations")" />
 
     @for (var position = 0; position < Draft.Variations.Count; position++)

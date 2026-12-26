@@ -46,18 +46,19 @@ else
 
     @if (_existing is { NeedsUpdate: true })
     {
-        <div class="notice notice-warning" role="status">
-            <p>@Text["ContributedNeedsUpdate", RecipeRules.StepsMax]</p>
-            @if (_existing.Problems.Count > 0)
-            {
-                <ul>
-                    @foreach (var problem in _existing.Problems)
-                    {
-                        <li>@ProblemText(problem)</li>
-                    }
-                </ul>
-            }
-        </div>
+        <WarningNotice MessageId="contributed-update" Message="@Text["ContributedNeedsUpdate"]" More="@Text["ContributedNeedsUpdateMore", RecipeRules.StepsMax]" InfoLabel="@Text["ContributedNeedsUpdateInfoLabel"]" Alert="false">
+            <AfterDetail>
+                @if (_existing.Problems.Count > 0)
+                {
+                    <ul>
+                        @foreach (var problem in _existing.Problems)
+                        {
+                            <li>@ProblemText(problem)</li>
+                        }
+                    </ul>
+                }
+            </AfterDetail>
+        </WarningNotice>
     }
 
     @* Always in the page, so a screen reader announces the text when it appears. *@

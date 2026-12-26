@@ -13,7 +13,9 @@
         @if (_unsupported)
         {
             <span class="set-title">@Words["ReminderTitle"]</span>
-            <p class="note">@Words["ReminderUnsupported"]</p>
+            <InfoText Id="reminder-unsupported-info" InfoLabel="@Words["ReminderUnsupportedInfoLabel"]" More="@Words["ReminderUnsupportedMore"]">
+                <p class="note">@Words["ReminderUnsupported"]</p>
+            </InfoText>
         }
         else
         {
@@ -40,7 +42,9 @@
         <p class="note" role="status">@_status</p>
         @if (_problem is not null)
         {
-            <p class="notice notice-warning" role="@(_pressed ? "alert" : null)">@_problem</p>
+            @* The denied notice holds an (i) with the way to allow the notices; the alert is the short text only, so
+               opening the detail is not read out as an alert (docs/features/info-button.md). *@
+            <WarningNotice MessageId="reminder-problem" Message="@_problem" More="@_problemMore" InfoLabel="@Words["ReminderDeniedInfoLabel"]" Alert="@(_pressed ? true : null)" />
         }
     </div>
 }
@@ -53,6 +57,8 @@
     private int _minutes = PushRules.DefaultMinutes;
     private string? _status;
     private string? _problem;
+    // The detail behind the (i) when the problem is the denied permission; null for any other problem.
+    private string? _problemMore;
     // A problem that the page finds by itself is not read out: only one after a press.
     private bool _pressed;
 
@@ -95,6 +101,7 @@
             "failed" => Words["ReminderFailed"].Value,
             _ => null,
         };
+        _problemMore = parts[0] == "denied" ? Words["ReminderDeniedMore"].Value : null;
     }
 
     // The switch shows the choice at once, and goes back when the choice does not work out.
@@ -112,6 +119,7 @@
             "failed" => Words[wanted ? "ReminderFailed" : "ReminderOffFailed"].Value,
             _ => null,
         };
+        _problemMore = result == "denied" ? Words["ReminderDeniedMore"].Value : null;
         _status = result switch
         {
             "on" => Words["ReminderIsOn"].Value,
@@ -132,6 +140,7 @@
 
         _pressed = true;
         _problem = saved ? null : Words["ReminderFailed"].Value;
+        _problemMore = null;
         _status = saved ? Words["ReminderIsOn"].Value : null;
     }
 
@@ -140,6 +149,7 @@
         _busy = true;
         _status = null;
         _problem = null;
+        _problemMore = null;
         try
         {
             return await call();

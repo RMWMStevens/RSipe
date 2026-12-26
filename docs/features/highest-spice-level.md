@@ -6,7 +6,7 @@ A member says how spicy their food may be at most, and RSipe warns on a recipe t
 
 - **The field** "Spice, at most" ("Pittig, hoogstens") stands under Diet on the [food rules page](food-rules.md) and in a group's [extra food rules](group-food-rules.md): No limit (the default), Not spicy, Mild or Medium. There is no "Hot": that is the same as no limit.
 - **The recipe page and cooking mode:** the food rules block starts open and says "Too spicy (Hot): for you (at most Mild), Anna (at most Not spicy)". It names everyone whose limit is passed, and the group for its extra rule ("rule of group {name}"). With hot ingredients in the lines shown, a second line says "Hot ingredients: red chilli, sambal oelek. Use less, or leave them out." The ingredient lines and steps get no mark.
-- **Variations and swaps:** the recipe's level counts for every variation. Within the limit, a variation with the code Spicy gets the line "Check how spicy this is: the level is that of the original recipe, and this variation is marked Spicy." The limit never opens a variation.
+- **Variations and swaps:** the recipe's level counts for every variation. Within the limit, a variation with the code Spicy gets the line "Check how spicy this is: the variation is marked Spicy." The limit never opens a variation.
 - **The cards** (the start screen, Find and [At home](at-home.md)):
 
 | Avoided lines left, after the variation and swaps | Above the limit | Card |

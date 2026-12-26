@@ -1,0 +1,59 @@
+@* A warning notice: a short text, and when More is given an (i) beside it that opens the detail under the text.
+   The live region is the short text's own paragraph and is always in the page, so the text is announced when it
+   appears; the (i) and the detail sit outside it, so a screen reader does not read the button's name with the
+   message, nor the detail again when it opens. It does not use InfoText: the paragraph must stay in the page while
+   the (i) appears and goes, which InfoText's all-or-nothing row cannot do. Alert chooses the role of the paragraph:
+   true reads the text as an alert, false as a status, null gives it no role. AfterDetail, when given, sits inside
+   the box under the detail (the problems list of the contributed variation). Docs: docs/features/info-button.md. *@
+
+<div class="@(Message.Length > 0 ? "notice notice-warning" : null)">
+    <div class="info-row">
+        <p id="@MessageId" role="@Role">@Message</p>
+        @if (More is not null && Message.Length > 0)
+        {
+            <InfoButton Open="_open" Controls="@InfoId" Label="@InfoLabel" OnClick="() => _open = !_open" />
+        }
+    </div>
+    @if (More is not null && Message.Length > 0)
+    {
+        <div id="@InfoId" class="info-panel" hidden="@(!_open)">
+            <p>@More</p>
+        </div>
+    }
+    @AfterDetail
+</div>
+
+@code {
+    /// <summary>The id of the short text, which the fields point to with aria-describedby. Not named Id: InfoText's
+    /// Id is the detail panel's id, and a caller copying a usage from one component to the other would pass the
+    /// wrong kind of id.</summary>
+    [Parameter, EditorRequired]
+    public string MessageId { get; set; } = "";
+
+    /// <summary>The short text; empty when there is no message, so the live region stays in the page.</summary>
+    [Parameter, EditorRequired]
+    public string Message { get; set; } = "";
+
+    /// <summary>The detail behind the (i); null for a notice without one. No (i) shows while the message is empty.</summary>
+    [Parameter]
+    public string? More { get; set; }
+
+    /// <summary>The accessible name of the (i), which says what the detail is about.</summary>
+    [Parameter]
+    public string InfoLabel { get; set; } = "";
+
+    /// <summary>The role of the short text: true for an alert, false for a status, null for no role.</summary>
+    [Parameter]
+    public bool? Alert { get; set; }
+
+    /// <summary>Extra content inside the box, under the detail: a list the notice owns, such as the contributed
+    /// variation's problems.</summary>
+    [Parameter]
+    public RenderFragment? AfterDetail { get; set; }
+
+    private bool _open;
+
+    private string? Role => Alert is null ? null : Alert.Value ? "alert" : "status";
+
+    private string InfoId => MessageId + "-info";
+}

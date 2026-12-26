@@ -82,10 +82,10 @@
     <value>Automatisch vertaald</value>
   </data>
   <data name="SpellingHintOne" xml:space="preserve">
-    <value>Een andere spelling verandert ook het woord in de stappen van het recept dat het gebruikt.</value>
+    <value>Dit wijzigt ook de stappen van het recept dat het gebruikt.</value>
   </data>
   <data name="SpellingHintMany" xml:space="preserve">
-    <value>Een andere spelling verandert ook het woord in de stappen van de {0} recepten die het gebruiken.</value>
+    <value>Dit wijzigt ook de stappen van de {0} recepten die het gebruiken.</value>
   </data>
   <data name="DietField" xml:space="preserve">
     <value>Dieet</value>
@@ -115,7 +115,7 @@
     <value>Het wordt gebruikt in:</value>
   </data>
   <data name="RemoveNeedsReplacement" xml:space="preserve">
-    <value>Geen recept gebruikt het, maar een weekplanning, een In huis-lijst of een eerdere verwijdering wijst er nog naar. Kies een vervanger.</value>
+    <value>Een weekplanning of In huis-lijst heeft het nog. Kies een vervanger.</value>
   </data>
   <data name="RemoveUnused" xml:space="preserve">
     <value>Niets gebruikt het.</value>
@@ -145,7 +145,7 @@
     <value>Vervangen door</value>
   </data>
   <data name="ReplaceNote" xml:space="preserve">
-    <value>Elke regel gaat naar het ingrediënt dat je kiest, en het woord in de stappen verandert mee. Elke maker ziet één keer een bericht.</value>
+    <value>Wijzigt elke receptregel en stap. Elke maker ziet één keer een bericht.</value>
   </data>
   <data name="ReplaceAndRemove" xml:space="preserve">
     <value>Vervangen en verwijderen</value>
@@ -208,7 +208,7 @@
     <value>Geen voedingsmiddel gekoppeld: recepten tonen dit ingrediënt als niet meegeteld.</value>
   </data>
   <data name="NevoSearch" xml:space="preserve">
-    <value>Zoek een voedingsmiddel in de NEVO-tabel (Nederlandse of Engelse naam, minstens {0} tekens)</value>
+    <value>Zoek in de NEVO-tabel (minstens {0} tekens)</value>
   </data>
   <data name="NevoSearchButton" xml:space="preserve">
     <value>Zoeken</value>

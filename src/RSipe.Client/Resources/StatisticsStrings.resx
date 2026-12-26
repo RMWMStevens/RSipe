@@ -43,7 +43,13 @@
     <value>Less than {0}</value>
   </data>
   <data name="Estimate" xml:space="preserve">
-    <value>An estimate: RSipe does not know what you bought. It counts the offers in your supermarkets for each recipe marked as cooked.</value>
+    <value>An estimate.</value>
+  </data>
+  <data name="EstimateMore" xml:space="preserve">
+    <value>RSipe does not know what you bought. It counts the offers in your supermarkets for each recipe marked as cooked.</value>
+  </data>
+  <data name="EstimateInfoLabel" xml:space="preserve">
+    <value>About this estimate</value>
   </data>
   <data name="PickFirst" xml:space="preserve">
     <value>Pick your supermarkets first. From then on, the recipes you cook count here.</value>
@@ -79,10 +85,10 @@
     <value>your stars: {0}</value>
   </data>
   <data name="NoMeals" xml:space="preserve">
-    <value>No meals yet. Tap "Cooked" on a recipe after you made it, and it counts here.</value>
+    <value>No meals yet. Tap "Cooked" on a recipe after you made it.</value>
   </data>
   <data name="RememberOff" xml:space="preserve">
-    <value>"Remember what I ate" is off, so RSipe keeps no meals of you.</value>
+    <value>Nothing kept: "Remember what I ate" is off.</value>
   </data>
   <data name="FoodRules" xml:space="preserve">
     <value>Food rules</value>

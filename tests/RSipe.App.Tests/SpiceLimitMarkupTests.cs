@@ -19,10 +19,10 @@ public sealed class SpiceLimitMarkupTests
     [InlineData("FoodStrings.resx", "BlockSpicePerson", "{0} (at most {1})")]
     [InlineData("FoodStrings.resx", "BlockSpiceGroup", "rule of group {0} (at most {1})")]
     [InlineData("FoodStrings.resx", "BlockHot", "Hot ingredients: {0}. Use less, or leave them out.")]
-    [InlineData("FoodStrings.resx", "BlockSpicyVariation", "Check how spicy this is: the level is that of the original recipe, and this variation is marked Spicy.")]
+    [InlineData("FoodStrings.resx", "BlockSpicyVariation", "Check how spicy this is: the variation is marked Spicy.")]
     [InlineData("FoodStrings.resx", "TooSpicy", "Too spicy")]
     [InlineData("FoodStrings.resx", "SpiceMaxNone", "No limit")]
-    [InlineData("FoodStrings.resx", "SpiceMaxHelp", "Warns about a recipe that its author marked spicier than this. A recipe without a spice level gives no warning.")]
+    [InlineData("FoodStrings.resx", "SpiceMaxHelpMore", "Warns about a recipe that its author marked spicier than this. A recipe without a spice level gives no warning.")]
     [InlineData("FoodStrings.resx", "PersonRulesSpice", "at most {0}")]
     [InlineData("Strings.resx", "SpiceMaxField", "Spice, at most")]
     [InlineData("FoodStrings.nl.resx", "BlockTooSpicy", "Te pittig ({0}): {1}")]
@@ -30,10 +30,10 @@ public sealed class SpiceLimitMarkupTests
     [InlineData("FoodStrings.nl.resx", "BlockSpicePerson", "{0} (hoogstens {1})")]
     [InlineData("FoodStrings.nl.resx", "BlockSpiceGroup", "regel van groep {0} (hoogstens {1})")]
     [InlineData("FoodStrings.nl.resx", "BlockHot", "Hete ingrediënten: {0}. Gebruik er minder van, of laat ze weg.")]
-    [InlineData("FoodStrings.nl.resx", "BlockSpicyVariation", "Controleer hoe pittig dit is: het niveau is dat van het originele recept, en deze variant heet Pittig.")]
+    [InlineData("FoodStrings.nl.resx", "BlockSpicyVariation", "Controleer hoe pittig dit is: de variant heet Pittig.")]
     [InlineData("FoodStrings.nl.resx", "TooSpicy", "Te pittig")]
     [InlineData("FoodStrings.nl.resx", "SpiceMaxNone", "Geen grens")]
-    [InlineData("FoodStrings.nl.resx", "SpiceMaxHelp", "Waarschuwt bij een recept dat volgens de maker pittiger is dan dit. Een recept zonder pittigheid geeft geen waarschuwing.")]
+    [InlineData("FoodStrings.nl.resx", "SpiceMaxHelpMore", "Waarschuwt bij een recept dat volgens de maker pittiger is dan dit. Een recept zonder pittigheid geeft geen waarschuwing.")]
     [InlineData("FoodStrings.nl.resx", "PersonRulesSpice", "hoogstens {0}")]
     [InlineData("Strings.nl.resx", "SpiceMaxField", "Pittig, hoogstens")]
     public void TheTexts_ReadInBothLanguages(string file, string key, string text) =>
@@ -46,7 +46,7 @@ public sealed class SpiceLimitMarkupTests
     {
         var texts = ResourceTexts.Read(file);
 
-        foreach (var key in new[] { "FitsHelp", "FitsHelpGroup", "FitsHelpPeople" })
+        foreach (var key in new[] { "FitsHelpMore", "FitsHelpGroupMore", "FitsHelpPeopleMore" })
         {
             Assert.Contains(words, texts[key], StringComparison.Ordinal);
         }
@@ -57,7 +57,7 @@ public sealed class SpiceLimitMarkupTests
     {
         var fields = Markup("Components", "FoodRuleFields.razor");
 
-        var diet = fields.IndexOf("Food[\"DietHelp\"]", StringComparison.Ordinal);
+        var diet = fields.IndexOf("Food[\"DietHelpMore\"]", StringComparison.Ordinal);
         var spice = fields.IndexOf("Text[\"SpiceMaxField\"]", StringComparison.Ordinal);
         Assert.InRange(diet, 0, spice);
         var allergens = fields.IndexOf("Food[\"AvoidAllergens\"]", StringComparison.Ordinal);
@@ -65,7 +65,7 @@ public sealed class SpiceLimitMarkupTests
         Assert.InRange(spice, 0, allergens);
         Assert.Contains("@SpiceChoice(RecipeSpice.None, Food[\"SpiceMaxNone\"])", fields, StringComparison.Ordinal);
         Assert.Contains("RecipeText.SpiceMaxOptions(Text)", fields, StringComparison.Ordinal);
-        Assert.Contains("Food[\"SpiceMaxHelp\"]", fields, StringComparison.Ordinal);
+        Assert.Contains("Food[\"SpiceMaxHelpMore\"]", fields, StringComparison.Ordinal);
     }
 
     [Theory]

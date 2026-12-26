@@ -102,7 +102,8 @@
     min-height: 44px;
 }
 
-/* The credit Open Food Facts asks for: a line of small text, with a link that is 44 px high. */
+/* The credit Open Food Facts asks for: a line of small text. The product credit is a button that keeps its words;
+   the photo credit keeps plain links, 44 px high to tap. */
 .photo-credit {
     margin: 0;
     font-size: var(--text-s);

@@ -22,7 +22,13 @@
     <value>List of {0}</value>
   </data>
   <data name="Empty" xml:space="preserve">
-    <value>Nothing yet. Add what you have at home and want to use soon; the shopping list counts on it.</value>
+    <value>Nothing yet. Add what you want to use soon.</value>
+  </data>
+  <data name="EmptyMore" xml:space="preserve">
+    <value>The shopping list leaves out what you have at home, and you see which recipes use it.</value>
+  </data>
+  <data name="EmptyInfoLabel" xml:space="preserve">
+    <value>About this list</value>
   </data>
   <data name="CardEmpty" xml:space="preserve">
     <value>What you have at home and want to use soon.</value>
@@ -139,10 +145,10 @@
     <value>It is gone: {0}</value>
   </data>
   <data name="UsedChanged" xml:space="preserve">
-    <value>At home changed, so nothing was saved. Check the amounts and save again.</value>
+    <value>Not saved: At home changed. Check the amounts and save again.</value>
   </data>
   <data name="UsedNotBack" xml:space="preserve">
-    <value>The mark is undone, but not all of At home was put back. Check it there.</value>
+    <value>Mark undone, but not all of At home is back. Check it there.</value>
   </data>
   <data name="UsedLoadFailed" xml:space="preserve">
     <value>What you have at home could not be loaded, so Save takes nothing off.</value>

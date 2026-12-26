@@ -10,7 +10,18 @@
     @if (_offer != "")
     {
         <div class="banner banner-install">
-            <p>@Text[_offer == "prompt" ? "InstallBannerPrompt" : "InstallBannerMenu"]</p>
+            @if (_offer == "prompt")
+            {
+                <p>@Text["InstallBannerPrompt"]</p>
+            }
+            else
+            {
+                <div class="banner-install-text">
+                    <InfoText Id="install-menu-info" InfoLabel="@Text["InstallBannerInfoLabel"]" More="@Text["InstallBannerMenuMore"]">
+                        <p>@Text["InstallBannerMenu"]</p>
+                    </InfoText>
+                </div>
+            }
             @if (_offer == "prompt")
             {
                 <button type="button" class="banner-install-action" @onclick="PromptAsync">@Text["InstallBannerInstall"]</button>

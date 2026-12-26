@@ -1,0 +1,44 @@
+@* A short text with an (i) that opens its detail under it. The component keeps its own open state and starts closed.
+   ChildContent is the short text (a line, a label, a heading or a switch row) and sits left of the (i); AfterButton,
+   when given, sits inside the row right of the (i) (the switch of a settings row); AfterRow, when given, sits between
+   the row and the detail. The (i) is never inside a label. Docs: docs/features/info-button.md. *@
+
+<div class="info-row@(Class is null ? "" : " " + Class)">
+    @ChildContent
+    <InfoButton Open="_open" Controls="@Id" Label="@InfoLabel" OnClick="() => _open = !_open" />
+    @AfterButton
+</div>
+@AfterRow
+<div id="@Id" class="info-panel" hidden="@(!_open)">
+    <p>@More</p>
+</div>
+
+@code {
+    /// <summary>The id of the detail, which the (i) points to with aria-controls.</summary>
+    [Parameter, EditorRequired]
+    public string Id { get; set; } = "";
+
+    /// <summary>The accessible name of the (i): it says what the detail is about, and no two on a page share it.
+    /// Not named Label: a <label> child would bind to it (child elements match parameter names).</summary>
+    [Parameter, EditorRequired]
+    public string InfoLabel { get; set; } = "";
+
+    /// <summary>The detail text behind the (i).</summary>
+    [Parameter, EditorRequired]
+    public string More { get; set; } = "";
+
+    /// <summary>An extra class on the row, for a row with its own look (the settings switch).</summary>
+    [Parameter]
+    public string? Class { get; set; }
+
+    [Parameter]
+    public RenderFragment? ChildContent { get; set; }
+
+    [Parameter]
+    public RenderFragment? AfterButton { get; set; }
+
+    [Parameter]
+    public RenderFragment? AfterRow { get; set; }
+
+    private bool _open;
+}

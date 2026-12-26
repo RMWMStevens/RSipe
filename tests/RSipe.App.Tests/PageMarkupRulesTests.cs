@@ -77,6 +77,19 @@ public sealed partial class PageMarkupRulesTests
             File.ReadAllText(Path.Combine(Client, "Components", "CookingStepBody.razor")),
             StringComparison.Ordinal);
 
+    // The Open Food Facts terms ask for the credit on every page that shows the data, on paper too. The product
+    // credit is a button on screen, and print.css hides .button, so it shows the credit again as the plain link
+    // it was (docs/features/printing.md).
+    [Fact]
+    public void ProductCredit_PrintsAsThePlainLinkItWas()
+    {
+        var credit = File.ReadAllText(Path.Combine(Client, "Scanning", "OpenFoodFactsCredit.razor"));
+        var print = File.ReadAllText(Path.Combine(Client, "wwwroot", "css", "print.css"));
+
+        Assert.Contains("class=\"@(Photo ? null : \"button button-outline\")\"", credit, StringComparison.Ordinal);
+        Assert.Matches(@"\.photo-credit a\.button \{[^}]*display: inline-flex !important;", print);
+    }
+
     // The session ends before the page leaves, so Home shows the sign-in form and not the member's data.
     [Fact]
     public void ImportJobPage_OnSignedOut_EndsTheSessionBeforeItLeaves()

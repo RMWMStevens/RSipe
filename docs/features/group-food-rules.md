@@ -31,7 +31,7 @@ flowchart LR
 
 ## On the device
 
-`FoodRulesStore` holds both parts in memory only and forgets them at sign-out, like the member's own rules. They are read at the first page that needs them. A change on a group page marks them old (`Invalidate`), so the next page reads them again. A new pick, or a default group the member saves, forgets them. A groupmate's change to their own rules shows at the member's next start. The privacy line on the food rules page says who sees the rules: nobody before the member accepts a group, and in a group they accepted the others, with the member's name, while the switch is on.
+`FoodRulesStore` holds both parts in memory only and forgets them at sign-out, like the member's own rules. They are read at the first page that needs them. A change on a group page marks them old (`Invalidate`), so the next page reads them again. A new pick, or a default group the member saves, forgets them. A groupmate's change to their own rules shows at the member's next start. The note under the sharing switch on the food rules page stays in sight ("Your groups then see your rules, with your name."); an (i) beside it opens who sees the rules: nobody before the member accepts a group, and in a group they accepted the others, with the member's name, while the switch is on, and what Off does.
 
 **Never logged:** a rule, an allergen, a diet, a pick or a group name is in no log, span or metric. A refused group call logs the group id and the name of the broken rule.
 

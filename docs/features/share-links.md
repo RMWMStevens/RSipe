@@ -12,7 +12,7 @@ Every member sees a Share row, the first row of the [More menu](recipe-page.md#t
 block-beta
     columns 2
     title["Share this recipe"] close["✕"]
-    intro["Anyone with this link can read the recipe, without an account. Search engines skip it."]:2
+    intro["Anyone with this link can read the recipe, without an account.   (i)"]:2
     link["https://rsipe.com/r/…"]:2
     send["Share"] copy["Copy"]
     author["Show the author's name (switch)"]:2
@@ -22,7 +22,7 @@ block-beta
 
 - **Loading:** three grey lines ([Loading](loading.md)), with a status text for a screen reader.
 - **Load failed:** a warning, announced as an alert, and "Try again". After the retry the focus goes to the link, to "Make a link", or back to "Try again" when the load fails again.
-- **No link yet:** the intro, the author switch (on) and "Make a link".
+- **No link yet:** the intro, the author switch (on) and "Make a link". The intro is short; an (i) beside it adds that search engines skip the page and that sharing can be stopped at any time ([Short texts and the info button](info-button.md)).
 - **A link:** the link in a read-only field, "Share" and "Copy", the switch, "New link" and "Stop sharing".
 - **Share** shows only where the browser has the Web Share API (`navigator.share`). It opens the system share sheet. Cancelling the sheet is not an error. The [shopping list](shopping-list.md) opens the same sheet with text instead of a link (`BrowserShare.SendTextAsync`, `rsipe.share.sendText`). **Copy** uses the clipboard; where the browser refuses, the panel selects the link so the user can copy it, and says it couldn't copy.
 - **The switch** names the recipe's author on the shared page. It is on for a new link and saved at once on a link that exists; a failed save puts it back. It is hidden when the author has left, because the page then names nobody.

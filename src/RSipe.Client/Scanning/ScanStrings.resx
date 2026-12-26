@@ -34,7 +34,13 @@
     <value>Scanning needs an internet connection.</value>
   </data>
   <data name="ScanDenied" xml:space="preserve">
-    <value>The camera is blocked. Allow it in the browser settings, or type the number below.</value>
+    <value>The camera is blocked. Type the number below.</value>
+  </data>
+  <data name="ScanDeniedMore" xml:space="preserve">
+    <value>To use the camera, allow it for this site in the browser settings.</value>
+  </data>
+  <data name="ScanDeniedInfoLabel" xml:space="preserve">
+    <value>About the camera</value>
   </data>
   <data name="ScanNone" xml:space="preserve">
     <value>No camera found. Type the number below.</value>
@@ -52,7 +58,7 @@
     <value>Look up</value>
   </data>
   <data name="ScanInvalid" xml:space="preserve">
-    <value>That is not a barcode number. It has 8, 12 or 13 digits, and the last digit must be right.</value>
+    <value>Not a barcode number. Check the 8, 12 or 13 digits.</value>
   </data>
   <data name="ProductTitle" xml:space="preserve">
     <value>Product {0}</value>
@@ -70,7 +76,7 @@
     <value>Open Food Facts does not know this product. You can still set its cooking time.</value>
   </data>
   <data name="ProductUnavailable" xml:space="preserve">
-    <value>The details of this product are not available right now. You can still use its cooking time.</value>
+    <value>No details right now. You can still use the cooking time.</value>
   </data>
   <data name="ProductLoadFailed" xml:space="preserve">
     <value>Can't load this product now. Try again later.</value>
@@ -97,10 +103,7 @@
     <value>Cooking time</value>
   </data>
   <data name="TimeShared" xml:space="preserve">
-    <value>Every member sees this time, and anyone can change it.</value>
-  </data>
-  <data name="TimeNone" xml:space="preserve">
-    <value>Nobody has set a cooking time for this product yet.</value>
+    <value>Everyone sees this time and can change it.</value>
   </data>
   <data name="TimeMinutes" xml:space="preserve">
     <value>Minutes (1 to 600)</value>
@@ -160,7 +163,7 @@
     <value>Open Food Facts does not know this product. Type the brand and name yourself.</value>
   </data>
   <data name="ScanBoxUnavailable" xml:space="preserve">
-    <value>The details of this product are not available right now. Type the brand and name yourself.</value>
+    <value>No details right now. Type the brand and name yourself.</value>
   </data>
   <data name="ScanBoxBarcode" xml:space="preserve">
     <value>Barcode {0}</value>
@@ -169,6 +172,6 @@
     <value>Remove the barcode</value>
   </data>
   <data name="ScanBoxPhotoNote" xml:space="preserve">
-    <value>When the recipe is saved, the package photo comes from Open Food Facts, if you add none.</value>
+    <value>Without your own photo, the one from Open Food Facts is used.</value>
   </data>
 </root>

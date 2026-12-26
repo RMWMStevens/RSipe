@@ -558,6 +558,16 @@ button,
     line-height: 1.4;
 }
 
+/* The menu step's text holds an (i) with the browsers' own words for it; the text column takes the room. */
+.banner-install-text {
+    flex: 1;
+    min-width: 0;
+}
+
+.banner-install .info-button {
+    color: inherit;
+}
+
 .banner-install-action {
     flex: none;
     min-height: 44px;

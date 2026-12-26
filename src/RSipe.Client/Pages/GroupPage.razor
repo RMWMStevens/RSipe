@@ -120,7 +120,9 @@ else
             </section>
 
             <section class="account-section" aria-labelledby="group-people-rules-title">
-                <h2 id="group-people-rules-title">@Text["GroupPeopleRulesTitle"]</h2>
+                <InfoText Id="group-people-rules-info" InfoLabel="@Text["GroupPeopleRulesInfoLabel"]" More="@Text["GroupPeopleRulesHelpMore"]">
+                    <h2 id="group-people-rules-title">@Text["GroupPeopleRulesTitle"]</h2>
+                </InfoText>
                 <p class="note">@Text["GroupPeopleRulesHelp"]</p>
                 @* Always in the page, so a screen reader announces the text when it appears. *@
                 <div role="status">
@@ -142,7 +144,9 @@ else
 
         <div class="page-half">
             <section class="account-section" aria-labelledby="group-rules-title">
-                <h2 id="group-rules-title">@Text["GroupFoodRulesTitle"]</h2>
+                <InfoText Id="group-food-rules-info" InfoLabel="@Text["GroupFoodRulesInfoLabel"]" More="@Text["GroupFoodRulesHelpMore"]">
+                    <h2 id="group-rules-title">@Text["GroupFoodRulesTitle"]</h2>
+                </InfoText>
                 <p class="note">@Text["GroupFoodRulesHelp"]</p>
                 @* Always in the page, so a screen reader announces the text when it appears. *@
                 <div role="status">

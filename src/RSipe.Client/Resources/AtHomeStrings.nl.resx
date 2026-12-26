@@ -22,7 +22,13 @@
     <value>Lijst van {0}</value>
   </data>
   <data name="Empty" xml:space="preserve">
-    <value>Nog niets. Voeg toe wat je in huis hebt en binnenkort wilt gebruiken; de boodschappenlijst rekent erop.</value>
+    <value>Nog niets. Voeg toe wat je binnenkort wilt gebruiken.</value>
+  </data>
+  <data name="EmptyMore" xml:space="preserve">
+    <value>De boodschappenlijst laat weg wat je in huis hebt, en je ziet welke recepten het gebruiken.</value>
+  </data>
+  <data name="EmptyInfoLabel" xml:space="preserve">
+    <value>Over deze lijst</value>
   </data>
   <data name="CardEmpty" xml:space="preserve">
     <value>Wat je in huis hebt en binnenkort wilt gebruiken.</value>
@@ -139,10 +145,10 @@
     <value>Het is op: {0}</value>
   </data>
   <data name="UsedChanged" xml:space="preserve">
-    <value>In huis is veranderd, dus er is niets opgeslagen. Controleer de aantallen en sla opnieuw op.</value>
+    <value>Niet opgeslagen: In huis is veranderd. Controleer de aantallen en sla op.</value>
   </data>
   <data name="UsedNotBack" xml:space="preserve">
-    <value>De markering is ongedaan gemaakt, maar niet alles staat weer in In huis. Controleer het daar.</value>
+    <value>Markering weg, maar niet alles staat weer in In huis. Controleer het daar.</value>
   </data>
   <data name="UsedLoadFailed" xml:space="preserve">
     <value>Wat je in huis hebt kon niet worden geladen, dus Opslaan haalt niets weg.</value>

@@ -16,22 +16,25 @@
     <value>Food rules</value>
   </data>
   <data name="FoodRulesIntro" xml:space="preserve">
-    <value>Say what you avoid or don't like. RSipe warns you on a recipe, in cooking mode and in the recipe list.</value>
-  </data>
-  <data name="FoodRulesPrivate" xml:space="preserve">
-    <value>Only you can change your food rules. Nobody sees them before you join a group. In a group you joined, the others see your rules and what you don't like, with your name, as long as the switch above is on.</value>
+    <value>RSipe warns you about recipes that don't fit.</value>
   </data>
   <data name="FoodRulesAid" xml:space="preserve">
-    <value>The warnings are an aid, not a guarantee: they are only as good as the labels of the ingredients. Read the package when it matters for your health.</value>
+    <value>An aid, not a guarantee: always read the package too.</value>
+  </data>
+  <data name="FoodRulesAidMore" xml:space="preserve">
+    <value>The warnings are only as good as the labels of the ingredients.</value>
+  </data>
+  <data name="FoodRulesAidInfoLabel" xml:space="preserve">
+    <value>About the warnings</value>
   </data>
   <data name="FoodRulesLoadFailed" xml:space="preserve">
     <value>Your food rules could not be loaded right now.</value>
   </data>
   <data name="FoodRulesInvalid" xml:space="preserve">
-    <value>These food rules could not be saved. Check them and try again.</value>
+    <value>Not saved. Check your food rules and try again.</value>
   </data>
   <data name="FoodRulesIngredientsFailed" xml:space="preserve">
-    <value>The ingredient list could not be loaded right now. Open this page again to try again.</value>
+    <value>The ingredient list could not be loaded. Open this page again.</value>
   </data>
   <data name="FoodRulesLimit" xml:space="preserve">
     <value>At most {0} ingredient rules in total.</value>
@@ -42,8 +45,11 @@
   <data name="DietTitle" xml:space="preserve">
     <value>Diet</value>
   </data>
-  <data name="DietHelp" xml:space="preserve">
+  <data name="DietHelpMore" xml:space="preserve">
     <value>A diet picks a fitting variation for you and warns about ingredients that break it.</value>
+  </data>
+  <data name="DietInfoLabel" xml:space="preserve">
+    <value>About the diet</value>
   </data>
   <data name="DietNone" xml:space="preserve">
     <value>None</value>
@@ -115,10 +121,10 @@
     <value>Molluscs</value>
   </data>
   <data name="NoticeNotLoadedShopping" xml:space="preserve">
-    <value>Your food rules could not be loaded, so the list shows the ingredients without swaps.</value>
+    <value>No swaps in this list: your food rules could not be loaded.</value>
   </data>
   <data name="NoticeNotLoaded" xml:space="preserve">
-    <value>Your food rules could not be loaded, so this page does not warn about them.</value>
+    <value>No warnings: your food rules could not be loaded.</value>
   </data>
   <data name="BlockTitle" xml:space="preserve">
     <value>Your food rules</value>
@@ -142,7 +148,7 @@
     <value>Hot ingredients: {0}. Use less, or leave them out.</value>
   </data>
   <data name="BlockSpicyVariation" xml:space="preserve">
-    <value>Check how spicy this is: the level is that of the original recipe, and this variation is marked Spicy.</value>
+    <value>Check how spicy this is: the variation is marked Spicy.</value>
   </data>
   <data name="TooSpicy" xml:space="preserve">
     <value>Too spicy</value>
@@ -150,8 +156,11 @@
   <data name="SpiceMaxNone" xml:space="preserve">
     <value>No limit</value>
   </data>
-  <data name="SpiceMaxHelp" xml:space="preserve">
+  <data name="SpiceMaxHelpMore" xml:space="preserve">
     <value>Warns about a recipe that its author marked spicier than this. A recipe without a spice level gives no warning.</value>
+  </data>
+  <data name="SpiceMaxInfoLabel" xml:space="preserve">
+    <value>About the spice limit</value>
   </data>
   <data name="PersonRulesSpice" xml:space="preserve">
     <value>at most {0}</value>
@@ -210,13 +219,16 @@
   <data name="FitsFilter" xml:space="preserve">
     <value>Fits my food rules</value>
   </data>
-  <data name="FitsHelp" xml:space="preserve">
+  <data name="FitsHelpMore" xml:space="preserve">
     <value>Leaves out recipes with an ingredient you avoid, and recipes too spicy for you. An ingredient with no labels yet does not hide a recipe. A recipe that fits with a variation or swaps stays.</value>
+  </data>
+  <data name="FitsHelpInfoLabel" xml:space="preserve">
+    <value>About the fit filter</value>
   </data>
   <data name="FitsFilterGroup" xml:space="preserve">
     <value>Fits food rules: me and {0}</value>
   </data>
-  <data name="FitsHelpGroup" xml:space="preserve">
+  <data name="FitsHelpGroupMore" xml:space="preserve">
     <value>Leaves out recipes with an ingredient that you or the people in {0} avoid, and recipes too spicy for one of you. An ingredient with no labels yet does not hide a recipe. A recipe that fits with a variation or swaps stays.</value>
   </data>
   <data name="ReasonGroup" xml:space="preserve">
@@ -240,11 +252,23 @@
   <data name="BlockNotSharing" xml:space="preserve">
     <value>{0} does not share their food rules</value>
   </data>
+  <data name="BlockInvitedCard" xml:space="preserve">
+    <value>Not checked: has not accepted the invitation yet</value>
+  </data>
+  <data name="BlockNotSharingCard" xml:space="preserve">
+    <value>Not checked: does not share their food rules</value>
+  </data>
   <data name="ShareWithGroupsLabel" xml:space="preserve">
     <value>Share my food rules with my groups</value>
   </data>
   <data name="ShareWithGroupsHelp" xml:space="preserve">
-    <value>On: the people in your groups see your rules and what you don't like, with your name, for example "milk: Anna". Off: your rules and dislikes count in nobody else's checks, and they see that you do not share.</value>
+    <value>Your groups then see your rules, with your name.</value>
+  </data>
+  <data name="ShareWithGroupsHelpMore" xml:space="preserve">
+    <value>Only you can change your rules, and nobody sees them before you join a group. On: the people in your groups see your rules and what you don't like, for example "milk: Anna". Off: they count in nobody else's checks, and your groups see that you do not share.</value>
+  </data>
+  <data name="ShareWithGroupsInfoLabel" xml:space="preserve">
+    <value>About sharing</value>
   </data>
   <data name="PersonRulesNone" xml:space="preserve">
     <value>no food rules</value>
@@ -319,19 +343,19 @@
     <value>Make it gluten free</value>
   </data>
   <data name="MakeItNotice" xml:space="preserve">
-    <value>RSipe filled in this variation with known swaps. Check it and save it: nothing is saved yet.</value>
+    <value>RSipe filled this in with known swaps. Check it, then save it.</value>
   </data>
   <data name="MakeItNoSwap" xml:space="preserve">
     <value>No known swap for: {0}. Pick another ingredient or leave it out.</value>
   </data>
   <data name="MakeItSwapsFailed" xml:space="preserve">
-    <value>The swaps could not be loaded, so the variation starts empty. Try again later.</value>
+    <value>The swaps could not be loaded, so this starts empty.</value>
   </data>
   <data name="MakeItSwapsFailedEditor" xml:space="preserve">
-    <value>The swaps could not be loaded, so no variation was added. Try again later.</value>
+    <value>No variation added: the swaps could not be loaded. Try again later.</value>
   </data>
   <data name="NoticeSwapsNotLoaded" xml:space="preserve">
-    <value>The swaps could not be loaded, so avoided ingredients are not swapped.</value>
+    <value>Avoided ingredients are not swapped: the swaps could not be loaded.</value>
   </data>
   <data name="SwapsRemoveAsk" xml:space="preserve">
     <value>Remove the swap {0} for {1}? Its tips go with it.</value>
@@ -342,11 +366,14 @@
   <data name="SwapsTitle" xml:space="preserve">
     <value>Swaps</value>
   </data>
-  <data name="SwapsIntro" xml:space="preserve">
+  <data name="SwapsIntroMore" xml:space="preserve">
     <value>A swap says what can take the place of an ingredient for members whose food rules avoid it. For each ingredient, the first swap that fits a member's rules is used.</value>
   </data>
+  <data name="SwapsIntroInfoLabel" xml:space="preserve">
+    <value>About swaps</value>
+  </data>
   <data name="SwapsLoadFailed" xml:space="preserve">
-    <value>The swaps or the ingredient list could not be loaded. Reload the page to try again.</value>
+    <value>The page could not be loaded. Reload it to try again.</value>
   </data>
   <data name="SwapsAdd" xml:space="preserve">
     <value>Add a swap</value>
@@ -406,7 +433,13 @@
     <value>Type a factor from 0.01 to 100.</value>
   </data>
   <data name="SwapsError_Invalid" xml:space="preserve">
-    <value>The swap is not valid. Pick two different ingredients that have no swap yet, a factor from 0.01 to 100, and tips of at most 200 characters.</value>
+    <value>Not valid. Check the ingredients, the factor and the tips.</value>
+  </data>
+  <data name="SwapsError_InvalidMore" xml:space="preserve">
+    <value>Pick two different ingredients that have no swap yet, a factor from 0.01 to 100, and tips of at most 200 characters.</value>
+  </data>
+  <data name="SwapsErrorInfoLabel" xml:space="preserve">
+    <value>About this error</value>
   </data>
   <data name="SwapsError_Failed" xml:space="preserve">
     <value>The change was not saved. Try again.</value>
@@ -415,7 +448,7 @@
     <value>Amount factor</value>
   </data>
   <data name="SwapsFactorHelp" xml:space="preserve">
-    <value>The new amount is the old amount times this number, from {0} to {1}.</value>
+    <value>New amount = old amount × this number ({0} to {1}).</value>
   </data>
   <data name="SwapsUnit" xml:space="preserve">
     <value>Unit of the new amount</value>
@@ -462,7 +495,7 @@
   <data name="FitsFilterPeople" xml:space="preserve">
     <value>Fits food rules: everyone eating</value>
   </data>
-  <data name="FitsHelpPeople" xml:space="preserve">
+  <data name="FitsHelpPeopleMore" xml:space="preserve">
     <value>Leaves out recipes with an ingredient that someone who is eating avoids, and recipes too spicy for someone who is eating. An ingredient with no labels yet does not hide a recipe. A recipe that fits with a variation or swaps stays.</value>
   </data>
   <data name="NutritionLabel" xml:space="preserve">
@@ -523,10 +556,10 @@
     <value>Guests</value>
   </data>
   <data name="GuestsFormNoteFilters" xml:space="preserve">
-    <value>From your filters. The meal then warns and swaps for them too. Everyone who sees this week plan can read it.</value>
+    <value>From your filters. Everyone who sees this plan can read it.</value>
   </data>
   <data name="GuestsFormNote" xml:space="preserve">
-    <value>The meal warns and swaps for them too. Everyone who sees this week plan can read it.</value>
+    <value>Counts for this meal. Everyone who sees this plan can read it.</value>
   </data>
   <data name="GuestsLine" xml:space="preserve">
     <value>Guests: {0}</value>
@@ -535,9 +568,9 @@
     <value>no {0}</value>
   </data>
   <data name="GuestsFailed" xml:space="preserve">
-    <value>The guests' rules could not be loaded, so they are not checked.</value>
+    <value>Not checked for the guests: their rules could not be loaded.</value>
   </data>
   <data name="GuestsFailedShopping" xml:space="preserve">
-    <value>The rules of some guests could not be loaded, so the list does not swap for them.</value>
+    <value>No swaps for some guests: their rules could not be loaded.</value>
   </data>
 </root>

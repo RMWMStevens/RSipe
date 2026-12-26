@@ -36,7 +36,7 @@ The old record keeps its text. A record that only builds on another has no mark.
 
 | Page | Topic |
 |---|---|
-| [20261206-access-and-accounts.md](20261206-access-and-accounts.md) | Email-code login, who invites, the mail service and the mail sender's connect, who sees which recipe, read-only share links, the words the share page and the app share, asking again who is signed in |
+| [20261206-access-and-accounts.md](20261206-access-and-accounts.md) | Email-code login, who invites, the mail service and the mail sender's connect, who sees which recipe, read-only share links, the words the share page and the app share, asking again who is signed in, the admin's parts, what is in sight before deleting an account |
 | [20261206-delivery-and-ci.md](20261206-delivery-and-ci.md) | How a release reaches the server, CI, build minutes, the .NET SDK |
 | [20261206-hosting.md](20261206-hosting.md) | Where the app runs, Cloudflare, Apache, the domain, the landing and down page, the socket, what the app's service may see and use, request and release size |
 | [20261207-install-page.md](20261207-install-page.md) | The install page and the landing page: what they show, colours, iPad steps, device test, the app's install banner, the landing page's words, list of features and pictures |
@@ -89,7 +89,7 @@ The old record keeps its text. A record that only builds on another has no mark.
 | [20261222-main-navigation.md](20261222-main-navigation.md) | Bottom or top bar |
 | [20261222-personal-notes.md](20261222-personal-notes.md) | Personal notes on recipes: who reads them, one note, where they show, offline, deletion |
 | [20261222-ratings.md](20261222-ratings.md) | Ratings: what a rating belongs to, the one number, where it shows, who sees the stars, own recipes |
-| [20261222-cooked-meals.md](20261222-cooked-meals.md) | Cooked meals: where the Cooked button goes, what a tap does, how long it is kept, the member's switch, how Suggested uses it, a marked meal's button, Apache's access log, whose meals "Last cooked" counts |
+| [20261222-cooked-meals.md](20261222-cooked-meals.md) | Cooked meals: where the Cooked button goes, what a tap does, how long it is kept, the member's switch, how Suggested uses it, a marked meal's button, Apache's access log, whose meals "Last cooked" counts, what is in sight at Cooked |
 | [20261222-public-repository.md](20261222-public-repository.md) | Why the repo is public, its licence, its history, the server details left out, what protects `main` |
 | [20261222-recipe-history.md](20261222-recipe-history.md) | Older versions of a recipe: when one is kept, how many, where History is, restoring |
 | [20261222-seasons.md](20261222-seasons.md) | Seasons on recipes |
@@ -103,3 +103,4 @@ The old record keeps its text. A record that only builds on another has no mark.
 | [20261224-download-size.md](20261224-download-size.md) | What is cut from the first download, and its budget from 2026-12-24 on |
 | [20261224-recipe-tags.md](20261224-recipe-tags.md) | The style and spice tags on recipes: who picks the spice level, where the tags show, the Dutch words |
 | [20261225-back-and-quitting.md](20261225-back-and-quitting.md) | What Back does, the question before the installed app closes, a recipe's way back to the week plan and shopping list |
+| [20261225-short-texts-and-info-button.md](20261225-short-texts-and-info-button.md) | Where a longer explanation goes, how the (i) looks |

@@ -14,12 +14,27 @@ public sealed class UiTextTests
     // is in the page before its text changes, and an always-present wrapper adds nothing.
     private static readonly HashSet<(string File, string Header)> RendersWithThePage =
     [
-        ("ContributedVariationPage.razor", "@if (_existing is { NeedsUpdate: true })"),
         ("ImportSummary.razor", "@if (Draft.Import is { } report && !Draft.ImportBannerClosed)"),
     ];
 
+    // The WarningNotice usages with a live-role Alert inside an @if that are declared, each pointing at its usage.
+    // WarningNotice gives its paragraph the role the Alert parameter asks for, so the usage line is what the guard
+    // sees. The contributed notice's status paragraph still arrives with its text (a known follow-up); the swaps and
+    // scan errors are alerts after a user action, like the plain alert notices a condition brings in; the settings
+    // notices carry no role when the page finds the problem and gain the alert only after a press.
+    private static readonly HashSet<(string File, string Header)> DeclaredLiveRoleNoticesInsideAnIf =
+    [
+        ("ContributedVariationPage.razor", "@if (_existing is { NeedsUpdate: true })"),
+        ("SwapsPage.razor", "@if (_message is not null && _messageAt == swap.Id && _editing != swap.Id)"),
+        ("SwapsPage.razor", "@if (_message is not null && _messageAt == edited.Id)"),
+        ("BarcodeScanner.razor", "@if (_message is not null)"),
+        ("InviteSettings.razor", "@if (_problem is not null)"),
+        ("ReminderSettings.razor", "@if (_problem is not null)"),
+    ];
+
     // A screen reader does not announce a status region that enters the page together with its text
-    // (WCAG 4.1.3): the region must be in the page first, with the @if inside it.
+    // (WCAG 4.1.3): the region must be in the page first, with the @if inside it. A WarningNotice usage with an
+    // Alert attribute can put a live role on its paragraph, so its usage line is guarded the same way.
     [Fact]
     public void StatusRegion_NeverStartsInsideAnIf()
     {
@@ -30,13 +45,22 @@ public sealed class UiTextTests
             var lines = File.ReadAllLines(file);
             for (var i = 0; i < lines.Length; i++)
             {
-                if (!lines[i].Contains("role=\"status\"", StringComparison.Ordinal))
+                var statusRegion = lines[i].Contains("role=\"status\"", StringComparison.Ordinal);
+                var liveNotice = lines[i].Contains("<WarningNotice", StringComparison.Ordinal) && lines[i].Contains("Alert=\"", StringComparison.Ordinal);
+                if (!statusRegion && !liveNotice)
                     continue;
 
                 var header = IfHeaderAbove(lines, i);
-                var relative = Path.GetRelativePath(root, file).Replace('\\', '/');
-                if (header is not null && !RendersWithThePage.Contains((Path.GetFileName(file), header)))
+                if (header is null)
+                    continue;
+
+                var name = Path.GetFileName(file);
+                var excepted = statusRegion
+                    ? RendersWithThePage.Contains((name, header))
+                    : DeclaredLiveRoleNoticesInsideAnIf.Contains((name, header));
+                if (!excepted)
                 {
+                    var relative = Path.GetRelativePath(root, file).Replace('\\', '/');
                     problems.Add($"{relative}:{i + 1} sits inside `{header}`: put the region outside the @if and the @if inside it");
                 }
             }
@@ -83,6 +107,32 @@ public sealed class UiTextTests
         }
     }
 
+    // No text on screen is over 80 characters in either language, except behind an (i) (its key ends in More) or one of
+    // the kept keys: already behind an (i), or only for a screen reader. A new long text fails here, so a later feature
+    // cannot bring long texts back (docs/features/info-button.md).
+    [Fact]
+    public void Texts_OnScreen_AreAtMostEightyCharacters_ExceptBehindAnInfoButton()
+    {
+        string[] kept = ["NutritionSource", "NutritionAdapted", "TextInfoAi", "PhotoInfoAi", "PhotoInfoOneRecipe", "CookingSwipeHint"];
+        var client = Path.Combine(Repository.Root(), "src", "RSipe.Client");
+        var offenders = new List<string>();
+        foreach (var file in Directory.EnumerateFiles(client, "*.resx", SearchOption.AllDirectories))
+        {
+            var root = XDocument.Load(file).Root!;
+            foreach (var data in root.Elements("data"))
+            {
+                var key = (string)data.Attribute("name")!;
+                var value = ((string)data.Element("value")!).TrimEnd();
+                if (value.Length > 80 && !key.EndsWith("More", StringComparison.Ordinal) && !kept.Contains(key))
+                {
+                    offenders.Add($"{Path.GetFileName(file)}: {key} ({value.Length} characters)");
+                }
+            }
+        }
+
+        Assert.True(offenders.Count == 0, string.Join(Environment.NewLine, offenders));
+    }
+
     // Label in Name (WCAG 2.5.3): an accessible name that replaces a button's visible word holds that word.
     // Each row is the key of the accessible name and the key of the visible word.
     [Theory]
@@ -103,6 +153,27 @@ public sealed class UiTextTests
             var name = texts[labelKey].Replace("{0}", "Sam");
             var visible = texts[visibleKey];
             Assert.True(name.Contains(visible, StringComparison.OrdinalIgnoreCase), $"{file}: \"{name}\" does not hold \"{visible}\"");
+        }
+    }
+
+    // The variation step buttons say only the step; their accessible name keeps the variation's name and holds the
+    // visible words (WCAG 2.5.3). Both keys take the same arguments as VariationSteps.razor passes them, so both are
+    // formatted with them here; the theory above replaces only {0} and cannot take these rows.
+    [Fact]
+    public void VariationStepButtons_NameHoldsTheVisibleWords_InBothLanguages()
+    {
+        foreach (var file in new[] { "Strings.resx", "Strings.nl.resx" })
+        {
+            var texts = ResourceTexts.Read(file);
+            var replaceName = string.Format(texts["VariationReplaceStep"], 1, "Sam");
+            var replaceVisible = string.Format(texts["VariationReplaceStepShort"], 1);
+            var addName = string.Format(texts["VariationAddStep"], "Sam");
+            var addVisible = texts["VariationAddStepShort"];
+
+            Assert.True(replaceName.Contains(replaceVisible, StringComparison.OrdinalIgnoreCase), $"{file}: \"{replaceName}\" does not hold \"{replaceVisible}\"");
+            Assert.True(addName.Contains(addVisible, StringComparison.OrdinalIgnoreCase), $"{file}: \"{addName}\" does not hold \"{addVisible}\"");
+            Assert.Contains("Sam", replaceName, StringComparison.Ordinal);
+            Assert.Contains("Sam", addName, StringComparison.Ordinal);
         }
     }
 

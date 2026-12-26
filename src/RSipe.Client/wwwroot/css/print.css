@@ -295,6 +295,11 @@ a.source-badge:hover {
     background: none;
 }
 
+/* The detail behind an (i) is not printed; the nutrition source keeps its own rule below. */
+.info-panel {
+    display: none !important;
+}
+
 /* The nutrition block is open on paper: the title is text (the buttons are not printed) and both open parts show. */
 .nutrition-toggle {
     display: none !important;
@@ -326,6 +331,18 @@ a.source-badge:hover {
 
 .label-button::after {
     display: none;
+}
+
+/* The Open Food Facts credit is a button on screen; on paper it is the plain link it was, so the credit prints on
+   every page that shows the data, as the Open Food Facts terms ask. The hide rule above covers .button, so this
+   one (more specific, also !important) shows it again without the button's padding, edge, fill or weight. */
+.photo-credit a.button {
+    display: inline-flex !important;
+    padding: 0;
+    border: 0;
+    background: none;
+    font-weight: inherit;
+    text-decoration: underline;
 }
 
 .tile dt {

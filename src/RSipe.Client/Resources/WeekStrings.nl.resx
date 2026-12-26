@@ -217,7 +217,7 @@
     <value>Vriezerherinneringen</value>
   </data>
   <data name="ReminderHelp" xml:space="preserve">
-    <value>Een melding op dit apparaat met wat er voor de volgende dag van de vriezer naar de koelkast moet.</value>
+    <value>Wat er voor morgen van de vriezer naar de koelkast moet.</value>
   </data>
   <data name="ReminderTime" xml:space="preserve">
     <value>Tijd (Nederlandse tijd)</value>
@@ -229,10 +229,22 @@
     <value>Herinneringen staan uit op dit apparaat.</value>
   </data>
   <data name="ReminderUnsupported" xml:space="preserve">
-    <value>Deze browser kan geen herinneringen tonen. Zet RSipe op een telefoon eerst op het startscherm van die telefoon.</value>
+    <value>Kan niet in deze browser.</value>
+  </data>
+  <data name="ReminderUnsupportedMore" xml:space="preserve">
+    <value>Zet RSipe op een telefoon eerst op het startscherm van die telefoon.</value>
+  </data>
+  <data name="ReminderUnsupportedInfoLabel" xml:space="preserve">
+    <value>Over de vriesherinnering</value>
   </data>
   <data name="ReminderDenied" xml:space="preserve">
-    <value>Je browser blokkeert meldingen van RSipe. Sta ze toe in de instellingen van de browser voor deze site en zet dit daarna weer aan.</value>
+    <value>Je browser blokkeert meldingen van RSipe.</value>
+  </data>
+  <data name="ReminderDeniedMore" xml:space="preserve">
+    <value>Sta ze toe in de instellingen van de browser voor deze site en zet dit daarna weer aan.</value>
+  </data>
+  <data name="ReminderDeniedInfoLabel" xml:space="preserve">
+    <value>Over geblokkeerde meldingen</value>
   </data>
   <data name="ReminderFailed" xml:space="preserve">
     <value>De herinnering kon niet worden opgeslagen. Probeer het opnieuw.</value>
@@ -259,7 +271,7 @@
     <value>Wat staat er op de planning</value>
   </data>
   <data name="NoteProblem" xml:space="preserve">
-    <value>Een notitie heeft 1 tot {0} tekens op één regel, zonder link, e-mailadres of telefoonnummer.</value>
+    <value>Gebruik 1 tot {0} tekens, zonder link, e-mailadres of telefoonnummer.</value>
   </data>
   <data name="DayOnPlan" xml:space="preserve">
     <value>Dag</value>

@@ -455,6 +455,28 @@
     gap: 1.25rem;
 }
 
+/* Notes in the food form keep the form's gap and add no margin of their own: the browser's paragraph margins made
+   empty bands on top of the gap. The notes in that form are paragraphs. */
+.food-form p {
+    margin: 0;
+}
+
+.food-form .notice {
+    margin: 0;
+}
+
+/* A checkbox row with its (i) and the note under it (Components/InfoText.razor on the food rules page). */
+.food-choice {
+    display: flex;
+    flex-direction: column;
+    gap: 0.25rem;
+}
+
+.food-choice > .note {
+    padding-left: 2.125rem;
+    font-size: var(--text-s);
+}
+
 .food-group {
     display: flex;
     flex-direction: column;

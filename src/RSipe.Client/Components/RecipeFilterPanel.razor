@@ -73,11 +73,12 @@
         var group = FoodStore.Checked.Group;
         // A pick of people has no group name (GroupId 0).
         <div class="field">
-            <label class="food-switch">
-                <input type="checkbox" role="switch" checked="@State.Fits" aria-describedby="fits-help" @onchange="PickFitsAsync" />
-                @(group is null ? Food["FitsFilter"] : group.GroupId == 0 ? Food["FitsFilterPeople"] : Food["FitsFilterGroup", group.GroupName])
-            </label>
-            <p id="fits-help" class="note">@(group is null ? Food["FitsHelp"] : group.GroupId == 0 ? Food["FitsHelpPeople"] : Food["FitsHelpGroup", group.GroupName])</p>
+            <InfoText Id="fits-help-info" InfoLabel="@Food["FitsHelpInfoLabel"]" More="@(group is null ? Food["FitsHelpMore"] : group.GroupId == 0 ? Food["FitsHelpPeopleMore"] : Food["FitsHelpGroupMore", group.GroupName])">
+                <label class="food-switch">
+                    <input type="checkbox" role="switch" checked="@State.Fits" @onchange="PickFitsAsync" />
+                    @(group is null ? Food["FitsFilter"] : group.GroupId == 0 ? Food["FitsFilterPeople"] : Food["FitsFilterGroup", group.GroupName])
+                </label>
+            </InfoText>
         </div>
     }
 

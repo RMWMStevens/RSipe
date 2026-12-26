@@ -120,7 +120,9 @@ else
                 }
                 <button type="button" class="button button-outline button-wide" aria-disabled="@(_busy || Api.IsUnreachable ? "true" : null)" aria-describedby="@(Api.IsUnreachable ? "sign-out-offline" : null)" @onclick="SignOutAsync">@Text["SignOut"]</button>
                 <button type="button" class="button button-outline button-wide" aria-disabled="@(_busy || Api.IsUnreachable ? "true" : null)" aria-describedby="@(Api.IsUnreachable ? "sign-out-offline sign-out-all-help" : "sign-out-all-help")" @onclick="SignOutEverywhereAsync">@Text["SignOutEverywhere"]</button>
-                <p id="sign-out-all-help" class="note">@Text["SignOutEverywhereHelp"]</p>
+                <InfoText Id="sign-out-all-info" InfoLabel="@Text["SignOutEverywhereInfoLabel"]" More="@Text["SignOutEverywhereHelpMore"]">
+                    <p id="sign-out-all-help" class="note">@Text["SignOutEverywhereHelp"]</p>
+                </InfoText>
                 @* What was not sent goes with the session, so a sign-out asks first. *@
                 @if (_confirm is not null && Unsent > 0)
                 {
@@ -132,7 +134,7 @@ else
 
             <section class="account-section danger-zone">
                 <h2>@Text["DeleteAccountTitle"]</h2>
-                <p>@Text["DeleteAccountText"]</p>
+                <p class="note">@Text["DeleteAccountText"]</p>
                 <a class="button button-danger-outline button-wide" href="account/delete">@Text["DeleteAccountLink"]</a>
             </section>
 

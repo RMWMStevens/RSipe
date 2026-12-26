@@ -29,7 +29,13 @@
 }
 else
 {
-    <p class="wide-text">@Text["GroupsIntro"]</p>
+    @* The intro stays at 40rem on a wide window (wide-text), so its (i) does not sit at the far edge of the page,
+       and keeps its gap below (groups-intro); the row itself takes no margin. *@
+    <div class="wide-text groups-intro">
+        <InfoText Id="groups-intro-info" InfoLabel="@Text["GroupsIntroInfoLabel"]" More="@Text["GroupsIntroMore"]">
+            <p class="note">@Text["GroupsIntro"]</p>
+        </InfoText>
+    </div>
 
     @* On a wide window "New group", the errors, the invitations and the groups are the left column and the default
        group the right one (css/wide-layout.css); below that the two wrappers are plain blocks.
@@ -122,8 +128,10 @@ else
         <div class="page-half">
             @if (_groups is { Length: > 0 } && _default is { } current)
             {
-                <fieldset class="field group-default">
-                    <legend class="field-label">@Text["GroupsDefaultTitle"]</legend>
+                <fieldset class="field group-default" aria-labelledby="groups-default-label">
+                    <InfoText Id="groups-default-info" InfoLabel="@Text["GroupsDefaultInfoLabel"]" More="@Text["GroupsDefaultHelpMore"]">
+                        <span id="groups-default-label" class="field-label">@Text["GroupsDefaultTitle"]</span>
+                    </InfoText>
                     <div class="chips">
                         @DefaultChoice(current, null, Text["GroupsDefaultOnlyMine"])
                         @foreach (var group in _groups)
@@ -131,7 +139,6 @@ else
                             @DefaultChoice(current, group.Id, group.Name)
                         }
                     </div>
-                    <p class="note">@Text["GroupsDefaultHelp"]</p>
                 </fieldset>
             }
         </div>

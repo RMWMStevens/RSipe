@@ -52,8 +52,10 @@ public sealed class ScreenReaderTests
     public void Settings_ProblemFoundOnOpening_IsNoAlert(string file)
     {
         var source = Source(file);
-        Assert.Contains("role=\"@(_pressed ? \"alert\" : null)\"", source, StringComparison.Ordinal);
-        Assert.DoesNotContain("role=\"alert\"", source, StringComparison.Ordinal);
+        // The role comes from WarningNotice's Alert parameter: an alert only after a press, no role when the page
+        // finds the problem itself.
+        Assert.Contains("Alert=\"@(_pressed ? true : null)\"", source, StringComparison.Ordinal);
+        Assert.DoesNotContain("Alert=\"true\"", source, StringComparison.Ordinal);
     }
 
     // The time changes each second, so it stands beside the link and outside the button's name.
@@ -75,6 +77,8 @@ public sealed class ScreenReaderTests
     // Buttons and links that repeat on a page carry what they act on in their name (WCAG 2.4.6).
     [Theory]
     [InlineData("Components/VariationSteps.razor", "aria-label=\"@Text[\"Named\", Text[\"VariationRemoveStep\"], label]")]
+    [InlineData("Components/VariationSteps.razor", "aria-label=\"@Text[\"VariationReplaceStep\", number, Label]\"")]
+    [InlineData("Components/VariationSteps.razor", "aria-label=\"@Text[\"VariationAddStep\", Label]\"")]
     [InlineData("Components/VariationPicker.razor", "aria-label=\"@Text[\"Named\", Text[\"Edit\"], picked.Variation.Name]\"")]
     [InlineData("Components/StepCard.razor", "Text[\"Named\"")]
     [InlineData("Components/ImportJobCards.razor", "Text[\"Named\", Words[\"JobTryAgain\"], NameOf(job)]")]

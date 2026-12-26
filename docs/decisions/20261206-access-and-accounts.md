@@ -1,6 +1,6 @@
 # Access and accounts
 
-Source: the features "Email-code login, invite-only, long sessions", "Every member sees every recipe", "Read-only share links", "Login mail retry", "Bug list 2026-12-13", "Signed-in name missing for the whole session", "Security review fixes" and "Slow first mail after an app start", 2026-12-07 to 2026-12-23. Only Roel's decisions are here.
+Source: the features "Email-code login, invite-only, long sessions", "Every member sees every recipe", "Read-only share links", "Login mail retry", "Bug list 2026-12-13", "Signed-in name missing for the whole session", "Security review fixes", "Slow first mail after an app start", "Back navigation, quit question and admin settings" and "Short texts with an info button", 2026-12-07 to 2026-12-25. Only Roel's decisions are here.
 
 ## 1. Is the login switched on while it is built?
 
@@ -259,3 +259,13 @@ Source: the features "Email-code login, invite-only, long sessions", "Every memb
 - The account page only: the join request switch stays with the other notifications.
 
 **Why:** Roel wants the admin's settings apart from everyone's. **Undo:** easy, markup only.
+
+## 26. What is in sight before someone deletes their account?
+
+**Decision:** three lines (what is deleted, that published recipes stay, that it can't be undone) and a closed list "Everything that happens" with all 14 facts (Roel, 2026-12-25, from the autopilot question).
+
+**Alternatives**
+- **Three lines and a list to open (chosen):** the page asks its question without a wall of text.
+- Keep the full list with shorter words: nobody can miss a fact, but it stays the longest text in the app.
+
+**Why:** Roel's pick. **Undo:** easy, one page.

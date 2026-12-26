@@ -158,3 +158,18 @@ Source: the features "Small size cuts", "Fetch client and SIMD", "Cooking statis
 **Why:** the feature is needed and the cuts are queued. **Undo:** one number, its test and the docs.
 
 **Replaces** [record 10](#10-how-far-does-the-budget-go-up-for-guest-rules), in part.
+
+**Replaced by** [record 12](#12-how-far-does-the-budget-go-up-for-short-texts-with-an-info-button) (2026-12-26), in part: the number is 3075 KiB.
+
+## 12. How far does the budget go up for Short texts with an info button?
+
+**Decision:** to 3075 KiB (2026-12-26), under the rule of record 4: CI measured 3070.1 KiB at the feature's head `3f35157a`, over the old budget. The number is the autopilot chat's own choice, taken at night while Roel slept; Roel has not confirmed it. The measurements behind it are in [Download size](../features/download-size.md).
+
+**Alternatives**
+- **3075 KiB (chosen, the autopilot chat):** room for CI, which reads up to 8.2 KiB above a local publish.
+- Trim the branch to fit 3070 KiB: searched on 2026-12-26, the clean trims reach about 0.3 KiB at most.
+- Partial AOT off: saves 674 KiB but costs 52 to 61 ms of cached start; Roel's rule is no slower start.
+
+**Why:** the feature is needed and its growth is its own code; no clean cut reaches the room CI needs. **Undo:** one number, its test and the docs.
+
+**Replaces** [record 11](#11-how-far-does-the-budget-go-up-for-back-and-quitting), in part.

@@ -11,7 +11,7 @@ namespace RSipe.App.Tests;
 /// <summary>The client side of the size rule: any 413 is a result of its own, and the rule has its text in both languages.</summary>
 public sealed class RecipeSizeClientTests
 {
-    private const string TooBigEnglish = "This recipe is too long to save. Shorten a step, the description or a variation, or remove one.";
+    private const string TooBigEnglish = "This recipe is too long. Shorten a text or remove a variation.";
 
     // Apache answers a body over its limit with plain text, not with the app's problem details.
     private const string ApacheBody = "Request body too large";

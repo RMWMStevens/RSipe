@@ -49,8 +49,10 @@
         }
         else if (_picking)
         {
-            <fieldset class="field">
-                <legend class="field-label">@Text["StoreField"]</legend>
+            <fieldset class="field" aria-labelledby="store-field-label">
+                <InfoText Id="store-logos-info" InfoLabel="@Text["LogoNoteInfoLabel"]" More="@Text["LogoNoteMore"]">
+                    <span id="store-field-label" class="field-label">@Text["StoreField"]</span>
+                </InfoText>
                 <div class="store-tiles">
                     @foreach (var chain in _page.Chains)
                     {
@@ -71,7 +73,6 @@
                 </div>
             </fieldset>
             <button type="button" class="button button-primary button-wide" @onclick="FindAsync">@Text["FindButton"]</button>
-            <p class="note">@Text["LogoNote"]</p>
         }
         else
         {

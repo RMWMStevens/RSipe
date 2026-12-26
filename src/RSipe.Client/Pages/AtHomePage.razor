@@ -45,7 +45,12 @@
         <p class="note">@(_list.GroupName is { } group ? Words["ListOf", group] : Words["OwnList"])</p>
         @if (_list.Items.Length == 0)
         {
-            <p class="note">@Words["Empty"]</p>
+            <EmptyState Icon="@EmptyState.ShoppingIcon" Message="@Words["Empty"]">
+                <InfoText Id="at-home-empty-info" InfoLabel="@Words["EmptyInfoLabel"]" More="@Words["EmptyMore"]" />
+                <p>
+                    <button type="button" class="button button-primary" @onclick="OpenAddAsync">@Words["Add"]</button>
+                </p>
+            </EmptyState>
         }
         else
         {
@@ -92,9 +97,12 @@
                 </section>
             }
         }
-        <p>
-            <button type="button" class="button button-primary" @onclick="OpenAddAsync">@Words["Add"]</button>
-        </p>
+        @if (_list.Items.Length > 0)
+        {
+            <p>
+                <button type="button" class="button button-primary" @onclick="OpenAddAsync">@Words["Add"]</button>
+            </p>
+        }
         <div role="status">
             @if (_usesFailed)
             {

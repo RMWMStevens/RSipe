@@ -217,7 +217,7 @@
     <value>Freezer reminders</value>
   </data>
   <data name="ReminderHelp" xml:space="preserve">
-    <value>A notification on this device with what to move from the freezer to the fridge for the next day.</value>
+    <value>What to move from the freezer to the fridge for tomorrow.</value>
   </data>
   <data name="ReminderTime" xml:space="preserve">
     <value>Time (in the Netherlands)</value>
@@ -229,10 +229,22 @@
     <value>Reminders are off for this device.</value>
   </data>
   <data name="ReminderUnsupported" xml:space="preserve">
-    <value>This browser can't show reminders. On a phone, try adding RSipe to your home screen first.</value>
+    <value>Not possible in this browser.</value>
+  </data>
+  <data name="ReminderUnsupportedMore" xml:space="preserve">
+    <value>On a phone, try adding RSipe to your home screen first.</value>
+  </data>
+  <data name="ReminderUnsupportedInfoLabel" xml:space="preserve">
+    <value>About the freezer reminder</value>
   </data>
   <data name="ReminderDenied" xml:space="preserve">
-    <value>Your browser blocks notifications from RSipe. Allow them in the browser's settings for this site, then turn this on again.</value>
+    <value>Your browser blocks notifications from RSipe.</value>
+  </data>
+  <data name="ReminderDeniedMore" xml:space="preserve">
+    <value>Allow them in the browser's settings for this site, then turn this on again.</value>
+  </data>
+  <data name="ReminderDeniedInfoLabel" xml:space="preserve">
+    <value>About blocked notifications</value>
   </data>
   <data name="ReminderFailed" xml:space="preserve">
     <value>The reminder could not be saved. Try again.</value>
@@ -259,7 +271,7 @@
     <value>What is planned</value>
   </data>
   <data name="NoteProblem" xml:space="preserve">
-    <value>A note has 1 to {0} characters on one line, without a link, email address or phone number.</value>
+    <value>Use 1 to {0} characters, without a link, email address or phone number.</value>
   </data>
   <data name="DayOnPlan" xml:space="preserve">
     <value>Day</value>

@@ -127,13 +127,19 @@ else if (_started)
             <h2 class="set-head">@Text["RecipesTitle"]</h2>
             <div class="set-card">
                 <div class="set-row">
-                    <label class="set-switch">
-                        <span>
-                            <span id="history-title" class="set-title">@Text["HistorySetting"]</span>
-                            <span id="history-help" class="note">@Text["HistorySettingHelp"]</span>
-                        </span>
-                        <input type="checkbox" role="switch" aria-labelledby="history-title" aria-describedby="history-help" checked="@History.Shown" @onchange="args => History.Shown = args.Value is true" />
-                    </label>
+                    @* The (i) sits between the text and the switch, so all switches stay in one column; it is not inside
+                       the label, so tapping it does not flip the switch. *@
+                    <InfoText Id="history-setting-info" Class="set-switch" InfoLabel="@Text["HistorySettingInfoLabel"]" More="@Text["HistorySettingHelpMore"]">
+                        <ChildContent>
+                            <label for="history-switch">
+                                <span id="history-title" class="set-title">@Text["HistorySetting"]</span>
+                                <span id="history-help" class="note">@Text["HistorySettingHelp"]</span>
+                            </label>
+                        </ChildContent>
+                        <AfterButton>
+                            <input id="history-switch" type="checkbox" role="switch" aria-labelledby="history-title" aria-describedby="history-help" checked="@History.Shown" @onchange="args => History.Shown = args.Value is true" />
+                        </AfterButton>
+                    </InfoText>
                 </div>
             </div>
 

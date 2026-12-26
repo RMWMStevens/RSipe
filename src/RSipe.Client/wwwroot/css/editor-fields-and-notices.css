@@ -360,7 +360,8 @@ textarea.input[readonly] {
     box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.25);
 }
 
-/* The (i) button that opens a detail (Components/InfoButton.razor). Filled while open. */
+/* The (i) button that opens a detail (Components/InfoButton.razor): a quiet grey icon without a filled circle; the tap
+   target stays 44 px. Open: the accent ring and the selected fill. */
 .info-button {
     flex: none;
     display: inline-flex;
@@ -372,8 +373,8 @@ textarea.input[readonly] {
     padding: 0;
     border: 2px solid transparent;
     border-radius: 50%;
-    color: var(--on-soft);
-    background: var(--soft);
+    color: var(--muted);
+    background: transparent;
     cursor: pointer;
 }
 
@@ -406,6 +407,65 @@ textarea.input[readonly] {
 
 .info-body .note {
     margin: 0;
+}
+
+/* A short text with its (i) at the right edge (Components/InfoText.razor): the text left, the (i) right. The (i) takes
+   no more height than the line. */
+.info-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.5rem;
+}
+
+.info-row > :first-child:not(.info-button) {
+    flex: 1;
+    min-width: 0;
+    margin: 0;
+}
+
+.info-row .info-button {
+    margin-block: -10px;
+    margin-right: -10px;
+}
+
+/* The detail an (i) opens: a soft panel under its text, so it reads as one thing with its own edge. */
+.info-panel {
+    padding: 0.75rem 1rem;
+    border-radius: var(--radius-m);
+    color: var(--text);
+    background: var(--soft);
+    font-size: var(--text-s);
+    line-height: 1.5;
+}
+
+.info-panel p {
+    margin: 0;
+}
+
+/* Inside a notice or the install banner the detail keeps the box's colours and sits under a line, not in its own panel. */
+.notice .info-panel,
+.banner-install .info-panel {
+    margin-top: 0.75rem;
+    padding: 0.75rem 0 0;
+    border-top: 1px solid currentColor;
+    border-radius: 0;
+    color: inherit;
+    background: transparent;
+}
+
+.notice .info-button,
+.notice .info-button[aria-expanded="true"] {
+    color: inherit;
+}
+
+/* In an empty state the (i) sits centred under the message, and its panel reads left to right. */
+.empty-state .info-row {
+    justify-content: center;
+}
+
+.empty-state .info-panel {
+    text-align: start;
 }
 
 .chips {
@@ -788,6 +848,12 @@ textarea.input[readonly] {
     overflow-wrap: anywhere;
 }
 
+/* A notice without a kind gets the soft fill; without one it has no background and reads as loose text. */
+.notice:not(.notice-warning, .notice-accent) {
+    color: var(--text);
+    background: var(--soft);
+}
+
 .notice p {
     margin: 0 0 0.5rem;
 }
@@ -813,6 +879,12 @@ textarea.input[readonly] {
 
 .notice-item .button {
     margin-right: 0.5rem;
+}
+
+/* A button in a notice keeps its shape against the notice's fill: the panel fill on the soft one, so the button
+   does not disappear into it. */
+.notice .button-outline {
+    background: var(--panel);
 }
 
 /* The warning's own colour and an edge: the soft fill has no checked contrast on --warning-bg. */

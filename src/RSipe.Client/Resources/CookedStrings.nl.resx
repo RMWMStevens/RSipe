@@ -40,7 +40,13 @@
     <value>Niemand hier bewaart wat diegene heeft gegeten.</value>
   </data>
   <data name="KeptLine" xml:space="preserve">
-    <value>12 maanden bewaard, alleen voor het vinkje in de weekplanning, om te suggereren wat al een tijd niemand heeft gegeten, voor het filter "Laatst gekookt", zodat niets twee keer uit In huis gaat, en voor Statistieken. Mensen in je groepen zien daar hoe vaak een recept is gekookt, zonder namen.</value>
+    <value>12 maanden bewaard.</value>
+  </data>
+  <data name="KeptLineMore" xml:space="preserve">
+    <value>Alleen voor het vinkje in de weekplanning, voor suggesties, voor het filter "Laatst gekookt", zodat niets twee keer uit In huis gaat, en voor Statistieken. Mensen in je groepen zien daar hoe vaak een recept is gekookt, zonder namen.</value>
+  </data>
+  <data name="KeptInfoLabel" xml:space="preserve">
+    <value>Over wat bewaard wordt</value>
   </data>
   <data name="SaidSavedOne" xml:space="preserve">
     <value>Voor 1 persoon als gekookt gemarkeerd.</value>
@@ -61,6 +67,12 @@
     <value>Onthoud wat ik heb gegeten</value>
   </data>
   <data name="RememberHelp" xml:space="preserve">
-    <value>Aan: "Gekookt" bewaart het recept en de dag 12 maanden, voor het vinkje in de weekplanning, om te suggereren wat je al een tijd niet hebt gegeten, voor het filter "Laatst gekookt" van iedereen met wie je eet, zodat niets twee keer uit In huis gaat, en voor Statistieken, waar mensen in je groepen zien hoe vaak een recept is gekookt, zonder namen. Uit: wat over je bewaard werd, is verwijderd, en niemand kan jou markeren.</value>
+    <value>"Gekookt" wordt 12 maanden bewaard.</value>
+  </data>
+  <data name="RememberHelpMore" xml:space="preserve">
+    <value>RSipe bewaart het recept en de dag. Dat is voor het vinkje in de weekplanning, voor suggesties, voor het filter "Laatst gekookt" van iedereen met wie je eet, zodat niets twee keer uit In huis gaat, en voor Statistieken. Mensen in je groepen zien daar hoe vaak een recept is gekookt, zonder namen. Uit: wat over je is bewaard, wordt verwijderd, en niemand kan jou markeren.</value>
+  </data>
+  <data name="RememberInfoLabel" xml:space="preserve">
+    <value>Over wat bewaard wordt</value>
   </data>
 </root>
