@@ -12,6 +12,8 @@ A publish on a Windows PC counts 4 to 9 KiB less than the same commit in CI on L
 
 The Short texts with an info button branch needed the raise to 3075 KiB ([record 12 of Download size](../decisions/20261224-download-size.md#12-how-far-does-the-budget-go-up-for-short-texts-with-an-info-button)). CI measured 3070.1 KiB at its head `3f35157a`. Local publishes of main `024c2e04` and that head measured 3062.4 against 3065.7 KiB, so the growth is the feature's own code (components, markup and key names) while its text values net shrank. A trim search on 2026-12-26 found all 74 added keys used and the clean trims (keys added twice) worth about 0.3 KiB at most. Partial AOT off saves 674 KiB (local publishes 3064.6 against 2390.3 KiB at `758b672d`) but costs 52 to 61 ms of cached start on the Zenfone 9 in two batches on 2026-12-26.
 
+The major-bugs branch (head `9e4e254a`, local linux-x64 publish on 2026-12-26) measured 3064.5 KiB against the 3075 KiB budget: its two client fixes add no measurable growth (that head measures 1.2 KiB under PR 48's head locally, inside the about 3 KiB build noise between two commits), so no raise was needed. With CI reading 4.0 to 8.2 KiB above a local publish, the branch lands at about 3069 to 3073 KiB there.
+
 ## Files
 
 - [`.github/scripts/check-download-size.sh`](../../.github/scripts/check-download-size.sh), [`.github/scripts/strip-comments.mjs`](../../.github/scripts/strip-comments.mjs), [`.github/scripts/join-stylesheets.mjs`](../../.github/scripts/join-stylesheets.mjs), [`tests/js/join-stylesheets.test.mjs`](../../tests/js/join-stylesheets.test.mjs), [`.github/scripts/publish-app.sh`](../../.github/scripts/publish-app.sh)
