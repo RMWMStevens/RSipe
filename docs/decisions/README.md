@@ -104,3 +104,4 @@ The old record keeps its text. A record that only builds on another has no mark.
 | [20261224-recipe-tags.md](20261224-recipe-tags.md) | The style and spice tags on recipes: who picks the spice level, where the tags show, the Dutch words |
 | [20261225-back-and-quitting.md](20261225-back-and-quitting.md) | What Back does, the question before the installed app closes, a recipe's way back to the week plan and shopping list |
 | [20261225-short-texts-and-info-button.md](20261225-short-texts-and-info-button.md) | Where a longer explanation goes, how the (i) looks |
+| [20261230-agents-md.md](20261230-agents-md.md) | The repo's instruction file for coding chats: `AGENTS.md` instead of `CLAUDE.md` |

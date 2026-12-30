@@ -98,4 +98,4 @@ Bare R numbers are the first deploy's; their notes are outside this repo.
 - Diagrams are Mermaid: `sequenceDiagram` for flows, `stateDiagram-v2` for states, `flowchart` for structure, `erDiagram` for tables, `block-beta` for wireframes.
 - Plain English, short sentences. Describe the code as it is now, no history.
 - A new page goes in the table above.
-- Size limits: `CLAUDE.md`.
+- Size limits: `AGENTS.md`.
