@@ -4,14 +4,14 @@ Source: the features "Size scan and decisions into docs/decisions" (2026-12-14) 
 
 ## 1. Which size limit do the docs pages get?
 
-**Decision:** a page over 20,000 bytes is split by topic, and new text aims at 15,000. The rule is in `CLAUDE.md` (Roel, 2026-12-14, from the autopilot question).
+**Decision:** a page over 20,000 bytes is split by topic, and new text aims at 15,000. The rule is in `AGENTS.md` (Roel, 2026-12-14, from the autopilot question).
 
 **Alternatives**
 - **Split over 20,000 (chosen, recommended):** recipes.md (57,658 bytes) became 5 pages, login.md (26,656) 3 and cooking-mode.md (21,761) 2.
 - 15,000 hard, like notes: every page at or under 15,000, which also trims or splits 9 more pages that were 3 to 8% over.
 - Only the two worst: split recipes.md and login.md, with no written limit.
 
-**Why:** a trim alone saves only 5 to 10%, because the text is mostly exact UI facts. The sizes and counts are those of the question, measured on `main` at `c744dbd`. **Undo:** cheap: one line in `CLAUDE.md`.
+**Why:** a trim alone saves only 5 to 10%, because the text is mostly exact UI facts. The sizes and counts are those of the question, measured on `main` at `c744dbd`. **Undo:** cheap: one line in `AGENTS.md`.
 
 **Replaced by** [record 5](#5-what-happens-to-decision-pages-over-20000-bytes) (2026-12-21), in part: the limit holds for decision pages too.
 
@@ -50,7 +50,7 @@ Source: the features "Size scan and decisions into docs/decisions" (2026-12-14) 
 
 ## 5. What happens to decision pages over 20,000 bytes?
 
-**Decision:** split both by topic, and the 20,000-byte limit in `CLAUDE.md` holds for decision pages too (Roel, 2026-12-21, from the autopilot question).
+**Decision:** split both by topic, and the 20,000-byte limit in `AGENTS.md` holds for decision pages too (Roel, 2026-12-21, from the autopilot question).
 
 **Alternatives**
 - **Split both (chosen, recommended):** Navigation (25,093 bytes, 33 records) and Delivery (21,847 bytes, 28 records). Moved and later records get new numbers, so older notes and PR texts can point at the wrong one.
@@ -76,7 +76,7 @@ Source: the features "Size scan and decisions into docs/decisions" (2026-12-14) 
 **Decision:** the limit of `docs/README.md` and `docs/decisions/README.md` goes from 10,000 to 15,000 bytes (Roel, 2026-12-22, from the autopilot question).
 
 **Alternatives**
-- **Raise to 15,000 (chosen, recommended):** one line in `CLAUDE.md` and one in the decisions README, no text goes. A chat that reads an index reads up to 5,000 bytes more.
+- **Raise to 15,000 (chosen, recommended):** one line in `AGENTS.md` and one in the decisions README, no text goes. A chat that reads an index reads up to 5,000 bytes more.
 - Trim, keep 10,000: drop the Requirements column of the docs index and cut each topic text to about 60 characters. Full again after roughly 10 rows.
 - Both: the most room, but a shorter text makes a topic harder to find.
 
