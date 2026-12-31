@@ -446,8 +446,20 @@ public sealed class Outbox(
         if (account.Me is null && !account.IsOff)
             return false;
 
+        List<int> waiting;
+        await _gate.WaitAsync();
+        try
+        {
+            // A reconnect must not snapshot the store while a landed save is being cleaned up.
+            waiting = store.All.Where(recipe => recipe.IsWaiting).OrderBy(recipe => recipe.QueuedAt).Select(recipe => recipe.Id).ToList();
+        }
+        finally
+        {
+            _gate.Release();
+        }
+
         var landed = false;
-        foreach (var id in store.All.Where(recipe => recipe.IsWaiting).OrderBy(recipe => recipe.QueuedAt).Select(recipe => recipe.Id).ToList())
+        foreach (var id in waiting)
         {
             var result = await SendAsync(id);
             landed |= result.IsOk;

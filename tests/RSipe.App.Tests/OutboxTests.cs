@@ -479,6 +479,43 @@ public sealed class OutboxTests
     }
 
     [Fact]
+    public async Task SendAllAsync_DuringLandedSave_WaitsForTheStoreCleanup()
+    {
+        var id = _kit.Keep("Soup");
+        var landedWrite = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+        using var release = new ManualResetEventSlim();
+        var hold = true;
+        void OnChanged()
+        {
+            if (!hold || _kit.Store.Find(id) is not { IsEmpty: true })
+                return;
+
+            hold = false;
+            landedWrite.SetResult();
+            release.Wait(TimeSpan.FromSeconds(15));
+        }
+        _kit.Store.Changed += OnChanged;
+        var send = Task.Run(() => _kit.Outbox.SendAsync(id));
+        try
+        {
+            await landedWrite.Task.WaitAsync(TimeSpan.FromSeconds(15), TestContext.Current.CancellationToken);
+
+            var concurrent = _kit.Outbox.SendAllAsync();
+
+            Assert.False(concurrent.IsCompleted, "A concurrent send must wait until the landed save has left the store.");
+            release.Set();
+            await Task.WhenAll(send, concurrent);
+            Assert.Single(_kit.Server.Sent);
+            Assert.Empty(_kit.Store.All);
+        }
+        finally
+        {
+            release.Set();
+            _kit.Store.Changed -= OnChanged;
+        }
+    }
+
+    [Fact]
     public async Task Start_WhenTheConnectionIsBack_SendsAndReadsTheList()
     {
         _kit.Status.Unreachable = true;
@@ -487,7 +524,8 @@ public sealed class OutboxTests
 
         _kit.Status.Set(unreachable: false);
 
-        await OutboxKit.WaitFor(() => _kit.Server.HasRead(RecipePaths.Recipes));
+        await WaitFor.Async(() => _kit.Server.HasRead(RecipePaths.Recipes) && _kit.Server.Sent.Count == 1 && _kit.Store.All.Count == 0,
+            "the reconnect to send the save and read the list");
         Assert.Single(_kit.Server.Sent);
         Assert.Empty(_kit.Store.All);
     }
