@@ -487,9 +487,9 @@ public sealed class OutboxTests
 
         _kit.Status.Set(unreachable: false);
 
-        await OutboxKit.WaitFor(() => _kit.Server.HasRead(RecipePaths.Recipes));
+        await WaitFor.Async(() => _kit.Server.HasRead(RecipePaths.Recipes) && _kit.Store.All.Count == 0,
+            "the reconnect to send the save and read the list");
         Assert.Single(_kit.Server.Sent);
-        Assert.Empty(_kit.Store.All);
     }
 
     [Fact]
