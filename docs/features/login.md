@@ -80,11 +80,11 @@ sequenceDiagram
 
 Migadu allows 20 mails a day for all of Roel's domains together, so RSipe keeps half. Codes stop earlier (`MailBudget`), so requests from outside can't use up the mails for invites, or one address the mails of the others. The client address is what Apache passes on: the server-wide `cloudflare-remoteip` setting makes Apache take the visitor's address from `CF-Connecting-IP`, Apache adds it to `X-Forwarded-For`, and the app uses the last entry ([go-live step 4](#go-live-steps)). An IPv6 address counts by its /64 network, because one connection usually gets a whole /64. `SignInOrchestrator` checks the limits, in the order of the table's last column: the client address, the app's mails, then the address.
 
+**A used-up mail limit can show whether an address is a member.** Only a code that is mailed counts toward it, and a stranger's code is not mailed. So someone who fills the limit to one short, asks a code for an address and then asks one more can learn from a 429 that the first one was mailed: a member, an open invite or the admin. A full fix would let an outsider block everyone's codes more easily, so this stays.
+
 ### After a failed mail
 
-A code whose mail failed starts no wait. The app sends that request's id as `failedRequestId`, and the server skips the minute only when the failed mail's code is the newest code of the address in the request. So one failure frees one new code, an id frees nothing for another address, and the daily limits stay. Only someone who holds the id of a failed request can use it, and that id already [answers "failed"](#sign-in), so this shows nobody new who is a member.
-
-**A used-up mail limit can show whether an address is a member.** Only a code that is mailed counts toward it, and a stranger's code is not mailed. So someone who fills the limit to one short, asks a code for an address and then asks one more can learn from a 429 that the first one was mailed: a member, an open invite or the admin. A full fix would let an outsider block everyone's codes more easily, so this stays.
+After a failed mail, a new code need not wait the minute. The app sends that request's id as `failedRequestId`, and the server skips the wait only when the failed mail's code is the newest code of the address in the request. So one failure frees one new code, an id frees nothing for another address, and the daily limits stay. Only someone who holds the id of a failed request can use it, and that id already [answers "failed"](#sign-in), so this shows nobody new who is a member.
 
 ## Deny by default
 

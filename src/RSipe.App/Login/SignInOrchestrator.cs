@@ -196,6 +196,7 @@ public sealed class SignInOrchestrator(
             var recent = await database.SignInCodes
                 .Where(code => code.EmailHash == emailHash && code.CreatedAt > now - Day)
                 .OrderByDescending(code => code.CreatedAt)
+                .ThenByDescending(code => code.Id)
                 .Select(code => new { code.Id, code.CreatedAt })
                 .Take(CodesPerDay)
                 .ToListAsync(cancellationToken);

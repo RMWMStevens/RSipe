@@ -22,6 +22,61 @@ public sealed class SignInLimitsTests : SignInBase
     }
 
     [Fact]
+    public async Task AskCode_WithTheIdOfItsFailedMail_SkipsTheWaitOnce()
+    {
+        var client = _app.NewClient();
+        _app.Mail.Fail = true;
+        var failed = await LoginKit.RequestIdOfAsync(await client.AskCodeAsync(Mia));
+        await client.WaitForFailedMailAsync(failed);
+        _app.Mail.Fail = false;
+
+        Assert.Equal(HttpStatusCode.TooManyRequests, (await client.AskCodeAsync(Mia)).StatusCode);
+        Assert.Equal(HttpStatusCode.Accepted, (await client.AskCodeAsync(Mia, failedRequestId: failed)).StatusCode);
+        // The new code has its own wait, which the old id does not skip.
+        Assert.Equal(HttpStatusCode.TooManyRequests, (await client.AskCodeAsync(Mia, failedRequestId: failed)).StatusCode);
+    }
+
+    [Fact]
+    public async Task AskCode_WithTheFailedIdOfAnotherAddress_KeepsTheWait()
+    {
+        var client = _app.NewClient();
+        _app.Mail.Fail = true;
+        await client.AskCodeAsync(Stranger);
+        var failed = await LoginKit.RequestIdOfAsync(await client.AskCodeAsync(Mia));
+        await client.WaitForFailedMailAsync(failed);
+
+        Assert.Equal(HttpStatusCode.TooManyRequests, (await client.AskCodeAsync(Stranger, failedRequestId: failed)).StatusCode);
+    }
+
+    [Fact]
+    public async Task AskCode_WithTheIdOfAMailThatWent_KeepsTheWait()
+    {
+        var client = _app.NewClient();
+        var sent = await LoginKit.RequestIdOfAsync(await client.AskCodeAsync(Mia));
+        await _app.Mail.WaitForAsync(Mia);
+
+        Assert.Equal(HttpStatusCode.TooManyRequests, (await client.AskCodeAsync(Mia, failedRequestId: sent)).StatusCode);
+    }
+
+    [Fact]
+    public async Task AskCode_AfterFailedMails_KeepsTheDailyLimitOfTheAddress()
+    {
+        _app.Mail.Fail = true;
+        string? failed = null;
+        for (var i = 0; i < SignInOrchestrator.CodesPerDay; i++)
+        {
+            var client = _app.NewClient();
+            failed = await LoginKit.RequestIdOfAsync(await client.AskCodeAsync(Mia, failedRequestId: failed));
+            await client.WaitForFailedMailAsync(failed);
+        }
+
+        var over = await _app.NewClient().AskCodeAsync(Mia, failedRequestId: failed);
+
+        Assert.Equal(HttpStatusCode.TooManyRequests, over.StatusCode);
+        Assert.True(over.Headers.RetryAfter!.Delta > TimeSpan.FromHours(23));
+    }
+
+    [Fact]
     public async Task AskCode_SixthCodeOfTheDay_Returns429_AlsoForAStranger()
     {
         foreach (var email in new[] { Mia, Stranger })

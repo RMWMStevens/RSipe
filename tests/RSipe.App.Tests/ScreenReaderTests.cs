@@ -74,6 +74,15 @@ public sealed class ScreenReaderTests
         Assert.Contains("(null, null) => \"sign-in-sent\"", form, StringComparison.Ordinal);
     }
 
+    [Fact]
+    public void SignIn_AfterAFailedMail_HidesWhereTheCodeWent_AndDescribesTheCodeFieldByTheError()
+    {
+        var form = Source("Components/SignInForm.razor");
+        Assert.Matches(@"@if \(_mailError is null\)\s*\{\s*<p class=""sign-in-text"" id=""sign-in-sent"">", form);
+        Assert.Contains("(null, not null) => \"sign-in-mail-error\"", form, StringComparison.Ordinal);
+        Assert.Contains("_ => \"sign-in-code-error sign-in-mail-error\"", form, StringComparison.Ordinal);
+    }
+
     // Buttons and links that repeat on a page carry what they act on in their name (WCAG 2.4.6).
     [Theory]
     [InlineData("Components/VariationSteps.razor", "aria-label=\"@Text[\"Named\", Text[\"VariationRemoveStep\"], label]")]

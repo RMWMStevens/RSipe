@@ -276,7 +276,7 @@ else
         StopMailCheck();
         _mailError = null;
         _failedRequestId = null;
-        _mailCheck =CancellationTokenSource.CreateLinkedTokenSource(_disposed.Token);
+        _mailCheck = CancellationTokenSource.CreateLinkedTokenSource(_disposed.Token);
         var token = _mailCheck.Token;
         try
         {
