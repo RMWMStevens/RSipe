@@ -28,7 +28,7 @@ sequenceDiagram
     participant Runner as Background runner
     participant Mail as SMTP (Migadu)
     Mia->>App: email address, Send code
-    App->>API: POST /code {email, language}
+    App->>API: POST /code {email, language, failedRequestId?}
     API->>API: limit per client address
     API->>DB: mails in the last 24 h under 8 (6 after 2 codes)?
     API->>DB: codes of this address (hash): 1 a minute, 5 a day
@@ -38,7 +38,7 @@ sequenceDiagram
     Runner->>DB: member, open invite, or the admin setting?
     Runner->>DB: count one mail
     Runner->>Mail: "482913 is your RSipe code" (one more try after a timeout)
-    Note over Runner,API: when the mail failed: remember the id, in memory
+    Note over Runner,API: when the mail failed: remember the id and its code, in memory
     loop every 3 s, for 90 s, until it says failed
         App->>API: GET /code/{id}
         API-->>App: {failed: false}, or {failed: true}
@@ -74,11 +74,15 @@ sequenceDiagram
 
 | Limit | Kept in | Over it |
 |---|---|---|
-| Per address: a new code at most once a minute, and 5 a day | `SignInCodes`, by the address hash, so it holds for every address and survives a restart | 429 with `Retry-After` |
+| Per address: a new code at most once a minute ([not after a failed mail](#after-a-failed-mail)), and 5 a day | `SignInCodes`, by the address hash, so it holds for every address and survives a restart | 429 with `Retry-After` |
 | Per client address: 6 code requests in 24 hours and 30 sign-in tries an hour | Memory (`RequestLimits` in `Hosting/`, a sliding window); a restart empties it | 429 with `Retry-After` |
 | The whole app: 10 mails in any 24 hours, codes, invites and [join request lists](join-requests.md#telling-the-admin) together. Codes stop at 8 mails, and at 6 for an address that asked 2 or more codes in 24 hours. Invites stop at 10, lists at 5 | `SentMails`, without addresses | 429 with `Retry-After`, checked before the member is looked up |
 
 Migadu allows 20 mails a day for all of Roel's domains together, so RSipe keeps half. Codes stop earlier (`MailBudget`), so requests from outside can't use up the mails for invites, or one address the mails of the others. The client address is what Apache passes on: the server-wide `cloudflare-remoteip` setting makes Apache take the visitor's address from `CF-Connecting-IP`, Apache adds it to `X-Forwarded-For`, and the app uses the last entry ([go-live step 4](#go-live-steps)). An IPv6 address counts by its /64 network, because one connection usually gets a whole /64. `SignInOrchestrator` checks the limits, in the order of the table's last column: the client address, the app's mails, then the address.
+
+### After a failed mail
+
+A code whose mail failed starts no wait. The app sends that request's id as `failedRequestId`, and the server skips the minute only when the failed mail's code is the newest code of the address in the request. So one failure frees one new code, an id frees nothing for another address, and the daily limits stay. Only someone who holds the id of a failed request can use it, and that id already [answers "failed"](#sign-in), so this shows nobody new who is a member.
 
 **A used-up mail limit can show whether an address is a member.** Only a code that is mailed counts toward it, and a stranger's code is not mailed. So someone who fills the limit to one short, asks a code for an address and then asks one more can learn from a 429 that the first one was mailed: a member, an open invite or the admin. A full fix would let an outsider block everyone's codes more easily, so this stays.
 
@@ -90,7 +94,7 @@ Every `/api` endpoint group carries `RequireMemberFilter` (401 without a member)
 
 | Call | Answer |
 |---|---|
-| `POST /api/v1/auth/code` `{email, language}` | 202 with `{id}`, a random request id, for every address. 400 for no address, 429 over a limit |
+| `POST /api/v1/auth/code` `{email, language, failedRequestId?}` | 202 with `{id}`, a random request id, for every address. 400 for no address, 429 over a limit |
 | `GET /api/v1/auth/code/{id}` | 200 with `{failed}`: true only when the mail of that request failed in the last 10 minutes. Open to anyone |
 | `POST /api/v1/auth/verify` `{email, code, language}` | 200 with `{id, name, email, role, invitations, joinRequests}` and the cookie; 400 with the reason and the tries left |
 | `POST /api/v1/auth/sign-out` | 204; ends this session |
