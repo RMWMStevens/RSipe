@@ -1,5 +1,7 @@
 using System.Net;
+using System.Net.Security;
 using System.Net.Sockets;
+using System.Security.Cryptography.X509Certificates;
 using MailKit.Net.Smtp;
 using MailKit.Security;
 using Microsoft.Extensions.Logging;
@@ -13,9 +15,10 @@ namespace RSipe.Providers.Email;
 /// Sends each mail over its own SMTP connection with TLS from the first byte (port 465). RSipe sends
 /// at most a few mails a day, so a connection that stays open would buy nothing. The sender looks the
 /// server's addresses up itself and tries them in turn, so one silent address does not use up a whole
-/// try. When the connect or the login fails with a timeout or a network error, it tries once more after
-/// a second. A refusal by the server is not tried again: a second try gets the same answer. Nor is any
-/// failure from the send on: the mail may have gone already. Every failure it knows (a timeout, a
+/// try. When the connect or the login fails with a timeout or a network error, or the TLS handshake
+/// fails, it tries once more after a second. A wrong certificate or a refusal by the server is not tried
+/// again: a second try gets the same answer. Nor is any failure from the send on: the mail may have gone
+/// already. Every failure it knows (a timeout, a
 /// network or TLS error, a refusal) leaves as a <see cref="MailSendException"/> without the server's
 /// text; any other exception, such as the caller's own cancellation, goes on unchanged. The sender's own waits
 /// and measured times come from the injected <see cref="TimeProvider"/>, so a test moves them with its own clock.
@@ -31,6 +34,8 @@ public sealed class SmtpMailSender : IMailSender
     private const string ConnectStep = "connect";
     private const string LoginStep = "login";
     private const string SendStep = "send";
+
+    private static readonly Failure HandshakeFailed = new("the TLS handshake failed", CanTryAgain: true);
 
     // The lookup, the connects and the TLS handshake with the greeting of one try share this time.
     // After the connect MailKit applies it to each read and write on its own, not to the whole mail.
@@ -111,7 +116,7 @@ public sealed class SmtpMailSender : IMailSender
         }
         catch (Exception exception) when (Describe(exception, cancellationToken) is { } failure)
         {
-            throw Failed(SendStep, opened.Attempt, failure, _clock.GetElapsedTime(started), exception);
+            throw Failed(SendStep, opened.Attempt, failure, _clock.GetElapsedTime(started), opened.Ip, CertificateCheck.NoErrors, exception);
         }
 
         _logger.LogInformation(
@@ -121,13 +126,24 @@ public sealed class SmtpMailSender : IMailSender
         await CloseAsync(client, cancellationToken);
     }
 
-    // Connects and logs in, and tries once more after a timeout or a network error.
+    // Connects and logs in, and tries once more after a timeout, a network error or a failed TLS
+    // handshake that another try may pass.
     private async Task<Opened> OpenAsync(SmtpMailOptions settings, CancellationToken cancellationToken)
     {
+        IPAddress? failedIp = null;
         for (var attempt = 1; ; attempt++)
         {
             var client = _newClient();
             client.Timeout = (int)_stepTimeout.TotalMilliseconds;
+            // The same rule as MailKit's own, any error refuses the certificate; what was found is
+            // kept for the retry and the log.
+            var certificate = CertificateCheck.NoErrors;
+            client.ServerCertificateValidationCallback = (_, _, chain, errors) =>
+            {
+                certificate = CertificateCheck.Of(errors, chain);
+                return errors == SslPolicyErrors.None;
+            };
+            IPAddress? ip = null;
             var started = _clock.GetTimestamp();
             var step = ConnectStep;
             // One try's lookup, connects and TLS handshake with the greeting share this budget.
@@ -135,8 +151,9 @@ public sealed class SmtpMailSender : IMailSender
             using var tryBudget = CancellationTokenSource.CreateLinkedTokenSource(cancellationToken, tryTimer.Token);
             try
             {
-                var connected = await ConnectSocketAsync(settings, attempt, tryBudget, cancellationToken);
+                var connected = await ConnectSocketAsync(settings, attempt, failedIp, tryBudget, cancellationToken);
                 var socket = connected.Socket;
+                ip = connected.Ip;
                 // MailKit sets its own timeouts only after the TLS handshake, so the socket carries the
                 // rest of the try's time into it, and the try's token ends a handshake or greeting that
                 // stays silent when the try's time ends.
@@ -154,10 +171,19 @@ public sealed class SmtpMailSender : IMailSender
             catch (Exception exception) when (Describe(exception, cancellationToken) is { } failure)
             {
                 await client.DisposeAsync();
-                var failed = Failed(step, attempt, failure, _clock.GetElapsedTime(started), exception);
-                if (!failure.CanTryAgain || attempt == Attempts)
+                var took = _clock.GetElapsedTime(started);
+                var failed = Failed(step, attempt, failure, took, ip, certificate, exception);
+                // A wrong certificate stays wrong. A handshake also gets no second try when it ran
+                // past the try's time: .NET downloads revocation lists inside it, which no token
+                // stops, and a second try could then end after Apache's 30 s.
+                var handshakeIsFinal = failure == HandshakeFailed && (certificate.IsWrong || took > _stepTimeout);
+                if (!failure.CanTryAgain || handshakeIsFinal || attempt == Attempts)
                     throw failed;
 
+                if (step == ConnectStep)
+                {
+                    failedIp = ip;
+                }
                 await Task.Delay(_retryDelay, _clock, cancellationToken);
             }
             catch
@@ -171,7 +197,7 @@ public sealed class SmtpMailSender : IMailSender
     // Looks the addresses up and connects to them one by one, taking turns between the families. The
     // lookup and all the connects share the try budget the caller passes, which also bounds the TLS
     // handshake, so a try ends after the step timeout even when every address stays silent.
-    private async Task<Connected> ConnectSocketAsync(SmtpMailOptions settings, int attempt, CancellationTokenSource tryBudget, CancellationToken cancellationToken)
+    private async Task<Connected> ConnectSocketAsync(SmtpMailOptions settings, int attempt, IPAddress? failedIp, CancellationTokenSource tryBudget, CancellationToken cancellationToken)
     {
         var started = _clock.GetTimestamp();
         IPAddress[] addresses;
@@ -191,7 +217,8 @@ public sealed class SmtpMailSender : IMailSender
         // One line per address that failed or stayed silent: its IP, the milliseconds and the socket
         // error. The mail server's addresses are public and belong to no person; a member's address
         // never appears.
-        foreach (var ip in TakeTurns(addresses))
+        // The address the last try failed on goes last: another one may do better.
+        foreach (var ip in TakeTurns(addresses).OrderBy(address => address.Equals(failedIp)))
         {
             if (tryBudget.IsCancellationRequested)
                 break;
@@ -253,15 +280,17 @@ public sealed class SmtpMailSender : IMailSender
 
     // Logs the failed attempt, and returns the exception for the caller. It names the step and the
     // attempt, and holds no text of the server or the address, which the server's reply often names.
-    private MailSendException Failed(string step, int attempt, Failure failure, TimeSpan took, Exception exception)
+    private MailSendException Failed(
+        string step, int attempt, Failure failure, TimeSpan took, IPAddress? ip, CertificateCheck certificate, Exception exception)
     {
-        // The types, and the socket error when there is one, hold no address: they are what tells a
-        // DNS failure, a TCP timeout and a TLS stall apart.
+        // The types, the certificate errors and the socket error hold no member's address: they are
+        // what tells a DNS failure, a TCP timeout, a TLS stall and a refused certificate apart. The
+        // IP is the mail server's, or "none" when no connect went through.
         var chain = Chain(exception).ToList();
         _logger.LogWarning(
-            "Mail attempt {Attempt} of {Attempts} failed at the {Step} step after {Milliseconds} ms: {Failure} ({ExceptionType}, innermost {InnermostType}, socket error {SocketError})",
-            attempt, Attempts, step, (long)took.TotalMilliseconds, failure.Reason, exception.GetType().Name, chain[^1].GetType().Name,
-            chain.OfType<SocketException>().FirstOrDefault()?.SocketErrorCode.ToString() ?? "none");
+            "Mail attempt {Attempt} of {Attempts} failed at the {Step} step after {Milliseconds} ms (IP {Ip}): {Failure} ({ExceptionType}, innermost {InnermostType}, socket error {SocketError}); certificate errors {CertificateErrors}",
+            attempt, Attempts, step, (long)took.TotalMilliseconds, (object?)ip ?? "none", failure.Reason, exception.GetType().Name, chain[^1].GetType().Name,
+            chain.OfType<SocketException>().FirstOrDefault()?.SocketErrorCode.ToString() ?? "none", certificate);
         return new MailSendException($"The mail could not be sent: {failure.Reason} (step {step}, attempt {attempt} of {Attempts}).");
     }
 
@@ -281,7 +310,7 @@ public sealed class SmtpMailSender : IMailSender
             SmtpProtocolException => new("the mail server broke off the SMTP conversation", CanTryAgain: false),
             _ when chain.Any(inner => inner is TimeoutException or OperationCanceledException) => new("the connection timed out", CanTryAgain: true),
             _ when chain.Any(inner => inner is IOException or SocketException) => new("the connection failed", CanTryAgain: true),
-            SslHandshakeException => new("the TLS handshake failed", CanTryAgain: false),
+            SslHandshakeException => HandshakeFailed,
             AuthenticationException => new("the mail server refused the login", CanTryAgain: false),
             _ => null,
         };
@@ -296,6 +325,33 @@ public sealed class SmtpMailSender : IMailSender
     }
 
     private sealed record Failure(string Reason, bool CanTryAgain);
+
+    /// <summary>What .NET found wrong with the server's certificate, and with the chain to its root.</summary>
+    internal sealed record CertificateCheck(SslPolicyErrors Errors, X509ChainStatusFlags ChainStatus)
+    {
+        // The list of revoked certificates or a certificate in between did not arrive.
+        private const X509ChainStatusFlags Unfinished =
+            X509ChainStatusFlags.RevocationStatusUnknown | X509ChainStatusFlags.OfflineRevocation | X509ChainStatusFlags.PartialChain;
+
+        public static CertificateCheck NoErrors { get; } = new(SslPolicyErrors.None, X509ChainStatusFlags.NoError);
+
+        // A certificate that could not be checked may pass on a second try. Every other error stays.
+        public bool IsWrong => Errors != SslPolicyErrors.None
+            && (Errors != SslPolicyErrors.RemoteCertificateChainErrors
+                || ChainStatus == X509ChainStatusFlags.NoError
+                || (ChainStatus & ~Unfinished) != 0);
+
+        public static CertificateCheck Of(SslPolicyErrors errors, X509Chain? chain) => new(
+            errors,
+            chain?.ChainStatus.Aggregate(X509ChainStatusFlags.NoError, (all, entry) => all | entry.Status) ?? X509ChainStatusFlags.NoError);
+
+        public override string ToString() => this switch
+        {
+            { Errors: SslPolicyErrors.None } => "none",
+            { ChainStatus: X509ChainStatusFlags.NoError } => Errors.ToString(),
+            _ => $"{Errors} ({ChainStatus})",
+        };
+    }
 
     private sealed record Connected(Socket Socket, IPAddress Ip, TimeSpan Lookup, TimeSpan Connect);
 

@@ -1,6 +1,6 @@
 # Access and accounts
 
-Source: the features "Email-code login, invite-only, long sessions", "Every member sees every recipe", "Read-only share links", "Login mail retry", "Bug list 2026-12-13", "Signed-in name missing for the whole session", "Security review fixes", "Slow first mail after an app start", "Back navigation, quit question and admin settings" and "Short texts with an info button", 2026-12-07 to 2026-12-25. Only Roel's decisions are here.
+Source: the features "Email-code login, invite-only, long sessions", "Every member sees every recipe", "Read-only share links", "Login mail retry", "Bug list 2026-12-13", "Signed-in name missing for the whole session", "Security review fixes", "Slow first mail after an app start", "Back navigation, quit question and admin settings", "Short texts with an info button" and "Bug list 2027-01-02", 2026-12-07 to 2027-01-02. Only Roel's decisions are here.
 
 ## 1. Is the login switched on while it is built?
 
@@ -269,3 +269,12 @@ Source: the features "Email-code login, invite-only, long sessions", "Every memb
 - Keep the full list with shorter words: nobody can miss a fact, but it stays the longest text in the app.
 
 **Why:** Roel's pick. **Undo:** easy, one page.
+
+## 27. Is the cause of the failed sign-in mail fixed, after reading the server log?
+
+**Decision:** yes (Roel, 2027-01-02, from a note line).
+
+**Alternatives**
+No other options were weighed: Roel's wish.
+
+**Why:** the log showed no second try after the handshake failed; a code asked 59 s later went through. **Undo:** cheap, one rule in `SmtpMailSender`.
