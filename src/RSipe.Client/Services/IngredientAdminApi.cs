@@ -30,8 +30,8 @@ public sealed class IngredientAdminApi(ApiClient http, ILogger<IngredientAdminAp
     public Task<ApiResult<AdminIngredient>> ChangeAsync(int id, IngredientAdminSave save) => kept.DropAfterAsync(
         SendAsync(() => http.PutAsync(IngredientAdminPaths.Ingredient(id), save, RSipeJsonContext.Default.IngredientAdminSave), RSipeJsonContext.Default.AdminIngredient));
 
-    /// <summary>Removes the ingredient. When something uses it, <paramref name="replaceWith"/> names the ingredient that takes its place.</summary>
-    public Task<ApiResult<bool>> RemoveAsync(int id, int? replaceWith) => kept.DropAfterAsync(
+    /// <summary>Removes the ingredient. When something uses it, <paramref name="replaceWith"/> names the ingredients that take its place.</summary>
+    public Task<ApiResult<bool>> RemoveAsync(int id, int[] replaceWith) => kept.DropAfterAsync(
         SendAsync<bool>(() => http.DeleteAsync(IngredientAdminPaths.Remove(id, replaceWith)), null));
 
     // typeInfo null: the answer has no body that matters, and Ok carries true.

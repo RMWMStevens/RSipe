@@ -53,13 +53,14 @@ public static class IngredientAdminEndpoints
             : Respond(await ingredients.ChangeAsync(id, save, cancellationToken), "change", id, loggers, StatusCodes.Status200OK);
     }
 
-    private static async Task<IResult> RemoveAsync(int id, IngredientAdminOrchestrator ingredients, ILoggerFactory loggers, CancellationToken cancellationToken, int? replaceWith = null)
+    private static async Task<IResult> RemoveAsync(int id, IngredientAdminOrchestrator ingredients, ILoggerFactory loggers, CancellationToken cancellationToken, int[]? replaceWith = null)
     {
-        var result = await ingredients.RemoveAsync(id, replaceWith, cancellationToken);
+        var parts = replaceWith ?? [];
+        var result = await ingredients.RemoveAsync(id, parts, cancellationToken);
         if (result.Outcome != IngredientAdminOutcome.Ok)
             return Respond(result, "remove", id, loggers, StatusCodes.Status200OK);
 
-        loggers.CreateLogger(LogCategory).LogInformation("Ingredient {IngredientId}: removed, replaced by {ReplacementId}", id, replaceWith);
+        loggers.CreateLogger(LogCategory).LogInformation("Ingredient {IngredientId}: removed, replaced by {ReplacementIds}", id, parts);
         return TypedResults.NoContent();
     }
 

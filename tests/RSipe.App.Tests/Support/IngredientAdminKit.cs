@@ -26,7 +26,7 @@ internal static class IngredientAdminKit
     public static Task<HttpResponseMessage> ChangeAsync(this HttpClient client, int id, IngredientAdminSave save) =>
         client.PutAsync(IngredientAdminPaths.Ingredient(id), JsonContent.Create(save, RSipeJsonContext.Default.IngredientAdminSave), Token);
 
-    public static Task<HttpResponseMessage> RemoveAsync(this HttpClient client, int id, int? replaceWith = null) =>
+    public static Task<HttpResponseMessage> RemoveAsync(this HttpClient client, int id, params int[] replaceWith) =>
         client.DeleteAsync(new Uri(IngredientAdminPaths.Remove(id, replaceWith), UriKind.Relative), Token);
 
     public static async Task<AdminIngredient[]> AdminListAsync(this HttpClient client) =>

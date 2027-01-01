@@ -147,6 +147,18 @@
   <data name="ReplaceNote" xml:space="preserve">
     <value>Wijzigt elke receptregel en stap. Elke maker ziet één keer een bericht.</value>
   </data>
+  <data name="ReplaceAnd" xml:space="preserve">
+    <value>En door</value>
+  </data>
+  <data name="DropReplacement" xml:space="preserve">
+    <value>Dit veld weghalen</value>
+  </data>
+  <data name="ReplaceSeveralNote" xml:space="preserve">
+    <value>Elke regel wordt één regel per ingrediënt en een hoeveelheid gaat naar de notitie. De vervangers van het oude vervallen. Elke maker ziet één keer een bericht.</value>
+  </data>
+  <data name="ErrorReplaceSteps" xml:space="preserve">
+    <value>Een recept zou een ingrediënt krijgen dat in geen stap staat. Zet het eerst in de stappen van dat recept.</value>
+  </data>
   <data name="ReplaceAndRemove" xml:space="preserve">
     <value>Vervangen en verwijderen</value>
   </data>
