@@ -329,6 +329,15 @@ public sealed class UiTextTests
         Assert.Contains(expected, File.ReadAllText(Path.Combine(Repository.Root(), "src", "RSipe.Client", file)), StringComparison.Ordinal);
 
     [Fact]
+    public void SignIn_AfterAFailedMail_EndsTheWait_AndSendsTheFailedRequestsId()
+    {
+        var form = File.ReadAllText(Path.Combine(Repository.Root(), "src", "RSipe.Client", "Components", "SignInForm.razor"));
+
+        Assert.Matches(@"_failedRequestId = requestId;\s*StartWait\(TimeSpan\.Zero\);", form);
+        Assert.Contains("Accounts.AskCodeAsync(_sentTo!, Language, _failedRequestId)", form, StringComparison.Ordinal);
+    }
+
+    [Fact]
     public void IngredientRemoveQuestionButton_KeepsItsOwnName()
     {
         Assert.Equal("Remove {0}", ResourceTexts.Read("IngredientStrings.resx")["RemoveNamed"]);

@@ -44,10 +44,11 @@ public sealed class SignInOrchestrator(
     /// the address's own requests (<see cref="MailBudget.CodeLimit"/>), which a stranger has too. The
     /// mail count rises only for mailed codes, so a used-up limit can show that an address is a member.
     /// Then it stores a code and queues its mail, and the address is only looked up in the background,
-    /// after the answer.
+    /// after the answer. <paramref name="failedRequestId"/> names an earlier request whose mail failed:
+    /// see <see cref="AddCodeAsync"/>.
     /// </summary>
     public async Task<CodeRequestOutcome> RequestCodeAsync(
-        string normalizedEmail, MailLanguage language, string clientKey, CancellationToken cancellationToken)
+        string normalizedEmail, MailLanguage language, string? failedRequestId, string clientKey, CancellationToken cancellationToken)
     {
         if (limits.TryCount($"code:{clientKey}", CodeRequestsPerDay, Day) is { } clientWait)
             return Refused(clientWait, $"the client address asked for {CodeRequestsPerDay} codes in the last 24 hours");
@@ -59,7 +60,8 @@ public sealed class SignInOrchestrator(
         if (await budget.WaitAsync(database, limit, cancellationToken) is { } budgetWait)
             return Refused(budgetWait, $"{limit} of the day's mails are used up, the limit for this address's codes");
 
-        var (codeId, code, addressWait) = await AddCodeAsync(normalizedEmail, cancellationToken);
+        var failedCodeId = failedRequestId is null ? null : failedMails.FailedCodeId(failedRequestId);
+        var (codeId, code, addressWait) = await AddCodeAsync(normalizedEmail, failedCodeId, cancellationToken);
         if (addressWait is { } wait)
             return Refused(wait, $"the address asked for a code less than {SignInRules.CodeInterval.TotalMinutes} minute ago, or {CodesPerDay} times in 24 hours");
 
@@ -105,7 +107,7 @@ public sealed class SignInOrchestrator(
         catch (Exception exception) when (exception is not OperationCanceledException)
         {
             logger.LogError(exception, "Sign-in code {CodeId}: the mail failed", codeId);
-            failedMails.MarkFailed(requestId);
+            failedMails.MarkFailed(requestId, codeId);
         }
     }
 
@@ -181,8 +183,10 @@ public sealed class SignInOrchestrator(
     }
 
     // Adds a new code, which replaces the older one, unless the address asked for one less than a
-    // minute ago or CodesPerDay times in the last 24 hours: then it returns how long to wait.
-    private async Task<(int CodeId, string Code, TimeSpan? Wait)> AddCodeAsync(string normalizedEmail, CancellationToken cancellationToken)
+    // minute ago or CodesPerDay times in the last 24 hours: then it returns how long to wait. The minute
+    // does not count when the newest code is failedCodeId, whose mail never arrived. The id is of this
+    // address's code only, so it skips nothing for another address; the daily limit stays.
+    private async Task<(int CodeId, string Code, TimeSpan? Wait)> AddCodeAsync(string normalizedEmail, int? failedCodeId, CancellationToken cancellationToken)
     {
         var emailHash = Secrets.EmailHash(normalizedEmail);
         await CodeLock.WaitAsync(cancellationToken);
@@ -192,13 +196,14 @@ public sealed class SignInOrchestrator(
             var recent = await database.SignInCodes
                 .Where(code => code.EmailHash == emailHash && code.CreatedAt > now - Day)
                 .OrderByDescending(code => code.CreatedAt)
-                .Select(code => code.CreatedAt)
+                .ThenByDescending(code => code.Id)
+                .Select(code => new { code.Id, code.CreatedAt })
                 .Take(CodesPerDay)
                 .ToListAsync(cancellationToken);
-            if (recent.Count > 0 && recent[0] + SignInRules.CodeInterval > now)
-                return (0, "", recent[0] + SignInRules.CodeInterval - now);
+            if (recent.Count > 0 && recent[0].Id != failedCodeId && recent[0].CreatedAt + SignInRules.CodeInterval > now)
+                return (0, "", recent[0].CreatedAt + SignInRules.CodeInterval - now);
             if (recent.Count >= CodesPerDay)
-                return (0, "", recent[^1] + Day - now);
+                return (0, "", recent[^1].CreatedAt + Day - now);
 
             // Codes older than a day count for no limit and work no more.
             await database.SignInCodes.Where(code => code.CreatedAt <= now - Day).ExecuteDeleteAsync(cancellationToken);

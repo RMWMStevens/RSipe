@@ -59,7 +59,8 @@ public static class LoginEndpoints
         if (request is null || !EmailAddress.IsValid(request.Email?.Trim()) || !Enum.IsDefined(request.Language))
             return Invalid(loggers, "code request");
 
-        var outcome = await signIn.RequestCodeAsync(EmailAddress.Normalize(request.Email!), request.Language, RequestInfo.ClientKey(context), cancellationToken);
+        var outcome = await signIn.RequestCodeAsync(
+            EmailAddress.Normalize(request.Email!), request.Language, request.FailedRequestId, RequestInfo.ClientKey(context), cancellationToken);
         return outcome.RetryAfter is { } wait
             ? TooMany(context, wait)
             : TypedResults.Json(new CodeAccepted(outcome.RequestId!), RSipeJsonContext.Default.CodeAccepted, statusCode: StatusCodes.Status202Accepted);

@@ -31,8 +31,9 @@ public static class LoginKit
         return client;
     }
 
-    public static Task<HttpResponseMessage> AskCodeAsync(this HttpClient client, string email, MailLanguage language = MailLanguage.En) =>
-        client.PostAsync(AccountPaths.Code, JsonContent.Create(new CodeRequest(email, language), RSipeJsonContext.Default.CodeRequest), Token);
+    public static Task<HttpResponseMessage> AskCodeAsync(
+        this HttpClient client, string email, MailLanguage language = MailLanguage.En, string? failedRequestId = null) =>
+        client.PostAsync(AccountPaths.Code, JsonContent.Create(new CodeRequest(email, language, failedRequestId), RSipeJsonContext.Default.CodeRequest), Token);
 
     /// <summary>Returns the request id in the 202 answer to a code request.</summary>
     public static async Task<string> RequestIdOfAsync(HttpResponseMessage response)
