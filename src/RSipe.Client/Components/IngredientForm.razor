@@ -157,6 +157,13 @@
     [Parameter]
     public EventCallback<LineDraft> OnSave { get; set; }
 
+    /// <summary>
+    /// Takes the lines of a typed text that names several ingredients, in place of <see cref="OnSave"/>. Without it the text
+    /// stays one line, as for the line of a variation's change.
+    /// </summary>
+    [Parameter]
+    public EventCallback<IReadOnlyList<LineDraft>> OnSplit { get; set; }
+
     [Parameter]
     public EventCallback OnCancel { get; set; }
 
@@ -334,25 +341,61 @@
             }
         }
 
+        IReadOnlyList<LineDraft> parts = [];
         if (Line.Ingredient is null)
         {
-            // A typed name that is the same as a catalogue name takes that ingredient.
-            var wanted = TextNormalizer.Normalize(_query);
-            Line.Ingredient = Paprika(wanted) ?? Named(wanted);
-            Line.NewName = _query.Trim();
+            // A typed name follows the rules of an imported one (IngredientNames).
+            var (typed, phrase) = IngredientNames.CutAmountPhrase(_query.Trim());
+            if (phrase.Length > 0)
+            {
+                // "zout naar smaak" is zout, with the words in the note. The field follows, so a second try adds them once.
+                _query = typed;
+                Line.Note = string.IsNullOrWhiteSpace(Line.Note) ? phrase : $"{phrase}, {Line.Note}";
+            }
+
+            var names = new IngredientNames(Catalogue);
+            if (OnSplit.HasDelegate)
+            {
+                parts = Parts(names, typed);
+            }
+
+            // A typed catalogue name, plural or short word takes that ingredient.
+            var wanted = TextNormalizer.Normalize(typed);
+            Line.Ingredient = Paprika(wanted) ?? Named(wanted) ?? names.Find(wanted);
+            Line.NewName = typed;
             if (Line.Ingredient is null && wanted.Length == 0)
             {
                 _ingredientError = Text["RuleIngredientRequired"];
             }
         }
 
-        if (_amountError is null && _ingredientError is null)
-        {
-            await OnSave.InvokeAsync(Line);
-        }
-        else
+        if (_amountError is not null || _ingredientError is not null)
         {
             _focusInvalid = true;
         }
+        else if (parts.Count > 0)
+        {
+            await OnSplit.InvokeAsync(parts);
+        }
+        else
+        {
+            await OnSave.InvokeAsync(Line);
+        }
+    }
+
+    // A line for each ingredient of a text such as "zout en peper". Only a line without an amount, or with a pinch, can be
+    // taken apart: another amount is for the whole.
+    private IReadOnlyList<LineDraft> Parts(IngredientNames names, string typed)
+    {
+        var hasAmount = Line.AmountText.Trim().Length > 0;
+        if (hasAmount && Line.Unit != Unit.Pinch)
+            return [];
+
+        return [.. names.Split(typed).Select(part =>
+        {
+            var line = Line.Copy();
+            line.Ingredient = names.Find(part, Line.Unit, hasAmount, Language);
+            return line;
+        })];
     }
 }

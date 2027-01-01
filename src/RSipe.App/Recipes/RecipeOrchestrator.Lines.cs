@@ -75,6 +75,12 @@ public sealed partial class RecipeOrchestrator
         }
 
         var swaps = await MapRemovedAsync(me, ids, byId, newNames, byName, language, cancellationToken);
+        var typed = saves.Where(s => s.IngredientId is null)
+            .Select(s => (Wanted: Wanted(s), Typed: TextNormalizer.Normalize(s.NewIngredientName!)))
+            .Where(name => !byName.ContainsKey(name.Wanted) && !byName.ContainsKey(name.Typed))
+            .Distinct()
+            .ToList();
+        await MapPluralsAsync(me, typed, byName, cancellationToken);
 
         var lines = new List<RecipeIngredient>(saves.Count);
         var errors = new List<RuleError>();
@@ -155,6 +161,28 @@ public sealed partial class RecipeOrchestrator
         }
 
         return swaps;
+    }
+
+    // A typed plural, or a short word that one ingredient has, takes that ingredient, as in the import and the editor
+    // (IngredientNames). A name of its own comes first, and so does the replacement of a removed name.
+    private async Task MapPluralsAsync(
+        int me, IReadOnlyList<(string Wanted, string Typed)> typed, Dictionary<string, Ingredient> byName, CancellationToken cancellationToken)
+    {
+        if (typed.Count == 0)
+            return;
+
+        var catalogue = new IngredientNames(await VisibleIngredients(me).OrderBy(ingredient => ingredient.Id)
+            .Select(RecipeMapping.NameExpression).ToListAsync(cancellationToken));
+        var found = typed
+            .Select(name => (name.Typed, (catalogue.Find(name.Wanted) ?? catalogue.Find(name.Typed))?.Id))
+            .Where(name => name.Id is not null)
+            .ToList();
+        var ids = found.Select(name => name.Id!.Value).ToArray();
+        var ingredients = await database.Ingredients.Where(ingredient => ids.Contains(ingredient.Id)).ToDictionaryAsync(ingredient => ingredient.Id, cancellationToken);
+        foreach (var (name, id) in found)
+        {
+            byName.TryAdd(name, ingredients[id!.Value]);
+        }
     }
 
     // A member-added ingredient has one name. One typed in the app's language instead of the recipe's sits in the wrong slot:
