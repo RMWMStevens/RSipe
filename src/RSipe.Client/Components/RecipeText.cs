@@ -167,11 +167,12 @@ public static class RecipeText
     }
 
     /// <summary>
-    /// Returns the language the author's published recipe is not written in, when it has a translation into it, else null.
-    /// Pass the recipe as the API sent it: a translated copy holds no translations.
+    /// Returns the language a published recipe is not written in, when it has a translation into it and the member is its
+    /// author or the <paramref name="admin"/>, else null. Pass the recipe as the API sent it: a translated copy holds no
+    /// translations.
     /// </summary>
-    public static string? TranslationLanguageOf(RecipeDetails? source) =>
-        source is { IsMine: true, IsDraft: false }
+    public static string? TranslationLanguageOf(RecipeDetails? source, bool admin) =>
+        source is { IsDraft: false } && (source.IsMine || admin)
             && TextLanguages.Parse(source.Language)?.Target().Code() is { } other
             && source.IsTranslatedFor(other)
                 ? other

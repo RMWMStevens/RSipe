@@ -14,8 +14,8 @@ namespace RSipe.App.Photos;
 
 /// <summary>
 /// The photo calls. For members, under <c>/api/v1/recipes/{id}/photos</c>: <c>PUT</c> and <c>DELETE</c>
-/// on <c>dish</c> or <c>box</c> (the author), <c>POST</c> on <c>box/product</c> to take the box photo from Open Food
-/// Facts (the author), and <c>GET</c> on a photo's name. The shared page's
+/// on <c>dish</c> or <c>box</c> (the author or the admin), <c>POST</c> on <c>box/product</c> to take the box photo from Open Food
+/// Facts (the same two), and <c>GET</c> on a photo's name. The shared page's
 /// photos are under <c>/r/{code}/photo/{name}</c>, with the page's limits and no account. A log line
 /// names the recipe and the rule a call broke, never the photo's name or its bytes, and for the
 /// shared page never the code.
@@ -61,7 +61,7 @@ public static class PhotoEndpoints
 
         var body = await RequestBody.ReadWithinAsync(context.Request, MaxBody, cancellationToken);
         var result = body is { } bytes
-            ? await photos.PutAsync(id, photoKind, bytes, Members.Id(context.User), cancellationToken)
+            ? await photos.PutAsync(id, photoKind, bytes, Members.Id(context.User), Members.IsAdmin(context.User), cancellationToken)
             : new PhotoResult(PhotoOutcome.Invalid, Rule: PhotoRule.Bytes);
         return Respond(result, id, "save", context, loggers);
     }
@@ -69,7 +69,7 @@ public static class PhotoEndpoints
     private static async Task<IResult> PutFromProductAsync(
         int id, HttpContext context, PhotoOrchestrator photos, ILoggerFactory loggers, CancellationToken cancellationToken)
     {
-        var result = await photos.PutFromProductAsync(id, Members.Id(context.User), cancellationToken);
+        var result = await photos.PutFromProductAsync(id, Members.Id(context.User), Members.IsAdmin(context.User), cancellationToken);
         return Respond(result, id, "save from the product", context, loggers);
     }
 
@@ -79,7 +79,7 @@ public static class PhotoEndpoints
         if (!PhotoPaths.TryParseSegment(kind, out var photoKind))
             return TypedResults.NotFound();
 
-        var outcome = await photos.RemoveAsync(id, photoKind, Members.Id(context.User), cancellationToken);
+        var outcome = await photos.RemoveAsync(id, photoKind, Members.Id(context.User), Members.IsAdmin(context.User), cancellationToken);
         return outcome == PhotoOutcome.Ok
             ? Logged(loggers, id, "remove", TypedResults.NoContent())
             : Respond(PhotoResult.Of(outcome), id, "remove", context, loggers);

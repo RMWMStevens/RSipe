@@ -187,7 +187,7 @@ public sealed class RecipeHistoryRestoreTests : RecipeHistoryApiBase
     }
 
     [Fact]
-    public async Task OnlyTheAuthor_ReadsAndRestores()
+    public async Task AnotherMember_AndAnothersDraft_AreRefused()
     {
         var admin = _app.ClientWithSession(await _app.SignInAsync(AppFactory.AdminEmail));
         var draft = await CreateAsync(_mia, Satay());
@@ -203,7 +203,8 @@ public sealed class RecipeHistoryRestoreTests : RecipeHistoryApiBase
         {
             (_bas, draft.Id, ofDraft, HttpStatusCode.NotFound),
             (_bas, published.Id, ofPublished, HttpStatusCode.Forbidden),
-            (admin, published.Id, ofPublished, HttpStatusCode.Forbidden),
+            // The admin reaches the versions of a published recipe (AdminRecipeEditApiTests), not those of a draft.
+            (admin, draft.Id, ofDraft, HttpStatusCode.NotFound),
             // A version of another recipe is not reached through this one.
             (_mia, draft.Id, ofPublished, HttpStatusCode.NotFound),
         })

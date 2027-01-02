@@ -137,7 +137,7 @@ public static class RecipeEndpoints
     private static async Task<IResult> HistoryAsync(
         int id, HttpContext context, RecipeOrchestrator recipes, ILoggerFactory loggers, CancellationToken cancellationToken)
     {
-        var (outcome, history) = await recipes.HistoryAsync(id, Members.Id(context.User), cancellationToken);
+        var (outcome, history) = await recipes.HistoryAsync(id, Members.Id(context.User), Members.IsAdmin(context.User), cancellationToken);
         return outcome == RecipeOutcome.Ok
             ? TypedResults.Json(history, RSipeJsonContext.Default.RecipeRevisionList)
             : Refuse(outcome, [], id, "read history", loggers);
@@ -146,7 +146,7 @@ public static class RecipeEndpoints
     private static async Task<IResult> RevisionAsync(
         int id, int revisionId, HttpContext context, RecipeOrchestrator recipes, ILoggerFactory loggers, CancellationToken cancellationToken)
     {
-        var (outcome, revision) = await recipes.RevisionAsync(id, revisionId, Members.Id(context.User), cancellationToken);
+        var (outcome, revision) = await recipes.RevisionAsync(id, revisionId, Members.Id(context.User), Members.IsAdmin(context.User), cancellationToken);
         return outcome == RecipeOutcome.Ok
             ? TypedResults.Json(revision, RSipeJsonContext.Default.RecipeRevisionDetails)
             : Refuse(outcome, [], id, $"read version {revisionId}", loggers);

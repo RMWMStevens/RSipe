@@ -62,7 +62,7 @@ public sealed class PhotoFailureTests : IAsyncLifetime
                 new RequestLimits(TimeProvider.System),
                 new ProductLookups(new FakeProductSource(), new ProductCache(TimeProvider.System), new RequestLimits(TimeProvider.System), NullLogger<ProductLookups>.Instance),
                 () => long.MaxValue)
-            .PutAsync(_recipe, PhotoKind.Dish, PhotoKit.Body(), _member, Token);
+            .PutAsync(_recipe, PhotoKind.Dish, PhotoKit.Body(), _member, admin: false, Token);
 
     [Fact]
     public async Task Put_TheRowCannotBeSaved_RemovesTheNewFiles_AndTheErrorReachesTheCaller()

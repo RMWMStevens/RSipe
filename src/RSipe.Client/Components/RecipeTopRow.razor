@@ -23,7 +23,7 @@
             {
                 <RecipeAddMenu @ref="_add" Id="Id" From="@From" OnShopping="OnShopping" OnWeek="OnWeek" ShowNote="ShowNote" OnNote="OnNote" CanAdd="@(!Recipe.IsMine)" Added="Added" OnAdded="OnAdded" ShoppingOnly="@(Recipe.Id < 0)" CopyAsks="@(Recipe.Variations.Count > 0)" OnCopy="OnCopy" />
             }
-            @if (Recipe.IsMine)
+            @if (Recipe.IsMine || Admin)
             {
                 @EditButton
             }
@@ -38,7 +38,7 @@
             {
                 <span class="round-button loading-shape" aria-hidden="true"></span>
             }
-            @if (Known.IsMine)
+            @if (Known.IsMine || Admin)
             {
                 @EditButton
             }
@@ -90,6 +90,10 @@
     [Parameter]
     public EventCallback OnAdded { get; set; }
 
+    // The admin also edits another member's published recipe and reads its history. Another member's draft never loads.
+    [Parameter]
+    public bool Admin { get; set; }
+
     // True when the member may delete the recipe from here (the admin, a published recipe).
     [Parameter]
     public bool CanDelete { get; set; }
@@ -122,7 +126,7 @@
     public EventCallback OnCopy { get; set; }
 
     private string? HistoryAddress =>
-        Recipe is { } recipe && History.Offers(recipe, Device.Find(recipe.Id)) ? $"recipes/{recipe.Id}/history" : null;
+        Recipe is { } recipe && History.Offers(recipe, Device.Find(recipe.Id), Admin) ? $"recipes/{recipe.Id}/history" : null;
 
     /// <summary>Puts the focus on the "+" button, when the week form it opened closes.</summary>
     public async ValueTask FocusAddAsync()

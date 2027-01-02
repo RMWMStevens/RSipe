@@ -66,7 +66,7 @@ public sealed partial class RecipeOrchestrator
         // and the check of the contributed variations below sees what that write left.
         await using var transaction = await database.Database.BeginTransactionAsync(cancellationToken);
         var recipe = await LoadAsync(id, cancellationToken, tracking: true);
-        if (Refuse(recipe, me) is { } refused)
+        if (RefuseUnlessAdmin(recipe, me, admin) is { } refused)
             return refused;
         if (save.Version != recipe!.Version)
         {
@@ -79,8 +79,9 @@ public sealed partial class RecipeOrchestrator
         return await WriteAsync(recipe, save, me, admin, keepNow: false, transaction, cancellationToken);
     }
 
-    // Checks a save, writes it onto the loaded recipe and commits. A restore goes through here too: it keeps the recipe
-    // as it is now even within the pause of RecipeOrchestrator.History.cs.
+    // Checks a save, writes it onto the loaded recipe and commits. A restore goes through here too. It keeps the recipe
+    // as it is now even within the pause of RecipeOrchestrator.History.cs, and so does every save of someone else's recipe:
+    // the author can always get back what the admin changed.
     private async Task<RecipeResult> WriteAsync(
         Recipe recipe, RecipeSave save, int me, bool admin, bool keepNow, IDbContextTransaction transaction, CancellationToken cancellationToken)
     {
@@ -114,7 +115,7 @@ public sealed partial class RecipeOrchestrator
         if (!Holds(recipe, save, lines, targets))
         {
             // Read from the recipe before the save replaces what it says.
-            if (keepNow || now - recipe.ContentChangedAt >= RevisionPause)
+            if (keepNow || me != recipe.AuthorId || now - recipe.ContentChangedAt >= RevisionPause)
             {
                 await KeepRevisionAsync(recipe, recipe.ContentChangedAt.Value, cancellationToken);
             }
@@ -197,8 +198,7 @@ public sealed partial class RecipeOrchestrator
     public async Task<RecipeOutcome> DeleteAsync(int id, int me, bool admin, CancellationToken cancellationToken)
     {
         var recipe = await database.Recipes.FirstOrDefaultAsync(r => r.Id == id, cancellationToken);
-        // The admin also deletes a published recipe of someone else; another member's draft stays not found, for them too.
-        if (Refuse(recipe, me) is { } refused && !(admin && refused.Outcome == RecipeOutcome.NotAuthor))
+        if (RefuseUnlessAdmin(recipe, me, admin) is { } refused)
             return refused.Outcome;
 
         await RecipeOrigins.KeepNameAsync(database, recipe!, cancellationToken);
