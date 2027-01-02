@@ -37,8 +37,8 @@ public sealed class RecipeRatingMarkupTests
         Assert.Matches(@"\.recipe-title-row\s*\{[^}]*flex-direction:\s*row;", wide);
     }
 
-    // Blazor keys are unique among all siblings, whatever their component. Two siblings with the recipe's id as their key
-    // crashed the page at its next render: removing a rating did that.
+    // Separate keys keep a later move of either section into the same parent safe: Blazor requires unique keys among
+    // siblings.
     [Fact]
     public void TheLineAndTheNotes_HaveKeysOfTheirOwn()
     {

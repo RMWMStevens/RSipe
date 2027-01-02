@@ -119,7 +119,7 @@ else
             <RecipeTitle @ref="_title" Name="@recipe.Name" Lang="@TextLang" Pinned="_pinned" Draft="recipe.IsDraft" />
             @if (!recipe.IsDraft && recipe.Id > 0)
             {
-                @* The rating keeps its own key: the notes beside it use the id, and two siblings with one key crash the page. *@
+                @* A new recipe gets a new rating section, so an open sheet does not carry over. *@
                 <RecipeRatingSection @key="@($"rating-{recipe.Id}")" RecipeId="@recipe.Id" RecipeName="@recipe.Name" Ratings="@_ratings"
                                      ContributedVariationId="@RatingContributedVariationId" AuthorVariationName="@RatingAuthorVariationName"
                                      OnChanged="ratings => RatingsChanged(recipe.Id, ratings)" />
