@@ -455,6 +455,10 @@
         min-width: 0;
     }
 
+    .recipe-main:only-child {
+        grid-column: 1 / -1;
+    }
+
     /* An invisible status still announces the result, but its wrapper adds no flex gap above the list. */
     .recipe-main > .search:has(> .search-status.visually-hidden:only-child) {
         position: absolute;

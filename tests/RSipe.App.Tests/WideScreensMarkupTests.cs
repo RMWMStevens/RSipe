@@ -135,6 +135,8 @@ public sealed class WideScreensMarkupTests
         Assert.DoesNotContain(".recipes .recipe-card,\n", css, StringComparison.Ordinal);
         Assert.Contains("grid-area: rating;\n        align-self: center;", css, StringComparison.Ordinal);
         Assert.Contains("grid-area: time;\n        align-self: center;", css, StringComparison.Ordinal);
+        Assert.Contains(".recipe-main:only-child", css, StringComparison.Ordinal);
+        Assert.Contains("grid-column: 1 / -1;", css, StringComparison.Ordinal);
         Assert.Contains("html[data-look=\"ink\"] .recipes .loading-card", css, StringComparison.Ordinal);
         Assert.Contains("html[data-look=\"ink\"] .recipes .loading-thumb", css, StringComparison.Ordinal);
         Assert.Contains(".recipes .loading-thumb,\n    html[data-look=\"ink\"] .recipes .loading-thumb {\n        grid-column: 1;", css, StringComparison.Ordinal);
