@@ -16,7 +16,7 @@ public sealed class WideScreensMarkupTests
         Assert.Contains("@if (Wide.IsWide)", home, StringComparison.Ordinal);
         Assert.Contains("@if (Offers.Available == true)", home, StringComparison.Ordinal);
         Assert.Contains("class=\"button button-primary\" href=\"find\"", home, StringComparison.Ordinal);
-        Assert.Contains("OwnerButtons=\"OwnerButtons\" ShowEating=\"Started\"", home, StringComparison.Ordinal);
+        Assert.Contains("OwnerButtons=\"@(RecipeOwnerFilter.Offers(Store.Recipes ?? [], HomeSearch.Status) ? OwnerButtons : null)\" ShowEating=\"Started\"", home, StringComparison.Ordinal);
         Assert.Contains("@if (ShowFind && !Wide.IsWide)", home, StringComparison.Ordinal);
         Assert.Contains("class=\"button button-outline owner-choice-button", home, StringComparison.Ordinal);
         Assert.Contains("@(picked == RecipeOwner.Others ? Text[\"OwnerOthersShort\"] : OwnerName(picked))", home, StringComparison.Ordinal);
