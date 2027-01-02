@@ -15,7 +15,7 @@
     @if (Recipe.Id > 0)
     {
         <CookedButton RecipeId="@Recipe.Id" RecipeName="@Recipe.Name" Cooking="() => new ShoppingRecipe(Recipe, Servings, Applied)"
-                      OfflineReasonId="@(Wide ? "wide-actions-offline" : null)" SuppressOfflineReason="Wide" />
+                      OfflineReasonId="@(Wide ? "wide-actions-offline" : null)" />
     }
 </div>
 

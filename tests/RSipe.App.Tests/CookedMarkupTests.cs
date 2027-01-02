@@ -33,7 +33,8 @@ public sealed class CookedMarkupTests
         // A recipe only on this device has no server row to mark. The page renders this pair once, in the phone row or wide column.
         Assert.Contains("@if (Recipe.Id > 0)", actions, StringComparison.Ordinal);
         Assert.Contains("@if (!Wide.IsWide)", page, StringComparison.Ordinal);
-        Assert.Contains("SuppressOfflineReason=\"Wide\"", actions, StringComparison.Ordinal);
+        Assert.DoesNotContain("SuppressOfflineReason", actions, StringComparison.Ordinal);
+        Assert.Contains("OfflineReasonId=\"@(Wide ? \"wide-actions-offline\" : null)\"", actions, StringComparison.Ordinal);
     }
 
     [Fact]

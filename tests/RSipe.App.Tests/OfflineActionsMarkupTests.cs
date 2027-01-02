@@ -168,6 +168,7 @@ public sealed class OfflineActionsMarkupTests
         var rows = Read("Components/RecipeActionRows.razor");
         var column = Read("Components/RecipeActionColumn.razor");
         var cook = Read("Components/RecipeCookActions.razor");
+        var button = Read("Components/CookedButton.razor");
 
         Assert.Contains("NeedsConnection: true", factory, StringComparison.Ordinal);
         Assert.Contains("row.NeedsConnection && Api.IsUnreachable", rows, StringComparison.Ordinal);
@@ -175,8 +176,9 @@ public sealed class OfflineActionsMarkupTests
         Assert.Contains("aria-disabled", rows, StringComparison.Ordinal);
         Assert.Contains("ShowOfflineReason=\"false\"", column, StringComparison.Ordinal);
         Assert.Contains("id=\"@OfflineId\"", column, StringComparison.Ordinal);
-        Assert.Contains("SuppressOfflineReason=\"Wide\"", cook, StringComparison.Ordinal);
+        Assert.DoesNotContain("SuppressOfflineReason", cook + button, StringComparison.Ordinal);
         Assert.Contains("OfflineReasonId=\"@(Wide ? \"wide-actions-offline\" : null)\"", cook, StringComparison.Ordinal);
+        Assert.Contains("Api.IsUnreachable && OfflineReasonId is null", button, StringComparison.Ordinal);
     }
 
     [Fact]
