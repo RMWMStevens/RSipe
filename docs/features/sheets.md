@@ -20,7 +20,7 @@ block-beta
 
 ## The rules
 
-- **One component,** `Components/Sheet.razor`, on a native `<dialog>`. It exists only while open. The title and the buttons stay, the body scrolls, also with Larger text.
+- **One component,** `Components/Sheet.razor`, on a native `<dialog>`. It exists only while open. Its optional `TitleContent` replaces the plain `Title` inside the same `h2` when the title needs markup. The title and the buttons stay, the body scrolls, also with Larger text.
 - **It slides up** on a phone and grows from its middle from 600 px; with reduce motion it fades. It closes at once ([motion](motion.md)).
 - **It closes** with its button (Close, or the cross), Escape, the phone's Back, and stays on the page. A sheet with nothing to type also closes with a tap beside it; a form does not, so typed text is not lost.
 - **Focus** goes with a mouse to the field marked `data-sheet-focus`, else to the sheet, so no keyboard opens by itself. A button marked `autofocus` keeps it: "Keep it" in Delete recipe, "Close" in Keep the other. Changing a line or a swap, adding or changing an admin ingredient, and the Cooked sheet mark no field. It goes back to the button that opened the sheet, or to the page title when that button is gone.
@@ -50,4 +50,4 @@ The other remove questions stay in the page, or in the form's sheet (a line that
 - `src/RSipe.Client/wwwroot/js/app.js` (open, keyboard, offline gate)
 - `src/RSipe.Client/wwwroot/css/share-dialog-and-recipe-list.css` (`.sheet`), `motion.css`, `wide-layout.css`
 - `src/RSipe.Client/Components/WeekMealForm.razor`, `WeekAddSheet.razor`, `DayEntryForm.razor`, `IngredientForm.razor`, `IngredientAdminRow.razor`, `VariationsEditor.razor`
-- Tests: `tests/js/app-sheet.test.mjs`, `app-offline-gate.test.mjs`, `tests/RSipe.App.Tests/SheetMarkupTests.cs`
+- Tests: `tests/js/app-sheet.test.mjs`, `app-offline-gate.test.mjs`, `tests/RSipe.App.Tests/SheetMarkupTests.cs`, `RecipeDeleteMarkupTests.cs`

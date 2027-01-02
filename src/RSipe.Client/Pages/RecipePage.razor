@@ -63,7 +63,7 @@
 
 @if (CanDelete)
 {
-    <DeleteRecipeDialog @ref="_deleteDialog" RecipeName="@_recipe!.Name" OnDelete="DeleteAsync" />
+    <DeleteRecipeDialog @ref="_deleteDialog" RecipeName="@_recipe!.Name" Lang="@TextLang" OnDelete="DeleteAsync" />
 }
 
 @* A pin, or a variation that was removed: the page only shows it. *@

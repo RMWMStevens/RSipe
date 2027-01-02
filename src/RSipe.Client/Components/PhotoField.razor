@@ -134,7 +134,8 @@
         // The script reads the file before its first await, so this call comes before the render that takes the
         // input off the page; the wait itself starts only after it.
         var pending = PhotoScript.PrepareAsync(InputId);
-        var generation = Slot.BeginPick();
+        var slot = Slot;
+        var generation = slot.BeginPick();
         _focusStop = true;
 
         string answer;
@@ -148,7 +149,7 @@
             answer = "!";
         }
 
-        if (!Slot.IsCurrentPick(generation))
+        if (!slot.IsCurrent(generation))
         {
             // A newer pick, the stop button, or an editor that closed or loaded another recipe: the photo is
             // dropped and its bytes are freed, and no busy state is left behind.
@@ -169,12 +170,12 @@
             }
             else
             {
-                Slot.Pick(parts[0], parts[1], width, height);
+                slot.Pick(parts[0], parts[1], width, height);
             }
         }
 
         // Last: EndPick raises Changed, and the page draws with the photo or the error already applied.
-        Slot.EndPick();
+        slot.EndPick();
     }
 
     // Frees the bytes of an answer that may no longer be applied.

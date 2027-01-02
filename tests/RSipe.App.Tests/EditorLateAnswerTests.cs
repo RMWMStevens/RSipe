@@ -13,23 +13,58 @@ public sealed class EditorLateAnswerTests
 
     [Fact]
     public void PublishAsync_AnotherRecipeOpened_DoesNotTakeThePublishedRecipesIdAndVersion() =>
-        AssertGuarded("protected async Task<bool> PublishAsync()", "Editor.Saved(");
+        AssertGuarded("protected async Task<bool> PublishAsync()", "Editor.Saved(", "Editor.Holds(");
 
     [Fact]
-    public void SendPhotoAsync_AnotherRecipeOpened_DoesNotTouchTheOtherRecipesSlot() =>
-        AssertGuarded("private async Task<string?> SendPhotoAsync(", "slot.Done(");
+    public void SendPhotoAsync_AnOldAnswer_DoesNotTouchTheCurrentRecipesSlot() =>
+        AssertGuarded("private async Task<string?> SendPhotoAsync(", "slot.Done(", "Editor.Holds(id, draft)", "slot.IsCurrent(generation)");
 
     [Fact]
-    public void TakeBoxPhotoFromProductAsync_AnotherRecipeOpened_DoesNotTouchTheOtherRecipesBoxSlot() =>
-        AssertGuarded("private async Task<bool> TakeBoxPhotoFromProductAsync(", "Editor.Box.Done(");
+    public void TakeBoxPhotoFromProductAsync_AnOldAnswer_DoesNotTouchTheCurrentRecipesBoxSlot() =>
+        AssertGuarded("private async Task<bool> TakeBoxPhotoFromProductAsync(", "Editor.Box.Done(", "Editor.Holds(id, draft)", "Editor.Box.IsCurrent(generation)");
 
     [Fact]
-    public void PhotoMessageForAsync_AnotherRecipeOpened_DoesNotFailTheOtherRecipesSlot() =>
-        AssertGuarded("private async Task<string> PhotoMessageForAsync(", "slot.Failed(");
+    public void PhotoMessageForAsync_AnOldAnswer_DoesNotFailTheCurrentRecipesSlot() =>
+        AssertGuarded("private async Task<string> PhotoMessageForAsync(", "slot.Failed(", "Editor.Holds(id, draft)", "slot.IsCurrent(generation)");
 
-    // Each answer is applied only behind a check that the editor still holds the recipe the call was started for:
-    // between the await and the mutation there is an Editor.Holds(id) guard.
-    private static void AssertGuarded(string signature, string mutation)
+    [Fact]
+    public void ApplyPhotosAsync_AnOldSend_StopsBeforeAMessageOrTheNextSend()
+    {
+        var body = BodyOf("private async Task<bool> ApplyPhotosAsync()");
+        var send = body.IndexOf("await SendPhotoAsync", StringComparison.Ordinal);
+        var message = body.IndexOf("PhotoMessage = message", send, StringComparison.Ordinal);
+        var segment = body[send..message];
+
+        Assert.Contains("Editor.Holds(id, draft)", segment, StringComparison.Ordinal);
+        Assert.Contains("slot.IsCurrent(generation)", segment, StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public void KeepDishPhotoAsync_AnOldKeep_StopsBeforeDroppingTheCurrentPick()
+    {
+        var body = BodyOf("private async Task<bool> KeepDishPhotoAsync(");
+        var keep = body.IndexOf("await Photos.KeepAsync", StringComparison.Ordinal);
+        var drop = body.IndexOf("slot.Drop()", keep, StringComparison.Ordinal);
+        var segment = body[keep..drop];
+
+        Assert.Contains("Editor.Holds(id, draft)", segment, StringComparison.Ordinal);
+        Assert.Contains("slot.IsCurrent(generation)", segment, StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public void SaveAsync_AnOldKeep_StopsBeforeRemovingAPhotoOrSendingTheRecipe()
+    {
+        var body = BodyOf("protected async Task<bool> SaveAsync(");
+        var keep = body.IndexOf("await KeepDishPhotoAsync", StringComparison.Ordinal);
+        var send = body.IndexOf("await Outbox.SendAsync", keep, StringComparison.Ordinal);
+        var segment = body[keep..send];
+
+        Assert.Contains("Editor.HoldsDraft(draft)", segment, StringComparison.Ordinal);
+        Assert.Contains("Editor.Dish.IsCurrent(photoGeneration)", segment, StringComparison.Ordinal);
+    }
+
+    // Each answer is applied only behind the guards for the draft and slot generation the call started with.
+    private static void AssertGuarded(string signature, string mutation, params string[] guards)
     {
         var body = BodyOf(signature);
         var searched = 0;
@@ -43,7 +78,10 @@ public sealed class EditorLateAnswerTests
             applications++;
             var awaitAt = body.LastIndexOf("await ", at, StringComparison.Ordinal);
             var segment = awaitAt < 0 ? body[..at] : body[awaitAt..at];
-            Assert.Contains("Editor.Holds(", segment, StringComparison.Ordinal);
+            foreach (var guard in guards)
+            {
+                Assert.Contains(guard, segment, StringComparison.Ordinal);
+            }
             searched = at + mutation.Length;
         }
 

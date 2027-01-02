@@ -18,7 +18,7 @@
    longer fits. Docs: docs/features/contributed-variations.md. *@
 
 <div class="page-top no-pull-refresh">
-    <BackLink Href="@RecipeAddress" />
+    <BackLink Href="@RecipeAddress" AnyQuery="true" />
     @if (TopTitle is { } title)
     {
         <h1>@title</h1>
@@ -28,6 +28,16 @@
 <OfflineGate OnBack="OnBackAsync">
 @* Always in the page, so a screen reader announces the text when it appears. The visible notice below aria-hides its copy of the same sentence, so it is read once. *@
 <p class="visually-hidden" role="status">@UpdateMessage</p>
+@* Always in the page, so a screen reader announces the text when it appears. *@
+<div role="status">
+    @if (_catalogueFailed)
+    {
+        <p class="notice notice-warning">@Text["CatalogueFailed"]</p>
+    }
+</div>
+
+<MakeItNotice Made="_made" />
+
 @if (_draft is null)
 {
     if (_isAuthor)
@@ -63,16 +73,6 @@ else
         </WarningNotice>
     }
 
-    @* Always in the page, so a screen reader announces the text when it appears. *@
-    <div role="status">
-        @if (_catalogueFailed)
-        {
-            <p class="notice notice-warning">@Text["CatalogueFailed"]</p>
-        }
-    </div>
-
-    <MakeItNotice Made="_made" />
-
     <VariationsEditor Draft="_draft.Draft" Catalogue="_catalogue" Errors="_errors" Single="true" OnChanged="VariationChanged" />
     @* "Give the variation a change or a step" shows once, under the changes: the steps' part leaves it out. *@
     <VariationSteps Draft="_draft.Draft" Variation="_draft.Variation" Index="0" Errors="StepErrors" OnChanged="VariationChanged" Language="@_recipeLanguage" />
@@ -81,7 +81,7 @@ else
 
     <div class="actions">
         <button type="button" class="button button-primary button-wide" aria-disabled="@(_busy ? "true" : null)" @onclick="SaveAsync">@Text["Save"]</button>
-        <a class="button button-outline button-wide" href="@RecipeAddress" @onclick="() => Navigation.BackOrTo(RecipeAddress)" @onclick:preventDefault>@Text["Close"]</a>
+        <a class="button button-outline button-wide" href="@RecipeAddress" @onclick="() => Navigation.BackOrToAnyQuery(RecipeAddress)" @onclick:preventDefault>@Text["Close"]</a>
     </div>
 }
 </OfflineGate>
@@ -191,9 +191,10 @@ else
         _errors = [];
         _message = null;
         _stale = false;
+        _catalogueFailed = false;
+        _made = null;
         StateHasChanged();
 
-        _made = null;
         var recipeCall = Recipes.GetAsync(Id);
         var catalogueCall = Recipes.IngredientsAsync();
         var swapsCall = MakeIt.CodeOf(MakeAddress) is null ? Task.CompletedTask : Swaps.EnsureLoadedAsync(SwapCalls);

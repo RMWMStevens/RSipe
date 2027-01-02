@@ -170,6 +170,34 @@ public sealed class PhotoSlotTests
     }
 
     [Fact]
+    public void DropBoxUnlessProduct_DuringABoxPick_MakesTheAnswerStale()
+    {
+        var editor = new RecipeEditor();
+        editor.StartNew();
+        editor.Draft!.Source = SourceKind.Own;
+        var generation = editor.Box.BeginPick();
+
+        editor.DropBoxUnlessProduct();
+
+        Assert.False(editor.Box.IsCurrent(generation));
+        Assert.False(editor.Box.Preparing);
+    }
+
+    [Fact]
+    public void Pick_AnOlderGeneration_IsNoLongerCurrent()
+    {
+        var slot = Slot();
+        slot.Pick("old-handle", "blob:old", 800, 600);
+        var generation = slot.BeginPick();
+        slot.EndPick();
+
+        slot.Pick("new-handle", "blob:new", 800, 600);
+
+        Assert.False(slot.IsCurrent(generation));
+        Assert.Equal("new-handle", slot.PickedHandle);
+    }
+
+    [Fact]
     public void Reset_StartsWithWhatTheServerHolds_AndDropsAPick()
     {
         var slot = Slot();
@@ -191,7 +219,7 @@ public sealed class PhotoSlotTests
         var generation = slot.BeginPick();
 
         Assert.True(slot.Preparing);
-        Assert.True(slot.IsCurrentPick(generation));
+        Assert.True(slot.IsCurrent(generation));
         Assert.Equal(1, raised);
     }
 
@@ -204,7 +232,7 @@ public sealed class PhotoSlotTests
         slot.EndPick();
 
         Assert.False(slot.Preparing);
-        Assert.True(slot.IsCurrentPick(generation));
+        Assert.True(slot.IsCurrent(generation));
     }
 
     [Fact]
@@ -215,8 +243,8 @@ public sealed class PhotoSlotTests
 
         var newer = slot.BeginPick();
 
-        Assert.False(slot.IsCurrentPick(older));
-        Assert.True(slot.IsCurrentPick(newer));
+        Assert.False(slot.IsCurrent(older));
+        Assert.True(slot.IsCurrent(newer));
         Assert.True(slot.Preparing);
     }
 
@@ -231,7 +259,7 @@ public sealed class PhotoSlotTests
         slot.CancelPick();
 
         Assert.False(slot.Preparing);
-        Assert.False(slot.IsCurrentPick(generation));
+        Assert.False(slot.IsCurrent(generation));
         Assert.Equal(1, raised);
     }
 
@@ -244,6 +272,6 @@ public sealed class PhotoSlotTests
         slot.Reset(Held);
 
         Assert.False(slot.Preparing);
-        Assert.False(slot.IsCurrentPick(generation));
+        Assert.False(slot.IsCurrent(generation));
     }
 }

@@ -172,6 +172,15 @@ public sealed partial class BackAndQuittingTests
         }
     }
 
+    [Fact]
+    public void ContributedVariation_BackAndClose_IgnoreTheRecipesQuery()
+    {
+        var page = Read("Pages/ContributedVariationPage.razor");
+
+        Assert.Contains("<BackLink Href=\"@RecipeAddress\" AnyQuery=\"true\" />", page, StringComparison.Ordinal);
+        Assert.Contains("@onclick=\"() => Navigation.BackOrToAnyQuery(RecipeAddress)\"", page, StringComparison.Ordinal);
+    }
+
     [GeneratedRegex("<a [^>]*href=\"\"(?:=>|[^>])*>")]
     private static partial Regex HomeLink();
 }

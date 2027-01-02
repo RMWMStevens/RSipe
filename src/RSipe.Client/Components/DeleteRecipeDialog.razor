@@ -7,7 +7,7 @@
 
 @if (_open)
 {
-    <Sheet Id="@DialogId" Title="@Text["DeleteDialogTitle", RecipeName]" Role="alertdialog" DescribedBy="delete-text" OnClose="() => _open = false">
+    <Sheet Id="@DialogId" Title="@Text["DeleteDialogTitle", RecipeName]" TitleContent="@TitleContent" Role="alertdialog" DescribedBy="delete-text" OnClose="() => _open = false">
         <div class="sheet-body">
             <p id="delete-text" class="note">@Text["DeleteDialogText"]</p>
         </div>
@@ -25,6 +25,12 @@
 
     [Parameter, EditorRequired]
     public string RecipeName { get; set; } = "";
+
+    /// <summary>The language of the recipe's name; null when it is the page's language.</summary>
+    [Parameter]
+    public string? Lang { get; set; }
+
+    private RenderFragment TitleContent => @<NameInSentence Sentence="@Text["DeleteDialogTitle", NameInSentence.Mark]" Name="@RecipeName" Lang="@Lang" />;
 
     /// <summary>Called after the dialog closed, when the person chose Delete.</summary>
     [Parameter, EditorRequired]
