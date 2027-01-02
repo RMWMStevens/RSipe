@@ -178,7 +178,7 @@ Source: the features "Small size cuts", "Fetch client and SIMD", "Cooking statis
 
 ## 13. How far does the budget go up for Recipe clean-up?
 
-**Decision:** to 3090 KiB (2027-01-02), under the rule of record 4: a local publish measured 3077.9 KiB, against 3070.7 for `main`. The number is Claude's own, taken at night.
+**Decision:** to 3090 KiB (2027-01-02), under the rule of record 4: a local publish measured 3077.9 KiB, against 3070.7 for `main`, and CI 3077.4 on the branch. The number is Claude's own, taken at night.
 
 **Alternatives**
 - **3090 KiB (chosen, Claude's number):** room for CI, which reads up to 8.2 KiB above a local publish.

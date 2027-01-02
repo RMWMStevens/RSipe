@@ -125,7 +125,7 @@
     [Parameter]
     public EventCallback OnCopy { get; set; }
 
-    // A recipe that is gone from the server, shown from the device's copy: nothing that acts on the server's recipe shows.
+    // A recipe that is gone from the server, shown from the device's copy: Add, Share and Pin do not show.
     private bool Gone => Recipe is { } recipe && Device.Find(recipe.Id)?.Problem == DeviceProblem.Gone;
 
     private string? HistoryAddress =>
