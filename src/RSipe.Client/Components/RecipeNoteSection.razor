@@ -9,8 +9,8 @@
 @inject IStringLocalizer<NoteStrings> Words
 
 @* The personal notes under the recipe's description: the reader's own first, with a pencil, then those of the people in
-   their groups. The "+" menu's row calls OpenAsync for the first note. Adding, changing and deleting need the server: off
-   while the app is offline, with the reason. Docs: docs/features/personal-notes.md. *@
+   their groups. The recipe page's Add a note action and the note's pencil call OpenAsync. Adding, changing and deleting
+   need the server: off while the app is offline, with the reason. Docs: docs/features/personal-notes.md. *@
 
 @if (_open)
 {
@@ -127,7 +127,7 @@ else if (Own is { } own)
     [Parameter]
     public EventCallback<IReadOnlyList<PersonalNote>> OnChanged { get; set; }
 
-    /// <summary>Runs when the form goes and no note is left to focus, so the page puts the focus on the "+" button.</summary>
+    /// <summary>Runs when the form goes and no note is left to focus, so the page returns to its Add a note action.</summary>
     [Parameter]
     public EventCallback OnClosed { get; set; }
 

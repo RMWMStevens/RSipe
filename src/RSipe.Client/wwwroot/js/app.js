@@ -1290,8 +1290,8 @@
             },
         },
 
-        // Whether the window is wide (Services/WideScreen.cs), for the admin Ingredients page, whose form moves out of its row.
-        // The query is the one of css/wide-layout.css.
+        // Whether the window is wide (Services/WideScreen.cs), for the recipe lists, recipe page, type picker and admin
+        // Ingredients page, whose markup changes with the width. The query is the one of css/wide-layout.css.
         wide: {
             // Called by .NET once. Returns whether the window is wide now; .NET gets OnChanged(wide) each time that changes.
             subscribe(listener) {

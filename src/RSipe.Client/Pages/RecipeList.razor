@@ -15,12 +15,13 @@
 @inject IStringLocalizer<FoodStrings> Food
 @inject IStringLocalizer<OffersStrings> OffersTexts
 
-@* The start screen: the member's own recipes (drafts too), the ones they pinned or added and the published ones of their groupmates, narrowed by the button "All, Mine, Others" beside the sort button. The title holds the number of cards. Its first render shows the list kept on the device,
+@* The start screen: the member's own recipes (drafts too), the ones they pinned or added and the published ones of their groupmates, narrowed by the phone's stepping owner button beside the sort button or the wide sidebar's three direct owner picks. The title holds the number of cards. Its first render shows the list kept on the device,
    read as plain text (docs/fast-start.md, rules 1 to 6); the fresh list follows after the first render. Signed out,
    it is the sign-in form, or "sign-in is coming" while the login is off. With a search or a filter
    on, it shows what the API found for them instead of the list, and until the API answers (or when it can't)
-   the recipes of the list on the device that match. Under the list, "Find recipes" opens the recipes of members outside the groups (FindPage.razor).
-   The member's imports are the first cards (ImportJobCards). *@
+   the recipes of the list on the device that match. "Find recipes" opens the recipes of members outside the groups
+   (FindPage.razor) from under the list on a phone and from the title row on a wide screen. The member's imports are
+   the first cards (ImportJobCards). *@
 
 @if (Store.SignedOut && Account.State == AccountState.SignedOut)
 {
@@ -215,7 +216,8 @@ else
         <RecipeSearchBar @ref="Bar" State="Search" Query="Search.Query" ResultCount="shownCount" NoneText="@hidden" OnChanged="OnQueryChanged" DeviceShown="Search.Failed && device.Count + newOnes.Count > 0"
                          OnClearAll="ClearAll" OnCloseSearch="CloseSearchFromKeyAsync" FiltersMenu="@(Wide.IsWide ? Sidebar?.FiltersMenu : FiltersMenu)" Wide="Wide.IsWide"
                          ListCount="cards" Whose="@(narrowed ? OwnerName(Picked) : null)" OnChipRemoved="FocusTitleAfterRender">
-            @* One line that stays in its place whatever the list shows: whose recipes, and the order. *@
+            @* The phone's one line that stays in its place whatever the list shows: whose recipes, and the order.
+               A wide screen holds these controls in its sidebar. *@
             <div class="list-bar">
                 @OwnerButton
                 @if (Offers.Available == true)
@@ -459,7 +461,8 @@ else
         <RecipeCardList Recipes="newOnes" Unsent="unsentIds" Started="Started" FirstRender="FirstRenderCards" Guests="Search.Guests" />
     };
 
-    // The "Pinned" row: small cards that scroll sideways. It shows with no search and no filter on.
+    // The phone's "Pinned" row: small cards that scroll sideways. A wide screen uses RecipeCardList instead.
+    // It shows with no search and no filter on.
     private RenderFragment PinnedRow(List<RecipeSummary> pinned, HashSet<int> unsentIds) => __builder =>
     {
         <section class="pinned" aria-labelledby="pinned-title">

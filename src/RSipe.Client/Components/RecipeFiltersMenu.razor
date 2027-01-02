@@ -1,10 +1,10 @@
 @inherits PopupMenuBase
 @inject IStringLocalizer<Strings> Text
 
-@* The Filters button of the title line, and the sheet it opens (Components/Sheet.razor): the filters panel
-   (RecipeFilterPanel). While the sheet is open it has its own history entry, so the phone's Back button closes it
-   (PopupMenuBase). The panel exists only while the sheet is open, so a start that never opens it runs none of its calls
-   (docs/fast-start.md). *@
+@* The phone title line's Filters button and the wide sidebar's More filters button, and the sheet they open
+   (Components/Sheet.razor): the filters panel (RecipeFilterPanel). While the sheet is open it has its own history entry,
+   so Back closes it (PopupMenuBase). The panel exists only while the sheet is open, so a start that never opens it runs
+   none of its calls (docs/fast-start.md). *@
 
 @{
     var filters = Wide ? Query.MoreFilterCount : Query.FilterCount;
@@ -72,7 +72,7 @@
     [Parameter]
     public bool Wide { get; set; }
 
-    /// <summary>Puts the focus on the Filters button.</summary>
+    /// <summary>Puts the focus on the Filters or More filters button.</summary>
     public ValueTask FocusButtonAsync() => Button.FocusAsync();
 
     // The sheet closes without a focus move to the button: the page moves it to its title.

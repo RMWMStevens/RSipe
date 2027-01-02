@@ -7,8 +7,8 @@
  * while a member is signed in, so their width is there from the first render (loading, a failed load, offline and an
  * empty page keep it); a signed-out visitor has no mark and keeps the 40rem column. `screen` keeps paper as it is
  * (css/print.css).
- * The query is also in js/app.js (wideWindow): for the Ingredients page, whose form moves out of its row, and for the
- * bottom bar, which a wide window never has.
+ * The query is also in js/app.js (wideWindow): for the recipe lists, recipe page, type picker and Ingredients page,
+ * whose markup changes with the width, and for the bottom bar, which a wide window never has.
  * Docs: docs/features/wide-layout.md.
  */
 
@@ -31,7 +31,7 @@
     display: contents;
 }
 
-/* The new wrappers take no box on a phone or on paper. The wide media query below gives them their grid. */
+/* These wrappers take no box on a phone or on paper. The wide media query below gives them their grid. */
 .recipe-layout,
 .recipe-main,
 .recipe-head-columns,
