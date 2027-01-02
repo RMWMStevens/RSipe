@@ -384,6 +384,8 @@ public sealed class ImportDraftBuilderTests
 
     [Theory]
     [InlineData("1... g koude boter", "150 g roomboter, koud")]
+    [InlineData("1... g koude boter", "1 g roomboter, koud")]
+    [InlineData("1 ... g koude boter", "1 g roomboter, koud")]
     [InlineData("avocados - ...", "3 avocado")]
     [InlineData("koude boter ... g", "50 g roomboter, koud")]
     public void Build_GapWithoutAnAmount_IsNotFilledByANumberTheOriginalDoesNotHold(
