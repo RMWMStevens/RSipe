@@ -128,6 +128,40 @@ public sealed class ImportJobApiTests
     }
 
     [Fact]
+    public async Task Job_SuggestionWithCups_UsesGramsPerCupForTheAmountLimit()
+    {
+        var reader = new FakeRecipeReader
+        {
+            Result = new RecipeReadResult(FakeRecipeReader.Soup with
+            {
+                Ingredients = [new ImportedLine("1 unknown", null, "425 cups cupmarker")],
+            }, 10, 5),
+        };
+        await using var app = await StartAsync(reader);
+        await app.WithDatabaseAsync(async database =>
+        {
+            database.Ingredients.Add(new Ingredient
+            {
+                NameNl = "cupmarker",
+                NameNlNormalized = "cupmarker",
+                NameEn = "cupmarker",
+                NameEnNormalized = "cupmarker",
+                LabelsVerified = true,
+                GramsPerCup = 120,
+            });
+            await database.SaveChangesAsync(Token);
+            return true;
+        });
+        using var client = app.CreateClientFor(Cook);
+
+        var id = await client.StartTextJobAsync(ImportJobKit.ParsedText);
+        await client.WaitForJobAsync(id);
+        var answer = await AnswerOf(await client.JobAsync(id));
+
+        Assert.Equal("425 cups cupmarker", answer.Recipe!.Ingredients[0].SuggestedText);
+    }
+
+    [Fact]
     public async Task Photo_WithoutASignedInMember_Gives401_AndNoJobIsMade()
     {
         var reader = new FakeRecipeReader();
