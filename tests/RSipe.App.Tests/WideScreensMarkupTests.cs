@@ -127,6 +127,35 @@ public sealed class WideScreensMarkupTests
     }
 
     [Fact]
+    public void LoadingRows_ShareTheLoadedWideListAndBoxGeometry()
+    {
+        var loading = Source("Components", "Loading.razor");
+        var css = Source("wwwroot", "css", "wide-layout.css");
+
+        Assert.Contains("<ul class=\"recipe-list loading-card-list\">", loading, StringComparison.Ordinal);
+        Assert.Contains("<li>@Card()</li>", loading, StringComparison.Ordinal);
+        Assert.Contains("html .recipes .loading-card-list > li", css, StringComparison.Ordinal);
+
+        var start = css.IndexOf("    .recipes .loading-card,", StringComparison.Ordinal);
+        var rule = css[start..css.IndexOf("}", start, StringComparison.Ordinal)];
+        foreach (var declaration in new[]
+        {
+            "grid-template-columns: 64px minmax(0, 1fr);",
+            "gap: 0.125rem 1rem;",
+            "box-sizing: border-box;",
+            "min-height: 84px;",
+            "height: auto;",
+            "padding: 0.625rem 1rem 0.625rem 0.625rem;",
+            "border: 0;"
+        })
+        {
+            Assert.Contains(declaration, rule, StringComparison.Ordinal);
+        }
+
+        Assert.Contains("    .recipes .loading-card,\n    html[data-look=\"ink\"] .recipes .loading-card {\n        gap: 0.125rem 0.75rem;\n        padding-inline: 0.625rem 0.75rem;\n    }", css, StringComparison.Ordinal);
+    }
+
+    [Fact]
     public void RecipeActions_ShareTheFactoryAndRenderOneCookPair()
     {
         var add = Source("Components", "RecipeAddMenu.razor");

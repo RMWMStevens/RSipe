@@ -32,14 +32,12 @@
                 </section>
                 break;
             case LoadingShape.Cards:
-                @for (var card = 0; card < 6; card++)
-                {
-                    <span class="loading-card">
-                        <span class="loading-shape loading-thumb"></span>
-                        <span class="loading-shape loading-line"></span>
-                        <span class="loading-shape loading-line"></span>
-                    </span>
-                }
+                <ul class="recipe-list loading-card-list">
+                    @for (var card = 0; card < 6; card++)
+                    {
+                        <li>@Card()</li>
+                    }
+                </ul>
                 break;
             case LoadingShape.Lines:
                 <div class="loading-section">@Lines(3)</div>
@@ -59,6 +57,22 @@
 
     [Parameter]
     public LoadingShape Shape { get; set; }
+
+    private static RenderFragment Card() => builder =>
+    {
+        builder.OpenElement(0, "span");
+        builder.AddAttribute(1, "class", "loading-card");
+        builder.OpenElement(2, "span");
+        builder.AddAttribute(3, "class", "loading-shape loading-thumb");
+        builder.CloseElement();
+        builder.OpenElement(4, "span");
+        builder.AddAttribute(5, "class", "loading-shape loading-line");
+        builder.CloseElement();
+        builder.OpenElement(6, "span");
+        builder.AddAttribute(7, "class", "loading-shape loading-line");
+        builder.CloseElement();
+        builder.CloseElement();
+    };
 
     private static RenderFragment Lines(int count) => builder =>
     {
