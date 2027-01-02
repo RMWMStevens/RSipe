@@ -27,13 +27,16 @@ public sealed class WideScreensMarkupTests
     public void WideSidebar_WithTheApprovedMockup_UsesShortLabelsAndANeutralEatingButton()
     {
         var home = Source("Pages", "RecipeList.razor");
+        var find = Source("Pages", "FindPage.razor");
         var sidebar = Source("Components", "RecipeSearchSidebar.razor");
         var sort = Source("Components", "RecipeSortMenu.razor");
         var eating = Source("Components", "EatingButton.razor");
 
         Assert.Contains("@OffersTexts[\"OffersWideButton\"]", home, StringComparison.Ordinal);
         Assert.Contains("Text[\"OwnerAllShort\"]", home, StringComparison.Ordinal);
-        Assert.Contains("OwnerButtons is null ? Text[\"SearchButton\"] : Text[\"SearchYourRecipes\"]", sidebar, StringComparison.Ordinal);
+        Assert.Contains("Placeholder=\"@Placeholder\"", sidebar, StringComparison.Ordinal);
+        Assert.Contains("Placeholder=\"@Text[\"SearchYourRecipes\"]\"", home, StringComparison.Ordinal);
+        Assert.Contains("Placeholder=\"@Text[\"SearchButton\"]\"", find, StringComparison.Ordinal);
         Assert.Contains("<span>@Text[\"SortShort\"]</span>", sort, StringComparison.Ordinal);
         Assert.Contains("@(Count > 1 && !Wide ? \"toolbar-on\" : \"\")", eating, StringComparison.Ordinal);
     }

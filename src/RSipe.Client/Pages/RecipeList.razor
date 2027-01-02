@@ -151,7 +151,7 @@ else
             {
                 <aside class="recipe-sidebar" aria-label="@Text["RecipesTitle"]">
                     <RecipeSearchSidebar @ref="Sidebar" State="Search" Query="Search.Query" PageRecipes="[.. Store.Recipes ?? [], .. onlyHere]"
-                                         ResultCount="shownCount" Sort="HomeSort.Value" OwnerButtons="@(RecipeOwnerFilter.Offers(Store.Recipes ?? [], HomeSearch.Status) ? OwnerButtons : null)" ShowEating="Started"
+                                         Placeholder="@Text["SearchYourRecipes"]" ResultCount="shownCount" Sort="HomeSort.Value" OwnerButtons="@(RecipeOwnerFilter.Offers(Store.Recipes ?? [], HomeSearch.Status) ? OwnerButtons : null)" ShowEating="Started"
                                          OnChanged="OnQueryChanged" OnSortPicked="OnSortPicked"
                                          OnEatingPicked="OnEatingPickedAsync" OnShow="FocusTitleAfterRender" OnClearAll="ClearAll" OnSignedOut="LoadListAsync" />
                 </aside>

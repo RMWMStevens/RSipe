@@ -4,7 +4,7 @@
    stay behind More filters. Only one of this sidebar and the phone's title controls is rendered by the page. *@
 
 <div class="recipe-sidebar-content">
-    <RecipeSearchField State="State" AlwaysOpen="true" Placeholder="@(OwnerButtons is null ? Text["SearchButton"] : Text["SearchYourRecipes"])"
+    <RecipeSearchField State="State" AlwaysOpen="true" Placeholder="@Placeholder"
                        OnChanged="OnChanged" />
 
     @if (OwnerButtons is not null)
@@ -37,6 +37,9 @@
 
     [Parameter, EditorRequired]
     public RecipeQuery Query { get; set; } = RecipeQuery.Empty;
+
+    [Parameter, EditorRequired]
+    public string Placeholder { get; set; } = "";
 
     [Parameter]
     public IReadOnlyList<RecipeSummary>? PageRecipes { get; set; }
