@@ -60,7 +60,8 @@
         min-width: 0;
     }
 
-    .recipe-title-row .rating-pill {
+    .recipe-title-row .rating-pill,
+    .recipe-title-row .loading-rating {
         flex: none;
         margin-left: auto;
     }

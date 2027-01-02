@@ -41,12 +41,13 @@ flowchart TD
 A card of the start screen or of Find holds the recipe's name, types, time and pin state; its summary also the seasons. `RecipePage` reads that summary (`RecipeListStore`, then `FindSearchState.All`) and, until the recipe arrives, `RecipeLoading` draws:
 
 1. the title (`RecipeTitle`), the Edit link of a recipe that is the member's own, and round placeholders where the "+" (a published recipe) and More buttons come;
-2. the dish photo's place, from the width and height in the list text, with the small photo blurred (`RecipePhoto Blur`, `Full="false"`); the full photo is in the same grid cell and covers it once it is drawn, and the blurred one is then removed;
-3. a grey line where the source line ("By Anna") comes;
-4. the type, time and [season](seasons.md) tiles (`RecipeTiles`);
-5. `Loading Shape="Recipe"` for the rest.
+2. a grey pill where Rate comes for a published recipe (`loading-rating`, 2.75rem high, in the same title row);
+3. the dish photo's place, from the width and height in the list text, with the small photo blurred (`RecipePhoto Blur`, `Full="false"`); the full photo is in the same grid cell and covers it once it is drawn, and the blurred one is then removed;
+4. a grey line where the source line ("By Anna") comes;
+5. the type, time and [season](seasons.md) tiles (`RecipeTiles`);
+6. `Loading Shape="Recipe"` for the rest.
 
-The loaded page uses the same components in the same order, so the title, the photo and the tiles stay in place when the recipe arrives. The description comes between the source line and the tiles and its length is not known in advance, so a recipe with a description pushes the tiles down by its height. A source badge (a website or a product, 44 px high) is taller than the grey line, so its tiles move by the difference.
+The loaded page uses the same components in the same order, so the title row, the photo and the tiles stay in place when the recipe arrives. The description comes between the source line and the tiles and its length is not known in advance, so a recipe with a description pushes the tiles down by its height. A source badge (a website or a product, 44 px high) is taller than the grey line, so its tiles move by the difference.
 
 The loaded head and facts replace the known parts as new elements. They carry `no-enter`, so the page-change animation ([Motion](motion.md)) does not play on them again: the known parts would blink when the recipe arrives within 450 ms of the tap. A layout-shift entry cannot see this swap (new elements are not shifts), so the check reads the tiles' position and the head's opacity.
 
@@ -86,6 +87,6 @@ While the editor makes a picked photo ready (read, decode and shrink, in `js/pho
 - `src/RSipe.Client/Components/Loading.razor`, `LoadingShape.cs`, `LoadState.razor`, `RecipeLoading.razor`, `RecipeTitle.razor`, `RecipeTiles.razor`, `RecipePhoto.razor`, `StirringPan.razor`, `PhotoField.razor` (the pick wait)
 - `src/RSipe.Client/Pages/RecipePage.razor`, `RecipePage.State.cs` (the load), `CookingPage.razor`, `CookingPage.Loading.cs` (the load), `ImportPage.razor`, `RecipeList.razor`, `FindPage.razor`
 - `src/RSipe.Client/Services/RecipeMemory.cs`, `RecipeCopies.cs`, `RecipeApi.cs`, `AccountStore.cs`
-- `src/RSipe.Client/wwwroot/css/page-top-and-buttons.css` (the loading look, `.recipe-photo-frame`, `.import-wait`), `share-dialog-and-recipe-list.css` (`.photo-busy`), `editor-fields-and-notices.css` (`.photo-line`)
+- `src/RSipe.Client/wwwroot/css/page-top-and-buttons.css` (the loading look, `.recipe-photo-frame`, `.import-wait`), `wide-layout.css` (the wide title row and recipe grid), `share-dialog-and-recipe-list.css` (`.photo-busy`), `editor-fields-and-notices.css` (`.photo-line`)
 - `src/RSipe.Lib/Recipes/RecipeSummary.cs`, `RecipeListText.cs`, `src/RSipe.App/Recipes/RecipeOrchestrator.List.cs` (`ListAsync`)
 - `tests/RSipe.App.Tests/LoadingTests.cs`, `RecipeMemoryTests.cs`, `RecipeApiMemoryTests.cs`, `RecipeCopiesTests.cs`, `MotionCssTests.cs`, `SessionEndTests.cs`

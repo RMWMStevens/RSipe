@@ -48,12 +48,29 @@ public sealed partial class LoadingTests
     }
 
     [Fact]
-    public void RecipeLoading_HoldsThePlaceOfTheSourceLine_AndBlursTheKnownPhoto()
+    public void RecipeLoading_HoldsThePlaceOfTheRatingAndSourceLine_AndBlursTheKnownPhoto()
     {
         var markup = File.ReadAllText(Path.Combine(Client, "Components", "RecipeLoading.razor"));
 
+        var row = markup.IndexOf("<div class=\"recipe-title-row\">", StringComparison.Ordinal);
+        var title = markup.IndexOf("<RecipeTitle", StringComparison.Ordinal);
+        var rating = markup.IndexOf("<span class=\"loading-shape loading-rating\" aria-hidden=\"true\"></span>", StringComparison.Ordinal);
+        var photo = markup.IndexOf("<RecipePhoto", StringComparison.Ordinal);
+        Assert.True(row > 0 && title > row && rating > title && photo > rating);
+        Assert.Contains("@if (!Known.IsDraft)", markup[row..rating], StringComparison.Ordinal);
         Assert.Contains("loading-source", markup, StringComparison.Ordinal);
         Assert.Contains("Blur=\"true\"", markup, StringComparison.Ordinal);
+
+        var css = File.ReadAllText(Path.Combine(Client, "wwwroot", "css", "page-top-and-buttons.css"));
+        var ratingRule = Regex.Match(css, @"\.loading-rating\s*\{(?<rule>[^}]*)\}").Groups["rule"].Value;
+        Assert.Contains("align-self: flex-start;", ratingRule, StringComparison.Ordinal);
+        Assert.Contains("height: 2.75rem;", ratingRule, StringComparison.Ordinal);
+        Assert.Contains("border-radius: var(--radius-pill);", ratingRule, StringComparison.Ordinal);
+
+        var wide = File.ReadAllText(Path.Combine(Client, "wwwroot", "css", "wide-layout.css"));
+        var wideRule = Regex.Match(wide, @"\.recipe-title-row \.loading-rating\s*\{(?<rule>[^}]*)\}").Groups["rule"].Value;
+        Assert.Contains("flex: none;", wideRule, StringComparison.Ordinal);
+        Assert.Contains("margin-left: auto;", wideRule, StringComparison.Ordinal);
     }
 
     [Theory]

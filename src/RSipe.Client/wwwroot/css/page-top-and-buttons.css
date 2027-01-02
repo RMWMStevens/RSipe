@@ -193,6 +193,14 @@ svg[viewBox="0 0 24 24"] {
     height: 1.5rem;
 }
 
+/* The Rate pill's place in the recipe page's title row (RecipeLoading.razor). */
+.loading-rating {
+    align-self: flex-start;
+    width: 6rem;
+    height: 2.75rem;
+    border-radius: var(--radius-pill);
+}
+
 /* The place of the source line ("By Anna") between the photo and the tiles of the recipe page. */
 .loading-source {
     width: 35%;
