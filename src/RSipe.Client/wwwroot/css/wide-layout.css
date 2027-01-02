@@ -719,12 +719,15 @@
         white-space: nowrap;
     }
 
-    .recipes .loading-card {
+    .recipes .loading-card,
+    html[data-look="ink"] .recipes .loading-card {
         grid-template-columns: 64px minmax(0, 1fr);
         min-height: 88px;
     }
 
-    .recipes .loading-thumb {
+    .recipes .loading-thumb,
+    html[data-look="ink"] .recipes .loading-thumb {
+        grid-column: 1;
         width: 64px;
         height: 64px;
     }
