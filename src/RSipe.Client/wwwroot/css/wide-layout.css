@@ -195,7 +195,7 @@ html[data-look="ink"] .pin-card > .recipe-card-subline > * {
     }
 
     /* Home, Find and Offers: one row per recipe, with details, rating and time in their own columns. */
-    .recipes .recipe-list,
+    .recipes .recipe-list:not(.import-jobs),
     .recipes .pinned-row {
         display: flex;
         flex-direction: column;
@@ -207,18 +207,18 @@ html[data-look="ink"] .pin-card > .recipe-card-subline > * {
         box-shadow: var(--lift);
     }
 
-    .recipes .recipe-list > li:not(.import-job),
+    .recipes .recipe-list:not(.import-jobs) > li:not(.import-job),
     .recipes .pinned-row > li {
         display: block;
         min-width: 0;
     }
 
-    .recipes .recipe-list > li + li,
+    .recipes .recipe-list:not(.import-jobs) > li + li,
     .recipes .pinned-row > li + li {
         border-top: 1px solid var(--border);
     }
 
-    html[data-look="ink"] .recipes .recipe-list,
+    html[data-look="ink"] .recipes .recipe-list:not(.import-jobs),
     html[data-look="ink"] .recipes .pinned-row {
         border: 0;
         border-top: 1px solid var(--border);
@@ -227,7 +227,7 @@ html[data-look="ink"] .pin-card > .recipe-card-subline > * {
         box-shadow: none;
     }
 
-    html[data-look="ink"] .recipes .recipe-list > li + li,
+    html[data-look="ink"] .recipes .recipe-list:not(.import-jobs) > li + li,
     html[data-look="ink"] .recipes .pinned-row > li + li {
         border-top: 0;
     }
@@ -255,9 +255,9 @@ html[data-look="ink"] .pin-card > .recipe-card-subline > * {
         box-shadow: none;
     }
 
-    .recipes .recipe-card > .recipe-card-photo,
+    .recipes .recipe-card:has(> .recipe-card-photo) > .recipe-card-photo,
     .recipes .pin-card > .pin-card-photo,
-    html[data-look="ink"] .recipes .recipe-card > .recipe-card-photo,
+    html[data-look="ink"] .recipes .recipe-card:has(> .recipe-card-photo) > .recipe-card-photo,
     html[data-look="ink"] .recipes .pin-card > .pin-card-photo {
         grid-area: photo;
         width: 64px;
@@ -268,18 +268,18 @@ html[data-look="ink"] .pin-card > .recipe-card-subline > * {
         display: grid;
     }
 
-    .recipes .recipe-card > .recipe-card-title,
+    .recipes .recipe-card:has(> .recipe-card-photo) > .recipe-card-title,
     .recipes .pin-card:has(> .pin-card-photo) > .recipe-card-title,
-    html[data-look="ink"] .recipes .recipe-card > .recipe-card-title,
+    html[data-look="ink"] .recipes .recipe-card:has(> .recipe-card-photo) > .recipe-card-title,
     html[data-look="ink"] .recipes .pin-card:has(> .pin-card-photo) > .recipe-card-title {
         display: flex;
         grid-area: title;
         align-self: end;
     }
 
-    .recipes .recipe-card > .recipe-card-subline,
+    .recipes .recipe-card:has(> .recipe-card-photo) > .recipe-card-subline,
     .recipes .pin-card > .recipe-card-subline,
-    html[data-look="ink"] .recipes .recipe-card > .recipe-card-subline,
+    html[data-look="ink"] .recipes .recipe-card:has(> .recipe-card-photo) > .recipe-card-subline,
     html[data-look="ink"] .recipes .pin-card > .recipe-card-subline {
         display: flex;
         grid-area: subline;
@@ -294,9 +294,9 @@ html[data-look="ink"] .pin-card > .recipe-card-subline > * {
         flex-basis: 100%;
     }
 
-    .recipes .recipe-card > .recipe-card-rating,
+    .recipes .recipe-card:has(> .recipe-card-photo) > .recipe-card-rating,
     .recipes .pin-card > .recipe-card-rating,
-    html[data-look="ink"] .recipes .recipe-card > .recipe-card-rating,
+    html[data-look="ink"] .recipes .recipe-card:has(> .recipe-card-photo) > .recipe-card-rating,
     html[data-look="ink"] .recipes .pin-card > .recipe-card-rating {
         grid-area: rating;
         align-self: center;
@@ -304,9 +304,9 @@ html[data-look="ink"] .pin-card > .recipe-card-subline > * {
         white-space: nowrap;
     }
 
-    .recipes .recipe-card > .recipe-card-time,
+    .recipes .recipe-card:has(> .recipe-card-photo) > .recipe-card-time,
     .recipes .pin-card > .recipe-card-time,
-    html[data-look="ink"] .recipes .recipe-card > .recipe-card-time,
+    html[data-look="ink"] .recipes .recipe-card:has(> .recipe-card-photo) > .recipe-card-time,
     html[data-look="ink"] .recipes .pin-card > .recipe-card-time {
         grid-area: time;
         align-self: center;

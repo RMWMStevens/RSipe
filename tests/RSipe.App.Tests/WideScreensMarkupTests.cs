@@ -183,7 +183,11 @@ public sealed class WideScreensMarkupTests
         Assert.DoesNotContain(".pinned-wide:has(+ .recipe-list)", css, StringComparison.Ordinal);
         Assert.DoesNotContain(".pinned-wide + .recipe-list", css, StringComparison.Ordinal);
         Assert.Contains(".recipe-action-start .cooked-button", css, StringComparison.Ordinal);
-        Assert.Contains(".recipes .recipe-list > li:not(.import-job)", css, StringComparison.Ordinal);
+        Assert.Contains(".recipes .recipe-list:not(.import-jobs) > li:not(.import-job)", css, StringComparison.Ordinal);
+        Assert.Contains(".recipes .recipe-list:not(.import-jobs) > li + li", css, StringComparison.Ordinal);
+        Assert.Contains(".recipes .recipe-card:has(> .recipe-card-photo) > .recipe-card-title", css, StringComparison.Ordinal);
+        Assert.DoesNotContain(".recipes .recipe-list {\n", css, StringComparison.Ordinal);
+        Assert.DoesNotContain(".recipes .recipe-card >", css, StringComparison.Ordinal);
         Assert.DoesNotContain(".recipes .recipe-card,\n", css, StringComparison.Ordinal);
         Assert.Contains("grid-area: rating;\n        align-self: center;", css, StringComparison.Ordinal);
         Assert.Contains("grid-area: time;\n        align-self: center;", css, StringComparison.Ordinal);
