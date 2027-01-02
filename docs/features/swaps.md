@@ -83,5 +83,5 @@ The swaps are catalogue data every member may read. Which swaps a member's rules
 - `src/RSipe.App/Swaps/`, `src/RSipe.App/Food/RuleLookup.cs`, `src/RSipe.App/Recipes/RecipeOrchestrator.List.cs`, `RecipeOrchestrator.Fit.cs`, `src/RSipe.Lib/Food/FitVariation.cs`, `FitCandidate.cs`
 - `src/RSipe.Client/Services/SwapApi.cs`, `SwapStore.cs`, `SwapView.cs`, `MakeIt.cs`, `ContributedDraft.cs`
 - `src/RSipe.Client/Pages/SwapsPage.razor`, `RecipePage.*`, `CookingPage.*`, `ContributedVariationPage.razor`, `Editor/EditIngredients.razor`, `AccountPage.razor`
-- `src/RSipe.Client/Components/LineMark.razor`, `SwapTip.razor`, `SwapFields.razor`, `MakeItPill.razor`, `MakeItOffer.cs`, `RecipeLabelRow.razor`, `MakeItNotice.razor`, `FoodRuleBlock.razor`, `StepList.razor`, `CookingStepBody.razor`, `CookingIngredients.razor`, `RecipeCardList.razor`
+- `src/RSipe.Client/Components/LineMark.razor`, `SwapTip.razor`, `SwapFields.razor`, `MakeItPill.razor`, `MakeItOffer.cs`, `RecipeLabelRow.razor`, `MakeItNotice.razor`, `FoodRuleBlock.razor`, `StepList.razor`, `CookingStepBody.razor`, `CookingIngredients.razor`, `RecipeCardList.razor`, `RecipeCardMarks.razor`
 - `src/RSipe.Client/Resources/FoodStrings*.resx`, `src/RSipe.Client/wwwroot/css/variations-and-food-rules.css`
