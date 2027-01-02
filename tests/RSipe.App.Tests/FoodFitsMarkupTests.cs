@@ -13,11 +13,11 @@ public sealed class FoodFitsMarkupTests
     [Fact]
     public void TheCardOfTheLists_ShowsTheWarningAndTheFitMark_ByTheSummarysRules()
     {
-        var list = File.ReadAllText(Path.Combine(Components, "RecipeCardList.razor"));
+        var marks = File.ReadAllText(Path.Combine(Components, "RecipeCardMarks.razor"));
 
-        Assert.Contains("if (recipe.WarnsOfRules)", list, StringComparison.Ordinal);
-        Assert.Contains("@Food[recipe.OnlyTooSpicy ? \"TooSpicy\" : \"BreaksRules\"]", list, StringComparison.Ordinal);
-        Assert.Contains("@Food[recipe.FitMark == RecipeFilterFit.Variation ? \"FitsWithVariation\" : \"FitsWithSwaps\"]", list, StringComparison.Ordinal);
+        Assert.Contains("if (Recipe.WarnsOfRules)", marks, StringComparison.Ordinal);
+        Assert.Contains("@Food[Recipe.OnlyTooSpicy ? \"TooSpicy\" : \"BreaksRules\"]", marks, StringComparison.Ordinal);
+        Assert.Contains("@Food[Recipe.FitMark == RecipeFilterFit.Variation ? \"FitsWithVariation\" : \"FitsWithSwaps\"]", marks, StringComparison.Ordinal);
     }
 
     [Fact]
