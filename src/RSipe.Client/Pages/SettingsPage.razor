@@ -217,7 +217,7 @@ else if (_started)
         StateHasChanged();
     }
 
-    // The two language names are in their own language, so someone who can't read the app's language finds theirs.
+    // The names keep their own language for screen readers and the "Now ..." line; the flags guide sighted readers.
     private string LanguageName(string language) =>
         Text[language == BrowserLanguage.Dutch ? "LanguageDutch" : "LanguageEnglish"];
 

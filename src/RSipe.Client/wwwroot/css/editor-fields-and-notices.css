@@ -309,10 +309,11 @@ textarea.input[readonly] {
 
 /*
  * The language switch (Components/LanguageChoice.razor, Pages/SettingsPage.razor): two or three real radio buttons in
- * one pill, the picked one filled and bold, so the pick is not shown by colour alone. The pill has the field colour:
- * on --soft, dark Calm's fill is under 3:1. The buttons are hidden,
- * and a part is at least 44px high. The ring of the keyboard focus is round the focused part. The parts take 0.75rem
- * side padding, so every pill fits on one line at 390 px in both languages (measured on the import-page mockup).
+ * one pill. A text pill's picked part is filled and bold, so the pick is not shown by colour alone. Settings' app-language
+ * pill hides the names instead: its flags or device icon guide a sighted reader, its hidden names serve screen readers,
+ * and a tick marks the pick. The pill has the field colour: on --soft, dark Calm's fill is under 3:1. The buttons are
+ * hidden, and a part is at least 44px high. The ring of the keyboard focus is round the focused part. The text parts take
+ * 0.75rem side padding; Settings' app-language parts use 0.5rem instead (menus-and-settings.css).
  */
 .lang-switch {
     display: flex;

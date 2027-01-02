@@ -1,5 +1,6 @@
-@* The flag of a recipe language, beside its name in a language switch (Components/LanguageChoice.razor, Pages/SettingsPage.razor).
-   Decorative: the name next to it says the language, so the svg is hidden from a screen reader. *@
+@* The flag of a recipe language, beside its visible name in a language switch (Components/LanguageChoice.razor).
+   Settings' app-language pill hides the name: the flag guides a sighted reader, and the radio's hidden name serves a
+   screen reader. The svg is decorative, so it is hidden from a screen reader. *@
 
 @if (Code == RecipeLanguages.Dutch)
 {
