@@ -173,3 +173,17 @@ Source: the features "Small size cuts", "Fetch client and SIMD", "Cooking statis
 **Why:** the feature is needed and its growth is its own code; no clean cut reaches the room CI needs. **Undo:** one number, its test and the docs.
 
 **Replaces** [record 11](#11-how-far-does-the-budget-go-up-for-back-and-quitting), in part.
+
+**Replaced by** [record 13](#13-how-far-does-the-budget-go-up-for-recipe-clean-up) (2027-01-02), in part: the number is 3090 KiB.
+
+## 13. How far does the budget go up for Recipe clean-up?
+
+**Decision:** to 3090 KiB (2027-01-02), under the rule of record 4: a local publish measured 3077.9 KiB, against 3070.7 for `main`. The number is Claude's own, taken at night.
+
+**Alternatives**
+- **3090 KiB (chosen, Claude's number):** room for CI, which reads up to 8.2 KiB above a local publish.
+- Cut something to fit 3075 KiB: cuts are their own work.
+
+**Why:** the growth is the feature's own code. **Undo:** one number, its test and the docs.
+
+**Replaces** [record 12](#12-how-far-does-the-budget-go-up-for-short-texts-with-an-info-button), in part.
