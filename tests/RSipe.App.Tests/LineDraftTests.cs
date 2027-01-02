@@ -86,17 +86,10 @@ public sealed class LineDraftTests
         Assert.Equal("50 g koude boter", reloaded.Lines[0].SourceText);
 
         var older = System.Text.Json.Nodes.JsonNode.Parse(storage.Get(DeviceRecipeStore.Key)!)!;
-        Assert.Equal(1, Remove(older, "sourceText"));
+        Assert.Equal(1, Support.JsonNodes.Remove(older, "sourceText"));
         storage.Set(DeviceRecipeStore.Key, older.ToJsonString());
         var read = Support.RecipeKit.Device(storage).Find(-1)!.Form.ToDraft();
         Assert.Null(read.Lines[0].SourceText);
         Assert.True(read.Lines[0].ToCheck);
     }
-
-    private static int Remove(System.Text.Json.Nodes.JsonNode? node, string property) => node switch
-    {
-        System.Text.Json.Nodes.JsonObject item => (item.Remove(property) ? 1 : 0) + item.Sum(child => Remove(child.Value, property)),
-        System.Text.Json.Nodes.JsonArray list => list.Sum(child => Remove(child, property)),
-        _ => 0,
-    };
 }

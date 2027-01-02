@@ -175,20 +175,12 @@ public sealed class RecipeCopyDraftTests
         Assert.Equal(new RecipeBasedOn(5, "Satay", "Mia", "en"), RecipeKit.Device(storage).Find(-1)!.Form.ToDraft().BasedOn);
 
         var older = JsonNode.Parse(storage.Get(DeviceRecipeStore.Key)!)!;
-        Assert.Equal(1, Remove(older, "basedOn"));
+        Assert.Equal(1, JsonNodes.Remove(older, "basedOn"));
         storage.Set(DeviceRecipeStore.Key, older.ToJsonString());
         var read = RecipeKit.Device(storage).Find(-1)!.Form;
         Assert.Equal("Satay", read.Name);
         Assert.Null(read.ToDraft().BasedOn);
     }
-
-    // Takes the property out wherever it stands, and returns how often it stood.
-    private static int Remove(JsonNode? node, string property) => node switch
-    {
-        JsonObject item => (item.Remove(property) ? 1 : 0) + item.Sum(child => Remove(child.Value, property)),
-        JsonArray list => list.Sum(child => Remove(child, property)),
-        _ => 0,
-    };
 
     [Fact]
     public async Task Copy_WaitingOnTheDevice_KeepsItsOriginal_ThroughAReloadANewSaveAndTheSend()
