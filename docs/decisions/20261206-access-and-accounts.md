@@ -270,11 +270,11 @@ Source: the features "Email-code login, invite-only, long sessions", "Every memb
 
 **Why:** Roel's pick. **Undo:** easy, one page.
 
-## 27. Is the cause of the failed sign-in mail fixed, after reading the server log?
+## 27. Does a mail get a second try after a failed TLS handshake?
 
-**Decision:** yes (Roel, 2027-01-02, from a note line).
+**Decision:** yes, unless the certificate is wrong (Roel, 2027-01-02, from a note line: fix the cause after reading the log).
 
 **Alternatives**
 No other options were weighed: Roel's wish.
 
-**Why:** the log showed no second try after the handshake failed; a code asked 59 s later went through. **Undo:** cheap, one rule in `SmtpMailSender`.
+**Why:** the log showed no second try, and a code asked 59 s later went through; why the handshake failed is not proven. **Undo:** cheap, one rule in `SmtpMailSender`.

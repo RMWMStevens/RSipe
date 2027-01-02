@@ -326,7 +326,6 @@ public sealed class SmtpMailSenderTests
         Assert.DoesNotContain(logs.Lines, line => line.Contains("mia", StringComparison.OrdinalIgnoreCase));
     }
 
-    // The log of the server showed a silent address, then a handshake that failed on the next one.
     [Fact]
     public async Task Send_TheTlsHandshakeFailsOnce_TriesAnotherAddressAndNamesTheFailedOne()
     {
@@ -699,9 +698,9 @@ public sealed class SmtpMailSenderTests
                 {
                     await _answer(client.GetStream(), _stop.Token);
                 }
-                catch (Exception exception) when (exception is OperationCanceledException or IOException or System.Security.Authentication.AuthenticationException or ObjectDisposedException)
+                catch (Exception exception) when (exception is OperationCanceledException or IOException or SocketException or System.Security.Authentication.AuthenticationException or ObjectDisposedException)
                 {
-                    // The client refused and closed, which is what the test is about.
+                    // The client gave up and closed, which is what the tests are about.
                 }
             }
         }
@@ -743,80 +742,25 @@ public sealed class SmtpMailSenderTests
     // handshake has started; only a timer of the sender ends it.
     private sealed class SilentServer : IDisposable
     {
-        private readonly TcpListener _listener = new(IPAddress.Loopback, 0);
         private readonly SemaphoreSlim _handshakes = new(0);
-        private readonly List<TcpClient> _accepted = [];
-        private readonly Lock _gate = new();
-        private readonly CancellationTokenSource _stop = new();
+        private readonly AnsweringServer _server;
 
-        public SilentServer()
+        public SilentServer() => _server = new(async (stream, stop) =>
         {
-            _listener.Start();
-            Port = ((IPEndPoint)_listener.LocalEndpoint).Port;
-            _ = Task.Run(AcceptLoopAsync);
-        }
-
-        public int Port { get; }
-
-        public int Accepted
-        {
-            get
+            if (await stream.ReadAsync(new byte[1], stop) > 0)
             {
-                lock (_gate)
-                    return _accepted.Count;
+                _handshakes.Release();
             }
-        }
+        });
+
+        public int Port => _server.Port;
+
+        public int Accepted => _server.Accepted;
 
         public async Task WaitForHandshakeAsync() =>
             Assert.True(await _handshakes.WaitAsync(HangLimit, Token), "A TLS handshake did not start within a minute.");
 
-        private async Task AcceptLoopAsync()
-        {
-            while (true)
-            {
-                TcpClient client;
-                try
-                {
-                    client = await _listener.AcceptTcpClientAsync(_stop.Token);
-                }
-                catch (Exception exception) when (exception is OperationCanceledException or SocketException or ObjectDisposedException)
-                {
-                    return;
-                }
-
-                lock (_gate)
-                {
-                    _accepted.Add(client);
-                }
-
-                try
-                {
-                    var buffer = new byte[1];
-                    if (await client.GetStream().ReadAsync(buffer, _stop.Token) > 0)
-                    {
-                        _handshakes.Release();
-                    }
-                }
-                catch (Exception exception) when (exception is OperationCanceledException or IOException or SocketException or ObjectDisposedException)
-                {
-                    // A connection that closes before its first byte never started a handshake.
-                }
-            }
-        }
-
-        public void Dispose()
-        {
-            _stop.Cancel();
-            _listener.Stop();
-            lock (_gate)
-            {
-                foreach (var client in _accepted)
-                {
-                    client.Dispose();
-                }
-            }
-            _stop.Dispose();
-        }
+        public void Dispose() => _server.Dispose();
     }
 
     // What each step does, in order of its calls: a fault is thrown, null goes through.
