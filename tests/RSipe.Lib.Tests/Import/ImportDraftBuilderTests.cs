@@ -281,6 +281,22 @@ public sealed class ImportDraftBuilderTests
     }
 
     [Theory]
+    [InlineData("2 heaped tablespoons sugar", "2 tbsp sugar, heaped", "heaped")]
+    [InlineData("2 volle eetlepels fijne suiker", "2 el suiker, vol, fijn", "vol, fijn")]
+    public void Build_OriginalAmountWithoutAUnit_UsesTheSuggestionsUnitWhenTheAmountsMatch(
+        string original, string suggestedText, string note)
+    {
+        var draft = Build(Recipe([new ImportedLine(original, null, suggestedText)]));
+
+        var line = Assert.Single(draft.Lines);
+        Assert.Equal(2, line.Amount);
+        Assert.Equal(Unit.Tablespoon, line.Unit);
+        Assert.Equal(Catalogue[3], line.Ingredient);
+        Assert.Equal(note, line.Note);
+        Assert.Equal(original, line.SourceText);
+    }
+
+    [Theory]
     [InlineData("avocados - 3", "3 avocado", 3, Unit.None, 5, "")]
     [InlineData("red onion half", "1/2 rode ui", 0.5, Unit.None, 6, "")]
     [InlineData("lime juice 2 tbsp", "2 tbsp limoensap", 2, Unit.Tablespoon, 8, "")]

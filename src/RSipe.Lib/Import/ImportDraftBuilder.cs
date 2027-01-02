@@ -50,14 +50,15 @@ public static class ImportDraftBuilder
                 if (suggestion is not null && HasAmountGap(imported.Text) == HasAmountGap(suggestedText))
                 {
                     var keepAmount = original.Amount is not null;
+                    var takeSuggestionUnit = original.Unit == Unit.None && original.Amount == suggestion.Amount;
                     parsedLines =
                     [
                         suggestion with
                         {
                             Amount = keepAmount ? original.Amount : suggestion.Amount,
-                            Unit = keepAmount ? original.Unit : suggestion.Unit,
-                            Uk = keepAmount ? original.Uk : suggestion.Uk,
-                            UsConverted = keepAmount ? original.UsConverted : suggestion.UsConverted,
+                            Unit = keepAmount && !takeSuggestionUnit ? original.Unit : suggestion.Unit,
+                            Uk = keepAmount && !takeSuggestionUnit ? original.Uk : suggestion.Uk,
+                            UsConverted = keepAmount && !takeSuggestionUnit ? original.UsConverted : suggestion.UsConverted,
                             ToCheck = true,
                         },
                     ];
