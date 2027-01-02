@@ -27,6 +27,16 @@ public sealed class RecipeRatingMarkupTests
         Assert.Contains("@if (!recipe.IsDraft && recipe.Id > 0)", page[row..rating], StringComparison.Ordinal);
     }
 
+    [Fact]
+    public void TitleRow_StacksRateOnNarrowScreens_AndPlacesItBesideTheTitleOnWideScreens()
+    {
+        var narrow = Text("wwwroot", "css", "search-and-recipe-page.css");
+        var wide = Text("wwwroot", "css", "wide-layout.css");
+
+        Assert.Matches(@"\.recipe-title-row\s*\{[^}]*flex-direction:\s*column;", narrow);
+        Assert.Matches(@"\.recipe-title-row\s*\{[^}]*flex-direction:\s*row;", wide);
+    }
+
     // Blazor keys are unique among all siblings, whatever their component. Two siblings with the recipe's id as their key
     // crashed the page at its next render: removing a rating did that.
     [Fact]
