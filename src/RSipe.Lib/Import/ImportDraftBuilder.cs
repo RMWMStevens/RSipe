@@ -46,9 +46,10 @@ public static class ImportDraftBuilder
             {
                 var original = parsedLines[0];
                 var suggestion = parser.ParseCatalogueSuggestion(suggestedText);
-                // An amount gap stays a gap, and the AI cannot invent a number that the original does not hold.
+                // An amount gap stays a gap. On a line with any gap where the parser reads no amount, the AI's
+                // amount is never taken: which of its numbers the gap cuts can't be told.
                 if (suggestion is not null && HasAmountGap(imported.Text) == HasAmountGap(suggestedText)
-                    && CanUseSuggestionAmount(original, suggestion, imported.Text, suggestedText))
+                    && (original.Amount is not null || suggestion.Amount is null || !Gaps.HasGap(imported.Text)))
                 {
                     // Use the picked ingredient's grams per cup when the first read converted a cup without one.
                     if (original.UsConverted && suggestion.Ingredient is { } pickedIngredient)
@@ -139,14 +140,6 @@ public static class ImportDraftBuilder
             steps,
             new ImportReport(lines.Count, steps.Count, converted, cut),
             draftLanguage);
-    }
-
-    private static bool CanUseSuggestionAmount(ParsedLine original, ParsedLine suggestion, string originalText, string suggestedText)
-    {
-        if (!Gaps.HasGap(originalText) || original.Amount is not null || suggestion.Amount is null)
-            return true;
-
-        return IngredientLineParser.HasOriginalAmount(originalText, suggestedText);
     }
 
     private static bool HasAmountGap(string text)

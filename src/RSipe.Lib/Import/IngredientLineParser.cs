@@ -45,13 +45,6 @@ public sealed class IngredientLineParser
     internal ParsedLine ParseWithConversionIngredient(string line, IngredientName ingredient) =>
         Read(line, conversionIngredient: ingredient).Line;
 
-    // The suggestion puts its amount first; compare that number before conversion with the original's numbers.
-    internal static bool HasOriginalAmount(string original, string suggestion)
-    {
-        var suggested = Amounts(suggestion);
-        return suggested.Count > 0 && Amounts(original).Contains(suggested[0]);
-    }
-
     /// <summary>
     /// Reads an AI suggestion only when it gives one ingredient by its exact Dutch or English catalogue name.
     /// Plurals, short names, aliases, splits and a gap in the ingredient name do not count.
@@ -235,9 +228,6 @@ public sealed class IngredientLineParser
         var text = line.Replace(' ', ' ').Replace(' ', ' ').Replace('\t', ' ');
         foreach (var (glyph, replacement) in Fractions)
         {
-            // A gap attached to a fraction sign stays attached: the amount is cut there.
-            text = text.Replace(glyph + Gaps.Marker, " " + replacement + Gaps.Marker, StringComparison.Ordinal)
-                .Replace(Gaps.Marker + glyph, Gaps.Marker + replacement + " ", StringComparison.Ordinal);
             text = text.Replace(glyph.ToString(), " " + replacement + " ", StringComparison.Ordinal);
         }
 
@@ -250,80 +240,6 @@ public sealed class IngredientLineParser
         }
 
         return LineScan.StripBullets(collapsed.ToString());
-    }
-
-    private static List<decimal> Amounts(string line)
-    {
-        var text = Clean(line);
-        var amounts = new List<decimal>();
-        var index = 0;
-        while (index < text.Length)
-        {
-            if (!char.IsAsciiDigit(text[index]))
-            {
-                index++;
-                continue;
-            }
-
-            var start = index;
-            if (TryReadAmount(text, ref index, out var amount, out var unreadable) && !unreadable
-                && !GapTouchesNumber(text, start, index) && !GapLeadsToNumber(text, start))
-            {
-                amounts.Add(amount);
-            }
-
-            if (index == start)
-            {
-                index++;
-            }
-        }
-
-        return amounts;
-    }
-
-    // A gap right after the number cuts it. One after a space does so at the start of the line, where it can
-    // only be the rest of the amount; later, a readable amount after a name may have a gap after it.
-    private static bool GapTouchesNumber(string text, int start, int end)
-    {
-        var after = SkipSpaces(text, end);
-        return text.AsSpan(after).StartsWith(Gaps.Marker, StringComparison.Ordinal) && (after == end || start == 0);
-    }
-
-    // A gap before the number, joined to it as inside an amount ("...50", "1... to 2"), cuts it too. A gap
-    // that ends a word is the name's when only spaces and dashes come between ("avocad... - 3").
-    private static bool GapLeadsToNumber(string text, int start)
-    {
-        var index = start;
-        var dashesOnly = true;
-        while (index > 0)
-        {
-            if (text.AsSpan(0, index).EndsWith(Gaps.Marker, StringComparison.Ordinal))
-            {
-                var word = text.AsSpan(0, index).TrimEnd(". ");
-                return !(dashesOnly && text[start - 1] == ' ' && word.Length > 0 && char.IsLetter(word[^1]));
-            }
-
-            var previous = text[index - 1];
-            if (previous == ' ' || IsDash(previous))
-            {
-                index--;
-                continue;
-            }
-
-            dashesOnly = false;
-            if (!char.IsLetterOrDigit(previous))
-            {
-                index--;
-                continue;
-            }
-
-            var length = AmountJoinWords.FirstOrDefault(word => IsWordAt(text, index - word.Length, word))?.Length;
-            if (length is null)
-                return false;
-            index -= length.Value;
-        }
-
-        return false;
     }
 
     // Whether a gap follows the number that ends at index, with a sign or a joining word in between, in any
