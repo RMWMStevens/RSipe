@@ -71,6 +71,15 @@ public sealed partial class RecipeOrchestrator(RSipeDbContext database, Translat
             .Select(RecipeMapping.NameExpression)
             .ToArrayAsync(cancellationToken);
 
+    /// <summary>The checked ingredient names that an AI import may pick. Member-added, unchecked names stay out.</summary>
+    public Task<IngredientName[]> ListCheckedIngredientsAsync(CancellationToken cancellationToken) =>
+        database.Ingredients
+            .AsNoTracking()
+            .Where(i => i.LabelsVerified)
+            .OrderBy(i => i.Id)
+            .Select(RecipeMapping.NameExpression)
+            .ToArrayAsync(cancellationToken);
+
     /// <summary>
     /// The grams in a cup of each ingredient that has a value, for the import's US units. Only the seed file sets
     /// the value, and a member's own ingredient never has one.

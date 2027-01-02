@@ -54,7 +54,7 @@ else
                     </button>
                     @if (line.ToCheck)
                     {
-                        <ImportLineMark Uk="line.Uk" />
+                        <ImportLineMark Uk="line.Uk" SourceText="@line.SourceText" Language="@Draft.Language" />
                     }
                     <FieldError Id="@($"line-{number}-error")" Message="@LineError(number)" />
                 </li>

@@ -448,6 +448,18 @@ public sealed class IngredientLineParserTests
     [InlineData("0 g bloem")]
     [InlineData("1/0 el zout")]
     [InlineData("1,2,3 el zout")]
+    [InlineData("1 to ... g koude boter")]
+    [InlineData("1 tot ... g koude boter")]
+    [InlineData("1 to... g koude boter")]
+    [InlineData("1 to tot ... g koude boter")]
+    [InlineData("1 to - ... g koude boter")]
+    [InlineData("1 - to ... g koude boter")]
+    [InlineData("1-2 to ... g koude boter")]
+    [InlineData("1,... g koude boter")]
+    [InlineData("1 x... g koude boter")]
+    [InlineData("1 t/m ... g koude boter")]
+    [InlineData("1 en ... g koude boter")]
+    [InlineData("1 and ... g koude boter")]
     [InlineData("")]
     [InlineData("2000 dl melk")]
     [InlineData("9000 cups milk")]
@@ -460,6 +472,18 @@ public sealed class IngredientLineParserTests
         Assert.Equal(Unit.None, parsed.Unit);
         Assert.Null(parsed.Ingredient);
         Assert.Equal(line.Trim(), parsed.NewName);
+    }
+
+    [Theory]
+    [InlineData("2 (…) zout", 2)]
+    [InlineData("1 (... g) zout", 1)]
+    public void Parse_GapInABracket_KeepsTheAmount(string line, int amount)
+    {
+        var parsed = Parse(line);
+
+        Assert.Equal(amount, parsed.Amount);
+        Assert.NotNull(parsed.Ingredient);
+        Assert.True(parsed.ToCheck);
     }
 
     [Theory]

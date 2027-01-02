@@ -35,14 +35,33 @@ public sealed class IngredientLineParser
     /// </summary>
     public IReadOnlyList<ParsedLine> ParseLines(string line)
     {
-        var (parsed, parts) = Read(line);
+        var (parsed, parts, _) = Read(line);
         return parts.Count > 0 ? parts : [parsed];
     }
 
     /// <summary>Reads one line as one ingredient. An empty line gives a line to check with no name.</summary>
     public ParsedLine Parse(string line) => Read(line).Line;
 
-    private (ParsedLine Line, IReadOnlyList<ParsedLine> Parts) Read(string line)
+    internal ParsedLine ParseWithConversionIngredient(string line, IngredientName ingredient) =>
+        Read(line, conversionIngredient: ingredient).Line;
+
+    /// <summary>
+    /// Reads an AI suggestion only when it gives one ingredient by its exact Dutch or English catalogue name.
+    /// Plurals, short names, aliases, splits and a gap in the ingredient name do not count.
+    /// </summary>
+    public ParsedLine? ParseCatalogueSuggestion(string line)
+    {
+        var (parsed, parts, name) = Read(line);
+        if (parts.Count > 0 || parsed.Ingredient is not { } ingredient || Gaps.HasGap(name))
+            return null;
+
+        return string.Equals(name, ingredient.NameNl, StringComparison.Ordinal) || string.Equals(name, ingredient.NameEn, StringComparison.Ordinal)
+            ? parsed
+            : null;
+    }
+
+    private (ParsedLine Line, IReadOnlyList<ParsedLine> Parts, string Name) Read(
+        string line, IngredientName? conversionIngredient = null)
     {
         var text = Clean(line);
         var index = 0;
@@ -65,7 +84,7 @@ public sealed class IngredientLineParser
         if (!gapInAmount && TryReadAmount(text, ref index, out var read, out var unreadable))
         {
             if (unreadable)
-                return (Unread(text), []);
+                return (Unread(text), [], "");
             amount = read;
         }
 
@@ -121,7 +140,7 @@ public sealed class IngredientLineParser
 
         var (name, note, joined, joinedNote) = SplitNote(text[index..]);
         if (name.Length == 0 || LooksLikeLeftoverAmount(name))
-            return (Unread(text), []);
+            return (Unread(text), [], name);
 
         // "400 g can chopped tomatoes", "1 (400 g) tin tomatoes": a count word after the weight or the bracket. The amount and
         // unit stay, and the word goes into the note, when the rest is a known name and the whole is not.
@@ -157,7 +176,7 @@ public sealed class IngredientLineParser
             var lines = parts.Select(part => _names.Find(part, unit, counted, _language)!)
                 .Select(found => new ParsedLine(amount, unit, found, "", partsNote, ToCheck: false, UsConverted: false))
                 .ToList();
-            return (lines[0], lines);
+            return (lines[0], lines, name);
         }
 
         check |= parts.Count > 0;
@@ -172,7 +191,8 @@ public sealed class IngredientLineParser
         {
             // A pint, quart, gallon or fluid ounce may be a UK one: the line keeps the US value, and the author checks it.
             uk = UkUnits.Of(amount!.Value, us);
-            int? gramsPerCup = ingredient is not null && _gramsPerCup.TryGetValue(ingredient.Id, out var grams) ? grams : null;
+            var conversion = conversionIngredient ?? ingredient;
+            int? gramsPerCup = conversion is not null && _gramsPerCup.TryGetValue(conversion.Id, out var grams) ? grams : null;
             (var metricAmount, unit) = UsUnits.ToMetric(amount!.Value, us, gramsPerCup);
             amount = metricAmount;
         }
@@ -183,10 +203,10 @@ public sealed class IngredientLineParser
 
         // A conversion can lift an amount over the save limit: "2000 dl" is 200,000 ml.
         if (amount > RecipeRules.AmountMax)
-            return (Unread(text), []);
+            return (Unread(text), [], name);
 
         return (new ParsedLine(amount, unit, ingredient, ingredient is null ? name : "",
-            gapInAmount ? GapNote(note, gapUnitWord) : note, ToCheck: Gaps.HasGap(text) || uk is not null || check, converted, uk), []);
+            gapInAmount ? GapNote(note, gapUnitWord) : note, ToCheck: Gaps.HasGap(text) || uk is not null || check, converted, uk), [], name);
     }
 
     // The gap that stood where the amount stands, kept visible in the note, with the unit word when that
@@ -222,6 +242,44 @@ public sealed class IngredientLineParser
         return LineScan.StripBullets(collapsed.ToString());
     }
 
+    // Whether a gap follows the number that ends at index, with a sign or a joining word in between, in any
+    // number and order: "1,...", "1 to...", "1 - to tot ...". Then a part of the amount is unreadable.
+    private static bool AmountRunsIntoGap(string text, int index)
+    {
+        var joined = false;
+        while (true)
+        {
+            index = SkipSpaces(text, index);
+            // A bracket starts a remark: a gap inside one ("2 (...) eieren") cuts the remark, not the amount.
+            if (index >= text.Length || text[index] == '(')
+                return false;
+            if (text.AsSpan(index).StartsWith(Gaps.Marker, StringComparison.Ordinal))
+                return joined;
+
+            if (!char.IsLetterOrDigit(text[index]))
+            {
+                index++;
+            }
+            else if (AmountJoinWords.FirstOrDefault(word => IsWordAt(text, index, word)) is { } word)
+            {
+                index += word.Length;
+            }
+            else
+            {
+                return false;
+            }
+
+            joined = true;
+        }
+    }
+
+    // Whether the text holds the word at start, with no letter right before or after it.
+    private static bool IsWordAt(string text, int start, string word) =>
+        start >= 0 && start + word.Length <= text.Length
+        && string.Compare(text, start, word, 0, word.Length, StringComparison.OrdinalIgnoreCase) == 0
+        && (start == 0 || !char.IsLetter(text[start - 1]))
+        && (start + word.Length == text.Length || !char.IsLetter(text[start + word.Length]));
+
     // Reads "200", "1,5", "3/4", "1 1/2" and a range such as "2-3" (the lower number counts).
     // Returns false when the line has no amount. unreadable is true when it starts like one and isn't.
     private static bool TryReadAmount(string text, ref int index, out decimal amount, out bool unreadable)
@@ -249,38 +307,44 @@ public sealed class IngredientLineParser
             return true;
         }
 
+        SkipRangeEnd(text, token, ref index, ref amount);
+        unreadable = AmountRunsIntoGap(text, index);
+        return true;
+    }
+
+    // Moves index past the upper number of a range, or adds the fraction of "1-1/2" to amount.
+    private static void SkipRangeEnd(string text, string token, ref int index, ref decimal amount)
+    {
         var rangeStart = SkipSpaces(text, index);
         var separatorEnd = RangeSeparatorEnd(text, rangeStart);
-        if (separatorEnd > 0)
+        if (separatorEnd < 0)
+            return;
+
+        var upper = SkipSpaces(text, separatorEnd);
+        if (upper >= text.Length || !char.IsAsciiDigit(text[upper]))
+            return;
+
+        var upperText = ReadNumber(text, ref upper);
+        if (rangeStart == index && IsFraction(upperText) && token.All(char.IsAsciiDigit)
+            && AmountText.TryParse(upperText, out var fraction))
         {
-            var upper = SkipSpaces(text, separatorEnd);
-            if (upper < text.Length && char.IsAsciiDigit(text[upper]))
+            // "1-1/2" is a mixed number written with a dash: one and a half, not the range "1 to 1/2".
+            amount += fraction;
+            index = upper;
+            return;
+        }
+
+        var upperFraction = upper;
+        if (upperFraction + 1 < text.Length && text[upperFraction] == ' ' && char.IsAsciiDigit(text[upperFraction + 1]))
+        {
+            var lookahead = upperFraction + 1;
+            if (IsFraction(ReadNumber(text, ref lookahead)))
             {
-                var upperText = ReadNumber(text, ref upper);
-                if (rangeStart == index && IsFraction(upperText) && token.All(char.IsAsciiDigit)
-                    && AmountText.TryParse(upperText, out var fraction))
-                {
-                    // "1-1/2" is a mixed number written with a dash: one and a half, not the range "1 to 1/2".
-                    amount += fraction;
-                    index = upper;
-                    return true;
-                }
-
-                var upperFraction = upper;
-                if (upperFraction + 1 < text.Length && text[upperFraction] == ' ' && char.IsAsciiDigit(text[upperFraction + 1]))
-                {
-                    var lookahead = upperFraction + 1;
-                    if (IsFraction(ReadNumber(text, ref lookahead)))
-                    {
-                        upper = lookahead;
-                    }
-                }
-
-                index = upper;
+                upper = lookahead;
             }
         }
 
-        return true;
+        index = upper;
     }
 
     // Whether the text, without its note, is exactly the name of a catalogue ingredient.
@@ -332,6 +396,9 @@ public sealed class IngredientLineParser
         index = SkipSpaces(name, index);
         return TryReadUnitWord(name, ref index, out _);
     }
+
+    // What can stand between an amount and its unreadable rest.
+    private static readonly string[] AmountJoinWords = [.. LineScan.AmountRangeWords, "x", "en", "and", "t/m"];
 
     // Where a range separator at start ends: a dash, or one of the range words and the space after it
     // ("2 to 3 cups", "2 a 3"). Returns -1 when there is none.

@@ -45,4 +45,51 @@ public sealed class LineDraftTests
         Assert.True(draft.Lines[0].ToCheck);
         Assert.Equal(uk, draft.Lines[0].Uk);
     }
+
+    [Fact]
+    public void MarkChecked_LineWithAnAiPick_RemovesTheMarkAndTheOriginalWords()
+    {
+        var line = new LineDraft { ToCheck = true, SourceText = "50 g koude boter" };
+        var edited = line.Copy();
+
+        edited.MarkChecked();
+        line.CopyFrom(edited);
+
+        Assert.False(line.ToCheck);
+        Assert.Null(line.SourceText);
+    }
+
+    [Fact]
+    public void Fill_ImportedAiLine_KeepsTheOriginalWords()
+    {
+        var draft = new RecipeDraft();
+        var imported = new ImportDraft(
+            "Toast", "", 4, null, SourceKind.Own, "", "",
+            [new ImportDraftLine(50, Unit.Gram, new IngredientName(3, "roomboter", null, "butter", null), "", null, "koud", true, SourceText: "50 g koude boter")],
+            [], new ImportReport(1, 0, 0, 0), null);
+
+        ImportDraftMapper.Fill(draft, imported);
+
+        Assert.Equal("50 g koude boter", draft.Lines[0].SourceText);
+        Assert.True(draft.Lines[0].ToCheck);
+    }
+
+    [Fact]
+    public void StoredForm_AnAiPick_SurvivesAReload_AndAFormFromAnOlderAppHasNoSourceText()
+    {
+        var draft = new RecipeDraft();
+        draft.Lines.Add(new LineDraft { ToCheck = true, SourceText = "50 g koude boter" });
+        var store = Support.RecipeKit.Device(out var storage);
+        store.Put(new DeviceRecipe { Id = -1, Form = StoredForm.Of(draft) });
+
+        var reloaded = Support.RecipeKit.Device(storage).Find(-1)!.Form.ToDraft();
+        Assert.Equal("50 g koude boter", reloaded.Lines[0].SourceText);
+
+        var older = System.Text.Json.Nodes.JsonNode.Parse(storage.Get(DeviceRecipeStore.Key)!)!;
+        Assert.Equal(1, Support.JsonNodes.Remove(older, "sourceText"));
+        storage.Set(DeviceRecipeStore.Key, older.ToJsonString());
+        var read = Support.RecipeKit.Device(storage).Find(-1)!.Form.ToDraft();
+        Assert.Null(read.Lines[0].SourceText);
+        Assert.True(read.Lines[0].ToCheck);
+    }
 }

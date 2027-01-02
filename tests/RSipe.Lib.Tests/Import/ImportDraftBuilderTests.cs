@@ -9,6 +9,14 @@ public sealed class ImportDraftBuilderTests
     [
         new(1, "bloem", null, "plain flour", null),
         new(2, "ei", "eieren", "egg", "eggs"),
+        new(3, "roomboter", null, "butter", "butters", ShortNames: "boter"),
+        new(4, "suiker", null, "sugar", null),
+        new(5, "avocado", null, "avocado", null),
+        new(6, "rode ui", null, "red onion", null),
+        new(7, "koriander", null, "coriander", null),
+        new(8, "limoensap", null, "lime juice", null),
+        new(9, "zout", null, "salt", null),
+        new(10, "peper", null, "pepper", null),
     ];
 
     private static ImportedRecipe Recipe(
@@ -16,7 +24,7 @@ public sealed class ImportDraftBuilderTests
         new("Cake", "Nice.", 6, 45, sourceName, link, ingredients ?? [new ImportedLine("200 g bloem", null)], steps ?? ["Bake."]);
 
     private static ImportDraft Build(ImportedRecipe recipe) =>
-        ImportDraftBuilder.Build(recipe, Catalogue, new Dictionary<int, int> { [1] = 120 }, "en");
+        ImportDraftBuilder.Build(recipe, Catalogue, new Dictionary<int, int> { [1] = 120, [3] = 227, [4] = 200 }, "en");
 
     // "200 g paprika" is the vegetable in Dutch and the spice in English, so the id shows which language read the line.
     [Theory]
@@ -206,6 +214,224 @@ public sealed class ImportDraftBuilderTests
 
         Assert.Equal("Dough", draft.Lines[0].Section);
         Assert.Equal("For the sauce", draft.Lines[1].Section);
+    }
+
+    [Fact]
+    public void Build_ParserMatch_KeepsItsResultAndIgnoresTheSuggestion()
+    {
+        var draft = Build(Recipe([new ImportedLine("200 g bloem", null, "2 ei")]));
+
+        var line = Assert.Single(draft.Lines);
+        Assert.Equal(Catalogue[0], line.Ingredient);
+        Assert.Equal(200, line.Amount);
+        Assert.False(line.ToCheck);
+        Assert.Null(line.SourceText);
+    }
+
+    [Fact]
+    public void Build_ParserSplit_KeepsEveryPartAndIgnoresTheSuggestion()
+    {
+        var draft = Build(Recipe([new ImportedLine("zout en peper", null, "2 ei")]));
+
+        Assert.Equal([9, 10], draft.Lines.Select(line => line.Ingredient!.Id));
+        Assert.All(draft.Lines, line => Assert.Null(line.SourceText));
+    }
+
+    [Fact]
+    public void Build_ExactSuggestionOnAParserMiss_PicksTheIngredientAndKeepsTheOriginalWords()
+    {
+        var draft = Build(Recipe([new ImportedLine("50 g koude boter", null, "50 g roomboter, koud")]));
+
+        var line = Assert.Single(draft.Lines);
+        Assert.Equal(Catalogue[2], line.Ingredient);
+        Assert.Equal(50, line.Amount);
+        Assert.Equal(Unit.Gram, line.Unit);
+        Assert.Equal("koud", line.Note);
+        Assert.True(line.ToCheck);
+        Assert.Equal("50 g koude boter", line.SourceText);
+    }
+
+    [Fact]
+    public void Build_SuggestionWithAWeightAndPackWord_UsesTheFinalIngredientName()
+    {
+        var draft = Build(Recipe([new ImportedLine("400 g blik fijne suiker", null, "400 g blik suiker, fijn")]));
+
+        var line = Assert.Single(draft.Lines);
+        Assert.Equal(400, line.Amount);
+        Assert.Equal(Unit.Gram, line.Unit);
+        Assert.Equal(Catalogue[3], line.Ingredient);
+        Assert.Equal("blik, fijn", line.Note);
+        Assert.Equal("400 g blik fijne suiker", line.SourceText);
+    }
+
+    [Theory]
+    [InlineData("50 g Boter")]
+    [InlineData("50 g all-purpose flour")]
+    [InlineData("50 g butters")]
+    [InlineData("50 g Butter")]
+    [InlineData("50 g geitenboter")]
+    [InlineData("50 g room...boter")]
+    [InlineData("zout en peper")]
+    public void Build_SuggestionThatIsNotOneExactName_KeepsTheOriginalLine(string suggestedText)
+    {
+        var draft = Build(Recipe([new ImportedLine("50 g koude boter", null, suggestedText)]));
+
+        var line = Assert.Single(draft.Lines);
+        Assert.Null(line.Ingredient);
+        Assert.Equal("koude boter", line.NewName);
+        Assert.Equal(50, line.Amount);
+        Assert.Null(line.SourceText);
+    }
+
+    [Fact]
+    public void Build_ReadableAmountInTheOriginalLine_WinsOverTheSuggestionsAmount()
+    {
+        var draft = Build(Recipe([new ImportedLine("2 el koude boter", null, "3 el roomboter")]));
+
+        var line = Assert.Single(draft.Lines);
+        Assert.Equal(2, line.Amount);
+        Assert.Equal(Unit.Tablespoon, line.Unit);
+        Assert.Equal(Catalogue[2], line.Ingredient);
+    }
+
+    [Theory]
+    [InlineData("2 heaped tablespoons sugar", "2 tbsp sugar, heaped", "heaped")]
+    [InlineData("2 volle eetlepels fijne suiker", "2 el suiker, vol, fijn", "vol, fijn")]
+    public void Build_OriginalAmountWithoutAUnit_UsesTheSuggestionsUnitWhenTheAmountsMatch(
+        string original, string suggestedText, string note)
+    {
+        var draft = Build(Recipe([new ImportedLine(original, null, suggestedText)]));
+
+        var line = Assert.Single(draft.Lines);
+        Assert.Equal(2, line.Amount);
+        Assert.Equal(Unit.Tablespoon, line.Unit);
+        Assert.Equal(Catalogue[3], line.Ingredient);
+        Assert.Equal(note, line.Note);
+        Assert.Equal(original, line.SourceText);
+    }
+
+    [Theory]
+    [InlineData("1/3 cup melted butter", "1/3 cup butter, melted", 76, 3, "melted")]
+    [InlineData("1 cup superfine sugar", "1 cup sugar, superfine", 200, 4, "superfine")]
+    public void Build_CupInTheOriginalLine_UsesThePickedIngredientsGramsPerCup(
+        string original, string suggestedText, int amount, int id, string note)
+    {
+        var draft = Build(Recipe([new ImportedLine(original, null, suggestedText)]));
+
+        var line = Assert.Single(draft.Lines);
+        Assert.Equal(amount, line.Amount);
+        Assert.Equal(Unit.Gram, line.Unit);
+        Assert.Equal(id, line.Ingredient!.Id);
+        Assert.Equal(note, line.Note);
+        Assert.Equal(original, line.SourceText);
+    }
+
+    [Theory]
+    [InlineData(294, 99665, Unit.Gram)]
+    [InlineData(295, 69795, Unit.Millilitre)]
+    public void Build_CupReconversionNearTheAmountLimit_UsesOnlyAReadableResult(int cups, int amount, Unit unit)
+    {
+        IngredientName[] catalogue = [.. Catalogue, new(11, "honing", null, "honey", null)];
+        var original = $"{cups} cups melted honey";
+        var recipe = Recipe([new ImportedLine(original, null, "1 cup honey")]);
+
+        var draft = ImportDraftBuilder.Build(recipe, catalogue, new Dictionary<int, int> { [11] = 339 }, "en");
+
+        var line = Assert.Single(draft.Lines);
+        Assert.Equal(amount, line.Amount);
+        Assert.Equal(unit, line.Unit);
+        Assert.Equal(11, line.Ingredient!.Id);
+        Assert.Equal(original, line.SourceText);
+    }
+
+    [Theory]
+    [InlineData("avocados - 3", "3 avocado", 3, Unit.None, 5, "")]
+    [InlineData("red onion half", "1/2 rode ui", 0.5, Unit.None, 6, "")]
+    [InlineData("lime juice 2 tbsp", "2 tbsp limoensap", 2, Unit.Tablespoon, 8, "")]
+    [InlineData("coriander handful", "1 koriander, handful", 1, Unit.None, 7, "handful")]
+    public void Build_AmountAfterTheName_UsesTheSuggestionsAmount(
+        string original, string suggestedText, double amount, Unit unit, int id, string note)
+    {
+        var draft = Build(Recipe([new ImportedLine(original, null, suggestedText)]));
+
+        var line = Assert.Single(draft.Lines);
+        Assert.Equal((decimal)amount, line.Amount);
+        Assert.Equal(unit, line.Unit);
+        Assert.Equal(id, line.Ingredient!.Id);
+        Assert.Equal(note, line.Note);
+        Assert.Equal(original, line.SourceText);
+        Assert.True(line.ToCheck);
+    }
+
+    [Fact]
+    public void Build_GapInTheIngredientName_UsesTheSuggestionAndKeepsTheReadableSource()
+    {
+        var draft = Build(Recipe([new ImportedLine("50 g kou... boter", null, "50 g roomboter, koud")]));
+
+        var line = Assert.Single(draft.Lines);
+        Assert.Equal(Catalogue[2], line.Ingredient);
+        Assert.Equal(50, line.Amount);
+        Assert.Equal("50 g kou... boter", line.SourceText);
+        Assert.True(line.ToCheck);
+    }
+
+    [Fact]
+    public void Build_GapInTheAmount_StaysWhenTheSuggestionKeepsIt()
+    {
+        var draft = Build(Recipe([new ImportedLine("... g koude boter", null, "... g roomboter, koud")]));
+
+        var line = Assert.Single(draft.Lines);
+        Assert.Equal(Catalogue[2], line.Ingredient);
+        Assert.Null(line.Amount);
+        Assert.Contains("...", line.Note, StringComparison.Ordinal);
+        Assert.Contains("koud", line.Note, StringComparison.Ordinal);
+        Assert.Equal("... g koude boter", line.SourceText);
+    }
+
+    [Fact]
+    public void Build_GapInTheAmount_IsNotFilledByTheSuggestion()
+    {
+        var draft = Build(Recipe([new ImportedLine("... g koude boter", null, "50 g roomboter")]));
+
+        var line = Assert.Single(draft.Lines);
+        Assert.Null(line.Ingredient);
+        Assert.Null(line.Amount);
+        Assert.Contains("...", line.Note, StringComparison.Ordinal);
+        Assert.Null(line.SourceText);
+    }
+
+    [Theory]
+    [InlineData("1... g koude boter", "150 g roomboter, koud")]
+    [InlineData("1 ... g koude boter", "1 g roomboter, koud")]
+    [InlineData("1 1/... g koude boter", "1 g roomboter, koud")]
+    [InlineData("1 to ... g koude boter", "1 g roomboter, koud")]
+    [InlineData("1 to… g koude boter", "1 g roomboter, koud")]
+    [InlineData("1 - to ... g koude boter", "1 g roomboter, koud")]
+    [InlineData("1 to ... 2 g koude boter", "2 g roomboter, koud")]
+    [InlineData("ca. 1 ... g koude boter", "1 g roomboter, koud")]
+    [InlineData("koude boter ...50 g", "50 g roomboter, koud")]
+    [InlineData("koude boter ... g", "50 g roomboter, koud")]
+    [InlineData("avocados - ...", "3 avocado")]
+    [InlineData("avocados - 3 ...", "3 avocado")]
+    public void Build_GapWithoutAReadAmount_TakesNoAmountFromTheSuggestion(string original, string suggestedText)
+    {
+        var draft = Build(Recipe([new ImportedLine(original, null, suggestedText)]));
+
+        var line = Assert.Single(draft.Lines);
+        Assert.Null(line.Ingredient);
+        Assert.Null(line.Amount);
+        Assert.Null(line.SourceText);
+    }
+
+    [Fact]
+    public void Build_GapWithoutAReadAmount_TakesASuggestionThatHasNoAmount()
+    {
+        var draft = Build(Recipe([new ImportedLine("kou... boter", null, "roomboter, koud")]));
+
+        var line = Assert.Single(draft.Lines);
+        Assert.Null(line.Amount);
+        Assert.Equal(Catalogue[2], line.Ingredient);
+        Assert.Equal("kou... boter", line.SourceText);
     }
 
     [Fact]

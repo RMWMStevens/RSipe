@@ -2,8 +2,8 @@
 @inject IStringLocalizer<ImportStrings> Words
 @inject IStringLocalizer<Strings> Text
 
-@* Under an imported ingredient line that could not be read whole, or that was read with a US pint, quart,
-   gallon or fluid ounce. An icon and words, so it does not rely on colour. *@
+@* Under an imported ingredient line that could not be read whole, was read with a US pint, quart, gallon
+   or fluid ounce, or got its ingredient from an AI suggestion. An icon and words, so it does not rely on colour. *@
 
 <p class="line-check">
     <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l10 18H2z" /><path d="M12 10v5M12 17.5v.5" /></svg>
@@ -13,9 +13,21 @@
 {
     <p class="line-check-hint">@ImportText.UkHint(Words, Text, Uk)</p>
 }
+@if (SourceText is not null)
+{
+    <p class="line-check-hint">@Words["InRecipe"] <span lang="@RecipeText.LangFor(Language)">"@SourceText"</span></p>
+}
 
 @code {
     /// <summary>What the line would be in UK units, when it was read with a US unit that differs.</summary>
     [Parameter]
     public UkValue? Uk { get; set; }
+
+    /// <summary>The recipe's own words when the AI picked the ingredient.</summary>
+    [Parameter]
+    public string? SourceText { get; set; }
+
+    /// <summary>The language of the recipe's own words.</summary>
+    [Parameter]
+    public string? Language { get; set; }
 }

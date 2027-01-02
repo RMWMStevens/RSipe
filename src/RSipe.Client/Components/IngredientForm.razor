@@ -11,6 +11,10 @@
 <Sheet Id="line-sheet" Title="@Title" Form OnClose="OnCancel">
 <div id="line-form" class="sheet-body line-form">
     @Lead
+    @if (Line.ToCheck && Line.SourceText is not null)
+    {
+        <ImportLineMark SourceText="@Line.SourceText" Language="@Language" />
+    }
 
     <div class="field-row">
         <div class="field field-amount">
