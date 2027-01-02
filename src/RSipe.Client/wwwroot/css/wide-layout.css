@@ -489,6 +489,21 @@
         min-height: 20rem;
     }
 
+    /* Wide CSS applies before Wide.Start replaces the first-render phone markup. */
+    .list-bar {
+        display: none;
+    }
+
+    .pinned-row {
+        height: 88px;
+        padding-bottom: 0;
+        overflow: hidden;
+    }
+
+    .pinned-row > li {
+        height: 88px;
+    }
+
     .page-actions-narrow {
         display: none;
     }
