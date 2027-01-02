@@ -238,6 +238,10 @@ html[data-look="ink"] .pin-card > .recipe-card-subline > * {
         box-shadow: none;
     }
 
+    html[data-look="ink"] .recipes .pinned-row > li {
+        border-bottom: 1px solid var(--border);
+    }
+
     html[data-look="ink"] .recipes .recipe-list:not(.import-jobs) > li + li,
     html[data-look="ink"] .recipes .pinned-row > li + li {
         border-top: 0;

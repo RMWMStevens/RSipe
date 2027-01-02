@@ -135,6 +135,14 @@ public sealed class WideScreensMarkupTests
     }
 
     [Fact]
+    public void PinnedRows_ShareTheLoadedInkBottomBorders()
+    {
+        var css = Source("wwwroot", "css", "wide-layout.css");
+
+        Assert.Contains("html[data-look=\"ink\"] .recipes .pinned-row > li {\n        border-bottom: 1px solid var(--border);\n    }", css, StringComparison.Ordinal);
+    }
+
+    [Fact]
     public void LoadingRows_ShareTheLoadedWideListAndBoxGeometry()
     {
         var loading = Source("Components", "Loading.razor");
