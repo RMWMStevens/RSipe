@@ -328,6 +328,12 @@ public sealed class IngredientLineParser
         if (separatorEnd > 0)
         {
             var upper = SkipSpaces(text, separatorEnd);
+            if (upper < text.Length && text[upper..].StartsWith(Gaps.Marker, StringComparison.Ordinal))
+            {
+                unreadable = true;
+                return true;
+            }
+
             if (upper < text.Length && char.IsAsciiDigit(text[upper]))
             {
                 var upperText = ReadNumber(text, ref upper);

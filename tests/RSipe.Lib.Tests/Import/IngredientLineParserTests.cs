@@ -448,6 +448,8 @@ public sealed class IngredientLineParserTests
     [InlineData("0 g bloem")]
     [InlineData("1/0 el zout")]
     [InlineData("1,2,3 el zout")]
+    [InlineData("1 to ... g koude boter")]
+    [InlineData("1 tot ... g koude boter")]
     [InlineData("")]
     [InlineData("2000 dl melk")]
     [InlineData("9000 cups milk")]
