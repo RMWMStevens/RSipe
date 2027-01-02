@@ -53,7 +53,11 @@ public static class ImportDraftBuilder
                     // Use the picked ingredient's grams per cup when the first read converted a cup without one.
                     if (original.UsConverted && suggestion.Ingredient is { } pickedIngredient)
                     {
-                        original = parser.ParseWithConversionIngredient(imported.Text, pickedIngredient);
+                        var reconverted = parser.ParseWithConversionIngredient(imported.Text, pickedIngredient);
+                        if (reconverted.Amount is not null)
+                        {
+                            original = reconverted;
+                        }
                     }
 
                     var keepAmount = original.Amount is not null;

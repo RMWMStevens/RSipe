@@ -327,6 +327,24 @@ public sealed class ImportDraftBuilderTests
     }
 
     [Theory]
+    [InlineData(294, 99665, Unit.Gram)]
+    [InlineData(295, 69795, Unit.Millilitre)]
+    public void Build_CupReconversionNearTheAmountLimit_UsesOnlyAReadableResult(int cups, int amount, Unit unit)
+    {
+        IngredientName[] catalogue = [.. Catalogue, new(11, "honing", null, "honey", null)];
+        var original = $"{cups} cups melted honey";
+        var recipe = Recipe([new ImportedLine(original, null, "1 cup honey")]);
+
+        var draft = ImportDraftBuilder.Build(recipe, catalogue, new Dictionary<int, int> { [11] = 339 }, "en");
+
+        var line = Assert.Single(draft.Lines);
+        Assert.Equal(amount, line.Amount);
+        Assert.Equal(unit, line.Unit);
+        Assert.Equal(11, line.Ingredient!.Id);
+        Assert.Equal(original, line.SourceText);
+    }
+
+    [Theory]
     [InlineData("avocados - 3", "3 avocado", 3, Unit.None, 5, "")]
     [InlineData("red onion half", "1/2 rode ui", 0.5, Unit.None, 6, "")]
     [InlineData("lime juice 2 tbsp", "2 tbsp limoensap", 2, Unit.Tablespoon, 8, "")]
