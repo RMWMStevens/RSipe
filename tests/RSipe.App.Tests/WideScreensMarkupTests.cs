@@ -130,6 +130,8 @@ public sealed class WideScreensMarkupTests
         Assert.Contains(".recipe-main > .search:has(> .search-status.visually-hidden:only-child)", css, StringComparison.Ordinal);
         Assert.Contains(".pinned-wide:has(+ .recipe-list)", css, StringComparison.Ordinal);
         Assert.Contains(".recipe-action-start .cooked-button", css, StringComparison.Ordinal);
+        Assert.Contains(".recipes .recipe-list > li:not(.import-job)", css, StringComparison.Ordinal);
+        Assert.DoesNotContain(".recipes .recipe-card,\n", css, StringComparison.Ordinal);
         Assert.Contains("max-height: calc(100dvh - 8rem - var(--error-bar, 0px));", css, StringComparison.Ordinal);
         Assert.Contains("):not(:has(.recipe-actions-loading)) .recipe-actions", css, StringComparison.Ordinal);
     }
