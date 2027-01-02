@@ -24,7 +24,7 @@ stateDiagram-v2
 
 ## Reading and restoring
 
-With the switch on, the More menu has "History" ("Geschiedenis") after Pin: on the author's own recipe, also a draft, and for the admin on another member's published recipe, also one of a member who left. It is not there for a recipe that only this device has, or while a save of the recipe waits on this device, and it is off while offline.
+With the switch on, the recipe page has "History" ("Geschiedenis") after Pin: on the author's own recipe, also a draft, and for the admin on another member's published recipe, also one of a member who left. On a phone it is a More menu row; a wide screen shows it as a [direct action button](recipe-page.md#direct-actions-on-a-wide-screen). It is not there for a recipe that only this device has, or while a save of the recipe waits on this device, and it is off while offline.
 
 - **History** (`/app/recipes/{id}/history`): the versions, newest first, each with its day and time on the device's clock and what differs from the recipe now, such as "Different from now: 2 ingredients, 1 step".
 - **A version** (`/app/recipes/{id}/history/{revisionId}`): the recipe as it was, to read, never translated, with ingredient names and units in the recipe's language ([Translations](translations.md#ingredient-lines)). A line, step or variation that is not the same now says "(different now)". "Restore" is there when something differs. A version that the limit of 20 dropped says "This version is no longer kept.", with a button to History.

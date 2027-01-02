@@ -1,12 +1,12 @@
 # Share links
 
-A member can share a published recipe with anyone: one read-only link per recipe, made from the Share row of the More menu on the recipe page. The link opens a light page at `rsipe.com/r/{code}` that needs no account, no app and no script, and shows a preview in chat apps. Requirements: the share links feature's R1 to R14.
+A member can share a published recipe with anyone: one read-only link per recipe, made from the recipe page's Share action. It is a More menu row on a phone and a direct button on a wide screen. The link opens a light page at `rsipe.com/r/{code}` that needs no account, no app and no script, and shows a preview in chat apps. Requirements: the share links feature's R1 to R14.
 
 ## What the user sees
 
 ### The share panel
 
-Every member sees a Share row, the first row of the [More menu](recipe-page.md#the-more-menu), on a published recipe. A draft has none. It opens a panel, one of the app's [sheets](sheets.md): at the bottom of a phone, a card in the middle from 600 px. The panel is a native `<dialog>` opened with `showModal()`, so the browser keeps the focus inside, closes it on Escape, and returns the focus to the element that had it when it opened. The menu has closed by then, so the page first closes it and puts the focus on the More button: that is where the focus returns. While it is open, the page behind it does not scroll. It grows from 96% with a fade (200 ms) and its backdrop fades in; closing is at once ([Motion](motion.md)).
+Every member sees Share on a published recipe. On a phone it is the first row of the [More menu](recipe-page.md#the-more-menu); a wide screen shows it as a [direct action button](recipe-page.md#direct-actions-on-a-wide-screen). A draft has none. It opens a panel, one of the app's [sheets](sheets.md): at the bottom of a phone, a card in the middle from 600 px. The panel is a native `<dialog>` opened with `showModal()`, so the browser keeps the focus inside, closes it on Escape, and returns the focus to the element that had it when it opened. On a phone the page first closes the menu and puts the focus on the More button, so the focus returns there. On a wide screen it returns to the direct Share button. While the panel is open, the page behind it does not scroll. It grows from 96% with a fade (200 ms) and its backdrop fades in; closing is at once ([Motion](motion.md)).
 
 ```mermaid
 block-beta

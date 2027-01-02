@@ -4,10 +4,10 @@ A member who reads a machine translation can correct it. The correction shows to
 
 ## The page
 
-- `/recipes/{id}/translation/{nl|en}` opens from the "Improve" link on the recipe page's notice line (a reader in the other language), and from the row "Translation" in the More menu of the author and the admin, which shows when the recipe has a translation in the language it is not written in. Cooking mode has no Improve: a cook would lose their place. Nothing alerts the author.
+- `/recipes/{id}/translation/{nl|en}` opens from the "Improve" link on the recipe page's notice line (a reader in the other language), and from the author's or admin's "Translation" action, which shows when the recipe has a translation in the language it is not written in. On a phone it is a More menu row; a wide screen shows it as a [direct action button](recipe-page.md#direct-actions-on-a-wide-screen). Cooking mode has no Improve: a cook would lose their place. Nothing alerts the author.
 - The page holds one field per original text, the original above it in its own language (`lang`, tied to the field with `aria-describedby`), and one Save. The same original text in more than one place of an owner (a heading over three ingredient lines) is one field, and Save changes all its places. The recipe, each author's variation and each contributed variation are owners of their own, keyed `recipe`, `v:{n}` and `c:{id}`; the page for a language holds the owners whose texts are translated into it.
 - Under a corrected field stand "Improved by {name}" and "Use the machine's text", which puts the kept machine text in the field. Saving the machine's own text removes the correction and the credit. Any member can change any text again; the last one gets the credit.
-- The page wraps in `OfflineGate` ("This needs a connection.") and its top row has `no-pull-refresh`, as the other pages with typed text. The menu row is off while offline.
+- The page wraps in `OfflineGate` ("This needs a connection.") and its top row has `no-pull-refresh`, as the other pages with typed text. The action is off while offline.
 
 ## The API
 
