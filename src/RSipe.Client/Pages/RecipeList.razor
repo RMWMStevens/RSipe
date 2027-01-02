@@ -470,6 +470,7 @@ else
             <ul class="pinned-row">
                 @foreach (var recipe in Started ? pinned : pinned.Take(FirstRenderCards))
                 {
+                    var details = RecipeText.CardDetails(Text, recipe);
                     @* No @key: the row keeps its first card in the first place. With a key, the card the row is snapped to
                        moves to the end when a fresh list adds pins before it, and the row scrolls there. *@
                     <li>
@@ -482,28 +483,36 @@ else
                             {
                                 <span class="pin-card-photo pin-card-tile" aria-hidden="true"></span>
                             }
-                            <span class="pin-card-name" lang="@RecipeText.NameLang(recipe.NameIn(RecipeText.Language), recipe.Name, recipe.Language)">@recipe.NameIn(RecipeText.Language)</span>
-                            @if (recipe.IsDraft)
-                            {
-                                @(" ")<span class="badge-draft">@Text["Draft"]</span>
-                            }
-                            @if (unsentIds.Contains(recipe.Id))
-                            {
-                                @(" ")<span class="badge-draft">@Text["NotSentYet"]</span>
-                            }
+                            <span class="recipe-card-title">
+                                <span class="pin-card-name" lang="@RecipeText.NameLang(recipe.NameIn(RecipeText.Language), recipe.Name, recipe.Language)">@recipe.NameIn(RecipeText.Language)</span>
+                                @if (recipe.IsDraft)
+                                {
+                                    @(" ")<span class="badge-draft">@Text["Draft"]</span>
+                                }
+                                @if (unsentIds.Contains(recipe.Id))
+                                {
+                                    @(" ")<span class="badge-draft">@Text["NotSentYet"]</span>
+                                }
+                            </span>
                             @if (recipe.RatingAverage is { } average)
                             {
-                                <span class="recipe-card-meta"><RatingNumber Average="average" /></span>
+                                <span class="recipe-card-meta recipe-card-rating"><RatingNumber Average="average" /></span>
                             }
                             @if (recipe.ReadyInMinutes is { } minutes)
                             {
-                                <span class="recipe-card-meta">@RecipeCardList.ClockIcon@RecipeText.Minutes(Text, minutes)</span>
+                                <span class="recipe-card-meta recipe-card-time">@RecipeCardList.ClockIcon@RecipeText.Minutes(Text, minutes)</span>
                             }
-                            @if (!recipe.IsMine)
-                            {
-                                @* A pinned recipe of another member: whose it is. *@
-                                <span class="recipe-card-meta">@RecipeText.Author(Text, recipe.AuthorName)</span>
-                            }
+                            <span class="recipe-card-subline">
+                                @if (details.Length > 0)
+                                {
+                                    <span class="recipe-card-meta recipe-card-details pin-card-wide-details">@details</span>
+                                }
+                                @if (!recipe.IsMine)
+                                {
+                                    @* A pinned recipe of another member: whose it is on a phone. *@
+                                    <span class="recipe-card-meta pin-card-narrow-author">@RecipeText.Author(Text, recipe.AuthorName)</span>
+                                }
+                            </span>
                         </a>
                     </li>
                 }

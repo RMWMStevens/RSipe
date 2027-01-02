@@ -52,6 +52,26 @@
     display: contents;
 }
 
+/* The pinned card's shared row wrappers take no box on a phone. The wide query below gives them the loaded row's grid areas. */
+.pin-card > .recipe-card-title,
+.pin-card > .recipe-card-subline {
+    display: contents;
+}
+
+.pin-card > .recipe-card-title > *,
+.pin-card > .recipe-card-subline > * {
+    margin-inline: 0.75rem;
+}
+
+html[data-look="ink"] .pin-card > .recipe-card-title > *,
+html[data-look="ink"] .pin-card > .recipe-card-subline > * {
+    margin-inline: 0;
+}
+
+.pin-card-wide-details {
+    display: none;
+}
+
 @media screen and (min-width: 840px) and (min-height: 480px) {
     /* The pages that change are up to 72rem wide, in the middle of the window. */
     .app-main:has(> .recipe-top, > .recipes, > .admin-columns, > .offline-gate:not([hidden]) > .admin-columns, > .page-top.wide-page) {
@@ -213,7 +233,9 @@
     }
 
     .recipes .recipe-card:has(> .recipe-card-photo),
-    html[data-look="ink"] .recipes .recipe-card:has(> .recipe-card-photo) {
+    .recipes .pin-card:has(> .pin-card-photo),
+    html[data-look="ink"] .recipes .recipe-card:has(> .recipe-card-photo),
+    html[data-look="ink"] .recipes .pin-card:has(> .pin-card-photo) {
         display: grid;
         grid-template-columns: 64px minmax(0, 1fr) 4rem 6rem;
         grid-template-areas:
@@ -221,8 +243,12 @@
             "photo subline rating time";
         align-items: center;
         gap: 0.125rem 1rem;
+        box-sizing: border-box;
         min-width: 0;
+        min-height: 84px;
+        height: auto;
         padding: 0.625rem 1rem 0.625rem 0.625rem;
+        overflow: visible;
         border: 0;
         border-radius: 0;
         background: transparent;
@@ -230,7 +256,9 @@
     }
 
     .recipes .recipe-card > .recipe-card-photo,
-    html[data-look="ink"] .recipes .recipe-card > .recipe-card-photo {
+    .recipes .pin-card > .pin-card-photo,
+    html[data-look="ink"] .recipes .recipe-card > .recipe-card-photo,
+    html[data-look="ink"] .recipes .pin-card > .pin-card-photo {
         grid-area: photo;
         width: 64px;
         height: 64px;
@@ -241,13 +269,18 @@
     }
 
     .recipes .recipe-card > .recipe-card-title,
-    html[data-look="ink"] .recipes .recipe-card > .recipe-card-title {
+    .recipes .pin-card:has(> .pin-card-photo) > .recipe-card-title,
+    html[data-look="ink"] .recipes .recipe-card > .recipe-card-title,
+    html[data-look="ink"] .recipes .pin-card:has(> .pin-card-photo) > .recipe-card-title {
+        display: flex;
         grid-area: title;
         align-self: end;
     }
 
     .recipes .recipe-card > .recipe-card-subline,
-    html[data-look="ink"] .recipes .recipe-card > .recipe-card-subline {
+    .recipes .pin-card > .recipe-card-subline,
+    html[data-look="ink"] .recipes .recipe-card > .recipe-card-subline,
+    html[data-look="ink"] .recipes .pin-card > .recipe-card-subline {
         display: flex;
         grid-area: subline;
         flex-wrap: wrap;
@@ -262,7 +295,9 @@
     }
 
     .recipes .recipe-card > .recipe-card-rating,
-    html[data-look="ink"] .recipes .recipe-card > .recipe-card-rating {
+    .recipes .pin-card > .recipe-card-rating,
+    html[data-look="ink"] .recipes .recipe-card > .recipe-card-rating,
+    html[data-look="ink"] .recipes .pin-card > .recipe-card-rating {
         grid-area: rating;
         align-self: center;
         justify-content: center;
@@ -270,11 +305,40 @@
     }
 
     .recipes .recipe-card > .recipe-card-time,
-    html[data-look="ink"] .recipes .recipe-card > .recipe-card-time {
+    .recipes .pin-card > .recipe-card-time,
+    html[data-look="ink"] .recipes .recipe-card > .recipe-card-time,
+    html[data-look="ink"] .recipes .pin-card > .recipe-card-time {
         grid-area: time;
         align-self: center;
         justify-content: end;
         white-space: nowrap;
+    }
+
+    html .recipes .pin-card > :not(.pin-card-photo),
+    html .recipes .pin-card > .recipe-card-title > *,
+    html .recipes .pin-card > .recipe-card-subline > * {
+        margin-inline: 0;
+    }
+
+    .recipes .pin-card > .recipe-card-title > .pin-card-name {
+        display: block;
+        overflow: visible;
+        font-size: var(--text-m);
+        line-height: 1.3;
+        -webkit-line-clamp: unset;
+        line-clamp: unset;
+    }
+
+    .recipes .pin-card .badge-draft {
+        align-self: auto;
+    }
+
+    .recipes .pin-card-wide-details {
+        display: flex;
+    }
+
+    .recipes .pin-card-narrow-author {
+        display: none;
     }
 
     .recipes .loading-card,
@@ -576,8 +640,8 @@
         min-height: 20rem;
     }
 
-    /* Wide CSS applies before Wide.Start replaces the first-render phone markup. The phone pins take the loaded rows'
-       vertical geometry, including the border between rows. */
+    /* Wide CSS applies before Wide.Start replaces the first-render phone markup. The phone pins use the loaded card rule
+       above, so their content sets the same height, including the border between rows. */
     .list-bar {
         display: none;
     }
@@ -588,11 +652,8 @@
     }
 
     .pinned-row > li {
-        box-sizing: content-box;
         flex: none;
         width: 100%;
-        height: 84px;
-        overflow: hidden;
     }
 
     .page-actions-narrow {
@@ -931,7 +992,9 @@
     }
 
     .recipes .recipe-card:has(> .recipe-card-photo),
-    html[data-look="ink"] .recipes .recipe-card:has(> .recipe-card-photo) {
+    .recipes .pin-card:has(> .pin-card-photo),
+    html[data-look="ink"] .recipes .recipe-card:has(> .recipe-card-photo),
+    html[data-look="ink"] .recipes .pin-card:has(> .pin-card-photo) {
         grid-template-columns: 64px minmax(0, 1fr) 4rem 5.5rem;
         gap: 0.125rem 0.75rem;
         padding-inline: 0.625rem 0.75rem;

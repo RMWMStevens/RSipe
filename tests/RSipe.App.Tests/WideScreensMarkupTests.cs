@@ -109,6 +109,24 @@ public sealed class WideScreensMarkupTests
     }
 
     [Fact]
+    public void PinnedRows_ShareTheLoadedWideContentGeometry()
+    {
+        var home = Source("Pages", "RecipeList.razor");
+        var pinned = home[home.IndexOf("private RenderFragment PinnedRow", StringComparison.Ordinal)..];
+        var css = Source("wwwroot", "css", "wide-layout.css");
+
+        Assert.Contains("var details = RecipeText.CardDetails(Text, recipe);", pinned, StringComparison.Ordinal);
+        Assert.Contains("class=\"recipe-card-title\"", pinned, StringComparison.Ordinal);
+        Assert.Contains("class=\"recipe-card-subline\"", pinned, StringComparison.Ordinal);
+        Assert.Contains("recipe-card-meta recipe-card-rating", pinned, StringComparison.Ordinal);
+        Assert.Contains("recipe-card-meta recipe-card-time", pinned, StringComparison.Ordinal);
+        Assert.Contains(".recipes .pin-card > .recipe-card-title > .pin-card-name", css, StringComparison.Ordinal);
+        Assert.Contains("-webkit-line-clamp: unset;", css, StringComparison.Ordinal);
+        Assert.Contains(".recipes .pin-card-wide-details", css, StringComparison.Ordinal);
+        Assert.Contains(".recipes .pin-card-narrow-author", css, StringComparison.Ordinal);
+    }
+
+    [Fact]
     public void RecipeActions_ShareTheFactoryAndRenderOneCookPair()
     {
         var add = Source("Components", "RecipeAddMenu.razor");
@@ -176,8 +194,11 @@ public sealed class WideScreensMarkupTests
         Assert.Contains(".recipes .loading-thumb,\n    html[data-look=\"ink\"] .recipes .loading-thumb {\n        grid-column: 1;", css, StringComparison.Ordinal);
         Assert.Contains(".list-bar {\n        display: none;", css, StringComparison.Ordinal);
         Assert.Contains(".recipes .pinned-row > li", css, StringComparison.Ordinal);
+        Assert.Contains(".recipes .pin-card:has(> .pin-card-photo)", css, StringComparison.Ordinal);
         Assert.Contains(".pinned-row {\n        height: auto;", css, StringComparison.Ordinal);
-        Assert.Contains("box-sizing: content-box;\n        flex: none;\n        width: 100%;\n        height: 84px;", css, StringComparison.Ordinal);
+        Assert.Contains(".pinned-row > li {\n        flex: none;\n        width: 100%;\n    }", css, StringComparison.Ordinal);
+        Assert.Contains("min-height: 84px;\n        height: auto;", css, StringComparison.Ordinal);
+        Assert.DoesNotContain("\n        height: 84px;", css, StringComparison.Ordinal);
         Assert.Contains(".recipes > .page-top:has(.home-mark) {\n        min-height: 44px;", css, StringComparison.Ordinal);
         Assert.Contains(".recipe-card-subline .offer-line", css, StringComparison.Ordinal);
         Assert.Contains("flex-basis: 100%;", css, StringComparison.Ordinal);
