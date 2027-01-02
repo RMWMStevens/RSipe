@@ -48,6 +48,12 @@ public sealed class SettingsPageMarkupTests
         var css = File.ReadAllText(Path.Combine(Client, "wwwroot", "css", "menus-and-settings.css"));
         Assert.Contains(".set-row .lang-switch.app-language", css, StringComparison.Ordinal);
         Assert.Contains("flex-wrap: nowrap;", css, StringComparison.Ordinal);
+        var tickRule = Regex.Match(css, @"\.app-language \.lang-check\s*\{(?<rule>[^}]*width: 1rem;[^}]*)\}").Groups["rule"].Value;
+        Assert.Contains("width: 1rem;", tickRule, StringComparison.Ordinal);
+        Assert.Contains("height: 1rem;", tickRule, StringComparison.Ordinal);
+        Assert.DoesNotContain("position:", tickRule, StringComparison.Ordinal);
+        Assert.DoesNotContain("top:", tickRule, StringComparison.Ordinal);
+        Assert.DoesNotContain("right:", tickRule, StringComparison.Ordinal);
     }
 
     [Fact]
