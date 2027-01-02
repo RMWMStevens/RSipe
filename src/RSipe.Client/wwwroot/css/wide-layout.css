@@ -714,22 +714,6 @@
         margin-bottom: 0.75rem;
     }
 
-    /* Pinned and the other recipes read as one list, with one line between their last and first rows. */
-    .pinned-wide:has(+ .recipe-list) {
-        margin-bottom: -1rem;
-    }
-
-    .pinned-wide:has(+ .recipe-list) .recipe-list {
-        border-bottom-left-radius: 0;
-        border-bottom-right-radius: 0;
-    }
-
-    .pinned-wide + .recipe-list {
-        margin-top: -1px;
-        border-top-left-radius: 0;
-        border-top-right-radius: 0;
-    }
-
     .offer-stores-title {
         margin: 0 0 0.75rem;
         font-size: var(--text-m);
