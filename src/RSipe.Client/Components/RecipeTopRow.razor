@@ -2,6 +2,7 @@
 @inject IStringLocalizer<OffersStrings> OffersTexts
 @inject IStringLocalizer<AtHomeStrings> AtHomeTexts
 @inject IStringLocalizer<StatisticsStrings> StatisticsTexts
+@inject IStringLocalizer<IngredientStrings> IngredientTexts
 @inject DeviceRecipeStore Device
 @inject HistoryChoice History
 
@@ -64,6 +65,7 @@
         "offers" => OffersTexts["OffersTitle"],
         "at-home" => AtHomeTexts["Title"],
         "statistics" => StatisticsTexts["Statistics"],
+        "ingredients" => IngredientTexts["Title"],
         _ => Text["Recipes"],
     };
 

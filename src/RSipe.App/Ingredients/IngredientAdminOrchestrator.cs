@@ -31,8 +31,11 @@ public sealed partial class IngredientAdminOrchestrator(RSipeDbContext database,
             .ThenBy(ingredient => ingredient.Id)];
     }
 
-    /// <summary>Returns what uses the ingredient, or <see langword="null"/> when it is not there.</summary>
-    public async Task<IngredientUsage?> UsageAsync(int id, CancellationToken cancellationToken)
+    /// <summary>
+    /// Returns what uses the ingredient, or <see langword="null"/> when it is not there. Of the recipes, those that
+    /// <paramref name="me"/> can open are named: published ones and their own.
+    /// </summary>
+    public async Task<IngredientUsage?> UsageAsync(int id, int me, CancellationToken cancellationToken)
     {
         if (!await database.Ingredients.AnyAsync(ingredient => ingredient.Id == id, cancellationToken))
             return null;
@@ -45,7 +48,12 @@ public sealed partial class IngredientAdminOrchestrator(RSipeDbContext database,
         var rules = await database.FoodRules.CountAsync(rule => rule.IngredientId == id, cancellationToken)
             + await database.GroupFoodRules.CountAsync(rule => rule.IngredientId == id, cancellationToken);
         var swaps = await database.IngredientSwaps.CountAsync(swap => swap.FromIngredientId == id || swap.ToIngredientId == id, cancellationToken);
-        return new IngredientUsage(recipes.Length, former, variations, rules, swaps, await NeedsReplacementAsync(id, uses.Count, cancellationToken));
+        var named = await database.Recipes
+            .Where(recipe => recipes.Contains(recipe.Id) && (recipe.PublishedAt != null || recipe.AuthorId == me))
+            .OrderBy(recipe => recipe.NameNormalized).ThenBy(recipe => recipe.Id)
+            .Select(recipe => new UsedRecipe(recipe.Id, recipe.Name, recipe.Language))
+            .ToArrayAsync(cancellationToken);
+        return new IngredientUsage(recipes.Length, former, variations, rules, swaps, await NeedsReplacementAsync(id, uses.Count, cancellationToken), named);
     }
 
     // True when a remove needs a replacement: a line, a change, a rule, a frozen tick, a swap, an At home row

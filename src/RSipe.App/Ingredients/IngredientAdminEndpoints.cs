@@ -32,8 +32,8 @@ public static class IngredientAdminEndpoints
     private static async Task<IResult> SearchNevoAsync(string? q, IngredientAdminOrchestrator ingredients, CancellationToken cancellationToken) =>
         TypedResults.Json(await ingredients.SearchNevoAsync(q, cancellationToken), RSipeJsonContext.Default.NevoFoodInfoArray);
 
-    private static async Task<IResult> UsageAsync(int id, IngredientAdminOrchestrator ingredients, CancellationToken cancellationToken) =>
-        await ingredients.UsageAsync(id, cancellationToken) is { } usage
+    private static async Task<IResult> UsageAsync(int id, HttpContext context, IngredientAdminOrchestrator ingredients, CancellationToken cancellationToken) =>
+        await ingredients.UsageAsync(id, Members.Id(context.User), cancellationToken) is { } usage
             ? TypedResults.Json(usage, RSipeJsonContext.Default.IngredientUsage)
             : TypedResults.NotFound();
 
