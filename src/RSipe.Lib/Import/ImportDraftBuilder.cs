@@ -40,7 +40,32 @@ public static class ImportDraftBuilder
         var converted = 0;
         foreach (var imported in recipe.Ingredients.Where(line => LineScan.StripBullets(line.Text).Length > 0))
         {
-            foreach (var parsed in parser.ParseLines(imported.Text))
+            var parsedLines = parser.ParseLines(imported.Text);
+            string? sourceText = null;
+            if (parsedLines.Count == 1 && parsedLines[0].Ingredient is null && imported.SuggestedText is { } suggestedText)
+            {
+                var original = parsedLines[0];
+                var suggestion = parser.ParseCatalogueSuggestion(suggestedText);
+                // An amount gap stays a gap. Elsewhere, a readable amount in the recipe wins over the AI's second version.
+                if (suggestion is not null && HasAmountGap(imported.Text) == HasAmountGap(suggestedText))
+                {
+                    var keepAmount = original.Amount is not null;
+                    parsedLines =
+                    [
+                        suggestion with
+                        {
+                            Amount = keepAmount ? original.Amount : suggestion.Amount,
+                            Unit = keepAmount ? original.Unit : suggestion.Unit,
+                            Uk = keepAmount ? original.Uk : suggestion.Uk,
+                            UsConverted = keepAmount ? original.UsConverted : suggestion.UsConverted,
+                            ToCheck = true,
+                        },
+                    ];
+                    sourceText = imported.Text;
+                }
+            }
+
+            foreach (var parsed in parsedLines)
             {
                 if (lines.Count == RecipeRules.IngredientsMax)
                 {
@@ -66,7 +91,8 @@ public static class ImportDraftBuilder
                     section.Length > 0 ? section : null,
                     Fit(parsed.Note, RecipeRules.NoteMax, oneLine: true),
                     parsed.ToCheck || shortened,
-                    parsed.Uk));
+                    parsed.Uk,
+                    sourceText is null ? null : Fit(sourceText, RecipeRules.StepTextMax, oneLine: true)));
             }
         }
 
@@ -101,6 +127,12 @@ public static class ImportDraftBuilder
             steps,
             new ImportReport(lines.Count, steps.Count, converted, cut),
             draftLanguage);
+    }
+
+    private static bool HasAmountGap(string text)
+    {
+        var start = LineScan.StripBullets(text).TrimStart();
+        return start.StartsWith(Gaps.Marker, StringComparison.Ordinal) || start.StartsWith("…", StringComparison.Ordinal);
     }
 
     // The page's own word first, then a guess from the text. Null when neither decides: the editor takes the app's language.

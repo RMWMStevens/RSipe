@@ -241,6 +241,24 @@ public sealed class UiTextTests
         Assert.NotEqual(english["RuleGapIngredient"], dutch["RuleGapIngredient"]);
     }
 
+    [Fact]
+    public void AiPickedIngredient_ShowsTheOriginalWordsOnThePageAndInTheForm_InBothLanguages()
+    {
+        Assert.Equal("In the recipe:", ResourceTexts.Read("ImportStrings.resx")["InRecipe"]);
+        Assert.Equal("In het recept:", ResourceTexts.Read("ImportStrings.nl.resx")["InRecipe"]);
+        var client = Path.Combine(Repository.Root(), "src", "RSipe.Client");
+        var mark = File.ReadAllText(Path.Combine(client, "Components", "ImportLineMark.razor"));
+        var page = File.ReadAllText(Path.Combine(client, "Pages", "Editor", "EditIngredients.razor"));
+        var form = File.ReadAllText(Path.Combine(client, "Components", "IngredientForm.razor"));
+
+        Assert.Contains("@Words[\"InRecipe\"]", mark, StringComparison.Ordinal);
+        Assert.Contains("lang=\"@Language\"", mark, StringComparison.Ordinal);
+        Assert.Contains("@SourceText", mark, StringComparison.Ordinal);
+        Assert.Contains("SourceText=\"@line.SourceText\"", page, StringComparison.Ordinal);
+        Assert.Contains("SourceText=\"@Line.SourceText\"", form, StringComparison.Ordinal);
+        Assert.Contains("SourceText = null", File.ReadAllText(Path.Combine(client, "Services", "LineDraft.cs")), StringComparison.Ordinal);
+    }
+
     // Only a status text ends in dots (a wait or a retry, not a button). The list is the keys that may: a new text with dots fails here,
     // so a button label cannot get them back unseen. The type picker's "…" button is markup (TypePicker.razor), not a resource text.
     [Fact]

@@ -42,7 +42,23 @@ public sealed class IngredientLineParser
     /// <summary>Reads one line as one ingredient. An empty line gives a line to check with no name.</summary>
     public ParsedLine Parse(string line) => Read(line).Line;
 
-    private (ParsedLine Line, IReadOnlyList<ParsedLine> Parts) Read(string line)
+    /// <summary>
+    /// Reads an AI suggestion only when it gives one ingredient by its exact Dutch or English catalogue name.
+    /// Plurals, short names, aliases, splits and a gap in the ingredient name do not count.
+    /// </summary>
+    public ParsedLine? ParseCatalogueSuggestion(string line)
+    {
+        var name = "";
+        var (parsed, parts) = Read(line, found => name = found);
+        if (parts.Count > 0 || parsed.Ingredient is not { } ingredient || Gaps.HasGap(name))
+            return null;
+
+        return string.Equals(name, ingredient.NameNl, StringComparison.Ordinal) || string.Equals(name, ingredient.NameEn, StringComparison.Ordinal)
+            ? parsed
+            : null;
+    }
+
+    private (ParsedLine Line, IReadOnlyList<ParsedLine> Parts) Read(string line, Action<string>? readName = null)
     {
         var text = Clean(line);
         var index = 0;
@@ -120,6 +136,7 @@ public sealed class IngredientLineParser
         }
 
         var (name, note, joined, joinedNote) = SplitNote(text[index..]);
+        readName?.Invoke(name);
         if (name.Length == 0 || LooksLikeLeftoverAmount(name))
             return (Unread(text), []);
 

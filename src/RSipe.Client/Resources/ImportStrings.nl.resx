@@ -228,6 +228,9 @@
   <data name="LineCheckUk" xml:space="preserve">
     <value>Gelezen als Amerikaanse maat: {0}. In Britse maat is dat {1}.</value>
   </data>
+  <data name="InRecipe" xml:space="preserve">
+    <value>In het recept:</value>
+  </data>
   <data name="UsPint" xml:space="preserve">
     <value>pint</value>
   </data>

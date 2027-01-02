@@ -33,6 +33,9 @@ public sealed class LineDraft
     /// </summary>
     public UkValue? Uk { get; set; }
 
+    /// <summary>The recipe's own words when the AI picked the ingredient, shown until the line is saved. Never saved in the recipe.</summary>
+    public string? SourceText { get; set; }
+
     /// <summary>The amount as a number, or <see langword="null"/> when empty or not a number.</summary>
     public decimal? Amount => RSipe.Lib.Recipes.AmountText.TryParse(AmountText, out var amount) ? amount : null;
 
@@ -53,12 +56,14 @@ public sealed class LineDraft
         DontScale = other.DontScale;
         ToCheck = other.ToCheck;
         Uk = other.Uk;
+        SourceText = other.SourceText;
     }
 
-    /// <summary>The author's check of an imported line: the mark and its hint go.</summary>
+    /// <summary>The author's check of an imported line: the mark and its hints go.</summary>
     public void MarkChecked()
     {
         ToCheck = false;
         Uk = null;
+        SourceText = null;
     }
 }
