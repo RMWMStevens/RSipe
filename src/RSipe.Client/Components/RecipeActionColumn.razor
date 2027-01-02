@@ -100,30 +100,23 @@ else
 
     private bool Gone => Device.Find(Recipe.Id)?.Problem == DeviceProblem.Gone;
 
-    private string? HistoryAddress => History.Offers(Recipe, Device.Find(Recipe.Id), Admin) ? $"recipes/{Recipe.Id}/history" : null;
-
     private IReadOnlyList<RecipeActionRow> Rows
     {
         get
         {
             List<RecipeActionRow> rows = [];
-            if ((!Recipe.IsDraft && !Gone) || Recipe.Id < 0)
+            rows.AddRange(RecipeActionRowFactory.Add(Text, WeekWords, NoteWords, Recipe, Gone,
+                showNote: ShowNote, added: Added, from: From, wide: true,
+                onShopping: OnShopping.InvokeAsync, onWeek: OnWeek.InvokeAsync, onNote: OnNote.InvokeAsync,
+                onAdded: OnAdded.InvokeAsync, onCopy: OnCopy.InvokeAsync));
+
+            if (RecipeActionRowFactory.Edit(Text, Recipe, Admin) is { } edit)
             {
-                rows.AddRange(RecipeActionRowFactory.Add(Text, WeekWords, NoteWords,
-                    shoppingOnly: Recipe.Id < 0, showNote: ShowNote, canAdd: !Recipe.IsMine, added: Added,
-                    id: Recipe.Id, from: From, wide: true,
-                    onShopping: OnShopping.InvokeAsync, onWeek: OnWeek.InvokeAsync, onNote: OnNote.InvokeAsync,
-                    onAdded: OnAdded.InvokeAsync, onCopy: OnCopy.InvokeAsync));
+                rows.Add(edit);
             }
 
-            if (Recipe.IsMine || Admin)
-            {
-                rows.Add(RecipeActionRowFactory.Edit(Text, Recipe.Id));
-            }
-
-            rows.AddRange(RecipeActionRowFactory.More(Text,
-                showShare: !Recipe.IsDraft && !Gone, showPin: Recipe.Id > 0 && !Gone, pinned: Pinned,
-                historyAddress: HistoryAddress, translationLanguage: TranslationLanguage, id: Recipe.Id,
+            rows.AddRange(RecipeActionRowFactory.More(Text, Recipe, Gone, Admin, History, Device.Find(Recipe.Id),
+                pinned: Pinned, translationLanguage: TranslationLanguage,
                 query: new Uri(Navigation.Uri).Query, showDelete: CanDelete,
                 onShare: OnShare.InvokeAsync, onPrint: OnPrint.InvokeAsync, onPin: OnPin.InvokeAsync, onDelete: OnDelete.InvokeAsync));
             return rows;

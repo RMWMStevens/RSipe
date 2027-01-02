@@ -107,18 +107,25 @@ public sealed class WideScreensMarkupTests
     }
 
     [Fact]
-    public void RecipeActionVisibility_KeepsTheExistingRules()
+    public void RecipeActionVisibility_SharesTheFactoryRules()
     {
+        var factory = Source("Components", "RecipeActionRowFactory.cs");
         var column = Source("Components", "RecipeActionColumn.razor");
+        var top = Source("Components", "RecipeTopRow.razor");
+        var add = Source("Components", "RecipeAddMenu.razor");
+        var more = Source("Components", "RecipeMoreMenu.razor");
 
-        Assert.Contains("if ((!Recipe.IsDraft && !Gone) || Recipe.Id < 0)", column, StringComparison.Ordinal);
-        Assert.Contains("shoppingOnly: Recipe.Id < 0", column, StringComparison.Ordinal);
-        Assert.Contains("canAdd: !Recipe.IsMine", column, StringComparison.Ordinal);
-        Assert.Contains("if (Recipe.IsMine || Admin)", column, StringComparison.Ordinal);
-        Assert.Contains("showShare: !Recipe.IsDraft && !Gone", column, StringComparison.Ordinal);
-        Assert.Contains("showPin: Recipe.Id > 0 && !Gone", column, StringComparison.Ordinal);
-        Assert.Contains("historyAddress: HistoryAddress", column, StringComparison.Ordinal);
-        Assert.Contains("showDelete: CanDelete", column, StringComparison.Ordinal);
+        Assert.Contains("(!recipe.IsDraft && !gone) || recipe.Id < 0", factory, StringComparison.Ordinal);
+        Assert.Contains("recipe.IsMine || admin", factory, StringComparison.Ordinal);
+        Assert.Contains("var showPin = recipe.Id > 0 && !gone;", factory, StringComparison.Ordinal);
+        Assert.Contains("history.Offers(recipe, kept, admin)", factory, StringComparison.Ordinal);
+        Assert.Contains("RecipeActionRowFactory.ShowsAdd(Recipe, Gone)", top, StringComparison.Ordinal);
+        Assert.Contains("RecipeActionRowFactory.ShowsEdit(Recipe, Admin)", top, StringComparison.Ordinal);
+        Assert.Contains("RecipeActionRowFactory.Add(Text, WeekWords, NoteWords, Recipe, Gone", column, StringComparison.Ordinal);
+        Assert.Contains("RecipeActionRowFactory.Add(Text, Words, Notes, Recipe, Gone", add, StringComparison.Ordinal);
+        Assert.Contains("RecipeActionRowFactory.More(Text, Recipe, Gone, Admin, History, Device.Find(Recipe.Id)", column, StringComparison.Ordinal);
+        Assert.Contains("RecipeActionRowFactory.More(Text, Recipe, Gone, Admin, History, Device.Find(Recipe.Id)", more, StringComparison.Ordinal);
+        Assert.DoesNotContain("HistoryAddress", column + top, StringComparison.Ordinal);
     }
 
     [Fact]

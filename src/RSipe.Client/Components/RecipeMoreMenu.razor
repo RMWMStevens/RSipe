@@ -1,5 +1,7 @@
 @inherits PopupMenuBase
 @inject ApiStatus Api
+@inject DeviceRecipeStore Device
+@inject HistoryChoice History
 @inject NavigationManager Navigation
 @inject IStringLocalizer<Strings> Text
 
@@ -31,21 +33,18 @@
 
     private RecipeActionRows? _rows;
 
-    /// <summary>True for a published recipe: a draft has no Share.</summary>
-    [Parameter]
-    public bool ShowShare { get; set; }
+    [Parameter, EditorRequired]
+    public RecipeDetails Recipe { get; set; } = default!;
 
-    /// <summary>False for a recipe the server does not have: it can't be pinned.</summary>
     [Parameter]
-    public bool ShowPin { get; set; } = true;
+    public bool Gone { get; set; }
+
+    [Parameter]
+    public bool Admin { get; set; }
 
     /// <summary>True while the recipe is pinned: the row says Unpin and shows a filled pin.</summary>
     [Parameter]
     public bool Pinned { get; set; }
-
-    /// <summary>The address of the recipe's history, or null for no row History.</summary>
-    [Parameter]
-    public string? HistoryAddress { get; set; }
 
     /// <summary>True for the admin on a published recipe.</summary>
     [Parameter]
@@ -54,10 +53,6 @@
     /// <summary>For the author: the language the recipe is not written in, when it has a translation into it. Null hides the row.</summary>
     [Parameter]
     public string? TranslationLanguage { get; set; }
-
-    /// <summary>The recipe's id, for the address of the correction page.</summary>
-    [Parameter]
-    public int Id { get; set; }
 
     [Parameter]
     public EventCallback OnDelete { get; set; }
@@ -79,9 +74,8 @@
         }
     }
 
-    private IReadOnlyList<RecipeActionRow> Rows => RecipeActionRowFactory.More(Text,
-        showShare: ShowShare, showPin: ShowPin, pinned: Pinned, historyAddress: HistoryAddress,
-        translationLanguage: TranslationLanguage, id: Id, query: new Uri(Navigation.Uri).Query, showDelete: ShowDelete,
+    private IReadOnlyList<RecipeActionRow> Rows => RecipeActionRowFactory.More(Text, Recipe, Gone, Admin, History, Device.Find(Recipe.Id),
+        pinned: Pinned, translationLanguage: TranslationLanguage, query: new Uri(Navigation.Uri).Query, showDelete: ShowDelete,
         onShare: OnShare.InvokeAsync, onPrint: OnPrint.InvokeAsync, onPin: OnPin.InvokeAsync, onDelete: OnDelete.InvokeAsync);
 
     private async Task Activate(RecipeActionRow row)

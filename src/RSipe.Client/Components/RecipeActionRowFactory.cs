@@ -1,5 +1,6 @@
 using Microsoft.Extensions.Localization;
 using RSipe.Client.Resources;
+using RSipe.Client.Services;
 using RSipe.Lib.Recipes;
 
 namespace RSipe.Client.Components;
@@ -7,15 +8,20 @@ namespace RSipe.Client.Components;
 /// <summary>The labels, icons, addresses and connection rules of the recipe actions, in one place for menus and the wide column.</summary>
 public static class RecipeActionRowFactory
 {
+    public static bool ShowsAdd(RecipeDetails recipe, bool gone) =>
+        (!recipe.IsDraft && !gone) || recipe.Id < 0;
+
+    public static bool ShowsEdit(RecipeDetails recipe, bool admin) =>
+        recipe.IsMine || admin;
+
     public static IReadOnlyList<RecipeActionRow> Add(
         IStringLocalizer<Strings> text,
         IStringLocalizer<WeekStrings> weekWords,
         IStringLocalizer<NoteStrings> noteWords,
-        bool shoppingOnly,
+        RecipeDetails recipe,
+        bool gone,
         bool showNote,
-        bool canAdd,
         bool added,
-        int id,
         string? from,
         bool wide,
         Func<Task> onShopping,
@@ -24,6 +30,12 @@ public static class RecipeActionRowFactory
         Func<Task> onAdded,
         Func<Task> onCopy)
     {
+        if (!ShowsAdd(recipe, gone))
+            return [];
+
+        var shoppingOnly = recipe.Id < 0;
+        var canAdd = !recipe.IsMine;
+        var id = recipe.Id;
         List<RecipeActionRow> rows =
         [
             new("shopping", text["ShoppingAdd"], "shopping", RecipeActionGroup.Primary, onShopping),
@@ -56,17 +68,20 @@ public static class RecipeActionRowFactory
         return rows;
     }
 
-    public static RecipeActionRow Edit(IStringLocalizer<Strings> text, int id) =>
-        new("edit", text["EditButton"], "edit", RecipeActionGroup.Secondary, Href: $"recipes/{id}/edit");
+    public static RecipeActionRow? Edit(IStringLocalizer<Strings> text, RecipeDetails recipe, bool admin) =>
+        ShowsEdit(recipe, admin)
+            ? new("edit", text["EditButton"], "edit", RecipeActionGroup.Secondary, Href: $"recipes/{recipe.Id}/edit")
+            : null;
 
     public static IReadOnlyList<RecipeActionRow> More(
         IStringLocalizer<Strings> text,
-        bool showShare,
-        bool showPin,
+        RecipeDetails recipe,
+        bool gone,
+        bool admin,
+        HistoryChoice history,
+        DeviceRecipe? kept,
         bool pinned,
-        string? historyAddress,
         string? translationLanguage,
-        int id,
         string query,
         bool showDelete,
         Func<Task> onShare,
@@ -74,6 +89,10 @@ public static class RecipeActionRowFactory
         Func<Task> onPin,
         Func<Task> onDelete)
     {
+        var showShare = !recipe.IsDraft && !gone;
+        var showPin = recipe.Id > 0 && !gone;
+        var historyAddress = history.Offers(recipe, kept, admin) ? $"recipes/{recipe.Id}/history" : null;
+        var id = recipe.Id;
         List<RecipeActionRow> rows = [];
         if (showShare)
         {

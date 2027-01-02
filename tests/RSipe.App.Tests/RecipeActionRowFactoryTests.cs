@@ -2,6 +2,8 @@ using Microsoft.Extensions.Localization;
 using RSipe.App.Tests.Support;
 using RSipe.Client.Components;
 using RSipe.Client.Resources;
+using RSipe.Client.Services;
+using RSipe.Lib.Recipes;
 
 namespace RSipe.App.Tests;
 
@@ -23,7 +25,7 @@ public sealed class RecipeActionRowFactoryTests
     [Fact]
     public void Add_DeviceOnly_ReturnsOnlyShopping()
     {
-        var rows = Add(shoppingOnly: true, canAdd: false);
+        var rows = Add(recipe: RecipeKit.Details(-7));
 
         var row = Assert.Single(rows);
         Assert.Equal("shopping", row.Key);
@@ -90,32 +92,68 @@ public sealed class RecipeActionRowFactoryTests
     [Fact]
     public void More_NoOptionalRows_KeepsOnlyPrint()
     {
-        var rows = More(showShare: false, showPin: false, historyAddress: null, translationLanguage: null, showDelete: false);
+        var rows = More(recipe: RecipeKit.Details(-7), gone: true, historyOn: false, translationLanguage: null, showDelete: false);
 
         var row = Assert.Single(rows);
         Assert.Equal("print", row.Key);
         Assert.False(row.NeedsConnection);
     }
 
+    [Fact]
+    public void Add_DraftOrGone_ReturnsNoRows_ExceptForADeviceOnlyRecipe()
+    {
+        Assert.Empty(Add(recipe: RecipeKit.Details(7) with { IsDraft = true, IsMine = false }));
+        Assert.Empty(Add(gone: true));
+        Assert.NotEmpty(Add(recipe: RecipeKit.Details(-7) with { IsDraft = true }, gone: true));
+    }
+
+    [Fact]
+    public void Edit_OnlyMineOrAdmin_ReturnsARow()
+    {
+        var other = RecipeKit.Details(7) with { IsMine = false };
+
+        Assert.Null(RecipeActionRowFactory.Edit(new EnglishWords(), other, admin: false));
+        Assert.NotNull(RecipeActionRowFactory.Edit(new EnglishWords(), other, admin: true));
+        Assert.NotNull(RecipeActionRowFactory.Edit(new EnglishWords(), other with { IsMine = true }, admin: false));
+    }
+
+    [Fact]
+    public void More_DraftGoneAndHistory_UseTheRecipeFacts()
+    {
+        var draft = More(recipe: RecipeKit.Details(7) with { IsDraft = true }, historyOn: false);
+        Assert.DoesNotContain(draft, row => row.Key == "share");
+
+        var gone = More(gone: true, historyOn: false);
+        Assert.DoesNotContain(gone, row => row.Key is "share" or "pin" or "history");
+
+        var other = RecipeKit.Details(7) with { IsMine = false };
+        Assert.DoesNotContain(More(recipe: other), row => row.Key == "history");
+        Assert.Contains(More(recipe: other, admin: true), row => row.Key == "history");
+    }
+
     private static IReadOnlyList<RecipeActionRow> Add(
         bool wide = false,
-        bool shoppingOnly = false,
+        RecipeDetails? recipe = null,
+        bool gone = false,
         bool showNote = true,
-        bool canAdd = true,
         bool added = false) =>
         RecipeActionRowFactory.Add(new EnglishWords(), new Words<WeekStrings>(), new Words<NoteStrings>(),
-            shoppingOnly, showNote, canAdd, added, id: 7, from: "find", wide,
+            recipe ?? RecipeKit.Details(7) with { IsMine = false }, gone, showNote, added, from: "find", wide,
             Run, Run, Run, Run, Run);
 
     private static IReadOnlyList<RecipeActionRow> More(
-        bool showShare = true,
-        bool showPin = true,
+        RecipeDetails? recipe = null,
+        bool gone = false,
+        bool admin = false,
+        bool historyOn = true,
         bool pinned = false,
-        string? historyAddress = "recipes/7/history",
         string? translationLanguage = "nl",
-        bool showDelete = true) =>
-        RecipeActionRowFactory.More(new EnglishWords(), showShare, showPin, pinned, historyAddress, translationLanguage,
-            id: 7, query: "?from=find", showDelete, Run, Run, Run, Run);
+        bool showDelete = true)
+    {
+        var history = new HistoryChoice(new FakeStorage()) { Shown = historyOn };
+        return RecipeActionRowFactory.More(new EnglishWords(), recipe ?? RecipeKit.Details(7), gone, admin, history, kept: null,
+            pinned, translationLanguage, query: "?from=find", showDelete, Run, Run, Run, Run);
+    }
 
     private sealed class Words<T> : IStringLocalizer<T>
     {

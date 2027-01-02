@@ -21,8 +21,8 @@ public sealed class RecipeCopyMarkupTests
         var topRow = Text("Components", "RecipeTopRow.razor");
 
         // The menu shows for a published recipe the server still has, or one made on this device, which is the member's own.
-        Assert.Contains("@if ((!Recipe.IsDraft && !Gone) || Recipe.Id < 0)", topRow, StringComparison.Ordinal);
-        Assert.Contains("CanAdd=\"@(!Recipe.IsMine)\"", topRow, StringComparison.Ordinal);
+        Assert.Contains("RecipeActionRowFactory.ShowsAdd(Recipe, Gone)", topRow, StringComparison.Ordinal);
+        Assert.Contains("Recipe=\"Recipe\" Gone=\"Gone\"", topRow, StringComparison.Ordinal);
         Assert.Contains("RecipeActionRowFactory.Add", menu, StringComparison.Ordinal);
         Assert.Contains("RecipeActionRowFactory.Add", column, StringComparison.Ordinal);
 

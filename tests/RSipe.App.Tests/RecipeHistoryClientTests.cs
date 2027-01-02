@@ -60,7 +60,8 @@ public sealed class RecipeHistoryClientTests
         Assert.Contains("Href: historyAddress, NeedsConnection: true", factory, StringComparison.Ordinal);
         Assert.Contains("row.NeedsConnection && Api.IsUnreachable", rows, StringComparison.Ordinal);
         Assert.Contains("aria-disabled", rows, StringComparison.Ordinal);
-        Assert.Contains("History.Offers(recipe, Device.Find(recipe.Id), Admin)", Read("Components", "RecipeTopRow.razor"), StringComparison.Ordinal);
+        Assert.Contains("history.Offers(recipe, kept, admin)", factory, StringComparison.Ordinal);
+        Assert.Contains("Recipe=\"Recipe\" Gone=\"Gone\" Admin=\"Admin\"", Read("Components", "RecipeTopRow.razor"), StringComparison.Ordinal);
     }
 
     [Fact]

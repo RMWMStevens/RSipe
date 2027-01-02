@@ -4,7 +4,6 @@
 @inject IStringLocalizer<StatisticsStrings> StatisticsTexts
 @inject IStringLocalizer<IngredientStrings> IngredientTexts
 @inject DeviceRecipeStore Device
-@inject HistoryChoice History
 @inject WideScreen Wide
 
 @* recipe-top marks the recipe page for css/wide-layout.css (.app-main:has(> .recipe-top)). *@
@@ -22,15 +21,15 @@
         @if (!Wide.IsWide)
         {
         <div class="page-actions page-actions-narrow">
-            @if ((!Recipe.IsDraft && !Gone) || Recipe.Id < 0)
+            @if (RecipeActionRowFactory.ShowsAdd(Recipe, Gone))
             {
-                <RecipeAddMenu @ref="_add" Id="Id" From="@From" OnShopping="OnShopping" OnWeek="OnWeek" ShowNote="ShowNote" OnNote="OnNote" CanAdd="@(!Recipe.IsMine)" Added="Added" OnAdded="OnAdded" ShoppingOnly="@(Recipe.Id < 0)" CopyAsks="@(Recipe.Variations.Count > 0)" OnCopy="OnCopy" />
+                <RecipeAddMenu @ref="_add" Recipe="Recipe" Gone="Gone" From="@From" OnShopping="OnShopping" OnWeek="OnWeek" ShowNote="ShowNote" OnNote="OnNote" Added="Added" OnAdded="OnAdded" CopyAsks="@(Recipe.Variations.Count > 0)" OnCopy="OnCopy" />
             }
-            @if (Recipe.IsMine || Admin)
+            @if (RecipeActionRowFactory.ShowsEdit(Recipe, Admin))
             {
                 @EditButton
             }
-            <RecipeMoreMenu ShowShare="@(!Recipe.IsDraft && !Gone)" ShowPin="@(Recipe.Id > 0 && !Gone)" Pinned="Pinned" HistoryAddress="@HistoryAddress" OnShare="OnShare" OnPrint="OnPrint" OnPin="OnPin" ShowDelete="CanDelete" OnDelete="OnDelete" TranslationLanguage="@TranslationLanguage" Id="Id" />
+            <RecipeMoreMenu Recipe="Recipe" Gone="Gone" Admin="Admin" Pinned="Pinned" OnShare="OnShare" OnPrint="OnPrint" OnPin="OnPin" ShowDelete="CanDelete" OnDelete="OnDelete" TranslationLanguage="@TranslationLanguage" />
         </div>
         }
     }
@@ -134,9 +133,6 @@
 
     // A recipe that is gone from the server, shown from the device's copy: Add, Share and Pin do not show.
     private bool Gone => Recipe is { } recipe && Device.Find(recipe.Id)?.Problem == DeviceProblem.Gone;
-
-    private string? HistoryAddress =>
-        Recipe is { } recipe && History.Offers(recipe, Device.Find(recipe.Id), Admin) ? $"recipes/{recipe.Id}/history" : null;
 
     /// <summary>Puts the focus on the "+" button, when the week form it opened closes.</summary>
     public async ValueTask FocusAddAsync()

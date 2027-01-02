@@ -20,7 +20,7 @@ public sealed class RecipeAddMenuMarkupTests
         var factory = Text("Components", "RecipeActionRowFactory.cs");
         var topRow = Text("Components", "RecipeTopRow.razor");
 
-        Assert.Contains("CanAdd=\"@(!Recipe.IsMine)\"", topRow, StringComparison.Ordinal);
+        Assert.Contains("Recipe=\"Recipe\" Gone=\"Gone\"", topRow, StringComparison.Ordinal);
         Assert.Contains("RecipeActionRowFactory.Add", menu, StringComparison.Ordinal);
 
         var canAdd = factory.IndexOf("if (canAdd)", StringComparison.Ordinal);

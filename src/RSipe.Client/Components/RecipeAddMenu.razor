@@ -36,17 +36,11 @@
 
     private RecipeActionRows? _rows;
 
-    /// <summary>True for a recipe of another member: the rows "Add to my recipes", "Add a variation" and "Make my own version" show.</summary>
-    [Parameter]
-    public bool CanAdd { get; set; }
+    [Parameter, EditorRequired]
+    public RecipeDetails Recipe { get; set; } = default!;
 
-    /// <summary>True for a recipe the server does not have: only the shopping list takes it.</summary>
     [Parameter]
-    public bool ShoppingOnly { get; set; }
-
-    /// <summary>The recipe's id, for the row "Add a variation".</summary>
-    [Parameter]
-    public int Id { get; set; }
+    public bool Gone { get; set; }
 
     /// <summary>The page the recipe was opened from ("find"), when it was: the variation editor's address carries it, so Back there still goes there.</summary>
     [Parameter]
@@ -87,8 +81,8 @@
         }
     }
 
-    private IReadOnlyList<RecipeActionRow> Rows => RecipeActionRowFactory.Add(Text, Words, Notes,
-        shoppingOnly: ShoppingOnly, showNote: ShowNote, canAdd: CanAdd, added: Added, id: Id, from: From, wide: false,
+    private IReadOnlyList<RecipeActionRow> Rows => RecipeActionRowFactory.Add(Text, Words, Notes, Recipe, Gone,
+        showNote: ShowNote, added: Added, from: From, wide: false,
         onShopping: OnShopping.InvokeAsync, onWeek: OnWeek.InvokeAsync, onNote: OnNote.InvokeAsync,
         onAdded: OnAdded.InvokeAsync, onCopy: CopyAsync);
 
