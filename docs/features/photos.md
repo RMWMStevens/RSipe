@@ -1,6 +1,6 @@
 # Photos
 
-A recipe can have one photo of the dish, and a recipe from a product can also have a photo of the box. The author adds them in the editor. They show on the recipe page, as a small square on the list card, and on the shared page, and the shared page's link preview uses one. Requirements: the dish photo feature's R1 to R15.
+A recipe can have one photo of the dish, and a recipe from a product can also have a photo of the box. The author, or the admin on a published recipe, adds them in the editor. They show on the recipe page, as a small square on the list card, and on the shared page, and the shared page's link preview uses one. Requirements: the dish photo feature's R1 to R15.
 
 ## What the user sees
 
@@ -78,7 +78,7 @@ The device keeps the small and the large file of the photos of the recipes on th
 
 ## Security and privacy
 
-- **Rights:** a draft's photo is the author's, a published recipe's photo is every member's, and only the author changes one. A shared page serves a photo only for a published recipe with a running link, under `/r/{code}/photo/{name}[/small]`.
+- **Rights:** a draft's photo is the author's, a published recipe's photo is every member's, and only the author and the admin change one. A shared page serves a photo only for a published recipe with a running link, under `/r/{code}/photo/{name}[/small]`.
 - **The shared photos have no cache:** `Cache-Control: no-store`, so a stopped link stops serving at once. They count against the same per-client hourly limit as the page (120 page views an hour, and 20 unknown codes an hour): a page with 2 photos uses 3 of the 120.
 - **How long a removed photo stays:** its files stay on the server about 30 days (the sweep marks them within a day, then deletes them 30 days later; longer when no row names any photo, see [the sweep](photos-server.md#storage-and-the-sweep)), and then up to about 30 more days in the home server's `copies/photos`, or longer when the server has no photo left at all ([Backups](backups.md#the-photos)). The same holds for the photos of a draft that a deleted account took with it.
 - **Metadata:** the browser strips it before sending, and the server refuses a JPEG that still has any. A photo's Exif and GPS never reach the disk. A photo from OFF is stripped on the server first.

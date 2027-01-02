@@ -1,6 +1,6 @@
 # Recipe history
 
-The author of a recipe can read it as it was before a later round of editing, and put that version back. The server keeps the versions for every recipe. A switch in [Settings](settings.md), "Show recipe history" ("Toon receptgeschiedenis"), off by default and kept per device, shows the way to them.
+The author of a recipe, and the admin once it is published, can read it as it was before a later round of editing, and put that version back. The server keeps the versions for every recipe. A switch in [Settings](settings.md), "Show recipe history" ("Toon receptgeschiedenis"), off by default and kept per device, shows the way to them.
 
 ## When a version is kept
 
@@ -15,6 +15,7 @@ stateDiagram-v2
     Paused --> Editing: change (keeps a version)
 ```
 
+- A save by the admin of another member's recipe keeps a version every time it changes something, also within the 3 hours, so the author's text can be put back.
 - A save that changes nothing and a publish keep nothing and do not restart the 3 hours.
 - A refused or stale save keeps nothing: the version is written in the transaction of the save.
 - A recipe keeps its newest 20 versions.
@@ -23,7 +24,7 @@ stateDiagram-v2
 
 ## Reading and restoring
 
-With the switch on, the More menu of the author's own recipe has "History" ("Geschiedenis") after Pin, also on a draft. It is not there for a recipe that only this device has, or while a save of the recipe waits on this device, and it is off while offline.
+With the switch on, the More menu has "History" ("Geschiedenis") after Pin: on the author's own recipe, also a draft, and for the admin on another member's published recipe, also one of a member who left. It is not there for a recipe that only this device has, or while a save of the recipe waits on this device, and it is off while offline.
 
 - **History** (`/app/recipes/{id}/history`): the versions, newest first, each with its day and time on the device's clock and what differs from the recipe now, such as "Different from now: 2 ingredients, 1 step".
 - **A version** (`/app/recipes/{id}/history/{revisionId}`): the recipe as it was, to read, never translated, with ingredient names and units in the recipe's language ([Translations](translations.md#ingredient-lines)). A line, step or variation that is not the same now says "(different now)". "Restore" is there when something differs. A version that the limit of 20 dropped says "This version is no longer kept.", with a button to History.
@@ -47,13 +48,13 @@ sequenceDiagram
     end
 ```
 
-The photos of now stay. A version with another source drops the box photo, as a save does. An ingredient of the version that no recipe uses any more comes back by the name the version kept, and one that the admin replaced comes back as its replacement. The differences count a replacement as the same ingredient, so it alone does not offer a restore.
+The photos of now stay. A version with another source drops the box photo, as a save does. An ingredient of the version that no recipe uses any more comes back by the name the version kept, and one that the admin replaced by one other comes back as that one. One split into several comes back by its name. The differences count a replacement as the same ingredient, so it alone does not offer a restore.
 
 After a restore, Back from the recipe does not show the history pages ([history after a save](history-after-a-save.md#a-restored-version)).
 
 ## Calls
 
-Only the author: another member gets 403 for a published recipe and 404 for a draft, the admin too.
+The author, and the admin on a published recipe: another member gets 403 for a published recipe and 404 for a draft. The admin also gets 404 for another member's draft.
 
 | Call | Answer |
 |---|---|

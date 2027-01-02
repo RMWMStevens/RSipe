@@ -1,6 +1,6 @@
 # Admin ingredients
 
-Source: the feature "Admin page for ingredients" (records 1 to 10) and "Ingredients page: Remove button on the far right" (records 11 to 13), on 2026-12-18, "Bug list docs review 2026-12-22" (record 16) and "Accessibility fixes" (record 17), on 2026-12-22. Only Roel's decisions are here.
+Source: the feature "Admin page for ingredients" (records 1 to 10) and "Ingredients page: Remove button on the far right" (records 11 to 13), on 2026-12-18, "Bug list docs review 2026-12-22" (record 16) and "Accessibility fixes" (record 17), on 2026-12-22, and "Recipe clean-up" (records 18 to 20), on 2027-01-02. Only Roel's decisions are here.
 
 ## 1. What does the admin page do with an ingredient that recipes use?
 
@@ -183,3 +183,33 @@ Source: the feature "Admin page for ingredients" (records 1 to 10) and "Ingredie
 - Leave it: a screen reader hears only "nothing found".
 
 **Why:** the recipe search does the same. **Undo:** easy, one text.
+
+## 18. Which unused ingredients does the app delete by itself?
+
+**Decision:** only those under "Not checked" (Roel, 2027-01-02, from the autopilot question).
+
+**Alternatives**
+- **Only "Not checked" (chosen, recommended):** what members typed.
+- Also those the admin checked: their labels are lost.
+
+**Why:** Roel gave no reason. **Undo:** the code is easy; a deleted ingredient comes back only when someone types it again.
+
+## 19. When are unused ingredients deleted?
+
+**Decision:** within a day, in a daily clean-up (Roel, 2027-01-02, from the autopilot question).
+
+**Alternatives**
+- **A daily clean-up (chosen, recommended).**
+- Right after the save: code in every place that changes or deletes a recipe.
+
+**Why:** Roel gave no reason. **Undo:** easy.
+
+## 20. Does the Ingredients page list the recipes that use an ingredient?
+
+**Decision:** yes, each with a button to the recipe (Roel, 2027-01-02, from the autopilot question).
+
+**Alternatives**
+- **A list with a button per recipe (chosen, recommended).**
+- Only the number.
+
+**Why:** Roel gave no reason. **Undo:** easy.
