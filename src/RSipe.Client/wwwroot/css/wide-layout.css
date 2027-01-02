@@ -671,8 +671,8 @@ html[data-look="ink"] .pin-card > .recipe-card-subline > * {
         min-height: 20rem;
     }
 
-    /* Wide CSS applies before Wide.Start replaces the first-render phone markup. The phone pins use the loaded card rule
-       above, so their content sets the same height, including the border between rows. */
+    /* Wide CSS applies before Wide.Start replaces the first-render phone markup. The phone pins share the loaded card grid,
+       details, marks and Ink item borders above, so those parts keep their geometry during the switch. */
     .list-bar {
         display: none;
     }
