@@ -55,6 +55,8 @@ public sealed class WideScreensMarkupTests
         Assert.Contains("Wide ? Query.MoreFilterCount : Query.FilterCount", menu, StringComparison.Ordinal);
         Assert.Contains("<ul class=\"filter-chips\"", bar, StringComparison.Ordinal);
         Assert.Contains("@if (!Wide)\n    {\n        @ChildContent\n    }", bar, StringComparison.Ordinal);
+        Assert.DoesNotContain("SliderSteps()", panel, StringComparison.Ordinal);
+        Assert.DoesNotContain("PickReadyAsync", panel, StringComparison.Ordinal);
     }
 
     [Fact]

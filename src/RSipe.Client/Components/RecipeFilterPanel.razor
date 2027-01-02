@@ -345,15 +345,4 @@
         await OnChanged.InvokeAsync();
     }
 
-    // The slider's steps: from the shortest to the longest ready-in time among the page's recipes.
-    private IReadOnlyList<int>? SliderSteps() => ReadySteps.ForList(
-        (PageRecipes ?? []).Where(recipe => recipe.ReadyInMinutes is > 0).Select(recipe => recipe.ReadyInMinutes!.Value),
-        State.ReadyMin, State.ReadyMax);
-
-    private async Task PickReadyAsync((int? Min, int? Max) range)
-    {
-        State.ReadyMin = range.Min;
-        State.ReadyMax = range.Max;
-        await OnChanged.InvokeAsync();
-    }
 }
