@@ -684,6 +684,10 @@
         min-width: 0;
     }
 
+    .recipe-card-subline .offer-line {
+        flex-basis: 100%;
+    }
+
     .recipes .recipe-card > .recipe-card-rating,
     html[data-look="ink"] .recipes .recipe-card > .recipe-card-rating {
         grid-area: rating;
