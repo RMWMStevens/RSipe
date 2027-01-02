@@ -43,10 +43,10 @@ else
         // first screen only (docs/fast-start.md).
         List<DeviceRecipe> unsent = Started && !Store.SignedOut ? [.. Device.All.Where(recipe => recipe.IsUnsent)] : [];
         var unsentIds = unsent.Select(recipe => recipe.Id).ToHashSet();
-        List<RecipeSummary> onlyHere = [.. unsent.Where(recipe => recipe.Id < 0 || recipe.Problem == DeviceProblem.Gone).OrderByDescending(recipe => recipe.QueuedAt).Select(DeviceView.Summary)];
+        List<RecipeSummary> onlyHere = DeviceView.OnlyHere(unsent);
         // A search or a filter keeps the ones that match.
         var onlyHereMatches = RecipeLocalSearch.OnDeviceOnly(onlyHere, Search.Query, Search.Failed);
-        List<RecipeSummary> newOnes = Picked == RecipeOwner.Others ? [] : onlyHereMatches;
+        var newOnes = RecipeOwnerFilter.Apply(onlyHereMatches, Picked);
         var shownCount = ResultCount + newOnes.Count;
         // A search found recipes and the choice hid them all: this is said instead of "No recipes match".
         var hidden = Searching && matches.Count == 0 && newOnes.Count == 0 && found.Count + onlyHereMatches.Count > 0

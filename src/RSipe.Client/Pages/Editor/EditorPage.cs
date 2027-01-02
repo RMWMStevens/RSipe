@@ -337,7 +337,8 @@ public abstract class EditorPage : ComponentBase, IDisposable
             Device.Remove(id);
         }
 
-        if (result.Value is { IsMine: false })
+        // Only the author edits a recipe, and the admin a published one of another member.
+        if (result.Value is { IsMine: false } && !Account.IsAdmin)
         {
             LoadOutcome = ApiOutcome.Forbidden;
         }

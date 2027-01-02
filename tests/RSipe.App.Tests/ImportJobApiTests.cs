@@ -67,6 +67,100 @@ public sealed class ImportJobApiTests
     private static async Task<AiImportAnswer> AnswerOf(HttpResponseMessage response) =>
         (await response.Content.ReadFromJsonAsync(RSipeJsonContext.Default.AiImportAnswer, Token))!;
 
+    private static async Task AddCatalogueMarkersAsync(AppFactory app)
+    {
+        await app.WithDatabaseAsync(async database =>
+        {
+            database.Ingredients.AddRange(
+                new Ingredient { NameNl = "checkedmarker", NameNlNormalized = "checkedmarker", LabelsVerified = true },
+                new Ingredient { NameNl = "uncheckedmarker", NameNlNormalized = "uncheckedmarker", LabelsVerified = false });
+            await database.SaveChangesAsync(Token);
+            return true;
+        });
+    }
+
+    [Theory]
+    [InlineData(true)]
+    [InlineData(false)]
+    public async Task Job_SendsOnlyCheckedIngredientNamesToTheReader(bool photo)
+    {
+        var reader = new FakeRecipeReader();
+        await using var app = await StartAsync(reader);
+        await AddCatalogueMarkersAsync(app);
+        using var client = app.CreateClientFor(Cook);
+
+        var id = photo ? await client.StartJobAsync() : await client.StartTextJobAsync(ImportJobKit.ParsedText);
+        await client.WaitForJobAsync(id);
+
+        var catalogue = Assert.Single(reader.Catalogues.Snapshot());
+        Assert.Contains(catalogue, ingredient => ingredient.NameNl == "checkedmarker");
+        Assert.DoesNotContain(catalogue, ingredient => ingredient.NameNl == "uncheckedmarker");
+        var checkedCount = await app.WithDatabaseAsync(database => database.Ingredients.CountAsync(ingredient => ingredient.LabelsVerified, Token));
+        Assert.Equal(checkedCount, catalogue.Count);
+    }
+
+    [Fact]
+    public async Task Job_StoresOnlySuggestionsThatNameACheckedIngredientExactly()
+    {
+        var reader = new FakeRecipeReader
+        {
+            Result = new RecipeReadResult(FakeRecipeReader.Soup with
+            {
+                Ingredients =
+                [
+                    new ImportedLine("1 unknown", null, "1 checkedmarker"),
+                    new ImportedLine("1 unknown", null, "1 uncheckedmarker"),
+                    new ImportedLine("1 unknown", null, "1 Checkedmarker"),
+                ],
+            }, 10, 5),
+        };
+        await using var app = await StartAsync(reader);
+        await AddCatalogueMarkersAsync(app);
+        using var client = app.CreateClientFor(Cook);
+
+        var id = await client.StartTextJobAsync(ImportJobKit.ParsedText);
+        await client.WaitForJobAsync(id);
+        var answer = await AnswerOf(await client.JobAsync(id));
+
+        Assert.Equal("1 checkedmarker", answer.Recipe!.Ingredients[0].SuggestedText);
+        Assert.Null(answer.Recipe.Ingredients[1].SuggestedText);
+        Assert.Null(answer.Recipe.Ingredients[2].SuggestedText);
+    }
+
+    [Fact]
+    public async Task Job_SuggestionWithCups_UsesGramsPerCupForTheAmountLimit()
+    {
+        var reader = new FakeRecipeReader
+        {
+            Result = new RecipeReadResult(FakeRecipeReader.Soup with
+            {
+                Ingredients = [new ImportedLine("1 unknown", null, "425 cups cupmarker")],
+            }, 10, 5),
+        };
+        await using var app = await StartAsync(reader);
+        await app.WithDatabaseAsync(async database =>
+        {
+            database.Ingredients.Add(new Ingredient
+            {
+                NameNl = "cupmarker",
+                NameNlNormalized = "cupmarker",
+                NameEn = "cupmarker",
+                NameEnNormalized = "cupmarker",
+                LabelsVerified = true,
+                GramsPerCup = 120,
+            });
+            await database.SaveChangesAsync(Token);
+            return true;
+        });
+        using var client = app.CreateClientFor(Cook);
+
+        var id = await client.StartTextJobAsync(ImportJobKit.ParsedText);
+        await client.WaitForJobAsync(id);
+        var answer = await AnswerOf(await client.JobAsync(id));
+
+        Assert.Equal("425 cups cupmarker", answer.Recipe!.Ingredients[0].SuggestedText);
+    }
+
     [Fact]
     public async Task Photo_WithoutASignedInMember_Gives401_AndNoJobIsMade()
     {

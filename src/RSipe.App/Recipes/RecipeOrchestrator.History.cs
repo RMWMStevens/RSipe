@@ -6,7 +6,8 @@ using RSipe.Lib.Recipes;
 
 namespace RSipe.App.Recipes;
 
-// The history of a recipe: keeping it as it was before a new round of editing, and the author's list, read and restore.
+// The history of a recipe: keeping it as it was before a new round of editing, and the list, read and restore for the
+// author and the admin.
 public sealed partial class RecipeOrchestrator
 {
     /// <summary>A change this long after the one before it starts a new round of editing.</summary>
@@ -15,10 +16,10 @@ public sealed partial class RecipeOrchestrator
     /// <summary>The newest versions a recipe keeps.</summary>
     private const int RevisionsKept = 20;
 
-    public async Task<(RecipeOutcome Outcome, RecipeRevisionList? History)> HistoryAsync(int id, int me, CancellationToken cancellationToken)
+    public async Task<(RecipeOutcome Outcome, RecipeRevisionList? History)> HistoryAsync(int id, int me, bool admin, CancellationToken cancellationToken)
     {
         var recipe = await LoadAsync(id, cancellationToken, tracking: false);
-        if (Refuse(recipe, me) is { } refused)
+        if (RefuseUnlessAdmin(recipe, me, admin) is { } refused)
             return (refused.Outcome, null);
 
         var revisions = await database.RecipeRevisions.AsNoTracking()
@@ -32,10 +33,10 @@ public sealed partial class RecipeOrchestrator
             [.. revisions.Zip(saves, (revision, save) => new RecipeRevisionSummary(revision.Id, Utc(revision.SavedAt), RecipeDiff.Of(save, now)))]));
     }
 
-    public async Task<(RecipeOutcome Outcome, RecipeRevisionDetails? Revision)> RevisionAsync(int id, int revisionId, int me, CancellationToken cancellationToken)
+    public async Task<(RecipeOutcome Outcome, RecipeRevisionDetails? Revision)> RevisionAsync(int id, int revisionId, int me, bool admin, CancellationToken cancellationToken)
     {
         var recipe = await LoadAsync(id, cancellationToken, tracking: false);
-        if (Refuse(recipe, me) is { } refused)
+        if (RefuseUnlessAdmin(recipe, me, admin) is { } refused)
             return (refused.Outcome, null);
 
         var revision = await FindRevisionAsync(id, revisionId, cancellationToken);
@@ -50,13 +51,13 @@ public sealed partial class RecipeOrchestrator
 
     /// <summary>
     /// Saves a version over the recipe, as a save does, and keeps the recipe as it is now first, however short ago its
-    /// last edit was. <paramref name="version"/> is the recipe's version the author saw: another one is stale.
+    /// last edit was. <paramref name="version"/> is the recipe's version the caller saw: another one is stale.
     /// </summary>
     public async Task<RecipeResult> RestoreAsync(int id, int revisionId, int version, int me, bool admin, CancellationToken cancellationToken)
     {
         await using var transaction = await database.Database.BeginTransactionAsync(cancellationToken);
         var recipe = await LoadAsync(id, cancellationToken, tracking: true);
-        if (Refuse(recipe, me) is { } refused)
+        if (RefuseUnlessAdmin(recipe, me, admin) is { } refused)
             return refused;
 
         // Read before the save below, which can drop the oldest version: the one being restored.

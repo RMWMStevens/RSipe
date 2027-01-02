@@ -108,6 +108,7 @@ public sealed class Outbox(
         var recipe = store.Find(id)
             ?? new DeviceRecipe { Id = id, Form = form, Version = editor.Version, IsPublished = editor.IsPublished };
         recipe.Typed = form;
+        recipe.Other = editor.Other;
         // The new recipe being typed may be another one than last time, so its import job is the editor's, also when that is none.
         if (id == DeviceRecipe.Typing)
         {
@@ -151,6 +152,7 @@ public sealed class Outbox(
 
         recipe.Form = form;
         recipe.Typed = null;
+        recipe.Other = editor.Other;
         recipe.Queued = save with { Version = 0, CreateKey = null };
         recipe.Version = version;
         recipe.IsPublished = isPublished;

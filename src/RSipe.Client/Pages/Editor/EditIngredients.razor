@@ -54,7 +54,7 @@ else
                     </button>
                     @if (line.ToCheck)
                     {
-                        <ImportLineMark Uk="line.Uk" />
+                        <ImportLineMark Uk="line.Uk" SourceText="@line.SourceText" Language="@Draft.Language" />
                     }
                     <FieldError Id="@($"line-{number}-error")" Message="@LineError(number)" />
                 </li>
@@ -75,14 +75,14 @@ else
         <IngredientForm Line="_form" Catalogue="_catalogue" Language="@Draft.Language" Said="@_said"
                         Title="@Text["Named", Text["ChangeLine"], RecipeText.IngredientName(line.Name, null, Unit.None)]"
                         CanMoveUp="number > 0" CanMoveDown="number < Draft.Lines.Count - 1"
-                        OnSave="SaveLine" OnCancel="LeaveForm" OnMoveUp="() => Move(number, -1)" OnMoveDown="() => Move(number, 1)"
+                        OnSave="SaveLine" OnSplit="SaveParts" OnCancel="LeaveForm" OnMoveUp="() => Move(number, -1)" OnMoveDown="() => Move(number, 1)"
                         OnRemove="() => Remove(number)" Question="@(_askRemove == line ? RemoveQuestion(number, line) : null)" />
     }
     else if (_adding && _form is not null)
     {
         <IngredientForm Line="_form" Catalogue="_catalogue" Language="@Draft.Language" IsNew="true"
                         Title="@(_form.Section is { } section ? Text["AddLineTo", section] : Text["AddLine"])"
-                        OnSave="SaveLine" OnCancel="LeaveForm" />
+                        OnSave="SaveLine" OnSplit="SaveParts" OnCancel="LeaveForm" />
     }
     else if (_newSection)
     {
@@ -305,6 +305,27 @@ else
         else if (_editing >= 0)
         {
             Draft.Lines[_editing].CopyFrom(line);
+        }
+        LeaveForm();
+    }
+
+    // A typed text with several ingredients: a line each. On an edit the first takes the line's place, so a variation's change
+    // that points at the line keeps pointing at it.
+    private void SaveParts(IReadOnlyList<LineDraft> parts)
+    {
+        foreach (var part in parts)
+        {
+            part.MarkChecked();
+        }
+
+        if (_adding)
+        {
+            Draft.Lines.AddRange(parts);
+        }
+        else if (_editing >= 0)
+        {
+            Draft.Lines[_editing].CopyFrom(parts[0]);
+            Draft.Lines.InsertRange(_editing + 1, parts.Skip(1));
         }
         LeaveForm();
     }

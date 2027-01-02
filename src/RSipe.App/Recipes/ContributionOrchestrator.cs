@@ -15,7 +15,7 @@ namespace RSipe.App.Recipes;
 /// <remarks>
 /// A contributed variation points at the recipe's lines and steps by position, so an add or a save names the recipe
 /// version it was made on, and another version is refused as stale. These actions never change the recipe's own
-/// version: only the author's save does. They raise the recipe's content stamp, so a device knows its offline copy is old.
+/// version: only a change of the recipe itself does. They raise the recipe's content stamp, so a device knows its offline copy is old.
 /// </remarks>
 public sealed class ContributionOrchestrator(RSipeDbContext database, RecipeOrchestrator recipes, TranslationWake wake, TimeProvider clock, RequestLimits limits)
 {

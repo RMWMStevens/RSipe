@@ -78,7 +78,7 @@ public sealed class PhotoUploadApiTests : PhotoApiBase
         Assert.Equal(HttpStatusCode.NotFound, (await _other.PutPhotoAsync(draft.Id, PhotoKind.Dish)).StatusCode);
         Assert.Equal(HttpStatusCode.NotFound, (await _other.RemovePhotoAsync(draft.Id, PhotoKind.Dish)).StatusCode);
 
-        // Someone else's published recipe: every member reads, only the author changes.
+        // Someone else's published recipe: every member reads, only the author and the admin change.
         Assert.Equal(HttpStatusCode.OK, (await _other.GetPhotoAsync(published.Id, publishedPhoto.Name)).StatusCode);
         Assert.Equal(HttpStatusCode.Forbidden, (await _other.PutPhotoAsync(published.Id, PhotoKind.Dish)).StatusCode);
         Assert.Equal(HttpStatusCode.Forbidden, (await _other.RemovePhotoAsync(published.Id, PhotoKind.Dish)).StatusCode);

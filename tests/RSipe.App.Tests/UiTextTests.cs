@@ -174,6 +174,16 @@ public sealed class UiTextTests
         }
     }
 
+    [Fact]
+    public void AccessibleName_OfTheButtonThatDropsAReplacement_ContainsItsVisibleWord_InBothLanguages()
+    {
+        foreach (var file in new[] { "IngredientStrings.resx", "IngredientStrings.nl.resx" })
+        {
+            var texts = ResourceTexts.Read(file);
+            Assert.Contains(texts["RemoveOnly"], texts["DropReplacement"], StringComparison.OrdinalIgnoreCase);
+        }
+    }
+
     // The variation step buttons say only the step; their accessible name keeps the variation's name and holds the
     // visible words (WCAG 2.5.3). Both keys take the same arguments as VariationSteps.razor passes them, so both are
     // formatted with them here; the theory above replaces only {0} and cannot take these rows.
@@ -229,6 +239,24 @@ public sealed class UiTextTests
         Assert.Contains("(...)", dutch["RuleGapIngredient"], StringComparison.Ordinal);
         Assert.NotEqual(english["RuleGap"], dutch["RuleGap"]);
         Assert.NotEqual(english["RuleGapIngredient"], dutch["RuleGapIngredient"]);
+    }
+
+    [Fact]
+    public void AiPickedIngredient_ShowsTheOriginalWordsOnThePageAndInTheForm_InBothLanguages()
+    {
+        Assert.Equal("In the recipe:", ResourceTexts.Read("ImportStrings.resx")["InRecipe"]);
+        Assert.Equal("In het recept:", ResourceTexts.Read("ImportStrings.nl.resx")["InRecipe"]);
+        var client = Path.Combine(Repository.Root(), "src", "RSipe.Client");
+        var mark = File.ReadAllText(Path.Combine(client, "Components", "ImportLineMark.razor"));
+        var page = File.ReadAllText(Path.Combine(client, "Pages", "Editor", "EditIngredients.razor"));
+        var form = File.ReadAllText(Path.Combine(client, "Components", "IngredientForm.razor"));
+
+        Assert.Contains("@Words[\"InRecipe\"]", mark, StringComparison.Ordinal);
+        Assert.Contains("lang=\"@RecipeText.LangFor(Language)\"", mark, StringComparison.Ordinal);
+        Assert.Contains("@SourceText", mark, StringComparison.Ordinal);
+        Assert.Contains("SourceText=\"@line.SourceText\"", page, StringComparison.Ordinal);
+        Assert.Contains("SourceText=\"@Line.SourceText\"", form, StringComparison.Ordinal);
+        Assert.Contains("SourceText = null", File.ReadAllText(Path.Combine(client, "Services", "LineDraft.cs")), StringComparison.Ordinal);
     }
 
     // Only a status text ends in dots (a wait or a retry, not a button). The list is the keys that may: a new text with dots fails here,

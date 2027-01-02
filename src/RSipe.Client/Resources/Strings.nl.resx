@@ -1279,7 +1279,7 @@
     <value>Dit recept bestaat niet, of het is een concept van iemand anders.</value>
   </data>
   <data name="NotYours" xml:space="preserve">
-    <value>Alleen de maker kan dit recept wijzigen.</value>
+    <value>Alleen de maker en de beheerder kunnen dit recept wijzigen.</value>
   </data>
   <data name="LoadFailed" xml:space="preserve">
     <value>Kan dit recept nu niet laden.</value>

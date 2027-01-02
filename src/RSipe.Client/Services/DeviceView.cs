@@ -4,12 +4,17 @@ using RSipe.Lib.Recipes;
 namespace RSipe.Client.Services;
 
 /// <summary>
-/// What the device keeps of a recipe, as the pages show a recipe: <c>Of</c> for one that only this device has (always the
-/// member's draft), <c>Over</c> for a waiting edit laid over the server's recipe.
+/// What the device keeps of a recipe, as the pages show a recipe: <c>Of</c> for one that only this device has,
+/// <c>Over</c> for a waiting edit laid over the server's recipe. What only the device has is the member's draft, except
+/// another member's recipe (<see cref="DeviceRecipe.Other"/>): that one stays theirs, and published.
 /// </summary>
-internal static class DeviceView
+public static class DeviceView
 {
-    public static RecipeDetails Of(DeviceRecipe kept, string? authorName)
+    /// <summary>The cards of the recipes that only this device has: new ones, and saves for a recipe that is gone from the server.</summary>
+    public static List<RecipeSummary> OnlyHere(IEnumerable<DeviceRecipe> unsent) =>
+        [.. unsent.Where(recipe => recipe.Id < 0 || recipe.Problem == DeviceProblem.Gone).OrderByDescending(recipe => recipe.QueuedAt).Select(Summary)];
+
+    internal static RecipeDetails Of(DeviceRecipe kept, string? authorName)
     {
         var draft = kept.Form.ToDraft();
         var yieldAmount = int.TryParse(draft.YieldText.Trim(), NumberStyles.None, CultureInfo.InvariantCulture, out var typed) && typed > 0 ? typed : 1;
@@ -27,9 +32,9 @@ internal static class DeviceView
             NullWhenEmpty(draft.SourceName),
             NullWhenEmpty(draft.SourceBrand),
             NullWhenEmpty(draft.SourceLink),
-            IsDraft: true,
-            IsMine: true,
-            authorName,
+            IsDraft: kept.Other is null,
+            IsMine: kept.Other is null,
+            kept.Other is { } other ? other.Name : authorName,
             kept.Version,
             [.. draft.Lines.Select(Line)],
             draft.ToRecipeSteps(),
@@ -44,7 +49,7 @@ internal static class DeviceView
     }
 
     /// <summary>The <see cref="RecipeDetails.ContentStamp"/> of a recipe with a save on the device laid over it, which no server answer has.</summary>
-    public const int Waiting = -1;
+    internal const int Waiting = -1;
 
     /// <summary>
     /// The server's recipe with the save that waits on the device laid over it, so the member reads and cooks what they typed.
@@ -52,7 +57,7 @@ internal static class DeviceView
     /// A contributed variation points at lines and steps by position, so it is left out while the edit changes those: the
     /// server fits it again when the save lands.
     /// </summary>
-    public static RecipeDetails Over(RecipeDetails recipe, DeviceRecipe kept)
+    internal static RecipeDetails Over(RecipeDetails recipe, DeviceRecipe kept)
     {
         var edit = Of(kept, recipe.AuthorName);
         // What the shop needs to know about an ingredient comes with the server's lines, not with the typed form.
@@ -93,10 +98,10 @@ internal static class DeviceView
             .SequenceEqual(edit.Ingredients.Select(line => (line.Ingredient.Id, line.Amount, line.Unit)))
         && server.Steps.Select(step => step.Text.Trim()).SequenceEqual(edit.Steps.Select(step => step.Text.Trim()));
 
-    public static RecipeSummary Summary(DeviceRecipe kept)
+    private static RecipeSummary Summary(DeviceRecipe kept)
     {
         var recipe = Of(kept, null);
-        return new RecipeSummary(recipe.Id, recipe.Name, recipe.Types, recipe.ReadyInMinutes, null, IsDraft: true, IsMine: true,
+        return new RecipeSummary(recipe.Id, recipe.Name, recipe.Types, recipe.ReadyInMinutes, recipe.AuthorName, recipe.IsDraft, recipe.IsMine,
             Language: recipe.Language, Seasons: recipe.Seasons, Style: recipe.Style, Spice: recipe.Spice, SourceKind: recipe.SourceKind);
     }
 

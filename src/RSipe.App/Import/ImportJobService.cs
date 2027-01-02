@@ -1,5 +1,7 @@
 using RSipe.App.Push;
+using RSipe.App.Recipes;
 using RSipe.Lib.Import;
+using RSipe.Lib.Recipes;
 
 namespace RSipe.App.Import;
 
@@ -58,11 +60,17 @@ public sealed class ImportJobService(ImportJobQueue queue, IServiceScopeFactory 
         {
             // The endpoint refuses an import when there is no reader, so a queued job always has one; a missing registration ends the job as a failed read here.
             var reader = scope.ServiceProvider.GetRequiredService<IRecipeReader>();
+            var recipes = scope.ServiceProvider.GetRequiredService<RecipeOrchestrator>();
+            var checkedIngredients = await recipes.ListCheckedIngredientsAsync(cancellationToken);
             var result = work.Text is { } text
-                ? await reader.ReadTextAsync(text, cancellationToken)
-                : await reader.ReadPhotosAsync(work.Photos, cancellationToken);
+                ? await reader.ReadTextAsync(text, checkedIngredients, cancellationToken)
+                : await reader.ReadPhotosAsync(work.Photos, checkedIngredients, cancellationToken);
             // The member's pick overrides the language the AI read; null (Auto) keeps the AI's own.
             var recipe = work.Language is { } language ? result.Recipe with { Language = language } : result.Recipe;
+            if (recipe.Ingredients.Any(line => line.SuggestedText is not null))
+            {
+                recipe = ValidateSuggestions(recipe, checkedIngredients, await recipes.ListGramsPerCupAsync(cancellationToken));
+            }
             if (recipe.Ingredients.Count == 0 && recipe.Steps.Count == 0)
             {
                 logger.LogInformation("Import job {JobId}: no recipe found, {InputTokens} tokens in, {OutputTokens} out", work.JobId, result.InputTokens, result.OutputTokens);
@@ -95,5 +103,20 @@ public sealed class ImportJobService(ImportJobQueue queue, IServiceScopeFactory 
         }
 
         await jobs.TellAsync(work.UserId, work.JobId, done, name, cancellationToken);
+    }
+
+    // The browser checks again against its catalogue. Here, only a suggestion for a checked name reaches the stored job.
+    private static ImportedRecipe ValidateSuggestions(
+        ImportedRecipe recipe, IReadOnlyList<IngredientName> checkedIngredients, IReadOnlyList<GramsPerCup> grams)
+    {
+        var parser = new IngredientLineParser(
+            checkedIngredients, grams.ToDictionary(gram => gram.IngredientId, gram => gram.Grams), recipe.Language);
+        return recipe with
+        {
+            Ingredients = recipe.Ingredients.Select(line =>
+                line.SuggestedText is null || parser.ParseCatalogueSuggestion(line.SuggestedText) is not null
+                    ? line
+                    : line with { SuggestedText = null }).ToList(),
+        };
     }
 }

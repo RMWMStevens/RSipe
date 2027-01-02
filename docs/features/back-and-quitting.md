@@ -40,7 +40,7 @@ flowchart TD
 
 ## A recipe's way back
 
-A recipe opened from the [week plan](week-plan.md) or the [shopping list](shopping-list.md) has `?from=week` or `?from=shopping` in its address, as one opened from Find, At home, the offers or Statistics has its own value (`RecipeText.KnownFrom`). Its back button goes to that page and says so in its accessible name ("Back to Week plan"), also after cooking mode.
+A recipe opened from the [week plan](week-plan.md) or the [shopping list](shopping-list.md) has `?from=week` or `?from=shopping` in its address, as one opened from Find, At home, the offers, Statistics or Ingredients has its own value (`RecipeText.KnownFrom`). Its back button goes to that page and says so in its accessible name ("Back to Week plan"), also after cooking mode.
 
 ## Checked
 

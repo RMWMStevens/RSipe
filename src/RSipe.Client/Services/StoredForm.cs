@@ -39,7 +39,7 @@ public sealed record StoredForm(
 
     public sealed record Line(
         string AmountText, Unit Unit, [property: JsonConverter(typeof(SharedJson.Ingredient))] IngredientName? Ingredient, string NewName, string? Section,
-        string Note, bool DontScale, bool ToCheck, UkValue? Uk);
+        string Note, bool DontScale, bool ToCheck, UkValue? Uk, string? SourceText = null);
 
     public sealed record Step(string Text, string MinutesText, bool IsPrep);
 
@@ -128,7 +128,7 @@ public sealed record StoredForm(
         index >= 0 && index < items.Count ? items[index] : null;
 
     private static Line LineOf(LineDraft line) => new(
-        line.AmountText, line.Unit, line.Ingredient, line.NewName, line.Section, line.Note, line.DontScale, line.ToCheck, line.Uk);
+        line.AmountText, line.Unit, line.Ingredient, line.NewName, line.Section, line.Note, line.DontScale, line.ToCheck, line.Uk, line.SourceText);
 
     private static Step StepOf(StepDraft step) => new(step.Text, step.MinutesText, step.IsPrep);
 
@@ -143,6 +143,7 @@ public sealed record StoredForm(
         DontScale = line.DontScale,
         ToCheck = line.ToCheck,
         Uk = line.Uk,
+        SourceText = line.SourceText,
     };
 
     private static StepDraft ToStep(Step step) => new() { Text = step.Text, MinutesText = step.MinutesText, IsPrep = step.IsPrep };

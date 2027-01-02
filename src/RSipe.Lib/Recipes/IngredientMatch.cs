@@ -18,11 +18,11 @@ public static class IngredientMatch
     // The names and search words of an ingredient, normalized once: a picker asks again at each keystroke.
     private static readonly ConditionalWeakTable<IngredientName, Normalized> Known = [];
 
-    private sealed record Normalized(string NameNl, string NameEn, string[] Words);
+    // Names holds the name and the plural in both languages.
+    private sealed record Normalized(string[] Names, string[] Words);
 
     private static Normalized Normalize(IngredientName ingredient) => new(
-        TextNormalizer.Normalize(ingredient.NameNl ?? ""),
-        TextNormalizer.Normalize(ingredient.NameEn ?? ""),
+        [.. new[] { ingredient.NameNl, ingredient.PluralNl, ingredient.NameEn, ingredient.PluralEn }.Select(name => TextNormalizer.Normalize(name ?? ""))],
         [.. ingredient.ShortWords.Select(word => TextNormalizer.Normalize(word))]);
 
     // 0 for the same text, 1 for a name that starts with it, 2 for one that holds it.
@@ -41,12 +41,14 @@ public static class IngredientMatch
     /// <param name="catalogue">The catalogue to search.</param>
     /// <param name="query">What the member typed.</param>
     /// <param name="label">The text the member sees for an ingredient; shorter labels come first among equal matches.</param>
-    /// <param name="sameName">True when an ingredient has the same name as the text, in either language.</param>
+    /// <param name="sameName">
+    /// True when the text takes an ingredient on save: it is a name or plural, in either language, or a search word that only one
+    /// ingredient has (<see cref="IngredientNames"/>).
+    /// </param>
     /// <remarks>
-    /// Names in either language match, ignoring case and accents: the same name first, then names that
+    /// Names and plurals in either language match, ignoring case and accents: the same name first, then names that
     /// start with the text, then names that hold it. The search words (<see cref="IngredientName.ShortNames"/>)
-    /// match the same way, after every ingredient whose own name matches. Only an own name counts for
-    /// <paramref name="sameName"/>.
+    /// match the same way, after every ingredient whose own name matches.
     /// </remarks>
     public static IReadOnlyList<IngredientName> Find(
         IReadOnlyList<IngredientName> catalogue, string query, Func<IngredientName, string> label, out bool sameName)
@@ -57,10 +59,11 @@ public static class IngredientMatch
             return [];
 
         var matches = new List<(int Score, string Label, IngredientName Ingredient)>();
+        var wordOwners = 0;
         foreach (var ingredient in catalogue)
         {
             var names = Known.GetValue(ingredient, Normalize);
-            var score = Math.Min(Score(names.NameNl, wanted), Score(names.NameEn, wanted));
+            var score = names.Names.Min(name => Score(name, wanted));
             if (score == int.MaxValue)
             {
                 foreach (var word in names.Words)
@@ -74,12 +77,17 @@ public static class IngredientMatch
             {
                 sameName = true;
             }
+            if (names.Words.Contains(wanted))
+            {
+                wordOwners++;
+            }
             if (score != int.MaxValue)
             {
                 matches.Add((score, label(ingredient), ingredient));
             }
         }
 
+        sameName |= wordOwners == 1;
         return matches
             .OrderBy(match => match.Score)
             .ThenBy(match => match.Label.Length)

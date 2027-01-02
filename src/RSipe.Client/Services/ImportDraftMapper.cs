@@ -34,6 +34,7 @@ public static class ImportDraftMapper
             Note = line.Note,
             ToCheck = line.ToCheck,
             Uk = line.Uk,
+            SourceText = line.SourceText,
         }));
         draft.Steps.AddRange(imported.Steps.Select(step => new StepDraft { Text = step }));
     }

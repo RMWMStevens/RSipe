@@ -1,4 +1,5 @@
 using RSipe.Lib.Import;
+using RSipe.Lib.Recipes;
 
 namespace RSipe.App.Tests.Support;
 
@@ -30,14 +31,19 @@ public sealed class FakeRecipeReader : IRecipeReader
     /// <summary>Each text it was given.</summary>
     public LockedList<string> Texts { get; } = [];
 
+    /// <summary>The checked catalogue given to each read.</summary>
+    public LockedList<IReadOnlyList<IngredientName>> Catalogues { get; } = [];
+
     /// <summary>When set, every read waits until the test completes it, as a slow AI would.</summary>
     public TaskCompletionSource? Hold { get; set; }
 
     /// <summary>The most reads that ran at the same time.</summary>
     public int MostAtOnce { get; private set; }
 
-    public async Task<RecipeReadResult> ReadPhotosAsync(IReadOnlyList<ReadOnlyMemory<byte>> jpegs, CancellationToken cancellationToken)
+    public async Task<RecipeReadResult> ReadPhotosAsync(
+        IReadOnlyList<ReadOnlyMemory<byte>> jpegs, IReadOnlyList<IngredientName> checkedIngredients, CancellationToken cancellationToken)
     {
+        Catalogues.Add(checkedIngredients);
         foreach (var jpeg in jpegs)
         {
             Photos.Add(jpeg.Length);
@@ -67,8 +73,9 @@ public sealed class FakeRecipeReader : IRecipeReader
         }
     }
 
-    public async Task<RecipeReadResult> ReadTextAsync(string text, CancellationToken cancellationToken)
+    public async Task<RecipeReadResult> ReadTextAsync(string text, IReadOnlyList<IngredientName> checkedIngredients, CancellationToken cancellationToken)
     {
+        Catalogues.Add(checkedIngredients);
         Texts.Add(text);
         lock (_lock)
         {

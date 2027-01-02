@@ -228,6 +228,9 @@
   <data name="LineCheckUk" xml:space="preserve">
     <value>Read as a US measure: {0}. In the UK measure, that is {1}.</value>
   </data>
+  <data name="InRecipe" xml:space="preserve">
+    <value>In the recipe:</value>
+  </data>
   <data name="UsPint" xml:space="preserve">
     <value>pint</value>
   </data>

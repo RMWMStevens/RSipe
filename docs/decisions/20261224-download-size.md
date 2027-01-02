@@ -163,13 +163,27 @@ Source: the features "Small size cuts", "Fetch client and SIMD", "Cooking statis
 
 ## 12. How far does the budget go up for Short texts with an info button?
 
-**Decision:** to 3075 KiB (2026-12-26), under the rule of record 4: CI measured 3070.1 KiB at the feature's head `3f35157a`, over the old budget. The number is the autopilot chat's own choice, taken at night while Roel slept; Roel has not confirmed it. The measurements behind it are in [Download size](../features/download-size.md).
+**Decision:** to 3075 KiB (2026-12-26), under the rule of record 4: CI measured 3070.1 KiB at `3f35157a` ([Download size](../features/download-size.md)). The autopilot chat's own choice at night; Roel has not confirmed it.
 
 **Alternatives**
-- **3075 KiB (chosen, the autopilot chat):** room for CI, which reads up to 8.2 KiB above a local publish.
-- Trim the branch to fit 3070 KiB: searched on 2026-12-26, the clean trims reach about 0.3 KiB at most.
-- Partial AOT off: saves 674 KiB but costs 52 to 61 ms of cached start; Roel's rule is no slower start.
+- **3075 KiB (chosen):** room for CI, which reads up to 8.2 KiB above a local publish.
+- Trim the branch to fit 3070 KiB: the clean trims reach about 0.3 KiB.
+- Partial AOT off: saves 674 KiB, costs 52 to 61 ms of cached start; Roel's rule is no slower start.
 
-**Why:** the feature is needed and its growth is its own code; no clean cut reaches the room CI needs. **Undo:** one number, its test and the docs.
+**Why:** the growth is the feature's own code; no clean cut reaches the room CI needs. **Undo:** one number, its test and the docs.
 
 **Replaces** [record 11](#11-how-far-does-the-budget-go-up-for-back-and-quitting), in part.
+
+**Replaced by** [record 13](#13-how-far-does-the-budget-go-up-for-recipe-clean-up) (2027-01-02), in part: the number is 3090 KiB.
+
+## 13. How far does the budget go up for Recipe clean-up?
+
+**Decision:** to 3090 KiB (2027-01-02), under the rule of record 4: a local publish measured 3077.9 KiB, against 3070.7 for `main`, and CI 3077.4 on the branch. The number is Claude's own, taken at night.
+
+**Alternatives**
+- **3090 KiB (chosen, Claude's number):** room for CI, which reads up to 8.2 KiB above a local publish.
+- Cut something to fit 3075 KiB: cuts are their own work.
+
+**Why:** the growth is the feature's own code. **Undo:** one number, its test and the docs.
+
+**Replaces** [record 12](#12-how-far-does-the-budget-go-up-for-short-texts-with-an-info-button), in part.

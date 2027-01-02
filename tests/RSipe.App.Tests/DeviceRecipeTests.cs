@@ -179,6 +179,36 @@ public sealed class DeviceRecipeTests
     }
 
     [Fact]
+    public void OnlyHere_AnotherMembersRecipeThatIsGone_IsNeverTheMembersDraft()
+    {
+        var kit = new OutboxKit();
+        var save = new RecipeSave("Soup", null, RecipeTypes.Dinner, 4, YieldUnit.People, null, StepLayout.OneList, SourceKind.Own, null, null, null, 3, [], []);
+        kit.Editor.Load(RecipeKit.Details(7) with { IsMine = false, AuthorName = "Mia" });
+        kit.Outbox.Keep(7, save, StoredForm.Of(Draft()), 3, true, null);
+        var kept = kit.Store.Find(7)!;
+        kept.Problem = DeviceProblem.Gone;
+        kit.Store.Put(kept);
+
+        // Read again from storage, as after a reload.
+        var card = Assert.Single(DeviceView.OnlyHere(RecipeKit.Device(kit.Storage).All));
+
+        Assert.Equal((false, false, "Mia"), (card.IsMine, card.IsDraft, card.AuthorName));
+        Assert.Empty(RecipeOwnerFilter.Apply([card], RecipeOwner.Mine));
+    }
+
+    [Fact]
+    public void KeepTyping_OfAnotherMembersRecipe_RemembersWhoseItIs()
+    {
+        var kit = new OutboxKit();
+        kit.Editor.Load(RecipeKit.Details(7) with { IsMine = false, AuthorName = "Mia" });
+        kit.Editor.Draft!.Name = "Typed";
+
+        kit.Outbox.KeepTyping();
+
+        Assert.NotNull(kit.Store.Find(7)?.Other);
+    }
+
+    [Fact]
     public void Clear_DropsTheTextSetAsideAsUnreadableToo()
     {
         var store = RecipeKit.Device(out var storage);

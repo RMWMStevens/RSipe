@@ -32,8 +32,8 @@ public static class IngredientAdminEndpoints
     private static async Task<IResult> SearchNevoAsync(string? q, IngredientAdminOrchestrator ingredients, CancellationToken cancellationToken) =>
         TypedResults.Json(await ingredients.SearchNevoAsync(q, cancellationToken), RSipeJsonContext.Default.NevoFoodInfoArray);
 
-    private static async Task<IResult> UsageAsync(int id, IngredientAdminOrchestrator ingredients, CancellationToken cancellationToken) =>
-        await ingredients.UsageAsync(id, cancellationToken) is { } usage
+    private static async Task<IResult> UsageAsync(int id, HttpContext context, IngredientAdminOrchestrator ingredients, CancellationToken cancellationToken) =>
+        await ingredients.UsageAsync(id, Members.Id(context.User), cancellationToken) is { } usage
             ? TypedResults.Json(usage, RSipeJsonContext.Default.IngredientUsage)
             : TypedResults.NotFound();
 
@@ -53,13 +53,14 @@ public static class IngredientAdminEndpoints
             : Respond(await ingredients.ChangeAsync(id, save, cancellationToken), "change", id, loggers, StatusCodes.Status200OK);
     }
 
-    private static async Task<IResult> RemoveAsync(int id, IngredientAdminOrchestrator ingredients, ILoggerFactory loggers, CancellationToken cancellationToken, int? replaceWith = null)
+    private static async Task<IResult> RemoveAsync(int id, IngredientAdminOrchestrator ingredients, ILoggerFactory loggers, CancellationToken cancellationToken, int[]? replaceWith = null)
     {
-        var result = await ingredients.RemoveAsync(id, replaceWith, cancellationToken);
+        var parts = replaceWith ?? [];
+        var result = await ingredients.RemoveAsync(id, parts, cancellationToken);
         if (result.Outcome != IngredientAdminOutcome.Ok)
             return Respond(result, "remove", id, loggers, StatusCodes.Status200OK);
 
-        loggers.CreateLogger(LogCategory).LogInformation("Ingredient {IngredientId}: removed, replaced by {ReplacementId}", id, replaceWith);
+        loggers.CreateLogger(LogCategory).LogInformation("Ingredient {IngredientId}: removed, replaced by {ReplacementIds}", id, parts);
         return TypedResults.NoContent();
     }
 

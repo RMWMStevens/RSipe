@@ -1,6 +1,6 @@
 # Photo import
 
-Source: the features "Recipe import", "Photo gaps as three dots, pasted text read by Flash first", "Import page: short title, photo picker, info icon, language pill", "Seen nearby 2026-12-21", 2026-12-15 to 2026-12-21, and "Landing page wording, join check, import order", on 2026-12-23. Only Roel's decisions are here.
+Source: the features "Recipe import", "Photo gaps as three dots, pasted text read by Flash first", "Import page: short title, photo picker, info icon, language pill", "Seen nearby 2026-12-21", "Landing page wording, join check, import order", and "Smarter recipe import", 2026-12-15 to 2027-01-02. Only Roel's decisions are here.
 
 ## 1. What must photo import pass before it ships?
 
@@ -27,14 +27,16 @@ Source: the features "Recipe import", "Photo gaps as three dots, pasted text rea
 
 ## 3. What does the app do with a spot the AI could not read?
 
-**Decision:** the reader writes `...` there (or `…`), a draft may keep the gap, and a recipe with one cannot be published; a gap never becomes a catalogue ingredient, so a new ingredient's name with one is refused on every save (Roel, 2026-12-20, from a note line and the autopilot questions).
+**Decision:** the reader writes `...` (or `…`); a draft may keep the gap but publishing may not; a gap never becomes a catalogue ingredient, and a new name with one is refused on every save (Roel, 2026-12-20, from a note line and the autopilot questions).
 
 **Alternatives**
-- **Block at publishing, refuse the name at every save (chosen):** drafts are private and reach nobody; a line's name cannot be stored without a catalogue row.
+- **Block publishing and refuse the name on every save (chosen):** drafts are private; a line's name needs a catalogue row.
 - Block on every save: page 1's Next would stop for a gap on page 3.
-- Keep a gap as a text-only line: a nullable ingredient and a text column, and every reader of a line needs a case for it.
+- Keep a text-only line: a nullable ingredient and a text column give every reader a new case.
 
-**Why:** with the `...` rule, facts dropped without a word fell from 10 to 2 in 9 runs; a visible gap is better than a silent drop or a guessed word. **Undo:** cheap, remove the rule.
+**Why:** `...` cut facts dropped without a word from 10 to 2 in 9 runs; a visible gap beats a silent drop or guess. **Undo:** cheap.
+
+**Replaced by** [record 14](#14-may-the-ai-use-the-list-to-read-hard-handwriting) (2027-01-02), in part: an unreadable ingredient name may use an exact checked name, marked with the original words; amount and step gaps stay.
 
 ## 4. Does pasted text go to the AI?
 
@@ -115,3 +117,67 @@ Source: the features "Recipe import", "Photo gaps as three dots, pasted text rea
 - Keep Link open: only the order changes.
 
 **Why:** not given. **Undo:** easy.
+
+## 11. In which imports does the AI pick ingredients from RSipe's list?
+
+**Decision:** photos and pasted text, in the same AI call that reads them (Roel, 2027-01-02, from the autopilot question).
+
+**Alternatives**
+- **Photos and pasted text (chosen):** the call already reads both, so there is no extra wait or daily-limit use.
+- Also website links: a separate AI call, another wait and part of the 20 imports a day; the recipe goes to Mistral.
+
+**Why:** no extra call and no new limit. **Undo:** cheap, an instruction and one field.
+
+## 12. How close must an AI ingredient pick be?
+
+**Decision:** only the same food; a food RSipe lacks stays a new ingredient (Roel, 2027-01-02, from the autopilot question).
+
+**Alternatives**
+- **Only the same food (chosen):** a general word such as "olie" may take the usual oil, but a related food is not enough.
+- Always the closest listed food: fewer custom ingredients, but wrong diets and allergens are possible.
+
+**Why:** an ingredient brings its diet and allergens into the recipe. **Undo:** cheap, the instructions.
+
+## 13. How does the app show the AI's ingredient pick?
+
+**Decision:** `Check this line` with the recipe's own words under it, until the author saves the line; publishing does not wait (Roel, 2027-01-02, from the autopilot question).
+
+**Alternatives**
+- **The mark and original words (chosen):** the author sees what changed, as with the existing import marks.
+- The same, but publishing waits for every line to be checked: a tap and a save per line.
+- No mark: a wrong pick goes unseen.
+
+**Why:** the author can check the pick without a new publishing gate. **Undo:** cheap, the app only.
+
+## 14. May the AI use the list to read hard handwriting?
+
+**Decision:** yes, for ingredients only: readable letters may pick an exact checked name, marked with what could be read; amounts and steps keep their gaps (Roel, 2027-01-02, from the autopilot question).
+
+**Alternatives**
+- **Use the checked list for ingredient names (chosen):** the author checks the pick and sees the original words.
+- No: the author fills in every unreadable ingredient name.
+
+**Why:** Roel asked for smarter reading of pictures. **Undo:** cheap, the instructions.
+
+**Replaces** [record 3](#3-what-does-the-app-do-with-a-spot-the-ai-could-not-read), in part.
+
+## 15. What else should the AI do better?
+
+**Decision:** steps use ingredient-line or catalogue names, amounts after names are read, and mixtures or doubles get no ingredient line; later steps may still say `de saus` (Roel, 2027-01-02, from the autopilot question and his note of 00:30).
+
+**Alternatives**
+- **All three (chosen):** coverage improves and `avocados - 3` gets its amount, while a step can still refer to a sauce made earlier.
+- Leave mixtures and doubles as ingredient lines: a smaller instruction change, but `de saus` can become an ingredient.
+
+**Why:** publishing needs each ingredient in a step, and `avocados - 3` became a new ingredient. **Undo:** cheap, the instructions.
+
+## 16. May the AI give an amount on a line that was partly unreadable?
+
+**Decision:** no: on a line with `...` where RSipe reads no amount itself, a version from the AI with an amount is not used (Roel, 2027-01-02, from the autopilot question).
+
+**Alternatives**
+- **Leave that part out (chosen):** no cut number can slip in; `avocados - 3 ...` stays as written, without the AI's pick.
+- Keep matching the AI's number with the numbers in the line: review kept finding partly unreadable amounts that got a number.
+- Use no AI version on any line with `...`: also loses the pick for a half-read name.
+
+**Why:** amounts keep their gaps ([record 14](#14-may-the-ai-use-the-list-to-read-hard-handwriting)). **Undo:** cheap, app code only.

@@ -59,7 +59,7 @@ public sealed class AccountOrchestrator(
         user.LeftAt = clock.GetUtcNow().UtcDateTime;
         await database.SaveChangesAsync(cancellationToken);
 
-        // The published recipes stay, so their history goes by hand: only the author could read it.
+        // The published recipes stay, so the history of the member's recipes goes by hand.
         await database.RecipeRevisions.Where(row => database.Recipes.Any(recipe => recipe.Id == row.RecipeId && recipe.AuthorId == userId)).ExecuteDeleteAsync(cancellationToken);
         // The user row stays, so the database's cascade from the user never fires: the rules, pins, adds, notes, ratings, views, cooked rows, import jobs, ingredient notes, own week plan with its notes and ready-to-eat items, own At home list and group memberships go by hand.
         await database.FoodRules.Where(row => row.UserId == userId).ExecuteDeleteAsync(cancellationToken);

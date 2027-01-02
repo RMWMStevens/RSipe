@@ -12,8 +12,8 @@ namespace RSipe.App.Recipes;
 /// <summary>
 /// The recipe actions behind the API: who may see and change a recipe, the rules, the stale check,
 /// and finding or adding catalogue ingredients. A draft is seen only by its author; a published
-/// recipe by every member. Only the author saves or publishes a recipe; the author deletes it, and the admin deletes any
-/// published one.
+/// recipe by every member. Only the author publishes a recipe. The author and the admin save, delete and restore a
+/// published one, the admin also someone else's.
 /// </summary>
 /// <remarks>
 /// It reads and writes through <see cref="RSipeDbContext"/> directly: EF Core is the repository here,
@@ -71,6 +71,15 @@ public sealed partial class RecipeOrchestrator(RSipeDbContext database, Translat
             .Select(RecipeMapping.NameExpression)
             .ToArrayAsync(cancellationToken);
 
+    /// <summary>The checked ingredient names that an AI import may pick. Member-added, unchecked names stay out.</summary>
+    public Task<IngredientName[]> ListCheckedIngredientsAsync(CancellationToken cancellationToken) =>
+        database.Ingredients
+            .AsNoTracking()
+            .Where(i => i.LabelsVerified)
+            .OrderBy(i => i.Id)
+            .Select(RecipeMapping.NameExpression)
+            .ToArrayAsync(cancellationToken);
+
     /// <summary>
     /// The grams in a cup of each ingredient that has a value, for the import's US units. Only the seed file sets
     /// the value, and a member's own ingredient never has one.
@@ -104,6 +113,11 @@ public sealed partial class RecipeOrchestrator(RSipeDbContext database, Translat
         recipe is null || !RecipeVisibility.CanSee(recipe, me) ? RecipeResult.Of(RecipeOutcome.NotFound)
         : recipe.AuthorId != me ? RecipeResult.Of(RecipeOutcome.NotAuthor)
         : null;
+
+    // For what the admin may do to another member's published recipe too: save, delete and the older versions. Another
+    // member's draft stays not found, for the admin too.
+    private static RecipeResult? RefuseUnlessAdmin(Recipe? recipe, int me, bool admin) =>
+        Refuse(recipe, me) is { } refused && !(admin && refused.Outcome == RecipeOutcome.NotAuthor) ? refused : null;
 
     internal async Task<Recipe?> LoadAsync(int id, CancellationToken cancellationToken, bool tracking)
     {

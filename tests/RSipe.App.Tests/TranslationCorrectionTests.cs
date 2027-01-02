@@ -547,18 +547,19 @@ public sealed class TranslationCorrectionTests : IAsyncLifetime
     }
 
     [Fact]
-    public async Task TranslationLanguageOf_OnlyTheAuthorOfATranslatedRecipe_GetsTheOtherLanguage()
+    public async Task TranslationLanguageOf_TheAuthorAndTheAdminOfATranslatedRecipe_GetTheOtherLanguage()
     {
         var draft = await ShareKit.CreateDraftAsync(_author);
-        Assert.Null(RecipeText.TranslationLanguageOf(draft));
+        Assert.Null(RecipeText.TranslationLanguageOf(draft, admin: false));
         var recipe = await PublishAsync(_author);
-        Assert.Null(RecipeText.TranslationLanguageOf(await GetAsync(_author, recipe.Id)));
+        Assert.Null(RecipeText.TranslationLanguageOf(await GetAsync(_author, recipe.Id), admin: false));
 
         await SweepAsync();
 
-        Assert.Equal("nl", RecipeText.TranslationLanguageOf(await GetAsync(_author, recipe.Id)));
-        Assert.Null(RecipeText.TranslationLanguageOf(await GetAsync(_reader, recipe.Id)));
-        Assert.Null(RecipeText.TranslationLanguageOf(null));
+        Assert.Equal("nl", RecipeText.TranslationLanguageOf(await GetAsync(_author, recipe.Id), admin: false));
+        Assert.Null(RecipeText.TranslationLanguageOf(await GetAsync(_reader, recipe.Id), admin: false));
+        Assert.Equal("nl", RecipeText.TranslationLanguageOf(await GetAsync(_reader, recipe.Id), admin: true));
+        Assert.Null(RecipeText.TranslationLanguageOf(null, admin: true));
     }
 
     [Theory]

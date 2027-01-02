@@ -147,6 +147,30 @@
   <data name="ReplaceNote" xml:space="preserve">
     <value>Changes every recipe line and step. Each author sees a note once.</value>
   </data>
+  <data name="UsedInOne" xml:space="preserve">
+    <value>Used in 1 recipe</value>
+  </data>
+  <data name="UsedInMany" xml:space="preserve">
+    <value>Used in {0} recipes</value>
+  </data>
+  <data name="UsedInDraftOne" xml:space="preserve">
+    <value>And 1 draft of another member.</value>
+  </data>
+  <data name="UsedInDraftMany" xml:space="preserve">
+    <value>And {0} drafts of other members.</value>
+  </data>
+  <data name="ReplaceAnd" xml:space="preserve">
+    <value>And with</value>
+  </data>
+  <data name="DropReplacement" xml:space="preserve">
+    <value>Remove this field</value>
+  </data>
+  <data name="ReplaceSeveralNote" xml:space="preserve">
+    <value>Lines split, amounts move to the note, swaps go. Authors are told.</value>
+  </data>
+  <data name="ErrorReplaceSteps" xml:space="preserve">
+    <value>A recipe would miss one in its steps. Add it to the steps first.</value>
+  </data>
   <data name="ReplaceAndRemove" xml:space="preserve">
     <value>Replace and remove</value>
   </data>

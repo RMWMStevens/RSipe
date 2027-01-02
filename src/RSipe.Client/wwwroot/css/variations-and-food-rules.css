@@ -553,6 +553,25 @@
     margin-bottom: 0.75rem;
 }
 
+.used-in {
+    margin-bottom: 0.75rem;
+}
+
+.used-in summary {
+    min-height: 2.75rem;
+    align-content: center;
+    cursor: pointer;
+}
+
+.used-in ul {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+}
+
 .nevo-results {
     list-style: none;
     margin: 0.5rem 0;

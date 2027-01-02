@@ -11,7 +11,7 @@
 <input id="@Id" class="input" role="combobox" autocomplete="off" aria-autocomplete="list" aria-required="@(Required ? "true" : null)"
        aria-expanded="@(Open ? "true" : "false")" aria-controls="@(Id)-options" aria-activedescendant="@(Open ? $"{Id}-option-{_active}" : null)"
        aria-invalid="@(Invalid ? "true" : null)" aria-describedby="@DescribedBy"
-       value="@_text" @oninput="OnInput" @onkeydown="OnKey" @onfocusout="OnFocusOut" />
+       value="@_text" @oninput="OnInput" @onkeydown="OnKey" @onfocusout="OnFocusOut" @ref="_input" />
 @if (Open)
 {
     <ul id="@(Id)-options" class="options" role="listbox" aria-label="@Label">
@@ -66,6 +66,20 @@
 
     [Parameter]
     public string? DescribedBy { get; set; }
+
+    /// <summary>The field takes the focus when it appears.</summary>
+    [Parameter]
+    public bool FocusOnShow { get; set; }
+
+    private ElementReference _input;
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (firstRender && FocusOnShow)
+        {
+            await _input.FocusAsync();
+        }
+    }
 
     private bool Open => _open && _options.Count > 0;
 
