@@ -122,10 +122,15 @@ public sealed class OfflineActionsMarkupTests
     [Fact]
     public void TranslationLinks_KeepThePagesQuery_AndTheMenuRowIsOffOffline()
     {
+        var factory = Read("Components/RecipeActionRowFactory.cs");
+        var rows = Read("Components/RecipeActionRows.razor");
         var menu = Read("Components/RecipeMoreMenu.razor");
-        Assert.Contains("<a class=\"more-row\" href=\"@TranslationAddress\" aria-disabled=\"@(Api.IsUnreachable ? \"true\" : null)\"", menu, StringComparison.Ordinal);
-        Assert.Matches(@"void GoTranslation\(\)\s*\{\s*if \(!Api\.IsUnreachable\)", menu);
-        Assert.Contains("$\"recipes/{Id}/translation/{TranslationLanguage}{new Uri(Navigation.Uri).Query}\"", menu, StringComparison.Ordinal);
+        var column = Read("Components/RecipeActionColumn.razor");
+
+        Assert.Contains("Href: $\"recipes/{id}/translation/{translationLanguage}{query}\", NeedsConnection: true", factory, StringComparison.Ordinal);
+        Assert.Contains("row.NeedsConnection && Api.IsUnreachable", rows, StringComparison.Ordinal);
+        Assert.Contains("NavigateTo(href, new NavigationOptions { ReplaceHistoryEntry = true })", menu, StringComparison.Ordinal);
+        Assert.Contains("NavigateTo(href);", column, StringComparison.Ordinal);
 
         var notice = Read("Components/TranslationNotice.razor");
         Assert.Contains("$\"recipes/{Source.Id}/translation/{RecipeText.Language}{new Uri(Navigation.Uri).Query}\"", notice, StringComparison.Ordinal);
@@ -137,11 +142,6 @@ public sealed class OfflineActionsMarkupTests
     [InlineData("Pages/AccountPage.razor", "SignOutEverywhereAsync")]
     [InlineData("Pages/DeleteAccount.razor", "DeleteAsync")]
     [InlineData("Components/EatingButton.razor", "OnClick")]
-    [InlineData("Components/RecipeMoreMenu.razor", "ShareAsync")]
-    [InlineData("Components/RecipeMoreMenu.razor", "PinAsync")]
-    [InlineData("Components/RecipeMoreMenu.razor", "DeleteAsync")]
-    [InlineData("Components/RecipeAddMenu.razor", "WeekAsync")]
-    [InlineData("Components/RecipeAddMenu.razor", "AddedAsync")]
     [InlineData("Components/ImportJobCards.razor", "RemoveAsync")]
     [InlineData("Components/VariationPicker.razor", "RemoveAsync")]
     [InlineData("Components/WeekMealForm.razor", "SaveAsync")]
@@ -158,6 +158,24 @@ public sealed class OfflineActionsMarkupTests
         Assert.Contains("NeedsConnection", page, StringComparison.Ordinal);
         Assert.Contains(handler, page, StringComparison.Ordinal);
         Assert.Contains("aria-disabled", page, StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public void RecipeActions_ShareOneOfflineGate_AndOneReasonInTheWideColumn()
+    {
+        var factory = Read("Components/RecipeActionRowFactory.cs");
+        var rows = Read("Components/RecipeActionRows.razor");
+        var column = Read("Components/RecipeActionColumn.razor");
+        var cook = Read("Components/RecipeCookActions.razor");
+
+        Assert.Contains("NeedsConnection: true", factory, StringComparison.Ordinal);
+        Assert.Contains("row.NeedsConnection && Api.IsUnreachable", rows, StringComparison.Ordinal);
+        Assert.Contains("if (row.NeedsConnection && Api.IsUnreachable)", rows, StringComparison.Ordinal);
+        Assert.Contains("aria-disabled", rows, StringComparison.Ordinal);
+        Assert.Contains("ShowOfflineReason=\"false\"", column, StringComparison.Ordinal);
+        Assert.Contains("id=\"@OfflineId\"", column, StringComparison.Ordinal);
+        Assert.Contains("SuppressOfflineReason=\"Wide\"", cook, StringComparison.Ordinal);
+        Assert.Contains("OfflineReasonId=\"@(Wide ? \"wide-actions-offline\" : null)\"", cook, StringComparison.Ordinal);
     }
 
     [Fact]

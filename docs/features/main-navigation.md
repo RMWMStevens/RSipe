@@ -64,7 +64,7 @@ With the bottom bar, the page's own title row is the one bar at the top. It stay
 - **A recipe** keeps its large title. The bar shows the recipe's name once that title has scrolled under the bar. The name in the bar is hidden from screen readers, which have the heading.
 - **The app header** is away. While the app is offline it shows as a slim row that holds only the [offline icon](connection.md).
 
-With the top bar, the header shows "RSipe" and its buttons. The page's own row with Back stays in view while the page scrolls, too. Cooking mode shows neither the header nor the bottom bar.
+With the top bar, the header shows "RSipe" and its buttons. On a window of at least 840 x 480 px the Week plan, Shopping list and Account buttons also show their words; below that size they keep their icons and accessible names. Page-level buttons keep their own rule: Statistics, the editor's Delete recipe and a note's Edit show their words on a wide screen. The page's own row with Back stays in view while the page scrolls, too. Cooking mode shows neither the header nor the bottom bar.
 
 ## At start
 

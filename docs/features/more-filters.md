@@ -6,7 +6,9 @@ On top of [Search and filters](search.md): five filters (spice at most, easy or 
 
 The rows in view, in this order: Cook (the Find page only), Type, Ready in with "Quick", [Diet and Without allergens](diet-and-allergen-filters.md), Spice at most, Easy or fancy, Fits my food rules (only with a diet, an avoid rule or a [spice limit](highest-spice-level.md), or while it is on), Must have, Leave out. Under them one folded row "More filters" ("Meer filters"), with the hint "{n} on" ("{n} aan") while one of its filters is on: Rating, Last cooked, Season, Source and Status (the start screen only). A tap on the row folds and opens it (`aria-expanded` follows), and it is open when the sheet opens with one of its filters on. Season and Status keep their own conditions inside the row: Season shows only with a recipe that has a season on the page's list or a pick, Status only on the start screen with a draft on the list or a pick.
 
-Roel's choice for this layout is [record 25 of Search and filters](../decisions/20261208-search-and-filters.md#25-how-should-the-filters-sheet-look-with-more-filters).
+On a wide screen, Type, Ready in and Diet stay open in the sidebar through `RecipeQuickFilters`. The sheet behind More filters contains only the other rows, and its badge counts only those filters. Chips for every active filter, Clear all and the status line stay above the list. The lazy catalogue, cooks and food rules still load only when the sheet opens.
+
+Roel's choice for this layout is [record 25 of Search and filters](../decisions/20261208-search-and-filters.md#25-how-should-the-filters-sheet-look-with-more-filters), with [record 20 of Wide layout](../decisions/20261218-wide-layout.md#20-what-goes-in-homes-sidebar) for the wide sidebar.
 
 ## Spice at most
 

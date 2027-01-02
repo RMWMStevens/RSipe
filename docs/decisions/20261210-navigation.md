@@ -138,6 +138,8 @@ Source: the features "Navigation: back button everywhere", "Editor top row: Impo
 
 **Replaced by** [record 11](#11-where-does-the-edit-button-sit-on-the-recipe-page) (2026-12-14): Edit sits next to More at the right, not next to Back.
 
+**Replaced by** [record 22 of Wide layout](20261218-wide-layout.md#22-are-the-recipe-actions-written-out-on-a-wide-screen) (2027-01-02), in part: a wide screen writes out Share, Print and Pin instead of More.
+
 ## 11. Where does the Edit button sit on the recipe page?
 
 **Decision:** on an existing recipe, Edit sits right next to the More button at the right end of the top row, and Back is alone at the left (Roel, 2026-12-14, from a line of the plan's Bugs and changes table).
@@ -149,6 +151,8 @@ Source: the features "Navigation: back button everywhere", "Editor top row: Impo
 **Why:** the actions belong together. **Undo:** cheap: a wrapper element and its style.
 
 **Replaced by** [record 15](#15-where-do-add-to-shopping-list-and-add-to-week-plan-go-on-the-recipe-page) (2026-12-17), in part: "+" joins Edit and More.
+
+**Replaced by** [record 22 of Wide layout](20261218-wide-layout.md#22-are-the-recipe-actions-written-out-on-a-wide-screen) (2027-01-02), in part: Edit moves to the wide action column.
 
 **Replaces** [record 10](#10-how-does-the-recipe-pages-top-row-fit-share-print-and-pin), in part.
 
@@ -200,6 +204,8 @@ Source: the features "Navigation: back button everywhere", "Editor top row: Impo
 **Replaces** [record 11](#11-where-does-the-edit-button-sit-on-the-recipe-page), in part: the top row now holds Back, then "+", Edit and More.
 
 **Replaces** [record 3 of Shopping list](20261210-shopping-list.md#3-how-do-recipes-get-onto-the-shopping-list), in part.
+
+**Replaced by** [record 22 of Wide layout](20261218-wide-layout.md#22-are-the-recipe-actions-written-out-on-a-wide-screen) (2027-01-02), in part: a wide screen writes out both actions instead of "+".
 
 ## 16. In which order are the start screen's buttons?
 

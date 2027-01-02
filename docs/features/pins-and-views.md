@@ -4,6 +4,8 @@ A member sorts the start screen's recipe list in ten ways (the [Find page](find.
 
 ## What the user sees
 
+The diagram and bullets below describe the phone unless they name a wide screen. On a wide screen, Home's sidebar holds three direct All / Mine / Others picks and Sort; Offers sits in the title row. Pinned recipes are full rows under a "Pinned" heading above the other rows. Pin and Add to my recipes are direct recipe actions rather than menu rows ([Wide layout](wide-layout.md#home-find-and-offers)).
+
 ```mermaid
 block-beta
     columns 5

@@ -1,4 +1,5 @@
 using Microsoft.AspNetCore.Components;
+using Microsoft.JSInterop;
 using RSipe.Client.Components;
 using RSipe.Client.Services;
 using RSipe.Lib.Recipes;
@@ -195,6 +196,7 @@ public partial class RecipePage
     // "Add to week plan" of the "+" menu: the form opens in a sheet.
     private async Task OpenWeekAsync()
     {
+        _returnFocus = Wide.IsWide ? "#wide-action-week" : null;
         if (_weekAdd is not null)
         {
             await _weekAdd.OpenAsync();
@@ -204,6 +206,7 @@ public partial class RecipePage
     // "Add a note" of the "+" menu: the form opens under the description, with the focus in its field.
     private async Task OpenNoteAsync()
     {
+        _returnFocus = Wide.IsWide ? "#wide-action-note" : null;
         if (_noteSection is not null)
         {
             await _noteSection.OpenAsync();
@@ -240,7 +243,7 @@ public partial class RecipePage
         }
         else
         {
-            StartCopy([], replace: true);
+            StartCopy([], replace: !Wide.IsWide);
         }
     }
 
@@ -262,9 +265,16 @@ public partial class RecipePage
         }
     }
 
-    // The week form or the note form closed: the focus goes back to the "+" button that opened it.
+    // The week form or the note form closed: the focus returns to the visible button that opened it.
     private async Task FocusAddAsync()
     {
+        if (Wide.IsWide && _returnFocus is { } selector)
+        {
+            _returnFocus = null;
+            await JS.InvokeVoidAsync("rsipe.focus", selector);
+            return;
+        }
+
         if (_topRow is not null)
         {
             await _topRow.FocusAddAsync();

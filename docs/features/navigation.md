@@ -2,7 +2,7 @@
 
 Every page that goes back has the same back button at the top, with the page's title in the same row. "RSipe" in the top bar is a link to the start screen from every page. A page that is still loading shows grey shapes in the place of its content ([Loading](loading.md)). Requirements: the navigation feature's R1 to R7.
 
-On a phone, a signed-in member has the bottom bar by default, and the top bar is away: see [Main navigation](main-navigation.md). This page describes the top bar's layout and what both layouts share. The row with the back button stays in view while the page scrolls, in both.
+On a phone, a signed-in member has the bottom bar by default, and the top bar is away: see [Main navigation](main-navigation.md). This page describes the top bar's layout and what both layouts share. The row with the back button stays in view while the page scrolls, in both. The table below describes the phone: on a wide screen the recipe row keeps Back only and writes out its actions beside the photo, Find moves Filters and search to its sidebar, and the editor's Delete recipe shows its word.
 
 ## The back button
 

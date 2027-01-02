@@ -16,21 +16,24 @@ public sealed class CookedMarkupTests
     public void RecipePage_CookedIsBesideStart_AlsoWithoutSteps()
     {
         var page = Text("Pages", "RecipePage.razor");
+        var actions = Text("Components", "RecipeCookActions.razor");
 
-        var actions = page.IndexOf("<div class=\"cook-actions no-print\">", StringComparison.Ordinal);
-        var start = page.IndexOf("cook-start", StringComparison.Ordinal);
-        var cooked = page.IndexOf("<CookedButton", StringComparison.Ordinal);
-        Assert.True(actions > 0 && start > actions && cooked > start);
+        var group = actions.IndexOf("<div class=\"cook-actions no-print\">", StringComparison.Ordinal);
+        var start = actions.IndexOf("cook-start", StringComparison.Ordinal);
+        var cooked = actions.IndexOf("<CookedButton", StringComparison.Ordinal);
+        Assert.True(group >= 0 && start > group && cooked > start);
 
         // The steps guard holds Start only: a recipe without steps has the Cooked button too.
-        var guard = page.IndexOf("@if (_steps is { Count: > 0 })", StringComparison.Ordinal);
-        var guardEnd = page.IndexOf("\n                }", guard, StringComparison.Ordinal);
-        var body = page[guard..guardEnd];
+        var guard = actions.IndexOf("@if (Steps > 0)", StringComparison.Ordinal);
+        var guardEnd = actions.IndexOf("\n    }", guard, StringComparison.Ordinal);
+        var body = actions[guard..guardEnd];
         Assert.Contains("cook-start", body, StringComparison.Ordinal);
         Assert.DoesNotContain("CookedButton", body, StringComparison.Ordinal);
 
-        // A recipe only on this device has no server row to mark.
-        Assert.Contains("@if (recipe.Id > 0)", page, StringComparison.Ordinal);
+        // A recipe only on this device has no server row to mark. The page renders this pair once, in the phone row or wide column.
+        Assert.Contains("@if (Recipe.Id > 0)", actions, StringComparison.Ordinal);
+        Assert.Contains("@if (!Wide.IsWide)", page, StringComparison.Ordinal);
+        Assert.Contains("SuppressOfflineReason=\"Wide\"", actions, StringComparison.Ordinal);
     }
 
     [Fact]

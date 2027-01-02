@@ -1,6 +1,7 @@
 @implements IDisposable
 @inject IStringLocalizer<Strings> Text
 @inject ILogger<TypePicker> Logger
+@inject WideScreen Wide
 
 @* The recipe's types as toggle buttons, most common first. The first two lines show as many as fit, with a
    "…" button at the end of the second line when not all fit (js/type-row.js measures it); the others wait on
@@ -10,31 +11,43 @@
 
 <div class="field type-picker" role="group" aria-labelledby="types-label" aria-describedby="@(Error is null ? null : "types-error")">
     <span id="types-label" class="field-label">@Text["TypesField"] <span class="field-hint">@Text[HintKey]</span></span>
-    <div id="types-row" class="chips">
-        @foreach (var type in RecipeTypeOrder.All.Take(_fit))
-        {
-            @Chip(type)
-        }
-        @if (_fit < RecipeTypeOrder.All.Count)
-        {
-            <button type="button" class="chip chip-more" aria-expanded="@(_showAll ? "true" : "false")" aria-controls="more-types"
-                    aria-label="@Text["MoreTypes"]" @onclick="ToggleMore">…</button>
-        }
-    </div>
-    <div class="chips" id="more-types" hidden="@(!_showAll)">
-        @foreach (var type in RecipeTypeOrder.All.Skip(_fit))
-        {
-            @Chip(type)
-        }
-    </div>
+    @if (Wide.IsWide)
+    {
+        <div id="types-row" class="chips type-picker-wide">
+            @foreach (var type in RecipeTypeOrder.All)
+            {
+                @Chip(type)
+            }
+        </div>
+    }
+    else
+    {
+        <div id="types-row" class="chips">
+            @foreach (var type in RecipeTypeOrder.All.Take(_fit))
+            {
+                @Chip(type)
+            }
+            @if (_fit < RecipeTypeOrder.All.Count)
+            {
+                <button type="button" class="chip chip-more" aria-expanded="@(_showAll ? "true" : "false")" aria-controls="more-types"
+                        aria-label="@Text["MoreTypes"]" @onclick="ToggleMore">…</button>
+            }
+        </div>
+        <div class="chips" id="more-types" hidden="@(!_showAll)">
+            @foreach (var type in RecipeTypeOrder.All.Skip(_fit))
+            {
+                @Chip(type)
+            }
+        </div>
+        <div id="types-measure" class="chips type-measure" aria-hidden="true" inert>
+            @foreach (var type in RecipeTypeOrder.All)
+            {
+                <span class="chip chip-type"><span class="chip-type-text" data-text="@RecipeText.Type(Text, type)">@RecipeText.Type(Text, type)</span></span>
+            }
+            <span class="chip chip-more">…</span>
+        </div>
+    }
     <FieldError Id="types-error" Message="@Error" />
-    <div id="types-measure" class="chips type-measure" aria-hidden="true" inert>
-        @foreach (var type in RecipeTypeOrder.All)
-        {
-            <span class="chip chip-type"><span class="chip-type-text" data-text="@RecipeText.Type(Text, type)">@RecipeText.Type(Text, type)</span></span>
-        }
-        <span class="chip chip-more">…</span>
-    </div>
 </div>
 
 @code {
@@ -44,7 +57,8 @@
     private int _fit = TypesBeforeMeasure;
     private bool _showAll;
     private bool _moreByHand;
-    private bool _scriptReady;
+    private bool _scriptLoaded;
+    private bool _observing;
     private bool _disposed;
     private RecipeTypes _shown;
 
@@ -73,22 +87,52 @@
         _shown = Value;
     }
 
+    protected override void OnInitialized()
+    {
+        Wide.Changed += OnWideChanged;
+    }
+
+    private void OnWideChanged() => _ = InvokeAsync(StateHasChanged);
+
     protected override async Task OnAfterRenderAsync(bool firstRender)
     {
-        if (!firstRender)
+        if (firstRender)
+        {
+            // The first screen shows before the size subscription and, on a narrow window, the script load.
+            await Task.Yield();
+            Wide.Start();
+            if (Wide.IsWide)
+            {
+                StateHasChanged();
+            }
+        }
+
+        if (_disposed)
             return;
 
-        // The first screen shows before the script loads.
-        await Task.Yield();
+        if (Wide.IsWide)
+        {
+            StopObserving();
+            return;
+        }
+
+        if (_observing)
+            return;
+
         try
         {
-            await TypeRowScript.LoadAsync();
-            // The picker closed while the script loaded: Dispose has run, so nothing may start now.
-            if (_disposed)
+            if (!_scriptLoaded)
+            {
+                await TypeRowScript.LoadAsync();
+                _scriptLoaded = true;
+            }
+
+            // The picker closed or went wide while the script loaded: nothing may start now.
+            if (_disposed || Wide.IsWide)
                 return;
 
             TypeRowScript.Observe("types-row", "types-measure", OnFit);
-            _scriptReady = true;
+            _observing = true;
         }
         catch (Exception exception)
         {
@@ -100,10 +144,17 @@
     public void Dispose()
     {
         _disposed = true;
-        if (_scriptReady)
-        {
-            TypeRowScript.Stop();
-        }
+        Wide.Changed -= OnWideChanged;
+        StopObserving();
+    }
+
+    private void StopObserving()
+    {
+        if (!_observing)
+            return;
+
+        TypeRowScript.Stop();
+        _observing = false;
     }
 
     // The script measured the first two lines: they hold this many types now. The third line shows when a picked

@@ -28,7 +28,7 @@ block-beta
 - With an empty list, and no new recipe that is not sent yet, the page shows an icon, "No recipes of your own yet. Add one, or find recipes from other people." and a "New recipe" button. Without a signed-in member it is the [sign-in form](accounts.md#the-app), or, while the login is off, it says "Sign-in is coming soon. Until then, recipes stay closed."
 - A card opens the [recipe page](recipe-page.md).
 - A new recipe that is [not sent yet](offline-drafts.md) shows first, above the list, with a "Not sent yet" badge, in All and Mine. With a search or a filter on, it shows above the results when it [matches on the device](search-on-device.md#recipes-that-only-this-device-has), and counts in the title. A recipe on the list with a save that waits has the same badge.
-- On a window of 840 x 480 px or more the page is up to 72rem wide and the cards are a grid; the Pinned row stays as it is ([Wide layout](wide-layout.md)).
+- On a window of 840 x 480 px or more the page is up to 72rem wide. The title row holds Offers, New recipe and Find recipes. A sidebar holds the search field, owner and sort controls, Who's eating, quick filters and More filters. The recipes are written-out rows in one list, with Pinned first and the other groups after it. A row shows the photo, name and marks, rating, time, type and source, then Start, Cooked and the other direct actions. The phone keeps its cards and Pinned row ([Wide layout](wide-layout.md#home-find-and-offers)).
 
 ## The start screen and fast start
 
@@ -67,7 +67,7 @@ Over a limit the server answers 429 with `Retry-After`. For recipes, variations,
 - The photos have their own files, listed in [Photos](photos.md#files).
 - The food rules have their own files, listed in [Food rules](food-rules.md#files).
 - The recipe import's files are in [Recipe import](import.md#files) and [Recipe import: reading text](import-text.md#files).
-- `src/RSipe.Client/Pages/RecipeList.razor`, `src/RSipe.Client/Pages/Editor/`; the recipe page's files are in [Recipe page](recipe-page.md#files)
+- `src/RSipe.Client/Pages/RecipeList.razor`, `src/RSipe.Client/Components/RecipeSearchSidebar.razor`, `RecipeSearchField.razor`, `RecipeQuickFilters.razor`, `RecipeActionRow.cs`, `RecipeActionRowFactory.cs`, `RecipeActionRows.razor`, `RecipeActionColumn.razor`, `RecipeCookActions.razor`, `src/RSipe.Client/Pages/Editor/`; the recipe page's files are in [Recipe page](recipe-page.md#files)
 - `RecipeApi.cs`, `ApiOutcome.cs`, `ApiResult.cs`, `RecipeListStore.cs`, `RecipeEditor.cs`, `RecipeDraft.cs`, `LineDraft.cs`, `StepDraft.cs` and `MissingTab.cs` in `src/RSipe.Client/Services/`
 
 - The editor has its own files, listed in [Recipe editor](recipe-editor.md#files); the data in [Recipe data](recipe-data.md#files) and the API in [Recipe API](recipe-api.md#files); the scaling in [Scaling and amounts in steps](scaling.md#files); the variations in [Variations](variations.md#files); the "Prep ahead" tabs in [Prep ahead](prep-ahead.md#files).

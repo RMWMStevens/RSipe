@@ -1,6 +1,6 @@
 # Wide layout
 
-Source: the features "Browser and tablet view" (records 1 to 5) and "Wide layout for the admin pages" (records 6 to 9), on 2026-12-18, and "Recipe page: info icon, wide-screen steps, Add a variation, Make it popup width" (records 10 and 11), on 2026-12-20, and "Top bar: logo and icons limited to the page width on big screens" (records 12 and 13), on 2026-12-21, and the project notes of 2026-12-07 (record 14), and "Wide layout for the other pages" (records 15 to 18), on 2026-12-23 and 2026-12-24. Only Roel's decisions are here. The page that describes the result is [Wide layout](../features/wide-layout.md).
+Source: the features "Browser and tablet view" (records 1 to 5) and "Wide layout for the admin pages" (records 6 to 9), on 2026-12-18, and "Recipe page: info icon, wide-screen steps, Add a variation, Make it popup width" (records 10 and 11), on 2026-12-20, and "Top bar: logo and icons limited to the page width on big screens" (records 12 and 13), on 2026-12-21, and the project notes of 2026-12-07 (record 14), and "Wide layout for the other pages" (records 15 to 18), on 2026-12-23 and 2026-12-24, and "Wide screens: home list and buttons written out" (records 19 to 24), on 2027-01-01 and 2027-01-02. Only Roel's decisions are here. The page that describes the result is [Wide layout](../features/wide-layout.md).
 
 ## 1. Which screens get a wide layout?
 
@@ -15,6 +15,8 @@ Source: the features "Browser and tablet view" (records 1 to 5) and "Wide layout
 **Replaces** [record 14](#14-how-are-the-app-pages-laid-out-on-a-wide-screen), in part.
 
 **Replaced by** [records 6 to 8](#6-how-does-the-admin-ingredients-page-use-a-wide-screen) (2026-12-18), in part: the admin pages, and [records 15](#15-how-does-the-week-plan-use-a-wide-screen) to [17](#17-how-do-account-settings-food-rules-and-groups-use-a-wide-screen) (2026-12-23), in part: seven more pages.
+
+**Replaced by** [record 19](#19-what-changes-on-a-wide-screen) (2027-01-01) and [record 20](#20-what-goes-in-homes-sidebar) (2027-01-02), in part: Home, Find and Offers use rows and a sidebar.
 
 ## 2. From what screen size does the wide layout start?
 
@@ -50,6 +52,8 @@ Source: the features "Browser and tablet view" (records 1 to 5) and "Wide layout
 **Why:** there are only three top-level buttons. **Undo:** nothing to undo.
 
 **Replaced by** [record 12](#12-how-wide-are-the-top-bars-logo-and-buttons-on-a-big-screen) (2026-12-21), in part: the bar keeps its contents, but the logo and buttons keep to the 72rem width on a big screen.
+
+**Replaced by** [record 23](#23-does-the-top-bar-show-words) (2027-01-02), in part: Week plan, Shopping list and Account show their words on a wide screen.
 
 ## 5. Is there a real tablet or foldable to check on?
 
@@ -136,6 +140,8 @@ Source: the features "Browser and tablet view" (records 1 to 5) and "Wide layout
 
 **Why:** the steps sit higher and the row reads left to right. **Undo:** easy, client only.
 
+**Replaced by** [record 22](#22-are-the-recipe-actions-written-out-on-a-wide-screen) (2027-01-02), in part: Start and Cooked move to the wide head's action column.
+
 ## 12. How wide are the top bar's logo and buttons on a big screen?
 
 **Decision:** one width, 72rem, on every page, on a window wider than 74rem, with the phone's offsets (Roel, 2026-12-21, from the autopilot question).
@@ -217,3 +223,73 @@ Source: the features "Browser and tablet view" (records 1 to 5) and "Wide layout
 - `GroupPage_PutsTheSectionsInOrder_AddPeopleRightAfterThePeople`: names all the test checks, but it is long.
 
 **Why:** it says what changed in the page's own words. **Undo:** easy, one rename.
+
+## 19. What changes on a wide screen?
+
+**Decision:** recipe lists become rows and direct actions get their words where space allows (Roel, 2027-01-01, from his note).
+
+**Alternatives**
+- No other options were weighed: Roel's wish.
+
+**Why:** tiles and menus hide content while a wide window has empty space. The type picker also shows all types instead of "…". **Undo:** easy, client only.
+
+**Replaces** [record 1](#1-which-screens-get-a-wide-layout), in part, and [record 16 of Search and filters](20261208-search-and-filters.md#16-how-many-lines-does-the-type-row-show), in part: the card grid and the measured type rows on wide screens.
+
+## 20. What goes in Home's sidebar?
+
+**Decision:** option B: search, All / Mine / Others, Sort, Who's eating, and Type, Ready in and Diet open; the rest stays behind More filters (Roel, 2027-01-02, from the autopilot question).
+
+**Alternatives**
+- **B (chosen):** the frequent filters need one click; the sidebar needs more code.
+- A: the same controls behind one Filters button (recommended): shorter to build, but one more click for Type, Ready in and Diet.
+
+**Why:** the frequent filters stay in view without mounting the lazy filter panel. **Undo:** medium, client only.
+
+**Replaces** [record 1](#1-which-screens-get-a-wide-layout), [record 2 of Sheets](20261222-sheets.md#2-how-do-filters-sort-and-whos-eating-open-on-a-pc) and [record 17 of Pins and sorting](20261213-pins-and-sorting.md#17-which-control-replaces-the-three-chips), in part: the wide grid, card and stepping button.
+
+## 21. Where does Offers go?
+
+**Decision:** beside Recipes in Home's title row, not in the sidebar (Roel, 2027-01-02, from the autopilot question).
+
+**Alternatives**
+- **Beside Recipes (chosen):** it opens another page, so it stays with New recipe and Find recipes.
+- In the sidebar: it would sit with the controls that filter this page.
+
+**Why:** Offers opens `/offers`; it does not filter Home. **Undo:** easy.
+
+## 22. Are the recipe actions written out on a wide screen?
+
+**Decision:** option B: a column beside the photo, and rows under the description without a photo (Roel, 2027-01-02, from the autopilot question).
+
+**Alternatives**
+- **B (chosen, recommended):** it uses the empty space and Start is in view.
+- A: in the top row beside Back: it stays in view, but needs two lines or more and leaves the photo's space empty.
+
+**Why:** the prominent actions no longer hide behind "+" and "…". **Undo:** easy, client only.
+
+**Replaces** [record 11](#11-which-wide-layout-c1-or-c2), in part, and [record 10](20261210-navigation.md#10-how-does-the-recipe-pages-top-row-fit-share-print-and-pin), [11](20261210-navigation.md#11-where-does-the-edit-button-sit-on-the-recipe-page) and [15](20261210-navigation.md#15-where-do-add-to-shopping-list-and-add-to-week-plan-go-on-the-recipe-page) of Navigation, in part: the wide tiles row, "+", Edit and More.
+
+## 23. Does the top bar show words?
+
+**Decision:** yes: Week plan, Shopping list and Account, with their count badges (Roel, 2027-01-02, from the autopilot question).
+
+**Alternatives**
+- **Words (chosen, recommended):** there is room, also in Dutch at 840 px.
+- Icons only: less width, but the actions stay hidden behind symbols.
+
+**Why:** the wide top bar has space. **Undo:** easy.
+
+**Replaces** [record 4](#4-does-the-top-bar-change-on-a-wide-screen), in part: its contents on wide screens.
+
+## 24. Which other icon buttons get words?
+
+**Decision:** page-level ones only: Statistics, the editor's Delete recipe and Edit on your own note (Roel, 2027-01-02, from the autopilot question).
+
+**Alternatives**
+- **Page-level only (chosen, recommended):** these have room.
+- Also pencils and bins in lists: words on every row crowd the lists.
+- None: keeps every icon-only button.
+
+**Why:** repeated row icons stay compact. **Undo:** easy.
+
+**Replaces** [record 1 of Buttons and focus](20261213-buttons-and-focus.md#1-what-does-the-delete-button-in-the-top-row-look-like) and [record 1 of Cooking statistics](20261223-cooking-statistics.md#1-what-does-the-statistics-page-show-and-how-is-it-opened), in part: those two buttons on wide screens.

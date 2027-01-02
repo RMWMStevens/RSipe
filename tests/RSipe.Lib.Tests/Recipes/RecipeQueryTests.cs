@@ -281,6 +281,27 @@ public sealed class RecipeQueryTests
         Assert.True(query.IsActive);
     }
 
+    [Fact]
+    public void MoreFilterCount_ExcludesOnlyTheWideSidebarFilters()
+    {
+        var query = RecipeQuery.Empty with
+        {
+            CookId = 4,
+            Types = RecipeTypes.Dinner | RecipeTypes.Lunch,
+            ReadyMin = 15,
+            ReadyMax = 30,
+            Diet = DietLevel.Fish,
+            RatingMin = 3,
+            Sources = [SourceKind.Own, SourceKind.Website],
+            WithoutAllergens = Allergens.Gluten,
+        };
+
+        Assert.Equal(9, query.FilterCount);
+        Assert.Equal(4, query.SidebarFilterCount);
+        Assert.Equal(5, query.MoreFilterCount);
+        Assert.Equal(0, (RecipeQuery.Empty with { Types = RecipeTypes.Dinner, ReadyMax = 30, Diet = DietLevel.Vegan }).MoreFilterCount);
+    }
+
     [Theory]
     [InlineData(null, 30)]
     [InlineData(15, null)]

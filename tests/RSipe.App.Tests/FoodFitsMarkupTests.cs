@@ -15,7 +15,7 @@ public sealed class FoodFitsMarkupTests
     {
         var list = File.ReadAllText(Path.Combine(Components, "RecipeCardList.razor"));
 
-        Assert.Contains("@if (recipe.WarnsOfRules)", list, StringComparison.Ordinal);
+        Assert.Contains("if (recipe.WarnsOfRules)", list, StringComparison.Ordinal);
         Assert.Contains("@Food[recipe.OnlyTooSpicy ? \"TooSpicy\" : \"BreaksRules\"]", list, StringComparison.Ordinal);
         Assert.Contains("@Food[recipe.FitMark == RecipeFilterFit.Variation ? \"FitsWithVariation\" : \"FitsWithSwaps\"]", list, StringComparison.Ordinal);
     }

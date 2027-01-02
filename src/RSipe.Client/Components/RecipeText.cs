@@ -125,11 +125,17 @@ public static class RecipeText
     /// </summary>
     public static string CardMeta(IStringLocalizer<Strings> text, RecipeSummary recipe)
     {
-        var parts = new List<string>(3);
-        if (recipe.ReadyInMinutes is { } minutes)
-        {
-            parts.Add(Minutes(text, minutes));
-        }
+        var details = CardDetails(text, recipe);
+        if (recipe.ReadyInMinutes is not { } minutes)
+            return details;
+
+        return details.Length == 0 ? Minutes(text, minutes) : $"{Minutes(text, minutes)} · {details}";
+    }
+
+    /// <summary>The types and author under a wide row's name; the rating and ready-in time have their own columns.</summary>
+    public static string CardDetails(IStringLocalizer<Strings> text, RecipeSummary recipe)
+    {
+        var parts = new List<string>(2);
         if (recipe.Types != RecipeTypes.None)
         {
             parts.Add(Types(text, recipe.Types));

@@ -12,6 +12,8 @@ Decisions about the Statistics page: what was saved with offers, how often the h
 
 **Undo:** easy: a page and its button.
 
+**Replaced by** [record 24 of Wide layout](20261218-wide-layout.md#24-which-other-icon-buttons-get-words) (2027-01-02), in part: the wide Offers page writes out Statistics.
+
 ## 2. How do the numbers over time look?
 
 **Decision:** columns, the last 12 periods (Roel, 2026-12-23, from the autopilot question).

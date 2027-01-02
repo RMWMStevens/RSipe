@@ -1,15 +1,18 @@
 @* A group of filters folded under one row, which is a button: the label, a hint about what is on inside and the chevron. *@
 
-<button type="button" class="season-toggle" aria-expanded="@(Open ? "true" : "false")" aria-controls="@Id" @onclick="() => OpenChanged.InvokeAsync(!Open)">
-    <span>
-        <span class="field-label">@Label</span>
-        @if (Hint is not null)
-        {
-            @(" ")<span class="field-hint">@Hint</span>
-        }
-    </span>
-    <svg class="fold-chevron" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6" /></svg>
-</button>
+@if (ShowButton)
+{
+    <button type="button" class="season-toggle" aria-expanded="@(Open ? "true" : "false")" aria-controls="@Id" @onclick="() => OpenChanged.InvokeAsync(!Open)">
+        <span>
+            <span class="field-label">@Label</span>
+            @if (Hint is not null)
+            {
+                @(" ")<span class="field-hint">@Hint</span>
+            }
+        </span>
+        <svg class="fold-chevron" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6" /></svg>
+    </button>
+}
 <div id="@Id" class="more-filters" hidden="@(!Open)">
     @ChildContent
 </div>
@@ -28,6 +31,10 @@
 
     [Parameter]
     public bool Open { get; set; }
+
+    /// <summary>False when the group is already open in a sidebar or sheet and needs no second fold.</summary>
+    [Parameter]
+    public bool ShowButton { get; set; } = true;
 
     [Parameter]
     public EventCallback<bool> OpenChanged { get; set; }

@@ -16,11 +16,14 @@ public sealed class PersonalNoteMarkupTests
     public void TheMenuRow_SitsUnderTheWeekRow_WhileThereIsNoOwnNote()
     {
         var menu = Text("Components", "RecipeAddMenu.razor");
+        var factory = Text("Components", "RecipeActionRowFactory.cs");
 
-        var week = menu.IndexOf("@Words[\"Add\"]", StringComparison.Ordinal);
-        var note = menu.IndexOf("@Notes[\"Add\"]", StringComparison.Ordinal);
-        Assert.True(week > 0 && note > week && note < menu.IndexOf("@if (CanAdd)", StringComparison.Ordinal));
-        Assert.Contains("@if (ShowNote)", menu[week..note], StringComparison.Ordinal);
+        Assert.Contains("RecipeActionRowFactory.Add", menu, StringComparison.Ordinal);
+        Assert.Contains("wide: false", menu, StringComparison.Ordinal);
+        var week = factory.IndexOf("new(\"week\"", StringComparison.Ordinal);
+        var note = factory.IndexOf("if (!wide && showNote)", StringComparison.Ordinal);
+        var canAdd = factory.IndexOf("if (canAdd)", StringComparison.Ordinal);
+        Assert.True(week > 0 && note > week && canAdd > note);
         Assert.Contains("ShowNote=\"@(_notes?.Any(note => note.By is null) != true)\"", Text("Pages", "RecipePage.razor"), StringComparison.Ordinal);
     }
 
@@ -70,7 +73,7 @@ public sealed class PersonalNoteMarkupTests
     {
         var section = Text("Components", "RecipeNoteSection.razor");
 
-        Assert.Contains("class=\"round-button no-print\" @ref=\"_pencil\"", section, StringComparison.Ordinal);
+        Assert.Contains("class=\"round-button note-edit-button no-print\" @ref=\"_pencil\"", section, StringComparison.Ordinal);
         Assert.Contains("aria-disabled=\"@(Api.IsUnreachable ? \"true\" : null)\" aria-describedby=\"@OffNote\" @onclick=\"EditAsync\"", section, StringComparison.Ordinal);
     }
 

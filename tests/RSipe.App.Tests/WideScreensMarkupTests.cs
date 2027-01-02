@@ -1,0 +1,204 @@
+using RSipe.App.Tests.Support;
+
+namespace RSipe.App.Tests;
+
+/// <summary>The wide Home, Find, Offers and recipe markup (docs/features/wide-layout.md).</summary>
+public sealed class WideScreensMarkupTests
+{
+    private static string Source(params string[] path) =>
+        File.ReadAllText(Path.Combine([Repository.Root(), "src", "RSipe.Client", .. path]));
+
+    [Fact]
+    public void Home_WideTitleAndSidebar_HaveTheDirectActions()
+    {
+        var home = Source("Pages", "RecipeList.razor");
+
+        Assert.Contains("@if (Wide.IsWide)", home, StringComparison.Ordinal);
+        Assert.Contains("@if (Offers.Available == true)", home, StringComparison.Ordinal);
+        Assert.Contains("class=\"button button-primary\" href=\"find\"", home, StringComparison.Ordinal);
+        Assert.Contains("OwnerButtons=\"OwnerButtons\" ShowEating=\"Started\"", home, StringComparison.Ordinal);
+        Assert.Contains("@if (ShowFind && !Wide.IsWide)", home, StringComparison.Ordinal);
+        Assert.Contains("class=\"button button-outline owner-choice-button", home, StringComparison.Ordinal);
+        Assert.Contains("@(picked == RecipeOwner.Others ? Text[\"OwnerOthersShort\"] : OwnerName(picked))", home, StringComparison.Ordinal);
+        Assert.Contains("aria-pressed=\"@(Picked == picked ? \"true\" : \"false\")\"", home, StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public void FindAndOffers_KeepOnlyTheirOwnSidebarControls()
+    {
+        var find = Source("Pages", "FindPage.razor");
+        var offers = Source("Pages", "OffersPage.razor");
+
+        Assert.Contains("<RecipeSearchSidebar", find, StringComparison.Ordinal);
+        Assert.DoesNotContain("OwnerButtons=", find, StringComparison.Ordinal);
+        Assert.DoesNotContain("ShowEating=", find, StringComparison.Ordinal);
+        Assert.Contains("class=\"recipe-sidebar offer-sidebar\"", offers, StringComparison.Ordinal);
+        Assert.Contains("@Text[\"YourStores\"]", offers, StringComparison.Ordinal);
+        Assert.Contains("@Text[\"ChangeButton\"]", offers, StringComparison.Ordinal);
+        Assert.Contains("<span class=\"wide-word\">@StatisticsTexts[\"Statistics\"]</span>", offers, StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public void WideFilters_StayInOnePlace_AndTheirBadgeCountsOnlyTheSheet()
+    {
+        var sidebar = Source("Components", "RecipeSearchSidebar.razor");
+        var panel = Source("Components", "RecipeFilterPanel.razor");
+        var menu = Source("Components", "RecipeFiltersMenu.razor");
+        var bar = Source("Components", "RecipeSearchBar.razor");
+
+        Assert.Contains("<RecipeQuickFilters", sidebar, StringComparison.Ordinal);
+        Assert.Contains("<RecipeFiltersMenu", sidebar, StringComparison.Ordinal);
+        Assert.Contains("Wide=\"true\"", sidebar, StringComparison.Ordinal);
+        Assert.Contains("@if (!Wide)", panel, StringComparison.Ordinal);
+        Assert.Contains("ShowButton=\"@(!Wide)\"", panel, StringComparison.Ordinal);
+        Assert.Contains("Open=\"@(Wide || _moreOpen)\"", panel, StringComparison.Ordinal);
+        Assert.Contains("Wide ? Query.MoreFilterCount : Query.FilterCount", menu, StringComparison.Ordinal);
+        Assert.Contains("<ul class=\"filter-chips\"", bar, StringComparison.Ordinal);
+        Assert.Contains("@if (!Wide)\n    {\n        @ChildContent\n    }", bar, StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public void SearchField_ShareStateAndReopensOnAPhone_WithText()
+    {
+        var field = Source("Components", "RecipeSearchField.razor");
+        var sidebar = Source("Components", "RecipeSearchSidebar.razor");
+
+        Assert.Contains("value=\"@State.Text\" @oninput=\"OnInput\"", field, StringComparison.Ordinal);
+        Assert.Contains("if (AlwaysOpen && State.Text.Length > 0)", field, StringComparison.Ordinal);
+        Assert.Contains("State.SearchOpen = true;", field, StringComparison.Ordinal);
+        Assert.Contains("AlwaysOpen=\"true\"", sidebar, StringComparison.Ordinal);
+        Assert.Contains("IdPrefix=\"wide-\"", sidebar, StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public void RecipeRows_SplitWideDetailsRatingAndTime_AndKeepTheNarrowMeta()
+    {
+        var cards = Source("Components", "RecipeCardList.razor");
+        var text = Source("Components", "RecipeText.cs");
+
+        Assert.Contains("@if (Wide.IsWide)", cards, StringComparison.Ordinal);
+        Assert.Contains("recipe-card-details", cards, StringComparison.Ordinal);
+        Assert.Contains("recipe-card-rating", cards, StringComparison.Ordinal);
+        Assert.Contains("recipe-card-time", cards, StringComparison.Ordinal);
+        Assert.Contains("var meta = RecipeText.CardMeta(Text, recipe);", cards, StringComparison.Ordinal);
+        Assert.Contains("public static string CardDetails", text, StringComparison.Ordinal);
+        Assert.Contains("return details.Length == 0 ? Minutes(text, minutes) : $\"{Minutes(text, minutes)} · {details}\";", text, StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public void RecipeActions_ShareTheFactoryAndRenderOneCookPair()
+    {
+        var add = Source("Components", "RecipeAddMenu.razor");
+        var more = Source("Components", "RecipeMoreMenu.razor");
+        var column = Source("Components", "RecipeActionColumn.razor");
+        var page = Source("Pages", "RecipePage.razor");
+        var top = Source("Components", "RecipeTopRow.razor");
+
+        Assert.Contains("RecipeActionRowFactory.Add", add, StringComparison.Ordinal);
+        Assert.Contains("RecipeActionRowFactory.Add", column, StringComparison.Ordinal);
+        Assert.Contains("RecipeActionRowFactory.More", more, StringComparison.Ordinal);
+        Assert.Contains("RecipeActionRowFactory.More", column, StringComparison.Ordinal);
+        Assert.Contains("<RecipeActionColumn", page, StringComparison.Ordinal);
+        Assert.Contains("@if (!Wide.IsWide)", page, StringComparison.Ordinal);
+        Assert.Contains("@if (!Wide.IsWide)", top, StringComparison.Ordinal);
+        Assert.Contains("IdPrefix=\"wide-action-\"", column, StringComparison.Ordinal);
+        Assert.Contains("IdPrefix=\"add-row-\"", add, StringComparison.Ordinal);
+        Assert.Contains("IdPrefix=\"more-row-\"", more, StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public void RecipeActionVisibility_KeepsTheExistingRules()
+    {
+        var column = Source("Components", "RecipeActionColumn.razor");
+
+        Assert.Contains("if ((!Recipe.IsDraft && !Gone) || Recipe.Id < 0)", column, StringComparison.Ordinal);
+        Assert.Contains("shoppingOnly: Recipe.Id < 0", column, StringComparison.Ordinal);
+        Assert.Contains("canAdd: !Recipe.IsMine", column, StringComparison.Ordinal);
+        Assert.Contains("if (Recipe.IsMine || Admin)", column, StringComparison.Ordinal);
+        Assert.Contains("showShare: !Recipe.IsDraft && !Gone", column, StringComparison.Ordinal);
+        Assert.Contains("showPin: Recipe.Id > 0 && !Gone", column, StringComparison.Ordinal);
+        Assert.Contains("historyAddress: HistoryAddress", column, StringComparison.Ordinal);
+        Assert.Contains("showDelete: CanDelete", column, StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public void WideCss_PreservesActionOrderAndListSpacing()
+    {
+        var css = Source("wwwroot", "css", "wide-layout.css");
+
+        Assert.Contains(".recipe-head-columns:not(:has(.recipe-photo)) .recipe-action-start .cook-actions,", css, StringComparison.Ordinal);
+        Assert.Contains(".recipe-main > .search:has(> .search-status.visually-hidden:only-child)", css, StringComparison.Ordinal);
+        Assert.Contains(".pinned-wide:has(+ .recipe-list)", css, StringComparison.Ordinal);
+        Assert.Contains(".recipe-action-start .cooked-button", css, StringComparison.Ordinal);
+        Assert.Contains("max-height: calc(100dvh - 8rem - var(--error-bar, 0px));", css, StringComparison.Ordinal);
+        Assert.Contains("):not(:has(.recipe-actions-loading)) .recipe-actions", css, StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public void WrittenOutControls_KeepTheirLabelsBadgesAndNarrowWords()
+    {
+        var week = Source("Layout", "WeekButton.razor");
+        var shopping = Source("Layout", "ShoppingButton.razor");
+        var account = Source("Layout", "AccountButton.razor");
+        var editor = Source("Pages", "Editor", "EditBasics.razor");
+        var note = Source("Components", "RecipeNoteSection.razor");
+
+        Assert.Contains("<span class=\"wide-word\">@Text[\"WeekTitle\"]</span>", week, StringComparison.Ordinal);
+        Assert.Contains("<span class=\"wide-word\">@Text[\"ShoppingTitle\"]</span>", shopping, StringComparison.Ordinal);
+        Assert.Contains("class=\"icon-badge\" aria-hidden=\"true\"", shopping, StringComparison.Ordinal);
+        Assert.Contains("<span class=\"wide-word\">@Text[\"Account\"]</span>", account, StringComparison.Ordinal);
+        Assert.Contains("class=\"icon-badge\" aria-hidden=\"true\"", account, StringComparison.Ordinal);
+        Assert.Contains("<span class=\"wide-word\">@Text[\"DeleteRecipe\"]</span>", editor, StringComparison.Ordinal);
+        Assert.Contains("<span class=\"wide-word\">@Text[\"EditButton\"]</span>", note, StringComparison.Ordinal);
+        Assert.Contains("Wide.IsWide ? Text[\"EditButton\"].Value : Words[\"Edit\"].Value", note, StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public void TypePicker_WideShowsEveryTypeWithoutTheMeasuringRow()
+    {
+        var picker = Source("Components", "TypePicker.razor");
+
+        var wide = picker.IndexOf("@if (Wide.IsWide)", StringComparison.Ordinal);
+        var all = picker.IndexOf("RecipeTypeOrder.All", wide, StringComparison.Ordinal);
+        var narrow = picker.IndexOf("id=\"types-measure\"", wide, StringComparison.Ordinal);
+        Assert.True(wide > 0 && all > wide && narrow > all);
+        Assert.Contains("StopObserving();", picker, StringComparison.Ordinal);
+        Assert.Contains("Wide.Start();", picker, StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public void Loading_HoldsTheWideSidebarRowsAndActionColumn_FromTheFirstRender()
+    {
+        var home = Source("Pages", "RecipeList.razor");
+        var find = Source("Pages", "FindPage.razor");
+        var offers = Source("Pages", "OffersPage.razor");
+        var recipe = Source("Components", "RecipeLoading.razor");
+        var loading = Source("Components", "Loading.razor");
+
+        Assert.Contains("recipe-sidebar-placeholder", home, StringComparison.Ordinal);
+        Assert.Contains("recipe-sidebar-placeholder", find, StringComparison.Ordinal);
+        var waiting = offers.IndexOf("@if (_outcome is null)", StringComparison.Ordinal);
+        var loaded = offers.IndexOf("else if (_outcome == ApiOutcome.NotFound)", waiting, StringComparison.Ordinal);
+        var shapes = offers[waiting..loaded];
+        Assert.Contains("recipe-layout", shapes, StringComparison.Ordinal);
+        Assert.Contains("recipe-sidebar-placeholder", shapes, StringComparison.Ordinal);
+        Assert.DoesNotContain("Wide.IsWide", shapes, StringComparison.Ordinal);
+        Assert.Contains("recipe-action-column recipe-action-loading", recipe, StringComparison.Ordinal);
+        Assert.Contains("loading-variation", loading, StringComparison.Ordinal);
+    }
+
+    [Theory]
+    [InlineData("Pages/RecipeSearchPage.cs")]
+    [InlineData("Pages/RecipePage.State.cs")]
+    [InlineData("Pages/OffersPage.razor")]
+    [InlineData("Components/TypePicker.razor")]
+    public void WideStart_AfterTheFirstRender_YieldsFirst(string file)
+    {
+        var source = File.ReadAllText(Path.Combine(Repository.Root(), "src", "RSipe.Client", file.Replace('/', Path.DirectorySeparatorChar)));
+
+        var first = source.IndexOf("firstRender", StringComparison.Ordinal);
+        var yield = source.IndexOf("await Task.Yield();", first, StringComparison.Ordinal);
+        var start = source.IndexOf("Wide.Start();", first, StringComparison.Ordinal);
+        Assert.True(first > 0 && yield > first && start > yield);
+    }
+}

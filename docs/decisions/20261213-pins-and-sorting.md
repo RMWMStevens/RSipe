@@ -196,6 +196,8 @@ Source: the features "Home page sorting and pins", "Bug list 2026-12-13", "My re
 
 **Replaces** [record 12](#12-where-does-the-all--mine--others-filter-go), in part: the chips.
 
+**Replaced by** [record 20 of Wide layout](20261218-wide-layout.md#20-what-goes-in-homes-sidebar) (2027-01-02), in part: Home's wide sidebar has three direct picks; the phone keeps this button.
+
 ## 18. Is the line with the two buttons above or below the Pinned row?
 
 **Decision:** above the Pinned row (Roel, 2026-12-22, from the autopilot question).

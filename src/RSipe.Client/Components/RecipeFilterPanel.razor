@@ -15,7 +15,7 @@
    loads the cooks (Find only), the catalogue and the food rules then, so a start that never opens it runs none of that
    (docs/fast-start.md). A change applies at once: the page searches after a short pause. *@
 
-<div class="sheet-body filter-panel">
+<div class="sheet-body filter-panel @(Wide ? "filter-panel-wide" : null)">
     @if (State.Scope == RecipeScope.Others)
     {
         <fieldset class="field">
@@ -39,14 +39,10 @@
         </fieldset>
     }
 
-    <TypePicker Value="State.Types" ValueChanged="PickTypesAsync" HintKey="AnyOfThese" />
-
-    @if (SliderSteps() is { } steps)
+    @if (!Wide)
     {
-        <ReadySlider Steps="steps" Min="State.ReadyMin" Max="State.ReadyMax" Changed="PickReadyAsync" />
+        <RecipeQuickFilters State="State" PageRecipes="PageRecipes" OnChanged="OnChanged" />
     }
-
-    <PickOne T="DietLevel" Label="@Food["DietTitle"]" HintKey="@null" Options="DietOptions" Value="State.Diet ?? default" ValueChanged="PickDietAsync" />
 
     <div class="field">
         <FoldRow Id="without-allergens" Label="@Food["WithoutAllergens"]" @bind-Open="_allergensOpen"
@@ -92,7 +88,8 @@
 
     @* The filters that are on less often, under one folded row. It is open when the sheet opens with one of them on. *@
     <div class="field">
-        <FoldRow Id="more-filters" Label="@Text["MoreFilters"]" @bind-Open="_moreOpen"
+        <FoldRow Id="more-filters" Label="@Text["MoreFilters"]" Open="@(Wide || _moreOpen)"
+                 OpenChanged="open => _moreOpen = open" ShowButton="@(!Wide)"
                  Hint="@(MoreCount == 0 ? null : Text["MoreFiltersOn", MoreCount].Value)">
             <div class="field" role="group" aria-labelledby="rating-label">
                 <span id="rating-label" class="field-label">@Text["RatingField"]</span>
@@ -166,10 +163,6 @@
 
     private IReadOnlyList<(RecipeStyle Value, string Label)> StyleOptions => RecipeText.StyleOptions(Text);
 
-    // Pescatarian is the diet that eats fish and no meat.
-    private IReadOnlyList<(DietLevel Value, string Label)> DietOptions =>
-        [(DietLevel.Vegan, Food["LabelDietVegan"]), (DietLevel.Vegetarian, Food["LabelDietVegetarian"]), (DietLevel.Fish, Food["LabelDietFish"])];
-
     private IReadOnlyList<IngredientName>? _catalogue;
     private IReadOnlyList<Cook> _cooks = [];
     private bool _failed;
@@ -212,6 +205,10 @@
     /// <summary>The cooks or the catalogue call got a 401.</summary>
     [Parameter]
     public EventCallback OnSignedOut { get; set; }
+
+    /// <summary>The wide More filters sheet leaves type, ready in and diet to the sidebar.</summary>
+    [Parameter]
+    public bool Wide { get; set; }
 
     private WhoseKind Whose => State.Cook is not null ? WhoseKind.Cook : WhoseKind.Everyone;
 
@@ -303,12 +300,6 @@
         await OnChanged.InvokeAsync();
     }
 
-    private async Task PickTypesAsync(RecipeTypes types)
-    {
-        State.Types = types;
-        await OnChanged.InvokeAsync();
-    }
-
     private async Task PickSeasonsAsync(RecipeSeasons seasons)
     {
         State.Seasons = seasons;
@@ -324,13 +315,6 @@
     private async Task PickStyleAsync(RecipeStyle style)
     {
         State.Style = style;
-        await OnChanged.InvokeAsync();
-    }
-
-    // A second tap on the picked chip gives the enum's default, which is no diet.
-    private async Task PickDietAsync(DietLevel diet)
-    {
-        State.Diet = diet == default ? null : diet;
         await OnChanged.InvokeAsync();
     }
 

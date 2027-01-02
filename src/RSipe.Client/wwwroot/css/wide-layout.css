@@ -31,6 +31,27 @@
     display: contents;
 }
 
+/* The new wrappers take no box on a phone or on paper. The wide media query below gives them their grid. */
+.recipe-layout,
+.recipe-main,
+.recipe-head-columns,
+.recipe-head-details,
+.recipe-sidebar {
+    display: contents;
+}
+
+.recipe-sidebar-placeholder,
+.recipe-action-column,
+.wide-word,
+.wide-only,
+.loading-variation {
+    display: none;
+}
+
+.recipe-action-menu-rows {
+    display: contents;
+}
+
 @media screen and (min-width: 840px) and (min-height: 480px) {
     /* The pages that change are up to 72rem wide, in the middle of the window. */
     .app-main:has(> .recipe-top, > .recipes, > .admin-columns, > .offline-gate:not([hidden]) > .admin-columns, > .page-top.wide-page) {
@@ -415,5 +436,517 @@
         display: flex;
         max-width: 24rem;
         margin-inline: auto;
+    }
+}
+
+@media screen and (min-width: 840px) and (min-height: 480px) {
+    /* Home, Find and Offers: a sticky filter/store column beside one list of rows. */
+    .recipe-layout {
+        display: grid;
+        grid-template-columns: minmax(15rem, 19.5rem) minmax(0, 1fr);
+        gap: 2rem;
+        align-items: start;
+    }
+
+    .recipe-main {
+        display: flex;
+        flex-direction: column;
+        gap: 1rem;
+        min-width: 0;
+    }
+
+    /* An invisible status still announces the result, but its wrapper adds no flex gap above the list. */
+    .recipe-main > .search:has(> .search-status.visually-hidden:only-child) {
+        position: absolute;
+    }
+
+    .recipe-sidebar {
+        position: sticky;
+        top: 4rem;
+        display: block;
+        box-sizing: border-box;
+        /* 8rem holds while the sidebar is below the title row; once it sticks, 5rem is enough. */
+        max-height: calc(100dvh - 8rem - var(--error-bar, 0px));
+        margin: -0.5rem;
+        padding: 0.5rem;
+        overflow-y: auto;
+    }
+
+    #app:has(.timer-bar) .recipe-sidebar {
+        max-height: calc(100dvh - 8rem - var(--timer-bar-max) - var(--error-bar, 0px));
+    }
+
+    .recipe-sidebar-content {
+        display: flex;
+        flex-direction: column;
+        gap: 1rem;
+    }
+
+    .recipe-sidebar-placeholder {
+        display: flex;
+        flex-direction: column;
+        gap: 1rem;
+        min-height: 20rem;
+    }
+
+    .page-actions-narrow {
+        display: none;
+    }
+
+    .page-actions-wide {
+        display: flex;
+        flex-wrap: wrap;
+        justify-content: flex-end;
+        gap: 0.5rem;
+    }
+
+    .recipes > .page-top:has(.page-actions-wide) .list-title {
+        flex: 1;
+        min-width: 0;
+    }
+
+    /* Find and Offers keep Back and the title at the left, not in the phone's centred three-column row. */
+    .recipes > .page-top:has(> .back-link + h1) {
+        display: flex;
+        flex-wrap: nowrap;
+    }
+
+    .recipes > .page-top > .back-link + h1 {
+        flex: 1;
+        min-width: 0;
+        text-align: left;
+    }
+
+    .recipes > .page-top > .page-actions {
+        flex: none;
+        margin-left: auto;
+    }
+
+    .owner-choice {
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 0.5rem;
+    }
+
+    .owner-choice-button {
+        min-width: 0;
+        min-height: 44px;
+        padding-inline: 0.5rem;
+        white-space: nowrap;
+    }
+
+    .owner-choice-button.owner-on {
+        border-color: var(--accent);
+        background: var(--selected);
+    }
+
+    .wide-sort-button,
+    .eating-wide-button,
+    .wide-filters-button {
+        justify-content: flex-start;
+        width: 100%;
+        min-height: 44px;
+        height: auto;
+        text-align: left;
+        white-space: nowrap;
+    }
+
+    .sort-wide-value {
+        margin-left: auto;
+        color: var(--muted);
+        font-size: var(--text-s);
+        font-weight: 400;
+    }
+
+    .eating-wide-text {
+        display: flex;
+        flex: 1;
+        align-items: center;
+        justify-content: space-between;
+        gap: 0.5rem;
+    }
+
+    .eating-wide-value {
+        color: var(--muted);
+        font-size: var(--text-s);
+        font-weight: 400;
+    }
+
+    .eating-wide-button .button-badge,
+    .wide-filters-button .button-badge {
+        position: static;
+        flex: none;
+        margin-left: auto;
+    }
+
+    .eating-wide-button .eating-wide-count {
+        box-sizing: content-box;
+        min-width: 0;
+        width: auto;
+        height: auto;
+        padding: 0;
+        border-radius: 0;
+        color: var(--muted);
+        background: none;
+        font-size: var(--text-s);
+        line-height: 1.5;
+    }
+
+    .recipe-sidebar .field {
+        margin: 0;
+    }
+
+    /* Every type shows on a wide window; the narrow measuring row is not rendered. */
+    .type-picker-wide {
+        display: flex;
+        flex-wrap: wrap;
+    }
+
+    .recipe-sidebar .type-picker-wide .chip-type {
+        padding-inline: 0.75rem;
+    }
+
+    /* One row per recipe, with details, rating and time in their own columns. */
+    .recipes .recipe-list {
+        display: flex;
+        flex-direction: column;
+        gap: 0;
+        overflow: hidden;
+        border: 1px solid var(--card-line);
+        border-radius: var(--radius-l);
+        background: var(--panel);
+        box-shadow: var(--lift);
+    }
+
+    .recipes .recipe-list > li {
+        display: block;
+        min-width: 0;
+    }
+
+    .recipes .recipe-list > li + li {
+        border-top: 1px solid var(--border);
+    }
+
+    html[data-look="ink"] .recipes .recipe-list {
+        border: 0;
+        border-top: 1px solid var(--border);
+        border-radius: 0;
+        background: none;
+        box-shadow: none;
+    }
+
+    html[data-look="ink"] .recipes .recipe-list > li + li {
+        border-top: 0;
+    }
+
+    .recipes .recipe-card,
+    .recipes .recipe-card:has(> .recipe-card-photo),
+    html[data-look="ink"] .recipes .recipe-card,
+    html[data-look="ink"] .recipes .recipe-card:has(> .recipe-card-photo) {
+        display: grid;
+        grid-template-columns: 64px minmax(0, 1fr) 4rem 6rem;
+        grid-template-areas:
+            "photo title rating time"
+            "photo subline rating time";
+        align-items: center;
+        gap: 0.125rem 1rem;
+        min-width: 0;
+        padding: 0.625rem 1rem 0.625rem 0.625rem;
+        border: 0;
+        border-radius: 0;
+        background: transparent;
+        box-shadow: none;
+    }
+
+    .recipes .recipe-card > .recipe-card-photo,
+    html[data-look="ink"] .recipes .recipe-card > .recipe-card-photo {
+        grid-area: photo;
+        width: 64px;
+        height: 64px;
+    }
+
+    html[data-look="ink"] .recipes .recipe-card-photo.no-photo {
+        display: grid;
+    }
+
+    .recipes .recipe-card > .recipe-card-title,
+    html[data-look="ink"] .recipes .recipe-card > .recipe-card-title {
+        grid-area: title;
+        align-self: end;
+    }
+
+    .recipes .recipe-card > .recipe-card-subline,
+    html[data-look="ink"] .recipes .recipe-card > .recipe-card-subline {
+        display: flex;
+        grid-area: subline;
+        flex-wrap: wrap;
+        align-items: center;
+        align-self: start;
+        gap: 0.125rem 0.5rem;
+        min-width: 0;
+    }
+
+    .recipes .recipe-card > .recipe-card-rating,
+    html[data-look="ink"] .recipes .recipe-card > .recipe-card-rating {
+        grid-area: rating;
+        justify-content: center;
+        white-space: nowrap;
+    }
+
+    .recipes .recipe-card > .recipe-card-time,
+    html[data-look="ink"] .recipes .recipe-card > .recipe-card-time {
+        grid-area: time;
+        justify-content: end;
+        white-space: nowrap;
+    }
+
+    .recipes .loading-card {
+        grid-template-columns: 64px minmax(0, 1fr);
+        min-height: 88px;
+    }
+
+    .recipes .loading-thumb {
+        width: 64px;
+        height: 64px;
+    }
+
+    .pinned-wide .pinned-title {
+        margin-bottom: 0.75rem;
+    }
+
+    /* Pinned and the other recipes read as one list, with one line between their last and first rows. */
+    .pinned-wide:has(+ .recipe-list) {
+        margin-bottom: -1rem;
+    }
+
+    .pinned-wide:has(+ .recipe-list) .recipe-list {
+        border-bottom-left-radius: 0;
+        border-bottom-right-radius: 0;
+    }
+
+    .pinned-wide + .recipe-list {
+        margin-top: -1px;
+        border-top-left-radius: 0;
+        border-top-right-radius: 0;
+    }
+
+    .offer-stores-title {
+        margin: 0 0 0.75rem;
+        font-size: var(--text-m);
+    }
+
+    .offer-sidebar .offer-stores {
+        flex-direction: column;
+        align-items: stretch;
+        margin-bottom: 0;
+    }
+
+    .offer-sidebar .offer-stores .button {
+        justify-content: flex-start;
+        width: 100%;
+    }
+
+    /* The recipe head: details beside the action column, or the actions in rows under a no-photo description. */
+    .recipe-head-columns {
+        display: grid;
+        grid-template-columns: minmax(0, 2fr) minmax(15rem, 1fr);
+        gap: 2.5rem;
+        align-items: start;
+    }
+
+    .recipe-head-details {
+        display: block;
+        min-width: 0;
+    }
+
+    .recipe-head-columns .recipe-photo {
+        max-height: none;
+        aspect-ratio: 4 / 3;
+        object-fit: cover;
+    }
+
+    .recipe-head-columns:not(:has(.recipe-photo)) {
+        grid-template-columns: minmax(0, 1fr);
+    }
+
+    .recipe-action-column {
+        display: flex;
+        flex-direction: column;
+        gap: 0.5rem;
+        min-width: 0;
+    }
+
+    .recipe-action-start .cook-actions {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr);
+        gap: 0.5rem;
+        margin: 0;
+    }
+
+    .recipe-action-start .button-wide {
+        width: 100%;
+        max-width: none;
+    }
+
+    .recipe-action-start .cooked-button {
+        justify-content: flex-start;
+        padding-inline: 0.75rem;
+    }
+
+    .recipe-action-grid {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 0.5rem;
+    }
+
+    .recipe-action-primary,
+    .recipe-action-danger {
+        grid-column: 1 / -1;
+    }
+
+    .recipe-action-button {
+        justify-content: flex-start;
+        width: 100%;
+        min-height: 44px;
+        padding-inline: 0.75rem;
+        text-align: left;
+        white-space: normal;
+    }
+
+    /* Without a photo all the actions flow in rows under the description, at their own width. */
+    .recipe-head-columns:not(:has(.recipe-photo)) .recipe-action-column:not(.recipe-action-loading) {
+        flex-direction: row;
+        flex-wrap: wrap;
+        align-items: flex-start;
+    }
+
+    .recipe-head-columns:not(:has(.recipe-photo)) .recipe-action-start,
+    .recipe-head-columns:not(:has(.recipe-photo)) .recipe-action-start .cook-actions,
+    .recipe-head-columns:not(:has(.recipe-photo)) .recipe-action-grid {
+        display: contents;
+    }
+
+    .recipe-head-columns:not(:has(.recipe-photo)) .recipe-action-button,
+    .recipe-head-columns:not(:has(.recipe-photo)) .recipe-action-start .button-wide {
+        width: auto;
+    }
+
+    .recipe-head-columns:not(:has(.recipe-photo)) .recipe-action-start .cook-actions > * {
+        flex: 0 1 auto;
+    }
+
+    .recipe-action-offline {
+        flex: 1 1 100%;
+        margin: 0;
+    }
+
+    .recipe-action-loading {
+        display: flex;
+    }
+
+    .loading-action {
+        width: 100%;
+        height: 44px;
+    }
+
+    .loading-variation {
+        display: block;
+        width: 40%;
+        height: 44px;
+    }
+
+    .recipe-actions-loading .loading-actions {
+        display: none;
+    }
+
+    /* Without a Variation picker the steps start beside the tiles, not under an empty action row. */
+    .recipe-body:has(.print-steps):not(:has(.variation-picker)):not(:has(.recipe-actions-loading)) {
+        grid-template-areas:
+            "facts steps"
+            "side steps";
+    }
+
+    .recipe-body:has(.print-steps):not(:has(.variation-picker)):not(:has(.recipe-actions-loading)) .recipe-actions {
+        display: none;
+    }
+
+    /* Written-out page and header controls. Their badges and accessible names stay as they are. */
+    .wide-word {
+        display: inline;
+    }
+
+    .wide-only {
+        display: block;
+    }
+
+    .app-header .account-button,
+    .app-header .shopping-button {
+        gap: 0.5rem;
+        width: auto;
+        min-width: 44px;
+        padding-inline: 0.75rem;
+        text-decoration: none;
+        white-space: nowrap;
+    }
+
+    .app-header .account-button > .tab-icon,
+    .app-header .shopping-button > .tab-icon {
+        position: relative;
+        display: flex;
+        flex: none;
+    }
+
+    .round-button:has(> .wide-word) {
+        gap: 0.5rem;
+        width: auto;
+        min-width: 44px;
+        padding-inline: 0.75rem;
+        text-decoration: none;
+        white-space: nowrap;
+    }
+}
+
+@media screen and (min-width: 840px) and (max-width: 60rem) and (min-height: 480px) {
+    .app-header .account-button,
+    .app-header .shopping-button {
+        gap: 0.25rem;
+        padding-inline: 0.5rem;
+        font-size: var(--text-s);
+    }
+
+    .recipe-layout {
+        grid-template-columns: 16rem minmax(0, 1fr);
+        gap: 2rem;
+    }
+
+    .owner-choice {
+        gap: 0.25rem;
+    }
+
+    .owner-choice-button {
+        padding-inline: 0.25rem;
+        font-size: var(--text-s);
+    }
+
+    .wide-sort-button,
+    .eating-wide-button {
+        font-size: var(--text-s);
+    }
+
+    .recipe-action-grid {
+        grid-template-columns: minmax(0, 1fr);
+    }
+
+    .recipe-action-secondary {
+        grid-column: 1 / -1;
+    }
+
+    .recipes .recipe-card,
+    .recipes .recipe-card:has(> .recipe-card-photo),
+    html[data-look="ink"] .recipes .recipe-card,
+    html[data-look="ink"] .recipes .recipe-card:has(> .recipe-card-photo) {
+        grid-template-columns: 64px minmax(0, 1fr) 4rem 5.5rem;
+        gap: 0.125rem 0.75rem;
+        padding-inline: 0.625rem 0.75rem;
     }
 }

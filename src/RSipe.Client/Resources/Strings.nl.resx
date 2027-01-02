@@ -702,6 +702,9 @@
   <data name="OwnerOthers" xml:space="preserve">
     <value>Van anderen</value>
   </data>
+  <data name="OwnerOthersShort" xml:space="preserve">
+    <value>Anderen</value>
+  </data>
   <data name="OwnerNone" xml:space="preserve">
     <value>Geen recepten voor deze keuze.</value>
   </data>

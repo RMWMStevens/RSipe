@@ -15,7 +15,7 @@
    and its name gives the reason. Docs: docs/features/whos-eating.md. *@
 
 <div class="eating">
-    <button type="button" class="round-button toolbar-button @(Count > 1 ? "toolbar-on" : "")" @ref="Button" @onclick="OnClick"
+    <button type="button" class="@(Wide ? "button button-outline eating-wide-button" : "round-button toolbar-button") @(Count > 1 ? "toolbar-on" : "")" @ref="Button" @onclick="OnClick"
             aria-label="@ButtonLabel" title="@ButtonLabel" aria-haspopup="dialog" aria-disabled="@(Api.IsUnreachable ? "true" : null)"
             aria-expanded="@(IsOpen ? "true" : "false")" aria-controls="@(IsOpen ? "eating" : null)">
         <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
@@ -28,9 +28,13 @@
                 <circle cx="12" cy="8" r="3.5" /><path d="M5.5 20a6.5 6.5 0 0 1 13 0" />
             }
         </svg>
+        @if (Wide)
+        {
+            <span class="eating-wide-text"><span>@Text["EatingTitle"]</span>@if (Label is { } value && Count == 1) {<span class="eating-wide-value">@value</span>}</span>
+        }
         @if (Count > 1)
         {
-            <span class="button-badge" aria-hidden="true">@Count</span>
+            <span class="button-badge @(Wide ? "eating-wide-count" : null)" aria-hidden="true">@Count</span>
         }
     </button>
     @if (IsOpen)
@@ -88,6 +92,10 @@
     /// <summary>The member picked: the page loads its list again.</summary>
     [Parameter]
     public EventCallback OnPicked { get; set; }
+
+    /// <summary>The wide sidebar shows the label and the current pick as words.</summary>
+    [Parameter]
+    public bool Wide { get; set; }
 
     // What is picked now: the pick, or the default group when there is none. Null while that is not known.
     private EatingPick? Current =>

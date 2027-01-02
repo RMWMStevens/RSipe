@@ -51,12 +51,15 @@ public sealed class RecipeHistoryClientTests
     [Fact]
     public void MoreMenu_HasHistoryAfterPin_AndItIsOffWhileOffline()
     {
-        var menu = Read("Components", "RecipeMoreMenu.razor");
+        var factory = Read("Components", "RecipeActionRowFactory.cs");
+        var rows = Read("Components", "RecipeActionRows.razor");
 
-        var pin = menu.IndexOf("Pinned ? \"Unpin\" : \"Pin\"", StringComparison.Ordinal);
-        var history = menu.IndexOf("Text[\"History\"]", StringComparison.Ordinal);
+        var pin = factory.IndexOf("new(\"pin\"", StringComparison.Ordinal);
+        var history = factory.IndexOf("new(\"history\"", StringComparison.Ordinal);
         Assert.True(pin > 0 && history > pin, "History comes after Pin.");
-        Assert.Contains("<a class=\"more-row\" href=\"@HistoryAddress\" aria-disabled=\"@(Api.IsUnreachable ? \"true\" : null)\"", menu, StringComparison.Ordinal);
+        Assert.Contains("Href: historyAddress, NeedsConnection: true", factory, StringComparison.Ordinal);
+        Assert.Contains("row.NeedsConnection && Api.IsUnreachable", rows, StringComparison.Ordinal);
+        Assert.Contains("aria-disabled", rows, StringComparison.Ordinal);
         Assert.Contains("History.Offers(recipe, Device.Find(recipe.Id), Admin)", Read("Components", "RecipeTopRow.razor"), StringComparison.Ordinal);
     }
 

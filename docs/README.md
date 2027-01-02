@@ -48,7 +48,7 @@ RSipe has a landing page at `/`, the recipe API and the app at `/app`. The app l
 | [Prep ahead](features/prep-ahead.md) | The "All steps" and "Prep ahead" tabs, and how steps are picked | Prep-ahead view R1 to R11 |
 | [Cooking mode](features/cooking-mode.md), [gestures](features/cooking-mode-gestures.md) | "Start": ingredients to tick off, a step per screen, swipe, Back | Cooking mode R1 to R15, full-screen change R1 to R5, Browser toolbars R4 |
 | [Cooking mode details](features/cooking-mode-details.md) | Timers, screen on, variations, food rules, place kept, fast start | Cooking mode R1 to R15 |
-| [Wide layout](features/wide-layout.md) | Tablet or browser: steps beside ingredients, card grid, admin, top bar, banners, account, groups, food rules, settings, week plan and shopping list | Browser and tablet view R1 to R12 |
+| [Wide layout](features/wide-layout.md) | Tablet or browser: recipe rows and sidebars, direct actions, steps beside ingredients, admin, top bar, banners and the other wide pages | Browser and tablet view R1 to R12; wide Home and buttons R1 to R15 |
 | [Printing](features/printing.md) | Print row, steps-beside layout, palette, PDF name | The print layout's R1 to R11, and print steps-beside R1 to R5 (its R1 and R2 replace R12) |
 | [Short messages](features/short-messages.md) | What says that something worked, at the bottom of the window, with Open or Undo | Pop-up sheets, week plan day cards and short messages R1 to R6 |
 | [Short texts and the info button](features/info-button.md) | No text over 80 characters; a longer explanation behind an (i) or in a closed accordion | Short texts with an info button R1 to R10 |

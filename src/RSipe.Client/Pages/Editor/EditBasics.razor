@@ -27,6 +27,7 @@
                     aria-haspopup="dialog" aria-disabled="@(_deleting || Busy || (Api.IsUnreachable && !IsDeviceOnly) ? "true" : null)"
                     aria-describedby="@(Api.IsUnreachable && !IsDeviceOnly ? "edit-delete-offline" : null)" @onclick="AskDelete">
                 <BinIcon Size="20" />
+                <span class="wide-word">@Text["DeleteRecipe"]</span>
             </button>
             @if (Api.IsUnreachable && !IsDeviceOnly)
             {

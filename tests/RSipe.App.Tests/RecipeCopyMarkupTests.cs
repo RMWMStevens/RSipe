@@ -16,20 +16,24 @@ public sealed class RecipeCopyMarkupTests
     public void TheCopyRow_IsTheLastOfTheRowsForAnotherMembersRecipe()
     {
         var menu = Text("Components", "RecipeAddMenu.razor");
+        var column = Text("Components", "RecipeActionColumn.razor");
+        var factory = Text("Components", "RecipeActionRowFactory.cs");
         var topRow = Text("Components", "RecipeTopRow.razor");
 
         // The menu shows for a published recipe the server still has, or one made on this device, which is the member's own.
         Assert.Contains("@if ((!Recipe.IsDraft && !Gone) || Recipe.Id < 0)", topRow, StringComparison.Ordinal);
         Assert.Contains("CanAdd=\"@(!Recipe.IsMine)\"", topRow, StringComparison.Ordinal);
+        Assert.Contains("RecipeActionRowFactory.Add", menu, StringComparison.Ordinal);
+        Assert.Contains("RecipeActionRowFactory.Add", column, StringComparison.Ordinal);
 
-        var canAdd = menu.IndexOf("@if (CanAdd)", StringComparison.Ordinal);
-        var variation = menu.IndexOf("Text[\"VariationAdd\"]", StringComparison.Ordinal);
-        var copy = menu.IndexOf("Text[\"MakeOwnVersion\"]", StringComparison.Ordinal);
-        Assert.True(canAdd > 0 && variation > canAdd && copy > variation);
-        var between = menu[variation..copy];
-        Assert.DoesNotContain("}", between, StringComparison.Ordinal);
-        // It works without a connection, so it is never off.
-        Assert.DoesNotContain("aria-disabled", between, StringComparison.Ordinal);
+        var note = factory.IndexOf("if (!wide && showNote)", StringComparison.Ordinal);
+        var canAdd = factory.IndexOf("if (canAdd)", StringComparison.Ordinal);
+        var variation = factory.IndexOf("new(\"variation\"", StringComparison.Ordinal);
+        var copy = factory.IndexOf("new(\"copy\"", StringComparison.Ordinal);
+        var wideNote = factory.IndexOf("if (wide && showNote)", StringComparison.Ordinal);
+        Assert.True(note > 0 && canAdd > note && variation > canAdd && copy > variation && wideNote > copy);
+        // The phone has Note before these rows and Copy last; the wide column moves Note after them.
+        Assert.DoesNotContain("NeedsConnection", factory[variation..copy], StringComparison.Ordinal);
     }
 
     [Fact]

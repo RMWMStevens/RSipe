@@ -200,6 +200,8 @@ Source: the features "Search box and basic filters", "Home page filters", "Bug l
 
 **Replaces** [record 8](#8-does-the-type-row-also-fill-one-line-in-the-recipe-editor).
 
+**Replaced by** [record 19 of Wide layout](20261218-wide-layout.md#19-what-changes-on-a-wide-screen) (2027-01-01), in part: a wide screen shows all types without "…".
+
 ## 17. Should the recipe list read each photo once?
 
 **Decision:** yes, the dish photo and the box photo are joined once each, not read in six subqueries per recipe (Roel, 2026-12-18, from the autopilot question).

@@ -1,0 +1,40 @@
+@using RSipe.Lib.Shopping
+@inject IStringLocalizer<Strings> Text
+
+@* Start and Cooked stay one control pair when the recipe page moves them between the phone's tile row and the wide
+   action column. A device-only recipe has no server row to mark Cooked. *@
+
+<div class="cook-actions no-print">
+    @if (Steps > 0)
+    {
+        <button type="button" id="@(Wide ? "wide-start" : null)" class="button button-primary button-wide cook-start" @onclick="OnStart">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5.5v13l11-6.5z" /></svg>
+            @Text["StartCooking"]
+        </button>
+    }
+    @if (Recipe.Id > 0)
+    {
+        <CookedButton RecipeId="@Recipe.Id" RecipeName="@Recipe.Name" Cooking="() => new ShoppingRecipe(Recipe, Servings, Applied)"
+                      OfflineReasonId="@(Wide ? "wide-actions-offline" : null)" SuppressOfflineReason="Wide" />
+    }
+</div>
+
+@code {
+    [Parameter, EditorRequired]
+    public RecipeDetails Recipe { get; set; } = default!;
+
+    [Parameter]
+    public int Steps { get; set; }
+
+    [Parameter]
+    public decimal Servings { get; set; }
+
+    [Parameter, EditorRequired]
+    public AppliedRecipe Applied { get; set; } = default!;
+
+    [Parameter]
+    public EventCallback OnStart { get; set; }
+
+    [Parameter]
+    public bool Wide { get; set; }
+}

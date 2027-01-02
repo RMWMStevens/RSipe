@@ -8,12 +8,20 @@
    kept (docs/fast-start.md). *@
 
 <div class="sort">
-    <button type="button" class="sort-button" @ref="Button" @onclick="Toggle"
-            aria-label="@Text["SortButton", Spoken(Value)]" aria-haspopup="dialog"
+    <button type="button" class="sort-button @(Wide ? "wide-sort-button" : null)" @ref="Button" @onclick="Toggle"
+            aria-label="@(Wide ? $"{Text["SortLegend"]}: {Spoken(Value)}" : Text["SortButton", Spoken(Value)])" aria-haspopup="dialog"
             aria-expanded="@(IsOpen ? "true" : "false")" aria-controls="@(IsOpen ? MenuId : null)">
         <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 4v16M4 16l4 4 4-4M16 20V4M12 8l4-4 4 4" /></svg>
-        @Label(Value)
-        @Arrow(Value)
+        @if (Wide)
+        {
+            <span>@Text["SortLegend"]</span>
+            <span class="sort-wide-value">@Spoken(Value)</span>
+        }
+        else
+        {
+            @Label(Value)
+            @Arrow(Value)
+        }
     </button>
     @if (IsOpen)
     {
@@ -59,6 +67,10 @@
     /// <summary>A pick: the page orders the list again.</summary>
     [Parameter]
     public EventCallback<RecipeSortBy> OnPick { get; set; }
+
+    /// <summary>The wide sidebar writes out both the sort label and its value.</summary>
+    [Parameter]
+    public bool Wide { get; set; }
 
     // The sheet gives the focus (no FocusOnOpenAsync here): to the picked order with a mouse or keyboard
     // (data-sheet-focus), else to itself.

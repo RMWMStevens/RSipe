@@ -13,6 +13,8 @@ Source: the features "Editor: step spacing, Delete in the top row, ingredient sy
 
 **Why:** the title stays on one line on most phones. **Undo:** cheap, the app only.
 
+**Replaced by** [record 24 of Wide layout](20261218-wide-layout.md#24-which-other-icon-buttons-get-words) (2027-01-02), in part: the editor's wide Delete recipe button shows its word; the phone keeps the bin.
+
 ## 2. Where does the question "Delete this recipe?" show?
 
 **Decision:** in a dialog over the dimmed page, like Share (Roel, 2026-12-13, from the autopilot question).

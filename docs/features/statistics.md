@@ -4,7 +4,7 @@ A member sees what their household saved by cooking with offers, how often it co
 
 ## What the member sees
 
-- **The way in:** a round button "Statistics" ("Statistieken") at the right end of the top row of [On offer this week](offers.md#the-page), on the store tiles too. No other screen links to the page (`/statistics`), and Back returns to the offers page.
+- **The way in:** a round icon button on a phone and a button with the word "Statistics" ("Statistieken") on a wide screen, at the right end of the top row of [On offer this week](offers.md#the-page), on the store tiles too. No other screen links to the page (`/statistics`), and Back returns to the offers page.
 - **Who counts:** the accepted members of the member's default group, the member included: "Everyone in Home, 3 people". Without a default group, or alone in it: "Only you".
 - **A meal** is one recipe on one day, once, however many ate it.
 - **Saved with offers:** whole euros per calendar month for the last 12 months, the running month large with "About". Above zero and under one euro reads "Less than €1", in a column "<1". The line "An estimate." stays in sight, with an (i) beside it that opens why it is an estimate, over the button "Offers from PrijsProfeet". No price, product, store or percentage.
@@ -50,7 +50,7 @@ sequenceDiagram
 - Data: `src/RSipe.DAL/Entities/CookedMeal.cs`, `src/RSipe.DAL/Migrations/20261225005928_AddCookedMealSavedCents.cs`
 - Server: `src/RSipe.App/Statistics/`, `src/RSipe.App/Offers/OfferSavings.cs`, `OffersOrchestrator.cs`, `OfferSnapshot.cs`, `src/RSipe.App/Recipes/CookedOrchestrator.cs`, `RecipeOrchestrator.List.cs`, `src/RSipe.App/Hosting/AmsterdamTime.cs`
 - Shared: `src/RSipe.Lib/Statistics/CookingStatistics.cs`, `StatisticsPeriods.cs`, `src/RSipe.Lib/Offers/OfferHistory.cs`, `OfferModels.cs`, `src/RSipe.Lib/Week/WeekFresh.cs`, `src/RSipe.Lib/Text/MainNavigation.cs`
-- Client: `src/RSipe.Client/Pages/StatisticsPage.razor`, `OffersPage.razor` (the button), `src/RSipe.Client/Components/StatColumns.razor`, `DayPhoto.razor`, `StatisticsText.cs`, `RecipeTopRow.razor` (Back), `src/RSipe.Client/Services/StatisticsApi.cs`, `src/RSipe.Client/Resources/StatisticsStrings.cs`, `.resx` and `.nl.resx`, `src/RSipe.Client/wwwroot/css/statistics.css`
+- Client: `src/RSipe.Client/Pages/StatisticsPage.razor`, `OffersPage.razor` (the button), `src/RSipe.Client/Components/StatColumns.razor`, `DayPhoto.razor`, `StatisticsText.cs`, `RecipeTopRow.razor` (Back), `src/RSipe.Client/Services/StatisticsApi.cs`, `src/RSipe.Client/Resources/StatisticsStrings.cs`, `.resx` and `.nl.resx`, `src/RSipe.Client/wwwroot/css/statistics.css`, `wide-layout.css`
 - `?from=statistics`: `src/RSipe.Client/Pages/RecipePage.State.cs`, `CookingPage.razor`, `ContributedVariationPage.razor`
 - Registration and focus: `src/RSipe.App/Program.cs`, `src/RSipe.Client/Program.cs`, `src/RSipe.Client/Layout/FocusAfterStart.razor`
 - Tests: named `Statistics*`, `Offer*` and `Cooked*` in `tests/`

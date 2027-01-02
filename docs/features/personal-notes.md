@@ -4,9 +4,9 @@ A member keeps one note on a published recipe, such as "half the sambal for the 
 
 ## What the member sees
 
-- **First note:** "+" → "Add a note" ([the plus menu](recipe-page.md#the-plus-menu)). The row shows while the member has no note on the recipe. It works on every published recipe, their own too. A draft has none.
+- **First note:** on a phone, "+" → "Add a note" ([the plus menu](recipe-page.md#the-plus-menu)); on a wide screen, the direct "Add a note" action beside the photo or under the description. The row shows while the member has no note on the recipe. It works on every published recipe, their own too. A draft has none.
 - **The form** opens under the description, with the focus in the field. "Who sees this?" offers "Only me" (picked for a new note) and "My groups". A member without a group gets no choice. A line says who reads the note.
-- **The note** shows as a card under the description: "Your note", its text with its line breaks, and who reads it. The pencil changes it. "Delete" in the form asks first, with the focus on "Keep it". After a save or a delete a hidden status region says "Note saved." or "Note deleted.".
+- **The note** shows as a card under the description: "Your note", its text with its line breaks, and who reads it. The pencil changes it on a phone; a wide screen writes out "Edit". "Delete" in the form asks first, with the focus on "Keep it". After a save or a delete a hidden status region says "Note saved." or "Note deleted.".
 - **Notes of others** follow, headed "Note from {name}", by name, without a pencil.
 - **Cooking mode** shows all notes above the ingredients, without buttons.
 - **Paper** prints all notes. The member's own is headed "Note", because the page is often handed on. No buttons, form or line about who reads it.
@@ -71,5 +71,5 @@ An open recipe page or cooking mode takes the notes of the server's answer, also
 - `src/RSipe.Lib/Recipes/PersonalNote.cs`, `PersonalNoteSave.cs`, `PersonalNoteRules.cs`
 - `src/RSipe.DAL/Entities/RecipeNote.cs`
 - `src/RSipe.App/Recipes/PersonalNoteOrchestrator.cs`, `RecipeEndpoints.cs`, `src/RSipe.App/Groups/GroupmateIds.cs`
-- `src/RSipe.Client/Components/RecipeNoteSection.razor`, `NoteCard.razor`, `NoteList.razor`, `RecipeAddMenu.razor`
+- `src/RSipe.Client/Components/RecipeNoteSection.razor`, `NoteCard.razor`, `NoteList.razor`, `RecipeAddMenu.razor`, `RecipeActionRowFactory.cs`, `RecipeActionColumn.razor`
 - `src/RSipe.Client/Resources/NoteStrings.resx` and `NoteStrings.nl.resx`
