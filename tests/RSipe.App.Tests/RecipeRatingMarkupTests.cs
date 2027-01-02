@@ -14,19 +14,41 @@ public sealed class RecipeRatingMarkupTests
     private static string Text(params string[] path) => File.ReadAllText(Path.Combine([Client, .. path]));
 
     [Fact]
-    public void TheLine_IsForAPublishedRecipe_UnderTheDescription_AndAboveTheNotes()
+    public void TheLine_IsForAPublishedRecipe_DirectlyUnderTheTitle_AndAboveTheDescription()
     {
         var page = Text("Pages", "RecipePage.razor");
 
-        var description = page.IndexOf("class=\"recipe-description\"", StringComparison.Ordinal);
+        var row = page.IndexOf("<div class=\"recipe-title-row\">", StringComparison.Ordinal);
+        var title = page.IndexOf("<RecipeTitle", StringComparison.Ordinal);
         var rating = page.IndexOf("<RecipeRatingSection", StringComparison.Ordinal);
+        var description = page.IndexOf("class=\"recipe-description\"", StringComparison.Ordinal);
         var notes = page.IndexOf("<RecipeNoteSection", StringComparison.Ordinal);
-        Assert.True(description > 0 && rating > description && notes > rating);
-        Assert.Contains("@if (!recipe.IsDraft && recipe.Id > 0)", page[description..rating], StringComparison.Ordinal);
+        Assert.True(row > 0 && title > row && rating > title && description > rating && notes > description);
+        Assert.Contains("@if (!recipe.IsDraft && recipe.Id > 0)", page[row..rating], StringComparison.Ordinal);
     }
 
-    // Blazor keys are unique among all siblings, whatever their component. Two siblings with the recipe's id as their key
-    // crashed the page at its next render: removing a rating did that.
+    [Fact]
+    public void TitleRow_StacksRateOnNarrowScreens_AndPlacesItBesideTheTitleOnWideScreens()
+    {
+        var narrow = Text("wwwroot", "css", "search-and-recipe-page.css");
+        var wide = Text("wwwroot", "css", "wide-layout.css");
+
+        var narrowRule = Regex.Match(narrow, @"\.recipe-title-row\s*\{(?<rule>[^}]*)\}").Groups["rule"].Value;
+        var wideRule = Regex.Match(wide, @"\.recipe-title-row\s*\{(?<rule>[^}]*)\}").Groups["rule"].Value;
+        var titleRule = Regex.Match(wide, @"\.recipe-title-row h1\s*\{(?<rule>[^}]*)\}").Groups["rule"].Value;
+        var ratingRule = Regex.Match(wide, @"\.recipe-title-row \.rating-pill[^{]*\{(?<rule>[^}]*)\}").Groups["rule"].Value;
+
+        Assert.Contains("display: flex;", narrowRule, StringComparison.Ordinal);
+        Assert.Contains("flex-direction: column;", narrowRule, StringComparison.Ordinal);
+        Assert.Contains("flex-direction: row;", wideRule, StringComparison.Ordinal);
+        Assert.Contains("flex: 1;", titleRule, StringComparison.Ordinal);
+        Assert.Contains("min-width: 0;", titleRule, StringComparison.Ordinal);
+        Assert.Contains("flex: none;", ratingRule, StringComparison.Ordinal);
+        Assert.Contains("margin-left: auto;", ratingRule, StringComparison.Ordinal);
+    }
+
+    // Separate keys keep a later move of either section into the same parent safe: Blazor requires unique keys among
+    // siblings.
     [Fact]
     public void TheLineAndTheNotes_HaveKeysOfTheirOwn()
     {

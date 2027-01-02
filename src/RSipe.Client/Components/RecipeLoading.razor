@@ -9,7 +9,13 @@
     @{
         var name = Known.NameIn(RecipeText.Language);
     }
-    <RecipeTitle Name="@name" Lang="@RecipeText.NameLang(name, Known.Name, Known.Language)" Pinned="Known.IsPinned" Draft="Known.IsDraft" />
+    <div class="recipe-title-row">
+        <RecipeTitle Name="@name" Lang="@RecipeText.NameLang(name, Known.Name, Known.Language)" Pinned="Known.IsPinned" Draft="Known.IsDraft" />
+        @if (!Known.IsDraft)
+        {
+            <span class="loading-shape loading-rating" aria-hidden="true"></span>
+        }
+    </div>
     @if (Known.IsDraft)
     {
         <p class="note no-print">@Text["DraftPrivate"]</p>

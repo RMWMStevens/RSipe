@@ -114,6 +114,13 @@
     overflow-wrap: anywhere;
 }
 
+/* Rate follows the title in the page and on screen: under it here, beside it in the wide layout. */
+.recipe-title-row {
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+}
+
 /* The head's gap is the only space around the "Only you see this draft" line: a flex item's own margins would add to it. */
 .recipe-head > .note {
     margin: 0;
@@ -628,7 +635,7 @@ a.more-row:hover {
     border: 0;
 }
 
-/* The rating line under the recipe's description (Components/RecipeRatingSection.razor). The head's flex gap gives its place. */
+/* The rating line in the title row (Components/RecipeRatingSection.razor). The row's flex gap gives its place. */
 .rating-pill {
     display: inline-flex;
     align-self: flex-start;

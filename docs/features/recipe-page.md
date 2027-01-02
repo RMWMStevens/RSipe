@@ -10,6 +10,7 @@ block-beta
     space header["RSipe"]:2 account["List and account buttons"]
     back["‹ Back"]:1 plus["+"] edit["(pencil, author, admin)"] more["(three dots) More"]
     title["Chicken satay with rice"]:4
+    rate["(star) Rate"]:4
     badge["(globe) Satay Corner ↗"]:2 adapted["adapted by Test cook"]:2
     type["Type: Dinner"]:2 ready["Ready in: 40 min"]:2
     variation["Variation: (•) Original   ( ) Vegan"]:4
@@ -33,7 +34,7 @@ block-beta
 - **Tiles:** the type and "Ready in", under the title. A recipe with a [season](seasons.md) also has a tile "Season" ("Seasons" with more than one), after "Ready in", and one with a style or spice level a tile "Style" ("Stijl") or "Spice" ("Pittigheid") after it, in that order. The cards don't show them. Roel's choice is [record 2 of Recipe tags](../decisions/20261224-recipe-tags.md#2-where-do-the-style-and-spice-tags-show).
 - **Source:** a website or a product shows a badge with a generic icon (a globe or a box) and the site's name or the brand, and "adapted by" the author. With a link, the badge opens it in a new tab, with `rel="noopener noreferrer"`. RSipe stores no logo and fetches no favicon. An own recipe shows "By" the author.
 - **Based on:** a [copy](copy-a-recipe.md) shows "Based on {name} by {author}" under the source line, as a pill that opens the original. It is printed as text.
-- **The rating line:** under the description, above the personal notes: a star, the average and the count, or "Rate"; a tap opens the [ratings](ratings.md) sheet. Not on a draft.
+- **The rating line:** directly under the title on a narrow screen and at its right on a wide screen (`.recipe-title-row`): a star, the average and the count, or "Rate"; a tap opens the [ratings](ratings.md) sheet. Not on a draft or paper.
 - **Personal notes:** under the description, the member's own [note](personal-notes.md) and those of the people in their groups.
 - **Photos:** the dish photo under the title, and a product recipe's box photo next to the badge. Neither prints. See [Photos](photos.md).
 - **Ingredients** in the author's order, with a heading where the section changes.

@@ -8,9 +8,10 @@
 @inject IStringLocalizer<Strings> Text
 @inject IStringLocalizer<RatingStrings> Words
 
-@* The rating line under the recipe's description and the sheet it opens (Components/Sheet.razor): four rows of 1 to 5
-   stars, Would make again first and needed, the other three may stay empty. The line shows the average of Would make
-   again and the number of ratings, or "Rate" without one. The sheet shows each row's average and the stars of the people
+@* The rating line beside the recipe's title on a wide screen, under it on a narrow one, and the sheet it opens
+   (Components/Sheet.razor): four rows of 1 to 5 stars, Would make again first and needed, the other three may stay empty.
+   The line shows the average of Would make again and the number of ratings, or "Rate" without one. The sheet shows each
+   row's average and the stars of the people
    in the member's groups. Saving and removing need the server: off while the app is offline, with the reason.
    Docs: docs/features/ratings.md. *@
 
