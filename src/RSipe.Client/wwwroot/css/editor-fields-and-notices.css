@@ -950,7 +950,7 @@ textarea.input[readonly] {
     margin-top: 0.75rem;
 }
 
-/* Under an imported line the author must look at (not read whole, or read with a US unit that has a UK size): an icon and words, so it does not rely on colour. */
+/* Under an imported line the author must look at (not read whole, read with a US unit that has a UK size, or the AI picked its ingredient): an icon and words, so it does not rely on colour. */
 .line-check {
     display: flex;
     align-items: center;
