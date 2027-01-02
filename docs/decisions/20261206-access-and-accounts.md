@@ -272,9 +272,9 @@ Source: the features "Email-code login, invite-only, long sessions", "Every memb
 
 ## 27. Does a mail get a second try after a failed TLS handshake?
 
-**Decision:** yes, unless the certificate is wrong (Roel, 2027-01-02, from a note line: fix the cause after reading the log).
+**Decision:** yes (Roel, 2027-01-02, from a note line: fix the cause after reading the log).
 
 **Alternatives**
 No other options were weighed: Roel's wish.
 
-**Why:** the log showed no second try, and a code asked 59 s later went through; why the handshake failed is not proven. **Undo:** cheap, one rule in `SmtpMailSender`.
+**Why:** the log showed no second try, and a code asked 59 s later went through; why the handshake failed is not proven. A wrong certificate still fails at once: a second try can't fix it. **Undo:** cheap, one rule in `SmtpMailSender`.
