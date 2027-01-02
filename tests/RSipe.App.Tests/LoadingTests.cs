@@ -64,6 +64,7 @@ public sealed partial class LoadingTests
         var css = File.ReadAllText(Path.Combine(Client, "wwwroot", "css", "page-top-and-buttons.css"));
         var ratingRule = Regex.Match(css, @"\.loading-rating\s*\{(?<rule>[^}]*)\}").Groups["rule"].Value;
         Assert.Contains("align-self: flex-start;", ratingRule, StringComparison.Ordinal);
+        Assert.Contains("width: 6rem;", ratingRule, StringComparison.Ordinal);
         Assert.Contains("height: 2.75rem;", ratingRule, StringComparison.Ordinal);
         Assert.Contains("border-radius: var(--radius-pill);", ratingRule, StringComparison.Ordinal);
 
