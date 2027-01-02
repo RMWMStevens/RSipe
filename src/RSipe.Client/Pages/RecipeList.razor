@@ -164,7 +164,7 @@ else
     @* The recipes that only this device has show first on a phone, also while the list is not there. *@
     @if (!Wide.IsWide && !Searching && newOnes.Count > 0)
     {
-        <RecipeCardList Recipes="newOnes" Unsent="unsentIds" Started="Started" FirstRender="FirstRenderCards" Guests="Search.Guests" />
+        @NewOnesRow(newOnes, unsentIds)
     }
 
     @if (Store.SignedOut)
@@ -182,7 +182,7 @@ else
     {
         @if (Wide.IsWide && newOnes.Count > 0)
         {
-            <RecipeCardList Recipes="newOnes" Unsent="unsentIds" Started="Started" FirstRender="FirstRenderCards" Guests="Search.Guests" />
+            @NewOnesRow(newOnes, unsentIds)
         }
         @if (ListFailed)
         {
@@ -197,7 +197,7 @@ else
     {
         @if (Wide.IsWide && newOnes.Count > 0)
         {
-            <RecipeCardList Recipes="newOnes" Unsent="unsentIds" Started="Started" FirstRender="FirstRenderCards" Guests="Search.Guests" />
+            @NewOnesRow(newOnes, unsentIds)
         }
         @if (Picked != RecipeOwner.Others)
         {
@@ -232,7 +232,7 @@ else
 
         @if (Wide.IsWide && newOnes.Count > 0)
         {
-            <RecipeCardList Recipes="newOnes" Unsent="unsentIds" Started="Started" FirstRender="FirstRenderCards" Guests="Search.Guests" />
+            @NewOnesRow(newOnes, unsentIds)
         }
 
         @if (!Searching)
@@ -278,7 +278,7 @@ else
             }
             @if (!Wide.IsWide && newOnes.Count > 0)
             {
-                <RecipeCardList Recipes="newOnes" Unsent="unsentIds" Started="Started" FirstRender="FirstRenderCards" Guests="Search.Guests" />
+                @NewOnesRow(newOnes, unsentIds)
             }
             @if (found.Count > 0)
             {
@@ -458,6 +458,11 @@ else
     // The pinned recipes, the latest pin first.
     private static List<RecipeSummary> Pinned(IReadOnlyList<RecipeSummary> recipes) =>
         [.. recipes.Where(recipe => recipe.IsPinned).OrderByDescending(recipe => recipe.PinnedAt).ThenByDescending(recipe => recipe.Id)];
+
+    private RenderFragment NewOnesRow(IReadOnlyList<RecipeSummary> newOnes, IReadOnlySet<int> unsentIds) => __builder =>
+    {
+        <RecipeCardList Recipes="newOnes" Unsent="unsentIds" Started="Started" FirstRender="FirstRenderCards" Guests="Search.Guests" />
+    };
 
     // The "Pinned" row: small cards that scroll sideways. It shows with no search and no filter on.
     private RenderFragment PinnedRow(List<RecipeSummary> pinned, HashSet<int> unsentIds) => __builder =>
