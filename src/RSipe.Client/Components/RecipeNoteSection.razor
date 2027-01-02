@@ -74,7 +74,7 @@ else if (Own is { } own)
 {
     <NoteCard Note="own" HeadingId="own-note">
         <Action>
-            <button type="button" class="round-button note-edit-button no-print" @ref="_pencil"
+            <button type="button" class="round-button no-print" @ref="_pencil"
                     aria-label="@(Wide.IsWide ? $"{Text["EditButton"]}: {Words["Yours"]}" : Words["Edit"].Value)" title="@(Wide.IsWide ? Text["EditButton"].Value : Words["Edit"].Value)"
                     aria-disabled="@(Api.IsUnreachable ? "true" : null)" aria-describedby="@OffNote" @onclick="EditAsync">
                 <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16v4z" /></svg>

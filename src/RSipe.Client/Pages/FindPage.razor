@@ -60,7 +60,7 @@
             <aside class="recipe-sidebar" aria-label="@Text["FindTitle"]">
                 <RecipeSearchSidebar @ref="Sidebar" State="Search" Query="Search.Query" PageRecipes="FindSearch.All"
                                      ResultCount="ResultCount" Sort="FindSort.Value" OnChanged="OnQueryChanged"
-                                     OnCloseSearch="CloseSearchFromKeyAsync" OnSortPicked="OnSortPicked" OnShow="FocusTitleAfterRender"
+                                     OnSortPicked="OnSortPicked" OnShow="FocusTitleAfterRender"
                                      OnClearAll="ClearAll" OnSignedOut="LoadListAsync" />
             </aside>
         }

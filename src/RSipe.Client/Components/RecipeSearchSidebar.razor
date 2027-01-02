@@ -4,8 +4,8 @@
    stay behind More filters. Only one of this sidebar and the phone's title controls is rendered by the page. *@
 
 <div class="recipe-sidebar-content">
-    <RecipeSearchField State="State" IdPrefix="wide-" AlwaysOpen="true" Placeholder="@(OwnerButtons is null ? Text["SearchButton"] : Text["SearchLabel"])"
-                       OnChanged="OnChanged" OnCloseSearch="OnCloseSearch" />
+    <RecipeSearchField State="State" AlwaysOpen="true" Placeholder="@(OwnerButtons is null ? Text["SearchButton"] : Text["SearchLabel"])"
+                       OnChanged="OnChanged" />
 
     @if (OwnerButtons is not null)
     {
@@ -14,13 +14,13 @@
         </div>
     }
 
-    <div class="sidebar-control">
+    <div>
         <RecipeSortMenu Value="Sort" OnPick="OnSortPicked" Wide="true" />
     </div>
 
     @if (ShowEating)
     {
-        <div class="sidebar-control">
+        <div>
             <EatingButton OnPicked="OnEatingPicked" Wide="true" />
         </div>
     }
@@ -55,9 +55,6 @@
 
     [Parameter]
     public EventCallback OnChanged { get; set; }
-
-    [Parameter]
-    public EventCallback OnCloseSearch { get; set; }
 
     [Parameter]
     public EventCallback<RecipeSortBy> OnSortPicked { get; set; }

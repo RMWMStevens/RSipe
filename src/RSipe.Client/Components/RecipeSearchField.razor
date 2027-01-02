@@ -6,7 +6,7 @@
 <div role="search">
     <div class="search-field">
         <svg class="search-icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7" /><path d="M20 20l-3.6-3.6" /></svg>
-        <input id="@InputId" class="input search-input" type="text" inputmode="search" enterkeyhint="search"
+        <input id="recipe-search" class="input search-input" type="text" inputmode="search" enterkeyhint="search"
                autocomplete="off" autocapitalize="off" spellcheck="false" maxlength="@RecipeQuery.TextMax"
                aria-label="@Text["SearchLabel"]" placeholder="@(Placeholder ?? Text["SearchPlaceholder"])"
                value="@State.Text" @oninput="OnInput" @onkeydown="OnKey" @ref="_input" />
@@ -25,10 +25,6 @@
     [Parameter, EditorRequired]
     public RecipeSearchState State { get; set; } = default!;
 
-    /// <summary>Distinguishes the wide field's id from the phone field's id. Only one is rendered at a time.</summary>
-    [Parameter]
-    public string IdPrefix { get; set; } = "";
-
     /// <summary>True in the wide sidebar, where the field never closes.</summary>
     [Parameter]
     public bool AlwaysOpen { get; set; }
@@ -42,8 +38,6 @@
 
     [Parameter]
     public EventCallback OnCloseSearch { get; set; }
-
-    private string InputId => $"{IdPrefix}recipe-search";
 
     public async Task FocusFieldAsync() => await _input.FocusAsync();
 

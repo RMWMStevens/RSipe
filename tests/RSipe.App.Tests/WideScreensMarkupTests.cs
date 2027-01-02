@@ -69,7 +69,27 @@ public sealed class WideScreensMarkupTests
         Assert.Contains("if (AlwaysOpen && State.Text.Length > 0)", field, StringComparison.Ordinal);
         Assert.Contains("State.SearchOpen = true;", field, StringComparison.Ordinal);
         Assert.Contains("AlwaysOpen=\"true\"", sidebar, StringComparison.Ordinal);
-        Assert.Contains("IdPrefix=\"wide-\"", sidebar, StringComparison.Ordinal);
+        Assert.Contains("id=\"recipe-search\"", field, StringComparison.Ordinal);
+        Assert.DoesNotContain("IdPrefix", field, StringComparison.Ordinal);
+        Assert.DoesNotContain("OnCloseSearch", sidebar, StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public void UnusedWideHooks_StayRemoved()
+    {
+        var bar = Source("Components", "RecipeSearchBar.razor");
+        var sidebar = Source("Components", "RecipeSearchSidebar.razor");
+        var panel = Source("Components", "RecipeFilterPanel.razor");
+        var cook = Source("Components", "RecipeCookActions.razor");
+        var offers = Source("Pages", "OffersPage.razor");
+        var note = Source("Components", "RecipeNoteSection.razor");
+
+        Assert.Contains("@if (!Wide && State.SearchOpen)", bar, StringComparison.Ordinal);
+        Assert.DoesNotContain("sidebar-control", sidebar, StringComparison.Ordinal);
+        Assert.DoesNotContain("filter-panel-wide", panel, StringComparison.Ordinal);
+        Assert.DoesNotContain("wide-start", cook, StringComparison.Ordinal);
+        Assert.DoesNotContain("offer-layout", offers, StringComparison.Ordinal);
+        Assert.DoesNotContain("note-edit-button", note, StringComparison.Ordinal);
     }
 
     [Fact]

@@ -13,7 +13,7 @@
 }
 
 <div class="search">
-    @if (!Wide && (State.SearchOpen || State.Text.Length > 0))
+    @if (!Wide && State.SearchOpen)
     {
         <RecipeSearchField @ref="_field" State="State" OnChanged="OnChanged" OnCloseSearch="OnCloseSearch" />
     }
