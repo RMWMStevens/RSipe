@@ -24,7 +24,7 @@ public sealed class ImportDraftBuilderTests
         new("Cake", "Nice.", 6, 45, sourceName, link, ingredients ?? [new ImportedLine("200 g bloem", null)], steps ?? ["Bake."]);
 
     private static ImportDraft Build(ImportedRecipe recipe) =>
-        ImportDraftBuilder.Build(recipe, Catalogue, new Dictionary<int, int> { [1] = 120 }, "en");
+        ImportDraftBuilder.Build(recipe, Catalogue, new Dictionary<int, int> { [1] = 120, [3] = 227, [4] = 200 }, "en");
 
     // "200 g paprika" is the vegetable in Dutch and the spice in English, so the id shows which language read the line.
     [Theory]
@@ -292,6 +292,22 @@ public sealed class ImportDraftBuilderTests
         Assert.Equal(2, line.Amount);
         Assert.Equal(Unit.Tablespoon, line.Unit);
         Assert.Equal(Catalogue[3], line.Ingredient);
+        Assert.Equal(note, line.Note);
+        Assert.Equal(original, line.SourceText);
+    }
+
+    [Theory]
+    [InlineData("1/3 cup melted butter", "1/3 cup butter, melted", 76, 3, "melted")]
+    [InlineData("1 cup superfine sugar", "1 cup sugar, superfine", 200, 4, "superfine")]
+    public void Build_CupInTheOriginalLine_UsesThePickedIngredientsGramsPerCup(
+        string original, string suggestedText, int amount, int id, string note)
+    {
+        var draft = Build(Recipe([new ImportedLine(original, null, suggestedText)]));
+
+        var line = Assert.Single(draft.Lines);
+        Assert.Equal(amount, line.Amount);
+        Assert.Equal(Unit.Gram, line.Unit);
+        Assert.Equal(id, line.Ingredient!.Id);
         Assert.Equal(note, line.Note);
         Assert.Equal(original, line.SourceText);
     }

@@ -42,6 +42,9 @@ public sealed class IngredientLineParser
     /// <summary>Reads one line as one ingredient. An empty line gives a line to check with no name.</summary>
     public ParsedLine Parse(string line) => Read(line).Line;
 
+    internal ParsedLine ParseWithConversionIngredient(string line, IngredientName ingredient) =>
+        Read(line, conversionIngredient: ingredient).Line;
+
     /// <summary>
     /// Reads an AI suggestion only when it gives one ingredient by its exact Dutch or English catalogue name.
     /// Plurals, short names, aliases, splits and a gap in the ingredient name do not count.
@@ -58,7 +61,8 @@ public sealed class IngredientLineParser
             : null;
     }
 
-    private (ParsedLine Line, IReadOnlyList<ParsedLine> Parts) Read(string line, Action<string>? readName = null)
+    private (ParsedLine Line, IReadOnlyList<ParsedLine> Parts) Read(
+        string line, Action<string>? readName = null, IngredientName? conversionIngredient = null)
     {
         var text = Clean(line);
         var index = 0;
@@ -189,7 +193,8 @@ public sealed class IngredientLineParser
         {
             // A pint, quart, gallon or fluid ounce may be a UK one: the line keeps the US value, and the author checks it.
             uk = UkUnits.Of(amount!.Value, us);
-            int? gramsPerCup = ingredient is not null && _gramsPerCup.TryGetValue(ingredient.Id, out var grams) ? grams : null;
+            var conversion = conversionIngredient ?? ingredient;
+            int? gramsPerCup = conversion is not null && _gramsPerCup.TryGetValue(conversion.Id, out var grams) ? grams : null;
             (var metricAmount, unit) = UsUnits.ToMetric(amount!.Value, us, gramsPerCup);
             amount = metricAmount;
         }

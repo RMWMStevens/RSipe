@@ -49,6 +49,12 @@ public static class ImportDraftBuilder
                 // An amount gap stays a gap. Elsewhere, a readable amount in the recipe wins over the AI's second version.
                 if (suggestion is not null && HasAmountGap(imported.Text) == HasAmountGap(suggestedText))
                 {
+                    // Use the picked ingredient's grams per cup when the first read converted a cup without one.
+                    if (original.UsConverted && suggestion.Ingredient is { } pickedIngredient)
+                    {
+                        original = parser.ParseWithConversionIngredient(imported.Text, pickedIngredient);
+                    }
+
                     var keepAmount = original.Amount is not null;
                     var takeSuggestionUnit = original.Unit == Unit.None && original.Amount == suggestion.Amount;
                     parsedLines =
