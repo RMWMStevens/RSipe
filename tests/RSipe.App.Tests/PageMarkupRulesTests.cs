@@ -107,8 +107,8 @@ public sealed partial class PageMarkupRulesTests
     {
         var page = File.ReadAllText(Path.Combine(Client, "Pages", "Editor", "EditorPage.cs"));
 
-        Assert.Matches(@"await Outbox\.SendAsync\(kept\);\s+(//.*\s+)*if \(!StillHolds\(kept\) \|\| !Editor\.HoldsDraft\(draft\)\)\s+return false;", page);
-        Assert.Contains("return photosDone && StillHolds(kept) && Editor.HoldsDraft(draft);", page, StringComparison.Ordinal);
+        Assert.Matches(@"await Outbox\.SendAsync\(CurrentId\(draft\) \?\? kept\);\s+(//.*\s+)*if \(!PhotoCurrent\(draft, Editor\.Dish, photoGeneration\)\)\s+return false;", page);
+        Assert.Contains("return photosDone && Editor.HoldsDraft(draft);", page, StringComparison.Ordinal);
     }
 
     // A page the member left must not pull them back.
