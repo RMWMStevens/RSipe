@@ -127,6 +127,9 @@ public sealed class WideScreensMarkupTests
         var css = Source("wwwroot", "css", "wide-layout.css");
 
         Assert.Contains(".recipe-head-columns:not(:has(.recipe-photo)) .recipe-action-start .cook-actions,", css, StringComparison.Ordinal);
+        Assert.DoesNotContain(".recipe-actions > .cook-actions", css, StringComparison.Ordinal);
+        Assert.DoesNotContain(".cook-actions > .cook-start", css, StringComparison.Ordinal);
+        Assert.DoesNotContain(".recipes .recipe-list .recipe-card", css, StringComparison.Ordinal);
         Assert.Contains(".recipe-main > .search:has(> .search-status.visually-hidden:only-child)", css, StringComparison.Ordinal);
         Assert.DoesNotContain(".pinned-wide:has(+ .recipe-list)", css, StringComparison.Ordinal);
         Assert.DoesNotContain(".pinned-wide + .recipe-list", css, StringComparison.Ordinal);
