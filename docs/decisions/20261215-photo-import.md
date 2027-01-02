@@ -170,3 +170,14 @@ Source: the features "Recipe import", "Photo gaps as three dots, pasted text rea
 - Leave mixtures and doubles as ingredient lines: a smaller instruction change, but `de saus` can become an ingredient.
 
 **Why:** publishing needs each ingredient in a step, and `avocados - 3` became a new ingredient. **Undo:** cheap, the instructions.
+
+## 16. May the AI give an amount on a line that was partly unreadable?
+
+**Decision:** no: on a line with `...` where RSipe reads no amount itself, a version from the AI with an amount is not used (Roel, 2027-01-02, from the autopilot question).
+
+**Alternatives**
+- **Leave that part out (chosen):** no cut number can slip in; `avocados - 3 ...` stays as written, without the AI's pick.
+- Keep matching the AI's number with the numbers in the line: review kept finding partly unreadable amounts that got a number.
+- Use no AI version on any line with `...`: also loses the pick for a half-read name.
+
+**Why:** amounts keep their gaps (record 14). **Undo:** cheap, app code only.
