@@ -23,7 +23,7 @@ public sealed class LineDraft
 
     /// <summary>
     /// True for an imported line the author must look at, until they save it in the line form: it could not be read
-    /// whole, or it was read with a US unit that has a UK size.
+    /// whole, it was read with a US unit that has a UK size, or the AI picked its ingredient.
     /// </summary>
     public bool ToCheck { get; set; }
 
