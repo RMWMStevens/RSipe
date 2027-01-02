@@ -170,6 +170,7 @@ public sealed class WideScreensMarkupTests
         Assert.Contains("<span class=\"wide-word\">@Text[\"DeleteRecipe\"]</span>", editor, StringComparison.Ordinal);
         Assert.Contains("<span class=\"wide-word\">@Text[\"EditButton\"]</span>", note, StringComparison.Ordinal);
         Assert.Contains("Wide.IsWide ? Text[\"EditButton\"].Value : Words[\"Edit\"].Value", note, StringComparison.Ordinal);
+        Assert.Contains("$\"{Text[\"EditButton\"]}: {Words[\"Yours\"]}\"", note, StringComparison.Ordinal);
     }
 
     [Fact]
