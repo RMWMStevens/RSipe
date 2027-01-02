@@ -376,7 +376,7 @@
     <value>Er is een nieuwe code onderweg.</value>
   </data>
   <data name="CodeMailFailed" xml:space="preserve">
-    <value>De mail kon niet worden verstuurd. Kies "Nieuwe code sturen".</value>
+    <value>De mail kon niet worden verstuurd. Stuur een nieuwe code.</value>
   </data>
   <data name="UseAnotherAddress" xml:space="preserve">
     <value>Ander e-mailadres gebruiken</value>

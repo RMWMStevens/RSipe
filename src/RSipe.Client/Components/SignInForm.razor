@@ -9,7 +9,8 @@
 
 @* Sign-in in two steps: the email address, then the code from the mail. After a sign-in the app
    goes to the start screen. After each request for a code, the form asks the server every 3 s, for
-   up to 90 s, whether the mail failed, and says so under the code field. *@
+   up to 90 s, whether the mail failed. It then says so under the code field, takes away the "code
+   sent" sentence and lets a new code be sent at once. *@
 
 <OfflineGate Inline="true">
 @if (_sentTo is null)
@@ -32,7 +33,10 @@
 else
 {
     <h1>@Text["CheckEmailTitle"]</h1>
-    <p class="sign-in-text" id="sign-in-sent">@CodeSentSentence()</p>
+    @if (_mailError is null)
+    {
+        <p class="sign-in-text" id="sign-in-sent">@CodeSentSentence()</p>
+    }
     <form class="sign-in-form" @onsubmit="VerifyAsync" novalidate>
         <div class="field">
             <label class="field-label" for="sign-in-code">@Text["CodeField"]</label>
@@ -77,19 +81,23 @@ else
     private string? _emailError;
     private string? _codeError;
     private string? _mailError;
+    // The request whose mail failed: sent along with a new code request, which then need not wait.
+    private string? _failedRequestId;
+    private bool _countingDown;
     private bool _busy;
     private bool _newCodeSent;
     private bool _focusCode;
     private bool _focusInvalid;
     private int _wait;
 
-    // The field's aria-describedby: where the code went, then the messages under the field.
+    // The field's aria-describedby: where the code went, then the messages under the field. After a
+    // failed mail the code went nowhere, and that sentence is gone.
     private string CodeDescribedBy => (_codeError, _mailError) switch
     {
         (null, null) => "sign-in-sent",
         (not null, null) => "sign-in-sent sign-in-code-error",
-        (null, not null) => "sign-in-sent sign-in-mail-error",
-        _ => "sign-in-sent sign-in-code-error sign-in-mail-error",
+        (null, not null) => "sign-in-mail-error",
+        _ => "sign-in-code-error sign-in-mail-error",
     };
 
     // The address is what someone typed, so it is encoded before it goes into the sentence as markup.
@@ -181,7 +189,7 @@ else
     {
         _busy = true;
         _newCodeSent = false;
-        var result = await Accounts.AskCodeAsync(_sentTo!, Language);
+        var result = await Accounts.AskCodeAsync(_sentTo!, Language, _failedRequestId);
         _busy = false;
         switch (result.Outcome)
         {
@@ -267,6 +275,7 @@ else
 
         StopMailCheck();
         _mailError = null;
+        _failedRequestId = null;
         _mailCheck = CancellationTokenSource.CreateLinkedTokenSource(_disposed.Token);
         var token = _mailCheck.Token;
         try
@@ -284,6 +293,8 @@ else
                 {
                     _newCodeSent = false;
                     _mailError = Text["CodeMailFailed"];
+                    _failedRequestId = requestId;
+                    StartWait(TimeSpan.Zero);
                     StateHasChanged();
                     return;
                 }
@@ -305,9 +316,8 @@ else
     // Counts down the seconds until the address may ask for a new code.
     private void StartWait(TimeSpan wait)
     {
-        var start = _wait == 0;
         _wait = (int)Math.Ceiling(wait.TotalSeconds);
-        if (start && _wait > 0)
+        if (!_countingDown && _wait > 0)
         {
             _ = CountDownAsync();
         }
@@ -318,18 +328,24 @@ else
         if (_disposed.IsCancellationRequested)
             return;
 
+        // One loop at a time: a failed mail can end the wait, and a new send start one, while it sleeps.
+        _countingDown = true;
         try
         {
             while (_wait > 0)
             {
                 await Task.Delay(TimeSpan.FromSeconds(1), _disposed.Token);
-                _wait--;
+                _wait = Math.Max(_wait - 1, 0);
                 StateHasChanged();
             }
         }
         catch (OperationCanceledException)
         {
             // The form closed.
+        }
+        finally
+        {
+            _countingDown = false;
         }
     }
 }

@@ -24,9 +24,14 @@ public sealed class AccountApi(ApiClient http, ILogger<AccountApi> logger, Eatin
         return await SendAsync(() => http.GetAsync(AccountPaths.Me, timeout.Token), RSipeJsonContext.Default.Me);
     }
 
-    /// <summary>Asks for a code. Ok carries the request id, for <see cref="CodeMailFailedAsync"/>.</summary>
-    public Task<ApiResult<CodeAccepted>> AskCodeAsync(string email, MailLanguage language) =>
-        SendAsync(() => http.PostAsync(AccountPaths.Code, new CodeRequest(email, language), RSipeJsonContext.Default.CodeRequest), RSipeJsonContext.Default.CodeAccepted);
+    /// <summary>
+    /// Asks for a code. Ok carries the request id, for <see cref="CodeMailFailedAsync"/>.
+    /// <paramref name="failedRequestId"/>: see <see cref="CodeRequest"/>.
+    /// </summary>
+    public Task<ApiResult<CodeAccepted>> AskCodeAsync(string email, MailLanguage language, string? failedRequestId = null) =>
+        SendAsync(
+            () => http.PostAsync(AccountPaths.Code, new CodeRequest(email, language, failedRequestId), RSipeJsonContext.Default.CodeRequest),
+            RSipeJsonContext.Default.CodeAccepted);
 
     /// <summary>Asks whether the mail of a code request failed.</summary>
     public Task<ApiResult<CodeMailAnswer>> CodeMailFailedAsync(string requestId) =>

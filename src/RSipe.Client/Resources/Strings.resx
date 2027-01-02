@@ -376,7 +376,7 @@
     <value>A new code is on its way.</value>
   </data>
   <data name="CodeMailFailed" xml:space="preserve">
-    <value>The email could not be sent. Choose "Send a new code".</value>
+    <value>The email could not be sent. Send a new code.</value>
   </data>
   <data name="UseAnotherAddress" xml:space="preserve">
     <value>Use another address</value>
