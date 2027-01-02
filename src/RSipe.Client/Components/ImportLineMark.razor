@@ -15,7 +15,7 @@
 }
 @if (SourceText is not null)
 {
-    <p class="line-check-hint">@Words["InRecipe"] <span lang="@Language">"@SourceText"</span></p>
+    <p class="line-check-hint">@Words["InRecipe"] <span lang="@RecipeText.LangFor(Language)">"@SourceText"</span></p>
 }
 
 @code {

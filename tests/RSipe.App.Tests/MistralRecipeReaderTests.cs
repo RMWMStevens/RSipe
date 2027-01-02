@@ -144,6 +144,8 @@ public sealed class MistralRecipeReaderTests
         Assert.DoesNotContain("PLURAL_EN", prompt, StringComparison.Ordinal);
         Assert.DoesNotContain("SHORT_NAME", prompt, StringComparison.Ordinal);
         Assert.Contains("amount after the name", prompt, StringComparison.Ordinal);
+        Assert.Contains("use the name in the recipe's language in suggestedText and in the steps", prompt, StringComparison.Ordinal);
+        Assert.DoesNotContain("also for an English recipe", prompt, StringComparison.Ordinal);
         Assert.Contains("self-raising flour", prompt, StringComparison.Ordinal);
         Assert.Contains("de saus", prompt, StringComparison.Ordinal);
         Assert.Contains("geitenboter is not roomboter", prompt, StringComparison.Ordinal);

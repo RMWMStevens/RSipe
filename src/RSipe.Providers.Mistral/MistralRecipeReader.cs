@@ -27,7 +27,7 @@ public sealed class MistralRecipeReader(HttpClient http, IOptions<MistralOptions
         "2. \"suggestedText\": null, or a second version of the same ingredient line that uses one exact name from the checked catalogue below. " +
         "Use null only when no catalogue ingredient is the same food or when you are not sure. Give a suggestion even when the written line already uses a catalogue name; " +
         "the app keeps its own parser's result in that case. Copy the name character for character from the catalogue: do not singularize, pluralize or translate it yourself. " +
-        "When both languages are present, use the Dutch name in suggestedText and in the steps, also for an English recipe. " +
+        "When both languages are present, use the name in the recipe's language in suggestedText and in the steps. " +
         "Never pick a related or broader food: geitenboter is not roomboter, and young jackfruit is not meat. Keep descriptors as a note after a comma: " +
         "\"50 g koude boter\" can become \"50 g roomboter, koud\" and \"3 el fijne tafelsuiker\" can become \"3 el suiker, fijn\". " +
         "For a general word such as \"olie\" or \"oil\", pick the usual everyday catalogue oil. Move an amount after the name to the front: " +

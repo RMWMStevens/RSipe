@@ -252,7 +252,7 @@ public sealed class UiTextTests
         var form = File.ReadAllText(Path.Combine(client, "Components", "IngredientForm.razor"));
 
         Assert.Contains("@Words[\"InRecipe\"]", mark, StringComparison.Ordinal);
-        Assert.Contains("lang=\"@Language\"", mark, StringComparison.Ordinal);
+        Assert.Contains("lang=\"@RecipeText.LangFor(Language)\"", mark, StringComparison.Ordinal);
         Assert.Contains("@SourceText", mark, StringComparison.Ordinal);
         Assert.Contains("SourceText=\"@line.SourceText\"", page, StringComparison.Ordinal);
         Assert.Contains("SourceText=\"@Line.SourceText\"", form, StringComparison.Ordinal);
