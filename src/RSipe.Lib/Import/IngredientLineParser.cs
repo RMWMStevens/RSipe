@@ -235,6 +235,9 @@ public sealed class IngredientLineParser
         var text = line.Replace(' ', ' ').Replace(' ', ' ').Replace('\t', ' ');
         foreach (var (glyph, replacement) in Fractions)
         {
+            // A gap attached to a fraction sign stays attached: the amount is cut there.
+            text = text.Replace(glyph + Gaps.Marker, " " + replacement + Gaps.Marker, StringComparison.Ordinal)
+                .Replace(Gaps.Marker + glyph, Gaps.Marker + replacement + " ", StringComparison.Ordinal);
             text = text.Replace(glyph.ToString(), " " + replacement + " ", StringComparison.Ordinal);
         }
 
@@ -263,8 +266,8 @@ public sealed class IngredientLineParser
             }
 
             var start = index;
-            var readable = TryReadAmount(text, ref index, out var amount, out var unreadable) && !unreadable;
-            if (readable && !NumberEndsInUnreadableAmount(text, start, index))
+            if (TryReadAmount(text, ref index, out var amount, out var unreadable) && !unreadable
+                && !GapTouchesNumber(text, start, index) && !GapLeadsToNumber(text, start))
             {
                 amounts.Add(amount);
             }
@@ -278,24 +281,87 @@ public sealed class IngredientLineParser
         return amounts;
     }
 
-    private static bool NumberEndsInUnreadableAmount(string text, int start, int end)
+    // A gap right after the number cuts it. One after a space does so at the start of the line, where it can
+    // only be the rest of the amount; later, a readable amount after a name may have a gap after it.
+    private static bool GapTouchesNumber(string text, int start, int end)
     {
         var after = SkipSpaces(text, end);
-        var separator = false;
-        while (after < text.Length && (text[after] == '/' || LineScan.IsDash(text[after])))
+        return text.AsSpan(after).StartsWith(Gaps.Marker, StringComparison.Ordinal) && (after == end || start == 0);
+    }
+
+    // A gap before the number, joined to it as inside an amount ("...50", "1... to 2"), cuts it too. A gap
+    // that ends a word is the name's when only spaces and dashes come between ("avocad... - 3").
+    private static bool GapLeadsToNumber(string text, int start)
+    {
+        var index = start;
+        var dashesOnly = true;
+        while (index > 0)
         {
-            separator = true;
-            after = SkipSpaces(text, after + 1);
+            if (text.AsSpan(0, index).EndsWith(Gaps.Marker, StringComparison.Ordinal))
+            {
+                var word = text.AsSpan(0, index).TrimEnd(". ");
+                return !(dashesOnly && text[start - 1] == ' ' && word.Length > 0 && char.IsLetter(word[^1]));
+            }
+
+            var previous = text[index - 1];
+            if (previous == ' ' || IsDash(previous))
+            {
+                index--;
+                continue;
+            }
+
+            dashesOnly = false;
+            if (!char.IsLetterOrDigit(previous))
+            {
+                index--;
+                continue;
+            }
+
+            var length = AmountJoinWords.FirstOrDefault(word => IsWordAt(text, index - word.Length, word))?.Length;
+            if (length is null)
+                return false;
+            index -= length.Value;
         }
 
-        if (after >= text.Length || !text[after..].StartsWith(Gaps.Marker, StringComparison.Ordinal))
-            return false;
-
-        // At the start, a gap after the number makes the amount unreadable, with or without spaces.
-        // Later, only a directly attached gap does; a readable amount after a name may have a gap after it.
-        // A gap after an amount separator also makes the number unreadable: the parser leaves the separator in the name.
-        return separator || after == end || start == 0;
+        return false;
     }
+
+    // Whether a gap follows the number that ends at index, with a sign or a joining word in between, in any
+    // number and order: "1,...", "1 to...", "1 - to tot ...". Then a part of the amount is unreadable.
+    private static bool AmountRunsIntoGap(string text, int index)
+    {
+        var joined = false;
+        while (true)
+        {
+            index = SkipSpaces(text, index);
+            if (index >= text.Length)
+                return false;
+            if (text.AsSpan(index).StartsWith(Gaps.Marker, StringComparison.Ordinal))
+                return joined;
+
+            if (!char.IsLetterOrDigit(text[index]))
+            {
+                index++;
+            }
+            else if (AmountJoinWords.FirstOrDefault(word => IsWordAt(text, index, word)) is { } word)
+            {
+                index += word.Length;
+            }
+            else
+            {
+                return false;
+            }
+
+            joined = true;
+        }
+    }
+
+    // Whether the text holds the word at start, with no letter right before or after it.
+    private static bool IsWordAt(string text, int start, string word) =>
+        start >= 0 && start + word.Length <= text.Length
+        && string.Compare(text, start, word, 0, word.Length, StringComparison.OrdinalIgnoreCase) == 0
+        && (start == 0 || !char.IsLetter(text[start - 1]))
+        && (start + word.Length == text.Length || !char.IsLetter(text[start + word.Length]));
 
     // Reads "200", "1,5", "3/4", "1 1/2" and a range such as "2-3" (the lower number counts).
     // Returns false when the line has no amount. unreadable is true when it starts like one and isn't.
@@ -324,44 +390,44 @@ public sealed class IngredientLineParser
             return true;
         }
 
+        SkipRangeEnd(text, token, ref index, ref amount);
+        unreadable = AmountRunsIntoGap(text, index);
+        return true;
+    }
+
+    // Moves index past the upper number of a range, or adds the fraction of "1-1/2" to amount.
+    private static void SkipRangeEnd(string text, string token, ref int index, ref decimal amount)
+    {
         var rangeStart = SkipSpaces(text, index);
         var separatorEnd = RangeSeparatorEnd(text, rangeStart);
-        if (separatorEnd > 0)
+        if (separatorEnd < 0)
+            return;
+
+        var upper = SkipSpaces(text, separatorEnd);
+        if (upper >= text.Length || !char.IsAsciiDigit(text[upper]))
+            return;
+
+        var upperText = ReadNumber(text, ref upper);
+        if (rangeStart == index && IsFraction(upperText) && token.All(char.IsAsciiDigit)
+            && AmountText.TryParse(upperText, out var fraction))
         {
-            var upper = SkipSpaces(text, separatorEnd);
-            if (upper < text.Length && text[upper..].StartsWith(Gaps.Marker, StringComparison.Ordinal))
+            // "1-1/2" is a mixed number written with a dash: one and a half, not the range "1 to 1/2".
+            amount += fraction;
+            index = upper;
+            return;
+        }
+
+        var upperFraction = upper;
+        if (upperFraction + 1 < text.Length && text[upperFraction] == ' ' && char.IsAsciiDigit(text[upperFraction + 1]))
+        {
+            var lookahead = upperFraction + 1;
+            if (IsFraction(ReadNumber(text, ref lookahead)))
             {
-                unreadable = true;
-                return true;
-            }
-
-            if (upper < text.Length && char.IsAsciiDigit(text[upper]))
-            {
-                var upperText = ReadNumber(text, ref upper);
-                if (rangeStart == index && IsFraction(upperText) && token.All(char.IsAsciiDigit)
-                    && AmountText.TryParse(upperText, out var fraction))
-                {
-                    // "1-1/2" is a mixed number written with a dash: one and a half, not the range "1 to 1/2".
-                    amount += fraction;
-                    index = upper;
-                    return true;
-                }
-
-                var upperFraction = upper;
-                if (upperFraction + 1 < text.Length && text[upperFraction] == ' ' && char.IsAsciiDigit(text[upperFraction + 1]))
-                {
-                    var lookahead = upperFraction + 1;
-                    if (IsFraction(ReadNumber(text, ref lookahead)))
-                    {
-                        upper = lookahead;
-                    }
-                }
-
-                index = upper;
+                upper = lookahead;
             }
         }
 
-        return true;
+        index = upper;
     }
 
     // Whether the text, without its note, is exactly the name of a catalogue ingredient.
@@ -413,6 +479,9 @@ public sealed class IngredientLineParser
         index = SkipSpaces(name, index);
         return TryReadUnitWord(name, ref index, out _);
     }
+
+    // What can stand between an amount and its unreadable rest.
+    private static readonly string[] AmountJoinWords = [.. LineScan.AmountRangeWords, "x", "en", "and", "t/m"];
 
     // Where a range separator at start ends: a dash, or one of the range words and the space after it
     // ("2 to 3 cups", "2 a 3"). Returns -1 when there is none.

@@ -410,6 +410,22 @@ public sealed class ImportDraftBuilderTests
     [InlineData("1-/... g koude boter", "1 g roomboter, koud")]
     [InlineData("1 to ... g koude boter", "1 g roomboter, koud")]
     [InlineData("1 tot ... g koude boter", "1 g roomboter, koud")]
+    [InlineData("1 to... g koude boter", "1 g roomboter, koud")]
+    [InlineData("1 tot… g koude boter", "1 g roomboter, koud")]
+    [InlineData("1 to tot ... g koude boter", "1 g roomboter, koud")]
+    [InlineData("1 to - ... g koude boter", "1 g roomboter, koud")]
+    [InlineData("1 - to ... g koude boter", "1 g roomboter, koud")]
+    [InlineData("1-2 to ... g koude boter", "1 g roomboter, koud")]
+    [InlineData("1,... g koude boter", "1 g roomboter, koud")]
+    [InlineData("1 + ... g koude boter", "1 g roomboter, koud")]
+    [InlineData("1 x... g koude boter", "1 g roomboter, koud")]
+    [InlineData("1 t/m ... g koude boter", "1 g roomboter, koud")]
+    [InlineData("1½... g koude boter", "1 1/2 g roomboter, koud")]
+    [InlineData("1... to 2 g koude boter", "2 g roomboter, koud")]
+    [InlineData("koude boter ...50 g", "50 g roomboter, koud")]
+    [InlineData("koude boter ...½ el", "1/2 el roomboter, koud")]
+    [InlineData("koude boter ... to 50 g", "50 g roomboter, koud")]
+    [InlineData("koude boter 1 ... - 2 g", "2 g roomboter, koud")]
     [InlineData("avocados - ...", "3 avocado")]
     [InlineData("koude boter ... g", "50 g roomboter, koud")]
     public void Build_GapWithoutAnAmount_IsNotFilledByANumberTheOriginalDoesNotHold(
@@ -423,15 +439,18 @@ public sealed class ImportDraftBuilderTests
         Assert.Null(line.SourceText);
     }
 
-    [Fact]
-    public void Build_GapWithoutAnAmount_UsesTheSuggestionWhenItsNumberStandsInTheOriginal()
+    [Theory]
+    [InlineData("avocados - 3 ...")]
+    [InlineData("avocados ... - 3")]
+    [InlineData("avocados... 3")]
+    public void Build_GapWithoutAnAmount_UsesTheSuggestionWhenItsNumberStandsInTheOriginal(string original)
     {
-        var draft = Build(Recipe([new ImportedLine("avocados - 3 ...", null, "3 avocado")]));
+        var draft = Build(Recipe([new ImportedLine(original, null, "3 avocado")]));
 
         var line = Assert.Single(draft.Lines);
         Assert.Equal(3, line.Amount);
         Assert.Equal(Catalogue[4], line.Ingredient);
-        Assert.Equal("avocados - 3 ...", line.SourceText);
+        Assert.Equal(original, line.SourceText);
     }
 
     [Fact]
