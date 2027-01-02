@@ -687,6 +687,7 @@
     .recipes .recipe-card > .recipe-card-rating,
     html[data-look="ink"] .recipes .recipe-card > .recipe-card-rating {
         grid-area: rating;
+        align-self: center;
         justify-content: center;
         white-space: nowrap;
     }
@@ -694,6 +695,7 @@
     .recipes .recipe-card > .recipe-card-time,
     html[data-look="ink"] .recipes .recipe-card > .recipe-card-time {
         grid-area: time;
+        align-self: center;
         justify-content: end;
         white-space: nowrap;
     }
