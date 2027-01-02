@@ -67,10 +67,7 @@ public sealed class ImportJobService(ImportJobQueue queue, IServiceScopeFactory 
                 : await reader.ReadPhotosAsync(work.Photos, checkedIngredients, cancellationToken);
             // The member's pick overrides the language the AI read; null (Auto) keeps the AI's own.
             var recipe = work.Language is { } language ? result.Recipe with { Language = language } : result.Recipe;
-            if (recipe.Ingredients.Any(line => line.SuggestedText is not null))
-            {
-                recipe = ValidateSuggestions(recipe, checkedIngredients, await recipes.ListGramsPerCupAsync(cancellationToken));
-            }
+            recipe = ValidateSuggestions(recipe, checkedIngredients);
             if (recipe.Ingredients.Count == 0 && recipe.Steps.Count == 0)
             {
                 logger.LogInformation("Import job {JobId}: no recipe found, {InputTokens} tokens in, {OutputTokens} out", work.JobId, result.InputTokens, result.OutputTokens);
@@ -106,11 +103,9 @@ public sealed class ImportJobService(ImportJobQueue queue, IServiceScopeFactory 
     }
 
     // The browser checks again against its catalogue. Here, only a suggestion for a checked name reaches the stored job.
-    private static ImportedRecipe ValidateSuggestions(
-        ImportedRecipe recipe, IReadOnlyList<IngredientName> checkedIngredients, IReadOnlyList<GramsPerCup> grams)
+    private static ImportedRecipe ValidateSuggestions(ImportedRecipe recipe, IReadOnlyList<IngredientName> checkedIngredients)
     {
-        var parser = new IngredientLineParser(
-            checkedIngredients, grams.ToDictionary(gram => gram.IngredientId, gram => gram.Grams), recipe.Language);
+        var parser = new IngredientLineParser(checkedIngredients, new Dictionary<int, int>(), recipe.Language);
         return recipe with
         {
             Ingredients = recipe.Ingredients.Select(line =>
