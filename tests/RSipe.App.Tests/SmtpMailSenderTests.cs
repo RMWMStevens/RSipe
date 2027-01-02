@@ -1,5 +1,8 @@
 using System.Net;
+using System.Net.Security;
 using System.Net.Sockets;
+using System.Security.Cryptography;
+using System.Security.Cryptography.X509Certificates;
 using System.Text;
 using MailKit;
 using MailKit.Net.Smtp;
@@ -324,18 +327,80 @@ public sealed class SmtpMailSenderTests
     }
 
     [Fact]
-    public async Task Send_CertificateIsNotTrusted_IsNotTriedAgain()
+    public async Task Send_TheTlsHandshakeFailsOnce_TriesAnotherAddressAndNamesTheFailedOne()
     {
-        var untrusted = new SslHandshakeException("untrusted", new System.Security.Authentication.AuthenticationException("certificate"));
+        var script = new Script { Addresses = [V4A, V4B] };
+        script.TlsFaults.Add(HandshakeFailure());
+        var (sender, logs) = NewSender(script);
+
+        await sender.SendAsync(Mail, Token);
+
+        Assert.Equal([V4A, V4B], script.ConnectCalls);
+        Assert.Contains(logs.Lines, line => line.Contains("attempt 1 of 2 failed at the connect step", StringComparison.Ordinal) && line.Contains($"(IP {V4A}): the TLS handshake failed", StringComparison.Ordinal));
+        Assert.Contains(logs.Lines, line => line.Contains("Mail sent on attempt 2 of 2", StringComparison.Ordinal) && line.Contains($"connect to {V4B} in", StringComparison.Ordinal));
+    }
+
+    [Fact]
+    public async Task Send_TheTlsHandshakeFailsTwiceWithOneAddress_ThrowsAfterTwoTries()
+    {
         var script = new Script { Addresses = [V4A] };
-        script.TlsFaults.Add(untrusted);
+        script.TlsFaults.Add(HandshakeFailure());
+        script.TlsFaults.Add(HandshakeFailure());
         var (sender, _) = NewSender(script);
+
+        var exception = await Assert.ThrowsAsync<MailSendException>(() => sender.SendAsync(Mail, Token));
+
+        Assert.Equal([V4A, V4A], script.ConnectCalls);
+        Assert.Equal("The mail could not be sent: the TLS handshake failed (step connect, attempt 2 of 2).", exception.Message);
+    }
+
+    [Theory]
+    [InlineData(SslPolicyErrors.RemoteCertificateNameMismatch)]
+    [InlineData(SslPolicyErrors.RemoteCertificateNotAvailable)]
+    [InlineData(SslPolicyErrors.RemoteCertificateChainErrors)]
+    public async Task Send_TheCertificateIsWrong_IsRefusedAndNotTriedAgain(SslPolicyErrors errors)
+    {
+        var script = new Script { Addresses = [V4A, V4B], CertificateErrors = errors };
+        script.TlsFaults.Add(HandshakeFailure());
+        var (sender, logs) = NewSender(script);
+
+        var exception = await Assert.ThrowsAsync<MailSendException>(() => sender.SendAsync(Mail, Token));
+
+        Assert.False(script.CertificateAccepted);
+        Assert.Equal(["lookup", "connect", "tls"], script.Calls);
+        Assert.Equal("The mail could not be sent: the TLS handshake failed (step connect, attempt 1 of 2).", exception.Message);
+        Assert.Contains(logs.Lines, line => line.Contains($"certificate errors {errors}", StringComparison.Ordinal));
+    }
+
+    [Theory]
+    [InlineData(SslPolicyErrors.None, X509ChainStatusFlags.NoError, false)]
+    [InlineData(SslPolicyErrors.RemoteCertificateChainErrors, X509ChainStatusFlags.RevocationStatusUnknown | X509ChainStatusFlags.OfflineRevocation, false)]
+    [InlineData(SslPolicyErrors.RemoteCertificateChainErrors, X509ChainStatusFlags.PartialChain, false)]
+    [InlineData(SslPolicyErrors.RemoteCertificateChainErrors, X509ChainStatusFlags.UntrustedRoot, true)]
+    [InlineData(SslPolicyErrors.RemoteCertificateChainErrors, X509ChainStatusFlags.Revoked, true)]
+    [InlineData(SslPolicyErrors.RemoteCertificateChainErrors, X509ChainStatusFlags.NotTimeValid | X509ChainStatusFlags.OfflineRevocation, true)]
+    [InlineData(SslPolicyErrors.RemoteCertificateChainErrors | SslPolicyErrors.RemoteCertificateNameMismatch, X509ChainStatusFlags.OfflineRevocation, true)]
+    public void CertificateCheck_IsWrong_OnlyWhenASecondTryGetsTheSameAnswer(SslPolicyErrors errors, X509ChainStatusFlags status, bool wrong) =>
+        Assert.Equal(wrong, new SmtpMailSender.CertificateCheck(errors, status).IsWrong);
+
+    // A handshake that a slow certificate download held up past the try's time: a second try could
+    // end after Apache's 30 s.
+    [Fact]
+    public async Task Send_TheTlsHandshakeFailsAfterTheTrysTime_IsNotTriedAgain()
+    {
+        var clock = new TestClock();
+        var script = new Script { Addresses = [V4A, V4B], DuringTls = () => clock.Advance(StepTimeout + TimeSpan.FromMilliseconds(1)) };
+        script.TlsFaults.Add(HandshakeFailure());
+        var (sender, _) = NewSender(script, clock);
 
         var exception = await Assert.ThrowsAsync<MailSendException>(() => sender.SendAsync(Mail, Token));
 
         Assert.Equal(["lookup", "connect", "tls"], script.Calls);
         Assert.Equal("The mail could not be sent: the TLS handshake failed (step connect, attempt 1 of 2).", exception.Message);
     }
+
+    private static SslHandshakeException HandshakeFailure() =>
+        new("handshake", new System.Security.Authentication.AuthenticationException("certificate"));
 
     [Fact]
     public async Task Send_AnAddressConnects_TlsGetsTheHostNameNotTheIp()
@@ -521,36 +586,79 @@ public sealed class SmtpMailSenderTests
         Assert.DoesNotContain(logs.Lines, line => line.Contains("mia", StringComparison.OrdinalIgnoreCase));
     }
 
-    private static (SmtpMailSender Sender, LogCapture Logs) NewSender(Script script, TestClock? clock = null, TimeSpan? stepTimeout = null, TimeSpan? addressTimeout = null)
+    // The real MailKit client and .NET's own handshake against a server that refuses it with a TLS
+    // alert: nothing is wrong with a certificate, so the sender tries again.
+    [Fact]
+    public async Task Send_TheServerRefusesTheHandshake_TriesAgainAndNamesTheIp()
+    {
+        // A fatal handshake_failure alert.
+        byte[] alert = [0x15, 0x03, 0x03, 0x00, 0x02, 0x02, 0x28];
+        using var server = new AnsweringServer(async (stream, stop) =>
+        {
+            await stream.ReadAtLeastAsync(new byte[4096], 1, cancellationToken: stop);
+            await stream.WriteAsync(alert, stop);
+        });
+        var (sender, logs) = NewLoopbackSender(server.Port);
+
+        var exception = await Assert.ThrowsAsync<MailSendException>(() => sender.SendAsync(Mail, Token).WaitAsync(HangLimit, Token));
+
+        Assert.Equal("The mail could not be sent: the TLS handshake failed (step connect, attempt 2 of 2).", exception.Message);
+        Assert.Equal(2, server.Accepted);
+        Assert.Equal(2, logs.Lines.Count(line => line.Contains("(IP 127.0.0.1): the TLS handshake failed", StringComparison.Ordinal) && line.Contains("certificate errors none", StringComparison.Ordinal)));
+    }
+
+    // The real client and .NET's own certificate check: a certificate nobody signed is refused, and
+    // a second try would get the same one.
+    [Fact]
+    public async Task Send_TheCertificateIsSelfSigned_FailsAtOnceAndNamesTheError()
+    {
+        using var certificate = SelfSignedCertificate("localhost");
+        using var server = new AnsweringServer(async (stream, stop) =>
+        {
+            await using var tls = new SslStream(stream);
+            await tls.AuthenticateAsServerAsync(new SslServerAuthenticationOptions { ServerCertificate = certificate }, stop);
+        });
+        var (sender, logs) = NewLoopbackSender(server.Port);
+
+        var exception = await Assert.ThrowsAsync<MailSendException>(() => sender.SendAsync(Mail, Token).WaitAsync(HangLimit, Token));
+
+        Assert.Equal("The mail could not be sent: the TLS handshake failed (step connect, attempt 1 of 2).", exception.Message);
+        Assert.Equal(1, server.Accepted);
+        Assert.Contains(logs.Lines, line => line.Contains("certificate errors RemoteCertificateChainErrors", StringComparison.Ordinal) && line.Contains("UntrustedRoot", StringComparison.Ordinal));
+    }
+
+    private static (SmtpMailSender Sender, LogCapture Logs) NewLoopbackSender(int port)
     {
         var logs = new LogCapture();
-        var settings = new SmtpMailOptions { Host = "smtp.example.com", Port = 465, User = "u", Password = "p", From = "noreply@example.com" };
-        var sender = new SmtpMailSender(Options.Create(settings), NewLogger(logs), () => new ScriptedClient(script),
-            script.LookupAsync, script.ConnectAsync,
-            stepTimeout ?? StepTimeout, addressTimeout ?? AddressTimeout, TimeSpan.Zero, clock ?? new TestClock());
+        var settings = new SmtpMailOptions { Host = "localhost", Port = port, User = "u", Password = "p", From = "noreply@example.com" };
+        var sender = new SmtpMailSender(Options.Create(settings), NewLogger(logs), () => new SmtpClient(),
+            (host, cancellationToken) => Task.FromResult<IPAddress[]>([IPAddress.Loopback]), SmtpMailSender.ConnectAddressAsync,
+            SmtpMailSender.StepTimeout, SmtpMailSender.AddressTimeout, TimeSpan.Zero, new TestClock());
         return (sender, logs);
     }
 
-    private static ILogger<SmtpMailSender> NewLogger(LogCapture logs) =>
-        LoggerFactory.Create(builder => builder.AddProvider(logs)).CreateLogger<SmtpMailSender>();
+    private static X509Certificate2 SelfSignedCertificate(string host)
+    {
+        using var key = RSA.Create(2048);
+        var request = new CertificateRequest($"CN={host}", key, HashAlgorithmName.SHA256, RSASignaturePadding.Pkcs1);
+        var names = new SubjectAlternativeNameBuilder();
+        names.AddDnsName(host);
+        request.CertificateExtensions.Add(names.Build());
+        return request.CreateSelfSigned(DateTimeOffset.UtcNow.AddDays(-1), DateTimeOffset.UtcNow.AddDays(1));
+    }
 
-    // Waits for a fake to signal that it now waits on a timer of the sender, which the test ends by
-    // moving the clock. Real time only limits the wait against hanging.
-    private static async Task WaitForSignalAsync(SemaphoreSlim signal) =>
-        Assert.True(await signal.WaitAsync(HangLimit, Token), "A wait of the sender did not start within a minute.");
-
-    // A local server that accepts every connection and never answers. Reading one byte says the TLS
-    // handshake has started; only a timer of the sender ends it.
-    private sealed class SilentServer : IDisposable
+    // A local server that answers each connection the way the test says, and keeps it open.
+    private sealed class AnsweringServer : IDisposable
     {
         private readonly TcpListener _listener = new(IPAddress.Loopback, 0);
-        private readonly SemaphoreSlim _handshakes = new(0);
         private readonly List<TcpClient> _accepted = [];
         private readonly Lock _gate = new();
         private readonly CancellationTokenSource _stop = new();
+        private readonly Func<NetworkStream, CancellationToken, Task> _answer;
 
-        public SilentServer()
+        public AnsweringServer(Func<NetworkStream, CancellationToken, Task> answer)
         {
+            _answer = answer;
             _listener.Start();
             Port = ((IPEndPoint)_listener.LocalEndpoint).Port;
             _ = Task.Run(AcceptLoopAsync);
@@ -566,9 +674,6 @@ public sealed class SmtpMailSenderTests
                     return _accepted.Count;
             }
         }
-
-        public async Task WaitForHandshakeAsync() =>
-            Assert.True(await _handshakes.WaitAsync(HangLimit, Token), "A TLS handshake did not start within a minute.");
 
         private async Task AcceptLoopAsync()
         {
@@ -591,15 +696,11 @@ public sealed class SmtpMailSenderTests
 
                 try
                 {
-                    var buffer = new byte[1];
-                    if (await client.GetStream().ReadAsync(buffer, _stop.Token) > 0)
-                    {
-                        _handshakes.Release();
-                    }
+                    await _answer(client.GetStream(), _stop.Token);
                 }
-                catch (Exception exception) when (exception is OperationCanceledException or IOException or SocketException or ObjectDisposedException)
+                catch (Exception exception) when (exception is OperationCanceledException or IOException or SocketException or System.Security.Authentication.AuthenticationException or ObjectDisposedException)
                 {
-                    // A connection that closes before its first byte never started a handshake.
+                    // The client gave up and closed, which is what the tests are about.
                 }
             }
         }
@@ -619,6 +720,49 @@ public sealed class SmtpMailSenderTests
         }
     }
 
+    private static (SmtpMailSender Sender, LogCapture Logs) NewSender(Script script, TestClock? clock = null, TimeSpan? stepTimeout = null, TimeSpan? addressTimeout = null)
+    {
+        var logs = new LogCapture();
+        var settings = new SmtpMailOptions { Host = "smtp.example.com", Port = 465, User = "u", Password = "p", From = "noreply@example.com" };
+        var sender = new SmtpMailSender(Options.Create(settings), NewLogger(logs), () => new ScriptedClient(script),
+            script.LookupAsync, script.ConnectAsync,
+            stepTimeout ?? StepTimeout, addressTimeout ?? AddressTimeout, TimeSpan.Zero, clock ?? new TestClock());
+        return (sender, logs);
+    }
+
+    private static ILogger<SmtpMailSender> NewLogger(LogCapture logs) =>
+        LoggerFactory.Create(builder => builder.AddProvider(logs)).CreateLogger<SmtpMailSender>();
+
+    // Waits for a fake to signal that it now waits on a timer of the sender, which the test ends by
+    // moving the clock. Real time only limits the wait against hanging.
+    private static async Task WaitForSignalAsync(SemaphoreSlim signal) =>
+        Assert.True(await signal.WaitAsync(HangLimit, Token), "A wait of the sender did not start within a minute.");
+
+    // A local server that accepts every connection and never answers. Reading one byte says the TLS
+    // handshake has started; only a timer of the sender ends it.
+    private sealed class SilentServer : IDisposable
+    {
+        private readonly SemaphoreSlim _handshakes = new(0);
+        private readonly AnsweringServer _server;
+
+        public SilentServer() => _server = new(async (stream, stop) =>
+        {
+            if (await stream.ReadAsync(new byte[1], stop) > 0)
+            {
+                _handshakes.Release();
+            }
+        });
+
+        public int Port => _server.Port;
+
+        public int Accepted => _server.Accepted;
+
+        public async Task WaitForHandshakeAsync() =>
+            Assert.True(await _handshakes.WaitAsync(HangLimit, Token), "A TLS handshake did not start within a minute.");
+
+        public void Dispose() => _server.Dispose();
+    }
+
     // What each step does, in order of its calls: a fault is thrown, null goes through.
     private sealed class Script
     {
@@ -635,6 +779,13 @@ public sealed class SmtpMailSenderTests
         public string? TlsHost { get; set; }
 
         public bool TlsStalls { get; set; }
+
+        // What the handshake tells the sender's certificate callback, and what the callback answers.
+        public SslPolicyErrors? CertificateErrors { get; set; }
+
+        public bool? CertificateAccepted { get; set; }
+
+        public Action? DuringTls { get; set; }
 
         public Faults LookupFaults { get; } = new();
 
@@ -738,6 +889,11 @@ public sealed class SmtpMailSenderTests
             {
                 return Stall("tls", cancellationToken);
             }
+            if (_script.CertificateErrors is { } errors)
+            {
+                _script.CertificateAccepted = ServerCertificateValidationCallback!(this, null, null, errors);
+            }
+            _script.DuringTls?.Invoke();
             return Step("tls", _script.TlsFaults.TryDequeue(out var fault) ? fault : null);
         }
 
