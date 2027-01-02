@@ -283,6 +283,22 @@ public sealed class DeviceRecipeTests
     }
 
     [Fact]
+    public void Holds_SameRecipeReopened_DoesNotMatchTheOldDraft()
+    {
+        var editor = new RecipeEditor();
+        editor.Load(RecipeKit.Details(7));
+        var old = editor.Draft!;
+
+        editor.Close();
+        editor.Load(RecipeKit.Details(7));
+
+        Assert.True(editor.Holds(7));
+        Assert.False(editor.HoldsDraft(old));
+        Assert.False(editor.Holds(7, old));
+        Assert.True(editor.Holds(7, editor.Draft!));
+    }
+
+    [Fact]
     public void FollowSent_RecipeSentByAnotherTab_MovesThePickAndTheEditor()
     {
         var storage = new FakeStorage();

@@ -52,4 +52,18 @@ public sealed class RecipeDeleteMarkupTests
         Assert.Contains("CanDelete=\"CanDelete\" OnDelete=\"AskDelete\"", page, StringComparison.Ordinal);
         Assert.Contains("private bool CanDelete => Account.IsAdmin && _recipe is { IsDraft: false };", code, StringComparison.Ordinal);
     }
+
+    [Fact]
+    public void DeleteDialog_RecipeName_HasItsOwnLanguage()
+    {
+        var dialog = Text("Components", "DeleteRecipeDialog.razor");
+        var sheet = Text("Components", "Sheet.razor");
+
+        Assert.Contains("TitleContent=\"@TitleContent\"", dialog, StringComparison.Ordinal);
+        Assert.Contains("Sentence=\"@Text[\"DeleteDialogTitle\", NameInSentence.Mark]\"", dialog, StringComparison.Ordinal);
+        Assert.Contains("Name=\"@RecipeName\" Lang=\"@Lang\"", dialog, StringComparison.Ordinal);
+        Assert.Contains("@if (TitleContent is null)", sheet, StringComparison.Ordinal);
+        Assert.Contains("Lang=\"@RecipeText.LangFor(Draft.Language)\"", Text("Pages", "Editor", "EditBasics.razor"), StringComparison.Ordinal);
+        Assert.Contains("Lang=\"@TextLang\"", Text("Pages", "RecipePage.razor"), StringComparison.Ordinal);
+    }
 }

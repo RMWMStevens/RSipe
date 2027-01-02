@@ -36,9 +36,12 @@ public sealed class PhotoSlot(PhotoKind kind)
     /// <summary>Raised when <see cref="Preparing"/> changes, so the editor's pages can draw again.</summary>
     public event Action? Changed;
 
-    // The pick that is wanted now. An answer of an older pick is dropped: a newer pick, the stop button or a
-    // reset (the editor closed or loaded another recipe) each raise it.
+    // The pick or change that is wanted now. An older answer is dropped: a newer pick, the stop button, a
+    // delete or a reset (the editor closed or loaded another recipe) each raise it.
     private int _generation;
+
+    /// <summary>The generation an asynchronous answer must still have to be applied.</summary>
+    public int Generation => _generation;
 
     /// <summary>Starts the wait for a picked photo. Returns the generation its answer must still have to be applied.</summary>
     public int BeginPick()
@@ -70,8 +73,8 @@ public sealed class PhotoSlot(PhotoKind kind)
         EndPick();
     }
 
-    /// <summary>True when the answer of the pick that started with this generation may still be applied.</summary>
-    public bool IsCurrentPick(int generation) => generation == _generation;
+    /// <summary>True when the answer of the pick or change that started with this generation may still be applied.</summary>
+    public bool IsCurrent(int generation) => generation == _generation;
 
     /// <summary>True when the next save has a photo to send or to delete.</summary>
     public bool HasPending => PickedHandle is not null || DeletePending;
@@ -93,6 +96,7 @@ public sealed class PhotoSlot(PhotoKind kind)
     /// <summary>Takes a photo the author picked, in place of a pick or a deletion that waited.</summary>
     public void Pick(string handle, string previewUrl, int width, int height)
     {
+        _generation++;
         Drop();
         PickedHandle = handle;
         PickedPreview = previewUrl;
@@ -103,6 +107,7 @@ public sealed class PhotoSlot(PhotoKind kind)
     /// <summary>The author takes the photo away: a picked one is dropped, and the one the server holds goes at the next save.</summary>
     public void Delete()
     {
+        _generation++;
         Drop();
         DeletePending = Current is not null;
     }

@@ -1,9 +1,11 @@
 using System.Net;
 using System.Net.Http.Json;
 using Microsoft.Extensions.Logging.Abstractions;
+using RSipe.Client.Scanning;
 using RSipe.Client.Services;
 using RSipe.Lib;
 using RSipe.Lib.Accounts;
+using RSipe.Lib.Photos;
 using RSipe.Lib.Recipes;
 
 namespace RSipe.App.Tests.Support;
@@ -28,8 +30,9 @@ internal sealed class OutboxKit
         Cooking = new CookingStore(Storage);
         Timers = new StepTimerService(Storage, NullLogger<StepTimerService>.Instance);
         Kept = new KeptIngredients(Storage, Clock);
-        var recipes = new RecipeApi(http, NullLogger<RecipeApi>.Instance, memory, RecipeKit.Eating(http), RecipeKit.Status(), Kept);
+        var recipes = Recipes = new RecipeApi(http, NullLogger<RecipeApi>.Instance, memory, RecipeKit.Eating(http), RecipeKit.Status(), Kept);
         var copies = Copies = new RecipeCopies(recipes, copyStore, list, Status, memory, Account, Store);
+        Products = new ProductApi(http, NullLogger<ProductApi>.Instance, memory, Status);
         Outbox = new Outbox(
             Store,
             recipes,
@@ -81,6 +84,10 @@ internal sealed class OutboxKit
     public Outbox Outbox { get; }
 
     public RecipeCopies Copies { get; }
+
+    public RecipeApi Recipes { get; }
+
+    public ProductApi Products { get; }
 
     /// <summary>Types a recipe with the name <paramref name="name"/> in the editor and saves it to the device, as the editor does.</summary>
     public int Keep(string name, int? id = null, int version = 0)
@@ -200,6 +207,11 @@ internal sealed class OutboxKit
         /// <summary>Reads stay on their way until the test completes it.</summary>
         public TaskCompletionSource? HeldReads { get; set; }
 
+        /// <summary>A product-photo call that stays on its way until the test answers it.</summary>
+        public TaskCompletionSource<HttpResponseMessage>? HeldProductPhoto { get; set; }
+
+        public List<string> ProductPhotoPaths { get; } = [];
+
         /// <summary>What a call without a body answers.</summary>
         public HttpStatusCode ReadStatus { get; set; } = HttpStatusCode.NotFound;
 
@@ -215,6 +227,14 @@ internal sealed class OutboxKit
 
         protected override async Task<HttpResponseMessage> SendAsync(HttpRequestMessage request, CancellationToken cancellationToken)
         {
+            var path = request.RequestUri!.AbsolutePath;
+            if (request.Method == HttpMethod.Post && path.EndsWith($"/photos/{PhotoPaths.FromProductSegment}", StringComparison.Ordinal))
+            {
+                ProductPhotoPaths.Add(path);
+                if (HeldProductPhoto is { } held)
+                    return await held.Task;
+            }
+
             // The calls that follow a landed save (the list, the copy of the recipe) get nothing.
             if (request.Content is null)
             {

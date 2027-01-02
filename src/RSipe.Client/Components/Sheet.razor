@@ -12,7 +12,14 @@
     <div class="sheet-box" @onclick:stopPropagation="true">
         <div class="sheet-head">
             <h2 id="@TitleId">
-                @Title
+                @if (TitleContent is null)
+                {
+                    @Title
+                }
+                else
+                {
+                    @TitleContent
+                }
                 @if (Note is not null)
                 {
                     <span class="note">@Note</span>
@@ -36,6 +43,10 @@
 
     [Parameter, EditorRequired]
     public string Title { get; set; } = default!;
+
+    /// <summary>The title with markup, such as a name in its own language; null uses <see cref="Title"/>.</summary>
+    [Parameter]
+    public RenderFragment? TitleContent { get; set; }
 
     /// <summary>A second line under the title, such as the recipe the sheet is about.</summary>
     [Parameter]

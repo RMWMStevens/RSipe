@@ -103,5 +103,14 @@ public sealed class EditorPhotoBusyMarkupTests
         }
     }
 
+    [Fact]
+    public void SourceChange_AwayFromProduct_CancelsTheHiddenBoxPick()
+    {
+        var basics = Text("Pages", "Editor", "EditBasics.razor");
+
+        Assert.Contains("@onchange=\"() => SourceChanged(kind)\"", basics, StringComparison.Ordinal);
+        Assert.Contains("Editor.Box.CancelPick();", basics, StringComparison.Ordinal);
+    }
+
     private static int Count(string text, string value) => text.Split(value, StringSplitOptions.None).Length - 1;
 }

@@ -4,7 +4,7 @@ A move inside the app adds no needless history entry, and Back after a save, an 
 
 ## History entries
 
-A plain link or `NavigateTo` pushes a history entry. So a way back does not push: every back button (the History page's, a recipe's to the week plan and page 1 of a saved or copied recipe's editor call [`BackOrToAnyQuery`](#a-restored-version) instead), "RSipe" in the top bar, the Recipes tab of the [bottom bar](main-navigation.md#the-bottom-bar), the "Go to the recipes" buttons, the "History" button of a [version that is gone](recipe-history.md#reading-and-restoring) and the moves after sign-in, sign-out, deleting the account, "Keep my account", deleting a recipe (one opened from the week plan calls `BackOrToAnyQuery`), the Close of a contributed variation, leaving or deleting a group, and an ended session on the Find page or on an opening photo import call `NavigationManager.BackOrTo` (`Services/NavigationHistory.cs`):
+A plain link or `NavigateTo` pushes a history entry. So a way back does not push: every back button (the History page's, a recipe's to the week plan, page 1 of a saved or copied recipe's editor and the contributed variation's Back and Close call [`BackOrToAnyQuery`](#a-restored-version) instead), "RSipe" in the top bar, the Recipes tab of the [bottom bar](main-navigation.md#the-bottom-bar), the "Go to the recipes" buttons, the "History" button of a [version that is gone](recipe-history.md#reading-and-restoring) and the moves after sign-in, sign-out, deleting the account, "Keep my account", deleting a recipe (one opened from the week plan calls `BackOrToAnyQuery`), leaving or deleting a group, and an ended session on the Find page or on an opening photo import call `NavigationManager.BackOrTo` (`Services/NavigationHistory.cs`):
 
 ```mermaid
 flowchart TD
@@ -12,7 +12,7 @@ flowchart TD
     home -->|yes| depth{"Entries above the start screen?"}
     depth -->|yes| go["history.go(-depth)"]
     depth -->|no| replaceHome["Replace this entry with the start screen"]
-    home -->|no| before{"Is the entry before this one the target?"}
+    home -->|no| before{"Is the entry before this one the target?<br/>AnyQuery ignores the query"}
     before -->|yes| back["history.back()"]
     before -->|no| replace["Replace this entry with the target"]
 ```

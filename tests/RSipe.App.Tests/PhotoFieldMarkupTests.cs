@@ -96,12 +96,13 @@ public sealed class PhotoFieldMarkupTests
         var field = Text("Components", "PhotoField.razor");
 
         // A newer pick, the stop button or a reset makes the answer stale: it is dropped and its bytes are freed.
-        Assert.Contains("if (!Slot.IsCurrentPick(generation))", field, StringComparison.Ordinal);
+        Assert.Contains("var slot = Slot;", field, StringComparison.Ordinal);
+        Assert.Contains("if (!slot.IsCurrent(generation))", field, StringComparison.Ordinal);
         Assert.Contains("PhotoScript.Release(parts[0]);", field, StringComparison.Ordinal);
         Assert.Contains("Slot.CancelPick();", field, StringComparison.Ordinal);
         // The script call comes before the render that takes the input off the page: it reads the file first.
         var call = field.IndexOf("PhotoScript.PrepareAsync(InputId)", StringComparison.Ordinal);
-        var begin = field.IndexOf("Slot.BeginPick()", StringComparison.Ordinal);
+        var begin = field.IndexOf("slot.BeginPick()", StringComparison.Ordinal);
         Assert.True(call >= 0 && begin > call, "the script call comes before the wait starts");
     }
 }

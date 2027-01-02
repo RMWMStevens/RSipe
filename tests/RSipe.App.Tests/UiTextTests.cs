@@ -68,6 +68,25 @@ public sealed class UiTextTests
         Assert.True(problems.Count == 0, string.Join(Environment.NewLine, problems));
     }
 
+    [Fact]
+    public void ContributedVariation_CatalogueAndMakeItRegions_KeepTheirPlaceAndStayInThePage()
+    {
+        var page = File.ReadAllText(Path.Combine(Repository.Root(), "src", "RSipe.Client", "Pages", "ContributedVariationPage.razor"));
+        var loading = page.IndexOf("@if (_draft is null)", StringComparison.Ordinal);
+        var loadingEnd = page.IndexOf("\n}\n", loading, StringComparison.Ordinal);
+        var editor = page.IndexOf("@if (_draft is not null)", StringComparison.Ordinal);
+        var catalogueText = page.IndexOf("@if (_catalogueFailed)", StringComparison.Ordinal);
+        var catalogueRegion = page.LastIndexOf("<div role=\"status\">", catalogueText, StringComparison.Ordinal);
+        var makeIt = page.IndexOf("<MakeItNotice", StringComparison.Ordinal);
+        var update = page.IndexOf("<WarningNotice", StringComparison.Ordinal);
+        var variations = page.IndexOf("<VariationsEditor", StringComparison.Ordinal);
+
+        Assert.True(loadingEnd >= 0 && loadingEnd < catalogueRegion && catalogueRegion < editor, "The catalogue region stays outside both draft conditionals.");
+        Assert.True(loadingEnd >= 0 && loadingEnd < makeIt && makeIt < editor, "The Make it region stays outside both draft conditionals.");
+        Assert.True(update < catalogueRegion && catalogueRegion < variations, "The catalogue notice keeps its original place.");
+        Assert.True(update < makeIt && makeIt < variations, "The Make it notice keeps its original place.");
+    }
+
     // The contributed notice's sentence stands in the page's always-present status paragraph as well, so the visible
     // copy is aria-hidden (ImportJobCards hides its visible copy for the same reason): in browse mode a screen reader
     // reads the sentence once. Nothing may point aria-describedby at the notice's paragraph, or its text stays unread.

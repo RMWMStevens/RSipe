@@ -37,6 +37,12 @@ public sealed partial class RecipeEditor
     /// <summary>True when the editor holds the recipe <paramref name="id"/>, or a new one for <see langword="null"/>.</summary>
     public bool Holds(int? id) => Draft is not null && Id == id;
 
+    /// <summary>True when the editor still holds this visit's draft, also when the same recipe id was reopened.</summary>
+    public bool HoldsDraft(RecipeDraft draft) => ReferenceEquals(Draft, draft);
+
+    /// <summary>True when both the recipe id and this visit's draft are still held.</summary>
+    public bool Holds(int? id, RecipeDraft draft) => Holds(id) && HoldsDraft(draft);
+
     /// <summary>
     /// Another tab sent the new recipe the editor holds, by <paramref name="sentAs"/>: it goes on under the server's id. The
     /// next save goes on the first version, so a change made elsewhere since is not written over.
@@ -268,6 +274,7 @@ public sealed partial class RecipeEditor
     {
         if (Draft?.Source != SourceKind.Product)
         {
+            Box.CancelPick();
             Box.Drop();
         }
     }

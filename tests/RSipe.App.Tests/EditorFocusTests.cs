@@ -65,6 +65,15 @@ public sealed partial class EditorFocusTests
             File.ReadAllText(Path.Combine(Client, "Pages/Editor/EditIngredients.razor")));
     }
 
+    [Fact]
+    public void LoadNewest_WhenTheNoticeGoes_FocusesThePageTitle()
+    {
+        var notices = File.ReadAllText(Path.Combine(Client, "Components", "EditorNotices.razor"));
+        var button = Assert.Single(notices.Split('\n'), line => line.Contains("@Text[\"LoadNewest\"]", StringComparison.Ordinal));
+
+        Assert.Contains("data-focus-next=\"h1\"", button, StringComparison.Ordinal);
+    }
+
     // In a string of C#: "#name", "#name-{value}" and the two of "#first-{value}, #second".
     [GeneratedRegex("""(?<=[" ])#([A-Za-z][\w-]*(\{[^}]*\})?)""")]
     private static partial Regex Selector();

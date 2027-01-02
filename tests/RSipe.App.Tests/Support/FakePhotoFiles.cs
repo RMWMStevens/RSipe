@@ -16,14 +16,22 @@ internal sealed class FakePhotoFiles : IPhotoFiles
     /// <summary>True when the browser refuses to keep a photo.</summary>
     public bool Refuses { get; set; }
 
-    public Task<bool> KeepAsync(string handle, string key)
+    /// <summary>The handles whose keep calls started.</summary>
+    public List<string> KeepHandles { get; } = [];
+
+    /// <summary>A keep that stays on its way until the test sets its answer.</summary>
+    public TaskCompletionSource<bool>? SlowKeep { get; set; }
+
+    public async Task<bool> KeepAsync(string handle, string key)
     {
-        if (!Refuses)
+        KeepHandles.Add(handle);
+        var kept = SlowKeep is { } slow ? await slow.Task : !Refuses;
+        if (kept && !Refuses)
         {
             Kept.Add(key);
         }
 
-        return Task.FromResult(!Refuses);
+        return kept && !Refuses;
     }
 
     /// <summary>True when the browser can't read what it keeps.</summary>

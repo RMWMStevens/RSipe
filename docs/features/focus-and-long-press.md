@@ -27,6 +27,7 @@ A control that takes itself off the page, or is drawn anew, would drop the focus
 | Pause or Start of a timer that ends | that timer's Stop |
 | "Back to 4" (servings) | the number of people |
 | "Try again" | what the page shows instead, down to its title |
+| "Load the newest version" | the page's `h1` |
 | A week meal moved to another day | its pencil button |
 | "Sign in" | the page's title |
 

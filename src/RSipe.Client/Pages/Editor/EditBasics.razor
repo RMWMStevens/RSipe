@@ -39,7 +39,7 @@
 
 @if (Ready && Id is not null)
 {
-    <DeleteRecipeDialog @ref="_deleteDialog" RecipeName="@Draft.Name" OnDelete="DeleteAsync" />
+    <DeleteRecipeDialog @ref="_deleteDialog" RecipeName="@Draft.Name" Lang="@RecipeText.LangFor(Draft.Language)" OnDelete="DeleteAsync" />
 }
 
 @if (!Ready)
@@ -120,7 +120,7 @@ else
         @foreach (var kind in Kinds)
         {
             <label class="radio">
-                <input type="radio" name="source" checked="@(Draft.Source == kind)" @onchange="() => Draft.Source = kind" />
+                <input type="radio" name="source" checked="@(Draft.Source == kind)" @onchange="() => SourceChanged(kind)" />
                 @Text[$"Source{kind}"]
             </label>
         }
@@ -195,6 +195,16 @@ else
     private DeleteRecipeDialog? _deleteDialog;
 
     private SeasonPicker? _seasons;
+
+    // Leaving Product hides the box field: its late pick or upload must not land in the hidden slot.
+    private void SourceChanged(SourceKind kind)
+    {
+        Draft.Source = kind;
+        if (kind != SourceKind.Product)
+        {
+            Editor.Box.CancelPick();
+        }
+    }
 
     // A scan filled the brand and the name: the callback itself draws the page again, so the fields show them.
     private void ScanFilled()

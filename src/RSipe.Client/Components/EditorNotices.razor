@@ -12,7 +12,7 @@ else if (IsStale)
 {
     <div class="notice notice-warning" role="alert">
         <p>@Text["StaleSave"]</p>
-        <button type="button" class="button button-outline" @onclick="OnReload">@Text["LoadNewest"]</button>
+        <button type="button" class="button button-outline" data-focus-next="h1" @onclick="OnReload">@Text["LoadNewest"]</button>
     </div>
 }
 @* Always in the page, so a screen reader announces the line when it appears. *@

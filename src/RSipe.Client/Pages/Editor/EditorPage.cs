@@ -51,6 +51,9 @@ public abstract class EditorPage : ComponentBase, IDisposable
     protected PendingPhotoStore Photos { get; set; } = default!;
 
     [Inject]
+    protected IPhotoFiles PhotoFiles { get; set; } = default!;
+
+    [Inject]
     protected GuestRulesStore GuestStore { get; set; } = default!;
 
     /// <summary>How often typing is kept on the device.</summary>
@@ -78,8 +81,19 @@ public abstract class EditorPage : ComponentBase, IDisposable
     /// <summary>The id the recipe has now: a new recipe made on this device gets its server id when it is sent.</summary>
     protected int? RecipeId => (Id ?? _newId) is { } id ? Device.SentAs(id) ?? id : null;
 
-    // A sent new recipe goes by the server's id: the editor may hold it under either id.
-    private bool StillHolds(int kept) => Editor.Holds(kept) || (Device.SentAs(kept) is { } sent && Editor.Holds(sent));
+    // The id this draft has now, after another tab may have sent it under a server id.
+    private int? CurrentId(RecipeDraft draft)
+    {
+        if (!Editor.HoldsDraft(draft))
+            return null;
+
+        Editor.FollowSent(Device.SentAs);
+        return Editor.Id;
+    }
+
+    // A photo answer belongs to this draft and change, also when the recipe's id moved.
+    private bool PhotoCurrent(RecipeDraft draft, PhotoSlot slot, int generation) =>
+        Editor.HoldsDraft(draft) && slot.IsCurrent(generation);
 
     protected bool Ready
     {
@@ -179,10 +193,11 @@ public abstract class EditorPage : ComponentBase, IDisposable
     {
         var shown = Editor.Dish.Waiting;
         var id = Editor.Id;
+        var draft = Editor.Draft;
         var photo = id is { } recipeId ? Photos.Find(recipeId, Account.MemberId) : null;
         var open = photo is null ? null : await Photos.PreviewAsync(photo);
-        // Another recipe opened during the read: this photo is not its photo.
-        if (Editor.Id != id)
+        // Another recipe, or another visit to the same recipe, opened during the read: this photo is not its photo.
+        if (draft is null || !Editor.Holds(id, draft))
             return;
 
         Editor.Dish.Waiting = open is { } preview ? (preview.PreviewUrl, photo!.Width, photo.Height, photo.Refused) : null;
@@ -204,15 +219,20 @@ public abstract class EditorPage : ComponentBase, IDisposable
     }
 
     // Keeps the picked dish photo on the device, to be sent later. False when there is none, or the browser refuses.
-    private async Task<bool> KeepDishPhotoAsync()
+    private async Task<bool> KeepDishPhotoAsync(RecipeDraft draft)
     {
         var slot = Editor.Dish;
+        var generation = slot.Generation;
         // A recipe the device could not keep takes no photo: its negative id would be used again.
-        if (!Device.IsKept || Editor.Id is not { } id || slot.PickedHandle is not { } handle
+        if (!Device.IsKept || CurrentId(draft) is not { } id || slot.PickedHandle is not { } handle
             || !await Photos.KeepAsync(id, Account.MemberId, handle, slot.PickedWidth, slot.PickedHeight))
         {
             return false;
         }
+
+        // The member opened another recipe or picked again: the keep stands, but it drops nothing here.
+        if (!PhotoCurrent(draft, slot, generation))
+            return false;
 
         slot.Drop();
         await ShowWaitingPhotoAsync();
@@ -447,10 +467,11 @@ public abstract class EditorPage : ComponentBase, IDisposable
             return false;
         }
 
+        var draft = Draft;
         Busy = true;
         try
         {
-            var kept = Outbox.Keep(Editor.Id, save, StoredForm.Of(Draft), Editor.Version, Editor.IsPublished, Editor.TakeImportJob());
+            var kept = Outbox.Keep(Editor.Id, save, StoredForm.Of(draft), Editor.Version, Editor.IsPublished, Editor.TakeImportJob());
             Editor.KeptAs(kept);
             if (Id is null)
             {
@@ -459,32 +480,44 @@ public abstract class EditorPage : ComponentBase, IDisposable
 
             // The picked dish photo is kept before the save is sent: a session that ends or a refused save then loses
             // neither. Outbox sends it once the recipe is on the server.
-            var photoKept = await KeepDishPhotoAsync();
+            var photoGeneration = Editor.Dish.Generation;
+            var photoKept = await KeepDishPhotoAsync(draft);
+            // Another visit or a newer pick owns the editor now: this save leaves its state alone.
+            if (!PhotoCurrent(draft, Editor.Dish, photoGeneration))
+                return false;
+
             // Not kept: the editor sends the pick or the removal itself, and an older kept photo must not land after it.
             if (!photoKept && Editor.Dish.HasPending)
             {
                 await RemoveWaitingPhotoAsync();
             }
 
-            var result = await Outbox.SendAsync(kept);
-            // The editor closed, or holds another recipe: the save stands, and there is nothing more to do here.
-            if (!StillHolds(kept))
+            var result = await Outbox.SendAsync(CurrentId(draft) ?? kept);
+            // The editor closed, holds another recipe, or reopened this one: the save stands, and there is nothing more to do here.
+            if (!PhotoCurrent(draft, Editor.Dish, photoGeneration))
                 return false;
 
             switch (result.Outcome)
             {
                 case ApiOutcome.Ok:
                     // The recipe is saved either way; a photo that failed keeps the page, with "Try again".
-                    var photosChange = Editor.Dish.HasPending || Editor.Box.HasPending || Draft.BoxPhotoFromProduct;
+                    var photosChange = Editor.Dish.HasPending || Editor.Box.HasPending || draft.BoxPhotoFromProduct;
+                    PhotoMessage = null;
+                    Editor.DropBoxUnlessProduct();
+                    var dishGeneration = Editor.Dish.Generation;
+                    var boxGeneration = Editor.Box.Generation;
                     var photosDone = await ApplyPhotosAsync();
+                    if (!Editor.HoldsDraft(draft) || !Editor.Dish.IsCurrent(dishGeneration) || !Editor.Box.IsCurrent(boxGeneration))
+                        return false;
+
                     // Outbox refreshes the copy on the device after the save; a photo change here needs one more. A photo
                     // call that answers 401 ends the session and closes the editor: no recipe to refresh then.
-                    if (photosChange && Editor.Id is { } savedId)
+                    if (photosChange && CurrentId(draft) is { } savedId)
                     {
                         _ = Copies.RefreshAsync(savedId);
                     }
 
-                    return photosDone && StillHolds(kept);
+                    return photosDone && Editor.HoldsDraft(draft);
                 case ApiOutcome.Invalid:
                     Errors = result.Errors;
                     TakeTooBig();
@@ -552,11 +585,19 @@ public abstract class EditorPage : ComponentBase, IDisposable
         Busy = true;
         try
         {
+            if (Editor.Draft is not { } draft)
+                return;
+
+            PhotoMessage = null;
+            Editor.DropBoxUnlessProduct();
+            var dishGeneration = Editor.Dish.Generation;
+            var boxGeneration = Editor.Box.Generation;
             await ApplyPhotosAsync();
             // A photo call that answers 401 ends the session and closes the editor: no recipe to refresh then.
-            if (Editor.Id is { } id)
+            if (Editor.HoldsDraft(draft) && Editor.Dish.IsCurrent(dishGeneration) && Editor.Box.IsCurrent(boxGeneration)
+                && CurrentId(draft) is { } recipeId)
             {
-                _ = Copies.RefreshAsync(id);
+                _ = Copies.RefreshAsync(recipeId);
             }
         }
         finally
@@ -569,8 +610,8 @@ public abstract class EditorPage : ComponentBase, IDisposable
     // Returns true when none waits any more and none failed. A recipe that is not a product has no box photo: a picked one is dropped.
     private async Task<bool> ApplyPhotosAsync()
     {
-        PhotoMessage = null;
-        Editor.DropBoxUnlessProduct();
+        if (Editor.Draft is not { } draft)
+            return false;
 
         // The sign while the page sends a picked photo itself. A removal sends no photo and gets no sign, and a
         // dish photo the device keeps goes in the background and gets none either.
@@ -587,7 +628,12 @@ public abstract class EditorPage : ComponentBase, IDisposable
                 if (!slot.HasPending)
                     continue;
 
-                var message = await SendPhotoAsync(slot);
+                var generation = slot.Generation;
+                var message = await SendPhotoAsync(slot, draft, generation);
+                // The answer belongs to this visit and change only. A newer recipe or pick owns the slot now.
+                if (!PhotoCurrent(draft, slot, generation))
+                    return false;
+
                 if (message is not null)
                 {
                     PhotoMessage = message;
@@ -601,16 +647,18 @@ public abstract class EditorPage : ComponentBase, IDisposable
             StateHasChanged();
         }
 
-        return await TakeBoxPhotoFromProductAsync();
+        if (!Editor.HoldsDraft(draft))
+            return false;
+
+        return await TakeBoxPhotoFromProductAsync(draft);
     }
 
     // After a scan, the saved recipe asks the server for the box photo from Open Food Facts, once, and only when the recipe is still a
     // product recipe with no box photo and the author picked none. A box without a photo leaves the recipe as it is. Returns false
     // after another failure, which shows the photo message, as a failed upload does.
-    private async Task<bool> TakeBoxPhotoFromProductAsync()
+    private async Task<bool> TakeBoxPhotoFromProductAsync(RecipeDraft draft)
     {
-        // Back on page 1 during a photo upload closed the editor.
-        if (Editor.Draft is not { } draft)
+        if (!Editor.HoldsDraft(draft))
             return false;
 
         if (!draft.BoxPhotoFromProduct)
@@ -619,18 +667,22 @@ public abstract class EditorPage : ComponentBase, IDisposable
         draft.BoxPhotoFromProduct = false;
         // The page's own change, not typing: nothing of it is kept on the device.
         Editor.Mark();
-        if (draft.Source != SourceKind.Product || draft.SourceBarcode.Length == 0 || Editor.Box.HasPhoto || Editor.Id is not { } id)
+        if (draft.Source != SourceKind.Product || draft.SourceBarcode.Length == 0 || Editor.Box.HasPhoto)
             return true;
 
+        var generation = Editor.Box.Generation;
+        if (CurrentId(draft) is not { } id)
+            return false;
+
         var taken = await Products.BoxPhotoAsync(id);
+        // The answer stands server-side, but another visit or a newer box pick owns the editor now.
+        if (!PhotoCurrent(draft, Editor.Box, generation))
+            return false;
+
         switch (taken.Outcome)
         {
             case ApiOutcome.Ok:
-                // The editor may hold another recipe now: the answer stands, but it must not land on that recipe's box slot.
-                if (Editor.Holds(id))
-                {
-                    Editor.Box.Done(taken.Value);
-                }
+                Editor.Box.Done(taken.Value);
                 return true;
             case ApiOutcome.NotFound:
                 return true;
@@ -648,32 +700,40 @@ public abstract class EditorPage : ComponentBase, IDisposable
     }
 
     // Returns null when the change is done, else the message to show.
-    private async Task<string?> SendPhotoAsync(PhotoSlot slot)
+    private async Task<string?> SendPhotoAsync(PhotoSlot slot, RecipeDraft draft, int generation)
     {
-        var id = Editor.Id!.Value;
+        if (CurrentId(draft) is not { } id)
+            return null;
+
         if (slot.PickedHandle is { } handle)
         {
-            var sent = await Outbox.AfterPhotoSendsAsync(() => Recipes.PutPhotoAsync(id, slot.Kind, handle));
-            // The editor may hold another recipe now: the change stands server-side, but its answer must not land on that recipe's slot.
-            if (sent.IsOk && Editor.Holds(id))
+            var sent = await Outbox.AfterPhotoSendsAsync(() => Recipes.PutPhotoAsync(id, slot.Kind, handle, PhotoFiles.UploadAsync));
+            // The change stands server-side, but another visit or a newer pick owns the slot now.
+            if (!PhotoCurrent(draft, slot, generation))
+                return null;
+
+            if (sent.IsOk)
             {
                 slot.Done(sent.Value);
             }
-            return sent.IsOk ? null : await PhotoMessageForAsync(sent.Outcome, slot, id);
+            return sent.IsOk ? null : await PhotoMessageForAsync(sent.Outcome, slot, draft, generation);
         }
 
         var deleted = await Outbox.AfterPhotoSendsAsync(() => Recipes.DeletePhotoAsync(id, slot.Kind));
-        if (deleted.IsOk && Editor.Holds(id))
+        if (!PhotoCurrent(draft, slot, generation))
+            return null;
+
+        if (deleted.IsOk)
         {
             slot.Done(null);
         }
-        return deleted.IsOk ? null : await PhotoMessageForAsync(deleted.Outcome, slot, id);
+        return deleted.IsOk ? null : await PhotoMessageForAsync(deleted.Outcome, slot, draft, generation);
     }
 
-    private async Task<string> PhotoMessageForAsync(ApiOutcome outcome, PhotoSlot slot, int id)
+    private async Task<string> PhotoMessageForAsync(ApiOutcome outcome, PhotoSlot slot, RecipeDraft draft, int generation)
     {
-        // The editor may hold another recipe now: a failure must not change its slot either.
-        if (Editor.Holds(id))
+        // A failure must not change another visit's slot or a newer pick either.
+        if (PhotoCurrent(draft, slot, generation))
         {
             slot.Failed(outcome);
         }
