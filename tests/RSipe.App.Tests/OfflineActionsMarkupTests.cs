@@ -130,7 +130,8 @@ public sealed class OfflineActionsMarkupTests
         Assert.Contains("Href: $\"recipes/{id}/translation/{translationLanguage}{query}\", NeedsConnection: true", factory, StringComparison.Ordinal);
         Assert.Contains("row.NeedsConnection && Api.IsUnreachable", rows, StringComparison.Ordinal);
         Assert.Contains("NavigateTo(href, new NavigationOptions { ReplaceHistoryEntry = true })", menu, StringComparison.Ordinal);
-        Assert.Contains("NavigateTo(href);", column, StringComparison.Ordinal);
+        Assert.Contains("@onclick:preventDefault=\"@(Menu || off)\"", rows, StringComparison.Ordinal);
+        Assert.DoesNotContain("NavigateTo(href);", column, StringComparison.Ordinal);
 
         var notice = Read("Components/TranslationNotice.razor");
         Assert.Contains("$\"recipes/{Source.Id}/translation/{RecipeText.Language}{new Uri(Navigation.Uri).Query}\"", notice, StringComparison.Ordinal);

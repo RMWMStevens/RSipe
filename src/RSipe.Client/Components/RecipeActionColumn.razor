@@ -132,13 +132,6 @@ else
 
     private async Task Activate(RecipeActionRow row)
     {
-        if (row.Href is { } href)
-        {
-            // A direct wide link pushes an entry; only a phone menu replaces its own entry.
-            Navigation.NavigateTo(href);
-            return;
-        }
-
         if (row.Run is { } run)
         {
             await run();
