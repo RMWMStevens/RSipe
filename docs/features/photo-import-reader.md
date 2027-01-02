@@ -23,7 +23,7 @@ Under `Mistral` ([translations details](translations-details.md#the-provider) li
 
 ## The answer key
 
-The reader is checked against the real model, not in CI (`MistralRecipeReaderTests` and `AiImportApiTests` use a fake). On 2027-01-02 the final real app read 10 printed synthetic cards and 3 pages of Dutch handwriting at 800 KiB for one photo: 10 of 10 cards and 2 of 3 pages matched the answer key. The same run passed 14 of 16 text picks, kept all 5 unknown foods new, and recovered the blotted ingredient name with its original amount and a check mark. The 9 comparison calls took 26.3 s on `main` and 36.5 s with the catalogue, and used 7,883/3,023 against 52,586/5,189 input/output tokens. The smaller sizes of a 2- or 3-photo import (480 and 320 KiB) are not measured yet.
+The reader is checked against the real model, not in CI (`MistralRecipeReaderTests` and `AiImportApiTests` use a fake). On 2027-01-02 the final real app read 10 printed synthetic cards and 3 pages of Dutch handwriting at 800 KiB for one photo: 10 of 10 cards and 2 of 3 pages matched the answer key. The `branch-v3` photo run also recovered the blotted ingredient name with its original amount and a check mark. The final `branch-v4` text run passed 15 of 16 text picks and kept all 5 unknown foods new; its 8 calls took 30.3 s and used 45,265/4,593 input/output tokens. The 9 comparison calls took 26.3 s on `main` and 36.5 s with the catalogue, and used 7,883/3,023 against 52,586/5,189 input/output tokens. The smaller sizes of a 2- or 3-photo import (480 and 320 KiB) are not measured yet.
 
 ## Files
 

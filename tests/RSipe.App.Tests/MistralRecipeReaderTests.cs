@@ -145,6 +145,12 @@ public sealed class MistralRecipeReaderTests
         Assert.DoesNotContain("SHORT_NAME", prompt, StringComparison.Ordinal);
         Assert.Contains("amount after the name", prompt, StringComparison.Ordinal);
         Assert.Contains("use the name in the recipe's language in suggestedText and in the steps", prompt, StringComparison.Ordinal);
+        Assert.Contains("\"red onion half\" can become \"1/2 red onion\"", prompt, StringComparison.Ordinal);
+        Assert.Contains("\"lime juice 2 tbsp\" can become \"2 tbsp lime juice\"", prompt, StringComparison.Ordinal);
+        Assert.Contains("\"coriander handful\" can become \"1 coriander, handful\"", prompt, StringComparison.Ordinal);
+        Assert.DoesNotContain("1/2 rode ui", prompt, StringComparison.Ordinal);
+        Assert.DoesNotContain("2 tbsp limoensap", prompt, StringComparison.Ordinal);
+        Assert.DoesNotContain("1 koriander, handful", prompt, StringComparison.Ordinal);
         Assert.DoesNotContain("also for an English recipe", prompt, StringComparison.Ordinal);
         Assert.Contains("self-raising flour", prompt, StringComparison.Ordinal);
         Assert.Contains("de saus", prompt, StringComparison.Ordinal);

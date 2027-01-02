@@ -31,9 +31,9 @@ public sealed class MistralRecipeReader(HttpClient http, IOptions<MistralOptions
         "Never pick a related or broader food: geitenboter is not roomboter, and young jackfruit is not meat. Keep descriptors as a note after a comma: " +
         "\"50 g koude boter\" can become \"50 g roomboter, koud\" and \"3 el fijne tafelsuiker\" can become \"3 el suiker, fijn\". " +
         "For a general word such as \"olie\" or \"oil\", pick the usual everyday catalogue oil. Move an amount after the name to the front: " +
-        "\"avocados - 3\" can become \"3 avocado\", \"red onion half\" can become \"1/2 rode ui\", and \"lime juice 2 tbsp\" can become \"2 tbsp limoensap\". " +
+        "\"avocados - 3\" can become \"3 avocado\", \"red onion half\" can become \"1/2 red onion\", and \"lime juice 2 tbsp\" can become \"2 tbsp lime juice\". " +
         "\"1 stengel bleekselderij\" can become \"1 bleekselderij, stengel\", \"een klontje boter\" can become \"1 roomboter, klontje\", " +
-        "and \"coriander handful\" can become \"1 koriander, handful\". " +
+        "and \"coriander handful\" can become \"1 coriander, handful\". " +
         "Keep the same amount and unit; do not convert them. An unreadable amount keeps ... in both versions. " +
         "For an unreadable ingredient name only, use the readable letters to pick an exact catalogue name when they fit one; otherwise use null. " +
         "The ingredient name in suggestedText never contains .... " +
