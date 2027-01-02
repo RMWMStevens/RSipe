@@ -56,9 +56,9 @@ block-beta
 
 ## Home, Find and offers
 
-These pages use a side column and a main column (`.recipe-layout`, 1fr and 2fr, gap 2.5rem). On Home `RecipeSearchSidebar` holds the search field, owner and sort controls, Who's eating after the first render, `RecipeQuickFilters` and More filters. Find has the same sidebar without the owner and Who's eating controls. Home's title row holds Offers, New recipe and Find recipes. Offers puts its store filters in the side column. The main column holds the recipe rows and their loading shapes.
+These pages use a side column and a main column (`.recipe-layout`, `minmax(15rem, 19.5rem) minmax(0, 1fr)`, gap 2rem; the side column is 16rem up to 60rem wide). On Home `RecipeSearchSidebar` holds the search field, owner and sort controls, Who's eating after the first render, `RecipeQuickFilters` and More filters. Find has the same sidebar without the owner and Who's eating controls. Home's title row holds Offers, New recipe and Find recipes. Offers puts its store picks and Change in the side column. The main column holds the recipe rows and their loading shapes.
 
-The rows are one list, not a card grid. Pinned comes first on Home, then the remaining groups in their existing order. Each row shows the photo, name and marks, rating, ready-in time, type and source, followed by Start, Cooked and the other direct actions. A recipe without a photo keeps the same action order. Adjoining rows share a collapsed border and square internal corners. The owner control uses the short wide words "Others" and "Anderen"; the phone keeps "Others' recipes" and its existing accessible names.
+The rows are one list, not a card grid. Pinned comes first on Home, then the remaining groups in their existing order. Each row shows the photo, name and marks, rating, ready-in time, types and author, with no action buttons. Adjoining rows share a collapsed border and square internal corners. The owner control uses the short wide words "Others" and "Anderen"; the phone says "Others" and "Van anderen".
 
 The sidebar stays in view below the top bar. Its height leaves room for the timers and error bars, and it scrolls inside when its contents are taller. Below the breakpoint the pages render the phone controls instead of the sidebar, and the layout wrappers stay plain blocks, so the phone keeps its cards, filters, sheets and Pinned row. Print keeps the phone layout too. The loading shapes use the same sidebar and row wrappers.
 
@@ -80,7 +80,7 @@ Each admin page has a side column and a main column inside `.admin-columns` (a g
 
 ### The Ingredients page
 
-A narrow window opens the form in a [sheet](sheets.md). A wide one shows it in the main column, so one form shows at a time, and the list stays in view beside it. The page asks the window size through `WideScreen` (`Services/WideScreen.cs`), which gets it from `rsipe.wide` in `js/app.js`: a `matchMedia` with the query of `wide-layout.css`, answering the current value and each change. The recipe page and its action column use the same service. Home starts it only after the first render; the other pages read the size when they start.
+A narrow window opens the form in a [sheet](sheets.md). A wide one shows it in the main column, so one form shows at a time, and the list stays in view beside it. The page asks the window size through `WideScreen` (`Services/WideScreen.cs`), which gets it from `rsipe.wide` in `js/app.js`: a `matchMedia` with the query of `wide-layout.css`, answering the current value and each change. The recipe page and its action column use the same service. Home, Find, Offers, the recipe page and TypePicker start it after their first render; the admin Ingredients page starts it in `OnInitialized`.
 
 ```mermaid
 flowchart TD

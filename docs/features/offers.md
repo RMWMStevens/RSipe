@@ -13,7 +13,7 @@ flowchart LR
 
 ## The page
 
-On a window of 840 x 480 px or more, the store picks and filters sit in a sidebar beside written-out recipe rows, up to 72rem wide. The rows keep the offer count and euros off, and open the recipe with `?from=offers`. Below that size the page keeps its store tiles and cards ([Wide layout](wide-layout.md#home-find-and-offers)).
+On a window of 840 x 480 px or more, the store picks and Change sit in a sidebar beside written-out recipe rows, up to 72rem wide. The rows keep the offer count and euros off, and open the recipe with `?from=offers`. Below that size the page keeps its store tiles and cards ([Wide layout](wide-layout.md#home-find-and-offers)).
 
 - The start screen's list bar on a phone, and its title row on a wide screen, shows an "Offers" ("Acties") button once the server has answered that the feature is on. The start screen itself shows no price, number or mark about offers (R10).
 - The page "On offer this week" ("Acties deze week") opens on the store tiles while the member has no pick: 16 chains, largest first, each a toggle with logo and name. "Find" ("Zoeken") without a pick says "Pick a store first." Every tap saves the pick on the account, and leaving the account clears it (R11).
