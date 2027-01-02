@@ -368,6 +368,32 @@ public sealed class ImportDraftBuilderTests
         Assert.Null(line.SourceText);
     }
 
+    [Theory]
+    [InlineData("1... g koude boter", "150 g roomboter, koud")]
+    [InlineData("avocados - ...", "3 avocado")]
+    [InlineData("koude boter ... g", "50 g roomboter, koud")]
+    public void Build_GapWithoutAnAmount_IsNotFilledByANumberTheOriginalDoesNotHold(
+        string original, string suggestedText)
+    {
+        var draft = Build(Recipe([new ImportedLine(original, null, suggestedText)]));
+
+        var line = Assert.Single(draft.Lines);
+        Assert.Null(line.Ingredient);
+        Assert.Null(line.Amount);
+        Assert.Null(line.SourceText);
+    }
+
+    [Fact]
+    public void Build_GapWithoutAnAmount_UsesTheSuggestionWhenItsNumberStandsInTheOriginal()
+    {
+        var draft = Build(Recipe([new ImportedLine("avocados - 3 ...", null, "3 avocado")]));
+
+        var line = Assert.Single(draft.Lines);
+        Assert.Equal(3, line.Amount);
+        Assert.Equal(Catalogue[4], line.Ingredient);
+        Assert.Equal("avocados - 3 ...", line.SourceText);
+    }
+
     [Fact]
     public void Build_GapWhereTheAmountStands_KeepsTheIngredientAndTheGapInTheNote()
     {

@@ -45,6 +45,13 @@ public sealed class IngredientLineParser
     internal ParsedLine ParseWithConversionIngredient(string line, IngredientName ingredient) =>
         Read(line, conversionIngredient: ingredient).Line;
 
+    // The suggestion puts its amount first; compare that number before conversion with the original's numbers.
+    internal static bool HasOriginalAmount(string original, string suggestion)
+    {
+        var suggested = Amounts(suggestion);
+        return suggested.Count > 0 && Amounts(original).Contains(suggested[0]);
+    }
+
     /// <summary>
     /// Reads an AI suggestion only when it gives one ingredient by its exact Dutch or English catalogue name.
     /// Plurals, short names, aliases, splits and a gap in the ingredient name do not count.
@@ -242,6 +249,34 @@ public sealed class IngredientLineParser
         }
 
         return LineScan.StripBullets(collapsed.ToString());
+    }
+
+    private static List<decimal> Amounts(string line)
+    {
+        var text = Clean(line);
+        var amounts = new List<decimal>();
+        var index = 0;
+        while (index < text.Length)
+        {
+            if (!char.IsAsciiDigit(text[index]))
+            {
+                index++;
+                continue;
+            }
+
+            var start = index;
+            if (TryReadAmount(text, ref index, out var amount, out var unreadable) && !unreadable)
+            {
+                amounts.Add(amount);
+            }
+
+            if (index == start)
+            {
+                index++;
+            }
+        }
+
+        return amounts;
     }
 
     // Reads "200", "1,5", "3/4", "1 1/2" and a range such as "2-3" (the lower number counts).
