@@ -237,6 +237,8 @@ public sealed class WideScreensMarkupTests
     {
         var css = Source("wwwroot", "css", "wide-layout.css");
 
+        Assert.Contains(".recipe-sidebar .chips .chip-type {\n        padding-inline: 0.75rem;", css, StringComparison.Ordinal);
+        Assert.DoesNotContain(".recipe-sidebar .type-picker-wide .chip-type", css, StringComparison.Ordinal);
         Assert.Contains(".recipe-head-columns:not(:has(.recipe-photo)) .recipe-action-start .cook-actions,", css, StringComparison.Ordinal);
         Assert.DoesNotContain(".recipe-actions > .cook-actions", css, StringComparison.Ordinal);
         Assert.DoesNotContain(".cook-actions > .cook-start", css, StringComparison.Ordinal);

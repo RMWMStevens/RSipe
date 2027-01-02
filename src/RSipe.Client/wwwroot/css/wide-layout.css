@@ -804,7 +804,7 @@ html[data-look="ink"] .pin-card > .recipe-card-subline > * {
         flex-wrap: wrap;
     }
 
-    .recipe-sidebar .type-picker-wide .chip-type {
+    .recipe-sidebar .chips .chip-type {
         padding-inline: 0.75rem;
     }
 
