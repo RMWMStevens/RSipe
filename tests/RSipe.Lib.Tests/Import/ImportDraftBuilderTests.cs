@@ -251,6 +251,19 @@ public sealed class ImportDraftBuilderTests
         Assert.Equal("50 g koude boter", line.SourceText);
     }
 
+    [Fact]
+    public void Build_SuggestionWithAWeightAndPackWord_UsesTheFinalIngredientName()
+    {
+        var draft = Build(Recipe([new ImportedLine("400 g blik fijne suiker", null, "400 g blik suiker, fijn")]));
+
+        var line = Assert.Single(draft.Lines);
+        Assert.Equal(400, line.Amount);
+        Assert.Equal(Unit.Gram, line.Unit);
+        Assert.Equal(Catalogue[3], line.Ingredient);
+        Assert.Equal("blik, fijn", line.Note);
+        Assert.Equal("400 g blik fijne suiker", line.SourceText);
+    }
+
     [Theory]
     [InlineData("50 g Boter")]
     [InlineData("50 g butters")]

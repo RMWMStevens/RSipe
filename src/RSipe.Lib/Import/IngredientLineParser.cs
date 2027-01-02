@@ -35,7 +35,7 @@ public sealed class IngredientLineParser
     /// </summary>
     public IReadOnlyList<ParsedLine> ParseLines(string line)
     {
-        var (parsed, parts) = Read(line);
+        var (parsed, parts, _) = Read(line);
         return parts.Count > 0 ? parts : [parsed];
     }
 
@@ -58,8 +58,7 @@ public sealed class IngredientLineParser
     /// </summary>
     public ParsedLine? ParseCatalogueSuggestion(string line)
     {
-        var name = "";
-        var (parsed, parts) = Read(line, found => name = found);
+        var (parsed, parts, name) = Read(line);
         if (parts.Count > 0 || parsed.Ingredient is not { } ingredient || Gaps.HasGap(name))
             return null;
 
@@ -68,8 +67,8 @@ public sealed class IngredientLineParser
             : null;
     }
 
-    private (ParsedLine Line, IReadOnlyList<ParsedLine> Parts) Read(
-        string line, Action<string>? readName = null, IngredientName? conversionIngredient = null)
+    private (ParsedLine Line, IReadOnlyList<ParsedLine> Parts, string Name) Read(
+        string line, IngredientName? conversionIngredient = null)
     {
         var text = Clean(line);
         var index = 0;
@@ -92,7 +91,7 @@ public sealed class IngredientLineParser
         if (!gapInAmount && TryReadAmount(text, ref index, out var read, out var unreadable))
         {
             if (unreadable)
-                return (Unread(text), []);
+                return (Unread(text), [], "");
             amount = read;
         }
 
@@ -147,9 +146,8 @@ public sealed class IngredientLineParser
         }
 
         var (name, note, joined, joinedNote) = SplitNote(text[index..]);
-        readName?.Invoke(name);
         if (name.Length == 0 || LooksLikeLeftoverAmount(name))
-            return (Unread(text), []);
+            return (Unread(text), [], name);
 
         // "400 g can chopped tomatoes", "1 (400 g) tin tomatoes": a count word after the weight or the bracket. The amount and
         // unit stay, and the word goes into the note, when the rest is a known name and the whole is not.
@@ -185,7 +183,7 @@ public sealed class IngredientLineParser
             var lines = parts.Select(part => _names.Find(part, unit, counted, _language)!)
                 .Select(found => new ParsedLine(amount, unit, found, "", partsNote, ToCheck: false, UsConverted: false))
                 .ToList();
-            return (lines[0], lines);
+            return (lines[0], lines, name);
         }
 
         check |= parts.Count > 0;
@@ -212,10 +210,10 @@ public sealed class IngredientLineParser
 
         // A conversion can lift an amount over the save limit: "2000 dl" is 200,000 ml.
         if (amount > RecipeRules.AmountMax)
-            return (Unread(text), []);
+            return (Unread(text), [], name);
 
         return (new ParsedLine(amount, unit, ingredient, ingredient is null ? name : "",
-            gapInAmount ? GapNote(note, gapUnitWord) : note, ToCheck: Gaps.HasGap(text) || uk is not null || check, converted, uk), []);
+            gapInAmount ? GapNote(note, gapUnitWord) : note, ToCheck: Gaps.HasGap(text) || uk is not null || check, converted, uk), [], name);
     }
 
     // The gap that stood where the amount stands, kept visible in the note, with the unit word when that
