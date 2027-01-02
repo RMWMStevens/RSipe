@@ -56,7 +56,7 @@
     </div>
     @if (!listed.IsDraft)
     {
-        <RecipeWeekAdd @ref="_weekAdd" Recipe="listed" Servings="_servings" OnClosed="FocusAddAsync" Guests="Guests" GuestsFromFilters="!CheckedRules.GuestsOfMeal" />
+        <RecipeWeekAdd @ref="_weekAdd" Recipe="listed" Servings="_servings" OnClosed="CloseWeekAsync" Guests="Guests" GuestsFromFilters="!CheckedRules.GuestsOfMeal" />
     }
 }
 
@@ -188,7 +188,7 @@ else
         </div>
         @if (!recipe.IsDraft && recipe.Id > 0)
         {
-            <RecipeNoteSection @key="recipe.Id" @ref="_noteSection" RecipeId="recipe.Id" Notes="_notes" OnChanged="notes => NotesChanged(recipe.Id, notes)" OnClosed="FocusAddAsync" />
+            <RecipeNoteSection @key="recipe.Id" @ref="_noteSection" RecipeId="recipe.Id" Notes="_notes" OnChanged="notes => NotesChanged(recipe.Id, notes)" OnClosed="CloseNoteAsync" />
         }
         @if (_applied?.VariationName is { } variationName)
         {

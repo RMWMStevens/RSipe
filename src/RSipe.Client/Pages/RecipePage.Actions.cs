@@ -196,7 +196,6 @@ public partial class RecipePage
     // "Add to week plan" of the "+" menu: the form opens in a sheet.
     private async Task OpenWeekAsync()
     {
-        _returnFocus = Wide.IsWide ? "#wide-action-week" : null;
         if (_weekAdd is not null)
         {
             await _weekAdd.OpenAsync();
@@ -206,7 +205,6 @@ public partial class RecipePage
     // "Add a note" of the "+" menu: the form opens under the description, with the focus in its field.
     private async Task OpenNoteAsync()
     {
-        _returnFocus = Wide.IsWide ? "#wide-action-note" : null;
         if (_noteSection is not null)
         {
             await _noteSection.OpenAsync();
@@ -265,13 +263,16 @@ public partial class RecipePage
         }
     }
 
-    // The week form or the note form closed: the focus returns to the visible button that opened it.
-    private async Task FocusAddAsync()
+    private Task CloseWeekAsync() => FocusAfterCloseAsync("#wide-action-week");
+
+    private Task CloseNoteAsync() => FocusAfterCloseAsync("#wide-action-note");
+
+    // The form closed: a wide window returns to its own direct action, a phone to the "+" button.
+    private async Task FocusAfterCloseAsync(string wideSelector)
     {
-        if (Wide.IsWide && _returnFocus is { } selector)
+        if (Wide.IsWide)
         {
-            _returnFocus = null;
-            await JS.InvokeVoidAsync("rsipe.focus", selector);
+            await JS.InvokeVoidAsync("rsipe.focus", wideSelector);
             return;
         }
 

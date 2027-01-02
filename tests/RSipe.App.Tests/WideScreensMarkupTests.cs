@@ -206,6 +206,25 @@ public sealed class WideScreensMarkupTests
         Assert.Contains("loading-variation", loading, StringComparison.Ordinal);
     }
 
+    [Fact]
+    public void Forms_ReturnFocusToTheirOwnWideAction_EvenAfterNoteDelete()
+    {
+        var actions = Source("Pages", "RecipePage.Actions.cs");
+        var state = Source("Pages", "RecipePage.State.cs");
+        var page = Source("Pages", "RecipePage.razor");
+        var notes = Source("Components", "RecipeNoteSection.razor");
+
+        Assert.Contains("OnClosed=\"CloseWeekAsync\"", page, StringComparison.Ordinal);
+        Assert.Contains("OnClosed=\"CloseNoteAsync\"", page, StringComparison.Ordinal);
+        Assert.Contains("private Task CloseWeekAsync() => FocusAfterCloseAsync(\"#wide-action-week\");", actions, StringComparison.Ordinal);
+        Assert.Contains("private Task CloseNoteAsync() => FocusAfterCloseAsync(\"#wide-action-note\");", actions, StringComparison.Ordinal);
+        Assert.Contains("await JS.InvokeVoidAsync(\"rsipe.focus\", wideSelector);", actions, StringComparison.Ordinal);
+        Assert.DoesNotContain("_returnFocus", actions + state, StringComparison.Ordinal);
+        var take = notes[notes.IndexOf("private async Task TakeAsync", StringComparison.Ordinal)..];
+        Assert.Contains("if (notes.Any(note => note.By is null))", take, StringComparison.Ordinal);
+        Assert.Contains("await OnClosed.InvokeAsync();", take, StringComparison.Ordinal);
+    }
+
     [Theory]
     [InlineData("Pages/RecipeSearchPage.cs")]
     [InlineData("Pages/RecipePage.State.cs")]

@@ -102,7 +102,6 @@ public partial class RecipePage
     // True after a tap on "shopping list" found it full.
     private bool _shoppingFull;
     private RecipeTopRow? _topRow;
-    private string? _returnFocus;
     private RecipeTitle? _title;
     private RecipeWeekAdd? _weekAdd;
     private RecipeNoteSection? _noteSection;
