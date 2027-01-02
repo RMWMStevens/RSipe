@@ -19,8 +19,23 @@ public sealed class WideScreensMarkupTests
         Assert.Contains("OwnerButtons=\"@(RecipeOwnerFilter.Offers(Store.Recipes ?? [], HomeSearch.Status) ? OwnerButtons : null)\" ShowEating=\"Started\"", home, StringComparison.Ordinal);
         Assert.Contains("@if (ShowFind && !Wide.IsWide)", home, StringComparison.Ordinal);
         Assert.Contains("class=\"button button-outline owner-choice-button", home, StringComparison.Ordinal);
-        Assert.Contains("@(picked == RecipeOwner.Others ? Text[\"OwnerOthersShort\"] : OwnerName(picked))", home, StringComparison.Ordinal);
+        Assert.Contains("@(picked == RecipeOwner.All ? Text[\"OwnerAllShort\"] : picked == RecipeOwner.Others ? Text[\"OwnerOthersShort\"] : OwnerName(picked))", home, StringComparison.Ordinal);
         Assert.Contains("aria-pressed=\"@(Picked == picked ? \"true\" : \"false\")\"", home, StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public void WideSidebar_WithTheApprovedMockup_UsesShortLabelsAndANeutralEatingButton()
+    {
+        var home = Source("Pages", "RecipeList.razor");
+        var sidebar = Source("Components", "RecipeSearchSidebar.razor");
+        var sort = Source("Components", "RecipeSortMenu.razor");
+        var eating = Source("Components", "EatingButton.razor");
+
+        Assert.Contains("@OffersTexts[\"OffersWideButton\"]", home, StringComparison.Ordinal);
+        Assert.Contains("Text[\"OwnerAllShort\"]", home, StringComparison.Ordinal);
+        Assert.Contains("OwnerButtons is null ? Text[\"SearchButton\"] : Text[\"SearchYourRecipes\"]", sidebar, StringComparison.Ordinal);
+        Assert.Contains("<span>@Text[\"SortShort\"]</span>", sort, StringComparison.Ordinal);
+        Assert.Contains("@(Count > 1 && !Wide ? \"toolbar-on\" : \"\")", eating, StringComparison.Ordinal);
     }
 
     [Fact]

@@ -648,6 +648,9 @@
   <data name="SortLegend" xml:space="preserve">
     <value>Sorteren op</value>
   </data>
+  <data name="SortShort" xml:space="preserve">
+    <value>Sorteren</value>
+  </data>
   <data name="SortRecent" xml:space="preserve">
     <value>Recent</value>
   </data>
@@ -696,6 +699,9 @@
   <data name="OwnerAll" xml:space="preserve">
     <value>Alles</value>
   </data>
+  <data name="OwnerAllShort" xml:space="preserve">
+    <value>Alle</value>
+  </data>
   <data name="OwnerMine" xml:space="preserve">
     <value>Van mij</value>
   </data>
@@ -710,6 +716,9 @@
   </data>
   <data name="SearchLabel" xml:space="preserve">
     <value>Recepten zoeken</value>
+  </data>
+  <data name="SearchYourRecipes" xml:space="preserve">
+    <value>Zoek in je recepten</value>
   </data>
   <data name="SearchPlaceholder" xml:space="preserve">
     <value>Naam of ingrediënt</value>

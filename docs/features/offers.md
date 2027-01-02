@@ -15,7 +15,7 @@ flowchart LR
 
 On a window of 840 x 480 px or more, the store picks and Change sit in a sidebar beside written-out recipe rows, up to 72rem wide. The rows show the offer count and euros off, and open the recipe with `?from=offers`. Below that size the page keeps its store tiles and cards ([Wide layout](wide-layout.md#home-find-and-offers)).
 
-- The start screen's list bar on a phone, and its title row on a wide screen, shows an "Offers" ("Acties") button once the server has answered that the feature is on. The start screen itself shows no price, number or mark about offers (R10).
+- The start screen's list bar on a phone shows an "Offers" ("Acties") button, and its title row on a wide screen shows "Offers" ("Aanbiedingen"), once the server has answered that the feature is on. The start screen itself shows no price, number or mark about offers (R10).
 - The page "On offer this week" ("Acties deze week") opens on the store tiles while the member has no pick: 16 chains, largest first, each a toggle with logo and name. "Find" ("Zoeken") without a pick says "Pick a store first." Every tap saves the pick on the account, and leaving the account clears it (R11).
 - With a pick, the top row shows the member's stores as logos on white tiles, also in the dark theme, each with the store's name for screen readers; a store without a logo shows its name (R21). "Change" opens the tiles again.
 - The cards are the start screen's recipes (own, added, group), without drafts and without recipes that break the member's food rules as written or are above the [spice limit](highest-spice-level.md) (R12). Each card reads "2 on offer, €0.80 off": how many main ingredients are on offer and the euros off, most euros off first, no percentages, no store names (R13).

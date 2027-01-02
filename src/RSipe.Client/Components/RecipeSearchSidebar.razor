@@ -4,7 +4,7 @@
    stay behind More filters. Only one of this sidebar and the phone's title controls is rendered by the page. *@
 
 <div class="recipe-sidebar-content">
-    <RecipeSearchField State="State" AlwaysOpen="true" Placeholder="@(OwnerButtons is null ? Text["SearchButton"] : Text["SearchLabel"])"
+    <RecipeSearchField State="State" AlwaysOpen="true" Placeholder="@(OwnerButtons is null ? Text["SearchButton"] : Text["SearchYourRecipes"])"
                        OnChanged="OnChanged" />
 
     @if (OwnerButtons is not null)

@@ -15,7 +15,7 @@
    and its name gives the reason. Docs: docs/features/whos-eating.md. *@
 
 <div class="eating">
-    <button type="button" class="@(Wide ? "button button-outline eating-wide-button" : "round-button toolbar-button") @(Count > 1 ? "toolbar-on" : "")" @ref="Button" @onclick="OnClick"
+    <button type="button" class="@(Wide ? "button button-outline eating-wide-button" : "round-button toolbar-button") @(Count > 1 && !Wide ? "toolbar-on" : "")" @ref="Button" @onclick="OnClick"
             aria-label="@ButtonLabel" title="@ButtonLabel" aria-haspopup="dialog" aria-disabled="@(Api.IsUnreachable ? "true" : null)"
             aria-expanded="@(IsOpen ? "true" : "false")" aria-controls="@(IsOpen ? "eating" : null)">
         <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">

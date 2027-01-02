@@ -37,6 +37,8 @@ Source: the features "Supermarket offers in RSipe", "Fetch offers at startup whe
 
 **Why:** Roel's words. **Undo:** cheap, resource texts only.
 
+**Replaced by** [record 21](#21-what-does-the-wide-home-offers-button-say-in-dutch) (2027-01-02, in part): the wide Home button uses "Aanbiedingen".
+
 ## 4. One store or all?
 
 **Decision:** all the stores the member marked, added up (Roel, 2026-12-23, from a note line).
@@ -214,3 +216,16 @@ Source: the features "Supermarket offers in RSipe", "Fetch offers at startup whe
 - The credit link under the list: PrijsProfeet's terms ask for it where their data shows. Roel was told.
 
 **Why:** the text is for the user only. **Undo:** cheap, one line of text.
+
+## 21. What does the wide Home Offers button say in Dutch?
+
+**Decision:** "Aanbiedingen" on wide Home, while the phone keeps "Acties" (Roel, 2027-01-02, from the approved wide-layout mockup).
+
+**Alternatives**
+- **"Aanbiedingen" on wide Home and "Acties" on the phone (chosen):** matches the approved wide design and leaves the phone unchanged.
+- "Acties" at both sizes: keeps one word, but differs from the wide mockup.
+- "Aanbiedingen" at both sizes: keeps one word, but changes the phone.
+
+**Why:** the approved wide mockup uses "Aanbiedingen"; the phone layout stays as it was. **Undo:** easy, resource texts only.
+
+**Replaces** [record 3](#3-what-is-it-called), in part.

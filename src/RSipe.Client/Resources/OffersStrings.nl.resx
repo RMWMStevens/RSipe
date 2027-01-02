@@ -15,6 +15,9 @@
   <data name="OffersButton" xml:space="preserve">
     <value>Acties</value>
   </data>
+  <data name="OffersWideButton" xml:space="preserve">
+    <value>Aanbiedingen</value>
+  </data>
   <data name="OffersTitle" xml:space="preserve">
     <value>Acties deze week</value>
   </data>
