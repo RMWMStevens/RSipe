@@ -51,5 +51,5 @@ The list kept on the device has no ingredients, so after a failed search the two
 
 - `src/RSipe.Lib/Recipes/RecipeQuery.cs`, `RecipeSummary.cs`, `RecipeFilterFit.cs`, `RecipeLocalSearch.cs`, `src/RSipe.Lib/Food/FitVariation.cs`
 - `src/RSipe.App/Food/RuleLookup.cs`, `src/RSipe.App/Recipes/RecipeOrchestrator.List.cs`, `RecipeOrchestrator.Fit.cs`, `RecipeEndpoints.cs`
-- `src/RSipe.Client/Components/RecipeFilterPanel.razor`, `FoldRow.razor`, `RecipeSearchBar.razor`, `RecipeCardList.razor`, `src/RSipe.Client/Services/RecipeSearchState.cs`
+- `src/RSipe.Client/Components/RecipeFilterPanel.razor`, `FoldRow.razor`, `RecipeSearchBar.razor`, `RecipeCardList.razor`, `RecipeCardMarks.razor`, `src/RSipe.Client/Services/RecipeSearchState.cs`
 - `tests/RSipe.App.Tests/VariationFitListTests.cs`, `FoodFitsMarkupTests.cs`, `tests/RSipe.Lib.Tests/Recipes/RecipeQueryTests.cs`, `RecipeSummaryMarkTests.cs`, `RecipeLocalSearchTests.cs`

@@ -3,8 +3,8 @@ using Microsoft.JSInterop;
 namespace RSipe.Client.Services;
 
 /// <summary>
-/// Knows whether the window is wide: the size of <c>css/wide-layout.css</c> (at least 840 px wide and 480 px tall). Only for a
-/// page that moves markup on a wide window, as the admin Ingredients page does with its form; layout that only changes
+/// Knows whether the window is wide: the size of <c>css/wide-layout.css</c> (at least 840 px wide and 480 px tall). The recipe
+/// lists, recipe page, type picker and admin Ingredients page use it to move or replace markup; layout that only changes
 /// the look stays in the CSS. One per app. Docs: docs/features/wide-layout.md.
 /// </summary>
 public sealed class WideScreen(IJSRuntime js) : IDisposable

@@ -15,12 +15,13 @@
 @inject IStringLocalizer<FoodStrings> Food
 @inject IStringLocalizer<OffersStrings> OffersTexts
 
-@* The start screen: the member's own recipes (drafts too), the ones they pinned or added and the published ones of their groupmates, narrowed by the button "All, Mine, Others" beside the sort button. The title holds the number of cards. Its first render shows the list kept on the device,
+@* The start screen: the member's own recipes (drafts too), the ones they pinned or added and the published ones of their groupmates, narrowed by the phone's stepping owner button beside the sort button or the wide sidebar's three direct owner picks. The title holds the number of cards. Its first render shows the list kept on the device,
    read as plain text (docs/fast-start.md, rules 1 to 6); the fresh list follows after the first render. Signed out,
    it is the sign-in form, or "sign-in is coming" while the login is off. With a search or a filter
    on, it shows what the API found for them instead of the list, and until the API answers (or when it can't)
-   the recipes of the list on the device that match. Under the list, "Find recipes" opens the recipes of members outside the groups (FindPage.razor).
-   The member's imports are the first cards (ImportJobCards). *@
+   the recipes of the list on the device that match. "Find recipes" opens the recipes of members outside the groups
+   (FindPage.razor) from under the list on a phone and from the title row on a wide screen. The member's imports are
+   the first cards (ImportJobCards). *@
 
 @if (Store.SignedOut && Account.State == AccountState.SignedOut)
 {
@@ -73,32 +74,58 @@ else
         {
             @* From 26 rem the visible word is "New" (below it only the plus); the accessible name stays "New recipe", which
                starts with it (WCAG 2.5.3). *@
-            <div class="page-actions">
-                @* From the left: who's eating, Filters, Search, New.
-                   The person button is drawn after the first screen, so its code adds nothing to the start (docs/fast-start.md).
-                   An empty circle of its size holds the place, so the other buttons do not move. *@
-                @if (Started)
-                {
-                    <EatingButton OnPicked="OnEatingPickedAsync" />
-                }
-                else
-                {
-                    <span class="round-button" aria-hidden="true"></span>
-                }
-                @if (HasSearch)
-                {
-                    <RecipeFiltersMenu @ref="FiltersMenu" State="Search" PageRecipes="[.. Store.Recipes ?? [], .. onlyHere]" Query="Search.Query" ResultCount="shownCount" OnChanged="OnQueryChanged"
-                                       OnShow="FocusTitleAfterRender" OnClearAll="ClearAll" OnSignedOut="LoadListAsync" />
-                    <button type="button" class="round-button toolbar-button" aria-label="@Text["SearchButton"]"
-                            aria-expanded="@(Search.SearchOpen ? "true" : "false")" aria-controls="recipe-search" @onclick="ToggleSearch" @ref="SearchButton">
-                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7" /><path d="M20 20l-3.6-3.6" /></svg>
-                    </button>
-                }
-                <a class="button button-outline new-recipe" href="recipes/new" aria-label="@Text["NewRecipe"]">
-                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14" /></svg>
-                    <span>@Text["New"]</span>
-                </a>
-            </div>
+            @if (Wide.IsWide)
+            {
+                <div class="page-actions page-actions-wide">
+                    @if (Offers.Available == true)
+                    {
+                        <a class="button button-outline" href="offers">
+                            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 4h8l8.5 8.5-8 8L4 12z" /><path d="M8.5 8.5h.01" /></svg>
+                            @OffersTexts["OffersWideButton"]
+                        </a>
+                    }
+                    <a class="button button-outline new-recipe" href="recipes/new" aria-label="@Text["NewRecipe"]">
+                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14" /></svg>
+                        <span>@Text["NewRecipe"]</span>
+                    </a>
+                    @if (ShowFind)
+                    {
+                        <a class="button button-primary" href="find" @onclick="CarryTextToFind">
+                            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7" /><path d="M20 20l-3.6-3.6" /></svg>
+                            @Text["FindRecipes"]
+                        </a>
+                    }
+                </div>
+            }
+            else
+            {
+                <div class="page-actions page-actions-narrow">
+                    @* From the left: who's eating, Filters, Search, New.
+                       The person button is drawn after the first screen, so its code adds nothing to the start (docs/fast-start.md).
+                       An empty circle of its size holds the place, so the other buttons do not move. *@
+                    @if (Started)
+                    {
+                        <EatingButton OnPicked="OnEatingPickedAsync" />
+                    }
+                    else
+                    {
+                        <span class="round-button" aria-hidden="true"></span>
+                    }
+                    @if (HasSearch)
+                    {
+                        <RecipeFiltersMenu @ref="FiltersMenu" State="Search" PageRecipes="[.. Store.Recipes ?? [], .. onlyHere]" Query="Search.Query" ResultCount="shownCount" OnChanged="OnQueryChanged"
+                                           OnShow="FocusTitleAfterRender" OnClearAll="ClearAll" OnSignedOut="LoadListAsync" />
+                        <button type="button" class="round-button toolbar-button" aria-label="@Text["SearchButton"]"
+                                aria-expanded="@(Search.SearchOpen ? "true" : "false")" aria-controls="recipe-search" @onclick="ToggleSearch" @ref="SearchButton">
+                            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7" /><path d="M20 20l-3.6-3.6" /></svg>
+                        </button>
+                    }
+                    <a class="button button-outline new-recipe" href="recipes/new" aria-label="@Text["NewRecipe"]">
+                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14" /></svg>
+                        <span>@Text["New"]</span>
+                    </a>
+                </div>
+            }
         }
     </div>
 
@@ -117,11 +144,28 @@ else
         }
     }
 
-    @* The recipes that only this device has show first, also while the list is not there. During a search they show
-       under the search field, above the results. *@
-    @if (!Searching && newOnes.Count > 0)
+    <div class="recipe-layout">
+        @if (!Store.SignedOut)
+        {
+            @if (Wide.IsWide)
+            {
+                <aside class="recipe-sidebar" aria-label="@Text["RecipesTitle"]">
+                    <RecipeSearchSidebar @ref="Sidebar" State="Search" Query="Search.Query" PageRecipes="[.. Store.Recipes ?? [], .. onlyHere]"
+                                         Placeholder="@Text["SearchYourRecipes"]" ResultCount="shownCount" Sort="HomeSort.Value" OwnerButtons="@(RecipeOwnerFilter.Offers(Store.Recipes ?? [], HomeSearch.Status) ? OwnerButtons : null)" ShowEating="Started"
+                                         OnChanged="OnQueryChanged" OnSortPicked="OnSortPicked"
+                                         OnEatingPicked="OnEatingPickedAsync" OnShow="FocusTitleAfterRender" OnClearAll="ClearAll" OnSignedOut="LoadListAsync" />
+                </aside>
+            }
+            else
+            {
+                <div class="recipe-sidebar-placeholder" aria-hidden="true"></div>
+            }
+        }
+        <div class="recipe-main">
+    @* The recipes that only this device has show first on a phone, also while the list is not there. *@
+    @if (!Wide.IsWide && !Searching && newOnes.Count > 0)
     {
-        <RecipeCardList Recipes="newOnes" Unsent="unsentIds" Started="Started" FirstRender="FirstRenderCards" Guests="Search.Guests" />
+        @NewOnesRow(newOnes, unsentIds)
     }
 
     @if (Store.SignedOut)
@@ -137,6 +181,10 @@ else
     }
     else if (Store.Recipes is null && !Searching)
     {
+        @if (Wide.IsWide && newOnes.Count > 0)
+        {
+            @NewOnesRow(newOnes, unsentIds)
+        }
         @if (ListFailed)
         {
             <p class="note" role="alert">@Text["ListFailed"]</p>
@@ -148,6 +196,10 @@ else
     }
     else if (Store.Recipes is { Count: 0 } && !Searching)
     {
+        @if (Wide.IsWide && newOnes.Count > 0)
+        {
+            @NewOnesRow(newOnes, unsentIds)
+        }
         @if (Picked != RecipeOwner.Others)
         {
             <ImportJobCards />
@@ -162,9 +214,10 @@ else
     else
     {
         <RecipeSearchBar @ref="Bar" State="Search" Query="Search.Query" ResultCount="shownCount" NoneText="@hidden" OnChanged="OnQueryChanged" DeviceShown="Search.Failed && device.Count + newOnes.Count > 0"
-                         OnClearAll="ClearAll" OnCloseSearch="CloseSearchFromKeyAsync" FiltersMenu="FiltersMenu"
+                         OnClearAll="ClearAll" OnCloseSearch="CloseSearchFromKeyAsync" FiltersMenu="@(Wide.IsWide ? Sidebar?.FiltersMenu : FiltersMenu)" Wide="Wide.IsWide"
                          ListCount="cards" Whose="@(narrowed ? OwnerName(Picked) : null)" OnChipRemoved="FocusTitleAfterRender">
-            @* One line that stays in its place whatever the list shows: whose recipes, and the order. *@
+            @* The phone's one line that stays in its place whatever the list shows: whose recipes, and the order.
+               A wide screen holds these controls in its sidebar. *@
             <div class="list-bar">
                 @OwnerButton
                 @if (Offers.Available == true)
@@ -179,10 +232,15 @@ else
             </div>
         </RecipeSearchBar>
 
+        @if (Wide.IsWide && newOnes.Count > 0)
+        {
+            @NewOnesRow(newOnes, unsentIds)
+        }
+
         @if (!Searching)
         {
             var ofOwner = RecipeOwnerFilter.Apply(Store.Recipes!, Picked);
-            @if (pinned.Count > 0)
+            @if (!Wide.IsWide && pinned.Count > 0)
             {
                 @PinnedRow(pinned, unsentIds)
             }
@@ -190,6 +248,13 @@ else
             @if (Picked != RecipeOwner.Others)
             {
                 <ImportJobCards />
+            }
+            @if (Wide.IsWide && pinned.Count > 0)
+            {
+                <section class="pinned pinned-wide" aria-labelledby="pinned-title">
+                    <h2 id="pinned-title" class="pinned-title">@Text["Pinned"]</h2>
+                    <RecipeCardList Recipes="pinned" Unsent="unsentIds" Started="Started" FirstRender="FirstRenderCards" Guests="Search.Guests" />
+                </section>
             }
             @* Under "Suggested" nothing may fit. *@
             @if (rest.Count > 0 || (Suggested && ofOwner.Count > pinned.Count))
@@ -213,9 +278,9 @@ else
             {
                 <p>@hidden</p>
             }
-            @if (newOnes.Count > 0)
+            @if (!Wide.IsWide && newOnes.Count > 0)
             {
-                <RecipeCardList Recipes="newOnes" Unsent="unsentIds" Started="Started" FirstRender="FirstRenderCards" Guests="Search.Guests" />
+                @NewOnesRow(newOnes, unsentIds)
             }
             @if (found.Count > 0)
             {
@@ -223,8 +288,10 @@ else
             }
         }
     }
+        </div>
+    </div>
 
-    @if (ShowFind)
+    @if (ShowFind && !Wide.IsWide)
     {
         @* A search text goes along, so a recipe that is not in "my recipes" is one tap away. *@
         <a class="button button-primary button-wide" href="find" @onclick="CarryTextToFind">
@@ -236,6 +303,8 @@ else
 }
 
 @code {
+    private RecipeSearchSidebar? Sidebar;
+
     protected override RecipeSearchState Search => HomeSearch;
 
     protected override RecipeSortChoice SortChoice => HomeSort;
@@ -342,6 +411,21 @@ else
     // someone else and under the Draft filter, so a kept Mine or Others pick must not hide the list.
     private RecipeOwner Picked => RecipeOwnerFilter.Effective(Store.Recipes ?? [], Owner.Value, HomeSearch.Status);
 
+    // The wide sidebar's three direct picks. The phone keeps the one button that steps through them.
+    private RenderFragment OwnerButtons => __builder =>
+    {
+        foreach (var owner in Enum.GetValues<RecipeOwner>())
+        {
+            var picked = owner;
+            <button type="button" class="button button-outline owner-choice-button @(Picked == picked ? "owner-on" : null)"
+                    aria-pressed="@(Picked == picked ? "true" : "false")" @onclick="() => PickOwner(picked)">
+                @(picked == RecipeOwner.All ? Text["OwnerAllShort"] : picked == RecipeOwner.Others ? Text["OwnerOthersShort"] : OwnerName(picked))
+            </button>
+        }
+    };
+
+    private void PickOwner(RecipeOwner owner) => Owner.Value = owner;
+
     // The button beside the sort button: whose recipes the list shows. Each tap goes to the next of All, Mine and Others,
     // and the dots show which one is on.
     private RenderFragment OwnerButton => __builder =>
@@ -372,7 +456,13 @@ else
     private static List<RecipeSummary> Pinned(IReadOnlyList<RecipeSummary> recipes) =>
         [.. recipes.Where(recipe => recipe.IsPinned).OrderByDescending(recipe => recipe.PinnedAt).ThenByDescending(recipe => recipe.Id)];
 
-    // The "Pinned" row: small cards that scroll sideways. It shows with no search and no filter on.
+    private RenderFragment NewOnesRow(IReadOnlyList<RecipeSummary> newOnes, IReadOnlySet<int> unsentIds) => __builder =>
+    {
+        <RecipeCardList Recipes="newOnes" Unsent="unsentIds" Started="Started" FirstRender="FirstRenderCards" Guests="Search.Guests" />
+    };
+
+    // The phone's "Pinned" row: small cards that scroll sideways. A wide screen uses RecipeCardList instead.
+    // It shows with no search and no filter on.
     private RenderFragment PinnedRow(List<RecipeSummary> pinned, HashSet<int> unsentIds) => __builder =>
     {
         <section class="pinned" aria-labelledby="pinned-title">
@@ -380,6 +470,7 @@ else
             <ul class="pinned-row">
                 @foreach (var recipe in Started ? pinned : pinned.Take(FirstRenderCards))
                 {
+                    var details = RecipeText.CardDetails(Text, recipe);
                     @* No @key: the row keeps its first card in the first place. With a key, the card the row is snapped to
                        moves to the end when a fresh list adds pins before it, and the row scrolls there. *@
                     <li>
@@ -392,28 +483,37 @@ else
                             {
                                 <span class="pin-card-photo pin-card-tile" aria-hidden="true"></span>
                             }
-                            <span class="pin-card-name" lang="@RecipeText.NameLang(recipe.NameIn(RecipeText.Language), recipe.Name, recipe.Language)">@recipe.NameIn(RecipeText.Language)</span>
-                            @if (recipe.IsDraft)
-                            {
-                                @(" ")<span class="badge-draft">@Text["Draft"]</span>
-                            }
-                            @if (unsentIds.Contains(recipe.Id))
-                            {
-                                @(" ")<span class="badge-draft">@Text["NotSentYet"]</span>
-                            }
+                            <span class="recipe-card-title">
+                                <span class="pin-card-name" lang="@RecipeText.NameLang(recipe.NameIn(RecipeText.Language), recipe.Name, recipe.Language)">@recipe.NameIn(RecipeText.Language)</span>
+                                @if (recipe.IsDraft)
+                                {
+                                    @(" ")<span class="badge-draft">@Text["Draft"]</span>
+                                }
+                                @if (unsentIds.Contains(recipe.Id))
+                                {
+                                    @(" ")<span class="badge-draft">@Text["NotSentYet"]</span>
+                                }
+                            </span>
                             @if (recipe.RatingAverage is { } average)
                             {
-                                <span class="recipe-card-meta"><RatingNumber Average="average" /></span>
+                                <span class="recipe-card-meta recipe-card-rating"><RatingNumber Average="average" /></span>
                             }
                             @if (recipe.ReadyInMinutes is { } minutes)
                             {
-                                <span class="recipe-card-meta">@RecipeCardList.ClockIcon@RecipeText.Minutes(Text, minutes)</span>
+                                <span class="recipe-card-meta recipe-card-time">@RecipeCardList.ClockIcon@RecipeText.Minutes(Text, minutes)</span>
                             }
-                            @if (!recipe.IsMine)
-                            {
-                                @* A pinned recipe of another member: whose it is. *@
-                                <span class="recipe-card-meta">@RecipeText.Author(Text, recipe.AuthorName)</span>
-                            }
+                            <span class="recipe-card-subline">
+                                @if (details.Length > 0)
+                                {
+                                    <span class="recipe-card-meta recipe-card-details pin-card-wide-details">@details</span>
+                                }
+                                <span class="pin-card-wide-marks"><RecipeCardMarks Recipe="recipe" /></span>
+                                @if (!recipe.IsMine)
+                                {
+                                    @* A pinned recipe of another member: whose it is on a phone. *@
+                                    <span class="recipe-card-meta pin-card-narrow-author">@RecipeText.Author(Text, recipe.AuthorName)</span>
+                                }
+                            </span>
                         </a>
                     </li>
                 }

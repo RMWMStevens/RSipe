@@ -4,12 +4,13 @@
 @inject GroupApi Groups
 @inject RecipeCopies Copies
 @inject AccountStore Account
+@inject WideScreen Wide
 @inject IStringLocalizer<Strings> Text
 @inject IStringLocalizer<NoteStrings> Words
 
 @* The personal notes under the recipe's description: the reader's own first, with a pencil, then those of the people in
-   their groups. The "+" menu's row calls OpenAsync for the first note. Adding, changing and deleting need the server: off
-   while the app is offline, with the reason. Docs: docs/features/personal-notes.md. *@
+   their groups. The recipe page's Add a note action and the note's pencil call OpenAsync. Adding, changing and deleting
+   need the server: off while the app is offline, with the reason. Docs: docs/features/personal-notes.md. *@
 
 @if (_open)
 {
@@ -73,9 +74,11 @@ else if (Own is { } own)
 {
     <NoteCard Note="own" HeadingId="own-note">
         <Action>
-            <button type="button" class="round-button no-print" @ref="_pencil" aria-label="@Words["Edit"]" title="@Words["Edit"]"
+            <button type="button" class="round-button no-print" @ref="_pencil"
+                    aria-label="@(Wide.IsWide ? $"{Text["EditButton"]}: {Words["Yours"]}" : Words["Edit"].Value)" title="@(Wide.IsWide ? Text["EditButton"].Value : Words["Edit"].Value)"
                     aria-disabled="@(Api.IsUnreachable ? "true" : null)" aria-describedby="@OffNote" @onclick="EditAsync">
                 <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16v4z" /></svg>
+                <span class="wide-word">@Text["EditButton"]</span>
             </button>
         </Action>
         <ChildContent>
@@ -124,7 +127,7 @@ else if (Own is { } own)
     [Parameter]
     public EventCallback<IReadOnlyList<PersonalNote>> OnChanged { get; set; }
 
-    /// <summary>Runs when the form goes and no note is left to focus, so the page puts the focus on the "+" button.</summary>
+    /// <summary>Runs when the form goes and no note is left to focus, so the page returns to its Add a note action.</summary>
     [Parameter]
     public EventCallback OnClosed { get; set; }
 

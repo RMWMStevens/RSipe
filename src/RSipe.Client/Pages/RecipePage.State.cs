@@ -159,6 +159,7 @@ public partial class RecipePage
         Device.Changed += OnDeviceChanged;
         Photos.Changed += OnPhotosChanged;
         Outbox.Created += OnCreated;
+        Wide.Changed += OnWideChanged;
         if (Copies.Remembered(Id) is { } remembered)
         {
             Show(remembered, fromCopy: false);
@@ -192,8 +193,11 @@ public partial class RecipePage
         Device.Changed -= OnDeviceChanged;
         Photos.Changed -= OnPhotosChanged;
         Outbox.Created -= OnCreated;
+        Wide.Changed -= OnWideChanged;
         BrowserPrint.SetTitle(null);
     }
+
+    private void OnWideChanged() => _ = InvokeAsync(StateHasChanged);
 
     private void OnDeviceChanged() => _ = InvokeAsync(async () =>
     {
@@ -314,6 +318,8 @@ public partial class RecipePage
             // The app can start on this page: then this is Blazor's first render.
             StartTimes.RecordOnce();
             await Task.Yield();
+            Wide.Start();
+            StateHasChanged();
             await LoadAsync();
             return;
         }

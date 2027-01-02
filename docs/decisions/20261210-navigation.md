@@ -124,31 +124,29 @@ Source: the features "Navigation: back button everywhere", "Editor top row: Impo
 
 ## 10. How does the recipe page's top row fit Share, Print and Pin?
 
-**Decision:** a round More button with three vertical dots opens a menu with Share, Print and Pin; Edit stays visible next to Back (Roel, 2026-12-13, from a line of the plan's Bugs and changes table; alternatives from Roel, 2026-12-18).
+**Decision:** More button (round, three vertical dots): Share, Print and Pin; Edit beside Back (Roel, 2026-12-13, plan's Bugs and changes table; alternatives from Roel, 2026-12-18).
 
 **Alternatives**
 - **A More menu (chosen).**
 - No other options were weighed: Roel's wish.
 
-**Why:** the row held five buttons, and at 320 px Pin wrapped to a second line ([record 9](#9-how-does-the-recipe-pages-top-row-fit-the-pin-button)). **Undo:** cheap: the four buttons come back in one client change.
+**Why:** the row held five buttons; Pin wrapped at 320 px ([record 9](#9-how-does-the-recipe-pages-top-row-fit-the-pin-button)). **Undo:** four buttons return in one client change.
 
-**Replaces** [record 2 of Printing](20261208-printing.md#2-what-does-the-print-button-look-like).
+**Replaces** [record 2 of Printing](20261208-printing.md#2-what-does-the-print-button-look-like) and [record 9](#9-how-does-the-recipe-pages-top-row-fit-the-pin-button).
 
-**Replaces** [record 9](#9-how-does-the-recipe-pages-top-row-fit-the-pin-button).
-
-**Replaced by** [record 11](#11-where-does-the-edit-button-sit-on-the-recipe-page) (2026-12-14): Edit sits next to More at the right, not next to Back.
+**Replaced by** [record 11](#11-where-does-the-edit-button-sit-on-the-recipe-page) (2026-12-14): Edit beside More, not Back; [record 22 of Wide layout](20261218-wide-layout.md#22-are-the-recipe-actions-written-out-on-a-wide-screen) (2027-01-02), in part: wide screens write out Share, Print and Pin.
 
 ## 11. Where does the Edit button sit on the recipe page?
 
-**Decision:** on an existing recipe, Edit sits right next to the More button at the right end of the top row, and Back is alone at the left (Roel, 2026-12-14, from a line of the plan's Bugs and changes table).
+**Decision:** on an existing recipe, Edit sits next to More at the top row's right; Back stands alone at left (Roel, 2026-12-14, from the plan's Bugs and changes table).
 
 **Alternatives**
-- **Edit next to More (chosen):** the two actions belong together, as in the mockup.
+- **Edit next to More (chosen):** the actions belong together, as in the mockup.
 - Edit next to Back (as built, [record 10](#10-how-does-the-recipe-pages-top-row-fit-share-print-and-pin)): Back and Edit read as one group.
 
-**Why:** the actions belong together. **Undo:** cheap: a wrapper element and its style.
+**Why:** one action group. **Undo:** cheap: a wrapper and its style.
 
-**Replaced by** [record 15](#15-where-do-add-to-shopping-list-and-add-to-week-plan-go-on-the-recipe-page) (2026-12-17), in part: "+" joins Edit and More.
+**Replaced by** [record 15](#15-where-do-add-to-shopping-list-and-add-to-week-plan-go-on-the-recipe-page) (2026-12-17), in part: "+" joins Edit and More; [record 22 of Wide layout](20261218-wide-layout.md#22-are-the-recipe-actions-written-out-on-a-wide-screen) (2027-01-02), in part: Edit moves to the wide action column.
 
 **Replaces** [record 10](#10-how-does-the-recipe-pages-top-row-fit-share-print-and-pin), in part.
 
@@ -189,17 +187,17 @@ Source: the features "Navigation: back button everywhere", "Editor top row: Impo
 
 ## 15. Where do "Add to shopping list" and "Add to week plan" go on the recipe page?
 
-**Decision:** into a "+" button in the top row, left of Edit and More, that opens a popup with both (Roel, 2026-12-17, from a note line; alternatives from Roel, 2026-12-18).
+**Decision:** a "+" button in the top row, left of Edit and More, opens a popup with both (Roel, 2026-12-17, from a note line; alternatives from Roel, 2026-12-18).
 
 **Alternatives**
-- **"+" popup in the top row (chosen):** the Ingredients section loses two buttons, and an "Add to my recipes" row can join later.
-- **In the More menu:** no new button in the top row, but the two actions hide among the other actions.
+- **"+" popup in the top row (chosen):** Ingredients loses two buttons, and "Add to my recipes" can join later.
+- **In the More menu:** no new top-row button, but both actions hide among the others.
 
-**Why:** Roel's note asked for them "at the top under a '+' button". **Undo:** cheap: client only.
+**Why:** Roel asked for them "at the top under a '+' button". **Undo:** cheap, client only.
 
-**Replaces** [record 11](#11-where-does-the-edit-button-sit-on-the-recipe-page), in part: the top row now holds Back, then "+", Edit and More.
+**Replaces** [record 11](#11-where-does-the-edit-button-sit-on-the-recipe-page), in part: Back, "+", Edit and More; [record 3 of Shopping list](20261210-shopping-list.md#3-how-do-recipes-get-onto-the-shopping-list), in part.
 
-**Replaces** [record 3 of Shopping list](20261210-shopping-list.md#3-how-do-recipes-get-onto-the-shopping-list), in part.
+**Replaced by** [record 22 of Wide layout](20261218-wide-layout.md#22-are-the-recipe-actions-written-out-on-a-wide-screen) (2027-01-02), in part: wide screens write out both actions instead of "+".
 
 ## 16. In which order are the start screen's buttons?
 

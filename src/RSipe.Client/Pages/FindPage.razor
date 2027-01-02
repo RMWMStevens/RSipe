@@ -30,9 +30,9 @@
                 <span class="title-count">@($" ({count})")</span>
             }
         </h1>
-        @if (listed)
+        @if (listed && !Wide.IsWide)
         {
-            <div class="page-actions">
+            <div class="page-actions page-actions-narrow">
                 <RecipeFiltersMenu @ref="FiltersMenu" State="Search" PageRecipes="FindSearch.All" Query="Search.Query" ResultCount="ResultCount" OnChanged="OnQueryChanged"
                                    OnShow="FocusTitleAfterRender" OnClearAll="ClearAll" OnSignedOut="LoadListAsync" />
                 <button type="button" class="round-button toolbar-button" aria-label="@Text["SearchButton"]"
@@ -54,6 +54,21 @@
 
     @* RecipeSearchPage loads the list again when the connection is back, so the gate runs nothing. *@
     <OfflineGate Reason="@Text["FindNeedsConnection"]" Inline="true">
+    <div class="recipe-layout">
+        @if (Wide.IsWide)
+        {
+            <aside class="recipe-sidebar" aria-label="@Text["FindTitle"]">
+                <RecipeSearchSidebar @ref="Sidebar" State="Search" Query="Search.Query" PageRecipes="FindSearch.All"
+                                     Placeholder="@Text["SearchButton"]" ResultCount="ResultCount" Sort="FindSort.Value" OnChanged="OnQueryChanged"
+                                     OnSortPicked="OnSortPicked" OnShow="FocusTitleAfterRender"
+                                     OnClearAll="ClearAll" OnSignedOut="LoadListAsync" />
+            </aside>
+        }
+        else
+        {
+            <div class="recipe-sidebar-placeholder" aria-hidden="true"></div>
+        }
+        <div class="recipe-main">
     @if (FindSearch.All is null && !Searching)
     {
         @if (ListFailed)
@@ -72,7 +87,7 @@
     else
     {
         <RecipeSearchBar @ref="Bar" State="Search" Query="Search.Query" ResultCount="ResultCount" NoneText="@hidden" OnChanged="OnQueryChanged" DeviceShown="false"
-                         OnClearAll="ClearAll" OnCloseSearch="CloseSearchFromKeyAsync" FiltersMenu="FiltersMenu"
+                         OnClearAll="ClearAll" OnCloseSearch="CloseSearchFromKeyAsync" FiltersMenu="@(Wide.IsWide ? Sidebar?.FiltersMenu : FiltersMenu)" Wide="Wide.IsWide"
                          ListCount="all.Count" OnChipRemoved="FocusTitleAfterRender">
             @* The same line as on the start screen, with the order only. *@
             <div class="list-bar">
@@ -98,10 +113,14 @@
             <RecipeCardList Recipes="matches" Started="Started" FirstRender="FirstRenderCards" From="find" Guests="Search.Guests" />
         }
     }
+        </div>
+    </div>
     </OfflineGate>
 </div>
 
 @code {
+    private RecipeSearchSidebar? Sidebar;
+
     protected override RecipeSearchState Search => FindSearch;
 
     protected override RecipeSortChoice SortChoice => FindSort;

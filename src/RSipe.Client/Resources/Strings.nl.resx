@@ -648,6 +648,9 @@
   <data name="SortLegend" xml:space="preserve">
     <value>Sorteren op</value>
   </data>
+  <data name="SortShort" xml:space="preserve">
+    <value>Sorteren</value>
+  </data>
   <data name="SortRecent" xml:space="preserve">
     <value>Recent</value>
   </data>
@@ -696,17 +699,26 @@
   <data name="OwnerAll" xml:space="preserve">
     <value>Alles</value>
   </data>
+  <data name="OwnerAllShort" xml:space="preserve">
+    <value>Alle</value>
+  </data>
   <data name="OwnerMine" xml:space="preserve">
     <value>Van mij</value>
   </data>
   <data name="OwnerOthers" xml:space="preserve">
     <value>Van anderen</value>
   </data>
+  <data name="OwnerOthersShort" xml:space="preserve">
+    <value>Anderen</value>
+  </data>
   <data name="OwnerNone" xml:space="preserve">
     <value>Geen recepten voor deze keuze.</value>
   </data>
   <data name="SearchLabel" xml:space="preserve">
     <value>Recepten zoeken</value>
+  </data>
+  <data name="SearchYourRecipes" xml:space="preserve">
+    <value>Zoek in je recepten</value>
   </data>
   <data name="SearchPlaceholder" xml:space="preserve">
     <value>Naam of ingrediënt</value>
@@ -2464,7 +2476,7 @@
     <value>Deze versie wordt niet meer bewaard.</value>
   </data>
   <data name="HistorySettingHelp" xml:space="preserve">
-    <value>In het menu Meer van je eigen recepten.</value>
+    <value>Op de pagina van je eigen recepten.</value>
   </data>
   <data name="HistorySettingHelpMore" xml:space="preserve">
     <value>De nieuwste 20 versies van een recept worden bewaard, ook als dit uit staat.</value>

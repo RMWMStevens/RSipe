@@ -25,12 +25,13 @@ flowchart TD
 | Shape | Used for |
 |---|---|
 | `Page` (default) | a page of text: a title and five lines (sign-in wait, Food rules, the page-level wait of a group, the box page, and every page with `LoadState`, such as cooking mode, the editor, the shopping list and the week plan) |
-| `Recipe` | the row of the Variation picker, Start and Cooked, the left column (pills, nutrition, ingredients) and the steps of a recipe: shapes in the loaded page's own wrappers, so the wide grid places them |
-| `Cards` | six recipe cards, with a photo square: the start screen's first list and Find |
+| `Recipe` | the Variation picker, the left column (pills, nutrition, ingredients) and the steps, plus the wide head's action column: shapes in the loaded page's wrappers, so the wide grid places them |
+| `Cards` | six recipe cards on a phone, or the wide sidebar and written-out rows: Home, Find and Offers |
 | `Lines` | three lines in a panel or a section, such as the filter panel, the Share dialog, the groups and people lists |
 
 - **Words for a screen reader.** The block has `aria-busy="true"`. The shapes are in a `div` with `aria-hidden="true"`, and one `<p class="visually-hidden" role="status">` holds the words ("Loading the recipe…", "Loading the recipes…", or "Loading…" for a section). The words sit next to the busy block, not in it, because a screen reader may hold back changes inside a busy block. A page passes its own words with `Label`, `LoadState` with `LoadingLabel`. The words are inserted together with the shapes, not before them as the [status region pattern](navigation.md#status-regions) says: a screen reader may skip them. ⚠️ UNCERTAIN: not tested with a screen reader (requires human review).
 - **No flash.** The shapes show at once, with no 400 ms delay, and stand where the content comes, so a quick answer swaps them in place. `LoadingTests` fails when a `["Loading"]` text appears outside `Loading.razor`.
+- **The list rows hold their place.** On a wide screen, `Cards` uses the loaded list's `ul` and `li` wrappers. Its cards have the loaded rows' box sizing, padding, border, gap and minimum height in Calm and Ink, including the narrower wide layout, so the next row keeps its position.
 - **The width holds while a page loads.** The account, groups, one group, food rules, settings, week plan and shopping list pages mark their title row `wide-page` while a member is signed in, so on a wide window their 72rem width is there from the first render: loading, a failed load, offline and an empty page keep it, and the title row does not jump ([Wide layout](wide-layout.md#the-other-pages)).
 - **The sweep.** A light band crosses each shape in `--motion-sweep` (1600 ms), from `transform: translateX`. Under `prefers-reduced-motion: reduce` it does not run (`display: none` on `.loading-shape::after`). `MotionCssTests` checks both.
 - **Colour.** A shape is `--border` on `--bg`, or on a card's `--panel`. It carries no meaning, so it has no contrast requirement.
@@ -40,7 +41,7 @@ flowchart TD
 
 A card of the start screen or of Find holds the recipe's name, types, time and pin state; its summary also the seasons. `RecipePage` reads that summary (`RecipeListStore`, then `FindSearchState.All`) and, until the recipe arrives, `RecipeLoading` draws:
 
-1. the title (`RecipeTitle`), the Edit link of a recipe that is the member's own, and round placeholders where the "+" (a published recipe) and More buttons come;
+1. the title (`RecipeTitle`), on a phone the Edit link of a recipe that is the member's own and round placeholders where the "+" (a published recipe) and More buttons come; on a wide screen the top row keeps Back and the head's action column holds four action shapes;
 2. a grey pill where Rate comes for a published recipe (`loading-rating`, 2.75rem high, in the same title row);
 3. the dish photo's place, from the width and height in the list text, with the small photo blurred (`RecipePhoto Blur`, `Full="false"`); the full photo is in the same grid cell and covers it once it is drawn, and the blurred one is then removed;
 4. a grey line where the source line ("By Anna") comes;
@@ -80,12 +81,12 @@ While the editor makes a picked photo ready (read, decode and shrink, in `js/pho
 
 ## Checks
 
-`LoadingTests`, `UiTextTests`, `MotionCssTests`, `RecipeMemoryTests`, `RecipeApiMemoryTests`, `RecipeCopiesTests`, `SessionEndTests`, `PhotoFieldMarkupTests`, `EditorPhotoBusyMarkupTests` and `PhotoSlotTests` run these rules. The Edge check of 2026-12-15 (Development sign-in, the recipe call held for 2 s) showed, at 390 px and 1280 px: title, tiles and Edit at 100 ms, shapes for the rest, no "Loading" text, `aria-busy` and one status text; cooking mode, Close and Back from the editor complete from memory; a kept copy that matches the list complete at 250 ms; no frame of a recipe page without title or shapes.
+`LoadingTests`, `WideScreensMarkupTests`, `UiTextTests`, `MotionCssTests`, `RecipeMemoryTests`, `RecipeApiMemoryTests`, `RecipeCopiesTests`, `SessionEndTests`, `PhotoFieldMarkupTests`, `EditorPhotoBusyMarkupTests` and `PhotoSlotTests` run these rules. The Edge check of 2026-12-15 (Development sign-in, the recipe call held for 2 s) showed, at 390 px and 1280 px: title, tiles and Edit at 100 ms, shapes for the rest, no "Loading" text, `aria-busy` and one status text; cooking mode, Close and Back from the editor complete from memory; a kept copy that matches the list complete at 250 ms; no frame of a recipe page without title or shapes.
 
 ## Files
 
 - `src/RSipe.Client/Components/Loading.razor`, `LoadingShape.cs`, `LoadState.razor`, `RecipeLoading.razor`, `RecipeTitle.razor`, `RecipeTiles.razor`, `RecipePhoto.razor`, `StirringPan.razor`, `PhotoField.razor` (the pick wait)
-- `src/RSipe.Client/Pages/RecipePage.razor`, `RecipePage.State.cs` (the load), `CookingPage.razor`, `CookingPage.Loading.cs` (the load), `ImportPage.razor`, `RecipeList.razor`, `FindPage.razor`
+- `src/RSipe.Client/Pages/RecipePage.razor`, `RecipePage.State.cs` (the load), `CookingPage.razor`, `CookingPage.Loading.cs` (the load), `ImportPage.razor`, `RecipeList.razor`, `FindPage.razor`, `OffersPage.razor`, `src/RSipe.Client/Components/RecipeActionColumn.razor`, `RecipeSearchSidebar.razor`
 - `src/RSipe.Client/Services/RecipeMemory.cs`, `RecipeCopies.cs`, `RecipeApi.cs`, `AccountStore.cs`
 - `src/RSipe.Client/wwwroot/css/page-top-and-buttons.css` (the loading look, `.recipe-photo-frame`, `.import-wait`), `wide-layout.css` (the wide title row and recipe grid), `share-dialog-and-recipe-list.css` (`.photo-busy`), `editor-fields-and-notices.css` (`.photo-line`)
 - `src/RSipe.Lib/Recipes/RecipeSummary.cs`, `RecipeListText.cs`, `src/RSipe.App/Recipes/RecipeOrchestrator.List.cs` (`ListAsync`)

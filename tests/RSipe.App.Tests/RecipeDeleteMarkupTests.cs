@@ -30,10 +30,15 @@ public sealed class RecipeDeleteMarkupTests
     [Fact]
     public void TheMoreMenu_HasTheDeleteRow_OnlyWhenItShowsDelete()
     {
-        var menu = Text("Components", "RecipeMoreMenu.razor");
+        var factory = Text("Components", "RecipeActionRowFactory.cs");
+        var rows = Text("Components", "RecipeActionRows.razor");
         var topRow = Text("Components", "RecipeTopRow.razor");
 
-        Assert.Matches(@"@if \(ShowDelete\)\s*\{\s*<button [^\n]*@onclick=""DeleteAsync"">\s*<BinIcon [^\n]*/>\s*@Text\[""DeleteRecipe""\]", menu);
+        var condition = factory.IndexOf("if (showDelete)", StringComparison.Ordinal);
+        var delete = factory.IndexOf("new(\"delete\"", StringComparison.Ordinal);
+        Assert.True(condition > 0 && delete > condition);
+        Assert.Contains("RecipeActionGroup.Danger, onDelete, NeedsConnection: true, Dialog: true", factory, StringComparison.Ordinal);
+        Assert.Contains("case \"delete\":", rows, StringComparison.Ordinal);
         Assert.Contains("ShowDelete=\"CanDelete\" OnDelete=\"OnDelete\"", topRow, StringComparison.Ordinal);
     }
 

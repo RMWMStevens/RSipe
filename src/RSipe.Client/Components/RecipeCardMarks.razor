@@ -1,0 +1,40 @@
+@using RSipe.Lib.Globalization
+@using RSipe.Lib.Offers
+@inject IStringLocalizer<FoodStrings> Food
+@inject IStringLocalizer<OffersStrings> OffersTexts
+
+@* The offer and food-rule lines of a recipe card, in the wide row's second line and after the phone card's meta. *@
+@if (Offer is { } sum)
+{
+    // The offers page's own line: the start screen and Find never pass an offer, so they show no price.
+    <span class="offer-line">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 4h8l8.5 8.5-8 8L4 12z" /><path d="M8.5 8.5h.01" /></svg>
+        <span>@OffersTexts["OfferLine", sum.Count, AppCultures.Money(sum.EurosOff)]</span>
+    </span>
+}
+@* A word and an icon, not colour alone. A recipe that breaks the rules and fits only the Diet or Without
+   allergens filter shows both marks. Docs: docs/features/food-rules.md and docs/features/diet-and-allergen-filters.md. *@
+@if (Recipe.WarnsOfRules)
+{
+    <span class="food-card-mark">
+        <FoodMarkIcon Swaps="false" />
+        @Food[Recipe.OnlyTooSpicy ? "TooSpicy" : "BreaksRules"]
+    </span>
+}
+@if (Recipe.FitMark != RecipeFilterFit.None)
+{
+    <span class="food-card-mark food-card-mark-swaps">
+        <FoodMarkIcon Swaps="true" />
+        @Food[Recipe.FitMark == RecipeFilterFit.Variation ? "FitsWithVariation" : "FitsWithSwaps"]
+    </span>
+}
+
+@code {
+    /// <summary>The recipe whose marks show.</summary>
+    [Parameter, EditorRequired]
+    public RecipeSummary Recipe { get; set; } = default!;
+
+    /// <summary>The recipe's offer on the offers page, or null on the other pages.</summary>
+    [Parameter]
+    public RecipeOfferSum? Offer { get; set; }
+}

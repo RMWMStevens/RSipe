@@ -2,7 +2,7 @@
 
 On a window of at least 840 px wide and 480 px tall (a tablet or PC) fifteen screens use the width; the sections below name them. Below that size these wide rules add nothing. The decisions are in [Wide layout](../decisions/20261218-wide-layout.md).
 
-It is CSS in `css/wide-layout.css`, so it adds nothing to the start, and it follows the window live (resize, rotate) without a reload. Small pieces of markup carry it: a class on the recipe page's top row, wrappers around the recipe page's parts, a side column and two wrappers in cooking mode's step screen, and two wrappers on each admin page. One page also needs a script: the admin Ingredients page moves its form out of its row, so it asks the window size ([Admin pages](#admin-pages)).
+It is CSS in `css/wide-layout.css`, so it adds nothing to the start, and it follows the window live (resize, rotate) without a reload. Shared components carry the recipe rows, list sidebars and direct actions; wrappers carry the recipe page, cooking mode and admin pages. `WideScreen` starts after Home's first render, so the first render does no size measuring or extra JSON parse. The admin Ingredients page also uses that service to move its form out of its row ([Admin pages](#admin-pages)).
 
 ## When it applies
 
@@ -24,16 +24,17 @@ The pages that change are marked in markup: `.app-main:has(> .recipe-top)` (the 
 ```mermaid
 block-beta
     columns 3
-    head["Name and Rate, photo, description"]:3
-    facts["Tiles (a third)"]:1 actions["Variation picker, Start (about 12rem) and Cooked, at the right"]:2
+    head["Name and Rate"]:3
+    details["Photo, source, description (two thirds)"]:2 actions["Start, Cooked and the direct actions (a third)"]:1
+    facts["Tiles (a third)"]:1 variation["Variation picker (two thirds)"]:2
     side["Pills, nutrition, notices, ingredients (a third, stays in view)"]:1 steps["Steps (two thirds)"]:2
 ```
 
-- The head sits across the top. `.recipe-title-row` puts Rate at the title's right; the base rule stacks it directly under the title below this breakpoint. Under the head one row holds the tiles (a third), the Variation picker, "Start" (about 12rem) and "Cooked" (at the right end); under that row the left column (the diet and allergen pills, the nutrition, the food rule notices, the ingredients) sits beside the steps. The description keeps 48rem, and the tiles fill their third, side by side.
-- `.recipe-body` is the grid (1fr and 2fr, a column gap of 2.5rem, areas "facts actions" and "side steps"). The head order is title, Rate; the body order is tiles, Variation, Start, Cooked, pills, nutrition, notices, ingredients, steps at every size, so the reading and Tab order is the screen order. On a phone the body moves Variation, Start and Cooked above the pills and the nutrition. A recipe with no steps keeps one column (the grid applies only with steps), and a recipe with no variations shows no Variation block, so the row holds the rest.
-- `.recipe-actions` is a flex row on a wide screen: the picker at the left, Start and Cooked at the right end, the "shown as" line under them (its `order` puts Start on the picker's row although the status line sits between them in the page). `.recipe-side` stretches to the row's height for the sticky ingredients.
+- `.recipe-title-row` puts Rate at the title's right; the base rule stacks it directly under the title below this breakpoint. `.recipe-head-columns` then puts the photo, source and description beside `.recipe-action-column`. The column holds Start, Cooked and the rows that the phone has in its Add and More menus, all with their words. Without a photo the details take the full width and the actions wrap in rows under the description.
+- `.recipe-body` is the grid (1fr and 2fr, a column gap of 2.5rem, areas "facts actions" and "side steps"). The tiles fill their third. `.recipe-actions` holds the Variation picker and the "shown as" line; Start and Cooked stay in the head's action column. Without a Variation picker this row is hidden and the steps start beside the tiles. The left column holds the diet and allergen pills, nutrition, food rule notices and ingredients beside the steps. A recipe with no steps keeps one column.
+- The DOM order is title, Rate, details, direct actions, tiles, Variation, pills, nutrition, notices, ingredients, steps. The phone keeps one copy of each control and moves Start and Cooked back to the tile row; CSS does not hide a second set of focusable controls.
 - The ingredients column is sticky (`top: 4rem`, below the row with Back): it stays in view while the steps scroll. When the list is taller than the window it is `100dvh - 5rem` high and scrolls inside; while the timers bar shows, it is 145 px shorter. It is also shorter by the [error bar](client-errors.md)'s height while that bar shows.
-- The loading shapes use the same wrappers (`RecipeLoading.razor`, `Loading.razor`), so the grid places them and the page does not jump when the recipe arrives; the tiles of the loading page sit in `.recipe-facts` there too.
+- The loading shapes use the same wrappers (`RecipeLoading.razor`, `Loading.razor`), including the head's action column, so the grid places them and the page does not jump when the recipe arrives; the tiles of the loading page sit in `.recipe-facts` there too.
 
 ## Cooking mode
 
@@ -55,7 +56,11 @@ block-beta
 
 ## Home, Find and offers
 
-Recipe cards are a grid of at least 18rem a card (`repeat(auto-fill, minmax(18rem, 1fr))`, 3 across at 1152 px) with a gap of 0.75rem. "Find recipes" is a button of 24rem in the middle under the grid. The loading shapes keep their phone layout.
+These pages use a side column and a main column (`.recipe-layout`, `minmax(15rem, 19.5rem) minmax(0, 1fr)`, gap 2rem; the side column is 16rem up to 60rem wide). On Home `RecipeSearchSidebar` holds the search field ("Search your recipes", "Zoek in je recepten"), owner and sort controls ("Sort", "Sorteren"), Who's eating after the first render, `RecipeQuickFilters` and More filters. Find has the same sidebar without the owner and Who's eating controls, with "Search" ("Zoeken") and the same short sort label. Home's title row holds Offers, New recipe and Find recipes. Offers puts its store picks and Change in the side column. The main column holds the recipe rows and their loading shapes.
+
+The rows are one list, not a card grid. Pinned comes first on Home, then the remaining groups in their existing order. Each row shows the photo, name and marks, rating, ready-in time, types and author, with no action buttons. Adjoining rows share a collapsed border and square internal corners. Import cards stay outside these row rules and keep their own list gap, card layout and actions. The owner control uses the short wide words "All", "Alle", "Others" and "Anderen"; the phone keeps "All", "Alles", "Others" and "Van anderen". Who's eating keeps the neutral button look on wide screens, also with a count badge.
+
+The sidebar stays in view below the top bar. Its height leaves room for the timers and error bars, and it scrolls inside when its contents are taller. Below the breakpoint the pages render the phone controls instead of the sidebar, and the layout wrappers stay plain blocks, so the phone keeps its cards, filters, sheets and Pinned row. Print keeps the phone layout too. The loading shapes use the same sidebar and row wrappers; wide loading cards share the loaded rows' box geometry and separators at both wide widths, so the following row stays in place. On a wide first render with a cached list, CSS hides the phone list bar. The transient Pinned cards share the loaded rows' grid, details, food-rule marks and Ink item borders, including wrapping content, so those row parts keep their geometry when `WideScreen.Start` replaces them.
 
 ## Admin pages
 
@@ -75,7 +80,7 @@ Each admin page has a side column and a main column inside `.admin-columns` (a g
 
 ### The Ingredients page
 
-A narrow window opens the form in a [sheet](sheets.md). A wide one shows it in the main column, so one form shows at a time, and the list stays in view beside it. The page asks the window size through `WideScreen` (`Services/WideScreen.cs`), which gets it from `rsipe.wide` in `js/app.js`: a `matchMedia` with the query of `wide-layout.css`, answering the current value and each change. Nothing else in the app uses it, and the service reads the size when the page starts.
+A narrow window opens the form in a [sheet](sheets.md). A wide one shows it in the main column, so one form shows at a time, and the list stays in view beside it. The page asks the window size through `WideScreen` (`Services/WideScreen.cs`), which gets it from `rsipe.wide` in `js/app.js`: a `matchMedia` with the query of `wide-layout.css`, answering the current value and each change. The recipe page and its action column use the same service. Home, Find, Offers, the recipe page and TypePicker start it after their first render; the admin Ingredients page starts it in `OnInitialized`.
 
 ```mermaid
 flowchart TD
@@ -115,6 +120,7 @@ The reading and Tab order is the screen order: down the first column, then the s
 
 - `src/RSipe.Client/wwwroot/css/wide-layout.css`, `src/RSipe.Client/wwwroot/index.html` (the link), `src/RSipe.Client/wwwroot/css/print.css`, `src/RSipe.Client/wwwroot/css/step-timers-and-cooking-mode.css`, `search-and-recipe-page.css`
 - `src/RSipe.Client/wwwroot/css/app.css` (the top bar and banners on a window wider than 74rem), `src/RSipe.App/wwwroot/css/share.css`
-- `src/RSipe.Client/Pages/RecipePage.razor`, `src/RSipe.Client/Components/RecipeTopRow.razor`, `RecipeLoading.razor`, `Loading.razor`, `src/RSipe.Client/Pages/CookingPage.razor`, `src/RSipe.Client/Components/CookingIngredients.razor`
+- `src/RSipe.Client/Pages/RecipePage.razor`, `RecipeList.razor`, `FindPage.razor`, `OffersPage.razor`, `src/RSipe.Client/Components/RecipeCardList.razor`, `RecipeCardMarks.razor`, `RecipeTopRow.razor`, `RecipeSearchSidebar.razor`, `RecipeSearchField.razor`, `RecipeSortMenu.razor`, `EatingButton.razor`, `RecipeQuickFilters.razor`, `RecipeActionRow.cs`, `RecipeActionRowFactory.cs`, `RecipeActionRows.razor`, `RecipeActionColumn.razor`, `RecipeCookActions.razor`, `RecipeLoading.razor`, `Loading.razor`, `src/RSipe.Client/Pages/CookingPage.razor`, `src/RSipe.Client/Components/CookingIngredients.razor`
+- The wide words are in `src/RSipe.Client/Resources/Strings.resx`, `Strings.nl.resx`, `OffersStrings.resx` and `OffersStrings.nl.resx`
 - The admin pages: `src/RSipe.Client/Pages/IngredientsPage.razor`, `SwapsPage.razor`, `People.razor`, `src/RSipe.Client/Services/OpenForms.cs`, `ListFocus.cs`, `src/RSipe.Client/Components/IngredientAdminRow.razor`, `IngredientAdminFields.razor`, `src/RSipe.Client/Services/WideScreen.cs`, `src/RSipe.Client/wwwroot/js/app.js`, `src/RSipe.Client/Resources/IngredientStrings*.resx`, `tests/js/app-wide.test.mjs`, `tests/RSipe.App.Tests/OpenFormsTests.cs`
 - The other pages: `src/RSipe.Client/Pages/AccountPage.razor`, `GroupsPage.razor`, `GroupPage.razor`, `FoodRulesPage.razor`, `SettingsPage.razor`, `WeekPage.razor`, `ShoppingPage.razor`, `src/RSipe.Client/wwwroot/css/motion.css`, `menus-and-settings.css`, `editor-fields-and-notices.css`, `account-shopping-and-groups.css`, `tests/RSipe.App.Tests/WideLayoutMarkupTests.cs`

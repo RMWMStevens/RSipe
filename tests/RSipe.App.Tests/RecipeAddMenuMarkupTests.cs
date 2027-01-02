@@ -17,17 +17,19 @@ public sealed class RecipeAddMenuMarkupTests
     public void TheVariationRow_SitsInTheCanAddBlock_WithTheBookmarkRow()
     {
         var menu = Text("Components", "RecipeAddMenu.razor");
+        var factory = Text("Components", "RecipeActionRowFactory.cs");
         var topRow = Text("Components", "RecipeTopRow.razor");
 
-        Assert.Contains("CanAdd=\"@(!Recipe.IsMine)\"", topRow, StringComparison.Ordinal);
+        Assert.Contains("Recipe=\"Recipe\" Gone=\"Gone\"", topRow, StringComparison.Ordinal);
+        Assert.Contains("RecipeActionRowFactory.Add", menu, StringComparison.Ordinal);
 
-        var canAdd = menu.IndexOf("@if (CanAdd)", StringComparison.Ordinal);
-        var row = menu.IndexOf("Text[\"VariationAdd\"]", StringComparison.Ordinal);
+        var canAdd = factory.IndexOf("if (canAdd)", StringComparison.Ordinal);
+        var row = factory.IndexOf("new(\"variation\"", StringComparison.Ordinal);
         Assert.True(canAdd > 0 && row > canAdd);
 
         // Between the block's opening and the row there is no closing brace and no new @if: the row sits in the same
         // block as the bookmark row, under the same rule.
-        var inside = menu[(canAdd + "@if (CanAdd)".Length)..row];
+        var inside = factory[(canAdd + "if (canAdd)".Length)..row];
         Assert.DoesNotContain("}", inside, StringComparison.Ordinal);
         Assert.DoesNotContain("@if", inside, StringComparison.Ordinal);
         Assert.Contains("AddToMyRecipes", inside, StringComparison.Ordinal);
@@ -36,10 +38,10 @@ public sealed class RecipeAddMenuMarkupTests
     [Fact]
     public void TheVariationRow_LinksToTheVariationEditor_WithFromKept()
     {
-        var menu = Text("Components", "RecipeAddMenu.razor");
+        var factory = Text("Components", "RecipeActionRowFactory.cs");
 
-        Assert.Contains("href=\"@VariationAddress\"", menu, StringComparison.Ordinal);
-        Assert.Contains("private string VariationAddress => $\"recipes/{Id}/variations/new{RecipeText.WithFrom(\"\", From)}\";", menu, StringComparison.Ordinal);
+        Assert.Contains("recipes/{id}/variations/new", factory, StringComparison.Ordinal);
+        Assert.Contains("RecipeText.WithFrom(\"\", from)", factory, StringComparison.Ordinal);
     }
 
     [Fact]

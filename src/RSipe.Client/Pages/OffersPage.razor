@@ -4,6 +4,7 @@
 @inject OffersApi Api
 @inject AccountStore Account
 @inject StartTimeStore StartTimes
+@inject WideScreen Wide
 @inject IStringLocalizer<OffersStrings> Text
 @inject IStringLocalizer<StatisticsStrings> StatisticsTexts
 @inject IStringLocalizer<Strings> Strings
@@ -23,6 +24,7 @@
             <div class="page-actions">
                 <a class="round-button" href="statistics" aria-label="@StatisticsTexts["Statistics"]" title="@StatisticsTexts["Statistics"]">
                     <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" aria-hidden="true"><path d="M5 20v-8M12 20V4M19 20v-5" /></svg>
+                    <span class="wide-word">@StatisticsTexts["Statistics"]</span>
                 </a>
             </div>
         }
@@ -31,7 +33,14 @@
     <OfflineGate OnBack="OnBackAsync">
         @if (_outcome is null)
         {
-            <Loading Label="@Text["LoadingOffers"]" />
+            <div class="recipe-layout">
+                <div class="recipe-sidebar recipe-sidebar-placeholder" aria-hidden="true">
+                    <span class="loading-shape loading-line"></span>
+                    <span class="loading-shape loading-line"></span>
+                    <span class="loading-shape loading-line"></span>
+                </div>
+                <div class="recipe-main"><Loading Shape="LoadingShape.Cards" Label="@Text["LoadingOffers"]" /></div>
+            </div>
         }
         else if (_outcome == ApiOutcome.NotFound)
         {
@@ -76,6 +85,9 @@
         }
         else
         {
+            <div class="recipe-layout">
+            <aside class="recipe-sidebar offer-sidebar" aria-label="@Text["YourStores"]">
+                <h2 class="offer-stores-title wide-only">@Text["YourStores"]</h2>
             <div class="offer-stores">
                 <ul class="store-logos" aria-label="@Text["YourStores"]">
                     @foreach (var chain in _page.Chains.Where(chain => _page.Picked.HasFlag(chain.Flag)))
@@ -94,6 +106,8 @@
                 </ul>
                 <button type="button" class="button button-outline" @onclick="StartPicking">@Text["ChangeButton"]</button>
             </div>
+            </aside>
+            <div class="recipe-main">
 
             @if (!_page.Fresh)
             {
@@ -111,6 +125,8 @@
             <div class="offer-credit">
                 <p class="note">@Text["CreditNote"]</p>
                 <a class="button button-outline" href="https://www.prijsprofeet.nl" target="_blank" rel="noopener">@Text["CreditLink"]<span class="visually-hidden"> @Strings["OpensInNewTab"]</span></a>
+            </div>
+            </div>
             </div>
         }
 
@@ -148,12 +164,16 @@
     protected override void OnInitialized()
     {
         Account.Changed += OnAccountChanged;
+        Wide.Changed += OnWideChanged;
     }
 
     public void Dispose()
     {
         Account.Changed -= OnAccountChanged;
+        Wide.Changed -= OnWideChanged;
     }
+
+    private void OnWideChanged() => _ = InvokeAsync(StateHasChanged);
 
     protected override async Task OnAfterRenderAsync(bool firstRender)
     {
@@ -162,6 +182,8 @@
             // Loading waits until after Blazor's first render (docs/fast-start.md, rules 4 and 5).
             StartTimes.RecordOnce();
             await Task.Yield();
+            Wide.Start();
+            StateHasChanged();
             await LoadAsync();
             return;
         }

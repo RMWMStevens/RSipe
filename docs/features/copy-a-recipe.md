@@ -4,14 +4,14 @@ A member who wants to change another member's recipe makes a version of their ow
 
 ## What the user sees
 
-- **The row** "Make my own version" ("Maak mijn eigen versie") is the last row of the recipe page's ["+" menu](recipe-page.md#the-plus-menu), on a published recipe of another member. It is not on the member's own recipe or on a draft.
+- **The row** "Make my own version" ("Maak mijn eigen versie") is on a published recipe of another member, not on the member's own recipe or on a draft. On a phone it is a row of the ["+" menu](recipe-page.md#the-plus-menu); a wide screen shows it as a [direct action button](recipe-page.md#direct-actions-on-a-wide-screen).
 - **The variations question.** When the recipe's author added [variations](variations.md), a modal dialog first asks "Take {name}'s variations too?", with a tick box per variation, none ticked, and "Next" and "Close". Without such variations there is no question.
 - **The editor** opens at `/app/recipes/new` with the recipe filled in. Nothing is saved until "Next". "Back" on page 1 returns to the original and leaves nothing behind. The phone's or browser's Back to the original drops a copy nobody changed too; a copy with a change or a picked photo is kept as a typed new recipe, as any new recipe is. A translated text over a save rule's length limit is cut, with "…": the draft saves, and publishing asks to fill in that spot.
 - **The line** "Based on {name} by {author}" ("Gebaseerd op {name} van {author}") is on the copy: on the recipe page under the source line, as a pill that opens the original, and as text at the top of page 1 of the editor and on paper. The member can't change or remove it.
 
 ```mermaid
 flowchart TD
-    Row["'+' menu: Make my own version"] --> Has{"Variations of the author?"}
+    Row["Make my own version (phone '+', wide button)"] --> Has{"Variations of the author?"}
     Has -->|yes| Sheet["Dialog: tick the ones to take, Next"]
     Has -->|no| Editor["New recipe page, filled in"]
     Sheet --> Editor

@@ -1,20 +1,25 @@
 @inherits PopupMenuBase
 @inject IStringLocalizer<Strings> Text
 
-@* The Filters button of the title line, and the sheet it opens (Components/Sheet.razor): the filters panel
-   (RecipeFilterPanel). While the sheet is open it has its own history entry, so the phone's Back button closes it
-   (PopupMenuBase). The panel exists only while the sheet is open, so a start that never opens it runs none of its calls
-   (docs/fast-start.md). *@
+@* The phone title line's Filters button and the wide sidebar's More filters button, and the sheet they open
+   (Components/Sheet.razor): the filters panel (RecipeFilterPanel). While the sheet is open it has its own history entry,
+   so Back closes it (PopupMenuBase). The panel exists only while the sheet is open, so a start that never opens it runs
+   none of its calls (docs/fast-start.md). *@
 
 @{
-    var filters = Query.FilterCount;
+    var filters = Wide ? Query.MoreFilterCount : Query.FilterCount;
+    var label = Wide ? Text["MoreFilters"] : Text["Filters"];
 }
 
 <div class="filters-wrap">
-    <button type="button" class="round-button toolbar-button @(filters > 0 ? "toolbar-on" : "")" @ref="Button" @onclick="Toggle"
-            aria-label="@(filters > 0 ? Text["FiltersOnCount", filters] : Text["Filters"])" aria-haspopup="dialog"
+    <button type="button" class="@(Wide ? "button button-outline wide-filters-button" : "round-button toolbar-button") @(filters > 0 ? "toolbar-on" : "")" @ref="Button" @onclick="Toggle"
+            aria-label="@(Wide && filters > 0 ? $"{label}: {Text["MoreFiltersOn", filters]}" : filters > 0 ? Text["FiltersOnCount", filters] : label)" aria-haspopup="dialog"
             aria-expanded="@(IsOpen ? "true" : "false")" aria-controls="@(IsOpen ? "filters" : null)">
         <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" aria-hidden="true"><path d="M4 6h16M7 12h10M10 18h4" /></svg>
+        @if (Wide)
+        {
+            <span>@label</span>
+        }
         @if (filters > 0)
         {
             <span class="button-badge" aria-hidden="true">@filters</span>
@@ -22,9 +27,9 @@
     </button>
     @if (IsOpen)
     {
-        <Sheet Id="filters" Title="@Text["Filters"]" Cross OnClose="Close">
+        <Sheet Id="filters" Title="@label" Cross OnClose="Close">
             <RecipeFilterPanel State="State" PageRecipes="PageRecipes" Query="Query" ResultCount="ResultCount" OnChanged="OnChanged"
-                               OnShow="ShowAsync" OnClearAll="OnClearAll" OnSignedOut="OnSignedOut" />
+                               OnShow="ShowAsync" OnClearAll="OnClearAll" OnSignedOut="OnSignedOut" Wide="Wide" />
         </Sheet>
     }
 </div>
@@ -63,7 +68,11 @@
     [Parameter]
     public EventCallback OnSignedOut { get; set; }
 
-    /// <summary>Puts the focus on the Filters button.</summary>
+    /// <summary>The wide sidebar's More filters button counts only the filters outside the sidebar.</summary>
+    [Parameter]
+    public bool Wide { get; set; }
+
+    /// <summary>Puts the focus on the Filters or More filters button.</summary>
     public ValueTask FocusButtonAsync() => Button.FocusAsync();
 
     // The sheet closes without a focus move to the button: the page moves it to its title.

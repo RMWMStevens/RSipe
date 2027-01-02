@@ -30,16 +30,16 @@ Source: the features "Search box and basic filters", "Home page filters", "Bug l
 
 ## 3. How is the typed text split into words?
 
-**Decision:** the text is split into words of letters and digits, and every other character ends a word. So "kip, curry" and "kip,curry" both find kip and curry. A text with no words (for example "%%") is no search and lists everything. Case, accents, extra spaces, tabs and non-breaking spaces are ignored. Roel, 2026-12-09: trim punctuation, assume users slip, handle the cheap slips.
+**Decision:** split into words of letters and digits; every other character ends a word. "kip, curry" and "kip,curry" both find kip and curry. No words (for example "%%") means no search and lists everything. Ignore case, accents, extra spaces, tabs and non-breaking spaces (Roel, 2026-12-09: trim punctuation, assume users slip, handle the cheap slips).
 
 **Alternatives**
-- **Split at every non-letter (chosen):** covers a slip with a space and a slip without one.
-- Trim only the ends of each space-separated word: "kip," becomes "kip", but "kip,curry" (no space) stays one word, and that slip is common.
-- Fuzzy matching, spelling correction, stemming: not added. Roel asked to be told before any such thing is built; they are listed for him in the note.
+- **Split at every non-letter (chosen):** covers slips with and without a space.
+- Trim only space-separated words' ends: "kip," becomes "kip", but "kip,curry" stays one word, and that slip is common.
+- Fuzzy matching, spelling correction, stemming: not added. Roel asked to be told first.
 
-**Why:** each word is part of the typed text, so whatever the old search found, the new one still finds. **Undo:** cheap: one shared method.
+**Why:** each word comes from the typed text, so nothing the old search found is lost. **Undo:** cheap: one shared method.
 
-**Replaced by** [record 26](#26-when-does-the-search-forgive-a-typo) (2026-12-24), in part: a spelling correction is added for a word that finds nothing.
+**Replaced by** [record 26](#26-when-does-the-search-forgive-a-typo) (2026-12-24), in part: spelling correction is added for a word that finds nothing.
 
 ## 4. How does the ingredient filter work?
 
@@ -163,14 +163,14 @@ Source: the features "Search box and basic filters", "Home page filters", "Bug l
 
 ## 14. How do the filters open?
 
-**Decision:** in a popover over the list, like the sort menu: under the title line, the width of the column on a phone and 28 rem on a desktop, scrolling inside itself when it is tall, on the start screen and the Find page (Roel, 2026-12-15, from the autopilot question).
+**Decision:** a popover over the list, like the sort menu: under the title line, the column width on a phone and 28 rem on desktop, scrolling inside when tall, on start screen and Find (Roel, 2026-12-15, from the autopilot question).
 
 **Alternatives**
-- **Popover like the sort menu (chosen):** the sort menu's look and code, no dimmed page and no focus trap.
-- Modal sheet like the Share panel: dimmed page and a focus trap; the on-screen keyboard may cover the lower fields.
+- **Popover like the sort menu (chosen):** the same look and code, no dimmed page or focus trap.
+- Modal sheet like Share: dimmed page and focus trap; the on-screen keyboard may cover lower fields.
 - Panel under the search row ([record 2](#2-where-do-the-filters-show-on-the-start-screen)): the first cards looked like part of the filters.
 
-**Why:** cards right under the last filter line looked like part of the filters (Roel's row of the plan, 2026-12-14). **Undo:** cheap: client only.
+**Why:** cards under the last filter looked like part of the filters (Roel's plan row, 2026-12-14). **Undo:** cheap: client only.
 
 **Replaces** [record 2](#2-where-do-the-filters-show-on-the-start-screen).
 
@@ -199,6 +199,8 @@ Source: the features "Search box and basic filters", "Home page filters", "Bug l
 **Why:** on a phone one line holds two types, so "…" ended at about two thirds of the width. **Undo:** cheap: a setting on the picker.
 
 **Replaces** [record 8](#8-does-the-type-row-also-fill-one-line-in-the-recipe-editor).
+
+**Replaced by** [record 19 of Wide layout](20261218-wide-layout.md#19-what-changes-on-a-wide-screen) (2027-01-01), in part: a wide screen shows all types without "…".
 
 ## 17. Should the recipe list read each photo once?
 

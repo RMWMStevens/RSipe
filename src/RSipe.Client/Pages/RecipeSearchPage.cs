@@ -42,6 +42,9 @@ public abstract class RecipeSearchPage : ComponentBase, IDisposable
     protected EatingChoice Eating { get; set; } = default!;
 
     [Inject]
+    protected WideScreen Wide { get; set; } = default!;
+
+    [Inject]
     private AccountApi AccountCalls { get; set; } = default!;
 
     [Inject]
@@ -119,6 +122,7 @@ public abstract class RecipeSearchPage : ComponentBase, IDisposable
     {
         Api.Changed += OnApiChanged;
         FoodStore.Changed += OnRulesChanged;
+        Wide.Changed += OnWideChanged;
         // Who is signed in can become known after the list has answered.
         Member.Changed += LoadRulesIfNeeded;
     }
@@ -131,10 +135,13 @@ public abstract class RecipeSearchPage : ComponentBase, IDisposable
         CancelPause();
         Api.Changed -= OnApiChanged;
         FoodStore.Changed -= OnRulesChanged;
+        Wide.Changed -= OnWideChanged;
         Member.Changed -= LoadRulesIfNeeded;
     }
 
     private void OnRulesChanged() => _ = InvokeAsync(StateHasChanged);
+
+    private void OnWideChanged() => _ = InvokeAsync(StateHasChanged);
 
     protected override async Task OnAfterRenderAsync(bool firstRender)
     {
@@ -159,6 +166,8 @@ public abstract class RecipeSearchPage : ComponentBase, IDisposable
         // Lets the browser show the first screen before the other cards, the HTTP and the JSON work.
         await Task.Yield();
         Started = true;
+        // The size subscription is JS, so it starts only after the first screen is on the browser.
+        Wide.Start();
         StateHasChanged();
         // A search kept from before (Back from a recipe) is asked again, so it is fresh.
         await Task.WhenAll(LoadListAsync(), Searching ? SearchAsync() : Task.CompletedTask);

@@ -648,6 +648,9 @@
   <data name="SortLegend" xml:space="preserve">
     <value>Sort by</value>
   </data>
+  <data name="SortShort" xml:space="preserve">
+    <value>Sort</value>
+  </data>
   <data name="SortRecent" xml:space="preserve">
     <value>Recent</value>
   </data>
@@ -696,10 +699,16 @@
   <data name="OwnerAll" xml:space="preserve">
     <value>All</value>
   </data>
+  <data name="OwnerAllShort" xml:space="preserve">
+    <value>All</value>
+  </data>
   <data name="OwnerMine" xml:space="preserve">
     <value>Mine</value>
   </data>
   <data name="OwnerOthers" xml:space="preserve">
+    <value>Others</value>
+  </data>
+  <data name="OwnerOthersShort" xml:space="preserve">
     <value>Others</value>
   </data>
   <data name="OwnerNone" xml:space="preserve">
@@ -707,6 +716,9 @@
   </data>
   <data name="SearchLabel" xml:space="preserve">
     <value>Search recipes</value>
+  </data>
+  <data name="SearchYourRecipes" xml:space="preserve">
+    <value>Search your recipes</value>
   </data>
   <data name="SearchPlaceholder" xml:space="preserve">
     <value>Name or ingredient</value>
@@ -2464,7 +2476,7 @@
     <value>This version is no longer kept.</value>
   </data>
   <data name="HistorySettingHelp" xml:space="preserve">
-    <value>In the More menu of your own recipes.</value>
+    <value>On the page of your own recipes.</value>
   </data>
   <data name="HistorySettingHelpMore" xml:space="preserve">
     <value>The newest 20 versions of a recipe are kept, also with this off.</value>

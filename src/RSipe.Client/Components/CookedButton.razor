@@ -24,7 +24,7 @@
     <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l5 5 9-10" /></svg>
     @Words["Cooked"]
 </button>
-@if (Api.IsUnreachable)
+@if (Api.IsUnreachable && OfflineReasonId is null)
 {
     <p class="note no-print" id="@OfflineId">@Text["NeedsConnection"]</p>
 }
@@ -196,6 +196,10 @@
     [Parameter]
     public bool Primary { get; set; }
 
+    /// <summary>The reason element a wide action group renders once above all its buttons. Null renders this button's own reason.</summary>
+    [Parameter]
+    public string? OfflineReasonId { get; set; }
+
     /// <summary>The accessible name, when the visible word alone does not say which recipe (the week page's rows).
     /// It starts with the visible word (WCAG 2.5.3).</summary>
     [Parameter]
@@ -218,7 +222,7 @@
     private string SheetId => $"{Key}-sheet";
     private string RadioName => $"{Key}-day";
     private string ErrorId => $"{Key}-error";
-    private string OfflineId => $"{Key}-offline";
+    private string OfflineId => OfflineReasonId ?? $"{Key}-offline";
     private string SheetOfflineId => $"{Key}-sheet-offline";
     private string NoneId => $"{Key}-none";
 

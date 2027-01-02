@@ -110,6 +110,15 @@ public sealed record RecipeQuery(
         + FoodRulesRules.SingleAllergens.Count(allergen => WithoutAllergens.HasFlag(allergen))
         + (LastCooked == LastCooked.Any ? 0 : 1);
 
+    /// <summary>The filters that stay open in the wide sidebar: each type, the ready-in range and the diet.</summary>
+    public int SidebarFilterCount =>
+        RecipeTypeOrder.Split(Types).Count()
+        + (ReadyMax is null && ReadyMin is null ? 0 : 1)
+        + (Diet is null ? 0 : 1);
+
+    /// <summary>The filters that remain behind More filters on a wide screen, as its badge counts them.</summary>
+    public int MoreFilterCount => FilterCount - SidebarFilterCount;
+
     /// <summary>True when the query changes the list: a search text with at least <see cref="TextMin"/> letters and digits, or any filter.</summary>
     public bool IsActive => Words.Count > 0 || FilterCount > 0;
 

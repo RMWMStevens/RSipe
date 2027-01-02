@@ -87,7 +87,7 @@ Dislikes in a group's extra rules, a spice level per variation, a "check the lab
 
 - The files for a group's rules are listed in [Food rules of a group](group-food-rules.md#files), those of the pick in [Who's eating](whos-eating.md#files)
 - `src/RSipe.Lib/Food/` (the pick is in `FitVariation.cs` and `FitCandidate.cs`), `src/RSipe.Lib/Recipes/IngredientName.cs`, `RecipeSummary.cs`, `RecipeQuery.cs`
-- `src/RSipe.App/Recipes/RecipeOrchestrator.Fit.cs`, `src/RSipe.Client/Components/RecipeCardList.razor`, `AtHomeRecipeList.razor`, `FoodMarkIcon.razor`
+- `src/RSipe.App/Recipes/RecipeOrchestrator.Fit.cs`, `src/RSipe.Client/Components/RecipeCardList.razor`, `RecipeCardMarks.razor`, `AtHomeRecipeList.razor`, `FoodMarkIcon.razor`
 - The files of the device store, the API and the tables are in [Food rules: device, API, privacy and data](food-rules-details.md#files)
 - `src/RSipe.Client/Pages/FoodRulesPage.razor`, `RecipePage.razor` (the rules are applied in `RecipePage.Variations.cs`, the "Shown as" line in `RecipePage.State.cs`), `CookingPage.razor`, `RecipeList.razor`, `AccountPage.razor`, `DeleteAccount.razor`
 - `src/RSipe.Client/Components/FoodRuleBlock.razor`, `NameInSentence.razor`, `FoodRulesNotice.razor`, `RuleLine.razor`, `FoodText.cs`, `StepText.razor`, `StepList.razor`, `CookingIngredients.razor`, `RecipeFilterPanel.razor`, `RecipeSearchBar.razor`, `IngredientFilterPicker.razor`

@@ -1,0 +1,78 @@
+@inject IStringLocalizer<Strings> Text
+
+@* The wide Home and Find sidebar. The field and the quick filters need no lazy call; the catalogue, cooks and food rules
+   stay behind More filters. Only one of this sidebar and the phone's title controls is rendered by the page. *@
+
+<div class="recipe-sidebar-content">
+    <RecipeSearchField State="State" AlwaysOpen="true" Placeholder="@Placeholder"
+                       OnChanged="OnChanged" />
+
+    @if (OwnerButtons is not null)
+    {
+        <div class="owner-choice" role="group" aria-label="@Text["RecipesTitle"]">
+            @OwnerButtons
+        </div>
+    }
+
+    <div>
+        <RecipeSortMenu Value="Sort" OnPick="OnSortPicked" Wide="true" />
+    </div>
+
+    @if (ShowEating)
+    {
+        <div>
+            <EatingButton OnPicked="OnEatingPicked" Wide="true" />
+        </div>
+    }
+
+    <RecipeQuickFilters State="State" PageRecipes="PageRecipes" OnChanged="OnChanged" />
+
+    <RecipeFiltersMenu @ref="FiltersMenu" State="State" PageRecipes="PageRecipes" Query="Query" ResultCount="ResultCount"
+                       OnChanged="OnChanged" OnShow="OnShow" OnClearAll="OnClearAll" OnSignedOut="OnSignedOut" Wide="true" />
+</div>
+
+@code {
+    [Parameter, EditorRequired]
+    public RecipeSearchState State { get; set; } = default!;
+
+    [Parameter, EditorRequired]
+    public RecipeQuery Query { get; set; } = RecipeQuery.Empty;
+
+    [Parameter, EditorRequired]
+    public string Placeholder { get; set; } = "";
+
+    [Parameter]
+    public IReadOnlyList<RecipeSummary>? PageRecipes { get; set; }
+
+    [Parameter]
+    public int? ResultCount { get; set; }
+
+    [Parameter]
+    public RecipeSortBy Sort { get; set; }
+
+    [Parameter]
+    public RenderFragment? OwnerButtons { get; set; }
+
+    [Parameter]
+    public bool ShowEating { get; set; }
+
+    [Parameter]
+    public EventCallback OnChanged { get; set; }
+
+    [Parameter]
+    public EventCallback<RecipeSortBy> OnSortPicked { get; set; }
+
+    [Parameter]
+    public EventCallback OnEatingPicked { get; set; }
+
+    [Parameter]
+    public EventCallback OnShow { get; set; }
+
+    [Parameter]
+    public EventCallback OnClearAll { get; set; }
+
+    [Parameter]
+    public EventCallback OnSignedOut { get; set; }
+
+    public RecipeFiltersMenu? FiltersMenu { get; private set; }
+}

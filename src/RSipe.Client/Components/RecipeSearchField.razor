@@ -1,0 +1,69 @@
+@inject IStringLocalizer<Strings> Text
+
+@* The search field of the start screen and Find. The phone shows it while open; the wide sidebar always shows it.
+   Both read and write the page's one RecipeSearchState, so a resize keeps the text and the query. *@
+
+<div role="search">
+    <div class="search-field">
+        <svg class="search-icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7" /><path d="M20 20l-3.6-3.6" /></svg>
+        <input id="recipe-search" class="input search-input" type="text" inputmode="search" enterkeyhint="search"
+               autocomplete="off" autocapitalize="off" spellcheck="false" maxlength="@RecipeQuery.TextMax"
+               aria-label="@Text["SearchLabel"]" placeholder="@(Placeholder ?? Text["SearchPlaceholder"])"
+               value="@State.Text" @oninput="OnInput" @onkeydown="OnKey" @ref="_input" />
+        @if (State.Text.Length > 0)
+        {
+            <button type="button" class="search-clear" aria-label="@Text["SearchClear"]" @onclick="ClearTextAsync">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" /></svg>
+            </button>
+        }
+    </div>
+</div>
+
+@code {
+    private ElementReference _input;
+
+    [Parameter, EditorRequired]
+    public RecipeSearchState State { get; set; } = default!;
+
+    /// <summary>True in the wide sidebar, where the field never closes.</summary>
+    [Parameter]
+    public bool AlwaysOpen { get; set; }
+
+    /// <summary>The wide sidebar names the page's search; the phone keeps the shared placeholder.</summary>
+    [Parameter]
+    public string? Placeholder { get; set; }
+
+    [Parameter]
+    public EventCallback OnChanged { get; set; }
+
+    [Parameter]
+    public EventCallback OnCloseSearch { get; set; }
+
+    public async Task FocusFieldAsync() => await _input.FocusAsync();
+
+    private async Task OnInput(ChangeEventArgs change)
+    {
+        State.Text = change.Value?.ToString() ?? "";
+        if (AlwaysOpen && State.Text.Length > 0)
+        {
+            // A resize to the phone then shows the field with this text, instead of hiding the active query.
+            State.SearchOpen = true;
+        }
+        await OnChanged.InvokeAsync();
+    }
+
+    private async Task OnKey(KeyboardEventArgs key)
+    {
+        if (!AlwaysOpen && key.Key == "Escape" && State.Text.Length == 0)
+        {
+            await OnCloseSearch.InvokeAsync();
+        }
+    }
+
+    private async Task ClearTextAsync()
+    {
+        State.Text = "";
+        await OnChanged.InvokeAsync();
+        await _input.FocusAsync();
+    }
+}

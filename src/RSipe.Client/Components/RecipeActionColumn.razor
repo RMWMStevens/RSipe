@@ -1,0 +1,133 @@
+@implements IDisposable
+@inject ApiStatus Api
+@inject DeviceRecipeStore Device
+@inject HistoryChoice History
+@inject NavigationManager Navigation
+@inject WideScreen Wide
+@inject IStringLocalizer<Strings> Text
+@inject IStringLocalizer<WeekStrings> WeekWords
+@inject IStringLocalizer<NoteStrings> NoteWords
+
+@* The wide recipe actions. Start and Cooked arrive as ChildContent, so the page keeps one Cooked instance and moves it
+   here only on a wide window. Every other row comes from the same factory as the phone's Add and More menus. *@
+
+@if (Wide.IsWide)
+{
+    var rows = Rows;
+    <div class="recipe-action-column no-print">
+        @if (Api.IsUnreachable && (Recipe.Id > 0 || rows.Any(row => row.NeedsConnection)))
+        {
+            <p class="note recipe-action-offline" id="@OfflineId">@Text["NeedsConnection"]</p>
+        }
+        <div class="recipe-action-start">
+            @ChildContent
+        </div>
+        <RecipeActionRows Rows="rows" IdPrefix="wide-action-" OnActivate="Activate" ShowOfflineReason="false" OfflineId="@OfflineId" />
+    </div>
+}
+else
+{
+    <div class="recipe-action-column recipe-action-loading" aria-hidden="true">
+        <span class="loading-shape loading-action"></span>
+        <span class="loading-shape loading-action"></span>
+        <span class="loading-shape loading-action"></span>
+        <span class="loading-shape loading-action"></span>
+    </div>
+}
+
+@code {
+    private const string OfflineId = "wide-actions-offline";
+
+    [Parameter, EditorRequired]
+    public RecipeDetails Recipe { get; set; } = default!;
+
+    [Parameter]
+    public string? From { get; set; }
+
+    [Parameter]
+    public string? TranslationLanguage { get; set; }
+
+    [Parameter]
+    public bool Admin { get; set; }
+
+    [Parameter]
+    public bool Pinned { get; set; }
+
+    [Parameter]
+    public bool Added { get; set; }
+
+    [Parameter]
+    public bool CanDelete { get; set; }
+
+    [Parameter]
+    public bool ShowNote { get; set; }
+
+    [Parameter]
+    public EventCallback OnAdded { get; set; }
+
+    [Parameter]
+    public EventCallback OnShare { get; set; }
+
+    [Parameter]
+    public EventCallback OnPrint { get; set; }
+
+    [Parameter]
+    public EventCallback OnPin { get; set; }
+
+    [Parameter]
+    public EventCallback OnDelete { get; set; }
+
+    [Parameter]
+    public EventCallback OnShopping { get; set; }
+
+    [Parameter]
+    public EventCallback OnWeek { get; set; }
+
+    [Parameter]
+    public EventCallback OnNote { get; set; }
+
+    [Parameter]
+    public EventCallback OnCopy { get; set; }
+
+    [Parameter]
+    public RenderFragment? ChildContent { get; set; }
+
+    protected override void OnInitialized() => Api.Changed += OnApiChanged;
+
+    public void Dispose() => Api.Changed -= OnApiChanged;
+
+    private void OnApiChanged() => _ = InvokeAsync(StateHasChanged);
+
+    private bool Gone => Device.Find(Recipe.Id)?.Problem == DeviceProblem.Gone;
+
+    private IReadOnlyList<RecipeActionRow> Rows
+    {
+        get
+        {
+            List<RecipeActionRow> rows = [];
+            rows.AddRange(RecipeActionRowFactory.Add(Text, WeekWords, NoteWords, Recipe, Gone,
+                showNote: ShowNote, added: Added, from: From, wide: true,
+                onShopping: OnShopping.InvokeAsync, onWeek: OnWeek.InvokeAsync, onNote: OnNote.InvokeAsync,
+                onAdded: OnAdded.InvokeAsync, onCopy: OnCopy.InvokeAsync));
+
+            if (RecipeActionRowFactory.Edit(Text, Recipe, Admin) is { } edit)
+            {
+                rows.Add(edit);
+            }
+
+            rows.AddRange(RecipeActionRowFactory.More(Text, Recipe, Gone, Admin, History, Device.Find(Recipe.Id),
+                pinned: Pinned, translationLanguage: TranslationLanguage,
+                query: new Uri(Navigation.Uri).Query, showDelete: CanDelete,
+                onShare: OnShare.InvokeAsync, onPrint: OnPrint.InvokeAsync, onPin: OnPin.InvokeAsync, onDelete: OnDelete.InvokeAsync));
+            return rows;
+        }
+    }
+
+    private async Task Activate(RecipeActionRow row)
+    {
+        if (row.Run is { } run)
+        {
+            await run();
+        }
+    }
+}

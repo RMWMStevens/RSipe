@@ -1,4 +1,5 @@
 using Microsoft.AspNetCore.Components;
+using Microsoft.JSInterop;
 using RSipe.Client.Components;
 using RSipe.Client.Services;
 using RSipe.Lib.Recipes;
@@ -71,8 +72,8 @@ public partial class RecipePage
         }
     }
 
-    // "Add to my recipes" or "Remove from my recipes" of the "+" menu: the state changes at once and goes back, with a
-    // line that says so, when the call fails. The list and the offline copy are AddedRecipes'.
+    // The "Add to my recipes" action, or "Remove from my recipes" while added: the state changes at once and goes back,
+    // with a line that says so, when the call fails. The list and the offline copy are AddedRecipes'.
     private async Task ToggleAddedAsync()
     {
         if (_addBusy || _source is null || _recipe is null || _recipe.IsMine)
@@ -192,7 +193,7 @@ public partial class RecipePage
         await screen;
     }
 
-    // "Add to week plan" of the "+" menu: the form opens in a sheet.
+    // "Add to week plan" action: the form opens in a sheet.
     private async Task OpenWeekAsync()
     {
         if (_weekAdd is not null)
@@ -201,7 +202,7 @@ public partial class RecipePage
         }
     }
 
-    // "Add a note" of the "+" menu: the form opens under the description, with the focus in its field.
+    // The Add a note action or the note's pencil: the form opens under the description, with the focus in its field.
     private async Task OpenNoteAsync()
     {
         if (_noteSection is not null)
@@ -230,8 +231,8 @@ public partial class RecipePage
         }
     }
 
-    // "Make my own version" of the "+" menu. With variations of the author to choose from, the sheet asks first. Without, the
-    // menu is still open: the editor replaces the menu's history entry, so its Back comes here.
+    // "Make my own version" action. With variations of the author to choose from, the sheet asks first. Without, the
+    // phone editor replaces the menu's history entry; the wide editor pushes its own.
     private void Copy()
     {
         if (_recipe!.Variations.Count > 0)
@@ -240,7 +241,7 @@ public partial class RecipePage
         }
         else
         {
-            StartCopy([], replace: true);
+            StartCopy([], replace: !Wide.IsWide);
         }
     }
 
@@ -262,9 +263,19 @@ public partial class RecipePage
         }
     }
 
-    // The week form or the note form closed: the focus goes back to the "+" button that opened it.
-    private async Task FocusAddAsync()
+    private Task CloseWeekAsync() => FocusAfterCloseAsync("#wide-action-week");
+
+    private Task CloseNoteAsync() => FocusAfterCloseAsync("#wide-action-note");
+
+    // The form closed: a wide window returns to its own direct action, a phone to the "+" button.
+    private async Task FocusAfterCloseAsync(string wideSelector)
     {
+        if (Wide.IsWide)
+        {
+            await JS.InvokeVoidAsync("rsipe.focus", wideSelector);
+            return;
+        }
+
         if (_topRow is not null)
         {
             await _topRow.FocusAddAsync();

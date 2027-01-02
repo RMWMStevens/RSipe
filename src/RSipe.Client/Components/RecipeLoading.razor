@@ -20,12 +20,22 @@
     {
         <p class="note no-print">@Text["DraftPrivate"]</p>
     }
+    <div class="recipe-head-columns">
+    <div class="recipe-head-details">
     @if (Known.DishPhotoName is { } photo && Known.DishPhotoWidth > 0 && Known.DishPhotoHeight > 0)
     {
         <RecipePhoto RecipeId="Known.Id" Name="@photo" Width="Known.DishPhotoWidth" Height="Known.DishPhotoHeight" Full="false" Blur="true" />
     }
     @* The loaded page has the source line here (SourceBadge), so the tiles stay in place. *@
     <span class="loading-shape loading-source" aria-hidden="true"></span>
+    </div>
+    <div class="recipe-action-column recipe-action-loading" aria-hidden="true">
+        <span class="loading-shape loading-action"></span>
+        <span class="loading-shape loading-action"></span>
+        <span class="loading-shape loading-action"></span>
+        <span class="loading-shape loading-action"></span>
+    </div>
+    </div>
 </div>
 
 @* The same wrappers as the loaded page (RecipePage.razor), so the wide grid of css/wide-layout.css places the tiles and

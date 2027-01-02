@@ -13,23 +13,9 @@
 }
 
 <div class="search">
-    @if (State.SearchOpen)
+    @if (!Wide && State.SearchOpen)
     {
-        <div role="search">
-            <div class="search-field">
-                <svg class="search-icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7" /><path d="M20 20l-3.6-3.6" /></svg>
-                <input id="recipe-search" class="input search-input" type="text" inputmode="search" enterkeyhint="search"
-                       autocomplete="off" autocapitalize="off" spellcheck="false" maxlength="@RecipeQuery.TextMax"
-                       aria-label="@Text["SearchLabel"]" placeholder="@Text["SearchPlaceholder"]"
-                       value="@State.Text" @oninput="OnInput" @onkeydown="OnKey" @ref="_input" />
-                @if (State.Text.Length > 0)
-                {
-                    <button type="button" class="search-clear" aria-label="@Text["SearchClear"]" @onclick="ClearTextAsync">
-                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" /></svg>
-                    </button>
-                }
-            </div>
-        </div>
+        <RecipeSearchField @ref="_field" State="State" OnChanged="OnChanged" OnCloseSearch="OnCloseSearch" />
     }
 
     @if (filters > 0)
@@ -105,7 +91,10 @@
         </ul>
     }
 
-    @ChildContent
+    @if (!Wide)
+    {
+        @ChildContent
+    }
 
     @* One element that only changes its class, always in the page, so a screen reader announces a change of its text
        (WCAG 4.1.3). "No recipes match", the failures and the typo rule's line show; "Searching…" and the counts are
@@ -119,7 +108,7 @@
 </div>
 
 @code {
-    private ElementReference _input;
+    private RecipeSearchField? _field;
 
     /// <summary>The search text and filters of the page this bar belongs to: the start screen's or the Find page's.</summary>
     [Parameter, EditorRequired]
@@ -159,6 +148,10 @@
     [Parameter]
     public RenderFragment? ChildContent { get; set; }
 
+    /// <summary>The wide layout keeps the field and these buttons in its sidebar and title row.</summary>
+    [Parameter]
+    public bool Wide { get; set; }
+
     /// <summary>How many recipe cards the page shows with no search and no filter on.</summary>
     [Parameter]
     public int ListCount { get; set; }
@@ -186,9 +179,9 @@
     /// <summary>Puts the focus in the search field, when it is open.</summary>
     public async Task FocusFieldAsync()
     {
-        if (State.SearchOpen)
+        if (_field is not null)
         {
-            await _input.FocusAsync();
+            await _field.FocusFieldAsync();
         }
     }
 
@@ -237,27 +230,6 @@
         return Whose is null ? text : $"{Whose}: {text}";
     }
 
-    private async Task OnInput(ChangeEventArgs change)
-    {
-        State.Text = change.Value?.ToString() ?? "";
-        await OnChanged.InvokeAsync();
-    }
-
-    private async Task OnKey(KeyboardEventArgs key)
-    {
-        if (key.Key == "Escape" && State.Text.Length == 0)
-        {
-            await OnCloseSearch.InvokeAsync();
-        }
-    }
-
-    private async Task ClearTextAsync()
-    {
-        State.Text = "";
-        await OnChanged.InvokeAsync();
-        await _input.FocusAsync();
-    }
-
     // The chip row goes away with the filters, so the focus moves to the Filters button.
     private async Task ClearAllAsync()
     {
@@ -273,9 +245,9 @@
     private async Task ClearEverythingAsync()
     {
         await OnClearAll.InvokeAsync();
-        if (State.SearchOpen)
+        if (!Wide && State.SearchOpen)
         {
-            await _input.FocusAsync();
+            await FocusFieldAsync();
         }
         else if (FiltersMenu is not null)
         {

@@ -49,6 +49,8 @@ public sealed class ListHeaderMarkupTests
         Assert.Contains("Search.TitleCount(matches.Count + newOnes.Count)", home, StringComparison.Ordinal);
         Assert.Contains("var shownCount = ResultCount + newOnes.Count;", home, StringComparison.Ordinal);
         Assert.Contains("PageRecipes=\"[.. Store.Recipes ?? [], .. onlyHere]\"", home, StringComparison.Ordinal);
+        Assert.Equal(5, home.Split("@NewOnesRow(newOnes, unsentIds)", StringSplitOptions.None).Length - 1);
+        Assert.Equal(1, home.Split("Recipes=\"newOnes\"", StringSplitOptions.None).Length - 1);
     }
 
     // The status line says why the count is 0; the page says it only while the line can't.

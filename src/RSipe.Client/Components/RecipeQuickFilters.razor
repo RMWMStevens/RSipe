@@ -1,0 +1,57 @@
+@using RSipe.Lib.Food
+@using RSipe.Lib.Ingredients
+@inject IStringLocalizer<Strings> Text
+@inject IStringLocalizer<FoodStrings> Food
+
+@* The filters that stay open in the wide sidebar: type, ready in and diet. The phone's filter sheet renders this same
+   block. These controls need no catalogue, cook or food-rule call; the rest of the sheet keeps its lazy loads. *@
+
+<TypePicker Value="State.Types" ValueChanged="PickTypesAsync" HintKey="AnyOfThese" />
+
+@if (SliderSteps() is { } steps)
+{
+    <ReadySlider Steps="steps" Min="State.ReadyMin" Max="State.ReadyMax" Changed="PickReadyAsync" />
+}
+
+<PickOne T="DietLevel" Label="@Food["DietTitle"]" HintKey="@null" Options="DietOptions" Value="State.Diet ?? default" ValueChanged="PickDietAsync" />
+
+@code {
+    // Pescatarian is the diet that eats fish and no meat.
+    private IReadOnlyList<(DietLevel Value, string Label)> DietOptions =>
+        [(DietLevel.Vegan, Food["LabelDietVegan"]), (DietLevel.Vegetarian, Food["LabelDietVegetarian"]), (DietLevel.Fish, Food["LabelDietFish"])];
+
+    [Parameter, EditorRequired]
+    public RecipeSearchState State { get; set; } = default!;
+
+    /// <summary>The page's whole list: its ready-in times set the ends of the slider.</summary>
+    [Parameter]
+    public IReadOnlyList<RecipeSummary>? PageRecipes { get; set; }
+
+    [Parameter]
+    public EventCallback OnChanged { get; set; }
+
+    // The slider's steps: from the shortest to the longest ready-in time among the page's recipes.
+    private IReadOnlyList<int>? SliderSteps() => ReadySteps.ForList(
+        (PageRecipes ?? []).Where(recipe => recipe.ReadyInMinutes is > 0).Select(recipe => recipe.ReadyInMinutes!.Value),
+        State.ReadyMin, State.ReadyMax);
+
+    private async Task PickTypesAsync(RecipeTypes types)
+    {
+        State.Types = types;
+        await OnChanged.InvokeAsync();
+    }
+
+    private async Task PickReadyAsync((int? Min, int? Max) range)
+    {
+        State.ReadyMin = range.Min;
+        State.ReadyMax = range.Max;
+        await OnChanged.InvokeAsync();
+    }
+
+    // A second tap on the picked chip gives the enum's default, which is no diet.
+    private async Task PickDietAsync(DietLevel diet)
+    {
+        State.Diet = diet == default ? null : diet;
+        await OnChanged.InvokeAsync();
+    }
+}

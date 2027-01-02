@@ -1,8 +1,8 @@
 # Printing
 
-A recipe prints as a clean page: dark text on white, in the ingredients-beside-the-steps layout, without the app's top bar, banners or buttons. The Print row of the recipe page's More menu opens the browser's print dialog, where "Save as PDF" makes the PDF. The PDF is named after the recipe.
+A recipe prints as a clean page: dark text on white, in the ingredients-beside-the-steps layout, without the app's top bar, banners or buttons. The recipe page's Print action opens the browser's print dialog, where "Save as PDF" makes the PDF. It is a More menu row on a phone and a direct button on a wide screen. The PDF is named after the recipe.
 
-There is no API, no table and no migration. The print layout is a stylesheet, and the Print row calls the browser.
+There is no API, no table and no migration. The print layout is a stylesheet, and the Print action calls the browser.
 
 ## What the member sees
 
@@ -14,7 +14,7 @@ block-beta
     notice["Printing doesn't work in this app. Open rsipe.com in Safari. … (only there)"]:4
 ```
 
-- **The Print row** is in the More menu on the recipe page, for every signed-in member, not only the author: printing reads the recipe, it does not change it. The row is at least 44 px high, with a printer icon and the word "Print" or "Afdrukken". The top row holds the [back button](navigation.md#the-back-button), then the "+" button (a published recipe), then, for the author and the admin, Edit, then the round More button, which opens [the menu](recipe-page.md#the-more-menu) of Share (a published recipe), Print and [Pin](pins-and-views.md). The menu closes after the pick, and the focus is back on the More button when the print dialog opens. The row is one line at 320, 360 and 390 px ([Recipe page](recipe-page.md)).
+- **Print** is in the phone's More menu and as a [direct button on a wide screen](recipe-page.md#direct-actions-on-a-wide-screen), for every signed-in member, not only the author: printing reads the recipe, it does not change it. The action is at least 44 px high, with a printer icon and the word "Print" or "Afdrukken". The phone's top row holds the [back button](navigation.md#the-back-button), then the "+" button (a published recipe), then, for the author and the admin, Edit, then the round More button, which opens [the menu](recipe-page.md#the-more-menu) of Share (a published recipe), Print and [Pin](pins-and-views.md). On a phone the menu closes after the pick, and the focus is back on the More button when the print dialog opens. The phone row is one line at 320, 360 and 390 px ([Recipe page](recipe-page.md)).
 - **On paper:** the name (with "Draft" for a draft), the source as text without the address, a [copy](copy-a-recipe.md)'s "Based on" line as text with the author, the description, the [personal notes](personal-notes.md) (the member's own headed "Note"), a row with the type, "Ready in", the [season](seasons.md), the style and spice tiles when set, and the servings, the ingredient column, and the steps.
 - **The diet and allergen row prints** under the rule below that row: the chips with their icons and words in black, no background (a pill that is a button on screen prints as a plain pill: `print.css` shows it again over the rule that hides buttons), and the "Not known yet" line. It is not food rule data, so it is not cancelled like the rules ([Diet and allergen icons](diet-and-allergen-icons.md)).
 - **The nutrition block prints open** under the diet and allergen row: its title as text ("Nutrition per person · about 540 kcal", the button is not printed), then protein, carbohydrate and fat, what was not counted, the note "Rough values from ingredient tables, not advice." and the source line ([Nutrition](nutrition.md)). The values do not follow the servings on screen: a portion stays a portion.
@@ -63,7 +63,7 @@ A step and an ingredient line never break over two pages (`break-inside: avoid`)
 5. **The layout** above (a page that is a column as high as the window on screen, with a timers bar, a message or in [cooking mode](cooking-mode.md), is a plain block on paper, and cooking mode's side padding is gone, so its text uses the full width), at 10 pt (every font size in the stylesheets is in `rem`), with tighter spacing than the screen: less space between ingredient lines (a line height of 1.3), between steps (1.35, 0.375 rem apart), under the name and the facts row, and 20 px step numbers. `@page { margin: 10mm }` sets the page margins (Edge's PDF export takes it: the text starts 28.5 pt from the edge, measured 2026-12-13). The size lets a recipe of 12 ingredients and 20 steps fit one page ([record 5 of Printing](../decisions/20261208-printing.md#5-how-big-is-the-text-on-a-printed-recipe-and-how-tight-is-the-spacing)).
 6. **The recipe's facts in one row,** with the "scaled from" line and the "Back to 4" link hidden.
 
-## The Print row
+## The Print action
 
 `BrowserPrint.StartAsync()` calls `rsipe.print.start()` in `js/app.js`, which is loaded already, so printing adds no script to the start. The print call runs on a tap. The title is set while a recipe loads (the name on its card, else "RSipe") and when it shows.
 
@@ -73,7 +73,7 @@ sequenceDiagram
     participant P as RecipePage
     participant J as js/app.js
     participant B as Browser
-    M->>P: Tap More, then Print
+    M->>P: Tap Print (phone: More, then Print)
     P->>J: print.start()
     alt not an iPhone or iPad Home Screen app
         J->>B: window.print()

@@ -187,3 +187,18 @@ Source: the features "Small size cuts", "Fetch client and SIMD", "Cooking statis
 **Why:** the growth is the feature's own code. **Undo:** one number, its test and the docs.
 
 **Replaces** [record 12](#12-how-far-does-the-budget-go-up-for-short-texts-with-an-info-button), in part.
+
+**Replaced by** [record 14](#14-how-far-does-the-budget-go-up-for-wide-screens) (2027-01-02), in part: the number is 3105 KiB.
+
+## 14. How far does the budget go up for wide screens?
+
+**Decision:** to 3105 KiB (2027-01-02), under the rule of record 4: a local publish measured 3094.6 KiB. The number is the autopilot's choice under Roel's standing rule.
+
+**Alternatives**
+- **3105 KiB (chosen):** room for CI, which reads up to 8.2 KiB above a local publish.
+- Keep 3090 KiB: the local publish is 4.6 KiB above it, so CI would fail.
+- Cut the feature to fit: cuts are their own work.
+
+**Why:** the growth is the feature's own code. **Undo:** one number, its test and the docs.
+
+**Replaces** [record 13](#13-how-far-does-the-budget-go-up-for-recipe-clean-up), in part.
