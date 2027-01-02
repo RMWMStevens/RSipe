@@ -28,16 +28,6 @@
 <OfflineGate OnBack="OnBackAsync">
 @* Always in the page, so a screen reader announces the text when it appears. The visible notice below aria-hides its copy of the same sentence, so it is read once. *@
 <p class="visually-hidden" role="status">@UpdateMessage</p>
-@* Always in the page, so a screen reader announces the text when it appears. *@
-<div role="status">
-    @if (_catalogueFailed)
-    {
-        <p class="notice notice-warning">@Text["CatalogueFailed"]</p>
-    }
-</div>
-
-<MakeItNotice Made="_made" />
-
 @if (_draft is null)
 {
     if (_isAuthor)
@@ -72,7 +62,20 @@ else
             </AfterDetail>
         </WarningNotice>
     }
+}
 
+@* Always in the page, so a screen reader announces the text when it appears. *@
+<div role="status">
+    @if (_catalogueFailed)
+    {
+        <p class="notice notice-warning">@Text["CatalogueFailed"]</p>
+    }
+</div>
+
+<MakeItNotice Made="_made" />
+
+@if (_draft is not null)
+{
     <VariationsEditor Draft="_draft.Draft" Catalogue="_catalogue" Errors="_errors" Single="true" OnChanged="VariationChanged" />
     @* "Give the variation a change or a step" shows once, under the changes: the steps' part leaves it out. *@
     <VariationSteps Draft="_draft.Draft" Variation="_draft.Variation" Index="0" Errors="StepErrors" OnChanged="VariationChanged" Language="@_recipeLanguage" />
