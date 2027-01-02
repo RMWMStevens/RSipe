@@ -281,12 +281,19 @@ public sealed class IngredientLineParser
     private static bool NumberEndsInUnreadableAmount(string text, int start, int end)
     {
         var after = SkipSpaces(text, end);
+        var separator = after < text.Length && (text[after] == '/' || LineScan.IsDash(text[after]));
+        if (separator)
+        {
+            after = SkipSpaces(text, after + 1);
+        }
+
         if (after >= text.Length || !text[after..].StartsWith(Gaps.Marker, StringComparison.Ordinal))
             return false;
 
         // At the start, a gap after the number makes the amount unreadable, with or without spaces.
         // Later, only a directly attached gap does; a readable amount after a name may have a gap after it.
-        return after == end || start == 0;
+        // A gap after an amount separator also makes the number unreadable: the parser leaves the separator in the name.
+        return separator || after == end || start == 0;
     }
 
     // Reads "200", "1,5", "3/4", "1 1/2" and a range such as "2-3" (the lower number counts).
