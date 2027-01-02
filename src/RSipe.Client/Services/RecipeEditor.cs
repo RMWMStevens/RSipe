@@ -25,6 +25,9 @@ public sealed partial class RecipeEditor
 
     public bool IsPublished { get; private set; }
 
+    /// <summary>The author of the recipe when it is not the member's own, else <see langword="null"/>.</summary>
+    public OtherAuthor? Other { get; private set; }
+
     /// <summary>The dish photo, and the change to it that waits for the save.</summary>
     public PhotoSlot Dish { get; } = new(PhotoKind.Dish);
 
@@ -73,6 +76,7 @@ public sealed partial class RecipeEditor
         if (server is null)
         {
             StartNew();
+            Other = kept.Other;
         }
         else
         {
@@ -113,6 +117,7 @@ public sealed partial class RecipeEditor
         Id = null;
         Version = 0;
         IsPublished = false;
+        Other = null;
         Dish.Reset(null);
         Box.Reset(null);
         Mark();
@@ -148,6 +153,7 @@ public sealed partial class RecipeEditor
         Id = recipe.Id;
         Version = recipe.Version;
         IsPublished = !recipe.IsDraft;
+        Other = recipe.IsMine ? null : new OtherAuthor(recipe.AuthorName);
         Dish.Reset(recipe.DishPhoto);
         Box.Reset(recipe.BoxPhoto);
         Mark();

@@ -179,6 +179,22 @@ public sealed class DeviceRecipeTests
     }
 
     [Fact]
+    public void OnlyHere_AnotherMembersRecipeThatIsGone_IsNeverTheMembersDraft()
+    {
+        var store = RecipeKit.Device(out var storage);
+        var save = new RecipeSave("Soup", null, RecipeTypes.Dinner, 4, YieldUnit.People, null, StepLayout.OneList, SourceKind.Own, null, null, null, 3, [], []);
+        var editor = new RecipeEditor();
+        editor.Load(RecipeKit.Details(7) with { IsMine = false, AuthorName = "Mia" });
+        store.Put(new DeviceRecipe { Id = 7, Form = StoredForm.Of(Draft()), Queued = save, Problem = DeviceProblem.Gone, Other = editor.Other });
+
+        // Read again from storage, as after a reload.
+        var card = Assert.Single(DeviceView.OnlyHere(RecipeKit.Device(storage).All));
+
+        Assert.Equal((false, false, "Mia"), (card.IsMine, card.IsDraft, card.AuthorName));
+        Assert.Empty(RecipeOwnerFilter.Apply([card], RecipeOwner.Mine));
+    }
+
+    [Fact]
     public void Clear_DropsTheTextSetAsideAsUnreadableToo()
     {
         var store = RecipeKit.Device(out var storage);
