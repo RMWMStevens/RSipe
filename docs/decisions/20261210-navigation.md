@@ -124,17 +124,17 @@ Source: the features "Navigation: back button everywhere", "Editor top row: Impo
 
 ## 10. How does the recipe page's top row fit Share, Print and Pin?
 
-**Decision:** a round More button with three vertical dots opens Share, Print and Pin; Edit stays beside Back (Roel, 2026-12-13, from the plan's Bugs and changes table; alternatives from Roel, 2026-12-18).
+**Decision:** More button (round, three vertical dots): Share, Print and Pin; Edit beside Back (Roel, 2026-12-13, plan's Bugs and changes table; alternatives from Roel, 2026-12-18).
 
 **Alternatives**
 - **A More menu (chosen).**
 - No other options were weighed: Roel's wish.
 
-**Why:** Pin wrapped at 320 px ([record 9](#9-how-does-the-recipe-pages-top-row-fit-the-pin-button)). **Undo:** cheap, client only.
+**Why:** the row held five buttons; Pin wrapped at 320 px ([record 9](#9-how-does-the-recipe-pages-top-row-fit-the-pin-button)). **Undo:** four buttons return in one client change.
 
 **Replaces** [record 2 of Printing](20261208-printing.md#2-what-does-the-print-button-look-like) and [record 9](#9-how-does-the-recipe-pages-top-row-fit-the-pin-button).
 
-**Replaced by** [record 11](#11-where-does-the-edit-button-sit-on-the-recipe-page) (2026-12-14): Edit sits next to More, not Back; [record 22 of Wide layout](20261218-wide-layout.md#22-are-the-recipe-actions-written-out-on-a-wide-screen) (2027-01-02), in part: wide screens write out Share, Print and Pin.
+**Replaced by** [record 11](#11-where-does-the-edit-button-sit-on-the-recipe-page) (2026-12-14): Edit beside More, not Back; [record 22 of Wide layout](20261218-wide-layout.md#22-are-the-recipe-actions-written-out-on-a-wide-screen) (2027-01-02), in part: wide screens write out Share, Print and Pin.
 
 ## 11. Where does the Edit button sit on the recipe page?
 
