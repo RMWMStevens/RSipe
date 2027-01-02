@@ -266,6 +266,7 @@ public sealed class ImportDraftBuilderTests
 
     [Theory]
     [InlineData("50 g Boter")]
+    [InlineData("50 g all-purpose flour")]
     [InlineData("50 g butters")]
     [InlineData("50 g Butter")]
     [InlineData("50 g geitenboter")]
