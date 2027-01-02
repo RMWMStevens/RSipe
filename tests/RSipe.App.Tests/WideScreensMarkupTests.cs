@@ -186,7 +186,10 @@ public sealed class WideScreensMarkupTests
             Assert.Contains(declaration, rule, StringComparison.Ordinal);
         }
 
-        Assert.Contains("    .recipes .loading-card,\n    html[data-look=\"ink\"] .recipes .loading-card {\n        gap: 0.125rem 0.75rem;\n        padding-inline: 0.625rem 0.75rem;\n    }", css, StringComparison.Ordinal);
+        Assert.Contains("grid-template-columns: 64px minmax(0, 1fr) 4rem 6rem;", css, StringComparison.Ordinal);
+        Assert.DoesNotContain("grid-template-columns: 64px minmax(0, 1fr) 4rem 5.5rem;", css, StringComparison.Ordinal);
+        Assert.DoesNotContain("gap: 0.125rem 0.75rem;", css, StringComparison.Ordinal);
+        Assert.DoesNotContain("padding-inline: 0.625rem 0.75rem;", css, StringComparison.Ordinal);
     }
 
     [Fact]
