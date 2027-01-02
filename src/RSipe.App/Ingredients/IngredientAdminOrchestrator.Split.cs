@@ -14,12 +14,14 @@ public sealed partial class IngredientAdminOrchestrator
         VariationChangeKind Kind, int? FromLine, int? IngredientId, decimal? Amount, Unit Unit, string? Section, string? Note, bool DontScale,
         int? WasIngredientId = null, decimal? WasAmount = null, Unit WasUnit = Unit.None);
 
-    // Where each old line starts in the new list, and which lines were split.
-    private sealed record LineMap(int[] Starts, bool[] Split, int Growth)
+    // Where each old line starts in the new list, which lines were split, and each old line's section.
+    private sealed record LineMap(int[] Starts, bool[] Split, string?[] Sections, int Growth)
     {
         public int? At(int? line) => line is not { } from ? null : from >= 0 && from < Starts.Length ? Starts[from] : from + Growth;
 
         public bool IsSplit(int? line) => line is { } from && from >= 0 && from < Split.Length && Split[from];
+
+        public string? SectionAt(int? line) => line is { } from && from >= 0 && from < Sections.Length ? Sections[from] : null;
     }
 
     // The words the old ingredient gets in the steps: all the parts, "zout en peper".
@@ -64,33 +66,24 @@ public sealed partial class IngredientAdminOrchestrator
             var map = SplitRecipeLines(recipe, old.Id, parts, language);
             foreach (var variation in recipe.Variations)
             {
-                Rewrite(
-                    variation.Changes, change => change.Position, (change, position) => change.Position = position,
-                    change => new Change(change.Kind, change.FromLine, change.IngredientId, change.Amount, change.Unit, change.Section, change.Note, change.DontScale),
-                    change => SplitChange(change, map, map.IsSplit(change.FromLine), old.Id, parts, language),
-                    (row, change) =>
-                    {
-                        (row.Kind, row.FromLine, row.IngredientId, row.Amount, row.Unit) = (change.Kind, change.FromLine, change.IngredientId, change.Amount, change.Unit);
-                        (row.Section, row.Note, row.DontScale) = (change.Section, change.Note, change.DontScale);
-                    });
+                var changes = variation.Changes.OrderBy(change => change.Position).Select(ReadOwn)
+                    .SelectMany(change => SplitChange(change, map, map.IsSplit(change.FromLine), old.Id, parts, language))
+                    .Select(ToOwn)
+                    .ToList();
+                variation.Changes.Clear();
+                variation.Changes.AddRange(changes);
             }
 
             foreach (var contribution in recipe.Contributions)
             {
                 var own = contribution.Language ?? language;
-                Rewrite(
-                    contribution.Changes, change => change.Position, (change, position) => change.Position = position,
-                    change => new Change(
-                        change.Kind, change.FromLine, change.IngredientId, change.Amount, change.Unit, change.Section, change.Note, change.DontScale,
-                        change.WasIngredientId, change.WasAmount, change.WasUnit),
+                var changes = contribution.Changes.OrderBy(change => change.Position).Select(ReadContributed)
                     // A change with a copy of another ingredient points at this position without fitting the line: it only moves.
-                    change => SplitChange(change, map, map.IsSplit(change.FromLine) && change.WasIngredientId == old.Id, old.Id, parts, own),
-                    (row, change) =>
-                    {
-                        (row.Kind, row.FromLine, row.IngredientId, row.Amount, row.Unit) = (change.Kind, change.FromLine, change.IngredientId, change.Amount, change.Unit);
-                        (row.Section, row.Note, row.DontScale) = (change.Section, change.Note, change.DontScale);
-                        (row.WasIngredientId, row.WasAmount, row.WasUnit) = (change.WasIngredientId, change.WasAmount, change.WasUnit);
-                    });
+                    .SelectMany(change => SplitChange(change, map, map.IsSplit(change.FromLine) && change.WasIngredientId == old.Id, old.Id, parts, own))
+                    .Select(ToContributed)
+                    .ToList();
+                contribution.Changes.Clear();
+                contribution.Changes.AddRange(changes);
                 // The sweep translates a contributed variation again when its translated time differs from its changed time.
                 contribution.TranslatedFor = null;
             }
@@ -107,6 +100,7 @@ public sealed partial class IngredientAdminOrchestrator
         var lines = recipe.Ingredients.OrderBy(line => line.Position).ToList();
         var starts = new int[lines.Count];
         var split = new bool[lines.Count];
+        var sections = lines.Select(line => line.Section).ToArray();
         var position = 0;
         for (var index = 0; index < lines.Count; index++)
         {
@@ -136,32 +130,43 @@ public sealed partial class IngredientAdminOrchestrator
             }
         }
 
-        return new LineMap(starts, split, position - lines.Count);
+        return new LineMap(starts, split, sections, position - lines.Count);
     }
 
-    // Writes the changes that take the place of each row into that row and new ones after it, and numbers them again.
-    private static void Rewrite<T>(
-        List<T> rows, Func<T, int> positionOf, Action<T, int> setPosition, Func<T, Change> read, Func<Change, IEnumerable<Change>> split, Action<T, Change> write)
-        where T : class, new()
+    private static Change ReadOwn(VariationChange row) =>
+        new(row.Kind, row.FromLine, row.IngredientId, row.Amount, row.Unit, row.Section, row.Note, row.DontScale);
+
+    private static Change ReadContributed(ContributionChange row) => new(
+        row.Kind, row.FromLine, row.IngredientId, row.Amount, row.Unit, row.Section, row.Note, row.DontScale, row.WasIngredientId, row.WasAmount, row.WasUnit);
+
+    private static VariationChange ToOwn(Change change, int position) => new()
     {
-        var position = 0;
-        foreach (var row in rows.OrderBy(positionOf).ToList())
-        {
-            var target = row;
-            foreach (var change in split(read(row)))
-            {
-                if (target is null)
-                {
-                    target = new T();
-                    rows.Add(target);
-                }
+        Position = position,
+        Kind = change.Kind,
+        FromLine = change.FromLine,
+        IngredientId = change.IngredientId,
+        Amount = change.Amount,
+        Unit = change.Unit,
+        Section = change.Section,
+        Note = change.Note,
+        DontScale = change.DontScale,
+    };
 
-                write(target, change);
-                setPosition(target, position++);
-                target = null;
-            }
-        }
-    }
+    private static ContributionChange ToContributed(Change change, int position) => new()
+    {
+        Position = position,
+        Kind = change.Kind,
+        FromLine = change.FromLine,
+        IngredientId = change.IngredientId,
+        Amount = change.Amount,
+        Unit = change.Unit,
+        Section = change.Section,
+        Note = change.Note,
+        DontScale = change.DontScale,
+        WasIngredientId = change.WasIngredientId,
+        WasAmount = change.WasAmount,
+        WasUnit = change.WasUnit,
+    };
 
     // The changes one change becomes. onSplit is true when it points at a line that was split.
     private static IEnumerable<Change> SplitChange(Change change, LineMap map, bool onSplit, int old, int[] parts, string language)
@@ -201,11 +206,13 @@ public sealed partial class IngredientAdminOrchestrator
             yield break;
         }
 
-        // A change that brings the ingredient in brings each part in: the first as before, the others as added lines.
+        // A change that brings the ingredient in brings each part in: the first as before, the others as added lines. A
+        // replacement shows in its recipe line's section, so the added lines go there too.
         yield return shifted with { IngredientId = parts[0], Amount = amount, Unit = unit, Note = note };
+        var section = change.Kind == VariationChangeKind.Replace ? map.SectionAt(change.FromLine) : change.Section;
         foreach (var part in parts.Skip(1))
         {
-            yield return new Change(VariationChangeKind.Add, null, part, amount, unit, change.Section, note, change.DontScale);
+            yield return new Change(VariationChangeKind.Add, null, part, amount, unit, section, note, change.DontScale);
         }
     }
 
@@ -236,25 +243,21 @@ public sealed partial class IngredientAdminOrchestrator
         var covered = new HashSet<(int, int?)>();
         foreach (var recipe in recipes)
         {
-            var lines = recipe.Ingredients.OrderBy(line => line.Position).Select(line => (CoverageIngredient?)RecipeMapping.CoverageOf(line.Ingredient)).ToList();
-            var steps = recipe.Steps.OrderBy(step => step.Position).Select(step => new RecipeStep(step.Text, step.DurationMinutes, step.IsPrep)).ToList();
-            var own = recipe.Variations.Select(variation => (
-                (IReadOnlyList<CoverageChange>)[.. variation.Changes.OrderBy(change => change.Position).Select(change =>
-                    new CoverageChange(change.Kind, change.FromLine, change.Ingredient is null ? null : RecipeMapping.CoverageOf(change.Ingredient)))],
-                (IReadOnlyList<RecipeVariationStep>)[.. variation.Steps.OrderBy(step => step.Position).Select(step =>
-                    new RecipeVariationStep(step.Text, step.DurationMinutes, step.IsPrep, step.ReplacesStep, step.AfterStep))])).ToList();
-            if (RecipeRules.CheckCoverage(lines.OfType<CoverageIngredient>(), steps).Count == 0
-                && RecipeRules.CheckVariationCoverage(lines, steps, own).Count == 0)
+            var save = RecipeMapping.ToSave(recipe);
+            var lines = recipe.Ingredients.OrderBy(line => line.Position).Select(line => line.Ingredient).ToList();
+            var targets = recipe.Variations.OrderBy(variation => variation.Position)
+                .Select(variation => variation.Changes.OrderBy(change => change.Position).Select(change => change.Ingredient));
+            if (RecipeOrchestrator.CheckCoverage(save, lines, targets).Count == 0)
             {
                 covered.Add((recipe.Id, null));
             }
 
+            var baseLines = lines.Select(line => (CoverageIngredient?)RecipeMapping.CoverageOf(line)).ToList();
             foreach (var contribution in recipe.Contributions)
             {
-                var changes = contribution.Changes.OrderBy(change => change.Position)
-                    .Select(change => new CoverageChange(change.Kind, change.FromLine, change.Ingredient is null ? null : RecipeMapping.CoverageOf(change.Ingredient)));
-                var added = contribution.Steps.OrderBy(step => step.Position).Select(ContributionMapper.StepOf);
-                if (RecipeRules.CheckVariationCoverage(lines, steps, [([.. changes], [.. added])]).Count == 0)
+                List<ContributionChange> changes = [.. contribution.Changes.OrderBy(change => change.Position)];
+                List<ContributionStep> added = [.. contribution.Steps.OrderBy(step => step.Position)];
+                if (!ContributionRefresh.LeavesIngredientOut(baseLines, save.Steps, changes, added))
                 {
                     covered.Add((recipe.Id, contribution.Id));
                 }

@@ -81,7 +81,7 @@ public sealed partial class RecipeOrchestrator
 
     // Checks a save, writes it onto the loaded recipe and commits. A restore goes through here too. It keeps the recipe
     // as it is now even within the pause of RecipeOrchestrator.History.cs, and so does every save of someone else's recipe:
-    // the author can always get back what the admin changed.
+    // so the author can put back the text the admin changed.
     private async Task<RecipeResult> WriteAsync(
         Recipe recipe, RecipeSave save, int me, bool admin, bool keepNow, IDbContextTransaction transaction, CancellationToken cancellationToken)
     {
@@ -246,7 +246,7 @@ public sealed partial class RecipeOrchestrator
     // The coverage errors of a recipe to publish: the recipe's own, then one per variation that has an
     // ingredient none of its steps names. The lines are in the save's order, and so are the targets of
     // each variation's changes.
-    private static IReadOnlyList<RuleError> CheckCoverage(
+    internal static IReadOnlyList<RuleError> CheckCoverage(
         RecipeSave save, IEnumerable<Ingredient> lines, IEnumerable<IEnumerable<Ingredient?>> targets)
     {
         var baseLines = lines.Select(RecipeMapping.CoverageOf).ToList();

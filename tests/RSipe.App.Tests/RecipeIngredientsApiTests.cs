@@ -1,3 +1,4 @@
+using Microsoft.EntityFrameworkCore;
 using RSipe.App.Tests.Support;
 using RSipe.Lib;
 using RSipe.Lib.Recipes;
@@ -63,6 +64,23 @@ public sealed class RecipeIngredientsApiTests : IAsyncLifetime
 
         Assert.Equal(expected, created.Ingredients.Single().Ingredient.NameNl);
         Assert.Equal(before, (await IngredientsAsync(client)).Length);
+    }
+
+    [Fact]
+    public async Task Create_ATypedShortWord_TakesItsIngredient()
+    {
+        await _factory.AddIngredientAsync("testroomboter", "test butter", verified: true);
+        await _factory.WithDatabaseAsync(database => database.Ingredients.Where(row => row.NameNl == "testroomboter")
+            .ExecuteUpdateAsync(set => set.SetProperty(row => row.ShortNames, "testboter"), TestContext.Current.CancellationToken));
+        var recipe = Satay() with
+        {
+            Ingredients = [new RecipeIngredientSave(2m, Unit.None, null, "Testboter", "nl", null, null, false)],
+            Steps = [new RecipeStep("Cook.", null, false)],
+        };
+
+        var created = await CreateAsync(_factory.CreateClientFor(Cook), recipe);
+
+        Assert.Equal("testroomboter", created.Ingredients.Single().Ingredient.NameNl);
     }
 
     [Fact]

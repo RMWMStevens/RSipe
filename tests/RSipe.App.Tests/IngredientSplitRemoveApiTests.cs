@@ -76,7 +76,7 @@ public sealed class IngredientSplitRemoveApiTests : IAsyncLifetime
         recipe.Ingredients.OrderBy(line => line.Position).Select(line => (line.IngredientId, line.Amount, line.Unit, line.Note));
 
     [Fact]
-    public async Task ALineWithAnAmount_BecomesOneLineEach_WithTheAmountInTheNote_AndANewVersion()
+    public async Task Remove_ALineWithAnAmount_BecomesOneLineEachWithTheAmountInTheNote()
     {
         var recipe = await AddSoupAsync();
 
@@ -99,7 +99,7 @@ public sealed class IngredientSplitRemoveApiTests : IAsyncLifetime
     [Theory]
     [InlineData(Unit.Pinch)]
     [InlineData(Unit.None)]
-    public async Task APinchOrNoAmount_GoesToEachLine(Unit unit)
+    public async Task Remove_APinchOrNoAmount_GoesToEachLine(Unit unit)
     {
         var recipe = await AddSoupAsync(unit, null);
 
@@ -111,7 +111,7 @@ public sealed class IngredientSplitRemoveApiTests : IAsyncLifetime
     }
 
     [Fact]
-    public async Task Variations_StillPointAtTheirLines()
+    public async Task Remove_WithVariations_KeepsTheirChangesAtTheirLines()
     {
         var recipe = await AddSoupAsync();
         await InDatabaseAsync(async database =>
@@ -167,7 +167,7 @@ public sealed class IngredientSplitRemoveApiTests : IAsyncLifetime
     }
 
     [Fact]
-    public async Task AVariationThatBringsItInElsewhere_AddsTheOtherParts()
+    public async Task Remove_AVariationThatBringsItInElsewhere_AddsTheOtherParts()
     {
         var recipe = await AddSoupAsync();
         await InDatabaseAsync(async database =>
@@ -190,7 +190,7 @@ public sealed class IngredientSplitRemoveApiTests : IAsyncLifetime
     }
 
     [Fact]
-    public async Task FoodRules_TicksAndAtHomeRows_GoToEachPart()
+    public async Task Remove_WithFoodRulesTicksAndAtHomeRows_MovesThemToEachPart()
     {
         var recipe = await _app.AddRecipeUsingAsync(_boId, "Meal", _oil, ["Warm the test oil."]);
         var (group, meal) = await InDatabaseAsync(async database =>
@@ -233,7 +233,7 @@ public sealed class IngredientSplitRemoveApiTests : IAsyncLifetime
     }
 
     [Fact]
-    public async Task ARecipeThatWouldNameNotEveryIngredient_RefusesTheRemove_AndChangesNothing()
+    public async Task Remove_ThatWouldLeaveAnIngredientUnnamed_IsRefusedAndChangesNothing()
     {
         // The variation brings it in without a step of its own: the second part would be named nowhere.
         var recipe = await _app.AddRecipeUsingAsync(_boId, "Oil", _oil, ["Warm the test oil."], language: "en");
@@ -256,7 +256,72 @@ public sealed class IngredientSplitRemoveApiTests : IAsyncLifetime
     }
 
     [Fact]
-    public async Task APartThatIsUnknown_OrTheIngredientItself_IsRefused()
+    public async Task Remove_AContributedVariationThatLosesItsCoverage_MarksItAsNeedingAnUpdate()
+    {
+        // It brings the ingredient in where the recipe's step names the oil: the second part would be named nowhere.
+        var recipe = await _app.AddRecipeUsingAsync(_boId, "Oil", _oil, ["Warm the test oil."], language: "en");
+        await InDatabaseAsync(async database =>
+        {
+            var contribution = new Contribution { RecipeId = recipe, CreatorId = _cyId, Name = "Salty", Code = VariationCode.Other };
+            contribution.Changes.Add(new ContributionChange
+            {
+                Kind = VariationChangeKind.Replace,
+                FromLine = 0,
+                WasIngredientId = _oil,
+                IngredientId = _both,
+                Unit = Unit.Pinch,
+            });
+            database.Contributions.Add(contribution);
+            await database.SaveChangesAsync(Token);
+            return 0;
+        });
+
+        await RemoveAsync();
+
+        Assert.NotNull((await LoadAsync(recipe)).Contributions.Single().NeedsUpdateSince);
+    }
+
+    [Fact]
+    public async Task Remove_AReplacementInAnotherSection_PutsTheOtherPartsInThatSection()
+    {
+        var recipe = await AddSoupAsync();
+        await InDatabaseAsync(async database =>
+        {
+            var oil = await database.Set<RecipeIngredient>().SingleAsync(l => l.RecipeId == recipe && l.Position == 1, Token);
+            oil.Section = "Dressing";
+            var variation = new Variation { RecipeId = recipe, Name = "Salty", Code = VariationCode.Other, Position = 0 };
+            variation.Changes.Add(new VariationChange { Kind = VariationChangeKind.Replace, FromLine = 1, IngredientId = _both, Unit = Unit.Pinch, Section = "Old name" });
+            database.Set<Variation>().Add(variation);
+            await database.SaveChangesAsync(Token);
+            return 0;
+        });
+
+        await RemoveAsync();
+
+        var added = (await LoadAsync(recipe)).Variations.Single().Changes.Single(c => c.Kind == VariationChangeKind.Add);
+        Assert.Equal((_pepper, "Dressing"), (added.IngredientId, added.Section));
+    }
+
+    [Fact]
+    public async Task Remove_WithSwapsOfTheSplitIngredient_DropsThem()
+    {
+        await InDatabaseAsync(async database =>
+        {
+            database.IngredientSwaps.AddRange(
+                new IngredientSwap { FromIngredientId = _both, ToIngredientId = _oil, Factor = 1, Position = 0 },
+                new IngredientSwap { FromIngredientId = _oil, ToIngredientId = _both, Factor = 1, Position = 0 });
+            await database.SaveChangesAsync(Token);
+            return 0;
+        });
+
+        await RemoveAsync();
+
+        int[] gone = [_both, _salt, _pepper];
+        Assert.Equal(0, await InDatabaseAsync(database => database.IngredientSwaps.CountAsync(s => gone.Contains(s.FromIngredientId) || gone.Contains(s.ToIngredientId), Token)));
+    }
+
+    [Fact]
+    public async Task Remove_WithAnUnknownPartOrItself_IsRefused()
     {
         var unknown = await _admin.RemoveAsync(_both, _salt, 999999);
         var itself = await _admin.RemoveAsync(_both, _salt, _both);

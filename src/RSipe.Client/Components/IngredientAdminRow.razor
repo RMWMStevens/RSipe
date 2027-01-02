@@ -145,11 +145,11 @@
                     <FieldError Id="@($"{id}-error")" Message="@(missing ? Words["ErrorReplace"].Value : null)" Announce="true" />
                     @if (pick.Number > 0)
                     {
-                        <button type="button" class="button button-outline" aria-label="@Words["DropReplacement"]" @onclick="() => _picks.Remove(pick)">@Words["RemoveOnly"]</button>
+                        <button type="button" class="button button-outline" aria-label="@Words["DropReplacement"]" data-focus-next="#add-replace-@Item.Id" @onclick="() => _picks.Remove(pick)">@Words["RemoveOnly"]</button>
                     }
                 </div>
             }
-            <p><button type="button" class="button button-outline" @onclick="AddPick">+ @Text["Ingredient"]</button></p>
+            <p><button type="button" id="add-replace-@Item.Id" class="button button-outline" @onclick="AddPick">+ @Text["Ingredient"]</button></p>
             <p>@(_picks.Count > 1 ? Words["ReplaceSeveralNote"] : Words["ReplaceNote"])</p>
         }
         <div class="field-row field-wrap">

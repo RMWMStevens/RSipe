@@ -39,7 +39,7 @@ public sealed class AdminRecipeEditApiTests : RecipeHistoryApiBase
     }
 
     [Fact]
-    public async Task AnothersDraft_StaysNotFound()
+    public async Task Save_OfAnothersDraft_IsNotFound()
     {
         var admin = await AdminAsync();
         var draft = await CreateAsync(_mia, Satay());

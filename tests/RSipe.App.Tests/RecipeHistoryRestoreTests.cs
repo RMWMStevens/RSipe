@@ -187,7 +187,7 @@ public sealed class RecipeHistoryRestoreTests : RecipeHistoryApiBase
     }
 
     [Fact]
-    public async Task AnotherMember_AndAnothersDraft_AreRefused()
+    public async Task Restore_ByAnotherMember_OrOfAnothersDraft_IsRefused()
     {
         var admin = _app.ClientWithSession(await _app.SignInAsync(AppFactory.AdminEmail));
         var draft = await CreateAsync(_mia, Satay());

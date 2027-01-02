@@ -1279,7 +1279,7 @@
     <value>This recipe does not exist, or it is someone else's draft.</value>
   </data>
   <data name="NotYours" xml:space="preserve">
-    <value>Only the author can change this recipe.</value>
+    <value>Only the author and the admin can change this recipe.</value>
   </data>
   <data name="LoadFailed" xml:space="preserve">
     <value>Can't load this recipe right now.</value>

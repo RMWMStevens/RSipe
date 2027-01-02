@@ -163,10 +163,10 @@
     <value>En door</value>
   </data>
   <data name="DropReplacement" xml:space="preserve">
-    <value>Dit veld weghalen</value>
+    <value>Dit veld verwijderen</value>
   </data>
   <data name="ReplaceSeveralNote" xml:space="preserve">
-    <value>Regels splitsen, hoeveelheden naar de notitie, vervangers vervallen.</value>
+    <value>Regels splitsen, hoeveelheden naar notitie, vervangers weg. Makers zien bericht.</value>
   </data>
   <data name="ErrorReplaceSteps" xml:space="preserve">
     <value>Een recept mist er dan een in de stappen. Zet die eerst in de stappen.</value>
