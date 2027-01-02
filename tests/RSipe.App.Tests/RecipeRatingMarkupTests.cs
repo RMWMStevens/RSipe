@@ -33,8 +33,18 @@ public sealed class RecipeRatingMarkupTests
         var narrow = Text("wwwroot", "css", "search-and-recipe-page.css");
         var wide = Text("wwwroot", "css", "wide-layout.css");
 
-        Assert.Matches(@"\.recipe-title-row\s*\{[^}]*flex-direction:\s*column;", narrow);
-        Assert.Matches(@"\.recipe-title-row\s*\{[^}]*flex-direction:\s*row;", wide);
+        var narrowRule = Regex.Match(narrow, @"\.recipe-title-row\s*\{(?<rule>[^}]*)\}").Groups["rule"].Value;
+        var wideRule = Regex.Match(wide, @"\.recipe-title-row\s*\{(?<rule>[^}]*)\}").Groups["rule"].Value;
+        var titleRule = Regex.Match(wide, @"\.recipe-title-row h1\s*\{(?<rule>[^}]*)\}").Groups["rule"].Value;
+        var ratingRule = Regex.Match(wide, @"\.recipe-title-row \.rating-pill[^{]*\{(?<rule>[^}]*)\}").Groups["rule"].Value;
+
+        Assert.Contains("display: flex;", narrowRule, StringComparison.Ordinal);
+        Assert.Contains("flex-direction: column;", narrowRule, StringComparison.Ordinal);
+        Assert.Contains("flex-direction: row;", wideRule, StringComparison.Ordinal);
+        Assert.Contains("flex: 1;", titleRule, StringComparison.Ordinal);
+        Assert.Contains("min-width: 0;", titleRule, StringComparison.Ordinal);
+        Assert.Contains("flex: none;", ratingRule, StringComparison.Ordinal);
+        Assert.Contains("margin-left: auto;", ratingRule, StringComparison.Ordinal);
     }
 
     // Separate keys keep a later move of either section into the same parent safe: Blazor requires unique keys among
