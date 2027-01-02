@@ -4,19 +4,17 @@ Source: the features "Browser and tablet view" (records 1 to 5) and "Wide layout
 
 ## 1. Which screens get a wide layout?
 
-**Decision:** the recipe page, cooking mode, Home and Find (Roel, 2026-12-18).
+**Decision:** recipe page, cooking mode, Home and Find (Roel, 2026-12-18).
 
 **Alternatives**
-- **Recipe page, cooking mode, Home and Find (chosen):** the ingredients left and the steps right, the ingredients beside the step in cooking mode, the cards in a grid on Home and Find. Every other page keeps the 640 px column.
-- Also the week plan and shopping list: they read well as lists, so they wait.
+- **Four pages (chosen):** two-column recipe and cooking pages, Home and Find card grids; others keep 640 px.
+- Week plan and shopping list too: lists already read well.
 
-**Why:** these screens waste a wide screen, and cooking mode makes the cook swipe between ingredients and steps. **Undo:** easy: CSS and markup hooks.
+**Why:** wide space is wasted, and cooking mode makes the cook swipe for ingredients. **Undo:** easy: CSS and markup.
 
 **Replaces** [record 14](#14-how-are-the-app-pages-laid-out-on-a-wide-screen), in part.
 
-**Replaced by** [records 6 to 8](#6-how-does-the-admin-ingredients-page-use-a-wide-screen) (2026-12-18), in part: the admin pages, and [records 15](#15-how-does-the-week-plan-use-a-wide-screen) to [17](#17-how-do-account-settings-food-rules-and-groups-use-a-wide-screen) (2026-12-23), in part: seven more pages.
-
-**Replaced by** [record 19](#19-what-changes-on-a-wide-screen) (2027-01-01) and [record 20](#20-what-goes-in-homes-sidebar) (2027-01-02), in part: Home, Find and Offers use rows and a sidebar.
+**Replaced by** [records 6 to 8](#6-how-does-the-admin-ingredients-page-use-a-wide-screen) (2026-12-18), in part: admin pages; [records 15](#15-how-does-the-week-plan-use-a-wide-screen) to [17](#17-how-do-account-settings-food-rules-and-groups-use-a-wide-screen) (2026-12-23), in part: seven more pages; [record 19](#19-what-changes-on-a-wide-screen) (2027-01-01) and [record 20](#20-what-goes-in-homes-sidebar) (2027-01-02), in part: Home, Find and Offers get rows and a sidebar.
 
 ## 2. From what screen size does the wide layout start?
 
