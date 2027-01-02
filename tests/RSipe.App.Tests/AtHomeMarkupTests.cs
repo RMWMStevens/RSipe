@@ -39,7 +39,8 @@ public sealed class AtHomeMarkupTests
         var columns = page.IndexOf("class=\"shopping-columns\"", itemsButton, StringComparison.Ordinal);
         Assert.True(empty > 0 && emptyButton > empty && goToRecipes > emptyButton && itemsRow > goToRecipes && itemsButton > itemsRow && columns > itemsButton);
         Assert.DoesNotContain(Button, page[..page.IndexOf("@if (!Account.IsSignedIn)", StringComparison.Ordinal)], StringComparison.Ordinal);
-        Assert.Contains("justify-content: center;", Read("wwwroot/css/account-shopping-and-groups.css"), StringComparison.Ordinal);
+        var css = Read("wwwroot/css/account-shopping-and-groups.css");
+        Assert.Matches(@"\.shopping-at-home \{[^}]*justify-content: center;", css);
         // No lines before the At home list is read or failed.
         Assert.Contains("_rulesSettled && _atHomeSettled", page, StringComparison.Ordinal);
         Assert.Contains("_result.AtHome.Count > 0", page, StringComparison.Ordinal);
