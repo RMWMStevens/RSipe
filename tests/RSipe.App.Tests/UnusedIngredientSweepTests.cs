@@ -149,7 +149,7 @@ public sealed class UnusedIngredientSweepTests : IAsyncLifetime
     [Fact]
     public async Task Sweep_AnAtHomeRow_KeepsIt()
     {
-        await AddAsync(_ => new AtHomeRow {OwnerId = _member, IngredientId = _unused, Count = 1 });
+        await AddAsync(_ => new AtHomeRow { OwnerId = _member, IngredientId = _unused, Count = 1 });
 
         await StaysAsync();
     }

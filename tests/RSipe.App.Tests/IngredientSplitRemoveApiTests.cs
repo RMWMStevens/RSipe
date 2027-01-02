@@ -127,12 +127,24 @@ public sealed class IngredientSplitRemoveApiTests : IAsyncLifetime
             var contribution = new Contribution { RecipeId = recipe, CreatorId = _cyId, Name = "Mine", Code = VariationCode.Other };
             contribution.Changes.Add(new ContributionChange
             {
-                Position = 0, Kind = VariationChangeKind.LeaveOut, FromLine = 1, WasIngredientId = _oil, WasAmount = 2, WasUnit = Unit.Tablespoon,
+                Position = 0,
+                Kind = VariationChangeKind.LeaveOut,
+                FromLine = 1,
+                WasIngredientId = _oil,
+                WasAmount = 2,
+                WasUnit = Unit.Tablespoon,
             });
             contribution.Changes.Add(new ContributionChange
             {
-                Position = 1, Kind = VariationChangeKind.Replace, FromLine = 0, WasIngredientId = _both, WasAmount = 400, WasUnit = Unit.Gram,
-                IngredientId = _both, Amount = 100, Unit = Unit.Gram,
+                Position = 1,
+                Kind = VariationChangeKind.Replace,
+                FromLine = 0,
+                WasIngredientId = _both,
+                WasAmount = 400,
+                WasUnit = Unit.Gram,
+                IngredientId = _both,
+                Amount = 100,
+                Unit = Unit.Gram,
             });
             database.Contributions.Add(contribution);
             await database.SaveChangesAsync(Token);
