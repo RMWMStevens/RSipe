@@ -406,6 +406,8 @@ public sealed class ImportDraftBuilderTests
     [InlineData("1 ... g koude boter", "1 g roomboter, koud")]
     [InlineData("1/... g koude boter", "1 g roomboter, koud")]
     [InlineData("1-... g koude boter", "1 g roomboter, koud")]
+    [InlineData("1//... g koude boter", "1 g roomboter, koud")]
+    [InlineData("1-/... g koude boter", "1 g roomboter, koud")]
     [InlineData("1 to ... g koude boter", "1 g roomboter, koud")]
     [InlineData("1 tot ... g koude boter", "1 g roomboter, koud")]
     [InlineData("avocados - ...", "3 avocado")]

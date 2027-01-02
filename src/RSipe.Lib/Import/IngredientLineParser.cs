@@ -281,9 +281,10 @@ public sealed class IngredientLineParser
     private static bool NumberEndsInUnreadableAmount(string text, int start, int end)
     {
         var after = SkipSpaces(text, end);
-        var separator = after < text.Length && (text[after] == '/' || LineScan.IsDash(text[after]));
-        if (separator)
+        var separator = false;
+        while (after < text.Length && (text[after] == '/' || LineScan.IsDash(text[after])))
         {
+            separator = true;
             after = SkipSpaces(text, after + 1);
         }
 
