@@ -53,6 +53,7 @@ public sealed class WideScreensMarkupTests
         Assert.Contains("ShowButton=\"@(!Wide)\"", panel, StringComparison.Ordinal);
         Assert.Contains("Open=\"@(Wide || _moreOpen)\"", panel, StringComparison.Ordinal);
         Assert.Contains("Wide ? Query.MoreFilterCount : Query.FilterCount", menu, StringComparison.Ordinal);
+        Assert.Contains("$\"{label}: {Text[\"MoreFiltersOn\", filters]}\"", menu, StringComparison.Ordinal);
         Assert.Contains("<ul class=\"filter-chips\"", bar, StringComparison.Ordinal);
         Assert.Contains("@if (!Wide)\n    {\n        @ChildContent\n    }", bar, StringComparison.Ordinal);
         Assert.DoesNotContain("SliderSteps()", panel, StringComparison.Ordinal);
