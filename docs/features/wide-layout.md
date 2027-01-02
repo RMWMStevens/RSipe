@@ -60,7 +60,7 @@ These pages use a side column and a main column (`.recipe-layout`, `minmax(15rem
 
 The rows are one list, not a card grid. Pinned comes first on Home, then the remaining groups in their existing order. Each row shows the photo, name and marks, rating, ready-in time, types and author, with no action buttons. Adjoining rows share a collapsed border and square internal corners. The owner control uses the short wide words "Others" and "Anderen"; the phone says "Others" and "Van anderen".
 
-The sidebar stays in view below the top bar. Its height leaves room for the timers and error bars, and it scrolls inside when its contents are taller. Below the breakpoint the pages render the phone controls instead of the sidebar, and the layout wrappers stay plain blocks, so the phone keeps its cards, filters, sheets and Pinned row. Print keeps the phone layout too. The loading shapes use the same sidebar and row wrappers.
+The sidebar stays in view below the top bar. Its height leaves room for the timers and error bars, and it scrolls inside when its contents are taller. Below the breakpoint the pages render the phone controls instead of the sidebar, and the layout wrappers stay plain blocks, so the phone keeps its cards, filters, sheets and Pinned row. Print keeps the phone layout too. The loading shapes use the same sidebar and row wrappers. On a wide first render with a cached list, CSS hides the phone list bar and gives its Pinned row the loaded rows' vertical geometry, so `WideScreen.Start` does not move the list.
 
 ## Admin pages
 

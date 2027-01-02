@@ -175,7 +175,8 @@
     }
 
     /* Home, Find and Offers: one row per recipe, with details, rating and time in their own columns. */
-    .recipes .recipe-list {
+    .recipes .recipe-list,
+    .recipes .pinned-row {
         display: flex;
         flex-direction: column;
         gap: 0;
@@ -186,16 +187,19 @@
         box-shadow: var(--lift);
     }
 
-    .recipes .recipe-list > li:not(.import-job) {
+    .recipes .recipe-list > li:not(.import-job),
+    .recipes .pinned-row > li {
         display: block;
         min-width: 0;
     }
 
-    .recipes .recipe-list > li + li {
+    .recipes .recipe-list > li + li,
+    .recipes .pinned-row > li + li {
         border-top: 1px solid var(--border);
     }
 
-    html[data-look="ink"] .recipes .recipe-list {
+    html[data-look="ink"] .recipes .recipe-list,
+    html[data-look="ink"] .recipes .pinned-row {
         border: 0;
         border-top: 1px solid var(--border);
         border-radius: 0;
@@ -203,7 +207,8 @@
         box-shadow: none;
     }
 
-    html[data-look="ink"] .recipes .recipe-list > li + li {
+    html[data-look="ink"] .recipes .recipe-list > li + li,
+    html[data-look="ink"] .recipes .pinned-row > li + li {
         border-top: 0;
     }
 
@@ -285,7 +290,7 @@
         height: 64px;
     }
 
-    .pinned-wide .pinned-title {
+    .pinned .pinned-title {
         margin-bottom: 0.75rem;
     }
 
@@ -537,7 +542,8 @@
     }
 
     /* An invisible status still announces the result, but its wrapper adds no flex gap above the list. */
-    .recipe-main > .search:has(> .search-status.visually-hidden:only-child) {
+    .recipe-main > .search:has(> .search-status.visually-hidden:only-child),
+    .recipe-main > .search:has(> .list-bar) {
         position: absolute;
     }
 
@@ -570,23 +576,31 @@
         min-height: 20rem;
     }
 
-    /* Wide CSS applies before Wide.Start replaces the first-render phone markup. */
+    /* Wide CSS applies before Wide.Start replaces the first-render phone markup. The phone pins take the loaded rows'
+       vertical geometry, including the border between rows. */
     .list-bar {
         display: none;
     }
 
     .pinned-row {
-        height: 88px;
+        height: auto;
         padding-bottom: 0;
-        overflow: hidden;
     }
 
     .pinned-row > li {
-        height: 88px;
+        box-sizing: content-box;
+        flex: none;
+        width: 100%;
+        height: 84px;
+        overflow: hidden;
     }
 
     .page-actions-narrow {
         display: none;
+    }
+
+    .recipes > .page-top:has(.home-mark) {
+        min-height: 44px;
     }
 
     .page-actions-wide {

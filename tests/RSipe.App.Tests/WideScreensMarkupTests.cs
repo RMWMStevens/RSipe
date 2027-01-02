@@ -161,6 +161,7 @@ public sealed class WideScreensMarkupTests
         Assert.DoesNotContain(".cook-actions > .cook-start", css, StringComparison.Ordinal);
         Assert.DoesNotContain(".recipes .recipe-list .recipe-card", css, StringComparison.Ordinal);
         Assert.Contains(".recipe-main > .search:has(> .search-status.visually-hidden:only-child)", css, StringComparison.Ordinal);
+        Assert.Contains(".recipe-main > .search:has(> .list-bar)", css, StringComparison.Ordinal);
         Assert.DoesNotContain(".pinned-wide:has(+ .recipe-list)", css, StringComparison.Ordinal);
         Assert.DoesNotContain(".pinned-wide + .recipe-list", css, StringComparison.Ordinal);
         Assert.Contains(".recipe-action-start .cooked-button", css, StringComparison.Ordinal);
@@ -174,7 +175,10 @@ public sealed class WideScreensMarkupTests
         Assert.Contains("html[data-look=\"ink\"] .recipes .loading-thumb", css, StringComparison.Ordinal);
         Assert.Contains(".recipes .loading-thumb,\n    html[data-look=\"ink\"] .recipes .loading-thumb {\n        grid-column: 1;", css, StringComparison.Ordinal);
         Assert.Contains(".list-bar {\n        display: none;", css, StringComparison.Ordinal);
-        Assert.Contains(".pinned-row {\n        height: 88px;", css, StringComparison.Ordinal);
+        Assert.Contains(".recipes .pinned-row > li", css, StringComparison.Ordinal);
+        Assert.Contains(".pinned-row {\n        height: auto;", css, StringComparison.Ordinal);
+        Assert.Contains("box-sizing: content-box;\n        flex: none;\n        width: 100%;\n        height: 84px;", css, StringComparison.Ordinal);
+        Assert.Contains(".recipes > .page-top:has(.home-mark) {\n        min-height: 44px;", css, StringComparison.Ordinal);
         Assert.Contains(".recipe-card-subline .offer-line", css, StringComparison.Ordinal);
         Assert.Contains("flex-basis: 100%;", css, StringComparison.Ordinal);
         Assert.Contains(".round-button:has(> .wide-word)", css, StringComparison.Ordinal);
