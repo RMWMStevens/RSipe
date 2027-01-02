@@ -1,3 +1,4 @@
+using System.Text.RegularExpressions;
 using RSipe.App.Tests.Support;
 
 namespace RSipe.App.Tests;
@@ -40,7 +41,9 @@ public sealed class AtHomeMarkupTests
         Assert.True(empty > 0 && emptyButton > empty && goToRecipes > emptyButton && itemsRow > goToRecipes && itemsButton > itemsRow && columns > itemsButton);
         Assert.DoesNotContain(Button, page[..page.IndexOf("@if (!Account.IsSignedIn)", StringComparison.Ordinal)], StringComparison.Ordinal);
         var css = Read("wwwroot/css/account-shopping-and-groups.css");
-        Assert.Matches(@"\.shopping-at-home \{[^}]*justify-content: center;", css);
+        var rule = Regex.Match(css, @"\.shopping-at-home\s*\{(?<rule>[^}]*)\}").Groups["rule"].Value;
+        Assert.Contains("display: flex;", rule, StringComparison.Ordinal);
+        Assert.Contains("justify-content: center;", rule, StringComparison.Ordinal);
         // No lines before the At home list is read or failed.
         Assert.Contains("_rulesSettled && _atHomeSettled", page, StringComparison.Ordinal);
         Assert.Contains("_result.AtHome.Count > 0", page, StringComparison.Ordinal);
