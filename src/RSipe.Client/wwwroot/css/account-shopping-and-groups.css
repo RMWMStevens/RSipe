@@ -96,6 +96,11 @@
 }
 
 /* The shopping list page (Pages/ShoppingPage.razor). */
+.shopping-at-home {
+    display: flex;
+    justify-content: center;
+}
+
 .shopping-recipes,
 .shopping-lines,
 .shopping-parts {

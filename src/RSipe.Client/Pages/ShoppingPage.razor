@@ -37,12 +37,6 @@
     <h1 tabindex="-1" @ref="_title">@Text["ShoppingTitle"]</h1>
 </div>
 
-@* The button to the At home list, whose items this list leaves out. *@
-@if (Account.IsSignedIn)
-{
-    <p><GoButton Href="week/at-home">@Home["Title"]</GoButton></p>
-}
-
 @* A staple that was moved, or the cleared list: the page only shows it. A removed recipe gets the short message. *@
 <span class="visually-hidden" role="status">@_said</span>
 
@@ -89,11 +83,16 @@ else
     @if (Shopping.Picks.Count == 0)
     {
         <EmptyState Icon="@EmptyState.ShoppingIcon" Message="@Text["ShoppingEmpty"]">
+            <GoButton Href="week/at-home">@Home["Title"]</GoButton>
             <a class="button button-primary" href="" @onclick="() => Navigation.BackOrTo(string.Empty)" @onclick:preventDefault>@Text["GoToRecipes"]</a>
         </EmptyState>
     }
     else
     {
+        <div class="shopping-at-home">
+            <GoButton Href="week/at-home">@Home["Title"]</GoButton>
+        </div>
+
         @* The food rules or the swaps could not be loaded: the lines are summed without swaps, and the notice says so. *@
         <FoodRulesNotice ForShopping="true" GuestsChecked="HasGuests" />
 

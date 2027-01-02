@@ -1,6 +1,6 @@
 # Wide layout
 
-On a window of at least 840 px wide and 480 px tall (a tablet or PC) fifteen screens use the width; the sections below name them. Below that size nothing changes. The decisions are in [Wide layout](../decisions/20261218-wide-layout.md).
+On a window of at least 840 px wide and 480 px tall (a tablet or PC) fifteen screens use the width; the sections below name them. Below that size these wide rules add nothing. The decisions are in [Wide layout](../decisions/20261218-wide-layout.md).
 
 It is CSS in `css/wide-layout.css`, so it adds nothing to the start, and it follows the window live (resize, rotate) without a reload. Small pieces of markup carry it: a class on the recipe page's top row, wrappers around the recipe page's parts, a side column and two wrappers in cooking mode's step screen, and two wrappers on each admin page. One page also needs a script: the admin Ingredients page moves its form out of its row, so it asks the window size ([Admin pages](#admin-pages)).
 
@@ -10,7 +10,7 @@ It is CSS in `css/wide-layout.css`, so it adds nothing to the start, and it foll
 flowchart TD
     Window["Window size"] --> Wide{"At least 840 px wide<br/>and 480 px tall,<br/>on a screen?"}
     Wide -->|yes| Pages{"Which page?"}
-    Wide -->|"no: a phone, a phone turned sideways,<br/>a portrait tablet, paper"| Phone["The phone layout, unchanged"]
+    Wide -->|"no: a phone, a phone turned sideways,<br/>a portrait tablet, paper"| Phone["The phone layout, without these wide rules"]
     Pages -->|"the pages of the sections below"| Layout["Wide layout, up to 72rem (1152 px), centred"]
     Pages -->|"every other page"| Column["The 40rem (640 px) column"]
 ```
@@ -24,13 +24,13 @@ The pages that change are marked in markup: `.app-main:has(> .recipe-top)` (the 
 ```mermaid
 block-beta
     columns 3
-    head["Name, photo, description"]:3
+    head["Name and Rate, photo, description"]:3
     facts["Tiles (a third)"]:1 actions["Variation picker, Start (about 12rem) and Cooked, at the right"]:2
     side["Pills, nutrition, notices, ingredients (a third, stays in view)"]:1 steps["Steps (two thirds)"]:2
 ```
 
-- The head sits across the top. Under it one row holds the tiles (a third), the Variation picker, "Start" (about 12rem) and "Cooked" (at the right end); under that row the left column (the diet and allergen pills, the nutrition, the food rule notices, the ingredients) sits beside the steps. The description keeps 48rem, and the tiles fill their third, side by side.
-- `.recipe-body` is the grid (1fr and 2fr, a column gap of 2.5rem, areas "facts actions" and "side steps"). The page order is tiles, Variation, Start, Cooked, pills, nutrition, notices, ingredients, steps at every size, so the reading and Tab order is the screen order; on a phone this moves Variation, Start and Cooked above the pills and the nutrition, and nothing else changes. A recipe with no steps keeps one column (the grid applies only with steps), and a recipe with no variations shows no Variation block, so the row holds the rest.
+- The head sits across the top. `.recipe-title-row` puts Rate at the title's right; the base rule stacks it directly under the title below this breakpoint. Under the head one row holds the tiles (a third), the Variation picker, "Start" (about 12rem) and "Cooked" (at the right end); under that row the left column (the diet and allergen pills, the nutrition, the food rule notices, the ingredients) sits beside the steps. The description keeps 48rem, and the tiles fill their third, side by side.
+- `.recipe-body` is the grid (1fr and 2fr, a column gap of 2.5rem, areas "facts actions" and "side steps"). The head order is title, Rate; the body order is tiles, Variation, Start, Cooked, pills, nutrition, notices, ingredients, steps at every size, so the reading and Tab order is the screen order. On a phone the body moves Variation, Start and Cooked above the pills and the nutrition. A recipe with no steps keeps one column (the grid applies only with steps), and a recipe with no variations shows no Variation block, so the row holds the rest.
 - `.recipe-actions` is a flex row on a wide screen: the picker at the left, Start and Cooked at the right end, the "shown as" line under them (its `order` puts Start on the picker's row although the status line sits between them in the page). `.recipe-side` stretches to the row's height for the sticky ingredients.
 - The ingredients column is sticky (`top: 4rem`, below the row with Back): it stays in view while the steps scroll. When the list is taller than the window it is `100dvh - 5rem` high and scrolls inside; while the timers bar shows, it is 145 px shorter. It is also shorter by the [error bar](client-errors.md)'s height while that bar shows.
 - The loading shapes use the same wrappers (`RecipeLoading.razor`, `Loading.razor`), so the grid places them and the page does not jump when the recipe arrives; the tiles of the loading page sit in `.recipe-facts` there too.
@@ -107,14 +107,14 @@ The account (`/account`), groups (`/account/groups`), one group (`/account/group
 | Groups | Two equal columns: New group, errors, invitations, groups left; Check recipes against right; intro above at 40rem |
 | One group | Two equal columns: name, people, Add people, others' rules left; extra rules, Leave, Delete right. Add people right after the people on every size ([Groups](groups.md)) |
 | Week plan | Day cards in a grid of at least 15rem (four across at 1152 px, three at 840 px), gap 0.75rem, equally high in a row; arrows and "Add these days to the shopping list" centred, at most 24rem; offer line and "For tomorrow" above; "Cooked" and "Eaten" have no icon, and "Eaten" has small text |
-| Shopping list | Recipes with "Group by store", Share, Copy, status line, text field in a side column (a third, `.shopping-side`) that scrolls with the page; To buy, "You have at home", staples, Clear list in the main column (two thirds, `.shopping-main`); shop sections a grid of at least 18rem (`.shopping-groups`); notices above both |
+| Shopping list | Recipes with "Group by store", Share, Copy, status line, text field in a side column (a third, `.shopping-side`) that scrolls with the page; To buy, "You have at home", staples, Clear list in the main column (two thirds, `.shopping-main`); shop sections a grid of at least 18rem (`.shopping-groups`); centred At home before the notices and both columns |
 
 The reading and Tab order is the screen order: down the first column, then the second (day cards and shop sections row by row).
 
 ## Files
 
-- `src/RSipe.Client/wwwroot/css/wide-layout.css`, `src/RSipe.Client/wwwroot/index.html` (the link), `src/RSipe.Client/wwwroot/css/print.css`, `src/RSipe.Client/wwwroot/css/step-timers-and-cooking-mode.css`
+- `src/RSipe.Client/wwwroot/css/wide-layout.css`, `src/RSipe.Client/wwwroot/index.html` (the link), `src/RSipe.Client/wwwroot/css/print.css`, `src/RSipe.Client/wwwroot/css/step-timers-and-cooking-mode.css`, `search-and-recipe-page.css`
 - `src/RSipe.Client/wwwroot/css/app.css` (the top bar and banners on a window wider than 74rem), `src/RSipe.App/wwwroot/css/share.css`
 - `src/RSipe.Client/Pages/RecipePage.razor`, `src/RSipe.Client/Components/RecipeTopRow.razor`, `RecipeLoading.razor`, `Loading.razor`, `src/RSipe.Client/Pages/CookingPage.razor`, `src/RSipe.Client/Components/CookingIngredients.razor`
 - The admin pages: `src/RSipe.Client/Pages/IngredientsPage.razor`, `SwapsPage.razor`, `People.razor`, `src/RSipe.Client/Services/OpenForms.cs`, `ListFocus.cs`, `src/RSipe.Client/Components/IngredientAdminRow.razor`, `IngredientAdminFields.razor`, `src/RSipe.Client/Services/WideScreen.cs`, `src/RSipe.Client/wwwroot/js/app.js`, `src/RSipe.Client/Resources/IngredientStrings*.resx`, `tests/js/app-wide.test.mjs`, `tests/RSipe.App.Tests/OpenFormsTests.cs`
-- The other pages: `src/RSipe.Client/Pages/AccountPage.razor`, `GroupsPage.razor`, `GroupPage.razor`, `FoodRulesPage.razor`, `SettingsPage.razor`, `WeekPage.razor`, `ShoppingPage.razor`, `src/RSipe.Client/wwwroot/css/motion.css`, `menus-and-settings.css`, `editor-fields-and-notices.css`, `tests/RSipe.App.Tests/WideLayoutMarkupTests.cs`
+- The other pages: `src/RSipe.Client/Pages/AccountPage.razor`, `GroupsPage.razor`, `GroupPage.razor`, `FoodRulesPage.razor`, `SettingsPage.razor`, `WeekPage.razor`, `ShoppingPage.razor`, `src/RSipe.Client/wwwroot/css/motion.css`, `menus-and-settings.css`, `editor-fields-and-notices.css`, `account-shopping-and-groups.css`, `tests/RSipe.App.Tests/WideLayoutMarkupTests.cs`

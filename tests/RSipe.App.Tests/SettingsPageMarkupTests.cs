@@ -4,8 +4,8 @@ using RSipe.App.Tests.Support;
 namespace RSipe.App.Tests;
 
 /// <summary>
-/// Checks on the Settings page's markup and texts (docs/features/settings.md): the language and the theme as the same
-/// three-part pill with Device in the middle, the note under it while Device is picked, the focus after a refused
+/// Checks on the Settings page's markup and texts (docs/features/settings.md): Device in the middle of the language
+/// and theme pills, app language's icons and hidden names, the note while Device is picked, the focus after a refused
 /// pick, and the look, accent, text size and notification rows. The client has no component tests, so the markup is
 /// read as text.
 /// </summary>
@@ -18,12 +18,13 @@ public sealed class SettingsPageMarkupTests
     private static int Count(string text, string value) => text.Split(value, StringSplitOptions.None).Length - 1;
 
     [Fact]
-    public void LanguageAndTheme_AreTheSamePill_WithDeviceInTheMiddle()
+    public void LanguageAndTheme_KeepDeviceInTheMiddle_AndLanguageUsesIcons()
     {
         var page = Page;
 
-        // Theme, look, text size, navigation and language.
-        Assert.Equal(5, Count(page, "class=\"lang-switch\""));
+        // Theme, look, text size and navigation keep text; app language has its own icon treatment.
+        Assert.Equal(4, Count(page, "class=\"lang-switch\""));
+        Assert.Equal(1, Count(page, "class=\"lang-switch app-language\""));
         Assert.Contains("<label class=\"lang-option\">", page, StringComparison.Ordinal);
         Assert.Contains("<input type=\"radio\"", page, StringComparison.Ordinal);
 
@@ -38,9 +39,15 @@ public sealed class SettingsPageMarkupTests
         Assert.True(light > 0 && themeDevice > light && dark > themeDevice, "The theme pill is Light, Device, Dark.");
 
         Assert.True(Count(page, "<LanguageFlag Code=\"@lang\" />") == 1, "One flag in the shared part, for the parts that name a language.");
-        Assert.Contains("BrowserLanguage.Dutch, PickLanguage)", page, StringComparison.Ordinal);
-        Assert.Contains("BrowserLanguage.English, PickLanguage)", page, StringComparison.Ordinal);
+        Assert.Contains("BrowserLanguage.Dutch, PickLanguage, true)", page, StringComparison.Ordinal);
+        Assert.Contains("BrowserLanguage.English, PickLanguage, true)", page, StringComparison.Ordinal);
         Assert.Contains("Text[\"ThemeLight\"], null, PickTheme)", page, StringComparison.Ordinal);
+        Assert.Contains("<span class=\"@(iconOnly ? \"visually-hidden\" : null)\" lang=\"@lang\">@label</span>", page, StringComparison.Ordinal);
+        Assert.Contains("class=\"lang-device\"", page, StringComparison.Ordinal);
+        Assert.Contains("class=\"lang-check\"", page, StringComparison.Ordinal);
+        var css = File.ReadAllText(Path.Combine(Client, "wwwroot", "css", "menus-and-settings.css"));
+        Assert.Contains(".set-row .lang-switch.app-language", css, StringComparison.Ordinal);
+        Assert.Contains("flex-wrap: nowrap;", css, StringComparison.Ordinal);
     }
 
     [Fact]

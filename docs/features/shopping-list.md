@@ -13,6 +13,7 @@ block-beta
     columns 4
     space header["RSipe"]:2 account["List (2) and account buttons"]
     back["‹ Back"] title["Shopping list"]:3
+    athome["At home (centred)"]:4
     recipes["Recipes (2): name, − 6 people +, remove"]:4
     bystore["Group by store (with a store name on screen)"]:4
     export["Share list"]:2 copy["Copy list"]:2
@@ -32,10 +33,10 @@ block-beta
 - **Share and copy with stores:** each line keeps its store name. The switch "Group by store", above the two buttons while a name shows, groups the text under the store names, with the other lines under "Any store"; the screen keeps its sections. The device remembers the switch (`rsipe.shopping.by-store`).
 - **"You'll also need…"** holds the staples (salt, oil and the like: `IsStaple` in the catalogue). They are not on the list or in the exported text, as a cook has them. A tap on one moves it onto the list, in its section with its amount.
 - **"You have at home"** holds the ingredients of the listed recipes that are on the [At home list](at-home.md), with their amount there. A tap puts the full amount on the list after all (the same moved ids as a staple); "Clear list" forgets that. Share and Copy hold only what is to buy.
-- **The button "At home"** under the title opens the [At home page](at-home.md), whose items this list leaves out.
+- **The button "At home"** is centred above "Go to recipes" on an empty list and above the items on a non-empty list. It opens the [At home page](at-home.md), whose items this list leaves out.
 - **Share list** opens the share sheet where the browser has one. **Copy list** puts the text on the clipboard. When the clipboard refuses, the text shows in a read-only field to copy by hand.
 - **Clear list** asks "Clear the whole list?" first, with two full-width buttons one above the other, then empties the list, and the staples that were moved onto it are forgotten.
-- An empty list shows an icon, how to add a recipe and a "Go to the recipes" button (`EmptyState`).
+- An empty list shows an icon, how to add a recipe, the centred "At home" button and then "Go to the recipes" (`EmptyState`).
 
 ## What is kept on the device
 
@@ -75,4 +76,4 @@ Colours are palette variables ([Looks and palettes](palettes.md)), so contrast h
 - `src/RSipe.Client/Services/ShoppingStore.cs`, `src/RSipe.Client/Components/RecipeText.cs` (`VariationAndSwaps`), `src/RSipe.Client/Components/FoodRulesNotice.razor`, `src/RSipe.Client/Services/AccountStore.cs` (`SignedOutAsync`), `src/RSipe.Client/Services/BrowserShare.cs` (`SendTextAsync`, `Select`), `src/RSipe.Client/wwwroot/js/app.js` (`rsipe.share.sendText`)
 - `src/RSipe.Client/Pages/ShoppingPage.razor` and `ShoppingPage.Offers.cs`, `src/RSipe.Client/Services/GroupByStoreChoice.cs`, `src/RSipe.Client/Components/RecipeAddMenu.razor` (the "+" menu with the add row), `src/RSipe.Client/Pages/RecipePage.Actions.cs` (`AddToShopping`, the message), `src/RSipe.Client/Layout/ShoppingButton.razor`, `src/RSipe.Client/Layout/MainLayout.razor`, `src/RSipe.Client/Components/LoadState.razor` (`FailedText`), `src/RSipe.Client/Components/EmptyState.razor`
 - `src/RSipe.Client/wwwroot/css/account-shopping-and-groups.css` (the `shopping-` classes, `.icon-badge` and the two-column top bar), `src/RSipe.Client/Resources/Strings.resx` and `Strings.nl.resx`, `FoodStrings.resx` and `FoodStrings.nl.resx` (`NoticeNotLoadedShopping`), `src/RSipe.Client/Program.cs`
-- `tests/RSipe.Lib.Tests/Shopping/`, `tests/RSipe.App.Tests/ShoppingStoreTests.cs`, `tests/RSipe.App.Tests/ResourceFileTests.cs` (the section keys), `tests/RSipe.App.Tests/Support/FakeStorage.cs`, `tests/RSipe.App.Tests/SessionEndTests.cs`, `tests/RSipe.App.Tests/RecipeApiTests.cs`, `tests/RSipe.App.Tests/ShoppingRecipeTextTests.cs`, `tests/js/app-share.test.mjs`
+- `tests/RSipe.Lib.Tests/Shopping/`, `tests/RSipe.App.Tests/ShoppingStoreTests.cs`, `tests/RSipe.App.Tests/ResourceFileTests.cs` (the section keys), `tests/RSipe.App.Tests/Support/FakeStorage.cs`, `tests/RSipe.App.Tests/SessionEndTests.cs`, `tests/RSipe.App.Tests/RecipeApiTests.cs`, `tests/RSipe.App.Tests/ShoppingRecipeTextTests.cs`, `tests/RSipe.App.Tests/AtHomeMarkupTests.cs`, `tests/js/app-share.test.mjs`

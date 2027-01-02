@@ -213,6 +213,30 @@ dialog[open] {
     align-self: stretch;
 }
 
+/* App language uses icons, so its three choices stay on one line even with Larger text. The hidden names stay readable. */
+.set-row .lang-switch.app-language {
+    flex-wrap: nowrap;
+}
+
+.app-language .lang-option {
+    flex: 1 1 0;
+    min-width: 0;
+    padding-inline: 0.5rem;
+}
+
+.app-language .lang-device,
+.app-language .lang-check {
+    box-shadow: none;
+}
+
+.app-language .lang-check {
+    position: absolute;
+    top: 0.125rem;
+    right: 0.125rem;
+    width: 1rem;
+    height: 1rem;
+}
+
 .set-switch {
     display: flex;
     align-items: center;

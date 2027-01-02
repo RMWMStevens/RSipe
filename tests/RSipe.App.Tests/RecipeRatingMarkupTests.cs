@@ -14,15 +14,17 @@ public sealed class RecipeRatingMarkupTests
     private static string Text(params string[] path) => File.ReadAllText(Path.Combine([Client, .. path]));
 
     [Fact]
-    public void TheLine_IsForAPublishedRecipe_UnderTheDescription_AndAboveTheNotes()
+    public void TheLine_IsForAPublishedRecipe_DirectlyUnderTheTitle_AndAboveTheDescription()
     {
         var page = Text("Pages", "RecipePage.razor");
 
-        var description = page.IndexOf("class=\"recipe-description\"", StringComparison.Ordinal);
+        var row = page.IndexOf("<div class=\"recipe-title-row\">", StringComparison.Ordinal);
+        var title = page.IndexOf("<RecipeTitle", StringComparison.Ordinal);
         var rating = page.IndexOf("<RecipeRatingSection", StringComparison.Ordinal);
+        var description = page.IndexOf("class=\"recipe-description\"", StringComparison.Ordinal);
         var notes = page.IndexOf("<RecipeNoteSection", StringComparison.Ordinal);
-        Assert.True(description > 0 && rating > description && notes > rating);
-        Assert.Contains("@if (!recipe.IsDraft && recipe.Id > 0)", page[description..rating], StringComparison.Ordinal);
+        Assert.True(row > 0 && title > row && rating > title && description > rating && notes > description);
+        Assert.Contains("@if (!recipe.IsDraft && recipe.Id > 0)", page[row..rating], StringComparison.Ordinal);
     }
 
     // Blazor keys are unique among all siblings, whatever their component. Two siblings with the recipe's id as their key

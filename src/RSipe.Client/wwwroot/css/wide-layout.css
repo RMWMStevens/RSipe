@@ -48,6 +48,23 @@
         max-width: 48rem;
     }
 
+    /* The title takes the free width and wraps; Rate stays at the right edge. */
+    .recipe-title-row {
+        flex-direction: row;
+        align-items: flex-start;
+        gap: 1rem;
+    }
+
+    .recipe-title-row h1 {
+        flex: 1;
+        min-width: 0;
+    }
+
+    .recipe-title-row .rating-pill {
+        flex: none;
+        margin-left: auto;
+    }
+
     /* The tiles, also those of the loading page (RecipeLoading.razor), which sit in .recipe-facts there too, so they do not jump. */
     .tiles {
         max-width: 24rem;

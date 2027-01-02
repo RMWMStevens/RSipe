@@ -11,8 +11,8 @@
    the text size, the navigation and "Ask before quitting". Language. Recipes: the switch "Show recipe history".
    Notifications: the freezer reminder (ReminderSettings.razor) and the notices about group invitations
    (InviteSettings.razor), which the server knows too; the rest is kept on the device (localStorage) only. The admin has
-   a fifth group, Admin, with the notices about requests to join. The
-   theme and the language are three-part pills with the automatic choice in the middle, as on the Import page.
+   a fifth group, Admin, with the notices about requests to join. The theme is a three-part text pill with the automatic
+   choice in the middle. App language uses the same radios with flags and a device icon, so its choices never wrap.
    Docs: docs/features/settings.md. *@
 
 <div class="page-top@(Account.IsSignedIn ? " wide-page" : null)">
@@ -107,10 +107,10 @@ else if (_started)
                 @* @key: after a pick that could not be kept, a new fieldset puts the checked button back on the stored choice. *@
                 <fieldset class="set-row" aria-describedby="language-help" @key="_languageVersion">
                     <legend class="set-title">@Text["AppLanguageTitle"]</legend>
-                    <div class="lang-switch">
-                        @Pill("language", BrowserLanguage.Dutch, _language, LanguageName(BrowserLanguage.Dutch), BrowserLanguage.Dutch, PickLanguage)
-                        @Pill("language", BrowserLanguage.SameAsDevice, _language, Text["DeviceOption"], null, PickLanguage)
-                        @Pill("language", BrowserLanguage.English, _language, LanguageName(BrowserLanguage.English), BrowserLanguage.English, PickLanguage)
+                    <div class="lang-switch app-language">
+                        @Pill("language", BrowserLanguage.Dutch, _language, LanguageName(BrowserLanguage.Dutch), BrowserLanguage.Dutch, PickLanguage, true)
+                        @Pill("language", BrowserLanguage.SameAsDevice, _language, Text["DeviceOption"], null, PickLanguage, true)
+                        @Pill("language", BrowserLanguage.English, _language, LanguageName(BrowserLanguage.English), BrowserLanguage.English, PickLanguage, true)
                     </div>
                     @if (_language == BrowserLanguage.SameAsDevice)
                     {
@@ -232,9 +232,9 @@ else if (_started)
         @Text[_deviceTheme == BrowserTheme.Light ? "ThemeNowLight" : "ThemeNowDark"]
     };
 
-    // One part of a pill: a real radio button in a label, so the arrow keys and a screen reader work, with the flag
-    // when the part has one and the name in its own language when it differs from the app's.
-    private RenderFragment Pill(string group, string value, string current, string label, string? lang, Action<string> pick) => __builder =>
+    // One part of a pill: a real radio button in a label, so the arrow keys and a screen reader work. App language
+    // hides the name visually and shows an icon instead; a tick marks the pick as a shape, not by colour alone.
+    private RenderFragment Pill(string group, string value, string current, string label, string? lang, Action<string> pick, bool iconOnly = false) => __builder =>
     {
         var isChecked = value == current;
         <label class="lang-option">
@@ -243,7 +243,15 @@ else if (_started)
             {
                 <LanguageFlag Code="@lang" />
             }
-            <span lang="@lang">@label</span>
+            else if (iconOnly)
+            {
+                <svg class="lang-device" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="6" y="2" width="12" height="20" rx="2" /><path d="M10 18h4" /></svg>
+            }
+            <span class="@(iconOnly ? "visually-hidden" : null)" lang="@lang">@label</span>
+            @if (iconOnly && isChecked)
+            {
+                <svg class="lang-check" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l5 5 9-10" /></svg>
+            }
         </label>
     };
 
