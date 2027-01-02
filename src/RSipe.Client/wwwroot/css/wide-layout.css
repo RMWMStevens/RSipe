@@ -869,6 +869,7 @@
         width: auto;
         min-width: 44px;
         padding-inline: 0.75rem;
+        font-size: var(--text-s);
         text-decoration: none;
         white-space: nowrap;
     }
@@ -885,6 +886,8 @@
         width: auto;
         min-width: 44px;
         padding-inline: 0.75rem;
+        font-size: var(--text-s);
+        font-weight: 600;
         text-decoration: none;
         white-space: nowrap;
     }

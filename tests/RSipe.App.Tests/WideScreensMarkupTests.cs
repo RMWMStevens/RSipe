@@ -135,6 +135,8 @@ public sealed class WideScreensMarkupTests
         Assert.DoesNotContain(".recipes .recipe-card,\n", css, StringComparison.Ordinal);
         Assert.Contains("grid-area: rating;\n        align-self: center;", css, StringComparison.Ordinal);
         Assert.Contains("grid-area: time;\n        align-self: center;", css, StringComparison.Ordinal);
+        Assert.Contains(".round-button:has(> .wide-word)", css, StringComparison.Ordinal);
+        Assert.Contains("padding-inline: 0.75rem;\n        font-size: var(--text-s);\n        font-weight: 600;", css, StringComparison.Ordinal);
         Assert.Contains("max-height: calc(100dvh - 8rem - var(--error-bar, 0px));", css, StringComparison.Ordinal);
         Assert.Contains("):not(:has(.recipe-actions-loading)) .recipe-actions", css, StringComparison.Ordinal);
     }
