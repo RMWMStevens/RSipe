@@ -174,6 +174,16 @@ public sealed class UiTextTests
         }
     }
 
+    [Fact]
+    public void AccessibleName_OfTheButtonThatDropsAReplacement_ContainsItsVisibleWord_InBothLanguages()
+    {
+        foreach (var file in new[] { "IngredientStrings.resx", "IngredientStrings.nl.resx" })
+        {
+            var texts = ResourceTexts.Read(file);
+            Assert.Contains(texts["RemoveOnly"], texts["DropReplacement"], StringComparison.OrdinalIgnoreCase);
+        }
+    }
+
     // The variation step buttons say only the step; their accessible name keeps the variation's name and holds the
     // visible words (WCAG 2.5.3). Both keys take the same arguments as VariationSteps.razor passes them, so both are
     // formatted with them here; the theory above replaces only {0} and cannot take these rows.

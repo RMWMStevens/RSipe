@@ -93,7 +93,8 @@ public sealed class IngredientAdminApiTests : IAsyncLifetime
 
         var usage = await _admin.UsageAsync(typo);
 
-        Assert.Equal(new IngredientUsage(Recipes: 2, FormerMemberRecipes: 1, Variations: 2, FoodRules: 1, Swaps: 1, NeedsReplacement: true), usage);
+        Assert.Equal(new IngredientUsage(Recipes: 2, FormerMemberRecipes: 1, Variations: 2, FoodRules: 1, Swaps: 1, NeedsReplacement: true, usage.Named), usage);
+        Assert.Contains(usage.Named, named => named.Id == recipe);
         Assert.Equal(HttpStatusCode.NotFound, (await _admin.GetAsync(IngredientAdminPaths.Usage(999999), Token)).StatusCode);
     }
 

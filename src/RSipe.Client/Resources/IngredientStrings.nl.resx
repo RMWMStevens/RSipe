@@ -147,6 +147,30 @@
   <data name="ReplaceNote" xml:space="preserve">
     <value>Wijzigt elke receptregel en stap. Elke maker ziet één keer een bericht.</value>
   </data>
+  <data name="UsedInOne" xml:space="preserve">
+    <value>Gebruikt in 1 recept</value>
+  </data>
+  <data name="UsedInMany" xml:space="preserve">
+    <value>Gebruikt in {0} recepten</value>
+  </data>
+  <data name="UsedInDraftOne" xml:space="preserve">
+    <value>En 1 concept van een ander lid.</value>
+  </data>
+  <data name="UsedInDraftMany" xml:space="preserve">
+    <value>En {0} concepten van andere leden.</value>
+  </data>
+  <data name="ReplaceAnd" xml:space="preserve">
+    <value>En door</value>
+  </data>
+  <data name="DropReplacement" xml:space="preserve">
+    <value>Dit veld verwijderen</value>
+  </data>
+  <data name="ReplaceSeveralNote" xml:space="preserve">
+    <value>Regels splitsen, hoeveelheden naar notitie, vervangers weg. Makers zien bericht.</value>
+  </data>
+  <data name="ErrorReplaceSteps" xml:space="preserve">
+    <value>Een recept mist er dan een in de stappen. Zet die eerst in de stappen.</value>
+  </data>
   <data name="ReplaceAndRemove" xml:space="preserve">
     <value>Vervangen en verwijderen</value>
   </data>

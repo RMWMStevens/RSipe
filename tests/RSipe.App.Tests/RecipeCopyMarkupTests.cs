@@ -18,8 +18,8 @@ public sealed class RecipeCopyMarkupTests
         var menu = Text("Components", "RecipeAddMenu.razor");
         var topRow = Text("Components", "RecipeTopRow.razor");
 
-        // The menu shows for a published recipe or one that is only on this device, and that one is the member's own.
-        Assert.Contains("@if (!Recipe.IsDraft || Recipe.Id < 0)", topRow, StringComparison.Ordinal);
+        // The menu shows for a published recipe the server still has, or one made on this device, which is the member's own.
+        Assert.Contains("@if ((!Recipe.IsDraft && !Gone) || Recipe.Id < 0)", topRow, StringComparison.Ordinal);
         Assert.Contains("CanAdd=\"@(!Recipe.IsMine)\"", topRow, StringComparison.Ordinal);
 
         var canAdd = menu.IndexOf("@if (CanAdd)", StringComparison.Ordinal);

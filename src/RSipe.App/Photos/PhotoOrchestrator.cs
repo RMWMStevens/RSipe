@@ -13,7 +13,7 @@ namespace RSipe.App.Photos;
 /// <summary>
 /// The photo actions behind the API: who may add, replace, remove and read a recipe's photo, the
 /// checks of an upload, and the files and the row. A draft is seen only by its author, a published
-/// recipe by every member; only the author changes a photo. A photo change leaves the recipe's
+/// recipe by every member; the author changes a photo, and the admin those of a published recipe. A photo change leaves the recipe's
 /// version alone, so the editor's next save is not stale, and raises its content stamp instead,
 /// so a device knows its offline copy is old.
 /// </summary>
@@ -33,9 +33,9 @@ public sealed class PhotoOrchestrator(
     /// come first and the row after, so a row never names a file that is not there. The old files stay
     /// for the sweep.
     /// </summary>
-    public async Task<PhotoResult> PutAsync(int recipeId, PhotoKind kind, ReadOnlyMemory<byte> body, int me, CancellationToken cancellationToken)
+    public async Task<PhotoResult> PutAsync(int recipeId, PhotoKind kind, ReadOnlyMemory<byte> body, int me, bool admin, CancellationToken cancellationToken)
     {
-        var state = await RecipeStateAsync(recipeId, me, cancellationToken);
+        var state = await RecipeStateAsync(recipeId, me, admin, cancellationToken);
         if (state.Refused is { } refused)
             return PhotoResult.Of(refused);
 
@@ -55,9 +55,9 @@ public sealed class PhotoOrchestrator(
     /// photo yet. The photo is checked as an upload is: both versions lose their metadata first and then pass <see cref="JpegCheck"/>.
     /// A recipe that has a box photo already answers with it and changes nothing.
     /// </summary>
-    public async Task<PhotoResult> PutFromProductAsync(int recipeId, int me, CancellationToken cancellationToken)
+    public async Task<PhotoResult> PutFromProductAsync(int recipeId, int me, bool admin, CancellationToken cancellationToken)
     {
-        var state = await RecipeStateAsync(recipeId, me, cancellationToken);
+        var state = await RecipeStateAsync(recipeId, me, admin, cancellationToken);
         if (state.Refused is { } refused)
             return PhotoResult.Of(refused);
         if (state.Source != SourceKind.Product)
@@ -118,9 +118,9 @@ public sealed class PhotoOrchestrator(
     }
 
     /// <summary>Removes the recipe's photo of <paramref name="kind"/>. A recipe without one is fine: it ends the same.</summary>
-    public async Task<PhotoOutcome> RemoveAsync(int recipeId, PhotoKind kind, int me, CancellationToken cancellationToken)
+    public async Task<PhotoOutcome> RemoveAsync(int recipeId, PhotoKind kind, int me, bool admin, CancellationToken cancellationToken)
     {
-        var state = await RecipeStateAsync(recipeId, me, cancellationToken);
+        var state = await RecipeStateAsync(recipeId, me, admin, cancellationToken);
         if (state.Refused is { } refused)
             return refused;
 
@@ -176,7 +176,7 @@ public sealed class PhotoOrchestrator(
     }
 
     // The recipe's author and source, or why the caller may not change its photo.
-    private async Task<(PhotoOutcome? Refused, SourceKind Source)> RecipeStateAsync(int recipeId, int me, CancellationToken cancellationToken)
+    private async Task<(PhotoOutcome? Refused, SourceKind Source)> RecipeStateAsync(int recipeId, int me, bool admin, CancellationToken cancellationToken)
     {
         var recipe = await RecipeVisibility.Visible(database.Recipes.AsNoTracking(), me)
             .Where(r => r.Id == recipeId)
@@ -185,6 +185,7 @@ public sealed class PhotoOrchestrator(
         if (recipe is null)
             return (PhotoOutcome.NotFound, default);
 
-        return recipe.AuthorId == me ? (null, recipe.SourceKind) : (PhotoOutcome.NotAuthor, default);
+        // Visible leaves out other members' drafts, so the admin reaches only published recipes of others.
+        return recipe.AuthorId == me || admin ? (null, recipe.SourceKind) : (PhotoOutcome.NotAuthor, default);
     }
 }

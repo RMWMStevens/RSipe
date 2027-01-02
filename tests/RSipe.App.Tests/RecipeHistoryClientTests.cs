@@ -31,19 +31,21 @@ public sealed class RecipeHistoryClientTests
         var history = new HistoryChoice(new FakeStorage());
         var mine = RecipeKit.Details(3) with { IsMine = true };
         var kept = new DeviceRecipe { Id = 3, Form = null! };
-        Assert.False(history.Offers(mine, null));
+        Assert.False(history.Offers(mine, null, admin: false));
 
         history.Shown = true;
 
-        Assert.True(history.Offers(mine, null));
-        Assert.True(history.Offers(mine with { IsDraft = true }, kept));
-        Assert.False(history.Offers(mine with { IsMine = false }, null));
-        Assert.False(history.Offers(mine with { Id = -2 }, null));
+        Assert.True(history.Offers(mine, null, admin: false));
+        Assert.True(history.Offers(mine with { IsDraft = true }, kept, admin: false));
+        Assert.False(history.Offers(mine with { IsMine = false }, null, admin: false));
+        Assert.True(history.Offers(mine with { IsMine = false, IsDraft = false }, null, admin: true));
+        Assert.False(history.Offers(mine with { IsMine = false, IsDraft = true }, null, admin: true));
+        Assert.False(history.Offers(mine with { Id = -2 }, null, admin: false));
         kept.Queued = RecipeApiKit.Draft("Soup");
-        Assert.False(history.Offers(mine, kept));
+        Assert.False(history.Offers(mine, kept, admin: false));
         kept.Queued = null;
         kept.Problem = DeviceProblem.Gone;
-        Assert.False(history.Offers(mine, kept));
+        Assert.False(history.Offers(mine, kept, admin: false));
     }
 
     [Fact]
@@ -55,7 +57,7 @@ public sealed class RecipeHistoryClientTests
         var history = menu.IndexOf("Text[\"History\"]", StringComparison.Ordinal);
         Assert.True(pin > 0 && history > pin, "History comes after Pin.");
         Assert.Contains("<a class=\"more-row\" href=\"@HistoryAddress\" aria-disabled=\"@(Api.IsUnreachable ? \"true\" : null)\"", menu, StringComparison.Ordinal);
-        Assert.Contains("History.Offers(recipe, Device.Find(recipe.Id))", Read("Components", "RecipeTopRow.razor"), StringComparison.Ordinal);
+        Assert.Contains("History.Offers(recipe, Device.Find(recipe.Id), Admin)", Read("Components", "RecipeTopRow.razor"), StringComparison.Ordinal);
     }
 
     [Fact]

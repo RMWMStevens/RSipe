@@ -1,3 +1,4 @@
+using RSipe.Lib.Recipes;
 using RSipe.Lib.Text;
 
 namespace RSipe.Lib.Import;
@@ -25,9 +26,6 @@ public static class RecipeTextParser
 
     private static readonly string[] YieldWords =
         ["personen", "persoon", "pers", "porties", "portie", "people", "persons", "servings", "serving", "serves", "portions"];
-
-    // Words that give the amount of an ingredient line that has no number.
-    private static readonly string[] AmountPhrases = ["to taste", "naar smaak", "as needed", "zo nodig"];
 
     private static readonly string[] YieldFiller = ["voor", "for", "aantal", "makes", "ongeveer", "about"];
 
@@ -240,7 +238,7 @@ public static class RecipeTextParser
     private static bool EndsWithAmountPhrase(string line)
     {
         var text = line.TrimEnd('.', '!');
-        foreach (var phrase in AmountPhrases)
+        foreach (var phrase in IngredientNames.AmountPhrases)
         {
             if (text.EndsWith(phrase, StringComparison.OrdinalIgnoreCase)
                 && (text.Length == phrase.Length || text[^(phrase.Length + 1)] == ' ')

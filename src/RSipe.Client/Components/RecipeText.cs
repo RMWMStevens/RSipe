@@ -167,11 +167,12 @@ public static class RecipeText
     }
 
     /// <summary>
-    /// Returns the language the author's published recipe is not written in, when it has a translation into it, else null.
-    /// Pass the recipe as the API sent it: a translated copy holds no translations.
+    /// Returns the language a published recipe is not written in, when it has a translation into it and the member is its
+    /// author or the <paramref name="admin"/>, else null. Pass the recipe as the API sent it: a translated copy holds no
+    /// translations.
     /// </summary>
-    public static string? TranslationLanguageOf(RecipeDetails? source) =>
-        source is { IsMine: true, IsDraft: false }
+    public static string? TranslationLanguageOf(RecipeDetails? source, bool admin) =>
+        source is { IsDraft: false } && (source.IsMine || admin)
             && TextLanguages.Parse(source.Language)?.Target().Code() is { } other
             && source.IsTranslatedFor(other)
                 ? other
@@ -327,7 +328,7 @@ public static class RecipeText
 
     /// <summary>The <c>from</c> value of a recipe's address when it names a page Back goes to, else <see langword="null"/>.</summary>
     public static string? KnownFrom(string? from) =>
-        from is "find" or "offers" or "at-home" or "statistics" or "week" or "shopping" ? from : null;
+        from is "find" or "offers" or "at-home" or "statistics" or "week" or "shopping" or "ingredients" ? from : null;
 
     /// <summary>The address of the page a <see cref="KnownFrom"/> value names; the start screen (empty) without one.</summary>
     public static string PageOf(string? from) => from == "at-home" ? "week/at-home" : from ?? "";

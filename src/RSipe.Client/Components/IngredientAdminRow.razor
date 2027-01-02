@@ -32,6 +32,7 @@
             <Sheet Id="@($"ingredient-sheet-{Item.Id}")" Title="@Words["EditGroup", Primary]" Form OnClose="CloseAsync">
                 <div class="sheet-body" data-form="ingredient-@Item.Id">
                     @Fields
+                    @UsedBlock
                     <button type="button" class="button button-danger-outline" aria-disabled="@(_busy ? "true" : null)" aria-label="@Words["RemoveFormNamed", Primary]" @onclick="AskRemoveAsync">@Words["RemoveButton"]</button>
                     @FailedNotice
                 </div>
@@ -67,6 +68,7 @@
     // The edit form of a wide window, in the page's right column. Named by the panel's heading.
     private RenderFragment EditForm => @<div class="ingredient-edit" data-form="ingredient-@Item.Id" role="group" aria-labelledby="@HeadingId">
         @Fields
+        @UsedBlock
         <div class="field-row field-wrap form-buttons-last">
             <button type="button" class="button button-outline" @onclick="CloseAsync">@Text["Close"]</button>
             <button type="button" class="button button-danger-outline" aria-disabled="@(_busy ? "true" : null)" aria-label="@Words["RemoveFormNamed", Primary]" @onclick="AskRemoveAsync">@Words["RemoveButton"]</button>
@@ -77,6 +79,28 @@
 
     private RenderFragment Fields => @<IngredientAdminFields Id="@($"ingredient-{Item.Id}")" Draft="_draft" Errors="_errors" MachineLanguage="@Item.MachineNameLanguage"
                                                             Hint="@(Item.Recipes == 0 ? null : Item.Recipes == 1 ? Words["SpellingHintOne"].Value : Words["SpellingHintMany", Item.Recipes].Value)" />;
+
+    // The recipes that use it, folded. Other members' drafts are counted, not named.
+    private RenderFragment UsedBlock => __builder =>
+    {
+        if (_used is { Recipes: > 0 } used)
+        {
+            var hidden = used.Recipes - used.Named.Length;
+            <details class="used-in">
+                <summary>@(used.Recipes == 1 ? Words["UsedInOne"] : Words["UsedInMany", used.Recipes])</summary>
+                <ul>
+                    @foreach (var recipe in used.Named)
+                    {
+                        <li><a class="button button-outline" href="recipes/@recipe.Id?from=ingredients" lang="@recipe.Language">@recipe.Name</a></li>
+                    }
+                </ul>
+                @if (hidden > 0)
+                {
+                    <p class="note">@(hidden == 1 ? Words["UsedInDraftOne"] : Words["UsedInDraftMany", hidden])</p>
+                }
+            </details>
+        }
+    };
 
     private RenderFragment FailedNotice => __builder =>
     {
@@ -109,13 +133,24 @@
         }
         @if (NeedsReplacement)
         {
-            <div class="field">
-                <label class="field-label" for="replace-@Item.Id">@Words["ReplaceWith"]</label>
-                <IngredientPick Id="@($"replace-{Item.Id}")" Label="@Words["ReplaceWith"]" Catalogue="Catalogue" Except="Item.Id" Value="_replaceWith" ValueChanged="PickReplacement"
-                                Required="true" Invalid="_replaceMissing" DescribedBy="@(_replaceMissing ? $"replace-{Item.Id}-error" : null)" />
-                <FieldError Id="@($"replace-{Item.Id}-error")" Message="@(_replaceMissing ? Words["ErrorReplace"].Value : null)" Announce="true" />
-            </div>
-            <p>@Words["ReplaceNote"]</p>
+            @foreach (var pick in _picks)
+            {
+                var id = pick.Number == 0 ? $"replace-{Item.Id}" : $"replace-{Item.Id}-{pick.Number}";
+                var label = pick.Number == 0 ? Words["ReplaceWith"] : Words["ReplaceAnd"];
+                var missing = pick.Missing;
+                <div class="field" @key="pick">
+                    <label class="field-label" for="@id">@label</label>
+                    <IngredientPick Id="@id" Label="@label" Catalogue="Catalogue" Except="Item.Id" Value="pick.Id" ValueChanged="picked => PickReplacement(pick, picked)"
+                                    Required="true" Invalid="missing" DescribedBy="@(missing ? $"{id}-error" : null)" FocusOnShow="pick.Number > 0" />
+                    <FieldError Id="@($"{id}-error")" Message="@(missing ? Words["ErrorReplace"].Value : null)" Announce="true" />
+                    @if (pick.Number > 0)
+                    {
+                        <button type="button" class="button button-outline" aria-label="@Words["DropReplacement"]" data-focus-next="#add-replace-@Item.Id" @onclick="() => _picks.Remove(pick)">@Words["RemoveOnly"]</button>
+                    }
+                </div>
+            }
+            <p><button type="button" id="add-replace-@Item.Id" class="button button-outline" @onclick="AddPick">+ @Text["Ingredient"]</button></p>
+            <p>@(_picks.Count > 1 ? Words["ReplaceSeveralNote"] : Words["ReplaceNote"])</p>
         }
         <div class="field-row field-wrap">
             <button type="button" class="button button-danger-outline" disabled="@(_usage is null)" aria-disabled="@(_busy ? "true" : null)" aria-label="@(NeedsReplacement ? Words["ReplaceAndRemoveNamed", Primary] : Words["RemoveNamed", Primary])" @onclick="RemoveAsync">@(NeedsReplacement ? Words["ReplaceAndRemove"] : Words["RemoveOnly"])</button>
@@ -142,8 +177,11 @@
     private bool _busy;
     private string? _message;
     private IngredientUsage? _usage;
-    private int _replaceWith;
-    private bool _replaceMissing;
+    // What uses it, for the edit form's list of recipes.
+    private IngredientUsage? _used;
+    // The fields of the replacements: one, and one more for each tap on "+ Ingredient".
+    private readonly List<Replacement> _picks = [];
+    private int _pickNumber;
     private bool _focusEdit;
     private bool _focusHeading;
     private bool _focusCloseRemove;
@@ -285,7 +323,13 @@
         _message = null;
         _mode = Mode.Edit;
         _focusHeading = Wide;
+        _used = null;
         await Opened.InvokeAsync(Item.Id);
+        if (Item.Recipes > 0)
+        {
+            // A failed call leaves the list out: the form works without it.
+            _used = (await Ingredients.UsageAsync(Item.Id)).Value;
+        }
     }
 
     // Closes the edit form or the remove question: what was typed is dropped, the focus goes back to Edit.
@@ -335,8 +379,9 @@
         _mode = Mode.Remove;
         _focusCloseRemove = true;
         _usage = null;
-        _replaceWith = 0;
-        _replaceMissing = false;
+        _picks.Clear();
+        _pickNumber = 0;
+        AddPick();
         _message = null;
         var result = await Ingredients.UsageAsync(Item.Id);
         if (await Failed(result))
@@ -349,17 +394,26 @@
         }
     }
 
-    private void PickReplacement(int id)
+    private sealed class Replacement(int number)
     {
-        _replaceWith = id;
-        _replaceMissing = false;
+        public int Number { get; } = number;
+        public int Id { get; set; }
+        public bool Missing { get; set; }
+    }
+
+    private void AddPick() => _picks.Add(new Replacement(_pickNumber++));
+
+    private static void PickReplacement(Replacement pick, int id)
+    {
+        pick.Id = id;
+        pick.Missing = false;
     }
 
     private async Task RemoveAsync()
     {
-        if (NeedsReplacement && _replaceWith == 0)
+        if (NeedsReplacement && _picks.Exists(pick => pick.Id == 0))
         {
-            _replaceMissing = true;
+            _picks.ForEach(pick => pick.Missing = pick.Id == 0);
             _focusInvalid = true;
             return;
         }
@@ -368,12 +422,18 @@
         _message = null;
         try
         {
-            var result = await Ingredients.RemoveAsync(Item.Id, _replaceWith == 0 ? null : _replaceWith);
+            var result = await Ingredients.RemoveAsync(Item.Id, NeedsReplacement ? [.. _picks.Select(pick => pick.Id)] : []);
             if (await Failed(result))
                 return;
 
             if (result.Outcome == ApiOutcome.Invalid)
             {
+                if (result.Errors.Any(error => error.Rule == RecipeRule.NeedsIngredientsInSteps))
+                {
+                    _message = Words["ErrorReplaceSteps"].Value;
+                    return;
+                }
+
                 // The question is old: the replacement is gone, or something started to use the ingredient after it. Ask again.
                 await AskRemoveAsync();
                 _message ??= Words["ErrorFailed"].Value;

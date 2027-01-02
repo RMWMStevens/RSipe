@@ -141,6 +141,7 @@ public sealed partial class BackAndQuittingTests
     [InlineData("shopping", "shopping")]
     [InlineData("at-home", "week/at-home")]
     [InlineData("find", "find")]
+    [InlineData("ingredients", "ingredients")]
     [InlineData("elsewhere", "")]
     [InlineData(null, "")]
     public void From_NamesThePageBackGoesTo(string? from, string page) =>

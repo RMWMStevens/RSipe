@@ -61,7 +61,7 @@ internal static class ContributionRefresh
         !RecipeRules.StepsFit(baseStepCount, steps.Count(step => step.ReplacesStep is null));
 
     // True when an ingredient of the variation's result is named by none of the steps a reader of it has.
-    private static bool LeavesIngredientOut(
+    internal static bool LeavesIngredientOut(
         IReadOnlyList<CoverageIngredient?> lines, IReadOnlyList<RecipeStep> baseSteps, List<ContributionChange> changes, List<ContributionStep> steps) =>
         RecipeRules.CheckVariationCoverage(
             lines,

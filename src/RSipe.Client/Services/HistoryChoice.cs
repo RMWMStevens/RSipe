@@ -27,9 +27,10 @@ public sealed class HistoryChoice(BrowserStorage storage)
     }
 
     /// <summary>
-    /// Returns whether the recipe page offers History: with the switch on, for the author's recipe on the server. While a
-    /// save waits on this device (<paramref name="kept"/>), the server's history is behind.
+    /// Returns whether the recipe page offers History: with the switch on, for a recipe on the server that is the member's
+    /// own, or any published one for the <paramref name="admin"/>. While a save waits on this device
+    /// (<paramref name="kept"/>), the server's history is behind.
     /// </summary>
-    public bool Offers(RecipeDetails recipe, DeviceRecipe? kept) =>
-        Shown && recipe is { IsMine: true, Id: > 0 } && kept is not { IsUnsent: true } && kept?.Problem != DeviceProblem.Gone;
+    public bool Offers(RecipeDetails recipe, DeviceRecipe? kept, bool admin) =>
+        Shown && recipe.Id > 0 && (recipe.IsMine || (admin && !recipe.IsDraft)) && kept is not { IsUnsent: true } && kept?.Problem != DeviceProblem.Gone;
 }

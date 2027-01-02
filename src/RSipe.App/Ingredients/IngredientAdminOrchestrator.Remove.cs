@@ -9,42 +9,43 @@ namespace RSipe.App.Ingredients;
 public sealed partial class IngredientAdminOrchestrator
 {
     /// <summary>
-    /// Removes an ingredient. Nothing may use it, or <paramref name="replaceWith"/> names the ingredient that takes its place:
-    /// every line, change, food rule, tick and swap moves to it, its words in the steps become the replacement's, and each
-    /// author gets a note. A rule, tick or swap that the replacement has already is not made twice. The names stay as a record
-    /// of the removal (<see cref="RemovedIngredient"/>), and a name or id typed later finds the replacement.
+    /// Removes an ingredient. Nothing may use it, or <paramref name="replaceWith"/> names the ingredients that take its place:
+    /// every line, change, food rule and tick moves to them, its words in the steps become theirs, and each author gets a note.
+    /// A rule or tick that a replacement has already is not made twice. With one replacement its swaps move to it too, and a
+    /// name or id typed later finds it. With several, each line becomes one line per part, the recipe gets a new version, and
+    /// the swaps go. The names stay as a record of the removal (<see cref="RemovedIngredient"/>).
     /// Returns <see cref="IngredientAdminResult.Missing"/> when the ingredient is not there, or the rules the call breaks.
     /// </summary>
-    public async Task<IngredientAdminResult> RemoveAsync(int id, int? replaceWith, CancellationToken cancellationToken)
+    public async Task<IngredientAdminResult> RemoveAsync(int id, IReadOnlyList<int> replaceWith, CancellationToken cancellationToken)
     {
         var old = await database.Ingredients.AsNoTracking().FirstOrDefaultAsync(ingredient => ingredient.Id == id, cancellationToken);
         if (old is null)
             return IngredientAdminResult.Missing;
 
-        Ingredient? replacement = null;
-        if (replaceWith is { } other)
-        {
-            replacement = other == id ? null : await database.Ingredients.AsNoTracking().FirstOrDefaultAsync(ingredient => ingredient.Id == other, cancellationToken);
-            if (replacement is null)
-                return IngredientAdminResult.Rejected("replaceWith", RecipeRule.UnknownValue);
-        }
+        var wanted = replaceWith.Distinct().ToArray();
+        var found = await database.Ingredients.AsNoTracking()
+            .Where(ingredient => wanted.Contains(ingredient.Id) && ingredient.Id != id)
+            .ToDictionaryAsync(ingredient => ingredient.Id, cancellationToken);
+        if (found.Count != wanted.Length)
+            return IngredientAdminResult.Rejected("replaceWith", RecipeRule.UnknownValue);
 
+        List<Ingredient> parts = [.. wanted.Select(part => found[part])];
         var uses = await IngredientUses.FindAsync(database, id, null, cancellationToken);
-        if (replacement is null && await NeedsReplacementAsync(id, uses.Count, cancellationToken))
+        if (parts.Count == 0 && await NeedsReplacementAsync(id, uses.Count, cancellationToken))
             return IngredientAdminResult.Rejected("replaceWith", RecipeRule.Required);
 
+        // Leaving without a commit undoes the moves.
         await using var transaction = await database.Database.BeginTransactionAsync(cancellationToken);
-        if (replacement is not null)
-        {
-            await MoveToAsync(old, replacement, uses, cancellationToken);
-        }
+        if (parts.Count > 0 && !await MoveToAsync(old, parts, uses, cancellationToken))
+            return IngredientAdminResult.Rejected("replaceWith", RecipeRule.NeedsIngredientsInSteps);
 
         database.RemovedIngredients.Add(new RemovedIngredient
         {
             OldId = id,
             NameNlNormalized = old.NameNlNormalized,
             NameEnNormalized = old.NameEnNormalized,
-            ReplacedById = replacement?.Id,
+            // One id can't stand for several parts.
+            ReplacedById = parts.Count == 1 ? parts[0].Id : null,
             RemovedAt = clock.GetUtcNow().UtcDateTime,
         });
         await database.SaveChangesAsync(cancellationToken);
@@ -53,38 +54,53 @@ public sealed partial class IngredientAdminOrchestrator
         return IngredientAdminResult.Done();
     }
 
-    private async Task MoveToAsync(Ingredient old, Ingredient replacement, IReadOnlyList<IngredientUse> uses, CancellationToken cancellationToken)
+    // False when several replacements would leave a published recipe with an ingredient that no step names.
+    private async Task<bool> MoveToAsync(Ingredient old, IReadOnlyList<Ingredient> parts, IReadOnlyList<IngredientUse> uses, CancellationToken cancellationToken)
     {
-        var (id, to) = (old.Id, replacement.Id);
+        var id = old.Id;
+        int[] to = [.. parts.Select(part => part.Id)];
+        var single = to.Length == 1 ? parts[0] : null;
         var recipes = uses.Select(use => use.RecipeId).Distinct().ToArray();
 
         // The notes first: they read the recipes and variations by the old ingredient.
-        var notes = await NotesAsync(old, replacement, uses, cancellationToken);
-        await new StepRewriter(database).RewriteAsync(recipes, id, ReplaceSwaps(old, replacement), cancellationToken);
+        var notes = await NotesAsync(old, parts, uses, cancellationToken);
+        var covered = single is null ? await CoveredAsync(recipes, cancellationToken) : [];
+        await new StepRewriter(database).RewriteAsync(recipes, id, ReplaceSwaps(old, single ?? Joined(parts)), cancellationToken);
 
-        await database.Set<RecipeIngredient>().Where(line => line.IngredientId == id)
-            .ExecuteUpdateAsync(set => set.SetProperty(line => line.IngredientId, to), cancellationToken);
-        await database.Set<VariationChange>().Where(change => change.IngredientId == id)
-            .ExecuteUpdateAsync(set => set.SetProperty(change => change.IngredientId, to), cancellationToken);
-        await database.Set<ContributionChange>().Where(change => change.IngredientId == id)
-            .ExecuteUpdateAsync(set => set.SetProperty(change => change.IngredientId, to), cancellationToken);
-        await database.Set<ContributionChange>().Where(change => change.WasIngredientId == id)
-            .ExecuteUpdateAsync(set => set.SetProperty(change => change.WasIngredientId, to), cancellationToken);
+        if (single is null)
+        {
+            await SplitLinesAsync(old, to, recipes, cancellationToken);
+        }
+        else
+        {
+            var part = single.Id;
+            await database.Set<RecipeIngredient>().Where(line => line.IngredientId == id)
+                .ExecuteUpdateAsync(set => set.SetProperty(line => line.IngredientId, part), cancellationToken);
+            await database.Set<VariationChange>().Where(change => change.IngredientId == id)
+                .ExecuteUpdateAsync(set => set.SetProperty(change => change.IngredientId, part), cancellationToken);
+            await database.Set<ContributionChange>().Where(change => change.IngredientId == id)
+                .ExecuteUpdateAsync(set => set.SetProperty(change => change.IngredientId, part), cancellationToken);
+            await database.Set<ContributionChange>().Where(change => change.WasIngredientId == id)
+                .ExecuteUpdateAsync(set => set.SetProperty(change => change.WasIngredientId, part), cancellationToken);
+        }
+
+        int? successor = single?.Id;
         await database.RemovedIngredients.Where(removed => removed.ReplacedById == id)
-            .ExecuteUpdateAsync(set => set.SetProperty(removed => removed.ReplacedById, to), cancellationToken);
+            .ExecuteUpdateAsync(set => set.SetProperty(removed => removed.ReplacedById, successor), cancellationToken);
 
         await MoveFoodRulesAsync(id, to, cancellationToken);
-        await MoveSwapsAsync(id, replacement, cancellationToken);
+        await MoveSwapsAsync(id, single, cancellationToken);
         await MoveAtHomeRowsAsync(id, to, cancellationToken);
         await RaiseStampsAsync(recipes, cancellationToken);
         database.IngredientReplacements.AddRange(notes);
         await database.SaveChangesAsync(cancellationToken);
+        return single is not null || await StillCoveredAsync(covered, recipes, cancellationToken);
     }
 
     // One note for each author whose recipe or variation of their own uses the ingredient, and one for each member whose
     // contributed variation does. A member who left gets none.
     private async Task<List<IngredientReplacement>> NotesAsync(
-        Ingredient old, Ingredient replacement, IReadOnlyList<IngredientUse> uses, CancellationToken cancellationToken)
+        Ingredient old, IReadOnlyList<Ingredient> parts, IReadOnlyList<IngredientUse> uses, CancellationToken cancellationToken)
     {
         var now = clock.GetUtcNow().UtcDateTime;
         var recipeIds = uses.Select(use => use.RecipeId).Distinct().ToArray();
@@ -124,7 +140,7 @@ public sealed partial class IngredientAdminOrchestrator
             UserId = userId,
             ContributionId = contributionId,
             Was = RecipeMapping.NameIn(old, language),
-            Now = RecipeMapping.NameIn(replacement, language),
+            Now = Join(parts.Select(part => RecipeMapping.NameIn(part, language)), language),
             CreatedAt = now,
         };
     }
@@ -142,71 +158,81 @@ public sealed partial class IngredientAdminOrchestrator
         return [.. pairs.Where(pair => pair.Was is not null && pair.Now is not null).Select(pair => new WordSwap(pair.Was!, pair.Now!, pair.Language))];
     }
 
-    // A member, a group or a meal that has a row for the replacement already keeps that row, and the old one goes.
-    private async Task MoveFoodRulesAsync(int id, int to, CancellationToken cancellationToken)
+    // Each member, group or meal with a row for the old ingredient gets one for each part. A part it has a row for already is skipped.
+    private async Task MoveFoodRulesAsync(int id, int[] to, CancellationToken cancellationToken)
     {
         var rules = await database.FoodRules.Where(rule => rule.IngredientId == id).ToListAsync(cancellationToken);
-        var have = (await database.FoodRules.Where(rule => rule.IngredientId == to).Select(rule => rule.UserId).ToListAsync(cancellationToken)).ToHashSet();
+        var have = (await database.FoodRules.Where(rule => rule.IngredientId != null && to.Contains(rule.IngredientId.Value))
+            .Select(rule => new { rule.UserId, rule.IngredientId }).ToListAsync(cancellationToken))
+            .Select(rule => (rule.UserId, rule.IngredientId!.Value)).ToHashSet();
         foreach (var rule in rules)
         {
-            if (have.Add(rule.UserId))
-            {
-                rule.IngredientId = to;
-            }
-            else
-            {
-                database.FoodRules.Remove(rule);
-            }
+            Move(rule, to.Where(part => have.Add((rule.UserId, part))).ToList(), (row, part) => row.IngredientId = part);
         }
 
         var groupRules = await database.GroupFoodRules.Where(rule => rule.IngredientId == id).ToListAsync(cancellationToken);
-        var haveGroups = (await database.GroupFoodRules.Where(rule => rule.IngredientId == to).Select(rule => rule.GroupId).ToListAsync(cancellationToken)).ToHashSet();
+        var haveGroups = (await database.GroupFoodRules.Where(rule => rule.IngredientId != null && to.Contains(rule.IngredientId.Value))
+            .Select(rule => new { rule.GroupId, rule.IngredientId }).ToListAsync(cancellationToken))
+            .Select(rule => (rule.GroupId, rule.IngredientId!.Value)).ToHashSet();
         foreach (var rule in groupRules)
         {
-            if (haveGroups.Add(rule.GroupId))
-            {
-                rule.IngredientId = to;
-            }
-            else
-            {
-                database.GroupFoodRules.Remove(rule);
-            }
+            Move(rule, to.Where(part => haveGroups.Add((rule.GroupId, part))).ToList(), (row, part) => row.IngredientId = part);
         }
 
         var ticks = await database.PlannedMealFrozen.Where(tick => tick.IngredientId == id).ToListAsync(cancellationToken);
-        var haveMeals = (await database.PlannedMealFrozen.Where(tick => tick.IngredientId == to).Select(tick => tick.MealId).ToListAsync(cancellationToken)).ToHashSet();
+        var haveMeals = (await database.PlannedMealFrozen.Where(tick => to.Contains(tick.IngredientId))
+            .Select(tick => new { tick.MealId, tick.IngredientId }).ToListAsync(cancellationToken))
+            .Select(tick => (tick.MealId, tick.IngredientId)).ToHashSet();
         foreach (var tick in ticks)
         {
-            if (haveMeals.Add(tick.MealId))
-            {
-                tick.IngredientId = to;
-            }
-            else
-            {
-                database.PlannedMealFrozen.Remove(tick);
-            }
+            Move(tick, to.Where(part => haveMeals.Add((tick.MealId, part))).ToList(), (row, part) => row.IngredientId = part);
         }
 
         var guests = await database.PlannedMealGuestIngredients.Where(guest => guest.IngredientId == id).ToListAsync(cancellationToken);
-        var haveGuests = (await database.PlannedMealGuestIngredients.Where(guest => guest.IngredientId == to).Select(guest => guest.MealId).ToListAsync(cancellationToken)).ToHashSet();
+        var haveGuests = (await database.PlannedMealGuestIngredients.Where(guest => to.Contains(guest.IngredientId))
+            .Select(guest => new { guest.MealId, guest.IngredientId }).ToListAsync(cancellationToken))
+            .Select(guest => (guest.MealId, guest.IngredientId)).ToHashSet();
         foreach (var guest in guests)
         {
-            if (haveGuests.Add(guest.MealId))
-            {
-                guest.IngredientId = to;
-            }
-            else
-            {
-                database.PlannedMealGuestIngredients.Remove(guest);
-            }
+            Move(guest, to.Where(part => haveGuests.Add((guest.MealId, part))).ToList(), (row, part) => row.IngredientId = part);
         }
 
         await database.SaveChangesAsync(cancellationToken);
     }
 
-    // The At home rows move to the replacement; two rows of one list that then hold the same pack and
+    // The tracked row goes to the first of the parts, and a copy of it to each other one. With no part it goes.
+    private void Move<T>(T row, List<int> parts, Action<T, int> setIngredient)
+        where T : class
+    {
+        if (parts.Count == 0)
+        {
+            database.Remove(row);
+            return;
+        }
+
+        foreach (var part in parts.Skip(1))
+        {
+            Copy(row, copy => setIngredient(copy, part));
+        }
+
+        setIngredient(row, parts[0]);
+    }
+
+    // Adds a row with the values of this one and a new id.
+    private T Copy<T>(T row, Action<T> change)
+        where T : class
+    {
+        var copy = (T)database.Entry(row).CurrentValues.ToObject();
+        var entry = database.Entry(copy);
+        entry.Property("Id").CurrentValue = 0;
+        change(copy);
+        database.Add(copy);
+        return copy;
+    }
+
+    // The At home rows move to each part; two rows of one list that then hold the same ingredient, pack and
     // freezer tick become one, their counts added up.
-    private async Task MoveAtHomeRowsAsync(int id, int to, CancellationToken cancellationToken)
+    private async Task MoveAtHomeRowsAsync(int id, int[] to, CancellationToken cancellationToken)
     {
         var moving = await database.AtHomeItems.Where(row => row.IngredientId == id).ToListAsync(cancellationToken);
         if (moving.Count == 0)
@@ -214,19 +240,33 @@ public sealed partial class IngredientAdminOrchestrator
             return;
         }
 
-        var targets = await database.AtHomeItems.Where(row => row.IngredientId == to).ToListAsync(cancellationToken);
+        var targets = await database.AtHomeItems.Where(row => row.IngredientId != null && to.Contains(row.IngredientId.Value)).ToListAsync(cancellationToken);
         foreach (var row in moving)
         {
-            var twin = targets.FirstOrDefault(other => other.GroupId == row.GroupId && other.OwnerId == row.OwnerId
-                && other.PackAmount == row.PackAmount && other.PackUnit == row.PackUnit && other.InFreezer == row.InFreezer);
-            if (twin is null)
+            var count = row.Count;
+            var used = false;
+            foreach (var part in to)
             {
-                row.IngredientId = to;
-                targets.Add(row);
+                var twin = targets.FirstOrDefault(other => other.IngredientId == part && other.GroupId == row.GroupId && other.OwnerId == row.OwnerId
+                    && other.PackAmount == row.PackAmount && other.PackUnit == row.PackUnit && other.InFreezer == row.InFreezer);
+                if (twin is not null)
+                {
+                    twin.Count += count;
+                }
+                else if (!used)
+                {
+                    row.IngredientId = part;
+                    targets.Add(row);
+                    used = true;
+                }
+                else
+                {
+                    targets.Add(Copy(row, copy => (copy.IngredientId, copy.Count) = (part, count)));
+                }
             }
-            else
+
+            if (!used)
             {
-                twin.Count += row.Count;
                 database.AtHomeItems.Remove(row);
             }
         }
@@ -236,11 +276,12 @@ public sealed partial class IngredientAdminOrchestrator
 
     private const int AfterTheReplacementsOwn = 100_000;
 
-    // A swap moves to the replacement, on the side the old ingredient was on. It goes instead when the replacement has the
-    // pair already, when it would swap an ingredient for itself, or when the replacement is unchecked (a swap needs labels).
-    private async Task MoveSwapsAsync(int id, Ingredient replacement, CancellationToken cancellationToken)
+    // A swap moves to the replacement, on the side the old ingredient was on. It goes instead when there are several
+    // replacements, when the replacement has the pair already, when it would swap an ingredient for itself, or when the
+    // replacement is unchecked (a swap needs labels).
+    private async Task MoveSwapsAsync(int id, Ingredient? replacement, CancellationToken cancellationToken)
     {
-        var to = replacement.Id;
+        var to = replacement?.Id ?? 0;
         var moving = await database.IngredientSwaps.Where(swap => swap.FromIngredientId == id || swap.ToIngredientId == id).ToListAsync(cancellationToken);
         var pairs = (await database.IngredientSwaps.AsNoTracking()
             .Where(swap => swap.FromIngredientId != id && swap.ToIngredientId != id)
@@ -253,7 +294,7 @@ public sealed partial class IngredientAdminOrchestrator
         {
             affected.Add(swap.FromIngredientId);
             var pair = (From: swap.FromIngredientId == id ? to : swap.FromIngredientId, To: swap.ToIngredientId == id ? to : swap.ToIngredientId);
-            if (!replacement.LabelsVerified || pair.From == pair.To || !pairs.Add(pair))
+            if (replacement is not { LabelsVerified: true } || pair.From == pair.To || !pairs.Add(pair))
             {
                 database.IngredientSwaps.Remove(swap);
                 continue;

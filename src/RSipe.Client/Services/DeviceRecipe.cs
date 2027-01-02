@@ -3,6 +3,9 @@ using RSipe.Lib.Recipes;
 
 namespace RSipe.Client.Services;
 
+/// <summary>The author of a recipe that is not the member's own. <paramref name="Name"/> is empty for a former member.</summary>
+public sealed record OtherAuthor(string? Name);
+
 /// <summary>A recipe with work on this device that the server does not have yet.</summary>
 public sealed class DeviceRecipe
 {
@@ -45,6 +48,12 @@ public sealed class DeviceRecipe
 
     /// <summary>The import job the recipe was made from, until a save lands.</summary>
     public int? ImportJobId { get; set; }
+
+    /// <summary>
+    /// Whose recipe it is when not the member's own: the admin edits another member's published recipe. Its author can delete it
+    /// while the admin's save waits, and it then stays theirs on this device.
+    /// </summary>
+    public OtherAuthor? Other { get; set; }
 
     /// <summary>True when the device sends it by itself.</summary>
     [JsonIgnore]

@@ -74,6 +74,8 @@ builder.Services.AddScoped<GroupOrchestrator>();
 builder.Services.AddScoped<GroupFoodRulesOrchestrator>();
 builder.Services.AddScoped<SwapOrchestrator>();
 builder.Services.AddScoped<IngredientAdminOrchestrator>();
+builder.Services.AddSingleton<UnusedIngredientSweepService>();
+builder.Services.AddHostedService(services => services.GetRequiredService<UnusedIngredientSweepService>());
 builder.Services.AddScoped<WeekOrchestrator>();
 builder.Services.AddScoped<DayEntryOrchestrator>();
 builder.Services.AddSingleton<DayEntryRemovals>();

@@ -40,32 +40,34 @@ public static class ImportDraftBuilder
         var converted = 0;
         foreach (var imported in recipe.Ingredients.Where(line => LineScan.StripBullets(line.Text).Length > 0))
         {
-            if (lines.Count == RecipeRules.IngredientsMax)
+            foreach (var parsed in parser.ParseLines(imported.Text))
             {
-                cut++;
-                continue;
-            }
+                if (lines.Count == RecipeRules.IngredientsMax)
+                {
+                    cut++;
+                    continue;
+                }
 
-            var parsed = parser.Parse(imported.Text);
-            converted += parsed.UsConverted ? 1 : 0;
-            var cutBefore = cut;
-            var name = parsed.Ingredient is null ? Fit(parsed.NewName, RecipeRules.IngredientNameMax, oneLine: true) : "";
-            var shortened = cut > cutBefore;
-            var section = Fit(imported.Section, RecipeRules.SectionMax, oneLine: true);
-            if (RecipeTextParser.IsIngredientsHeading(section))
-            {
-                // The reader echoed the ingredients heading as a section: it is not one.
-                section = "";
+                converted += parsed.UsConverted ? 1 : 0;
+                var cutBefore = cut;
+                var name = parsed.Ingredient is null ? Fit(parsed.NewName, RecipeRules.IngredientNameMax, oneLine: true) : "";
+                var shortened = cut > cutBefore;
+                var section = Fit(imported.Section, RecipeRules.SectionMax, oneLine: true);
+                if (RecipeTextParser.IsIngredientsHeading(section))
+                {
+                    // The reader echoed the ingredients heading as a section: it is not one.
+                    section = "";
+                }
+                lines.Add(new ImportDraftLine(
+                    parsed.Amount,
+                    parsed.Unit,
+                    parsed.Ingredient,
+                    name,
+                    section.Length > 0 ? section : null,
+                    Fit(parsed.Note, RecipeRules.NoteMax, oneLine: true),
+                    parsed.ToCheck || shortened,
+                    parsed.Uk));
             }
-            lines.Add(new ImportDraftLine(
-                parsed.Amount,
-                parsed.Unit,
-                parsed.Ingredient,
-                name,
-                section.Length > 0 ? section : null,
-                Fit(parsed.Note, RecipeRules.NoteMax, oneLine: true),
-                parsed.ToCheck || shortened,
-                parsed.Uk));
         }
 
         var steps = new List<string>();

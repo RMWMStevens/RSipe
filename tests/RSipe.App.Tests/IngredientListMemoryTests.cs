@@ -91,7 +91,7 @@ public sealed class IngredientListMemoryTests
         "remove variation" => _recipes.RemoveVariationAsync(1, 2),
         "admin add" => _admin.AddAsync(Ingredient),
         "admin change" => _admin.ChangeAsync(1, Ingredient),
-        "admin remove" => _admin.RemoveAsync(1, null),
+        "admin remove" => _admin.RemoveAsync(1, []),
         "food rules" => _account.SaveFoodRulesAsync(new FoodRulesSave(null, Allergens.None, [1], [])),
         "group food rules" => _groups.SaveFoodRulesAsync(3, new GroupFoodRulesSave(null, Allergens.None, [1])),
         "add swap" => _swaps.AddAsync(new SwapSave(1, 2, 1m, null, null, null)),

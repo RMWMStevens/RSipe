@@ -1,6 +1,6 @@
 # Recipe import and units
 
-Source: the features "Recipe import", "Import changes", "Navigation: back button everywhere", "Import and British units" and "Dutch ingredients from the seed gap research, and the paprika import", 2026-12-08 to 2026-12-22. Only Roel's decisions are here, and the answers the autopilot took for Roel.
+Source: the features "Recipe import", "Import changes", "Navigation: back button everywhere", "Import and British units", "Dutch ingredients from the seed gap research, and the paprika import" and "Recipe clean-up", 2026-12-08 to 2027-01-02. Only Roel's decisions are here, and the answers the autopilot took for Roel.
 
 ## 1. What happens to the plan row "Metric only, US units converted on import"?
 
@@ -232,3 +232,36 @@ Source: the features "Recipe import", "Import changes", "Navigation: back button
 - A count without a mark: a wrong weight goes unseen.
 
 **Why:** a weight per piece may be for something else than the packet or slice. **Undo:** code only.
+
+## 21. Which mistakes in ingredient lines does the app fix?
+
+**Decision:** all four offered (Roel, 2027-01-02, from the autopilot question).
+
+**Alternatives**
+- **Split "pepper and salt" in two (chosen, recommended).**
+- **Recognise a typed plural (chosen, recommended):** "wortels" is wortel.
+- **Move "to taste" into the note (chosen, recommended).**
+- **The admin replaces one ingredient by several (chosen, recommended):** fixes the lines that exist.
+
+**Why:** Roel gave no reason. **Undo:** easy for the first three; a replacement is not taken back by itself.
+
+## 22. Does the AI look for mistakes in recipes that exist?
+
+**Decision:** not now (Roel, 2027-01-02, from the autopilot question).
+
+**Alternatives**
+- **Not now (chosen, recommended).**
+- For the admin only: a bigger feature that uses the Mistral plan.
+- For every author: also needs a daily limit.
+
+**Why:** Roel gave no reason. **Undo:** easy, it can come later.
+
+## 23. How does the editor split a typed "pepper and salt"?
+
+**Decision:** by itself when the member taps Add (Roel, 2027-01-02, from the autopilot question).
+
+**Alternatives**
+- **By itself on Add (chosen, recommended).**
+- Only as a suggestion to pick: who ignores it still makes a new ingredient "pepper and salt".
+
+**Why:** Roel gave no reason. **Undo:** easy, the app only.

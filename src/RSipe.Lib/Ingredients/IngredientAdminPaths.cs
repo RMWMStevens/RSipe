@@ -13,6 +13,6 @@ public static class IngredientAdminPaths
     public static string Usage(int id) => $"{Ingredients}/{id}/usage";
 
     /// <summary>The address of a remove. Without <paramref name="replaceWith"/> it works only for an ingredient nothing uses.</summary>
-    public static string Remove(int id, int? replaceWith) =>
-        replaceWith is { } other ? $"{Ingredient(id)}?replaceWith={other}" : Ingredient(id);
+    public static string Remove(int id, params int[] replaceWith) =>
+        replaceWith.Length == 0 ? Ingredient(id) : $"{Ingredient(id)}?{string.Join('&', replaceWith.Select(part => $"replaceWith={part}"))}";
 }
