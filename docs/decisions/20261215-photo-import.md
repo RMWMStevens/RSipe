@@ -180,4 +180,4 @@ Source: the features "Recipe import", "Photo gaps as three dots, pasted text rea
 - Keep matching the AI's number with the numbers in the line: review kept finding partly unreadable amounts that got a number.
 - Use no AI version on any line with `...`: also loses the pick for a half-read name.
 
-**Why:** amounts keep their gaps (record 14). **Undo:** cheap, app code only.
+**Why:** amounts keep their gaps ([record 14](#14-may-the-ai-use-the-list-to-read-hard-handwriting)). **Undo:** cheap, app code only.
