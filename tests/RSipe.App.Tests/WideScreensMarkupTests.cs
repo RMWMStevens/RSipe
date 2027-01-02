@@ -113,8 +113,14 @@ public sealed class WideScreensMarkupTests
     {
         var home = Source("Pages", "RecipeList.razor");
         var pinned = home[home.IndexOf("private RenderFragment PinnedRow", StringComparison.Ordinal)..];
+        var cards = Source("Components", "RecipeCardList.razor");
+        var marks = Source("Components", "RecipeCardMarks.razor");
         var css = Source("wwwroot", "css", "wide-layout.css");
 
+        Assert.Contains("<span class=\"pin-card-wide-marks\"><RecipeCardMarks Recipe=\"recipe\" /></span>", pinned, StringComparison.Ordinal);
+        Assert.Contains("<RecipeCardMarks Recipe=\"recipe\" Offer=\"SumOf(recipe.Id)\" />", cards, StringComparison.Ordinal);
+        Assert.Contains("if (Recipe.WarnsOfRules)", marks, StringComparison.Ordinal);
+        Assert.Contains("if (Recipe.FitMark != RecipeFilterFit.None)", marks, StringComparison.Ordinal);
         Assert.Contains("var details = RecipeText.CardDetails(Text, recipe);", pinned, StringComparison.Ordinal);
         Assert.Contains("class=\"recipe-card-title\"", pinned, StringComparison.Ordinal);
         Assert.Contains("class=\"recipe-card-subline\"", pinned, StringComparison.Ordinal);
@@ -123,6 +129,8 @@ public sealed class WideScreensMarkupTests
         Assert.Contains(".recipes .pin-card > .recipe-card-title > .pin-card-name", css, StringComparison.Ordinal);
         Assert.Contains("-webkit-line-clamp: unset;", css, StringComparison.Ordinal);
         Assert.Contains(".recipes .pin-card-wide-details", css, StringComparison.Ordinal);
+        Assert.Contains(".pin-card-wide-details,\n.pin-card-wide-marks {\n    display: none;", css, StringComparison.Ordinal);
+        Assert.Contains(".recipes .pin-card-wide-marks {\n        display: contents;", css, StringComparison.Ordinal);
         Assert.Contains(".recipes .pin-card-narrow-author", css, StringComparison.Ordinal);
     }
 

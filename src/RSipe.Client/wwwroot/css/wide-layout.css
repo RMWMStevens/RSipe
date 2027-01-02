@@ -78,7 +78,8 @@ html[data-look="ink"] .pin-card > .recipe-card-subline > * {
     margin-inline: 0;
 }
 
-.pin-card-wide-details {
+.pin-card-wide-details,
+.pin-card-wide-marks {
     display: none;
 }
 
@@ -345,6 +346,10 @@ html[data-look="ink"] .pin-card > .recipe-card-subline > * {
 
     .recipes .pin-card-wide-details {
         display: flex;
+    }
+
+    .recipes .pin-card-wide-marks {
+        display: contents;
     }
 
     .recipes .pin-card-narrow-author {
