@@ -334,7 +334,8 @@ public sealed class IngredientLineParser
         while (true)
         {
             index = SkipSpaces(text, index);
-            if (index >= text.Length)
+            // A bracket starts a remark: a gap inside one ("2 (...) eieren") cuts the remark, not the amount.
+            if (index >= text.Length || text[index] == '(')
                 return false;
             if (text.AsSpan(index).StartsWith(Gaps.Marker, StringComparison.Ordinal))
                 return joined;

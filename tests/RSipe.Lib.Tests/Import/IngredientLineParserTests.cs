@@ -471,6 +471,18 @@ public sealed class IngredientLineParserTests
     }
 
     [Theory]
+    [InlineData("2 (…) zout", 2)]
+    [InlineData("1 (... g) zout", 1)]
+    public void Parse_GapInABracket_KeepsTheAmount(string line, int amount)
+    {
+        var parsed = Parse(line);
+
+        Assert.Equal(amount, parsed.Amount);
+        Assert.NotNull(parsed.Ingredient);
+        Assert.True(parsed.ToCheck);
+    }
+
+    [Theory]
     [InlineData("200 g ...")]
     [InlineData("200 g …")]
     public void Parse_GapInsteadOfAName_KeepsTheLineToCheckWithTheGapVisible(string line)

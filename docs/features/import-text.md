@@ -45,10 +45,10 @@ For an AI photo or text read, every `ImportedLine` keeps its original `Text` and
 `ImportDraftBuilder` always keeps the parser's result for the original line, including every line of a split such as `zout en peper`. It reads the suggestion only when that result is one line with no ingredient. A readable amount in the original line wins. Its unit, UK value and US conversion win too, except that an equal amount lets the suggestion supply a unit the original parser missed. The US conversion is read again with the picked ingredient, so a cup uses that ingredient's grams per cup. The reconverted line replaces the original only when reconversion returns a readable amount; otherwise the readable original stays. Otherwise the suggestion supplies its amount, unit and note. A gap where the amount stands must be present in both versions or in neither. When a gap leaves the original without an amount, the suggestion supplies one only when its number also stands in a readable amount in the original line. A number that a gap cuts does not count:
 
 - a gap right after it (`1...`), or after a space at the start of the line (`1 ...`);
-- a gap after any run of signs and joining words (`1,...`, `1 - to tot...`). The joining words are the range words, `x`, `en`, `and` and `t/m`. The parser also leaves a line that starts like this whole;
+- a gap after any run of signs and joining words (`1,...`, `1 - to tot...`). The joining words are the range words, `x`, `en`, `and` and `t/m`. A bracket ends the run (`2 (…) eieren` keeps its 2). The parser also leaves a line that starts like this whole;
 - a gap before it (`...50`, `1... to 2`), unless the gap ends a word and only spaces and dashes come between (`avocad... - 3`).
 
- An accepted suggestion marks the line `ToCheck` and keeps the original words in `SourceText` for the editor. This lets readable letters recover an unreadable ingredient name while amount and step gaps stay visible. An amount after the name, such as `avocados - 3`, is moved to the front in the suggestion so the same parser reads it.
+An accepted suggestion marks the line `ToCheck` and keeps the original words in `SourceText` for the editor. This lets readable letters recover an unreadable ingredient name while amount and step gaps stay visible. An amount after the name, such as `avocados - 3`, is moved to the front in the suggestion so the same parser reads it.
 
 ### Save limits
 
